@@ -6,6 +6,8 @@ Monta un proyecto de datos pequeño en Microsoft Fabric con Claude Code, desde c
 
 Funciona con tus datos. Si no tienes, trae las ventas de un café pequeño, que son inventadas.
 
+**Lee la guía paso a paso: [en la web](https://manuellujanvilchez.onrender.com/fabric-starter/es/) o [aquí en GitHub](guide/es.md)**
+
 <img src="images/flow-es.svg" width="860" alt="Claude hace unas pocas preguntas y enseña un plan. Después monta bronze, silver, gold, el modelo semántico, el informe y el pipeline, paso a paso: dices que sí a cada uno, y cada uno enseña su comprobación.">
 
 ## Qué te pregunta
@@ -90,3 +92,5 @@ Tu proyecto es una carpeta con `plan.json`, que es lo que acordaste, y `fabric/`
 ## Para ir más lejos
 
 Microsoft tiene la versión completa: [skills-for-fabric](https://github.com/microsoft/skills-for-fabric), con muchas más cargas de trabajo. Esta es la puerta de entrada.
+
+Licencia MIT, salvo el pixel art y la letra pixel de `site/public`, que vienen de la web del autor. Proyecto independiente, sin relación con Microsoft ni Anthropic.

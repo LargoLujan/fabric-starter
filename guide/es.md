@@ -1,0 +1,146 @@
+# Tu primer proyecto en Microsoft Fabric, paso a paso
+
+Pasa de un origen a un informe de Power BI, por bronze, silver y gold, con Claude Code a tu lado. Claude monta cada pieza, y tú das el sí a cada paso y lo compruebas. Para quien empieza con Fabric.
+
+## Antes de empezar
+
+Necesitas:
+
+- Un área de trabajo de Fabric con capacidad. Vale la [prueba gratuita](https://learn.microsoft.com/es-es/fabric/fundamentals/fabric-trial).
+- Un plan de pago de Claude o una cuenta de Claude Console. El plan gratuito no incluye Claude Code.
+- Si usas datos del trabajo, permiso de tu empresa. Claude ve los nombres de tus columnas y los recuentos, no tus filas. Para practicar, la guía trae sus propios datos.
+
+## 1. Instala las herramientas
+
+En PowerShell, en Windows:
+
+```powershell
+winget install Python.Python.3.12
+irm https://claude.ai/install.ps1 | iex
+```
+
+Cierra el terminal, abre uno nuevo e instala la CLI de Fabric. El segundo comando abre el navegador para que entres con tu cuenta de Fabric:
+
+```powershell
+pip install ms-fabric-cli
+fab auth login
+```
+
+| Herramienta | Para qué sirve aquí |
+|---|---|
+| Claude Code | Habla contigo y ejecuta cada paso |
+| Python | Ejecuta el programa de la guía |
+| CLI de Fabric (`fab`) | Crea, ejecuta y borra las piezas de tu área de trabajo |
+
+## 2. Instala la guía
+
+Abre Claude Code en cualquier carpeta, con `claude`, y escribe:
+
+```
+/plugin marketplace add LargoLujan/fabric-starter
+/plugin install fabric-starter@fabric-starter
+```
+
+Después, arráncala:
+
+```
+/fabric-starter:new-project
+```
+
+La primera vez, Claude Code pide permiso para ejecutar el programa. Puedes darlo para toda la sesión. Tu proyecto es una carpeta nueva dentro de la que estás.
+
+## 3. Contesta seis preguntas
+
+Lo primero, el idioma: español o inglés. Te propone el de tu ordenador. Después, de una en una y con botones:
+
+| Pregunta | Qué significa |
+|---|---|
+| ¿Dónde están los datos? | Un fichero CSV o Excel, una dirección web, una tabla de Fabric, una conexión, o el ejemplo: las ventas de un café pequeño, inventadas |
+| ¿Cómo los traemos? | Con un cuaderno, que puedes leer línea a línea, o con una copia dentro de un pipeline, sin código |
+| ¿Qué quieres saber? | Los totales, y por qué verlos: una fecha y uno o dos grupos |
+| ¿Dónde lo montamos? | El área de trabajo |
+| ¿Dónde dejamos el resultado? | La tabla con la respuesta, la que lee Power BI |
+| ¿Cómo se llama? | El nombre del proyecto. Cada pieza toma su nombre de él |
+
+Para una tabla de Fabric valen los nombres, los códigos o la dirección de su página en el navegador.
+
+![Una conversación: Claude pregunta dónde están los datos, enseña el plan con cada nombre, monta bronze, enseña que entraron 371 filas y llegaron 371, y espera un sí antes de silver.](../images/conversation-es.svg)
+
+## 4. Lee el plan
+
+Antes de que exista nada, Claude te enseña una tabla con cada paso y cada nombre: el lakehouse, los cuadernos, las tablas, el modelo, el informe y el pipeline. Puedes cambiar cualquier nombre.
+
+Puede que te pregunte una cosa más: qué columna no se repite nunca, como el número de un pedido. Con ella, silver deja una fila por cada valor. Si no lo tienes claro, di que ninguna: entonces solo quita las filas que son iguales en todas las columnas.
+
+**No se crea nada hasta que dices que sí al plan.**
+
+## 5. Bronze, silver y gold
+
+Son las tres capas de la arquitectura medallion. Cada paso se para, enseña su comprobación y espera tu sí.
+
+| Capa | Qué hace | Qué comprobar |
+|---|---|---|
+| Bronze | Trae los datos tal como llegan | Las filas del origen y las de bronze son las mismas |
+| Silver | Quita las filas repetidas y vacías, y da a cada columna su tipo | Filas leídas, menos las quitadas, es igual a filas guardadas |
+| Gold | Suma los totales por lo que elegiste | Los totales son iguales en silver y en gold |
+
+Cada paso te da un enlace. En el lakehouse, abre **Tables**, después el esquema y después la tabla.
+
+![Claude hace unas pocas preguntas y enseña un plan. Después monta bronze, silver, gold, el modelo semántico, el informe y el pipeline, paso a paso: dices que sí a cada uno, y cada uno enseña su comprobación.](../images/flow-es.svg)
+
+## 6. Modelo, informe y pipeline
+
+- **Modelo semántico.** Pone nombre a cada total, para Power BI. Comprueba que los totales del modelo son los mismos que los de gold.
+- **Informe.** Una página con los totales arriba y un gráfico por cada cosa que elegiste. Comprueba que los números grandes son los del modelo, sin decimales.
+- **Pipeline.** Todos los pasos otra vez, con un botón. Comprueba que en su última ejecución todas las cajas están en verde.
+
+El pipeline no tiene horario: se ejecuta cuando tú lo lanzas. Cuando lleguen datos nuevos, pulsa **Ejecutar** y el informe enseña los números nuevos.
+
+## 7. Usa una conexión
+
+Una conexión es la dirección de un origen junto con su inicio de sesión. Fabric guarda las dos cosas, y así lee una base de datos, SharePoint o una API. Es donde mucha gente se atasca, así que Claude lo hace contigo:
+
+1. Busca las conexiones que ya tienes.
+2. Si no hay ninguna, le pregunta a Fabric qué pide ese tipo y te explica cada campo.
+3. Si el origen no pide contraseña, Claude crea la conexión. Si la pide, te da los pasos y la contraseña la escribes tú en Fabric: en el engranaje de arriba a la derecha, **Administrar conexiones y puertas de enlace**.
+4. Te enseña las tablas que hay detrás de la conexión, y eliges.
+
+![Las conexiones, paso a paso: Claude busca las tuyas, pregunta a Fabric qué pide el tipo, la crea si no lleva contraseña o te da los pasos si la lleva, y eliges las tablas.](../images/connection-es.svg)
+
+Para practicar, pide el origen público. Es una tienda pequeña con pedidos, clientes y productos, y no pide contraseña.
+
+> No escribas nunca una contraseña en el chat. Si se te escapa, cámbiala.
+
+## 8. Elige dónde va el resultado
+
+| Sitio | Para quién |
+|---|---|
+| El mismo lakehouse | Lo más sencillo: no hay nada más que cuidar |
+| Un warehouse | Para quien trabaja con SQL |
+| Una base de datos SQL | Para cuando una aplicación también la lea o escriba en ella |
+
+Puede ser uno nuevo o uno que ya tengas en esa área de trabajo. En uno que ya tienes, solo añade su tabla, y si ya hay una con ese nombre, se para.
+
+## 9. Cámbialo o bórralo
+
+Tu proyecto es una carpeta con `plan.json`, que es lo que acordaste, y `fabric/`, los ficheros de cada pieza. Pídele a Claude otro total u otra forma de verlo, y vuelve a montar ese paso.
+
+Para borrar el proyecto, pídeselo a Claude. Antes te enseña la lista, y solo borra lo que creó: nunca un origen, ni una tabla que ya estaba.
+
+## Si algo falla
+
+| Ves | Qué hacer |
+|---|---|
+| No has iniciado sesión en Fabric | Ejecuta `fab auth login` |
+| El área de trabajo no tiene capacidad | Empieza la prueba gratuita, o asigna una capacidad en la configuración del área de trabajo |
+| No hay ninguna tabla con ese nombre | Te dice dónde hay una con ese nombre, o cuáles hay |
+| Falla una conexión con inicio de sesión | Vuelve a iniciar sesión en Fabric: **Administrar conexiones y puertas de enlace**, la conexión, **Editar credenciales** |
+| Una consulta de una conexión se corta a los pocos minutos | Cada consulta tiene unos cuatro minutos. Elige menos tablas, o una más pequeña |
+
+## Qué se ha probado
+
+De principio a fin, en un área de trabajo de verdad: el ejemplo en un lakehouse, un warehouse y una base de datos SQL, nuevos y ya existentes; el origen público por una conexión hasta un warehouse nuevo; una base de datos SQL con una cuenta de Microsoft; un CSV de una web por una conexión; y una tabla que ya estaba en Fabric. En cada uno, los totales fueron iguales en todas las capas y en el modelo.
+
+Sin probar todavía: usuario y contraseña contra una base de datos de verdad, puertas de enlace, SharePoint, Oracle y Snowflake. Si alguno falla, [abre una incidencia](https://github.com/LargoLujan/fabric-starter/issues).
+
+Funciona mejor con Sonnet u Opus. Con Haiku, arráncala con `/fabric-starter:new-project`.

@@ -24,6 +24,7 @@ TEXT = {
                  ("3", "Create it", ["No password: Claude.", "With one: you, in Fabric."]),
                  ("4", "Choose", ["It shows the tables", "behind it"])],
         "never": "Passwords never go in the chat",
+        "cover": ("STEP BY STEP", "YOUR FIRST PROJECT", "IN MICROSOFT FABRIC", "From a source to a Power BI report", "> With Claude Code, for people starting with Fabric", ["Bronze", "Silver", "Gold", "Model", "Report", "Pipeline"]),
         "chat_label": "A conversation: Claude asks where the data is, shows the plan with every name, builds bronze, shows that 371 rows came in and 371 arrived, and waits for a yes before silver.",
         "chat": [("claude", ["Where is the data?"]),
                  ("buttons", ["A file", "A connection", "A Fabric table", "The example"]),
@@ -47,6 +48,7 @@ TEXT = {
                  ("3", "Crearla", ["Sin contraseña: Claude.", "Con ella: tú, en Fabric."]),
                  ("4", "Elegir", ["Enseña las tablas", "que hay detrás"])],
         "never": "Las contraseñas nunca van al chat",
+        "cover": ("PASO A PASO", "TU PRIMER PROYECTO", "EN MICROSOFT FABRIC", "De un origen a un informe de Power BI", "> Con Claude Code, para quien empieza con Fabric", ["Bronze", "Silver", "Gold", "Modelo", "Informe", "Pipeline"]),
         "chat_label": "Una conversación: Claude pregunta dónde están los datos, enseña el plan con cada nombre, monta bronze, enseña que entraron 371 filas y llegaron 371, y espera un sí antes de silver.",
         "chat": [("claude", ["¿Dónde están los datos?"]),
                  ("buttons", ["Un fichero", "Una conexión", "Una tabla de Fabric", "El ejemplo"]),
@@ -171,8 +173,29 @@ def conversation(t):
     return svg(804, y + 8, t["chat_label"], "".join(parts))
 
 
+def cover(t):
+    """The picture for social networks and for the card on the author's website, with the night scene of his website.
+    It is turned into site/public/art/cover-<lang>.png by hand, with a browser: see site/README.md."""
+    label, one, two, line, more, steps = t["cover"]
+    art = "../site/public/art"
+    parts = [f'<style>@font-face{{font-family:Pixel;src:url(../site/public/fonts/pixel.ttf)}}.px{{font-family:Pixel,"Courier New",monospace;letter-spacing:3px}}'
+             f'.title{{font-size:54px;fill:#e9eef8}}.label{{font-size:22px;fill:{GREEN}}}.shadow{{fill:#000;fill-opacity:.5}}.mono{{font:20px Consolas,monospace;fill:{GREEN}}}image{{image-rendering:pixelated}}</style>',
+             f'<image href="{art}/scene.webp" x="0" y="-22" width="1200" height="675" preserveAspectRatio="none"/>', f'<rect width="1200" height="630" fill="{NIGHT}" fill-opacity=".62"/>',
+             text(64, 118, label, "px label")]
+    for y, words in ((190, one), (256, two)):
+        parts += [text(68, y + 4, words, "px title shadow"), text(64, y, words, "px title")]
+    parts += [text(64, 318, line).replace("<text", '<text style="font-size:28px;font-weight:700"'), text(64, 358, more, "mono"),
+              f'<svg x="64" y="400" width="186" height="186" viewBox="0 0 142 142"><image href="{art}/desk.webp" width="1136" height="142"/></svg>']
+    for n, name in enumerate(steps):
+        y = 64 + n * 86
+        parts += [frame(820, y, 316, 62, BLUE if n == 2 else LINE), text(842, y + 40, name, "big"), tick(1082, y + 22)]
+        if n < 5:
+            parts.append(arrow_down(978, y + 64, 6))
+    return svg(1200, 630, f"{one} {two}. {line}", "".join(parts))
+
+
 if __name__ == "__main__":
     for lang, words in TEXT.items():
-        for name, draw in (("flow", flow), ("connection", connection), ("conversation", conversation)):
+        for name, draw in (("flow", flow), ("connection", connection), ("conversation", conversation), ("cover", cover)):
             (HERE / f"{name}-{lang}.svg").write_text(draw(words), encoding="utf-8", newline="\n")
     print("done:", ", ".join(sorted(path.name for path in HERE.glob("*.svg"))))

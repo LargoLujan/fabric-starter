@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your first project in Microsoft Fabric, step by step</title>
+<meta name="description" content="Go from a source to a Power BI report, through bronze, silver and gold, with Claude Code at your side. Claude builds each piece, and you say yes to each step and check it. For people who are starting with Fabric.">
+<meta name="author" content="Manuel Luján Vílchez">
+<link rel="canonical" href="https://manuellujanvilchez.onrender.com/fabric-starter/">
+<link rel="alternate" hreflang="en" href="https://manuellujanvilchez.onrender.com/fabric-starter/">
+<link rel="alternate" hreflang="es" href="https://manuellujanvilchez.onrender.com/fabric-starter/es/">
+<meta name="theme-color" content="#0b1020">
+<meta property="og:title" content="Your first project in Microsoft Fabric, step by step">
+<meta property="og:description" content="Go from a source to a Power BI report, through bronze, silver and gold, with Claude Code at your side. Claude builds each piece, and you say yes to each step and check it. For people who are starting with Fabric.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://manuellujanvilchez.onrender.com/fabric-starter/">
+<meta property="og:image" content="https://manuellujanvilchez.onrender.com/fabric-starter/art/cover-en.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="art/icon.png" type="image/png">
+<link rel="preload" href="fonts/pixel.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body id="top" data-copy="Copy" data-copied="Copied">
+<div class="progress" aria-hidden="true"><span></span></div>
+<header class="bar"><a class="brand" href="https://manuellujanvilchez.onrender.com/" aria-label="Website of Manuel Luján Vílchez"><img src="art/icon.png" alt="" width="28" height="28">MLV</a>
+<nav aria-label="Steps"><a href="#part-0">Before you start</a><a href="#step-1">1 · Install the tools</a><a href="#step-2">2 · Install the guide</a><a href="#step-3">3 · Answer six questions</a><a href="#step-4">4 · Read the plan</a><a href="#step-5">5 · Bronze, silver and gold</a><a href="#step-6">6 · Model, report and pipeline</a><a href="#step-7">7 · Use a connection</a><a href="#step-8">8 · Choose where the result goes</a><a href="#step-9">9 · Change it, or delete it</a><a href="#part-10">When something fails</a><a href="#part-11">What has been tested</a></nav>
+<div class="lang" role="group" aria-label="Language"><a lang="es" href="es/index.html">ES</a><a lang="en" href="#top" aria-current="true">EN</a></div></header>
+<div class="band hero"><canvas id="scene" width="480" height="270" aria-hidden="true"></canvas><div class="row">
+<div><h1>Your first project in Microsoft Fabric, step by step</h1><p class="intro">Go from a source to a Power BI report, through bronze, silver and gold, with Claude Code at your side. Claude builds each piece, and you say yes to each step and check it. For people who are starting with Fabric.</p>
+<p class="go"><a class="main" href="#step-1">Start with step 1</a><a href="https://github.com/LargoLujan/fabric-starter">See the code</a></p>
+<div class="desk" aria-hidden="true"><img src="art/desk.webp" alt=""></div></div>
+<figure><img src="art/conversation-en.svg" alt="A conversation: Claude asks where the data is, shows the plan with every name, builds bronze, shows that 371 rows came in and 371 arrived, and waits for a yes before silver." width="804" height="560"></figure></div></div>
+<main><section id="part-0" class="band"><div class="row"><h2><span>Before you start</span></h2><div class="text"><p>You need:</p>
+<ul>
+<li>A Fabric workspace with capacity. The <a href="https://learn.microsoft.com/fabric/fundamentals/fabric-trial">free trial</a> works.</li>
+<li>A paid Claude plan or a Claude Console account. The free plan does not include Claude Code.</li>
+<li>If you use data from work, permission from your company. Claude sees the names of your columns and the counts, not your rows. To practise, the guide brings its own data.</li>
+</ul></div></div></section><section id="step-1" class="band"><div class="row"><h2><b>1</b><span>Install the tools</span></h2><div class="text"><p>In PowerShell on Windows:</p>
+<pre><code class="language-powershell">winget install Python.Python.3.12
+irm https://claude.ai/install.ps1 | iex
+</code></pre>
+<p>Close the terminal, open a new one, and install the Fabric CLI. The second command opens the browser so that you sign in with your Fabric account:</p>
+<pre><code class="language-powershell">pip install ms-fabric-cli
+fab auth login
+</code></pre>
+<table class="stack">
+<thead>
+<tr>
+<th>Tool</th>
+<th>What it does here</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Claude Code</td>
+<td>Talks with you and runs each step</td>
+</tr>
+<tr>
+<td>Python</td>
+<td>Runs the script of the guide</td>
+</tr>
+<tr>
+<td>Fabric CLI (<code>fab</code>)</td>
+<td>Creates, runs and deletes the items in your workspace</td>
+</tr>
+</tbody>
+</table></div></div></section><section id="step-2" class="band"><div class="row"><h2><b>2</b><span>Install the guide</span></h2><div class="text"><p>Open Claude Code in any folder, with <code>claude</code>, and write:</p>
+<pre><code>/plugin marketplace add LargoLujan/fabric-starter
+/plugin install fabric-starter@fabric-starter
+</code></pre>
+<p>Then start it:</p>
+<pre><code>/fabric-starter:new-project
+</code></pre>
+<p>The first time, Claude Code asks for permission to run the script. You can allow it for the whole session. Your project is a new folder inside the one where you are.</p></div></div></section><section id="step-3" class="band"><div class="row"><h2><b>3</b><span>Answer six questions</span></h2><div class="text"><p>First, the language: English or Spanish. It proposes the one of your computer. Then, one at a time, with buttons:</p>
+<table class="stack">
+<thead>
+<tr>
+<th>Question</th>
+<th>What it means</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Where is the data?</td>
+<td>A CSV or Excel file, a web address, a table in Fabric, a connection, or the example: the sales of a small café, invented</td>
+</tr>
+<tr>
+<td>How do we bring it?</td>
+<td>With a notebook, which you can read line by line, or with a copy inside a pipeline, without code</td>
+</tr>
+<tr>
+<td>What do you want to know?</td>
+<td>The totals, and by what to see them: a date, and one or two groups</td>
+</tr>
+<tr>
+<td>Where do we build it?</td>
+<td>The workspace</td>
+</tr>
+<tr>
+<td>Where do we leave the result?</td>
+<td>The table with the answer, the one that Power BI reads</td>
+</tr>
+<tr>
+<td>What is it called?</td>
+<td>The name of the project. Every piece takes its name from it</td>
+</tr>
+</tbody>
+</table>
+<p>For a table in Fabric, names, ids or the address of its page in the browser all work.</p></div></div></section><section id="step-4" class="band"><div class="row"><h2><b>4</b><span>Read the plan</span></h2><div class="text"><p>Before anything exists, Claude shows you a table with every step and every name: the lakehouse, the notebooks, the tables, the model, the report and the pipeline. You can change any name.</p>
+<p>It may ask you one more thing: which column never repeats, such as the number of an order. With it, silver keeps one row for each value. If you are not sure, say none: then it only removes rows that are the same in every column.</p>
+<p><strong>Nothing is created until you say yes to the plan.</strong></p></div></div></section><section id="step-5" class="band"><div class="row"><h2><b>5</b><span>Bronze, silver and gold</span></h2><div class="text"><p>These are the three layers of the medallion architecture. Each step stops, shows its check and waits for your yes.</p>
+<table class="stack">
+<thead>
+<tr>
+<th>Layer</th>
+<th>What it does</th>
+<th>What to check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Bronze</td>
+<td>Brings the data as it came</td>
+<td>The rows in the source and in bronze are the same</td>
+</tr>
+<tr>
+<td>Silver</td>
+<td>Removes repeated and empty rows, and gives each column its type</td>
+<td>Rows read, minus the ones removed, equals rows saved</td>
+</tr>
+<tr>
+<td>Gold</td>
+<td>Adds up the totals by what you chose</td>
+<td>The totals are the same in silver and in gold</td>
+</tr>
+</tbody>
+</table>
+<p>Each step gives you a link. In the lakehouse, open <strong>Tables</strong>, then the schema, and then the table.</p>
+<p><img src="art/flow-en.svg" alt="Claude asks a few questions and shows a plan. Then it builds bronze, silver, gold, the semantic model, the report and the pipeline, one step at a time: you say yes to each one, and each one shows its check." loading="lazy"></p></div></div></section><section id="step-6" class="band"><div class="row"><h2><b>6</b><span>Model, report and pipeline</span></h2><div class="text"><ul>
+<li><strong>Semantic model.</strong> It gives a name to each total, for Power BI. Check: the totals in the model are the same as in gold.</li>
+<li><strong>Report.</strong> One page with the totals at the top and a chart for each thing you chose. Check: the big numbers are the ones of the model, without decimals.</li>
+<li><strong>Pipeline.</strong> All the steps again, with one button. Check: in its last run, every box is green.</li>
+</ul>
+<p>The pipeline has no schedule: it runs when you start it. When new data arrives, press <strong>Run</strong>, and the report shows the new numbers.</p></div></div></section><section id="step-7" class="band"><div class="row"><h2><b>7</b><span>Use a connection</span></h2><div class="text"><p>A connection is the address of a source together with its sign-in. Fabric keeps both, and that is how it reads a database, SharePoint or an API. This is where many people get stuck, so Claude goes through it with you:</p>
+<ol>
+<li>It looks for the connections you already have.</li>
+<li>If there is none, it asks Fabric what that type needs, and explains each field.</li>
+<li>If the source needs no password, Claude creates the connection. If it does, it gives you the steps, and you write the password in Fabric: in the gear at the top on the right, <strong>Manage connections and gateways</strong>.</li>
+<li>It shows you the tables behind the connection, and you choose.</li>
+</ol>
+<p><img src="art/connection-en.svg" alt="Connections step by step: Claude looks for yours, asks Fabric what the type needs, creates it if it has no password or gives you the steps if it does, and you choose the tables." loading="lazy"></p>
+<p>To practise, ask for the public source. It is a small shop with orders, customers and products, and it needs no password.</p>
+<blockquote>
+<p>Never write a password in the chat. If you do by mistake, change it.</p>
+</blockquote></div></div></section><section id="step-8" class="band"><div class="row"><h2><b>8</b><span>Choose where the result goes</span></h2><div class="text"><table class="stack">
+<thead>
+<tr>
+<th>Place</th>
+<th>For whom</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The same lakehouse</td>
+<td>The simplest: nothing else to look after</td>
+</tr>
+<tr>
+<td>A warehouse</td>
+<td>For people who work with SQL</td>
+</tr>
+<tr>
+<td>A SQL database</td>
+<td>For when an application will read it or write in it too</td>
+</tr>
+</tbody>
+</table>
+<p>It can be a new one, or one that you already have in that workspace. In one that you already have, it only adds its own table, and if there is already one with that name, it stops.</p></div></div></section><section id="step-9" class="band"><div class="row"><h2><b>9</b><span>Change it, or delete it</span></h2><div class="text"><p>Your project is a folder with <code>plan.json</code>, which is what you agreed, and <code>fabric/</code>, the files of each piece. Ask Claude for another total or another way to see it, and it builds that step again.</p>
+<p>To delete the project, ask Claude. It shows you the list first, and it only deletes what it created: never a source, and never a table that was already there.</p></div></div></section><section id="part-10" class="band"><div class="row"><h2><span>When something fails</span></h2><div class="text"><table class="stack">
+<thead>
+<tr>
+<th>You see</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>You are not signed in to Fabric</td>
+<td>Run <code>fab auth login</code></td>
+</tr>
+<tr>
+<td>The workspace has no capacity</td>
+<td>Start the free trial, or assign a capacity in the settings of the workspace</td>
+</tr>
+<tr>
+<td>There is no table with that name</td>
+<td>It tells you where there is one with that name, or which ones there are</td>
+</tr>
+<tr>
+<td>A connection with a sign-in fails</td>
+<td>Sign in again in Fabric: <strong>Manage connections and gateways</strong>, the connection, <strong>Edit credentials</strong></td>
+</tr>
+<tr>
+<td>A query of a connection stops after a few minutes</td>
+<td>Each query has about four minutes. Choose fewer tables, or a smaller one</td>
+</tr>
+</tbody>
+</table></div></div></section><section id="part-11" class="band"><div class="row"><h2><span>What has been tested</span></h2><div class="text"><p>From beginning to end, in a real workspace: the example in a lakehouse, a warehouse and a SQL database, new and existing ones; the public source through a connection to a new warehouse; a SQL database with a Microsoft account; a CSV on the web through a connection; and a table that was already in Fabric. In each one, the totals were the same in every layer and in the model.</p>
+<p>Not tested yet: a user and a password against a real database, gateways, SharePoint, Oracle and Snowflake. If one of them fails, <a href="https://github.com/LargoLujan/fabric-starter/issues">open an issue</a>.</p>
+<p>It works best with Sonnet or Opus. With Haiku, start it with <code>/fabric-starter:new-project</code>.</p></div></div></section></main>
+<footer class="band"><p>Made by <a href="https://manuellujanvilchez.onrender.com/">Manuel Luján Vílchez</a>. MIT license, except the pixel art and the pixel font. Not affiliated with Microsoft or Anthropic.</p></footer>
+<script src="art/scene-data.js"></script>
+<script src="art/scene.js"></script>
+<script src="guide.js"></script>
+</body>
+</html>
