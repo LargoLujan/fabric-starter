@@ -1,0 +1,858 @@
+"""Build a small data project in Microsoft Fabric from a plan, one layer at a time.
+
+  build.py check [--workspace "My workspace"]          what is missing on this computer, and what could be the destination (changes nothing)
+  build.py look "sales.csv" "products.xlsx"            what the data looks like (changes nothing)
+  build.py connections --search "sales" "sql"          the connections you can use that have these words (changes nothing)
+  build.py connection-types --search "sql"             what each type of connection asks for (changes nothing)
+  build.py connect FOLDER --name "Shop" --type Web --fields "url=https://..." [--sign-in Anonymous|Basic|OAuth2|...]
+                                                       create a connection, or say how the person creates it in Fabric
+  build.py look --connection "Shop" --workspace "My workspace" ["dbo.sales" ...]
+                                                       what there is behind a connection (a temporary notebook looks at it)
+  build.py draft FOLDER --project "Coffee" --workspace "My workspace" --from "sales.csv" "products.csv"
+                 [--connection "Shop"] [--to lakehouse|warehouse|sqldatabase|Name.Lakehouse|Name.Warehouse|Name.SQLDatabase]
+                 [--load notebook|copy] [--lang en|es] [--total "Sales=units * price" "Orders=count"]
+                 [--by date product] [--time day|month]   write a proposal in FOLDER/plan.json (local only)
+  build.py plan FOLDER                                  check plan.json and show it (changes nothing)
+  build.py bronze|silver|gold|model|report|pipeline FOLDER      the steps, in this order
+  build.py status FOLDER                                what exists and where (changes nothing)
+
+--from accepts CSV and Excel files, web addresses of a CSV, tables in Fabric written as
+"workspace/lakehouse/schema/table", or the word example. With --connection, the names that look gives,
+or a file that ends in .pq with a Power Query query. To delete everything there is remove.py.
+Needs the Fabric CLI (fab), already signed in.
+"""
+import argparse
+import hashlib
+import json
+import locale
+import math
+import os
+import pathlib
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+
+import connections
+import definitions
+import sources
+from fabric import api, count_rows, fab, run, run_once, show, stop
+from sources import SourceError, safe_name
+
+EXAMPLE = pathlib.Path(__file__).resolve().parents[1] / "example"
+EXAMPLES = {
+    "en": {"files": ["sales.csv", "products.csv"], "by": ["date", "product", "category"], "measures": [{"name": "Revenue", "sum": "units * price"}, {"name": "Units sold", "sum": "units"}]},
+    "es": {"files": ["ventas.csv", "productos.csv"], "by": ["fecha", "producto", "categoria"], "measures": [{"name": "Ventas", "sum": "unidades * precio"}, {"name": "Unidades vendidas", "sum": "unidades"}]},
+}
+STEPS = ["bronze", "silver", "gold", "model", "report", "pipeline"]
+KINDS = {"lakehouse": "Lakehouse", "destination": None, "bronze_notebook": "Notebook", "silver_notebook": "Notebook", "gold_notebook": "Notebook", "pipeline": "DataPipeline", "model": "SemanticModel", "report": "Report"}
+LINKS = {"Lakehouse": "lakehouses/{}", "Warehouse": "warehouses/{}", "SQLDatabase": "sqldatabases/{}", "Notebook": "synapsenotebooks/{}", "DataPipeline": "pipelines/{}", "SemanticModel": "datasets/{}/details", "Report": "reports/{}"}
+DESTINATIONS = {"lakehouse": "Lakehouse", "warehouse": "Warehouse", "sqldatabase": "SQLDatabase"}
+DELTA_TYPES = {"byte": "integer", "short": "integer", "integer": "integer", "long": "integer", "float": "decimal", "double": "decimal", "date": "date", "timestamp": "datetime", "timestamp_ntz": "datetime"}
+
+
+# ---------------------------------------------------------------- the plan
+
+GUID = r"[0-9a-fA-F]{8}-(?:[0-9a-fA-F]{4}-){3}[0-9a-fA-F]{12}"
+
+
+def from_fabric(path, what):
+    """One thing that the Fabric API knows, or a clear stop if it is not there."""
+    code, text = run("api", "-A", "fabric", path)
+    try:
+        answer = json.loads(text)
+    except ValueError:
+        answer = {}
+    if code or answer.get("status_code", 500) >= 400:
+        stop(f"there is no {what}, or you cannot open it.")
+    return answer["text"]
+
+
+def workspace_name(text):
+    """The name of a workspace, also from its id or from the address of one of its pages: what people copy from the browser."""
+    text = (text or "").strip()
+    found = re.search(rf"/groups/({GUID})", text) or re.fullmatch(f"({GUID})", text)
+    return from_fabric(f"workspaces/{found.group(1)}", f"workspace with the id {found.group(1)}")["displayName"] if found else text
+
+
+def inside(path):
+    """What there is in a folder of Fabric, one name for each line. Nothing if it cannot be read."""
+    code, text = run("ls", path)
+    return [line.strip() for line in text.split("\n") if line.strip()] if not code else []
+
+
+def fabric_table(address):
+    parts = [part.strip() for part in address.split("/")]
+    if len(parts) not in (3, 4) or not all(parts):
+        raise SourceError(f"'{address}' is not a file. For a table in Fabric write: workspace/lakehouse/schema/table, or workspace/lakehouse/table if it has no schemas. Names or ids, both work")
+    workspace = workspace_name(parts[0])
+    code, workspace_id = run("get", f"{workspace}.Workspace", "-q", "id")
+    if code:
+        stop(f"there is no workspace called '{workspace}', or you cannot open it. Write its name as Fabric shows it, or its id: the code after /groups/ in the address of any of its pages.")
+    lakehouse = parts[1]
+    if re.fullmatch(GUID, lakehouse):
+        item = from_fabric(f"workspaces/{workspace_id}/items/{lakehouse}", f"item with the id {lakehouse} in {workspace}")
+        if item["type"] != "Lakehouse":
+            stop(f"{item['displayName']} is a {item['type']}, not a lakehouse. Here the data can come from a table of a lakehouse.")
+        lakehouse = item["displayName"]
+    code, lakehouse_id = run("get", f"{workspace}.Workspace/{lakehouse}.Lakehouse", "-q", "id")
+    if code:
+        there = [item.rsplit(".", 1)[0] for item in inside(f"{workspace}.Workspace") if item.endswith(".Lakehouse")]
+        stop(f"there is no lakehouse called '{lakehouse}' in {workspace}. The lakehouses there: {', '.join(there[:40]) or 'none'}")
+    table = "/".join(parts[2:])
+    return {"lakehouse": f"{workspace}.Workspace/{lakehouse}.Lakehouse", "workspace_id": workspace_id, "lakehouse_id": lakehouse_id, "table": table,
+            "address": f"{workspace}/{lakehouse}/{table}", "path": f"abfss://{workspace_id}@onelake.dfs.fabric.microsoft.com/{lakehouse_id}/Tables/{table}"}
+
+
+def where_is(source):
+    """The table is not there: where there is one with that name, or else what there is."""
+    name = source["table"].split("/")[-1]
+    found = inside(f"{source['lakehouse']}/Tables")
+    places = [entry for entry in found if entry.lower() == name.lower()]  # a lakehouse without schemas
+    if not places:  # with schemas: the table could be in another one
+        places = [f"{folder}/{table}" for folder in found[:20] for table in inside(f"{source['lakehouse']}/Tables/{folder}") if table.lower() == name.lower()]
+    where = source["address"].rsplit("/", len(source["table"].split("/")))[0]
+    if places:
+        stop(f"there is no table {source['table']} in {where}, but there is one called {name} in: {', '.join(places)}. Write it like that, after the lakehouse.")
+    schema = source["table"].split("/")[0] if "/" in source["table"] else None
+    tables = inside(f"{source['lakehouse']}/Tables/{schema}") if schema in found else []
+    stop(f"there is no table {source['table']} in {where}. In its Tables there is: {', '.join(found[:40]) or 'nothing'}" + (f". In {schema}: {', '.join(tables[:40])}" if tables else ""))
+
+
+def kind_of(origin):
+    if re.match(r"https?://", origin):
+        return "web"
+    return "file" if pathlib.Path(origin).suffix or pathlib.Path(origin).exists() else "fabric"
+
+
+def destination(text):
+    """'warehouse' is a new one. 'Sales.Warehouse' is one that already exists."""
+    name, _, kind = text.rpartition(".")
+    if kind.lower() not in DESTINATIONS:
+        stop("write the destination as lakehouse, warehouse or sqldatabase. For one that already exists, its name and its type: Name.Lakehouse, Name.Warehouse or Name.SQLDatabase.")
+    return {"type": DESTINATIONS[kind.lower()], "existing": name or None}
+
+
+def look(origin):
+    """The same facts for a file, a web address and a table in Fabric."""
+    if kind_of(origin) != "fabric":
+        return sources.look(origin)
+    source = fabric_table(origin)
+    code, answer = run("table", "schema", f"{source['lakehouse']}/Tables/{source['table']}", "--output_format", "json")
+    if code or "{" not in answer:
+        where_is(source) if "NotFound" in answer or "could not be found" in answer else stop(f"fab table failed.\n{answer[-1200:]}")
+    fields = json.loads(answer[answer.index("{"):])["result"]["data"]
+    columns = {}
+    for field in fields:
+        kind = field["type"] if isinstance(field["type"], str) else "complex"
+        kind = "decimal" if kind.startswith("decimal") else DELTA_TYPES.get(kind, "text")
+        columns[safe_name(field["name"])] = {"type": kind, "original": field["name"], "notes": []}
+    return {"origin": source["address"], "rows": count_rows(source["lakehouse"], source["table"]), "repeated": None, "key": [], "columns": columns}
+
+
+def look_behind(workspace, name, addresses):
+    """The same facts for tables behind a connection. Where there is still something to choose, the list of what there is."""
+    connection = connections.find(name)
+    print("Connection:", connections.describe(connection))
+    found = connections.look(workspace, connection, addresses or [""])
+    for address, answer in found.items():
+        if "inside" in answer:
+            print(f"\n{address or connection['displayName']}: {answer['how_many']} to choose from. Look again with the ones you want" + (f", with '{address}/' before" if address else ""))
+            print("\n".join(f"  {label}" for label in answer["inside"][:300]))
+        else:
+            print_look({"origin": address or answer["name"], **answer["facts"]})
+    return connection, found
+
+
+def print_look(facts):
+    repeated = "" if facts["repeated"] is None else f", {facts['repeated']} repeated" + (f", {facts['blank']} blank" if facts["blank"] else "")
+    print(f"\n{facts['origin']}: {facts['rows']} rows{repeated}. Key: {', '.join(facts['key']) or 'ASK: which column identifies each row?'}")
+    for name, column in facts["columns"].items():
+        notes = [f"{column[field]} {field.replace('_', ' ')}" for field in ("different", "empty", "not_readable") if column.get(field)] + column["notes"]
+        print(f"  {name} ({column['original']}): {column['type']}{', ' if notes else ''}{', '.join(notes)}")
+    if facts.get("sample"):
+        print(f"  The counts of each column are from the first {facts['sample']} rows")
+    for note in facts.get("notes", []):
+        print("  " + note)
+    if facts.get("left_out"):
+        print(f"  Left out, because they keep other tables or files inside: {', '.join(facts['left_out'])}")
+
+
+def is_new(plan):
+    """Whether the gold table goes to a warehouse or a database that this project creates."""
+    return plan["destination"]["type"] != "Lakehouse" and not plan["destination"]["existing"]
+
+
+def draft(args):
+    """A whole plan with a proposal for everything, so that the person corrects instead of starting from nothing."""
+    folder = pathlib.Path(args.folder)
+    if (folder / "state.json").exists():
+        stop(f"{folder} already has a project. Use another folder, or see it with status.")
+    example = EXAMPLES[args.lang] if args.origin == ["example"] else None
+    origins = [str(EXAMPLE / args.lang / file) for file in example["files"]] if example else args.origin
+    behind = {}
+    if args.connection:
+        connection, behind = look_behind(args.workspace, args.connection, origins)
+        if pending := [address for address, answer in behind.items() if "inside" in answer]:
+            stop(f"choose a table inside {', '.join(pending)}.")
+    kinds = {"connection" if behind else kind_of(origin) for origin in origins}
+    if len(kinds) > 1:
+        stop("all the data has to come from the same kind of place: files, web addresses or tables in Fabric.")
+    source = kinds.pop()
+    tables, facts = {}, {}
+    for origin in origins:
+        path, _, sheet = origin.partition("#")
+        found = behind[origin]["facts"] if behind else look(origin)
+        name = safe_name(behind[origin]["name"] if behind else sheet or path.split("?")[0].replace("\\", "/").rstrip("/").split("/")[-1].rsplit(".", 1)[0])
+        if name in tables:
+            stop(f"two of the origins are called '{name}'. Rename one.")
+        facts[name] = found
+        tables[name] = {"from": str(pathlib.Path(origin).resolve()) if source == "file" else found["origin"] if source == "fabric" else origin, "key": found["key"], "required": [],
+                        "columns": {column: {field: details[field] for field in ("original", "type", "decimal", "format") if field in details} for column, details in found["columns"].items()}}
+        if behind:
+            tables[name]["query"] = behind[origin]["query"]
+        else:
+            print_look(found)
+    main = max(tables, key=lambda name: facts[name]["rows"] or 0)
+    columns, joins = tables[main]["columns"], []
+    for name, table in tables.items():
+        if name != main and len(table["key"]) == 1:
+            same = table["key"][0]
+            if columns.get(same, {}).get("type") == table["columns"][same]["type"]:
+                joins.append({"table": name, "main_column": same, "lookup_column": same})
+    prefix = safe_name(args.project)
+    plan = {
+        "project": args.project, "language": args.lang, "workspace": args.workspace, "source": source, "load": args.load, "destination": destination(args.to),
+        "names": {"lakehouse": f"{prefix}_data", "bronze_notebook": f"{prefix}_1_bronze", "silver_notebook": f"{prefix}_2_silver", "gold_notebook": f"{prefix}_3_gold", "model": f"{prefix}_model", "report": f"{prefix}_report", "pipeline": f"{prefix}_pipeline"},
+        "layers": {"bronze": "bronze", "silver": "silver", "gold": "gold"}, "tables": tables,
+        "gold": {"table": f"{main}_{definitions.TEXTS[args.lang]['summary']}", "main": main, "joins": joins, "by": [], "time": "day", "measures": []},
+    }
+    if behind:
+        plan["connection"] = {"id": connection["id"], "name": connection["displayName"]}
+    if args.load == "copy":
+        del plan["names"]["bronze_notebook"]
+    if is_new(plan):
+        plan["names"]["destination"] = f"{prefix}_{'warehouse' if plan['destination']['type'] == 'Warehouse' else 'database'}"
+    if example:
+        plan["gold"] |= {"by": example["by"], "measures": example["measures"]}
+    else:
+        linked = {join["main_column"] for join in joins} | set(tables[main]["key"])
+        every = {name: facts[table]["columns"][name] for table in [main, *(join["table"] for join in joins)] for name in tables[table]["columns"]}
+        dates = [name for name, column in every.items() if column["type"] in ("date", "datetime")][:1]
+        groups = [name for name, column in every.items() if column["type"] == "text" and name not in linked and 1 < column.get("different", 2) <= 50 and column.get("empty", 0) <= (facts[main]["rows"] or 0) * 0.2][:2]
+        codes = re.compile(r"(id|cod|code|codigo|number|numero|no)_.*|.*_(id|cod|code|codigo|number|numero|no)|id|code|codigo")
+        numbers = [name for name, column in columns.items() if column["type"] in ("integer", "decimal") and name not in linked and not codes.fullmatch(name)][:2]
+        days = every[dates[0]].get("different", 1000) if dates else 0
+        plan["gold"] |= {"by": dates + groups, "time": "month" if days > 100 else "day", "measures": [{"name": definitions.label(plan, name), "sum": name} for name in numbers] + [{"name": definitions.TEXTS[args.lang]["rows"], "count": True}]}
+    if args.total:
+        totals = [[part.strip() for part in total.split("=", 1)] for total in args.total]
+        if any(len(total) != 2 for total in totals):
+            stop('write each total as "Name=calculation", for example "Sales=units * price" or "Orders=count".')
+        plan["gold"]["measures"] = [{"name": name, "count": True} if sum_ == "count" else {"name": name, "sum": sum_} for name, sum_ in totals]
+    plan["gold"] |= {field: value for field, value in (("by", args.by), ("time", args.time)) if value}
+    for measure in plan["gold"]["measures"]:  # a row without the number to add up is of no use. A gap in any other column is not a reason to lose a row
+        if "sum" in measure:
+            for column in sources.columns_in(measure["sum"], sources.all_columns(plan)):
+                if column in columns and column not in tables[main]["required"] and 0 < facts[main]["columns"][column].get("empty", 0) <= (facts[main]["rows"] or 0) * 0.05:
+                    tables[main]["required"].append(column)
+    definitions.write(folder / "plan.json", plan)
+    print()
+    show(plan_written_in=folder / "plan.json")
+    print_plan(plan)
+    for name, found in facts.items():
+        for note in found.get("notes", []):
+            print(f"{note[:3]} before anything else: in {name}, {note[5:]}")
+        if not found["key"] and not any("is it the key" in note for column in found["columns"].values() for note in column["notes"]):
+            print(f"ASK before anything else: in {name}, which column cannot repeat? Put it in its key in plan.json, or leave it empty if only identical rows are repeated")
+        for column, details in found["columns"].items():
+            for note in details["notes"]:
+                if note.startswith("ASK"):
+                    print(f"ASK before anything else: in {name}, column {column}: {note[5:]}")
+
+
+def validate(plan):
+    """Everything that can be wrong in a plan, said before anything is created."""
+    problems, names, gold = [], plan["names"], plan["gold"]
+    simple = re.compile(r"[A-Za-z][A-Za-z0-9_]{0,99}")
+
+    def need(condition, problem):
+        if not condition:
+            problems.append(problem)
+        return condition
+
+    need(plan["source"] in ("file", "web", "fabric", "connection"), "source has to be file, web, fabric or connection.")
+    need(plan["load"] in ("notebook", "copy"), "load has to be notebook or copy.")
+    need(plan["language"] in definitions.TEXTS, "language has to be en or es.")
+    need(plan["load"] == "notebook" or plan["source"] in ("file", "fabric"), "From a web address or a connection, this guide only uses a notebook: load has to be notebook.")
+    need(plan["destination"]["type"] in DESTINATIONS.values(), f"destination.type has to be one of: {', '.join(DESTINATIONS.values())}.")
+    expected = set(KINDS) - ({"bronze_notebook"} if plan["load"] == "copy" else set()) - (set() if is_new(plan) else {"destination"})
+    need(set(names) == expected, f"names has to have exactly: {', '.join(sorted(expected))}.")
+    for kind, name in names.items():
+        need(simple.fullmatch(name) if kind in ("lakehouse", "destination") else re.fullmatch(r"\w[\w -]{0,99}", name), f"'{name}' is not a valid name for the {kind}. Use letters, numbers and _.")
+    notebooks = [name.lower() for kind, name in names.items() if kind.endswith("_notebook")]
+    need(len(set(notebooks)) == len(notebooks), "The notebooks need different names.")
+    layers = list(plan["layers"].values())
+    need(len({layer.lower() for layer in layers}) == 3, "The three layers need different names.")
+    for name in [*layers, *plan["tables"], gold["table"]]:
+        need(simple.fullmatch(name), f"'{name}' is not a valid name for a layer or a table. Use letters without accents, numbers and _.")
+    for name, table in plan["tables"].items():
+        for column in [*table["key"], *table["required"]]:
+            need(column in table["columns"], f"The table '{name}' has no column '{column}'.")
+        for column, details in table["columns"].items():
+            need(details["type"] in definitions.TYPES, f"The type of '{column}' has to be one of: {', '.join(definitions.TYPES)}.")
+            need(plan["source"] in ("fabric", "connection") and "format" not in details or details["type"] not in ("date", "datetime") or details.get("format") in sources.DATE_FORMATS, f"The format of '{column}' has to be one of: {'  '.join(sources.DATE_FORMATS)}")
+            need(details.get("decimal", ".") in (".", ","), f"The decimal mark of '{column}' has to be a point or a comma.")
+    if not need(gold["main"] in plan["tables"], f"gold.main has to be one of the tables: {', '.join(plan['tables'])}."):
+        return problems
+    if not need(all(join["table"] in plan["tables"] and join["table"] != gold["main"] for join in gold["joins"]), "Each join has to name another table of the plan."):
+        return problems
+    main = plan["tables"][gold["main"]]["columns"]
+    for join in gold["joins"]:
+        other = plan["tables"][join["table"]]
+        need(main.get(join["main_column"], {}).get("type") == other["columns"].get(join["lookup_column"], {}).get("type", "?"), f"'{gold['main']}.{join['main_column']}' and '{join['table']}.{join['lookup_column']}' have to exist and have the same type.")
+        need(other["key"] == [join["lookup_column"]], f"The key of '{join['table']}' has to be '{join['lookup_column']}'. If not, the join would repeat rows and the totals would be wrong.")
+    columns = sources.all_columns(plan)
+    need(gold["by"], "gold.by needs at least one column to group by.")
+    need(gold.get("time", "day") in ("day", "month"), "gold.time has to be day or month. It is how the report draws the dates.")
+    need(gold["measures"], "gold.measures needs at least one total.")
+    for name in gold["by"]:
+        need(name in columns, f"gold.by has '{name}', which is not in '{gold['main']}' or in the tables joined to it.")
+    for measure in gold["measures"]:
+        need(re.fullmatch(r"[^\r\n\t\[\]]{1,100}", measure.get("name", "")), "The name of a total can have up to 100 characters, without [ or ].")
+        if need(measure.get("name") and ("sum" in measure) != ("count" in measure), "Each measure needs a name, and either sum or count.") and "sum" in measure:
+            try:
+                sources.parse(measure["sum"], columns)
+            except SourceError as error:
+                problems.append(str(error))
+    dated = any(columns.get(name, {}).get("type") in ("date", "datetime") for name in gold["by"])
+    final = [*gold["by"], *([definitions.TEXTS[plan["language"]]["month"]] if dated and plan["language"] in definitions.TEXTS else []), *(safe_name(measure.get("name", "")) for measure in gold["measures"])]
+    need(len(set(final)) == len(final), "Two columns or totals of the gold table have the same name.")
+    return problems
+
+
+PLAN = {
+    "en": ["PLAN: {project}, in the workspace {workspace}", "| Step | What it does | What is created, and its name |",
+           "Brings the data as it is, with a notebook", "Brings the data as it is, with a copy inside a pipeline", "Cleans it: repeated rows, empty rows and the type of each column", "Joins and adds up", "Gives names to the totals, for Power BI", "One page with the totals and their charts", "Runs everything again with one button",
+           "lakehouse", "notebook", "pipeline", "tables", "table", "semantic model", "report",
+           "**{0}** comes from {1}. Two rows are the same one if they have the same {2}. Rows without {3} are removed.", "value in every column", "any value",
+           "**{0}** is each {1} joined to its row in {2}.", "**{0}** = {1}", "number of rows", "Seen by: {0}. Dates in the report: by {1}.", "day", "month",
+           "{0}, through the connection {1}", {"Lakehouse": "lakehouse", "Warehouse": "warehouse", "SQLDatabase": "SQL database"}, "in the {0} `{1}`, which already exists (nothing else is touched there)"],
+    "es": ["PLAN: {project}, en el área de trabajo {workspace}", "| Paso | Qué hace | Qué se crea, y cómo se llama |",
+           "Trae los datos tal como están, con un cuaderno", "Trae los datos tal como están, con una copia dentro de un pipeline", "Los limpia: filas repetidas, filas vacías y el tipo de cada columna", "Une y suma", "Pone nombre a los totales, para Power BI", "Una página con los totales y sus gráficos", "Lo repite todo con un botón",
+           "lakehouse", "cuaderno", "pipeline", "tablas", "tabla", "modelo semántico", "informe",
+           "**{0}** viene de {1}. Dos filas son la misma si tienen igual {2}. Se quitan las filas sin {3}.", "todas las columnas", "ningún dato",
+           "**{0}**: a cada {1} se le une su fila de {2}.", "**{0}** = {1}", "número de filas", "Se ve por: {0}. Fechas del informe: por {1}.", "día", "mes",
+           "{0}, por la conexión {1}", {"Lakehouse": "lakehouse", "Warehouse": "almacén (warehouse)", "SQLDatabase": "base de datos SQL"}, "en el {0} `{1}`, que ya existe (no se toca nada más de allí)"],
+}
+
+
+def print_plan(plan):
+    """The plan as the person will read it, in their language and with every name."""
+    names, layers, gold, copied = plan["names"], plan["layers"], plan["gold"], plan["load"] == "copy"
+    title, head, notebook_load, copy_load, cleaning, adding, naming, drawing, repeating, lakehouse, notebook, pipe, tables, table, semantic, page, origin, every, anything, joined, total, count, seen, day, month, through, places, inside = PLAN[plan["language"] if plan["language"] in PLAN else "en"]
+
+    def all_tables(layer):
+        return f"{tables} " + ", ".join(f"`{layers[layer]}.{name}`" for name in plan["tables"])
+
+    print(f"\n{title.format(**plan)}\n\n{head}\n|---|---|---|")
+    print(f"| 1. Bronze | {copy_load if copied else notebook_load} | {lakehouse} `{names['lakehouse']}`, {pipe if copied else notebook} `{names.get('pipeline' if copied else 'bronze_notebook')}`, {all_tables('bronze')} |")
+    print(f"| 2. Silver | {cleaning} | {notebook} `{names['silver_notebook']}`, {all_tables('silver')} |")
+    place, existing = places.get(plan["destination"]["type"]), plan["destination"]["existing"]
+    print(f"| 3. Gold | {adding}: {', '.join(measure['name'] for measure in gold['measures'])} | {notebook} `{names['gold_notebook']}`, " + (f"{place} `{names.get('destination')}`, " if is_new(plan) else "")
+          + f"{table} `{layers['gold']}.{gold['table']}`" + (f" {inside.format(place, existing)}" if existing else "") + " |")
+    print(f"| 4. {semantic.capitalize()} | {naming} | {semantic} `{names['model']}` |")
+    print(f"| 5. {page.capitalize()} | {drawing} | {page} `{names['report']}` |")
+    print(f"| 6. Pipeline | {repeating} | {pipe} `{names['pipeline']}` |\n")
+    for name, spec in plan["tables"].items():
+        where = re.split(r"[\\/]", spec["from"])[-1] if plan["source"] == "file" else spec["from"]
+        print("- " + origin.format(name, through.format(where, plan["connection"]["name"]) if plan["source"] == "connection" else where, " + ".join(spec["key"]) or every, ", ".join(spec["required"]) or anything))
+    for join in gold["joins"]:
+        print("- " + joined.format(join["main_column"], gold["main"], join["table"]))
+    for measure in gold["measures"]:
+        print("- " + total.format(measure["name"], measure.get("sum", count)))
+    by = ", ".join(gold["by"])
+    dated = any(column["type"] in ("date", "datetime") for name, column in sources.all_columns(plan).items() if name in gold["by"])
+    print("- " + (seen.format(by, month if gold.get("time") == "month" else day) if dated else seen.split(".")[0].format(by) + "."))
+    if alone := [name for name in plan["tables"] if name != gold["main"] and name not in {join["table"] for join in gold["joins"]}]:
+        print(f"ASK: how is {', '.join(alone)} joined to {gold['main']}? Until then it is loaded but not used")
+    problems = validate(plan)
+    print("\n" + ("\n".join(f"FIX: {problem}" for problem in problems) or "The plan is ready. Nothing has been created yet.\nNext: copy to the person the table and the lines above word for word, with every name, and ask if it is right or if they want other names."))
+    return not problems
+
+
+# ---------------------------------------------------------------- the project folder
+
+class Project:
+    """A folder with plan.json (what was agreed), state.json (what exists in Fabric) and fabric/ (the files of each item)."""
+
+    def __init__(self, folder):
+        self.folder = pathlib.Path(folder)
+        if not (self.folder / "plan.json").exists():
+            stop(f"{self.folder} has no plan.json. Run draft first.")
+        try:
+            self.plan = json.loads((self.folder / "plan.json").read_text(encoding="utf-8"))
+        except json.JSONDecodeError as error:
+            stop(f"plan.json is not well written: {error}")
+        state = self.folder / "state.json"
+        self.state = json.loads(state.read_text(encoding="utf-8")) if state.exists() else {"items": {}, "done": [], "written": {}}
+
+    def save(self):
+        definitions.write(self.folder / "state.json", self.state)
+
+    def type(self, kind):
+        return KINDS[kind] or self.plan["destination"]["type"]
+
+    def path(self, kind):
+        return f"{self.state['workspace']}.Workspace/{self.state['names'][kind]}.{self.type(kind)}"
+
+    def link(self, kind):
+        item = self.state["items"].get(kind) or self.state["destination"]["id"]
+        return f"https://app.fabric.microsoft.com/groups/{self.state['workspace_id']}/" + LINKS[self.type(kind)].format(item)
+
+    def exists(self, kind):
+        answer = fab("exists", self.path(kind)).lower()
+        if not answer.startswith(("true", "false")):  # any other answer is not a no: without a clear one, nothing is touched or forgotten
+            stop(f"Fabric did not say if {self.path(kind)} exists. Nothing was changed. Try again.\n{answer[-600:]}")
+        return answer.startswith("true")
+
+    def ours(self, kind):
+        """True if the item exists and this project created it, False if it does not exist. If it is of somebody else, stop."""
+        if not self.exists(kind):
+            self.state["items"].pop(kind, None)
+            return False
+        if fab("get", self.path(kind), "-q", "id") != self.state["items"].get(kind):
+            stop(f"{self.path(kind)} already exists and this project did not create it. Nothing was changed. Choose another name in plan.json.")
+        return True
+
+    def recover(self):
+        """If the last run was cut while it was creating an item, that item is ours too."""
+        kind = self.state.get("creating")
+        if kind and self.exists(kind):
+            self.state["items"][kind] = fab("get", self.path(kind), "-q", "id")
+        self.state.pop("creating", None)
+        self.save()
+
+    def begin(self):
+        """The first time, keep the names that were agreed. Later, say it if they have changed."""
+        agreed = {"workspace": self.plan["workspace"], "names": self.plan["names"], "layers": self.plan["layers"], "goes_to": self.plan["destination"]}
+        if "workspace_id" in self.state:
+            if any(self.state[field] != value for field, value in agreed.items()):
+                stop("the names or the destination in plan.json are not the ones of the items that already exist. Put them back, or remove the project and build it again.")
+            return self.recover()
+        if not check(self.plan["workspace"]):
+            sys.exit(1)
+        self.state |= agreed | {"workspace_id": fab("get", f"{self.plan['workspace']}.Workspace", "-q", "id")}
+        self.save()
+
+    def create(self, kind, *args):
+        """Run the fab command that creates or updates an item, without ever touching one that is not ours."""
+        target = self.path(kind)
+        if not self.ours(kind):
+            self.state["creating"] = kind
+            self.save()
+        for attempt in range(20):
+            code, text = run(*args)
+            if not code:
+                break
+            if "ItemDisplayNameNotAvailableYet" not in text:
+                self.recover()
+                stop(f"could not create {target}.\n{text[-1200:]}")
+            if not attempt:
+                print("This name was deleted a moment ago and Fabric has not freed it yet. Waiting...", flush=True)
+            time.sleep(20)
+        else:
+            self.recover()
+            stop(f"Fabric has not freed the name {target} yet. Try again in a few minutes.")
+        self.state["items"][kind] = fab("get", target, "-q", "id")
+        self.state.pop("creating", None)
+        self.save()
+
+    def publish(self, kind, writer):
+        """Write the files of an item and upload them. Files that the person has changed by hand are respected."""
+        target = self.folder / "fabric" / f"{self.state['names'][kind]}.{self.type(kind)}"
+
+        def mark():
+            return hashlib.sha256(b"".join(file.read_bytes() for file in sorted(target.rglob("*")) if file.is_file())).hexdigest()
+
+        if target.exists() and mark() != self.state["written"].get(kind):
+            print(f"Using your changes in {target}")
+        else:
+            shutil.rmtree(target, ignore_errors=True)
+            definitions.platform(target, KINDS[kind], self.state["names"][kind])
+            writer(target)
+            self.state["written"][kind] = mark()
+        if kind == "report":
+            check_layout(target)
+        self.create(kind, "import", self.path(kind), "-i", str(target), *(["--format", ".py"] if KINDS[kind] == "Notebook" else []), "-f")
+
+    def notebook(self, layer, content):
+        """Upload a notebook, run it and return what it counted."""
+        kind = f"{layer}_notebook"
+        self.publish(kind, lambda target: definitions.write(target / "notebook-content.py", content))
+        print("Running the notebook. It takes between one and three minutes...", flush=True)
+        self.run_job(kind)
+        with tempfile.TemporaryDirectory() as temporary:
+            fab("cp", f"{self.path('lakehouse')}/Files/checks/{layer}.json", temporary, "-f")
+            return json.loads(next(pathlib.Path(temporary).rglob("*.json")).read_text(encoding="utf-8"))
+
+    def run_job(self, kind):
+        code, text = run("job", "run", self.path(kind), "--timeout", "1800")
+        if code or "Failed" in text:
+            stop(f"{self.state['names'][kind]} did not finish well.\n{self.reason(kind) or text[-800:]}\nIt is here: {self.link(kind)}")
+
+    def reason(self, kind):
+        """What went wrong, as the notebooks left it written. The pipeline can fail in any of them."""
+        found = []
+        with tempfile.TemporaryDirectory() as temporary:
+            for layer in ("bronze", "silver", "gold") if kind == "pipeline" else (kind.split("_")[0],):
+                if not run("cp", f"{self.path('lakehouse')}/Files/checks/error_{layer}.txt", temporary, "-f")[0]:
+                    text = pathlib.Path(temporary, f"error_{layer}.txt").read_text(encoding="utf-8").strip()
+                    found += [f"Reason in {layer}: {text}"] if text else []
+        return "\n".join(found)
+
+
+def system_language():
+    """The language of this computer, as 'es' or 'fr', to propose it first. Empty if there is no way to know."""
+    try:
+        if sys.platform == "win32":
+            import ctypes
+            name = locale.windows_locale.get(ctypes.windll.kernel32.GetUserDefaultUILanguage())
+        elif sys.platform == "darwin":
+            name = subprocess.run(["defaults", "read", "-g", "AppleLocale"], capture_output=True, text=True).stdout
+        else:
+            name = next((os.environ[variable] for variable in ("LC_ALL", "LC_MESSAGES", "LANG") if os.environ.get(variable)), "")
+    except OSError:
+        name = ""
+    found = re.match(r"[a-z]{2,3}(?=[_.-]|$)", (name or "").strip())
+    return found.group() if found else ""
+
+
+def check(workspace):
+    problems = []
+    print(f"Language of this computer: {system_language() or 'unknown'}")
+    print(f"Python: {sys.version.split()[0]}")
+    if not shutil.which("fab"):
+        problems.append("The Fabric CLI is missing. Run: pip install ms-fabric-cli")
+    elif "Logged In: True" not in run("auth", "status")[1]:
+        problems.append("You are not signed in to Fabric. Run in a terminal: fab auth login")
+    else:
+        print("Fabric CLI: installed and signed in")
+        if workspace:
+            code, text = run("get", f"{workspace}.Workspace", "-q", ".")
+            if code:
+                problems.append(f"The workspace '{workspace}' does not exist or you cannot open it. Create it in https://app.fabric.microsoft.com")
+            elif not json.loads(text).get("capacityId"):
+                problems.append(f"The workspace '{workspace}' has no Fabric capacity. Start the free trial, or assign a capacity in the workspace settings")
+            else:
+                print(f"Workspace: {workspace}, with capacity")
+                items = [item for item in fab("ls", f"{workspace}.Workspace").split("\n") if item.strip().endswith(tuple(f".{kind}" for kind in DESTINATIONS.values())) and "Staging" not in item]
+                print("Already in this workspace, and could be the destination:", ", ".join(map(str.strip, items[:30])) or "no lakehouse, warehouse or SQL database (other kinds of items are not listed here)")
+    print("\n".join(f"MISSING: {problem}" for problem in problems) or "Ready")
+    return not problems
+
+
+# ---------------------------------------------------------------- the steps
+
+def bronze(project):
+    plan, state = project.plan, project.state
+    if not project.ours("lakehouse"):
+        project.create("lakehouse", "mkdir", project.path("lakehouse"), "-P", "enableSchemas=true")
+    files = f"{project.path('lakehouse')}/Files"
+    for folder in ("landing", "checks"):
+        if not fab("exists", f"{files}/{folder}").lower().startswith("true"):
+            fab("mkdir", f"{files}/{folder}")
+    state["sources"], rows = {}, {}
+    for name, spec in plan["tables"].items():
+        if plan["source"] == "connection":
+            continue
+        if plan["source"] == "fabric":
+            state["sources"][name] = source = fabric_table(spec["from"])
+            rows[name] = count_rows(source["lakehouse"], source["table"])
+            continue
+        table = sources.read(spec["from"])
+        if table["names"] != list(spec["columns"]):
+            stop(f"the columns of {spec['from']} are not the ones in the plan. Run draft again.")
+        rows[name] = len(table["rows"])
+        state["sources"][name] = {"file": f"{name}.csv", "delimiter": table["delimiter"], "encoding": table["encoding"]}
+        if plan["source"] == "file":
+            with tempfile.TemporaryDirectory() as temporary:
+                file = pathlib.Path(temporary, f"{name}.csv")
+                file.write_bytes(table["content"])
+                fab("cp", str(file), f"{files}/landing/{name}.csv", "-f")
+    project.save()
+    if plan["load"] == "notebook":
+        facts = project.notebook("bronze", definitions.bronze_notebook(plan, state["sources"]))
+        rows |= {name: table["in_the_source"] for name, table in facts.items() if "in_the_source" in table}
+        for name, table in facts.items():
+            if table.get("with_errors"):
+                print(f"WARNING: {table['with_errors']} rows of {name} have something that Power Query cannot read. It was left empty")
+    else:
+        publish_pipeline(project, with_notebooks=False)
+        print("Running the copy. It takes between one and six minutes...", flush=True)
+        project.run_job("pipeline")
+    for name in plan["tables"]:
+        loaded = count_rows(project.path("lakehouse"), f"{plan['layers']['bronze']}/{name}")
+        if None in (rows[name], loaded):
+            print(f"{name}: loaded. The rows could not be counted from here: look at the next step")
+        else:
+            print(f"{name}: {rows[name]} rows in the source, {loaded} in {plan['layers']['bronze']}. Match: {'yes' if rows[name] == loaded else 'NO, something is wrong'}")
+
+
+def silver(project):
+    for name, facts in project.notebook("silver", definitions.silver_notebook(project.plan)).items():
+        print(f"{name}: {facts['rows_read']} rows read - {facts['repeated_removed']} repeated - {facts['empty_removed']} empty = {facts['rows_saved']} rows saved")
+        if facts["of_them_same_key_but_different"]:
+            print(f"  WARNING: {facts['of_them_same_key_but_different']} of the repeated ones had the same key but other values. Only one was kept. Ask if that is right")
+        if facts["values_not_readable"]:
+            print(f"  WARNING: values that did not fit their type and were left empty: {facts['values_not_readable']}")
+
+
+def place(project):
+    """Where the gold table goes: the lakehouse of the project, a new warehouse or database, or one that already exists."""
+    plan, state = project.plan, project.state
+    kind, existing = plan["destination"]["type"], plan["destination"]["existing"]
+    if existing:
+        target = f"{state['workspace']}.Workspace/{existing}.{kind}"
+        if not fab("exists", target).lower().startswith("true"):
+            stop(f"{target} does not exist, or you cannot open it. The destination has to be in the same workspace.")
+    else:
+        target = project.path("destination" if is_new(plan) else "lakehouse")
+        if is_new(plan) and not project.ours("destination"):
+            print(f"Creating the destination, {state['names']['destination']}. It can take some minutes...", flush=True)
+            project.create("destination", "mkdir", target)
+    found = {"type": kind, "name": existing or state["names"]["destination" if is_new(plan) else "lakehouse"], "ours": not existing, "path": target, "workspace_id": state["workspace_id"], "id": fab("get", target, "-q", "id")}
+    for _ in range(30):  # a new one takes a moment to have its address
+        about = json.loads(fab("get", target, "-q", "properties"))
+        if kind == "Lakehouse":
+            if "defaultSchema" not in about:
+                stop(f"the lakehouse {found['name']} has no schemas, and this guide needs them. Choose another destination, or a new one.")
+            return found
+        server, database = (about.get("connectionString"), found["name"]) if kind == "Warehouse" else (about.get("serverFqdn", "").split(",")[0], about.get("databaseName"))
+        if server and database:
+            # a database that nobody has used for a while needs a minute to wake up: that is what the retries are for
+            return found | {"url": f"jdbc:sqlserver://{server}:1433;database={{{database}}};encrypt=true;loginTimeout=180;connectRetryCount=8;connectRetryInterval=20"}
+        time.sleep(10)
+    stop(f"{target} does not say its address yet. Try again in a few minutes.")
+
+
+def is_there(project, table):
+    """Ask the destination itself if it already has the table, and the schema. Anything but a clear no is a yes."""
+    where, (schema, name) = project.state["destination"], table.split(".")
+    if where["type"] == "Lakehouse":
+        def found(path):
+            answer = run("exists", path)[1]
+            return not answer.lower().startswith("false") and "[NotFound]" not in answer
+        return found(f"{where['path']}/Tables/{schema}/{name}"), found(f"{where['path']}/Tables/{schema}")
+    print(f"Asking {where['name']} if it already has a table called {table}. It takes about one minute...", flush=True)
+    answer = run_once(project.state["workspace"], f"""import json\n\nurl = "{where['url']}"\n{definitions.SQL}\n\n\nnotebookutils.notebook.exit(json.dumps([sql("SELECT OBJECT_ID('{table}')"), sql("SELECT SCHEMA_ID('{schema}')")]))""")
+    return answer[0] is not None, answer[1] is not None
+
+
+def gold(project):
+    plan, state = project.plan, project.state
+    state["destination"], table = place(project), f"{plan['layers']['gold']}.{plan['gold']['table']}"
+    tables = state.setdefault("tables", [])
+    if table not in tables:
+        if plan["destination"]["existing"]:
+            table_there, schema_there = is_there(project, table)
+            if table_there:
+                stop(f"{plan['destination']['existing']} already has {table}, and this project did not create it. Nothing was changed. Choose another name for gold.table in plan.json.")
+            if not schema_there:  # written down before it exists, so that it is not forgotten if the notebook fails
+                state["new_schemas"] = sorted({*state.get("new_schemas", []), plan["layers"]["gold"]})
+        tables.append(table)
+    project.save()
+    facts = project.notebook("gold", definitions.gold_notebook(plan, state["destination"]))
+    show(**{f"rows in {plan['layers']['silver']}": facts["rows_read"], f"rows in {plan['layers']['gold']}, one for each group": facts["rows_saved"]})
+    for name, missing in facts["without_match"].items():
+        print(f"rows without a match in {name}: {missing}")
+    if facts["rows_added_by_the_joins"]:
+        print(f"WARNING: the join repeated {facts['rows_added_by_the_joins']} rows. The totals are wrong")
+    outside = sources.totals(plan)
+    project.state["totals"] = {}
+    for measure in plan["gold"]["measures"]:
+        column, name = definitions.measure_column(plan, measure), measure["name"]
+        values = {plan["layers"]["silver"]: facts["totals_in_silver"][column], plan["layers"]["gold"]: facts["totals_in_gold"][column]}
+        if outside:
+            values["the files, worked out here without Fabric"] = outside[name]
+        project.state["totals"][name] = facts["totals_in_gold"][column]
+        compare(name, values)
+
+
+def equal(one, other):
+    return math.isclose(one or 0, other or 0, rel_tol=1e-9, abs_tol=1e-6)
+
+
+def compare(name, values):
+    numbers = [value or 0 for value in values.values()]
+    same = all(equal(number, numbers[0]) for number in numbers)
+    print(f"{name}: " + ", ".join(f"{round(number, 2)} in {place}" for place, number in zip(values, numbers)) + f". Match: {'yes' if same else 'NO, something is wrong'}")
+
+
+def model(project):
+    plan, state = project.plan, project.state
+    project.publish("model", lambda target: definitions.model(plan, state, target))
+    base = f"groups/{state['workspace_id']}/datasets/{state['items']['model']}"
+    names = [measure["name"] for measure in plan["gold"]["measures"]]
+    query = "EVALUATE ROW(" + ", ".join(f'"m{number}", [{name}]' for number, name in enumerate(names)) + ")"
+    for wait in (0, 30, 30, 60, 60, 120, 120):  # what is written in a warehouse or a database takes a moment to reach the copy that the model reads
+        time.sleep(wait)
+        answer, problem = refresh(base), None
+        if answer["status"] != "Completed":
+            problem = f"the model could not read the table: {answer.get('serviceExceptionJson', answer['status'])}"
+        else:
+            row = api("powerbi", f"{base}/executeQueries", {"queries": [{"query": query}]})["results"][0]["tables"][0]["rows"][0]
+            found = {name: row[f"[m{number}]"] for number, name in enumerate(names)}
+        if state["destination"]["type"] == "Lakehouse" or not problem and all(equal(found[name], state["totals"][name]) for name in names):
+            break
+        print(f"The copy of {state['destination']['name']} that the model reads is not ready yet. Waiting...", flush=True)
+    if problem:
+        stop(problem)
+    for name in names:
+        compare(name, {"the model": found[name], plan["layers"]["gold"]: state["totals"][name]})
+
+
+def refresh(base):
+    """Without a first refresh the model answers 'Cannot find table'. It also makes it look again at the table."""
+    api("powerbi", f"{base}/refreshes", {"type": "Full"})
+    for _ in range(60):
+        time.sleep(4)
+        last = api("powerbi", f"{base}/refreshes?$top=1")["value"][0]
+        if last["status"] != "Unknown":  # Unknown means it is still running
+            break
+    return last
+
+
+def report(project):
+    project.publish("report", lambda target: definitions.report(project.plan, project.state, target))
+    show(created=f"a report with {', '.join(measure['name'] for measure in project.plan['gold']['measures'][:4])}")
+
+
+def check_layout(target):
+    """Fabric accepts a chart outside the page or on top of another one, and nobody sees it. Say it before uploading."""
+    for page_file in (target / "definition" / "pages").glob("*/page.json"):
+        page, placed = json.loads(page_file.read_text(encoding="utf-8")), []
+        for file in sorted(page_file.parent.glob("visuals/*/visual.json")):
+            visual = json.loads(file.read_text(encoding="utf-8"))
+            name, box = visual["name"], visual["position"]
+            if name != file.parent.name:
+                stop(f"the name inside {file} is '{name}' and has to be '{file.parent.name}'.")
+            if box["x"] < 0 or box["y"] < 0 or box["x"] + box["width"] > page["width"] or box["y"] + box["height"] > page["height"]:
+                stop(f"'{name}' does not fit in the page, which is {page['width']} x {page['height']}. Move it, or make the page taller in {page_file}.")
+            for other, area in placed:
+                if box["x"] < area["x"] + area["width"] and area["x"] < box["x"] + box["width"] and box["y"] < area["y"] + area["height"] and area["y"] < box["y"] + box["height"]:
+                    stop(f"'{name}' is on top of '{other}'. Move one of them.")
+            placed.append((name, box))
+
+
+def publish_pipeline(project, with_notebooks):
+    content = definitions.pipeline(project.plan, project.state, with_notebooks)
+    project.publish("pipeline", lambda target: definitions.write(target / "pipeline-content.json", content))
+
+
+def pipeline(project):
+    publish_pipeline(project, with_notebooks=True)
+    print("Running the whole chain from the beginning. It takes between three and eight minutes...", flush=True)
+    project.run_job("pipeline")
+    show(finished="the pipeline ran all its steps. It has no schedule: it runs only when somebody starts it" + (". It reads the files that are already uploaded: for a new file, run bronze first" if project.plan["source"] == "file" else ""))
+
+
+def status(project):
+    state = project.state
+    show(workspace=project.plan["workspace"], steps_done=", ".join(state["done"]) or "none", next_step=next((step for step in STEPS if step not in state["done"]), "none, the project is finished"))
+    for kind in state["items"]:
+        print(f"{state['names'][kind]} ({project.type(kind)}): {project.link(kind)}")
+    if existing := project.plan["destination"]["existing"]:
+        print(f"{existing} ({project.type('destination')}), which is not of this project: " + (", ".join(state.get("tables", [])) or "nothing in it yet"))
+
+
+def step(project, name):
+    needed = [other for other in STEPS[: STEPS.index(name)] if not (name == "pipeline" and other in ("model", "report"))]
+    if missing := [other for other in needed if other not in project.state["done"]]:
+        stop(f"the step '{missing[0]}' goes first.")
+    if problems := validate(project.plan):
+        stop("the plan is not ready.\n" + "\n".join(f"FIX: {problem}" for problem in problems))
+    project.begin()
+    if name != "bronze" and not project.ours("lakehouse"):
+        stop("the lakehouse of this project is not there any more. Remove the project and build it again.")
+    globals()[name](project)
+    state = project.state
+    state["done"] = [other for other in STEPS if other in state["done"] or other == name]
+    project.save()
+    show(open_it=project.link(name if name in KINDS else "destination" if name == "gold" and not (state["destination"]["ours"] and state["destination"]["type"] == "Lakehouse") else "lakehouse"),
+         next_step=next((f"{other}. Show this result to the person first, and wait for their yes" for other in STEPS if other not in state["done"]), "none, the project is finished"))
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    commands = parser.add_subparsers(dest="command", required=True)
+    commands.add_parser("check").add_argument("--workspace")
+    seen = commands.add_parser("look")
+    seen.add_argument("origin", nargs="*")
+    seen.add_argument("--from", dest="chosen", nargs="+", default=[])
+    seen.add_argument("--connection")
+    seen.add_argument("--workspace")
+    for name in ("connections", "connection-types"):
+        commands.add_parser(name).add_argument("--search", nargs="+", default=[])
+    link = commands.add_parser("connect")
+    link.add_argument("folder")
+    link.add_argument("--name", required=True)
+    link.add_argument("--type", required=True)
+    link.add_argument("--fields", nargs="*", default=[])
+    link.add_argument("--sign-in", default="Anonymous")
+    new = commands.add_parser("draft")
+    new.add_argument("folder")
+    new.add_argument("--project", required=True)
+    new.add_argument("--workspace", required=True)
+    new.add_argument("--from", dest="origin", nargs="+", required=True)
+    new.add_argument("--connection")
+    new.add_argument("--to", default="lakehouse")
+    new.add_argument("--load", choices=["notebook", "copy"], default="notebook")
+    new.add_argument("--total", nargs="+")
+    new.add_argument("--by", nargs="+")
+    new.add_argument("--time", choices=["day", "month"])
+    new.add_argument("--lang", choices=list(definitions.TEXTS), default=system_language() if system_language() in definitions.TEXTS else "en")
+    for name in ("plan", *STEPS, "status"):
+        commands.add_parser(name).add_argument("folder")
+    args = parser.parse_args()
+    if args.command == "look":
+        args.origin += args.chosen
+    try:
+        if getattr(args, "workspace", None):  # its name, also when they give its id or the address of a page in it
+            args.workspace = workspace_name(args.workspace)
+        if args.command == "check":
+            sys.exit(not check(args.workspace))
+        if args.command == "connections":
+            return connections.search(args.search)
+        if args.command == "connection-types":
+            return connections.print_types(args.search)
+        if args.command == "connect":
+            if wrong := [field for field in args.fields if "=" not in field]:
+                stop(f'write each field as "name=value": {", ".join(wrong)}')
+            return connections.connect(args.folder, args.name, args.type, dict(field.split("=", 1) for field in args.fields), args.sign_in)
+        if args.command == "look" and args.connection:
+            if not args.workspace:
+                stop("to look behind a connection, say also the workspace: --workspace. It is where the temporary notebook runs.")
+            look_behind(args.workspace, args.connection, args.origin)
+            return
+        if args.command == "look" and not args.origin:
+            stop("say what to look at: a file, a web address, a table in Fabric, or --connection.")
+        if args.command == "look":
+            example = [str(EXAMPLE / lang / file) for lang in ("es", "en") for file in EXAMPLES[lang]["files"]]
+            return [print_look(look(origin)) for origin in (example if args.origin == ["example"] else args.origin)]
+        if args.command == "draft":
+            return draft(args)
+        project = Project(args.folder)
+        if args.command == "plan":
+            sys.exit(not print_plan(project.plan))
+        if args.command == "status":
+            return status(project)
+        step(project, args.command)
+    except SourceError as error:
+        stop(str(error))
+
+
+if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8")
+    main()

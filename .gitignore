@@ -1,0 +1,6 @@
+__pycache__/
+.pytest_cache/
+plan.json
+state.json
+connection.json
+fabric/

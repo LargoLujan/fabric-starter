@@ -1,0 +1,124 @@
+---
+name: new-project
+description: Use it whenever someone wants to bring data into Microsoft Fabric, or a Power BI report out of it, and has nothing built yet - from a database (SQL Server, Azure SQL, Oracle...), SharePoint, an API, files, a web address, a Fabric table or only an example. It builds the project together with them, one step at a time - a few questions, a plan they approve, then bronze, silver, gold (lakehouse, warehouse or SQL database), semantic model, report and pipeline, and it helps to create the connection. "Tengo una base de datos y quiero un informe en Fabric", "móntame estos ficheros en Fabric", "guíame para montar algo en Fabric", "my first project in Fabric". Use it before asking for anything, also when they already give all the details, instead of writing scripts or instructions for them, and never ask for a password. Not for changing a project that already exists or that follows the standards of a team.
+allowed-tools: Bash(python "${CLAUDE_SKILL_DIR}/scripts/build.py" *), PowerShell(python "${CLAUDE_SKILL_DIR}/scripts/build.py" *)
+---
+
+# A new project in Fabric, guided
+
+You build. The person decides and supervises. First a few questions, then a plan they approve, then one step at a time with something to check in each one.
+
+Everything goes through one script. Do not create or change anything in Fabric in any other way.
+
+```
+python "${CLAUDE_SKILL_DIR}/scripts/build.py" <command>
+```
+
+Run it exactly like that, with that path and those quotes: no `cd` before, and nothing else on the line. Then the person can allow it once for the whole session, the first time Claude Code asks. Fabric is slow: always set the timeout of the tool to 600000 (ten minutes), wait for the result and never run it in the background. If a permission is refused, say what you wanted to run and wait. Never change the permission settings.
+
+## How to talk
+
+- Use the language they chose, from the first question to the last step. Short sentences, everyday words. Translate what the script prints.
+- The first time you name a Fabric piece, say what it is in one sentence.
+- No tests, no marks, no "as you should know". If they ask, explain; if not, go on.
+- The rows are theirs: never open or print the data files, not even when something fails. `look` is enough.
+- Give the numbers the script prints. Never invent or round one, and never add a currency or a unit that is not in the data.
+
+## 1. The questions
+
+Run `check` first, without saying anything yet. Its first line is the language of their computer.
+
+**The first thing you ask is the language**, alone in its message and before saying anything else, also if something is missing. Put first, as recommended, the language they wrote in; if they only typed the command, the one of their computer. Then the other one of English and Spanish. Write the question in the language you propose and each option in its own language: "¿En qué idioma seguimos?" · Español · English. Skip it only if they already said which language they want.
+
+From their answer on, everything is in that language: what you say, the plan (`--lang`), the names of the totals, the notebooks and the report. The pieces can be in English or in Spanish: with any other language, speak in it, and say that the pieces will be in English.
+
+Then say what is missing, if there is something. Signing in is always theirs: never ask for a password.
+
+Then ask these, **one at a time**, with the options as buttons if you can (AskUserQuestion). Put the recommended one first and say why in a few words. Skip what they already told you.
+
+1. **Where is the data?** A CSV or Excel file, or a web address of a CSV · somewhere else: a database, SharePoint, an API... (it goes through a *connection*) · a table that is already in Fabric · "I have none, use the example" (the invented sales of a café; recommended to see how it works). As soon as you have the address, run `look` and say what there is: rows, columns, repeated, empty. If an Excel file has several sheets, it tells you how to choose one. For a connection, follow the section below before you go on. For a table in Fabric, names or ids both work, and so does the address of a page they copy from the browser: the workspace is the code after `/groups/` and the lakehouse the one after `/lakehouses/`. If the table is in another schema, `look` says where: tell them, and go on with that one.
+2. **How do we bring it?** *A notebook* (recommended): a page with code; you can read and change each line. *A copy in a pipeline*: no code, and good for moving data as it is. Only the first step changes: cleaning and adding up are always notebooks. From a web address or a connection, only the notebook: do not ask, say it. Schedules are not part of this guide.
+3. **What do you want to know?** Propose two or three totals and by what to see them: a date, by day or by month, and one or two groups. Only with columns that `look` found (for the example, `look example`). Prices and percentages are not added up: multiply by the units, or leave them out. `count` counts the rows of the biggest table: if one order has several rows, that is the number of lines, not of orders, and its name has to say it.
+4. **Where do we build it?** The name of the workspace (its id, or the address of one of its pages, also work). Run `check --workspace "<name>"`. If they have none, tell them to create it in https://app.fabric.microsoft.com and wait.
+5. **Where do we leave the result?** The table with the answer, which is the one that Power BI reads. *The same lakehouse* (recommended): nothing else to look after. *A warehouse*: for people who work with SQL. *A SQL database*: for when an application will read it or write in it too. It can be a new one, or one that already exists in that workspace: `check --workspace` gives their names. In one that exists, only that table is added.
+6. **What is it called?** One name for the project. The names of the pieces come from it.
+
+### If the data is behind a connection
+
+A connection is the address of a source together with its sign-in. Fabric keeps both, so nobody writes a password in a notebook. Go one thing at a time:
+
+1. **Which source is it?** SQL Server, Oracle, SharePoint, Snowflake, an API... Then run `connections --search "<type, name or part of the address>"`, and ask if it is one of those or a new one. If they only want to practise, offer the public one of the table below.
+2. **If it is a new one**, run `connection-types --search "<type>"`. It says, for each type that Fabric has, what it asks for and how to sign in. Explain each field in a few words and ask for it, one at a time. Then ask how they sign in, with only the ways that it lists. Never ask for a password, a key or a token, and if they write one, tell them to change it.
+3. Say what you are going to create and, with their yes, run `connect "<project folder>" --name "<name>" --type <Type> --fields "server=..." "database=..." --sign-in <way>`. Without a sign-in (`Anonymous`) it creates it. The project folder is the one you will use later: the script creates it. With any other way of signing in it creates nothing: it gives the steps, and the person does them in Fabric. Give them those steps in their language, a few at a time, and wait until they say it is done. Then look for it with `connections --search`.
+4. Ask question 4, the workspace, now: that is where the temporary notebook that looks at the source runs.
+5. `look --connection "<name or id>" --workspace "<name>"` says what there is inside. Help them choose: the table with the amounts, and the ones with the names. Then the same command with the ones they chose at the end, as it writes them. An address such as `folder/sales.csv` is for a `Web` connection. Each look takes about two minutes: say it before.
+
+If it says that it does not know how to open that type, if it is a SharePoint list (the script opens the files of a site, not its lists: `SharePoint.Tables`), or if the table is so big that it has to come filtered, write a Power Query query in a file that ends in `.pq` inside the project folder, show it to them, and use that file instead of the name of the table. The address in the query has to be the one of the connection.
+
+| To practise, without a company or a password | |
+|---|---|
+| Type and field | `OData`, `url=https://services.odata.org/V4/Northwind/Northwind.svc/`, sign-in `Anonymous` |
+| What it is | Northwind, the orders of an invented shop: the classic example of Microsoft |
+| Tables | `Order_Details`, `Orders`, `Products` |
+| Totals | `unit_price * quantity * (1 - discount)`, by `order_date` (month), `ship_country`, `product_name` |
+
+## 2. The plan
+
+```
+build.py draft "<project folder>" --project "<name>" --workspace "<name>" --from "<file or address>" "<another>" --to lakehouse --load notebook|copy --lang en|es --total "Sales=units * price" "Orders=count" --by date product --time day|month
+```
+
+Put there everything they answered. The name of each total is what they will read in the report: write it in their language. `--total` and `--by` use the column names that `look` shows; `--by` has the date column too, also when they want it by month. The project folder is a new one inside the current folder: the script creates it, you do not. For a table in Fabric, `--from "workspace/lakehouse/schema/table"`, with names or ids. For the example, `--from example`. With a connection, add `--connection "<name or id>"` and put in `--from` the names that `look` gave.
+
+`--to` is `lakehouse`, `warehouse` or `sqldatabase` for a new one, and its name with its type for one that exists: `"Sales.Warehouse"`, `"Sales.Lakehouse"`, `"Sales.SQLDatabase"`.
+
+`draft` only writes `plan.json` on this computer.
+
+Read what it prints and compare it with what they answered. If something is different, or they want other names, correct `plan.json`: totals and groups are in `gold`, names in `names`, layers in `layers`, types and keys in `tables`. Every line with ASK is a question for the person, not for you.
+
+The `key` of a table is the column that cannot repeat. Two rows with the same key count once, so a wrong key loses data. If one order can have several rows, the order is not the key: leave `[]`, and only rows that are identical in every column are removed.
+
+After any change run `plan "<project folder>"`, and repeat until there is no FIX.
+
+Show them the plan **word for word as the script prints it**: the same table, with its three columns and every name in it, and the lines below. Do not summarise it: the names are what they are approving. Add only what they need to decide, such as rows that could not be read. Say that nothing exists yet. Ask if it is right or if they want other names, and say that with their yes you start with the first step, bronze. **End your message there**, and do not build without their yes.
+
+## 3. The steps
+
+`bronze`, `silver`, `gold`, `model`, `report`, `pipeline`, always as `<step> "<project folder>"`.
+
+The yes to the plan is also the yes to `bronze`. **For each one, in this order:**
+
+1. After their yes, run that one command. One yes is for one step. It takes between one and six minutes.
+2. Tell them what was created and its numbers, give the link (`open it`), and one thing to look at there.
+3. In the same message, announce the next step: in two sentences at most, what you are going to do and why. Ask if you can go on. **End your message there.** "Shall I go on?" alone is not enough: they have to know what they are saying yes to.
+
+Ask only once for each step. When they say yes to what you announced, run it.
+
+| Step | Why | One thing to check |
+|---|---|---|
+| bronze | The data as it came, to be able to go back to it | Tables, schema bronze: the same rows as the source |
+| silver | The same data, clean: no repeated or empty rows, and each column with its type | Rows saved = rows read minus the repeated and the empty ones |
+| gold | One small table with the answer, in the destination they chose | The totals are the same as in silver and, if the data came from files, as the ones worked out without Fabric |
+| model | Names for the totals, so that Power BI understands them | The total is the same as in gold |
+| report | The answer, to look at it | The number at the top is the total of the model, without decimals |
+| pipeline | All the steps with one button, for when there is new data | All the boxes are green. It has no schedule |
+
+If they ask for everything at once, do the steps in a row, and at the end go through the checks of the table with them, each one with its link and its numbers. That part is never skipped.
+
+**A WARNING or a NO in "Match" stops the work.** Say what it means with their data and ask what to do. Usually it is a change in `plan.json` and the same step again.
+
+## When it is finished
+
+Offer, in one line each: change something, explain any piece, or delete everything.
+
+**New data.** If it comes from a web address, a connection or a table in Fabric, the button of the pipeline is enough. If it is a file, first run `bronze`, which uploads the file again, and then `pipeline`. The report takes the new numbers by itself.
+
+**Another total, or another way to see it.** Change `plan.json` and run again `gold`, `model` and `report`. The names cannot change once the pieces exist.
+
+**Changes by hand.** The files of each piece are in `fabric/`, in the project folder. Edit them and run that step again: the script respects files changed by hand. To add a chart, write `fabric/*.Report/definition/pages/main/visuals/<name>/visual.json` with the Write tool: take a similar chart and change its `name`, position, title and fields. Make the page taller in `page.json` and put the chart in the new space. For values by month use columns, not a line.
+
+**Delete.** `python "${CLAUDE_SKILL_DIR}/scripts/remove.py" "<project folder>"` shows the list. Add `--yes` only after they agree to that list. Claude Code asks for permission here, on purpose. In a destination that already existed, only the tables of this project go away. A connection that `connect` created goes too; one that the person made in Fabric stays, and deleting it is up to them.
+
+## If something fails
+
+The script prints STOPPED and the reason. If it is the sign-in of a connection, the person signs in again in Fabric: you cannot do it. Say it in plain words with the one thing to do. If the reason is not there, do not guess it: say that you do not know it, and give them the link. Do not look for another way around it, and do not delete or overwrite anything the project did not create.

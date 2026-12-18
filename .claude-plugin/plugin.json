@@ -1,0 +1,7 @@
+{
+  "name": "fabric-starter",
+  "version": "0.1.0",
+  "description": "Build a small data project in Microsoft Fabric, guided: a few questions, a plan you approve, and one step at a time.",
+  "author": { "name": "Manuel Luján" },
+  "license": "MIT"
+}

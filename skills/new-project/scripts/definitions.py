@@ -1,0 +1,406 @@
+"""Write the files of each Fabric item from the plan: notebooks, pipeline, semantic model and report."""
+import json
+import re
+
+from sources import all_columns, columns_in, parse, safe_name, to_sql
+
+SCHEMA = "https://developer.microsoft.com/json-schemas/fabric/"
+NO_ID = "00000000-0000-0000-0000-000000000000"
+TEXTS = {
+    "en": {"culture": "en-US", "by": "by", "month": "month", "none": "(none)", "total": "total", "summary": "summary", "rows": "Rows",
+           "bronze": ("Bronze: the data as it came", "Copies the source into tables without changing anything."),
+           "silver": ("Silver: the clean data", "Removes repeated and empty rows and gives each column its type."),
+           "gold": ("Gold: the answer", "Joins the tables and adds up what the report needs.")},
+    "es": {"culture": "es-ES", "by": "por", "month": "mes", "none": "(sin dato)", "total": "total", "summary": "resumen", "rows": "Filas",
+           "bronze": ("Bronze: los datos como llegaron", "Copia el origen en tablas sin cambiar nada."),
+           "silver": ("Silver: los datos limpios", "Quita las filas repetidas y vacías y da a cada columna su tipo."),
+           "gold": ("Gold: la respuesta", "Une las tablas y suma lo que necesita el informe.")},
+}
+TYPES = {"integer": "int64", "decimal": "double", "date": "dateTime", "datetime": "dateTime", "text": "string"}
+START = '''import json
+
+from pyspark.sql import functions as F
+
+base = notebookutils.lakehouse.getWithProperties(lakehouse)["properties"]["abfsPath"]
+checks = {}
+
+
+def keep_error(shell, kind, error, trace, tb_offset=None):
+    """If something fails, leave the reason in a file, so that it can be read without opening this notebook."""
+    notebookutils.fs.put(f"{base}/Files/checks/error_%s.txt", f"{kind.__name__}: {error}"[:3000], True)
+    shell.showtraceback((kind, error, trace), tb_offset=tb_offset)
+
+
+notebookutils.fs.put(f"{base}/Files/checks/error_%s.txt", "", True)
+get_ipython().set_custom_exc((Exception,), keep_error)
+'''
+ASK = '''
+def ask(query):
+    """The rows of a Power Query query, with the sign-in that the connection keeps. Its errors come as one more row: look for them."""
+    rows, errors = notebookutils.powerquery.executeQuery("answer", query, connections=[connection]), "PQ Arrow Metadata"
+    if error := rows.filter(F.col(f"`{errors}`").isNotNull()).select(F.col(f"`{errors}`")).first():
+        raise RuntimeError(json.loads(error[0]).get("Error", error[0]))
+    return rows.drop(errors)
+'''.strip()
+# Power Query has types that a table of Fabric does not have. They become text, and the columns that keep other tables inside are left out
+TIDY = '''
+AsText = (value) =>
+    if value = null or value is text then value
+    else if value is number then (if Number.Round(value) = value then Text.From(value, "en-US") else Number.ToText(value, "0.###############", "en-US"))
+    else if value is datetimezone then @AsText(DateTimeZone.RemoveZone(DateTimeZone.ToUtc(value)))
+    else if value is datetime then DateTime.ToText(value, [Format = if Time.From(value) = #time(0, 0, 0) then "yyyy-MM-dd" else "yyyy-MM-ddTHH:mm:ss"])
+    else if value is date then Date.ToText(value, [Format = "yyyy-MM-dd"])
+    else if value is time then Time.ToText(value, [Format = "HH:mm:ss"])
+    else if value is record or value is list then Text.FromBinary(Json.FromValue(value))
+    else if value is table or value is binary or value is function or value is type then null
+    else Text.From(value, "en-US");
+Tidy = (source as table) as table =>
+    let
+        of = (kinds) => Table.SelectRows(Table.Schema(source), each List.Contains(kinds, [Kind]))[Name],
+        flat = Table.RemoveColumns(source, of({"table", "record", "list", "binary", "function", "type"})),
+        written = Table.TransformColumns(flat, List.Transform(of({"any", "none", "null", "time", "duration"}), each {_, AsText, type nullable text}))
+    in
+        Table.TransformColumns(written, List.Transform(of({"datetimezone"}), each {_, (value) => if value = null then null else DateTimeZone.RemoveZone(DateTimeZone.ToUtc(value)), type nullable datetime}));
+'''.strip()
+# The warehouse and the SQL database are written with their own language, and with the permissions of the person who runs the notebook
+SQL = '''
+driver = "com.microsoft.sqlserver.jdbc.SQLServerDriver"
+
+
+def sign_in():
+    return notebookutils.credentials.getToken("https://database.windows.net/")
+
+
+def sql(statement):
+    """Run an instruction in the destination. If it answers with a value, return it."""
+    properties = spark._jvm.java.util.Properties()
+    properties.setProperty("accessToken", sign_in())
+    link = spark._jvm.com.microsoft.sqlserver.jdbc.SQLServerDriver().connect(url, properties)
+    try:
+        instruction = link.createStatement()
+        if instruction.execute(statement):
+            answer = instruction.getResultSet()
+            answer.next()
+            return answer.getString(1)
+    finally:
+        link.close()
+'''.strip()
+END = 'notebookutils.fs.put(f"{base}/Files/checks/%s.json", json.dumps(checks), True)\nprint(checks)'
+
+
+def write(file, content):
+    file.parent.mkdir(parents=True, exist_ok=True)
+    file.write_text(content if isinstance(content, str) else json.dumps(content, indent=2, ensure_ascii=False), encoding="utf-8", newline="\n")
+
+
+def platform(folder, kind, name):
+    write(folder / ".platform", {"$schema": SCHEMA + "gitIntegration/platformProperties/2.0.0/schema.json", "metadata": {"type": kind, "displayName": name}, "config": {"version": "2.0", "logicalId": NO_ID}})
+
+
+def label(plan, column):
+    """The name people see in the model and the report: 'categoria' -> 'Categoría', 'product_id' -> 'Product id'."""
+    original = all_columns(plan).get(column, {}).get("original", column)
+    return original if re.search(r"[^A-Za-z0-9_]", original) else column.replace("_", " ").capitalize()
+
+
+META = '# METADATA ********************\n\n# META {\n# META   "language": "python",\n# META   "language_group": "synapse_pyspark"\n# META }\n'
+
+
+def notebook_file(cells, *before):
+    """A notebook in the format Fabric keeps in Git. The empty line after each marker matters: without it the code is lost."""
+    start = '# Fabric notebook source\n\n# METADATA ********************\n\n# META {\n# META   "kernel_info": {\n# META     "name": "synapse_pyspark"\n# META   },\n# META   "dependencies": {}\n# META }\n'
+    return "\n".join([start, *before, *(f"# CELL ********************\n\n{cell.strip()}\n\n{META}" for cell in cells)])
+
+
+def notebook(plan, layer, cells):
+    title, text = TEXTS[plan["language"]][layer]
+    return notebook_file([START.replace("%s", layer), *cells, END % layer], f"# MARKDOWN ********************\n\n# # {title}\n# \n# {text}\n",
+                         f'# PARAMETERS CELL ********************\n\nlakehouse = "{plan["names"]["lakehouse"]}"\n\n{META}')
+
+
+def m_text(query):
+    """A Power Query query inside a notebook, with its lines, so that it can be read."""
+    return json.dumps(query, ensure_ascii=False) if "'''" in query or "\\" in query or query.endswith("'") else f"'''\n{query}\n'''"
+
+
+def bronze_notebook(plan, sources):
+    schema = plan["layers"]["bronze"]
+    cells, read = [f'''
+def save(data, name, origin):
+    """Save the rows as they came, with their origin and the moment they were loaded."""
+    data.withColumn("_source", F.lit(origin)).withColumn("_loaded_at", F.current_timestamp()).write.format("delta").mode("overwrite").option("overwriteSchema", True).save(f"{{base}}/Tables/{schema}/{{name}}")
+    checks[name] = {{"rows": spark.read.format("delta").load(f"{{base}}/Tables/{schema}/{{name}}").count()}}
+'''], f'''
+def read_csv(file, delimiter, header, names):
+    data = spark.read.option("header", True).option("sep", delimiter).option("multiLine", True).option("quote", '"').option("escape", '"').csv(f"{{base}}/Files/landing/{{file}}")
+    found = [name.replace("\\ufeff", "").strip() for name in data.columns]
+    assert found == header, f"The columns of {{file}} have changed: {{found}}"
+    return data.toDF(*names)
+'''
+    if plan["source"] in ("file", "web"):
+        cells.append(read)
+    if plan["source"] == "connection":
+        cells += [f'''
+# The connection {plan["connection"]["name"]}: Fabric keeps its address and its sign-in
+connection = "{plan["connection"]["id"]}"
+
+
+{ASK}
+''', f'''
+TIDY = \'\'\'
+{TIDY}
+\'\'\'
+
+
+def load(name, query, columns, origin):
+    """Bring the rows of a query, and ask the source how many there are and how many have something that cannot be read."""
+    document = "section Load; " + TIDY + " source = " + query + "; data = Tidy(source); "
+    rows = ask(document + "shared answer = data;")
+    rows = rows.select(*[F.col(f"`{{old}}`").cast("timestamp" if kind == "timestamp_ntz" else kind).alias(columns[old]) for old, kind in rows.dtypes if old in columns])
+    assert len(rows.columns) == len(columns), f"The columns of {{origin}} have changed: {{rows.columns}}"
+    save(rows, name, origin)
+    count = ask(document + "shared answer = #table(type table [rows = Int64.Type, wrong = Int64.Type], {{{{Table.RowCount(source), Table.RowCount(Table.SelectRowsWithErrors(data))}}}});").first()
+    checks[name] |= {{"in_the_source": count["rows"], "with_errors": count["wrong"]}}
+''']
+    for name, spec in plan["tables"].items():
+        if plan["source"] == "connection":
+            columns = {column["original"]: new for new, column in spec["columns"].items()}
+            cells.append(f"query = {m_text(spec['query'])}\nload(\"{name}\", query, {json.dumps(columns, ensure_ascii=False)}, {json.dumps(spec['from'], ensure_ascii=False)})")
+            continue
+        source, names = sources[name], json.dumps(list(spec["columns"]))
+        if plan["source"] == "fabric":
+            cells.append(f'''
+data = spark.read.format("delta").load("{source["path"]}")
+save(data.select(*[F.col(f"`{{old}}`").alias(new) for old, new in {json.dumps([[column["original"], new] for new, column in spec["columns"].items()], ensure_ascii=False)}]), "{name}", {json.dumps(spec["from"], ensure_ascii=False)})
+''')
+            continue
+        if plan["source"] == "web":
+            cells.append(f'''
+import urllib.request
+
+request = urllib.request.Request({json.dumps(spec["from"])}, headers={{"User-Agent": "fabric-starter"}})
+with urllib.request.urlopen(request, timeout=60) as answer, open("/tmp/{source["file"]}", "w", encoding="utf-8", newline="") as file:
+    file.write(answer.read().decode("{source["encoding"]}"))
+notebookutils.fs.cp("file:/tmp/{source["file"]}", f"{{base}}/Files/landing/{source["file"]}")
+''')
+        header = json.dumps([column["original"] for column in spec["columns"].values()], ensure_ascii=False)
+        cells.append(f'save(read_csv("{source["file"]}", {json.dumps(source["delimiter"])}, {header}, {names}), "{name}", {json.dumps(source["file"])})')
+    return notebook(plan, "bronze", cells)
+
+
+def silver_notebook(plan):
+    layers = plan["layers"]
+    cells = [f'''
+from pyspark.sql.window import Window
+
+
+def convert(name, was, type, decimal=".", format=None):
+    """Turn a text into its type. What cannot be read stays empty, and it is counted below."""
+    column = F.col(name)
+    if was != "string":
+        return column.cast({{"integer": "bigint", "decimal": "double", "date": "date", "datetime": "timestamp", "text": "string"}}[type])
+    if type in ("integer", "decimal"):
+        thousands = "," if decimal == "." else "."
+        text = F.regexp_replace(column, r"[\\s€$£%\\u00a0\\u202f]", "")
+        decimals = rf"([{{decimal}}]\\d+)?" if type == "decimal" else ""
+        valid = text.rlike(rf"^-?(\\d+|\\d{{{{1,3}}}}([{{thousands}}]\\d{{{{3}}}})+){{decimals}}$")
+        return F.when(valid, F.translate(text, decimal + thousands, ".")).cast("bigint" if type == "integer" else "double")
+    if type in ("date", "datetime"):
+        moment = F.try_to_timestamp(column, F.lit(format))
+        return moment.cast("date") if type == "date" else moment
+    return column
+
+
+def clean(name, key, required, columns):
+    raw = spark.read.format("delta").load(f"{{base}}/Tables/{layers["bronze"]}/{{name}}").select(*columns)
+    was = dict(raw.dtypes)
+    text = raw.select(*[F.col(column) if was[column] != "string" else F.expr(f"nullif(regexp_replace(`{{column}}`, '^[\\\\\\\\s\\\\\\\\u00a0\\\\\\\\u202f]+|[\\\\\\\\s\\\\\\\\u00a0\\\\\\\\u202f]+$', ''), '')").alias(column) for column in columns])
+    written = text.dropna(how="all")
+    order = Window.partitionBy(*(key or columns)).orderBy(*[F.col(column).desc_nulls_last() for column in columns])
+    unique = written.withColumn("_n", F.row_number().over(order)).filter("_n = 1").drop("_n")
+    full = unique.dropna(subset=required) if required else unique
+    typed = full.select(*[convert(column, was[column], **spec).alias(column) for column, spec in columns.items()])
+    typed.write.format("delta").mode("overwrite").option("overwriteSchema", True).save(f"{{base}}/Tables/{layers["silver"]}/{{name}}")
+    saved = spark.read.format("delta").load(f"{{base}}/Tables/{layers["silver"]}/{{name}}")
+    read, with_data, kept, rows = raw.count(), written.count(), unique.count(), saved.count()
+    filled = full.select(*[F.count(column).alias(column) for column in columns]).first().asDict()
+    readable = saved.select(*[F.count(column).alias(column) for column in columns]).first().asDict()
+    checks[name] = {{
+        "rows_read": read,
+        "repeated_removed": with_data - kept,
+        "of_them_same_key_but_different": written.distinct().count() - kept,
+        "empty_removed": read - with_data + kept - rows,
+        "rows_saved": rows,
+        "values_not_readable": {{column: filled[column] - readable[column] for column in columns if filled[column] != readable[column]}},
+    }}
+''']
+    for name, spec in plan["tables"].items():
+        columns = ",\n".join(f'    "{column}": {json.dumps({field: value for field, value in details.items() if field in ("type", "decimal", "format")})}' for column, details in spec["columns"].items())
+        cells.append(f'clean("{name}", key={json.dumps(spec["key"])}, required={json.dumps(spec["required"])}, columns={{\n{columns},\n}})')
+    return notebook(plan, "silver", cells)
+
+
+def measure_column(plan, measure):
+    return f"{TEXTS[plan['language']]['total']}_{safe_name(measure['name'])}"
+
+
+def gold_columns(plan):
+    """The columns of the gold table, in order: name -> type."""
+    columns = all_columns(plan)
+    result = {name: columns[name]["type"].replace("datetime", "date") for name in plan["gold"]["by"]}
+    if any(kind == "date" for kind in result.values()):
+        result[TEXTS[plan["language"]]["month"]] = "text"
+    return result | {measure_column(plan, measure): "integer" if "count" in measure else "decimal" for measure in plan["gold"]["measures"]}
+
+
+def gold_place(plan, destination):
+    """The lines that open the place of the gold table, the ones that write it and the one that reads it."""
+    schema, name, inside = plan["layers"]["gold"], plan["gold"]["table"], destination["type"]
+    if inside == "Lakehouse":
+        root = f'f"{{base}}/Tables/{schema}"' if destination["ours"] else f'"abfss://{destination["workspace_id"]}@onelake.dfs.fabric.microsoft.com/{destination["id"]}/Tables/{schema}"'
+        return (f'gold = {root}',
+                f'table.write.format("delta").mode("overwrite").option("overwriteSchema", True).save(f"{{gold}}/{name}")', f'spark.read.format("delta").load(f"{{gold}}/{name}")')
+    start = f"""url = "{destination["url"]}"\n{SQL}\n\n\nif sql("SELECT SCHEMA_ID('{schema}')") is None:\n    sql("CREATE SCHEMA {schema}")"""
+    table = f'options(url=url, accessToken=sign_in(), driver=driver, dbtable="{schema}.{name}")'
+    if inside == "Warehouse":
+        start = "import com.microsoft.spark.fabric\n\n" + start
+        return start, f'table.write.mode("overwrite").synapsesql("{destination["name"]}.{schema}.{name}")', f'spark.read.format("jdbc").{table}.load()'
+    return start, f'table.write.format("jdbc").{table}.mode("overwrite").save()', f'spark.read.format("jdbc").{table}.load()'
+
+
+def gold_notebook(plan, destination):
+    gold, layers, texts, columns = plan["gold"], plan["layers"], TEXTS[plan["language"]], all_columns(plan)
+    trees = {measure["name"]: parse(measure["sum"], columns) for measure in gold["measures"] if "sum" in measure}
+    used = set(gold["by"]) | {name for measure in gold["measures"] if "sum" in measure for name in columns_in(measure["sum"], columns)}
+    start, save, saved = gold_place(plan, destination)
+    cells = [start, f'data = spark.read.format("delta").load(f"{{base}}/Tables/{layers["silver"]}/{gold["main"]}")\nrows = data.count()\nchecks["rows_read"] = rows\nchecks["without_match"] = {{}}']
+    main = plan["tables"][gold["main"]]["columns"]
+    for join in gold["joins"]:
+        wanted = [name for name in plan["tables"][join["table"]]["columns"] if name in used and name not in main and name != join["lookup_column"]]
+        cells.append(f'''
+other = spark.read.format("delta").load(f"{{base}}/Tables/{layers["silver"]}/{join["table"]}")
+other = other.select(F.col("{join["lookup_column"]}").alias("{join["main_column"]}"), {"".join(f'"{name}", ' for name in wanted)}F.lit(True).alias("_found"))
+data = data.join(other, "{join["main_column"]}", "left")
+checks["without_match"]["{join["table"]}"] = data.filter("_found is null").count()
+data = data.drop("_found")
+''')
+    def sql(name):
+        kind = columns[name]["type"]
+        if kind in ("date", "datetime"):
+            return f"to_date(`{name}`)"
+        return f"coalesce(`{name}`, '{texts['none']}')" if kind == "text" else f"`{name}`"
+    groups = [(name, sql(name)) for name in gold["by"]]
+    if date := next((name for name in gold["by"] if columns[name]["type"] in ("date", "datetime")), None):
+        groups.append((texts["month"], f"date_format(`{date}`, 'yyyy-MM')"))
+    sums = [(measure_column(plan, measure), to_sql(trees[measure["name"]]) if "sum" in measure else "1") for measure in gold["measures"]]
+    cells.append("\n".join([
+        "table = data.groupBy(", *[f'    F.expr("{expression}").alias("{name}"),' for name, expression in groups], ").agg(",
+        *[f'    F.sum(F.expr("{expression}")).alias("{name}"),' for name, expression in sums], ")",
+        save]))
+    before = ", ".join(f'F.sum(F.expr("{expression}")).alias("{name}")' for name, expression in sums)
+    after = ", ".join(f'F.sum("{name}").alias("{name}")' for name, _ in sums)
+    cells.append(f'''
+saved = {saved}
+checks["rows_added_by_the_joins"] = data.count() - rows
+checks["rows_saved"] = saved.count()
+checks["totals_in_silver"] = data.agg({before}).first().asDict()
+checks["totals_in_gold"] = saved.agg({after}).first().asDict()
+''')
+    return notebook(plan, "gold", cells)
+
+
+def pipeline(plan, state, with_notebooks):
+    """The copies, if the plan uses them, and then the notebooks one after the other."""
+    policy = {"timeout": "0.01:00:00", "retry": 1, "retryIntervalInSeconds": 30, "secureOutput": False, "secureInput": False}
+    activities, before = [], []
+
+    def lakehouse(workspace_id, lakehouse_id, root):
+        return {"name": plan["names"]["lakehouse"], "properties": {"annotations": [], "type": "Lakehouse", "typeProperties": {"workspaceId": workspace_id, "artifactId": lakehouse_id, "rootFolder": root}}}
+
+    if plan["load"] == "copy":
+        for name, spec in plan["tables"].items():
+            source = state["sources"][name]
+            if plan["source"] == "fabric":
+                data = {"type": "LakehouseTableSource", "datasetSettings": {"annotations": [], "type": "LakehouseTable", "schema": [], "typeProperties": dict(zip(("table", "schema"), reversed(source["table"].split("/")))), "linkedService": lakehouse(source["workspace_id"], source["lakehouse_id"], "Tables")}}
+            else:
+                data = {"type": "DelimitedTextSource", "storeSettings": {"type": "LakehouseReadSettings", "recursive": False, "enablePartitionDiscovery": False}, "formatSettings": {"type": "DelimitedTextReadSettings"},
+                        "datasetSettings": {"annotations": [], "type": "DelimitedText", "schema": [], "typeProperties": {"location": {"type": "LakehouseLocation", "fileName": source["file"], "folderPath": "landing"}, "columnDelimiter": source["delimiter"], "encodingName": "UTF-8", "quoteChar": "\"", "escapeChar": "\"", "firstRowAsHeader": True},
+                                            "linkedService": lakehouse(state["workspace_id"], state["items"]["lakehouse"], "Files")}}
+            data["additionalColumns"] = [{"name": "_source", "value": spec["from"] if plan["source"] == "fabric" else source["file"]}, {"name": "_loaded_at", "value": {"value": "@utcnow()", "type": "Expression"}}]
+            mappings = [{"source": {"name": old, **({} if plan["source"] == "fabric" else {"type": "String"})}, "sink": {"name": new, "type": "String", "physicalType": "string"}} for old, new in [*((column["original"], new) for new, column in spec["columns"].items()), ("_source", "_source"), ("_loaded_at", "_loaded_at")]]
+            activities.append({"name": f"Copy {name}"[:55], "type": "Copy", "dependsOn": [], "policy": policy, "typeProperties": {
+                "source": data, "enableStaging": False,
+                "sink": {"type": "LakehouseTableSink", "tableActionOption": "Overwrite", "datasetSettings": {"annotations": [], "type": "LakehouseTable", "schema": [], "typeProperties": {"schema": plan["layers"]["bronze"], "table": name}, "linkedService": lakehouse(state["workspace_id"], state["items"]["lakehouse"], "Tables")}},
+                "translator": {"type": "TabularTranslator", "mappings": mappings, "typeConversion": True, "typeConversionSettings": {"allowDataTruncation": True, "treatBooleanAsNumber": False}}}})
+            before.append(activities[-1]["name"])
+    for layer in ("bronze", "silver", "gold") if with_notebooks else ():
+        if f"{layer}_notebook" in state["items"]:
+            activities.append({"name": layer.capitalize(), "type": "TridentNotebook", "dependsOn": [{"activity": name, "dependencyConditions": ["Succeeded"]} for name in before], "policy": policy, "typeProperties": {"notebookId": state["items"][f"{layer}_notebook"], "workspaceId": state["workspace_id"]}})
+            before = [layer.capitalize()]
+    return {"properties": {"activities": activities}}
+
+
+def model(plan, state, folder):
+    """A Direct Lake model on the gold table: it reads the table where it is, without another copy."""
+    def quote(name):
+        return "'" + name.replace("'", "''") + "'"
+
+    name = plan["gold"]["table"]
+    table = quote(name)  # always with quotes: it can be a reserved word, such as order
+    lines = [f"table {table}", ""]
+    measures = {measure_column(plan, measure): measure for measure in plan["gold"]["measures"]}
+    for column, measure in measures.items():
+        lines += [f"\tmeasure {quote(measure['name'])} = SUM({table}[{column}])", "\t\tformatString: #,0", ""]
+    for column, kind in gold_columns(plan).items():
+        hidden = column in measures
+        lines += [f"\tcolumn {column if hidden else quote(label(plan, column))}", f"\t\tdataType: {TYPES[kind]}", *(["\t\tisHidden"] if hidden else []), *(["\t\tformatString: Short Date"] if kind == "date" else []), "\t\tsummarizeBy: none", f"\t\tsourceColumn: {column}", ""]
+    lines += [f"\tpartition {table} = entity", "\t\tmode: directLake", "\t\tsource", f"\t\t\tentityName: {name}", f"\t\t\tschemaName: {plan['layers']['gold']}", "\t\t\texpressionSource: OneLake", ""]
+    write(folder / "definition.pbism", {"version": "4.2", "settings": {}})
+    write(folder / "definition/database.tmdl", "database\n\tcompatibilityLevel: 1604\n")
+    write(folder / "definition/model.tmdl", f"model Model\n\tculture: {TEXTS[plan['language']]['culture']}\n\tdefaultPowerBIDataSourceVersion: powerBI_V3\n\nref table {table}\n")
+    write(folder / "definition/expressions.tmdl", f'expression OneLake =\n\t\tlet\n\t\t    Source = AzureStorage.DataLake("https://onelake.dfs.fabric.microsoft.com/{state["workspace_id"]}/{state["destination"]["id"]}", [HierarchicalNavigation=true])\n\t\tin\n\t\t    Source\n')
+    write(folder / f"definition/tables/{name}.tmdl", "\n".join(lines))
+
+
+def report(plan, state, folder):
+    """One page: the totals, a chart by day or by month and bars for the first two groups. Only what the plan has."""
+    schema, table, by = SCHEMA + "item/report/", plan["gold"]["table"], TEXTS[plan["language"]]["by"]
+
+    def literal(value):
+        return {"expr": {"Literal": {"Value": value}}}
+
+    def field(kind, name):
+        extra = {"active": True} if kind == "Column" else {}
+        return {"field": {kind: {"Expression": {"SourceRef": {"Entity": table}}, "Property": name}}, "queryRef": f"{table}.{name}", "nativeQueryRef": name, **extra}
+
+    def visual(name, kind, x, y, width, height, roles, title=None, objects=None, sort=None):
+        query = {"queryState": {role: {"projections": fields} for role, fields in roles.items()}}
+        if sort:  # the months in their order, and in the groups the highest first
+            role, direction = sort
+            query["sortDefinition"] = {"sort": [{"field": roles[role][0]["field"], "direction": direction}]}
+        body = {"visualType": kind, "query": query, "objects": objects or {axis: [{"properties": {"showAxisTitle": literal("false")}}] for axis in ("categoryAxis", "valueAxis")}, "drillFilterOtherVisuals": True}
+        if title:
+            body["visualContainerObjects"] = {"title": [{"properties": {"show": literal("true"), "text": literal("'" + title.replace("'", "''") + "'")}}]}
+        order = len(list((folder / "definition/pages/main/visuals").glob("*"))) + 1
+        write(folder / f"definition/pages/main/visuals/{name}/visual.json", {"$schema": schema + "definition/visualContainer/2.0.0/schema.json", "name": name, "position": {"x": x, "y": y, "z": order * 1000, "width": width, "height": height, "tabOrder": order * 1000}, "visual": body})
+
+    kinds = gold_columns(plan)
+    measures = [measure["name"] for measure in plan["gold"]["measures"]]
+    dates = [name for name in plan["gold"]["by"] if kinds[name] == "date"][:1]
+    groups = [name for name in plan["gold"]["by"] if kinds[name] != "date"][:2]
+    write(folder / "definition.pbir", {"$schema": schema + "definitionProperties/2.0.0/schema.json", "version": "4.0", "datasetReference": {"byConnection": {"connectionString": f"semanticmodelid={state['items']['model']}"}}})
+    write(folder / "definition/version.json", {"$schema": schema + "definition/versionMetadata/1.0.0/schema.json", "version": "2.0.0"})
+    write(folder / "definition/report.json", {"$schema": schema + "definition/report/3.1.0/schema.json", "themeCollection": {"baseTheme": {"name": "CY25SU12", "reportVersionAtImport": {"visual": "2.5.0", "report": "3.1.0", "page": "2.3.0"}, "type": "SharedResources"}}, "settings": {"useStylableVisualContainerHeader": True, "defaultDrillFilterOtherVisuals": True, "useEnhancedTooltips": True}})
+    write(folder / "definition/pages/pages.json", {"$schema": schema + "definition/pagesMetadata/1.0.0/schema.json", "pageOrder": ["main"], "activePageName": "main"})
+    # labelDisplayUnits 1 shows 18,752 and not "19K", so the person can compare it with the model
+    visual("totals", "cardVisual", 24, 24, 1232, 140, {"Data": [field("Measure", name) for name in measures[:4]]}, objects={"value": [{"properties": {"labelDisplayUnits": literal("1D")}, "selector": {"id": "default"}}]})
+    bottom = 164
+    if dates:
+        monthly = plan["gold"].get("time") == "month"
+        axis = label(plan, TEXTS[plan["language"]]["month"] if monthly else dates[0])
+        visual("by_date", "clusteredColumnChart" if monthly else "lineChart", 24, bottom + 24, 1232, 240, {"Category": [field("Column", axis)], "Y": [field("Measure", measures[0])]}, f"{measures[0]} {by} {axis.lower()}", sort=("Category", "Ascending"))
+        bottom += 264
+    for position, name in enumerate(groups):
+        width = 1232 if len(groups) == 1 else 604
+        visual(f"by_{name}", "clusteredBarChart", 24 + 628 * position, bottom + 24, width, 672 - bottom, {"Category": [field("Column", label(plan, name))], "Y": [field("Measure", measures[0])]}, f"{measures[0]} {by} {label(plan, name).lower()}", sort=("Y", "Descending"))
+    write(folder / "definition/pages/main/page.json", {"$schema": schema + "definition/page/2.0.0/schema.json", "name": "main", "displayName": plan["project"], "displayOption": "FitToPage", "height": 720, "width": 1280})

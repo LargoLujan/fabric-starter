@@ -1,0 +1,23 @@
+name: A connection that fails
+description: A type of connection that the guide could not read.
+labels: [connection]
+body:
+  - type: input
+    id: type
+    attributes:
+      label: Type of connection
+      description: As Fabric names it, for example PostgreSQL or SharePoint.
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: The message that the guide showed. Remove server names, user names and anything private before you send it.
+    validations:
+      required: true
+  - type: dropdown
+    id: sign_in
+    attributes:
+      label: Sign-in of the connection
+      options: [None, Microsoft account, User and password, Key or token, Other]

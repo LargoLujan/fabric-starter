@@ -1,0 +1,6 @@
+{
+  "name": "fabric-starter",
+  "description": "A guided first project in Microsoft Fabric.",
+  "owner": { "name": "Manuel Luján" },
+  "plugins": [{ "name": "fabric-starter", "source": "./", "description": "Build a small data project in Microsoft Fabric, guided." }]
+}

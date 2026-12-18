@@ -1,0 +1,92 @@
+"""Delete from Fabric what this project created, by its id, and nothing else.
+
+  remove.py FOLDER          list what would be deleted (changes nothing)
+  remove.py FOLDER --yes    delete it
+"""
+import argparse
+import json
+import pathlib
+import shutil
+import sys
+
+import definitions
+from build import Project
+from connections import every
+from fabric import api, fab, run, run_once, stop
+
+ORDER = ["report", "model", "pipeline", "gold_notebook", "silver_notebook", "bronze_notebook", "destination", "lakehouse"]
+
+
+def empty_destination(project):
+    """In a destination that already existed, only the tables of this project go away, and the schema if it was new and is empty."""
+    where, tables, schemas = project.state["destination"], project.state["tables"], project.state.get("new_schemas", [])
+    if fab("exists", where["path"]).lower().startswith("false"):
+        return print(f"{where['path']} is not there any more")
+    if where["type"] == "Lakehouse":
+        for table in tables:
+            path = f"{where['path']}/Tables/{table.replace('.', '/')}"
+            code, text = run("rm", path, "-f")
+            if code and not fab("exists", path).lower().startswith("false"):
+                stop(f"could not delete {path}. Nothing else was deleted.\n{text[-600:]}")
+        for schema in schemas:
+            code, text = run("ls", f"{where['path']}/Tables/{schema}")
+            if not code and not text:
+                run("rm", f"{where['path']}/Tables/{schema}", "-f")
+        return print(f"Deleted: {', '.join(tables)}, inside {where['path']}")
+    instructions = [f"DROP TABLE IF EXISTS {table}" for table in tables] + [f"IF SCHEMA_ID('{schema}') IS NOT NULL AND NOT EXISTS (SELECT 1 FROM sys.objects WHERE schema_id = SCHEMA_ID('{schema}')) DROP SCHEMA {schema}" for schema in schemas]
+    run_once(project.state["workspace"], f'import json\n\nurl = "{where["url"]}"\n{definitions.SQL}\n\n\nfor instruction in {json.dumps(instructions)}:\n    sql(instruction)\nnotebookutils.notebook.exit("true")')
+    print(f"Deleted: {', '.join(tables)}, inside {where['path']}")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("folder")
+    parser.add_argument("--yes", action="store_true")
+    args = parser.parse_args()
+    made = pathlib.Path(args.folder, "connection.json")
+    if not pathlib.Path(args.folder, "plan.json").exists() and made.exists():  # only the connection was created
+        connection = json.loads(made.read_text(encoding="utf-8"))
+        if not args.yes:
+            return print(f"This would delete from Fabric the connection {connection['name']}, which was created for this project.\nNothing was deleted. Add --yes to do it.")
+        if any(one["id"] == connection["id"] for one in every()):
+            api("fabric", f"connections/{connection['id']}", method="delete")
+        made.unlink()
+        return print(f"Deleted: the connection {connection['name']}")
+    project = Project(args.folder)
+    if "creating" in project.state:
+        project.recover()
+    items, made = project.state["items"], project.folder / "connection.json"
+    connection = json.loads(made.read_text(encoding="utf-8")) if made.exists() else None
+    borrowed = project.state.get("tables") if project.state.get("goes_to", {}).get("existing") else None
+    if not args.yes:
+        print("This would delete from Fabric:", *(project.path(kind) for kind in ORDER if kind in items), sep="\n")
+        if borrowed:
+            print(f"{', '.join(borrowed)}, inside {project.state['destination']['path']}. The rest of it is not touched")
+        if connection:
+            print(f"The connection {connection['name']}, which was created for this project")
+        print("Nothing was deleted. Add --yes to do it.")
+        return
+    if borrowed:
+        empty_destination(project)
+        project.state["tables"] = []
+        project.save()
+    for kind in [kind for kind in ORDER if kind in items]:
+        target = project.path(kind)
+        if project.ours(kind):
+            fab("rm", target, "-f")
+            print("Deleted:", target)
+        items.pop(kind, None)
+        project.save()
+    if connection:
+        if any(one["id"] == connection["id"] for one in every()):
+            api("fabric", f"connections/{connection['id']}", method="delete")
+            print(f"Deleted: the connection {connection['name']}. To build the project again, create it again first")
+        made.unlink()
+    shutil.rmtree(project.folder / "fabric", ignore_errors=True)
+    (project.folder / "state.json").unlink(missing_ok=True)
+    print(f"Done. Only these were deleted. The plan stays in {project.folder / 'plan.json'}, in case you want to build it again.")
+
+
+if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8")
+    main()
