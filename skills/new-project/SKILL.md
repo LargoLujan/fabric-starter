@@ -18,7 +18,7 @@ Run it exactly like that, with that path and those quotes: no `cd` before, and n
 
 ## How to talk
 
-- Use the language they chose, from the first question to the last step. Short sentences, everyday words. Translate what the script prints.
+- Use the language they chose, from the first question to the last step. Short sentences, everyday words. Translate what the script prints. Call each step by its name in their language (in Spanish: el modelo semántico, el informe), not by the name of the command. Write numbers the way their language does (1.265.793,04 in Spanish).
 - The first time you name a Fabric piece, say what it is in one sentence.
 - No tests, no marks, no "as you should know". If they ask, explain; if not, go on.
 - The rows are theirs: never open or print the data files, not even when something fails. `look` is enough.

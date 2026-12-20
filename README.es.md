@@ -8,6 +8,8 @@ Funciona con tus datos. Si no tienes, trae las ventas de un café pequeño, que 
 
 **Lee la guía paso a paso: [en la web](https://manuellujanvilchez.onrender.com/fabric-starter/es/) o [aquí en GitHub](guide/es.md)**
 
+¿Ya trabajas con Fabric? El siguiente paso es [Claude Code para Microsoft Fabric](https://github.com/LargoLujan/claude-code-for-fabric/blob/main/README.es.md): Claude en VS Code, con producción protegida.
+
 <img src="images/flow-es.svg" width="860" alt="Claude hace unas pocas preguntas y enseña un plan. Después monta bronze, silver, gold, el modelo semántico, el informe y el pipeline, paso a paso: dices que sí a cada uno, y cada uno enseña su comprobación.">
 
 ## Qué te pregunta

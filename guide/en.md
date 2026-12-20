@@ -2,6 +2,8 @@
 
 Go from a source to a Power BI report, through bronze, silver and gold, with Claude Code at your side. Claude builds each piece, and you say yes to each step and check it. For people who are starting with Fabric.
 
+When your first project works and you want to use Claude Code on Fabric at work, with production protected, the next guide is [Claude Code for Microsoft Fabric](https://manuellujanvilchez.onrender.com/claude-code-fabric/).
+
 ## Before you start
 
 You need:

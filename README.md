@@ -8,6 +8,8 @@ It works with your own data. If you have none, it brings the sales of a small ca
 
 **Read the step-by-step guide: [on the web](https://manuellujanvilchez.onrender.com/fabric-starter/) or [here on GitHub](guide/en.md)**
 
+Already working with Fabric? The next step is [Claude Code for Microsoft Fabric](https://github.com/LargoLujan/claude-code-for-fabric): Claude in VS Code, with production protected.
+
 <img src="images/flow-en.svg" width="860" alt="Claude asks a few questions and shows a plan. Then it builds bronze, silver, gold, the semantic model, the report and the pipeline, one step at a time: you say yes to each one, and each one shows its check.">
 
 ## What it asks

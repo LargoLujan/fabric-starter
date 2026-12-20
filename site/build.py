@@ -48,7 +48,9 @@ def page(lang):
     other = f'{up}{"es/" if lang == "en" else ""}index.html'
     here = ' aria-current="true"'
     languages = "".join(f'<a lang="{code}" href="{"#top" if code == lang else other}"{here if code == lang else ""}>{code.upper()}</a>' for code in ("es", "en"))
-    first = re.sub(r"\s+", " ", intro).strip()
+    lead, *more = intro.strip().split("\n\n")  # the first paragraph describes the page; the rest, such as a link to the other guide, goes below it
+    first = re.sub(r"\s+", " ", lead).strip()
+    also = markdown.markdown("\n\n".join(more)).replace("<p>", '<p class="intro">')
     return f'''<!DOCTYPE html>
 <html lang="{lang}">
 <head>
@@ -78,7 +80,7 @@ def page(lang):
 <nav aria-label="{t["nav"]}">{"".join(nav)}</nav>
 <div class="lang" role="group" aria-label="{t["language"]}">{languages}</div></header>
 <div class="band hero"><canvas id="scene" width="480" height="270" aria-hidden="true"></canvas><div class="row">
-<div><h1>{html.escape(title)}</h1><p class="intro">{html.escape(first)}</p>
+<div><h1>{html.escape(title)}</h1><p class="intro">{html.escape(first)}</p>{also}
 <p class="go"><a class="main" href="#step-1">{t["start"]}</a><a href="{REPO}">{t["code"]}</a></p>
 <div class="desk" aria-hidden="true"><img src="{up}art/desk.webp" alt=""></div></div>
 <figure><img src="{up}art/conversation-{lang}.svg" alt="{html.escape(t["alt"])}" width="804" height="560"></figure></div></div>
