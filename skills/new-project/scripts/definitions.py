@@ -287,7 +287,22 @@ def gold_place(plan, destination):
     if inside == "Warehouse":
         start = "import com.microsoft.spark.fabric\n\n" + start
         return start, f'table.write.mode("overwrite").synapsesql("{destination["name"]}.{schema}.{name}")', f'spark.read.format("jdbc").{table}.load()'
-    return start, f'table.write.format("jdbc").{table}.mode("overwrite").save()', f'spark.read.format("jdbc").{table}.load()'
+    start += f'''
+
+
+def save(table):
+    """Empty the table and fill it again. A table deleted and created again leaves the report without it for some minutes:
+    the copy that the report reads starts from the beginning. That is only done when the columns are not the same ones."""
+    place = dict(url=url, accessToken=sign_in(), driver=driver, dbtable="{schema}.{name}")
+    there = sql("SELECT OBJECT_ID('{schema}.{name}')") is not None
+    columns = lambda frame: [(field.name, field.dataType) for field in frame.schema.fields]
+    same = there and columns(spark.read.format("jdbc").options(**place).load()) == columns(table)
+    if same:
+        table = table.cache()
+        table.count()  # worked out before emptying the old one
+        sql("DELETE FROM {schema}.{name}")
+    table.write.format("jdbc").options(**place).mode("append" if same else "overwrite").save()'''
+    return start, "save(table)", f'spark.read.format("jdbc").{table}.load()'
 
 
 def gold_parts(plan):

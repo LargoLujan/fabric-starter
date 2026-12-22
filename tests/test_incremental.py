@@ -376,3 +376,12 @@ def test_a_change_made_in_fabric_itself(tmp_path, monkeypatch, capsys):
     (target / "notebook-content.py").write_text("# changed here too\n", encoding="utf-8")
     assert not project.changed_in_fabric("silver_notebook")  # changed here by hand: that one is kept, and the guide stops
     assert (target / "notebook-content.py").read_text(encoding="utf-8") == "# changed here too\n"
+
+
+def test_a_sql_database_keeps_its_table(tmp_path, monkeypatch):
+    """Deleted and created again, the report is without the table for minutes: it is emptied and filled, also when loading only what is new."""
+    import definitions
+    plan = example(tmp_path, monkeypatch, "en", to="sqldatabase")
+    place = DESTINATIONS["sqldatabase"]
+    for notebook in (definitions.gold_notebook(plan, place), changes.gold_notebook(plan, place)):
+        assert 'sql("DELETE FROM gold.' in notebook and 'mode("append" if same else "overwrite")' in notebook and "save(table)" in notebook

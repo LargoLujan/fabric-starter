@@ -427,7 +427,7 @@ PLAN = {
            "Brings the data as it is, with a notebook", "Brings the data as it is, with a copy inside a pipeline", "Cleans it: repeated rows, empty rows and the type of each column", "Joins and adds up", "Gives names to the totals, for Power BI", "One page with the totals and their charts", "Runs everything again with one button",
            "lakehouse", "notebook", "pipeline", "tables", "table", "semantic model", "report",
            "**{0}** comes from {1}. Two rows are the same one if they have the same {2}. Rows without {3} are removed.", "value in every column", "any value",
-           "**{0}** is each {1} joined to its row in {2}.", "**{0}** = {1}", "number of rows", "Seen by: {0}. Dates in the report: by {1}.", "day", "month",
+           "**{0}**: each row of {1} is joined to its row of {2}.", "**{0}** = {1}", "number of rows", "Seen by: {0}. Dates in the report: by {1}.", "day", "month",
            "{0}, through the connection {1}", {"Lakehouse": "lakehouse", "Warehouse": "warehouse", "SQLDatabase": "SQL database"}, "in the {0} `{1}`, which already exists (nothing else is touched there)"],
     "es": ["PLAN: {project}, en el área de trabajo {workspace}", "| Paso | Qué hace | Qué se crea, y cómo se llama |",
            "Trae los datos tal como están, con un cuaderno", "Trae los datos tal como están, con una copia dentro de un pipeline", "Los limpia: filas repetidas, filas vacías y el tipo de cada columna", "Une y suma", "Pone nombre a los totales, para Power BI", "Una página con los totales y sus gráficos", "Lo repite todo con un botón",
