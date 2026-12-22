@@ -3,6 +3,7 @@ import ast
 import json
 import pathlib
 import sys
+import types
 
 import pytest
 
@@ -137,6 +138,7 @@ def test_the_pipeline_adds_the_new_files_and_can_load_everything_again(tmp_path,
     state = {"workspace_id": "W", "items": {"lakehouse": "L", "silver_notebook": "S", "gold_notebook": "G"},
              "sources": {name: {"file": f"{name}.csv", "delimiter": ",", "encoding": "utf-8"} for name in plan["tables"]}}
     content = changes.pipeline(plan, state, True)["properties"]
+    assert content["concurrency"] == 1  # pressed twice, the second run waits for the first
     copies = {activity["name"]: activity["typeProperties"] for activity in content["activities"] if activity["type"] == "Copy"}
     assert copies["Copy sales"]["source"]["storeSettings"]["wildcardFileName"] == "sales__*.csv"
     assert copies["Copy sales"]["source"]["additionalColumns"][0]["value"] == "$$FILEPATH"
@@ -196,7 +198,8 @@ def test_a_plan_written_by_hand_is_read(tmp_path, monkeypatch, capsys):
 
 
 @pytest.mark.parametrize("load", ["notebook", "copy"])
-def test_what_a_load_of_the_second_day_says(tmp_path, monkeypatch, capsys, load):
+@pytest.mark.parametrize("other", [False, True])  # True: another run (the button of the pipeline in Fabric) loaded the batch before
+def test_what_a_load_of_the_second_day_says(tmp_path, monkeypatch, capsys, load, other):
     """The numbers that the notebooks leave after the second day, as run reads them: every Match has to be yes."""
     import types
 
@@ -224,11 +227,14 @@ def test_what_a_load_of_the_second_day_says(tmp_path, monkeypatch, capsys, load)
         nothing = {"mode": "overwrite", "new": "files", "files": [], "files_not_loaded": [], "files_already_in_bronze": [], "rows_before": 4, "rows_added": 0, "rows_after": 4}
         checks["bronze"] = {"ventas": {"mode": "append", "new": "files", "files": [batch], "files_not_loaded": [], "files_already_in_bronze": [], "rows_before": 371, "rows_added": 7, "rows_after": 378},
                             "productos": nothing}
+        if other:
+            checks["bronze"]["ventas"] |= {"files": [], "files_already_in_bronze": [batch], "in_bronze": ["ventas.csv", batch]}
     else:
-        checks["silver"]["ventas"]["files_copied"], checks["silver"]["productos"]["files_copied"] = [batch], []
+        checks["silver"]["ventas"]["files_copied"], checks["silver"]["productos"]["files_copied"] = ([] if other else [batch]), []
+        checks["silver"]["ventas"]["in_bronze"] = [batch]
     incremental.report(project, checks, False)
     out = capsys.readouterr().out
-    assert "NO, something is wrong" not in out and out.count("Match: yes") == 2 + (1 if load == "notebook" else 0) + 1, out
+    assert "NO, something is wrong" not in out and out.count("Match: yes") == 2 + (1 if load == "notebook" and not other else 0) + 1, out
     assert "the files, worked out here without Fabric" in out and state["batches"]["ventas"][1]["loaded"]
     assert "Ventas: append 19067.9 · merge (what was done) 19004.1 · overwrite with what arrived 316.0" in out
     assert "6 added, 1 changed, 0 deleted" in out and "2 day(s) added up again: 4 rows added, 1 changed, 0 deleted, 3 the same" in out
@@ -302,3 +308,71 @@ def test_what_a_load_with_history_says(capsys):
 def test_a_folder_that_is_not_a_project(tmp_path):
     with pytest.raises(SystemExit, match=r"is not a project: it has no plan\.json.*/fabric-starter:new-project"):  # new-data without a project points to the first guide
         build.Project(tmp_path / "old")
+
+
+def test_a_file_that_arrives(tmp_path, monkeypatch, capsys):
+    plan = example(tmp_path, monkeypatch)
+    state = {"sources": {"ventas": {"delimiter": ";"}}, "batches": {}, "names": {"lakehouse": "cafe_data"}}
+    project = types.SimpleNamespace(plan=plan, state=state, folder=tmp_path / "cafe", save=lambda: None, path=lambda kind: "w.Workspace/cafe_data.Lakehouse")
+    monkeypatch.setattr(incremental, "project_of", lambda folder, applied=False: project)
+    sent = []
+    monkeypatch.setattr(incremental, "fab", lambda *args: sent.append(args) or "true")
+    lines = (build.EXAMPLE / "es" / DAY_2["es"]).read_text(encoding="utf-8").splitlines()
+    moved = tmp_path / "otro orden.csv"  # the same columns in another order: they are put back in the order of the first file
+    moved.write_text("".join(";".join(line.split(";")[number] for number in (1, 0, 4, 3, 2)) + "\n" for line in lines), encoding="utf-8")
+    incremental.arrive("cafe", "ventas", str(moved), False)
+    copy = pathlib.Path(state["batches"]["ventas"][0]["local"]).read_text(encoding="utf-8").splitlines()
+    assert copy[0] == lines[0] and copy[1] == lines[1] and [args[0] for args in sent].count("cp") == 1
+    incremental.arrive("cafe", "ventas", str(build.EXAMPLE / "es" / DAY_2["es"]), False)  # the same rows as the last one, with another name: not uploaded
+    assert "It was not uploaded again" in capsys.readouterr().out and [args[0] for args in sent].count("cp") == 1
+    other = tmp_path / "otro.csv"
+    other.write_text(lines[0] + "\n" + "372;02/12/2026;1;10;1,5\n", encoding="utf-8")
+    incremental.arrive("cafe", "ventas", str(other), False)
+    incremental.arrive("cafe", "ventas", str(moved), False)  # A, B and A again: it can be right, so it goes, and the person is asked
+    assert "NOTE: it is the same as" in capsys.readouterr().out and [args[0] for args in sent].count("cp") == 3
+    short = tmp_path / "corto.csv"
+    short.write_text("".join(line.rsplit(";", 1)[0] + "\n" for line in lines), encoding="utf-8")
+    with pytest.raises(SystemExit, match="Missing: Precio. ventas has: Id venta, Fecha, Id producto, Unidades, Precio. Nothing was uploaded"):
+        incremental.arrive("cafe", "ventas", str(short), False)
+
+
+def test_a_row_without_its_key_is_left_out(tmp_path):
+    origin = tmp_path / "pedidos.csv"
+    origin.write_text("id;importe\n1;5\n;7\n;9\n2;3\n", encoding="utf-8")
+    spec = {"key": ["id"], "required": [], "columns": {"id": {"original": "id", "type": "integer"}, "importe": {"original": "importe", "type": "integer"}}}
+    assert sorted(row["importe"] for row in sources.clean(str(origin), spec)) == [3, 5]  # a merge could not find them again: they go in every load
+
+
+def test_one_load_at_a_time(tmp_path):
+    (tmp_path / "loading.lock").write_text("1\n", encoding="utf-8")  # another load of this project is running
+    project = types.SimpleNamespace(folder=tmp_path, plan={}, state={})
+    with pytest.raises(SystemExit, match="another load of this project started at .* Nothing was done"):
+        incremental.load(project, False)
+    assert (tmp_path / "loading.lock").exists()  # it is the other one's: it stays
+
+
+def test_a_plan_changed_by_hand(tmp_path):
+    for text, problem in (("[]", "is not a plan of this guide"), ("{}", "it has no workspace"), ('{"a": ', "is not well written")):
+        (tmp_path / "plan.json").write_text(text, encoding="utf-8")
+        with pytest.raises(SystemExit, match=problem):
+            build.Project(tmp_path)
+
+
+def test_a_change_made_in_fabric_itself(tmp_path, monkeypatch, capsys):
+    project = object.__new__(build.Project)
+    project.folder, project.plan = tmp_path, {}
+    target = tmp_path / "fabric" / "cafe_2_silver.Notebook"
+    target.mkdir(parents=True)
+    (target / "notebook-content.py").write_text("# as the guide wrote it\n", encoding="utf-8")
+    project.state = {"names": {"silver_notebook": "cafe_2_silver"}, "items": {"silver_notebook": "S"}, "written": {"silver_notebook": build.mark(target)}, "in_fabric": {"silver_notebook": "seen"}}
+    there = {"now": ("seen", "notebook-content.py", "# as the guide wrote it\n")}
+    monkeypatch.setattr(project, "in_fabric", lambda kind: there["now"])
+    assert not project.changed_in_fabric("silver_notebook")  # as the guide left it
+    there["now"] = None
+    assert not project.changed_in_fabric("silver_notebook")  # not in Fabric any more: it is written again
+    there["now"] = ("other", "notebook-content.py", "# changed in Fabric\n")
+    assert project.changed_in_fabric("silver_notebook") and "was changed in Fabric itself" in capsys.readouterr().out
+    assert (target / "notebook-content.py").read_text(encoding="utf-8") == "# changed in Fabric\n"
+    (target / "notebook-content.py").write_text("# changed here too\n", encoding="utf-8")
+    assert not project.changed_in_fabric("silver_notebook")  # changed here by hand: that one is kept, and the guide stops
+    assert (target / "notebook-content.py").read_text(encoding="utf-8") == "# changed here too\n"

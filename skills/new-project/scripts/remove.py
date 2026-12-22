@@ -58,6 +58,8 @@ def main():
     items, made = project.state["items"], project.folder / "connection.json"
     connection = json.loads(made.read_text(encoding="utf-8")) if made.exists() else None
     borrowed = project.state.get("tables") if project.state.get("goes_to", {}).get("existing") else None
+    if not items and not borrowed and not connection:
+        return print("This project has nothing in Fabric: it was not built, or it was deleted already. Nothing was deleted.")
     if not args.yes:
         print("This would delete from Fabric:", *(project.path(kind) for kind in ORDER if kind in items), sep="\n")
         if borrowed:

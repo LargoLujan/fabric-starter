@@ -8,7 +8,7 @@ allowed-tools: Bash(python "${CLAUDE_SKILL_DIR}/scripts/build.py" *), PowerShell
 
 You build. The person decides and supervises. First a few questions, then a plan they approve, then one step at a time with something to check in each one.
 
-Everything goes through one script. Do not create or change anything in Fabric in any other way.
+Everything goes through one script. Do not create, change or delete anything in Fabric in any other way, and do not offer it, not even when they ask: no `fab` and no other tool. What the project did not create is not yours to touch: an old project, the work of someone else, a whole workspace. If they want it gone, they delete it themselves in Fabric: say where.
 
 ```
 python "${CLAUDE_SKILL_DIR}/scripts/build.py" <command>
@@ -123,7 +123,7 @@ Offer, in one line each: change something, explain any piece, or delete everythi
 
 **Another total, or another way to see it.** Change `plan.json` and run again `gold`, `model` and `report`. The names cannot change once the pieces exist.
 
-**Changes by hand.** The files of each piece are in `fabric/`, in the project folder. Edit them and run that step again: the script respects files changed by hand. To add a chart, write `fabric/*.Report/definition/pages/main/visuals/<name>/visual.json` with the Write tool: take a similar chart and change its `name`, position, title and fields. Make the page taller in `page.json` and put the chart in the new space. For values by month use columns, not a line.
+**Changes by hand.** The files of each piece are in `fabric/`, in the project folder. Edit them and run that step again: the script respects files changed by hand. A notebook or the pipeline changed in Fabric itself is brought here first, so the change is not lost. To add a chart, write `fabric/*.Report/definition/pages/main/visuals/<name>/visual.json` with the Write tool: take a similar chart and change its `name`, position, title and fields. Make the page taller in `page.json` and put the chart in the new space. For values by month use columns, not a line.
 
 **Delete.** `python "${CLAUDE_SKILL_DIR}/scripts/remove.py" "<project folder>"` shows the list. Add `--yes` only after they agree to that list. Claude Code asks for permission here, on purpose. In a destination that already existed, only the tables of this project go away. A connection that `connect` created goes too; one that the person made in Fabric stays, and deleting it is up to them.
 

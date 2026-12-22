@@ -237,7 +237,8 @@ def clean(name, key, required, columns):
     written = text.dropna(how="all")
     order = Window.partitionBy(*(key or columns)).orderBy(*[F.col(column).desc_nulls_last() for column in columns])
     unique = written.withColumn("_n", F.row_number().over(order)).filter("_n = 1").drop("_n")
-    full = unique.dropna(subset=required) if required else unique
+    needed = [*key, *required]  # without its key a row cannot be found again: it goes, as in the loads of only what is new
+    full = unique.dropna(subset=needed) if needed else unique
     typed = full.select(*[convert(column, was[column], **spec).alias(column) for column, spec in columns.items()])
     typed.write.format("delta").mode("overwrite").option("overwriteSchema", True).save(f"{{base}}/Tables/{layers["silver"]}/{{name}}")
     saved = spark.read.format("delta").load(f"{{base}}/Tables/{layers["silver"]}/{{name}}")
@@ -388,7 +389,7 @@ def pipeline(plan, state, with_notebooks):
         if f"{layer}_notebook" in state["items"]:
             activities.append({"name": layer.capitalize(), "type": "TridentNotebook", "dependsOn": [{"activity": name, "dependencyConditions": ["Succeeded"]} for name in before], "policy": policy, "typeProperties": {"notebookId": state["items"][f"{layer}_notebook"], "workspaceId": state["workspace_id"]}})
             before = [layer.capitalize()]
-    return {"properties": {"activities": activities}}
+    return {"properties": {"activities": activities, "concurrency": 1}}  # pressed twice, the second run waits for the first
 
 
 def model(plan, state, folder):

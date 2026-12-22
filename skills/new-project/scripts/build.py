@@ -468,7 +468,7 @@ def print_plan(plan):
     print(f"| 6. Pipeline | {repeating} | {pipe} `{names['pipeline']}` |\n")
     for name, spec in plan["tables"].items():
         where = re.split(r"[\\/]", spec["from"])[-1] if plan["source"] == "file" else spec["from"]
-        print("- " + origin.format(name, through.format(where, plan["connection"]["name"]) if plan["source"] == "connection" else where, " + ".join(spec["key"]) or every, ", ".join(spec["required"]) or anything))
+        print("- " + origin.format(name, through.format(where, plan["connection"]["name"]) if plan["source"] == "connection" else where, " + ".join(spec["key"]) or every, (" o " if plan["language"] == "es" else " or ").join([*spec["key"], *spec["required"]]) or anything))  # a row without its key cannot be found again: it goes
     for join in gold["joins"]:
         start = join.get("from", gold["main"])
         print("- " + joined.format(join["main_column"], start, join["table"])
@@ -489,6 +489,11 @@ def print_plan(plan):
 
 # ---------------------------------------------------------------- the project folder
 
+def mark(target):
+    """What the files of a piece are like now: changes by hand are seen by it."""
+    return hashlib.sha256(b"".join(file.read_bytes() for file in sorted(target.rglob("*")) if file.is_file())).hexdigest()
+
+
 class Project:
     """A folder with plan.json (what was agreed), state.json (what exists in Fabric) and fabric/ (the files of each item)."""
 
@@ -500,8 +505,14 @@ class Project:
             self.plan = json.loads((self.folder / "plan.json").read_text(encoding="utf-8"))
         except json.JSONDecodeError as error:
             stop(f"plan.json is not well written: {error}")
+        missing = [part for part in ("workspace", "destination", "names", "layers", "tables", "gold") if not isinstance(self.plan, dict) or part not in self.plan]
+        if missing:  # changed by hand
+            stop(f"plan.json is not a plan of this guide: it has no {', '.join(missing)}. Undo the change by hand, or write it again with draft.")
         state = self.folder / "state.json"
-        self.state = json.loads(state.read_text(encoding="utf-8")) if state.exists() else {"items": {}, "done": [], "written": {}}
+        try:
+            self.state = json.loads(state.read_text(encoding="utf-8")) if state.exists() else {"items": {}, "done": [], "written": {}}
+        except json.JSONDecodeError as error:
+            stop(f"state.json is not well written: {error}. It is the list of what the project created in Fabric: undo the change by hand.")
 
     def save(self):
         definitions.write(self.folder / "state.json", self.state)
@@ -574,23 +585,54 @@ class Project:
         self.state.pop("creating", None)
         self.save()
 
-    def publish(self, kind, writer):
-        """Write the files of an item and upload them. Files that the person has changed by hand are respected."""
+    def changed_in_fabric(self, kind):
+        """A notebook or the pipeline that the person changed in Fabric itself, after the guide wrote it, is brought here.
+        Then it counts as changed by hand, and writing it again does not lose the change."""
         target = self.folder / "fabric" / f"{self.state['names'][kind]}.{self.type(kind)}"
+        seen = self.state.get("in_fabric", {}).get(kind)
+        if not seen or not self.state["items"].get(kind) or not target.exists() or mark(target) != self.state["written"].get(kind):  # changed here by hand: that one goes
+            return False
+        now = self.in_fabric(kind)
+        if now is None or now[0] == seen:  # not there any more (it is written again), or as the guide left it
+            return False
+        (target / now[1]).write_bytes(now[2].encode("utf-8"))
+        print(f"{self.state['names'][kind]} was changed in Fabric itself. The change is kept: it is now in {target}, and counts as a change by hand.", flush=True)
+        return True
 
-        def mark():
-            return hashlib.sha256(b"".join(file.read_bytes() for file in sorted(target.rglob("*")) if file.is_file())).hexdigest()
+    def in_fabric(self, kind):
+        """The content of a notebook or of the pipeline as Fabric has it: (its mark, the name of its file, the text). None if it cannot be read."""
+        if KINDS.get(kind) not in ("Notebook", "DataPipeline"):
+            return None
+        name = "notebook-content.py" if KINDS[kind] == "Notebook" else "pipeline-content.json"
+        with tempfile.TemporaryDirectory() as temporary:
+            code, _ = run("export", self.path(kind), "-o", temporary, *(["--format", ".py"] if KINDS[kind] == "Notebook" else []), "-f")
+            found = next(pathlib.Path(temporary).rglob(name), None)
+            if code or found is None:
+                return None
+            text = found.read_text(encoding="utf-8").replace("\r\n", "\n")
+        canonical = json.dumps(json.loads(text), sort_keys=True) if name.endswith(".json") else text
+        return hashlib.sha256(canonical.encode("utf-8")).hexdigest(), name, text
 
-        if target.exists() and mark() != self.state["written"].get(kind):
+    def publish(self, kind, writer):
+        """Write the files of an item and upload them. Files that the person has changed by hand, here or in Fabric, are respected."""
+        target = self.folder / "fabric" / f"{self.state['names'][kind]}.{self.type(kind)}"
+        self.changed_in_fabric(kind)
+        if target.exists() and mark(target) != self.state["written"].get(kind):
             print(f"Using your changes in {target}")
         else:
             shutil.rmtree(target, ignore_errors=True)
             definitions.platform(target, KINDS[kind], self.state["names"][kind])
             writer(target)
-            self.state["written"][kind] = mark()
+            self.state["written"][kind] = mark(target)
         if kind == "report":
             check_layout(target)
         self.create(kind, "import", self.path(kind), "-i", str(target), *(["--format", ".py"] if KINDS[kind] == "Notebook" else []), "-f")
+        now = self.in_fabric(kind)  # what Fabric has just after writing it: a change made there later is seen against it
+        if now:
+            self.state.setdefault("in_fabric", {})[kind] = now[0]
+        else:  # not read: an old mark would see a change that nobody made
+            self.state.get("in_fabric", {}).pop(kind, None)
+        self.save()
 
     def notebook(self, layer, content):
         """Upload a notebook, run it and return what it counted."""
@@ -604,8 +646,14 @@ class Project:
 
     def run_job(self, kind):
         code, text = run("job", "run", self.path(kind), "--timeout", "1800")
+        self.deleted_in_fabric(kind, code, text)
         if code or "Failed" in text:
             stop(f"{self.state['names'][kind]} did not finish well.\n{self.reason(kind) or text[-800:]}\nIt is here: {self.link(kind)}")
+
+    def deleted_in_fabric(self, kind, code, text):
+        if code and ("NotFound" in text or "could not be found" in text):
+            again = "pipeline" if kind == "pipeline" else "apply, of the new-data guide" if "incremental" in self.state else kind.split("_")[0]
+            stop(f"{self.state['names'][kind]} is not in Fabric any more: it was deleted there. Nothing was loaded. Make it again with the step {again}, and then load again.")
 
     def reason(self, kind):
         """What went wrong, as the notebooks left it written. The pipeline can fail in any of them."""
@@ -901,7 +949,7 @@ def step(project, name):
     state["done"] = [other for other in STEPS if other in state["done"] or other == name]
     project.save()
     show(open_it=project.link(name if name in KINDS else "destination" if name == "gold" and not (state["destination"]["ours"] and state["destination"]["type"] == "Lakehouse") else "lakehouse"),
-         next_step=next((f"{other}. Show this result to the person first, and wait for their yes" for other in STEPS if other not in state["done"]), "none, the project is finished"))
+         next_step=next((f"{other}. Show this result to the person first, and wait for their yes (unless they asked for every step in a row)" for other in STEPS if other not in state["done"]), "none, the project is finished"))
 
 
 def main():

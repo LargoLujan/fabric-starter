@@ -8,7 +8,7 @@ allowed-tools: Bash(python "${CLAUDE_SKILL_DIR}/scripts/load.py" *), PowerShell(
 
 A project made with the new-project guide rewrites everything in each load. That is right while it is small. This guide changes it so that each load brings only what is new, and shows, with numbers, what each way of writing does.
 
-Everything goes through one script. Do not create or change anything in Fabric in any other way.
+Everything goes through one script. Do not create, change or delete anything in Fabric in any other way, and do not offer it, not even when they ask: no `fab` and no other tool. What the project did not create is not yours to touch: an old project, the work of someone else, a whole workspace. If they want it gone, they delete it themselves in Fabric: say where.
 
 ```
 python "${CLAUDE_SKILL_DIR}/scripts/load.py" <command> "<project folder>"
@@ -18,7 +18,7 @@ Run it exactly like that, with that path and those quotes: no `cd` before, and n
 
 ## How to talk
 
-- Use the language of the project (`language` in `plan.json`), from the first message to the last. Short sentences, everyday words. Translate what the script prints.
+- Use the language of the project (`language` in `plan.json`), from the first message to the last. Before you know the project, the language they wrote in; if they only typed the command, ask for the folder in English and in Spanish, one short line each. Short sentences, everyday words. Translate what the script prints.
 - The rows are theirs: never open or print the data files. Give the numbers the script prints; never invent or round one.
 - Every line with ASK is a question for the person, not for you.
 
@@ -42,7 +42,7 @@ The first load is always complete. From then on, only what is new. When nothing 
 
 ## 1. The questions
 
-You need the folder of their project, the one with `plan.json`. If they did not give it, ask for it. Do not look for one on the computer or take one from an earlier conversation: a project deleted in Fabric can still have its folder. If they have no project yet, say that this guide works on one built at least until gold, and offer the new-project guide (`/fabric-starter:new-project`): the café example is enough to try both. If the project is not built until gold, the script says so: offer the same.
+You need the folder of their project: the one that the new-project guide created (it has `plan.json`). If they did not give it, ask for it. Do not look for one on the computer or take one from an earlier conversation: a project deleted in Fabric can still have its folder. If they have no project yet, say that this guide works on one built at least until gold, and offer the new-project guide (`/fabric-starter:new-project`): the café example is enough to try both. If the project is not built until gold, the script says so: offer the same.
 
 Run `look "<project folder>"`. For each table it says the facts behind three questions. Ask them **one at a time**, with buttons if you can (AskUserQuestion), the proposal first, and skip what the facts already answer:
 
@@ -68,11 +68,11 @@ With their yes, `apply "<project folder>"`. It rewrites the notebooks (and the p
 
 ## 4. A new load
 
-- **A file arrives**: `arrive "<project folder>" --table <table> --file "<file>"`. It is uploaded, not loaded. Then `run "<project folder>"`.
+- **A file arrives**: `arrive "<project folder>" --table <table> --file "<file>"`. It is uploaded, not loaded. Then `run "<project folder>"`. Its columns have to be the ones of the table: in another order they are put in order; with one missing or one more, it stops and says which. The same file as the last one is not uploaded again, also with another name. The same as an older one is uploaded, with a NOTE: ask, because its rows put back what newer files changed.
 - **Any other source**: `run "<project folder>"`. If the project has a pipeline, it uses it: in Fabric, the button of the pipeline does the same, with `full` false.
 - **Everything again, as the first time**: `run "<project folder>" --full`. For a source that has changed a lot, or when the numbers do not match. A table with history is made again from the batches of bronze if bronze still has all of them (append); if not, its history stays, and only the last batch of bronze is compared with it.
 
-`run` prints, for each layer, what was there before, what arrived and what there is now, and if they match. Silver says how many rows were added, changed and deleted; with history, how many versions were opened and closed, and how many are valid now. Gold says how many days were added up again. With merge in the main table, **THE THREE WAYS** says what append, merge and overwrite would leave with that same data: show it, it is the clearest lesson. The totals are compared between silver, gold, the files worked out without Fabric and the report.
+One load at a time: if another one of the same project is running, `run` stops and says so. If that other load was cut and is not running any more, the message says which file to delete; it also goes by itself after an hour. `run` prints, for each layer, what was there before, what arrived and what there is now, and if they match. Silver says how many rows were added, changed and deleted; with history, how many versions were opened and closed, and how many are valid now. Gold says how many days were added up again. With merge in the main table, **THE THREE WAYS** says what append, merge and overwrite would leave with that same data: show it, it is the clearest lesson. The totals are compared between silver, gold, the files worked out without Fabric and the report.
 
 **A WARNING or a NO in "Match" stops the work.** Say what it means with their data and ask what to do.
 

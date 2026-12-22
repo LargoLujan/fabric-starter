@@ -23,6 +23,7 @@ import datetime
 import io
 import hashlib
 import json
+import os
 import pathlib
 import re
 import shutil
@@ -183,7 +184,7 @@ def print_plan(plan):
 def project_of(folder, applied=False):
     project = build.Project(folder)
     if missing := [step for step in ("bronze", "silver", "gold") if step not in project.state.get("done", [])]:
-        stop(f"this project does not have its {missing[0]} yet. First build it with the new-project guide, at least until gold.")
+        stop(f"this project does not have its {missing[0]} in Fabric: it was not built yet, or it was deleted. Build it with the new-project guide, at least until gold.")
     if applied and "incremental" not in project.state:
         stop("the notebooks still rewrite everything. Run apply first.")
     return project
@@ -215,7 +216,7 @@ def look(folder):
         print(f"  Proposal: bronze {choice['bronze']}, silver {choice['silver']}" + (f", watermark {choice['watermark']}" if choice["watermark"] else ""))
     date = date_column(plan)
     print(f"\nGold {plan['layers']['gold']}.{plan['gold']['table']}: proposal overwrite, only when silver changed: it is small."
-          + (f" Merge is possible: it adds up again only the days of {date} that changed." if date else " Merge is not possible: gold is not seen by a date of the main table."))
+          + (f" Merge is possible: it adds up again only the days of {date} that changed. ASK: overwrite or merge?" if date else " Merge is not possible: gold is not seen by a date of the main table."))
     if plan["source"] == "file" and is_example(plan):
         print(f"The example has a second day: arrive --example uploads {DAY_2[plan['language']]}, with new sales and one sale corrected.")
 
@@ -241,14 +242,14 @@ def draft(folder, gold, settings):
     print_plan(plan)
 
 
-def mark(target):
-    return hashlib.sha256(b"".join(file.read_bytes() for file in sorted(target.rglob("*")) if file.is_file())).hexdigest()
+mark = build.mark
 
 
 def by_hand(project, kinds):
     """The pieces that the person changed by hand: rewriting them would lose those changes."""
     found = []
     for kind in kinds:
+        project.changed_in_fabric(kind)
         target = project.folder / "fabric" / f"{project.state['names'][kind]}.{project.type(kind)}"
         if target.exists() and mark(target) != project.state["written"].get(kind):
             found.append(str(target))
@@ -311,6 +312,7 @@ def apply(folder):
     project.save()
     print("The notebooks now load only what is new. This first load is complete: it is the starting point.", flush=True)
     load(project, full=again)
+    show(open_it=project.link("silver_notebook"))
 
 
 def keep_copy(project, name, content):
@@ -338,14 +340,26 @@ def arrive(folder, table, file, example):
         stop(f"say the table, one of: {', '.join(plan['tables'])}, and the file that arrives.")
     found = sources.read(file)
     spec = plan["tables"][table]
-    if found["header"] != [column.get("original", name) for name, column in spec["columns"].items()]:  # by the names in the file: the plan can give them others
-        stop(f"the columns of {file} are not the ones of {table}: {', '.join(found['header'])}. They have to be the same, in the same order.")
+    expected = [column.get("original", name) for name, column in spec["columns"].items()]  # by the names in the file: the plan can give them others
+    if found["header"] != expected:
+        def plain(name):
+            return " ".join(name.split()).lower()
+        where = {plain(name): number for number, name in enumerate(found["header"])}
+        if len(where) == len(found["header"]) and sorted(where) == sorted(plain(name) for name in expected):  # the same columns in another order: put as the first file had them
+            order = [where[plain(name)] for name in expected]
+            found = {**found, "header": expected, "rows": [[row[number] if number < len(row) else "" for number in order] for row in found["rows"]]}
+        else:
+            missing = [name for name in expected if plain(name) not in where]
+            extra = [name for name in found["header"] if plain(name) not in {plain(other) for other in expected}]
+            stop(f"{file} does not have the columns of {table}." + (f" Missing: {', '.join(missing)}." if missing else "") + (f" Not in {table}: {', '.join(extra)}." if extra else "")
+                 + f" {table} has: {', '.join(expected)}. Nothing was uploaded.")
     out = io.StringIO()  # with the delimiter that bronze reads, whatever the one of this file
     csv.writer(out, delimiter=project.state["sources"][table]["delimiter"], lineterminator="\n").writerows([found["header"], *found["rows"]])
     content, batches = out.getvalue().encode("utf-8"), project.state.setdefault("batches", {}).setdefault(table, [])
     sha = hashlib.sha256(content).hexdigest()[:12]
     if batches and batches[-1]["sha"] == sha:
-        return print(f"{file} is the same as the last file of {table}. It was not uploaded again: there is nothing new.")
+        return print(f"{file} is the same as the last file of {table}, {batches[-1]['file']}. It was not uploaded again: there is nothing new.")
+    older = [batch["file"] for batch in batches if batch["sha"] == sha]
     name = f"{table}__{datetime.datetime.now(datetime.timezone.utc):%Y%m%dT%H%M%S}_{sha}.csv"
     waiting = f"{project.path('lakehouse')}/Files/landing/new"
     if not fab("exists", waiting).lower().startswith("true"):
@@ -357,6 +371,8 @@ def arrive(folder, table, file, example):
     batches.append({"file": name, "sha": sha, "local": keep_copy(project, name, content), "from": str(pathlib.Path(file).resolve()), "loaded": False})
     project.save()
     show(uploaded=f"{name}, with {len(found['rows'])} rows, to Files/landing/new of {project.state['names']['lakehouse']}", next_step="nothing is loaded yet: run")
+    if older:  # right if the source sent the same again; if not, its rows put back what newer files changed
+        print(f"NOTE: it is the same as {older[-1]}, which arrived before newer files. Its rows will replace what they changed. ASK if that is right before run.")
 
 
 # ---------------------------------------------------------------- a load and its numbers
@@ -372,12 +388,27 @@ def read_checks(project, layers):
 
 def run_job(project, kind, full):
     code, text = run("job", "run", project.path(kind), "--timeout", "2400", *(["-P", "full:bool=true"] if full else []))
+    project.deleted_in_fabric(kind, code, text)
     if code or "Failed" in text:
         stop(f"{project.state['names'][kind]} did not finish well.\n{project.reason(kind) or text[-800:]}\nIt is here: {project.link(kind)}")
 
 
 def load(project, full):
-    """Run the load, with the pipeline if there is one, and show what each layer did."""
+    """Run the load, with the pipeline if there is one, and show what each layer did. One load at a time:
+    two at once would read the numbers of each other."""
+    lock = project.folder / "loading.lock"
+    if lock.exists() and time.time() - lock.stat().st_mtime < 3600:  # a load never waits more than 40 minutes for Fabric
+        started = datetime.datetime.fromtimestamp(lock.stat().st_mtime)
+        stop(f"another load of this project started at {started:%H:%M} and has not finished. Nothing was done. Wait for it to end and look at its numbers."
+             f" If it was stopped, delete {lock} and load again.")
+    lock.write_text(f"{os.getpid()}\n", encoding="utf-8")
+    try:
+        load_once(project, full)
+    finally:
+        lock.unlink(missing_ok=True)
+
+
+def load_once(project, full):
     plan, state = project.plan, project.state
     layers = [*(["bronze"] if plan["load"] == "notebook" else []), "silver", "gold"]
     for layer in layers:  # the numbers of a load that failed must not be read as the ones of this one
@@ -429,11 +460,11 @@ def report(project, checks, full):
         if facts is None:  # with a copy, silver says which files bronze took
             copied = checks["silver"][name].get("files_copied", [])
             print(f"  {name}: the copy added {len(copied)} file(s){': ' + ', '.join(copied) if copied else ''}")
-            mark_loaded(state, name, copied)
+            mark_loaded(state, name, copied + checks["silver"][name].get("in_bronze", []))
             nothing &= not copied
             continue
         if facts["new"] == "files":
-            mark_loaded(state, name, facts["files"])
+            mark_loaded(state, name, facts["files"] + facts.get("in_bronze", []))
             if not facts["files"]:
                 print(f"  {name}: no new file. Nothing changed" + (f" ({len(facts['files_already_in_bronze'])} file(s) were already in bronze and were not loaded again)" if facts["files_already_in_bronze"] else ""))
                 continue
@@ -476,13 +507,13 @@ def report(project, checks, full):
     gold = checks["gold"]
     print("\nGOLD")
     if gold["why_everything"]:
-        print(f"  added up again entirely ({gold['why_everything']}): {gold['rows_saved']} rows")
+        print(f"  added up again entirely ({gold['why_everything']}): {gold['rows_saved']} rows, one for each {', '.join(plan['gold']['by'])}")
         nothing = False
     elif not gold["days_changed"]:
         print("  nothing changed in silver: gold was not touched")
     else:
         rows = gold["rows"]
-        print(f"  {gold['days_changed']} day(s) added up again: {rows['inserted']} rows added, {rows['changed']} changed, {rows['deleted']} deleted, {rows['same']} the same. {gold['rows_saved']} rows in gold")
+        print(f"  {gold['days_changed']} day(s) added up again: {rows['inserted']} rows added, {rows['changed']} changed, {rows['deleted']} deleted, {rows['same']} the same. {gold['rows_saved']} rows in gold, one for each {', '.join(plan['gold']['by'])}")
         nothing = False
     if gold["rows_added_by_the_joins"]:
         print(f"  WARNING: the join repeated {gold['rows_added_by_the_joins']} rows. The totals are wrong")

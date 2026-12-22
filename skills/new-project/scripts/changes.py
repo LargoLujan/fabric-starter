@@ -81,7 +81,8 @@ def load_files(name, delimiter, header, names, mode, replace=False):
     for file in files:
         notebookutils.fs.mv(f"{WAITING}/{file}", f"{LOADED}/{file}", True, True)
     checks[name] = {"mode": mode, "new": "files", "files": [file for file in fresh if file not in skipped], "files_not_loaded": skipped, "replaced": replaced,
-                    "files_already_in_bronze": [file for file in files if file in loaded], "rows_before": before, "rows_added": added, "rows_after": count(now_in(name))}
+                    "files_already_in_bronze": [file for file in files if file in loaded], "rows_before": before, "rows_added": added, "rows_after": count(now_in(name)),
+                    "in_bronze": sorted(row[0] for row in now_in(name).select("_source").distinct().collect())}  # a load that another one did is counted too
 
 
 def first_guide(old, name):
@@ -224,13 +225,11 @@ def trimmed(column, was):
 def archive(name):
     """With a copy in the pipeline: the files that bronze already has go from landing/new to landing/loaded."""
     folder = f"{base}/Files/landing/new"
-    if not notebookutils.fs.exists(folder):
-        return []
     copied = {row[0].replace("\\", "/").split("/")[-1] for row in spark.read.format("delta").load(f"{base}/Tables/{BRONZE}/{name}").select("_source").distinct().collect() if row[0]}
-    moved = [file.name for file in notebookutils.fs.ls(folder) if file.name.startswith(f"{name}__") and file.name in copied]
+    moved = [file.name for file in notebookutils.fs.ls(folder) if file.name.startswith(f"{name}__") and file.name in copied] if notebookutils.fs.exists(folder) else []
     for file in moved:
         notebookutils.fs.mv(f"{folder}/{file}", f"{base}/Files/landing/loaded/{file}", True, True)
-    return sorted(moved)
+    return sorted(moved), sorted(file for file in copied if file.startswith(f"{name}__"))  # also what another run copied
 
 
 def totals(frame, sums):
@@ -239,7 +238,7 @@ def totals(frame, sums):
 
 def update(name, key, required, columns, mode, deletes="none", flag=None, compare=None, copied=False):
     path = f"{base}/Tables/{SILVER}/{name}"
-    files = archive(name) if copied else None
+    files, in_bronze = archive(name) if copied else (None, None)
     bronze = spark.read.format("delta").load(f"{base}/Tables/{BRONZE}/{name}")
     was = dict(bronze.dtypes)
     current = spark.read.format("delta").load(path) if DeltaTable.isDeltaTable(spark, path) else None
@@ -266,7 +265,7 @@ def update(name, key, required, columns, mode, deletes="none", flag=None, compar
     order = Window.partitionBy(*(key or list(columns))).orderBy(F.col("_loaded_at").desc(), F.col("_source").desc(), *[F.col(column).desc_nulls_last() for column in columns])
     unique = written.withColumn("_n", F.row_number().over(order)).filter("_n = 1").drop("_n")
     gone = F.lit(False)  # the last version of a row that has to go: without a value it needs, or marked as deleted
-    for column in required:
+    for column in [*key, *required]:  # without its key a row cannot be found again
         gone = gone | F.col(column).isNull()
     if flag:
         gone = gone | F.coalesce(F.lower(F.trim(F.col(flag).cast("string"))).isin(FLAGGED), F.lit(False))  # empty: not deleted
@@ -274,7 +273,7 @@ def update(name, key, required, columns, mode, deletes="none", flag=None, compar
     valid = typed.filter(~F.col("_gone")).drop("_gone")
     read, with_data, kept, removed = raw.count(), written.count(), unique.count(), typed.filter("_gone").count()
     result = {"first": first, "rewritten": rewrite, "mode": "overwrite" if rewrite else mode, "rows_before": before, "rows_read": read, "repeated_removed": with_data - kept,
-              "empty_removed": read - with_data, "gone": removed, **({"files_copied": files} if copied else {})}
+              "empty_removed": read - with_data, "gone": removed, **({"files_copied": files, "in_bronze": in_bronze} if copied else {})}
     if key:  # two versions of the same key in one batch: only one stays, and the person should know
         result["same_key_other_values_in_one_batch"] = written.distinct().groupBy(*key, "_loaded_at", "_source").count().filter("count > 1").count()
     filled = unique.filter(~gone).select(*[F.count(column).alias(column) for column in columns]).first().asDict()
@@ -333,7 +332,7 @@ def history(name, key, required, columns, deletes="none", flag=None, moment=None
     history again from bronze, if bronze still has every batch it came from. If not, the history stays, and only the last
     batch of bronze is compared with it."""
     path = f"{base}/Tables/{SILVER}/{name}"
-    files = archive(name) if copied else None
+    files, in_bronze = archive(name) if copied else (None, None)
     bronze = spark.read.format("delta").load(f"{base}/Tables/{BRONZE}/{name}")
     was = dict(bronze.dtypes)
     current = spark.read.format("delta").load(path) if DeltaTable.isDeltaTable(spark, path) else None
@@ -353,7 +352,7 @@ def history(name, key, required, columns, deletes="none", flag=None, moment=None
     order = Window.partitionBy(*key, "_loaded_at").orderBy(F.col("_source").desc(), *[F.col(column).desc_nulls_last() for column in columns])
     unique = written.withColumn("_n", F.row_number().over(order)).filter("_n = 1").drop("_n")  # one row for each key in each batch
     gone = F.lit(False)
-    for column in required:
+    for column in [*key, *required]:  # without its key a row cannot be found again
         gone = gone | F.col(column).isNull()
     if flag:
         gone = gone | F.coalesce(F.lower(F.trim(F.col(flag).cast("string"))).isin(FLAGGED), F.lit(False))
@@ -378,7 +377,7 @@ def history(name, key, required, columns, deletes="none", flag=None, moment=None
     ended = kept_events.filter("_gone").count()
     read = raw.count()
     result = {"first": first, "rewritten": first, "mode": "history", "history_kept": full and not first, "rows_before": before, "rows_read": read, "repeated_removed": written.count() - unique.count(),
-              "empty_removed": read - written.count(), "gone": typed.filter("_gone").count(), "deleted_in_the_source": ended, "deleted": 0, **({"files_copied": files} if copied else {})}
+              "empty_removed": read - written.count(), "gone": typed.filter("_gone").count(), "deleted_in_the_source": ended, "deleted": 0, **({"files_copied": files, "in_bronze": in_bronze} if copied else {})}
     result["same_key_other_values_in_one_batch"] = written.distinct().groupBy(*key, "_loaded_at", "_source").count().filter("count > 1").count()
     as_text = unique.filter(~gone).select(*[F.count(column).alias(column) for column in columns]).first().asDict()
     as_type = typed.filter(~F.col("_gone")).select(*[F.count(column).alias(column) for column in columns]).first().asDict()

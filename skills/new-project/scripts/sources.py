@@ -448,7 +448,7 @@ def clean(origin, spec):
             rank = (batch, tuple((value is not None, value or "") for value in row))
             if key not in best or rank > best[key][0]:  # same key, different values: the last batch and, inside it, the last one in order
                 best[key] = (rank, row)
-    rows = [row for _, row in best.values() if all(row[place(name)] is not None for name in spec["required"])]
+    rows = [row for _, row in best.values() if all(row[place(name)] is not None for name in [*spec["key"], *spec["required"]])]
     return [{name: convert(row[place(name)], details) for name, details in spec["columns"].items()} for row in rows]
 
 
