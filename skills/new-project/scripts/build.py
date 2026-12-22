@@ -229,7 +229,7 @@ def look_behind(workspace, name, addresses):
     found = connections.look(workspace, connection, addresses or [""])
     for address, answer in found.items():
         if "inside" in answer:
-            print(f"\n{address or connection['displayName']}: {answer['how_many']} to choose from. Look again with the ones you want" + (f", with '{address}/' before" if address else ""))
+            print(f"\n{address or connection['displayName']}: {answer['how_many']} to choose from. Look again with the ones you want" + (f", with '{address.rstrip('/')}/' before" if address else "") + (". These are the first 300: ask for the name of theirs" if answer["how_many"] > 300 else ""))
             print("\n".join(f"  {label}" for label in answer["inside"][:300]))
         else:
             print_look({"origin": address or answer["name"], **answer["facts"]})
@@ -368,7 +368,7 @@ def validate(plan):
     need(plan["source"] in ("file", "web", "fabric", "connection"), "source has to be file, web, fabric or connection.")
     need(plan["load"] in ("notebook", "copy"), "load has to be notebook or copy.")
     need(plan["language"] in definitions.TEXTS, "language has to be en or es.")
-    need(plan["load"] == "notebook" or plan["source"] in ("file", "fabric"), "From a web address or a connection, this guide only uses a notebook: load has to be notebook.")
+    need(plan["load"] == "notebook" or plan["source"] in ("file", "fabric"), "From a web address or a connection, this guide only knows how to use a notebook: load has to be notebook. It is a limit of the guide: in Fabric, a copy activity, a Copy job or a Dataflow Gen2 can do it too.")
     need(plan["destination"]["type"] in DESTINATIONS.values(), f"destination.type has to be one of: {', '.join(DESTINATIONS.values())}.")
     expected = set(KINDS) - ({"bronze_notebook"} if plan["load"] == "copy" else set()) - (set() if is_new(plan) else {"destination"})
     need(set(names) == expected, f"names has to have exactly: {', '.join(sorted(expected))}.")

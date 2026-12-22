@@ -10,12 +10,15 @@ SYSTEM = {"sys", "INFORMATION_SCHEMA", "information_schema", "pg_catalog", "gues
           "db_backupoperator", "db_datareader", "db_datawriter", "db_denydatareader", "db_denydatawriter"}  # what the databases keep for themselves
 LIST = '''
 let
-    found = %s,
-    names = if found is table then Table.ColumnNames(found) else {},
-    inside = if List.Contains(names, "Data") and (try found{0}[Data] is table otherwise false) then "Data"
-        else if List.Contains(names, "Content") and (try found{0}[Content] is binary otherwise false) then "Content"
-        else if List.Contains(names, "Items") and (try found{0}[Items] is table otherwise false) then "Items" else "",
-    keys = if inside = "" then {} else List.Distinct(List.Combine(List.Transform(Table.Keys(found), each [Columns]))),
+    all = %s,
+    names = if all is table then Table.ColumnNames(all) else {},
+    found = if List.Contains(names, "Kind") and List.Contains(names, "Data") then Table.SelectRows(all, each [Kind] <> "Function") else all,
+    // A database and a site are known by their columns, and the rest by the first value: it may be a view or a list that cannot be read
+    has = (columns) => List.ContainsAll(names, columns),
+    inside = if has({"Data", "Schema", "Item", "Kind"}) or (has({"Data"}) and (try found{0}[Data] is table otherwise false)) then "Data"
+        else if has({"Content"}) and (try found{0}[Content] is binary otherwise false) then "Content"
+        else if has({"Items", "Id", "Title", "ItemKind"}) or (has({"Items"}) and (try found{0}[Items] is table otherwise false)) then "Items" else "",
+    keys = if inside = "" then {} else List.Distinct(List.Combine(List.Transform(Table.Keys(all), each [Columns]))),
     shown = List.Distinct(keys & List.Intersect({{"Schema", "Item", "workspaceName", "lakehouseName", "warehouseName", "databaseName", "displayName", "Name", "Title", "Id", "Folder Path"}, names})),
     rows = if inside = "" then {} else Table.ToRecords(Table.SelectColumns(Table.FirstN(found, 2000), shown))
 in

@@ -331,7 +331,7 @@ def facts(names, header, data, delimiter=",", typed=None):
         columns[name] = {**column, "original": header[position], "empty": len(values) - len(filled), "different": len(set(filled)),
                          "not_readable": 0 if known else sum(convert(value, column) is None for value in filled), "notes": notes}
     codes = [name for name, column in columns.items() if column["type"] in ("integer", "text") and not column["empty"]]
-    key = next(([name] for name in codes if columns[name]["different"] == len(unique)), [])
+    key = next(([name] for name in sorted(codes, key=lambda name: name != "id") if columns[name]["different"] == len(unique)), [])  # a title may not repeat today: an id never does
     if not key and (almost := next((name for name in codes if columns[name]["different"] >= len(unique) * 0.95), None)):
         columns[almost]["notes"].append(f"ASK: is it the key? {len(unique) - columns[almost]['different']} rows have the same one with other values. If it is, put it in its key in plan.json and only one of them stays; if not, all of them stay")
     return {"rows": len(rows), "repeated": len(full) - len(unique), "blank": len(rows) - len(full), "key": key, "columns": columns}

@@ -221,7 +221,7 @@ def test_a_plan_from_a_connection(tmp_path, monkeypatch):
     compile("\n".join(line for line in content.splitlines() if not line.startswith("#")), "bronze", "exec")
     assert 'load("orders", query, {"ID": "id", "Amount": "amount", "SoldAt": "sold_at"}, "dbo.orders")' in content
     plan["load"] = "copy"
-    assert any("only uses a notebook" in problem for problem in build.validate(plan))
+    assert any("limit of the guide" in problem for problem in build.validate(plan))
 
 
 @pytest.mark.parametrize("to, kind, existing, new", [("lakehouse", "Lakehouse", None, False), ("Sales.lakehouse", "Lakehouse", "Sales", False), ("sqldatabase", "SQLDatabase", None, True), ("My sales.v2.Warehouse", "Warehouse", "My sales.v2", False)])
@@ -472,3 +472,9 @@ def test_dates_with_the_name_of_the_month(tmp_path, monkeypatch):
     plain = file(tmp_path, "id;fecha;importe\n1;21/12/2026;5\n")
     assert "MONTHS" not in definitions.silver_notebook(draft(tmp_path / "other", monkeypatch, [plain]))  # only when a column needs it
     assert sources.convert("Dec 21, 2026", {"type": "date", "format": "MMMM d yyyy"}).day == 21
+
+
+def test_the_id_is_the_key_before_a_title(tmp_path):
+    """In a list of SharePoint the title comes first, and it may not repeat today."""
+    assert sources.look(file(tmp_path, "Título;Unidades;ID\nCafé;10;1\nTé;5;2\n"))["key"] == ["id"]
+    assert sources.look(file(tmp_path, "Título;Unidades\nCafé;10\nTé;5\n"))["key"] == ["titulo"]
