@@ -224,7 +224,10 @@ def parquet_to_csv(file):
         import pyarrow.parquet
     except ImportError:
         raise SourceError("To read Parquet files, run: pip install pyarrow") from None
-    return rows_to_csv(pyarrow.parquet.read_table(file).to_pylist(), file)
+    table = pyarrow.parquet.read_table(file)
+    # a time with a time zone, as the same moment in UTC, as cell() writes it: without this, Python on Windows needs the package tzdata to read it
+    utc = pyarrow.schema([field.with_type(pyarrow.timestamp(field.type.unit)) if pyarrow.types.is_timestamp(field.type) and field.type.tz else field for field in table.schema])
+    return rows_to_csv(table.cast(utc).to_pylist(), file)
 
 
 def excel_to_csv(file, name):
