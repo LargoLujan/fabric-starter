@@ -495,7 +495,7 @@ class Project:
     def __init__(self, folder):
         self.folder = pathlib.Path(folder)
         if not (self.folder / "plan.json").exists():
-            stop(f"{self.folder} has no plan.json. Run draft first.")
+            stop(f"{self.folder} is not a project: it has no plan.json. Check the folder, or make the project first with the new-project guide (/fabric-starter:new-project).")
         try:
             self.plan = json.loads((self.folder / "plan.json").read_text(encoding="utf-8"))
         except json.JSONDecodeError as error:

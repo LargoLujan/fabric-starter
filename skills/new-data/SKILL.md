@@ -42,7 +42,7 @@ The first load is always complete. From then on, only what is new. When nothing 
 
 ## 1. The questions
 
-The project has to be built at least until gold. If it is not, the script says so: offer the new-project guide.
+You need the folder of their project, the one with `plan.json`. If they did not give it, ask for it. Do not look for one on the computer or take one from an earlier conversation: a project deleted in Fabric can still have its folder. If they have no project yet, say that this guide works on one built at least until gold, and offer the new-project guide (`/fabric-starter:new-project`): the café example is enough to try both. If the project is not built until gold, the script says so: offer the same.
 
 Run `look "<project folder>"`. For each table it says the facts behind three questions. Ask them **one at a time**, with buttons if you can (AskUserQuestion), the proposal first, and skip what the facts already answer:
 

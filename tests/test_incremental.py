@@ -297,3 +297,8 @@ def test_what_a_load_with_history_says(capsys):
     assert incremental.report_history("products", facts, False)
     out = capsys.readouterr().out
     assert "1 new versions (new rows or changed ones), 1 versions closed. Nothing is deleted: 4 versions before + 1 = 5 now, 4 of them valid now. Match: yes" in out
+
+
+def test_a_folder_that_is_not_a_project(tmp_path):
+    with pytest.raises(SystemExit, match=r"is not a project: it has no plan\.json.*/fabric-starter:new-project"):  # new-data without a project points to the first guide
+        build.Project(tmp_path / "old")
