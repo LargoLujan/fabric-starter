@@ -16,7 +16,7 @@
   build.py bronze|silver|gold|model|report|pipeline FOLDER      the steps, in this order
   build.py status FOLDER                                what exists and where (changes nothing)
 
---from accepts CSV and Excel files, web addresses of a CSV, tables in Fabric written as
+--from accepts CSV, Excel, JSON and Parquet files (several that are the same table with a *: "sales_*.csv"), web addresses of a CSV, tables in Fabric written as
 "workspace/lakehouse/schema/table", or the word example. With --connection, the names that look gives,
 or a file that ends in .pq with a Power Query query. To delete everything there is remove.py.
 Needs the Fabric CLI (fab), already signed in.
@@ -121,6 +121,76 @@ def where_is(source):
     stop(f"there is no table {source['table']} in {where}. In its Tables there is: {', '.join(found[:40]) or 'nothing'}" + (f". In {schema}: {', '.join(tables[:40])}" if tables else ""))
 
 
+def pointer(main, name, other):
+    """The column of the main table that says which row of the other table goes with each row: the same name as the key of the
+    other table, or a name made of both, like product_id or id_producto for the key id of products. Never the key of the main table."""
+    key, kind = other["key"][0], other["columns"][other["key"][0]]["type"]
+    stems = {name, name[:-1] if name.endswith("s") else name, name[:-2] if name.endswith("es") else name, name[:-3] + "y" if name.endswith("ies") else name}
+    names = [key, *(f"{stem}_{key}" for stem in sorted(stems)), *(f"{key}_{stem}" for stem in sorted(stems))]
+    return next((column for column in names if column in main["columns"] and column not in main["key"] and main["columns"][column]["type"] == kind), None)
+
+
+def singular(word, lang):
+    """The name of one row of a table, with simple rules: categorias -> categoria, ciudades -> ciudad, categories -> category.
+    If one is wrong, the person sees it in the plan and changes it."""
+    if word.endswith(("is", "us", "ss")):  # pais, status, address: already one
+        return word
+    if lang == "es":
+        if word.endswith("es") and len(word) > 4 and word[-3] in "dlnrjsz":
+            return word[:-2]
+        return word[:-1] if word.endswith("s") and len(word) > 3 else word
+    if word.endswith("ies") and len(word) > 4:
+        return word[:-3] + "y"
+    if word.endswith(("sses", "shes", "ches", "xes", "zes")):
+        return word[:-2]
+    return word[:-1] if word.endswith("s") and len(word) > 3 else word
+
+
+def row_name(table, joins, lang):
+    """The singular of a table: the one that its join already uses, if it does (categoria_id for categorias), or the rules."""
+    for join in joins:
+        if join["table"] == table:
+            column, key = join["main_column"], join["lookup_column"]
+            for stem in (column[:-len(key) - 1] if column.endswith("_" + key) else "", column[len(key) + 1:] if column.startswith(key + "_") else ""):
+                if stem and table.startswith(stem):
+                    return stem
+    return singular(table, lang)
+
+
+def repeated(tables, facts, main, joins, lang):
+    """A column with the same name in several of the joined tables (name in products and in categories) gets in each one the
+    name of its table: nombre_producto and nombre_categoria in Spanish, product_name and category_name in English. So all can be
+    used, and none is taken for another. Keys and the columns that join two tables keep their name.
+    It gives back the new names, and what each old name means now: the column of the first table that had it."""
+    order = [main, *(join["table"] for join in joins)]
+    lookup = {join["table"]: join["lookup_column"] for join in joins}
+    fixed = {name: {*tables[name]["key"], *(join["main_column"] for join in joins if join.get("from", main) == name)} for name in order}
+    present = {name: [column for column in tables[name]["columns"] if column != lookup.get(name)] for name in order}  # the key of a joined table is not in the joined rows
+    taken = {column for table in tables.values() for column in table["columns"]}
+    renamed, owner = {}, {}
+    for name in order:
+        for column in present[name]:
+            owner.setdefault(column, name)
+            if column in fixed[name] or sum(column in present[other] for other in order) < 2:
+                continue
+            row = row_name(name, joins, lang)
+            new = f"{column}_{row}" if lang == "es" else f"{row}_{column}"
+            if new not in taken:
+                renamed[(name, column)] = new
+                taken.add(new)
+    for name in order:
+        names = {column: renamed.get((name, column), column) for column in tables[name]["columns"]}
+        tables[name]["columns"] = {names[column]: details for column, details in tables[name]["columns"].items()}
+        facts[name]["columns"] = {names.get(column, column): details for column, details in facts[name]["columns"].items()}
+    return renamed, {column: renamed[(name, column)] for column, name in owner.items() if (name, column) in renamed}
+
+
+def file_name(path):
+    """The name of a table that comes from a file or from several: ventas_*.csv is ventas; *.csv, the name of its folder."""
+    parts = (path.split("?")[0] if re.match(r"https?://", path) else path).replace("\\", "/").rstrip("/").split("/")
+    return re.sub(r"[*?\[\]]", "", parts[-1].rsplit(".", 1)[0]).strip("_- ") or (parts[-2] if len(parts) > 1 else "data")
+
+
 def kind_of(origin):
     if re.match(r"https?://", origin):
         return "web"
@@ -169,6 +239,8 @@ def look_behind(workspace, name, addresses):
 def print_look(facts):
     repeated = "" if facts["repeated"] is None else f", {facts['repeated']} repeated" + (f", {facts['blank']} blank" if facts["blank"] else "")
     print(f"\n{facts['origin']}: {facts['rows']} rows{repeated}. Key: {', '.join(facts['key']) or 'ASK: which column identifies each row?'}")
+    if facts.get("files"):
+        print(f"  {len(facts['files'])} files with the same columns, read one after the other as one table: {', '.join(facts['files'][:20])}{' ...' if len(facts['files']) > 20 else ''}")
     for name, column in facts["columns"].items():
         notes = [f"{column[field]} {field.replace('_', ' ')}" for field in ("different", "empty", "not_readable") if column.get(field)] + column["notes"]
         print(f"  {name} ({column['original']}): {column['type']}{', ' if notes else ''}{', '.join(notes)}")
@@ -205,7 +277,7 @@ def draft(args):
     for origin in origins:
         path, _, sheet = origin.partition("#")
         found = behind[origin]["facts"] if behind else look(origin)
-        name = safe_name(behind[origin]["name"] if behind else sheet or path.split("?")[0].replace("\\", "/").rstrip("/").split("/")[-1].rsplit(".", 1)[0])
+        name = safe_name(behind[origin]["name"] if behind else sheet or file_name(path))
         if name in tables:
             stop(f"two of the origins are called '{name}'. Rename one.")
         facts[name] = found
@@ -213,15 +285,21 @@ def draft(args):
                         "columns": {column: {field: details[field] for field in ("original", "type", "decimal", "format") if field in details} for column, details in found["columns"].items()}}
         if behind:
             tables[name]["query"] = behind[origin]["query"]
+            if behind[origin].get("web"):  # the parts of the address: the guide for new data asks with them only for what is new
+                tables[name]["web"] = behind[origin]["web"]
         else:
             print_look(found)
     main = max(tables, key=lambda name: facts[name]["rows"] or 0)
-    columns, joins = tables[main]["columns"], []
-    for name, table in tables.items():
-        if name != main and len(table["key"]) == 1:
-            same = table["key"][0]
-            if columns.get(same, {}).get("type") == table["columns"][same]["type"]:
-                joins.append({"table": name, "main_column": same, "lookup_column": same})
+    columns, joins, reached = tables[main]["columns"], [], [main]
+    for start in reached:  # it grows while it is read: a table joined to the main one can point to another one, like sales → products → categories
+        for name, table in tables.items():
+            if name not in reached and len(table["key"]) == 1 and (column := pointer(tables[start], name, table)):
+                joins.append({"table": name, **({} if start == main else {"from": start}), "main_column": column, "lookup_column": table["key"][0]})
+                reached.append(name)
+    renamed, first = repeated(tables, facts, main, joins, args.lang)
+    columns = tables[main]["columns"]
+    if args.by:  # an old name is the column of the first table that had it, as before
+        args.by = [first.get(name, name) for name in args.by]
     prefix = safe_name(args.project)
     plan = {
         "project": args.project, "language": args.lang, "workspace": args.workspace, "source": source, "load": args.load, "destination": destination(args.to),
@@ -238,7 +316,7 @@ def draft(args):
     if example:
         plan["gold"] |= {"by": example["by"], "measures": example["measures"]}
     else:
-        linked = {join["main_column"] for join in joins} | set(tables[main]["key"])
+        linked = {join["main_column"] for join in joins} | {join["lookup_column"] for join in joins} | set(tables[main]["key"])
         every = {name: facts[table]["columns"][name] for table in [main, *(join["table"] for join in joins)] for name in tables[table]["columns"]}
         dates = [name for name, column in every.items() if column["type"] in ("date", "datetime")][:1]
         groups = [name for name, column in every.items() if column["type"] == "text" and name not in linked and 1 < column.get("different", 2) <= 50 and column.get("empty", 0) <= (facts[main]["rows"] or 0) * 0.2][:2]
@@ -250,6 +328,7 @@ def draft(args):
         totals = [[part.strip() for part in total.split("=", 1)] for total in args.total]
         if any(len(total) != 2 for total in totals):
             stop('write each total as "Name=calculation", for example "Sales=units * price" or "Orders=count".')
+        totals = [[name, sum_ if sum_ == "count" else re.sub(r"[A-Za-z_]\w*", lambda word: first.get(word.group(0), word.group(0)), sum_)] for name, sum_ in totals]
         plan["gold"]["measures"] = [{"name": name, "count": True} if sum_ == "count" else {"name": name, "sum": sum_} for name, sum_ in totals]
     plan["gold"] |= {field: value for field, value in (("by", args.by), ("time", args.time)) if value}
     for measure in plan["gold"]["measures"]:  # a row without the number to add up is of no use. A gap in any other column is not a reason to lose a row
@@ -261,9 +340,13 @@ def draft(args):
     print()
     show(plan_written_in=folder / "plan.json")
     print_plan(plan)
+    for column in dict.fromkeys(column for _, column in renamed):
+        print(f"NOTE: {column} is in more than one table, so it has the name of its table: "
+              + ", ".join(f"{new_name} in {name}" for (name, old), new_name in renamed.items() if old == column) + ". Say it to the person")
     for name, found in facts.items():
         for note in found.get("notes", []):
-            print(f"{note[:3]} before anything else: in {name}, {note[5:]}")
+            if note.startswith("ASK"):  # the others were said when the source was looked at
+                print(f"ASK before anything else: in {name}, {note[5:]}")
         if not found["key"] and not any("is it the key" in note for column in found["columns"].values() for note in column["notes"]):
             print(f"ASK before anything else: in {name}, which column cannot repeat? Put it in its key in plan.json, or leave it empty if only identical rows are repeated")
         for column, details in found["columns"].items():
@@ -308,11 +391,18 @@ def validate(plan):
         return problems
     if not need(all(join["table"] in plan["tables"] and join["table"] != gold["main"] for join in gold["joins"]), "Each join has to name another table of the plan."):
         return problems
-    main = plan["tables"][gold["main"]]["columns"]
+    joined, owner = [gold["main"]], {column: gold["main"] for column in plan["tables"][gold["main"]]["columns"]}  # where each column of the joined rows comes from: the first table that has it
     for join in gold["joins"]:
-        other = plan["tables"][join["table"]]
-        need(main.get(join["main_column"], {}).get("type") == other["columns"].get(join["lookup_column"], {}).get("type", "?"), f"'{gold['main']}.{join['main_column']}' and '{join['table']}.{join['lookup_column']}' have to exist and have the same type.")
+        start, other = join.get("from", gold["main"]), plan["tables"][join["table"]]
+        if not need(join["table"] not in joined, f"'{join['table']}' is joined twice. Each table can be joined only once."):
+            continue
+        if not need(start in joined, f"The join of '{join['table']}' comes from '{start}', which has to be {gold['main']} or a table joined before it, higher in gold.joins."):
+            continue
+        need(plan["tables"][start]["columns"].get(join["main_column"], {}).get("type") == other["columns"].get(join["lookup_column"], {}).get("type", "?"), f"'{start}.{join['main_column']}' and '{join['table']}.{join['lookup_column']}' have to exist and have the same type.")
+        need(owner.get(join["main_column"], start) == start, f"'{join['main_column']}' is also in '{owner.get(join['main_column'])}', which comes before '{start}': the join of '{join['table']}' would use that one. Give one of them another name in its columns.")
         need(other["key"] == [join["lookup_column"]], f"The key of '{join['table']}' has to be '{join['lookup_column']}'. If not, the join would repeat rows and the totals would be wrong.")
+        joined.append(join["table"])
+        owner |= {column: join["table"] for column in other["columns"] if column not in owner and column != join["lookup_column"]}
     columns = sources.all_columns(plan)
     need(gold["by"], "gold.by needs at least one column to group by.")
     need(gold.get("time", "day") in ("day", "month"), "gold.time has to be day or month. It is how the report draws the dates.")
@@ -348,6 +438,17 @@ PLAN = {
 }
 
 
+def hidden_columns(plan):
+    """The columns of a joined table that gold cannot use, because a table before it has one with the same name."""
+    gold, hidden = plan["gold"], []
+    seen = set(plan["tables"].get(gold["main"], {}).get("columns", {}))
+    for join in gold["joins"]:
+        columns = set(plan["tables"].get(join["table"], {}).get("columns", {})) - {join["lookup_column"]}
+        hidden += [f"{join['table']}.{column}" for column in plan["tables"].get(join["table"], {}).get("columns", {}) if column in columns and column in seen]
+        seen |= columns
+    return hidden
+
+
 def print_plan(plan):
     """The plan as the person will read it, in their language and with every name."""
     names, layers, gold, copied = plan["names"], plan["layers"], plan["gold"], plan["load"] == "copy"
@@ -369,14 +470,18 @@ def print_plan(plan):
         where = re.split(r"[\\/]", spec["from"])[-1] if plan["source"] == "file" else spec["from"]
         print("- " + origin.format(name, through.format(where, plan["connection"]["name"]) if plan["source"] == "connection" else where, " + ".join(spec["key"]) or every, ", ".join(spec["required"]) or anything))
     for join in gold["joins"]:
-        print("- " + joined.format(join["main_column"], gold["main"], join["table"]))
+        start = join.get("from", gold["main"])
+        print("- " + joined.format(join["main_column"], start, join["table"])
+              + (f" ({start}.{join['main_column']} = {join['table']}.{join['lookup_column']})" if join["main_column"] != join["lookup_column"] else ""))
     for measure in gold["measures"]:
         print("- " + total.format(measure["name"], measure.get("sum", count)))
     by = ", ".join(gold["by"])
     dated = any(column["type"] in ("date", "datetime") for name, column in sources.all_columns(plan).items() if name in gold["by"])
     print("- " + (seen.format(by, month if gold.get("time") == "month" else day) if dated else seen.split(".")[0].format(by) + "."))
     if alone := [name for name in plan["tables"] if name != gold["main"] and name not in {join["table"] for join in gold["joins"]}]:
-        print(f"ASK: how is {', '.join(alone)} joined to {gold['main']}? Until then it is loaded but not used")
+        print(f"ASK: how is {', '.join(alone)} joined to {gold['main']}, or to a table already joined to it? Until then it is loaded but not used")
+    if hidden := hidden_columns(plan):
+        print(f"NOTE: gold cannot use {', '.join(hidden)}: a table before it has a column with the same name. To use one, give it another name in tables.<table>.columns, keeping its original")
     problems = validate(plan)
     print("\n" + ("\n".join(f"FIX: {problem}" for problem in problems) or "The plan is ready. Nothing has been created yet.\nNext: copy to the person the table and the lines above word for word, with every name, and ask if it is right or if they want other names."))
     return not problems
@@ -556,6 +661,9 @@ def check(workspace):
 # ---------------------------------------------------------------- the steps
 
 def bronze(project):
+    if "incremental" in project.state:  # it loads only what is new: see incremental.py
+        import incremental
+        return incremental.step(project, "bronze")
     plan, state = project.plan, project.state
     if not project.ours("lakehouse"):
         project.create("lakehouse", "mkdir", project.path("lakehouse"), "-P", "enableSchemas=true")
@@ -572,7 +680,7 @@ def bronze(project):
             rows[name] = count_rows(source["lakehouse"], source["table"])
             continue
         table = sources.read(spec["from"])
-        if table["names"] != list(spec["columns"]):
+        if table["header"] != [column.get("original", column_name) for column_name, column in spec["columns"].items()]:  # by the names in the file: the plan can give them others
             stop(f"the columns of {spec['from']} are not the ones in the plan. Run draft again.")
         rows[name] = len(table["rows"])
         state["sources"][name] = {"file": f"{name}.csv", "delimiter": table["delimiter"], "encoding": table["encoding"]}
@@ -601,6 +709,9 @@ def bronze(project):
 
 
 def silver(project):
+    if "incremental" in project.state:  # it loads only what is new: see incremental.py
+        import incremental
+        return incremental.step(project, "silver")
     for name, facts in project.notebook("silver", definitions.silver_notebook(project.plan)).items():
         print(f"{name}: {facts['rows_read']} rows read - {facts['repeated_removed']} repeated - {facts['empty_removed']} empty = {facts['rows_saved']} rows saved")
         if facts["of_them_same_key_but_different"]:
@@ -663,6 +774,9 @@ def gold(project):
                 state["new_schemas"] = sorted({*state.get("new_schemas", []), plan["layers"]["gold"]})
         tables.append(table)
     project.save()
+    if "incremental" in state:  # it loads only what is new: see incremental.py
+        import incremental
+        return incremental.step(project, "gold")
     facts = project.notebook("gold", definitions.gold_notebook(plan, state["destination"]))
     show(**{f"rows in {plan['layers']['silver']}": facts["rows_read"], f"rows in {plan['layers']['gold']}, one for each group": facts["rows_saved"]})
     for name, missing in facts["without_match"].items():
@@ -696,6 +810,8 @@ def model(project):
     base = f"groups/{state['workspace_id']}/datasets/{state['items']['model']}"
     names = [measure["name"] for measure in plan["gold"]["measures"]]
     query = "EVALUATE ROW(" + ", ".join(f'"m{number}", [{name}]' for number, name in enumerate(names)) + ")"
+    if day := definitions.day_column(plan):  # how many days the report draws: a few, one point for each day
+        query = query[:-1] + f', "days", DISTINCTCOUNT({day}))'
     for wait in (0, 30, 30, 60, 60, 120, 120):  # what is written in a warehouse or a database takes a moment to reach the copy that the model reads
         time.sleep(wait)
         answer, problem = refresh(base), None
@@ -704,6 +820,7 @@ def model(project):
         else:
             row = api("powerbi", f"{base}/executeQueries", {"queries": [{"query": query}]})["results"][0]["tables"][0]["rows"][0]
             found = {name: row[f"[m{number}]"] for number, name in enumerate(names)}
+            state["days"] = row.get("[days]")
         if state["destination"]["type"] == "Lakehouse" or not problem and all(equal(found[name], state["totals"][name]) for name in names):
             break
         print(f"The copy of {state['destination']['name']} that the model reads is not ready yet. Waiting...", flush=True)
@@ -752,6 +869,9 @@ def publish_pipeline(project, with_notebooks):
 
 
 def pipeline(project):
+    if "incremental" in project.state:  # it loads only what is new: see incremental.py
+        import incremental
+        return incremental.step(project, "pipeline")
     publish_pipeline(project, with_notebooks=True)
     print("Running the whole chain from the beginning. It takes between three and eight minutes...", flush=True)
     project.run_job("pipeline")

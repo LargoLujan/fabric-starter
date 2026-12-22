@@ -141,7 +141,7 @@ fab auth login
 <p>Cada paso te da un enlace. En el lakehouse, abre <strong>Tables</strong>, después el esquema y después la tabla.</p>
 <p><img src="../art/flow-es.svg" alt="Claude hace unas pocas preguntas y enseña un plan. Después monta bronze, silver, gold, el modelo semántico, el informe y el pipeline, paso a paso: dices que sí a cada uno, y cada uno enseña su comprobación." loading="lazy"></p></div></div></section><section id="step-6" class="band"><div class="row"><h2><b>6</b><span>Modelo, informe y pipeline</span></h2><div class="text"><ul>
 <li><strong>Modelo semántico.</strong> Pone nombre a cada total, para Power BI. Comprueba que los totales del modelo son los mismos que los de gold.</li>
-<li><strong>Informe.</strong> Una página con los totales arriba y un gráfico por cada cosa que elegiste. Comprueba que los números grandes son los del modelo, sin decimales.</li>
+<li><strong>Informe.</strong> Una página con los totales arriba y un gráfico por cada cosa que elegiste. Comprueba que los números grandes son los del modelo, con dos decimales si los tienen.</li>
 <li><strong>Pipeline.</strong> Todos los pasos otra vez, con un botón. Comprueba que en su última ejecución todas las cajas están en verde.</li>
 </ul>
 <p>El pipeline no tiene horario: se ejecuta cuando tú lo lanzas. Cuando lleguen datos nuevos, pulsa <strong>Ejecutar</strong> y el informe enseña los números nuevos.</p></div></div></section><section id="step-7" class="band"><div class="row"><h2><b>7</b><span>Usa una conexión</span></h2><div class="text"><p>Una conexión es la dirección de un origen junto con su inicio de sesión. Fabric guarda las dos cosas, y así lee una base de datos, SharePoint o una API. Es donde mucha gente se atasca, así que Claude lo hace contigo:</p>

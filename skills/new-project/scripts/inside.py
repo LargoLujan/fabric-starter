@@ -3,6 +3,8 @@
 It opens a connection with Power Query and says what is behind it: the names of the tables or, for one table, its
 columns, its types and its counts. Never a value of a row. It uses ask() and TIDY, from definitions.py, and sources.py.
 """
+import urllib.parse
+
 SAMPLE = 20_000
 SYSTEM = {"sys", "INFORMATION_SCHEMA", "information_schema", "pg_catalog", "guest", "_rsc", "queryinsights", "db_owner", "db_accessadmin", "db_securityadmin", "db_ddladmin",
           "db_backupoperator", "db_datareader", "db_datawriter", "db_denydatareader", "db_denydatawriter"}  # what the databases keep for themselves
@@ -11,7 +13,8 @@ let
     found = %s,
     names = if found is table then Table.ColumnNames(found) else {},
     inside = if List.Contains(names, "Data") and (try found{0}[Data] is table otherwise false) then "Data"
-        else if List.Contains(names, "Content") and (try found{0}[Content] is binary otherwise false) then "Content" else "",
+        else if List.Contains(names, "Content") and (try found{0}[Content] is binary otherwise false) then "Content"
+        else if List.Contains(names, "Items") and (try found{0}[Items] is table otherwise false) then "Items" else "",
     keys = if inside = "" then {} else List.Distinct(List.Combine(List.Transform(Table.Keys(found), each [Columns]))),
     shown = List.Distinct(keys & List.Intersect({{"Schema", "Item", "workspaceName", "lakehouseName", "warehouseName", "databaseName", "displayName", "Name", "Title", "Id", "Folder Path"}, names})),
     rows = if inside = "" then {} else Table.ToRecords(Table.SelectColumns(Table.FirstN(found, 2000), shown))
@@ -37,26 +40,92 @@ def name_of(row):
     return name, f"{row['Schema']}.{name}" if row.get("Schema") and row["Schema"] != name else name
 
 
+NEXT = '''
+let
+    found = Json.Document(%s),
+    said = (name) => List.MatchesAny({"next", "cursor", "token", "continu"}, each Text.Contains(Text.Lower(name), _)),
+    near = if found is record then List.Combine(List.Transform(Record.FieldNames(found), (name) => let value = Record.Field(found, name) in
+        if said(name) then {[path = {name}, value = value]}
+        else if value is record then List.Transform(List.Select(Record.FieldNames(value), said), (inner) => [path = {name, inner}, value = Record.Field(value, inner)])
+        else {})) else {}
+in
+    Text.FromBinary(Json.FromValue(List.Transform(near, each [path = [path], value = if [value] is text or [value] is number or [value] is logical or [value] = null then [value] else "(more)"])))
+'''
+
+
+def inside_the_connection(web, link):
+    """The whole address of the next page, which has to be under the address of the connection: its sign-in is only for that."""
+    address = web["base"].rstrip("/") + ("/" + web["relative"] if web["relative"] else "") + ("?" + urllib.parse.urlencode(web["asked"]) if web["asked"] else "")
+    whole = urllib.parse.urljoin(address, link)
+    if not whole.startswith(web["base"].rstrip("/")):
+        raise LookupError(f"the next page is at {whole}, outside the address of the connection, {web['base']}. Make the connection with a shorter address, the part that both have")
+
+
+def how_pages_go(query, web):
+    """How the answer goes from page to page: what the address says, a link to the next page in the answer, or nothing."""
+    pages, near = web["pages"], json.loads(text(NEXT % query))
+    if pages and pages["by"] == "counter":
+        return pages
+    if pages:  # a cursor: the token of the next page is in a field like next_cursor, nextPageToken or cursor
+        found = next((place["path"] for place in near if isinstance(place["value"], (str, int)) and not isinstance(place["value"], bool) and place["value"] != ""), None)
+        if not found:
+            raise LookupError(f"{pages['name']}={{next}} takes the token of the next page from the answer, and the answer has no field like next, cursor or token with a value")
+        return {**pages, "field": found}
+    for place in near:
+        value = place["value"]
+        if isinstance(value, str) and (value.startswith(("http:", "https:", "/")) or "?" in value):
+            inside_the_connection(web, value)
+            return {"by": "link", "field": place["path"]}
+    for place in near:
+        if place["value"] not in (None, False, "", 0):
+            notes.append(f"ASK: the source gives its data in pages ({'.'.join(place['path'])} = {place['value']}), and this is only the first one. Write in the address the part "
+                         "that changes from page to page: cursor={next} if each answer gives the token of the next one, page={1+1}, or offset={0+100}")
+            break
+    return None
+
+
 def open_file(steps, name):
-    """The step that turns a file into a table, according to its extension or to how it starts."""
+    """The steps that turn a file into a table, according to its extension or to how it starts.
+
+    The answer of a web address with JSON becomes a query of its own, which reads all its pages: see sources.web_query.
+    """
     kind, query = name.lower().rsplit(".", 1)[-1], sources.query(steps)
+    web = WEB if len(steps) == 1 else None
     if kind in ("xlsx", "xlsm", "xls"):
-        return ["Excel.Workbook(", ", true)"]
+        return [*steps, ["Excel.Workbook(", ", true)"]]
     if kind == "parquet":
-        return ["Parquet.Document(", ")"]
+        return [*steps, ["Parquet.Document(", ")"]]
     first = text(f'Text.Start(List.First(Lines.FromBinary({query}), ""), 5000)') or ""
     if kind == "json" or first.lstrip("\ufeff \t")[:1] in ("[", "{"):
         lists = (text(f'let found = Json.Document({query}) in if found is list then "" else Text.Combine(List.Select(Record.FieldNames(found), each Record.Field(found, _) is list), "|")') or "").split("|")
-        if text(f'let found = Json.Document({query}) in if found is record and List.MatchesAny(Record.FieldNames(found), each Text.Contains(Text.Lower(_), "next") and Record.Field(found, _) <> null and Record.Field(found, _) <> false) then "yes" else "no"') == "yes":
-            notes.append("ASK: the source gives its data in pages, and this is only the first one. Ask it for all the rows in the address, or use a .pq file that joins the pages")
-        field = "" if not lists[0] else "[" + sources.m_name("value" if "value" in lists else lists[0]) + "]"
-        return ["(let found = Json.Document(", f"){field}, names = List.Union(List.Transform(List.FirstN(found, 1000), Record.FieldNames)) in Table.FromRecords(found, names, MissingField.UseNull))"]
+        field = "" if not lists[0] else "value" if "value" in lists else lists[0]
+        rows = f"Json.Document({query})" + (f"[{sources.m_name(field)}]" if field else "")
+        if not web:
+            return [*steps, ["(let found = Json.Document(", ")" + ("[" + sources.m_name(field) + "]" if field else "") + ", names = List.Union(List.Transform(List.FirstN(found, 1000), Record.FieldNames)) in Table.FromRecords(found, names, MissingField.UseNull))"]]
+        names = json.loads(text(f"Text.FromBinary(Json.FromValue(List.Union(List.Transform(List.FirstN({rows}, 1000), Record.FieldNames))))"))
+        found = {**web, "list": field, "columns": names, "pages": how_pages_go(query, web)}
+        pages = found["pages"] or {}
+        notes.append({"link": lambda: f"Pages: the answer has the address of the next page in {'.'.join(pages['field'])}. All of them are read, one after another",
+                      "counter": lambda: f"Pages: {pages['name']} = {pages['start']}, {pages['start'] + pages['step']}, {pages['start'] + 2 * pages['step']}... until a page comes empty",
+                      "cursor": lambda: f"Pages: {pages['name']} takes the token that each answer gives in {'.'.join(pages['field'])}, until there is none or a page comes empty",
+                      }.get(pages.get("by"), lambda: "Pages: only one. The answer says nothing of a next one")())
+        if not pages:  # an API that gives the next page only in a header Link (GitHub, GitLab) looks like this, and Power Query does not show that header
+            many = int(text(f"Text.From(List.Count({rows}))"))
+            if many in ROUND or str(many) in web["asked"].values():
+                notes.append(f"ASK: one page with exactly {many} rows: there can be more pages, given in a header that Power Query does not show. Ask if the API has more, and write in the address "
+                             "the part that changes from page to page, such as page={1+1} or offset={0+100}")
+        WEB_FOUND.update(found)
+        return [[sources.web_query(found), ""]]
+    if web and web["pages"]:
+        raise LookupError(f"{web['pages']['name']} changes from page to page, and that is only for addresses that answer with JSON")
     encoding = 1252 if text(f'if Text.Contains(Text.FromBinary({query}, 65001), Character.FromNumber(65533)) then "1252" else "65001"') == "1252" else 65001
     delimiter = {"\t": "#(tab)"}.get(best := max(",;\t|", key=first.count), best)
-    return ["Table.PromoteHeaders(Csv.Document(", f', [Delimiter = "{delimiter}", Encoding = {encoding}, QuoteStyle = QuoteStyle.Csv]), [PromoteAllScalars = true])']
+    return [*steps, ["Table.PromoteHeaders(Csv.Document(", f', [Delimiter = "{delimiter}", Encoding = {encoding}, QuoteStyle = QuoteStyle.Csv]), [PromoteAllScalars = true])']]
 
 
 notes = []  # what the person has to know about a source, apart from its columns
+ROUND = {10, 20, 25, 30, 50, 100, 200, 250, 500, 1000}  # the usual sizes of a page
+WEB, WEB_FOUND = None, {}  # the parts of a web address, and how its pages go once it has been looked at
 
 
 def walk(steps, address, name):
@@ -64,7 +133,7 @@ def walk(steps, address, name):
     for _ in range(12):
         here = json.loads(text(LIST % sources.query(steps)))
         if here["kind"] == "binary":
-            steps = [*steps, open_file(steps, name)]
+            steps = open_file(steps, name)
             continue
         if here["kind"] != "table":
             raise LookupError("this query does not give a table")
@@ -130,13 +199,17 @@ def facts(query):
     return {**found, "rows": about["rows"], "left_out": [name for name in kinds if name not in sample.columns]}
 
 
-def look(start, address, name):
+def look(start, address, name, web=None):
+    global WEB
     notes.clear()
+    WEB = web
+    WEB_FOUND.clear()
     try:
         steps, name, options = walk(start, address, name)
         if options is not None:
             return {"inside": options[:300], "how_many": len(options)}
         query = sources.query(steps)
-        return {"name": name.rsplit(".", 1)[0] if re.fullmatch(r".*\.\w{2,7}", name) else name, "query": query, "facts": {**facts(query), "notes": list(notes)}}
+        return {"name": name.rsplit(".", 1)[0] if re.fullmatch(r".*\.\w{2,7}", name) else name, "query": query, "facts": {**facts(query), "notes": list(notes)},
+                "web": dict(WEB_FOUND) or None}
     except Exception as error:
         return {"error": str(error)[:1500]}

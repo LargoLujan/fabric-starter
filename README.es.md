@@ -16,7 +16,7 @@ Funciona con tus datos. Si no tienes, trae las ventas de un café pequeño, que 
 
 Lo primero, el idioma: español o inglés. Te propone el de tu ordenador. Y después:
 
-1. ¿Dónde están los datos? Un fichero CSV o Excel, una dirección web, una tabla que ya está en Fabric o cualquier cosa detrás de una conexión: una base de datos, SharePoint, una API...
+1. ¿Dónde están los datos? Un fichero (CSV, Excel, JSON o Parquet, o varios que son la misma tabla, como uno por mes), una dirección web, una tabla que ya está en Fabric o cualquier cosa detrás de una conexión: una base de datos, SharePoint, una API...
 2. ¿Cómo los traemos? Con un cuaderno o con una copia dentro de un pipeline.
 3. ¿Qué quieres saber? Los totales, y por qué verlos.
 4. ¿Dónde lo montamos? El área de trabajo.
@@ -24,6 +24,8 @@ Lo primero, el idioma: español o inglés. Te propone el de tu ordenador. Y desp
 6. ¿Cómo se llama? Ves todos los nombres antes de que exista nada, y puedes cambiarlos.
 
 Para una tabla de Fabric valen los nombres, los códigos o la dirección de su página en el navegador. Si la tabla está en otro esquema, te dice dónde.
+
+Con varias tablas, une cada una a la principal o a otra ya unida (ventas → productos → categorías), también cuando las columnas se llaman distinto. Si dos tienen una columna con el mismo nombre, como nombre, te lo dice, y cada una puede llevar el de su tabla: nombre_producto y nombre_categoria.
 
 <img src="images/conversation-es.svg" width="520" alt="Una conversación: Claude pregunta dónde están los datos, enseña el plan con cada nombre, monta bronze, enseña que entraron 371 filas y llegaron 371, y espera un sí antes de silver.">
 
@@ -40,7 +42,9 @@ Una conexión es la dirección de un origen junto con su inicio de sesión, y Fa
 
 ¿No tienes ningún origen para practicar? Hay uno público, sin contraseña, y Claude sabe su dirección.
 
-Estos los abre solo: SQL Server, Azure SQL y base de datos SQL de Fabric, PostgreSQL, MySQL, Oracle, OData, web (CSV, Excel, JSON), SharePoint, Azure Blob y Data Lake, lakehouse y warehouse. Para los demás, Claude escribe la consulta y te la enseña. Lo que he probado de principio a fin es base de datos SQL con mi propia cuenta, OData y web. Los otros van por el mismo camino, pero no he tenido uno para probar: si alguno falla, [abre una incidencia](https://github.com/LargoLujan/fabric-starter/issues).
+Estos los abre solo: SQL Server, Azure SQL y base de datos SQL de Fabric, PostgreSQL, MySQL, Oracle, OData, web (CSV, Excel, JSON), SharePoint (ficheros y listas), Azure Blob y Data Lake, lakehouse y warehouse. Para los demás, Claude escribe la consulta y te la enseña. Lo que he probado de principio a fin es base de datos SQL con mi propia cuenta, OData y web. Los otros van por el mismo camino, pero no he tenido uno para probar: si alguno falla, [abre una incidencia](https://github.com/LargoLujan/fabric-starter/issues).
+
+Una API que responde en JSON se lee con todas sus páginas. Si la respuesta trae la dirección de la página siguiente, la sigue sola. Si no, Claude escribe en la dirección la parte que cambia de una página a otra: `page={1+1}`, `offset={0+100}` o `cursor={next}`. Se leen todas sus páginas, por ejemplo, en estas API públicas: Northwind (OData), Rick and Morty, PokeAPI, JSONPlaceholder, GitLab y Bluesky. Si una página se repite, o hay más de 1000, se para y no guarda nada.
 
 ## Qué te queda
 
@@ -78,6 +82,27 @@ Y después, desde cualquier carpeta:
 
 Es lo más seguro. También puedes decirle sin más «guíame para montar algo en Fabric», pero los modelos más pequeños no siempre se dan cuenta. La primera vez, Claude Code pide permiso para usar el programa: puedes dárselo para toda la sesión.
 
+## Cargar solo lo nuevo
+
+Cuando el proyecto está hecho, un segundo comando se ocupa de los datos que llegan después: lo cambia para que cada carga traiga solo lo nuevo (una carga incremental): un fichero nuevo, las filas añadidas o cambiadas, las filas borradas en el origen.
+
+```
+/fabric-starter:new-data
+```
+
+Hace tres preguntas por tabla (qué es nuevo, si una fila puede cambiar, si se pueden borrar filas), enseña un plan y reescribe los cuadernos y el pipeline. Cada carga enseña lo que tenía cada capa, lo que llegó y lo que hay ahora, y los mismos datos escritos de las tres formas:
+
+| | Reescribir (overwrite) | Añadir (append) | Actualizar (merge, upsert) |
+|---|---|---|---|
+| Qué hace | Lo escribe todo otra vez | Añade las filas nuevas al final | Añade las nuevas, cambia las que cambiaron y puede borrar las que se fueron |
+| Dónde | Gold, mientras es pequeña | Bronze: la historia de lo que llegó | Silver: una fila por clave, en su última versión |
+
+Con una API, su dirección puede pedir además solo lo nuevo, como `updated_since=...`, para que solo viaje eso.
+
+Una tabla cuyas filas cambian puede guardar además su historial (SCD tipo 2): un cambio cierra la versión que valía y abre otra nueva, con sus fechas, y no se borra nada. Gold une entonces cada fila con la versión que valía en su día: si un producto cambia hoy de categoría, las ventas de antes se quedan con la que tenían.
+
+Con el ejemplo, la cafetería tiene un segundo día: seis ventas nuevas y una venta del día anterior corregida. Merge deja el total bueno; append cuenta dos veces la venta corregida; reescribir solo con el fichero nuevo pierde el primer día. Una segunda ejecución no encuentra nada nuevo y no escribe nada. Gold puede estar en el lakehouse, en un warehouse o en una base de datos SQL: en los dos últimos, los días que cambiaron pasan por un `MERGE` en T-SQL.
+
 ## Conviene saber
 
 - No se crea nada hasta que dices que sí al plan.
@@ -85,8 +110,9 @@ Es lo más seguro. También puedes decirle sin más «guíame para montar algo e
 - En un lakehouse, un warehouse o una base de datos que ya tenías, solo añade su tabla. Si ya hay una con ese nombre, se para.
 - No pide contraseñas, y no crea programaciones ni puertas de enlace. Para un servidor de dentro de tu empresa, alguien tiene que haber instalado la puerta de enlace.
 - Para mirar detrás de una conexión crea un cuaderno en tu área de trabajo, lo ejecuta y lo borra. Usa una parte de Fabric que todavía está en versión preliminar, y cada consulta tiene unos cuatro minutos.
-- Es para aprender y para proyectos pequeños: ficheros de hasta 100 MB, y cada ejecución lo carga todo de nuevo.
+- Es para aprender y para proyectos pequeños: ficheros de hasta 100 MB. Cada ejecución lo carga todo de nuevo, hasta que usas `/fabric-starter:new-data`.
 - El botón del pipeline lee los ficheros que ya están subidos. Si tienes uno nuevo, pídele a Claude que lo suba antes.
+- Cargar solo lo nuevo necesita, en una tabla de Fabric o detrás de una conexión, una columna que crezca cuando una fila cambia, como la fecha de su último cambio. Sin ella se lee todo cada vez, y merge sigue escribiendo solo lo que cambió.
 - Claude ve los nombres de tus columnas, los tipos y los recuentos. El programa no enseña tus filas.
 
 Tu proyecto es una carpeta con `plan.json`, que es lo que acordaste, y `fabric/`, los ficheros de cada pieza. Puedes cambiarlos y pedir ese paso otra vez.

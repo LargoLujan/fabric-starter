@@ -93,7 +93,7 @@ Each step gives you a link. In the lakehouse, open **Tables**, then the schema, 
 ## 6. Model, report and pipeline
 
 - **Semantic model.** It gives a name to each total, for Power BI. Check: the totals in the model are the same as in gold.
-- **Report.** One page with the totals at the top and a chart for each thing you chose. Check: the big numbers are the ones of the model, without decimals.
+- **Report.** One page with the totals at the top and a chart for each thing you chose. Check: the big numbers are the ones of the model, with two decimals when they have them.
 - **Pipeline.** All the steps again, with one button. Check: in its last run, every box is green.
 
 The pipeline has no schedule: it runs when you start it. When new data arrives, press **Run**, and the report shows the new numbers.

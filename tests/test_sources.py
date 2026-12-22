@@ -1,4 +1,5 @@
 """What does not need Fabric: reading files, types, cleaning and totals. Run: python -m pytest tests"""
+import json
 import pathlib
 import sys
 
@@ -174,9 +175,12 @@ def connection(kind, path):
     ("Web", "https://a.com/api", "?year=2026&top=5&all=", 'Web.Contents("https://a.com/api", [Query = [year = "2026", top = "5", all = ""]])', "", "api"),
     ("Web", "https://a.com/data.csv", "", 'Web.Contents("https://a.com/data.csv")', "", "data.csv"),
     ("Oracle", "server", "HR/EMPLOYEES", 'Oracle.Database("server", [HierarchicalNavigation = true])', "HR/EMPLOYEES", ""),
+    ("SharePoint", "https://a.sharepoint.com/sites/s", "Shared Documents/b.csv", 'SharePoint.Files("https://a.sharepoint.com/sites/s", [ApiVersion = 15])', "Shared Documents/b.csv", ""),
+    ("SharePoint", "https://a.sharepoint.com/sites/s", "Lists/Stock items", 'SharePoint.Tables("https://a.sharepoint.com/sites/s", [Implementation = "2.0", ViewMode = "Default"])', "Stock items", ""),
+    ("SharePoint", "https://a.sharepoint.com/sites/s", "lists", 'SharePoint.Tables("https://a.sharepoint.com/sites/s", [Implementation = "2.0", ViewMode = "Default"])', "", ""),
 ])
 def test_the_door_of_each_source(kind, path, address, step, rest, name):
-    steps, left, file = connections.door(connection(kind, path), address)
+    steps, left, file, _ = connections.door(connection(kind, path), address)
     assert (steps[0][0] + steps[0][1], left, file) == (step, rest, name)
 
 
@@ -185,7 +189,7 @@ def test_a_source_without_a_door_asks_for_a_query(tmp_path):
         connections.door(connection("Snowflake", "x"), "SALES")
     query = tmp_path / "sales.pq"
     query.write_text("Snowflake.Databases(\"x\", \"w\")", encoding="utf-8")
-    assert connections.door(connection("Snowflake", "x"), str(query)) == ([['(Snowflake.Databases("x", "w"))', ""]], "", "sales")
+    assert connections.door(connection("Snowflake", "x"), str(query)) == ([['(Snowflake.Databases("x", "w"))', ""]], "", "sales", None)
 
 
 KIND = {"type": "SQL", "supportedCredentialTypes": ["Basic", "OAuth2"], "creationMethods": [{"name": "Sql", "parameters": [{"name": "server", "required": True, "dataType": "Text"}, {"name": "database", "required": False, "dataType": "Text"}]}]}
@@ -266,3 +270,205 @@ def test_a_lakehouse_that_is_not_there_shows_the_ones_there_are(monkeypatch):
     monkeypatch.setattr(build, "run", fabric_answers({"get Shop.Workspace -q id": (0, "w1"), "ls Shop.Workspace": (0, "Sales.Lakehouse\nreport.Report")}))
     with pytest.raises(SystemExit, match="The lakehouses there: Sales$"):
         build.look("Shop/Data/dbo/orders")
+
+
+@pytest.mark.parametrize("address", ["Orders?$top=100&$skip={0+100}", "Orders?$top=100&$skip={0 100}"])
+def test_an_address_whose_pages_grow(address):
+    steps, _, name, web = connections.door(connection("Web", "https://a.com/svc"), address)
+    assert steps[0][0] == 'Web.Contents("https://a.com/svc", [RelativePath = "Orders", Query = [#"$top" = "100", #"$skip" = "0"]])'  # the first page, to look at it
+    assert (name, web) == ("Orders", {"base": "https://a.com/svc", "relative": "Orders", "asked": {"$top": "100"}, "pages": {"by": "counter", "name": "$skip", "start": 0, "step": 100}})
+    assert connections.door(connection("Web", "https://a.com/svc"), "Orders")[3] == {"base": "https://a.com/svc", "relative": "Orders", "asked": {}, "pages": None}
+    with pytest.raises(SystemExit, match="only one part"):
+        connections.door(connection("Web", "https://a.com/svc"), "items?page={1+1}&cursor={next}")
+    with pytest.raises(SystemExit, match="grow"):
+        connections.door(connection("Web", "https://a.com/svc"), "items?page={1+0}")
+
+
+def test_an_address_whose_pages_come_with_a_token():
+    steps, _, _, web = connections.door(connection("Web", "https://a.com/"), "works?per-page=50&cursor={next:*}")
+    assert steps[0][0] == 'Web.Contents("https://a.com/", [RelativePath = "works", Query = [#"per-page" = "50", cursor = "*"]])'
+    assert web["asked"] == {"per-page": "50"} and web["pages"] == {"by": "cursor", "name": "cursor", "field": None, "start": "*"}
+    steps, _, _, web = connections.door(connection("Web", "https://a.com/"), "feed?limit=50&cursor={next}")
+    assert steps[0][0] == 'Web.Contents("https://a.com/", [RelativePath = "feed", Query = [limit = "50"]])' and web["pages"]["start"] is None
+
+
+WEB = {"base": "https://a.com/api/", "relative": "items", "asked": {"size": "50"}, "pages": None, "list": "data", "columns": ["id", "Updated At"]}
+
+
+def test_the_query_of_an_api_reads_all_its_pages():
+    one = sources.web_query(WEB)
+    assert "pages = {rows_of(open(first))}" in one and 'Record.Field(page[body], "data")' in one and "since" not in one and "List.Generate" not in one
+    assert 'first = [relative = "items", query = asked]' in one and 'names = {"id", "Updated At"}' in one and one.endswith("Table.FromRecords(found, names)")
+    link = sources.web_query(WEB | {"pages": {"by": "link", "field": ["links", "next"]}})
+    assert 'try Record.Field(Record.Field(page[body], "links"), "next") otherwise null' in link and "Uri.Combine(address(at), link)" in link
+    counter = sources.web_query(WEB | {"pages": {"by": "counter", "name": "page", "start": 1, "step": 1}, "list": ""})
+    assert 'query = asked & [page = "1"]' in counter and "[page = Text.From(1 + 1 * number)]" in counter and "rows_of = (page) => page[body]," in counter
+    cursor = sources.web_query(WEB | {"pages": {"by": "cursor", "name": "cursor", "field": ["meta", "next_cursor"], "start": "*"}})
+    assert 'query = asked & [cursor = "*"]' in cursor and "[cursor = Text.From(token)]" in cursor and "Value.Metadata" not in cursor
+    for query in (one, link, counter, cursor):
+        assert query.count("(") == query.count(")") and query.count("[") == query.count("]") and query.count("{") == query.count("}")
+    for query in (link, counter, cursor):
+        assert "The source gives the same page again" in query and "More than 1000 pages" in query and "List.IsEmpty(rows_of(page))" in query
+
+
+def test_the_query_of_an_api_can_ask_only_for_what_is_new():
+    query = sources.web_query(WEB | {"pages": {"by": "link", "field": ["next"]}}, "updated_since={since_date}")
+    assert query.startswith("let" + sources.SINCE_LINE)  # the bronze notebook puts the last value there
+    assert '[updated_since = Text.Replace(Text.Replace("{since_date}", "{since}", since_text), "{since_date}", Text.Start(since_text, 10))]' in query
+    assert 'asked = [size = "50"] & (if since = null then []' in query
+
+
+def test_dates_as_apis_write_them():
+    column, notes = sources.guess(["2026-12-01T10:30:00Z", "2026-12-02T08:00:00.125Z", "2026-12-03T09:15:00+01:00"], ",")
+    assert column == {"type": "datetime", "format": "yyyy-M-d'T'H:mm:ss[.SSSSSS]XXX"} and not notes
+    assert sources.convert("2026-12-02T08:00:00.125Z", column).isoformat() == "2026-12-02T08:00:00.125000+00:00"
+
+
+def test_a_join_by_columns_with_other_names(tmp_path, monkeypatch):
+    orders, customers = tmp_path / "orders.csv", tmp_path / "customers.csv"
+    orders.write_text("id,date,customer_id,amount\n1,2026-01-01,1,10\n2,2026-01-01,2,5\n3,2026-01-02,1,7\n4,2026-01-02,1,1\n", encoding="utf-8")
+    customers.write_text("id,city\n1,Madrid\n2,Sevilla\n", encoding="utf-8")
+    plan = draft(tmp_path, monkeypatch, [str(orders), str(customers)], "--by", "date", "city")
+    assert plan["gold"]["joins"] == [{"table": "customers", "main_column": "customer_id", "lookup_column": "id"}]  # never the id of the order itself
+    assert not build.validate(plan) and sources.totals(plan)["Amount"] == 23
+    cells, _, _ = definitions.gold_parts(plan)
+    assert 'F.col("id").alias("customer_id")' in "".join(cells)
+
+
+def chain(tmp_path):
+    files = {"sales": "id,date,product_id,units,price\n1,2026-01-01,1,2,3.5\n2,2026-01-01,2,1,10\n3,2026-01-02,1,1,3.5\n4,2026-01-02,3,4,1\n5,2026-01-03,9,1,2\n",
+             "products": "id,name,category_id\n1,Coffee,1\n2,Cake,2\n3,Tea,1\n",
+             "categories": "id,name\n1,Drinks\n2,Food\n"}
+    for name, text in files.items():
+        (tmp_path / f"{name}.csv").write_text(text, encoding="utf-8")
+    return [str(tmp_path / f"{name}.csv") for name in files]
+
+
+def test_a_chain_of_joins(tmp_path, monkeypatch, capsys):
+    plan = draft(tmp_path, monkeypatch, chain(tmp_path), "--lang", "en", "--by", "date", "category_name", "--total", "Sales=units * price", "Lines=count")
+    assert plan["gold"]["joins"] == [{"table": "products", "main_column": "product_id", "lookup_column": "id"},
+                                     {"table": "categories", "from": "products", "main_column": "category_id", "lookup_column": "id"}]
+    assert list(plan["tables"]["products"]["columns"]) == ["id", "product_name", "category_id"]  # each one says what it is the name of
+    assert list(plan["tables"]["categories"]["columns"]) == ["id", "category_name"] and plan["tables"]["categories"]["columns"]["category_name"]["original"] == "name"
+    out = capsys.readouterr().out
+    assert "NOTE: name is in more than one table, so it has the name of its table: product_name in products, category_name in categories" in out
+    assert "(products.category_id = categories.id)" in out
+    assert not build.validate(plan)
+    assert sources.totals(plan) == {"Sales": 7 + 10 + 3.5 + 4 + 2, "Lines": 5}  # the sale of a product that does not exist still counts
+    cells, _, _ = definitions.gold_parts(plan)
+    code = "".join(cells)
+    assert 'F.col("id").alias("product_id"), "category_id", F.lit(True)' in code  # not used by gold, but it leads to categories
+    assert 'F.col("id").alias("category_id"), "category_name", F.lit(True)' in code and 'data.join(other, "category_id", "left")' in code
+    assert code.index('"product_id", "left"') < code.index('"category_id", "left"')
+
+
+def test_the_model_shows_decimals_and_days(tmp_path, monkeypatch):
+    plan = draft(tmp_path, monkeypatch, chain(tmp_path), "--lang", "en", "--by", "date", "category_name", "--total", "Sales=units * price", "Units=units", "Lines=count")
+    definitions.model(plan, {"workspace_id": "w", "destination": {"id": "d"}}, tmp_path / "model")
+    table = next((tmp_path / "model" / "definition" / "tables").glob("*.tmdl")).read_text(encoding="utf-8")
+    assert "measure 'Sales' = SUM('sales_summary'[total_sales])\n\t\tformatString: #,0.00\n" in table  # 3.34 is not shown as 3
+    assert "measure 'Units' = SUM('sales_summary'[total_units])\n\t\tformatString: #,0\n" in table and "measure 'Lines' = SUM('sales_summary'[total_lines])\n\t\tformatString: #,0\n" in table
+    assert definitions.day_column(plan) == "'sales_summary'[Date]"
+    for days, axis in ((3, {"expr": {"Literal": {"Value": "'Categorical'"}}}), (91, None), (None, None)):  # a few days: each one a point, never hours
+        definitions.report(plan, {"items": {"model": "m"}, "days": days}, tmp_path / f"report{days}")
+        line = json.loads((tmp_path / f"report{days}/definition/pages/main/visuals/by_date/visual.json").read_text(encoding="utf-8"))["visual"]
+        assert line["objects"]["categoryAxis"][0]["properties"].get("axisType") == axis
+
+
+def test_a_chain_has_to_go_in_order(tmp_path, monkeypatch):
+    plan = draft(tmp_path, monkeypatch, chain(tmp_path), "--lang", "en", "--by", "date", "name")
+    assert plan["gold"]["by"] == ["date", "product_name"]  # the old name is the column of the first table that had it
+    joins = plan["gold"]["joins"]
+    plan["gold"]["joins"] = joins[::-1]
+    assert any("has to be sales or a table joined before it" in problem for problem in build.validate(plan))
+    plan["gold"]["joins"] = [joins[0], joins[0]]
+    assert any("is joined twice" in problem for problem in build.validate(plan))
+    plan["gold"]["joins"] = joins
+    plan["tables"]["sales"]["columns"]["category_id"] = {"type": "integer"}
+    assert any("'category_id' is also in 'sales'" in problem for problem in build.validate(plan))
+
+
+def test_two_tables_with_a_column_of_the_same_name(tmp_path, monkeypatch):
+    orders, customers = tmp_path / "orders.csv", tmp_path / "customers.csv"
+    orders.write_text("id,date,customer_id,name,amount\n1,2026-01-01,1,a,10\n2,2026-01-01,2,b,5\n", encoding="utf-8")
+    customers.write_text("id,name,city,amount\n1,Ana,Madrid,100\n2,Luis,Sevilla,200\n", encoding="utf-8")
+    plan = draft(tmp_path, monkeypatch, [str(orders), str(customers)], "--lang", "es", "--by", "date", "name", "--total", "Total=amount * 2", "Pedidos=count")
+    assert list(plan["tables"]["orders"]["columns"]) == ["id", "date", "customer_id", "name_order", "amount_order"]
+    assert list(plan["tables"]["customers"]["columns"]) == ["id", "name_customer", "city", "amount_customer"]  # the singular that its join uses
+    assert plan["gold"]["by"] == ["date", "name_order"] and plan["gold"]["measures"][0]["sum"] == "amount_order * 2"  # the old names, as before
+    assert "from" not in plan["gold"]["joins"][0] and not build.validate(plan) and sources.totals(plan)["Total"] == 30
+
+
+def test_the_singular_of_a_table():
+    spanish = {"categorias": "categoria", "ciudades": "ciudad", "proveedores": "proveedor", "paises": "pais", "clientes": "cliente", "regiones": "region", "ventas": "venta", "pais": "pais"}
+    english = {"categories": "category", "boxes": "box", "sales": "sale", "products": "product", "address": "address", "classes": "class", "data": "data", "status": "status"}
+    assert {word: build.singular(word, "es") for word in spanish} == spanish and {word: build.singular(word, "en") for word in english} == english
+
+
+def test_a_chain_written_by_hand(tmp_path, monkeypatch, capsys):
+    origins = chain(tmp_path)
+    (tmp_path / "categories.csv").write_text("id,Descripción\n1,Drinks\n2,Food\n", encoding="utf-8")
+    (tmp_path / "products.csv").write_text("id,name,Descripción,family\n1,Coffee,c,1\n2,Cake,k,2\n3,Tea,t,1\n", encoding="utf-8")
+    plan = draft(tmp_path, monkeypatch, origins, "--lang", "en", "--by", "date")
+    assert [join["table"] for join in plan["gold"]["joins"]] == ["products"] and "ASK: how is categories joined" in capsys.readouterr().out
+    plan["gold"]["joins"].append({"table": "categories", "from": "products", "main_column": "family", "lookup_column": "id"})
+    assert build.hidden_columns(plan) == ["categories.descripcion"] and not build.validate(plan)
+    build.print_plan(plan)
+    assert "NOTE: gold cannot use categories.descripcion" in capsys.readouterr().out
+    plan["tables"]["categories"]["columns"] = {"id": plan["tables"]["categories"]["columns"]["id"], "category": plan["tables"]["categories"]["columns"]["descripcion"]}
+    plan["gold"]["by"] = ["date", "descripcion", "category"]
+    assert not build.hidden_columns(plan) and not build.validate(plan)
+    assert (definitions.label(plan, "descripcion"), definitions.label(plan, "category")) == ("Descripción", "Category")  # never two with the same name
+    assert sorted(row["category"] for row in sources.clean(plan["tables"]["categories"]["from"], plan["tables"]["categories"])) == ["Drinks", "Food"]
+    code = "".join(definitions.gold_parts(plan)[0])
+    assert '"family", F.lit(True)' in code and 'F.col("id").alias("family"), "category", F.lit(True)' in code
+
+
+def test_several_files_are_one_table(tmp_path, monkeypatch):
+    for month, rows in (("01", "1,2026-01-05,10\n2,2026-01-09,5\n"), ("02", "3,2026-02-01,7\n")):
+        (tmp_path / f"sales_{month}.csv").write_text("id,date,amount\n" + rows, encoding="utf-8")
+    (tmp_path / "other.csv").write_text("id,date,amount\n9,2026-03-01,100\n", encoding="utf-8")
+    plan = draft(tmp_path, monkeypatch, [str(tmp_path / "sales_*.csv")])
+    assert list(plan["tables"]) == ["sales"] and sources.totals(plan)["Amount"] == 22
+    assert sources.look(str(tmp_path / "sales_*.csv"))["files"] == ["sales_01.csv", "sales_02.csv"]
+    (tmp_path / "sales_03.csv").write_text("id,day,amount\n4,2026-03-01,1\n", encoding="utf-8")
+    with pytest.raises(sources.SourceError, match="same columns"):
+        sources.read(str(tmp_path / "sales_*.csv"))
+    with pytest.raises(sources.SourceError, match="No file matches"):
+        sources.read(str(tmp_path / "nothing_*.csv"))
+
+
+def test_json_files(tmp_path):
+    lines = tmp_path / "events.jsonl"
+    lines.write_text('{"id": 1, "at": "2026-12-01T10:30:00Z", "ok": true, "price": 0.00001}\n{"id": 2, "at": "2026-12-01T11:00:00.250Z", "extra": {"a": 1}}\n', encoding="utf-8")
+    facts = sources.look(str(lines))
+    assert facts["rows"] == 2 and facts["key"] == ["id"] and facts["columns"]["at"]["type"] == "datetime"
+    table = sources.read(str(lines))
+    assert table["rows"][0][3] == "0.00001" and table["rows"][1][4] == '{"a": 1}' and table["rows"][0][2] == "true"
+    inside = tmp_path / "answer.json"
+    inside.write_text('{"count": 2, "value": [{"id": 1, "name": "a"}, {"id": 2, "name": "b"}]}', encoding="utf-8")
+    assert sources.read(str(inside))["rows"] == [["1", "a"], ["2", "b"]]
+
+
+def test_parquet_files(tmp_path):
+    pyarrow = pytest.importorskip("pyarrow")
+    import datetime
+    import pyarrow.parquet
+    file = tmp_path / "orders.parquet"
+    pyarrow.parquet.write_table(pyarrow.table({"id": [1, 2], "day": [datetime.date(2026, 1, 5), datetime.date(2026, 1, 6)], "amount": [1.5, 2.25],
+                                               "at": [datetime.datetime(2026, 1, 5, 10, 0, tzinfo=datetime.timezone.utc), None]}), file)
+    facts = sources.look(str(file))
+    assert {name: column["type"] for name, column in facts["columns"].items()} == {"id": "integer", "day": "date", "amount": "decimal", "at": "datetime"}
+    assert sources.read(str(file))["rows"][0] == ["1", "2026-01-05", "1.5", "2026-01-05 10:00:00"]
+
+
+def test_dates_with_the_name_of_the_month(tmp_path, monkeypatch):
+    origin = file(tmp_path, "id;fecha;importe\n1;21 dic 2026;5\n2;3 de enero de 2027;7\n3;1-Sept-2026;1\n")
+    plan = draft(tmp_path, monkeypatch, [origin])
+    assert plan["tables"]["data"]["columns"]["fecha"] == {"original": "fecha", "type": "date", "format": "d MMMM yyyy"} and not build.validate(plan)
+    silver = definitions.silver_notebook(plan)
+    assert "def convert(name, was, type" in silver and '"diciembre": 12' in silver
+    compile("\n".join(line for line in silver.splitlines() if not line.startswith("#")), "silver", "exec")
+    plain = file(tmp_path, "id;fecha;importe\n1;21/12/2026;5\n")
+    assert "MONTHS" not in definitions.silver_notebook(draft(tmp_path / "other", monkeypatch, [plain]))  # only when a column needs it
+    assert sources.convert("Dec 21, 2026", {"type": "date", "format": "MMMM d yyyy"}).day == 21

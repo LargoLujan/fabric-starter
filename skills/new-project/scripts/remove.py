@@ -83,6 +83,7 @@ def main():
             print(f"Deleted: the connection {connection['name']}. To build the project again, create it again first")
         made.unlink()
     shutil.rmtree(project.folder / "fabric", ignore_errors=True)
+    shutil.rmtree(project.folder / "batches", ignore_errors=True)  # the copies of the files that arrived, kept for the checks
     (project.folder / "state.json").unlink(missing_ok=True)
     print(f"Done. Only these were deleted. The plan stays in {project.folder / 'plan.json'}, in case you want to build it again.")
 

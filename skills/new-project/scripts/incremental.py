@@ -1,0 +1,657 @@
+"""Load only what is new: the second step of a project made with new-project.
+
+  load.py look FOLDER            each table, and the three questions that decide how to write it (changes nothing)
+  load.py draft FOLDER [--gold overwrite|merge] [--set "table.field=value" ...]
+                                 write a proposal in plan.json, in its part "incremental" (local only)
+  load.py plan FOLDER            check that part and show what each layer will do (changes nothing)
+  load.py apply FOLDER           rewrite the notebooks (and the pipeline) and make the first load, which is complete
+  load.py arrive FOLDER --table NAME --file PATH     a new file arrives: it is uploaded, not loaded yet
+  load.py arrive FOLDER --example                    the second day of the example
+  load.py run FOLDER [--full]    load what is new, layer by layer, and show the numbers. --full loads everything again
+  load.py status FOLDER          what each table does, and the files that arrived
+
+The fields of a table: new (files, watermark or all), watermark (a column), deletes (none, full or flag), flag (a column),
+bronze (append or overwrite) and silver (merge, append, overwrite or history). Gold is overwrite or merge.
+history keeps every version of each row (SCD type 2): a change closes the version that was valid and opens a new one, with
+_valid_from, _valid_to and _current. Gold joins each row of the main table with the version valid on its date.
+For an API, since_in_address is the part of its address that asks only for what is new: "updated_since={since}", where {since}
+is the last value of the watermark ({since_date}: only its date). The rows are filtered again after they arrive.
+"""
+import argparse
+import csv
+import datetime
+import io
+import hashlib
+import json
+import pathlib
+import re
+import shutil
+import sys
+import tempfile
+import time
+
+import build
+import changes
+import definitions
+import sources
+from fabric import api, fab, run, show, stop
+from sources import SourceError
+
+FIELDS = {"new": ("files", "watermark", "all"), "deletes": ("none", "full", "flag"), "bronze": ("append", "overwrite"), "silver": ("merge", "append", "overwrite", "history")}
+DAY_2 = {"es": "ventas_dia_2.csv", "en": "sales_day_2.csv"}
+CHANGING = re.compile(r".*(modif|updat|chang|cambi|actualiz|last|ultim|version|stamp|edit).*")
+PLAN = {
+    "en": {"title": "LOADING ONLY WHAT IS NEW: {project}", "head": "| Table | What is new | Bronze | Silver | Rows deleted in the source |",
+           "files": "each file that arrives", "watermark": "rows with {0} above the last one", "all": "everything, each time",
+           "append": "append", "overwrite": "overwrite", "merge": "merge (upsert) by {0}", "silver_append": "append", "history": "keep the history by {0} (SCD type 2)",
+           "none": "not seen", "full": "deleted too: each batch is the whole source", "flag": "deleted when {0} says so",
+           "gold": "Gold, {0}: {1}", "gold_overwrite": "overwrite, only when silver changed", "gold_merge": "merge: only the days that changed are added up again, by {0}",
+           "first": "The first load is complete. From then on, each load brings only what is new.", "address": "{0}: the address asks the source only for what is new: {1}",
+           "kept": "{0} keeps the history: a change closes the version that was valid and opens a new one, and a row deleted in the source closes its last one. Nothing is deleted.",
+           "kept_gold": "Gold joins each {1} with the version of {0} that was valid on its {2}: what changes today does not change the days before. The first version of each row counts since always.",
+           "kept_now": "Gold uses the versions of {0} that are valid now: gold is not seen by a date of {1}.", "kept_full": "they close their version: each batch is the whole source", "kept_flag": "they close their version when {0} says so"},
+    "es": {"title": "CARGAR SOLO LO NUEVO: {project}", "head": "| Tabla | Qué es nuevo | Bronze | Silver | Filas borradas en el origen |",
+           "files": "cada fichero que llega", "watermark": "las filas con {0} por encima de la última", "all": "todo, cada vez",
+           "append": "añadir (append)", "overwrite": "reescribir (overwrite)", "merge": "actualizar por {0} (merge, upsert)", "silver_append": "añadir (append)", "history": "guardar el historial por {0} (SCD tipo 2)",
+           "none": "no se ven", "full": "también se borran: cada lote es el origen entero", "flag": "se borran cuando lo dice {0}",
+           "gold": "Gold, {0}: {1}", "gold_overwrite": "reescribir (overwrite), solo cuando silver cambió", "gold_merge": "actualizar (merge): solo se vuelven a sumar los días que cambiaron, por {0}",
+           "first": "La primera carga es completa. Desde entonces, cada carga trae solo lo nuevo.", "address": "{0}: la dirección pide al origen solo lo nuevo: {1}",
+           "kept": "{0} guarda el historial: un cambio cierra la versión que valía y abre otra nueva, y una fila borrada en el origen cierra la última. No se borra nada.",
+           "kept_gold": "Gold une cada {1} con la versión de {0} que valía en su {2}: lo que cambia hoy no cambia los días de antes. La primera versión de cada fila vale desde siempre.",
+           "kept_now": "Gold usa las versiones de {0} que valen ahora: gold no se ve por una fecha de {1}.", "kept_full": "cierran su versión: cada lote es el origen entero", "kept_flag": "cierran su versión cuando lo dice {0}"},
+}
+
+
+# ---------------------------------------------------------------- the plan
+
+def date_column(plan):
+    """The column of dates that gold is grouped by, if it is in the main table: the one that says which days changed."""
+    columns, main = sources.all_columns(plan), plan["tables"][plan["gold"]["main"]]["columns"]
+    return next((name for name in plan["gold"]["by"] if columns[name]["type"] in ("date", "datetime") and name in main), None)
+
+
+def candidates(spec):
+    """Columns that could be a watermark: numbers and dates. The ones whose name speaks of changes, first."""
+    found = [name for name, column in spec["columns"].items() if column["type"] in ("integer", "date", "datetime")]
+    return sorted(found, key=lambda name: (not CHANGING.fullmatch(name), spec["columns"][name]["type"] == "integer"))
+
+
+def propose(plan):
+    """A choice for every table, so that the person corrects instead of starting from nothing."""
+    tables = {}
+    for name, spec in plan["tables"].items():
+        main = name == plan["gold"]["main"]
+        if plan["source"] in ("file", "web"):
+            new, mark = "files", None
+        else:
+            changing = [column for column in candidates(spec) if CHANGING.fullmatch(column)]
+            new, mark = ("watermark", changing[0]) if changing and plan["load"] == "notebook" else ("all", None)
+        bronze = "overwrite" if new == "all" or (not main and not (plan["load"] == "copy" and plan["source"] == "file")) else "append"
+        tables[name] = {"new": new, "watermark": mark, "deletes": "none", "flag": None, "bronze": bronze, "silver": "merge" if spec["key"] else "overwrite"}
+    return {"tables": tables, "gold": "overwrite"}
+
+
+def validate(plan):
+    """Everything that can be wrong in the part incremental of a plan, said before anything is changed."""
+    inc, problems = plan.get("incremental"), []
+
+    def need(condition, problem):
+        if not condition:
+            problems.append(problem)
+        return condition
+
+    if not need(isinstance(inc, dict) and isinstance(inc.get("tables"), dict), "plan.json has no part incremental. Run draft first."):
+        return problems
+    need(set(inc["tables"]) == set(plan["tables"]), f"incremental.tables has to have exactly: {', '.join(plan['tables'])}.")
+    for name, choice in inc["tables"].items():
+        spec = plan["tables"].get(name, {"columns": {}, "key": []})
+        for field, allowed in FIELDS.items():
+            need(choice.get(field) in allowed, f"{name}.{field} has to be one of: {', '.join(allowed)}.")
+        new, bronze, silver, deletes = (choice.get(field) for field in ("new", "bronze", "silver", "deletes"))
+        if new == "files":
+            need(plan["source"] in ("file", "web"), f"{name}: new can be files only when the data comes from files or a web address.")
+        if new == "watermark":
+            need(plan["source"] in ("fabric", "connection"), f"{name}: a watermark is for tables in Fabric and connections. Files come as batches: new = files.")
+            need(plan["load"] == "notebook", f"{name}: a copy in a pipeline does not keep a watermark. With a copy, new = all, or bring the data with a notebook.")
+            need(bronze == "append", f"{name}: with a watermark, bronze keeps what arrived and reads its last value from there: bronze = append.")
+            mark = choice.get("watermark")
+            if need(mark in spec["columns"], f"{name}.watermark has to be one of its columns: {', '.join(candidates(spec)) or 'it has no column of numbers or dates'}."):
+                column = spec["columns"][mark]
+                if need(column["type"] in ("integer", "date", "datetime"), f"{name}.watermark has to be a column of numbers or dates, one that only grows."):
+                    need(column.get("format", "yyyy").startswith("yyyy"), f"{name}: {mark} comes written as {column.get('format')}, and in that order a text does not go from the oldest to the newest. Choose another column.")
+        if address := choice.get("since_in_address"):
+            web = spec.get("web")
+            if need(plan["source"] == "connection" and web, f"{name}: since_in_address is for the address of an API, in a web connection, that answers with JSON."
+                    + (" This table was looked at before the guide kept the parts of its address: look at it again in a new project." if plan["source"] == "connection" else "")):
+                part, equal, value = address.partition("=")
+                need(equal and part.strip() and ("{since}" in value or "{since_date}" in value), f'{name}.since_in_address is a part of the address with {{since}} where the last value goes, like "updated_since={{since}}".')
+                need(part.strip() not in web["asked"] and part.strip() != (web.get("pages") or {}).get("name"), f"{name}: the address already has {part.strip()}.")
+                need(new == "watermark", f"{name}: since_in_address needs a watermark: the address asks for what is above its last value.")
+        if new == "all":
+            need(bronze == "overwrite", f"{name}: if everything comes each time, bronze rewrites it. Adding it would keep a whole copy each time.")
+        if plan["load"] == "copy" and plan["source"] == "file":
+            need(bronze == "append", f"{name}: with a copy in the pipeline, the files that arrive are added: bronze = append.")
+        if plan["load"] == "copy" and plan["source"] == "fabric":
+            need(new == "all", f"{name}: a copy of a table in Fabric reads it whole: new = all.")
+        if silver in ("merge", "history"):
+            need(spec["key"], f"{name}: {silver} needs a key, the column that does not repeat. Without one, silver = overwrite, or append if its rows never change.")
+        if deletes != "none":
+            need(silver in ("merge", "history"), f"{name}: to delete rows, silver has to be merge, or history.")
+        if deletes == "full":
+            need(new in ("files", "all"), f"{name}: deletes = full means that each batch is the whole source. With a watermark only the new rows come: use flag, or load everything again sometimes with --full.")
+        if deletes == "flag":
+            need(choice.get("flag") in spec["columns"], f"{name}.flag has to be the column that marks the deleted rows: one of {', '.join(spec['columns'])}.")
+        if silver == "overwrite" and bronze == "overwrite" and new == "files" and deletes == "none":
+            problems.append(f"{name}: with bronze and silver rewritten, silver would keep only the last file. Use silver = merge, or bronze = append.")
+    if need(inc.get("gold") in ("overwrite", "merge"), "incremental.gold has to be overwrite or merge."):
+        if inc["gold"] == "merge":
+            need(date_column(plan), f"gold = merge recalculates the days that changed: gold has to be seen by a date of {plan['gold']['main']}. If not, gold = overwrite.")
+            main = inc["tables"].get(plan["gold"]["main"], {})
+            need(main.get("silver") != "overwrite", f"gold = merge needs to know what changed in {plan['gold']['main']}: its silver cannot be overwrite.")
+    return problems
+
+
+def print_plan(plan):
+    """What each layer will do, in the language of the project, with every name."""
+    words, inc = PLAN.get(plan["language"], PLAN["en"]), plan["incremental"]
+    print(f"\n{words['title'].format(**plan)}\n\n{words['head']}\n|---|---|---|---|---|")
+    for name, choice in inc["tables"].items():
+        spec = plan["tables"][name]
+        new = words[choice["new"]].format(choice.get("watermark"))
+        silver = (words[choice["silver"]].format(" + ".join(spec["key"])) if choice["silver"] in ("merge", "history")
+                  else words["silver_append" if choice["silver"] == "append" else "overwrite"])
+        deletes = words[f"kept_{choice['deletes']}" if choice["silver"] == "history" and choice["deletes"] != "none" else choice["deletes"]].format(choice.get("flag"))
+        print(f"| {name} | {new} | {words[choice['bronze']]} | {silver} | {deletes} |")
+    for name, choice in inc["tables"].items():
+        if choice["silver"] == "history":
+            print(words["kept"].format(name))
+            if name != plan["gold"]["main"]:
+                print(words["kept_gold"].format(name, plan["gold"]["main"], date_column(plan)) if date_column(plan) else words["kept_now"].format(name, plan["gold"]["main"]))
+        if choice.get("since_in_address"):
+            print(words["address"].format(name, choice["since_in_address"]))
+        if choice["new"] == "watermark" and plan["tables"][name]["columns"].get(choice.get("watermark"), {}).get("type") == "date":
+            print(f"WARNING: {choice['watermark']} is a date without time. Rows that arrive later on the same day as the last load will not be seen. A date with time is better, if there is one.")
+    gold = words["gold_merge"].format(date_column(plan)) if inc["gold"] == "merge" else words["gold_overwrite"]
+    print(f"\n{words['gold'].format(plan['layers']['gold'] + '.' + plan['gold']['table'], gold)}\n{words['first']}")
+    problems = validate(plan)
+    print("\n" + ("\n".join(f"FIX: {problem}" for problem in problems) or "The plan is ready. Nothing has been changed yet.\nNext: copy to the person the table and the lines above word for word, and ask if it is right."))
+    return not problems
+
+
+# ---------------------------------------------------------------- the commands
+
+def project_of(folder, applied=False):
+    project = build.Project(folder)
+    if missing := [step for step in ("bronze", "silver", "gold") if step not in project.state.get("done", [])]:
+        stop(f"this project does not have its {missing[0]} yet. First build it with the new-project guide, at least until gold.")
+    if applied and "incremental" not in project.state:
+        stop("the notebooks still rewrite everything. Run apply first.")
+    return project
+
+
+def look(folder):
+    """The facts that answer the three questions, table by table, and what the proposal would be."""
+    project = project_of(folder)
+    plan, proposal = project.plan, propose(project.plan)
+    print(f"Project {plan['project']}: the data comes from {plan['source']} with a {plan['load']}, gold goes to the {plan['destination']['type']}. Language: {plan['language']}")
+    for name, spec in plan["tables"].items():
+        via = {join["table"]: join.get("from", plan["gold"]["main"]) for join in plan["gold"]["joins"]}
+        role = "the main table, the one that gold adds up" if name == plan["gold"]["main"] else f"joined to {via[name]}" if name in via else "not joined to anything yet"
+        print(f"\n{name} ({role}), from {spec['from']}")
+        print(f"  1. Key: {' + '.join(spec['key'])}. Merge (upsert) is possible" if spec["key"] else "  1. Key: none. Without a key there is no merge: overwrite, or append if its rows never change")
+        if plan["source"] in ("file", "web"):
+            print("  2. What is new: from files, each file that arrives is a batch. ASK: does each file bring only what is new or changed, or everything again?")
+        else:
+            found = ", ".join(f"{column} ({spec['columns'][column]['type']})" for column in candidates(spec))
+            print("  2. What is new: " + (f"ASK: which column grows each time a row is added or changed? Candidates: {found}. An id only grows with new rows, not with changes"
+                                          if found else "no column of numbers or dates: everything is read each time") + (". With a copy in the pipeline, everything is read each time" if plan["load"] == "copy" else ""))
+        print("  3. ASK: can rows be deleted in the source? If yes: does each batch bring everything (then deletes = full), or does a column mark them (deletes = flag)?")
+        if spec["key"]:
+            print("  If a row can change, ASK: keep the version it had before? Then silver = history (SCD type 2): silver keeps every version with its dates"
+                  + (f", and gold puts each {plan['gold']['main']} with the version valid on its date. Useful when the old rows must keep what they had then, like the category of a product" if name != plan["gold"]["main"] else ""))
+        if spec.get("web"):
+            print("  The address of an API can ask only for what is new, if it has a part for that, like updated_since=... ASK: does it have one? Then since_in_address, with {since} where the last value goes")
+        choice = proposal["tables"][name]
+        print(f"  Proposal: bronze {choice['bronze']}, silver {choice['silver']}" + (f", watermark {choice['watermark']}" if choice["watermark"] else ""))
+    date = date_column(plan)
+    print(f"\nGold {plan['layers']['gold']}.{plan['gold']['table']}: proposal overwrite, only when silver changed: it is small."
+          + (f" Merge is possible: it adds up again only the days of {date} that changed." if date else " Merge is not possible: gold is not seen by a date of the main table."))
+    if plan["source"] == "file" and is_example(plan):
+        print(f"The example has a second day: arrive --example uploads {DAY_2[plan['language']]}, with new sales and one sale corrected.")
+
+
+def draft(folder, gold, settings):
+    project = project_of(folder)
+    plan = project.plan
+    inc = propose(plan)
+    inc["gold"] = gold or inc["gold"]
+    for setting in settings:
+        target, _, value = setting.partition("=")
+        table, _, field = target.rpartition(".")
+        if table not in inc["tables"] or field not in ("new", "watermark", "deletes", "flag", "bronze", "silver", "since_in_address") or not _:
+            stop(f'write each setting as "table.field=value", with one of the tables ({", ".join(inc["tables"])}) and one of the fields: new, watermark, deletes, flag, bronze, silver, since_in_address.')
+        inc["tables"][table][field] = value.strip() or None
+        if field == "watermark" and value.strip():
+            inc["tables"][table] |= {"new": "watermark", "bronze": "append"}
+        if field == "flag" and value.strip():
+            inc["tables"][table]["deletes"] = "flag"
+    plan["incremental"] = inc
+    definitions.write(project.folder / "plan.json", plan)
+    show(plan_written_in=project.folder / "plan.json")
+    print_plan(plan)
+
+
+def mark(target):
+    return hashlib.sha256(b"".join(file.read_bytes() for file in sorted(target.rglob("*")) if file.is_file())).hexdigest()
+
+
+def by_hand(project, kinds):
+    """The pieces that the person changed by hand: rewriting them would lose those changes."""
+    found = []
+    for kind in kinds:
+        target = project.folder / "fabric" / f"{project.state['names'][kind]}.{project.type(kind)}"
+        if target.exists() and mark(target) != project.state["written"].get(kind):
+            found.append(str(target))
+    return found
+
+
+def kinds_of(project):
+    return [*(["bronze_notebook"] if project.plan["load"] == "notebook" else []), "silver_notebook", "gold_notebook", *(["pipeline"] if "pipeline" in project.state["done"] else [])]
+
+
+def register_stage(project):
+    """A warehouse or a database that is not of the project gets one more table of ours, for a moment: it is written down first."""
+    plan, state = project.plan, project.state
+    if plan["incremental"]["gold"] == "merge" and plan["destination"]["existing"] and state["destination"]["type"] != "Lakehouse":
+        passage = changes.stage(plan)
+        if passage not in state.setdefault("tables", []):  # written down before it exists, so that remove.py deletes it
+            if build.is_there(project, passage)[0]:
+                stop(f"{plan['destination']['existing']} already has a table called {passage}, and this project did not create it. Nothing was changed. Choose another name for gold.table in plan.json.")
+            state["tables"].append(passage)
+    project.save()
+
+
+def publish(project):
+    """Write and upload the notebooks, and the pipeline if there is one. Nothing runs yet."""
+    plan, state = project.plan, project.state
+    project.begin()
+    state["destination"] = build.place(project)
+    register_stage(project)
+    if plan["load"] == "notebook":
+        project.publish("bronze_notebook", lambda target: definitions.write(target / "notebook-content.py", changes.bronze_notebook(plan, state.get("sources", {}))))
+    project.publish("silver_notebook", lambda target: definitions.write(target / "notebook-content.py", changes.silver_notebook(plan)))
+    project.publish("gold_notebook", lambda target: definitions.write(target / "notebook-content.py", changes.gold_notebook(plan, state["destination"])))
+    if "pipeline" in state["done"]:
+        project.publish("pipeline", lambda target: definitions.write(target / "pipeline-content.json", changes.pipeline(plan, state, True)))
+
+
+def apply(folder):
+    project = project_of(folder)
+    plan = project.plan
+    if problems := validate(plan) + build.validate(plan):
+        stop("the plan is not ready.\n" + "\n".join(f"FIX: {problem}" for problem in problems))
+    if changed := by_hand(project, kinds_of(project)):
+        stop("these pieces were changed by hand, and loading only what is new has to write them again: " + ", ".join(changed)
+             + ". Keep a copy of your changes somewhere else and delete that folder, or leave the project as it is.")
+    if plan["load"] == "copy" and "pipeline" not in project.state["done"]:
+        stop("with a copy, the new files go to bronze in the pipeline, and this project has no pipeline yet. Build it first with the new-project guide: the step pipeline.")
+    if plan["source"] in ("file", "web"):
+        waiting = f"{project.path('lakehouse')}/Files/landing/new"
+        if not fab("exists", waiting).lower().startswith("true"):
+            fab("mkdir", waiting)
+    if plan["source"] == "file":  # the files that bronze has now: the first batch of each table, for the checks made here
+        batches = project.state.setdefault("batches", {})
+        for name, spec in plan["tables"].items():
+            if name not in batches and sources.exists(spec["from"]):
+                content = sources.read(spec["from"])["content"]
+                batches[name] = [{"file": f"{name}.csv", "sha": hashlib.sha256(content).hexdigest()[:12], "local": keep_copy(project, f"{name}.csv", content), "loaded": True}]
+    again = "incremental" in project.state  # other choices on a project that already loads only what is new: everything again
+    publish(project)
+    project.state["incremental"] = plan["incremental"]
+    project.save()
+    print("The notebooks now load only what is new. This first load is complete: it is the starting point.", flush=True)
+    load(project, full=again)
+
+
+def keep_copy(project, name, content):
+    """A copy of each file on this computer, in the project folder: the checks work out the totals from them."""
+    target = project.folder / "batches" / name
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_bytes(content)
+    return str(target)
+
+
+def is_example(plan):
+    return all(pathlib.Path(spec["from"]).parent == build.EXAMPLE / plan["language"] for spec in plan["tables"].values())
+
+
+def arrive(folder, table, file, example):
+    project = project_of(folder, applied=True)
+    plan = project.plan
+    if plan["source"] != "file":
+        stop("only files arrive. With a web address, a table in Fabric or a connection, run reads the source itself: just run it.")
+    if example:
+        if not is_example(plan):
+            stop("this project is not the example. Say which file arrives, and for which table: --table and --file.")
+        table, file = plan["gold"]["main"], str(build.EXAMPLE / plan["language"] / DAY_2[plan["language"]])
+    if table not in plan["tables"] or not file:
+        stop(f"say the table, one of: {', '.join(plan['tables'])}, and the file that arrives.")
+    found = sources.read(file)
+    spec = plan["tables"][table]
+    if found["header"] != [column.get("original", name) for name, column in spec["columns"].items()]:  # by the names in the file: the plan can give them others
+        stop(f"the columns of {file} are not the ones of {table}: {', '.join(found['header'])}. They have to be the same, in the same order.")
+    out = io.StringIO()  # with the delimiter that bronze reads, whatever the one of this file
+    csv.writer(out, delimiter=project.state["sources"][table]["delimiter"], lineterminator="\n").writerows([found["header"], *found["rows"]])
+    content, batches = out.getvalue().encode("utf-8"), project.state.setdefault("batches", {}).setdefault(table, [])
+    sha = hashlib.sha256(content).hexdigest()[:12]
+    if batches and batches[-1]["sha"] == sha:
+        return print(f"{file} is the same as the last file of {table}. It was not uploaded again: there is nothing new.")
+    name = f"{table}__{datetime.datetime.now(datetime.timezone.utc):%Y%m%dT%H%M%S}_{sha}.csv"
+    waiting = f"{project.path('lakehouse')}/Files/landing/new"
+    if not fab("exists", waiting).lower().startswith("true"):
+        fab("mkdir", waiting)
+    with tempfile.TemporaryDirectory() as temporary:
+        path = pathlib.Path(temporary, name)
+        path.write_bytes(content)
+        fab("cp", str(path), f"{waiting}/{name}", "-f")
+    batches.append({"file": name, "sha": sha, "local": keep_copy(project, name, content), "from": str(pathlib.Path(file).resolve()), "loaded": False})
+    project.save()
+    show(uploaded=f"{name}, with {len(found['rows'])} rows, to Files/landing/new of {project.state['names']['lakehouse']}", next_step="nothing is loaded yet: run")
+
+
+# ---------------------------------------------------------------- a load and its numbers
+
+def read_checks(project, layers):
+    found = {}
+    with tempfile.TemporaryDirectory() as temporary:
+        for layer in layers:
+            code, _ = run("cp", f"{project.path('lakehouse')}/Files/checks/{layer}.json", temporary, "-f")
+            found[layer] = json.loads(pathlib.Path(temporary, f"{layer}.json").read_text(encoding="utf-8")) if not code else None
+    return found
+
+
+def run_job(project, kind, full):
+    code, text = run("job", "run", project.path(kind), "--timeout", "2400", *(["-P", "full:bool=true"] if full else []))
+    if code or "Failed" in text:
+        stop(f"{project.state['names'][kind]} did not finish well.\n{project.reason(kind) or text[-800:]}\nIt is here: {project.link(kind)}")
+
+
+def load(project, full):
+    """Run the load, with the pipeline if there is one, and show what each layer did."""
+    plan, state = project.plan, project.state
+    layers = [*(["bronze"] if plan["load"] == "notebook" else []), "silver", "gold"]
+    for layer in layers:  # the numbers of a load that failed must not be read as the ones of this one
+        run("rm", f"{project.path('lakehouse')}/Files/checks/{layer}.json", "-f")
+    if "pipeline" in state["done"]:
+        print("Running the pipeline. It takes between three and eight minutes...", flush=True)
+        run_job(project, "pipeline", full)
+    else:
+        if plan["load"] == "copy":
+            stop("with a copy, bronze is in the pipeline, and this project has no pipeline yet. Build it first with the new-project guide: the step pipeline.")
+        for layer in layers:
+            print(f"Running {layer}. It takes between one and three minutes...", flush=True)
+            run_job(project, f"{layer}_notebook", full)
+    checks = read_checks(project, layers)
+    if missing := [layer for layer, found in checks.items() if found is None]:
+        stop(f"the numbers of {', '.join(missing)} are not there: the load did not finish. Look at the notebooks.")
+    report(project, checks, full)
+
+
+def report_history(name, facts, full):
+    """The numbers of a table of silver that keeps the history. Whether something changed."""
+    if facts["first"]:
+        how = "loaded everything again, as asked: the history was made again from every batch of bronze" if full else "first load, complete"
+        print(f"  {name}: {how}: {facts['rows_read']} rows read from bronze = {facts['rows_after']} versions, {facts['current_after']} of them valid now"
+              + (f" ({facts['deleted_in_the_source']} closed because the row was deleted in the source)" if facts["deleted_in_the_source"] else ""))
+        return True
+    if facts.get("history_kept"):
+        print(f"  {name}: loaded everything again, as asked, but bronze no longer has every batch that its history came from: the history stays, and the last batch of bronze was compared with it")
+    if not facts["rows_read"]:
+        print(f"  {name}: nothing new in bronze. Nothing changed")
+        return False
+    same = facts["rows_before"] + facts["inserted"] == facts["rows_after"]
+    print(f"  {name}: {facts['rows_read']} rows came from bronze. {facts['inserted']} new versions (new rows or changed ones), {facts['updated']} versions closed"
+          + (f", {facts['deleted_in_the_source']} of them because the row was deleted in the source" if facts["deleted_in_the_source"] else "")
+          + f". Nothing is deleted: {facts['rows_before']} versions before + {facts['inserted']} = {facts['rows_after']} now, {facts['current_after']} of them valid now. Match: {'yes' if same else 'NO, something is wrong'}")
+    return bool(facts["inserted"] or facts["updated"])
+
+
+def report(project, checks, full):
+    plan, state = project.plan, project.state
+    nothing = True
+    print("\nBRONZE")
+    for name in plan["tables"]:
+        facts = (checks.get("bronze") or {}).get(name)
+        if facts is None and plan["source"] != "file":
+            print(f"  {name}: the copy read it whole again")
+            nothing = False
+            continue
+        if facts is None:  # with a copy, silver says which files bronze took
+            copied = checks["silver"][name].get("files_copied", [])
+            print(f"  {name}: the copy added {len(copied)} file(s){': ' + ', '.join(copied) if copied else ''}")
+            mark_loaded(state, name, copied)
+            nothing &= not copied
+            continue
+        if facts["new"] == "files":
+            mark_loaded(state, name, facts["files"])
+            if not facts["files"]:
+                print(f"  {name}: no new file. Nothing changed" + (f" ({len(facts['files_already_in_bronze'])} file(s) were already in bronze and were not loaded again)" if facts["files_already_in_bronze"] else ""))
+                continue
+        nothing &= not facts["rows_added"] and facts["mode"] == "append"
+        what = f"{', '.join(facts['files'])}: " if facts.get("files") else (f"rows with {facts['watermark']} above {facts['watermark_before']}: " if facts.get("watermark_before") else "")
+        if facts["mode"] == "append":
+            same = facts["rows_before"] + facts["rows_added"] == facts["rows_after"]
+            print(f"  {name}: {what}{facts['rows_before']} rows before + {facts['rows_added']} added = {facts['rows_after']} now. Match: {'yes' if same else 'NO, something is wrong'}")
+        else:
+            print(f"  {name}: {what}rewritten with {facts['rows_added']} rows (it had {facts['rows_before']})")
+        if facts.get("replaced"):
+            print(f"  {name}: the {facts['replaced']} rows that the first guide loaded were replaced by this first batch, which has the same data")
+        if facts.get("files_not_loaded"):
+            print(f"  WARNING: {name} rewrites bronze, so only the last file counts. Not loaded: {', '.join(facts['files_not_loaded'])}")
+        if facts.get("in_the_source") is not None and facts["in_the_source"] != facts["rows_added"]:
+            print(f"  WARNING: the source said {facts['in_the_source']} rows and {facts['rows_added']} arrived")
+        if facts.get("with_errors"):
+            print(f"  WARNING: {facts['with_errors']} rows of {name} have something that Power Query cannot read. It was left empty")
+    print("\nSILVER")
+    for name, facts in checks["silver"].items():
+        if facts["mode"] == "history":
+            nothing &= not report_history(name, facts, full)
+        elif facts["first"] or facts.get("rewritten"):
+            how = "loaded everything again, as asked" if full else "first load, complete" if facts["first"] else "something arrived, so it was rewritten from all of bronze (overwrite)"
+            print(f"  {name}: {how}: {facts['rows_read']} rows read from bronze - {facts['repeated_removed']} repeated - {facts['empty_removed']} empty - {facts['gone']} without a value they need or marked as deleted = {facts['rows_after']} rows")
+            nothing = False
+        elif not facts["rows_read"]:
+            print(f"  {name}: nothing new in bronze. Nothing changed")
+        else:
+            changed = facts["inserted"] + facts["updated"] + facts["deleted"]
+            nothing &= not changed
+            same = facts["rows_before"] + facts["inserted"] - facts["deleted"] == facts["rows_after"]
+            print(f"  {name}: {facts['rows_read']} rows came from bronze. {facts['inserted']} added, {facts['updated']} changed, {facts['deleted']} deleted"
+                  + (f" ({facts['rows_read'] - changed} were already the same)" if facts["rows_read"] > changed and facts["mode"] == "merge" else "")
+                  + f". {facts['rows_before']} rows before, {facts['rows_after']} now. Match: {'yes' if same else 'NO, something is wrong'}")
+        if facts.get("same_key_other_values_in_one_batch"):
+            print(f"  WARNING: in one same batch, {facts['same_key_other_values_in_one_batch']} keys came twice with other values. Only one was kept. Ask if that is right")
+        if facts.get("values_not_readable"):
+            print(f"  WARNING: values that did not fit their type and were left empty: {facts['values_not_readable']}")
+    gold = checks["gold"]
+    print("\nGOLD")
+    if gold["why_everything"]:
+        print(f"  added up again entirely ({gold['why_everything']}): {gold['rows_saved']} rows")
+        nothing = False
+    elif not gold["days_changed"]:
+        print("  nothing changed in silver: gold was not touched")
+    else:
+        rows = gold["rows"]
+        print(f"  {gold['days_changed']} day(s) added up again: {rows['inserted']} rows added, {rows['changed']} changed, {rows['deleted']} deleted, {rows['same']} the same. {gold['rows_saved']} rows in gold")
+        nothing = False
+    if gold["rows_added_by_the_joins"]:
+        print(f"  WARNING: the join repeated {gold['rows_added_by_the_joins']} rows. The totals are wrong")
+    for name, missing in (gold.get("without_match") or {}).items():
+        if missing:
+            kept = plan["incremental"]["tables"].get(name, {}).get("silver") == "history"
+            print(f"  {missing} rows of {plan['gold']['main']} without a match in {name}: they are added up without its columns"
+                  + (". With history, that includes the rows dated after theirs was deleted in the source" if kept else ""))
+    outside = expected(project)
+    state["totals"] = {}
+    for measure in plan["gold"]["measures"]:
+        column, name = definitions.measure_column(plan, measure), measure["name"]
+        values = {plan["layers"]["silver"]: gold["totals_in_silver"][column], plan["layers"]["gold"]: gold["totals_in_gold"][column]}
+        if outside:
+            values["the files, worked out here without Fabric"] = outside[name]
+        state["totals"][name] = gold["totals_in_gold"][column]
+        build.compare(f"  {name}", values)
+    main = checks["silver"].get(plan["gold"]["main"], {})
+    if main.get("compare") and main["rows_read"]:
+        compare = main["compare"]
+        print(f"\nTHE THREE WAYS, with {plan['gold']['main']} (what each one would leave in silver)")
+        for measure in [None, *changes.main_sums(plan)]:
+            field = "rows" if measure is None else measure
+            label = "rows" if measure is None else measure
+            before, arrived, after = (compare[part][field] or 0 for part in ("before", "arrived", "after"))
+            print(f"  {label}: append {round(before + arrived, 2)} · merge (what was done) {round(after, 2)} · overwrite with what arrived {round(arrived, 2)}")
+        if plan["incremental"]["tables"][plan["gold"]["main"]]["deletes"] == "full":
+            print("  Here each batch is the whole source: overwrite with what arrived leaves the same as merge.")
+        else:
+            print("  Overwrite from all of bronze would leave the same as merge, but going through every row again.")
+    project.save()
+    if "model" in state["done"]:
+        check_model(project)
+    if nothing:
+        print("\nNOTHING CHANGED: this load found nothing new, and nothing was written again.")
+
+
+def mark_loaded(state, name, files):
+    for batch in state.get("batches", {}).get(name, []):
+        if batch["file"] in files:
+            batch["loaded"] = True
+
+
+def expected(project):
+    """The totals that silver should have, worked out here from the files that were loaded. None if not every file is here."""
+    plan, state = project.plan, project.state
+    if plan["source"] != "file" or not state.get("batches"):
+        return None
+    every = sources.all_columns(plan)
+    used = {column for measure in plan["gold"]["measures"] if "sum" in measure for column in sources.columns_in(measure["sum"], every)}
+    if any(choice["silver"] == "history" and name != plan["gold"]["main"] and used & set(plan["tables"][name]["columns"]) for name, choice in plan["incremental"]["tables"].items()):
+        return None  # a total uses a column with history: each row adds up the version of its date, which the files alone do not say
+    tables = {}
+    for name, spec in plan["tables"].items():
+        files = [batch["local"] for batch in state["batches"].get(name, []) if batch.get("loaded")]
+        if not files or not all(pathlib.Path(file).exists() for file in files):
+            return None
+        choice = plan["incremental"]["tables"][name]
+        if choice["silver"] == "append":
+            rows = [row for file in files for row in sources.clean(file, spec)]
+        elif choice["deletes"] == "full" or choice["silver"] == choice["bronze"] == "overwrite":
+            rows = sources.clean(files[-1], spec)
+        else:
+            rows = sources.clean(files, spec)
+        if choice["deletes"] == "flag":
+            rows = [row for row in rows if str(row.get(choice["flag"]) or "").strip().lower() not in changes.FLAGGED]
+        tables[name] = rows
+    return sources.totals(plan, tables)
+
+
+def check_model(project):
+    """The report reads the model: ask it for its totals after the load."""
+    state, names = project.state, [measure["name"] for measure in project.plan["gold"]["measures"]]
+    base = f"groups/{state['workspace_id']}/datasets/{state['items']['model']}"
+    query = "EVALUATE ROW(" + ", ".join(f'"m{number}", [{name}]' for number, name in enumerate(names)) + ")"
+    for wait in (0, 30, 60, 120):  # a warehouse or a database takes a moment to reach the copy that the model reads
+        time.sleep(wait)
+        if build.refresh(base)["status"] != "Completed":
+            continue
+        row = api("powerbi", f"{base}/executeQueries", {"queries": [{"query": query}]})["results"][0]["tables"][0]["rows"][0]
+        found = {name: row[f"[m{number}]"] for number, name in enumerate(names)}
+        if all(build.equal(found[name], state["totals"][name]) for name in names):
+            break
+    else:
+        return print("WARNING: the model did not show the new totals yet. Look at the report in a few minutes")
+    print("\nMODEL (what the report shows)")
+    for name in names:
+        build.compare(f"  {name}", {"the model": found[name], project.plan["layers"]["gold"]: state["totals"][name]})
+
+
+def step(project, name):
+    """A step of build.py in a project that already loads only what is new."""
+    if name in ("bronze", "silver"):
+        stop("this project loads only what is new, with the new-data guide (/fabric-starter:new-data). A new file: arrive, and then run. New data in any other source: run.")
+    if problems := validate(project.plan) + build.validate(project.plan):
+        stop("the plan is not ready.\n" + "\n".join(f"FIX: {problem}" for problem in problems))
+    if project.plan["incremental"] != project.state["incremental"]:
+        stop("the part incremental of plan.json has changed since apply. Run plan, and then apply.")
+    if name == "pipeline":
+        project.state["done"] = [step for step in build.STEPS if step in project.state["done"] or step == "pipeline"]
+        publish(project)
+        project.save()
+        return load(project, full=False)
+    # gold, after a change of its totals: it is written again whole, with the notebook that only adds up what changes
+    register_stage(project)
+    project.publish("gold_notebook", lambda target: definitions.write(target / "notebook-content.py", changes.gold_notebook(project.plan, project.state["destination"])))
+    run("rm", f"{project.path('lakehouse')}/Files/checks/gold.json", "-f")
+    print("Running the notebook. It takes between one and three minutes...", flush=True)
+    run_job(project, "gold_notebook", True)
+    facts = read_checks(project, ["gold"])["gold"]
+    project.state["totals"] = {}
+    for measure in project.plan["gold"]["measures"]:
+        column, name = definitions.measure_column(project.plan, measure), measure["name"]
+        project.state["totals"][name] = facts["totals_in_gold"][column]
+        build.compare(name, {project.plan["layers"]["silver"]: facts["totals_in_silver"][column], project.plan["layers"]["gold"]: facts["totals_in_gold"][column]})
+
+
+def status(folder):
+    project = project_of(folder)
+    plan, state = project.plan, project.state
+    if "incremental" not in state:
+        return print("This project rewrites everything in each load. To load only what is new: look, draft, plan, apply.")
+    print_plan({**plan, "incremental": state["incremental"]})
+    for name, batches in state.get("batches", {}).items():
+        print(f"{name}: " + ", ".join(f"{batch['file']}{'' if batch.get('loaded') else ' (waiting)'}" for batch in batches))
+    if plan.get("incremental") != state["incremental"]:
+        print("WARNING: plan.json has changed since apply. Run plan, and apply again to use it.")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    commands = parser.add_subparsers(dest="command", required=True)
+    for name in ("look", "plan", "apply", "status"):
+        commands.add_parser(name).add_argument("folder")
+    proposal = commands.add_parser("draft")
+    proposal.add_argument("folder")
+    proposal.add_argument("--gold", choices=["overwrite", "merge"])
+    proposal.add_argument("--set", dest="settings", nargs="+", default=[])
+    new = commands.add_parser("arrive")
+    new.add_argument("folder")
+    new.add_argument("--table")
+    new.add_argument("--file")
+    new.add_argument("--example", action="store_true")
+    load_ = commands.add_parser("run")
+    load_.add_argument("folder")
+    load_.add_argument("--full", action="store_true")
+    args = parser.parse_args()
+    try:
+        if args.command == "look":
+            return look(args.folder)
+        if args.command == "draft":
+            return draft(args.folder, args.gold, args.settings)
+        if args.command == "plan":
+            sys.exit(not print_plan(project_of(args.folder).plan))
+        if args.command == "apply":
+            return apply(args.folder)
+        if args.command == "arrive":
+            return arrive(args.folder, args.table, args.file, args.example)
+        if args.command == "status":
+            return status(args.folder)
+        project = project_of(args.folder, applied=True)
+        if project.plan.get("incremental") != project.state["incremental"]:
+            stop("plan.json has changed since apply. Run plan, and then apply, to use the new choices.")
+        project.begin()
+        load(project, args.full)
+    except SourceError as error:
+        stop(str(error))
+
+
+if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8")
+    main()

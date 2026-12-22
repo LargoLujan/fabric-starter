@@ -93,7 +93,7 @@ Cada paso te da un enlace. En el lakehouse, abre **Tables**, después el esquema
 ## 6. Modelo, informe y pipeline
 
 - **Modelo semántico.** Pone nombre a cada total, para Power BI. Comprueba que los totales del modelo son los mismos que los de gold.
-- **Informe.** Una página con los totales arriba y un gráfico por cada cosa que elegiste. Comprueba que los números grandes son los del modelo, sin decimales.
+- **Informe.** Una página con los totales arriba y un gráfico por cada cosa que elegiste. Comprueba que los números grandes son los del modelo, con dos decimales si los tienen.
 - **Pipeline.** Todos los pasos otra vez, con un botón. Comprueba que en su última ejecución todas las cajas están en verde.
 
 El pipeline no tiene horario: se ejecuta cuando tú lo lanzas. Cuando lleguen datos nuevos, pulsa **Ejecutar** y el informe enseña los números nuevos.

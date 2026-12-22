@@ -141,7 +141,7 @@ fab auth login
 <p>Each step gives you a link. In the lakehouse, open <strong>Tables</strong>, then the schema, and then the table.</p>
 <p><img src="art/flow-en.svg" alt="Claude asks a few questions and shows a plan. Then it builds bronze, silver, gold, the semantic model, the report and the pipeline, one step at a time: you say yes to each one, and each one shows its check." loading="lazy"></p></div></div></section><section id="step-6" class="band"><div class="row"><h2><b>6</b><span>Model, report and pipeline</span></h2><div class="text"><ul>
 <li><strong>Semantic model.</strong> It gives a name to each total, for Power BI. Check: the totals in the model are the same as in gold.</li>
-<li><strong>Report.</strong> One page with the totals at the top and a chart for each thing you chose. Check: the big numbers are the ones of the model, without decimals.</li>
+<li><strong>Report.</strong> One page with the totals at the top and a chart for each thing you chose. Check: the big numbers are the ones of the model, with two decimals when they have them.</li>
 <li><strong>Pipeline.</strong> All the steps again, with one button. Check: in its last run, every box is green.</li>
 </ul>
 <p>The pipeline has no schedule: it runs when you start it. When new data arrives, press <strong>Run</strong>, and the report shows the new numbers.</p></div></div></section><section id="step-7" class="band"><div class="row"><h2><b>7</b><span>Use a connection</span></h2><div class="text"><p>A connection is the address of a source together with its sign-in. Fabric keeps both, and that is how it reads a database, SharePoint or an API. This is where many people get stuck, so Claude goes through it with you:</p>

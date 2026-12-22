@@ -121,35 +121,67 @@ def connect(folder, name, type_name, fields, sign_in):
         print("\n".join(f"5. {field}: {value}" for field, value in fields.items()))
         print(f"6. Authentication method: {sign_in}. The password or the key is written there by the person. Never in this conversation\n7. Create\nThen find it with: connections --search \"{name}\"")
         return
-    answer = api("fabric", "connections", {
+    body = lambda skip: {
         "connectivityType": "ShareableCloud", "displayName": name, "privacyLevel": "Public",
         "connectionDetails": {"type": kind["type"], "creationMethod": method["name"], "parameters": [{"name": field["name"], "dataType": field["dataType"], "value": fields[field["name"]]} for field in method["parameters"] if field["name"] in fields]},
-        "credentialDetails": {"singleSignOnType": "None", "connectionEncryption": "NotEncrypted", "skipTestConnection": False, "credentials": {"credentialType": "Anonymous"}}})
+        "credentialDetails": {"singleSignOnType": "None", "connectionEncryption": "NotEncrypted", "skipTestConnection": skip, "credentials": {"credentialType": "Anonymous"}}}
+    try:
+        answer, said = api("fabric", "connections", body(False)), "Created, and Fabric has reached the source"
+    except SystemExit as error:
+        if kind["type"] != "Web" or "(404)" not in str(error):
+            raise
+        # The address of an API alone often answers 404 Not Found: its data is in the addresses below it, which look opens
+        answer, said = api("fabric", "connections", body(True)), "Created. Its address alone answers 404 Not Found, as the start of many APIs does: look opens the addresses below it"
     definitions.write(made, {"id": answer["id"], "name": name})
-    print(f"Created, and Fabric has reached the source: {describe(answer)}")
+    print(f"{said}: {describe(answer)}")
 
 
 def door(connection, address):
-    """The first step of the query, what is left of the address, and the name of the file if it is one."""
+    """The first step of the query, what is left of the address, the name of the file if it is one, and the parts of a web address.
+
+    In SharePoint, Lists/ and the name of a list opens that list; Lists/ alone, the names of the lists. Any other address is a file.
+    A part of a web address can change from page to page: page={1+1} is 1, 2, 3...; offset={0+100} is 0, 100, 200...; cursor={next} is the
+    token that each answer gives for the next page ({next:*}: and * the first time). The first page is read to look at the source; the
+    query reads them all. Without any of them, the pages are found when the source is looked at: a link to the next one, or a header Link.
+    """
     kind, path = connection["connectionDetails"]["type"], connection["connectionDetails"].get("path") or ""
     if address.lower().endswith(".pq"):
         file = pathlib.Path(address)
         if not file.is_file():
             stop(f"the file {address} does not exist.")
-        return [["(" + file.read_text(encoding="utf-8-sig").strip() + ")", ""]], "", file.stem
+        return [["(" + file.read_text(encoding="utf-8-sig").strip() + ")", ""]], "", file.stem, None
     if kind not in DOORS:
         stop(f"this guide does not know how Power Query opens a connection of type {kind}. Write the query in a file that ends in .pq, with the address of the connection ({path or 'it has none'}), and use that file instead of the name of the table.")
     if kind == "Web":
         rest = address[len(path):] if address.startswith(path) else address
         rest, inside = re.fullmatch(r"(.+?\.xls[xm]?)/(.+)", rest, re.IGNORECASE).groups() if re.search(r"\.xls[xm]?/.", rest, re.IGNORECASE) else (rest, "")
         where, _, asked = rest.partition("?")
-        options = ([f"RelativePath = {sources.m_value(where.lstrip('/'))}"] if where.strip("/") else []) + ([f"Query = [{', '.join(f'{sources.m_name(name)} = {sources.m_value(value)}' for name, value in urllib.parse.parse_qsl(asked, keep_blank_values=True))}]"] if asked else [])
+        asked = dict(urllib.parse.parse_qsl(asked, keep_blank_values=True))
+        growing = [name for name, value in asked.items() if sources.COUNTER.fullmatch(value) or sources.CURSOR.fullmatch(value)]
+        if len(growing) > 1:
+            stop(f"only one part of the address can change from page to page, and there are {len(growing)}: {', '.join(growing)}.")
+        pages, rest = None, dict(asked)
+        if growing:
+            name = growing[0]
+            if counter := sources.COUNTER.fullmatch(asked[name]):
+                start, step = map(int, counter.groups())
+                if not step:
+                    stop(f"{name} has to grow from page to page: {{{start}+0}} would ask for the same page each time.")
+                pages, asked[name] = {"by": "counter", "name": name, "start": start, "step": step}, str(start)
+            else:
+                pages = {"by": "cursor", "name": name, "field": None, "start": sources.CURSOR.fullmatch(asked[name]).group(1) or None}
+                asked = {key: value for key, value in asked.items() if key != name} | ({name: pages["start"]} if pages["start"] else {})
+            del rest[name]
+        options = ([f"RelativePath = {sources.m_value(where.lstrip('/'))}"] if where.strip("/") else []) + ([f"Query = [{', '.join(f'{sources.m_name(name)} = {sources.m_value(value)}' for name, value in asked.items())}]"] if asked else [])
         step = f"Web.Contents({sources.m_value(path)}" + (f", [{', '.join(options)}]" if options else "") + ")"
-        return [[step, ""]], inside, (where or path.split("?")[0]).rstrip("/").split("/")[-1]
+        web = {"base": path, "relative": where.lstrip("/"), "asked": rest, "pages": pages}
+        return [[step, ""]], inside, (where or path.split("?")[0]).rstrip("/").split("/")[-1], web
+    if kind == "SharePoint" and re.match(r"lists(/|$)", address, re.IGNORECASE):  # the lists of the site, by their title, and not its files
+        return [[f'SharePoint.Tables({sources.m_value(path)}, [Implementation = "2.0", ViewMode = "Default"])', ""]], address[6:], "", None
     parts = path.split(";")
     if kind == "SQL" and len(parts) == 1:
-        return [[f"Sql.Databases({sources.m_value(parts[0])})", ""]], address, ""
-    return [[DOORS[kind].format(*map(sources.m_value, [*parts, ""])), ""]], address, ""
+        return [[f"Sql.Databases({sources.m_value(parts[0])})", ""]], address, "", None
+    return [[DOORS[kind].format(*map(sources.m_value, [*parts, ""])), ""]], address, "", None
 
 
 def look(workspace, connection, addresses):
@@ -157,13 +189,12 @@ def look(workspace, connection, addresses):
 
     It runs in a notebook in that workspace, deleted at the end. The answers are kept for two hours, so that the plan does not ask again.
     """
-    doors = {address: door(connection, address) for address in addresses}
-    memory = pathlib.Path(tempfile.gettempdir(), "fabric-starter")
-    files = {address: memory / (hashlib.sha256(json.dumps([connection["id"], doors[address]]).encode()).hexdigest()[:24] + ".json") for address in addresses}
+    doors, here = {address: door(connection, address) for address in addresses}, pathlib.Path(__file__).parent
+    memory, version = pathlib.Path(tempfile.gettempdir(), "fabric-starter"), hashlib.sha256((here / "inside.py").read_bytes() + (here / "sources.py").read_bytes()).hexdigest()
+    files = {address: memory / (hashlib.sha256(json.dumps([connection["id"], doors[address], version]).encode()).hexdigest()[:24] + ".json") for address in addresses}
     answers = {address: json.loads(file.read_text(encoding="utf-8")) for address, file in files.items() if file.exists() and time.time() - file.stat().st_mtime < 7_200}
     if missing := [address for address in addresses if address not in answers]:
         print("Looking at the source from a temporary notebook, which is deleted at the end. It takes about two minutes...", flush=True)
-        here = pathlib.Path(__file__).parent
         code = "\n".join(["import decimal, json, re, types", "from pyspark.sql import functions as F", f"connection = {json.dumps(connection['id'])}", definitions.ASK, f"TIDY = {json.dumps(definitions.TIDY)}",
                           "sources = types.ModuleType('sources')", f"exec({json.dumps((here / 'sources.py').read_text(encoding='utf-8'))}, sources.__dict__)", (here / "inside.py").read_text(encoding="utf-8"),
                           f"notebookutils.notebook.exit(json.dumps({{address: look(*start) for address, start in json.loads({json.dumps(json.dumps({address: doors[address] for address in missing}))}).items()}}))"])

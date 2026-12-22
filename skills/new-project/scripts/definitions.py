@@ -2,7 +2,7 @@
 import json
 import re
 
-from sources import all_columns, columns_in, parse, safe_name, to_sql
+from sources import all_columns, columns_in, named_cell, parse, safe_name, to_sql
 
 SCHEMA = "https://developer.microsoft.com/json-schemas/fabric/"
 NO_ID = "00000000-0000-0000-0000-000000000000"
@@ -97,10 +97,28 @@ def platform(folder, kind, name):
     write(folder / ".platform", {"$schema": SCHEMA + "gitIntegration/platformProperties/2.0.0/schema.json", "metadata": {"type": kind, "displayName": name}, "config": {"version": "2.0", "logicalId": NO_ID}})
 
 
+def day_column(plan):
+    """The column of the model with the dates that the report draws day by day, written for DAX. None if it draws months or no dates."""
+    kinds = gold_columns(plan)
+    dates = [name for name in plan["gold"]["by"] if kinds[name] == "date"][:1]
+    if not dates or plan["gold"].get("time") == "month":
+        return None
+    return "'" + plan["gold"]["table"].replace("'", "''") + "'[" + label(plan, dates[0]).replace("]", "]]") + "]"
+
+
+def number_format(plan, measure):
+    """Two decimals when the total can have them (a column with decimals, or a division), so that 3.34 is not shown as 3."""
+    if "count" in measure:
+        return "#,0"
+    columns = all_columns(plan)
+    exact = "/" not in measure["sum"] and all(columns[name]["type"] == "integer" for name in columns_in(measure["sum"], columns))
+    return "#,0" if exact else "#,0.00"
+
+
 def label(plan, column):
     """The name people see in the model and the report: 'categoria' -> 'Categoría', 'product_id' -> 'Product id'."""
     original = all_columns(plan).get(column, {}).get("original", column)
-    return original if re.search(r"[^A-Za-z0-9_]", original) else column.replace("_", " ").capitalize()
+    return original if re.search(r"[^A-Za-z0-9_]", original) and safe_name(original) == column else column.replace("_", " ").capitalize()  # a column with another name in the plan keeps that one
 
 
 META = '# METADATA ********************\n\n# META {\n# META   "language": "python",\n# META   "language_group": "synapse_pyspark"\n# META }\n'
@@ -112,10 +130,11 @@ def notebook_file(cells, *before):
     return "\n".join([start, *before, *(f"# CELL ********************\n\n{cell.strip()}\n\n{META}" for cell in cells)])
 
 
-def notebook(plan, layer, cells):
-    title, text = TEXTS[plan["language"]][layer]
+def notebook(plan, layer, cells, text=None, parameters=""):
+    title, usual = TEXTS[plan["language"]][layer]
+    text = (text or usual).replace("\n", "\n# ")
     return notebook_file([START.replace("%s", layer), *cells, END % layer], f"# MARKDOWN ********************\n\n# # {title}\n# \n# {text}\n",
-                         f'# PARAMETERS CELL ********************\n\nlakehouse = "{plan["names"]["lakehouse"]}"\n\n{META}')
+                         f'# PARAMETERS CELL ********************\n\nlakehouse = "{plan["names"]["lakehouse"]}"{parameters}\n\n{META}')
 
 
 def m_text(query):
@@ -237,6 +256,8 @@ def clean(name, key, required, columns):
     for name, spec in plan["tables"].items():
         columns = ",\n".join(f'    "{column}": {json.dumps({field: value for field, value in details.items() if field in ("type", "decimal", "format")})}' for column, details in spec["columns"].items())
         cells.append(f'clean("{name}", key={json.dumps(spec["key"])}, required={json.dumps(spec["required"])}, columns={{\n{columns},\n}})')
+    if cell := named_cell(plan):
+        cells.insert(1, cell)
     return notebook(plan, "silver", cells)
 
 
@@ -268,17 +289,40 @@ def gold_place(plan, destination):
     return start, f'table.write.format("jdbc").{table}.mode("overwrite").save()', f'spark.read.format("jdbc").{table}.load()'
 
 
-def gold_notebook(plan, destination):
+def gold_parts(plan):
+    """What every gold notebook has: the cells that read silver and join the tables into `data`, the groups and the totals."""
     gold, layers, texts, columns = plan["gold"], plan["layers"], TEXTS[plan["language"]], all_columns(plan)
     trees = {measure["name"]: parse(measure["sum"], columns) for measure in gold["measures"] if "sum" in measure}
     used = set(gold["by"]) | {name for measure in gold["measures"] if "sum" in measure for name in columns_in(measure["sum"], columns)}
-    start, save, saved = gold_place(plan, destination)
-    cells = [start, f'data = spark.read.format("delta").load(f"{{base}}/Tables/{layers["silver"]}/{gold["main"]}")\nrows = data.count()\nchecks["rows_read"] = rows\nchecks["without_match"] = {{}}']
+    kept = {name for name, choice in plan.get("incremental", {}).get("tables", {}).items() if choice.get("silver") == "history"}  # silver keeps every version: see changes.py
+    now = '.filter("_current")' if gold["main"] in kept else ""
+    cells = [f'data = spark.read.format("delta").load(f"{{base}}/Tables/{layers["silver"]}/{gold["main"]}"){now}\nrows = data.count()\nchecks["rows_read"] = rows\nchecks["without_match"] = {{}}']
     main = plan["tables"][gold["main"]]["columns"]
+    date = next((name for name in gold["by"] if columns[name]["type"] in ("date", "datetime") and name in main), None)
+    have = set(main)  # the columns already in data: a column comes from the first table that has it
     for join in gold["joins"]:
-        wanted = [name for name in plan["tables"][join["table"]]["columns"] if name in used and name not in main and name != join["lookup_column"]]
-        cells.append(f'''
+        needed = used | {other["main_column"] for other in gold["joins"] if other.get("from") == join["table"]}  # and the column that leads to the next table
+        wanted = [name for name in plan["tables"][join["table"]]["columns"] if name in needed and name not in have and name != join["lookup_column"]]
+        have |= set(wanted)
+        if join["table"] in kept and date:
+            cells.append(f'''
+from pyspark.sql.window import Window
+
+# {join["table"]} keeps the history of its rows: each row of {gold["main"]} goes with the version that was valid on its {date}. The first version of each one, since always
 other = spark.read.format("delta").load(f"{{base}}/Tables/{layers["silver"]}/{join["table"]}")
+first = F.min("_valid_from").over(Window.partitionBy("{join["lookup_column"]}"))
+other = other.select(F.col("{join["lookup_column"]}").alias("_key"), {"".join(f'"{name}", ' for name in wanted)}F.when(F.col("_valid_from") == first, F.lit(None).cast("date")).otherwise(F.to_date("_valid_from")).alias("_since"),
+                     F.to_date("_valid_to").alias("_until"), F.lit(True).alias("_found"))
+day = F.to_date(F.col("{date}"))
+fits = F.when(day.isNull(), F.col("_until").isNull()).otherwise((F.col("_since").isNull() | (day >= F.col("_since"))) & (F.col("_until").isNull() | (day < F.col("_until"))))
+data = data.join(other, (F.col("{join["main_column"]}") == F.col("_key")) & fits, "left").drop("_key", "_since", "_until")
+checks["without_match"]["{join["table"]}"] = data.filter("_found is null").count()
+data = data.drop("_found")
+''')
+            continue
+        current = '.filter("_current")' if join["table"] in kept else ""
+        cells.append(f'''
+other = spark.read.format("delta").load(f"{{base}}/Tables/{layers["silver"]}/{join["table"]}"){current}
 other = other.select(F.col("{join["lookup_column"]}").alias("{join["main_column"]}"), {"".join(f'"{name}", ' for name in wanted)}F.lit(True).alias("_found"))
 data = data.join(other, "{join["main_column"]}", "left")
 checks["without_match"]["{join["table"]}"] = data.filter("_found is null").count()
@@ -293,6 +337,13 @@ data = data.drop("_found")
     if date := next((name for name in gold["by"] if columns[name]["type"] in ("date", "datetime")), None):
         groups.append((texts["month"], f"date_format(`{date}`, 'yyyy-MM')"))
     sums = [(measure_column(plan, measure), to_sql(trees[measure["name"]]) if "sum" in measure else "1") for measure in gold["measures"]]
+    return cells, groups, sums
+
+
+def gold_notebook(plan, destination):
+    start, save, saved = gold_place(plan, destination)
+    cells, groups, sums = gold_parts(plan)
+    cells = [start, *cells]
     cells.append("\n".join([
         "table = data.groupBy(", *[f'    F.expr("{expression}").alias("{name}"),' for name, expression in groups], ").agg(",
         *[f'    F.sum(F.expr("{expression}")).alias("{name}"),' for name, expression in sums], ")",
@@ -350,7 +401,7 @@ def model(plan, state, folder):
     lines = [f"table {table}", ""]
     measures = {measure_column(plan, measure): measure for measure in plan["gold"]["measures"]}
     for column, measure in measures.items():
-        lines += [f"\tmeasure {quote(measure['name'])} = SUM({table}[{column}])", "\t\tformatString: #,0", ""]
+        lines += [f"\tmeasure {quote(measure['name'])} = SUM({table}[{column}])", f"\t\tformatString: {number_format(plan, measure)}", ""]
     for column, kind in gold_columns(plan).items():
         hidden = column in measures
         lines += [f"\tcolumn {column if hidden else quote(label(plan, column))}", f"\t\tdataType: {TYPES[kind]}", *(["\t\tisHidden"] if hidden else []), *(["\t\tformatString: Short Date"] if kind == "date" else []), "\t\tsummarizeBy: none", f"\t\tsourceColumn: {column}", ""]
@@ -373,12 +424,14 @@ def report(plan, state, folder):
         extra = {"active": True} if kind == "Column" else {}
         return {"field": {kind: {"Expression": {"SourceRef": {"Entity": table}}, "Property": name}}, "queryRef": f"{table}.{name}", "nativeQueryRef": name, **extra}
 
-    def visual(name, kind, x, y, width, height, roles, title=None, objects=None, sort=None):
+    def visual(name, kind, x, y, width, height, roles, title=None, objects=None, sort=None, by_day=False):
         query = {"queryState": {role: {"projections": fields} for role, fields in roles.items()}}
         if sort:  # the months in their order, and in the groups the highest first
             role, direction = sort
             query["sortDefinition"] = {"sort": [{"field": roles[role][0]["field"], "direction": direction}]}
         body = {"visualType": kind, "query": query, "objects": objects or {axis: [{"properties": {"showAxisTitle": literal("false")}}] for axis in ("categoryAxis", "valueAxis")}, "drillFilterOtherVisuals": True}
+        if by_day:  # one point for each day: with a few days, a continuous axis shows hours. With many, it is the better one
+            body["objects"]["categoryAxis"][0]["properties"]["axisType"] = literal("'Categorical'")
         if title:
             body["visualContainerObjects"] = {"title": [{"properties": {"show": literal("true"), "text": literal("'" + title.replace("'", "''") + "'")}}]}
         order = len(list((folder / "definition/pages/main/visuals").glob("*"))) + 1
@@ -392,13 +445,13 @@ def report(plan, state, folder):
     write(folder / "definition/version.json", {"$schema": schema + "definition/versionMetadata/1.0.0/schema.json", "version": "2.0.0"})
     write(folder / "definition/report.json", {"$schema": schema + "definition/report/3.1.0/schema.json", "themeCollection": {"baseTheme": {"name": "CY25SU12", "reportVersionAtImport": {"visual": "2.5.0", "report": "3.1.0", "page": "2.3.0"}, "type": "SharedResources"}}, "settings": {"useStylableVisualContainerHeader": True, "defaultDrillFilterOtherVisuals": True, "useEnhancedTooltips": True}})
     write(folder / "definition/pages/pages.json", {"$schema": schema + "definition/pagesMetadata/1.0.0/schema.json", "pageOrder": ["main"], "activePageName": "main"})
-    # labelDisplayUnits 1 shows 18,752 and not "19K", so the person can compare it with the model
+    # labelDisplayUnits 1 shows 18,751.90 and not "19K", so the person can compare it with the model
     visual("totals", "cardVisual", 24, 24, 1232, 140, {"Data": [field("Measure", name) for name in measures[:4]]}, objects={"value": [{"properties": {"labelDisplayUnits": literal("1D")}, "selector": {"id": "default"}}]})
     bottom = 164
     if dates:
         monthly = plan["gold"].get("time") == "month"
         axis = label(plan, TEXTS[plan["language"]]["month"] if monthly else dates[0])
-        visual("by_date", "clusteredColumnChart" if monthly else "lineChart", 24, bottom + 24, 1232, 240, {"Category": [field("Column", axis)], "Y": [field("Measure", measures[0])]}, f"{measures[0]} {by} {axis.lower()}", sort=("Category", "Ascending"))
+        visual("by_date", "clusteredColumnChart" if monthly else "lineChart", 24, bottom + 24, 1232, 240, {"Category": [field("Column", axis)], "Y": [field("Measure", measures[0])]}, f"{measures[0]} {by} {axis.lower()}", sort=("Category", "Ascending"), by_day=not monthly and (state.get("days") or 1000) <= 31)
         bottom += 264
     for position, name in enumerate(groups):
         width = 1232 if len(groups) == 1 else 604

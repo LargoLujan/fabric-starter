@@ -7,6 +7,7 @@ import csv
 import datetime
 import decimal
 import io
+import json
 import keyword
 import operator
 import pathlib
@@ -21,7 +22,53 @@ DATE_FORMATS = {  # how Spark writes each format, and how Python does
     "yyyy-M-d": "%Y-%m-%d", "d/M/yyyy": "%d/%m/%Y", "M/d/yyyy": "%m/%d/%Y", "d-M-yyyy": "%d-%m-%Y", "yyyy/M/d": "%Y/%m/%d",
     "yyyy-M-d H:mm:ss": "%Y-%m-%d %H:%M:%S", "yyyy-M-d'T'H:mm:ss": "%Y-%m-%dT%H:%M:%S",
     "d/M/yyyy H:mm": "%d/%m/%Y %H:%M", "d/M/yyyy H:mm:ss": "%d/%m/%Y %H:%M:%S",
+    "yyyy-M-d'T'H:mm:ss[.SSSSSS]XXX": ("%Y-%m-%dT%H:%M:%S%z", "%Y-%m-%dT%H:%M:%S.%f%z"),  # as APIs write them: 2026-12-01T10:30:00Z, or with .123
+    "d MMMM yyyy": None, "MMMM d yyyy": None,  # with the name of the month, in Spanish or in English: see NAMED
 }
+MONTHS = {  # the month becomes its number, and then the date is read as yyyy-M-d. Not with the language of the computer, which changes
+    "enero": 1, "ene": 1, "january": 1, "jan": 1, "febrero": 2, "feb": 2, "february": 2, "marzo": 3, "mar": 3, "march": 3, "abril": 4, "abr": 4, "april": 4, "apr": 4,
+    "mayo": 5, "may": 5, "junio": 6, "jun": 6, "june": 6, "julio": 7, "jul": 7, "july": 7, "agosto": 8, "ago": 8, "august": 8, "aug": 8,
+    "septiembre": 9, "setiembre": 9, "sept": 9, "sep": 9, "set": 9, "september": 9, "octubre": 10, "oct": 10, "october": 10,
+    "noviembre": 11, "nov": 11, "november": 11, "diciembre": 12, "dic": 12, "december": 12, "dec": 12,
+}
+NAMED = {  # the parts of a date with the name of the month, in lower case: the pattern, and the group of the day, of the month and of the year
+    "d MMMM yyyy": (r"^(\d{1,2})[\s./-]+(?:de\s+)?([a-z]+)\.?[\s./,-]+(?:de\s+|del\s+)?(\d{4})$", 1, 2, 3),  # 21 dic 2026, 21-Dec-2026, 21 de diciembre de 2026
+    "MMMM d yyyy": (r"^([a-z]+)\.?[\s./-]+(\d{1,2})(?:st|nd|rd|th)?,?[\s./-]+(\d{4})$", 2, 1, 3),  # Dec 21, 2026, December 21st 2026
+}
+NAMED_CELL = '''
+MONTHS = %s
+NAMED = %s
+plain = convert
+
+
+def convert(name, was, type, decimal=".", format=None):
+    """Dates with the name of the month, like 21 dic 2026: the month becomes its number, and the date is read as yyyy-M-d."""
+    if format not in NAMED or was != "string":
+        return plain(name, was, type, decimal, format)
+    pattern, day, month, year = NAMED[format]
+    low = F.lower(F.trim(F.col(name)))
+    number = F.try_element_at(F.create_map(*[F.lit(part) for pair in MONTHS.items() for part in pair]), F.regexp_extract(low, pattern, month))
+    moment = F.try_to_timestamp(F.concat_ws("-", F.regexp_extract(low, pattern, year), number.cast("string"), F.regexp_extract(low, pattern, day)), F.lit("yyyy-M-d"))
+    return moment.cast("date") if type == "date" else moment
+'''
+
+
+def named_cell(plan):
+    """The cell that reads dates with the name of the month in silver, only if a column has them."""
+    if any(column.get("format") in NAMED for spec in plan["tables"].values() for column in spec["columns"].values()):
+        return NAMED_CELL % (json.dumps(MONTHS), json.dumps(NAMED))
+    return None
+
+
+def named_date(value, form):
+    pattern, day, month, year = NAMED[form]
+    found = re.match(pattern, value.strip().lower())
+    if not found or found.group(month) not in MONTHS:
+        return None
+    try:
+        return datetime.datetime(int(found.group(year)), MONTHS[found.group(month)], int(found.group(day)))
+    except ValueError:
+        return None
 NUMBERS = {
     ".": re.compile(r"-?(\d+|\d{1,3}(,\d{3})+)(\.\d+)?"),
     ",": re.compile(r"-?(\d+|\d{1,3}(\.\d{3})+)(,\d+)?"),
@@ -41,17 +88,43 @@ def safe_name(text):
     return f"c_{text}" if not text or text[0].isdigit() else f"{text}_" if keyword.iskeyword(text) else text
 
 
+def files_of(origin):
+    """The files of an origin: one, or all the ones that match a name with * (ventas_*.csv), in the order of their names."""
+    path, _, sheet = (origin, "", "") if pathlib.Path(origin).is_file() else origin.partition("#")
+    path = pathlib.Path(path)
+    if any(sign in path.name for sign in "*?["):
+        found = sorted(file for file in path.parent.glob(path.name) if file.is_file())
+        if not found:
+            raise SourceError(f"No file matches {path}.")
+        return found, sheet
+    if not path.is_file():
+        raise SourceError(f"The file {path} does not exist.")
+    return [path], sheet
+
+
+def exists(origin):
+    """Whether an origin on this computer is there: a file, or at least one file that matches its name with *."""
+    try:
+        return bool(files_of(origin)[0])
+    except SourceError:
+        return False
+
+
 def read(origin):
-    """The raw content of a CSV file, an Excel file or a web address, every value as text."""
+    """The raw content of a CSV, Excel, JSON or Parquet file, of several files that are the same table, or of a web address, every value as text."""
     if re.match(r"https?://", origin):
         with urllib.request.urlopen(urllib.request.Request(origin, headers={"User-Agent": "fabric-starter"}), timeout=60) as answer:
             content = answer.read(MAX_BYTES + 1)
     else:
-        file, _, sheet = (origin, "", "") if pathlib.Path(origin).is_file() else origin.partition("#")
-        file = pathlib.Path(file)
-        if not file.is_file():
-            raise SourceError(f"The file {file} does not exist.")
-        content = excel_to_csv(file, sheet) if file.suffix.lower() in (".xlsx", ".xlsm") else file.read_bytes()[: MAX_BYTES + 1]
+        found, sheet = files_of(origin)
+        if len(found) > 1:
+            return together(origin, [(file, read(str(file) + (f"#{sheet}" if sheet else ""))) for file in found])
+        file = found[0]
+        kind = file.suffix.lower()
+        if kind in (".json", ".jsonl", ".ndjson", ".parquet") and file.stat().st_size > MAX_BYTES:
+            raise SourceError(f"{origin} is bigger than 100 MB. For a first project, start with a part of it.")
+        content = (excel_to_csv(file, sheet) if kind in (".xlsx", ".xlsm") else json_to_csv(file) if kind in (".json", ".jsonl", ".ndjson")
+                   else parquet_to_csv(file) if kind == ".parquet" else file.read_bytes()[: MAX_BYTES + 1])
     if len(content) > MAX_BYTES:
         raise SourceError(f"{origin} is bigger than 100 MB. For a first project, start with a part of it.")
     if content[:4] == b"PK\x03\x04" or b"\x00" in content[:1000]:
@@ -81,6 +154,77 @@ def read(origin):
     out = io.StringIO()
     csv.writer(out, delimiter=delimiter, lineterminator="\n").writerows([header, *rows])
     return {"header": header, "names": names, "rows": rows, "delimiter": delimiter, "encoding": encoding, "content": out.getvalue().encode("utf-8")}
+
+
+def together(origin, tables):
+    """Several files with the same columns, one after the other, as if they were one: one file per month, for example."""
+    (first, table), *others = tables
+    for file, other in others:
+        if other["names"] != table["names"]:
+            raise SourceError(f"{file.name} does not have the same columns as {first.name}, and all the files of {origin} have to be the same table.")
+    rows = [row for _, other in tables for row in other["rows"]]
+    out = io.StringIO()
+    csv.writer(out, delimiter=table["delimiter"], lineterminator="\n").writerows([table["header"], *rows])
+    content = out.getvalue().encode("utf-8")
+    if len(content) > MAX_BYTES:
+        raise SourceError(f"{origin} is bigger than 100 MB. For a first project, start with a part of it.")
+    return {**table, "rows": rows, "content": content, "files": [file.name for file, _ in tables]}
+
+
+def cell(value):
+    """A value of a JSON or Parquet file as text, as a CSV would have it."""
+    if value is None:
+        return ""
+    if isinstance(value, bool):
+        return "true" if value else "false"
+    if isinstance(value, float):
+        return format(decimal.Decimal(repr(value)), "f")
+    if isinstance(value, decimal.Decimal):
+        return format(value, "f")
+    if isinstance(value, datetime.datetime):
+        if value.tzinfo:
+            value = value.astimezone(datetime.timezone.utc).replace(tzinfo=None)
+        return value.strftime("%Y-%m-%d" if value.time() == datetime.time() else "%Y-%m-%d %H:%M:%S")
+    if isinstance(value, datetime.date):
+        return value.isoformat()
+    if isinstance(value, bytes):
+        return ""
+    if isinstance(value, (dict, list, tuple)):  # what is inside a row stays as JSON text, in its column
+        return json.dumps(value, ensure_ascii=False, default=str)
+    return str(value)
+
+
+def rows_to_csv(records, file):
+    if not records or not all(isinstance(record, dict) for record in records):
+        raise SourceError(f"{file.name} does not look like a table: it needs a list of rows like {{\"id\": 1, \"name\": \"...\"}}.")
+    names = list(dict.fromkeys(name for record in records for name in record))
+    out = io.StringIO()
+    csv.writer(out, lineterminator="\n").writerows([names, *([cell(record.get(name)) for name in names] for record in records)])
+    return out.getvalue().encode("utf-8")
+
+
+def json_to_csv(file):
+    """A JSON file: a list of rows, an object with a list of rows inside (value, data, items...), or one row per line (JSON Lines)."""
+    text = file.read_text(encoding="utf-8-sig")
+    try:
+        found = json.loads(text)
+    except json.JSONDecodeError:
+        try:
+            found = [json.loads(line) for line in text.splitlines() if line.strip()]
+        except json.JSONDecodeError as error:
+            raise SourceError(f"{file.name} is not a JSON file that can be read: {error}") from None
+    if isinstance(found, dict):
+        lists = [name for name, value in found.items() if isinstance(value, list)]
+        found = found["value" if "value" in lists else lists[0]] if lists else [found]
+    return rows_to_csv(found, file)
+
+
+def parquet_to_csv(file):
+    try:
+        import pyarrow.parquet
+    except ImportError:
+        raise SourceError("To read Parquet files, run: pip install pyarrow") from None
+    return rows_to_csv(pyarrow.parquet.read_table(file).to_pylist(), file)
 
 
 def excel_to_csv(file, name):
@@ -125,10 +269,15 @@ def convert(value, column):
         if text is None or kind == "integer" and "." in text:
             return None
         return int(text) if kind == "integer" else float(text)
-    try:
-        return datetime.datetime.strptime(value, DATE_FORMATS[column["format"]])
-    except ValueError:
-        return None
+    if column["format"] in NAMED:
+        return named_date(value, column["format"])
+    forms = DATE_FORMATS[column["format"]]
+    for form in forms if isinstance(forms, tuple) else (forms,):
+        try:
+            return datetime.datetime.strptime(value, form)
+        except ValueError:
+            pass
+    return None
 
 
 def guess(values, delimiter):
@@ -162,7 +311,7 @@ def tidy(row):
 def look(origin):
     """What a file or a web address looks like, without showing any of its values."""
     table = read(origin)
-    return {"origin": origin, **facts(table["names"], table["header"], table["rows"], table["delimiter"])}
+    return {"origin": origin, **facts(table["names"], table["header"], table["rows"], table["delimiter"]), **({"files": table["files"]} if table.get("files") else {})}
 
 
 def facts(names, header, data, delimiter=",", typed=None):
@@ -206,19 +355,98 @@ def query(steps):
     return "let\n" + ",\n".join(lines) + f"\nin\n    {names[-1]}"
 
 
+PAGES_AT_MOST = 1000
+COUNTER = re.compile(r"\{(\d+)[+ ](\d+)\}")  # page={1+1}, offset={0+100}: where it starts and how much it grows. In an address, + can arrive as a space
+CURSOR = re.compile(r"\{next(?::(.*))?\}")  # cursor={next}: the token that the answer gives for the next page. {next:*}: and * the first time
+SINCE_LINE = "\n    since = null,\n"
+
+
+def web_query(web, since=None):
+    """The query of an address that answers with JSON: all its pages, as one table with the columns that it had when it was looked at.
+
+    web: base (the address of the connection, as it is), relative and asked (the rest of the address), list (the field that has the rows,
+    or "" if the answer is the list), columns, and pages, how it goes from page to page:
+      {"by": "link", "field": [...]}   the answer has the address of the next page in that field (OData, "next", links.next)
+      {"by": "counter", "name", "start", "step"}   a part of the address grows: page=1, 2, 3 or offset=0, 100, 200
+      {"by": "cursor", "name", "field": [...], "start"}   that part of the address takes the token that the answer gives in that field
+    or None: one page. A header Link (GitHub, GitLab) cannot be followed: Power Query in Fabric does not show that header. They count pages too. It stops when there is no next page or, with a counter or a cursor, when a page comes empty. A page that comes
+    again, or too many pages, stop the load with an error: half a source is never loaded.
+    since: a part of the address that asks only for what is new, like "updated_since={since}". The query starts then with since = null,
+    which the bronze notebook replaces by the last value that bronze has. {since_date} is its first 10 letters, the date.
+    """
+    pages = web.get("pages") or {}
+    by, lines = pages.get("by"), []
+    asked = "[" + ", ".join(f"{m_name(name)} = {m_value(value)}" for name, value in web["asked"].items()) + "]"
+    if since:
+        name, _, value = since.partition("=")
+        lines += ["since = null",
+                  'since_text = if since = null then "" else if since is text then since else if since is datetime then DateTime.ToText(since, [Format = "yyyy-MM-ddTHH:mm:ss"]) '
+                  'else if since is date then Date.ToText(since, [Format = "yyyy-MM-dd"]) else Text.From(since, "en-US")',
+                  f'asked = {asked} & (if since = null then [] else [{m_name(name.strip())} = Text.Replace(Text.Replace({m_value(value)}, "{{since}}", since_text), "{{since_date}}", Text.Start(since_text, 10))])']
+    else:
+        lines.append(f"asked = {asked}")
+    start = {"counter": lambda: f" & [{m_name(pages['name'])} = {m_value(str(pages['start']))}]", "cursor": lambda: f" & [{m_name(pages['name'])} = {m_value(pages['start'])}]" if pages.get("start") else ""}
+    lines += [f"base = {m_value(web['base'])}",
+              f"first = [relative = {m_value(web['relative'])}, query = asked{start[by]() if by in start else ''}]",
+              'open = (at) => let response = Web.Contents(base, (if at[relative] = "" then [] else [RelativePath = at[relative]]) & (if Record.FieldCount(at[query]) = 0 then [] else [Query = at[query]])) '
+              "in [body = Json.Document(response)]",
+              "rows_of = (page) => " + (f"Record.Field(page[body], {m_value(web['list'])})" if web["list"] else "page[body]")]
+    if not by:
+        lines.append("pages = {rows_of(open(first))}")
+    else:
+        field = "page[body]"
+        for name in pages.get("field") or []:
+            field = f"Record.Field({field}, {m_value(name)})"
+        if by == "link":
+            lines += ['root = Text.TrimEnd(base, "/")',
+                      'address = (at) => root & (if at[relative] = "" then "" else "/" & at[relative]) & (if Record.FieldCount(at[query]) = 0 then "" else "?" & Uri.BuildQueryString(at[query]))',
+                      'go = (at, link) => let whole = if Text.StartsWith(link, "http://") or Text.StartsWith(link, "https://") then link else Uri.Combine(address(at), link), parts = Text.Split(Text.Range(whole, Text.Length(root)), "?"), asked = Text.Combine(List.Skip(parts, 1), "?") in\n'
+                      '        if not (whole = root or Text.StartsWith(whole, root & "/") or Text.StartsWith(whole, root & "?")) then error ("The next page is outside the address of the connection: " & whole)\n'
+                      '        else [relative = Text.Trim(parts{0}, "/"), query = if asked = "" then [] else Uri.Parts("http://localhost/?" & asked)[Query]]']
+            lines.append(f'following = (page, at, number) => let link = try {field} otherwise null in if link is text and link <> "" then go(at, link) else null')
+        elif by == "counter":
+            lines.append(f"following = (page, at, number) => if List.IsEmpty(rows_of(page)) then null else [relative = at[relative], query = at[query] & [{m_name(pages['name'])}"
+                         f" = Text.From({pages['start']} + {pages['step']} * number)]]")
+        else:
+            lines.append(f'following = (page, at, number) => let token = try {field} otherwise null in if List.IsEmpty(rows_of(page)) or token = null or token = "" then null '
+                         f"else [relative = at[relative], query = at[query] & [{m_name(pages['name'])} = Text.From(token)]]")
+        lines.append("pages = List.Generate(\n"
+                     "        () => [at = first, number = 1, page = open(first)],\n"
+                     "        each [page] <> null,\n"
+                     "        each let target = following([page], [at], [number]) in\n"
+                     "            if target = null then [page = null]\n"
+                     f'            else if target = [at] or [number] >= {PAGES_AT_MOST} then error (if target = [at] then "The source gives the same page again" else "More than {PAGES_AT_MOST} pages. Ask for bigger pages in the address, or for fewer rows")\n'
+                     "            else let page = open(target) in\n"
+                     '            if not List.IsEmpty(rows_of(page)) and page[body] = [page][body] then error "The source gives the same page again: it does not change from page to page"\n'
+                     "            else [at = target, number = [number] + 1, page = page],\n"
+                     "        each rows_of([page]))")
+    lines += ["names = {" + ", ".join(m_value(name) for name in web["columns"]) + "}",
+              "found = List.Transform(List.Combine(pages), each Record.SelectFields(_, names, MissingField.UseNull))"]
+    return "let\n" + ",\n".join("    " + line for line in lines) + "\nin\n    Table.FromRecords(found, names)"
+
+
 def clean(origin, spec):
-    """The same cleaning as the silver notebook, done here."""
-    table = read(origin)
-    names = table["names"]
-    best = {}
-    for row in filter(any, map(tidy, table["rows"])):
-        key = tuple(row[names.index(name)] for name in spec["key"] or names)
-        rank = tuple((value is not None, value or "") for value in row)
-        if key not in best or rank > best[key][0]:  # same key, different values: the last one in order, always the same
-            best[key] = (rank, row)
-    rows = [dict(zip(names, row)) for _, row in best.values()]
-    rows = [row for row in rows if all(row[name] is not None for name in spec["required"])]
-    return [{name: convert(row[name], spec["columns"][name]) for name in names} for row in rows]
+    """The same cleaning as the silver notebook, done here. Several files are batches that came one after the other:
+    for each key, the version of the last batch wins, as when silver updates its rows."""
+    best, names = {}, None
+
+    def place(column):  # the plan can give a column another name: then it is found by the one it has in the file
+        if column in names:
+            return names.index(column)
+        return table["header"].index(spec["columns"][column]["original"])
+
+    for batch, file in enumerate([origin] if isinstance(origin, (str, pathlib.Path)) else origin):
+        table = read(str(file))
+        if names not in (None, table["names"]):
+            raise SourceError(f"{file} does not have the same columns as the files before it.")
+        names = table["names"]
+        for row in filter(any, map(tidy, table["rows"])):
+            key = tuple(row[place(name)] for name in spec["key"]) if spec["key"] else tuple(row)
+            rank = (batch, tuple((value is not None, value or "") for value in row))
+            if key not in best or rank > best[key][0]:  # same key, different values: the last batch and, inside it, the last one in order
+                best[key] = (rank, row)
+    rows = [row for _, row in best.values() if all(row[place(name)] is not None for name in spec["required"])]
+    return [{name: convert(row[place(name)], details) for name, details in spec["columns"].items()} for row in rows]
 
 
 def parse(expression, columns):
@@ -269,16 +497,18 @@ def value_of(node, row):
     return OPERATORS[type(node.op)][0](left, right)
 
 
-def totals(plan):
-    """The total of each measure, worked out here from the files. None when the source is not a file."""
-    if plan["source"] in ("fabric", "connection"):
-        return None
-    tables = {name: clean(spec["from"], spec) for name, spec in plan["tables"].items()}
+def totals(plan, tables=None):
+    """The total of each measure, worked out here from the files, or from the clean rows of each table if they are given.
+    None when the source is not a file."""
+    if tables is None:
+        if plan["source"] in ("fabric", "connection"):
+            return None
+        tables = {name: clean(spec["from"], spec) for name, spec in plan["tables"].items()}
     gold = plan["gold"]
     rows = tables[gold["main"]]
     for join in gold["joins"]:
         found = {row[join["lookup_column"]]: row for row in tables[join["table"]]}
-        rows = [{**found.get(row[join["main_column"]], {}), **row} for row in rows]
+        rows = [{**found.get(row.get(join["main_column"]), {}), **row} for row in rows]  # in a chain, the column comes from the table joined before
     columns = all_columns(plan)
     result = {}
     for measure in gold["measures"]:
@@ -291,7 +521,8 @@ def totals(plan):
 
 
 def all_columns(plan):
-    """The columns the gold table can use: those of the main table and those of the tables joined to it."""
+    """The columns the gold table can use: those of the main table and those of the tables joined to it, also in a chain.
+    A column that is in two of them comes from the first one."""
     gold, columns = plan["gold"], {}
     for name in [gold["main"], *(join["table"] for join in gold["joins"])]:
         columns = {**plan["tables"][name]["columns"], **columns}
