@@ -20,6 +20,8 @@ Run it exactly like that, with that path and those quotes: no `cd` before, and n
 
 - Use the language they chose, from the first question to the last step. Short sentences, everyday words. Translate what the script prints. Call each step by its name in their language (in Spanish: el modelo semántico, el informe), not by the name of the command. In your own sentences, write numbers the way their language does (1.265.793,04 in Spanish); the plan is still copied word for word.
 - The first time you name a Fabric piece, say what it is in one sentence.
+- One word for each thing, always the same: the one the plan uses. In Spanish, *área de trabajo*, *cuaderno* and *pipeline*, never *workspace*, *notebook* or *canalización*. Bronze, silver and gold are names: they are not translated.
+- Do not name what is inside this guide: the script, its commands or its files (`plan.json`, `draft`, `check`...). Say what it is for them: the plan, the project folder, the check of the workspace. If something was refused or had to be done in another way, say the result, not how.
 - No tests, no marks, no "as you should know". If they ask, explain; if not, go on.
 - The rows are theirs: never open or print the data files, not even when something fails. `look` is enough.
 - Give the numbers the script prints. Never invent or round one, and never add a currency or a unit that is not in the data.
@@ -34,7 +36,7 @@ From their answer on, everything is in that language: what you say, the plan (`-
 
 Then say what is missing, if there is something. Signing in is always theirs: never ask for a password.
 
-Then ask these, **one at a time**, with the options as buttons if you can (AskUserQuestion). Put the recommended one first and say why in a few words. Skip what they already told you.
+Then ask these, **one at a time**, with the options as buttons if you can (AskUserQuestion). Put the recommended one first and say why in a few words. Skip what they already told you. The numbers below are for you: do not number the questions when you ask them, because with one skipped the numbers would jump, and do not say how many there are. Say only which one is the last.
 
 1. **Where is the data?** A file (CSV, Excel, JSON or Parquet), or a web address of a CSV · somewhere else: a database, SharePoint, an API... (it goes through a *connection*) · a table that is already in Fabric · "I have none, use the example" (the invented sales of a café; recommended to see how it works). As soon as you have the address, run `look` and say what there is: rows, columns, repeated, empty. If an Excel file has several sheets, it tells you how to choose one. If the same table comes in several files with the same columns (one per month, for example), write them with a `*`: `"sales_*.csv"` reads them all, one after the other, as one table. For a connection, follow the section below before you go on. For a table in Fabric, names or ids both work, and so does the address of a page they copy from the browser: the workspace is the code after `/groups/` and the lakehouse the one after `/lakehouses/`. If the table is in another schema, `look` says where: tell them, and go on with that one.
 2. **How do we bring it?** *A notebook* (recommended): a page with code; you can read and change each line. *A copy in a pipeline*: no code, and good for moving data as it is. Only the first step changes: cleaning and adding up are always notebooks. From a web address or a connection, only the notebook: do not ask, say it. Schedules are not part of this guide.

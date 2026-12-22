@@ -21,18 +21,20 @@ Run it exactly like that, with that path and those quotes: no `cd` before, and n
 - Use the language of the project (`language` in `plan.json`), from the first message to the last. Before you know the project, the language they wrote in; if they only typed the command, ask for the folder in English and in Spanish, one short line each. Short sentences, everyday words. Translate what the script prints.
 - The rows are theirs: never open or print the data files. Give the numbers the script prints; never invent or round one.
 - Every line with ASK is a question for the person, not for you.
+- One word for each thing, always the same: the one the plan uses. In Spanish, *área de trabajo*, *cuaderno* and *pipeline*, never *workspace*, *notebook* or *canalización*. Bronze, silver and gold are names: they are not translated. The three ways are *reescribir*, *añadir* and *actualizar*. Their English names (overwrite, append, merge) go once, in the header of the table below, because Fabric uses them. Never say *upsert* or *watermark*: say what it does.
+- Do not name what is inside this guide: the script, its commands or its files (`plan.json`, `draft`, `status`...). Say what it is for them: the plan, the project folder, the summary of what each table does. If something was refused or had to be done in another way, say the result, not how.
 
 ## The three ways of writing a table
 
 Explain them the first time, with this table, in their language. Everything else is built on it.
 
-| | Overwrite | Append | Merge (upsert) |
+| | Overwrite | Append | Merge |
 |---|---|---|---|
 | What it does | Deletes what there was and writes it all again | Adds the new rows at the end | Looks for each row by its key: adds the new ones, changes the ones that changed, and can delete the ones that went |
 | Good for | Small tables, and sources that always send everything | Rows that never change: events, logs, the history of what arrived | Tables with a key whose rows change: a sale corrected, a customer who moves |
 | The risk | Slow when the table grows, and what is not in the last load is lost | A row that changes is counted twice, and a file loaded twice too | It needs a key that does not repeat, and a delete has to be seen to be done |
 
-Where each one goes:
+Where each one goes. This part is for you: tell them only what you propose for their tables, one short line each, without the technical names:
 
 - **Bronze** keeps what arrived, as it came: *append*, one batch after another, is its history. *Overwrite* only when everything comes each time.
 - **Silver** keeps one row for each key, in its latest version: *merge*. Without a key there is no merge. If the old versions matter too, *history* (a slowly changing dimension of type 2, SCD type 2): a change closes the version that was valid and opens a new one, with `_valid_from`, `_valid_to` and `_current`, and nothing is deleted. Gold then joins each row of the main table with the version that was valid on its date: when a product changes category today, the sales of before keep the category they had.
@@ -42,9 +44,9 @@ The first load is always complete. From then on, only what is new. When nothing 
 
 ## 1. The questions
 
-You need the folder of their project: the one that the new-project guide created (it has `plan.json`). If they did not give it, ask for it. Do not look for one on the computer or take one from an earlier conversation: a project deleted in Fabric can still have its folder. If they have no project yet, say that this guide works on one built at least until gold, and offer the new-project guide (`/fabric-starter:new-project`): the café example is enough to try both. If the project is not built until gold, the script says so: offer the same.
+You need the folder of their project: the one that the new-project guide created (it has `plan.json`: that is for you, not for them). If they did not give it, ask for it. Do not look for one on the computer or take one from an earlier conversation: a project deleted in Fabric can still have its folder. If they have no project yet, say that this guide works on one built at least until gold, and offer the new-project guide (`/fabric-starter:new-project`): the café example is enough to try both. If the project is not built until gold, the script says so: offer the same.
 
-Run `look "<project folder>"`. For each table it says the facts behind three questions. Ask them **one at a time**, with buttons if you can (AskUserQuestion), the proposal first, and skip what the facts already answer:
+Run `look "<project folder>"`. For each table it says the facts behind three questions. Ask them **one at a time**, with buttons if you can (AskUserQuestion), the proposal first, and skip what the facts already answer. The numbers below are for you: do not number the questions when you ask them, and do not say how many there are. Say only which one is the last. The table of the three ways goes before the first question, in the same message:
 
 1. **What is new?** From files: each file that arrives is a batch. Ask if each file brings only what is new or changed, or everything again. From a table in Fabric or a connection: which column grows each time a row is added or changed (a *watermark*), such as the date of the last change. An id only grows with new rows: the changes would be lost. With no such column, everything is read each time. For an API, `look` says it: ask also if its address has a part that asks only for what is new, such as `updated_since` or `$filter`. Its documentation says it. Then `since_in_address`, below.
 2. **Can a row change?** If it has a key, merge keeps its latest version. If rows never change, append is enough. If it changes and the version of before matters, `silver=history`: ask it for the tables joined to the main one whose values change, such as the category of a product or the city of a customer, and explain what changes in gold with an example of their data.

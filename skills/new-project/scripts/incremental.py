@@ -44,7 +44,7 @@ CHANGING = re.compile(r".*(modif|updat|chang|cambi|actualiz|last|ultim|version|s
 PLAN = {
     "en": {"title": "LOADING ONLY WHAT IS NEW: {project}", "head": "| Table | What is new | Bronze | Silver | Rows deleted in the source |",
            "files": "each file that arrives", "watermark": "rows with {0} above the last one", "all": "everything, each time",
-           "append": "append", "overwrite": "overwrite", "merge": "merge (upsert) by {0}", "silver_append": "append", "history": "keep the history by {0} (SCD type 2)",
+           "append": "append", "overwrite": "overwrite", "merge": "merge by {0}", "silver_append": "append", "history": "keep the history by {0} (SCD type 2)",
            "none": "not seen", "full": "deleted too: each batch is the whole source", "flag": "deleted when {0} says so",
            "gold": "Gold, {0}: {1}", "gold_overwrite": "overwrite, only when silver changed", "gold_merge": "merge: only the days that changed are added up again, by {0}",
            "first": "The first load is complete. From then on, each load brings only what is new.", "address": "{0}: the address asks the source only for what is new: {1}",
@@ -53,7 +53,7 @@ PLAN = {
            "kept_now": "Gold uses the versions of {0} that are valid now: gold is not seen by a date of {1}.", "kept_full": "they close their version: each batch is the whole source", "kept_flag": "they close their version when {0} says so"},
     "es": {"title": "CARGAR SOLO LO NUEVO: {project}", "head": "| Tabla | Qué es nuevo | Bronze | Silver | Filas borradas en el origen |",
            "files": "cada fichero que llega", "watermark": "las filas con {0} por encima de la última", "all": "todo, cada vez",
-           "append": "añadir (append)", "overwrite": "reescribir (overwrite)", "merge": "actualizar por {0} (merge, upsert)", "silver_append": "añadir (append)", "history": "guardar el historial por {0} (SCD tipo 2)",
+           "append": "añadir (append)", "overwrite": "reescribir (overwrite)", "merge": "actualizar por {0} (merge)", "silver_append": "añadir (append)", "history": "guardar el historial por {0} (SCD tipo 2)",
            "none": "no se ven", "full": "también se borran: cada lote es el origen entero", "flag": "se borran cuando lo dice {0}",
            "gold": "Gold, {0}: {1}", "gold_overwrite": "reescribir (overwrite), solo cuando silver cambió", "gold_merge": "actualizar (merge): solo se vuelven a sumar los días que cambiaron, por {0}",
            "first": "La primera carga es completa. Desde entonces, cada carga trae solo lo nuevo.", "address": "{0}: la dirección pide al origen solo lo nuevo: {1}",
@@ -199,7 +199,7 @@ def look(folder):
         via = {join["table"]: join.get("from", plan["gold"]["main"]) for join in plan["gold"]["joins"]}
         role = "the main table, the one that gold adds up" if name == plan["gold"]["main"] else f"joined to {via[name]}" if name in via else "not joined to anything yet"
         print(f"\n{name} ({role}), from {spec['from']}")
-        print(f"  1. Key: {' + '.join(spec['key'])}. Merge (upsert) is possible" if spec["key"] else "  1. Key: none. Without a key there is no merge: overwrite, or append if its rows never change")
+        print(f"  1. Key: {' + '.join(spec['key'])}. Merge is possible" if spec["key"] else "  1. Key: none. Without a key there is no merge: overwrite, or append if its rows never change")
         if plan["source"] in ("file", "web"):
             print("  2. What is new: from files, each file that arrives is a batch. ASK: does each file bring only what is new or changed, or everything again?")
         else:

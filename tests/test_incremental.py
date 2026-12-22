@@ -193,7 +193,7 @@ def test_a_plan_written_by_hand_is_read(tmp_path, monkeypatch, capsys):
     plan["incremental"]["gold"] = "merge"
     assert incremental.print_plan(plan)
     out = capsys.readouterr().out
-    assert "| sales | each file that arrives | append | merge (upsert) by sale_id | not seen |" in out
+    assert "| sales | each file that arrives | append | merge by sale_id | not seen |" in out
     assert "only the days that changed are added up again, by date" in out
 
 

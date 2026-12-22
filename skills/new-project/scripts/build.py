@@ -433,7 +433,7 @@ PLAN = {
            "Trae los datos tal como están, con un cuaderno", "Trae los datos tal como están, con una copia dentro de un pipeline", "Los limpia: filas repetidas, filas vacías y el tipo de cada columna", "Une y suma", "Pone nombre a los totales, para Power BI", "Una página con los totales y sus gráficos", "Lo repite todo con un botón",
            "lakehouse", "cuaderno", "pipeline", "tablas", "tabla", "modelo semántico", "informe",
            "**{0}** viene de {1}. Dos filas son la misma si tienen igual {2}. Se quitan las filas sin {3}.", "todas las columnas", "ningún dato",
-           "**{0}**: a cada {1} se le une su fila de {2}.", "**{0}** = {1}", "número de filas", "Se ve por: {0}. Fechas del informe: por {1}.", "día", "mes",
+           "**{0}**: a cada fila de {1} se le une su fila de {2}.", "**{0}** = {1}", "número de filas", "Se ve por: {0}. Fechas del informe: por {1}.", "día", "mes",
            "{0}, por la conexión {1}", {"Lakehouse": "lakehouse", "Warehouse": "almacén (warehouse)", "SQLDatabase": "base de datos SQL"}, "en el {0} `{1}`, que ya existe (no se toca nada más de allí)"],
 }
 
