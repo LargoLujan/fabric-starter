@@ -52,6 +52,8 @@ Run `look "<project folder>"`. For each table it says the facts behind three que
 2. **Can a row change?** If it has a key, merge keeps its latest version. If rows never change, append is enough. If it changes and the version of before matters, `silver=history`: ask it for the tables joined to the main one whose values change, such as the category of a product or the city of a customer, and explain what changes in gold with an example of their data.
 3. **Can rows be deleted in the source?** If each batch brings everything, the rows that are not there any more are deleted (`deletes=full`). If a column marks them (`deletes=flag` and `flag=<column>`), those rows are deleted. If not, deletes are not seen: say it.
 
+If the project brings its tables with a copy or a Dataflow Gen2, they arrive whole each time (`new=all`), and silver finds what changed. With a Copy job this guide does not work: its page in Fabric has its own incremental copy. To bring only what is new, the project has to use a notebook: say it, and that it means making the project again.
+
 Then gold: overwrite (recommended while it is small) or merge, if `look` says it is possible.
 
 ## 2. The plan

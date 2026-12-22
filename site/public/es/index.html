@@ -89,7 +89,7 @@ fab auth login
 </tr>
 <tr>
 <td>¿Cómo los traemos?</td>
-<td>Con un cuaderno, que puedes leer línea a línea, o con una copia dentro de un pipeline, sin código</td>
+<td>Con un cuaderno, un Copy job, una copia dentro de un pipeline o un Dataflow Gen2. Te ofrece los que encajan con tu origen y te recomienda uno</td>
 </tr>
 <tr>
 <td>¿Qué quieres saber?</td>
@@ -109,7 +109,40 @@ fab auth login
 </tr>
 </tbody>
 </table>
-<p>Para una tabla de Fabric valen los nombres, los códigos o la dirección de su página en el navegador.</p></div></div></section><section id="step-4" class="band"><div class="row"><h2><b>4</b><span>Lee el plan</span></h2><div class="text"><p>Antes de que exista nada, Claude te enseña una tabla con cada paso y cada nombre: el lakehouse, los cuadernos, las tablas, el modelo, el informe y el pipeline. Puedes cambiar cualquier nombre.</p>
+<p>Para una tabla de Fabric valen los nombres, los códigos o la dirección de su página en el navegador.</p>
+<p>Las cuatro formas de traer los datos dejan las mismas filas en bronze. Lo que cambia es cómo trabajas con ellas:</p>
+<table class="stack">
+<thead>
+<tr>
+<th></th>
+<th>Cuándo elegirla</th>
+<th>Desde dónde, en esta guía</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cuaderno</td>
+<td>Quieres leer y cambiar el código, el origen es una API o más adelante querrás cargar solo lo nuevo</td>
+<td>Todo</td>
+</tr>
+<tr>
+<td>Copy job</td>
+<td>Quieres las tablas de una base de datos tal como están, sin código</td>
+<td>Bases de datos SQL</td>
+</tr>
+<tr>
+<td>Copia en un pipeline</td>
+<td>Ya trabajas con pipelines, o tienes ficheros y no quieres código</td>
+<td>Ficheros, tablas de Fabric y bases de datos SQL</td>
+</tr>
+<tr>
+<td>Dataflow Gen2</td>
+<td>Conoces Power Query de Excel o Power BI, o no quieres código</td>
+<td>Cualquier conexión</td>
+</tr>
+</tbody>
+</table>
+<p>El Copy job y el Dataflow Gen2 necesitan una conexión más, con tu cuenta. Claude te da los pasos y la creas una sola vez.</p></div></div></section><section id="step-4" class="band"><div class="row"><h2><b>4</b><span>Lee el plan</span></h2><div class="text"><p>Antes de que exista nada, Claude te enseña una tabla con cada paso y cada nombre: el lakehouse, los cuadernos, las tablas, el modelo, el informe y el pipeline. Puedes cambiar cualquier nombre.</p>
 <p>Puede que te pregunte una cosa más: qué columna no se repite nunca, como el número de un pedido. Con ella, silver deja una fila por cada valor. Si no lo tienes claro, di que ninguna: entonces solo quita las filas que son iguales en todas las columnas.</p>
 <p><strong>No se crea nada hasta que dices que sí al plan.</strong></p></div></div></section><section id="step-5" class="band"><div class="row"><h2><b>5</b><span>Bronze, silver y gold</span></h2><div class="text"><p>Son las tres capas de la arquitectura medallion. Cada paso se para, enseña su comprobación y espera tu sí.</p>
 <table class="stack">

@@ -103,6 +103,8 @@ def validate(plan):
 
     if not need(isinstance(inc, dict) and isinstance(inc.get("tables"), dict), "plan.json has no part incremental. Run draft first."):
         return problems
+    need(plan["load"] != "copyjob", "This project brings its data with a Copy job, and this guide only loads what is new with a notebook, or with a copy in the pipeline that brings everything each time. "
+         "The Copy job itself can bring only what is new: it is set in Fabric, in its page, with 'Incremental copy'. To do it with this guide, make the project again with load = notebook.")
     need(set(inc["tables"]) == set(plan["tables"]), f"incremental.tables has to have exactly: {', '.join(plan['tables'])}.")
     for name, choice in inc["tables"].items():
         spec = plan["tables"].get(name, {"columns": {}, "key": []})
@@ -132,8 +134,8 @@ def validate(plan):
             need(bronze == "overwrite", f"{name}: if everything comes each time, bronze rewrites it. Adding it would keep a whole copy each time.")
         if plan["load"] == "copy" and plan["source"] == "file":
             need(bronze == "append", f"{name}: with a copy in the pipeline, the files that arrive are added: bronze = append.")
-        if plan["load"] == "copy" and plan["source"] == "fabric":
-            need(new == "all", f"{name}: a copy of a table in Fabric reads it whole: new = all.")
+        if plan["load"] in ("copy", "dataflow") and plan["source"] in ("fabric", "connection"):
+            need(new == "all", f"{name}: here a {plan['load']} reads the whole table: new = all. To bring only what is new, load = notebook.")
         if silver in ("merge", "history"):
             need(spec["key"], f"{name}: {silver} needs a key, the column that does not repeat. Without one, silver = overwrite, or append if its rows never change.")
         if deletes != "none":
@@ -294,8 +296,8 @@ def apply(folder):
     if changed := by_hand(project, kinds_of(project)):
         stop("these pieces were changed by hand, and loading only what is new has to write them again: " + ", ".join(changed)
              + ". Keep a copy of your changes somewhere else and delete that folder, or leave the project as it is.")
-    if plan["load"] == "copy" and "pipeline" not in project.state["done"]:
-        stop("with a copy, the new files go to bronze in the pipeline, and this project has no pipeline yet. Build it first with the new-project guide: the step pipeline.")
+    if plan["load"] != "notebook" and "pipeline" not in project.state["done"]:
+        stop("with a copy or a dataflow, the new data goes to bronze in the pipeline, and this project has no pipeline yet. Build it first with the new-project guide: the step pipeline.")
     if plan["source"] in ("file", "web"):
         waiting = f"{project.path('lakehouse')}/Files/landing/new"
         if not fab("exists", waiting).lower().startswith("true"):
@@ -417,8 +419,8 @@ def load_once(project, full):
         print("Running the pipeline. It takes between three and eight minutes...", flush=True)
         run_job(project, "pipeline", full)
     else:
-        if plan["load"] == "copy":
-            stop("with a copy, bronze is in the pipeline, and this project has no pipeline yet. Build it first with the new-project guide: the step pipeline.")
+        if plan["load"] != "notebook":
+            stop("with a copy or a dataflow, bronze is in the pipeline, and this project has no pipeline yet. Build it first with the new-project guide: the step pipeline.")
         for layer in layers:
             print(f"Running {layer}. It takes between one and three minutes...", flush=True)
             run_job(project, f"{layer}_notebook", full)

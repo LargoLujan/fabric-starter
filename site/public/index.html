@@ -89,7 +89,7 @@ fab auth login
 </tr>
 <tr>
 <td>How do we bring it?</td>
-<td>With a notebook, which you can read line by line, or with a copy inside a pipeline, without code</td>
+<td>With a notebook, a Copy job, a copy inside a pipeline or a Dataflow Gen2. It offers the ones that fit your source, and recommends one</td>
 </tr>
 <tr>
 <td>What do you want to know?</td>
@@ -109,7 +109,40 @@ fab auth login
 </tr>
 </tbody>
 </table>
-<p>For a table in Fabric, names, ids or the address of its page in the browser all work.</p></div></div></section><section id="step-4" class="band"><div class="row"><h2><b>4</b><span>Read the plan</span></h2><div class="text"><p>Before anything exists, Claude shows you a table with every step and every name: the lakehouse, the notebooks, the tables, the model, the report and the pipeline. You can change any name.</p>
+<p>For a table in Fabric, names, ids or the address of its page in the browser all work.</p>
+<p>The four ways of bringing the data leave the same rows in bronze. What changes is how you work with them:</p>
+<table class="stack">
+<thead>
+<tr>
+<th></th>
+<th>When to choose it</th>
+<th>From where, in this guide</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Notebook</td>
+<td>You want to read and change the code, the source is an API, or later you want to load only what is new</td>
+<td>Everything</td>
+</tr>
+<tr>
+<td>Copy job</td>
+<td>You want the tables of a database as they are, without code</td>
+<td>SQL databases</td>
+</tr>
+<tr>
+<td>Copy in a pipeline</td>
+<td>You already work with pipelines, or you have files and do not want code</td>
+<td>Files, tables in Fabric and SQL databases</td>
+</tr>
+<tr>
+<td>Dataflow Gen2</td>
+<td>You know Power Query from Excel or Power BI, or you do not want code</td>
+<td>Any connection</td>
+</tr>
+</tbody>
+</table>
+<p>The Copy job and the Dataflow Gen2 need one more connection, with your sign-in. Claude gives you the steps, and you create it once.</p></div></div></section><section id="step-4" class="band"><div class="row"><h2><b>4</b><span>Read the plan</span></h2><div class="text"><p>Before anything exists, Claude shows you a table with every step and every name: the lakehouse, the notebooks, the tables, the model, the report and the pipeline. You can change any name.</p>
 <p>It may ask you one more thing: which column never repeats, such as the number of an order. With it, silver keeps one row for each value. If you are not sure, say none: then it only removes rows that are the same in every column.</p>
 <p><strong>Nothing is created until you say yes to the plan.</strong></p></div></div></section><section id="step-5" class="band"><div class="row"><h2><b>5</b><span>Bronze, silver and gold</span></h2><div class="text"><p>These are the three layers of the medallion architecture. Each step stops, shows its check and waits for your yes.</p>
 <table class="stack">

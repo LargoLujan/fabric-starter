@@ -58,13 +58,24 @@ First, the language: English or Spanish. It proposes the one of your computer. T
 | Question | What it means |
 |---|---|
 | Where is the data? | A CSV or Excel file, a web address, a table in Fabric, a connection, or the example: the sales of a small café, invented |
-| How do we bring it? | With a notebook, which you can read line by line, or with a copy inside a pipeline, without code |
+| How do we bring it? | With a notebook, a Copy job, a copy inside a pipeline or a Dataflow Gen2. It offers the ones that fit your source, and recommends one |
 | What do you want to know? | The totals, and by what to see them: a date, and one or two groups |
 | Where do we build it? | The workspace |
 | Where do we leave the result? | The table with the answer, the one that Power BI reads |
 | What is it called? | The name of the project. Every piece takes its name from it |
 
 For a table in Fabric, names, ids or the address of its page in the browser all work.
+
+The four ways of bringing the data leave the same rows in bronze. What changes is how you work with them:
+
+| | When to choose it | From where, in this guide |
+|---|---|---|
+| Notebook | You want to read and change the code, the source is an API, or later you want to load only what is new | Everything |
+| Copy job | You want the tables of a database as they are, without code | SQL databases |
+| Copy in a pipeline | You already work with pipelines, or you have files and do not want code | Files, tables in Fabric and SQL databases |
+| Dataflow Gen2 | You know Power Query from Excel or Power BI, or you do not want code | Any connection |
+
+The Copy job and the Dataflow Gen2 need one more connection, with your sign-in. Claude gives you the steps, and you create it once.
 
 ![A conversation: Claude asks where the data is, shows the plan with every name, builds bronze, shows that 371 rows came in and 371 arrived, and waits for a yes before silver.](../images/conversation-en.svg)
 

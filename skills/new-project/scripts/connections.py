@@ -136,6 +136,49 @@ def connect(folder, name, type_name, fields, sign_in):
     print(f"{said}: {describe(answer)}")
 
 
+def table_of(connection, query):
+    """The table that a query opens, as a copy asks for it: its kind, its database, its schema and its name. Or a text: why a copy cannot open it.
+
+    A copy goes to the source without Power Query, so it only knows whole tables, and not every type of connection has been tried.
+    """
+    kind, path = connection["connectionDetails"]["type"], connection["connectionDetails"].get("path") or ""
+    if kind == "SharePoint":
+        return "a copy gives the columns of a list other names, and does not read a file as a table"
+    if kind == "OData":
+        return "a copy from OData guesses each type from the first row, and fails if that row has something empty"
+    if kind != "SQL":
+        return f"this guide has only tried the copies with SQL, and not with {kind}"
+    lines = [line.strip().rstrip(",") for line in query.split("\n")]
+    if query.lstrip().startswith("(") or not all(re.fullmatch(r'(let|in|Step\d+|Source = .*|Step\d+ = \w+\{\[.*\]\}\[Data\])', line) for line in lines):
+        return "the table comes from a query of your own, and a copy only opens whole tables"
+    found = {field: value.replace('""', '"') for line in lines if line.startswith("Step") for field, value in re.findall(r'(\w+) = "((?:[^"]|"")*)"', line)}
+    server, _, database = path.partition(";")
+    if "fabric.microsoft.com" in server:
+        return "it is a table in Fabric: give its address in Fabric, and not a connection"
+    if not {"Schema", "Item"} <= set(found) or not (database or found.get("Name")):
+        return "the query does not name one table"
+    return {"kind": "AzureSql" if ".database.windows.net" in server.lower() else "SqlServer", "database": database or found["Name"], "schema": found["Schema"], "table": found["Item"]}
+
+
+def count(workspace, connection, queries, schema="", second=""):
+    """How many rows the source has now, asked from outside the copy that brings them.
+
+    For a dataflow, also what it needs before it exists: the schema where it writes, and the place of its two connections.
+    """
+    code = "\n".join(["import json", "from pyspark.sql import functions as F", f"connection = {json.dumps(connection)}", definitions.ASK,
+                      f"queries = json.loads({json.dumps(json.dumps(queries))})",
+                      'answer = {"rows": {name: ask("#table(type table [rows = Int64.Type], {{Table.RowCount(" + query + ")}})").first()["rows"] for name, query in queries.items()}}',
+                      *([f"""
+import requests
+
+notebookutils.fs.mkdirs({json.dumps(schema)})
+known = requests.get("https://api.powerbi.com/v2.0/myorg/me/gatewayClusterDatasources", headers={{"Authorization": "Bearer " + notebookutils.credentials.getToken("pbi")}})
+known.raise_for_status()
+answer["places"] = {{one["id"]: one["clusterId"] for one in known.json()["value"] if one["id"] in {json.dumps([connection, second])}}}"""] if schema else []),
+                      "notebookutils.notebook.exit(json.dumps(answer))"])
+    return run_once(workspace, code)
+
+
 def door(connection, address):
     """The first step of the query, what is left of the address, the name of the file if it is one, and the parts of a web address.
 

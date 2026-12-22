@@ -1,6 +1,9 @@
 """Write the files of each Fabric item from the plan: notebooks, pipeline, semantic model and report."""
 import json
 import re
+import uuid
+
+from sources import m_value
 
 from sources import all_columns, columns_in, named_cell, parse, safe_name, to_sql
 
@@ -376,6 +379,74 @@ checks["totals_in_gold"] = saved.agg({after}).first().asDict()
     return notebook(plan, "gold", cells)
 
 
+COPIES = {  # how a copy calls each kind of source: the type of its table, and the one of its connection
+    "SqlServer": ("SqlServerTable", "SqlServer"), "AzureSql": ("AzureSqlTable", "AzureSqlDatabase")}
+
+
+def arrives_as(column):
+    """The type that a column has in bronze when a copy brings it. A text with a number or a date written in it stays as it is: silver reads it."""
+    kind = "text" if "decimal" in column or "format" in column else column["type"]
+    return dict(zip(("type", "physicalType"), {"integer": ("Int64", "long"), "decimal": ("Double", "double"), "date": ("DateTime", "timestamp"), "datetime": ("DateTime", "timestamp")}.get(kind, ("String", "string"))))
+
+
+def copy_job(plan, state):
+    """A Copy job: one table after another, whole, from the connection to bronze."""
+    first = next(iter(plan["tables"].values()))["opens"]
+    table_type, connection_type = COPIES[first["kind"]]
+    activities = [{"id": str(uuid.uuid5(uuid.NAMESPACE_URL, f"{plan['project']}/{name}")), "properties": {
+        "source": {"datasetSettings": {field: spec["opens"][field] for field in ("schema", "table")}},
+        "destination": {"writeBehavior": "Overwrite", "datasetSettings": {"schema": plan["layers"]["bronze"], "table": name}},
+        "translator": {"type": "TabularTranslator", "mappings": [{"source": {"name": column["original"]}, "destination": {"name": new, **arrives_as(column)}} for new, column in spec["columns"].items()]},
+        "typeConversionSettings": {"typeConversion": {"allowDataTruncation": True, "treatBooleanAsNumber": False}}}} for name, spec in plan["tables"].items()]
+    return {"properties": {"jobMode": "Batch",
+                           "source": {"type": table_type, "connectionSettings": {"type": connection_type, "typeProperties": {"database": first["database"]}, "externalReferences": {"connection": plan["connection"]["id"]}}},
+                           "destination": {"type": "LakehouseTable", "connectionSettings": {"type": "Lakehouse", "typeProperties": {"workspaceId": state["workspace_id"], "artifactId": state["items"]["lakehouse"], "rootFolder": "Tables"}}},
+                           "policy": {"timeout": "0.12:00:00"}}, "activities": activities}
+
+
+def dataflow(plan, state, clusters):
+    """A Dataflow Gen2: for each table, the query that opens it and the steps that leave it as bronze keeps it, and where it is written.
+
+    clusters: what Fabric calls the place of each connection. A dataflow asks for it together with the id of the connection.
+    """
+    schema, metadata, shared = plan["layers"]["bronze"], {}, []
+    helpers = TIDY.split("\nTidy = ")
+    shared += [f"shared {helpers[0]}", f"shared Tidy = {helpers[1]}"]
+    metadata |= {"AsText": {"loadEnabled": False, "isHidden": True}, "Tidy": {"loadEnabled": False, "isHidden": True}}
+    for name, spec in plan["tables"].items():  # its name goes with quotes: a table can be called "type", and that is a word of the language
+        lines = spec["query"].strip().split("\n")
+        steps, last = (lines[1:-2], lines[-1].strip()) if lines[0] == "let" and lines[-2] == "in" else (["    Source = " + spec["query"].strip()], "Source")
+        old = ", ".join(m_value(column["original"]) for column in spec["columns"].values())
+        new = ", ".join(f"{{{m_value(column['original'])}, {m_value(name_now)}}}" for name_now, column in spec["columns"].items() if column["original"] != name_now)
+        steps = "\n".join(steps) + f""",
+    Tidied = Tidy({last}),
+    Chosen = Table.SelectColumns(Tidied, {{{old}}}),
+    Renamed = Table.RenameColumns(Chosen, {{{new}}}),
+    WithSource = Table.AddColumn(Renamed, "_source", each {m_value(spec["from"])}, type text),
+    WithMoment = Table.AddColumn(WithSource, "_loaded_at", each DateTimeZone.RemoveZone(DateTimeZone.FixedUtcNow()), type datetime)"""
+        shared.append(f"""[DataDestinations = {{[Definition = [Kind = "Reference", QueryName = "{name}_DataDestination", IsNewTarget = true], Settings = [Kind = "Automatic", TypeSettings = [Kind = "Table"]]]}}]
+shared #{m_value(name)} = let
+{steps}
+in
+    WithMoment;""")
+        shared.append(f"""shared #{m_value(name + "_DataDestination")} = let
+    Pattern = Lakehouse.Contents([HierarchicalNavigation = true, CreateNavigationProperties = false, EnableFolding = false]),
+    Navigation_1 = Pattern{{[workspaceId = "{state["workspace_id"]}"]}}[Data],
+    Navigation_2 = Navigation_1{{[lakehouseId = "{state["items"]["lakehouse"]}"]}}[Data],
+    Navigation_3 = Navigation_2{{[Id = "{schema}", ItemKind = "Schema"]}}[Data],
+    TableNavigation = Navigation_3{{[Id = "{name}", ItemKind = "Table"]}}?[Data]?
+in
+    TableNavigation;""")
+        metadata |= {name: {"loadEnabled": True}, f"{name}_DataDestination": {"loadEnabled": False, "isHidden": True}}
+    identity = lambda text: str(uuid.uuid5(uuid.NAMESPACE_URL, f"{plan['project']}/{text}"))
+    connections = [(plan["connection"], plan["connection"]["type"], plan["connection"]["path"]), (plan["second_connection"], "Lakehouse", "Lakehouse")]
+    about = {"formatVersion": "202502", "computeEngineSettings": {}, "name": plan["names"]["dataflow"], "queryGroups": [], "documentLocale": "en-US", **({"gatewayObjectId": plan["connection"]["gateway"]} if plan["connection"].get("gateway") else {}),
+             "queriesMetadata": {name: {"queryId": identity(name), "queryName": name, **details} for name, details in metadata.items()},
+             "connections": [{"path": path, "kind": kind, "connectionId": json.dumps({"ClusterId": clusters[one["id"]], "DatasourceId": one["id"]})} for one, kind, path in connections],
+             "fastCombine": False, "allowNativeQueries": True}
+    return about, "section Section1;\n" + "\n".join(shared) + "\n"
+
+
 def pipeline(plan, state, with_notebooks):
     """The copies, if the plan uses them, and then the notebooks one after the other."""
     policy = {"timeout": "0.01:00:00", "retry": 1, "retryIntervalInSeconds": 30, "secureOutput": False, "secureInput": False}
@@ -384,17 +455,27 @@ def pipeline(plan, state, with_notebooks):
     def lakehouse(workspace_id, lakehouse_id, root):
         return {"name": plan["names"]["lakehouse"], "properties": {"annotations": [], "type": "Lakehouse", "typeProperties": {"workspaceId": workspace_id, "artifactId": lakehouse_id, "rootFolder": root}}}
 
+    if plan["load"] == "copyjob":
+        activities.append({"name": "Copy job", "type": "InvokeCopyJob", "dependsOn": [], "policy": policy, "typeProperties": {"workspaceId": state["workspace_id"], "copyJobId": state["items"]["copy_job"]}, "externalReferences": {"connection": plan["second_connection"]["id"]}})
+        before.append("Copy job")
+    if plan["load"] == "dataflow":
+        activities.append({"name": "Dataflow", "type": "RefreshDataflow", "dependsOn": [], "policy": policy, "typeProperties": {"workspaceId": state["workspace_id"], "dataflowId": state["items"]["dataflow"], "notifyOption": "NoNotification", "dataflowType": "DataflowFabric"}})
+        before.append("Dataflow")
     if plan["load"] == "copy":
         for name, spec in plan["tables"].items():
-            source = state["sources"][name]
-            if plan["source"] == "fabric":
+            source = state["sources"].get(name)
+            if plan["source"] == "connection":
+                opens = spec["opens"]
+                where = {field: opens[field] for field in ("database", "schema", "table")}
+                data = {"type": opens["kind"] + "Source", "datasetSettings": {"annotations": [], "type": COPIES[opens["kind"]][0], "schema": [], "typeProperties": where, "externalReferences": {"connection": plan["connection"]["id"]}}}
+            elif plan["source"] == "fabric":
                 data = {"type": "LakehouseTableSource", "datasetSettings": {"annotations": [], "type": "LakehouseTable", "schema": [], "typeProperties": dict(zip(("table", "schema"), reversed(source["table"].split("/")))), "linkedService": lakehouse(source["workspace_id"], source["lakehouse_id"], "Tables")}}
             else:
                 data = {"type": "DelimitedTextSource", "storeSettings": {"type": "LakehouseReadSettings", "recursive": False, "enablePartitionDiscovery": False}, "formatSettings": {"type": "DelimitedTextReadSettings"},
                         "datasetSettings": {"annotations": [], "type": "DelimitedText", "schema": [], "typeProperties": {"location": {"type": "LakehouseLocation", "fileName": source["file"], "folderPath": "landing"}, "columnDelimiter": source["delimiter"], "encodingName": "UTF-8", "quoteChar": "\"", "escapeChar": "\"", "firstRowAsHeader": True},
                                             "linkedService": lakehouse(state["workspace_id"], state["items"]["lakehouse"], "Files")}}
-            data["additionalColumns"] = [{"name": "_source", "value": spec["from"] if plan["source"] == "fabric" else source["file"]}, {"name": "_loaded_at", "value": {"value": "@utcnow()", "type": "Expression"}}]
-            mappings = [{"source": {"name": old, **({} if plan["source"] == "fabric" else {"type": "String"})}, "sink": {"name": new, "type": "String", "physicalType": "string"}} for old, new in [*((column["original"], new) for new, column in spec["columns"].items()), ("_source", "_source"), ("_loaded_at", "_loaded_at")]]
+            data["additionalColumns"] = [{"name": "_source", "value": source["file"] if plan["source"] == "file" else spec["from"]}, {"name": "_loaded_at", "value": {"value": "@utcnow()", "type": "Expression"}}]
+            mappings = [{"source": {"name": old, **({"type": "String"} if plan["source"] == "file" else {})}, "sink": {"name": new, **(arrives_as(spec["columns"][new]) if plan["source"] == "connection" and new in spec["columns"] else {"type": "String", "physicalType": "string"})}} for old, new in [*((column["original"], new) for new, column in spec["columns"].items()), ("_source", "_source"), ("_loaded_at", "_loaded_at")]]
             activities.append({"name": f"Copy {name}"[:55], "type": "Copy", "dependsOn": [], "policy": policy, "typeProperties": {
                 "source": data, "enableStaging": False,
                 "sink": {"type": "LakehouseTableSink", "tableActionOption": "Overwrite", "datasetSettings": {"annotations": [], "type": "LakehouseTable", "schema": [], "typeProperties": {"schema": plan["layers"]["bronze"], "table": name}, "linkedService": lakehouse(state["workspace_id"], state["items"]["lakehouse"], "Tables")}},

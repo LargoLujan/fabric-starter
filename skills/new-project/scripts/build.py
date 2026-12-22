@@ -34,6 +34,7 @@ import subprocess
 import sys
 import tempfile
 import time
+from concurrent.futures import ThreadPoolExecutor
 
 import connections
 import definitions
@@ -47,9 +48,11 @@ EXAMPLES = {
     "es": {"files": ["ventas.csv", "productos.csv"], "by": ["fecha", "producto", "categoria"], "measures": [{"name": "Ventas", "sum": "unidades * precio"}, {"name": "Unidades vendidas", "sum": "unidades"}]},
 }
 STEPS = ["bronze", "silver", "gold", "model", "report", "pipeline"]
-KINDS = {"lakehouse": "Lakehouse", "destination": None, "bronze_notebook": "Notebook", "silver_notebook": "Notebook", "gold_notebook": "Notebook", "pipeline": "DataPipeline", "model": "SemanticModel", "report": "Report"}
-LINKS = {"Lakehouse": "lakehouses/{}", "Warehouse": "warehouses/{}", "SQLDatabase": "sqldatabases/{}", "Notebook": "synapsenotebooks/{}", "DataPipeline": "pipelines/{}", "SemanticModel": "datasets/{}/details", "Report": "reports/{}"}
+KINDS = {"lakehouse": "Lakehouse", "destination": None, "bronze_notebook": "Notebook", "copy_job": "CopyJob", "dataflow": "Dataflow", "silver_notebook": "Notebook", "gold_notebook": "Notebook", "pipeline": "DataPipeline", "model": "SemanticModel", "report": "Report"}
+LINKS = {"Lakehouse": "lakehouses/{}", "Warehouse": "warehouses/{}", "SQLDatabase": "sqldatabases/{}", "Notebook": "synapsenotebooks/{}", "DataPipeline": "pipelines/{}", "CopyJob": "copyjobs/{}", "Dataflow": "dataflows-gen2/{}", "SemanticModel": "datasets/{}/details", "Report": "reports/{}"}
 DESTINATIONS = {"lakehouse": "Lakehouse", "warehouse": "Warehouse", "sqldatabase": "SQLDatabase"}
+LOADS = {"notebook": "bronze_notebook", "copy": None, "copyjob": "copy_job", "dataflow": "dataflow"}  # the ways of bringing the data, and the item that each one needs. A copy is part of the pipeline
+SECOND = {"copyjob": "CopyJob", "dataflow": "Lakehouse"}  # the type of the other connection that they need, and it has the sign-in of the person
 DELTA_TYPES = {"byte": "integer", "short": "integer", "integer": "integer", "long": "integer", "float": "decimal", "double": "decimal", "date": "date", "timestamp": "datetime", "timestamp_ntz": "datetime"}
 
 
@@ -233,6 +236,8 @@ def look_behind(workspace, name, addresses):
             print("\n".join(f"  {label}" for label in answer["inside"][:300]))
         else:
             print_look({"origin": address or answer["name"], **answer["facts"]})
+            opens = connections.table_of(connection, answer["query"])
+            print("  Ways to bring it: a notebook" + (", a Dataflow Gen2, a Copy job, a copy in a pipeline" if isinstance(opens, dict) else f", a Dataflow Gen2. Not with a Copy job or a copy: {opens}"))
     return connection, found
 
 
@@ -285,6 +290,8 @@ def draft(args):
                         "columns": {column: {field: details[field] for field in ("original", "type", "decimal", "format") if field in details} for column, details in found["columns"].items()}}
         if behind:
             tables[name]["query"] = behind[origin]["query"]
+            if args.load in ("copy", "copyjob"):
+                tables[name]["opens"] = connections.table_of(connection, behind[origin]["query"])
             if behind[origin].get("web"):  # the parts of the address: the guide for new data asks with them only for what is new
                 tables[name]["web"] = behind[origin]["web"]
         else:
@@ -308,9 +315,12 @@ def draft(args):
         "gold": {"table": f"{main}_{definitions.TEXTS[args.lang]['summary']}", "main": main, "joins": joins, "by": [], "time": "day", "measures": []},
     }
     if behind:
-        plan["connection"] = {"id": connection["id"], "name": connection["displayName"]}
-    if args.load == "copy":
-        del plan["names"]["bronze_notebook"]
+        plan["connection"] = {"id": connection["id"], "name": connection["displayName"], "type": connection["connectionDetails"]["type"], "path": connection["connectionDetails"].get("path") or "", **({"gateway": connection["gatewayId"]} if "Gateway" in connection.get("connectivityType", "") else {})}  # the ones in the cloud have a gatewayId too, and it is not a gateway of theirs
+    if args.load != "notebook":
+        plan["names"] = {kind: name for kind, name in plan["names"].items() if kind != "bronze_notebook"}
+    if args.load in SECOND:
+        plan["names"][LOADS[args.load]] = f"{prefix}_1_{args.load}"
+        plan["second_connection"] = second_connection(args.second, args.load) if args.second else None
     if is_new(plan):
         plan["names"]["destination"] = f"{prefix}_{'warehouse' if plan['destination']['type'] == 'Warehouse' else 'database'}"
     if example:
@@ -366,11 +376,17 @@ def validate(plan):
         return condition
 
     need(plan["source"] in ("file", "web", "fabric", "connection"), "source has to be file, web, fabric or connection.")
-    need(plan["load"] in ("notebook", "copy"), "load has to be notebook or copy.")
+    need(plan["load"] in LOADS, f"load has to be one of: {', '.join(LOADS)}.")
     need(plan["language"] in definitions.TEXTS, "language has to be en or es.")
-    need(plan["load"] == "notebook" or plan["source"] in ("file", "fabric"), "From a web address or a connection, this guide only knows how to use a notebook: load has to be notebook. It is a limit of the guide: in Fabric, a copy activity, a Copy job or a Dataflow Gen2 can do it too.")
+    need(plan["load"] == "notebook" or plan["source"] != "web", "From a web address, load has to be notebook.")
+    if need(plan["load"] not in SECOND or plan["source"] == "connection", "In this guide, a Copy job and a Dataflow Gen2 are for tables behind a connection. For files and for tables in Fabric, load has to be notebook or copy."):
+        need(plan["load"] != "dataflow" or plan.get("second_connection"), "A Dataflow Gen2 needs a connection of type Lakehouse to write in the lakehouse: it says with whose permission. See if they have one with: connections --search Lakehouse. "
+             "To create it: connect \"<project folder>\" --name \"<name>\" --type Lakehouse --sign-in OAuth2. Then: plan \"<project folder>\" --second \"<name>\".")
+    if plan["load"] in ("copy", "copyjob") and plan["source"] == "connection":
+        for name, table in plan["tables"].items():
+            need(isinstance(table.get("opens"), dict), f"'{name}' cannot come with a copy: {table.get('opens') or 'write the plan again with draft'}. It is a limit of this guide or of the copies, and a notebook can bring it: load = notebook.")
     need(plan["destination"]["type"] in DESTINATIONS.values(), f"destination.type has to be one of: {', '.join(DESTINATIONS.values())}.")
-    expected = set(KINDS) - ({"bronze_notebook"} if plan["load"] == "copy" else set()) - (set() if is_new(plan) else {"destination"})
+    expected = set(KINDS) - ({item for item in LOADS.values() if item} - {LOADS.get(plan["load"])}) - (set() if is_new(plan) else {"destination"})
     need(set(names) == expected, f"names has to have exactly: {', '.join(sorted(expected))}.")
     for kind, name in names.items():
         need(simple.fullmatch(name) if kind in ("lakehouse", "destination") else re.fullmatch(r"\w[\w -]{0,99}", name), f"'{name}' is not a valid name for the {kind}. Use letters, numbers and _.")
@@ -422,6 +438,7 @@ def validate(plan):
     return problems
 
 
+BRINGS = {"en": "Brings the data as it is, with a {}", "es": "Trae los datos tal como están, con un {}"}
 PLAN = {
     "en": ["PLAN: {project}, in the workspace {workspace}", "| Step | What it does | What is created, and its name |",
            "Brings the data as it is, with a notebook", "Brings the data as it is, with a copy inside a pipeline", "Cleans it: repeated rows, empty rows and the type of each column", "Joins and adds up", "Gives names to the totals, for Power BI", "One page with the totals and their charts", "Runs everything again with one button",
@@ -457,8 +474,12 @@ def print_plan(plan):
     def all_tables(layer):
         return f"{tables} " + ", ".join(f"`{layers[layer]}.{name}`" for name in plan["tables"])
 
+    piece = names.get(LOADS.get(plan["load"]) or "pipeline")
+    notebook_kind = {"copyjob": "Copy job", "dataflow": "Dataflow Gen2"}.get(plan["load"], notebook)
+    if plan["load"] in SECOND:
+        notebook_load = BRINGS[plan["language"] if plan["language"] in BRINGS else "en"].format(notebook_kind)
     print(f"\n{title.format(**plan)}\n\n{head}\n|---|---|---|")
-    print(f"| 1. Bronze | {copy_load if copied else notebook_load} | {lakehouse} `{names['lakehouse']}`, {pipe if copied else notebook} `{names.get('pipeline' if copied else 'bronze_notebook')}`, {all_tables('bronze')} |")
+    print(f"| 1. Bronze | {copy_load if copied else notebook_load} | {lakehouse} `{names['lakehouse']}`, {pipe if copied else notebook_kind} `{piece}`, {all_tables('bronze')} |")
     print(f"| 2. Silver | {cleaning} | {notebook} `{names['silver_notebook']}`, {all_tables('silver')} |")
     place, existing = places.get(plan["destination"]["type"]), plan["destination"]["existing"]
     print(f"| 3. Gold | {adding}: {', '.join(measure['name'] for measure in gold['measures'])} | {notebook} `{names['gold_notebook']}`, " + (f"{place} `{names.get('destination')}`, " if is_new(plan) else "")
@@ -595,23 +616,24 @@ class Project:
         now = self.in_fabric(kind)
         if now is None or now[0] == seen:  # not there any more (it is written again), or as the guide left it
             return False
-        (target / now[1]).write_bytes(now[2].encode("utf-8"))
+        for name, text in now[1].items():
+            (target / name).write_bytes(text.encode("utf-8"))
         print(f"{self.state['names'][kind]} was changed in Fabric itself. The change is kept: it is now in {target}, and counts as a change by hand.", flush=True)
         return True
 
     def in_fabric(self, kind):
-        """The content of a notebook or of the pipeline as Fabric has it: (its mark, the name of its file, the text). None if it cannot be read."""
-        if KINDS.get(kind) not in ("Notebook", "DataPipeline"):
+        """The content of an item as Fabric has it: its mark, and the text of each of its files. None if it cannot be read."""
+        names = {"Notebook": ["notebook-content.py"], "DataPipeline": ["pipeline-content.json"], "CopyJob": ["copyjob-content.json"], "Dataflow": ["mashup.pq", "queryMetadata.json"]}.get(KINDS.get(kind))
+        if not names:
             return None
-        name = "notebook-content.py" if KINDS[kind] == "Notebook" else "pipeline-content.json"
         with tempfile.TemporaryDirectory() as temporary:
             code, _ = run("export", self.path(kind), "-o", temporary, *(["--format", ".py"] if KINDS[kind] == "Notebook" else []), "-f")
-            found = next(pathlib.Path(temporary).rglob(name), None)
-            if code or found is None:
+            found = {name: next(pathlib.Path(temporary).rglob(name), None) for name in names}
+            if code or None in found.values():
                 return None
-            text = found.read_text(encoding="utf-8").replace("\r\n", "\n")
-        canonical = json.dumps(json.loads(text), sort_keys=True) if name.endswith(".json") else text
-        return hashlib.sha256(canonical.encode("utf-8")).hexdigest(), name, text
+            texts = {name: file.read_text(encoding="utf-8").replace("\r\n", "\n") for name, file in found.items()}
+        canonical = "".join(json.dumps(json.loads(text), sort_keys=True) if name.endswith(".json") else text for name, text in texts.items())
+        return hashlib.sha256(canonical.encode("utf-8")).hexdigest(), texts
 
     def publish(self, kind, writer):
         """Write the files of an item and upload them. Files that the person has changed by hand, here or in Fabric, are respected."""
@@ -626,6 +648,8 @@ class Project:
             self.state["written"][kind] = mark(target)
         if kind == "report":
             check_layout(target)
+        self.state.get("in_fabric", {}).pop(kind, None)
+        self.save()  # before uploading: if this is cut halfway, the next time these files are not taken for changes of the person
         self.create(kind, "import", self.path(kind), "-i", str(target), *(["--format", ".py"] if KINDS[kind] == "Notebook" else []), "-f")
         now = self.in_fabric(kind)  # what Fabric has just after writing it: a change made there later is seen against it
         if now:
@@ -645,10 +669,45 @@ class Project:
             return json.loads(next(pathlib.Path(temporary).rglob("*.json")).read_text(encoding="utf-8"))
 
     def run_job(self, kind):
+        if self.type(kind) in ("CopyJob", "Dataflow"):
+            return self.run_item(kind)
         code, text = run("job", "run", self.path(kind), "--timeout", "1800")
         self.deleted_in_fabric(kind, code, text)
         if code or "Failed" in text:
-            stop(f"{self.state['names'][kind]} did not finish well.\n{self.reason(kind) or text[-800:]}\nIt is here: {self.link(kind)}")
+            stop(f"{self.state['names'][kind]} did not finish well.\n{self.reason(kind) or self.last_failure(kind) or text[-800:]}\nIt is here: {self.link(kind)}")
+
+    def runs(self, kind):
+        return api("fabric", f"workspaces/{self.state['workspace_id']}/items/{self.state['items'][kind]}/jobs/instances")["value"]
+
+    def last_failure(self, kind):
+        """What Fabric itself says of the last run: a copy leaves no reason of its own in the lakehouse."""
+        try:
+            return ((self.runs(kind) or [{}])[0].get("failureReason") or {}).get("message", "")
+        except SystemExit:
+            return ""
+
+    def run_item(self, kind):
+        """Run an item that the Fabric CLI does not know how to run, and wait for it."""
+        before = {one["id"] for one in self.runs(kind)}
+        code, text = run("api", "-A", "fabric", f"workspaces/{self.state['workspace_id']}/items/{self.state['items'][kind]}/jobs/instances?jobType={'Refresh' if self.type(kind) == 'Dataflow' else 'Execute'}", "-X", "post")
+        self.deleted_in_fabric(kind, code, text)
+        if code or not re.search(r'"status_code": 20\d', text):
+            stop(f"{self.state['names'][kind]} could not start.\n{text[-800:]}")
+        for _ in range(360):  # one hour
+            time.sleep(10)
+            try:
+                now = self.runs(kind)
+            except SystemExit:  # one question without an answer does not stop what is running
+                continue
+            if new := [one for one in now if one["id"] not in before]:
+                if new[0]["status"] == "Completed":
+                    return
+                if new[0]["status"] in ("Failed", "Cancelled", "Deduped"):
+                    said = (new[0].get("failureReason") or {}).get("message") or new[0]["status"]
+                    if self.type(kind) == "Dataflow" and "Something went wrong" in said:  # that is all that Fabric says when it cannot write
+                        said += f"\nFabric gives no reason. The usual one is that the sign-in of the connection '{self.plan['second_connection']['name']}' has expired: {connections.PORTAL}, that connection, Settings, Edit credentials."
+                    stop(f"{self.state['names'][kind]} did not finish well: {said}\nIt is here: {self.link(kind)}")
+        stop(f"{self.state['names'][kind]} has been running for an hour. Look at it here: {self.link(kind)}")
 
     def deleted_in_fabric(self, kind, code, text):
         if code and ("NotFound" in text or "could not be found" in text):
@@ -744,11 +803,37 @@ def bronze(project):
         for name, table in facts.items():
             if table.get("with_errors"):
                 print(f"WARNING: {table['with_errors']} rows of {name} have something that Power Query cannot read. It was left empty")
+    elif plan["load"] == "dataflow":
+        bronze_schema = f"abfss://{state['workspace_id']}@onelake.dfs.fabric.microsoft.com/{state['items']['lakehouse']}/Tables/{plan['layers']['bronze']}"
+        print("Asking the source how many rows it has, and preparing the dataflow. It takes about two minutes...", flush=True)
+        found = connections.count(state["workspace"], plan["connection"]["id"], {name: spec["query"] for name, spec in plan["tables"].items()}, bronze_schema, plan["second_connection"]["id"])
+        rows |= found["rows"]
+        if missing := [one["name"] for one in (plan["connection"], plan["second_connection"]) if one["id"] not in found["places"]]:
+            stop(f"Fabric does not say where the connection {' or '.join(missing)} is. The person who runs this has to be able to use it.")
+
+        def write_dataflow(target):
+            about, mashup = definitions.dataflow(plan, state, found["places"])
+            definitions.write(target / "queryMetadata.json", about)
+            definitions.write(target / "mashup.pq", mashup)
+        project.publish("dataflow", write_dataflow)
+        print("Running the dataflow. It takes between one and five minutes...", flush=True)
+        project.run_job("dataflow")
     else:
-        publish_pipeline(project, with_notebooks=False)
-        print("Running the copy. It takes between one and six minutes...", flush=True)
-        project.run_job("pipeline")
+        if plan["load"] == "copyjob":
+            project.publish("copy_job", lambda target: definitions.write(target / "copyjob-content.json", definitions.copy_job(plan, state)))
+        else:
+            publish_pipeline(project, with_notebooks=False)
+        with ThreadPoolExecutor(1) as pool:  # the source says how many rows it has while the copy brings them
+            counted = pool.submit(connections.count, state["workspace"], plan["connection"]["id"], {name: spec["query"] for name, spec in plan["tables"].items()}) if plan["source"] == "connection" else None
+            print("Running the copy. It takes between one and six minutes...", flush=True)
+            project.run_job(LOADS[plan["load"]] or "pipeline")
+            rows |= counted.result()["rows"] if counted else {}
     for name in plan["tables"]:
+        if plan["source"] == "connection" and plan["load"] != "notebook":  # a dataflow leaves out, without saying it, a column whose type it cannot write
+            code, answer = run("table", "schema", f"{project.path('lakehouse')}/Tables/{plan['layers']['bronze']}/{name}", "--output_format", "json")
+            there = {field["name"] for field in json.loads(answer[answer.index("{"):])["result"]["data"]} if not code and "{" in answer else set()
+            if missing := [column for column in plan["tables"][name]["columns"] if column not in there]:
+                stop(f"{name} arrived without {', '.join(missing)}. Nothing else was done. Bring it with a notebook (load = notebook), or take those columns out of the plan.")
         loaded = count_rows(project.path("lakehouse"), f"{plan['layers']['bronze']}/{name}")
         if None in (rows[name], loaded):
             print(f"{name}: loaded. The rows could not be counted from here: look at the next step")
@@ -873,7 +958,7 @@ def model(project):
             break
         print(f"The copy of {state['destination']['name']} that the model reads is not ready yet. Waiting...", flush=True)
     if problem:
-        stop(problem)
+        stop(f"{problem}\nIf the table {plan['layers']['gold']}.{plan['gold']['table']} is in {state['destination']['name']}, sometimes it is the model that was left in a bad state: delete only the model in Fabric, {state['names']['model']}, and run this step again.")
     for name in names:
         compare(name, {"the model": found[name], plan["layers"]["gold"]: state["totals"][name]})
 
@@ -916,7 +1001,18 @@ def publish_pipeline(project, with_notebooks):
     project.publish("pipeline", lambda target: definitions.write(target / "pipeline-content.json", content))
 
 
+def second_connection(name, load):
+    """The other connection: the one with which a pipeline runs a Copy job, or a dataflow writes. It has the sign-in of the person, who creates it in Fabric."""
+    found = connections.find(name)
+    if load not in SECOND or found["connectionDetails"]["type"] != SECOND[load]:
+        stop(f"the connection '{name}' is of type {found['connectionDetails']['type']}. " + (f"With load = {load} it has to be of type {SECOND[load]}." if load in SECOND else f"With load = {load} no other connection is needed."))
+    return {"id": found["id"], "name": found["displayName"]}
+
+
 def pipeline(project):
+    if project.plan["load"] == "copyjob" and not project.plan.get("second_connection"):
+        stop("a pipeline needs a connection of type CopyJob to run a Copy job: it says with whose permission. See if they have one with: connections --search CopyJob. "
+             f"To create it: connect \"{project.folder}\" --name \"<name>\" --type CopyJob --sign-in OAuth2. Then run this step again with --second \"<name>\".")
     if "incremental" in project.state:  # it loads only what is new: see incremental.py
         import incremental
         return incremental.step(project, "pipeline")
@@ -976,13 +1072,17 @@ def main():
     new.add_argument("--from", dest="origin", nargs="+", required=True)
     new.add_argument("--connection")
     new.add_argument("--to", default="lakehouse")
-    new.add_argument("--load", choices=["notebook", "copy"], default="notebook")
+    new.add_argument("--load", choices=list(LOADS), default="notebook")
+    new.add_argument("--second")
     new.add_argument("--total", nargs="+")
     new.add_argument("--by", nargs="+")
     new.add_argument("--time", choices=["day", "month"])
     new.add_argument("--lang", choices=list(definitions.TEXTS), default=system_language() if system_language() in definitions.TEXTS else "en")
     for name in ("plan", *STEPS, "status"):
-        commands.add_parser(name).add_argument("folder")
+        one = commands.add_parser(name)
+        one.add_argument("folder")
+        if name in ("plan", "pipeline"):
+            one.add_argument("--second")
     args = parser.parse_args()
     if args.command == "look":
         args.origin += args.chosen
@@ -1012,10 +1112,13 @@ def main():
         if args.command == "draft":
             return draft(args)
         project = Project(args.folder)
-        if args.command == "plan":
-            sys.exit(not print_plan(project.plan))
         if args.command == "status":
             return status(project)
+        if getattr(args, "second", None):
+            project.plan["second_connection"] = second_connection(args.second, project.plan["load"])
+            definitions.write(project.folder / "plan.json", project.plan)
+        if args.command == "plan":
+            sys.exit(not print_plan(project.plan))
         step(project, args.command)
     except SourceError as error:
         stop(str(error))

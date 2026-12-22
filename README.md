@@ -17,7 +17,7 @@ Already working with Fabric? The next step is [Claude Code for Microsoft Fabric]
 First, the language: English or Spanish. It proposes the one of your computer. And then:
 
 1. Where is the data? A file (CSV, Excel, JSON or Parquet, or several that are the same table, such as one per month), a web address, a table that is already in Fabric, or anything behind a connection: a database, SharePoint, an API...
-2. How do we bring it? With a notebook, or with a copy inside a pipeline.
+2. How do we bring it? With a notebook, a copy inside a pipeline, a Copy job or a Dataflow Gen2. It says what each one is good for, and recommends one for your case.
 3. What do you want to know? The totals, and by what to see them.
 4. Where do we build it? The workspace.
 5. Where do we leave the result? In a lakehouse, a warehouse or a SQL database. A new one, or one you already have.

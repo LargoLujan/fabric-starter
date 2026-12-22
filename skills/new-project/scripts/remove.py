@@ -8,13 +8,23 @@ import json
 import pathlib
 import shutil
 import sys
+import tempfile
 
 import definitions
 from build import Project
 from connections import every
 from fabric import api, fab, run, run_once, stop
 
-ORDER = ["report", "model", "pipeline", "gold_notebook", "silver_notebook", "bronze_notebook", "destination", "lakehouse"]
+ORDER = ["report", "model", "pipeline", "gold_notebook", "silver_notebook", "bronze_notebook", "copy_job", "dataflow", "destination", "lakehouse"]
+
+
+def let_go(project, target):
+    """Take the dataflow out of the pipeline before deleting the pipeline: from the recycle bin it would still hold it, and Fabric would not delete the dataflow."""
+    with tempfile.TemporaryDirectory() as temporary:
+        folder = pathlib.Path(temporary, pathlib.PurePosixPath(target).name)
+        definitions.platform(folder, "DataPipeline", project.state["names"]["pipeline"])
+        definitions.write(folder / "pipeline-content.json", {"properties": {"activities": []}})
+        fab("import", target, "-i", str(folder), "-f")
 
 
 def empty_destination(project):
@@ -75,7 +85,14 @@ def main():
     for kind in [kind for kind in ORDER if kind in items]:
         target = project.path(kind)
         if project.ours(kind):
-            fab("rm", target, "-f")
+            if kind == "pipeline" and "dataflow" in items:
+                let_go(project, target)
+            code, text = run("rm", target, "-f")
+            if code and "ItemHasAssociations" in text:
+                stop(f"Fabric does not delete {target}: something else uses it, or used it and is still in the recycle bin of the workspace. "
+                     "If it is a pipeline of this project that was deleted by hand, restore it there and run this again. Nothing else was deleted.")
+            if code:
+                stop(f"{target} was not deleted.\n{text[-600:]}")
             print("Deleted:", target)
         items.pop(kind, None)
         project.save()

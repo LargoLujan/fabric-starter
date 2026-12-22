@@ -7,6 +7,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import uuid
 
 import definitions
@@ -21,10 +22,20 @@ def show(**facts):
         print(f"{name.replace('_', ' ')}: {value}")
 
 
-def run(*args):
+def run_now(*args):
     fab = shutil.which("fab") or stop("the Fabric CLI is not installed. Run: pip install ms-fabric-cli")
     done = subprocess.run([fab, *args], capture_output=True, text=True, encoding="utf-8", errors="replace", stdin=subprocess.DEVNULL, env=os.environ | {"PYTHONUTF8": "1"})  # if not, in Windows fab fails when it has to write some characters
     return done.returncode, (done.stdout.strip() or done.stderr.strip()) if not done.returncode else (done.stderr + done.stdout).strip()
+
+
+def run(*args):
+    """Sometimes an answer comes back empty, or the sign-in does not answer. Ask again, but only what changes nothing: an order could have arrived."""
+    reads = args[0] in ("get", "ls", "exists", "export") or args[:2] == ("table", "schema") or args[0] == "api" and "-X" not in args and "-i" not in args
+    for wait in (5, 15, 0):
+        code, text = run_now(*args)
+        if not code or not wait or not ("Failed to get access token" in text or reads and "Expecting value" in text):
+            return code, text
+        time.sleep(wait)
 
 
 def fab(*args):

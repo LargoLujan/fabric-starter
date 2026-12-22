@@ -10,6 +10,7 @@ import pytest
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "skills/new-project/scripts"))
 import build
 import changes
+import definitions
 import incremental
 import sources
 
@@ -365,12 +366,12 @@ def test_a_change_made_in_fabric_itself(tmp_path, monkeypatch, capsys):
     target.mkdir(parents=True)
     (target / "notebook-content.py").write_text("# as the guide wrote it\n", encoding="utf-8")
     project.state = {"names": {"silver_notebook": "cafe_2_silver"}, "items": {"silver_notebook": "S"}, "written": {"silver_notebook": build.mark(target)}, "in_fabric": {"silver_notebook": "seen"}}
-    there = {"now": ("seen", "notebook-content.py", "# as the guide wrote it\n")}
+    there = {"now": ("seen", {"notebook-content.py": "# as the guide wrote it\n"})}
     monkeypatch.setattr(project, "in_fabric", lambda kind: there["now"])
     assert not project.changed_in_fabric("silver_notebook")  # as the guide left it
     there["now"] = None
     assert not project.changed_in_fabric("silver_notebook")  # not in Fabric any more: it is written again
-    there["now"] = ("other", "notebook-content.py", "# changed in Fabric\n")
+    there["now"] = ("other", {"notebook-content.py": "# changed in Fabric\n"})
     assert project.changed_in_fabric("silver_notebook") and "was changed in Fabric itself" in capsys.readouterr().out
     assert (target / "notebook-content.py").read_text(encoding="utf-8") == "# changed in Fabric\n"
     (target / "notebook-content.py").write_text("# changed here too\n", encoding="utf-8")
@@ -385,3 +386,17 @@ def test_a_sql_database_keeps_its_table(tmp_path, monkeypatch):
     place = DESTINATIONS["sqldatabase"]
     for notebook in (definitions.gold_notebook(plan, place), changes.gold_notebook(plan, place)):
         assert 'sql("DELETE FROM gold.' in notebook and 'mode("append" if same else "overwrite")' in notebook and "save(table)" in notebook
+
+
+def test_an_upload_cut_halfway_is_not_a_change_of_the_person(tmp_path, monkeypatch):
+    project = build.Project.__new__(build.Project)
+    project.folder, project.plan = tmp_path, {}
+    project.state = {"names": {"silver_notebook": "cafe_2_silver"}, "items": {"silver_notebook": "S"}, "written": {"silver_notebook": "old"}, "in_fabric": {"silver_notebook": "seen"}}
+    monkeypatch.setattr(project, "changed_in_fabric", lambda kind: False)
+    monkeypatch.setattr(project, "path", lambda kind: "x")
+    monkeypatch.setattr(project, "create", lambda *args: (_ for _ in ()).throw(SystemExit("STOPPED: cut")))
+    with pytest.raises(SystemExit):
+        project.publish("silver_notebook", lambda target: definitions.write(target / "notebook-content.py", "# new"))
+    saved = json.loads((tmp_path / "state.json").read_text(encoding="utf-8"))
+    target = tmp_path / "fabric" / "cafe_2_silver.Notebook"
+    assert saved["written"]["silver_notebook"] == build.mark(target) and "silver_notebook" not in saved["in_fabric"]

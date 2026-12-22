@@ -58,13 +58,24 @@ Lo primero, el idioma: español o inglés. Te propone el de tu ordenador. Despu�
 | Pregunta | Qué significa |
 |---|---|
 | ¿Dónde están los datos? | Un fichero CSV o Excel, una dirección web, una tabla de Fabric, una conexión, o el ejemplo: las ventas de un café pequeño, inventadas |
-| ¿Cómo los traemos? | Con un cuaderno, que puedes leer línea a línea, o con una copia dentro de un pipeline, sin código |
+| ¿Cómo los traemos? | Con un cuaderno, un Copy job, una copia dentro de un pipeline o un Dataflow Gen2. Te ofrece los que encajan con tu origen y te recomienda uno |
 | ¿Qué quieres saber? | Los totales, y por qué verlos: una fecha y uno o dos grupos |
 | ¿Dónde lo montamos? | El área de trabajo |
 | ¿Dónde dejamos el resultado? | La tabla con la respuesta, la que lee Power BI |
 | ¿Cómo se llama? | El nombre del proyecto. Cada pieza toma su nombre de él |
 
 Para una tabla de Fabric valen los nombres, los códigos o la dirección de su página en el navegador.
+
+Las cuatro formas de traer los datos dejan las mismas filas en bronze. Lo que cambia es cómo trabajas con ellas:
+
+| | Cuándo elegirla | Desde dónde, en esta guía |
+|---|---|---|
+| Cuaderno | Quieres leer y cambiar el código, el origen es una API o más adelante querrás cargar solo lo nuevo | Todo |
+| Copy job | Quieres las tablas de una base de datos tal como están, sin código | Bases de datos SQL |
+| Copia en un pipeline | Ya trabajas con pipelines, o tienes ficheros y no quieres código | Ficheros, tablas de Fabric y bases de datos SQL |
+| Dataflow Gen2 | Conoces Power Query de Excel o Power BI, o no quieres código | Cualquier conexión |
+
+El Copy job y el Dataflow Gen2 necesitan una conexión más, con tu cuenta. Claude te da los pasos y la creas una sola vez.
 
 ![Una conversación: Claude pregunta dónde están los datos, enseña el plan con cada nombre, monta bronze, enseña que entraron 371 filas y llegaron 371, y espera un sí antes de silver.](../images/conversation-es.svg)
 

@@ -39,11 +39,39 @@ Then say what is missing, if there is something. Signing in is always theirs: ne
 Then ask these, **one at a time**, with the options as buttons if you can (AskUserQuestion). Put the recommended one first and say why in a few words. Skip what they already told you. The numbers below are for you: do not number the questions when you ask them, because with one skipped the numbers would jump, and do not say how many there are. Say only which one is the last.
 
 1. **Where is the data?** A file (CSV, Excel, JSON or Parquet), or a web address of a CSV · somewhere else: a database, SharePoint, an API... (it goes through a *connection*) · a table that is already in Fabric · "I have none, use the example" (the invented sales of a café; recommended to see how it works). As soon as you have the address, run `look` and say what there is: rows, columns, repeated, empty. If an Excel file has several sheets, it tells you how to choose one. If the same table comes in several files with the same columns (one per month, for example), write them with a `*`: `"sales_*.csv"` reads them all, one after the other, as one table. For a connection, follow the section below before you go on. For a table in Fabric, names or ids both work, and so does the address of a page they copy from the browser: the workspace is the code after `/groups/` and the lakehouse the one after `/lakehouses/`. If the table is in another schema, `look` says where: tell them, and go on with that one.
-2. **How do we bring it?** *A notebook* (recommended): a page with code; you can read and change each line. *A copy in a pipeline*: no code, and good for moving data as it is. Only the first step changes: cleaning and adding up are always notebooks. From a web address or a connection, this guide only has the notebook: do not ask, and say that it is a limit of the guide and not of Fabric, where a copy activity, a Copy job or a Dataflow Gen2 can also bring data from many connections. Schedules are not part of this guide.
+2. **How do we bring it?** Follow "How to bring it", below: it says which ways fit each source, and which one to recommend. Only the first step changes: cleaning and adding up are always notebooks. From a web address there is only the notebook: do not ask. Schedules are not part of this guide.
 3. **What do you want to know?** Propose two or three totals and by what to see them: a date, by day or by month, and one or two groups. Only with columns that `look` found (for the example, `look example`). Prices and percentages are not added up: multiply by the units, or leave them out. `count` counts the rows of the biggest table: if one order has several rows, that is the number of lines, not of orders, and its name has to say it.
 4. **Where do we build it?** The name of the workspace (its id, or the address of one of its pages, also work). Run `check --workspace "<name>"`. If they have none, tell them to create it in https://app.fabric.microsoft.com and wait.
 5. **Where do we leave the result?** The table with the answer, which is the one that Power BI reads. *The same lakehouse* (recommended): nothing else to look after. *A warehouse*: for people who work with SQL. *A SQL database*: for when an application will read it or write in it too. It can be a new one, or one that already exists in that workspace: `check --workspace` gives their names. In one that exists, only that table is added.
 6. **What is it called?** One name for the project. The names of the pieces come from it.
+
+### How to bring it
+
+Offer only the ways that fit their source: for a connection, `look` says them after each table ("Ways to bring it"). Put first, as recommended, the one that fits what they told you, with its reason in a few words. If nothing they said decides it, ask one thing before: "Do you want to see code, or prefer not to?" The four leave the same rows in bronze, and the person chooses.
+
+| | Notebook | Copy job | Copy in a pipeline | Dataflow Gen2 |
+|---|---|---|---|---|
+| What it is | A page with code | A list of tables to copy, without code | The same copy, as one step of a pipeline | Power Query, the same as in Excel and Power BI, in Fabric |
+| Good for | Reading and changing each line; APIs with pages; loading only what is new with this guide | Bringing tables of a database as they are, with the least to look after | When the copy is one step among others, or they already work with pipelines | People who come from Excel or Power BI, and changing the data by eye |
+| Think about | It is code | It does not change the data | One box for each table | With a lot of data it is usually slower and uses more capacity than a copy |
+| From files, or tables in Fabric | Yes | Not in this guide | Yes | Not in this guide |
+| From a SQL database | Yes | Yes | Yes | Yes |
+| From SharePoint, OData or an API | Yes | No | No | Yes |
+| Only what is new, later, with the new-data guide | Yes | No: it is set in its page in Fabric | From files, yes. From tables, it brings everything each time | It brings everything each time |
+| Also needs | Nothing | A connection of type `CopyJob`, for the pipeline | Nothing | A connection of type `Lakehouse`, to write |
+
+Recommend:
+
+- **Notebook**, if they want to learn or to see the code, if the source is an API, or if later they want only what is new.
+- **Copy job**, if it is a SQL database and they do not want code.
+- **Copy in a pipeline**, if they already work with pipelines, or if they have files and do not want code.
+- **Dataflow Gen2**, if they know Power Query, or if they do not want code and the source is SharePoint or OData.
+
+With Azure SQL, the two copies follow the documentation of Microsoft, but this guide has not been tried with it yet: say it, and look well at the number of rows.
+
+What says No in the table is a limit of this guide or of the copies, not of Fabric: say it like that if they ask. A copy from OData guesses each type from the first row, and one from a SharePoint list gives the columns other names.
+
+**The other connection.** A Copy job inside a pipeline and a Dataflow Gen2 run with the permission of a person, and Fabric keeps it in one more connection. Look for one with `connections --search CopyJob` or `connections --search Lakehouse`, and ask if they want to use that one. If there is none, `connect "<project folder>" --name "<name>" --type CopyJob --sign-in OAuth2` (or `--type Lakehouse`) gives the steps: the person does them in Fabric, once, and it is good for other projects too. Then add `--second "<name>"` to `draft`.
 
 ### If the data is behind a connection
 
@@ -71,10 +99,10 @@ If it says that it does not know how to open that type, or if the table is so bi
 ## 2. The plan
 
 ```
-build.py draft "<project folder>" --project "<name>" --workspace "<name>" --from "<file or address>" "<another>" --to lakehouse --load notebook|copy --lang en|es --total "Sales=units * price" "Orders=count" --by date product --time day|month
+build.py draft "<project folder>" --project "<name>" --workspace "<name>" --from "<file or address>" "<another>" --to lakehouse --load notebook|copy|copyjob|dataflow --lang en|es --total "Sales=units * price" "Orders=count" --by date product --time day|month
 ```
 
-Put there everything they answered. The name of each total is what they will read in the report: write it in their language. `--total` and `--by` use the column names that `look` shows; `--by` has the date column too, also when they want it by month. The project folder is a new one inside the current folder: the script creates it, you do not. For a table in Fabric, `--from "workspace/lakehouse/schema/table"`, with names or ids. For the example, `--from example`. With a connection, add `--connection "<name or id>"` and put in `--from` the names that `look` gave.
+Put there everything they answered. The name of each total is what they will read in the report: write it in their language. `--total` and `--by` use the column names that `look` shows; `--by` has the date column too, also when they want it by month. The project folder is a new one inside the current folder: the script creates it, you do not. For a table in Fabric, `--from "workspace/lakehouse/schema/table"`, with names or ids. For the example, `--from example`. With a connection, add `--connection "<name or id>"` and put in `--from` the names that `look` gave; with `copyjob` and `dataflow`, also `--second "<name>"`, the other connection.
 
 `--to` is `lakehouse`, `warehouse` or `sqldatabase` for a new one, and its name with its type for one that exists: `"Sales.Warehouse"`, `"Sales.Lakehouse"`, `"Sales.SQLDatabase"`.
 
@@ -125,7 +153,7 @@ Offer, in one line each: change something, explain any piece, or delete everythi
 
 **Another total, or another way to see it.** Change `plan.json` and run again `gold`, `model` and `report`. The names cannot change once the pieces exist.
 
-**Changes by hand.** The files of each piece are in `fabric/`, in the project folder. Edit them and run that step again: the script respects files changed by hand. A notebook or the pipeline changed in Fabric itself is brought here first, so the change is not lost. To add a chart, write `fabric/*.Report/definition/pages/main/visuals/<name>/visual.json` with the Write tool: take a similar chart and change its `name`, position, title and fields. Make the page taller in `page.json` and put the chart in the new space. For values by month use columns, not a line.
+**Changes by hand.** The files of each piece are in `fabric/`, in the project folder. Edit them and run that step again: the script respects files changed by hand. A notebook, the pipeline, the Copy job or the dataflow changed in Fabric itself is brought here first, so the change is not lost. To add a chart, write `fabric/*.Report/definition/pages/main/visuals/<name>/visual.json` with the Write tool: take a similar chart and change its `name`, position, title and fields. Make the page taller in `page.json` and put the chart in the new space. For values by month use columns, not a line.
 
 **Delete.** `python "${CLAUDE_SKILL_DIR}/scripts/remove.py" "<project folder>"` shows the list. Add `--yes` only after they agree to that list. Claude Code asks for permission here, on purpose. In a destination that already existed, only the tables of this project go away. A connection that `connect` created goes too; one that the person made in Fabric stays, and deleting it is up to them.
 

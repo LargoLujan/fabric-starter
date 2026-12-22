@@ -17,7 +17,7 @@ Funciona con tus datos. Si no tienes, trae las ventas de un café pequeño, que 
 Lo primero, el idioma: español o inglés. Te propone el de tu ordenador. Y después:
 
 1. ¿Dónde están los datos? Un fichero (CSV, Excel, JSON o Parquet, o varios que son la misma tabla, como uno por mes), una dirección web, una tabla que ya está en Fabric o cualquier cosa detrás de una conexión: una base de datos, SharePoint, una API...
-2. ¿Cómo los traemos? Con un cuaderno o con una copia dentro de un pipeline.
+2. ¿Cómo los traemos? Con un cuaderno, una copia dentro de un pipeline, un Copy job o un Dataflow Gen2. Te dice para qué sirve cada uno y te recomienda uno para tu caso.
 3. ¿Qué quieres saber? Los totales, y por qué verlos.
 4. ¿Dónde lo montamos? El área de trabajo.
 5. ¿Dónde dejamos el resultado? En un lakehouse, un warehouse o una base de datos SQL. Nuevo, o uno que ya tengas.

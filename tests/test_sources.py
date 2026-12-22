@@ -9,6 +9,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "skills/new
 import build
 import connections
 import definitions
+import fabric
 import sources
 
 
@@ -220,8 +221,45 @@ def test_a_plan_from_a_connection(tmp_path, monkeypatch):
     content = definitions.bronze_notebook(plan, {})
     compile("\n".join(line for line in content.splitlines() if not line.startswith("#")), "bronze", "exec")
     assert 'load("orders", query, {"ID": "id", "Amount": "amount", "SoldAt": "sold_at"}, "dbo.orders")' in content
-    plan["load"] = "copy"
-    assert any("limit of the guide" in problem for problem in build.validate(plan))
+    plan["load"] = "copy"  # without "opens", the table as a copy asks for it
+    assert any("a notebook can bring it" in problem for problem in build.validate(plan))
+
+
+SQL_QUERY = 'let\n    Source = Sql.Database("server", "sales"),\n    Step1 = Source{[Schema = "dbo", Item = "My ""old"" orders"]}[Data]\nin\n    Step1'
+
+
+@pytest.mark.parametrize("kind, path, query, expected", [
+    ("SQL", "server;sales", SQL_QUERY, {"kind": "SqlServer", "database": "sales", "schema": "dbo", "table": 'My "old" orders'}),
+    ("SQL", "x.database.windows.net;sales", SQL_QUERY, {"kind": "AzureSql", "database": "sales", "schema": "dbo", "table": 'My "old" orders'}),
+    ("SQL", "server", 'let\n    Source = Sql.Databases("server"),\n    Step1 = Source{[Name = "sales"]}[Data],\n    Step2 = Step1{[Schema = "dbo", Item = "orders"]}[Data]\nin\n    Step2', {"kind": "SqlServer", "database": "sales", "schema": "dbo", "table": "orders"}),
+    ("SQL", "server;sales", '(let Source = Sql.Database("server", "sales") in Source{[Schema = "dbo", Item = "orders"]}[Data])', "query of your own"),
+    ("SharePoint", "https://a.sharepoint.com", "", "other names"), ("Oracle", "server", "", "Oracle"), ("OData", "https://a.com/", "", "first row")])
+def test_the_table_as_a_copy_asks_for_it(kind, path, query, expected):
+    found = connections.table_of(connection(kind, path), query)
+    assert found == expected if isinstance(expected, dict) else expected in found
+
+
+@pytest.mark.parametrize("load", ["copy", "copyjob"])
+def test_a_copy_from_a_connection(tmp_path, monkeypatch, load):
+    behind(monkeypatch)
+    monkeypatch.setattr(connections, "table_of", lambda one, query: {"kind": "SqlServer", "database": "sales", "schema": "dbo", "table": "orders"})
+    plan = draft(tmp_path, monkeypatch, ["dbo.orders"], "--connection", "Shop", "--by", "sold_at", "--load", load)
+    assert build.validate(plan) == [] and "bronze_notebook" not in plan["names"] and ("copy_job" in plan["names"]) == (load == "copyjob")
+    state = {"workspace_id": "w", "items": {"lakehouse": "l", "copy_job": "j"}, "sources": {}}
+    if load == "copyjob":
+        job = definitions.copy_job(plan, state)
+        assert job["properties"]["source"]["connectionSettings"]["externalReferences"] == {"connection": plan["connection"]["id"]}
+        table = job["activities"][0]["properties"]
+        assert table["source"]["datasetSettings"] == {"schema": "dbo", "table": "orders"} and table["translator"]["mappings"][0] == {"source": {"name": "ID"}, "destination": {"name": "id", "type": "Int64", "physicalType": "long"}}
+        plan["second_connection"] = {"id": "c", "name": "jobs"}
+        first = definitions.pipeline(plan, state, True)["properties"]["activities"][0]
+        assert first["type"] == "InvokeCopyJob" and first["externalReferences"] == {"connection": "c"}
+        with pytest.raises(SystemExit, match="type CopyJob"):
+            build.pipeline(type("Project", (), {"plan": {**plan, "second_connection": None}, "folder": tmp_path}))
+    else:
+        copy = definitions.pipeline(plan, state, True)["properties"]["activities"][0]["typeProperties"]
+        assert copy["source"]["type"] == "SqlServerSource" and copy["source"]["datasetSettings"]["typeProperties"] == {"database": "sales", "schema": "dbo", "table": "orders"}
+        assert copy["translator"]["mappings"][0] == {"source": {"name": "ID"}, "sink": {"name": "id", "type": "Int64", "physicalType": "long"}}
 
 
 @pytest.mark.parametrize("to, kind, existing, new", [("lakehouse", "Lakehouse", None, False), ("Sales.lakehouse", "Lakehouse", "Sales", False), ("sqldatabase", "SQLDatabase", None, True), ("My sales.v2.Warehouse", "Warehouse", "My sales.v2", False)])
@@ -478,3 +516,35 @@ def test_the_id_is_the_key_before_a_title(tmp_path):
     """In a list of SharePoint the title comes first, and it may not repeat today."""
     assert sources.look(file(tmp_path, "Título;Unidades;ID\nCafé;10;1\nTé;5;2\n"))["key"] == ["id"]
     assert sources.look(file(tmp_path, "Título;Unidades\nCafé;10\nTé;5\n"))["key"] == ["titulo"]
+
+
+def test_a_dataflow_from_a_connection(tmp_path, monkeypatch):
+    behind(monkeypatch)
+    plan = draft(tmp_path, monkeypatch, ["dbo.orders"], "--connection", "Shop", "--by", "sold_at", "--load", "dataflow")
+    assert any("type Lakehouse" in problem for problem in build.validate(plan))  # it needs one more connection to write
+    plan["second_connection"] = {"id": "L", "name": "lake"}
+    assert build.validate(plan) == [] and "bronze_notebook" not in plan["names"]
+    state = {"workspace_id": "w", "items": {"lakehouse": "l", "dataflow": "d"}, "sources": {}}
+    about, mashup = definitions.dataflow(plan, state, {plan["connection"]["id"]: "A", "L": "B"})
+    assert [json.loads(one["connectionId"]) for one in about["connections"]] == [{"ClusterId": "A", "DatasourceId": plan["connection"]["id"]}, {"ClusterId": "B", "DatasourceId": "L"}]
+    name = next(iter(plan["tables"]))
+    assert set(about["queriesMetadata"]) == {"AsText", "Tidy", name, f"{name}_DataDestination"}
+    assert f'shared #"{name}" = let' in mashup and '{"ID", "id"}' in mashup and "shared Tidy = (source as table)" in mashup
+    assert "gatewayObjectId" not in about  # the connections in the cloud have a gatewayId too: only the ones behind a real gateway say it
+    plan["connection"]["gateway"] = "G"
+    assert definitions.dataflow(plan, state, {plan["connection"]["id"]: "A", "L": "B"})[0]["gatewayObjectId"] == "G"
+    first = definitions.pipeline(plan, state, True)["properties"]["activities"][0]
+    assert first["type"] == "RefreshDataflow" and "externalReferences" not in first
+
+
+def test_ask_again_only_what_changes_nothing(monkeypatch):
+    asked, empty = [], (1, "[UnexpectedError] Expecting value: line 1 column 1 (char 0)")
+    monkeypatch.setattr(fabric.time, "sleep", lambda seconds: None)
+    monkeypatch.setattr(fabric, "run_now", lambda *args: asked.append(args) or (empty if len(asked) == 1 else (0, "well")))
+    assert fabric.run("get", "x") == (0, "well") and len(asked) == 2
+    for order in (("job", "run", "x"), ("api", "-A", "fabric", "x", "-X", "post"), ("import", "x"), ("rm", "x")):
+        asked.clear()
+        assert fabric.run(*order) == empty and len(asked) == 1  # it could have arrived: it is not sent twice
+    monkeypatch.setattr(fabric, "run_now", lambda *args: asked.append(args) or (1, "[AuthenticationFailed] Failed to get access token"))
+    asked.clear()
+    assert fabric.run("import", "x")[0] == 1 and len(asked) == 3  # without the sign-in nothing was sent
