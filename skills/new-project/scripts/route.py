@@ -44,9 +44,9 @@ def later(needs):
     return [piece for piece in pieces(needs) if "guide" in piece]
 
 
-def said(needs, name, lang="en"):
-    """The answer to one question, as the person read it."""
-    return next(option[lang]["label"] for option in QUESTIONS[name]["options"] if option["id"] == needs[name])
+def said(needs, name, lang="en", part="label"):
+    """The answer to one question, as the person read it, or its technical name."""
+    return next(option[lang][part] for option in QUESTIONS[name]["options"] if option["id"] == needs[name])
 
 
 def heard(words):
@@ -81,7 +81,7 @@ def print_start(answers, strange, lang):
         print(f"- The language: {LANGUAGES[lang]}")
     if "from" in answers:
         print(f"- {ORIGIN[lang]['ask']} **{next(option[lang]['label'] for option in ORIGIN['options'] if option['id'] == answers['from'])}**")
-    print("\n".join(f"- {question[lang]['ask']} **{said(answers, name, lang)}**" for name, question in QUESTIONS.items() if name in answers))
+    print("\n".join(f"- {question[lang]['ask']} **{said(answers, name, lang)}** ({said(answers, name, lang, 'tech')})" for name, question in QUESTIONS.items() if name in answers))
     for name in ("project", "workspace"):
         if name in answers:
             print(f"- The {name}: {answers[name]}")

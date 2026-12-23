@@ -191,7 +191,7 @@ def test_only_what_is_left_is_asked(origin, capsys):
     words = ["lang=es", "project=Ventas café", "workspace=Pruebas", f"from={origin}", "fresh=day", "change=fix", "who=report", "code=no"]
     route.print_start(*route.heard(words), "es")
     done, left = capsys.readouterr().out.split("STILL TO ASK")
-    assert "Ventas café" in done and "Cada día o cada pocas horas" in done and "Qué quieres saber" in left
+    assert "Ventas café" in done and "**Cada día o cada pocas horas** (Carga por lotes con horario)" in done and "(Lakehouse)" in done and "Qué quieres saber" in left
     assert "run route --lang" not in left and "El nombre del proyecto" not in left and "El área de trabajo:" not in left
     assert ("Una conexión más" in left) == (origin in ("db", "sharepoint", "api"))
     assert ("La conexión" in left) == (origin in ("db", "sharepoint", "api")) and ("no se repite" in left) == (origin != "example")
