@@ -24,7 +24,7 @@
 <body id="top" data-copy="Copy" data-copied="Copied">
 <div class="progress" aria-hidden="true"><span></span></div>
 <header class="bar"><a class="brand" href="https://manuellujanvilchez.onrender.com/" aria-label="Website of Manuel Luján Vílchez"><img src="art/icon.png" alt="" width="28" height="28">MLV</a>
-<nav aria-label="Steps"><a href="#part-0">Before you start</a><a href="#step-1">1 · Install the tools</a><a href="#step-2">2 · Install the guide</a><a href="#step-3">3 · Answer six questions</a><a href="#step-4">4 · Read the plan</a><a href="#step-5">5 · Bronze, silver and gold</a><a href="#step-6">6 · Model, report and pipeline</a><a href="#step-7">7 · Use a connection</a><a href="#step-8">8 · Choose where the result goes</a><a href="#step-9">9 · Change it, or delete it</a><a href="#part-10">When something fails</a><a href="#part-11">What has been tested</a></nav>
+<nav aria-label="Steps"><a href="#part-0">Before you start</a><a href="#step-1">1 · Install the tools</a><a href="#step-2">2 · Install the guide</a><a href="#step-3">3 · Answer six questions</a><a href="#step-4">4 · Read the plan</a><a href="#step-5">5 · Bronze, silver and gold</a><a href="#step-6">6 · Model, report and pipeline</a><a href="#step-7">7 · Use a connection</a><a href="#step-8">8 · Choose where the result goes</a><a href="#step-9">9 · Load only what is new</a><a href="#step-10">10 · Data that keeps arriving</a><a href="#step-11">11 · Look after the tables, and schedule it</a><a href="#step-12">12 · Change it, or delete it</a><a href="#part-13">When something fails</a><a href="#part-14">What has been tested</a></nav>
 <div class="lang" role="group" aria-label="Language"><a lang="es" href="es/index.html">ES</a><a lang="en" href="#top" aria-current="true">EN</a></div></header>
 <div class="band hero"><canvas id="scene" width="480" height="270" aria-hidden="true"></canvas><div class="row">
 <div><h1>Your first project in Microsoft Fabric, step by step</h1><p class="intro">Go from a source to a Power BI report, through bronze, silver and gold, with Claude Code at your side. Claude builds each piece, and you say yes to each step and check it. For people who are starting with Fabric.</p><p class="intro">When your first project works and you want to use Claude Code on Fabric at work, with production protected, the next guide is <a href="https://manuellujanvilchez.onrender.com/claude-code-fabric/">Claude Code for Microsoft Fabric</a>.</p>
@@ -177,7 +177,7 @@ fab auth login
 <li><strong>Report.</strong> One page with the totals at the top and a chart for each thing you chose. Check: the big numbers are the ones of the model, with two decimals when they have them.</li>
 <li><strong>Pipeline.</strong> All the steps again, with one button. Check: in its last run, every box is green.</li>
 </ul>
-<p>The pipeline has no schedule: it runs when you start it. When new data arrives, press <strong>Run</strong>, and the report shows the new numbers.</p></div></div></section><section id="step-7" class="band"><div class="row"><h2><b>7</b><span>Use a connection</span></h2><div class="text"><p>A connection is the address of a source together with its sign-in. Fabric keeps both, and that is how it reads a database, SharePoint or an API. This is where many people get stuck, so Claude goes through it with you:</p>
+<p>The pipeline has no schedule: it runs when you start it, until you give it one in step 11. When new data arrives, press <strong>Run</strong>, and the report shows the new numbers.</p></div></div></section><section id="step-7" class="band"><div class="row"><h2><b>7</b><span>Use a connection</span></h2><div class="text"><p>A connection is the address of a source together with its sign-in. Fabric keeps both, and that is how it reads a database, SharePoint or an API. This is where many people get stuck, so Claude goes through it with you:</p>
 <ol>
 <li>It looks for the connections you already have.</li>
 <li>If there is none, it asks Fabric what that type needs, and explains each field.</li>
@@ -210,8 +210,139 @@ fab auth login
 </tr>
 </tbody>
 </table>
-<p>It can be a new one, or one that you already have in that workspace. In one that you already have, it only adds its own table, and if there is already one with that name, it stops.</p></div></div></section><section id="step-9" class="band"><div class="row"><h2><b>9</b><span>Change it, or delete it</span></h2><div class="text"><p>Your project is a folder with <code>plan.json</code>, which is what you agreed, and <code>fabric/</code>, the files of each piece. Ask Claude for another total or another way to see it, and it builds that step again.</p>
-<p>To delete the project, ask Claude. It shows you the list first, and it only deletes what it created: never a source, and never a table that was already there.</p></div></div></section><section id="part-10" class="band"><div class="row"><h2><span>When something fails</span></h2><div class="text"><table class="stack">
+<p>It can be a new one, or one that you already have in that workspace. In one that you already have, it only adds its own table, and if there is already one with that name, it stops.</p></div></div></section><section id="step-9" class="band"><div class="row"><h2><b>9</b><span>Load only what is new</span></h2><div class="text"><p>Until here, each run loads everything again. While your data is small, that is fine. When it grows, or a file arrives every day, this command brings in only what changed:</p>
+<pre><code>/fabric-starter:new-data
+</code></pre>
+<p>It asks you, table by table, what is new, whether a row can change and whether it can be deleted. Then it shows you the plan. There are three ways of writing in a table, and the example shows them well. The café gets a second day, with six new sales and one sale of the day before corrected:</p>
+<table class="stack">
+<thead>
+<tr>
+<th>Way</th>
+<th>What it does</th>
+<th>The total with the example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Update (merge)</td>
+<td>Adds the new rows and changes the corrected ones</td>
+<td>19,004.1. The right one</td>
+</tr>
+<tr>
+<td>Append</td>
+<td>Puts the new rows at the end</td>
+<td>19,067.9. The corrected sale counts twice</td>
+</tr>
+<tr>
+<td>Overwrite</td>
+<td>Deletes what there was and leaves only what arrived</td>
+<td>316.0. The first day is lost</td>
+</tr>
+</tbody>
+</table>
+<p>That is why each layer uses its own: bronze appends, and so it keeps the history of what arrived; silver updates; and gold, while it is small, is written again from silver.</p>
+<p><strong>What to check:</strong> ask for the load twice in a row. The second one finds nothing new, and writes nothing.</p></div></div></section><section id="step-10" class="band"><div class="row"><h2><b>10</b><span>Data that keeps arriving</span></h2><div class="text"><p>Sales, orders, sensors: some data arrives at all hours. This command opens another way in for it in your project, and the load of always does not change:</p>
+<pre><code>/fabric-starter:live-data
+</code></pre>
+<p>The first question decides almost everything: <strong>how long can you wait to see a new row?</strong></p>
+<table class="stack">
+<thead>
+<tr>
+<th>If this is enough</th>
+<th>What fits</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Every day, or every few hours</td>
+<td>The load of always, or step 9. It is the simplest and the cheapest, and Claude tells you so</td>
+</tr>
+<tr>
+<td>Every few minutes</td>
+<td>This step: it takes what arrived since the last time, and goes off</td>
+</tr>
+<tr>
+<td>In seconds, while you look at it</td>
+<td>This step, on for a while. While it is on it uses capacity, also when nothing arrives</td>
+</tr>
+</tbody>
+</table>
+<p>If you go on, the events can arrive in three ways. To learn, start with files:</p>
+<p><img src="art/live-en.svg" alt="Three ways. One: files in a folder, a Spark notebook and the tables of the lakehouse. Two: an application, an Eventstream that leaves the events in bronze, and the Spark notebook. Three: an application, an Eventstream and an Eventhouse, which cleans and adds up by itself." loading="lazy"></p>
+<table class="stack">
+<thead>
+<tr>
+<th></th>
+<th>When to choose it</th>
+<th>What it uses</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Files</td>
+<td>To learn, or when something can leave a file in a folder</td>
+<td>Nothing while the notebook is off</td>
+</tr>
+<tr>
+<td>Eventstream</td>
+<td>An application sends each event when it happens, and you want the tables in your lakehouse</td>
+<td>Capacity while events come</td>
+</tr>
+<tr>
+<td>Eventstream and Eventhouse</td>
+<td>You will ask many questions about the last minutes, among millions of events. You ask in KQL</td>
+<td>Capacity while events come or somebody asks. Then it stops by itself</td>
+</tr>
+</tbody>
+</table>
+<p>The way cannot be changed later, so Claude asks you before it creates anything.</p>
+<h3>The event that comes late</h3>
+<p>Gold adds up by windows of time: from 9:00 to 9:05, from 9:05 to 9:10. But a sale of 9:03 can arrive at 9:16, because the till lost its network. How long do we wait for it? That is the <strong>watermark</strong>: the time of the newest event, minus the minutes that you say. The windows that ended before that time are closed.</p>
+<p><img src="art/window-en.svg" alt="A line of time from 9:00 to 9:20. The newest event is of 9:16. Minus ten minutes, the watermark is at 9:06, and the window from 9:00 to 9:05 is closed. A sale of 9:03 arrives: it is saved in silver, and gold does not add it up." loading="lazy"></p>
+<p>That is what happens in the example. At the end, silver has 76.8 and gold 61.8: the difference is that sale, of 15.0. It is not a mistake, and Claude tells you how many there are and in which window. With an Eventhouse no window is closed, because gold is added up each time somebody asks, and it gives 76.8.</p>
+<p>There is another word that you will see often, <strong>checkpoint</strong>: the note of how far it has read. Thanks to it, turning it off and on loses nothing and repeats nothing.</p>
+<p><strong>What to check:</strong> what arrived equals what entered in silver, plus what was repeated, plus what was set aside. With the example: 16 = 14 + 1 + 1.</p>
+<blockquote>
+<p>An Eventstream that is open keeps using capacity while events come. When you finish, ask Claude to close it. What is sent while it is closed waits for one day at most.</p>
+</blockquote></div></div></section><section id="step-11" class="band"><div class="row"><h2><b>11</b><span>Look after the tables, and schedule it</span></h2><div class="text"><p>A table in Fabric is a folder of files, and each load leaves more of them. Nothing breaks, but with the months it reads slower and takes more space. This command looks at it and, when it is needed, puts it right:</p>
+<pre><code>/fabric-starter:table-care
+</code></pre>
+<table class="stack">
+<thead>
+<tr>
+<th>Word</th>
+<th>What it does</th>
+<th>What to know</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>OPTIMIZE</td>
+<td>Joins many small files into a few big ones</td>
+<td>The rows do not change. It uses capacity while it works</td>
+</tr>
+<tr>
+<td>V-Order</td>
+<td>Writes the files in the order that Power BI reads best</td>
+<td>It goes in gold, which is what the report reads</td>
+</tr>
+<tr>
+<td>VACUUM</td>
+<td>Deletes the files that no recent version uses any more</td>
+<td>There is no way back. The guide keeps seven days at least</td>
+</tr>
+</tbody>
+</table>
+<p>In a project that you have just built, it will probably say that it is not needed yet. Come back when it has been loading for some weeks.</p>
+<p><strong>To have it run by itself,</strong> tell Claude what, how often and at what time. It can schedule the pipeline, the live data and this care. Before you say yes, keep three things in mind:</p>
+<ol>
+<li>It runs with your sign-in. If you leave, or change your password, it can stop working.</li>
+<li>It has an end date: one year, if you do not say another.</li>
+<li>If it fails, nobody is told until you write an email address in Fabric. Claude gives you the link and tells you where.</li>
+</ol>
+<p><strong>If something has failed,</strong> ask what happened. It tells you which piece is failing now, which one failed and works again, and the reason that Fabric gives.</p>
+<p><strong>What to check:</strong> the rows before and after are the same, and there are fewer files, or the same.</p></div></div></section><section id="step-12" class="band"><div class="row"><h2><b>12</b><span>Change it, or delete it</span></h2><div class="text"><p>Your project is a folder with <code>plan.json</code>, which is what you agreed, and <code>fabric/</code>, the files of each piece. Ask Claude for another total or another way to see it, and it builds that step again.</p>
+<p>To delete the project, ask Claude. It shows you the list first, and it only deletes what it created: never a source, and never a table that was already there.</p></div></div></section><section id="part-13" class="band"><div class="row"><h2><span>When something fails</span></h2><div class="text"><table class="stack">
 <thead>
 <tr>
 <th>You see</th>
@@ -236,12 +367,17 @@ fab auth login
 <td>Sign in again in Fabric: <strong>Manage connections and gateways</strong>, the connection, <strong>Edit credentials</strong></td>
 </tr>
 <tr>
+<td>The live data was left in the middle</td>
+<td>Nothing is lost. Ask Claude to look at how it is, and to do the same step again</td>
+</tr>
+<tr>
 <td>A query of a connection stops after a few minutes</td>
 <td>Each query has about four minutes. Choose fewer tables, or a smaller one</td>
 </tr>
 </tbody>
-</table></div></div></section><section id="part-11" class="band"><div class="row"><h2><span>What has been tested</span></h2><div class="text"><p>From beginning to end, in a real workspace: the example in a lakehouse, a warehouse and a SQL database, new and existing ones; the public source through a connection to a new warehouse; a SQL database with a Microsoft account; a CSV on the web through a connection; and a table that was already in Fabric. In each one, the totals were the same in every layer and in the model.</p>
-<p>Not tested yet: a user and a password against a real database, gateways, SharePoint, Oracle and Snowflake. If one of them fails, <a href="https://github.com/LargoLujan/fabric-starter/issues">open an issue</a>.</p>
+</table></div></div></section><section id="part-14" class="band"><div class="row"><h2><span>What has been tested</span></h2><div class="text"><p>From beginning to end, in a real workspace: the example in a lakehouse, a warehouse and a SQL database, new and existing ones; the public source through a connection to a new warehouse; a SQL database with a Microsoft account, and another one with a user and a password through a gateway; a SharePoint list; a CSV on the web through a connection; and a table that was already in Fabric. In each one, the totals were the same in every layer and in the model.</p>
+<p>Also steps 9, 10 and 11 with the example: the second day of the café, the live data in the three ways, the care of the tables and the schedules.</p>
+<p>Not tested yet: Oracle, Snowflake, an application that sends events with Kafka, and the live data when gold is in a warehouse or in a SQL database. If one of them fails, <a href="https://github.com/LargoLujan/fabric-starter/issues">open an issue</a>.</p>
 <p>It works best with Sonnet or Opus. With Haiku, start it with <code>/fabric-starter:new-project</code>.</p></div></div></section></main>
 <footer class="band"><p>Made by <a href="https://manuellujanvilchez.onrender.com/">Manuel Luján Vílchez</a>. MIT license, except the pixel art and the pixel font. Not affiliated with Microsoft or Anthropic.</p></footer>
 <script src="art/scene-data.js"></script>

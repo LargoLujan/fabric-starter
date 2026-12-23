@@ -42,7 +42,7 @@ A connection is the address of a source together with its sign-in, and Fabric ke
 
 You have no source to practise with? There is a public one, without a password, and Claude knows its address.
 
-It opens these by itself: SQL Server, Azure SQL and SQL database in Fabric, PostgreSQL, MySQL, Oracle, OData, web (CSV, Excel, JSON), SharePoint (files and lists), Azure Blob and Data Lake, lakehouse and warehouse. For the others, Claude writes the query and shows it to you. What I have tried from beginning to end is SQL database with my own account, OData and web. The others use the same path, but I have not had one to try: if one fails, [open an issue](https://github.com/LargoLujan/fabric-starter/issues).
+It opens these by itself: SQL Server, Azure SQL and SQL database in Fabric, PostgreSQL, MySQL, Oracle, OData, web (CSV, Excel, JSON), SharePoint (files and lists), Azure Blob and Data Lake, lakehouse and warehouse. For the others, Claude writes the query and shows it to you. What I have tried from beginning to end is SQL database (with my own account, and with a user and a password through a gateway), OData, web and a SharePoint list. The others use the same path, but I have not had one to try: if one fails, [open an issue](https://github.com/LargoLujan/fabric-starter/issues).
 
 An API that answers JSON is read with all its pages. If the answer has the address of the next page, it follows it by itself. If not, Claude writes in the address the part that changes from page to page: `page={1+1}`, `offset={0+100}` or `cursor={next}`. All their pages are read, for example, in these public APIs: Northwind (OData), Rick and Morty, PokeAPI, JSONPlaceholder, GitLab and Bluesky. If a page comes again, or there are more than 1000, it stops and saves nothing.
 

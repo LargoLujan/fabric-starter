@@ -107,7 +107,7 @@ Cada paso te da un enlace. En el lakehouse, abre **Tables**, después el esquema
 - **Informe.** Una página con los totales arriba y un gráfico por cada cosa que elegiste. Comprueba que los números grandes son los del modelo, con dos decimales si los tienen.
 - **Pipeline.** Todos los pasos otra vez, con un botón. Comprueba que en su última ejecución todas las cajas están en verde.
 
-El pipeline no tiene horario: se ejecuta cuando tú lo lanzas. Cuando lleguen datos nuevos, pulsa **Ejecutar** y el informe enseña los números nuevos.
+El pipeline no tiene horario: se ejecuta cuando tú lo lanzas, hasta que le pones uno en el paso 11. Cuando lleguen datos nuevos, pulsa **Ejecutar** y el informe enseña los números nuevos.
 
 ## 7. Usa una conexión
 
@@ -134,7 +134,95 @@ Para practicar, pide el origen público. Es una tienda pequeña con pedidos, cli
 
 Puede ser uno nuevo o uno que ya tengas en esa área de trabajo. En uno que ya tienes, solo añade su tabla, y si ya hay una con ese nombre, se para.
 
-## 9. Cámbialo o bórralo
+## 9. Carga solo lo nuevo
+
+Hasta aquí, cada ejecución lo carga todo otra vez. Mientras tus datos son pequeños, está bien así. Cuando crecen, o te llega un fichero cada día, este comando hace que entre solo lo que cambió:
+
+```
+/fabric-starter:new-data
+```
+
+Te pregunta, tabla por tabla, qué es lo nuevo, si una fila puede cambiar y si puede borrarse. Después te enseña el plan. Hay tres maneras de escribir en una tabla, y con el ejemplo se ven bien. Al café le llega un segundo día, con seis ventas nuevas y una del día anterior corregida:
+
+| Manera | Qué hace | El total con el ejemplo |
+|---|---|---|
+| Actualizar (merge) | Añade las filas nuevas y cambia las corregidas | 19.004,1. Es el bueno |
+| Añadir (append) | Pone las filas nuevas al final | 19.067,9. La venta corregida cuenta dos veces |
+| Reescribir (overwrite) | Borra lo que había y deja solo lo que llegó | 316,0. Se pierde el primer día |
+
+Por eso cada capa usa la suya: bronze añade, y así guarda la historia de lo que llegó; silver actualiza; y gold, mientras es pequeña, se reescribe a partir de silver.
+
+**Qué comprobar:** pide la carga dos veces seguidas. La segunda no encuentra nada nuevo y no escribe nada.
+
+## 10. Datos que no paran de llegar
+
+Ventas, pedidos, sensores: hay datos que llegan a todas horas. Este comando les abre otra entrada en tu proyecto, sin cambiar la carga de siempre:
+
+```
+/fabric-starter:live-data
+```
+
+La primera pregunta lo decide casi todo: **¿cuánto puedes esperar para ver una fila nueva?**
+
+| Si te vale | Lo que encaja |
+|---|---|
+| Cada día, o cada pocas horas | La carga de siempre, o el paso 9. Es lo más sencillo y lo más barato, y Claude te lo dice |
+| Cada pocos minutos | Este paso: recoge lo que llegó desde la última vez y se apaga |
+| En segundos, mientras lo miras | Este paso, encendido un rato. Mientras está encendido gasta capacidad, aunque no llegue nada |
+
+Si sigues adelante, los eventos pueden llegar de tres maneras. Para aprender, empieza por los ficheros:
+
+![Tres caminos. Uno: ficheros en una carpeta, un cuaderno de Spark y las tablas del lakehouse. Dos: una aplicación, un Eventstream que deja los eventos en bronze y el cuaderno de Spark. Tres: una aplicación, un Eventstream y un Eventhouse, que limpia y suma él solo.](../images/live-es.svg)
+
+| | Cuándo elegirlo | Qué gasta |
+|---|---|---|
+| Ficheros | Para aprender, o si algo puede dejar un fichero en una carpeta | Nada mientras el cuaderno está apagado |
+| Eventstream | Una aplicación envía cada evento cuando pasa, y quieres las tablas en tu lakehouse | Capacidad mientras llegan eventos |
+| Eventstream y Eventhouse | Vas a hacer muchas preguntas sobre los últimos minutos, entre millones de eventos. Se pregunta en KQL | Capacidad mientras llegan eventos o alguien pregunta. Después se para solo |
+
+La manera no se puede cambiar después, así que Claude te la pregunta antes de crear nada.
+
+### El evento que llega tarde
+
+Gold suma por tramos de tiempo: de 9:00 a 9:05, de 9:05 a 9:10. Pero una venta de las 9:03 puede llegar a las 9:16, porque la caja se quedó sin red. ¿Cuánto se la espera? Eso es la **marca de agua** (watermark): la hora del evento más nuevo, menos los minutos que tú digas. Los tramos que terminaron antes de esa hora están cerrados.
+
+![Una línea de tiempo de 9:00 a 9:20. El evento más nuevo es de las 9:16. Menos diez minutos, la marca de agua está en las 9:06, y el tramo de 9:00 a 9:05 está cerrado. Llega una venta de las 9:03: se guarda en silver, y gold no la suma.](../images/window-es.svg)
+
+En el ejemplo pasa justo eso. Al final, silver tiene 76,8 y gold 61,8: la diferencia es esa venta, de 15,0. No es un error, y Claude te dice cuántas son y de qué tramo. Con un Eventhouse no hay tramos cerrados, porque gold se suma cada vez que alguien pregunta, y da 76,8.
+
+Hay otra palabra que verás mucho, **checkpoint**: la nota de hasta dónde se ha leído. Gracias a ella, apagarlo y encenderlo no pierde nada ni repite nada.
+
+**Qué comprobar:** que lo que llegó sea igual a lo que entró en silver, más lo repetido, más lo apartado. Con el ejemplo: 16 = 14 + 1 + 1.
+
+> Un Eventstream abierto sigue gastando mientras lleguen eventos. Cuando termines, pide a Claude que lo cierre. Lo que se envíe mientras está cerrado espera un día como mucho.
+
+## 11. Cuida las tablas y prográmalo
+
+Una tabla de Fabric es una carpeta de ficheros, y cada carga deja más. Nada se rompe, pero con los meses se lee más despacio y ocupa más. Este comando lo mira y, si hace falta, lo arregla:
+
+```
+/fabric-starter:table-care
+```
+
+| Palabra | Qué hace | Qué hay que saber |
+|---|---|---|
+| OPTIMIZE | Junta muchos ficheros pequeños en pocos grandes | Las filas no cambian. Gasta capacidad mientras trabaja |
+| V-Order | Escribe los ficheros en el orden que mejor lee Power BI | Va en gold, que es lo que lee el informe |
+| VACUUM | Borra los ficheros que ya no usa ninguna versión reciente | No tiene vuelta atrás. La guía guarda siete días como mínimo |
+
+En un proyecto recién montado, lo normal es que te diga que todavía no hace falta. Vuelve cuando lleve unas semanas cargando.
+
+**Para que se ejecute solo,** díselo a Claude: qué, cada cuánto y a qué hora. Puede programar el pipeline, los datos en directo y este cuidado. Antes de decir que sí, ten en cuenta tres cosas:
+
+1. Se ejecuta con tu cuenta. Si te vas o cambias la contraseña, puede dejar de funcionar.
+2. Tiene fecha de fin: un año, si no dices otra.
+3. Si falla, nadie se entera hasta que tú pones un correo en Fabric. Claude te da el enlace y te dice dónde.
+
+**Si algo ha fallado,** pregúntale qué ha pasado. Te dice qué pieza falla ahora, cuál falló y ya funciona, y el motivo que da Fabric.
+
+**Qué comprobar:** las filas de antes y de después son las mismas, y hay menos ficheros o los mismos.
+
+## 12. Cámbialo o bórralo
 
 Tu proyecto es una carpeta con `plan.json`, que es lo que acordaste, y `fabric/`, los ficheros de cada pieza. Pídele a Claude otro total u otra forma de verlo, y vuelve a montar ese paso.
 
@@ -148,12 +236,15 @@ Para borrar el proyecto, pídeselo a Claude. Antes te enseña la lista, y solo b
 | El área de trabajo no tiene capacidad | Empieza la prueba gratuita, o asigna una capacidad en la configuración del área de trabajo |
 | No hay ninguna tabla con ese nombre | Te dice dónde hay una con ese nombre, o cuáles hay |
 | Falla una conexión con inicio de sesión | Vuelve a iniciar sesión en Fabric: **Administrar conexiones y puertas de enlace**, la conexión, **Editar credenciales** |
+| Los datos en directo se han quedado a medias | No se pierde nada. Pídele a Claude que mire cómo está y repita el mismo paso |
 | Una consulta de una conexión se corta a los pocos minutos | Cada consulta tiene unos cuatro minutos. Elige menos tablas, o una más pequeña |
 
 ## Qué se ha probado
 
-De principio a fin, en un área de trabajo de verdad: el ejemplo en un lakehouse, un warehouse y una base de datos SQL, nuevos y ya existentes; el origen público por una conexión hasta un warehouse nuevo; una base de datos SQL con una cuenta de Microsoft; un CSV de una web por una conexión; y una tabla que ya estaba en Fabric. En cada uno, los totales fueron iguales en todas las capas y en el modelo.
+De principio a fin, en un área de trabajo de verdad: el ejemplo en un lakehouse, un warehouse y una base de datos SQL, nuevos y ya existentes; el origen público por una conexión hasta un warehouse nuevo; una base de datos SQL con una cuenta de Microsoft, y otra con usuario y contraseña por una puerta de enlace; una lista de SharePoint; un CSV de una web por una conexión; y una tabla que ya estaba en Fabric. En cada uno, los totales fueron iguales en todas las capas y en el modelo.
 
-Sin probar todavía: usuario y contraseña contra una base de datos de verdad, puertas de enlace, SharePoint, Oracle y Snowflake. Si alguno falla, [abre una incidencia](https://github.com/LargoLujan/fabric-starter/issues).
+También los pasos 9, 10 y 11 con el ejemplo: el segundo día del café, los datos en directo de las tres maneras, el cuidado de las tablas y las programaciones.
+
+Sin probar todavía: Oracle, Snowflake, una aplicación con Kafka que envíe eventos, y los datos en directo cuando gold está en un warehouse o en una base de datos SQL. Si alguno falla, [abre una incidencia](https://github.com/LargoLujan/fabric-starter/issues).
 
 Funciona mejor con Sonnet u Opus. Con Haiku, arráncala con `/fabric-starter:new-project`.

@@ -24,6 +24,12 @@ TEXT = {
                  ("3", "Create it", ["No password: Claude.", "With one: you, in Fabric."]),
                  ("4", "Choose", ["It shows the tables", "behind it"])],
         "never": "Passwords never go in the chat",
+        "live_label": "Three ways. One: files in a folder, a Spark notebook and the tables of the lakehouse. Two: an application, an Eventstream that leaves the events in bronze, and the Spark notebook. Three: an application, an Eventstream and an Eventhouse, which cleans and adds up by itself.",
+        "live": [[("Files", ["in a folder"]), ("Notebook", ["Spark: takes what", "is new, and goes off"]), ("Lakehouse", ["bronze, silver, gold"])],
+                 [("Application", ["sends each event"]), ("Eventstream", ["leaves it in bronze,", "without code"]), ("Notebook", ["Spark: cleans it", "and adds it up"]), ("Lakehouse", ["silver, gold"])],
+                 [("Application", ["sends each event"]), ("Eventstream", ["leaves it in", "the database"]), ("Eventhouse", ["KQL: cleans it and", "adds it up by itself"])]],
+        "window_label": "A line of time from 9:00 to 9:20. The newest event is of 9:16. Minus ten minutes, the watermark is at 9:06, and the window from 9:00 to 9:05 is closed. A sale of 9:03 arrives: it is saved in silver, and gold does not add it up.",
+        "window": {"closed": "closed", "open": "open", "late": "A sale of 9:03 arrives now", "mark": "watermark 9:06", "newest": "newest event 9:16", "wait": "10 minutes of waiting", "end": ["silver keeps it", "gold does not add it up"]},
         "cover": ("STEP BY STEP", "YOUR FIRST PROJECT", "IN MICROSOFT FABRIC", "From a source to a Power BI report", "> With Claude Code, for people starting with Fabric", ["Bronze", "Silver", "Gold", "Model", "Report", "Pipeline"]),
         "chat_label": "A conversation: Claude asks where the data is, shows the plan with every name, builds bronze, shows that 371 rows came in and 371 arrived, and waits for a yes before silver.",
         "chat": [("claude", ["Where is the data?"]),
@@ -48,6 +54,12 @@ TEXT = {
                  ("3", "Crearla", ["Sin contraseña: Claude.", "Con ella: tú, en Fabric."]),
                  ("4", "Elegir", ["Enseña las tablas", "que hay detrás"])],
         "never": "Las contraseñas nunca van al chat",
+        "live_label": "Tres caminos. Uno: ficheros en una carpeta, un cuaderno de Spark y las tablas del lakehouse. Dos: una aplicación, un Eventstream que deja los eventos en bronze y el cuaderno de Spark. Tres: una aplicación, un Eventstream y un Eventhouse, que limpia y suma él solo.",
+        "live": [[("Ficheros", ["en una carpeta"]), ("Cuaderno", ["Spark: recoge lo", "nuevo y se apaga"]), ("Lakehouse", ["bronze, silver, gold"])],
+                 [("Aplicación", ["envía cada evento"]), ("Eventstream", ["lo deja en bronze,", "sin código"]), ("Cuaderno", ["Spark: lo limpia", "y lo suma"]), ("Lakehouse", ["silver, gold"])],
+                 [("Aplicación", ["envía cada evento"]), ("Eventstream", ["lo deja en", "la base de datos"]), ("Eventhouse", ["KQL: lo limpia y", "lo suma él solo"])]],
+        "window_label": "Una línea de tiempo de 9:00 a 9:20. El evento más nuevo es de las 9:16. Menos diez minutos, la marca de agua está en las 9:06, y el tramo de 9:00 a 9:05 está cerrado. Llega una venta de las 9:03: se guarda en silver, y gold no la suma.",
+        "window": {"closed": "cerrado", "open": "abierto", "late": "Llega ahora una venta de las 9:03", "mark": "marca de agua 9:06", "newest": "evento más nuevo 9:16", "wait": "10 minutos de espera", "end": ["silver la guarda", "gold no la suma"]},
         "cover": ("PASO A PASO", "TU PRIMER PROYECTO", "EN MICROSOFT FABRIC", "De un origen a un informe de Power BI", "> Con Claude Code, para quien empieza con Fabric", ["Bronze", "Silver", "Gold", "Modelo", "Informe", "Pipeline"]),
         "chat_label": "Una conversación: Claude pregunta dónde están los datos, enseña el plan con cada nombre, monta bronze, enseña que entraron 371 filas y llegaron 371, y espera un sí antes de silver.",
         "chat": [("claude", ["¿Dónde están los datos?"]),
@@ -150,6 +162,40 @@ def connection(t):
     return svg(1100, 270, t["conn_label"], "".join(parts))
 
 
+def live(t):
+    """The three ways in of the live data, one in each row."""
+    parts, w, h = [], 226, 118
+    for row, boxes in enumerate(t["live"]):
+        y = 24 + row * (h + 24)
+        parts += [f'<rect x="24" y="{y + 42}" width="34" height="34" fill="{GREEN}"/>', text(41, y + 67, str(row + 1), "big dark").replace("<text", '<text text-anchor="middle"')]
+        for n, (title, lines) in enumerate(boxes):
+            x = 80 + n * (w + 40)
+            parts += [frame(x, y, w, h, BLUE if n == len(boxes) - 1 else LINE), text(x + 18, y + 38, title, "big")]
+            parts += [text(x + 18, y + 68 + 25 * k, line) for k, line in enumerate(lines)]
+            if n < len(boxes) - 1:
+                parts.append(arrow_right(x + w + 4, y + h / 2, 18))
+    return svg(1128, 24 + 3 * (h + 24), t["live_label"], "".join(parts))
+
+
+def window(t):
+    """The windows of the example, from 9:00 to 9:20, and the sale that comes when its window is closed."""
+    words, start, minute, top = t["window"], 60, 48, 150
+    at = lambda minutes: start + minutes * minute
+    parts = []
+    for n in range(4):
+        closed = n == 0
+        parts += [frame(at(5 * n) + 3, top, 5 * minute - 6, 84, LINE if closed else GREEN, NIGHT if closed else PANEL),
+                  text(at(5 * n) + 5 * minute / 2, top + (66 if closed else 50), words["closed" if closed else "open"], "small" if closed else "").replace("<text", '<text text-anchor="middle"')]
+    parts += [text(at(5 * n), top + 112, f"9:{5 * n:02}", "small").replace("<text", '<text text-anchor="middle"') for n in range(5)]
+    parts += [f'<rect x="{at(3) - 7}" y="{top + 18}" width="14" height="14" fill="{YELLOW}"/>', arrow_down(at(3), 62, 74, YELLOW), text(start, 48, words["late"])]
+    parts += [f'<rect x="{at(6) - 2}" y="{top - 22}" width="4" height="150" fill="{BLUE}"/>', f'<rect x="{at(16) - 2}" y="{top - 22}" width="4" height="150" fill="{BLUE}"/>',
+              text(at(6), top - 34, words["mark"]).replace("<text", '<text text-anchor="middle"'), text(at(16), top - 34, words["newest"]).replace("<text", '<text text-anchor="middle"'),
+              f'<rect x="{at(6)}" y="{top + 126}" width="{10 * minute}" height="4" fill="{BLUE}"/>', text(at(11), top + 154, words["wait"], "small").replace("<text", '<text text-anchor="middle"')]
+    keeps, not_added = words["end"]
+    parts += [tick(start, top + 172), text(start + 38, top + 188, keeps), f'<rect x="{start + 4}" y="{top + 214}" width="20" height="4" fill="{YELLOW}"/>', text(start + 38, top + 222, not_added)]
+    return svg(1080, top + 248, t["window_label"], "".join(parts))
+
+
 def conversation(t):
     parts, y = [], 24
     for who, lines in t["chat"]:
@@ -196,6 +242,6 @@ def cover(t):
 
 if __name__ == "__main__":
     for lang, words in TEXT.items():
-        for name, draw in (("flow", flow), ("connection", connection), ("conversation", conversation), ("cover", cover)):
+        for name, draw in (("flow", flow), ("connection", connection), ("live", live), ("window", window), ("conversation", conversation), ("cover", cover)):
             (HERE / f"{name}-{lang}.svg").write_text(draw(words), encoding="utf-8", newline="\n")
     print("done:", ", ".join(sorted(path.name for path in HERE.glob("*.svg"))))
