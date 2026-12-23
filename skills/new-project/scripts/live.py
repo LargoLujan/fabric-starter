@@ -576,6 +576,7 @@ def status(folder):
     print_plan({**project.plan, "live": project.state["live"]}, done=True)
     if project.plan.get("live") != project.state["live"]:
         print("WARNING: plan.json has changed since apply. Run plan, and apply again to use it.")
+    build.print_later(project)
     if project.state.get("live_before"):
         print("\nWARNING: the last change of the plan was cut before it ended. Nothing is lost. Run apply again: it ends it, and opens the Eventstream if this guide had closed it.")
     if door.used(project.state["live"]):

@@ -651,12 +651,14 @@ def status(folder):
     project = project_of(folder)
     plan, state = project.plan, project.state
     if "incremental" not in state:
-        return print("This project rewrites everything in each load. To load only what is new: look, draft, plan, apply.")
+        print("This project rewrites everything in each load. To load only what is new: look, draft, plan, apply.")
+        return build.print_later(project)
     print_plan({**plan, "incremental": state["incremental"]})
     for name, batches in state.get("batches", {}).items():
         print(f"{name}: " + ", ".join(f"{batch['file']}{'' if batch.get('loaded') else ' (waiting)'}" for batch in batches))
     if plan.get("incremental") != state["incremental"]:
         print("WARNING: plan.json has changed since apply. Run plan, and apply again to use it.")
+    build.print_later(project)
 
 
 def main():

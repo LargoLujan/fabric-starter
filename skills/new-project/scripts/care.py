@@ -386,7 +386,9 @@ def schedule(folder, args):
     if others := [one for one in there if one["id"] != mine]:
         stop(f"{project.name(kind)} already has a schedule that this guide did not make: {'; '.join(map(said, others))}. Two would run it twice. Change it in Fabric, or delete it there first: {project.link(kind)}")
     start = now
-    if args.every in ("hours", "minutes"):  # a start in the past runs it at once: the first one, at the next --at
+    if args.every == "minutes":
+        start = now + datetime.timedelta(minutes=args.minutes)
+    if args.every == "hours":  # a start in the past runs it at once: the first one, at the next --at
         start = now.replace(hour=int(args.at[:2]), minute=int(args.at[3:]), second=0)
         start += datetime.timedelta(days=start <= now)
     config = {"startDateTime": start.isoformat(), "endDateTime": until.isoformat(), "localTimeZoneId": zone}
@@ -400,6 +402,7 @@ def schedule(folder, args):
     show(scheduled=f"{project.name(kind)}, {said(made)}", first_time=start.strftime("%Y-%m-%d %H:%M") if args.every in ("hours", "minutes") else "the next time that hour comes")
     print("It runs with the sign-in of the person who made it. If it fails, nobody is told until they set it up in Fabric: "
           f"open {project.link(kind)}, Schedule, and write who gets the email in its part of failure notifications. ASK if they want to do it now")
+    build.print_later(project)
 
 
 def unschedule(folder, what):
@@ -464,7 +467,7 @@ def main():
         commands.choices[name].add_argument("--what", choices=list(WHAT), default="care")
     commands.choices["schedule"].add_argument("--every", choices=["day", "week", "hours", "minutes"], required=True)
     commands.choices["schedule"].add_argument("--minutes", type=int, default=15)
-    commands.choices["schedule"].add_argument("--at", required=True)
+    commands.choices["schedule"].add_argument("--at", default="03:30")
     commands.choices["schedule"].add_argument("--on", default="Sunday")
     commands.choices["schedule"].add_argument("--hours", type=int, default=1)
     commands.choices["schedule"].add_argument("--until")

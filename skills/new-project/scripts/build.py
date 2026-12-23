@@ -396,6 +396,7 @@ def validate(plan):
     need(plan["load"] in LOADS, f"load has to be one of: {', '.join(LOADS)}.")
     need(plan["language"] in definitions.TEXTS, "language has to be en or es.")
     need(plan["load"] == "notebook" or plan["source"] != "web", "From a web address, load has to be notebook.")
+    need(plan["load"] != "copyjob" or needs_in(plan)["change"] == "all", "They want to load only what is new, and with a Copy job this guide cannot do it. Tell them, and ask: load = notebook (or copy, or dataflow, which read the whole table each time and still keep the good rows), or needs.change = all, and the Copy job as it is.")
     if need(plan["load"] not in SECOND or plan["source"] == "connection", "In this guide, a Copy job and a Dataflow Gen2 are for tables behind a connection. For files and for tables in Fabric, load has to be notebook or copy."):
         need(plan["load"] != "dataflow" or plan.get("second_connection"), "A Dataflow Gen2 needs a connection of type Lakehouse to write in the lakehouse: it says with whose permission. See if they have one with: connections --search Lakehouse. "
              "To create it: connect \"<project folder>\" --name \"<name>\" --type Lakehouse --sign-in OAuth2. Then: plan \"<project folder>\" --second \"<name>\".")

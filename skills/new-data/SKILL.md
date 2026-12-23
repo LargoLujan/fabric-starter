@@ -90,9 +90,7 @@ With the example, offer the demo after apply:
 
 ## When it is finished
 
-`python "${CLAUDE_SKILL_DIR}/../new-project/scripts/build.py" status "<project folder>"` says if something that they asked for at the beginning is left, such as a schedule. Offer it, with the skill that it names.
-
-`status "<project folder>"` says what each table does and the files that arrived. The other steps of the new-project guide still work: `model`, `report`, and `gold` after a change in the totals. Its `bronze` and `silver` are this guide now.
+`status "<project folder>"` says what each table does, the files that arrived, and what they asked for at the beginning. If something is not done yet, such as a schedule, say what it is for and, with their yes, go on with the skill that it names, in this same conversation. The other steps of the new-project guide still work: `model`, `report`, and `gold` after a change in the totals. Its `bronze` and `silver` are this guide now.
 
 **Delete.** The same as always: `python "${CLAUDE_SKILL_DIR}/../new-project/scripts/remove.py" "<project folder>"` shows the list, and `--yes` only after they agree to it. Claude Code asks for permission here, on purpose.
 

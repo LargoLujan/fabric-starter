@@ -141,7 +141,7 @@ This guide turns it on for one hour at most, on purpose. To have it always on, M
 
 ## When it is finished
 
-`status "<project folder>"` says whether it is on, whether the Eventstream is open, and the numbers of the last time. With an Eventhouse, `run` gives the numbers of now. The live tables are in the same lakehouse, or in the KQL database, to look at them or to use them in a report. The report of the project stays as it was.
+`status "<project folder>"` says whether it is on, whether the Eventstream is open, the numbers of the last time, and what they asked for at the beginning. If something is not done yet, such as a schedule, say what it is for and, with their yes, go on with the skill that it names, in this same conversation. With an Eventhouse, `run` gives the numbers of now. The live tables are in the same lakehouse, or in the KQL database, to look at them or to use them in a report. The report of the project stays as it was.
 
 **Delete.** The same as always: `python "${CLAUDE_SKILL_DIR}/../new-project/scripts/remove.py" "<project folder>"` shows the list, and `--yes` only after they agree to it. If it is on, it turns it off first. It deletes the whole project. Claude Code asks for permission here, on purpose.
 

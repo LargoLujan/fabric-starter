@@ -60,13 +60,13 @@ With their yes, `apply "<project folder>"`. It prints each table as it is now, a
 ## 4. That Fabric runs it by itself
 
 ```
-table_care.py schedule "<project folder>" --what care|load|live --every day|week|hours|minutes --at HH:MM [--on Sunday] [--hours N] [--minutes N] [--until YYYY-MM-DD] [--zone NAME]
+table_care.py schedule "<project folder>" --what care|load|live --every day|week|hours|minutes [--at HH:MM] [--on Sunday] [--hours N] [--minutes N] [--until YYYY-MM-DD] [--zone NAME]
 table_care.py unschedule "<project folder>" --what care|load|live
 ```
 
 - **care**: this notebook. One day a week, at night, is enough for most.
 - **load**: the pipeline of the project. As often as the source changes, and not more: each run uses capacity.
-- **live**: the notebook of the live data. Each run catches up and goes off. `--every minutes` is only for this one, from 10 minutes. Leave more time between runs than one takes: two at once would break its checkpoints. `runs` says how long one takes.
+- **live**: the notebook of the live data. Each run catches up and goes off. `--every minutes` is only for this one, from 10 minutes. Leave more time between runs than one takes: two at once would break its checkpoints. `runs` says how long one takes. The first run is that many minutes from now: `--at` is not needed.
 
 Ask what, how often and at what time, one question at a time, with a proposal. Say the three things that nobody expects, before running it:
 

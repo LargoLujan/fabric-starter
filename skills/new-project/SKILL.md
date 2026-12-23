@@ -53,7 +53,7 @@ If the command came with words such as `fresh=day change=fix who=report code=yes
 
 ### How to bring it
 
-Offer only the ways that fit their source: for a connection, `look` says them after each table ("Ways to bring it"). Put first, as recommended, the one that fits what they told you, with its reason in a few words. If they want to see the code, it is the notebook: do not ask. The four leave the same rows in bronze, and the person chooses.
+Offer only the ways that fit their source: for a connection, `look` says them after each table ("Ways to bring it"). Put first, as recommended, the one that fits what they told you, with its reason in a few words. If they want to see the code, it is the notebook: do not ask. The four leave the same rows in bronze, and the person chooses. If they said that they want only what is new (any answer but the first one about their data), do not offer the Copy job: the piece that comes later cannot work with it.
 
 | | Notebook | Copy job | Copy in a pipeline | Dataflow Gen2 |
 |---|---|---|---|---|
