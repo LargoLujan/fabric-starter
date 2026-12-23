@@ -66,6 +66,9 @@ def main():
     if "creating" in project.state:
         project.recover()
     items, made = project.state["items"], project.folder / "connection.json"
+    held = project.state.get("deleted_by_hand")
+    if held and "pipeline" not in items and project.exists("pipeline") and fab("get", project.path("pipeline"), "-q", "id") == held:
+        items["pipeline"] = held  # the person restored it from the recycle bin: it is ours again
     connection = json.loads(made.read_text(encoding="utf-8")) if made.exists() else None
     borrowed = project.state.get("tables") if project.state.get("goes_to", {}).get("existing") else None
     if not items and not borrowed and not connection:
@@ -83,14 +86,17 @@ def main():
         project.state["tables"] = []
         project.save()
     for kind in [kind for kind in ORDER if kind in items]:
-        target = project.path(kind)
-        if project.ours(kind):
+        target, known = project.path(kind), items[kind]
+        if not project.ours(kind):
+            if kind == "pipeline":
+                project.state["deleted_by_hand"] = known
+        else:
             if kind == "pipeline" and "dataflow" in items:
                 let_go(project, target)
             code, text = run("rm", target, "-f")
             if code and "ItemHasAssociations" in text:
                 stop(f"Fabric does not delete {target}: something else uses it, or used it and is still in the recycle bin of the workspace. "
-                     "If it is a pipeline of this project that was deleted by hand, restore it there and run this again. Nothing else was deleted.")
+                     "If you deleted the pipeline of this project by hand, restore it from there and run this again: it goes on from here.")
             if code:
                 stop(f"{target} was not deleted.\n{text[-600:]}")
             print("Deleted:", target)

@@ -548,3 +548,38 @@ def test_ask_again_only_what_changes_nothing(monkeypatch):
     monkeypatch.setattr(fabric, "run_now", lambda *args: asked.append(args) or (1, "[AuthenticationFailed] Failed to get access token"))
     asked.clear()
     assert fabric.run("import", "x")[0] == 1 and len(asked) == 3  # without the sign-in nothing was sent
+
+
+def test_delete_after_a_pipeline_deleted_by_hand(tmp_path, monkeypatch, capsys):
+    """Its pipeline, in the recycle bin, holds the dataflow: restored from there, the project goes on deleting."""
+    import remove
+    there, calls = {"dataflow": "D"}, []
+
+    class Fake:
+        folder, state = tmp_path, {"items": {"pipeline": "P", "dataflow": "D"}, "names": {"pipeline": "p"}}
+
+        def __init__(self, folder): pass
+        def path(self, kind): return kind
+        def exists(self, kind): return kind in there
+        def ours(self, kind): return kind in there or bool(self.state["items"].pop(kind, None)) and False
+        def save(self): pass
+
+    def run(*args):
+        calls.append(args)
+        if args[1] == "dataflow" and "pipeline" not in [name for _, name in emptied]:
+            return 1, "[ItemHasAssociations] The item can't be deleted"
+        there.pop(args[1])
+        return 0, ""
+
+    emptied = []
+    monkeypatch.setattr(remove, "Project", Fake)
+    monkeypatch.setattr(remove, "run", run)
+    monkeypatch.setattr(remove, "fab", lambda *args: "P")
+    monkeypatch.setattr(remove, "let_go", lambda project, target: emptied.append(("empty", target)))
+    monkeypatch.setattr(sys, "argv", ["remove.py", str(tmp_path), "--yes"])
+    with pytest.raises(SystemExit, match="restore it from there"):
+        remove.main()
+    assert Fake.state["items"] == {"dataflow": "D"} and not emptied
+    there["pipeline"] = "P"  # the person restores it
+    remove.main()
+    assert emptied == [("empty", "pipeline")] and not there and [args[1] for args in calls] == ["dataflow", "pipeline", "dataflow"]
