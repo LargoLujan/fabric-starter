@@ -281,8 +281,8 @@ def draft(args):
     if (folder / "state.json").exists():
         stop(f"{folder} already has a project. Use another folder, or see it with status.")
     needs = needs_of(args.needs)
-    if needs["code"] == "no" and not args.load and not any(kind_of(origin) == "web" for origin in args.origin if origin != "example"):
-        stop("they said without code, so say the way with --load: copy, copyjob or dataflow. 'How to bring it' says which ones fit the source.")
+    if needs["code"] == "no" and args.load in (None, "notebook") and not any(kind_of(origin) == "web" for origin in args.origin if origin != "example"):
+        stop("they said without code, and a notebook is code. Say the way with --load: copy (from files and tables in Fabric), copyjob or dataflow. 'How to bring it' says which ones fit the source. Only if they have changed their mind, after you told them why, write code=yes.")
     args.to, args.load = args.to or route.DESTINATION[needs["who"]], args.load or "notebook"
     example = EXAMPLES[args.lang] if args.origin == ["example"] else None
     origins = [str(EXAMPLE / args.lang / file) for file in example["files"]] if example else args.origin
@@ -791,6 +791,11 @@ def check(workspace):
         problems.append("You are not signed in to Fabric. Run in a terminal: fab auth login")
     else:
         print("Fabric CLI: installed and signed in")
+        try:
+            workspace = workspace_name(workspace)  # also from its id, or from the address of a page in it
+        except SystemExit as error:
+            problems.append(str(error).removeprefix("STOPPED: "))
+            workspace = None
         if workspace:
             code, text = run("get", f"{workspace}.Workspace", "-q", ".")
             if code:
@@ -1134,6 +1139,9 @@ def main():
     new.add_argument("--by", nargs="+")
     new.add_argument("--time", choices=["day", "month"])
     new.add_argument("--lang", choices=list(definitions.TEXTS), default=system_language() if system_language() in definitions.TEXTS else "en")
+    begun = commands.add_parser("start")
+    begun.add_argument("words", nargs="*")
+    begun.set_defaults(lang=system_language() if system_language() in definitions.TEXTS else "en")
     chosen = commands.add_parser("route")
     chosen.add_argument("--needs", nargs="*")
     chosen.add_argument("--lang", choices=list(definitions.TEXTS), default=system_language() if system_language() in definitions.TEXTS else "en")
@@ -1146,7 +1154,11 @@ def main():
     if args.command == "look":
         args.origin += args.chosen
     try:
-        if getattr(args, "workspace", None):  # its name, also when they give its id or the address of a page in it
+        if args.command == "start":
+            answers, strange = route.heard(args.words)
+            check(answers.get("workspace"))
+            return route.print_start(answers, strange, answers.get("lang", args.lang))
+        if getattr(args, "workspace", None) and args.command != "check":  # its name, also when they give its id or the address of a page in it
             args.workspace = workspace_name(args.workspace)
         if args.command == "check":
             sys.exit(not check(args.workspace))

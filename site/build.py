@@ -25,15 +25,65 @@ YOUTUBE = {"en": "https://youtu.be/ljSnYqM11Oo", "es": "https://youtu.be/d8v23h_
 # Only its own files: no inline scripts or styles, no other servers
 POLICY = "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; media-src 'self'; base-uri 'none'; form-action 'none'"
 TEXT = {
-    "en": dict(start="Start with step 1", code="See the code", copy="Copy", copied="Copied", nav="Steps", author="Website of Manuel Luján Vílchez", language="Language",
+    "en": dict(start="Start: see what you have", code="See the code", copy="Copy", copied="Copied", nav="Steps", author="Website of Manuel Luján Vílchez", language="Language",
                video="Watch it first", length="Three minutes: what it does, how to install it and how a project goes, step by step. The voice is mine, generated with AI.", youtube="Watch it on YouTube",
                alt="A conversation: Claude asks where the data is, shows the plan with every name, builds bronze, shows that 371 rows came in and 371 arrived, and waits for a yes before silver.",
-               map="Your map", still="Without JavaScript this map does not change: it shows the simplest project. The guide shows yours before it creates anything.", above="The four questions, on your map", choose="Say what you need, and see your project", lead="Four questions, and you do not need to know about technology. Change an answer and look at the map: open each piece to see why it is there, how it works and what it leaves you.", paste="With the guide <a href=\"#step-2\">installed</a>, paste this in Claude Code and it starts with your answers:", foot="Made by", rights="MIT license, except the pixel art and the pixel font. Not affiliated with Microsoft or Anthropic."),
-    "es": dict(start="Empezar por el paso 1", code="Ver el código", copy="Copiar", copied="Copiado", nav="Pasos", author="Web de Manuel Luján Vílchez", language="Idioma",
+               foot="Made by", rights="MIT license, except the pixel art and the pixel font. Not affiliated with Microsoft or Anthropic.",
+               more="To look things up", still="Without JavaScript this page does not change with your answers: it shows everything to install, and the simplest project.",
+               step="Step {} of 5", back="Back", next="Next",
+               short=("What you have", "Install", "Your project", "What you need", "Open it"),
+               titles=("See what you have", "Install what is missing", "Say which project it is", "Say what you need", "Open your project"),
+               account="In your account", computer="On your computer, with Windows",
+               have=dict(fabric=("A Fabric workspace with capacity", "It is where everything is built. The free trial works."), claude_plan=("A paid Claude plan, or a Claude Console account", "The free plan does not include Claude Code."),
+                         python=("Python", "It runs the script of the guide. 3.10 or newer."), claude=("Claude Code", "It talks with you and runs each step."), fab=("Fabric CLI", "It creates the pieces in your workspace."), guide=("This guide", "Only if you have used it before.")),
+               mark="Tick what you already have. What you do not tick, you will install in the next step.",
+               line="Open PowerShell (Start, and write <b>PowerShell</b>) and paste this line. It tells you which programs you have, and you tick them below:",
+               missing="You are missing", nothing="You have everything. In the next step you only sign in.",
+               only="Here is only what you did not tick. Paste each block in PowerShell and wait until it finishes. If it asks something, answer there.",
+               trial='<b>The workspace.</b> Start the <a href="https://learn.microsoft.com/fabric/fundamentals/fabric-trial">free trial of Fabric</a>, and create a workspace at <a href="https://app.fabric.microsoft.com">app.fabric.microsoft.com</a>.',
+               pay='<b>The Claude plan.</b> Choose one that includes Claude Code at <a href="https://claude.com/pricing">claude.com/pricing</a>.',
+               programs="The programs", again="When it finishes, close the window and open a new one: until then, it does not find what you have just installed.",
+               rest="The guide, and your sign-in to Fabric", signin="At the end it asks how to sign in. Choose <b>Interactive with a web browser</b>, and use the account of your company or of your trial.",
+               tenant="Does your account work in the Fabric of more than one company?", tenant_how="If so, paste here the tenant URL of the one you want: in Fabric, the <b>?</b> at the top, <b>About</b>. If not, leave it empty.",
+               lead="If you do not know something yet, leave it empty: Claude asks you. What you write here does not leave your browser.",
+               project="What is it called?", project_how="Each piece takes its name from it.", project_like="Coffee sales", workspace="In which workspace does it go?", workspace_how="Its name, or the address of its page.", workspace_like="Tests",
+               needs="Four questions, and none is about technology: that comes from your answers. If you are going to use the example, you can leave them as they are.",
+               map="This is your project. Open a piece to see why it is there, how it works and what it leaves you. If something is not right, go back and change your answer.",
+               one="Open Claude Code in a folder for your projects. In PowerShell:", folder="fabric-projects", two="Paste your command. The first time, before that, Claude Code asks you to sign in and to trust the folder:",
+               then="From there, Claude goes on with you. It looks at whether something is missing, and asks only this:", yes="Then it shows you the plan, with every name. Nothing is created until you say yes."),
+    "es": dict(start="Empezar: mira qué tienes", code="Ver el código", copy="Copiar", copied="Copiado", nav="Pasos", author="Web de Manuel Luján Vílchez", language="Idioma",
                video="Míralo en vídeo", length="Tres minutos: qué hace, cómo se instala y cómo va un proyecto, paso a paso. La voz es la mía, generada con IA.", youtube="Verlo en YouTube",
                alt="Una conversación: Claude pregunta dónde están los datos, enseña el plan con cada nombre, monta bronze, enseña que entraron 371 filas y llegaron 371, y espera un sí antes de silver.",
-               map="Tu mapa", still="Sin JavaScript este mapa no cambia: enseña el proyecto más sencillo. La guía te enseña el tuyo antes de crear nada.", above="Las cuatro preguntas, en tu mapa", choose="Di qué necesitas y mira tu proyecto", lead="Cuatro preguntas, y no hace falta saber de tecnología. Cambia una respuesta y mira el mapa: abre cada pieza para ver por qué está, cómo funciona y qué te deja.", paste="Con la guía ya <a href=\"#step-2\">instalada</a>, pega esto en Claude Code y empieza con tus respuestas:", foot="Hecho por", rights="Licencia MIT, salvo el pixel art y la letra pixel. Sin relación con Microsoft ni Anthropic."),
+               foot="Hecho por", rights="Licencia MIT, salvo el pixel art y la letra pixel. Sin relación con Microsoft ni Anthropic.",
+               more="Para consultar", still="Sin JavaScript esta página no cambia con tus respuestas: enseña todo lo que hay que instalar y el proyecto más sencillo.",
+               step="Paso {} de 5", back="Atrás", next="Siguiente",
+               short=("Qué tienes", "Instala", "Tu proyecto", "Qué necesitas", "Ábrelo"),
+               titles=("Mira qué tienes", "Instala lo que te falta", "Di cuál es tu proyecto", "Di qué necesitas", "Abre tu proyecto"),
+               account="En tu cuenta", computer="En tu ordenador, con Windows",
+               have=dict(fabric=("Un área de trabajo de Fabric con capacidad", "Es donde se monta todo. Vale la prueba gratuita."), claude_plan=("Un plan de pago de Claude, o una cuenta de Claude Console", "El plan gratuito no incluye Claude Code."),
+                         python=("Python", "Ejecuta el programa de la guía. 3.10 o más nuevo."), claude=("Claude Code", "Habla contigo y ejecuta cada paso."), fab=("CLI de Fabric", "Crea las piezas en tu área de trabajo."), guide=("Esta guía", "Solo si ya la has usado antes.")),
+               mark="Marca lo que ya tienes. Lo que no marques lo instalas en el paso siguiente.",
+               line="Abre PowerShell (Inicio, y escribe <b>PowerShell</b>) y pega esta línea. Te dice qué programas tienes, y los marcas abajo:",
+               missing="Te falta", nothing="Lo tienes todo. En el paso siguiente solo inicias sesión.",
+               only="Aquí está solo lo que no has marcado. Pega cada bloque en PowerShell y espera a que termine. Si te pregunta algo, contesta ahí.",
+               trial='<b>El área de trabajo.</b> Empieza la <a href="https://learn.microsoft.com/es-es/fabric/fundamentals/fabric-trial">prueba gratuita de Fabric</a> y crea un área de trabajo en <a href="https://app.fabric.microsoft.com">app.fabric.microsoft.com</a>.',
+               pay='<b>El plan de Claude.</b> Elige uno que incluya Claude Code en <a href="https://claude.com/pricing">claude.com/pricing</a>.',
+               programs="Los programas", again="Cuando termine, cierra la ventana y abre otra: hasta entonces no encuentra lo que acabas de instalar.",
+               rest="La guía y tu inicio de sesión en Fabric", signin="Al final pregunta cómo entrar. Elige <b>Interactive with a web browser</b> y usa la cuenta de tu empresa o la de tu prueba.",
+               tenant="¿Tu cuenta entra en el Fabric de más de una empresa?", tenant_how="Si es así, pega aquí la dirección URL de inquilino (tenant) de la que quieres: en Fabric, el <b>?</b> de arriba, <b>Acerca de</b>. Si no, déjalo vacío.",
+               lead="Si algo no lo sabes todavía, déjalo vacío: te lo pregunta Claude. Lo que escribes aquí no sale de tu navegador.",
+               project="¿Cómo se llama?", project_how="Cada pieza toma su nombre de él.", project_like="Ventas café", workspace="¿En qué área de trabajo va?", workspace_how="Su nombre, o la dirección de su página.", workspace_like="Pruebas",
+               needs="Cuatro preguntas, y ninguna es de tecnología: esa sale de tus respuestas. Si vas a usar el ejemplo, puedes dejarlas como están.",
+               map="Este es tu proyecto. Abre una pieza para ver por qué está, cómo funciona y qué te deja. Si algo no te cuadra, vuelve atrás y cambia la respuesta.",
+               one="Abre Claude Code en una carpeta para tus proyectos. En PowerShell:", folder="proyectos-fabric", two="Pega tu comando. La primera vez, antes, Claude Code te pide iniciar sesión y confiar en la carpeta:",
+               then="A partir de ahí, Claude sigue contigo. Mira si falta algo y te pregunta solo esto:", yes="Después te enseña el plan, con cada nombre. No se crea nada hasta que dices que sí."),
 }
+FIRST = {**route.DEFAULT, "from": route.ORIGIN["default"], "project": "no", "workspace": "no"}  # before they answer anything
+COMMANDS = {  # what installs each thing: the ones of the guide. What can ask something goes last in its block, so that it does not take the next line as the answer
+    "programs": [("claude", "irm https://claude.ai/install.ps1 | iex"), ("python", "winget install Python.Python.3.12")],
+    "rest": [("fab", "pip install ms-fabric-cli"), ("guide", "claude plugin marketplace add LargoLujan/fabric-starter\nclaude plugin install fabric-starter@fabric-starter")],
+}
+UPDATE = "claude plugin marketplace update fabric-starter\nclaude plugin update fabric-starter@fabric-starter"  # for who has the guide already
 
 
 def fresh(name):
@@ -41,16 +91,29 @@ def fresh(name):
     return f"{name}?v={hashlib.sha256((OUT / name).read_bytes().replace(bytes([13]), b'')).hexdigest()[:8]}"
 
 
-def chooser(lang):
-    """The four questions and every piece that can come from them. guide.js shows the ones that fit the answers, with the rules written in data-when."""
-    t, words, say = TEXT[lang], route.ROUTE["words"][lang], html.escape
-    questions = "".join(
-        f'<fieldset><legend>{say(question[lang]["ask"])}</legend>' + "".join(
-            f'<label><input type="radio" name="{name}" value="{option["id"]}"{" checked" if option["id"] == question["default"] else ""}><span><b>{say(option[lang]["label"])}</b>{say(option[lang]["like"])}<i>{say(option[lang]["tech"])}</i></span></label>' for option in question["options"]) + "</fieldset>"
-        for name, question in route.QUESTIONS.items())
+def rule(when):
+    return f"data-when='{html.escape(json.dumps(when), quote=True)}'" + ("" if route.fits(when, FIRST) else " hidden")
 
-    def rule(when):
-        return f"data-when='{html.escape(json.dumps(when), quote=True)}'" + ("" if route.fits(when, route.DEFAULT) else " hidden")
+
+def question(name, asked, lang):
+    say = html.escape
+    return f'<fieldset><legend>{say(asked[lang]["ask"])}</legend>' + "".join(
+        f'<label class="card"><input type="radio" name="{name}" value="{option["id"]}"{" checked" if option["id"] == asked["default"] else ""}><span><b>{say(option[lang]["label"])}</b>{say(option[lang]["like"])}<i>{say(option[lang]["tech"])}</i></span></label>' for option in asked["options"]) + "</fieldset>"
+
+
+def wizard(lang, line):
+    """The five steps. guide.js shows them one by one, and in each one what fits the answers, with the rules written in data-when, data-need and data-have."""
+    t, words, say = TEXT[lang], route.ROUTE["words"][lang], html.escape
+
+    def tick(name):
+        label, how = t["have"][name]
+        return f'<label class="card tick"><input type="checkbox" name="have" value="{name}"><span><b>{label}</b>{how}</span></label>'
+
+    def lines(part):
+        return "".join(f'<span data-need="{name}">{say(command)}\n</span>' for name, command in COMMANDS[part])
+
+    def field(name):
+        return f'<label class="field"><b>{t[name]}</b><span>{t[name + "_how"]}</span><input type="text" name="{name}" autocomplete="off" spellcheck="false"' + (f' placeholder="{t[name + "_like"]}"' if name + "_like" in t else ' placeholder="https://app.fabric.microsoft.com/home?ctid=..."') + "></label>"
 
     def pieces(later):
         return "".join(
@@ -58,36 +121,63 @@ def chooser(lang):
             + "".join(f'<div><dt>{words[part]}</dt><dd>{say(piece[lang][part])}</dd></div>' for part in ("need", "why", "how", "result")) + "</dl></details></li>"
             for piece in route.ROUTE["pieces"] if ("guide" in piece) == later)
 
-    notes = "".join(f'<li {rule(note["when"])}>{say(note[lang])}</li>' for note in route.ROUTE["notes"])
-    command = "/fabric-starter:new-project " + " ".join(f"{name}={value}" for name, value in route.DEFAULT.items())
+    def rules(name):
+        return "".join(f'<li {rule(one["when"])}>{say(one[lang])}</li>' for one in route.ROUTE[name])
+
+    command = f"/fabric-starter:new-project lang={lang} from={FIRST['from']} " + " ".join(f"{name}={value}" for name, value in route.DEFAULT.items())
     none = "" if route.later(route.DEFAULT) else " hidden"
-    return f'''<section id="route" class="band"><div class="wide"><h2><span>{t["choose"]}</span></h2><p>{t["lead"]}</p>
-<noscript><p>{t["still"]}</p></noscript>
-<form class="ask">{questions}</form>
-<div class="map" aria-live="polite"><h3>{words["first"]}</h3><ol>{pieces(False)}</ol><div{none}><h3>{words["later"]}</h3><ol>{pieces(True)}</ol></div><ul class="notes">{notes}</ul></div>
-<p>{t["paste"]}</p><pre><code>{command}</code></pre></div></section>'''
+    steps = [
+        f'''<p>{t["mark"]}</p>
+<fieldset><legend>{t["account"]}</legend>{tick("fabric")}{tick("claude_plan")}</fieldset>
+<h3>{t["computer"]}</h3><p>{t["line"]}</p><pre><code>{say(line)}</code></pre>
+<fieldset class="near">{tick("python")}{tick("claude")}{tick("fab")}{tick("guide")}</fieldset>
+<p class="missing" aria-live="polite" data-missing="{t["missing"]}" data-nothing="{t["nothing"]}"></p>''',
+        f'''<p>{t["only"]}</p>
+<ul class="notes"><li data-need="fabric">{t["trial"]}</li><li data-need="claude_plan">{t["pay"]}</li></ul>
+<div data-need="python claude"><h3>{t["programs"]}</h3><pre><code>{lines("programs")}</code></pre><p>{t["again"]}</p></div>
+<h3>{t["rest"]}</h3>{field("tenant")}
+<pre><code>{lines("rest")}<span data-have="guide" hidden>{say(UPDATE)}\n</span><span id="login">fab auth login</span></code></pre><p>{t["signin"]}</p>''',
+        f'''<p>{t["lead"]}</p><div class="fields">{field("project")}{field("workspace")}</div>{question("from", route.ORIGIN, lang)}''',
+        f'''<p>{t["needs"]}</p>{"".join(question(name, asked, lang) for name, asked in route.QUESTIONS.items())}''',
+        f'''<p>{t["map"]}</p>
+<div class="map"><h3>{words["first"]}</h3><ol>{pieces(False)}</ol><div{none}><h3>{words["later"]}</h3><ol>{pieces(True)}</ol></div><ul class="notes">{rules("notes")}</ul></div>
+<ol class="open"><li><p>{t["one"]}</p><pre><code>mkdir -Force "$HOME\\{t["folder"]}"; cd "$HOME\\{t["folder"]}"\nclaude</code></pre></li>
+<li><p>{t["two"]}</p><pre class="long"><code id="command">{command}</code></pre></li>
+<li><p>{t["then"]}</p><ul class="notes">{rules("asks")}</ul><p>{t["yes"]}</p></li></ol>''',
+    ]
+    out = []
+    for number, (title, content) in enumerate(zip(t["titles"], steps), 1):
+        go = (f'<a href="#step-{number - 1}">{t["back"]}</a>' if number > 1 else "") + (f'<a class="main" href="#step-{number + 1}">{t["next"]}: {t["short"][number]}</a>' if number < 5 else "")
+        out.append(f'<section id="step-{number}" class="band step"><div class="wide"><p class="count">{t["step"].format(number)}</p><h2 tabindex="-1"><span>{title}</span></h2>{content}<p class="go">{go}</p></div></section>')
+    return f'<noscript><div class="band"><div class="wide"><p>{t["still"]}</p></div></div></noscript><form id="wizard" autocomplete="off">{"".join(out)}</form>'
+
+
+def anchor(name):
+    """The same one that GitHub gives to a heading, so that a link inside the guide works in both places."""
+    return re.sub(r"[^\w -]", "", name.lower()).replace(" ", "-")
 
 
 def page(lang):
     t = TEXT[lang]
     up = "" if lang == "en" else "../"
     source = (ROOT / f"guide/{lang}.md").read_text(encoding="utf-8")
-    source = re.sub(r"\n!\[[^\]]*\]\(\.\./images/conversation-\w+\.svg\)\n", "\n", source)  # it is already at the top of the page
-    source = re.sub(r"(\n\| \*\*.+\n\|---\|---\|\n(?:\|.+\n)+)+", f"\n[{t['above']}](#route)\n", source)  # the four questions are in the map of the page
     source = source.replace("](../images/", f"]({up}art/")
     title, rest = re.match(r"# (.+?)\n\n(.*)", source, re.S).groups()
     intro, body = rest.split("\n## ", 1)
-    nav, sections = [f'<a href="#route">{t["map"]}</a>'], [chooser(lang)]
-    for number, part in enumerate(body.split("\n## ")):
+    line = re.search(r"```powershell\n('python'.+)\n```", body)[1]
+    nav = [f'<a href="#step-{number}">{number} · {html.escape(name)}</a>' for number, name in enumerate(t["short"], 1)] + [f'<a href="#more">{t["more"]}</a>']
+    groups = []
+    for part in body.split("\n## "):  # the five steps are the wizard; the rest is to look things up, and opens with a click
         heading, text = part.split("\n", 1)
-        step = re.match(r"(\d+)\. (.+)", heading)
-        anchor = f"step-{step[1]}" if step else f"part-{number}"
-        content = markdown.markdown(text, extensions=["tables", "fenced_code", "sane_lists"])
-        content = content.replace("<table>", '<table class="stack">')
-        content = re.sub(r'<img alt="([^"]*)" src="([^"]*)" />', r'<img src="\2" alt="\1" loading="lazy">', content)
-        name = step[2] if step else heading
-        nav.append(f'<a href="#{anchor}">{step[1] + " · " if step else ""}{html.escape(name)}</a>')
-        sections.append(f'<section id="{anchor}" class="band"><div class="row"><h2>{f"<b>{step[1]}</b>" if step else ""}<span>{html.escape(name)}</span></h2><div class="text">{content}</div></div></section>')
+        if re.match(r"\d+\. ", heading):
+            continue
+        entries = []
+        for entry in text.split("\n### ")[1:]:
+            name, content = entry.split("\n", 1)
+            content = markdown.markdown(content, extensions=["tables", "fenced_code", "sane_lists"]).replace("<table>", '<table class="stack">')
+            content = re.sub(r'<img alt="([^"]*)" src="([^"]*)" />', r'<img src="\2" alt="\1" loading="lazy">', content)
+            entries.append(f'<details id="{anchor(name)}"><summary>{html.escape(name)}</summary><div class="text">{content}</div></details>')
+        groups.append(f'<div class="row"><h3>{html.escape(heading)}</h3><div>{"".join(entries)}</div></div>')
     other = f'{up}{"es/" if lang == "en" else ""}index.html'
     here = ' aria-current="true"'
     languages = "".join(f'<a lang="{code}" href="{"#top" if code == lang else other}"{here if code == lang else ""}>{code.upper()}</a>' for code in ("es", "en"))
@@ -131,7 +221,8 @@ def page(lang):
 <p class="go"><a class="main" href="#step-1">{t["start"]}</a><a href="{REPO}">{t["code"]}</a></p>
 <div class="desk" aria-hidden="true"><img src="{up}art/desk.webp" alt=""></div></div>
 <figure><img src="{up}art/conversation-{lang}.svg" alt="{html.escape(t["alt"])}" width="804" height="560"></figure></div></div>
-{video}<main>{"".join(sections)}</main>
+<main>{wizard(lang, line)}
+{video}<section id="more" class="band"><div class="row"><h2><span>{t["more"]}</span></h2></div>{"".join(groups)}</section></main>
 <footer class="band"><p>{t["foot"]} <a href="{AUTHOR}">Manuel Luján Vílchez</a>. {t["rights"]}</p></footer>
 <script src="{up}art/scene-data.js"></script>
 <script src="{up}art/scene.js"></script>

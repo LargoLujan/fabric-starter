@@ -28,7 +28,14 @@ Run it exactly like that, with that path and those quotes: no `cd` before, and n
 
 ## 1. The questions
 
-Run `check` first, without saying anything yet. Its first line is the language of their computer.
+**If the command came with words** such as `lang=es project="Ventas" workspace="Pruebas" from=file fresh=day change=fix who=report code=yes`, they come from the web page of the guide, where the person has already chosen all that. Run `start` with those words as they came, each one between double quotes (`start "lang=es" "project=Ventas" "from=file"...`), instead of `check`. It looks at the computer and the workspace, says what is already answered, and lists **only what is left to ask, in order**. Then:
+
+- If something is MISSING, that goes first: say it, with the one thing to do.
+- Say in one or two sentences what you are going to build together, in their words and never in the ones of the command, and that nothing exists yet. Then ask the first thing of the list. Do not show the map again unless they ask for it (`route --needs ...`), and do not greet them with a tour of what the guide does.
+- Go through the list, one thing at a time. How to ask each one is below, in the question with that subject. With the last one answered, go to the plan.
+- If what they show you does not go with what they chose, such as a file that says it is all the history when they said that only new rows arrive, say it and let them change it.
+
+**Without words**, run `check` first, without saying anything yet. Its first line is the language of their computer.
 
 **The first thing you ask is the language**, alone in its message and before saying anything else, also if something is missing. Put first, as recommended, the language they wrote in; if they only typed the command, the one of their computer. Then the other one of English and Spanish. Write the question in the language you propose and each option in its own language: "¿En qué idioma seguimos?" · Español · English. Skip it only if they already said which language they want.
 
@@ -37,8 +44,6 @@ From their answer on, everything is in that language: what you say, the plan (`-
 Then say what is missing, if there is something. Signing in is always theirs: never ask for a password.
 
 Then ask these, **one at a time** except where it says together, with the options as buttons if you can (AskUserQuestion). Put the recommended one first and say why in a few words. Skip what they already told you. The numbers below are for you: do not number the questions when you ask them, because with one skipped the numbers would jump, and do not say how many there are: it depends on what they need. Say only which one is the last.
-
-If the command came with words such as `fresh=day change=fix who=report code=yes`, they come from the map on the web page of the guide: they are the answers to question 2, so do not ask it. Never show those words: once you know the language, run `route` with them (below), and it gives each answer as the person chose it.
 
 1. **Where is the data?** A file (CSV, Excel, JSON or Parquet), or a web address of a CSV · somewhere else: a database, SharePoint, an API... (it goes through a *connection*) · a table that is already in Fabric · "I have none, use the example" (the invented sales of a café; recommended to see how it works). As soon as you have the address, run `look` and say what there is: rows, columns, repeated, empty. If an Excel file has several sheets, it tells you how to choose one. If the same table comes in several files with the same columns (one per month, for example), write them with a `*`: `"sales_*.csv"` reads them all, one after the other, as one table. For a connection, follow the section below before you go on. For a table in Fabric, names or ids both work, and so does the address of a page they copy from the browser: the workspace is the code after `/groups/` and the lakehouse the one after `/lakehouses/`. If the table is in another schema, `look` says where: tell them, and go on with that one.
 2. **What do you need?** Not which technology: they do not have to know it, and you propose it. **Run `route --lang <en|es>` first**: it prints the four questions, each with its options, an everyday comparison and the technical name. Use its words, also the comparisons: they are what makes it clear for somebody who starts. Never write your own questions here. Ask the four **together**, in one card (AskUserQuestion takes four): the text in brackets is the short title, the label of each option is its button, and the comparison and the technical name go in its description, word for word. Without buttons, write the four in one message, with their numbers and letters, the comparison and the technical name of each. What they already said answers itself: if they told you that a file comes every night, do not ask it.

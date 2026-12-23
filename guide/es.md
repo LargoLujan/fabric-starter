@@ -4,58 +4,55 @@ Pasa de un origen a un informe de Power BI, por bronze, silver y gold, con Claud
 
 Cuando tu primer proyecto funcione y quieras usar Claude Code con Fabric en el trabajo, con producción protegida, la siguiente guía es [Claude Code para Microsoft Fabric](https://manuellujanvilchez.onrender.com/claude-code-fabric/es/).
 
-## Antes de empezar
 
-Necesitas:
+## 1. Mira qué tienes
 
-- Un área de trabajo de Fabric con capacidad. Vale la [prueba gratuita](https://learn.microsoft.com/es-es/fabric/fundamentals/fabric-trial).
-- Un plan de pago de Claude o una cuenta de Claude Console. El plan gratuito no incluye Claude Code.
-- Si usas datos del trabajo, permiso de tu empresa. Claude ve los nombres de tus columnas y los recuentos, no tus filas. Para practicar, la guía trae sus propios datos.
+Lo más fácil es [la página web de esta guía](https://manuellujanvilchez.onrender.com/fabric-starter/es/): marcas lo que tienes, te da solo los comandos que te faltan y al final te escribe el comando que arranca tu proyecto. Aquí está lo mismo, en el mismo orden.
 
-## 1. Instala las herramientas
-
-En PowerShell, en Windows:
+- **Un área de trabajo de Fabric con capacidad.** Vale la [prueba gratuita](https://learn.microsoft.com/es-es/fabric/fundamentals/fabric-trial).
+- **Un plan de pago de Claude o una cuenta de Claude Console.** El plan gratuito no incluye Claude Code.
+- **Si usas datos del trabajo, permiso de tu empresa.** Claude ve los nombres de tus columnas y los recuentos, no tus filas. Para practicar, la guía trae sus propios datos.
+- **Tres programas, en Windows.** Pega esta línea en PowerShell y te dice cuáles tienes:
 
 ```powershell
-winget install Python.Python.3.12
-irm https://claude.ai/install.ps1 | iex
+'python','claude','fab' | ForEach-Object { $v = try { & $_ --version 2>$null | Select-Object -First 1 } catch {}; "{0}: {1}" -f $_, $(if ($v) { "lo tienes ($v)" } else { 'te falta' }) }
 ```
 
-Cierra el terminal, abre uno nuevo e instala la CLI de Fabric. El segundo comando abre el navegador para que entres con tu cuenta de Fabric:
+| Programa | Para qué sirve aquí |
+|---|---|
+| Python, 3.10 o más nuevo (`python`) | Ejecuta el programa de la guía |
+| Claude Code (`claude`) | Habla contigo y ejecuta cada paso |
+| CLI de Fabric (`fab`) | Crea, ejecuta y borra las piezas de tu área de trabajo |
+
+## 2. Instala lo que te falta
+
+Pega en PowerShell solo las líneas de lo que te falta. Primero, los programas:
+
+```powershell
+irm https://claude.ai/install.ps1 | iex
+winget install Python.Python.3.12
+```
+
+Cierra la ventana, abre otra y sigue con la CLI de Fabric y con esta guía. La última línea es tu inicio de sesión en Fabric: elige **Interactive with a web browser** y se abre el navegador.
 
 ```powershell
 pip install ms-fabric-cli
+claude plugin marketplace add LargoLujan/fabric-starter
+claude plugin install fabric-starter@fabric-starter
 fab auth login
 ```
 
-| Herramienta | Para qué sirve aquí |
-|---|---|
-| Claude Code | Habla contigo y ejecuta cada paso |
-| Python | Ejecuta el programa de la guía |
-| CLI de Fabric (`fab`) | Crea, ejecuta y borra las piezas de tu área de trabajo |
+Si tu cuenta entra en el Fabric de más de una empresa, di en cuál con el código de su inquilino (tenant): `fab auth login --tenant <código>`.
 
-## 2. Instala la guía
+## 3. Di cuál es tu proyecto
 
-Abre Claude Code en cualquier carpeta, con `claude`, y escribe:
+Su **nombre**, el **área de trabajo** donde va y **dónde están ahora tus datos**: un fichero, una base de datos, SharePoint, una dirección web, una API, una tabla que ya está en Fabric, o el ejemplo, que son las ventas de un café pequeño, inventadas.
 
-```
-/plugin marketplace add LargoLujan/fabric-starter
-/plugin install fabric-starter@fabric-starter
-```
+Si algo no lo sabes todavía, déjalo: te lo pregunta Claude.
 
-Después, arráncala:
+## 4. Di qué necesitas
 
-```
-/fabric-starter:new-project
-```
-
-La primera vez, Claude Code pide permiso para ejecutar el programa. Puedes darlo para toda la sesión. Tu proyecto es una carpeta nueva dentro de la que estás.
-
-## 3. Di qué tienes y qué necesitas
-
-Lo primero, el idioma: español o inglés. Te propone el de tu ordenador. Después, **dónde están los datos**: un fichero, una dirección web, una tabla de Fabric, una conexión, o el ejemplo, que son las ventas de un café pequeño, inventadas. Con el ejemplo casi no hay más preguntas.
-
-Con tus datos, vienen cuatro preguntas juntas. No preguntan por tecnología: preguntan qué necesitas, y Claude te propone la tecnología y te dice por qué. En cada respuesta tienes una comparación de andar por casa y, al lado, su nombre técnico:
+Cuatro preguntas, y ninguna es de tecnología: tú dices qué necesitas, y la tecnología sale de ahí. Cada respuesta tiene una comparación de andar por casa y su nombre técnico:
 
 | **¿Cuánto puedes esperar para ver un dato nuevo?** | |
 |---|---|
@@ -82,62 +79,32 @@ Con tus datos, vienen cuatro preguntas juntas. No preguntan por tecnología: pre
 | Sí, quiero aprenderlo | Como cocinar con la receta delante. *Cuaderno (notebook)* |
 | Mejor sin código | Como pedir de la carta. *Copia o Dataflow Gen2* |
 
-Con eso, Claude te enseña **el mapa**: el proyecto entero, pieza a pieza, con lo que hace falta, qué usa y por qué. Primero van los seis pasos de siempre. Después, lo que sale de tus respuestas: cargar solo lo nuevo, los datos en directo, un horario o el cuidado de las tablas. Puedes cambiar una respuesta y ver cómo cambia el mapa. En [la página web de esta guía](https://manuellujanvilchez.onrender.com/fabric-starter/es/#route) puedes probarlo antes de instalar nada.
+## 5. Ábrelo
 
-Y lo que falta para montarlo:
+De tus respuestas sale **el mapa**: el proyecto entero, pieza a pieza, con lo que hace falta, qué usa y por qué. Primero van los seis pasos de siempre. Después, lo que añaden tus respuestas: cargar solo lo nuevo, los datos en directo, un horario o el cuidado de las tablas.
 
-| Pregunta | Qué significa |
-|---|---|
-| ¿Qué quieres saber? | Los totales, y por qué verlos: una fecha y uno o dos grupos |
-| ¿Dónde lo montamos? | El área de trabajo |
-| ¿Cómo se llama? | El nombre del proyecto. Cada pieza toma su nombre de él |
+En PowerShell, abre Claude Code en una carpeta para tus proyectos:
 
-Para una tabla de Fabric valen los nombres, los códigos o la dirección de su página en el navegador.
+```powershell
+mkdir -Force "$HOME\proyectos-fabric"; cd "$HOME\proyectos-fabric"
+claude
+```
 
-Las cuatro formas de traer los datos dejan las mismas filas en bronze. Lo que cambia es cómo trabajas con ellas:
+La primera vez te pide entrar con tu cuenta de Claude y confiar en la carpeta. Después, pega el comando que [la página web](https://manuellujanvilchez.onrender.com/fabric-starter/es/#step-5) ha escrito con tus respuestas, como este:
 
-| | Cuándo elegirla | Desde dónde, en esta guía |
-|---|---|---|
-| Cuaderno | Quieres leer y cambiar el código, el origen es una API o más adelante querrás cargar solo lo nuevo | Todo |
-| Copy job | Quieres las tablas de una base de datos tal como están, sin código | Bases de datos SQL |
-| Copia en un pipeline | Ya trabajas con pipelines, o tienes ficheros y no quieres código | Ficheros, tablas de Fabric y bases de datos SQL |
-| Dataflow Gen2 | Conoces Power Query de Excel o Power BI, o no quieres código | Cualquier conexión |
+```
+/fabric-starter:new-project lang=es project="Ventas café" workspace="Pruebas" from=file fresh=day change=fix who=report code=yes
+```
 
-El Copy job y el Dataflow Gen2 necesitan una conexión más, con tu cuenta. Claude te da los pasos y la creas una sola vez.
+Claude mira tu ordenador y tu área de trabajo, te dice si falta algo y pregunta solo lo que queda de tu proyecto: qué fichero es, qué quieres saber, qué columna no se repite. Si prefieres contestarlo todo allí, escribe solo `/fabric-starter:new-project`.
+
+Te pide permiso para ejecutar el programa. Puedes darlo para toda la sesión. Tu proyecto es una carpeta nueva dentro de la que estás.
 
 ![Una conversación: Claude pregunta dónde están los datos, enseña el plan con cada nombre, monta bronze, enseña que entraron 371 filas y llegaron 371, y espera un sí antes de silver.](../images/conversation-es.svg)
 
-## 4. Lee el plan
+## Mientras lo montas
 
-Antes de que exista nada, Claude te enseña una tabla con cada paso y cada nombre: el lakehouse, los cuadernos, las tablas, el modelo, el informe y el pipeline. Puedes cambiar cualquier nombre. Lo que sale de tus respuestas va al final de la tabla, sin nombres: tiene su propio plan cuando le toca.
-
-Puede que te pregunte una cosa más: qué columna no se repite nunca, como el número de un pedido. Con ella, silver deja una fila por cada valor. Si no lo tienes claro, di que ninguna: entonces solo quita las filas que son iguales en todas las columnas.
-
-**No se crea nada hasta que dices que sí al plan.**
-
-## 5. Bronze, silver y gold
-
-Son las tres capas de la arquitectura medallion. Cada paso se para, enseña su comprobación y espera tu sí.
-
-| Capa | Qué hace | Qué comprobar |
-|---|---|---|
-| Bronze | Trae los datos tal como llegan | Las filas del origen y las de bronze son las mismas |
-| Silver | Quita las filas repetidas y vacías, y da a cada columna su tipo | Filas leídas, menos las quitadas, es igual a filas guardadas |
-| Gold | Suma los totales por lo que elegiste | Los totales son iguales en silver y en gold |
-
-Cada paso te da un enlace. En el lakehouse, abre **Tables**, después el esquema y después la tabla.
-
-![Claude hace unas pocas preguntas y enseña un plan. Después monta bronze, silver, gold, el modelo semántico, el informe y el pipeline, paso a paso: dices que sí a cada uno, y cada uno enseña su comprobación.](../images/flow-es.svg)
-
-## 6. Modelo, informe y pipeline
-
-- **Modelo semántico.** Pone nombre a cada total, para Power BI. Comprueba que los totales del modelo son los mismos que los de gold.
-- **Informe.** Una página con los totales arriba y un gráfico por cada cosa que elegiste. Comprueba que los números grandes son los del modelo, con dos decimales si los tienen.
-- **Pipeline.** Todos los pasos otra vez, con un botón. Comprueba que en su última ejecución todas las cajas están en verde.
-
-El pipeline no tiene horario: se ejecuta cuando tú lo lanzas, hasta que le pones uno en el paso 11. Cuando lleguen datos nuevos, pulsa **Ejecutar** y el informe enseña los números nuevos.
-
-## 7. Usa una conexión
+### Una conexión
 
 Una conexión es la dirección de un origen junto con su inicio de sesión. Fabric guarda las dos cosas, y así lee una base de datos, SharePoint o una API. Es donde mucha gente se atasca, así que Claude lo hace contigo:
 
@@ -152,7 +119,20 @@ Para practicar, pide el origen público. Es una tienda pequeña con pedidos, cli
 
 > No escribas nunca una contraseña en el chat. Si se te escapa, cámbiala.
 
-## 8. Elige dónde va el resultado
+### Cuatro maneras de traer los datos
+
+Todas dejan las mismas filas en bronze. Lo que cambia es cómo trabajas con ellas:
+
+| | Cuándo elegirla | Desde dónde, en esta guía |
+|---|---|---|
+| Cuaderno | Quieres leer y cambiar el código, el origen es una API o más adelante querrás cargar solo lo nuevo | Todo |
+| Copy job | Quieres las tablas de una base de datos tal como están, sin código | Bases de datos SQL |
+| Copia en un pipeline | Ya trabajas con pipelines, o tienes ficheros y no quieres código | Ficheros, tablas de Fabric y bases de datos SQL |
+| Dataflow Gen2 | Conoces Power Query de Excel o Power BI, o no quieres código | Cualquier conexión |
+
+El Copy job y el Dataflow Gen2 necesitan una conexión más, con tu cuenta. Claude te da los pasos y la creas una sola vez.
+
+### Dónde va el resultado
 
 | Sitio | Para quién |
 |---|---|
@@ -162,9 +142,41 @@ Para practicar, pide el origen público. Es una tienda pequeña con pedidos, cli
 
 Puede ser uno nuevo o uno que ya tengas en esa área de trabajo. En uno que ya tienes, solo añade su tabla, y si ya hay una con ese nombre, se para.
 
-## 9. Carga solo lo nuevo
+### El plan
 
-> Los pasos 9, 10 y 11 son las piezas del mapa que salen de tus respuestas. Si las pediste al principio, Claude sigue con ellas al terminar el pipeline y no repite las preguntas. Si no, puedes añadirlas cuando quieras, cada una con su comando.
+Antes de que exista nada, Claude te enseña una tabla con cada paso y cada nombre: el lakehouse, los cuadernos, las tablas, el modelo, el informe y el pipeline. Puedes cambiar cualquier nombre. Lo que sale de tus respuestas va al final de la tabla, sin nombres: tiene su propio plan cuando le toca.
+
+Puede que te pregunte una cosa más: qué columna no se repite nunca, como el número de un pedido. Con ella, silver deja una fila por cada valor. Si no lo tienes claro, di que ninguna: entonces solo quita las filas que son iguales en todas las columnas.
+
+**No se crea nada hasta que dices que sí al plan.**
+
+### Bronze, silver y gold
+
+Son las tres capas de la arquitectura medallion. Cada paso se para, enseña su comprobación y espera tu sí.
+
+| Capa | Qué hace | Qué comprobar |
+|---|---|---|
+| Bronze | Trae los datos tal como llegan | Las filas del origen y las de bronze son las mismas |
+| Silver | Quita las filas repetidas y vacías, y da a cada columna su tipo | Filas leídas, menos las quitadas, es igual a filas guardadas |
+| Gold | Suma los totales por lo que elegiste | Los totales son iguales en silver y en gold |
+
+Cada paso te da un enlace. En el lakehouse, abre **Tables**, después el esquema y después la tabla.
+
+![Claude hace unas pocas preguntas y enseña un plan. Después monta bronze, silver, gold, el modelo semántico, el informe y el pipeline, paso a paso: dices que sí a cada uno, y cada uno enseña su comprobación.](../images/flow-es.svg)
+
+### Modelo, informe y pipeline
+
+- **Modelo semántico.** Pone nombre a cada total, para Power BI. Comprueba que los totales del modelo son los mismos que los de gold.
+- **Informe.** Una página con los totales arriba y un gráfico por cada cosa que elegiste. Comprueba que los números grandes son los del modelo, con dos decimales si los tienen.
+- **Pipeline.** Todos los pasos otra vez, con un botón. Comprueba que en su última ejecución todas las cajas están en verde.
+
+El pipeline no tiene horario: se ejecuta cuando tú lo lanzas, hasta que le [pones uno](#cuida-las-tablas-y-prográmalo). Cuando lleguen datos nuevos, pulsa **Ejecutar** y el informe enseña los números nuevos.
+
+## Cuando ya funciona
+
+### Carga solo lo nuevo
+
+> Esto, los datos en directo y el cuidado de las tablas son las piezas del mapa que añaden tus respuestas. Si las pediste al principio, Claude sigue con ellas al terminar el pipeline y no repite las preguntas. Si no, puedes añadirlas cuando quieras, cada una con su comando.
 
 Hasta aquí, cada ejecución lo carga todo otra vez. Mientras tus datos son pequeños, está bien así. Cuando crecen, o te llega un fichero cada día, este comando hace que entre solo lo que cambió:
 
@@ -184,7 +196,7 @@ Por eso cada capa usa la suya: bronze añade, y así guarda la historia de lo qu
 
 **Qué comprobar:** pide la carga dos veces seguidas. La segunda no encuentra nada nuevo y no escribe nada.
 
-## 10. Datos que no paran de llegar
+### Datos que no paran de llegar
 
 Ventas, pedidos, sensores: hay datos que llegan a todas horas. Este comando les abre otra entrada en tu proyecto, sin cambiar la carga de siempre:
 
@@ -196,9 +208,9 @@ Una pregunta lo decide casi todo: **¿cuánto puedes esperar para ver un dato nu
 
 | Si te vale | Lo que encaja |
 |---|---|
-| Cada día, o cada pocas horas | La carga de siempre, o el paso 9. Es lo más sencillo y lo más barato, y Claude te lo dice |
-| Cada pocos minutos | Este paso: recoge lo que llegó desde la última vez y se apaga |
-| En vivo, mientras lo miras | Este paso, encendido un rato. Mientras está encendido gasta capacidad, aunque no llegue nada |
+| Cada día, o cada pocas horas | La carga de siempre, o [solo lo nuevo](#carga-solo-lo-nuevo). Es lo más sencillo y lo más barato, y Claude te lo dice |
+| Cada pocos minutos | Esto: recoge lo que llegó desde la última vez y se apaga |
+| En vivo, mientras lo miras | Esto, encendido un rato. Mientras está encendido gasta capacidad, aunque no llegue nada |
 
 Si sigues adelante, los eventos pueden llegar de tres maneras. Para aprender, empieza por los ficheros:
 
@@ -212,7 +224,7 @@ Si sigues adelante, los eventos pueden llegar de tres maneras. Para aprender, em
 
 La manera no se puede cambiar después, así que Claude te la pregunta antes de crear nada.
 
-### El evento que llega tarde
+#### El evento que llega tarde
 
 Gold suma por tramos de tiempo: de 9:00 a 9:05, de 9:05 a 9:10. Pero una venta de las 9:03 puede llegar a las 9:16, porque la caja se quedó sin red. ¿Cuánto se la espera? Eso es la **marca de agua** (watermark): la hora del evento más nuevo, menos los minutos que tú digas. Los tramos que terminaron antes de esa hora están cerrados.
 
@@ -226,7 +238,7 @@ Hay otra palabra que verás mucho, **checkpoint**: la nota de hasta dónde se ha
 
 > Un Eventstream abierto sigue gastando mientras lleguen eventos. Cuando termines, pide a Claude que lo cierre. Lo que se envíe mientras está cerrado espera un día como mucho.
 
-## 11. Cuida las tablas y prográmalo
+### Cuida las tablas y prográmalo
 
 Una tabla de Fabric es una carpeta de ficheros, y cada carga deja más. Nada se rompe, pero con los meses se lee más despacio y ocupa más. Este comando lo mira y, si hace falta, lo arregla:
 
@@ -252,13 +264,15 @@ En un proyecto recién montado, lo normal es que te diga que todavía no hace fa
 
 **Qué comprobar:** las filas de antes y de después son las mismas, y hay menos ficheros o los mismos.
 
-## 12. Cámbialo o bórralo
+### Cámbialo o bórralo
 
 Tu proyecto es una carpeta con `plan.json`, que es lo que acordaste, y `fabric/`, los ficheros de cada pieza. Pídele a Claude otro total u otra forma de verlo, y vuelve a montar ese paso.
 
 Para borrar el proyecto, pídeselo a Claude. Antes te enseña la lista, y solo borra lo que creó: nunca un origen, ni una tabla que ya estaba.
 
-## Si algo falla
+## Por si hace falta
+
+### Si algo falla
 
 | Ves | Qué hacer |
 |---|---|
@@ -269,11 +283,11 @@ Para borrar el proyecto, pídeselo a Claude. Antes te enseña la lista, y solo b
 | Los datos en directo se han quedado a medias | No se pierde nada. Pídele a Claude que mire cómo está y repita el mismo paso |
 | Una consulta de una conexión se corta a los pocos minutos | Cada consulta tiene unos cuatro minutos. Elige menos tablas, o una más pequeña |
 
-## Qué se ha probado
+### Qué se ha probado
 
 De principio a fin, en un área de trabajo de verdad: el ejemplo en un lakehouse, un warehouse y una base de datos SQL, nuevos y ya existentes; el origen público por una conexión hasta un warehouse nuevo; una base de datos SQL con una cuenta de Microsoft, y otra con usuario y contraseña por una puerta de enlace; una lista de SharePoint; un CSV de una web por una conexión; y una tabla que ya estaba en Fabric. En cada uno, los totales fueron iguales en todas las capas y en el modelo.
 
-También los pasos 9, 10 y 11 con el ejemplo: el segundo día del café, los datos en directo de las tres maneras, el cuidado de las tablas y las programaciones.
+También lo que viene después, con el ejemplo: el segundo día del café, los datos en directo de las tres maneras, el cuidado de las tablas y las programaciones.
 
 Sin probar todavía: Oracle, Snowflake, una aplicación con Kafka que envíe eventos, y los datos en directo cuando gold está en un warehouse o en una base de datos SQL. Si alguno falla, [abre una incidencia](https://github.com/LargoLujan/fabric-starter/issues).
 

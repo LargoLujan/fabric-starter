@@ -3,6 +3,7 @@ import itertools
 import json
 import pathlib
 import re
+import shlex
 import sys
 
 import pytest
@@ -107,7 +108,7 @@ def test_a_column_with_only_the_name_of_the_table_points_to_it(kind, joined):
 @pytest.mark.parametrize("needs", ALL, ids=lambda needs: "-".join(needs.values()))
 def test_no_answer_promises_what_the_guides_refuse(tmp_path, monkeypatch, needs):
     """Each answer, in each way of bringing files that fits it, goes through the plan of every piece of its map."""
-    for load in ["notebook"] if needs["code"] == "yes" else ["copy", "notebook"]:
+    for load in ["notebook" if needs["code"] == "yes" else "copy"]:
         monkeypatch.setattr(sys, "argv", ["build.py", "draft", str(tmp_path / load), "--project", "Cafe", "--workspace", "w", "--from", "example", "--load", load, "--needs", *(f"{name}={value}" for name, value in needs.items())])
         build.main()
         project = build.Project(tmp_path / load)
@@ -160,6 +161,9 @@ def test_what_was_not_asked_is_not_put_in_their_mouth(tmp_path, monkeypatch):
 def test_without_code_the_way_is_never_a_notebook_in_silence(tmp_path, monkeypatch):
     with pytest.raises(SystemExit, match="without code"):
         drafted(tmp_path, monkeypatch, "code=no")
+    with pytest.raises(SystemExit, match="without code"):
+        drafted(tmp_path, monkeypatch, "code=no", "--load", "notebook")
+    assert drafted(tmp_path, monkeypatch, "code=no", "--load", "copy")["load"] == "copy"
 
 
 def test_live_says_what_they_answered_before_any_file(tmp_path, monkeypatch, capsys):
@@ -169,3 +173,50 @@ def test_live_says_what_they_answered_before_any_file(tmp_path, monkeypatch, cap
     capsys.readouterr()
     live.look(tmp_path / "cafe", None)
     assert '"Unos minutos". Do not ask it again' in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("lang", ["en", "es"])
+def test_the_web_page_writes_a_command_that_is_understood(lang):
+    page = (ROOT / "site/public" / ("es/index.html" if lang == "es" else "index.html")).read_text(encoding="utf-8")
+    guide = (ROOT / f"guide/{lang}.md").read_text(encoding="utf-8")
+    for text in (re.search(r'id="command">/fabric-starter:new-project ([^<]+)<', page)[1], re.search(r"^/fabric-starter:new-project (lang=.+)$", guide, re.M)[1]):
+        answers, strange = route.heard(shlex.split(text))
+        assert not strange and answers["lang"] == lang and set(route.QUESTIONS) | {"from"} <= set(answers)
+    for option in route.ORIGIN["options"]:
+        assert f'name="from" value="{option["id"]}"' in page and all(option[lang].values())
+
+
+@pytest.mark.parametrize("origin", [option["id"] for option in route.ORIGIN["options"]])
+def test_only_what_is_left_is_asked(origin, capsys):
+    words = ["lang=es", "project=Ventas café", "workspace=Pruebas", f"from={origin}", "fresh=day", "change=fix", "who=report", "code=no"]
+    route.print_start(*route.heard(words), "es")
+    done, left = capsys.readouterr().out.split("STILL TO ASK")
+    assert "Ventas café" in done and "Cada día o cada pocas horas" in done and "Qué quieres saber" in left
+    assert "run route --lang" not in left and "El nombre del proyecto" not in left and "El área de trabajo:" not in left
+    assert ("La conexión" in left) == (origin in ("db", "sharepoint", "api")) and ("no se repite" in left) == (origin != "example")
+
+
+def test_the_way_without_code_is_said_or_asked():
+    for needs in ALL:
+        for origin in [option["id"] for option in route.ORIGIN["options"]]:
+            answers = {**needs, "from": origin}
+            asked = any(ask["id"] == "way" and route.fits(ask["when"], answers) for ask in route.ROUTE["asks"])
+            assert (route.way(answers) is None) == (asked and origin != "web")
+            assert (route.way(answers) == "notebook") == (needs["code"] == "yes" or origin == "web")
+    assert route.way({**route.DEFAULT, "code": "no", "change": "fix", "from": "file"}) == "copy"
+
+
+def test_words_that_are_wrong_or_missing_are_asked(capsys):
+    answers, strange = route.heard(["lang=xx", 'project="Mi café"', "workspace=", "from=file", "fresh=never", "change=B"])
+    assert answers == {"project": "Mi café", "from": "file"} and strange == ["lang=xx", "workspace=", "fresh=never", "change=B"]
+    route.print_start(answers, strange, "en")
+    left = capsys.readouterr().out.split("STILL TO ASK")[1]
+    assert "The language" in left and "run route --lang en" in left and "The workspace:" in left and "The name of the project" not in left
+
+
+def test_the_map_knows_where_the_data_is():
+    for needs in ALL:
+        for origin in [option["id"] for option in route.ORIGIN["options"]]:
+            pieces = route.pieces({**needs, "from": origin})
+            assert [piece["id"] for piece in pieces[:6]] == build.STEPS
+            assert pieces[0]["en"]["tech"].startswith("Notebook") == (needs["code"] == "yes" or origin == "web")

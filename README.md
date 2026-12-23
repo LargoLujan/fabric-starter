@@ -6,7 +6,7 @@ Build a small data project in Microsoft Fabric with Claude Code, from zero. You 
 
 It works with your own data. If you have none, it brings the sales of a small café, which are invented.
 
-**Read the step-by-step guide: [on the web](https://manuellujanvilchez.onrender.com/fabric-starter/) or [here on GitHub](guide/en.md)**
+**Start here: [the web page](https://manuellujanvilchez.onrender.com/fabric-starter/)** goes with you in five steps. You tick what you have, it gives you the commands that you are missing, you say what your project needs, and it writes the command that opens it. The same guide is [here on GitHub](guide/en.md).
 
 Already working with Fabric? The next step is [Claude Code for Microsoft Fabric](https://github.com/LargoLujan/claude-code-for-fabric): Claude in VS Code, with production protected.
 
@@ -21,7 +21,7 @@ First, the language: English or Spanish. Then, what you have and what you need:
 3. **The map.** The whole project before anything is created. You can change an answer and see how it changes. [Try it on the web page](https://manuellujanvilchez.onrender.com/fabric-starter/#route), without installing anything.
 4. **What do you want to know, where do we build it and what is it called?** You see every name before anything exists, and you can change them.
 
-What you have answered is not asked again: when the turn of the live data comes, or of loading only what is new, Claude goes on from there.
+What you have answered is not asked again. If you come from the web page, its command brings your answers, and Claude asks only what is left. And when the turn of the live data comes, or of loading only what is new, Claude goes on from there.
 
 For a table in Fabric, names, ids or the address of its page in the browser all work. If the table is in another schema, it tells you where.
 
@@ -67,14 +67,14 @@ Each step shows its own check: how many rows came in, how many went out and why,
 
 ## Install it
 
-Inside Claude Code:
+In a terminal:
 
 ```
-/plugin marketplace add LargoLujan/fabric-starter
-/plugin install fabric-starter@fabric-starter
+claude plugin marketplace add LargoLujan/fabric-starter
+claude plugin install fabric-starter@fabric-starter
 ```
 
-Then, from any folder:
+Then, inside Claude Code, from any folder:
 
 ```
 /fabric-starter:new-project

@@ -1,4 +1,19 @@
 {
+  "origin": {
+    "id": "from",
+    "default": "example",
+    "en": {"short": "Source", "ask": "Where is your data now?"},
+    "es": {"short": "Origen", "ask": "¿Dónde están ahora tus datos?"},
+    "options": [
+      {"id": "example", "en": {"label": "I have none: the example", "like": "The invented sales of a café. The best way to see how it works", "tech": "Two small CSV files"}, "es": {"label": "No tengo: el ejemplo", "like": "Las ventas inventadas de un café. Lo mejor para ver cómo funciona", "tech": "Dos ficheros CSV pequeños"}},
+      {"id": "file", "en": {"label": "In a file", "like": "A spreadsheet, or what a program lets you download", "tech": "CSV, Excel, JSON or Parquet"}, "es": {"label": "En un fichero", "like": "Una hoja de cálculo, o lo que un programa te deja descargar", "tech": "CSV, Excel, JSON o Parquet"}},
+      {"id": "db", "en": {"label": "In a database", "like": "Where a program of the company keeps what it knows", "tech": "SQL Server, Azure SQL, PostgreSQL, Oracle..."}, "es": {"label": "En una base de datos", "like": "Donde guarda lo suyo un programa de la empresa", "tech": "SQL Server, Azure SQL, PostgreSQL, Oracle..."}},
+      {"id": "sharepoint", "en": {"label": "In SharePoint", "like": "The files and the lists that your team shares", "tech": "Files and lists"}, "es": {"label": "En SharePoint", "like": "Los ficheros y las listas que comparte tu equipo", "tech": "Ficheros y listas"}},
+      {"id": "web", "en": {"label": "At a web address", "like": "A link that downloads a file", "tech": "CSV on the web"}, "es": {"label": "En una dirección web", "like": "Un enlace que descarga un fichero", "tech": "CSV en la web"}},
+      {"id": "api", "en": {"label": "In an API", "like": "A counter where programs ask for data", "tech": "JSON or OData"}, "es": {"label": "En una API", "like": "Una ventanilla donde los programas piden datos", "tech": "JSON u OData"}},
+      {"id": "fabric", "en": {"label": "Already in Fabric", "like": "A table that somebody left there", "tech": "Table of a lakehouse"}, "es": {"label": "Ya están en Fabric", "like": "Una tabla que alguien dejó allí", "tech": "Tabla de un lakehouse"}}
+    ]
+  },
   "questions": [
     {
       "id": "fresh", "default": "ask",
@@ -44,12 +59,12 @@
   ],
   "pieces": [
     {
-      "id": "bronze", "when": {"code": ["yes"]},
+      "id": "bronze", "when": {"any": [{"code": ["yes"]}, {"from": ["web"]}]},
       "en": {"name": "Bronze", "need": "Keep the data as it came, in case you have to go back to it", "tech": "Notebook and lakehouse", "why": "You can read every line, and it opens almost any source", "how": "A notebook is a page with code. It reads your source and writes the same rows in a table, without touching them", "result": "One table for each source, with the same rows"},
       "es": {"name": "Bronze", "need": "Guardar los datos como llegaron, por si hay que volver a ellos", "tech": "Cuaderno y lakehouse", "why": "Puedes leer cada línea, y abre casi cualquier origen", "how": "Un cuaderno es una página con código. Lee tu origen y escribe las mismas filas en una tabla, sin tocarlas", "result": "Una tabla por cada origen, con las mismas filas"}
     },
     {
-      "id": "bronze", "when": {"code": ["no"]},
+      "id": "bronze", "when": {"code": ["no"], "from": ["example", "file", "db", "sharepoint", "api", "fabric", "?"]},
       "en": {"name": "Bronze", "need": "Keep the data as it came, in case you have to go back to it", "tech": "A copy or a Dataflow Gen2, and lakehouse", "why": "Nothing to program. Which of the two depends on your source, and Claude proposes it", "how": "You say from where and to where, and Fabric moves the rows. A Dataflow is the Power Query of Excel, in Fabric", "result": "One table for each source, with the same rows"},
       "es": {"name": "Bronze", "need": "Guardar los datos como llegaron, por si hay que volver a ellos", "tech": "Copia o Dataflow Gen2, y lakehouse", "why": "No hay que programar. Cuál de las dos lo dice tu origen: Claude te la propone", "how": "Dices de dónde y a dónde, y Fabric mueve las filas. Un Dataflow es el Power Query de Excel, en Fabric", "result": "Una tabla por cada origen, con las mismas filas"}
     },
@@ -129,11 +144,27 @@
       "es": {"name": "Cuidado de las tablas", "need": "Que no se vuelva lento con los meses", "tech": "OPTIMIZE y VACUUM", "why": "Cada carga deja ficheros pequeños, y muchos ficheros pequeños se leen despacio", "how": "Junta los pequeños en grandes, y borra los que ya no usa nadie", "result": "Las mismas filas, en menos ficheros. Es para dentro de unas semanas, no para el primer día"}
     }
   ],
+  "asks": [
+    {"id": "workspace", "when": {"workspace": ["no"]}, "en": "The workspace: which one, or how to create it", "es": "El área de trabajo: cuál es, o cómo crearla"},
+    {"id": "file", "when": {"from": ["file"]}, "en": "The file: where it is on your computer", "es": "El fichero: en qué carpeta de tu ordenador está"},
+    {"id": "web", "when": {"from": ["web"]}, "en": "The address of the file", "es": "La dirección del fichero"},
+    {"id": "connection", "when": {"from": ["db", "sharepoint", "api"]}, "en": "The connection: it looks for the ones you have in Fabric, or helps you to create one. If it has a password, you write it in Fabric, never in the chat", "es": "La conexión: busca las que ya tienes en Fabric o te ayuda a crear una. Si lleva contraseña, la escribes en Fabric, nunca en el chat"},
+    {"id": "tables", "when": {"from": ["db"]}, "en": "The tables: it shows you what there is, and you choose", "es": "Las tablas: te enseña las que hay, y eliges"},
+    {"id": "list", "when": {"from": ["sharepoint"]}, "en": "The file or the list that you want", "es": "El fichero o la lista que quieres"},
+    {"id": "part", "when": {"from": ["api"]}, "en": "The part of the API that you want, such as its orders", "es": "La parte de la API que quieres, como los pedidos"},
+    {"id": "table", "when": {"from": ["fabric"]}, "en": "The table: its name, or the address of its page in the browser", "es": "La tabla: su nombre, o la dirección de su página en el navegador"},
+    {"id": "way", "when": {"any": [{"code": ["no"], "from": ["db"]}, {"code": ["no"], "from": ["sharepoint", "api", "fabric"], "change": ["new", "fix", "hist"]}]}, "en": "How to bring the data without code: it proposes one way and tells you why", "es": "Cómo traer los datos sin código: te propone una manera y te dice por qué"},
+    {"id": "totals", "when": {}, "en": "What you want to know: the totals, and by what to see them. It proposes some with your columns", "es": "Qué quieres saber: los totales, y por qué verlos. Te propone unos con tus columnas"},
+    {"id": "place", "when": {"who": ["sql", "app"]}, "en": "The place of the result: a new one, or one that you already have", "es": "El sitio del resultado: uno nuevo, o uno que ya tienes"},
+    {"id": "project", "when": {"project": ["no"]}, "en": "The name of the project", "es": "El nombre del proyecto"},
+    {"id": "key", "when": {"from": ["file", "db", "sharepoint", "web", "api", "fabric"]}, "en": "Which column never repeats, such as the number of an order", "es": "Qué columna no se repite nunca, como el número de un pedido"}
+  ],
   "notes": [
-    {"id": "files", "when": {"fresh": ["day"]}, "en": "Fabric does not see the files of your computer: with a schedule, a new file has to be uploaded before that time. What is in a web address, behind a connection or in a table in Fabric, it reads by itself.", "es": "Fabric no ve los ficheros de tu ordenador: con un horario, un fichero nuevo hay que subirlo antes de su hora. Lo que está en una dirección web, detrás de una conexión o en una tabla de Fabric lo lee él solo."},
-    {"id": "live-apart", "when": {"fresh": ["min", "live"]}, "en": "Live data has its own tables, and you look at it there. The report of step 5 goes on showing the usual load.", "es": "Los datos en directo tienen sus propias tablas, y se miran ahí. El informe del paso 5 sigue enseñando la carga de siempre."},
-    {"id": "no-code", "when": {"code": ["no"]}, "en": "Without code is only how the data comes in, and a web address always needs a notebook. Cleaning and adding up are still notebooks, and Claude writes them.", "es": "Lo de sin código es solo para traer los datos, y una dirección web siempre necesita un cuaderno. Limpiar y sumar siguen siendo cuadernos, y los escribe Claude."},
-    {"id": "no-code-new", "when": {"code": ["no"], "change": ["new", "fix", "hist"]}, "en": "Without code, this guide can load only the new files that arrive. To bring only the new rows of a database or an API, it needs a notebook.", "es": "Sin código, esta guía solo puede cargar los ficheros nuevos que llegan. Para traer solo las filas nuevas de una base de datos o de una API, necesita un cuaderno."},
+    {"id": "files", "when": {"fresh": ["day"], "from": ["file", "?"]}, "en": "Fabric does not see the files of your computer: with a schedule, a new file has to be uploaded before that time. What is in a web address, behind a connection or in a table in Fabric, it reads by itself.", "es": "Fabric no ve los ficheros de tu ordenador: con un horario, un fichero nuevo hay que subirlo antes de su hora. Lo que está en una dirección web, detrás de una conexión o en una tabla de Fabric lo lee él solo."},
+    {"id": "live-apart", "when": {"fresh": ["min", "live"]}, "en": "Live data has its own tables, and you look at it there. The report goes on showing the usual load.", "es": "Los datos en directo tienen sus propias tablas, y se miran ahí. El informe sigue enseñando la carga de siempre."},
+    {"id": "no-code", "when": {"code": ["no"]}, "en": "Without code is only how the data comes in. Cleaning and adding up are still notebooks, and Claude writes them.", "es": "Lo de sin código es solo para traer los datos. Limpiar y sumar siguen siendo cuadernos, y los escribe Claude."},
+    {"id": "no-code-web", "when": {"code": ["no"], "from": ["web", "?"]}, "en": "A web address always needs a notebook, also when you do not want code. Claude writes it.", "es": "Una dirección web siempre necesita un cuaderno, aunque no quieras código. Lo escribe Claude."},
+    {"id": "no-code-new", "when": {"code": ["no"], "change": ["new", "fix", "hist"], "from": ["db", "sharepoint", "api", "fabric", "?"]}, "en": "Without code, this guide can load only the new files that arrive. To bring only the new rows of a database or an API, it needs a notebook.", "es": "Sin código, esta guía solo puede cargar los ficheros nuevos que llegan. Para traer solo las filas nuevas de una base de datos o de una API, necesita un cuaderno."},
     {"id": "live", "when": {"fresh": ["live"]}, "en": "Live needs something that sends each event, such as an application, and it uses capacity while events come. The example sends its own, so you can try it.", "es": "En vivo hace falta algo que envíe cada evento, como una aplicación, y gasta capacidad mientras llegan. El ejemplo envía los suyos, así que puedes probarlo."},
     {"id": "min", "when": {"fresh": ["min"]}, "en": "Every few minutes, the events arrive as files in a folder, or an application sends them one by one. You choose it when you get there.", "es": "Cada pocos minutos, los eventos llegan como ficheros a una carpeta, o los envía una aplicación uno a uno. Lo eliges al llegar a ese paso."}
   ],

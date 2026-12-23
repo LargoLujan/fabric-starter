@@ -4,58 +4,55 @@ Go from a source to a Power BI report, through bronze, silver and gold, with Cla
 
 When your first project works and you want to use Claude Code on Fabric at work, with production protected, the next guide is [Claude Code for Microsoft Fabric](https://manuellujanvilchez.onrender.com/claude-code-fabric/).
 
-## Before you start
 
-You need:
+## 1. See what you have
 
-- A Fabric workspace with capacity. The [free trial](https://learn.microsoft.com/fabric/fundamentals/fabric-trial) works.
-- A paid Claude plan or a Claude Console account. The free plan does not include Claude Code.
-- If you use data from work, permission from your company. Claude sees the names of your columns and the counts, not your rows. To practise, the guide brings its own data.
+The easiest way is [the web page of this guide](https://manuellujanvilchez.onrender.com/fabric-starter/): you tick what you have, it gives you only the commands you are missing, and at the end it writes the command that starts your project. Here is the same, in the same order.
 
-## 1. Install the tools
-
-In PowerShell on Windows:
+- **A Fabric workspace with capacity.** The [free trial](https://learn.microsoft.com/fabric/fundamentals/fabric-trial) works.
+- **A paid Claude plan or a Claude Console account.** The free plan does not include Claude Code.
+- **If you use data from work, permission from your company.** Claude sees the names of your columns and the counts, not your rows. To practise, the guide brings its own data.
+- **Three programs, on Windows.** Paste this line in PowerShell and it tells you which ones you have:
 
 ```powershell
-winget install Python.Python.3.12
-irm https://claude.ai/install.ps1 | iex
+'python','claude','fab' | ForEach-Object { $v = try { & $_ --version 2>$null | Select-Object -First 1 } catch {}; "{0}: {1}" -f $_, $(if ($v) { "you have it ($v)" } else { 'missing' }) }
 ```
 
-Close the terminal, open a new one, and install the Fabric CLI. The second command opens the browser so that you sign in with your Fabric account:
+| Program | What it does here |
+|---|---|
+| Python, 3.10 or newer (`python`) | Runs the script of the guide |
+| Claude Code (`claude`) | Talks with you and runs each step |
+| Fabric CLI (`fab`) | Creates, runs and deletes the items in your workspace |
+
+## 2. Install what is missing
+
+Paste in PowerShell only the lines of what you are missing. First, the programs:
+
+```powershell
+irm https://claude.ai/install.ps1 | iex
+winget install Python.Python.3.12
+```
+
+Close the window, open a new one, and go on with the Fabric CLI and this guide. The last line is your sign-in to Fabric: choose **Interactive with a web browser**, and the browser opens.
 
 ```powershell
 pip install ms-fabric-cli
+claude plugin marketplace add LargoLujan/fabric-starter
+claude plugin install fabric-starter@fabric-starter
 fab auth login
 ```
 
-| Tool | What it does here |
-|---|---|
-| Claude Code | Talks with you and runs each step |
-| Python | Runs the script of the guide |
-| Fabric CLI (`fab`) | Creates, runs and deletes the items in your workspace |
+If your account works in the Fabric of more than one company, say which one with its tenant id: `fab auth login --tenant <id>`.
 
-## 2. Install the guide
+## 3. Say which project it is
 
-Open Claude Code in any folder, with `claude`, and write:
+Its **name**, the **workspace** where it goes and **where your data is now**: a file, a database, SharePoint, a web address, an API, a table that is already in Fabric, or the example, which is the sales of a small café, invented.
 
-```
-/plugin marketplace add LargoLujan/fabric-starter
-/plugin install fabric-starter@fabric-starter
-```
+If you do not know something yet, leave it: Claude asks you.
 
-Then start it:
+## 4. Say what you need
 
-```
-/fabric-starter:new-project
-```
-
-The first time, Claude Code asks for permission to run the script. You can allow it for the whole session. Your project is a new folder inside the one where you are.
-
-## 3. Say what you have and what you need
-
-First, the language: English or Spanish. It proposes the one of your computer. Then, **where the data is**: a file, a web address, a table in Fabric, a connection, or the example, which is the sales of a small café, invented. With the example there is almost nothing more to answer.
-
-With your data, four questions come together. They do not ask about technology: they ask what you need, and Claude proposes the technology and tells you why. Each answer has an everyday comparison and, next to it, its technical name:
+Four questions, and none is about technology: you say what you need, and the technology comes from there. Each answer has an everyday comparison and its technical name:
 
 | **How long can you wait to see new data?** | |
 |---|---|
@@ -82,62 +79,32 @@ With your data, four questions come together. They do not ask about technology: 
 | Yes, I want to learn it | Like cooking with the recipe in front of you. *Notebook* |
 | I would rather not | Like ordering from the menu. *Copy or Dataflow Gen2* |
 
-With that, Claude shows you **the map**: the whole project, piece by piece, with what you need, what it uses and why. First, the six steps that are always there. Then, what comes from your answers: loading only what is new, live data, a schedule or the care of the tables. You can change an answer and see how the map changes. On [the web page of this guide](https://manuellujanvilchez.onrender.com/fabric-starter/#route) you can try it before you install anything.
+## 5. Open it
 
-And what is left before building:
+From your answers comes **the map**: the whole project, piece by piece, with what you need, what it uses and why. First, the six steps that are always there. Then, what your answers add: loading only what is new, live data, a schedule or the care of the tables.
 
-| Question | What it means |
-|---|---|
-| What do you want to know? | The totals, and by what to see them: a date and one or two groups |
-| Where do we build it? | The workspace |
-| What is it called? | The name of the project. Each piece takes its name from it |
+In PowerShell, open Claude Code in a folder for your projects:
 
-For a table in Fabric, names, ids or the address of its page in the browser all work.
+```powershell
+mkdir -Force "$HOME\fabric-projects"; cd "$HOME\fabric-projects"
+claude
+```
 
-The four ways of bringing the data leave the same rows in bronze. What changes is how you work with them:
+The first time, it asks you to sign in with your Claude account and to trust the folder. Then paste the command that [the web page](https://manuellujanvilchez.onrender.com/fabric-starter/#step-5) wrote with your answers, such as this one:
 
-| | When to choose it | From where, in this guide |
-|---|---|---|
-| Notebook | You want to read and change the code, the source is an API, or later you want to load only what is new | Everything |
-| Copy job | You want the tables of a database as they are, without code | SQL databases |
-| Copy in a pipeline | You already work with pipelines, or you have files and do not want code | Files, tables in Fabric and SQL databases |
-| Dataflow Gen2 | You know Power Query from Excel or Power BI, or you do not want code | Any connection |
+```
+/fabric-starter:new-project lang=en project="Coffee sales" workspace="Tests" from=file fresh=day change=fix who=report code=yes
+```
 
-The Copy job and the Dataflow Gen2 need one more connection, with your sign-in. Claude gives you the steps, and you create it once.
+Claude looks at your computer and your workspace, says if something is missing, and asks only what is left for your project: which file it is, what you want to know, which column never repeats. If you prefer to answer everything there, write only `/fabric-starter:new-project`.
+
+It asks for permission to run the script. You can allow it for the whole session. Your project is a new folder inside the one where you are.
 
 ![A conversation: Claude asks where the data is, shows the plan with every name, builds bronze, shows that 371 rows came in and 371 arrived, and waits for a yes before silver.](../images/conversation-en.svg)
 
-## 4. Read the plan
+## While it is being built
 
-Before anything exists, Claude shows you a table with every step and every name: the lakehouse, the notebooks, the tables, the model, the report and the pipeline. You can change any name. What comes from your answers is at the end of the table, without names: it has its own plan when its turn comes.
-
-It may ask you one more thing: which column never repeats, such as the number of an order. With it, silver keeps one row for each value. If you are not sure, say none: then it only removes rows that are the same in every column.
-
-**Nothing is created until you say yes to the plan.**
-
-## 5. Bronze, silver and gold
-
-These are the three layers of the medallion architecture. Each step stops, shows its check and waits for your yes.
-
-| Layer | What it does | What to check |
-|---|---|---|
-| Bronze | Brings the data as it came | The rows in the source and in bronze are the same |
-| Silver | Removes repeated and empty rows, and gives each column its type | Rows read, minus the ones removed, equals rows saved |
-| Gold | Adds up the totals by what you chose | The totals are the same in silver and in gold |
-
-Each step gives you a link. In the lakehouse, open **Tables**, then the schema, and then the table.
-
-![Claude asks a few questions and shows a plan. Then it builds bronze, silver, gold, the semantic model, the report and the pipeline, one step at a time: you say yes to each one, and each one shows its check.](../images/flow-en.svg)
-
-## 6. Model, report and pipeline
-
-- **Semantic model.** It gives a name to each total, for Power BI. Check: the totals in the model are the same as in gold.
-- **Report.** One page with the totals at the top and a chart for each thing you chose. Check: the big numbers are the ones of the model, with two decimals when they have them.
-- **Pipeline.** All the steps again, with one button. Check: in its last run, every box is green.
-
-The pipeline has no schedule: it runs when you start it, until you give it one in step 11. When new data arrives, press **Run**, and the report shows the new numbers.
-
-## 7. Use a connection
+### A connection
 
 A connection is the address of a source together with its sign-in. Fabric keeps both, and that is how it reads a database, SharePoint or an API. This is where many people get stuck, so Claude goes through it with you:
 
@@ -152,7 +119,20 @@ To practise, ask for the public source. It is a small shop with orders, customer
 
 > Never write a password in the chat. If you do by mistake, change it.
 
-## 8. Choose where the result goes
+### Four ways to bring the data
+
+They all leave the same rows in bronze. What changes is how you work with them:
+
+| | When to choose it | From where, in this guide |
+|---|---|---|
+| Notebook | You want to read and change the code, the source is an API, or later you want to load only what is new | Everything |
+| Copy job | You want the tables of a database as they are, without code | SQL databases |
+| Copy in a pipeline | You already work with pipelines, or you have files and do not want code | Files, tables in Fabric and SQL databases |
+| Dataflow Gen2 | You know Power Query from Excel or Power BI, or you do not want code | Any connection |
+
+The Copy job and the Dataflow Gen2 need one more connection, with your sign-in. Claude gives you the steps, and you create it once.
+
+### Where the result goes
 
 | Place | For whom |
 |---|---|
@@ -162,9 +142,41 @@ To practise, ask for the public source. It is a small shop with orders, customer
 
 It can be a new one, or one that you already have in that workspace. In one that you already have, it only adds its own table, and if there is already one with that name, it stops.
 
-## 9. Load only what is new
+### The plan
 
-> Steps 9, 10 and 11 are the pieces of the map that come from your answers. If you asked for them at the beginning, Claude goes on with them after the pipeline and does not repeat the questions. If not, you can add them whenever you want, each one with its command.
+Before anything exists, Claude shows you a table with every step and every name: the lakehouse, the notebooks, the tables, the model, the report and the pipeline. You can change any name. What comes from your answers is at the end of the table, without names: it has its own plan when its turn comes.
+
+It may ask you one more thing: which column never repeats, such as the number of an order. With it, silver keeps one row for each value. If you are not sure, say none: then it only removes rows that are the same in every column.
+
+**Nothing is created until you say yes to the plan.**
+
+### Bronze, silver and gold
+
+These are the three layers of the medallion architecture. Each step stops, shows its check and waits for your yes.
+
+| Layer | What it does | What to check |
+|---|---|---|
+| Bronze | Brings the data as it came | The rows in the source and in bronze are the same |
+| Silver | Removes repeated and empty rows, and gives each column its type | Rows read, minus the ones removed, equals rows saved |
+| Gold | Adds up the totals by what you chose | The totals are the same in silver and in gold |
+
+Each step gives you a link. In the lakehouse, open **Tables**, then the schema, and then the table.
+
+![Claude asks a few questions and shows a plan. Then it builds bronze, silver, gold, the semantic model, the report and the pipeline, one step at a time: you say yes to each one, and each one shows its check.](../images/flow-en.svg)
+
+### Model, report and pipeline
+
+- **Semantic model.** It gives a name to each total, for Power BI. Check: the totals in the model are the same as in gold.
+- **Report.** One page with the totals at the top and a chart for each thing you chose. Check: the big numbers are the ones of the model, with two decimals when they have them.
+- **Pipeline.** All the steps again, with one button. Check: in its last run, every box is green.
+
+The pipeline has no schedule: it runs when you start it, until you [give it one](#look-after-the-tables-and-schedule-it). When new data arrives, press **Run**, and the report shows the new numbers.
+
+## Once it works
+
+### Load only what is new
+
+> This, the live data and the care of the tables are the pieces of the map that your answers add. If you asked for them at the beginning, Claude goes on with them after the pipeline and does not repeat the questions. If not, you can add them whenever you want, each one with its command.
 
 Until here, each run loads everything again. While your data is small, that is fine. When it grows, or a file arrives every day, this command brings in only what changed:
 
@@ -184,7 +196,7 @@ That is why each layer uses its own: bronze appends, and so it keeps the history
 
 **What to check:** ask for the load twice in a row. The second one finds nothing new, and writes nothing.
 
-## 10. Data that keeps arriving
+### Data that keeps arriving
 
 Sales, orders, sensors: some data arrives at all hours. This command opens another way in for it in your project, and the load of always does not change:
 
@@ -196,9 +208,9 @@ One question decides almost everything: **how long can you wait to see new data?
 
 | If this is enough | What fits |
 |---|---|
-| Every day, or every few hours | The load of always, or step 9. It is the simplest and the cheapest, and Claude tells you so |
-| Every few minutes | This step: it takes what arrived since the last time, and goes off |
-| Live, while you look at it | This step, on for a while. While it is on it uses capacity, also when nothing arrives |
+| Every day, or every few hours | The load of always, or [only what is new](#load-only-what-is-new). It is the simplest and the cheapest, and Claude tells you so |
+| Every few minutes | This: it takes what arrived since the last time, and goes off |
+| Live, while you look at it | This, on for a while. While it is on it uses capacity, also when nothing arrives |
 
 If you go on, the events can arrive in three ways. To learn, start with files:
 
@@ -212,7 +224,7 @@ If you go on, the events can arrive in three ways. To learn, start with files:
 
 The way cannot be changed later, so Claude asks you before it creates anything.
 
-### The event that comes late
+#### The event that comes late
 
 Gold adds up by windows of time: from 9:00 to 9:05, from 9:05 to 9:10. But a sale of 9:03 can arrive at 9:16, because the till lost its network. How long do we wait for it? That is the **watermark**: the time of the newest event, minus the minutes that you say. The windows that ended before that time are closed.
 
@@ -226,7 +238,7 @@ There is another word that you will see often, **checkpoint**: the note of how f
 
 > An Eventstream that is open keeps using capacity while events come. When you finish, ask Claude to close it. What is sent while it is closed waits for one day at most.
 
-## 11. Look after the tables, and schedule it
+### Look after the tables, and schedule it
 
 A table in Fabric is a folder of files, and each load leaves more of them. Nothing breaks, but with the months it reads slower and takes more space. This command looks at it and, when it is needed, puts it right:
 
@@ -252,13 +264,15 @@ In a project that you have just built, it will probably say that it is not neede
 
 **What to check:** the rows before and after are the same, and there are fewer files, or the same.
 
-## 12. Change it, or delete it
+### Change it, or delete it
 
 Your project is a folder with `plan.json`, which is what you agreed, and `fabric/`, the files of each piece. Ask Claude for another total or another way to see it, and it builds that step again.
 
 To delete the project, ask Claude. It shows you the list first, and it only deletes what it created: never a source, and never a table that was already there.
 
-## When something fails
+## If you need it
+
+### When something fails
 
 | You see | What to do |
 |---|---|
@@ -269,11 +283,11 @@ To delete the project, ask Claude. It shows you the list first, and it only dele
 | The live data was left in the middle | Nothing is lost. Ask Claude to look at how it is, and to do the same step again |
 | A query of a connection stops after a few minutes | Each query has about four minutes. Choose fewer tables, or a smaller one |
 
-## What has been tested
+### What has been tested
 
 From beginning to end, in a real workspace: the example in a lakehouse, a warehouse and a SQL database, new and existing ones; the public source through a connection to a new warehouse; a SQL database with a Microsoft account, and another one with a user and a password through a gateway; a SharePoint list; a CSV on the web through a connection; and a table that was already in Fabric. In each one, the totals were the same in every layer and in the model.
 
-Also steps 9, 10 and 11 with the example: the second day of the café, the live data in the three ways, the care of the tables and the schedules.
+Also what comes later, with the example: the second day of the café, the live data in the three ways, the care of the tables and the schedules.
 
 Not tested yet: Oracle, Snowflake, an application that sends events with Kafka, and the live data when gold is in a warehouse or in a SQL database. If one of them fails, [open an issue](https://github.com/LargoLujan/fabric-starter/issues).
 
