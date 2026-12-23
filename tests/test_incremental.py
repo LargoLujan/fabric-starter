@@ -2,6 +2,8 @@
 import ast
 import json
 import pathlib
+import os
+import subprocess
 import sys
 import types
 
@@ -345,11 +347,27 @@ def test_a_row_without_its_key_is_left_out(tmp_path):
 
 
 def test_one_load_at_a_time(tmp_path):
-    (tmp_path / "loading.lock").write_text("1\n", encoding="utf-8")  # another load of this project is running
+    (tmp_path / "loading.lock").write_text(f"{os.getpid()}\n", encoding="utf-8")  # another load of this project is running
     project = types.SimpleNamespace(folder=tmp_path, plan={}, state={})
     with pytest.raises(SystemExit, match="another load of this project started at .* Nothing was done"):
         incremental.load(project, False)
     assert (tmp_path / "loading.lock").exists()  # it is the other one's: it stays
+
+
+def test_a_load_that_was_cut_does_not_stop_the_next_one(tmp_path, monkeypatch, capsys):
+    ended = subprocess.Popen([sys.executable, "-c", ""])
+    ended.wait()
+    assert incremental.alive(os.getpid()) and not incremental.alive(ended.pid)
+    (tmp_path / "loading.lock").write_text(f"{ended.pid}\n", encoding="utf-8")
+    runs = [{"status": "InProgress"}]
+    project = types.SimpleNamespace(folder=tmp_path, plan={}, state={"items": {"pipeline": "P"}}, runs=lambda kind: runs, name=lambda kind: kind, link=lambda kind: "https://x")
+    done = []
+    monkeypatch.setattr(incremental, "load_once", lambda *_: done.append(True))
+    with pytest.raises(SystemExit, match="pipeline is running now in Fabric"):  # cut here, but it goes on there
+        incremental.load(project, False)
+    runs[0] = {"status": "Completed"}
+    incremental.load(project, False)
+    assert done and not (tmp_path / "loading.lock").exists() and "was cut on this computer" in capsys.readouterr().out
 
 
 def test_a_plan_changed_by_hand(tmp_path):

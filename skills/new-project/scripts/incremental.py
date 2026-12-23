@@ -19,6 +19,7 @@ is the last value of the watermark ({since_date}: only its date). The rows are f
 """
 import argparse
 import csv
+import ctypes
 import datetime
 import io
 import hashlib
@@ -409,14 +410,45 @@ def run_job(project, kind, full):
         stop(f"{project.name(kind)} did not finish well.\n{project.reason(kind) or text[-800:]}\nIt is here: {project.link(kind)}")
 
 
+def alive(process):
+    """If a program of this computer is still running, by its number."""
+    if os.name != "nt":
+        try:
+            os.kill(process, 0)
+        except ProcessLookupError:
+            return False
+        except PermissionError:
+            pass
+        return True
+    system = ctypes.WinDLL("kernel32", use_last_error=True)  # in Windows, os.kill would close it
+    system.OpenProcess.restype = ctypes.c_void_p
+    handle = system.OpenProcess(0x1000, False, process)  # only to ask how it is
+    if not handle:
+        return ctypes.get_last_error() == 5  # it exists, and it belongs to somebody else
+    code = ctypes.c_ulong()
+    system.GetExitCodeProcess(ctypes.c_void_p(handle), ctypes.byref(code))
+    system.CloseHandle(ctypes.c_void_p(handle))
+    return code.value == 259  # still active
+
+
+def busy(project):
+    """The piece of the load that is running now in Fabric: a load that was cut here goes on there, and a schedule starts its own."""
+    for kind in ("pipeline", "bronze_notebook", "silver_notebook", "gold_notebook"):
+        if kind in project.state["items"] and any(one["status"] in ("NotStarted", "InProgress") for one in project.runs(kind)[:5]):
+            return kind
+
+
 def load(project, full):
     """Run the load, with the pipeline if there is one, and show what each layer did. One load at a time:
     two at once would read the numbers of each other."""
     lock = project.folder / "loading.lock"
-    if lock.exists() and time.time() - lock.stat().st_mtime < 3600:  # a load never waits more than 40 minutes for Fabric
+    if lock.exists() and time.time() - lock.stat().st_mtime < 3600 and alive(int(lock.read_text(encoding="utf-8").strip() or 0)):  # a load never waits more than 40 minutes for Fabric
         started = datetime.datetime.fromtimestamp(lock.stat().st_mtime)
-        stop(f"another load of this project started at {started:%H:%M} and has not finished. Nothing was done. Wait for it to end and look at its numbers."
-             f" If it was stopped, delete {lock} and load again.")
+        stop(f"another load of this project started at {started:%H:%M} and has not finished. Nothing was done. Wait for it to end and look at its numbers.")
+    if kind := busy(project):
+        stop(f"{project.name(kind)} is running now in Fabric: a load that was cut on this computer goes on there, or its schedule started it. Nothing was done. Wait for it to end, some minutes, and then the same command again. It is here: {project.link(kind)}")
+    if lock.exists():
+        print("The last load was cut on this computer before its numbers were shown. In Fabric there is nothing running, so this one goes on.", flush=True)
     lock.write_text(f"{os.getpid()}\n", encoding="utf-8")
     try:
         load_once(project, full)
