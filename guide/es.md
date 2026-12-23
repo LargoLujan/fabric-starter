@@ -73,14 +73,14 @@ Con tus datos, vienen cuatro preguntas juntas. No preguntan por tecnología: pre
 
 | **¿Quién va a usar el resultado?** | |
 |---|---|
-| Solo el informe de Power BI | La respuesta se queda en casa, junto a los datos. *Lakehouse* |
-| Gente que trabaja con SQL | Una biblioteca: todos vienen a consultar, con el idioma que conocen. *Warehouse (almacén de datos)* |
-| También una aplicación | El mostrador de una tienda: entran y salen cosas pequeñas todo el día. *Base de datos SQL* |
+| Solo el informe de Power BI | Como tener la comida en tu nevera: a mano, y sin nada más que cuidar. *Lakehouse* |
+| Gente que trabaja con SQL | Como una biblioteca: todos vienen a consultar, en un idioma que conocen. *Warehouse (almacén de datos)* |
+| También una aplicación | Como el mostrador de una tienda: entran y salen cosas pequeñas todo el día. *Base de datos SQL* |
 
 | **¿Quieres ver el código?** | |
 |---|---|
-| Sí, quiero aprenderlo | Cocinar con la receta delante. *Cuaderno (notebook)* |
-| Mejor sin código | Elegir de la carta. *Copia o Dataflow Gen2* |
+| Sí, quiero aprenderlo | Como cocinar con la receta delante. *Cuaderno (notebook)* |
+| Mejor sin código | Como pedir de la carta. *Copia o Dataflow Gen2* |
 
 Con eso, Claude te enseña **el mapa**: el proyecto entero, pieza a pieza, con lo que hace falta, qué usa y por qué. Primero van los seis pasos de siempre. Después, lo que sale de tus respuestas: cargar solo lo nuevo, los datos en directo, un horario o el cuidado de las tablas. Puedes cambiar una respuesta y ver cómo cambia el mapa. En [la página web de esta guía](https://manuellujanvilchez.onrender.com/fabric-starter/es/#route) puedes probarlo antes de instalar nada.
 

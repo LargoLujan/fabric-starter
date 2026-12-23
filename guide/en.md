@@ -66,21 +66,21 @@ With your data, four questions come together. They do not ask about technology: 
 
 | **What happens to your data as time goes by?** | |
 |---|---|
-| There are few: load them all | Like a shopping list: you throw the old one away and write it again. *Full load (overwrite)* |
+| There is little: load it all | Like a shopping list: you throw the old one away and write it again. *Full load (overwrite)* |
 | Only new rows arrive | Like a diary: you write at the end, and what is written stays as it is. *Incremental load that adds (append)* |
-| Old rows change too | Like your contacts: somebody changes their phone, and you keep only the good one. *Incremental load that updates (merge or upsert)* |
-| It changes, and I want to remember how it was | Like the addresses where you have lived: you have the one of now, and the ones of before with their dates. *History of changes (slowly changing dimension, SCD type 2)* |
+| Old rows change too | Like your contacts: somebody changes their number, and you keep only the right one. *Incremental load that updates (merge or upsert)* |
+| It changes, and I want to remember how it was | Like the addresses where you have lived: you keep the current one, and the old ones with their dates. *History of changes (slowly changing dimension, SCD type 2)* |
 
 | **Who will use the result?** | |
 |---|---|
-| Only the Power BI report | The answer stays at home, next to the data. *Lakehouse* |
-| People who work with SQL | A library: everybody comes to consult, with the language they know. *Warehouse* |
-| An application too | The counter of a shop: many small things in and out, all day. *SQL database* |
+| Only the Power BI report | Like food in your own fridge: close at hand, and nothing else to look after. *Lakehouse* |
+| People who work with SQL | Like a library: everybody comes to look things up, in a language they know. *Warehouse* |
+| An application too | Like the counter of a shop: many small things in and out, all day. *SQL database* |
 
 | **Do you want to see the code?** | |
 |---|---|
-| Yes, I want to learn it | Cooking with the recipe in front of you. *Notebook* |
-| Better without code | Choosing from the menu. *Copy or Dataflow Gen2* |
+| Yes, I want to learn it | Like cooking with the recipe in front of you. *Notebook* |
+| I would rather not | Like ordering from the menu. *Copy or Dataflow Gen2* |
 
 With that, Claude shows you **the map**: the whole project, piece by piece, with what you need, what it uses and why. First, the six steps that are always there. Then, what comes from your answers: loading only what is new, live data, a schedule or the care of the tables. You can change an answer and see how the map changes. On [the web page of this guide](https://manuellujanvilchez.onrender.com/fabric-starter/#route) you can try it before you install anything.
 

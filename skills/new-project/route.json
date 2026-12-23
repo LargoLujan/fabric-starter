@@ -16,10 +16,10 @@
       "en": {"short": "Changes", "ask": "What happens to your data as time goes by?"},
       "es": {"short": "Cambios", "ask": "¿Qué les pasa a tus datos con el tiempo?"},
       "options": [
-        {"id": "all", "en": {"label": "There are few: load them all", "like": "Like a shopping list: you throw the old one away and write it again", "tech": "Full load (overwrite)"}, "es": {"label": "Son pocos: que se carguen enteros", "like": "Como la lista de la compra: tiras la vieja y la escribes otra vez", "tech": "Carga completa (overwrite)"}},
+        {"id": "all", "en": {"label": "There is little: load it all", "like": "Like a shopping list: you throw the old one away and write it again", "tech": "Full load (overwrite)"}, "es": {"label": "Son pocos: que se carguen enteros", "like": "Como la lista de la compra: tiras la vieja y la escribes otra vez", "tech": "Carga completa (overwrite)"}},
         {"id": "new", "en": {"label": "Only new rows arrive", "like": "Like a diary: you write at the end, and what is written stays as it is", "tech": "Incremental load that adds (append)"}, "es": {"label": "Solo llegan filas nuevas", "like": "Como un diario: escribes al final, y lo escrito no se toca", "tech": "Carga incremental que añade (append)"}},
-        {"id": "fix", "en": {"label": "Old rows change too", "like": "Like your contacts: somebody changes their phone, and you keep only the good one", "tech": "Incremental load that updates (merge or upsert)"}, "es": {"label": "Lo de antes también cambia", "like": "Como la agenda del móvil: alguien cambia de número y te quedas solo con el bueno", "tech": "Carga incremental que actualiza (merge o upsert)"}},
-        {"id": "hist", "en": {"label": "It changes, and I want to remember how it was", "like": "Like the addresses where you have lived: you have the one of now, and the ones of before with their dates", "tech": "History of changes (slowly changing dimension, SCD type 2)"}, "es": {"label": "Cambia, y quiero recordar cómo era", "like": "Como las casas donde has vivido: tienes la dirección de ahora, y las de antes con sus fechas", "tech": "Histórico de cambios (dimensión que cambia despacio, SCD tipo 2)"}}
+        {"id": "fix", "en": {"label": "Old rows change too", "like": "Like your contacts: somebody changes their number, and you keep only the right one", "tech": "Incremental load that updates (merge or upsert)"}, "es": {"label": "Lo de antes también cambia", "like": "Como la agenda del móvil: alguien cambia de número y te quedas solo con el bueno", "tech": "Carga incremental que actualiza (merge o upsert)"}},
+        {"id": "hist", "en": {"label": "It changes, and I want to remember how it was", "like": "Like the addresses where you have lived: you keep the current one, and the old ones with their dates", "tech": "History of changes (slowly changing dimension, SCD type 2)"}, "es": {"label": "Cambia, y quiero recordar cómo era", "like": "Como las casas donde has vivido: tienes la dirección de ahora, y las de antes con sus fechas", "tech": "Histórico de cambios (dimensión que cambia despacio, SCD tipo 2)"}}
       ]
     },
     {
@@ -27,9 +27,9 @@
       "en": {"short": "Who uses it", "ask": "Who will use the result?"},
       "es": {"short": "Quién lo usa", "ask": "¿Quién va a usar el resultado?"},
       "options": [
-        {"id": "report", "en": {"label": "Only the Power BI report", "like": "The answer stays at home, next to the data", "tech": "Lakehouse"}, "es": {"label": "Solo el informe de Power BI", "like": "La respuesta se queda en casa, junto a los datos", "tech": "Lakehouse"}},
-        {"id": "sql", "en": {"label": "People who work with SQL", "like": "A library: everybody comes to consult, with the language they know", "tech": "Warehouse"}, "es": {"label": "Gente que trabaja con SQL", "like": "Una biblioteca: todos vienen a consultar, con el idioma que conocen", "tech": "Warehouse (almacén de datos)"}},
-        {"id": "app", "en": {"label": "An application too", "like": "The counter of a shop: many small things in and out, all day", "tech": "SQL database"}, "es": {"label": "También una aplicación", "like": "El mostrador de una tienda: entran y salen cosas pequeñas todo el día", "tech": "Base de datos SQL"}}
+        {"id": "report", "en": {"label": "Only the Power BI report", "like": "Like food in your own fridge: close at hand, and nothing else to look after", "tech": "Lakehouse"}, "es": {"label": "Solo el informe de Power BI", "like": "Como tener la comida en tu nevera: a mano, y sin nada más que cuidar", "tech": "Lakehouse"}},
+        {"id": "sql", "en": {"label": "People who work with SQL", "like": "Like a library: everybody comes to look things up, in a language they know", "tech": "Warehouse"}, "es": {"label": "Gente que trabaja con SQL", "like": "Como una biblioteca: todos vienen a consultar, en un idioma que conocen", "tech": "Warehouse (almacén de datos)"}},
+        {"id": "app", "en": {"label": "An application too", "like": "Like the counter of a shop: many small things in and out, all day", "tech": "SQL database"}, "es": {"label": "También una aplicación", "like": "Como el mostrador de una tienda: entran y salen cosas pequeñas todo el día", "tech": "Base de datos SQL"}}
       ]
     },
     {
@@ -37,8 +37,8 @@
       "en": {"short": "Code", "ask": "Do you want to see the code?"},
       "es": {"short": "Código", "ask": "¿Quieres ver el código?"},
       "options": [
-        {"id": "yes", "en": {"label": "Yes, I want to learn it", "like": "Cooking with the recipe in front of you", "tech": "Notebook"}, "es": {"label": "Sí, quiero aprenderlo", "like": "Cocinar con la receta delante", "tech": "Cuaderno (notebook)"}},
-        {"id": "no", "en": {"label": "Better without code", "like": "Choosing from the menu", "tech": "Copy or Dataflow Gen2"}, "es": {"label": "Mejor sin código", "like": "Elegir de la carta", "tech": "Copia o Dataflow Gen2"}}
+        {"id": "yes", "en": {"label": "Yes, I want to learn it", "like": "Like cooking with the recipe in front of you", "tech": "Notebook"}, "es": {"label": "Sí, quiero aprenderlo", "like": "Como cocinar con la receta delante", "tech": "Cuaderno (notebook)"}},
+        {"id": "no", "en": {"label": "I would rather not", "like": "Like ordering from the menu", "tech": "Copy or Dataflow Gen2"}, "es": {"label": "Mejor sin código", "like": "Como pedir de la carta", "tech": "Copia o Dataflow Gen2"}}
       ]
     }
   ],
@@ -50,7 +50,7 @@
     },
     {
       "id": "bronze", "when": {"code": ["no"]},
-      "en": {"name": "Bronze", "need": "Keep the data as it came, in case you have to go back to it", "tech": "A copy or a Dataflow Gen2, and lakehouse", "why": "Nothing to program. Which one, your source says it: Claude proposes it", "how": "You say from where and to where, and Fabric moves the rows. A Dataflow is the Power Query of Excel, in Fabric", "result": "One table for each source, with the same rows"},
+      "en": {"name": "Bronze", "need": "Keep the data as it came, in case you have to go back to it", "tech": "A copy or a Dataflow Gen2, and lakehouse", "why": "Nothing to program. Which of the two depends on your source, and Claude proposes it", "how": "You say from where and to where, and Fabric moves the rows. A Dataflow is the Power Query of Excel, in Fabric", "result": "One table for each source, with the same rows"},
       "es": {"name": "Bronze", "need": "Guardar los datos como llegaron, por si hay que volver a ellos", "tech": "Copia o Dataflow Gen2, y lakehouse", "why": "No hay que programar. Cuál de las dos lo dice tu origen: Claude te la propone", "how": "Dices de dónde y a dónde, y Fabric mueve las filas. Un Dataflow es el Power Query de Excel, en Fabric", "result": "Una tabla por cada origen, con las mismas filas"}
     },
     {
@@ -75,12 +75,12 @@
     },
     {
       "id": "model",
-      "en": {"name": "Semantic model", "need": "That everybody calls the same thing by the same name", "tech": "Power BI semantic model", "why": "The totals are written once, and every report uses the same ones", "how": "It reads gold and gives a name and a formula to each total, such as Sales", "result": "The totals, ready to drag into a report"},
+      "en": {"name": "Semantic model", "need": "Everybody calling the same thing by the same name", "tech": "Power BI semantic model", "why": "The totals are written once, and every report uses the same ones", "how": "It reads gold and gives a name and a formula to each total, such as Sales", "result": "The totals, ready to drag into a report"},
       "es": {"name": "Modelo semántico", "need": "Que todos llamen igual a lo mismo", "tech": "Modelo semántico de Power BI", "why": "Los totales se escriben una vez, y todos los informes usan los mismos", "how": "Lee gold y pone nombre y fórmula a cada total, como Ventas", "result": "Los totales, listos para arrastrar a un informe"}
     },
     {
       "id": "report",
-      "en": {"name": "Report", "need": "See it at a glance", "tech": "Power BI", "why": "It is what people open. Nobody has to know what is behind", "how": "It asks the model for the totals and draws them. When the data changes, the charts change", "result": "One page with your totals and their charts"},
+      "en": {"name": "Report", "need": "See it at a glance", "tech": "Power BI", "why": "It is what people open. Nobody has to know what is behind it", "how": "It asks the model for the totals and draws them. When the data changes, the charts change", "result": "One page with your totals and their charts"},
       "es": {"name": "Informe", "need": "Verlo de un vistazo", "tech": "Power BI", "why": "Es lo que la gente abre. Nadie tiene que saber lo que hay detrás", "how": "Pide los totales al modelo y los dibuja. Cuando cambian los datos, cambian los gráficos", "result": "Una página con tus totales y sus gráficos"}
     },
     {
@@ -95,7 +95,7 @@
     },
     {
       "id": "new-data", "guide": "new-data", "when": {"change": ["fix"]},
-      "en": {"name": "Only what is new", "need": "Load only the changes, and always have the good row", "tech": "Incremental load that updates (merge or upsert)", "why": "If a corrected row were only added, it would count twice", "how": "It looks for each row by its key, the column that never repeats. If it is there, it changes it. If not, it adds it", "result": "One row for each thing, in its latest version"},
+      "en": {"name": "Only what is new", "need": "Load only the changes, and always keep the right row", "tech": "Incremental load that updates (merge or upsert)", "why": "If a corrected row were only added, it would count twice", "how": "It looks for each row by its key, the column that never repeats. If it is there, it changes it. If not, it adds it", "result": "One row for each thing, in its latest version"},
       "es": {"name": "Solo lo nuevo", "need": "Cargar solo los cambios, y tener siempre la fila buena", "tech": "Carga incremental que actualiza (merge o upsert)", "why": "Si una fila corregida solo se añadiera, contaría dos veces", "how": "Busca cada fila por su clave, la columna que no se repite. Si está, la cambia. Si no, la añade", "result": "Una fila por cada cosa, en su última versión"}
     },
     {
@@ -115,30 +115,30 @@
     },
     {
       "id": "schedule", "guide": "table-care", "when": {"fresh": ["day"]},
-      "en": {"name": "Schedule", "need": "That it loads by itself", "tech": "Schedule of the pipeline", "why": "Fabric already has it: nothing else to install", "how": "It is an alarm clock: at the time you say, it presses the button of the pipeline", "result": "New data in the report, without you being there"},
+      "en": {"name": "Schedule", "need": "To have it load by itself", "tech": "Schedule of the pipeline", "why": "Fabric already has it: nothing else to install", "how": "It is an alarm clock: at the time you say, it presses the button of the pipeline", "result": "New data in the report, without you being there"},
       "es": {"name": "Horario", "need": "Que se cargue solo", "tech": "Programación del pipeline", "why": "Fabric ya la trae: no hay que instalar nada más", "how": "Es un despertador: a la hora que dices, aprieta el botón del pipeline", "result": "Datos nuevos en el informe, sin que tú estés"}
     },
     {
       "id": "schedule", "guide": "table-care", "when": {"fresh": ["min"]},
-      "en": {"name": "Schedule", "need": "That the live data turns on by itself", "tech": "Schedule of the notebook", "why": "Between one time and the next it is off, and off it uses nothing", "how": "It is an alarm clock: every so many minutes, it wakes the notebook up", "result": "Fresh totals during the day, without you being there"},
+      "en": {"name": "Schedule", "need": "To have the live data turn on by itself", "tech": "Schedule of the notebook", "why": "Between one time and the next it is off, and off it uses nothing", "how": "It is an alarm clock: every so many minutes, it wakes the notebook up", "result": "Fresh totals during the day, without you being there"},
       "es": {"name": "Horario", "need": "Que los datos en directo se enciendan solos", "tech": "Programación del cuaderno", "why": "Entre una vez y otra está apagado, y apagado no gasta", "how": "Es un despertador: cada tantos minutos, despierta al cuaderno", "result": "Totales recientes durante el día, sin que tú estés"}
     },
     {
       "id": "care", "guide": "table-care", "when": {"any": [{"fresh": ["day", "min", "live"]}, {"change": ["new", "fix", "hist"]}]},
-      "en": {"name": "Table care", "need": "That it does not get slow with the months", "tech": "OPTIMIZE and VACUUM", "why": "Each load leaves small files, and many small files are slow to read", "how": "It joins the small ones into big ones, and deletes the ones that nobody uses any more", "result": "The same rows, in fewer files. In some weeks, not on the first day"},
-      "es": {"name": "Cuidado de las tablas", "need": "Que no se vuelva lento con los meses", "tech": "OPTIMIZE y VACUUM", "why": "Cada carga deja ficheros pequeños, y muchos ficheros pequeños se leen despacio", "how": "Junta los pequeños en grandes, y borra los que ya no usa nadie", "result": "Las mismas filas, en menos ficheros. Dentro de unas semanas, no el primer día"}
+      "en": {"name": "Table care", "need": "To keep it from getting slow as the months go by", "tech": "OPTIMIZE and VACUUM", "why": "Each load leaves small files, and many small files are slow to read", "how": "It joins the small ones into big ones, and deletes the ones that nobody uses any more", "result": "The same rows, in fewer files. For a few weeks from now, not for the first day"},
+      "es": {"name": "Cuidado de las tablas", "need": "Que no se vuelva lento con los meses", "tech": "OPTIMIZE y VACUUM", "why": "Cada carga deja ficheros pequeños, y muchos ficheros pequeños se leen despacio", "how": "Junta los pequeños en grandes, y borra los que ya no usa nadie", "result": "Las mismas filas, en menos ficheros. Es para dentro de unas semanas, no para el primer día"}
     }
   ],
   "notes": [
-    {"id": "files", "when": {"fresh": ["day"]}, "en": "Fabric does not see the files of your computer: with a schedule, a new file has to be uploaded before its hour. A web address, a connection or a table in Fabric is read by itself.", "es": "Fabric no ve los ficheros de tu ordenador: con un horario, un fichero nuevo hay que subirlo antes de su hora. Una dirección web, una conexión o una tabla de Fabric las lee solo."},
-    {"id": "live-apart", "when": {"fresh": ["min", "live"], "who": ["sql", "app"]}, "en": "Live data has its own tables, next to the data and not in the warehouse or the SQL database. They can also be read with SQL.", "es": "Los datos en directo tienen sus propias tablas, junto a los datos y no en el warehouse ni en la base de datos SQL. También se pueden leer con SQL."},
-    {"id": "no-code", "when": {"code": ["no"]}, "en": "Without code is the way of bringing the data. Cleaning and adding up are still notebooks, and Claude writes them.", "es": "Sin código es la forma de traer los datos. Limpiar y sumar siguen siendo cuadernos, y los escribe Claude."},
-    {"id": "no-code-new", "when": {"code": ["no"], "change": ["new", "fix", "hist"]}, "en": "Without code, this guide can only take the new files that arrive. For only the new rows of a database or an API, it needs a notebook.", "es": "Sin código, esta guía solo puede cargar los ficheros nuevos que llegan. Para traer solo las filas nuevas de una base de datos o de una API, necesita un cuaderno."},
+    {"id": "files", "when": {"fresh": ["day"]}, "en": "Fabric does not see the files of your computer: with a schedule, a new file has to be uploaded before that time. What is in a web address, behind a connection or in a table in Fabric, it reads by itself.", "es": "Fabric no ve los ficheros de tu ordenador: con un horario, un fichero nuevo hay que subirlo antes de su hora. Lo que está en una dirección web, detrás de una conexión o en una tabla de Fabric lo lee él solo."},
+    {"id": "live-apart", "when": {"fresh": ["min", "live"]}, "en": "Live data has its own tables, and you look at it there. The report of step 5 goes on showing the usual load.", "es": "Los datos en directo tienen sus propias tablas, y se miran ahí. El informe del paso 5 sigue enseñando la carga de siempre."},
+    {"id": "no-code", "when": {"code": ["no"]}, "en": "Without code is only how the data comes in. Cleaning and adding up are still notebooks, and Claude writes them.", "es": "Lo de sin código es solo para traer los datos. Limpiar y sumar siguen siendo cuadernos, y los escribe Claude."},
+    {"id": "no-code-new", "when": {"code": ["no"], "change": ["new", "fix", "hist"]}, "en": "Without code, this guide can load only the new files that arrive. To bring only the new rows of a database or an API, it needs a notebook.", "es": "Sin código, esta guía solo puede cargar los ficheros nuevos que llegan. Para traer solo las filas nuevas de una base de datos o de una API, necesita un cuaderno."},
     {"id": "live", "when": {"fresh": ["live"]}, "en": "Live needs something that sends each event, such as an application, and it uses capacity while events come. The example sends its own, so you can try it.", "es": "En vivo hace falta algo que envíe cada evento, como una aplicación, y gasta capacidad mientras llegan. El ejemplo envía los suyos, así que puedes probarlo."},
     {"id": "min", "when": {"fresh": ["min"]}, "en": "Every few minutes, the events arrive as files in a folder, or an application sends them one by one. You choose it when you get there.", "es": "Cada pocos minutos, los eventos llegan como ficheros a una carpeta, o los envía una aplicación uno a uno. Lo eliges al llegar a ese paso."}
   ],
   "words": {
-    "en": {"title": "YOUR PROJECT", "said": "What you have said", "first": "First, always the same", "later": "And then, because of what you said", "need": "What you need", "tech": "What it uses", "why": "Why this one", "how": "How it works", "result": "What you get", "good": "Good to know"},
+    "en": {"title": "YOUR PROJECT", "said": "What you have said", "first": "First, the usual steps", "later": "Then, what your answers add", "need": "What you need", "tech": "What it uses", "why": "Why this one", "how": "How it works", "result": "What you get", "good": "Good to know"},
     "es": {"title": "TU PROYECTO", "said": "Lo que has dicho", "first": "Primero, lo de siempre", "later": "Y después, por lo que has contestado", "need": "Qué necesitas", "tech": "Qué usa", "why": "Por qué esta", "how": "Cómo funciona", "result": "Qué te queda", "good": "Conviene saber"}
   }
 }

@@ -2,7 +2,7 @@
 
 [English](README.md) · [![Tests](https://github.com/LargoLujan/fabric-starter/actions/workflows/tests.yml/badge.svg)](https://github.com/LargoLujan/fabric-starter/actions/workflows/tests.yml)
 
-Monta un proyecto de datos pequeño en Microsoft Fabric con Claude Code, desde cero. Claude te hace unas pocas preguntas, te enseña un plan con todos los nombres y lo monta paso a paso. Tú das el sí a cada paso y lo compruebas.
+Monta un proyecto de datos pequeño en Microsoft Fabric con Claude Code, desde cero. Tú dices qué necesitas, con palabras corrientes. Claude te propone la tecnología y te dice por qué, te enseña un mapa del proyecto entero y lo monta paso a paso. Tú das el sí a cada paso y lo compruebas.
 
 Funciona con tus datos. Si no tienes, trae las ventas de un café pequeño, que son inventadas.
 
