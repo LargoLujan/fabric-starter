@@ -28,13 +28,16 @@ def run_now(*args):
     return done.returncode, (done.stdout.strip() or done.stderr.strip()) if not done.returncode else (done.stderr + done.stdout).strip()
 
 
+BUSY = "[UnexpectedError] 13"  # permission denied, of this computer: two fab at the same time want the same file of its sign-in
+
+
 def run(*args):
     """Sometimes an answer comes back empty, or the sign-in does not answer. Ask again, but only what changes nothing: an order could have arrived."""
     reads = args[0] in ("get", "ls", "exists", "export") or args[:2] == ("table", "schema") or args[0] == "api" and "-X" not in args and "-i" not in args
     for wait in (5, 15, 0):
         code, text = run_now(*args)
-        if not code or not wait or not ("Failed to get access token" in text or reads and (not text or "Expecting value" in text)):
-            return code, text
+        if not code or not wait or not ("Failed to get access token" in text or reads and (not text or "Expecting value" in text or BUSY in text)):
+            return code, text.replace(BUSY, f"{BUSY}: the Fabric CLI could not use one of its own files on this computer, probably because it is running twice at the same time. Wait for the other one to finish, and do this step again.") if code else text
         time.sleep(wait)
 
 
@@ -78,6 +81,18 @@ def count_rows(lakehouse, table):
     return None if None in files.values() else sum(files.values())
 
 
+OPEN = pathlib.Path(tempfile.gettempdir(), "fabric_starter_open")  # the temporary notebooks of this computer that are not deleted yet
+
+
+def clear_old():
+    """Delete the temporary notebooks that a command cut in the middle left behind. Only the ones of this computer, and not the ones of a command that can still be running."""
+    for note in OPEN.glob("*.txt") if OPEN.exists() else []:
+        if time.time() - note.stat().st_mtime > 1800:
+            target = note.read_text(encoding="utf-8")
+            if not run("rm", target, "-f")[0] or "false" in run("exists", target)[1].lower():
+                note.unlink(missing_ok=True)
+
+
 def run_once(workspace, code):
     """Run some code in Fabric in a notebook that is deleted at the end, and return what it answers.
 
@@ -85,10 +100,14 @@ def run_once(workspace, code):
     """
     name = f"fabric_starter_look_{uuid.uuid4().hex[:8]}"
     target, workspace_id = f"{workspace}.Workspace/{name}.Notebook", fab("get", f"{workspace}.Workspace", "-q", "id")
+    clear_old()
+    OPEN.mkdir(exist_ok=True)
+    note = OPEN / f"{name}.txt"
     with tempfile.TemporaryDirectory() as temporary:
         folder = pathlib.Path(temporary, f"{name}.Notebook")
         definitions.platform(folder, "Notebook", name)
         definitions.write(folder / "notebook-content.py", definitions.notebook_file([code]))
+        note.write_text(target, encoding="utf-8")
         try:
             fab("import", target, "-i", str(folder), "--format", ".py", "-f")
             notebook_id = fab("get", target, "-q", "id")
@@ -104,3 +123,5 @@ def run_once(workspace, code):
         finally:
             if run("rm", target, "-f")[0] and "true" in run("exists", target)[1].lower():
                 print(f"WARNING: the temporary notebook {target} could not be deleted. Delete it by hand")
+            else:
+                note.unlink(missing_ok=True)

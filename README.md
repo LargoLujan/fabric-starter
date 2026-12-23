@@ -121,12 +121,26 @@ It starts with the question that decides everything: how soon do you need to see
 
 With the example, the café sends its sales little by little. One comes late and still counts, one comes when its five minutes are already closed, one comes twice and one without its time. Each run says what entered, what did not and why, and checks it against the files, without Fabric. On the way you see what a checkpoint, a window and a watermark are, with your own numbers.
 
+The events can arrive in three ways. As files that something leaves in a folder, which is the simplest. Or through an **Eventstream**, when an application, a device or another service sends them one by one: it leaves them in bronze in some seconds, without code, and Spark goes on from there. While events come, it uses capacity; `pause` closes it, and what is sent waits, one day at most. Or through that Eventstream to an **Eventhouse**, a KQL database: it cleans each event when it enters, keeps it once and adds up the windows each time somebody asks, so there is no notebook to turn on, and a late event always counts. It is for many questions about the last minutes, among millions of events.
+
+## After it is built
+
+Each load leaves more files in the tables. With the months they read slower and take more space. A fourth command looks after them:
+
+```
+/fabric-starter:table-care
+```
+
+It looks at each table and says how many files it has, how many are small and how much space the old ones take. If nothing is needed yet, it says so. If it is, it shows you a plan and adds a notebook that joins the small files (`OPTIMIZE`), gives gold the order that Power BI reads best (V-Order) and deletes what no version of the last days uses (`VACUUM`), with the numbers of before and after. The rows do not change.
+
+It can also have Fabric run this, the pipeline or the live data by itself, at the hour you say, and tell you what has failed in the project, since when and why.
+
 ## Good to know
 
 - Nothing is created until you say yes to the plan.
 - It never touches an item it did not create. To delete the project, ask Claude: it shows you the list first.
 - In a lakehouse, a warehouse or a database that you already had, it only adds its table. If there is already one with that name, it stops.
-- It does not ask for passwords, and it does not create schedules or gateways. For a server inside your company, somebody has to have installed the gateway.
+- It does not ask for passwords, it does not create gateways, and it only makes a schedule if you ask for it. For a server inside your company, somebody has to have installed the gateway.
 - To look behind a connection it creates a notebook in your workspace, runs it and deletes it. It uses a part of Fabric that is still in preview, and each query has about four minutes.
 - It is for learning and for small projects: files up to 100 MB. Each run loads everything again, until you use `/fabric-starter:new-data`.
 - The button of the pipeline reads the files that are already uploaded. If you have a new one, ask Claude to upload it first.

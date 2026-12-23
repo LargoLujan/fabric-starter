@@ -38,7 +38,7 @@ def without_fabric(monkeypatch):
         def now(cls, tz=None):
             nonlocal clock
             clock += datetime.timedelta(seconds=1)
-            return clock
+            return clock if tz else clock.replace(tzinfo=None)
 
     monkeypatch.setattr(live.datetime, "datetime", Clock)
     monkeypatch.setattr(live, "fab", lambda *args: "true")
@@ -79,7 +79,7 @@ def test_choices_that_do_not_work_are_refused(tmp_path, monkeypatch, change, pro
 
 def test_what_cannot_change_once_it_is_in_fabric(tmp_path, monkeypatch):
     project = example(tmp_path, monkeypatch)
-    before = {"live": json.loads(json.dumps(project.plan["live"]))}
+    before = {"live": json.loads(json.dumps(project.plan["live"])), "items": {"live_notebook": "N"}}
     project.plan["live"] |= {"window": 15, "late": 30}
     assert not live.validate(project.plan, before)
     project.plan["live"]["raw"] = False

@@ -7,6 +7,7 @@ import ast
 import json
 
 import changes
+import door
 import definitions
 from sources import named_cell, parse, to_sql
 
@@ -45,6 +46,13 @@ def arriving(reader):
                        F.col("_metadata.file_name").alias("_source"), F.col("_metadata.file_modification_time").alias("_arrived_at"))
 
 
+def kept(data):
+    """What bronze has. With an Eventstream the table is its own: it writes the text of each value, and the moment too."""
+    if not BY_EVENTSTREAM:
+        return data
+    return data.select(*COLUMNS, F.lit(None).cast("string").alias("_bad"), F.coalesce("_source", F.lit("eventstream")).alias("_source"), F.col("_arrived_at").cast("timestamp").alias("_arrived_at"))
+
+
 def read(data):
     """Each value with its type, and in _why the reason to set an event aside, if there is one. _text keeps what was written."""
     text = data.select(*[trimmed(name, "string") for name in COLUMNS], *MARK_NAMES, "_bad")
@@ -77,7 +85,7 @@ def to_bronze(trigger):
 
 
 def to_silver(trigger):
-    data = spark.readStream.format("delta").load(BRONZE_TABLE) if RAW else arriving(spark.readStream)
+    data = kept(spark.readStream.format("delta").load(BRONZE_TABLE)) if RAW else arriving(spark.readStream)
     return read(data).writeStream.foreachBatch(add_events).option("checkpointLocation", f"{CHECKPOINTS}/silver").trigger(**trigger).start()
 
 
@@ -102,14 +110,20 @@ def to_gold(trigger):
     return totals.writeStream.outputMode("update").foreachBatch(update_windows).option("checkpointLocation", f"{CHECKPOINTS}/gold").trigger(**trigger).start()
 
 
-QUERIES = [*([to_bronze] if RAW else []), to_silver, to_gold]
+QUERIES = [*([to_bronze] if RAW and not BY_EVENTSTREAM else []), to_silver, to_gold]
+if BY_EVENTSTREAM:  # its table, and only it writes there: made here it would have other types, and it would lose what does not fit
+    if not DeltaTable.isDeltaTable(spark, BRONZE_TABLE):
+        raise RuntimeError("Nothing has come through the Eventstream yet: its table in bronze is made with the first event. Send one, and run this again")
+    wrong = [name for name, kind in spark.read.format("delta").load(BRONZE_TABLE).dtypes if name in [*COLUMNS, "_source", "_arrived_at"] and kind != "string"]
+    if wrong:
+        raise RuntimeError(f"The Eventstream was changed: these columns of bronze are not text any more: {', '.join(wrong)}. What does not fit is lost without a word")
 if full:  # a table and its checkpoint go together, and first the checkpoint: one without the other counts twice, or does not start
     for place in (f"{CHECKPOINTS}/gold", GOLD_TABLE, f"{CHECKPOINTS}/silver", SILVER_TABLE):
         if notebookutils.fs.exists(place):
             notebookutils.fs.rm(place, True)
-if not notebookutils.fs.exists(LANDING):
+if not BY_EVENTSTREAM and not notebookutils.fs.exists(LANDING):
     notebookutils.fs.mkdirs(LANDING)
-if RAW:
+if RAW and not BY_EVENTSTREAM:
     table(BRONZE_TABLE, ", ".join(f"`{name}` string" for name in COLUMNS) + ", _bad string, " + MARKS)
 table(SILVER_TABLE, names(TYPES) + ", " + MARKS)
 table(GOLD_TABLE, names(GOLD_TYPES))
@@ -160,7 +174,8 @@ finally:
 
 COUNT = r'''
 # The numbers, worked out again from the tables: the queries themselves only say what each batch did
-arrived = read(spark.read.format("delta").load(BRONZE_TABLE) if RAW else arriving(spark.read)).cache()
+counted = datetime.datetime.now(datetime.timezone.utc).isoformat()
+arrived = read(kept(spark.read.format("delta").load(BRONZE_TABLE)) if RAW else arriving(spark.read)).cache()
 silver = spark.read.format("delta").load(SILVER_TABLE)
 in_silver = silver
 if not RAW:  # a file that arrived after the last look waits for the next time
@@ -175,6 +190,9 @@ checks["arrived"] = {"files": arrived.select("_source").distinct().count(), "eve
                      "repeated": valid.count() - valid.select(*KEY).distinct().count(),
                      "same_key_other_values": valid.select(*KEY, "_text").distinct().groupBy(*KEY).count().filter("count > 1").count(),
                      "not_readable": {name: unread[name] for name in COLUMNS if unread.get(name)}}
+if BY_EVENTSTREAM:
+    checks["arrived"]["sent"] = {row["_source"]: row["count"] for row in arrived.filter("_source <> 'eventstream'").groupBy("_source").count().collect()}
+    checks["arrived"]["counted"] = counted
 checks["silver"] = {"before": before["silver"], "now": events, "expected": valid.select(*KEY).distinct().count()}
 
 gold = spark.read.format("delta").load(GOLD_TABLE)
@@ -227,13 +245,13 @@ def text(plan):
     live = plan["live"]
     if plan["language"] == "es":
         return "\n".join([
-            f"Recoge los ficheros que llegan a Files/landing/live: {'los guarda tal cual en bronze, ' if live['raw'] else ''}los limpia en silver y suma en gold tramos de {live['window']} minutos.", "",
+            f"{'Recoge de bronze lo que deja ahí el Eventstream ' + live['stream'] + ': ' if door.used(live) else 'Recoge los ficheros que llegan a Files/landing/live: ' + ('los guarda tal cual en bronze, ' if live['raw'] else '')}los limpia en silver y suma en gold tramos de {live['window']} minutos.", "",
             "- minutes = 0: se pone al día con lo que ha llegado y se apaga. Con un número, se queda encendido esos minutos y se apaga solo, o antes si no llega nada en los minutos de idle.",
             f"- Lo que llega con más de {live['late']} minutos de retraso puede encontrar su tramo cerrado: queda en silver y no se suma en gold.",
             "- full = True: hace otra vez silver y gold con todo lo que ha llegado.",
             "- Cada consulta apunta hasta dónde ha leído en su punto de control (checkpoint), en Files/checkpoints/live. No lo borres: volvería a leer todo."])
     return "\n".join([
-        f"Takes the files that arrive to Files/landing/live: {'it keeps them as they came in bronze, ' if live['raw'] else ''}cleans them in silver and adds up windows of {live['window']} minutes in gold.", "",
+        f"{'Takes from bronze what the Eventstream ' + live['stream'] + ' leaves there: ' if door.used(live) else 'Takes the files that arrive to Files/landing/live: ' + ('it keeps them as they came in bronze, ' if live['raw'] else '')}cleans them in silver and adds up windows of {live['window']} minutes in gold.", "",
         "- minutes = 0: it catches up with what has arrived and goes off. With a number, it stays on that many minutes and goes off by itself, or before if nothing arrives in the minutes of idle.",
         f"- What arrives more than {live['late']} minutes late can find its window closed: it stays in silver and is not added up in gold.",
         "- full = True: makes silver and gold again with everything that has arrived.",
@@ -253,6 +271,7 @@ def notebook(plan):
     specs = {name: {field: value for field, value in details.items() if field in ("type", "decimal", "format")} for name, details in live["columns"].items()}
     config = "\n".join([
         f"RAW = {live['raw']}  # True: what arrives is kept as it came in bronze before cleaning it",
+        f"BY_EVENTSTREAM = {door.used(live)}  # True: an Eventstream writes bronze. False: this notebook does, from the files that arrive",
         f'BRONZE_TABLE, SILVER_TABLE, GOLD_TABLE = f"{{base}}/Tables/{layers["bronze"]}/{live["table"]}", f"{{base}}/Tables/{layers["silver"]}/{live["table"]}", f"{{base}}/Tables/{layers["gold"]}/{live["gold"]}"',
         f"KEY, TIME = {py(live['key'])}, {py(live['time'])}",
         f"WINDOW, LATE, EVERY = {live['window']}, {live['late']}, {live['every']}  # minutes of each window, minutes that a late event is waited for, seconds between one look and the next",

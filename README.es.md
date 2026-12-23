@@ -121,12 +121,26 @@ Empieza por la pregunta que lo decide todo: ¿cuánto puedes esperar para ver un
 
 Con el ejemplo, la cafetería manda sus ventas poco a poco. Una llega tarde y todavía cuenta, otra llega cuando sus cinco minutos ya están cerrados, otra llega dos veces y otra viene sin su hora. Cada ejecución dice qué entró, qué no y por qué, y lo compara con los ficheros, sin Fabric. Por el camino ves qué es un punto de control (checkpoint), una ventana y una marca de agua (watermark), con tus propios números.
 
+Los eventos pueden llegar de tres maneras. Como ficheros que algo deja en una carpeta, que es lo más sencillo. O por un **Eventstream**, cuando una aplicación, un dispositivo u otro servicio los envía uno a uno: los deja en bronze en unos segundos, sin código, y Spark sigue desde ahí. Mientras llegan eventos, gasta capacidad; `pause` lo cierra, y lo que se envíe espera, un día como mucho. O por ese Eventstream hasta un **Eventhouse**, una base de datos KQL: limpia cada evento al entrar, lo guarda una sola vez y suma los tramos cada vez que alguien pregunta, así que no hay cuaderno que encender, y un evento tardío siempre cuenta. Es para hacer muchas preguntas sobre los últimos minutos, entre millones de eventos.
+
+## Cuando ya está montado
+
+Cada carga deja más ficheros en las tablas. Con los meses se leen más despacio y ocupan más. Un cuarto comando las cuida:
+
+```
+/fabric-starter:table-care
+```
+
+Mira cada tabla y dice cuántos ficheros tiene, cuántos son pequeños y cuánto ocupan los viejos. Si todavía no hace falta nada, te lo dice. Si hace falta, te enseña un plan y añade un cuaderno que junta los ficheros pequeños (`OPTIMIZE`), da a gold el orden que mejor lee Power BI (V-Order) y borra lo que ninguna versión de los últimos días usa (`VACUUM`), con los números de antes y de después. Las filas no cambian.
+
+También puede hacer que Fabric ejecute esto, el pipeline o los datos en directo él solo, a la hora que digas, y contarte qué ha fallado en el proyecto, desde cuándo y por qué.
+
 ## Conviene saber
 
 - No se crea nada hasta que dices que sí al plan.
 - Nunca toca algo que no haya creado. Para borrar el proyecto, pídeselo a Claude: antes te enseña la lista.
 - En un lakehouse, un warehouse o una base de datos que ya tenías, solo añade su tabla. Si ya hay una con ese nombre, se para.
-- No pide contraseñas, y no crea programaciones ni puertas de enlace. Para un servidor de dentro de tu empresa, alguien tiene que haber instalado la puerta de enlace.
+- No pide contraseñas, no crea puertas de enlace, y solo hace una programación si se la pides. Para un servidor de dentro de tu empresa, alguien tiene que haber instalado la puerta de enlace.
 - Para mirar detrás de una conexión crea un cuaderno en tu área de trabajo, lo ejecuta y lo borra. Usa una parte de Fabric que todavía está en versión preliminar, y cada consulta tiene unos cuatro minutos.
 - Es para aprender y para proyectos pequeños: ficheros de hasta 100 MB. Cada ejecución lo carga todo de nuevo, hasta que usas `/fabric-starter:new-data`.
 - El botón del pipeline lee los ficheros que ya están subidos. Si tienes uno nuevo, pídele a Claude que lo suba antes.

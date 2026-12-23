@@ -48,8 +48,9 @@ EXAMPLES = {
     "es": {"files": ["ventas.csv", "productos.csv"], "by": ["fecha", "producto", "categoria"], "measures": [{"name": "Ventas", "sum": "unidades * precio"}, {"name": "Unidades vendidas", "sum": "unidades"}]},
 }
 STEPS = ["bronze", "silver", "gold", "model", "report", "pipeline"]
-KINDS = {"lakehouse": "Lakehouse", "destination": None, "bronze_notebook": "Notebook", "copy_job": "CopyJob", "dataflow": "Dataflow", "silver_notebook": "Notebook", "gold_notebook": "Notebook", "pipeline": "DataPipeline", "model": "SemanticModel", "report": "Report", "live_notebook": "Notebook"}
-LINKS = {"Lakehouse": "lakehouses/{}", "Warehouse": "warehouses/{}", "SQLDatabase": "sqldatabases/{}", "Notebook": "synapsenotebooks/{}", "DataPipeline": "pipelines/{}", "CopyJob": "copyjobs/{}", "Dataflow": "dataflows-gen2/{}", "SemanticModel": "datasets/{}/details", "Report": "reports/{}"}
+KINDS = {"lakehouse": "Lakehouse", "destination": None, "bronze_notebook": "Notebook", "copy_job": "CopyJob", "dataflow": "Dataflow", "silver_notebook": "Notebook", "gold_notebook": "Notebook", "pipeline": "DataPipeline", "model": "SemanticModel", "report": "Report", "care_notebook": "Notebook", "live_notebook": "Notebook", "live_stream": "Eventstream", "live_house": "Eventhouse", "live_base": "KQLDatabase", "live_queries": "KQLQueryset"}
+LIVE = {"live_notebook": "notebook", "live_stream": "stream", "live_house": "house", "live_base": "house", "live_queries": "queries"}  # the items of the live data, and the part of state["live"] with the name of each one
+LINKS = {"Lakehouse": "lakehouses/{}", "Warehouse": "warehouses/{}", "SQLDatabase": "sqldatabases/{}", "Notebook": "synapsenotebooks/{}", "DataPipeline": "pipelines/{}", "CopyJob": "copyjobs/{}", "Dataflow": "dataflows-gen2/{}", "SemanticModel": "datasets/{}/details", "Report": "reports/{}", "Eventstream": "eventstreams/{}", "Eventhouse": "eventhouses/{}", "KQLDatabase": "databases/{}", "KQLQueryset": "queryworkbenches/{}"}
 DESTINATIONS = {"lakehouse": "Lakehouse", "warehouse": "Warehouse", "sqldatabase": "SQLDatabase"}
 LOADS = {"notebook": "bronze_notebook", "copy": None, "copyjob": "copy_job", "dataflow": "dataflow"}  # the ways of bringing the data, and the item that each one needs. A copy is part of the pipeline
 SECOND = {"copyjob": "CopyJob", "dataflow": "Lakehouse"}  # the type of the other connection that they need, and it has the sign-in of the person
@@ -386,7 +387,7 @@ def validate(plan):
         for name, table in plan["tables"].items():
             need(isinstance(table.get("opens"), dict), f"'{name}' cannot come with a copy: {table.get('opens') or 'write the plan again with draft'}. It is a limit of this guide or of the copies, and a notebook can bring it: load = notebook.")
     need(plan["destination"]["type"] in DESTINATIONS.values(), f"destination.type has to be one of: {', '.join(DESTINATIONS.values())}.")
-    expected = set(KINDS) - {"live_notebook"} - ({item for item in LOADS.values() if item} - {LOADS.get(plan["load"])}) - (set() if is_new(plan) else {"destination"})
+    expected = set(KINDS) - {*LIVE, "care_notebook"} - ({item for item in LOADS.values() if item} - {LOADS.get(plan["load"])}) - (set() if is_new(plan) else {"destination"})
     need(set(names) == expected, f"names has to have exactly: {', '.join(sorted(expected))}.")
     for kind, name in names.items():
         need(simple.fullmatch(name) if kind in ("lakehouse", "destination") else re.fullmatch(r"\w[\w -]{0,99}", name), f"'{name}' is not a valid name for the {kind}. Use letters, numbers and _.")
@@ -542,8 +543,10 @@ class Project:
         return KINDS[kind] or self.plan["destination"]["type"]
 
     def name(self, kind):
-        """The name of an item. The notebook of the live data is not one of the plan of always: live.py gives it its name."""
-        return self.state["live"]["notebook"] if kind == "live_notebook" else self.state["names"][kind]
+        """The name of an item. The ones of the live data and of the care are not in the plan of always: live.py and care.py give them their names."""
+        if kind == "care_notebook":
+            return self.state["care"]["notebook"]
+        return self.state["live"][LIVE[kind]] if kind in LIVE else self.state["names"][kind]
 
     def path(self, kind):
         return f"{self.state['workspace']}.Workspace/{self.name(kind)}.{self.type(kind)}"
