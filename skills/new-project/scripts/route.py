@@ -9,14 +9,17 @@ import pathlib
 ROUTE = json.loads((pathlib.Path(__file__).resolve().parents[1] / "route.json").read_text(encoding="utf-8"))
 QUESTIONS = {question["id"]: question for question in ROUTE["questions"]}
 DEFAULT = {name: question["default"] for name, question in QUESTIONS.items()}
+LETTERS = "ABCD"
 DESTINATION = {"report": "lakehouse", "sql": "warehouse", "app": "sqldatabase"}
 
 
 def read(answers):
-    """The answers written as name=value. What was not answered has the simplest answer."""
+    """The answers written as name=value, or with the letter of the option. What was not answered has the simplest answer."""
     needs = dict(DEFAULT)
     for answer in answers or []:
         name, _, value = answer.partition("=")
+        if name in QUESTIONS and len(value) == 1:  # the letter that the person said: nobody has to translate it
+            value = next((option["id"] for letter, option in zip(LETTERS, QUESTIONS[name]["options"]) if letter == value.upper()), value)
         if name not in QUESTIONS or value not in [option["id"] for option in QUESTIONS[name]["options"]]:
             raise ValueError(f"'{answer}' is not an answer. They are: " + "; ".join(f"{name}={'|'.join(option['id'] for option in question['options'])}" for name, question in QUESTIONS.items()))
         needs[name] = value
@@ -44,17 +47,20 @@ def said(needs, name, lang="en"):
 
 
 def print_questions(lang):
-    for name, question in QUESTIONS.items():
-        print(f"\n{name}. {question[lang]['ask']}  [{question[lang]['short']}]")
-        for option in question["options"]:
+    print("Ask these four together, with these words and no others. For each option: its letter and its name, | an everyday comparison and the technical name. "
+          "Then write what they answered with the letters, such as: route --needs " + " ".join(f"{name}=A" for name in QUESTIONS) + ". Those names are for you: the person never sees them.")
+    for number, (name, question) in enumerate(QUESTIONS.items(), 1):
+        print(f"\n{number}. {question[lang]['ask']}  [{question[lang]['short']}] ({name})")
+        for letter, option in zip(LETTERS, question["options"]):
             words = option[lang]
-            print(f"  {option['id']}: {words['label']} | {words['like']}. {words['tech']}" + ("  (the simplest)" if option["id"] == question["default"] else ""))
+            print(f"  {letter}. {words['label']} | {words['like']}. {words['tech']}" + ("  (the simplest)" if option["id"] == question["default"] else ""))
 
 
 def print_map(needs, lang):
     """The whole project before anything exists: each piece, what it is for and with what."""
     words, last = ROUTE["words"][lang], None
-    print(f"\n{words['title']}")
+    print(f"\n{words['title']}\n\n{words['said']}:\n")
+    print("\n".join(f"- {question[lang]['ask']} **{said(needs, name, lang)}**" for name, question in QUESTIONS.items()))
     for number, piece in enumerate(pieces(needs), 1):
         part = "later" if "guide" in piece else "first"
         if part != last:
@@ -65,6 +71,7 @@ def print_map(needs, lang):
     if notes := [note[lang] for note in ROUTE["notes"] if fits(note["when"], needs)]:
         print(f"\n**{words['good']}**\n")
         print("\n".join(f"- {note}" for note in notes))
+    print("\nNext: copy the map to the person word for word, with its two tables. Nothing exists yet, and they can change an answer. Before that, compare what they said, above, with what they really answered. Ask if the map is right.")
 
 
 def print_piece(needs, name, lang):

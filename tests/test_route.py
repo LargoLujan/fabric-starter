@@ -88,3 +88,15 @@ def test_the_minutes_of_a_schedule_in_words():
     config = {"type": "Cron", "interval": 15, "localTimeZoneId": "UTC", "endDateTime": "2027-01-01T00:00:00"}
     assert care.said({"configuration": config, "enabled": True}).startswith("every 15 minutes")
     assert care.said({"configuration": {**config, "interval": 120}, "enabled": True}).startswith("every 2 hour")
+
+
+def test_the_letters_that_the_person_says_are_understood():
+    assert route.read(["fresh=C", "change=d", "who=A", "code=B"]) == {"fresh": "min", "change": "hist", "who": "report", "code": "no"}
+    with pytest.raises(ValueError):
+        route.read(["code=D"])
+
+
+@pytest.mark.parametrize("kind, joined", [("integer", "cliente"), ("text", None)])
+def test_a_column_with_only_the_name_of_the_table_points_to_it(kind, joined):
+    orders = {"key": ["pedido"], "columns": {"pedido": {"type": "integer"}, "cliente": {"type": kind}}}
+    assert build.pointer(orders, "clientes", {"key": ["id"], "columns": {"id": {"type": kind}}}) == joined

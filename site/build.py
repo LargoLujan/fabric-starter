@@ -28,11 +28,11 @@ TEXT = {
     "en": dict(start="Start with step 1", code="See the code", copy="Copy", copied="Copied", nav="Steps", author="Website of Manuel Luján Vílchez", language="Language",
                video="Watch it first", length="Three minutes: what it does, how to install it and how a project goes, step by step. The voice is mine, generated with AI.", youtube="Watch it on YouTube",
                alt="A conversation: Claude asks where the data is, shows the plan with every name, builds bronze, shows that 371 rows came in and 371 arrived, and waits for a yes before silver.",
-               map="Your map", choose="Say what you need, and see your project", lead="Four questions, and you do not need to know about technology. Change an answer and look at the map: open each piece to see why it is there, how it works and what it leaves you.", paste="Paste it in Claude Code, once the guide is installed, and it starts with your answers:", foot="Made by", rights="MIT license, except the pixel art and the pixel font. Not affiliated with Microsoft or Anthropic."),
+               map="Your map", above="The four questions, on your map", choose="Say what you need, and see your project", lead="Four questions, and you do not need to know about technology. Change an answer and look at the map: open each piece to see why it is there, how it works and what it leaves you.", paste="Paste it in Claude Code, once the guide is installed, and it starts with your answers:", foot="Made by", rights="MIT license, except the pixel art and the pixel font. Not affiliated with Microsoft or Anthropic."),
     "es": dict(start="Empezar por el paso 1", code="Ver el código", copy="Copiar", copied="Copiado", nav="Pasos", author="Web de Manuel Luján Vílchez", language="Idioma",
                video="Míralo en vídeo", length="Tres minutos: qué hace, cómo se instala y cómo va un proyecto, paso a paso. La voz es la mía, generada con IA.", youtube="Verlo en YouTube",
                alt="Una conversación: Claude pregunta dónde están los datos, enseña el plan con cada nombre, monta bronze, enseña que entraron 371 filas y llegaron 371, y espera un sí antes de silver.",
-               map="Tu mapa", choose="Di qué necesitas y mira tu proyecto", lead="Cuatro preguntas, y no hace falta saber de tecnología. Cambia una respuesta y mira el mapa: abre cada pieza para ver por qué está, cómo funciona y qué te deja.", paste="Pégalo en Claude Code, con la guía ya instalada, y empieza con tus respuestas:", foot="Hecho por", rights="Licencia MIT, salvo el pixel art y la letra pixel. Sin relación con Microsoft ni Anthropic."),
+               map="Tu mapa", above="Las cuatro preguntas, en tu mapa", choose="Di qué necesitas y mira tu proyecto", lead="Cuatro preguntas, y no hace falta saber de tecnología. Cambia una respuesta y mira el mapa: abre cada pieza para ver por qué está, cómo funciona y qué te deja.", paste="Pégalo en Claude Code, con la guía ya instalada, y empieza con tus respuestas:", foot="Hecho por", rights="Licencia MIT, salvo el pixel art y la letra pixel. Sin relación con Microsoft ni Anthropic."),
 }
 
 
@@ -72,6 +72,7 @@ def page(lang):
     up = "" if lang == "en" else "../"
     source = (ROOT / f"guide/{lang}.md").read_text(encoding="utf-8")
     source = re.sub(r"\n!\[[^\]]*\]\(\.\./images/conversation-\w+\.svg\)\n", "\n", source)  # it is already at the top of the page
+    source = re.sub(r"(\n\| \*\*.+\n\|---\|---\|\n(?:\|.+\n)+)+", f"\n[{t['above']}](#route)\n", source)  # the four questions are in the map of the page
     source = source.replace("](../images/", f"]({up}art/")
     title, rest = re.match(r"# (.+?)\n\n(.*)", source, re.S).groups()
     intro, body = rest.split("\n## ", 1)

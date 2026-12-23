@@ -131,10 +131,11 @@ def where_is(source):
 
 def pointer(main, name, other):
     """The column of the main table that says which row of the other table goes with each row: the same name as the key of the
-    other table, or a name made of both, like product_id or id_producto for the key id of products. Never the key of the main table."""
+    other table, or a name made of both, like product_id or id_producto for the key id of products,
+    or only the name of the table, like cliente for the key id of clientes, when both are whole numbers. Never the key of the main table."""
     key, kind = other["key"][0], other["columns"][other["key"][0]]["type"]
     stems = {name, name[:-1] if name.endswith("s") else name, name[:-2] if name.endswith("es") else name, name[:-3] + "y" if name.endswith("ies") else name}
-    names = [key, *(f"{stem}_{key}" for stem in sorted(stems)), *(f"{key}_{stem}" for stem in sorted(stems))]
+    names = [key, *(f"{stem}_{key}" for stem in sorted(stems)), *(f"{key}_{stem}" for stem in sorted(stems)), *(sorted(stems) if kind == "integer" else [])]
     return next((column for column in names if column in main["columns"] and column not in main["key"] and main["columns"][column]["type"] == kind), None)
 
 
@@ -471,6 +472,7 @@ PLAN = {
 }
 
 
+ASK_NEEDS = "\nNext, if they have not said yet what they need: run route --lang en|es. It prints the four questions, word for word. Do not write them from memory."
 AFTER = {"en": "Its own plan, with its names, when we get there", "es": "Su propio plan, con sus nombres, al llegar a ese paso"}
 
 
@@ -1158,12 +1160,16 @@ def main():
             if not args.workspace:
                 stop("to look behind a connection, say also the workspace: --workspace. It is where the temporary notebook runs.")
             look_behind(args.workspace, args.connection, args.origin)
+            if args.origin:
+                print(ASK_NEEDS)
             return
         if args.command == "look" and not args.origin:
             stop("say what to look at: a file, a web address, a table in Fabric, or --connection.")
         if args.command == "look":
             example = [str(EXAMPLE / lang / file) for lang in ("es", "en") for file in EXAMPLES[lang]["files"]]
-            return [print_look(look(origin)) for origin in (example if args.origin == ["example"] else args.origin)]
+            for origin in (example if args.origin == ["example"] else args.origin):
+                print_look(look(origin))
+            return print("" if args.origin == ["example"] else ASK_NEEDS)
         if args.command == "draft":
             return draft(args)
         project = Project(args.folder)

@@ -136,7 +136,7 @@
     {"id": "min", "when": {"fresh": ["min"]}, "en": "Every few minutes, the events arrive as files in a folder, or an application sends them one by one. You choose it when you get there.", "es": "Cada pocos minutos, los eventos llegan como ficheros a una carpeta, o los envía una aplicación uno a uno. Lo eliges al llegar a ese paso."}
   ],
   "words": {
-    "en": {"title": "YOUR PROJECT", "first": "First, always the same", "later": "And then, because of what you said", "need": "What you need", "tech": "What it uses", "why": "Why this one", "how": "How it works", "result": "What you get", "good": "Good to know"},
-    "es": {"title": "TU PROYECTO", "first": "Primero, lo de siempre", "later": "Y después, por lo que has contestado", "need": "Qué necesitas", "tech": "Qué usa", "why": "Por qué esta", "how": "Cómo funciona", "result": "Qué te queda", "good": "Conviene saber"}
+    "en": {"title": "YOUR PROJECT", "said": "What you have said", "first": "First, always the same", "later": "And then, because of what you said", "need": "What you need", "tech": "What it uses", "why": "Why this one", "how": "How it works", "result": "What you get", "good": "Good to know"},
+    "es": {"title": "TU PROYECTO", "said": "Lo que has dicho", "first": "Primero, lo de siempre", "later": "Y después, por lo que has contestado", "need": "Qué necesitas", "tech": "Qué usa", "why": "Por qué esta", "how": "Cómo funciona", "result": "Qué te queda", "good": "Conviene saber"}
   }
 }

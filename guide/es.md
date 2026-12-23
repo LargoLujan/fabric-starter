@@ -82,7 +82,7 @@ Con tus datos, vienen cuatro preguntas juntas. No preguntan por tecnología: pre
 | Sí, quiero aprenderlo | Cocinar con la receta delante. *Cuaderno (notebook)* |
 | Mejor sin código | Elegir de la carta. *Copia o Dataflow Gen2* |
 
-Con eso, Claude te enseña **el mapa**: el proyecto entero, pieza a pieza, con lo que hace falta, qué usa y por qué. Primero van los seis pasos de siempre. Después, lo que sale de tus respuestas: cargar solo lo nuevo, los datos en directo, un horario o el cuidado de las tablas. Puedes cambiar una respuesta y ver cómo cambia el mapa. En la página web de esta guía puedes probarlo antes de instalar nada.
+Con eso, Claude te enseña **el mapa**: el proyecto entero, pieza a pieza, con lo que hace falta, qué usa y por qué. Primero van los seis pasos de siempre. Después, lo que sale de tus respuestas: cargar solo lo nuevo, los datos en directo, un horario o el cuidado de las tablas. Puedes cambiar una respuesta y ver cómo cambia el mapa. En [la página web de esta guía](https://manuellujanvilchez.onrender.com/fabric-starter/es/#route) puedes probarlo antes de instalar nada.
 
 Y lo que falta para montarlo:
 
