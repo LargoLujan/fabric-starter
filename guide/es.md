@@ -109,7 +109,7 @@ El Copy job y el Dataflow Gen2 necesitan una conexión más, con tu cuenta. Clau
 
 ## 4. Lee el plan
 
-Antes de que exista nada, Claude te enseña una tabla con cada paso y cada nombre: el lakehouse, los cuadernos, las tablas, el modelo, el informe y el pipeline. Puedes cambiar cualquier nombre.
+Antes de que exista nada, Claude te enseña una tabla con cada paso y cada nombre: el lakehouse, los cuadernos, las tablas, el modelo, el informe y el pipeline. Puedes cambiar cualquier nombre. Lo que sale de tus respuestas va al final de la tabla, sin nombres: tiene su propio plan cuando le toca.
 
 Puede que te pregunte una cosa más: qué columna no se repite nunca, como el número de un pedido. Con ella, silver deja una fila por cada valor. Si no lo tienes claro, di que ninguna: entonces solo quita las filas que son iguales en todas las columnas.
 
@@ -164,6 +164,8 @@ Puede ser uno nuevo o uno que ya tengas en esa área de trabajo. En uno que ya t
 
 ## 9. Carga solo lo nuevo
 
+> Los pasos 9, 10 y 11 son las piezas del mapa que salen de tus respuestas. Si las pediste al principio, Claude sigue con ellas al terminar el pipeline y no repite las preguntas. Si no, puedes añadirlas cuando quieras, cada una con su comando.
+
 Hasta aquí, cada ejecución lo carga todo otra vez. Mientras tus datos son pequeños, está bien así. Cuando crecen, o te llega un fichero cada día, este comando hace que entre solo lo que cambió:
 
 ```
@@ -190,13 +192,13 @@ Ventas, pedidos, sensores: hay datos que llegan a todas horas. Este comando les 
 /fabric-starter:live-data
 ```
 
-La primera pregunta lo decide casi todo: **¿cuánto puedes esperar para ver una fila nueva?**
+Una pregunta lo decide casi todo: **¿cuánto puedes esperar para ver un dato nuevo?** Si la contestaste al principio, no se repite.
 
 | Si te vale | Lo que encaja |
 |---|---|
 | Cada día, o cada pocas horas | La carga de siempre, o el paso 9. Es lo más sencillo y lo más barato, y Claude te lo dice |
 | Cada pocos minutos | Este paso: recoge lo que llegó desde la última vez y se apaga |
-| En segundos, mientras lo miras | Este paso, encendido un rato. Mientras está encendido gasta capacidad, aunque no llegue nada |
+| En vivo, mientras lo miras | Este paso, encendido un rato. Mientras está encendido gasta capacidad, aunque no llegue nada |
 
 Si sigues adelante, los eventos pueden llegar de tres maneras. Para aprender, empieza por los ficheros:
 
@@ -240,7 +242,7 @@ Una tabla de Fabric es una carpeta de ficheros, y cada carga deja más. Nada se 
 
 En un proyecto recién montado, lo normal es que te diga que todavía no hace falta. Vuelve cuando lleve unas semanas cargando.
 
-**Para que se ejecute solo,** díselo a Claude: qué, cada cuánto y a qué hora. Puede programar el pipeline, los datos en directo y este cuidado. Antes de decir que sí, ten en cuenta tres cosas:
+**Para que se ejecute solo,** díselo a Claude: qué, cada cuánto y a qué hora. Puede programar el pipeline, los datos en directo (desde cada diez minutos) y este cuidado. Fabric no ve los ficheros de tu ordenador: si llega uno nuevo, súbelo antes de la hora. Antes de decir que sí, ten en cuenta tres cosas:
 
 1. Se ejecuta con tu cuenta. Si te vas o cambias la contraseña, puede dejar de funcionar.
 2. Tiene fecha de fin: un año, si no dices otra.

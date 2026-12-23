@@ -111,7 +111,7 @@ Hay datos que no llegan una vez al día: ventas, pedidos, sensores. Un tercer co
 /fabric-starter:live-data
 ```
 
-Empieza por la pregunta que lo decide todo: ¿cuánto puedes esperar para ver una fila nueva? Si te basta con una vez al día, te lo dice, y no lo necesitas. Si no, pregunta cuándo pasó cada evento, qué dato no se repite nunca y con cuánto retraso puede llegar uno. Después añade un cuaderno con sus propias tablas, que funciona de dos maneras:
+Empieza por la pregunta que lo decide todo: ¿cuánto puedes esperar para ver un dato nuevo? (si la contestaste al empezar, no la repite). Si te basta con una vez al día, te lo dice, y no lo necesitas. Si no, pregunta cuándo pasó cada evento, qué dato no se repite nunca y con cuánto retraso puede llegar uno. Después añade un cuaderno con sus propias tablas, que funciona de dos maneras:
 
 | | Ponerse al día (`run`) | Quedarse encendido (`on`) |
 |---|---|---|

@@ -109,7 +109,7 @@ The Copy job and the Dataflow Gen2 need one more connection, with your sign-in. 
 
 ## 4. Read the plan
 
-Before anything exists, Claude shows you a table with every step and every name: the lakehouse, the notebooks, the tables, the model, the report and the pipeline. You can change any name.
+Before anything exists, Claude shows you a table with every step and every name: the lakehouse, the notebooks, the tables, the model, the report and the pipeline. You can change any name. What comes from your answers is at the end of the table, without names: it has its own plan when its turn comes.
 
 It may ask you one more thing: which column never repeats, such as the number of an order. With it, silver keeps one row for each value. If you are not sure, say none: then it only removes rows that are the same in every column.
 
@@ -164,6 +164,8 @@ It can be a new one, or one that you already have in that workspace. In one that
 
 ## 9. Load only what is new
 
+> Steps 9, 10 and 11 are the pieces of the map that come from your answers. If you asked for them at the beginning, Claude goes on with them after the pipeline and does not repeat the questions. If not, you can add them whenever you want, each one with its command.
+
 Until here, each run loads everything again. While your data is small, that is fine. When it grows, or a file arrives every day, this command brings in only what changed:
 
 ```
@@ -190,13 +192,13 @@ Sales, orders, sensors: some data arrives at all hours. This command opens anoth
 /fabric-starter:live-data
 ```
 
-The first question decides almost everything: **how long can you wait to see a new row?**
+One question decides almost everything: **how long can you wait to see new data?** If you answered it at the beginning, it is not asked again.
 
 | If this is enough | What fits |
 |---|---|
 | Every day, or every few hours | The load of always, or step 9. It is the simplest and the cheapest, and Claude tells you so |
 | Every few minutes | This step: it takes what arrived since the last time, and goes off |
-| In seconds, while you look at it | This step, on for a while. While it is on it uses capacity, also when nothing arrives |
+| Live, while you look at it | This step, on for a while. While it is on it uses capacity, also when nothing arrives |
 
 If you go on, the events can arrive in three ways. To learn, start with files:
 
@@ -240,7 +242,7 @@ A table in Fabric is a folder of files, and each load leaves more of them. Nothi
 
 In a project that you have just built, it will probably say that it is not needed yet. Come back when it has been loading for some weeks.
 
-**To have it run by itself,** tell Claude what, how often and at what time. It can schedule the pipeline, the live data and this care. Before you say yes, keep three things in mind:
+**To have it run by itself,** tell Claude what, how often and at what time. It can schedule the pipeline, the live data (from every ten minutes) and this care. Fabric does not see the files of your computer: if a new one arrives, upload it before the hour. Before you say yes, keep three things in mind:
 
 1. It runs with your sign-in. If you leave, or change your password, it can stop working.
 2. It has an end date: one year, if you do not say another.

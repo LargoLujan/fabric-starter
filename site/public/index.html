@@ -137,7 +137,7 @@ fab auth login
 </tr>
 </tbody>
 </table>
-<p>The Copy job and the Dataflow Gen2 need one more connection, with your sign-in. Claude gives you the steps, and you create it once.</p></div></div></section><section id="step-4" class="band"><div class="row"><h2><b>4</b><span>Read the plan</span></h2><div class="text"><p>Before anything exists, Claude shows you a table with every step and every name: the lakehouse, the notebooks, the tables, the model, the report and the pipeline. You can change any name.</p>
+<p>The Copy job and the Dataflow Gen2 need one more connection, with your sign-in. Claude gives you the steps, and you create it once.</p></div></div></section><section id="step-4" class="band"><div class="row"><h2><b>4</b><span>Read the plan</span></h2><div class="text"><p>Before anything exists, Claude shows you a table with every step and every name: the lakehouse, the notebooks, the tables, the model, the report and the pipeline. You can change any name. What comes from your answers is at the end of the table, without names: it has its own plan when its turn comes.</p>
 <p>It may ask you one more thing: which column never repeats, such as the number of an order. With it, silver keeps one row for each value. If you are not sure, say none: then it only removes rows that are the same in every column.</p>
 <p><strong>Nothing is created until you say yes to the plan.</strong></p></div></div></section><section id="step-5" class="band"><div class="row"><h2><b>5</b><span>Bronze, silver and gold</span></h2><div class="text"><p>These are the three layers of the medallion architecture. Each step stops, shows its check and waits for your yes.</p>
 <table class="stack">
@@ -205,7 +205,10 @@ fab auth login
 </tr>
 </tbody>
 </table>
-<p>It can be a new one, or one that you already have in that workspace. In one that you already have, it only adds its own table, and if there is already one with that name, it stops.</p></div></div></section><section id="step-9" class="band"><div class="row"><h2><b>9</b><span>Load only what is new</span></h2><div class="text"><p>Until here, each run loads everything again. While your data is small, that is fine. When it grows, or a file arrives every day, this command brings in only what changed:</p>
+<p>It can be a new one, or one that you already have in that workspace. In one that you already have, it only adds its own table, and if there is already one with that name, it stops.</p></div></div></section><section id="step-9" class="band"><div class="row"><h2><b>9</b><span>Load only what is new</span></h2><div class="text"><blockquote>
+<p>Steps 9, 10 and 11 are the pieces of the map that come from your answers. If you asked for them at the beginning, Claude goes on with them after the pipeline and does not repeat the questions. If not, you can add them whenever you want, each one with its command.</p>
+</blockquote>
+<p>Until here, each run loads everything again. While your data is small, that is fine. When it grows, or a file arrives every day, this command brings in only what changed:</p>
 <pre><code>/fabric-starter:new-data
 </code></pre>
 <p>It asks you, table by table, what is new, whether a row can change and whether it can be deleted. Then it shows you the plan. There are three ways of writing in a table, and the example shows them well. The café gets a second day, with six new sales and one sale of the day before corrected:</p>
@@ -239,7 +242,7 @@ fab auth login
 <p><strong>What to check:</strong> ask for the load twice in a row. The second one finds nothing new, and writes nothing.</p></div></div></section><section id="step-10" class="band"><div class="row"><h2><b>10</b><span>Data that keeps arriving</span></h2><div class="text"><p>Sales, orders, sensors: some data arrives at all hours. This command opens another way in for it in your project, and the load of always does not change:</p>
 <pre><code>/fabric-starter:live-data
 </code></pre>
-<p>The first question decides almost everything: <strong>how long can you wait to see a new row?</strong></p>
+<p>One question decides almost everything: <strong>how long can you wait to see new data?</strong> If you answered it at the beginning, it is not asked again.</p>
 <table class="stack">
 <thead>
 <tr>
@@ -257,7 +260,7 @@ fab auth login
 <td>This step: it takes what arrived since the last time, and goes off</td>
 </tr>
 <tr>
-<td>In seconds, while you look at it</td>
+<td>Live, while you look at it</td>
 <td>This step, on for a while. While it is on it uses capacity, also when nothing arrives</td>
 </tr>
 </tbody>
@@ -329,7 +332,7 @@ fab auth login
 </tbody>
 </table>
 <p>In a project that you have just built, it will probably say that it is not needed yet. Come back when it has been loading for some weeks.</p>
-<p><strong>To have it run by itself,</strong> tell Claude what, how often and at what time. It can schedule the pipeline, the live data and this care. Before you say yes, keep three things in mind:</p>
+<p><strong>To have it run by itself,</strong> tell Claude what, how often and at what time. It can schedule the pipeline, the live data (from every ten minutes) and this care. Fabric does not see the files of your computer: if a new one arrives, upload it before the hour. Before you say yes, keep three things in mind:</p>
 <ol>
 <li>It runs with your sign-in. If you leave, or change your password, it can stop working.</li>
 <li>It has an end date: one year, if you do not say another.</li>

@@ -137,7 +137,7 @@ fab auth login
 </tr>
 </tbody>
 </table>
-<p>El Copy job y el Dataflow Gen2 necesitan una conexión más, con tu cuenta. Claude te da los pasos y la creas una sola vez.</p></div></div></section><section id="step-4" class="band"><div class="row"><h2><b>4</b><span>Lee el plan</span></h2><div class="text"><p>Antes de que exista nada, Claude te enseña una tabla con cada paso y cada nombre: el lakehouse, los cuadernos, las tablas, el modelo, el informe y el pipeline. Puedes cambiar cualquier nombre.</p>
+<p>El Copy job y el Dataflow Gen2 necesitan una conexión más, con tu cuenta. Claude te da los pasos y la creas una sola vez.</p></div></div></section><section id="step-4" class="band"><div class="row"><h2><b>4</b><span>Lee el plan</span></h2><div class="text"><p>Antes de que exista nada, Claude te enseña una tabla con cada paso y cada nombre: el lakehouse, los cuadernos, las tablas, el modelo, el informe y el pipeline. Puedes cambiar cualquier nombre. Lo que sale de tus respuestas va al final de la tabla, sin nombres: tiene su propio plan cuando le toca.</p>
 <p>Puede que te pregunte una cosa más: qué columna no se repite nunca, como el número de un pedido. Con ella, silver deja una fila por cada valor. Si no lo tienes claro, di que ninguna: entonces solo quita las filas que son iguales en todas las columnas.</p>
 <p><strong>No se crea nada hasta que dices que sí al plan.</strong></p></div></div></section><section id="step-5" class="band"><div class="row"><h2><b>5</b><span>Bronze, silver y gold</span></h2><div class="text"><p>Son las tres capas de la arquitectura medallion. Cada paso se para, enseña su comprobación y espera tu sí.</p>
 <table class="stack">
@@ -205,7 +205,10 @@ fab auth login
 </tr>
 </tbody>
 </table>
-<p>Puede ser uno nuevo o uno que ya tengas en esa área de trabajo. En uno que ya tienes, solo añade su tabla, y si ya hay una con ese nombre, se para.</p></div></div></section><section id="step-9" class="band"><div class="row"><h2><b>9</b><span>Carga solo lo nuevo</span></h2><div class="text"><p>Hasta aquí, cada ejecución lo carga todo otra vez. Mientras tus datos son pequeños, está bien así. Cuando crecen, o te llega un fichero cada día, este comando hace que entre solo lo que cambió:</p>
+<p>Puede ser uno nuevo o uno que ya tengas en esa área de trabajo. En uno que ya tienes, solo añade su tabla, y si ya hay una con ese nombre, se para.</p></div></div></section><section id="step-9" class="band"><div class="row"><h2><b>9</b><span>Carga solo lo nuevo</span></h2><div class="text"><blockquote>
+<p>Los pasos 9, 10 y 11 son las piezas del mapa que salen de tus respuestas. Si las pediste al principio, Claude sigue con ellas al terminar el pipeline y no repite las preguntas. Si no, puedes añadirlas cuando quieras, cada una con su comando.</p>
+</blockquote>
+<p>Hasta aquí, cada ejecución lo carga todo otra vez. Mientras tus datos son pequeños, está bien así. Cuando crecen, o te llega un fichero cada día, este comando hace que entre solo lo que cambió:</p>
 <pre><code>/fabric-starter:new-data
 </code></pre>
 <p>Te pregunta, tabla por tabla, qué es lo nuevo, si una fila puede cambiar y si puede borrarse. Después te enseña el plan. Hay tres maneras de escribir en una tabla, y con el ejemplo se ven bien. Al café le llega un segundo día, con seis ventas nuevas y una del día anterior corregida:</p>
@@ -239,7 +242,7 @@ fab auth login
 <p><strong>Qué comprobar:</strong> pide la carga dos veces seguidas. La segunda no encuentra nada nuevo y no escribe nada.</p></div></div></section><section id="step-10" class="band"><div class="row"><h2><b>10</b><span>Datos que no paran de llegar</span></h2><div class="text"><p>Ventas, pedidos, sensores: hay datos que llegan a todas horas. Este comando les abre otra entrada en tu proyecto, sin cambiar la carga de siempre:</p>
 <pre><code>/fabric-starter:live-data
 </code></pre>
-<p>La primera pregunta lo decide casi todo: <strong>¿cuánto puedes esperar para ver una fila nueva?</strong></p>
+<p>Una pregunta lo decide casi todo: <strong>¿cuánto puedes esperar para ver un dato nuevo?</strong> Si la contestaste al principio, no se repite.</p>
 <table class="stack">
 <thead>
 <tr>
@@ -257,7 +260,7 @@ fab auth login
 <td>Este paso: recoge lo que llegó desde la última vez y se apaga</td>
 </tr>
 <tr>
-<td>En segundos, mientras lo miras</td>
+<td>En vivo, mientras lo miras</td>
 <td>Este paso, encendido un rato. Mientras está encendido gasta capacidad, aunque no llegue nada</td>
 </tr>
 </tbody>
@@ -329,7 +332,7 @@ fab auth login
 </tbody>
 </table>
 <p>En un proyecto recién montado, lo normal es que te diga que todavía no hace falta. Vuelve cuando lleve unas semanas cargando.</p>
-<p><strong>Para que se ejecute solo,</strong> díselo a Claude: qué, cada cuánto y a qué hora. Puede programar el pipeline, los datos en directo y este cuidado. Antes de decir que sí, ten en cuenta tres cosas:</p>
+<p><strong>Para que se ejecute solo,</strong> díselo a Claude: qué, cada cuánto y a qué hora. Puede programar el pipeline, los datos en directo (desde cada diez minutos) y este cuidado. Fabric no ve los ficheros de tu ordenador: si llega uno nuevo, súbelo antes de la hora. Antes de decir que sí, ten en cuenta tres cosas:</p>
 <ol>
 <li>Se ejecuta con tu cuenta. Si te vas o cambias la contraseña, puede dejar de funcionar.</li>
 <li>Tiene fecha de fin: un año, si no dices otra.</li>

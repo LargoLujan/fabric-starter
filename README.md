@@ -111,7 +111,7 @@ Some data does not come once a day: sales, orders, sensors. A third command adds
 /fabric-starter:live-data
 ```
 
-It starts with the question that decides everything: how soon do you need to see a new row? If once a day is enough, it says so, and you do not need it. If not, it asks when each event happened, what never repeats, and how late one can arrive. Then it adds a notebook with its own tables, that works in two ways:
+It starts with the question that decides everything: how long can you wait to see new data? (if you answered it at the beginning, it does not ask again). If once a day is enough, it says so, and you do not need it. If not, it asks when each event happened, what never repeats, and how late one can arrive. Then it adds a notebook with its own tables, that works in two ways:
 
 | | Catch up (`run`) | Stay on (`on`) |
 |---|---|---|
