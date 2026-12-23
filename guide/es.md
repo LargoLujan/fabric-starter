@@ -289,8 +289,8 @@ Para borrar el proyecto, pídeselo a Claude. Antes te enseña la lista, y solo b
 
 De principio a fin, en un área de trabajo de verdad: el ejemplo en un lakehouse, un warehouse y una base de datos SQL, nuevos y ya existentes; el origen público por una conexión hasta un warehouse nuevo; una base de datos SQL con una cuenta de Microsoft, y otra con usuario y contraseña por una puerta de enlace; una lista de SharePoint; un CSV de una web por una conexión; y una tabla que ya estaba en Fabric. En cada uno, los totales fueron iguales en todas las capas y en el modelo.
 
-También lo que viene después, con el ejemplo: el segundo día del café, los datos en directo de las tres maneras, el cuidado de las tablas y las programaciones.
+También lo que viene después, con el ejemplo: el segundo día del café, los datos en directo de las tres maneras (con un Eventhouse, también cuando gold está en un warehouse), el cuidado de las tablas y las programaciones.
 
-Sin probar todavía: Oracle, Snowflake, una aplicación con Kafka que envíe eventos, y los datos en directo cuando gold está en un warehouse o en una base de datos SQL. Si alguno falla, [abre una incidencia](https://github.com/LargoLujan/fabric-starter/issues).
+Sin probar todavía: Oracle, Snowflake, una aplicación con Kafka que envíe eventos, y los datos en directo que suma un cuaderno cuando gold está en un warehouse, o cualquiera de las tres maneras cuando gold está en una base de datos SQL. Si alguno falla, [abre una incidencia](https://github.com/LargoLujan/fabric-starter/issues).
 
 Funciona mejor con Sonnet u Opus. Con Haiku, arráncala con `/fabric-starter:new-project`.

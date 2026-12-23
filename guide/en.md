@@ -289,8 +289,8 @@ To delete the project, ask Claude. It shows you the list first, and it only dele
 
 From beginning to end, in a real workspace: the example in a lakehouse, a warehouse and a SQL database, new and existing ones; the public source through a connection to a new warehouse; a SQL database with a Microsoft account, and another one with a user and a password through a gateway; a SharePoint list; a CSV on the web through a connection; and a table that was already in Fabric. In each one, the totals were the same in every layer and in the model.
 
-Also what comes later, with the example: the second day of the café, the live data in the three ways, the care of the tables and the schedules.
+Also what comes later, with the example: the second day of the café, the live data in the three ways (with an Eventhouse, also when gold is in a warehouse), the care of the tables and the schedules.
 
-Not tested yet: Oracle, Snowflake, an application that sends events with Kafka, and the live data when gold is in a warehouse or in a SQL database. If one of them fails, [open an issue](https://github.com/LargoLujan/fabric-starter/issues).
+Not tested yet: Oracle, Snowflake, an application that sends events with Kafka, and the live data that a notebook adds up when gold is in a warehouse, or any of the three ways when gold is in a SQL database. If one of them fails, [open an issue](https://github.com/LargoLujan/fabric-starter/issues).
 
 It works best with Sonnet or Opus. With Haiku, start it with `/fabric-starter:new-project`.
