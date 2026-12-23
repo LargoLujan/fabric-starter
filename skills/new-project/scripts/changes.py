@@ -182,24 +182,7 @@ def load(name, query, columns, origin, mode, mark=None, field=None, kind=None, f
     keep(name, rows, origin, mode, mark, last, {"in_the_source": count_query["rows"], "with_errors": count_query["wrong"]})
 '''
 
-SILVER = r'''
-import json
-
-from delta.tables import DeltaTable
-from pyspark.sql.window import Window
-
-PROGRESS = f"{base}/Files/checks/progress.json"
-
-
-def progress():
-    """Up to which batch of bronze each table of silver has read, and which version of silver each gold has added up."""
-    try:
-        return json.loads(notebookutils.fs.head(PROGRESS, 1000000) or "{}")
-    except Exception:
-        return {}
-
-
-def convert(name, was, type, decimal=".", format=None):
+READS = r'''def convert(name, was, type, decimal=".", format=None):
     """Turn a text into its type. What cannot be read stays empty, and it is counted below."""
     column = F.col(name)
     if was != "string":
@@ -222,7 +205,26 @@ def trimmed(column, was):
     return F.expr(f"nullif(regexp_replace(`{column}`, '^[\\\\s\\\\u00a0\\\\u202f]+|[\\\\s\\\\u00a0\\\\u202f]+$', ''), '')").alias(column)
 
 
-def archive(name):
+'''
+
+SILVER = r'''
+import json
+
+from delta.tables import DeltaTable
+from pyspark.sql.window import Window
+
+PROGRESS = f"{base}/Files/checks/progress.json"
+
+
+def progress():
+    """Up to which batch of bronze each table of silver has read, and which version of silver each gold has added up."""
+    try:
+        return json.loads(notebookutils.fs.head(PROGRESS, 1000000) or "{}")
+    except Exception:
+        return {}
+
+
+''' + READS + r'''def archive(name):
     """With a copy in the pipeline: the files that bronze already has go from landing/new to landing/loaded."""
     folder = f"{base}/Files/landing/new"
     copied = {row[0].replace("\\", "/").split("/")[-1] for row in spark.read.format("delta").load(f"{base}/Tables/{BRONZE}/{name}").select("_source").distinct().collect() if row[0]}

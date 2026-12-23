@@ -15,7 +15,7 @@ from build import Project
 from connections import every
 from fabric import api, fab, run, run_once, stop
 
-ORDER = ["report", "model", "pipeline", "gold_notebook", "silver_notebook", "bronze_notebook", "copy_job", "dataflow", "destination", "lakehouse"]
+ORDER = ["live_notebook", "report", "model", "pipeline", "gold_notebook", "silver_notebook", "bronze_notebook", "copy_job", "dataflow", "destination", "lakehouse"]
 
 
 def let_go(project, target):
@@ -91,6 +91,10 @@ def main():
             if kind == "pipeline":
                 project.state["deleted_by_hand"] = known
         else:
+            if kind == "live_notebook":  # if it is on, it would go on writing while its tables are deleted
+                for one in project.runs(kind):
+                    if one["status"] in ("NotStarted", "InProgress"):
+                        fab("job", "run-cancel", target, "--id", one["id"], "--wait")
             if kind == "pipeline" and "dataflow" in items:
                 let_go(project, target)
             code, text = run("rm", target, "-f")

@@ -103,6 +103,24 @@ Una tabla cuyas filas cambian puede guardar además su historial (SCD tipo 2): u
 
 Con el ejemplo, la cafetería tiene un segundo día: seis ventas nuevas y una venta del día anterior corregida. Merge deja el total bueno; append cuenta dos veces la venta corregida; reescribir solo con el fichero nuevo pierde el primer día. Una segunda ejecución no encuentra nada nuevo y no escribe nada. Gold puede estar en el lakehouse, en un warehouse o en una base de datos SQL: en los dos últimos, los días que cambiaron pasan por un `MERGE` en T-SQL.
 
+## Datos que no paran de llegar
+
+Hay datos que no llegan una vez al día: ventas, pedidos, sensores. Un tercer comando les abre una segunda entrada, con Spark Structured Streaming, sin cambiar la carga de siempre:
+
+```
+/fabric-starter:live-data
+```
+
+Empieza por la pregunta que lo decide todo: ¿cuánto puedes esperar para ver una fila nueva? Si te basta con una vez al día, te lo dice, y no lo necesitas. Si no, pregunta cuándo pasó cada evento, qué dato no se repite nunca y con cuánto retraso puede llegar uno. Después añade un cuaderno con sus propias tablas, que funciona de dos maneras:
+
+| | Ponerse al día (`run`) | Quedarse encendido (`on`) |
+|---|---|---|
+| Qué hace | Recoge lo que llegó desde la última vez y se apaga | Mira si hay ficheros nuevos cada pocos segundos |
+| Cuándo se apaga | Al terminar | A los minutos que digas, o antes si no llega nada |
+| Para qué sirve | Cada pocos minutos, o cada hora | Para mirarlo mientras pasa. Gasta capacidad todo ese rato |
+
+Con el ejemplo, la cafetería manda sus ventas poco a poco. Una llega tarde y todavía cuenta, otra llega cuando sus cinco minutos ya están cerrados, otra llega dos veces y otra viene sin su hora. Cada ejecución dice qué entró, qué no y por qué, y lo compara con los ficheros, sin Fabric. Por el camino ves qué es un punto de control (checkpoint), una ventana y una marca de agua (watermark), con tus propios números.
+
 ## Conviene saber
 
 - No se crea nada hasta que dices que sí al plan.

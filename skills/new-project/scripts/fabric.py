@@ -33,7 +33,7 @@ def run(*args):
     reads = args[0] in ("get", "ls", "exists", "export") or args[:2] == ("table", "schema") or args[0] == "api" and "-X" not in args and "-i" not in args
     for wait in (5, 15, 0):
         code, text = run_now(*args)
-        if not code or not wait or not ("Failed to get access token" in text or reads and "Expecting value" in text):
+        if not code or not wait or not ("Failed to get access token" in text or reads and (not text or "Expecting value" in text)):
             return code, text
         time.sleep(wait)
 

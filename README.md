@@ -103,6 +103,24 @@ A table whose rows change can also keep its history (SCD type 2): a change close
 
 With the example, the café gets a second day: six new sales and one sale of the day before corrected. Merge leaves the right total; append counts the corrected sale twice; overwrite with only the new file loses the first day. A second run finds nothing new and writes nothing. Gold can be in the lakehouse, a warehouse or a SQL database: in the last two, the days that changed go through a `MERGE` in T-SQL.
 
+## Data that keeps arriving
+
+Some data does not come once a day: sales, orders, sensors. A third command adds a second way in for it, with Spark Structured Streaming, without changing the load of always:
+
+```
+/fabric-starter:live-data
+```
+
+It starts with the question that decides everything: how soon do you need to see a new row? If once a day is enough, it says so, and you do not need it. If not, it asks when each event happened, what never repeats, and how late one can arrive. Then it adds a notebook with its own tables, that works in two ways:
+
+| | Catch up (`run`) | Stay on (`on`) |
+|---|---|---|
+| What it does | Takes what arrived since the last time, and goes off | Looks for new files every few seconds |
+| When it goes off | When it ends | After the minutes you say, or before if nothing arrives |
+| Good for | Every few minutes, or every hour | Looking at it while it happens. It uses capacity all that time |
+
+With the example, the café sends its sales little by little. One comes late and still counts, one comes when its five minutes are already closed, one comes twice and one without its time. Each run says what entered, what did not and why, and checks it against the files, without Fabric. On the way you see what a checkpoint, a window and a watermark are, with your own numbers.
+
 ## Good to know
 
 - Nothing is created until you say yes to the plan.

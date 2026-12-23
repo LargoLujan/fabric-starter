@@ -252,7 +252,7 @@ def by_hand(project, kinds):
     found = []
     for kind in kinds:
         project.changed_in_fabric(kind)
-        target = project.folder / "fabric" / f"{project.state['names'][kind]}.{project.type(kind)}"
+        target = project.folder / "fabric" / f"{project.name(kind)}.{project.type(kind)}"
         if target.exists() and mark(target) != project.state["written"].get(kind):
             found.append(str(target))
     return found
@@ -392,7 +392,7 @@ def run_job(project, kind, full):
     code, text = run("job", "run", project.path(kind), "--timeout", "2400", *(["-P", "full:bool=true"] if full else []))
     project.deleted_in_fabric(kind, code, text)
     if code or "Failed" in text:
-        stop(f"{project.state['names'][kind]} did not finish well.\n{project.reason(kind) or text[-800:]}\nIt is here: {project.link(kind)}")
+        stop(f"{project.name(kind)} did not finish well.\n{project.reason(kind) or text[-800:]}\nIt is here: {project.link(kind)}")
 
 
 def load(project, full):

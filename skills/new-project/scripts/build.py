@@ -48,7 +48,7 @@ EXAMPLES = {
     "es": {"files": ["ventas.csv", "productos.csv"], "by": ["fecha", "producto", "categoria"], "measures": [{"name": "Ventas", "sum": "unidades * precio"}, {"name": "Unidades vendidas", "sum": "unidades"}]},
 }
 STEPS = ["bronze", "silver", "gold", "model", "report", "pipeline"]
-KINDS = {"lakehouse": "Lakehouse", "destination": None, "bronze_notebook": "Notebook", "copy_job": "CopyJob", "dataflow": "Dataflow", "silver_notebook": "Notebook", "gold_notebook": "Notebook", "pipeline": "DataPipeline", "model": "SemanticModel", "report": "Report"}
+KINDS = {"lakehouse": "Lakehouse", "destination": None, "bronze_notebook": "Notebook", "copy_job": "CopyJob", "dataflow": "Dataflow", "silver_notebook": "Notebook", "gold_notebook": "Notebook", "pipeline": "DataPipeline", "model": "SemanticModel", "report": "Report", "live_notebook": "Notebook"}
 LINKS = {"Lakehouse": "lakehouses/{}", "Warehouse": "warehouses/{}", "SQLDatabase": "sqldatabases/{}", "Notebook": "synapsenotebooks/{}", "DataPipeline": "pipelines/{}", "CopyJob": "copyjobs/{}", "Dataflow": "dataflows-gen2/{}", "SemanticModel": "datasets/{}/details", "Report": "reports/{}"}
 DESTINATIONS = {"lakehouse": "Lakehouse", "warehouse": "Warehouse", "sqldatabase": "SQLDatabase"}
 LOADS = {"notebook": "bronze_notebook", "copy": None, "copyjob": "copy_job", "dataflow": "dataflow"}  # the ways of bringing the data, and the item that each one needs. A copy is part of the pipeline
@@ -386,7 +386,7 @@ def validate(plan):
         for name, table in plan["tables"].items():
             need(isinstance(table.get("opens"), dict), f"'{name}' cannot come with a copy: {table.get('opens') or 'write the plan again with draft'}. It is a limit of this guide or of the copies, and a notebook can bring it: load = notebook.")
     need(plan["destination"]["type"] in DESTINATIONS.values(), f"destination.type has to be one of: {', '.join(DESTINATIONS.values())}.")
-    expected = set(KINDS) - ({item for item in LOADS.values() if item} - {LOADS.get(plan["load"])}) - (set() if is_new(plan) else {"destination"})
+    expected = set(KINDS) - {"live_notebook"} - ({item for item in LOADS.values() if item} - {LOADS.get(plan["load"])}) - (set() if is_new(plan) else {"destination"})
     need(set(names) == expected, f"names has to have exactly: {', '.join(sorted(expected))}.")
     for kind, name in names.items():
         need(simple.fullmatch(name) if kind in ("lakehouse", "destination") else re.fullmatch(r"\w[\w -]{0,99}", name), f"'{name}' is not a valid name for the {kind}. Use letters, numbers and _.")
@@ -541,8 +541,12 @@ class Project:
     def type(self, kind):
         return KINDS[kind] or self.plan["destination"]["type"]
 
+    def name(self, kind):
+        """The name of an item. The notebook of the live data is not one of the plan of always: live.py gives it its name."""
+        return self.state["live"]["notebook"] if kind == "live_notebook" else self.state["names"][kind]
+
     def path(self, kind):
-        return f"{self.state['workspace']}.Workspace/{self.state['names'][kind]}.{self.type(kind)}"
+        return f"{self.state['workspace']}.Workspace/{self.name(kind)}.{self.type(kind)}"
 
     def link(self, kind):
         item = self.state["items"].get(kind) or self.state["destination"]["id"]
@@ -609,7 +613,7 @@ class Project:
     def changed_in_fabric(self, kind):
         """A notebook or the pipeline that the person changed in Fabric itself, after the guide wrote it, is brought here.
         Then it counts as changed by hand, and writing it again does not lose the change."""
-        target = self.folder / "fabric" / f"{self.state['names'][kind]}.{self.type(kind)}"
+        target = self.folder / "fabric" / f"{self.name(kind)}.{self.type(kind)}"
         seen = self.state.get("in_fabric", {}).get(kind)
         if not seen or not self.state["items"].get(kind) or not target.exists() or mark(target) != self.state["written"].get(kind):  # changed here by hand: that one goes
             return False
@@ -618,7 +622,7 @@ class Project:
             return False
         for name, text in now[1].items():
             (target / name).write_bytes(text.encode("utf-8"))
-        print(f"{self.state['names'][kind]} was changed in Fabric itself. The change is kept: it is now in {target}, and counts as a change by hand.", flush=True)
+        print(f"{self.name(kind)} was changed in Fabric itself. The change is kept: it is now in {target}, and counts as a change by hand.", flush=True)
         return True
 
     def in_fabric(self, kind):
@@ -637,13 +641,13 @@ class Project:
 
     def publish(self, kind, writer):
         """Write the files of an item and upload them. Files that the person has changed by hand, here or in Fabric, are respected."""
-        target = self.folder / "fabric" / f"{self.state['names'][kind]}.{self.type(kind)}"
+        target = self.folder / "fabric" / f"{self.name(kind)}.{self.type(kind)}"
         self.changed_in_fabric(kind)
         if target.exists() and mark(target) != self.state["written"].get(kind):
             print(f"Using your changes in {target}")
         else:
             shutil.rmtree(target, ignore_errors=True)
-            definitions.platform(target, KINDS[kind], self.state["names"][kind])
+            definitions.platform(target, KINDS[kind], self.name(kind))
             writer(target)
             self.state["written"][kind] = mark(target)
         if kind == "report":
@@ -674,7 +678,7 @@ class Project:
         code, text = run("job", "run", self.path(kind), "--timeout", "1800")
         self.deleted_in_fabric(kind, code, text)
         if code or "Failed" in text:
-            stop(f"{self.state['names'][kind]} did not finish well.\n{self.reason(kind) or self.last_failure(kind) or text[-800:]}\nIt is here: {self.link(kind)}")
+            stop(f"{self.name(kind)} did not finish well.\n{self.reason(kind) or self.last_failure(kind) or text[-800:]}\nIt is here: {self.link(kind)}")
 
     def runs(self, kind):
         return api("fabric", f"workspaces/{self.state['workspace_id']}/items/{self.state['items'][kind]}/jobs/instances")["value"]
@@ -692,7 +696,7 @@ class Project:
         code, text = run("api", "-A", "fabric", f"workspaces/{self.state['workspace_id']}/items/{self.state['items'][kind]}/jobs/instances?jobType={'Refresh' if self.type(kind) == 'Dataflow' else 'Execute'}", "-X", "post")
         self.deleted_in_fabric(kind, code, text)
         if code or not re.search(r'"status_code": 20\d', text):
-            stop(f"{self.state['names'][kind]} could not start.\n{text[-800:]}")
+            stop(f"{self.name(kind)} could not start.\n{text[-800:]}")
         for _ in range(360):  # one hour
             time.sleep(10)
             try:
@@ -706,13 +710,13 @@ class Project:
                     said = (new[0].get("failureReason") or {}).get("message") or new[0]["status"]
                     if self.type(kind) == "Dataflow" and "Something went wrong" in said:  # that is all that Fabric says when it cannot write
                         said += f"\nFabric gives no reason. The usual one is that the sign-in of the connection '{self.plan['second_connection']['name']}' has expired: {connections.PORTAL}, that connection, Settings, Edit credentials."
-                    stop(f"{self.state['names'][kind]} did not finish well: {said}\nIt is here: {self.link(kind)}")
-        stop(f"{self.state['names'][kind]} has been running for an hour. Look at it here: {self.link(kind)}")
+                    stop(f"{self.name(kind)} did not finish well: {said}\nIt is here: {self.link(kind)}")
+        stop(f"{self.name(kind)} has been running for an hour. Look at it here: {self.link(kind)}")
 
     def deleted_in_fabric(self, kind, code, text):
         if code and ("NotFound" in text or "could not be found" in text):
             again = "pipeline" if kind == "pipeline" else "apply, of the new-data guide" if "incremental" in self.state else kind.split("_")[0]
-            stop(f"{self.state['names'][kind]} is not in Fabric any more: it was deleted there. Nothing was loaded. Make it again with the step {again}, and then load again.")
+            stop(f"{self.name(kind)} is not in Fabric any more: it was deleted there. Nothing was loaded. Make it again with the step {again}, and then load again.")
 
     def reason(self, kind):
         """What went wrong, as the notebooks left it written. The pipeline can fail in any of them."""
@@ -1026,7 +1030,7 @@ def status(project):
     state = project.state
     show(workspace=project.plan["workspace"], steps_done=", ".join(state["done"]) or "none", next_step=next((step for step in STEPS if step not in state["done"]), "none, the project is finished"))
     for kind in state["items"]:
-        print(f"{state['names'][kind]} ({project.type(kind)}): {project.link(kind)}")
+        print(f"{project.name(kind)} ({project.type(kind)}): {project.link(kind)}")
     if existing := project.plan["destination"]["existing"]:
         print(f"{existing} ({project.type('destination')}), which is not of this project: " + (", ".join(state.get("tables", [])) or "nothing in it yet"))
 

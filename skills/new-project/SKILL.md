@@ -151,6 +151,8 @@ Offer, in one line each: change something, explain any piece, or delete everythi
 
 **Only what is new.** When the data grows, or a new file arrives every day, the new-data guide (`/fabric-starter:new-data`) makes each load bring only what is new, and shows overwrite, append and merge with their numbers. From then on, `bronze` and `silver` are part of that guide.
 
+**Data that keeps arriving.** For events that come little by little, such as sales or sensors, and have to be seen in minutes or seconds, the live-data guide (`/fabric-starter:live-data`) adds a notebook with its own tables, and turns it on and off. For once a day it is not needed.
+
 **Another total, or another way to see it.** Change `plan.json` and run again `gold`, `model` and `report`. The names cannot change once the pieces exist.
 
 **Changes by hand.** The files of each piece are in `fabric/`, in the project folder. Edit them and run that step again: the script respects files changed by hand. A notebook, the pipeline, the Copy job or the dataflow changed in Fabric itself is brought here first, so the change is not lost. To add a chart, write `fabric/*.Report/definition/pages/main/visuals/<name>/visual.json` with the Write tool: take a similar chart and change its `name`, position, title and fields. Make the page taller in `page.json` and put the chart in the new space. For values by month use columns, not a line.

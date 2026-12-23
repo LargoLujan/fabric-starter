@@ -13,11 +13,11 @@ TEXTS = {
     "en": {"culture": "en-US", "by": "by", "month": "month", "none": "(none)", "total": "total", "summary": "summary", "rows": "Rows",
            "bronze": ("Bronze: the data as it came", "Copies the source into tables without changing anything."),
            "silver": ("Silver: the clean data", "Removes repeated and empty rows and gives each column its type."),
-           "gold": ("Gold: the answer", "Joins the tables and adds up what the report needs.")},
+           "gold": ("Gold: the answer", "Joins the tables and adds up what the report needs."), "live": ("Live data", "Takes what arrives without stopping.")},
     "es": {"culture": "es-ES", "by": "por", "month": "mes", "none": "(sin dato)", "total": "total", "summary": "resumen", "rows": "Filas",
            "bronze": ("Bronze: los datos como llegaron", "Copia el origen en tablas sin cambiar nada."),
            "silver": ("Silver: los datos limpios", "Quita las filas repetidas y vacías y da a cada columna su tipo."),
-           "gold": ("Gold: la respuesta", "Une las tablas y suma lo que necesita el informe.")},
+           "gold": ("Gold: la respuesta", "Une las tablas y suma lo que necesita el informe."), "live": ("Datos en directo", "Recoge lo que llega sin parar.")},
 }
 TYPES = {"integer": "int64", "decimal": "double", "date": "dateTime", "datetime": "dateTime", "text": "string"}
 START = '''import json
