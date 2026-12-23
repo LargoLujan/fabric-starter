@@ -12,25 +12,26 @@ Lo más fácil es [la página web de esta guía](https://manuellujanvilchez.onre
 - **Un área de trabajo de Fabric con capacidad.** Vale la [prueba gratuita](https://learn.microsoft.com/es-es/fabric/fundamentals/fabric-trial).
 - **Un plan de pago de Claude o una cuenta de Claude Console.** El plan gratuito no incluye Claude Code.
 - **Si usas datos del trabajo, permiso de tu empresa.** Claude ve los nombres de tus columnas y los recuentos, no tus filas. Para practicar, la guía trae sus propios datos.
-- **Tres programas, en Windows.** Pega esta línea en PowerShell y te dice cuáles tienes:
+- **Cuatro programas, en Windows.** Pega esta línea en PowerShell y te dice cuáles tienes:
 
 ```powershell
-'python','claude','fab' | ForEach-Object { $v = try { & $_ --version 2>$null | Select-Object -First 1 } catch {}; "{0}: {1}" -f $_, $(if ($v) { "lo tienes ($v)" } else { 'te falta' }) }
+'claude','git','python','fab' | ForEach-Object { $v = try { & $_ --version 2>$null | Select-Object -First 1 } catch {}; "{0}: {1}" -f $_, $(if ($v) { "lo tienes ($v)" } else { 'te falta' }) }
 ```
 
 | Programa | Para qué sirve aquí |
 |---|---|
-| Python, 3.10 o más nuevo (`python`) | Ejecuta el programa de la guía |
 | Claude Code (`claude`) | Habla contigo y ejecuta cada paso |
+| Git (`git`) | Claude Code lo usa para descargar esta guía |
+| Python, 3.10 o más nuevo (`python`) | Ejecuta el programa de la guía |
 | CLI de Fabric (`fab`) | Crea, ejecuta y borra las piezas de tu área de trabajo |
 
 ## 2. Instala lo que te falta
 
-Pega en PowerShell solo las líneas de lo que te falta. Primero, los programas:
+Pega en PowerShell solo lo que te falta. Primero, los programas:
 
 ```powershell
 irm https://claude.ai/install.ps1 | iex
-winget install Python.Python.3.12
+winget install Git.Git Python.Python.3.12
 ```
 
 Cierra la ventana, abre otra y sigue con la CLI de Fabric y con esta guía. La última línea es tu inicio de sesión en Fabric: elige **Interactive with a web browser** y se abre el navegador.
@@ -276,6 +277,7 @@ Para borrar el proyecto, pídeselo a Claude. Antes te enseña la lista, y solo b
 
 | Ves | Qué hacer |
 |---|---|
+| `Command 'git' not found` al instalar la guía | Ejecuta `winget install Git.Git`, abre otra ventana e instala la guía otra vez |
 | No has iniciado sesión en Fabric | Ejecuta `fab auth login` |
 | El área de trabajo no tiene capacidad | Empieza la prueba gratuita, o asigna una capacidad en la configuración del área de trabajo |
 | No hay ninguna tabla con ese nombre | Te dice dónde hay una con ese nombre, o cuáles hay |

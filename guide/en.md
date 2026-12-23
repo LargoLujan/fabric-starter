@@ -12,25 +12,26 @@ The easiest way is [the web page of this guide](https://manuellujanvilchez.onren
 - **A Fabric workspace with capacity.** The [free trial](https://learn.microsoft.com/fabric/fundamentals/fabric-trial) works.
 - **A paid Claude plan or a Claude Console account.** The free plan does not include Claude Code.
 - **If you use data from work, permission from your company.** Claude sees the names of your columns and the counts, not your rows. To practise, the guide brings its own data.
-- **Three programs, on Windows.** Paste this line in PowerShell and it tells you which ones you have:
+- **Four programs, on Windows.** Paste this line in PowerShell and it tells you which ones you have:
 
 ```powershell
-'python','claude','fab' | ForEach-Object { $v = try { & $_ --version 2>$null | Select-Object -First 1 } catch {}; "{0}: {1}" -f $_, $(if ($v) { "you have it ($v)" } else { 'missing' }) }
+'claude','git','python','fab' | ForEach-Object { $v = try { & $_ --version 2>$null | Select-Object -First 1 } catch {}; "{0}: {1}" -f $_, $(if ($v) { "you have it ($v)" } else { 'missing' }) }
 ```
 
 | Program | What it does here |
 |---|---|
-| Python, 3.10 or newer (`python`) | Runs the script of the guide |
 | Claude Code (`claude`) | Talks with you and runs each step |
+| Git (`git`) | Claude Code uses it to download this guide |
+| Python, 3.10 or newer (`python`) | Runs the script of the guide |
 | Fabric CLI (`fab`) | Creates, runs and deletes the items in your workspace |
 
 ## 2. Install what is missing
 
-Paste in PowerShell only the lines of what you are missing. First, the programs:
+Paste in PowerShell only what you are missing. First, the programs:
 
 ```powershell
 irm https://claude.ai/install.ps1 | iex
-winget install Python.Python.3.12
+winget install Git.Git Python.Python.3.12
 ```
 
 Close the window, open a new one, and go on with the Fabric CLI and this guide. The last line is your sign-in to Fabric: choose **Interactive with a web browser**, and the browser opens.
@@ -276,6 +277,7 @@ To delete the project, ask Claude. It shows you the list first, and it only dele
 
 | You see | What to do |
 |---|---|
+| `Command 'git' not found` when you install the guide | Run `winget install Git.Git`, open a new window and install the guide again |
 | You are not signed in to Fabric | Run `fab auth login` |
 | The workspace has no capacity | Start the free trial, or assign a capacity in the settings of the workspace |
 | There is no table with that name | It tells you where there is one with that name, or which ones there are |

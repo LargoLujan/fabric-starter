@@ -18,7 +18,7 @@ First, the language: English or Spanish. Then, what you have and what you need:
 
 1. **Where is the data?** A file (CSV, Excel, JSON or Parquet, or several that are the same table, such as one for each month), a web address, a table that is already in Fabric or anything behind a connection: a database, SharePoint, an API... Or the example, to see it work with almost no questions.
 2. **What do you need?** Four questions in everyday words: how long you can wait to see new data, what happens to your data as time goes by, who will use the result and whether you want to see the code. Claude proposes the technology, and tells you why that one and how it works.
-3. **The map.** The whole project before anything is created. You can change an answer and see how it changes. [Try it on the web page](https://manuellujanvilchez.onrender.com/fabric-starter/#route), without installing anything.
+3. **The map.** The whole project before anything is created. You can change an answer and see how it changes. The web page shows it too, in its [last step](https://manuellujanvilchez.onrender.com/fabric-starter/#step-5).
 4. **What do you want to know, where do we build it and what is it called?** You see every name before anything exists, and you can change them.
 
 What you have answered is not asked again. If you come from the web page, its command brings your answers, and Claude asks only what is left. And when the turn of the live data comes, or of loading only what is new, Claude goes on from there.
@@ -62,7 +62,7 @@ Each step shows its own check: how many rows came in, how many went out and why,
 ## Before you start
 
 - A workspace in Fabric with capacity. The free trial works.
-- [Claude Code](https://code.claude.com/docs).
+- [Claude Code](https://code.claude.com/docs), and Git, which it uses to download the plugin.
 - Python 3.10 or newer, and the Fabric CLI: `pip install ms-fabric-cli`, and then `fab auth login`.
 
 ## Install it

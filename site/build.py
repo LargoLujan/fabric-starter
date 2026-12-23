@@ -35,7 +35,7 @@ TEXT = {
                titles=("See what you have", "Install what is missing", "Say which project it is", "Say what you need", "Open your project"),
                account="In your account", computer="On your computer, with Windows",
                have=dict(fabric=("A Fabric workspace with capacity", "It is where everything is built. The free trial works."), claude_plan=("A paid Claude plan, or a Claude Console account", "The free plan does not include Claude Code."),
-                         python=("Python", "It runs the script of the guide. 3.10 or newer."), claude=("Claude Code", "It talks with you and runs each step."), fab=("Fabric CLI", "It creates the pieces in your workspace."), guide=("This guide", "Only if you have used it before.")),
+                         git=("Git", "Claude Code uses it to download this guide."), python=("Python", "It runs the script of the guide. 3.10 or newer."), claude=("Claude Code", "It talks with you and runs each step."), fab=("Fabric CLI", "It creates the pieces in your workspace."), guide=("This guide", "Only if you have used it before.")),
                mark="Tick what you already have. What you do not tick, you will install in the next step.",
                line="Open PowerShell (Start, and write <b>PowerShell</b>) and paste this line. It tells you which programs you have, and you tick them below:",
                missing="You are missing", nothing="You have everything. In the next step you only sign in.",
@@ -61,7 +61,7 @@ TEXT = {
                titles=("Mira qué tienes", "Instala lo que te falta", "Di cuál es tu proyecto", "Di qué necesitas", "Abre tu proyecto"),
                account="En tu cuenta", computer="En tu ordenador, con Windows",
                have=dict(fabric=("Un área de trabajo de Fabric con capacidad", "Es donde se monta todo. Vale la prueba gratuita."), claude_plan=("Un plan de pago de Claude, o una cuenta de Claude Console", "El plan gratuito no incluye Claude Code."),
-                         python=("Python", "Ejecuta el programa de la guía. 3.10 o más nuevo."), claude=("Claude Code", "Habla contigo y ejecuta cada paso."), fab=("CLI de Fabric", "Crea las piezas en tu área de trabajo."), guide=("Esta guía", "Solo si ya la has usado antes.")),
+                         git=("Git", "Claude Code lo usa para descargar esta guía."), python=("Python", "Ejecuta el programa de la guía. 3.10 o más nuevo."), claude=("Claude Code", "Habla contigo y ejecuta cada paso."), fab=("CLI de Fabric", "Crea las piezas en tu área de trabajo."), guide=("Esta guía", "Solo si ya la has usado antes.")),
                mark="Marca lo que ya tienes. Lo que no marques lo instalas en el paso siguiente.",
                line="Abre PowerShell (Inicio, y escribe <b>PowerShell</b>) y pega esta línea. Te dice qué programas tienes, y los marcas abajo:",
                missing="Te falta", nothing="Lo tienes todo. En el paso siguiente solo inicias sesión.",
@@ -80,9 +80,10 @@ TEXT = {
 }
 FIRST = {**route.DEFAULT, "from": route.ORIGIN["default"], "project": "no", "workspace": "no"}  # before they answer anything
 COMMANDS = {  # what installs each thing: the ones of the guide. What can ask something goes last in its block, so that it does not take the next line as the answer
-    "programs": [("claude", "irm https://claude.ai/install.ps1 | iex"), ("python", "winget install Python.Python.3.12")],
+    "programs": [("claude", "irm https://claude.ai/install.ps1 | iex")],
     "rest": [("fab", "pip install ms-fabric-cli"), ("guide", "claude plugin marketplace add LargoLujan/fabric-starter\nclaude plugin install fabric-starter@fabric-starter")],
 }
+WINGET = {"git": "Git.Git", "python": "Python.Python.3.12"}  # in one line: winget can ask to accept its terms the first time
 UPDATE = "claude plugin marketplace update fabric-starter\nclaude plugin update fabric-starter@fabric-starter"  # for who has the guide already
 
 
@@ -130,11 +131,11 @@ def wizard(lang, line):
         f'''<p>{t["mark"]}</p>
 <fieldset><legend>{t["account"]}</legend>{tick("fabric")}{tick("claude_plan")}</fieldset>
 <h3>{t["computer"]}</h3><p>{t["line"]}</p><pre><code>{say(line)}</code></pre>
-<fieldset class="near">{tick("python")}{tick("claude")}{tick("fab")}{tick("guide")}</fieldset>
+<fieldset class="near">{tick("claude")}{tick("git")}{tick("python")}{tick("fab")}{tick("guide")}</fieldset>
 <p class="missing" aria-live="polite" data-missing="{t["missing"]}" data-nothing="{t["nothing"]}"></p>''',
         f'''<p>{t["only"]}</p>
 <ul class="notes"><li data-need="fabric">{t["trial"]}</li><li data-need="claude_plan">{t["pay"]}</li></ul>
-<div data-need="python claude"><h3>{t["programs"]}</h3><pre><code>{lines("programs")}</code></pre><p>{t["again"]}</p></div>
+<div data-need="claude git python"><h3>{t["programs"]}</h3><pre><code>{lines("programs")}<span data-need="git python">winget install{"".join(f'<span data-need="{name}"> {program}</span>' for name, program in WINGET.items())}</span></code></pre><p>{t["again"]}</p></div>
 <h3>{t["rest"]}</h3>{field("tenant")}
 <pre><code>{lines("rest")}<span data-have="guide" hidden>{say(UPDATE)}\n</span><span id="login">fab auth login</span></code></pre><p>{t["signin"]}</p>''',
         f'''<p>{t["lead"]}</p><div class="fields">{field("project")}{field("workspace")}</div>{question("from", route.ORIGIN, lang)}''',
@@ -164,7 +165,7 @@ def page(lang):
     source = source.replace("](../images/", f"]({up}art/")
     title, rest = re.match(r"# (.+?)\n\n(.*)", source, re.S).groups()
     intro, body = rest.split("\n## ", 1)
-    line = re.search(r"```powershell\n('python'.+)\n```", body)[1]
+    line = re.search(r"```powershell\n('claude'.+)\n```", body)[1]
     nav = [f'<a href="#step-{number}">{number} · {html.escape(name)}</a>' for number, name in enumerate(t["short"], 1)] + [f'<a href="#more">{t["more"]}</a>']
     groups = []
     for part in body.split("\n## "):  # the five steps are the wizard; the rest is to look things up, and opens with a click
