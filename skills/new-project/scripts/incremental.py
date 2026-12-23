@@ -203,10 +203,11 @@ def look(folder):
     project = project_of(folder)
     plan, proposal = project.plan, propose(project.plan)
     print(f"Project {plan['project']}: the data comes from {plan['source']} with a {plan['load']}, gold goes to the {plan['destination']['type']}. Language: {plan['language']}")
-    if "needs" in plan:
-        change = build.needs_in(plan)["change"]
+    change = build.needs_in(plan)["change"]
+    if "needs" in plan and change == "all":
+        print("At the beginning they said that everything is loaded each time, and now they want more. ASK what happens to their data: only new rows, rows that change, or rows that change and whose old values they want to keep")
+    elif "needs" in plan:
         print(f"At the beginning they said about their data: \"{route.said(plan['needs'], 'change', plan['language'])}\". Do not ask it again: the proposals below follow it. " + {
-            "all": "They said that it is loaded whole each time, so ask what has changed since then.",
             "new": "The rows of the main table are only added. If the same row can come twice, silver = merge is safer: say it.",
             "fix": "A row that changes keeps its latest version.",
             "hist": "The joined tables with a key keep every version. ASK only which ones matter, if there are several" + ("" if any(name != plan["gold"]["main"] and spec["key"] for name, spec in plan["tables"].items()) else ". Here no table is joined with a key: ASK if they want the history of the main table, silver = history"),
@@ -444,13 +445,20 @@ def load(project, full):
     lock = project.folder / "loading.lock"
     if lock.exists() and time.time() - lock.stat().st_mtime < 3600 and alive(int(lock.read_text(encoding="utf-8").strip() or 0)):  # a load never waits more than 40 minutes for Fabric
         started = datetime.datetime.fromtimestamp(lock.stat().st_mtime)
-        stop(f"another load of this project started at {started:%H:%M} and has not finished. Nothing was done. Wait for it to end and look at its numbers.")
-    if kind := busy(project):
-        stop(f"{project.name(kind)} is running now in Fabric: a load that was cut on this computer goes on there, or its schedule started it. Nothing was done. Wait for it to end, some minutes, and then the same command again. It is here: {project.link(kind)}")
-    if lock.exists():
-        print("The last load was cut on this computer before its numbers were shown. In Fabric there is nothing running, so this one goes on.", flush=True)
-    lock.write_text(f"{os.getpid()}\n", encoding="utf-8")
+        stop(f"another load of this project started at {started:%H:%M} and has not finished. Nothing was done. Wait for it to end and look at its numbers."
+             f" If there is no other window with a load, delete {lock} and load again.")
+    cut = lock.exists()
+    lock.unlink(missing_ok=True)
     try:
+        with lock.open("x", encoding="utf-8") as mine:  # the lock goes first: asking Fabric takes some seconds, and another load could start in them
+            mine.write(f"{os.getpid()}\n")
+    except FileExistsError:
+        stop("another load of this project has just started. Nothing was done. Wait for it to end and look at its numbers.")
+    try:
+        if kind := busy(project):
+            stop(f"{project.name(kind)} is running now in Fabric: a load that was cut on this computer goes on there, or its schedule started it. Nothing was done. Wait for it to end, some minutes, and then the same command again. It is here: {project.link(kind)}")
+        if cut:
+            print("The last load was cut on this computer before its numbers were shown. In Fabric there is nothing running, so this one goes on.", flush=True)
         load_once(project, full)
     finally:
         lock.unlink(missing_ok=True)

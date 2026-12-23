@@ -366,6 +366,7 @@ def test_a_load_that_was_cut_does_not_stop_the_next_one(tmp_path, monkeypatch, c
     with pytest.raises(SystemExit, match="pipeline is running now in Fabric"):  # cut here, but it goes on there
         incremental.load(project, False)
     runs[0] = {"status": "Completed"}
+    (tmp_path / "loading.lock").write_text(f"{ended.pid}\n", encoding="utf-8")
     incremental.load(project, False)
     assert done and not (tmp_path / "loading.lock").exists() and "was cut on this computer" in capsys.readouterr().out
 

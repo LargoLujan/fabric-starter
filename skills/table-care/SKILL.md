@@ -60,7 +60,7 @@ With their yes, `apply "<project folder>"`. It prints each table as it is now, a
 ## 4. That Fabric runs it by itself
 
 ```
-table_care.py schedule "<project folder>" --what care|load|live --every day|week|hours|minutes [--at HH:MM] [--on Sunday] [--hours N] [--minutes N] [--until YYYY-MM-DD] [--zone NAME]
+table_care.py schedule "<project folder>" --what care|load|live --every day|week|hours|minutes [--at HH:MM, always except with minutes] [--on Sunday] [--hours N] [--minutes N] [--until YYYY-MM-DD] [--zone NAME]
 table_care.py unschedule "<project folder>" --what care|load|live
 ```
 

@@ -24,13 +24,13 @@ Run it exactly like that, with that path and those quotes: no `cd` before, and n
 
 ## 1. Regular copy or streaming?
 
-Start here, before any other question: **how soon do they need to see a new row?** If they already said it at the beginning of the project, `look` says so: do not ask it again, tell the story of the line that starts with "About", and go on with the row that fits.
+Start here, before any other question: **how soon do they need to see a new row?** Run `look "<project folder>"` first, with nothing else: it says if they already answered it at the beginning of the project. If they did, do not ask it again: go on with the row that fits.
 
 | They need it | What fits | Why |
 |---|---|---|
 | Every day, or every few hours | The load of always, or the new-data guide (`/fabric-starter:new-data`) | The simplest and the cheapest. Do not go on with this guide: say it |
 | Every few minutes, up to an hour | This guide, with `run` when it is time | It takes what arrived since the last time, and goes off |
-| In seconds, while they look at it | This guide, with `on` | It stays on for the minutes they say. While it is on, it uses capacity, also when nothing arrives |
+| Live, while they look at it | This guide: an Eventhouse if something can send each event, or with the example; if not, files and `on` | The Eventhouse adds up by itself. With `on`, the notebook stays on for the minutes they say, and uses capacity also when nothing arrives |
 
 Wanting it "live" is not the same as needing it: ask what they would do differently with the number of a minute ago. If nothing, the first row is right.
 
@@ -42,7 +42,7 @@ Fabric has three pieces for it, and this guide builds any of them. The first one
 
 ## 2. The questions
 
-Run `look "<project folder>" --from "<file>"`, with a file that has some of the events as they will arrive (CSV, Excel, JSON or Parquet). With the example, `--from example`. Ask what it leaves open **one at a time**, with buttons if you can (AskUserQuestion), the proposal first:
+The live data has its own tables: the report of the project goes on showing the usual load. Say it before the plan. Run `look "<project folder>" --from "<file>"`, with a file that has some of the events as they will arrive (CSV, Excel, JSON or Parquet). With the example, `--from example`. Ask what it leaves open **one at a time**, with buttons if you can (AskUserQuestion), the proposal first:
 
 1. **When did it happen?** The column with the date and the time of each event. Not the moment it arrives: a sale of 9:04 counts at 9:04, although it comes at 9:20.
 2. **What never repeats?** The key. What sends events often sends one twice, and with a key it counts once.

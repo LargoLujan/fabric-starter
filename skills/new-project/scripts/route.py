@@ -56,10 +56,10 @@ def print_questions(lang):
             print(f"  {letter}. {words['label']} | {words['like']}. {words['tech']}" + ("  (the simplest)" if option["id"] == question["default"] else ""))
 
 
-def print_map(needs, lang):
+def print_map(needs, lang, asked=True):
     """The whole project before anything exists: each piece, what it is for and with what."""
     words, last = ROUTE["words"][lang], None
-    print(f"\n{words['title']}\n\n{words['said']}:\n")
+    print(f"\n{words['title']}\n\n{words['said' if asked else 'simple']}:\n")
     print("\n".join(f"- {question[lang]['ask']} **{said(needs, name, lang)}**" for name, question in QUESTIONS.items()))
     for number, piece in enumerate(pieces(needs), 1):
         part = "later" if "guide" in piece else "first"

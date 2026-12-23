@@ -363,7 +363,7 @@ def target(project, what):
 def schedule(folder, args):
     project = incremental.project_of(folder)
     kind = target(project, args.what)
-    if not re.fullmatch(r"([01]\d|2[0-3]):[0-5]\d", args.at):
+    if args.every != "minutes" and not re.fullmatch(r"([01]\d|2[0-3]):[0-5]\d", args.at or ""):
         stop("write the hour as HH:MM, for example 03:30.")
     if args.on not in DAYS:
         stop(f"--on has to be one of: {', '.join(DAYS)}.")
@@ -467,7 +467,7 @@ def main():
         commands.choices[name].add_argument("--what", choices=list(WHAT), default="care")
     commands.choices["schedule"].add_argument("--every", choices=["day", "week", "hours", "minutes"], required=True)
     commands.choices["schedule"].add_argument("--minutes", type=int, default=15)
-    commands.choices["schedule"].add_argument("--at", default="03:30")
+    commands.choices["schedule"].add_argument("--at")
     commands.choices["schedule"].add_argument("--on", default="Sunday")
     commands.choices["schedule"].add_argument("--hours", type=int, default=1)
     commands.choices["schedule"].add_argument("--until")

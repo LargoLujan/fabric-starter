@@ -28,11 +28,11 @@ TEXT = {
     "en": dict(start="Start with step 1", code="See the code", copy="Copy", copied="Copied", nav="Steps", author="Website of Manuel Luján Vílchez", language="Language",
                video="Watch it first", length="Three minutes: what it does, how to install it and how a project goes, step by step. The voice is mine, generated with AI.", youtube="Watch it on YouTube",
                alt="A conversation: Claude asks where the data is, shows the plan with every name, builds bronze, shows that 371 rows came in and 371 arrived, and waits for a yes before silver.",
-               map="Your map", above="The four questions, on your map", choose="Say what you need, and see your project", lead="Four questions, and you do not need to know about technology. Change an answer and look at the map: open each piece to see why it is there, how it works and what it leaves you.", paste="With the guide <a href=\"#step-2\">installed</a>, paste this in Claude Code and it starts with your answers:", foot="Made by", rights="MIT license, except the pixel art and the pixel font. Not affiliated with Microsoft or Anthropic."),
+               map="Your map", still="Without JavaScript this map does not change: it shows the simplest project. The guide shows yours before it creates anything.", above="The four questions, on your map", choose="Say what you need, and see your project", lead="Four questions, and you do not need to know about technology. Change an answer and look at the map: open each piece to see why it is there, how it works and what it leaves you.", paste="With the guide <a href=\"#step-2\">installed</a>, paste this in Claude Code and it starts with your answers:", foot="Made by", rights="MIT license, except the pixel art and the pixel font. Not affiliated with Microsoft or Anthropic."),
     "es": dict(start="Empezar por el paso 1", code="Ver el código", copy="Copiar", copied="Copiado", nav="Pasos", author="Web de Manuel Luján Vílchez", language="Idioma",
                video="Míralo en vídeo", length="Tres minutos: qué hace, cómo se instala y cómo va un proyecto, paso a paso. La voz es la mía, generada con IA.", youtube="Verlo en YouTube",
                alt="Una conversación: Claude pregunta dónde están los datos, enseña el plan con cada nombre, monta bronze, enseña que entraron 371 filas y llegaron 371, y espera un sí antes de silver.",
-               map="Tu mapa", above="Las cuatro preguntas, en tu mapa", choose="Di qué necesitas y mira tu proyecto", lead="Cuatro preguntas, y no hace falta saber de tecnología. Cambia una respuesta y mira el mapa: abre cada pieza para ver por qué está, cómo funciona y qué te deja.", paste="Con la guía ya <a href=\"#step-2\">instalada</a>, pega esto en Claude Code y empieza con tus respuestas:", foot="Hecho por", rights="Licencia MIT, salvo el pixel art y la letra pixel. Sin relación con Microsoft ni Anthropic."),
+               map="Tu mapa", still="Sin JavaScript este mapa no cambia: enseña el proyecto más sencillo. La guía te enseña el tuyo antes de crear nada.", above="Las cuatro preguntas, en tu mapa", choose="Di qué necesitas y mira tu proyecto", lead="Cuatro preguntas, y no hace falta saber de tecnología. Cambia una respuesta y mira el mapa: abre cada pieza para ver por qué está, cómo funciona y qué te deja.", paste="Con la guía ya <a href=\"#step-2\">instalada</a>, pega esto en Claude Code y empieza con tus respuestas:", foot="Hecho por", rights="Licencia MIT, salvo el pixel art y la letra pixel. Sin relación con Microsoft ni Anthropic."),
 }
 
 
@@ -62,6 +62,7 @@ def chooser(lang):
     command = "/fabric-starter:new-project " + " ".join(f"{name}={value}" for name, value in route.DEFAULT.items())
     none = "" if route.later(route.DEFAULT) else " hidden"
     return f'''<section id="route" class="band"><div class="wide"><h2><span>{t["choose"]}</span></h2><p>{t["lead"]}</p>
+<noscript><p>{t["still"]}</p></noscript>
 <form class="ask">{questions}</form>
 <div class="map" aria-live="polite"><h3>{words["first"]}</h3><ol>{pieces(False)}</ol><div{none}><h3>{words["later"]}</h3><ol>{pieces(True)}</ol></div><ul class="notes">{notes}</ul></div>
 <p>{t["paste"]}</p><pre><code>{command}</code></pre></div></section>'''

@@ -97,15 +97,19 @@ def times(columns):
 
 def look(folder, origin):
     project = incremental.project_of(folder)
-    plan, found = project.plan, sources.look(origin_of(project, origin))
+    plan, needs = project.plan, build.needs_in(project.plan)
     print(f"Project {plan['project']}. Language: {plan['language']}")
+    if not origin:
+        said = route.said(needs, "fresh", plan["language"])
+        print(f'At the beginning they said how soon they need it: "{said}". Do not ask it again.' if "needs" in plan and needs["fresh"] in ("min", "live") else "ASK how soon they need to see a new row")
+        return print("Then, with a file that has some of the events: look --from <file>, or --from example.")
+    found = sources.look(origin_of(project, origin))
     build.print_look(found)
     moments = times(found["columns"])
     print("\n1. When did each event happen? " + (f"Columns with a date and a time: {', '.join(moments)}" + (". ASK which one" if len(moments) > 1 else "") if moments else "STOP HERE: no column has a date with its time, and the windows need one"))
     print("2. Which column never repeats? " + (f"{' + '.join(found['key'])}: an event that arrives twice counts once" if found["key"] else "ASK: without a key, an event that arrives twice would count twice"))
     points = lookups(plan, found["columns"], found["key"])
     print("3. Tables of the project that can add their columns: " + (", ".join(f"{name}, by {column}: {', '.join(other for other in plan['tables'][name]['columns'] if other not in plan['tables'][name]['key'])}" for name, column in points.items()) or "none"))
-    needs = build.needs_in(plan)
     if "needs" in plan and needs["fresh"] in ("min", "live"):
         print(f"At the beginning they said how soon they need it: \"{route.said(needs, 'fresh', plan['language'])}\". Do not ask it again. "
               + ("run, with a schedule of some minutes, and it goes off between one time and the next" if needs["fresh"] == "min" else "The proposal is eventhouse, if an application can send the events, or with the example. Without anything that sends them, files, and on while they look at it"))
@@ -768,7 +772,7 @@ def main():
     for name in ("look", "draft"):
         command = commands.add_parser(name)
         command.add_argument("folder")
-        command.add_argument("--from", dest="origin", required=True)
+        command.add_argument("--from", dest="origin", required=name == "draft")
     for field in ("window", "late", "every", "keep", "hot"):
         command.add_argument(f"--{field}", type=int)
     command.add_argument("--key", nargs="+")

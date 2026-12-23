@@ -281,6 +281,8 @@ def draft(args):
     if (folder / "state.json").exists():
         stop(f"{folder} already has a project. Use another folder, or see it with status.")
     needs = needs_of(args.needs)
+    if needs["code"] == "no" and not args.load and not any(kind_of(origin) == "web" for origin in args.origin if origin != "example"):
+        stop("they said without code, so say the way with --load: copy, copyjob or dataflow. 'How to bring it' says which ones fit the source.")
     args.to, args.load = args.to or route.DESTINATION[needs["who"]], args.load or "notebook"
     example = EXAMPLES[args.lang] if args.origin == ["example"] else None
     origins = [str(EXAMPLE / args.lang / file) for file in example["files"]] if example else args.origin
@@ -324,7 +326,7 @@ def draft(args):
         args.by = [first.get(name, name) for name in args.by]
     prefix = safe_name(args.project)
     plan = {
-        "project": args.project, "language": args.lang, "workspace": args.workspace, "source": source, "load": args.load, "destination": destination(args.to), "needs": needs,
+        "project": args.project, "language": args.lang, "workspace": args.workspace, "source": source, "load": args.load, "destination": destination(args.to), **({"needs": needs} if args.needs else {}),
         "names": {"lakehouse": f"{prefix}_data", "bronze_notebook": f"{prefix}_1_bronze", "silver_notebook": f"{prefix}_2_silver", "gold_notebook": f"{prefix}_3_gold", "model": f"{prefix}_model", "report": f"{prefix}_report", "pipeline": f"{prefix}_pipeline"},
         "layers": {"bronze": "bronze", "silver": "silver", "gold": "gold"}, "tables": tables,
         "gold": {"table": f"{main}_{definitions.TEXTS[args.lang]['summary']}", "main": main, "joins": joins, "by": [], "time": "day", "measures": []},
@@ -391,7 +393,7 @@ def validate(plan):
         return condition
 
     need(plan["source"] in ("file", "web", "fabric", "connection"), "source has to be file, web, fabric or connection.")
-    for name, value in needs_in(plan).items():
+    for name, value in plan.get("needs", {}).items():
         need(name in route.QUESTIONS and value in [option["id"] for option in route.QUESTIONS[name]["options"]], f"needs.{name} cannot be '{value}'. Run route to see the answers.")
     need(plan["load"] in LOADS, f"load has to be one of: {', '.join(LOADS)}.")
     need(plan["language"] in definitions.TEXTS, "language has to be en or es.")
@@ -479,7 +481,8 @@ AFTER = {"en": "Its own plan, with its names, when we get there", "es": "Su prop
 
 def needs_in(plan):
     """What the person said that they need. A project made before this was asked has the simplest answers."""
-    return {**route.DEFAULT, **plan.get("needs", {})}
+    who = {"Warehouse": "sql", "SQLDatabase": "app"}.get(plan.get("destination", {}).get("type"), "report")  # what is built says it better than an answer, and a project of before has no answers
+    return {**route.DEFAULT, **plan.get("needs", {}), "who": who, "code": "yes" if plan.get("load", "notebook") == "notebook" else "no"}
 
 
 def hidden_columns(plan):
@@ -1061,7 +1064,7 @@ def pipeline(project):
 
 def print_later(project):
     """What the person asked for at the beginning, and another guide of this plugin adds."""
-    done = {"new-data": "incremental" in project.state, "live": "live" in project.state, "schedule": bool({"pipeline", "live_notebook"} & set(project.state.get("schedules", {}))) or "live_base" in project.state["items"], "care": "care_notebook" in project.state["items"]}
+    done = {"new-data": "incremental" in project.state, "live": "live" in project.state, "schedule": {"day": "pipeline", "min": "live_notebook"}.get(needs_in(project.plan)["fresh"]) in project.state.get("schedules", {}) or needs_in(project.plan)["fresh"] == "min" and "live_base" in project.state["items"], "care": "care_notebook" in project.state["items"]}
     for piece in route.later(needs_in(project.plan)):
         text = piece[project.plan["language"]]
         print(f"asked for at the beginning, {'done' if done[piece['id']] else 'not done yet'}: {text['name']} ({text['tech']}), with /fabric-starter:{piece['guide']}")
@@ -1148,7 +1151,7 @@ def main():
         if args.command == "check":
             sys.exit(not check(args.workspace))
         if args.command == "route":
-            return route.print_questions(args.lang) if args.needs is None else route.print_map(needs_of(args.needs), args.lang)
+            return route.print_questions(args.lang) if args.needs is None else route.print_map(needs_of(args.needs), args.lang, bool(args.needs))
         if args.command == "connections":
             return connections.search(args.search)
         if args.command == "connection-types":

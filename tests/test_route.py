@@ -75,7 +75,7 @@ def test_the_new_data_starts_from_what_they_said(tmp_path, monkeypatch, change, 
 
 def test_a_project_of_before_goes_on_as_it_was(tmp_path, monkeypatch, capsys):
     plan = example(tmp_path, monkeypatch)
-    del plan["needs"]
+    plan.pop("needs", None)
     capsys.readouterr()
     assert build.print_plan(plan) and "| 7." not in capsys.readouterr().out
 
@@ -144,6 +144,28 @@ def test_what_is_left_is_said_until_it_is_done(tmp_path, monkeypatch, capsys):
     capsys.readouterr()
     build.print_later(project)
     assert capsys.readouterr().out.count("not done yet") == 3
+    project.state |= {"schedules": {"live_notebook": "S"}}  # that of another piece does not count
+    build.print_later(project)
+    assert capsys.readouterr().out.count("not done yet") == 3
     project.state |= {"incremental": {}, "schedules": {"pipeline": "S"}, "items": {"care_notebook": "C"}}
     build.print_later(project)
     assert "not done yet" not in capsys.readouterr().out
+
+
+def test_what_was_not_asked_is_not_put_in_their_mouth(tmp_path, monkeypatch):
+    assert "needs" not in example(tmp_path, monkeypatch, to="warehouse")
+    assert build.needs_in({"destination": {"type": "Warehouse"}, "load": "copyjob"}) == {**route.DEFAULT, "who": "sql", "code": "no"}
+
+
+def test_without_code_the_way_is_never_a_notebook_in_silence(tmp_path, monkeypatch):
+    with pytest.raises(SystemExit, match="without code"):
+        drafted(tmp_path, monkeypatch, "code=no")
+
+
+def test_live_says_what_they_answered_before_any_file(tmp_path, monkeypatch, capsys):
+    drafted(tmp_path, monkeypatch, "fresh=min")
+    project = build.Project(tmp_path / "cafe")
+    monkeypatch.setattr(incremental, "project_of", lambda folder: project)
+    capsys.readouterr()
+    live.look(tmp_path / "cafe", None)
+    assert '"Unos minutos". Do not ask it again' in capsys.readouterr().out
