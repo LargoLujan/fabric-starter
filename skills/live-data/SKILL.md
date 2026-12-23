@@ -24,7 +24,7 @@ Run it exactly like that, with that path and those quotes: no `cd` before, and n
 
 ## 1. Regular copy or streaming?
 
-Start here, before any other question: **how soon do they need to see a new row?**
+Start here, before any other question: **how soon do they need to see a new row?** If they already said it at the beginning of the project, `look` says so: do not ask it again, tell the story of the line that starts with "About", and go on with the row that fits.
 
 | They need it | What fits | Why |
 |---|---|---|
@@ -137,7 +137,7 @@ One `run` after each `send`: if the two files are read together, the late sale e
 
 ## On all day
 
-This guide turns it on for one hour at most, on purpose. To have it always on, Microsoft recommends a Spark job definition with retries instead of a notebook, because a session ends sooner or later, and somebody has to watch it and pay for it. To catch up every some minutes, a schedule in the notebook itself is enough: the table-care guide makes it (`/fabric-starter:table-care`), or the button Schedule in Fabric. With `minutes` 0, each run catches up and goes off. Two at once would break the checkpoints: leave more time between runs than one takes.
+This guide turns it on for one hour at most, on purpose. To have it always on, Microsoft recommends a Spark job definition with retries instead of a notebook, because a session ends sooner or later, and somebody has to watch it and pay for it. To catch up every some minutes, a schedule in the notebook itself is enough: the table-care guide makes it (`/fabric-starter:table-care`), from every ten minutes, or the button Schedule in Fabric. With `minutes` 0, each run catches up and goes off. Two at once would break the checkpoints: leave more time between runs than one takes.
 
 ## When it is finished
 

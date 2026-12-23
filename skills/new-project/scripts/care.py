@@ -5,7 +5,7 @@
   care.py plan FOLDER                      check that part and show what it will do (changes nothing)
   care.py apply FOLDER                     upload the notebook and run it once, with the numbers of before and after
   care.py run FOLDER                       run it again
-  care.py schedule FOLDER --what care|load|live --every day|week|hours --at HH:MM [--on Sunday] [--hours N] [--until YYYY-MM-DD]
+  care.py schedule FOLDER --what care|load|live --every day|week|hours|minutes --at HH:MM [--on Sunday] [--hours N] [--minutes N] [--until YYYY-MM-DD]
                                            Fabric runs it by itself
   care.py unschedule FOLDER --what care|load|live
   care.py runs FOLDER [--days N]           the runs of everything in the project, what failed and why, and the schedules (changes nothing)
@@ -24,6 +24,7 @@ import door
 import house
 import incremental
 import live as live_data
+import route
 from fabric import api, run_once, show, stop
 
 SMALL = 128  # MB: a file under this is small. Under it, Spark opens many files to read little
@@ -189,6 +190,10 @@ def print_facts(now):
 def look(folder):
     project = incremental.project_of(folder)
     now = ask(project)
+    needs = build.needs_in(project.plan)
+    if any(piece["id"] == "schedule" for piece in route.later(needs)):
+        print(f"At the beginning they said how soon they need the data: \"{route.said(needs, 'fresh', project.plan['language'])}\". If it has no schedule yet, offer it: --what {'load' if needs['fresh'] == 'day' else 'live'}")
+        route.print_piece(needs, "schedule", project.plan["language"])
     print_facts(now)
     print(f"\nsmall: under {SMALL} MB. One or two small files are normal in a small table: the problem is many of them")
     print("not used now: files of older versions, or left over from a load. They let you go back to a version of before, and they take space until they are deleted")
@@ -344,7 +349,7 @@ def said(one):
     """A schedule in words."""
     config = one["configuration"]
     times = ", ".join(config.get("times", []))
-    when = {"Daily": f"every day at {times}", "Weekly": f"every {', '.join(config.get('weekdays', []))} at {times}", "Cron": f"every {config.get('interval', 0) / 60:g} hour(s)"}.get(config["type"], config["type"])
+    when = {"Daily": f"every day at {times}", "Weekly": f"every {', '.join(config.get('weekdays', []))} at {times}", "Cron": f"every {config.get('interval', 0)} minutes" if config.get("interval", 0) < 60 else f"every {config['interval'] / 60:g} hour(s)"}.get(config["type"], config["type"])
     return f"{when} ({config['localTimeZoneId']}), until {config['endDateTime'][:10]}" + ("" if one["enabled"] else ". It is OFF")
 
 
@@ -364,6 +369,8 @@ def schedule(folder, args):
         stop(f"--on has to be one of: {', '.join(DAYS)}.")
     if args.every == "hours" and not 1 <= args.hours <= 24:
         stop("--hours goes from 1 to 24.")
+    if args.every == "minutes" and (args.what != "live" or not 10 <= args.minutes <= 59):
+        stop("every some minutes is for the live data (--what live), and --minutes goes from 10 to 59: each run needs some minutes to turn on, catch up and go off, and two at once would break its checkpoints. For the others, --every hours.")
     zone = args.zone or time_zone()
     if not zone:
         stop('the time zone of this computer is not known. Ask where they are, and say it with --zone and the name that Windows gives it, such as --zone "Romance Standard Time" for Madrid.')
@@ -379,18 +386,18 @@ def schedule(folder, args):
     if others := [one for one in there if one["id"] != mine]:
         stop(f"{project.name(kind)} already has a schedule that this guide did not make: {'; '.join(map(said, others))}. Two would run it twice. Change it in Fabric, or delete it there first: {project.link(kind)}")
     start = now
-    if args.every == "hours":  # a start in the past runs it at once: the first one, at the next --at
+    if args.every in ("hours", "minutes"):  # a start in the past runs it at once: the first one, at the next --at
         start = now.replace(hour=int(args.at[:2]), minute=int(args.at[3:]), second=0)
         start += datetime.timedelta(days=start <= now)
     config = {"startDateTime": start.isoformat(), "endDateTime": until.isoformat(), "localTimeZoneId": zone}
-    config |= {"day": {"type": "Daily", "times": [args.at]}, "week": {"type": "Weekly", "weekdays": [args.on], "times": [args.at]}, "hours": {"type": "Cron", "interval": args.hours * 60}}[args.every]
+    config |= {"day": {"type": "Daily", "times": [args.at]}, "week": {"type": "Weekly", "weekdays": [args.on], "times": [args.at]}, "hours": {"type": "Cron", "interval": args.hours * 60}, "minutes": {"type": "Cron", "interval": args.minutes}}[args.every]
     if any(one["id"] == mine for one in there):
         made = api("fabric", f"{path}/{mine}", {"enabled": True, "configuration": config}, method="patch")
     else:
         made = api("fabric", path, {"enabled": True, "configuration": config})
     project.state.setdefault("schedules", {})[kind] = made["id"]
     project.save()
-    show(scheduled=f"{project.name(kind)}, {said(made)}", first_time=start.strftime("%Y-%m-%d %H:%M") if args.every == "hours" else "the next time that hour comes")
+    show(scheduled=f"{project.name(kind)}, {said(made)}", first_time=start.strftime("%Y-%m-%d %H:%M") if args.every in ("hours", "minutes") else "the next time that hour comes")
     print("It runs with the sign-in of the person who made it. If it fails, nobody is told until they set it up in Fabric: "
           f"open {project.link(kind)}, Schedule, and write who gets the email in its part of failure notifications. ASK if they want to do it now")
 
@@ -455,7 +462,8 @@ def main():
     commands.choices["draft"].add_argument("--all", action="store_true")
     for name in ("schedule", "unschedule"):
         commands.choices[name].add_argument("--what", choices=list(WHAT), default="care")
-    commands.choices["schedule"].add_argument("--every", choices=["day", "week", "hours"], required=True)
+    commands.choices["schedule"].add_argument("--every", choices=["day", "week", "hours", "minutes"], required=True)
+    commands.choices["schedule"].add_argument("--minutes", type=int, default=15)
     commands.choices["schedule"].add_argument("--at", required=True)
     commands.choices["schedule"].add_argument("--on", default="Sunday")
     commands.choices["schedule"].add_argument("--hours", type=int, default=1)

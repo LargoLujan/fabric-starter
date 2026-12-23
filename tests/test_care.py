@@ -71,7 +71,7 @@ class Fabric:
 
 
 def asked(**changes):
-    return argparse.Namespace(**{"what": "live", "every": "day", "at": "03:30", "on": "Sunday", "hours": 1, "until": None, "zone": None, **changes})
+    return argparse.Namespace(**{"what": "live", "every": "day", "at": "03:30", "on": "Sunday", "hours": 1, "until": None, "zone": None, "minutes": 15, **changes})
 
 
 def test_a_schedule_is_made_changed_and_deleted(tmp_path, monkeypatch):

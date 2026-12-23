@@ -34,6 +34,7 @@ import time
 import build
 import changes
 import definitions
+import route
 import sources
 from fabric import api, fab, run, show, stop
 from sources import SourceError
@@ -78,8 +79,8 @@ def candidates(spec):
 
 
 def propose(plan):
-    """A choice for every table, so that the person corrects instead of starting from nothing."""
-    tables = {}
+    """A choice for every table, so that the person corrects instead of starting from nothing. It starts from what they said about their data, if they were asked."""
+    tables, change = {}, build.needs_in(plan)["change"]
     for name, spec in plan["tables"].items():
         main = name == plan["gold"]["main"]
         if plan["source"] in ("file", "web"):
@@ -89,6 +90,10 @@ def propose(plan):
             new, mark = ("watermark", changing[0]) if changing and plan["load"] == "notebook" else ("all", None)
         bronze = "overwrite" if new == "all" or (not main and not (plan["load"] == "copy" and plan["source"] == "file")) else "append"
         tables[name] = {"new": new, "watermark": mark, "deletes": "none", "flag": None, "bronze": bronze, "silver": "merge" if spec["key"] else "overwrite"}
+        if change == "new" and main and bronze == "append":
+            tables[name]["silver"] = "append"
+        if change == "hist" and not main and spec["key"]:  # what changes and has to be remembered is what the main table points to: a product, a customer
+            tables[name] |= {"silver": "history", "bronze": bronze if new == "all" else "append"}  # with every batch in bronze, the history can be made again
     return {"tables": tables, "gold": "overwrite"}
 
 
@@ -197,6 +202,15 @@ def look(folder):
     project = project_of(folder)
     plan, proposal = project.plan, propose(project.plan)
     print(f"Project {plan['project']}: the data comes from {plan['source']} with a {plan['load']}, gold goes to the {plan['destination']['type']}. Language: {plan['language']}")
+    if "needs" in plan:
+        change = build.needs_in(plan)["change"]
+        print(f"At the beginning they said about their data: \"{route.said(plan['needs'], 'change', plan['language'])}\". Do not ask it again: the proposals below follow it. " + {
+            "all": "They said that it is loaded whole each time, so ask what has changed since then.",
+            "new": "The rows of the main table are only added. If the same row can come twice, silver = merge is safer: say it.",
+            "fix": "A row that changes keeps its latest version.",
+            "hist": "The joined tables with a key keep every version. ASK only which ones matter, if there are several" + ("" if any(name != plan["gold"]["main"] and spec["key"] for name, spec in plan["tables"].items()) else ". Here no table is joined with a key: ASK if they want the history of the main table, silver = history"),
+        }[change])
+        route.print_piece(build.needs_in(plan), "new-data", plan["language"])
     for name, spec in plan["tables"].items():
         via = {join["table"]: join.get("from", plan["gold"]["main"]) for join in plan["gold"]["joins"]}
         role = "the main table, the one that gold adds up" if name == plan["gold"]["main"] else f"joined to {via[name]}" if name in via else "not joined to anything yet"

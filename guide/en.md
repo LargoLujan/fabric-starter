@@ -51,18 +51,46 @@ Then start it:
 
 The first time, Claude Code asks for permission to run the script. You can allow it for the whole session. Your project is a new folder inside the one where you are.
 
-## 3. Answer six questions
+## 3. Say what you have and what you need
 
-First, the language: English or Spanish. It proposes the one of your computer. Then, one at a time, with buttons:
+First, the language: English or Spanish. It proposes the one of your computer. Then, **where the data is**: a file, a web address, a table in Fabric, a connection, or the example, which is the sales of a small café, invented. With the example there is almost nothing more to answer.
+
+With your data, four questions come together. They do not ask about technology: they ask what you need, and Claude proposes the technology and tells you why. Each answer has an everyday comparison and, next to it, its technical name:
+
+| **How long can you wait to see new data?** | |
+|---|---|
+| I load it when I want | Like checking the letterbox when you feel like it. *Load on demand* |
+| Every day, or every few hours | Like the newspaper: it is there when you get up. *Batch load with a schedule* |
+| A few minutes | Like a bus: it comes every few minutes and takes whoever is waiting. *Micro-batches with Spark Structured Streaming* |
+| I want it live | Like a match on television: you see it while it happens. *Streaming with Eventstream and Eventhouse* |
+
+| **What happens to your data as time goes by?** | |
+|---|---|
+| There are few: load them all | Like a shopping list: you throw the old one away and write it again. *Full load (overwrite)* |
+| Only new rows arrive | Like a diary: you write at the end, and what is written stays as it is. *Incremental load that adds (append)* |
+| Old rows change too | Like your contacts: somebody changes their phone, and you keep only the good one. *Incremental load that updates (merge or upsert)* |
+| It changes, and I want to remember how it was | Like the addresses where you have lived: you have the one of now, and the ones of before with their dates. *History of changes (slowly changing dimension, SCD type 2)* |
+
+| **Who will use the result?** | |
+|---|---|
+| Only the Power BI report | The answer stays at home, next to the data. *Lakehouse* |
+| People who work with SQL | A library: everybody comes to consult, with the language they know. *Warehouse* |
+| An application too | The counter of a shop: many small things in and out, all day. *SQL database* |
+
+| **Do you want to see the code?** | |
+|---|---|
+| Yes, I want to learn it | Cooking with the recipe in front of you. *Notebook* |
+| Better without code | Choosing from the menu. *Copy or Dataflow Gen2* |
+
+With that, Claude shows you **the map**: the whole project, piece by piece, with what you need, what it uses and why. First, the six steps that are always there. Then, what comes from your answers: loading only what is new, live data, a schedule or the care of the tables. You can change an answer and see how the map changes. On the web page of this guide you can try it before you install anything.
+
+And what is left before building:
 
 | Question | What it means |
 |---|---|
-| Where is the data? | A CSV or Excel file, a web address, a table in Fabric, a connection, or the example: the sales of a small café, invented |
-| How do we bring it? | With a notebook, a Copy job, a copy inside a pipeline or a Dataflow Gen2. It offers the ones that fit your source, and recommends one |
-| What do you want to know? | The totals, and by what to see them: a date, and one or two groups |
+| What do you want to know? | The totals, and by what to see them: a date and one or two groups |
 | Where do we build it? | The workspace |
-| Where do we leave the result? | The table with the answer, the one that Power BI reads |
-| What is it called? | The name of the project. Every piece takes its name from it |
+| What is it called? | The name of the project. Each piece takes its name from it |
 
 For a table in Fabric, names, ids or the address of its page in the browser all work.
 

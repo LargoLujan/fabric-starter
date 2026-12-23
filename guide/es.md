@@ -51,17 +51,45 @@ Después, arráncala:
 
 La primera vez, Claude Code pide permiso para ejecutar el programa. Puedes darlo para toda la sesión. Tu proyecto es una carpeta nueva dentro de la que estás.
 
-## 3. Contesta seis preguntas
+## 3. Di qué tienes y qué necesitas
 
-Lo primero, el idioma: español o inglés. Te propone el de tu ordenador. Después, de una en una y con botones:
+Lo primero, el idioma: español o inglés. Te propone el de tu ordenador. Después, **dónde están los datos**: un fichero, una dirección web, una tabla de Fabric, una conexión, o el ejemplo, que son las ventas de un café pequeño, inventadas. Con el ejemplo casi no hay más preguntas.
+
+Con tus datos, vienen cuatro preguntas juntas. No preguntan por tecnología: preguntan qué necesitas, y Claude te propone la tecnología y te dice por qué. En cada respuesta tienes una comparación de andar por casa y, al lado, su nombre técnico:
+
+| **¿Cuánto puedes esperar para ver un dato nuevo?** | |
+|---|---|
+| Lo cargo yo cuando quiera | Como mirar el buzón cuando te apetece. *Carga a mano* |
+| Cada día o cada pocas horas | Como el periódico: ya está cuando te levantas. *Carga por lotes con horario* |
+| Unos minutos | Como un autobús: pasa cada pocos minutos y recoge a quien espera. *Microlotes con Spark Structured Streaming* |
+| Lo quiero en vivo | Como un partido en la tele: lo ves mientras pasa. *Streaming con Eventstream y Eventhouse* |
+
+| **¿Qué les pasa a tus datos con el tiempo?** | |
+|---|---|
+| Son pocos: que se carguen enteros | Como la lista de la compra: tiras la vieja y la escribes otra vez. *Carga completa (overwrite)* |
+| Solo llegan filas nuevas | Como un diario: escribes al final, y lo escrito no se toca. *Carga incremental que añade (append)* |
+| Lo de antes también cambia | Como la agenda del móvil: alguien cambia de número y te quedas solo con el bueno. *Carga incremental que actualiza (merge o upsert)* |
+| Cambia, y quiero recordar cómo era | Como las casas donde has vivido: tienes la dirección de ahora, y las de antes con sus fechas. *Histórico de cambios (dimensión que cambia despacio, SCD tipo 2)* |
+
+| **¿Quién va a usar el resultado?** | |
+|---|---|
+| Solo el informe de Power BI | La respuesta se queda en casa, junto a los datos. *Lakehouse* |
+| Gente que trabaja con SQL | Una biblioteca: todos vienen a consultar, con el idioma que conocen. *Warehouse (almacén de datos)* |
+| También una aplicación | El mostrador de una tienda: entran y salen cosas pequeñas todo el día. *Base de datos SQL* |
+
+| **¿Quieres ver el código?** | |
+|---|---|
+| Sí, quiero aprenderlo | Cocinar con la receta delante. *Cuaderno (notebook)* |
+| Mejor sin código | Elegir de la carta. *Copia o Dataflow Gen2* |
+
+Con eso, Claude te enseña **el mapa**: el proyecto entero, pieza a pieza, con lo que hace falta, qué usa y por qué. Primero van los seis pasos de siempre. Después, lo que sale de tus respuestas: cargar solo lo nuevo, los datos en directo, un horario o el cuidado de las tablas. Puedes cambiar una respuesta y ver cómo cambia el mapa. En la página web de esta guía puedes probarlo antes de instalar nada.
+
+Y lo que falta para montarlo:
 
 | Pregunta | Qué significa |
 |---|---|
-| ¿Dónde están los datos? | Un fichero CSV o Excel, una dirección web, una tabla de Fabric, una conexión, o el ejemplo: las ventas de un café pequeño, inventadas |
-| ¿Cómo los traemos? | Con un cuaderno, un Copy job, una copia dentro de un pipeline o un Dataflow Gen2. Te ofrece los que encajan con tu origen y te recomienda uno |
 | ¿Qué quieres saber? | Los totales, y por qué verlos: una fecha y uno o dos grupos |
 | ¿Dónde lo montamos? | El área de trabajo |
-| ¿Dónde dejamos el resultado? | La tabla con la respuesta, la que lee Power BI |
 | ¿Cómo se llama? | El nombre del proyecto. Cada pieza toma su nombre de él |
 
 Para una tabla de Fabric valen los nombres, los códigos o la dirección de su página en el navegador.

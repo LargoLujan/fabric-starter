@@ -14,14 +14,14 @@ Already working with Fabric? The next step is [Claude Code for Microsoft Fabric]
 
 ## What it asks
 
-First, the language: English or Spanish. It proposes the one of your computer. And then:
+First, the language: English or Spanish. Then, what you have and what you need:
 
-1. Where is the data? A file (CSV, Excel, JSON or Parquet, or several that are the same table, such as one per month), a web address, a table that is already in Fabric, or anything behind a connection: a database, SharePoint, an API...
-2. How do we bring it? With a notebook, a copy inside a pipeline, a Copy job or a Dataflow Gen2. It says what each one is good for, and recommends one for your case.
-3. What do you want to know? The totals, and by what to see them.
-4. Where do we build it? The workspace.
-5. Where do we leave the result? In a lakehouse, a warehouse or a SQL database. A new one, or one you already have.
-6. What is it called? You see every name before anything exists, and you can change it.
+1. **Where is the data?** A file (CSV, Excel, JSON or Parquet, or several that are the same table, such as one for each month), a web address, a table that is already in Fabric or anything behind a connection: a database, SharePoint, an API... Or the example, to see it work with almost no questions.
+2. **What do you need?** Four questions in everyday words: how long you can wait to see new data, what happens to your data as time goes by, who will use the result and whether you want to see the code. Claude proposes the technology, and tells you why that one and how it works.
+3. **The map.** The whole project before anything is created. You can change an answer and see how it changes. [Try it on the web page](https://manuellujanvilchez.onrender.com/fabric-starter/#route), without installing anything.
+4. **What do you want to know, where do we build it and what is it called?** You see every name before anything exists, and you can change them.
+
+What you have answered is not asked again: when the turn of the live data comes, or of loading only what is new, Claude goes on from there.
 
 For a table in Fabric, names, ids or the address of its page in the browser all work. If the table is in another schema, it tells you where.
 

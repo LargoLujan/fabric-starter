@@ -46,7 +46,7 @@ The first load is always complete. From then on, only what is new. When nothing 
 
 You need the folder of their project: the one that the new-project guide created (it has `plan.json`: that is for you, not for them). If they did not give it, ask for it. Do not look for one on the computer or take one from an earlier conversation: a project deleted in Fabric can still have its folder. If they have no project yet, say that this guide works on one built at least until gold, and offer the new-project guide (`/fabric-starter:new-project`): the café example is enough to try both. If the project is not built until gold, the script says so: offer the same.
 
-Run `look "<project folder>"`. For each table it says the facts behind three questions. Ask them **one at a time**, with buttons if you can (AskUserQuestion), the proposal first, and skip what the facts already answer. The numbers below are for you: do not number the questions when you ask them, and do not say how many there are. Say only which one is the last. The table of the three ways goes before the first question, in the same message:
+Run `look "<project folder>"`. If they already said at the beginning what happens to their data, it says so, and the proposals follow it: do not ask it again, and tell the story of the line that starts with "About" with their data. For each table it says the facts behind three questions. Ask them **one at a time**, with buttons if you can (AskUserQuestion), the proposal first, and skip what the facts already answer. The numbers below are for you: do not number the questions when you ask them, and do not say how many there are. Say only which one is the last. The table of the three ways goes before the first question, in the same message:
 
 1. **What is new?** From files: each file that arrives is a batch. Ask if each file brings only what is new or changed, or everything again. From a table in Fabric or a connection: which column grows each time a row is added or changed (a *watermark*), such as the date of the last change. An id only grows with new rows: the changes would be lost. With no such column, everything is read each time. For an API, `look` says it: ask also if its address has a part that asks only for what is new, such as `updated_since` or `$filter`. Its documentation says it. Then `since_in_address`, below.
 2. **Can a row change?** If it has a key, merge keeps its latest version. If rows never change, append is enough. If it changes and the version of before matters, `silver=history`: ask it for the tables joined to the main one whose values change, such as the category of a product or the city of a customer, and explain what changes in gold with an example of their data.
@@ -89,6 +89,8 @@ With the example, offer the demo after apply:
 3. `run "<project folder>"` again: nothing new, nothing written. That is why it is safe to run it twice.
 
 ## When it is finished
+
+`python "${CLAUDE_SKILL_DIR}/../new-project/scripts/build.py" status "<project folder>"` says if something that they asked for at the beginning is left, such as a schedule. Offer it, with the skill that it names.
 
 `status "<project folder>"` says what each table does and the files that arrived. The other steps of the new-project guide still work: `model`, `report`, and `gold` after a change in the totals. Its `bronze` and `silver` are this guide now.
 

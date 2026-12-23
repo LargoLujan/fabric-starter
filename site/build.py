@@ -2,14 +2,20 @@
 
 Usage: pip install markdown && python site/build.py
 """
+import hashlib
 import html
+import json
 import pathlib
 import re
 import shutil
+import sys
 
 import markdown
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "skills/new-project/scripts"))
+import route  # noqa: E402  the questions and the pieces are the ones that the guide uses
+
 OUT = ROOT / "site/public"
 REPO = "https://github.com/LargoLujan/fabric-starter"
 AUTHOR = "https://manuellujanvilchez.onrender.com/"
@@ -22,12 +28,43 @@ TEXT = {
     "en": dict(start="Start with step 1", code="See the code", copy="Copy", copied="Copied", nav="Steps", author="Website of Manuel Luján Vílchez", language="Language",
                video="Watch it first", length="Three minutes: what it does, how to install it and how a project goes, step by step. The voice is mine, generated with AI.", youtube="Watch it on YouTube",
                alt="A conversation: Claude asks where the data is, shows the plan with every name, builds bronze, shows that 371 rows came in and 371 arrived, and waits for a yes before silver.",
-               foot="Made by", rights="MIT license, except the pixel art and the pixel font. Not affiliated with Microsoft or Anthropic."),
+               map="Your map", choose="Say what you need, and see your project", lead="Four questions, and you do not need to know about technology. Change an answer and look at the map: open each piece to see why it is there, how it works and what it leaves you.", paste="Paste it in Claude Code, once the guide is installed, and it starts with your answers:", foot="Made by", rights="MIT license, except the pixel art and the pixel font. Not affiliated with Microsoft or Anthropic."),
     "es": dict(start="Empezar por el paso 1", code="Ver el código", copy="Copiar", copied="Copiado", nav="Pasos", author="Web de Manuel Luján Vílchez", language="Idioma",
                video="Míralo en vídeo", length="Tres minutos: qué hace, cómo se instala y cómo va un proyecto, paso a paso. La voz es la mía, generada con IA.", youtube="Verlo en YouTube",
                alt="Una conversación: Claude pregunta dónde están los datos, enseña el plan con cada nombre, monta bronze, enseña que entraron 371 filas y llegaron 371, y espera un sí antes de silver.",
-               foot="Hecho por", rights="Licencia MIT, salvo el pixel art y la letra pixel. Sin relación con Microsoft ni Anthropic."),
+               map="Tu mapa", choose="Di qué necesitas y mira tu proyecto", lead="Cuatro preguntas, y no hace falta saber de tecnología. Cambia una respuesta y mira el mapa: abre cada pieza para ver por qué está, cómo funciona y qué te deja.", paste="Pégalo en Claude Code, con la guía ya instalada, y empieza con tus respuestas:", foot="Hecho por", rights="Licencia MIT, salvo el pixel art y la letra pixel. Sin relación con Microsoft ni Anthropic."),
 }
+
+
+def fresh(name):
+    """The file with a mark of its content, so that a browser that keeps the old one asks for the new one."""
+    return f"{name}?v={hashlib.sha256((OUT / name).read_bytes().replace(bytes([13]), b'')).hexdigest()[:8]}"
+
+
+def chooser(lang):
+    """The four questions and every piece that can come from them. guide.js shows the ones that fit the answers, with the rules written in data-when."""
+    t, words, say = TEXT[lang], route.ROUTE["words"][lang], html.escape
+    questions = "".join(
+        f'<fieldset><legend>{say(question[lang]["ask"])}</legend>' + "".join(
+            f'<label><input type="radio" name="{name}" value="{option["id"]}"{" checked" if option["id"] == question["default"] else ""}><span><b>{say(option[lang]["label"])}</b>{say(option[lang]["like"])}<i>{say(option[lang]["tech"])}</i></span></label>' for option in question["options"]) + "</fieldset>"
+        for name, question in route.QUESTIONS.items())
+
+    def rule(when):
+        return f"data-when='{html.escape(json.dumps(when), quote=True)}'" + ("" if route.fits(when, route.DEFAULT) else " hidden")
+
+    def pieces(later):
+        return "".join(
+            f'<li {rule(piece.get("when", {}))}><details><summary><b>{say(piece[lang]["name"])}</b><span>{say(piece[lang]["tech"])}</span></summary><dl>'
+            + "".join(f'<div><dt>{words[part]}</dt><dd>{say(piece[lang][part])}</dd></div>' for part in ("need", "why", "how", "result")) + "</dl></details></li>"
+            for piece in route.ROUTE["pieces"] if ("guide" in piece) == later)
+
+    notes = "".join(f'<li {rule(note["when"])}>{say(note[lang])}</li>' for note in route.ROUTE["notes"])
+    command = "/fabric-starter:new-project " + " ".join(f"{name}={value}" for name, value in route.DEFAULT.items())
+    none = "" if route.later(route.DEFAULT) else " hidden"
+    return f'''<section id="route" class="band"><div class="wide"><h2><span>{t["choose"]}</span></h2><p>{t["lead"]}</p>
+<form class="ask">{questions}</form>
+<div class="map" aria-live="polite"><h3>{words["first"]}</h3><ol>{pieces(False)}</ol><div{none}><h3>{words["later"]}</h3><ol>{pieces(True)}</ol></div><ul class="notes">{notes}</ul></div>
+<p>{t["paste"]}</p><pre><code>{command}</code></pre></div></section>'''
 
 
 def page(lang):
@@ -38,7 +75,7 @@ def page(lang):
     source = source.replace("](../images/", f"]({up}art/")
     title, rest = re.match(r"# (.+?)\n\n(.*)", source, re.S).groups()
     intro, body = rest.split("\n## ", 1)
-    nav, sections = [], []
+    nav, sections = [f'<a href="#route">{t["map"]}</a>'], [chooser(lang)]
     for number, part in enumerate(body.split("\n## ")):
         heading, text = part.split("\n", 1)
         step = re.match(r"(\d+)\. (.+)", heading)
@@ -80,7 +117,7 @@ def page(lang):
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="{up}art/icon.png" type="image/png">
 <link rel="preload" href="{up}fonts/pixel.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="{up}style.css">
+<link rel="stylesheet" href="{up}{fresh("style.css")}">
 </head>
 <body id="top" data-copy="{t["copy"]}" data-copied="{t["copied"]}">
 <div class="progress" aria-hidden="true"><span></span></div>
@@ -96,7 +133,7 @@ def page(lang):
 <footer class="band"><p>{t["foot"]} <a href="{AUTHOR}">Manuel Luján Vílchez</a>. {t["rights"]}</p></footer>
 <script src="{up}art/scene-data.js"></script>
 <script src="{up}art/scene.js"></script>
-<script src="{up}guide.js"></script>
+<script src="{up}{fresh("guide.js")}"></script>
 </body>
 </html>
 '''

@@ -8,9 +8,12 @@
                                                        create a connection, or say how the person creates it in Fabric
   build.py look --connection "Shop" --workspace "My workspace" ["dbo.sales" ...]
                                                        what there is behind a connection (a temporary notebook looks at it)
+  build.py route [--lang en|es] [--needs fresh=day change=fix who=report code=yes]
+                                                       the questions about what they need or, with their answers, the map of the project (changes nothing)
   build.py draft FOLDER --project "Coffee" --workspace "My workspace" --from "sales.csv" "products.csv"
                  [--connection "Shop"] [--to lakehouse|warehouse|sqldatabase|Name.Lakehouse|Name.Warehouse|Name.SQLDatabase]
                  [--load notebook|copy] [--lang en|es] [--total "Sales=units * price" "Orders=count"]
+                 [--needs fresh=day change=fix ...]
                  [--by date product] [--time day|month]   write a proposal in FOLDER/plan.json (local only)
   build.py plan FOLDER                                  check plan.json and show it (changes nothing)
   build.py bronze|silver|gold|model|report|pipeline FOLDER      the steps, in this order
@@ -38,6 +41,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 import connections
 import definitions
+import route
 import sources
 from fabric import api, count_rows, fab, run, run_once, show, stop
 from sources import SourceError, safe_name
@@ -263,11 +267,20 @@ def is_new(plan):
     return plan["destination"]["type"] != "Lakehouse" and not plan["destination"]["existing"]
 
 
+def needs_of(answers):
+    try:
+        return route.read(answers)
+    except ValueError as error:
+        stop(str(error))
+
+
 def draft(args):
     """A whole plan with a proposal for everything, so that the person corrects instead of starting from nothing."""
     folder = pathlib.Path(args.folder)
     if (folder / "state.json").exists():
         stop(f"{folder} already has a project. Use another folder, or see it with status.")
+    needs = needs_of(args.needs)
+    args.to, args.load = args.to or route.DESTINATION[needs["who"]], args.load or "notebook"
     example = EXAMPLES[args.lang] if args.origin == ["example"] else None
     origins = [str(EXAMPLE / args.lang / file) for file in example["files"]] if example else args.origin
     behind = {}
@@ -310,7 +323,7 @@ def draft(args):
         args.by = [first.get(name, name) for name in args.by]
     prefix = safe_name(args.project)
     plan = {
-        "project": args.project, "language": args.lang, "workspace": args.workspace, "source": source, "load": args.load, "destination": destination(args.to),
+        "project": args.project, "language": args.lang, "workspace": args.workspace, "source": source, "load": args.load, "destination": destination(args.to), "needs": needs,
         "names": {"lakehouse": f"{prefix}_data", "bronze_notebook": f"{prefix}_1_bronze", "silver_notebook": f"{prefix}_2_silver", "gold_notebook": f"{prefix}_3_gold", "model": f"{prefix}_model", "report": f"{prefix}_report", "pipeline": f"{prefix}_pipeline"},
         "layers": {"bronze": "bronze", "silver": "silver", "gold": "gold"}, "tables": tables,
         "gold": {"table": f"{main}_{definitions.TEXTS[args.lang]['summary']}", "main": main, "joins": joins, "by": [], "time": "day", "measures": []},
@@ -377,6 +390,8 @@ def validate(plan):
         return condition
 
     need(plan["source"] in ("file", "web", "fabric", "connection"), "source has to be file, web, fabric or connection.")
+    for name, value in needs_in(plan).items():
+        need(name in route.QUESTIONS and value in [option["id"] for option in route.QUESTIONS[name]["options"]], f"needs.{name} cannot be '{value}'. Run route to see the answers.")
     need(plan["load"] in LOADS, f"load has to be one of: {', '.join(LOADS)}.")
     need(plan["language"] in definitions.TEXTS, "language has to be en or es.")
     need(plan["load"] == "notebook" or plan["source"] != "web", "From a web address, load has to be notebook.")
@@ -456,6 +471,14 @@ PLAN = {
 }
 
 
+AFTER = {"en": "Its own plan, with its names, when we get there", "es": "Su propio plan, con sus nombres, al llegar a ese paso"}
+
+
+def needs_in(plan):
+    """What the person said that they need. A project made before this was asked has the simplest answers."""
+    return {**route.DEFAULT, **plan.get("needs", {})}
+
+
 def hidden_columns(plan):
     """The columns of a joined table that gold cannot use, because a table before it has one with the same name."""
     gold, hidden = plan["gold"], []
@@ -487,7 +510,11 @@ def print_plan(plan):
           + f"{table} `{layers['gold']}.{gold['table']}`" + (f" {inside.format(place, existing)}" if existing else "") + " |")
     print(f"| 4. {semantic.capitalize()} | {naming} | {semantic} `{names['model']}` |")
     print(f"| 5. {page.capitalize()} | {drawing} | {page} `{names['report']}` |")
-    print(f"| 6. Pipeline | {repeating} | {pipe} `{names['pipeline']}` |\n")
+    print(f"| 6. Pipeline | {repeating} | {pipe} `{names['pipeline']}` |")
+    lang = plan["language"] if plan["language"] in PLAN else "en"
+    for number, piece in enumerate(route.later(needs_in(plan)), 7):
+        print(f"| {number}. {piece[lang]['name']} | {piece[lang]['need']}: {piece[lang]['tech']} | {AFTER[lang]} |")
+    print()
     for name, spec in plan["tables"].items():
         where = re.split(r"[\\/]", spec["from"])[-1] if plan["source"] == "file" else spec["from"]
         print("- " + origin.format(name, through.format(where, plan["connection"]["name"]) if plan["source"] == "connection" else where, " + ".join(spec["key"]) or every, (" o " if plan["language"] == "es" else " or ").join([*spec["key"], *spec["required"]]) or anything))  # a row without its key cannot be found again: it goes
@@ -1029,9 +1056,18 @@ def pipeline(project):
     show(finished="the pipeline ran all its steps. It has no schedule: it runs only when somebody starts it" + (". It reads the files that are already uploaded: for a new file, run bronze first" if project.plan["source"] == "file" else ""))
 
 
+def print_later(project):
+    """What the person asked for at the beginning, and another guide of this plugin adds."""
+    done = {"new-data": "incremental" in project.state, "live": "live" in project.state, "schedule": bool({"pipeline", "live_notebook"} & set(project.state.get("schedules", {}))) or "live_base" in project.state["items"], "care": "care_notebook" in project.state["items"]}
+    for piece in route.later(needs_in(project.plan)):
+        text = piece[project.plan["language"]]
+        print(f"asked for at the beginning, {'done' if done[piece['id']] else 'not done yet'}: {text['name']} ({text['tech']}), with /fabric-starter:{piece['guide']}")
+
+
 def status(project):
     state = project.state
-    show(workspace=project.plan["workspace"], steps_done=", ".join(state["done"]) or "none", next_step=next((step for step in STEPS if step not in state["done"]), "none, the project is finished"))
+    show(workspace=project.plan["workspace"], steps_done=", ".join(state["done"]) or "none", next_step=next((step for step in STEPS if step not in state["done"]), "none, the project is built"))
+    print_later(project)
     for kind in state["items"]:
         print(f"{project.name(kind)} ({project.type(kind)}): {project.link(kind)}")
     if existing := project.plan["destination"]["existing"]:
@@ -1052,7 +1088,13 @@ def step(project, name):
     state["done"] = [other for other in STEPS if other in state["done"] or other == name]
     project.save()
     show(open_it=project.link(name if name in KINDS else "destination" if name == "gold" and not (state["destination"]["ours"] and state["destination"]["type"] == "Lakehouse") else "lakehouse"),
-         next_step=next((f"{other}. Show this result to the person first, and wait for their yes (unless they asked for every step in a row)" for other in STEPS if other not in state["done"]), "none, the project is finished"))
+         next_step=next((f"{other}. Show this result to the person first, and wait for their yes (unless they asked for every step in a row)" for other in STEPS if other not in state["done"]), "none, the project is built"))
+    if following := next((other for other in STEPS if other not in state["done"]), None):
+        route.print_piece(needs_in(project.plan), following, project.plan["language"])
+    else:
+        print_later(project)
+        if first := next(iter(route.later(needs_in(project.plan))), None):
+            route.print_piece(needs_in(project.plan), first["id"], project.plan["language"])
 
 
 def main():
@@ -1078,13 +1120,17 @@ def main():
     new.add_argument("--workspace", required=True)
     new.add_argument("--from", dest="origin", nargs="+", required=True)
     new.add_argument("--connection")
-    new.add_argument("--to", default="lakehouse")
-    new.add_argument("--load", choices=list(LOADS), default="notebook")
+    new.add_argument("--to")
+    new.add_argument("--load", choices=list(LOADS))
+    new.add_argument("--needs", nargs="+")
     new.add_argument("--second")
     new.add_argument("--total", nargs="+")
     new.add_argument("--by", nargs="+")
     new.add_argument("--time", choices=["day", "month"])
     new.add_argument("--lang", choices=list(definitions.TEXTS), default=system_language() if system_language() in definitions.TEXTS else "en")
+    chosen = commands.add_parser("route")
+    chosen.add_argument("--needs", nargs="*")
+    chosen.add_argument("--lang", choices=list(definitions.TEXTS), default=system_language() if system_language() in definitions.TEXTS else "en")
     for name in ("plan", *STEPS, "status"):
         one = commands.add_parser(name)
         one.add_argument("folder")
@@ -1098,6 +1144,8 @@ def main():
             args.workspace = workspace_name(args.workspace)
         if args.command == "check":
             sys.exit(not check(args.workspace))
+        if args.command == "route":
+            return route.print_questions(args.lang) if args.needs is None else route.print_map(needs_of(args.needs), args.lang)
         if args.command == "connections":
             return connections.search(args.search)
         if args.command == "connection-types":

@@ -14,14 +14,14 @@ Funciona con tus datos. Si no tienes, trae las ventas de un café pequeño, que 
 
 ## Qué te pregunta
 
-Lo primero, el idioma: español o inglés. Te propone el de tu ordenador. Y después:
+Lo primero, el idioma: español o inglés. Después, qué tienes y qué necesitas:
 
-1. ¿Dónde están los datos? Un fichero (CSV, Excel, JSON o Parquet, o varios que son la misma tabla, como uno por mes), una dirección web, una tabla que ya está en Fabric o cualquier cosa detrás de una conexión: una base de datos, SharePoint, una API...
-2. ¿Cómo los traemos? Con un cuaderno, una copia dentro de un pipeline, un Copy job o un Dataflow Gen2. Te dice para qué sirve cada uno y te recomienda uno para tu caso.
-3. ¿Qué quieres saber? Los totales, y por qué verlos.
-4. ¿Dónde lo montamos? El área de trabajo.
-5. ¿Dónde dejamos el resultado? En un lakehouse, un warehouse o una base de datos SQL. Nuevo, o uno que ya tengas.
-6. ¿Cómo se llama? Ves todos los nombres antes de que exista nada, y puedes cambiarlos.
+1. **¿Dónde están los datos?** Un fichero (CSV, Excel, JSON o Parquet, o varios que son la misma tabla, como uno por mes), una dirección web, una tabla que ya está en Fabric o cualquier cosa detrás de una conexión: una base de datos, SharePoint, una API... O el ejemplo, para verlo funcionar casi sin preguntas.
+2. **¿Qué necesitas?** Cuatro preguntas en palabras corrientes: cuánto puedes esperar para ver un dato nuevo, qué les pasa a tus datos con el tiempo, quién va a usar el resultado y si quieres ver el código. Claude propone la tecnología, y te dice por qué esa y cómo funciona.
+3. **El mapa.** El proyecto entero antes de crear nada. Puedes cambiar una respuesta y ver cómo cambia. [Pruébalo en la web](https://manuellujanvilchez.onrender.com/fabric-starter/es/#route), sin instalar nada.
+4. **¿Qué quieres saber, dónde lo montamos y cómo se llama?** Ves todos los nombres antes de que exista nada, y puedes cambiarlos.
+
+Lo que ya has contestado no se vuelve a preguntar: cuando llega el turno de los datos en directo o de cargar solo lo nuevo, Claude sigue desde ahí.
 
 Para una tabla de Fabric valen los nombres, los códigos o la dirección de su página en el navegador. Si la tabla está en otro esquema, te dice dónde.
 

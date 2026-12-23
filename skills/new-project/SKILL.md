@@ -6,7 +6,7 @@ allowed-tools: Bash(python "${CLAUDE_SKILL_DIR}/scripts/build.py" *), PowerShell
 
 # A new project in Fabric, guided
 
-You build. The person decides and supervises. First a few questions, then a plan they approve, then one step at a time with something to check in each one.
+You build. The person decides and supervises. First what they have and what they need, then a map and a plan they approve, then one step at a time with something to check in each one.
 
 Everything goes through one script. Do not create, change or delete anything in Fabric in any other way, and do not offer it, not even when they ask: no `fab` and no other tool. What the project did not create is not yours to touch: an old project, the work of someone else, a whole workspace. If they want it gone, they delete it themselves in Fabric: say where.
 
@@ -36,18 +36,24 @@ From their answer on, everything is in that language: what you say, the plan (`-
 
 Then say what is missing, if there is something. Signing in is always theirs: never ask for a password.
 
-Then ask these, **one at a time**, with the options as buttons if you can (AskUserQuestion). Put the recommended one first and say why in a few words. Skip what they already told you. The numbers below are for you: do not number the questions when you ask them, because with one skipped the numbers would jump, and do not say how many there are. Say only which one is the last.
+Then ask these, **one at a time** except where it says together, with the options as buttons if you can (AskUserQuestion). Put the recommended one first and say why in a few words. Skip what they already told you. The numbers below are for you: do not number the questions when you ask them, because with one skipped the numbers would jump, and do not say how many there are: it depends on what they need. Say only which one is the last.
+
+If the command came with words such as `fresh=day change=fix who=report code=yes`, they come from the map on the web page of the guide: they are the answers to question 2. Say in one line what they mean, in their words, and do not ask them again.
 
 1. **Where is the data?** A file (CSV, Excel, JSON or Parquet), or a web address of a CSV · somewhere else: a database, SharePoint, an API... (it goes through a *connection*) · a table that is already in Fabric · "I have none, use the example" (the invented sales of a café; recommended to see how it works). As soon as you have the address, run `look` and say what there is: rows, columns, repeated, empty. If an Excel file has several sheets, it tells you how to choose one. If the same table comes in several files with the same columns (one per month, for example), write them with a `*`: `"sales_*.csv"` reads them all, one after the other, as one table. For a connection, follow the section below before you go on. For a table in Fabric, names or ids both work, and so does the address of a page they copy from the browser: the workspace is the code after `/groups/` and the lakehouse the one after `/lakehouses/`. If the table is in another schema, `look` says where: tell them, and go on with that one.
-2. **How do we bring it?** Follow "How to bring it", below: it says which ways fit each source, and which one to recommend. Only the first step changes: cleaning and adding up are always notebooks. From a web address there is only the notebook: do not ask. Schedules are not part of this guide.
+2. **What do you need?** Not which technology: they do not have to know it, and you propose it. `route --lang <en|es>` prints four questions, each with its options, an everyday comparison and the technical name. Ask the four **together**, in one card (AskUserQuestion takes four): the text in brackets is the short title, the label of each option is its button, and the comparison and the technical name go in its description, word for word. Without buttons, ask them one at a time. What they already said answers itself: if they told you that a file comes every night, do not ask it.
+   - With the example, do not ask them: use the simplest answers, build the short road, and at the end say what can be added. If they want to see one thing in particular, such as live data, that is their answer.
+   - Then run `route --lang <en|es> --needs fresh=... change=... who=... code=...` and show **the map** as it comes out, with its three parts. It is the first time that they see the whole project: say that nothing exists yet, that each piece is explained when its turn comes, and that they can change an answer. Ask if the map is right. If they ask how a technology works or why not another one, tell them before going on.
+   - The pieces of the second part are built after the others, each one with its own few questions: say it, so that nobody waits for them in the plan.
+   - *How we bring it* comes from the question about the code: follow "How to bring it", below. Ask only if two ways fit. From a web address there is only the notebook.
 3. **What do you want to know?** Propose two or three totals and by what to see them: a date, by day or by month, and one or two groups. Only with columns that `look` found (for the example, `look example`). Prices and percentages are not added up: multiply by the units, or leave them out. `count` counts the rows of the biggest table: if one order has several rows, that is the number of lines, not of orders, and its name has to say it.
 4. **Where do we build it?** The name of the workspace (its id, or the address of one of its pages, also work). Run `check --workspace "<name>"`. If they have none, tell them to create it in https://app.fabric.microsoft.com and wait.
-5. **Where do we leave the result?** The table with the answer, which is the one that Power BI reads. *The same lakehouse* (recommended): nothing else to look after. *A warehouse*: for people who work with SQL. *A SQL database*: for when an application will read it or write in it too. It can be a new one, or one that already exists in that workspace: `check --workspace` gives their names. In one that exists, only that table is added.
+5. **Where do we leave the result?** The table with the answer, which is the one that Power BI reads. They have already said who will use it, and that decides it: only the report, *the same lakehouse*; people who work with SQL, *a warehouse*; an application too, *a SQL database*. Do not ask it again. With a warehouse or a database, ask only if it is a new one, or one that already exists in that workspace, if there is any: `check --workspace` gives their names. In one that exists, only that table is added.
 6. **What is it called?** One name for the project. The names of the pieces come from it.
 
 ### How to bring it
 
-Offer only the ways that fit their source: for a connection, `look` says them after each table ("Ways to bring it"). Put first, as recommended, the one that fits what they told you, with its reason in a few words. If nothing they said decides it, ask one thing before: "Do you want to see code, or prefer not to?" The four leave the same rows in bronze, and the person chooses.
+Offer only the ways that fit their source: for a connection, `look` says them after each table ("Ways to bring it"). Put first, as recommended, the one that fits what they told you, with its reason in a few words. If they want to see the code, it is the notebook: do not ask. The four leave the same rows in bronze, and the person chooses.
 
 | | Notebook | Copy job | Copy in a pipeline | Dataflow Gen2 |
 |---|---|---|---|---|
@@ -62,7 +68,7 @@ Offer only the ways that fit their source: for a connection, `look` says them af
 
 Recommend:
 
-- **Notebook**, if they want to learn or to see the code, if the source is an API, or if later they want only what is new.
+- **Notebook**, if they want to learn or to see the code, if the source is an API, or if they want only what is new from a database or from tables in Fabric. In that last case, if they said without code, explain what they would lose, and let them choose.
 - **Copy job**, if it is a SQL database and they do not want code.
 - **Copy in a pipeline**, if they already work with pipelines, or if they have files and do not want code.
 - **Dataflow Gen2**, if they know Power Query, or if they do not want code and the source is SharePoint or OData.
@@ -99,12 +105,12 @@ If it says that it does not know how to open that type, or if the table is so bi
 ## 2. The plan
 
 ```
-build.py draft "<project folder>" --project "<name>" --workspace "<name>" --from "<file or address>" "<another>" --to lakehouse --load notebook|copy|copyjob|dataflow --lang en|es --total "Sales=units * price" "Orders=count" --by date product --time day|month
+build.py draft "<project folder>" --project "<name>" --workspace "<name>" --from "<file or address>" "<another>" --needs fresh=... change=... who=... code=... --load notebook|copy|copyjob|dataflow --lang en|es --total "Sales=units * price" "Orders=count" --by date product --time day|month
 ```
 
 Put there everything they answered. The name of each total is what they will read in the report: write it in their language. `--total` and `--by` use the column names that `look` shows; `--by` has the date column too, also when they want it by month. The project folder is a new one inside the current folder: the script creates it, you do not. For a table in Fabric, `--from "workspace/lakehouse/schema/table"`, with names or ids. For the example, `--from example`. With a connection, add `--connection "<name or id>"` and put in `--from` the names that `look` gave; with `copyjob` and `dataflow`, also `--second "<name>"`, the other connection.
 
-`--to` is `lakehouse`, `warehouse` or `sqldatabase` for a new one, and its name with its type for one that exists: `"Sales.Warehouse"`, `"Sales.Lakehouse"`, `"Sales.SQLDatabase"`.
+`--needs` has the four answers, and with `who` it already chooses a new lakehouse, warehouse or SQL database. Only for one that exists, add `--to` with its name and its type: `"Sales.Warehouse"`, `"Sales.Lakehouse"`, `"Sales.SQLDatabase"`.
 
 `draft` only writes `plan.json` on this computer.
 
@@ -116,7 +122,7 @@ The `key` of a table is the column that cannot repeat. Two rows with the same ke
 
 After any change run `plan "<project folder>"`, and repeat until there is no FIX.
 
-Show them the plan **word for word as the script prints it**: the same table, with its three columns and every name in it, and the lines below. Do not summarise it: the names are what they are approving. Add only what they need to decide, such as rows that could not be read. Say that nothing exists yet. Ask if it is right or if they want other names, and say that with their yes you start with the first step, bronze. **End your message there**, and do not build without their yes.
+Show them the plan **word for word as the script prints it**: the same table, with its three columns and every name in it, and the lines below. The pieces that come later are in it without names: they have their own plan. Do not summarise it: the names are what they are approving. Add only what they need to decide, such as rows that could not be read. Say that nothing exists yet. Ask if it is right or if they want other names, and say that with their yes you start with the first step, bronze. **End your message there**, and do not build without their yes.
 
 ## 3. The steps
 
@@ -126,7 +132,7 @@ The yes to the plan is also the yes to `bronze`. **For each one, in this order:*
 
 1. After their yes, run that one command. One yes is for one step. It takes between one and six minutes.
 2. Tell them what was created and its numbers, give the link (`open it`), and one thing to look at there.
-3. In the same message, announce the next step: in two sentences at most, what you are going to do and why. Ask if you can go on. **End your message there.** "Shall I go on?" alone is not enough: they have to know what they are saying yes to.
+3. In the same message, announce the next step. The script gives its story, in a line that starts with "About": what they need, what it uses, why that one, how it works and what they get. Tell it in three or four sentences, with their data (their tables, their totals), not as a list. The first time, before bronze, `route` has already told what it is for: one sentence is enough. Ask if you can go on. **End your message there.** "Shall I go on?" alone is not enough: they have to know what they are saying yes to.
 
 Ask only once for each step. When they say yes to what you announced, run it.
 
@@ -137,7 +143,7 @@ Ask only once for each step. When they say yes to what you announced, run it.
 | gold | One small table with the answer, in the destination they chose | The totals are the same as in silver and, if the data came from files, as the ones worked out without Fabric |
 | model | Names for the totals, so that Power BI understands them | The total is the same as in gold |
 | report | The answer, to look at it | The number at the top is the total of the model, with two decimals when it has them |
-| pipeline | All the steps with one button, for when there is new data | All the boxes are green. It has no schedule |
+| pipeline | All the steps with one button, for when there is new data | All the boxes are green. It has no schedule yet |
 
 If they ask for everything at once, do the steps in a row, and at the end go through the checks of the table with them, each one with its link and its numbers. That part is never skipped.
 
@@ -145,7 +151,9 @@ If they ask for everything at once, do the steps in a row, and at the end go thr
 
 ## When it is finished
 
-Offer, in one line each: change something, explain any piece, or delete everything.
+**If they asked for more at the beginning**, the script says it after the last step ("asked for at the beginning, not done yet"), in the order to follow. Announce the first one with its story, as with any step, and with their yes go on with the skill it names, in this same conversation (Skill tool: `fabric-starter:new-data`, `fabric-starter:live-data`, `fabric-starter:table-care`). The answers are in the plan of the project, so that guide does not ask them again. When it ends, `status "<project folder>"` says what is left. Table care is for some weeks later: say what it is for and leave it there, unless they want to see it now.
+
+**If there is nothing left**, offer, in one line each: change something, explain any piece, or delete everything. With the example, offer also one of the pieces they have not seen: only what is new, live data or a schedule.
 
 **New data.** If it comes from a web address, a connection or a table in Fabric, the button of the pipeline is enough. If it is a file, first run `bronze`, which uploads the file again, and then `pipeline`. The report takes the new numbers by itself.
 

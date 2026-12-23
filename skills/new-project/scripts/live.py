@@ -31,6 +31,7 @@ import definitions
 import door
 import house
 import incremental
+import route
 import sources
 import streams
 from fabric import fab, run, show, stop
@@ -104,7 +105,13 @@ def look(folder, origin):
     print("2. Which column never repeats? " + (f"{' + '.join(found['key'])}: an event that arrives twice counts once" if found["key"] else "ASK: without a key, an event that arrives twice would count twice"))
     points = lookups(plan, found["columns"], found["key"])
     print("3. Tables of the project that can add their columns: " + (", ".join(f"{name}, by {column}: {', '.join(other for other in plan['tables'][name]['columns'] if other not in plan['tables'][name]['key'])}" for name, column in points.items()) or "none"))
-    print("ASK: how often do they need to see the numbers? Every hour or every day: run, when it is time. Every few seconds, while they look at it: on")
+    needs = build.needs_in(plan)
+    if "needs" in plan and needs["fresh"] in ("min", "live"):
+        print(f"At the beginning they said how soon they need it: \"{route.said(needs, 'fresh', plan['language'])}\". Do not ask it again. "
+              + ("run, with a schedule of some minutes, and it goes off between one time and the next" if needs["fresh"] == "min" else "The proposal is eventhouse, if an application can send the events, or with the example. Without anything that sends them, files, and on while they look at it"))
+        route.print_piece(needs, "live", plan["language"])
+    else:
+        print("ASK: how often do they need to see the numbers? Every hour or every day: run, when it is time. Every few seconds, while they look at it: on")
     print("ASK: windows of how many minutes, and how late can an event arrive? Proposal: windows of 5 minutes, and 10 minutes late")
     print("ASK: how do the events arrive? As files that something leaves in a folder (the simplest: files), or sent one by one by an application, a device or another service (eventstream). If they will ask many questions about the last minutes, among millions of events: a KQL database (eventhouse)")
     print("ASK: keep what arrives as it came before cleaning it (recommended), or clean it directly? Only with files: the other two always keep it")
