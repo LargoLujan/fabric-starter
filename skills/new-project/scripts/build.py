@@ -290,7 +290,7 @@ def draft(args):
     if (folder / "state.json").exists():
         stop(f"{folder} already has a project. Use another folder, or see it with status.")
     if (folder / "plan.json").exists() and not args.again:
-        stop(f"{folder} already has a plan, and nothing has been created with it yet. Nothing was changed. If it is the plan of this same conversation, and it "
+        stop(f"{folder} already has a plan, and nothing of it is in Fabric. Nothing was changed. If it is the plan of this same conversation, and it "
              "has to be made again, do the same with --again. If it is of another day, ask them first: to go on with it, see it with plan. For a new project, use another folder.")
     needs = needs_of(args.needs)
     if needs["code"] == "no" and args.load in (None, "notebook") and not any(kind_of(origin) == "web" for origin in args.origin if origin != "example"):
@@ -1461,7 +1461,7 @@ def status(project):
     show(project=project.plan["project"], language=project.plan["language"], workspace=project.plan["workspace"], steps_done=", ".join(state["done"]) or "none",
          next_step=f"with the new-data guide (/fabric-starter:new-data): {left}" if left
          else f"{going['step']}. It started at {datetime.datetime.fromtimestamp(going['started']):%H:%M}, and its numbers have not been seen yet. Do it again: it goes on from where it was, and does nothing twice" if going
-         else f"{following}. Nothing has been created yet: show them the plan again, with plan, and wait for their yes" if "workspace_id" not in state
+         else f"{following}. Nothing of it is in Fabric: show them the plan again, with plan, and wait for their yes" if "workspace_id" not in state
          else following or "none, the project is built")
     if following and not left and not going and "workspace_id" in state:  # in a new conversation, nobody has told it yet
         route.print_piece(needs_in(project.plan), following, project.plan["language"])
@@ -1543,6 +1543,7 @@ def main():
     new.add_argument("--lang", choices=list(definitions.TEXTS), default=system_language() if system_language() in definitions.TEXTS else "en")
     begun = commands.add_parser("start")
     begun.add_argument("words", nargs="*")
+    begun.add_argument("--again", action="store_true")
     begun.set_defaults(lang=system_language() if system_language() in definitions.TEXTS else "en")
     chosen = commands.add_parser("route")
     chosen.add_argument("--needs", nargs="*")
@@ -1558,10 +1559,12 @@ def main():
     try:
         if args.command == "start":
             answers, strange = route.heard(args.words)
-            if here := already_here(answers["project"]) if "project" in answers else []:
+            if here := already_here(answers["project"]) if "project" in answers and not args.again else []:
                 return print("\n".join(f"ALREADY HERE: {name}, in {where}." for name, where, _ in here)
                              + "\nASK before anything else: do they want to go on with it, or make a new one? Nothing was changed."
-                             + f'\nTo go on with it, ask nothing else: status "{here[0][2]}". For a new one, ask for another name, and run start again with it.')
+                             + f'\nTo go on with it, ask nothing else: status "{here[0][2]}". For a new one, ask for another name, and run start again with it.'
+                             + ("" if any((folder / "state.json").exists() for _, _, folder in here) else " They can also keep this name, because nothing of that project is in Fabric: "
+                                "then run start again with --again, and draft with --again too."))
             check(answers.get("workspace"))
             return route.print_start(answers, strange, answers.get("lang", args.lang))
         if getattr(args, "workspace", None) and args.command != "check":  # its name, also when they give its id or the address of a page in it
