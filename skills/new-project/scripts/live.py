@@ -371,10 +371,11 @@ def apply(folder):
 
 def first_file(project):
     """The file of the example of what arrives is the first one. If an earlier command was cut while it was sending one, it is finished."""
+    live = project.plan["live"]
     if half := unsent(project):
         deliver(project, half)
-    elif not project.state.get("live_files") and not project.plan["live"]["from"].startswith("http"):
-        upload(project, project.plan["live"]["from"])
+    elif not project.state.get("live_files") and not live["from"].startswith("http"):
+        upload(project, build.still_there(live["from"], live["columns"], project.plan["language"]))
 
 
 def apply_house(project):

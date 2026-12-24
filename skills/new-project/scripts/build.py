@@ -552,6 +552,26 @@ def print_plan(plan, asks=False):
 
 # ---------------------------------------------------------------- the project folder
 
+def example_file(path, columns, language):
+    """The file of the example, in this copy of the guide, that a path of a plan is. None if it is not one of them. Each version of the guide has its own
+    folder, and the one that made the plan can be gone. So the file is known by what it has inside or, if it is not there any more, by the end of its path and
+    its columns. Never by its name alone: it can be the one of a file of the person."""
+    parts = re.split(r"[\\/]", path)
+    mine, there = EXAMPLE / language / parts[-1], pathlib.Path(path)
+    if not mine.is_file():
+        return None
+    inside = [file.read_bytes().replace(b"\r\n", b"\n") for file in (mine, there) if file.is_file()]
+    if len(inside) == 2:
+        return str(mine) if inside[0] == inside[1] else None
+    same = parts[-5:-1] == ["skills", "new-project", "example", language] and {column.get("original", name) for name, column in columns.items()} <= set(sources.read(str(mine))["header"])
+    return str(mine) if same else None
+
+
+def still_there(path, columns, language):
+    """A path of a plan or, if it is of the example of another version of the guide that is gone, the same file in this one."""
+    return path if pathlib.Path(path).is_file() else example_file(path, columns, language) or path
+
+
 def mark(target):
     """What the files of a piece are like now: changes by hand are seen by it."""
     return hashlib.sha256(b"".join(file.read_bytes() for file in sorted(target.rglob("*")) if file.is_file())).hexdigest()
@@ -587,6 +607,9 @@ class Project:
         missing = [part for part in ("workspace", "destination", "names", "layers", "tables", "gold") if not isinstance(self.plan, dict) or part not in self.plan]
         if missing:  # changed by hand
             stop(f"plan.json is not a plan of this guide: it has no {', '.join(missing)}. Undo the change by hand, or write it again with draft.")
+        if self.plan.get("source") == "file":
+            for spec in self.plan["tables"].values():
+                spec["from"] = still_there(spec["from"], spec["columns"], self.plan.get("language", "en"))
         state = self.folder / "state.json"
         try:
             self.state = json.loads(state.read_text(encoding="utf-8")) if state.exists() else {"items": {}, "done": [], "written": {}}

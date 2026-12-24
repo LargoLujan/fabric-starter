@@ -256,7 +256,7 @@ def look(folder):
     date = date_column(plan)
     print(f"\nGold {plan['layers']['gold']}.{plan['gold']['table']}: proposal overwrite, only when silver changed: it is small."
           + (f" Merge is possible: it adds up again only the days of {date} that changed. ASK: overwrite or merge?" if date else " Merge is not possible: gold is not seen by a date of the main table."))
-    if plan["source"] == "file" and is_example(plan):
+    if is_example(plan):
         print(f"The example has a second day: arrive --example uploads {DAY_2[plan['language']]}, with new sales and one sale corrected.")
 
 
@@ -393,7 +393,8 @@ def keep_copy(project, name, content):
 
 
 def is_example(plan):
-    return all(pathlib.Path(spec["from"]).parent == build.EXAMPLE / plan["language"] for spec in plan["tables"].values())
+    """If the project is the one of the example, also when another version of the guide made it."""
+    return plan["source"] == "file" and all(build.example_file(spec["from"], spec["columns"], plan["language"]) for spec in plan["tables"].values())
 
 
 def arrive(folder, table, file, example):
