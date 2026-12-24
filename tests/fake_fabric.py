@@ -145,6 +145,8 @@ class FakeFabric:
                 self.runs[self.items[started]["id"]][0]["answer"] = self.answer(self.asked[-1])
             return 0, f"Job instance '{number}' created"
         self.orders.append((order, name or target, *words[2:]))
+        if order == "rm" and not file and any(run["status"] not in fabric.ENDED for runs in self.runs.values() for run in runs):
+            self.orders.append(("rm too soon", name))  # what is still running would write it again
         if order == "import":
             if problem := self.failing.pop(name, None):
                 return 1, problem

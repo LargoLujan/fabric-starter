@@ -336,7 +336,7 @@ def test_what_is_running_is_cancelled_before_it_is_deleted(tmp_path, monkeypatch
     deletes(folder, monkeypatch, "--yes")
     done, said = [order[:2] for order in there.orders if order[0] in ("cancel", "rm")], capsys.readouterr().out
     assert done[:3] == [("cancel", RUNS["bronze"]), ("cancel", RUNS["gold"]), ("rm", "mine.Lakehouse/Tables/gold/ventas_resumen")] and "cafe_3_gold is running now in Fabric. Cancelling it, and waiting for it to end..." in said
-    assert not [name for name in there.items if name.startswith("cafe_")] and "mine.Lakehouse" in there.items and not (folder / "state.json").exists()
+    assert not there.said("rm too soon") and not [name for name in there.items if name.startswith("cafe_")] and "mine.Lakehouse" in there.items and not (folder / "state.json").exists()
 
 
 def test_nothing_is_deleted_while_another_command_works(tmp_path, monkeypatch):
