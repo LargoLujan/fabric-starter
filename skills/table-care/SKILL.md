@@ -72,7 +72,7 @@ Ask what, how often and at what time, one question at a time, with a proposal. S
 
 1. It runs with **their** sign-in. If they leave, or change their password, it can stop working.
 2. It has an **end date**: one year, if they do not say another.
-3. If it fails, **nobody is told** until they set it up. The script gives the link: button Schedule, and there, who gets the email. Only the person can do that step. And after many failures in a row, Fabric turns the schedule off.
+3. If it fails, **nobody is told** until they set it up. The script gives the link: button Schedule, and there, in the failure notifications, who gets the email. With Fabric in Spanish they are called *Programación* and *Notificaciones de error*, and a pipeline is a *canalización*: use those names only to help them find the button. Only the person can do that step. And after many failures in a row, Fabric turns the schedule off.
 
 If there is a schedule already that this guide did not make, it stops: two would run it twice.
 

@@ -111,7 +111,7 @@ Una conexión es la dirección de un origen junto con su inicio de sesión. Fabr
 
 1. Busca las conexiones que ya tienes.
 2. Si no hay ninguna, le pregunta a Fabric qué pide ese tipo y te explica cada campo.
-3. Si el origen no pide contraseña, Claude crea la conexión. Si la pide, te da los pasos y la contraseña la escribes tú en Fabric: en el engranaje de arriba a la derecha, **Administrar conexiones y puertas de enlace**.
+3. Si el origen no pide contraseña, Claude crea la conexión. Si la pide, te da los pasos y la contraseña la escribes tú en Fabric: en el engranaje de arriba a la derecha, **Administrar conexiones y puertas de enlace**, y luego **Nuevo**.
 4. Te enseña las tablas que hay detrás de la conexión, y eliges.
 
 ![Las conexiones, paso a paso: Claude busca las tuyas, pregunta a Fabric qué pide el tipo, la crea si no lleva contraseña o te da los pasos si la lleva, y eliges las tablas.](../images/connection-es.svg)
@@ -169,7 +169,7 @@ Cada paso te da un enlace. En el lakehouse, abre **Tables**, después el esquema
 
 - **Modelo semántico.** Pone nombre a cada total, para Power BI. Comprueba que los totales del modelo son los mismos que los de gold.
 - **Informe.** Una página con los totales arriba y un gráfico por cada cosa que elegiste. Comprueba que los números grandes son los del modelo, con dos decimales si los tienen.
-- **Pipeline.** Todos los pasos otra vez, con un botón. Comprueba que en su última ejecución todas las cajas están en verde.
+- **Pipeline.** Todos los pasos otra vez, con un botón. Con Fabric en español lo verás como *canalización*. Comprueba que en su última ejecución todas las cajas están en verde.
 
 El pipeline no tiene horario: se ejecuta cuando tú lo lanzas, hasta que le [pones uno](#cuida-las-tablas-y-prográmalo). Cuando lleguen datos nuevos, pulsa **Ejecutar** y el informe enseña los números nuevos.
 
@@ -261,7 +261,7 @@ En un proyecto recién montado, lo normal es que te diga que todavía no hace fa
 
 1. Se ejecuta con tu cuenta. Si te vas o cambias la contraseña, puede dejar de funcionar.
 2. Tiene fecha de fin: un año, si no dices otra.
-3. Si falla, nadie se entera hasta que tú pones un correo en Fabric. Claude te da el enlace y te dice dónde.
+3. Si falla, nadie se entera hasta que tú pones un correo en Fabric. Claude te da el enlace y te dice dónde: el botón **Programación**, y dentro, **Notificaciones de error**.
 
 **Si algo ha fallado,** pregúntale qué ha pasado. Te dice qué pieza falla ahora, cuál falló y ya funciona, y el motivo que da Fabric.
 

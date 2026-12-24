@@ -96,7 +96,7 @@ With their yes, `apply "<project folder>"`. It uploads the notebook, sends the f
 
 ## With an Eventstream
 
-- **Their application**: it sends each event as JSON, with the same names as in the file of the example, and the values written as the plan says, in the protocol of Event Hubs, AMQP or Kafka. The address and the key are in Fabric: they open the Eventstream (the link that `status` gives), choose its source `app`, and look at its details. The key is a password: they copy it from there to their application, and never write it here. If they paste it in the chat, do not use it or repeat it, and say that whoever has it can send events.
+- **Their application**: it sends each event as JSON, with the same names as in the file of the example, and the values written as the plan says, in the protocol of Event Hubs, AMQP or Kafka. The address and the key are in Fabric: they open the Eventstream (the link that `status` gives), choose its source `app`, and look at its details (the panel *Detalles* with Fabric in Spanish). The key is a password: they copy it from there to their application, and never write it here. If they paste it in the chat, do not use it or repeat it, and say that whoever has it can send events.
 - **Why everything enters as text**: a lakehouse takes the types of the first event that comes, and later loses the whole event, without a word, if one of its values does not fit. As text, all of them fit, and silver gives them their types and says which ones it could not read. A value that is a list or has more values inside enters empty.
 - **Why the windows are added up in Spark**: an Eventstream can add up windows too, without code (Group by), but they go by the time when each event arrives. A sale of 9:03 that comes at 9:20 would count at 9:20.
 - **Close it**: `pause`. What is sent waits, one day at most, and then it is lost. `resume` opens it where it was. `on` and `off` are for the notebook: they do not close the Eventstream.
@@ -137,7 +137,7 @@ One `run` after each `send`: if the two files are read together, the late sale e
 
 ## On all day
 
-This guide turns it on for one hour at most, on purpose. To have it always on, Microsoft recommends a Spark job definition with retries instead of a notebook, because a session ends sooner or later, and somebody has to watch it and pay for it. To catch up every some minutes, a schedule in the notebook itself is enough: the table-care guide makes it (`/fabric-starter:table-care`), from every ten minutes, or the button Schedule in Fabric. With `minutes` 0, each run catches up and goes off. Two at once would break the checkpoints: leave more time between runs than one takes.
+This guide turns it on for one hour at most, on purpose. To have it always on, Microsoft recommends a Spark job definition with retries instead of a notebook, because a session ends sooner or later, and somebody has to watch it and pay for it. To catch up every some minutes, a schedule in the notebook itself is enough: the table-care guide makes it (`/fabric-starter:table-care`), from every ten minutes, or the button Schedule in Fabric (*Programación* in Spanish). With `minutes` 0, each run catches up and goes off. Two at once would break the checkpoints: leave more time between runs than one takes.
 
 ## When it is finished
 

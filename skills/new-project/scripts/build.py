@@ -819,7 +819,7 @@ class Project:
                 if new[0]["status"] in ("Failed", "Cancelled", "Deduped"):
                     said = (new[0].get("failureReason") or {}).get("message") or new[0]["status"]
                     if self.type(kind) == "Dataflow" and "Something went wrong" in said:  # that is all that Fabric says when it cannot write
-                        said += f"\nFabric gives no reason. The usual one is that the sign-in of the connection '{self.plan['second_connection']['name']}' has expired: {connections.PORTAL}, that connection, Settings, Edit credentials."
+                        said += f"\nFabric gives no reason. The usual one is that the sign-in of the connection '{self.plan['second_connection']['name']}' has expired: {connections.PORTAL}, that connection, Settings, Edit credentials ('Editar credenciales' in Spanish)."
                     stop(f"{self.name(kind)} did not finish well: {said}\nIt is here: {self.link(kind)}")
         stop(f"{self.name(kind)} has been running for an hour. Look at it here: {self.link(kind)}")
 

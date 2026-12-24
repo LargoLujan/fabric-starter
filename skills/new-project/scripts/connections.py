@@ -29,7 +29,8 @@ KNOWN_AS = {  # what people call them, when it is not the name that Fabric uses
     "SQL": "SQL Server, Azure SQL", "MySql": "MySQL", "Web": "web address, API, JSON, CSV", "SharePoint": "SharePoint files and lists", "Cds": "Dataverse, Dynamics 365",
     "AzureBlobs": "Azure Blob Storage", "AzureDataLakeStorage": "Azure Data Lake", "GoogleBigQuery": "BigQuery", "AmazonS3": "S3",
 }
-PORTAL = "https://app.fabric.microsoft.com, the gear at the top on the right, and then 'Manage connections and gateways'"
+IN_SPANISH = {"Basic": "Básica", "Key": "Key", "OAuth2": "OAuth 2.0", "ServicePrincipal": "Entidad de servicio", "SharedAccessSignature": "Firma de acceso compartido (SAS)"}  # how Fabric in Spanish calls each way of signing in
+PORTAL = "https://app.fabric.microsoft.com, the gear at the top on the right, and then 'Manage connections and gateways' ('Administrar conexiones y puertas de enlace' in Spanish)"
 
 
 def pages(path):
@@ -116,10 +117,11 @@ def connect(folder, name, type_name, fields, sign_in):
         stop(f"this project already created a connection, {json.loads(made.read_text(encoding='utf-8'))['name']}. Use it, or use another project folder.")
     if sign_in != "Anonymous":
         print(f"This connection needs a sign-in ({SIGN_IN.get(sign_in, sign_in)}), and only the person can do that part. In Fabric:")
-        print(f"1. Open {PORTAL}\n2. New, and then Cloud. If the data is in a server inside the company, On-premises: it needs a gateway that somebody has already installed")
+        print(f"1. Open {PORTAL}\n2. New ('Nuevo' in Spanish), and then Cloud ('Nube'). If the data is in a server inside the company, On-premises ('Local'): it needs a gateway that somebody has already installed")
         print(f"3. Connection name: {name}\n4. Connection type: {kind['type']} (the list can have a longer name, such as SQL Server for SQL)")
         print("\n".join(f"5. {field}: {value}" for field, value in fields.items()))
-        print(f"6. Authentication method: {sign_in}. The password or the key is written there by the person. Never in this conversation\n7. Create\nThen find it with: connections --search \"{name}\"")
+        spanish = f" ('{IN_SPANISH[sign_in]}' in Spanish)" if sign_in in IN_SPANISH else ""
+        print(f"6. Authentication method: {sign_in}{spanish}. The password or the key is written there by the person. Never in this conversation\n7. Create\nThen find it with: connections --search \"{name}\"")
         return
     body = lambda skip: {
         "connectivityType": "ShareableCloud", "displayName": name, "privacyLevel": "Public",
@@ -253,7 +255,7 @@ def explain(connection, address, error):
     """The error of the source, with what to do when it is the usual one."""
     where = f"'{address}' in the connection '{connection['displayName']}'" if address else f"the connection '{connection['displayName']}'"
     if "Credentials are required" in error or "credential" in error.lower():
-        return f"Fabric could not get into {where}. Either its sign-in is no longer valid, or the query goes to an address that is not the one of the connection ({connection['connectionDetails'].get('path')}). To sign in again: {PORTAL}, this connection, Settings, Edit credentials.\n{error}"
+        return f"Fabric could not get into {where}. Either its sign-in is no longer valid, or the query goes to an address that is not the one of the connection ({connection['connectionDetails'].get('path')}). To sign in again: {PORTAL}, this connection, Settings, Edit credentials ('Editar credenciales' in Spanish).\n{error}"
     if "timeout" in error.lower() or "timed out" in error.lower():
         return f"{where} took too long to answer: there is a limit of about four minutes. Ask for less, with a .pq file that filters the rows.\n{error}"
     return f"could not read {where}.\n{error}"

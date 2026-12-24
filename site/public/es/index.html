@@ -57,7 +57,7 @@ claude</code></pre></li>
 <ol>
 <li>Busca las conexiones que ya tienes.</li>
 <li>Si no hay ninguna, le pregunta a Fabric qué pide ese tipo y te explica cada campo.</li>
-<li>Si el origen no pide contraseña, Claude crea la conexión. Si la pide, te da los pasos y la contraseña la escribes tú en Fabric: en el engranaje de arriba a la derecha, <strong>Administrar conexiones y puertas de enlace</strong>.</li>
+<li>Si el origen no pide contraseña, Claude crea la conexión. Si la pide, te da los pasos y la contraseña la escribes tú en Fabric: en el engranaje de arriba a la derecha, <strong>Administrar conexiones y puertas de enlace</strong>, y luego <strong>Nuevo</strong>.</li>
 <li>Te enseña las tablas que hay detrás de la conexión, y eliges.</li>
 </ol>
 <p><img src="../art/connection-es.svg" alt="Las conexiones, paso a paso: Claude busca las tuyas, pregunta a Fabric qué pide el tipo, la crea si no lleva contraseña o te da los pasos si la lleva, y eliges las tablas." loading="lazy"></p>
@@ -151,7 +151,7 @@ claude</code></pre></li>
 <p><img src="../art/flow-es.svg" alt="Claude hace unas pocas preguntas y enseña un plan. Después monta bronze, silver, gold, el modelo semántico, el informe y el pipeline, paso a paso: dices que sí a cada uno, y cada uno enseña su comprobación." loading="lazy"></p></div></details><details id="modelo-informe-y-pipeline"><summary>Modelo, informe y pipeline</summary><div class="text"><ul>
 <li><strong>Modelo semántico.</strong> Pone nombre a cada total, para Power BI. Comprueba que los totales del modelo son los mismos que los de gold.</li>
 <li><strong>Informe.</strong> Una página con los totales arriba y un gráfico por cada cosa que elegiste. Comprueba que los números grandes son los del modelo, con dos decimales si los tienen.</li>
-<li><strong>Pipeline.</strong> Todos los pasos otra vez, con un botón. Comprueba que en su última ejecución todas las cajas están en verde.</li>
+<li><strong>Pipeline.</strong> Todos los pasos otra vez, con un botón. Con Fabric en español lo verás como <em>canalización</em>. Comprueba que en su última ejecución todas las cajas están en verde.</li>
 </ul>
 <p>El pipeline no tiene horario: se ejecuta cuando tú lo lanzas, hasta que le <a href="#cuida-las-tablas-y-prográmalo">pones uno</a>. Cuando lleguen datos nuevos, pulsa <strong>Ejecutar</strong> y el informe enseña los números nuevos.</p></div></details></div></div><div class="row"><h3>Cuando ya funciona</h3><div><details id="carga-solo-lo-nuevo"><summary>Carga solo lo nuevo</summary><div class="text"><blockquote>
 <p>Esto, los datos en directo y el cuidado de las tablas son las piezas del mapa que añaden tus respuestas. Si las pediste al principio, Claude sigue con ellas al terminar el pipeline y no repite las preguntas. Si no, puedes añadirlas cuando quieras, cada una con su comando.</p>
@@ -285,7 +285,7 @@ claude</code></pre></li>
 <ol>
 <li>Se ejecuta con tu cuenta. Si te vas o cambias la contraseña, puede dejar de funcionar.</li>
 <li>Tiene fecha de fin: un año, si no dices otra.</li>
-<li>Si falla, nadie se entera hasta que tú pones un correo en Fabric. Claude te da el enlace y te dice dónde.</li>
+<li>Si falla, nadie se entera hasta que tú pones un correo en Fabric. Claude te da el enlace y te dice dónde: el botón <strong>Programación</strong>, y dentro, <strong>Notificaciones de error</strong>.</li>
 </ol>
 <p><strong>Si algo ha fallado,</strong> pregúntale qué ha pasado. Te dice qué pieza falla ahora, cuál falló y ya funciona, y el motivo que da Fabric.</p>
 <p><strong>Qué comprobar:</strong> las filas de antes y de después son las mismas, y hay menos ficheros o los mismos.</p></div></details><details id="cámbialo-o-bórralo"><summary>Cámbialo o bórralo</summary><div class="text"><p>Tu proyecto es una carpeta con <code>plan.json</code>, que es lo que acordaste, y <code>fabric/</code>, los ficheros de cada pieza. Pídele a Claude otro total u otra forma de verlo, y vuelve a montar ese paso.</p>

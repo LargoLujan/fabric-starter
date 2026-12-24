@@ -433,7 +433,7 @@ def schedule(folder, args):
     project.save()
     show(scheduled=f"{project.name(kind)}, {said(made)}", first_time=start.strftime("%Y-%m-%d %H:%M") if args.every in ("hours", "minutes") else "the next time that hour comes")
     print("It runs with the sign-in of the person who made it. If it fails, nobody is told until they set it up in Fabric: "
-          f"open {project.link(kind)}, Schedule, and write who gets the email in its part of failure notifications. ASK if they want to do it now")
+          f"open {project.link(kind)}, Schedule ('Programación' in Spanish), and write who gets the email in its part of failure notifications ('Notificaciones de error'). ASK if they want to do it now")
     build.print_later(project)
 
 

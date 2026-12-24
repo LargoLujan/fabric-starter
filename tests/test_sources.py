@@ -201,7 +201,9 @@ def test_what_needs_a_sign_in_is_not_created_here(tmp_path, monkeypatch, capsys)
     monkeypatch.setattr(connections, "every", lambda: [])
     monkeypatch.setattr(connections, "api", lambda *args, **more: pytest.fail("it tried to create it"))
     connections.connect(tmp_path, "Shop", "sql", {"server": "s"}, "Basic")
-    assert "written there by the person" in capsys.readouterr().out and not list(tmp_path.iterdir())
+    said = capsys.readouterr().out
+    assert "written there by the person" in said and not list(tmp_path.iterdir())
+    assert "New ('Nuevo' in Spanish), and then Cloud ('Nube')" in said and "Authentication method: Basic ('Básica' in Spanish)." in said  # with Fabric in Spanish, the buttons have other names
     for fields, way in (({"database": "d"}, "Basic"), ({"server": "s"}, "Anonymous"), ({"server": "s", "password": "p"}, "Basic")):
         with pytest.raises(SystemExit):
             connections.connect(tmp_path, "Shop", "SQL", fields, way)
