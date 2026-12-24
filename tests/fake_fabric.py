@@ -117,7 +117,7 @@ class FakeFabric:
         if order in ("get", "export") and not item:
             return 1, "[NotFound] The requested item could not be found"
         if order == "get":
-            return 0, item["id"] if words[-1] == "id" else json.dumps({"defaultSchema": "dbo"})
+            return 0, item["id"] if words[-1] == "id" else json.dumps({"defaultSchema": "dbo", "connectionString": "server", "serverFqdn": "server,1433", "databaseName": "base"})
         if order == "export":
             folder = pathlib.Path(words[words.index("-o") + 1], name)
             folder.mkdir(parents=True)

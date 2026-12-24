@@ -63,6 +63,7 @@ FILES = {"Notebook": ["notebook-content.py"], "DataPipeline": ["pipeline-content
 JOBS = {"CopyJob": "Execute", "Dataflow": "Refresh"}  # the items that the Fabric CLI does not know how to run, and the name that their run has in the API
 WAITING = ("NotStarted", "InProgress")
 SECOND = {"copyjob": "CopyJob", "dataflow": "Lakehouse"}  # the type of the other connection that they need, and it has the sign-in of the person
+COPY_TAKES = 480  # seconds since the model is written: the longest that it waits for the copy of a warehouse or a database, which is what a model reads
 ONE_NOTEBOOK = "It takes between one and two minutes, and longer if Fabric is busy..."  # measured: between 23 and 76 seconds of its own, and between 78 and 95 until its numbers are here
 CODES = re.compile(r"(id|cod|code|codigo|number|numero|no)_.*|.*_(id|cod|code|codigo|number|numero|no)|id|code|codigo")  # columns that say which row it is, and are not something to add up
 DELTA_TYPES = {"byte": "integer", "short": "integer", "integer": "integer", "long": "integer", "float": "decimal", "double": "decimal", "date": "date", "timestamp": "datetime", "timestamp_ntz": "datetime"}
@@ -1356,9 +1357,7 @@ def model(project):
     query = "EVALUATE ROW(" + ", ".join(f'"m{number}", [{name}]' for number, name in enumerate(names)) + ")"
     if day := definitions.day_column(plan):  # how many days the report draws: a few, one point for each day
         query = query[:-1] + f', "days", DISTINCTCOUNT({day}))'
-    for wait in (0, 30, 30, 60, 60, 120, 120):  # what is written in a warehouse or a database takes a moment to reach the copy that the model reads
-        in_time(wait)
-        time.sleep(wait)
+    while True:  # what is written in a warehouse or a database takes a moment to reach the copy that the model reads
         answer, problem = refresh(base, lambda: time_left() <= 0), None
         if answer["status"] == "Unknown":
             in_time()
@@ -1368,9 +1367,13 @@ def model(project):
             row = api("powerbi", f"{base}/executeQueries", {"queries": [{"query": query}]})["results"][0]["tables"][0]["rows"][0]
             found = {name: row[f"[m{number}]"] for number, name in enumerate(names)}
             state["days"] = row.get("[days]")
-        if state["destination"]["type"] == "Lakehouse" or not problem and all(equal(found[name], state["totals"][name]) for name in names):
+        waited = time.time() - state["running"]["started"]  # also the time of the commands before this one: if each one began to count again, it would never say how it ended
+        if state["destination"]["type"] == "Lakehouse" or not problem and all(equal(found[name], state["totals"][name]) for name in names) or waited > COPY_TAKES:
             break
         print(f"The copy of {state['destination']['name']} that the model reads is not ready yet. Waiting...", flush=True)
+        wait = 30 if waited < 120 else 60
+        in_time(wait, "the copy that the model reads is not ready yet")
+        time.sleep(wait)
     if problem:
         project.forget()
         stop(f"{problem}\nIf the table {plan['layers']['gold']}.{plan['gold']['table']} is in {state['destination']['name']}, sometimes it is the model that was left in a bad state: delete only the model in Fabric, {state['names']['model']}, and run this step again.")

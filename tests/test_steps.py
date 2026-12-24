@@ -327,6 +327,49 @@ def test_a_model_is_not_written_twice_to_ask_it_again(tmp_path, monkeypatch, cap
     assert len(there.said("import")) == 2
 
 
+@pytest.mark.parametrize("to, how, orders, asked", [
+    ("warehouse", "ready at once", 1, 1), ("warehouse", "ready later", 1, 4), ("sqldatabase", "never the same", 2, 11), ("warehouse", "it fails", 2, 11), ("lakehouse", "never the same", 1, 1), ("lakehouse", "it fails", 1, 1)])
+def test_the_model_always_ends_with_its_answer(tmp_path, monkeypatch, capsys, to, how, orders, asked):
+    """The model reads a copy of the warehouse, and it can be late. But it is waited for only some minutes, whatever number of commands they take."""
+    monkeypatch.setattr(build, "is_there", lambda project, table: (False, False))
+    folder, there = built(tmp_path, monkeypatch, "model", to=to)
+    capsys.readouterr()
+    now, api, right, refreshes = fabric.time.time, there.api, there.model, []
+    monkeypatch.setattr(fabric.time, "time", lambda: now() + there.clock)
+
+    def slow(*words):
+        there.clock += {"import": 60, "api": 3}.get(words[0], 0)
+        return there.run_now(*words)
+
+    def answers(audience, path):
+        if path.endswith("/refreshes"):
+            refreshes.append(path)
+            there.model = right if how == "ready at once" or how == "ready later" and len(refreshes) > 3 else right | {"[m0]": 20000.0}
+        if "$top=1" in path and how == "it fails":
+            return {"value": [{"status": "Failed", "serviceExceptionJson": "ModelRefreshFailed"}]}
+        return api(audience, path)
+    monkeypatch.setattr(fabric, "run_now", slow)
+    there.api, said = answers, ""
+    for order in range(1, 6):
+        began = fabric.time.time()
+        try:
+            step(folder, "model", monkeypatch=monkeypatch)
+            ending = None
+        except SystemExit as error:
+            ending = error.code
+        said = capsys.readouterr().out
+        assert fabric.time.time() - began < 520
+        if ending != 0:
+            break
+        assert "NOT FINISHED YET, and nothing is wrong: the copy that the model reads is not ready yet." in said
+    assert order == orders and len(refreshes) <= asked and there.said("import") == [MAKES["model"]]
+    if how == "it fails":
+        assert "the model could not read the table: ModelRefreshFailed" in ending and "running" not in state_of(folder)
+    else:
+        assert not ending and said.count("Match: yes") == (1 if how == "never the same" else 2) and said.count("Match: NO, something is wrong") == (how == "never the same")
+        assert state_of(folder)["done"][-1] == "model" and "running" not in state_of(folder)
+
+
 def test_a_run_whose_answer_has_no_number(tmp_path, monkeypatch, capsys):
     """A Copy job and a dataflow are started with the API, and it does not say the number of the run: it is the one that was not there before."""
     folder, there = built(tmp_path, monkeypatch, "silver")
