@@ -14,8 +14,8 @@ Everything happens in **Visual Studio Code** (VS Code), a free program. Your fol
 ![A drawing of the window of VS Code, with four places. One: your folders, on the left. Two: the chat with Claude, in the middle. Three: the terminal, at the bottom, only to install. Four: the Claude Code button, at the bottom right, which opens the chat.](../images/vscode-en.svg)
 
 - **Visual Studio Code.** If you do not have it, [download it](https://code.visualstudio.com/), install it and open it. If it asks you to sign in, choose **Continue without Signing In**: you do not need it here.
-- **The chat with Claude.** On the left, click **Extensions**, the four squares. Search for `Claude Code`, and click **Install** on [the one by Anthropic](https://marketplace.visualstudio.com/items?itemName=anthropic.claude-code). If you have it already, the bottom right says **Claude Code**.
-- **A Fabric workspace with capacity.** The [free trial](https://learn.microsoft.com/fabric/fundamentals/fabric-trial) works.
+- **The chat with Claude.** On the left, click **Extensions**, the four squares. Search for `Claude Code`, and click **Install** on [the one by Anthropic](https://marketplace.visualstudio.com/items?itemName=anthropic.claude-code). If you have it already, the bottom right says **Claude Code**. If it asks whether you trust the publisher, say yes.
+- **A Fabric workspace with capacity.** The [free trial](https://learn.microsoft.com/fabric/fundamentals/fabric-trial) works. You sign in with a work or school account. Only have a personal email? [This is how to start](https://learn.microsoft.com/en-us/fabric/fundamentals/free-trial-account-personal-email).
 - **A paid Claude plan or a Claude Console account.** The free plan does not include Claude Code.
 - **If you use data from work, permission from your company.** Claude sees the names of your columns and the counts, not your rows. To practise, the guide brings its own data.
 - **Four programs, on Windows.** In VS Code, open the menu **Terminal → New Terminal**. If you do not see that menu, it is in the three dots at the top. Paste this line there and press Enter. It tells you which ones you have:
@@ -26,7 +26,7 @@ Everything happens in **Visual Studio Code** (VS Code), a free program. Your fol
 
 | Program | What it does here |
 |---|---|
-| Claude Code, the program (`claude`) | Installs this guide. The chat is its extension for VS Code, the one above |
+| Claude Code, the program (`claude`) | Installs this guide. The extension does not count: it only adds the chat |
 | Git (`git`) | Claude Code uses it to download this guide |
 | Python, 3.10 or newer (`python`) | Runs the script of the guide |
 | Fabric CLI (`fab`) | Creates, runs and deletes the items in your workspace |
@@ -40,7 +40,7 @@ irm https://claude.ai/install.ps1 | iex
 winget install Git.Git Python.Python.3.12
 ```
 
-When they finish, close VS Code completely and open it again: until then, it does not find what you have just installed. Open another terminal, and go on with the Fabric CLI and this guide. The last line is your sign-in to Fabric: choose **Interactive with a web browser**, and the browser opens.
+When they finish, close VS Code completely and open it again: until then, it does not find what you have just installed. Open another terminal, and go on with the Fabric CLI and this guide. The last line is your sign-in to Fabric. It asks how to sign in: with the arrow keys, choose **Interactive with a web browser** and press Enter. The browser opens: use the account you use in Fabric.
 
 ```powershell
 pip install ms-fabric-cli

@@ -55,7 +55,15 @@ def test_the_ticks_are_the_programs_of_the_line_and_each_one_has_its_part_in_ste
     ticks = re.findall(r'name="have" value="(\w+)"><span><b>([^<]+)</b>', steps(lang)[0])
     assert [name for name, _ in ticks] == ["fabric", "claude_plan", *re.findall(r"'(\w+)'", the_line(lang).split("|")[0]), "guide"]
     assert {name for name, _ in ticks} == set(" ".join(re.findall(r'data-need="([^"]+)"', steps(lang)[1])).split())
-    assert dict(ticks)["claude"] == {"en": "Claude Code, the program", "es": "Claude Code, el programa"}[lang]  # the chat is the extension
+    name, apart = {"en": ("Claude Code, the program", "The extension does not count: it only adds the chat"), "es": ("Claude Code, el programa", "La extensión no cuenta: solo pone el chat")}[lang]
+    assert dict(ticks)["claude"] == name and apart in steps(lang)[0] and f"| {name} (`claude`) |" in read(f"guide/{lang}.md") and apart in read(f"guide/{lang}.md")
+
+
+@in_both
+def test_the_page_has_the_links_that_the_guide_gives_to_begin(lang):
+    begin = read(f"guide/{lang}.md").split("\n## 1. ")[1].split("\n## 3. ")[0]
+    links = [link for link in re.findall(r"\]\((https://[^)]+)\)", begin) if link != SHOP and "/fabric-starter/" not in link]  # the page opens the extension in VS Code
+    assert len(links) == 3 and all(f'href="{link}"' in "".join(steps(lang)[:2]) for link in links), links
 
 
 @in_both

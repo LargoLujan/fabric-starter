@@ -14,8 +14,8 @@ Todo se hace en **Visual Studio Code** (VS Code), un programa gratuito. Tus carp
 ![Un dibujo de la ventana de VS Code, con cuatro sitios. Uno: tus carpetas, a la izquierda. Dos: el chat con Claude, en el centro. Tres: el terminal, abajo, solo para instalar. Cuatro: el botón Claude Code, abajo a la derecha, que abre el chat.](../images/vscode-es.svg)
 
 - **Visual Studio Code.** Si no lo tienes, [descárgalo](https://code.visualstudio.com/), instálalo y ábrelo. Si te sale en inglés, te ofrecerá ponerlo en español: di que sí. Si te pide iniciar sesión, elige **Continue without Signing In** (Continuar sin iniciar sesión): aquí no hace falta.
-- **El chat de Claude.** A la izquierda, pulsa **Extensions** (Extensiones), que son cuatro cuadrados. Busca `Claude Code` y pulsa **Install** (Instalar) en [la de Anthropic](https://marketplace.visualstudio.com/items?itemName=anthropic.claude-code). Si ya la tienes, abajo a la derecha pone **Claude Code**.
-- **Un área de trabajo de Fabric con capacidad.** Vale la [prueba gratuita](https://learn.microsoft.com/es-es/fabric/fundamentals/fabric-trial).
+- **El chat de Claude.** A la izquierda, pulsa **Extensions** (Extensiones), que son cuatro cuadrados. Busca `Claude Code` y pulsa **Install** (Instalar) en [la de Anthropic](https://marketplace.visualstudio.com/items?itemName=anthropic.claude-code). Si ya la tienes, abajo a la derecha pone **Claude Code**. Si te pregunta si confías en quien la publica, di que sí.
+- **Un área de trabajo de Fabric con capacidad.** Vale la [prueba gratuita](https://learn.microsoft.com/es-es/fabric/fundamentals/fabric-trial). Se entra con una cuenta de trabajo o de estudios. ¿Solo tienes un correo personal? [Así se empieza](https://learn.microsoft.com/es-es/fabric/fundamentals/free-trial-account-personal-email).
 - **Un plan de pago de Claude o una cuenta de Claude Console.** El plan gratuito no incluye Claude Code.
 - **Si usas datos del trabajo, permiso de tu empresa.** Claude ve los nombres de tus columnas y los recuentos, no tus filas. Para practicar, la guía trae sus propios datos.
 - **Cuatro programas, en Windows.** En VS Code, abre el menú **Terminal → New Terminal** (Nuevo terminal). Si no ves ese menú, está en los tres puntos de arriba. Pega ahí esta línea y pulsa Intro. Te dice cuáles tienes:
@@ -26,7 +26,7 @@ Todo se hace en **Visual Studio Code** (VS Code), un programa gratuito. Tus carp
 
 | Programa | Para qué sirve aquí |
 |---|---|
-| Claude Code, el programa (`claude`) | Instala esta guía. El chat es su extensión para VS Code, la de arriba |
+| Claude Code, el programa (`claude`) | Instala esta guía. La extensión no cuenta: solo pone el chat |
 | Git (`git`) | Claude Code lo usa para descargar esta guía |
 | Python, 3.10 o más nuevo (`python`) | Ejecuta el programa de la guía |
 | CLI de Fabric (`fab`) | Crea, ejecuta y borra las piezas de tu área de trabajo |
@@ -40,7 +40,7 @@ irm https://claude.ai/install.ps1 | iex
 winget install Git.Git Python.Python.3.12
 ```
 
-Cuando terminen, cierra VS Code del todo y ábrelo otra vez: hasta entonces no encuentra lo que acabas de instalar. Abre otro terminal y sigue con la CLI de Fabric y con esta guía. La última línea es tu inicio de sesión en Fabric: elige **Interactive with a web browser** y se abre el navegador.
+Cuando terminen, cierra VS Code del todo y ábrelo otra vez: hasta entonces no encuentra lo que acabas de instalar. Abre otro terminal y sigue con la CLI de Fabric y con esta guía. La última línea es tu inicio de sesión en Fabric. Te pregunta cómo entrar: con las flechas, elige **Interactive with a web browser** y pulsa Intro. Se abre el navegador: usa la cuenta con la que entras en Fabric.
 
 ```powershell
 pip install ms-fabric-cli
