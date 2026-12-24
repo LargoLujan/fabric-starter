@@ -462,6 +462,30 @@ def test_the_mark_of_an_earlier_version_is_the_same(tmp_path):
     assert build.mark(tmp_path) == before
 
 
+@pytest.mark.parametrize("name", ["silver", "pipeline"])
+def test_the_reason_of_the_last_time_does_not_hide_the_one_of_this_time(tmp_path, monkeypatch, capsys, name):
+    folder, there = built(tmp_path, monkeypatch, name)
+    there.checks["error_silver.txt"], there.story = "SparkDateTimeException: '31/02/2026' in the column fecha", ["Failed"]
+    api = there.api
+
+    def refused(audience, path):
+        found = api(audience, path)
+        return found | {"failureReason": {"message": "You have hit a spark compute limit"}} if found.get("status") == "Failed" else found
+    there.api = refused
+    with pytest.raises(SystemExit) as ending:  # the data is right now, but the capacity is full: the notebook does not reach its first cell
+        step(folder, name, monkeypatch=monkeypatch)
+    assert "did not finish well.\nYou have hit a spark compute limit" in ending.value.code and "31/02/2026" not in ending.value.code
+    there.leaves = {"silver": {}}
+
+    def fails(audience, path):
+        there.checks["error_silver.txt"] = "KeyError: 'fecha'"  # and this one is its own
+        return refused(audience, path)
+    there.api = fails
+    with pytest.raises(SystemExit, match="did not finish well.\nReason in silver: KeyError: 'fecha'"):
+        step(folder, name, monkeypatch=monkeypatch)
+    assert state_of(folder)["done"] == build.STEPS[:build.STEPS.index(name)] and "running" not in state_of(folder)
+
+
 def test_after_an_hour_it_is_not_the_same_step_again(tmp_path, monkeypatch, capsys):
     folder, there = built(tmp_path, monkeypatch, "gold")
     ended(there, left(folder, there, "gold", monkeypatch, capsys), "gold")

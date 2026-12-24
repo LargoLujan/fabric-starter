@@ -566,8 +566,8 @@ def send(folder, file, example):
 
 
 def clear_checks(project):
-    """The numbers of the last time, and what turns it off: none of them can be taken for the ones of this time."""
-    together(*[lambda name=name: run("rm", f"{project.path('lakehouse')}/Files/checks/{name}", "-f") for name in ("live.json", "live_now.json", "live_off.txt")])
+    """The numbers of the last time, what went wrong in it, and what turns it off: none of them can be taken for the ones of this time."""
+    together(lambda: project.forget_reason("live_notebook"), *[lambda name=name: run("rm", f"{project.path('lakehouse')}/Files/checks/{name}", "-f") for name in ("live.json", "live_now.json", "live_off.txt")])
 
 
 def fetch(project, name):

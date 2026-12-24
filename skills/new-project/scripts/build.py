@@ -1071,7 +1071,9 @@ class Project:
         kind = item_of(self.plan, name)
         if not self.going:
             in_time()
-            publish()
+            with ThreadPoolExecutor(1) as pool:
+                pool.submit(self.forget_reason, kind)
+                publish()
             in_time()
             print(said, flush=True)
         with self.reading(kind), ThreadPoolExecutor(1) as pool:
@@ -1153,12 +1155,20 @@ class Project:
             again = f"apply, of the {guide} guide" if guide else kind.split("_")[0]
             stop(f"{self.name(kind)} is not in Fabric any more: it was deleted there. Nothing was loaded. Make it again with the step {again}, and then load again.")
 
+    def reasons(self, kind):
+        """Where the notebooks leave written what went wrong, for each layer. The pipeline can fail in any of them."""
+        return {layer: f"{self.path('lakehouse')}/Files/checks/error_{layer}.txt" for layer in (("bronze", "silver", "gold") if kind == "pipeline" else (kind.split("_")[0],))}
+
+    def forget_reason(self, kind):
+        """What went wrong the last time. Each notebook clears its own when it begins: if this one cannot even begin, the old one would hide what Fabric says."""
+        together(*[functools.partial(run, "rm", file, "-f") for file in self.reasons(kind).values()])
+
     def reason(self, kind):
-        """What went wrong, as the notebooks left it written. The pipeline can fail in any of them."""
-        found, layers = [], ("bronze", "silver", "gold") if kind == "pipeline" else (kind.split("_")[0],)
+        """What went wrong, as the notebooks left it written."""
+        found, files = [], self.reasons(kind)
         with tempfile.TemporaryDirectory() as temporary:
-            answers = together(*[functools.partial(run, "cp", f"{self.path('lakehouse')}/Files/checks/error_{layer}.txt", temporary, "-f") for layer in layers])
-            for layer, (code, _) in zip(layers, answers):
+            answers = together(*[functools.partial(run, "cp", file, temporary, "-f") for file in files.values()])
+            for layer, (code, _) in zip(files, answers):
                 if not code:
                     text = pathlib.Path(temporary, f"error_{layer}.txt").read_text(encoding="utf-8").strip()
                     found += [f"Reason in {layer}: {text}"] if text else []

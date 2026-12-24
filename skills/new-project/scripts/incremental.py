@@ -605,8 +605,8 @@ def load_once(project, full, going=None):
     plan, state = project.plan, project.state
     layers = [*(["bronze"] if plan["load"] == "notebook" else []), "silver", "gold"]
     if not going:
-        # the numbers of a load that failed must not be read as the ones of this one
-        together(*[functools.partial(run, "rm", f"{project.path('lakehouse')}/Files/checks/{layer}.json", "-f") for layer in layers])
+        # the numbers of a load that failed, and what went wrong in it, must not be read as the ones of this one
+        together(lambda: project.forget_reason("pipeline"), *[functools.partial(run, "rm", f"{project.path('lakehouse')}/Files/checks/{layer}.json", "-f") for layer in layers])
         if "pipeline" in state["done"]:
             print(f"Running the pipeline. {build.whole_chain(plan)}", flush=True)
             going = begin_run(project, "pipeline", full, [])

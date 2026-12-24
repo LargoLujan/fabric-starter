@@ -111,11 +111,11 @@ SIGNED_OUT = re.compile(r"^\[(AuthenticationFailed|Unauthorized)\]", re.MULTILIN
 
 def run(*args):
     """Sometimes an answer comes back empty, or the sign-in or the network do not answer. Ask again, but only what changes nothing: an order could have arrived.
-    A file or a folder can be sent again: twice leaves the same.
+    A file or a folder can be sent, or deleted, again: twice leaves the same.
     Without a connection or a sign-in it stops here, and says it: if not, it would look as if what was asked for did not exist."""
     reads = (args[0] in ("get", "ls", "exists", "export") or args[:2] in (("table", "schema"), ("auth", "status")) or args[0] == "api" and "-X" not in args and "-i" not in args
              or args[0] == "cp" and ".Workspace/" in args[1])  # a file that comes from Fabric
-    same = reads or args[0] == "cp" or args[0] == "mkdir" and "/Files/" in args[1] or args[0] == "api" and args[3].endswith(("/refreshes", "/executeQueries"))  # a refresh that is already going on is not started twice
+    same = reads or args[0] == "cp" or args[0] in ("mkdir", "rm") and "/Files/" in args[1] or args[0] == "api" and args[3].endswith(("/refreshes", "/executeQueries"))  # a refresh that is already going on is not started twice
     for wait in (5, 15, 0):
         code, text = run_now(*args)
         if not code:

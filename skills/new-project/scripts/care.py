@@ -310,6 +310,7 @@ def go(project):
         print(f"The care that started at {moment(mine['started'])} was not seen to its end. This command waits for it if it goes on, without starting another one, and shows its numbers.", flush=True)
     else:
         print("Looking after the tables. It takes between two and six minutes...", flush=True)
+        project.forget_reason(kind)
         mine = project.launch("caring", kind)
     one = wait_for(project.item(kind), mine["id"], mine["started"],
                    "NEXT: do run. It waits for this same care, without starting another one, and shows its numbers.")
