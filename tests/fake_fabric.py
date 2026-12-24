@@ -37,7 +37,7 @@ class FakeFabric:
     def put(self, path, content):
         """A file of the lakehouse, by what goes after /Files/. A notebook sees it at once, unless its name is one of those that nobody looks at."""
         self.files[path] = content
-        if path.startswith("landing/live/") and not path.rpartition("/")[2].startswith(("_", ".")):
+        if path.startswith(("landing/live/", "landing/new/")) and not path.rpartition("/")[2].startswith(("_", ".")):
             self.read.setdefault(path, content)
 
     def running(self, name, status="InProgress"):

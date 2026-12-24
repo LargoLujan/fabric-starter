@@ -39,7 +39,7 @@ import changes
 import definitions
 import route
 import sources
-from fabric import alive, api, fab, goes_on, lasted, run, several, show, speak, stop, time_left, together, wait_for
+from fabric import alive, api, fab, goes_on, lasted, moment, run, several, show, speak, stop, time_left, together, wait_for
 from sources import SourceError
 
 FIELDS = {"new": ("files", "watermark", "all"), "deletes": ("none", "full", "flag"), "bronze": ("append", "overwrite"), "silver": ("merge", "append", "overwrite", "history")}
@@ -295,13 +295,13 @@ def by_hand(project, kinds, seen=None):
     return found
 
 
-def writers(project):
-    """What each piece has to say, in their order: the pipeline goes the last one, because it needs the ids of the notebooks."""
+def writers(project, pipeline=False):
+    """What each piece has to say, in their order: the pipeline goes the last one, because it needs the ids of the notebooks. pipeline: also if there is none yet."""
     plan, state = project.plan, project.state
     found = {"bronze_notebook": lambda target: definitions.write(target / "notebook-content.py", changes.bronze_notebook(plan, state.get("sources", {})))} if plan["load"] == "notebook" else {}
     found["silver_notebook"] = lambda target: definitions.write(target / "notebook-content.py", changes.silver_notebook(plan))
     found["gold_notebook"] = lambda target: definitions.write(target / "notebook-content.py", changes.gold_notebook(plan, state["destination"]))
-    if "pipeline" in state["done"]:
+    if pipeline or "pipeline" in state["done"]:
         found["pipeline"] = lambda target: definitions.write(target / "pipeline-content.json", changes.pipeline(plan, state, True))
     return found
 
@@ -318,12 +318,12 @@ def register_stage(project):
     project.save()
 
 
-def publish(project, seen=None, where=None):
+def publish(project, pieces, seen=None, where=None):
     """Write and upload the notebooks, and the pipeline if there is one. Nothing runs yet. seen and where: what apply has already asked.
     It returns how many pieces it wrote: the ones that are as they have to be are not written again."""
     project.state["destination"] = where or build.place(project)
     register_stage(project)
-    return project.publish_all(writers(project), seen)
+    return project.publish_all(pieces, seen)
 
 
 def waiting_folder(project):
@@ -347,12 +347,13 @@ def apply(folder):
     """Write the notebooks and the pipeline. It loads nothing: the first load is of run, and so neither of them passes the ten minutes that a command has."""
     project = project_of(folder)
     plan, state = project.plan, project.state
-    if problems := validate(plan) + build.validate(plan):
-        stop("the plan is not ready.\n" + "\n".join(f"FIX: {problem}" for problem in problems))
-    if plan["load"] != "notebook" and "pipeline" not in state["done"]:
-        stop("with a copy or a dataflow, the new data goes to bronze in the pipeline, and this project has no pipeline yet. Build it first with the new-project guide: the step pipeline.")
-    kinds = list(writers(project))
     with one_at_a_time(project, "apply"):
+        if problems := validate(plan) + build.validate(plan):
+            stop("the plan is not ready.\n" + "\n".join(f"FIX: {problem}" for problem in problems))
+        if plan["load"] != "notebook" and "pipeline" not in state["done"]:
+            stop("with a copy or a dataflow, the new data goes to bronze in the pipeline, and this project has no pipeline yet. Build it first with the new-project guide: the step pipeline.")
+        pieces = writers(project)
+        kinds = list(pieces)
         project.begin()
         print(f"Looking at the {len(kinds)} pieces that are in Fabric now, to not lose any change made there. It takes about one minute...", flush=True)
         seen, running, where, _ = together(lambda: project.look_at(kinds), lambda: busy(project), lambda: build.place(project, create=False),
@@ -371,7 +372,7 @@ def apply(folder):
         state["applying"] = True  # with some pieces written and others not, nothing can be loaded
         project.save()
         print(f"Writing the {len(kinds)} pieces. It takes between one and two minutes...", flush=True)
-        new = publish(project, seen, where) or pending
+        new = publish(project, pieces, seen, where) or pending
         state["incremental"] = plan["incremental"]
         if new:
             state["first_load"] = {"full": bool(everything), "started": False}
@@ -393,12 +394,11 @@ def keep_copy(project, name, content):
     return str(target.resolve())
 
 
-def put_whole(project, record, folder):
+def put_whole(project, record, place):
     """Put a file in a folder of the lakehouse that a load can be reading at this moment, whole or not at all. fab makes the file empty and then fills it, and
     Spark never looks again at a name that it has seen, also if it was empty. So it goes up with a name that nobody looks at, and then it gets its own, which
     only changes its name. record: what state.json says of the file. If this is cut in the middle, the next time goes on from there."""
-    place, old = f"{project.path('lakehouse')}/Files/{folder}", record.get("hidden")
-    there = lambda: fab("exists", f"{place}/{record['file']}").lower().startswith("true")
+    old, there = record.get("hidden"), lambda: fab("exists", f"{place}/{record['file']}").lower().startswith("true")
     if old:
         run("rm", f"{place}/{old}", "-f")  # first of all: a fab that goes on without its command cannot give it its name after this
     if not old or not there():
@@ -410,7 +410,13 @@ def put_whole(project, record, folder):
             stop(f"{record['file']} is in Fabric, and it could not get its name there, so nothing reads it yet. Do this again: it finishes it.\n{text[-600:]}")
     record.pop("hidden", None)
     record.pop("left", None)
+    record["arrived"] = time.time()
     project.save()
+
+
+def halfway(project):
+    """The file that an earlier arrive did not put there whole, because it was cut."""
+    return next((batch for batches in project.state.get("batches", {}).values() for batch in batches if batch.get("left")), None)
 
 
 def is_example(plan):
@@ -446,19 +452,21 @@ def arrive(folder, table, file, example):
                  + f" {table} has: {', '.join(expected)}. Nothing was uploaded.")
     out = io.StringIO()  # with the delimiter that bronze reads, whatever the one of this file
     csv.writer(out, delimiter=project.state["sources"][table]["delimiter"], lineterminator="\n").writerows([found["header"], *found["rows"]])
-    content, batches = out.getvalue().encode("utf-8"), project.state.setdefault("batches", {}).setdefault(table, [])
-    sha = hashlib.sha256(content).hexdigest()[:12]
-    if batches and batches[-1]["sha"] == sha:
-        return print(f"{file} is the same as the last file of {table}, {batches[-1]['file']}. It was not uploaded again: there is nothing new.")
-    older = [batch["file"] for batch in batches if batch["sha"] == sha]
-    name = f"{table}__{datetime.datetime.now(datetime.timezone.utc):%Y%m%dT%H%M%S}_{sha}.csv"
-    with tempfile.TemporaryDirectory() as temporary:
-        path = pathlib.Path(temporary, name)
-        path.write_bytes(content)
-        fab("cp", str(path), f"{waiting_folder(project)}/{name}", "-f")
-    batches.append({"file": name, "sha": sha, "local": keep_copy(project, name, content), "from": str(pathlib.Path(file).resolve()), "loaded": False})
-    project.save()
-    show(uploaded=f"{name}, with {several(len(found['rows']), 'row')}, to Files/landing/new of {project.state['names']['lakehouse']}", next_step="nothing is loaded yet: run")
+    content = out.getvalue().encode("utf-8")
+    with one_at_a_time(project, "arrive"):
+        batches, sha, half = project.state.setdefault("batches", {}).setdefault(table, []), hashlib.sha256(content).hexdigest()[:12], halfway(project)
+        again, older = bool(half) and half in batches and half["sha"] == sha, []  # the same command, after it was cut
+        if half:
+            print(f"The last time, {half['from']} was not uploaded whole. This finishes it{'' if again else f', and then uploads {file}'}.", flush=True)
+            put_whole(project, half, waiting_folder(project))
+        if not again:
+            if batches and batches[-1]["sha"] == sha:
+                return print(f"{file} is the same as the last file of {table}, {batches[-1]['file']}. It was not uploaded again: there is nothing new.")
+            older, place = [batch["file"] for batch in batches if batch["sha"] == sha], waiting_folder(project)
+            name = f"{table}__{datetime.datetime.now(datetime.timezone.utc):%Y%m%dT%H%M%S}_{sha}.csv"
+            batches.append({"file": name, "sha": sha, "local": keep_copy(project, name, content), "from": str(pathlib.Path(file).resolve()), "loaded": False, "left": True})  # until it is whole there
+            put_whole(project, batches[-1], place)
+    show(uploaded=f"{batches[-1]['file']}, with {several(len(found['rows']), 'row')}, to Files/landing/new of {project.state['names']['lakehouse']}", next_step="nothing is loaded yet: run")
     if older:  # right if the source sent the same again; if not, its rows put back what newer files changed
         print(f"NOTE: it is the same as {older[-1]}, which arrived before newer files. Its rows will replace what they changed. ASK if that is right before run.")
 
@@ -480,37 +488,61 @@ def busy(project):
     return next((kind for kind, found in project.before.items() if any(one["status"] in build.WAITING for one in found[:5])), None)
 
 
-TAKEN = set()  # the locks of this command: a step of build.py can end with a load
-WITHOUT_NUMBERS = ("apply", "report", "send", "on", "pause", "resume")
+TAKEN = {}  # the locks of this command, and what was cut before it: a step of build.py can end with a load
+WITHOUT_NUMBERS = ("apply", "arrive", "report", "send", "on", "pause", "resume", "schedule", "unschedule", "remove")
 LOOKING = "Looking at what is running in Fabric now. It takes less than half a minute, and longer if Fabric is busy..."
 
 
 @contextlib.contextmanager
 def one_at_a_time(project, what):
-    """One step, load or apply of a project at a time: two loads at once would read the numbers of each other, and apply changes the notebooks of the load.
-    It says which one was cut on this computer, if the last one was."""
-    lock = project.folder / "loading.lock"
+    """One command of a project at a time, if it writes in state.json: two loads at once would read the numbers of each other, and apply changes the notebooks
+    of the load. It says which one was cut on this computer, if the last one was."""
+    lock, state = project.folder / "loading.lock", project.folder / "state.json"
     if lock in TAKEN:
-        yield None
+        yield TAKEN[lock]
         return
     there = lock.read_text(encoding="utf-8").split() if lock.exists() else []
     other = (there + ["load"])[1] if there else None
     if there and time.time() - lock.stat().st_mtime < 3600 and alive(int(there[0])):  # no command waits one hour
-        started = datetime.datetime.fromtimestamp(lock.stat().st_mtime)
-        stop(f"another {other} of this project started at {started:%H:%M} and has not finished. Nothing was done. Wait for it to end{'' if other in WITHOUT_NUMBERS else ' and look at its numbers'}."
+        stop(f"another {other} of this project started at {moment(lock.stat().st_mtime)} and has not finished. Nothing was done. Wait for it to end{'' if other in WITHOUT_NUMBERS else ' and look at its numbers'}."
              f" If there is no other window with it, delete {lock} and do this again.")
     lock.unlink(missing_ok=True)
     try:
         with lock.open("x", encoding="utf-8") as mine:  # the lock goes first: asking Fabric takes some seconds, and another one could start in them
             mine.write(f"{os.getpid()} {what}\n")
     except FileExistsError:
-        stop("another load of this project has just started. Nothing was done. Wait for it to end and look at its numbers.")
-    TAKEN.add(lock)
+        stop("another command of this project has just started. Nothing was done. Wait for it to end, and do this again.")
+    TAKEN[lock] = other
     try:
+        if state.exists():  # another command could write in it after this one read it, and before this lock. The same dictionary, which already has other names
+            now = json.loads(state.read_text(encoding="utf-8"))
+            project.state.clear()
+            project.state.update(now)
         yield other
     finally:
-        TAKEN.discard(lock)
+        del TAKEN[lock]
         lock.unlink(missing_ok=True)
+
+
+def left(project, full):
+    """The load that an earlier command started, if nobody has seen its numbers. None if it is not there, or if it ended and this is not the same command
+    again: an hour has passed, a file arrived later, or this one asks for more."""
+    if not (going := project.state.get("loading")):
+        return None
+    now = project.find(going, project.runs_there(going["kind"]))
+    active = now and (now["status"] in build.WAITING or going["then"])  # without a pipeline, some layers can still be missing
+    if not now or not active and (later(project, going) or time.time() - going["started"] > 3600 or full and not going["full"]):
+        if now and now["status"] == "Completed":
+            project.state.pop("first_load", None)  # if it was the first one, it is done: what is missing is only what came after it
+        project.forget("loading")
+        return None
+    goes_on("The load that started at", going["started"], active)
+    return going
+
+
+def later(project, going):
+    """The files that arrived after a load started, and that are not in bronze yet."""
+    return [batch["file"] for batches in project.state.get("batches", {}).values() for batch in batches if batch.get("arrived", 0) > going["started"] and not batch.get("loaded")]
 
 
 def load(project, full):
@@ -519,14 +551,8 @@ def load(project, full):
     state = project.state
     with one_at_a_time(project, "load") as cut:
         print(LOOKING, flush=True)
-        first, going = state.get("first_load"), state.get("loading")
-        now = project.find(going, project.runs_there(going["kind"])) if going else None
-        if going and not now:  # it is not in Fabric any more: a new one says it
-            project.forget("loading")
-            going = None
-        if going:
-            goes_on("The load that started at", going["started"], now["status"] in build.WAITING)
-        else:
+        going, first = left(project, full), state.get("first_load")
+        if not going:
             if kind := busy(project):
                 stop(f"{project.name(kind)} is running now in Fabric: a load that was cut on this computer goes on there, or its schedule started it. Nothing was done. Wait for it to end, some minutes, and then the same command again. It is here: {project.link(kind)}")
             if cut == "load":
@@ -542,6 +568,10 @@ def load(project, full):
             show(open_it=project.link("silver_notebook"))
         if going and full and not going["full"]:
             print("\nNOTE: these are the numbers of the load that was already running, which brought only what is new. To load everything again: run --full, once more.")
+        elif going and (files := later(project, going)):
+            print(f"\nNOTE: {', '.join(files)} arrived after that load started, and it did not take {'it' if len(files) == 1 else 'them'}. Do run, once more.")
+        if half := halfway(project):
+            print(f"\nNOTE: {half['from']} was not uploaded whole, because that arrive was cut. Do an arrive again, of that file or of another one: it finishes it first.")
 
 
 def begin_run(project, kind, full, then, **facts):
@@ -732,6 +762,8 @@ def mark_loaded(state, name, files):
     for batch in state.get("batches", {}).get(name, []):
         if batch["file"] in files:
             batch["loaded"] = True
+            batch.pop("left", None)  # it was there, whole, and the command that put it there was cut before it knew
+            batch.pop("hidden", None)
 
 
 def expected(project):
@@ -795,14 +827,18 @@ def step(project, name):
     if project.plan["incremental"] != project.state["incremental"]:
         stop("the part incremental of plan.json has changed since apply. Run plan, and then apply.")
     if name == "pipeline":
-        project.state["done"] = [step for step in build.STEPS if step in project.state["done"] or step == "pipeline"]
-        if not project.state.get("loading"):  # if there is a load to wait for, its notebooks do not change in the middle of it
-            kinds = list(writers(project))
+        going = project.state.get("loading")
+        if going and going["kind"] != "pipeline":  # it is of the notebooks alone, one after another
+            stop("a load of this project started, and its numbers have not been seen yet. The pipeline was not made. Do first run, with the new-data guide (/fabric-starter:new-data): it waits for it, and shows them. Then do this step again.")
+        if not going:  # if there is one to wait for, its notebooks do not change in the middle of it
+            pieces = writers(project, pipeline=True)
+            kinds = list(pieces)
             seen, running, where = together(lambda: project.look_at(kinds), lambda: busy(project), lambda: build.place(project, create=False))
             if running:
                 stop(f"{project.name(running)} is running now in Fabric, and its notebooks cannot change in the middle of a load. Nothing was changed. Wait for it to end, some minutes, and do this step again. It is here: {project.link(running)}")
             print(f"Writing the {len(kinds)} pieces. It takes between one and two minutes...", flush=True)
-            publish(project, seen, where)
+            publish(project, pieces, seen, where)
+            project.state["done"] = [step for step in build.STEPS if step in project.state["done"] or step == "pipeline"]  # now it is there, and the load goes with it
             project.save()
         return load(project, full=False)
     # gold, after a change of its totals: it is written again whole, with the notebook that only adds up what changes
@@ -828,7 +864,9 @@ def status(folder):
     if "incremental" not in state:
         return build.print_later(project)
     for name, batches in state.get("batches", {}).items():
-        print(f"{name}: " + ", ".join(f"{batch['file']}{'' if batch.get('loaded') else ' (waiting)'}" for batch in batches))
+        print(f"{name}: " + ", ".join(f"{batch['file']}{'' if batch.get('loaded') else ' (not uploaded whole)' if batch.get('left') else ' (waiting)'}" for batch in batches))
+    if half := halfway(project):
+        print(f"WARNING: {half['from']} was not uploaded whole, because that arrive was cut. Do an arrive again, of that file or of another one: it finishes it first.")
     if plan.get("incremental") != state["incremental"]:
         print("WARNING: plan.json has changed since apply. Run plan, and apply again to use it.")
     build.print_later(project)
@@ -868,8 +906,9 @@ def main():
         project = project_of(args.folder, applied=True)
         if project.plan.get("incremental") != project.state["incremental"]:
             stop("plan.json has changed since apply. Run plan, and then apply, to use the new choices.")
-        project.begin()
-        load(project, args.full)
+        with one_at_a_time(project, "load"):
+            project.begin()
+            load(project, args.full)
     except SourceError as error:
         stop(str(error))
 

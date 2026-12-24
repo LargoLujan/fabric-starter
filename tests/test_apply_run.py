@@ -2,6 +2,7 @@
 import json
 import os
 import pathlib
+import re
 import sys
 
 import pytest
@@ -13,7 +14,8 @@ import definitions
 import fabric
 import incremental
 from fake_fabric import FakeFabric
-from test_incremental import DESTINATIONS, example
+from test_incremental import DAY_2, DESTINATIONS, example
+from test_steps import Cut, every_cut, step
 
 PIECES = ("bronze_notebook", "silver_notebook", "gold_notebook", "pipeline")
 
@@ -261,10 +263,104 @@ def test_a_load_that_ended_while_nobody_waited_shows_its_numbers(tmp_path, monke
     there.checks = {f"{layer}.json": json.dumps(facts) for layer, facts in there.leaves.items()}
     monkeypatch.setattr(fabric, "PATIENCE", 510)
     there.story, there.orders = ["Completed"], []
-    load(folder, "--full", monkeypatch=monkeypatch)
+    capsys.readouterr()
+    load(folder, monkeypatch=monkeypatch)
     said = capsys.readouterr().out
-    assert "ended in Fabric when no command was waiting for it" in said and not there.said("job") and "ventas: first load, complete" in said
-    assert "To load everything again: run --full, once more" in said
+    assert "The load that started at " in said and "ended in Fabric when no command was waiting for it" in said and not there.said("job") and "ventas: first load, complete" in said and not {"loading", "first_load"} & set(state_of(folder))
+
+
+def left_in_fabric(folder, there, monkeypatch, capsys, status="Completed", ago=0, story="Completed"):
+    """A load that a command started, and that ended there when nobody was waiting. ago: seconds since it started."""
+    there.story = ["InProgress"]
+    monkeypatch.setattr(fabric, "PATIENCE", 0)
+    with pytest.raises(SystemExit):
+        load(folder, monkeypatch=monkeypatch)
+    state = state_of(folder)
+    state["loading"]["started"] -= ago
+    definitions.write(folder / "state.json", state)
+    there.runs[state["items"]["pipeline"]][0]["status"] = status
+    there.checks = {f"{layer}.json": json.dumps(facts) for layer, facts in there.leaves.items()}
+    monkeypatch.setattr(fabric, "PATIENCE", 510)
+    there.story, there.orders = [story], []
+    capsys.readouterr()
+
+
+@pytest.mark.parametrize("why", ["a file arrived later", "an hour has passed", "it asks for more"])
+def test_a_load_that_ended_and_is_not_the_one_asked_for_now(tmp_path, monkeypatch, capsys, why):
+    """Its numbers do not have what came later: the command loads, and does not only show them."""
+    folder, there = built(tmp_path, monkeypatch)
+    incremental.apply(folder)
+    left_in_fabric(folder, there, monkeypatch, capsys, ago=3700 if why == "an hour has passed" else 10)
+    if why == "a file arrived later":
+        incremental.arrive(folder, None, None, True)
+    load(folder, *(["--full"] if why == "it asks for more" else []), monkeypatch=monkeypatch)
+    said = capsys.readouterr().out
+    assert there.said("job") == ["cafe_pipeline.DataPipeline"] and "when no command was waiting" not in said and "did not finish" not in said  # the first load is done
+    assert (("-P", "full:bool=true") in [order[2:] for order in there.orders]) == (why == "it asks for more") and not {"loading", "first_load"} & set(state_of(folder))
+
+
+def test_a_file_that_arrives_while_a_load_goes_on(tmp_path, monkeypatch, capsys):
+    folder, there = built(tmp_path, monkeypatch)
+    incremental.apply(folder)
+    left_in_fabric(folder, there, monkeypatch, capsys, status="InProgress", ago=86400)
+    incremental.arrive(folder, None, None, True)
+    name = state_of(folder)["batches"]["ventas"][-1]["file"]
+    capsys.readouterr()
+    load(folder, monkeypatch=monkeypatch)
+    said = capsys.readouterr().out
+    assert re.search(r"The load that started at \d\d:\d\d on \d{4}-\d\d-\d\d goes on in Fabric", said) and not there.said("job")
+    assert f"NOTE: {name} arrived after that load started, and it did not take it. Do run, once more." in said
+
+
+def arrived(folder, there):
+    """The files that the next load takes. None of them was there at any moment with less than what it has."""
+    batches = [batch for batch in state_of(folder)["batches"]["ventas"] if not batch["loaded"]]
+    waiting = {path: content for path, content in there.files.items() if path.startswith("landing/new/ventas__")}
+    assert waiting == {f"landing/new/{batch['file']}": pathlib.Path(batch["local"]).read_bytes() for batch in batches} == there.read and all(waiting.values())
+    assert not [batch for batch in batches if {"left", "hidden"} & set(batch)]
+    return len(batches)
+
+
+@pytest.mark.parametrize("how", ["before", "after", "late", "halfway"])
+def test_an_arrive_that_was_cut(tmp_path, monkeypatch, capsys, how):
+    """The same one again ends the work, and a load that looks at any moment finds the file whole or does not find it."""
+    folder, there = built(tmp_path, monkeypatch)
+    incremental.apply(folder)
+    finished = 0
+    for said, where in every_cut(folder, there, how, lambda: incremental.arrive(folder, None, None, True), monkeypatch, capsys):
+        assert arrived(folder, there) == 1 and "with 7 rows, to Files/landing/new of" in said and "It was not uploaded again" not in said, where
+        finished += "was not uploaded whole. This finishes it.\n" in said
+    assert finished
+
+
+def test_what_comes_after_an_arrive_that_was_cut(tmp_path, monkeypatch, capsys):
+    """A load does not take it, and says so. Another file finishes it first."""
+    folder, there = built(tmp_path, monkeypatch)
+    incremental.apply(folder)
+    monkeypatch.setattr(incremental, "alive", lambda process: False)
+    capsys.readouterr()
+
+    def cut(*words):
+        if words[0] == "cp" and "/landing/new/" in words[2]:
+            there.put(words[2].partition("/Files/")[2], b"")
+            raise Cut
+        return there.run_now(*words)
+    monkeypatch.setattr(fabric, "run_now", cut)
+    with pytest.raises(Cut):
+        incremental.arrive(folder, None, None, True)
+    monkeypatch.setattr(fabric, "run_now", there.run_now)
+    half, day_2 = state_of(folder)["batches"]["ventas"][-1], str(build.EXAMPLE / "es" / DAY_2["es"])
+    incremental.status(folder)
+    said = capsys.readouterr().out
+    assert f"{half['file']} (not uploaded whole)" in said and f"WARNING: {half['from']} was not uploaded whole" in said and not there.read
+    load(folder, monkeypatch=monkeypatch)
+    said = capsys.readouterr().out
+    assert f"NOTE: {half['from']} was not uploaded whole, because that arrive was cut. Do an arrive again, of that file or of another one: it finishes it first." in said and "arrived after that load started" not in said
+    other = tmp_path / "otro.csv"
+    other.write_text(pathlib.Path(day_2).read_text(encoding="utf-8").splitlines()[0] + "\n372;02/12/2026;1;10;1,5\n", encoding="utf-8")
+    incremental.arrive(folder, "ventas", str(other), False)
+    said = capsys.readouterr().out
+    assert f"The last time, {half['from']} was not uploaded whole. This finishes it, and then uploads {other}." in said and arrived(folder, there) == 2
 
 
 def test_a_load_that_is_not_in_fabric_any_more(tmp_path, monkeypatch, capsys):
@@ -275,6 +371,37 @@ def test_a_load_that_is_not_in_fabric_any_more(tmp_path, monkeypatch, capsys):
     project.save()
     load(folder, monkeypatch=monkeypatch)
     assert there.said("job") == ["cafe_pipeline.DataPipeline"] and "loading" not in state_of(folder)
+
+
+def test_the_pipeline_is_made_and_not_only_said(tmp_path, monkeypatch, capsys):
+    """A load of the notebooks alone was left in the middle: its numbers go first, and then the pipeline."""
+    folder, there = built(tmp_path, monkeypatch, pipeline=False)
+    incremental.apply(folder)
+    there.story = ["Completed", "InProgress"]
+    monkeypatch.setattr(fabric, "PATIENCE", 0)
+    with pytest.raises(SystemExit):
+        load(folder, monkeypatch=monkeypatch)
+    monkeypatch.setattr(fabric, "PATIENCE", 510)
+    there.story = ["Completed"]
+    with pytest.raises(SystemExit, match="The pipeline was not made. Do first run, with the new-data guide"):
+        step(folder, "pipeline", monkeypatch=monkeypatch)
+    assert "pipeline" not in state_of(folder)["done"] and "loading" in state_of(folder)
+    load(folder, monkeypatch=monkeypatch)
+    step(folder, "pipeline", monkeypatch=monkeypatch)
+    assert there.said("job")[-1] == "cafe_pipeline.DataPipeline" and there.items["cafe_pipeline.DataPipeline"]["id"] == state_of(folder)["items"]["pipeline"] and state_of(folder)["done"] == build.STEPS
+
+
+@pytest.mark.parametrize("how", ["before", "after", "late"])
+def test_the_step_of_the_pipeline_that_was_cut(tmp_path, monkeypatch, capsys, how):
+    folder, there = built(tmp_path, monkeypatch, pipeline=False)
+    incremental.apply(folder)
+    load(folder, monkeypatch=monkeypatch)
+    there.runs.clear()
+    for said, where in every_cut(folder, there, how, lambda: step(folder, "pipeline", monkeypatch=monkeypatch), monkeypatch, capsys):
+        state = state_of(folder)
+        assert state["done"] == build.STEPS and there.items["cafe_pipeline.DataPipeline"]["id"] == state["items"]["pipeline"] and "loading" not in state and "NO, something is wrong" not in said, where
+        runs, alone = (there.runs.get(there.items[f"cafe_{name}"]["id"], []) for name in ("pipeline.DataPipeline", "1_bronze.Notebook"))
+        assert 1 <= len(runs) <= 2 and {run["status"] for run in runs} == {"Completed"} and not alone, where  # two, only if the first one had ended, with its numbers, and it was cut after that
 
 
 def test_without_a_pipeline_each_notebook_goes_after_the_other(tmp_path, monkeypatch, capsys):
@@ -298,6 +425,34 @@ def test_another_load_is_said_in_words(tmp_path, monkeypatch, capsys):
     with pytest.raises(SystemExit, match="another apply of this project started at .* Nothing was done"):
         incremental.apply(folder)
     assert (folder / "loading.lock").exists()
+
+
+@pytest.mark.parametrize("command", ["load apply", "load arrive --example", "load run", "care apply", "care run", "care schedule --what load --every day --at 02:00", "care unschedule --what load"])
+def test_two_windows_do_not_write_at_the_same_time(tmp_path, monkeypatch, command):
+    folder, there = built(tmp_path, monkeypatch)
+    incremental.apply(folder)
+    project = build.Project(folder)
+    project.plan["care"] = project.state["care"] = care.propose(project, 7, False)
+    project.state["items"]["care_notebook"] = there.make(f"{project.plan['care']['notebook']}.Notebook")
+    definitions.write(folder / "plan.json", project.plan)
+    project.save()
+    (folder / "loading.lock").write_text(f"{os.getpid()} apply\n", encoding="utf-8")
+    before, there.orders = (folder / "state.json").read_bytes(), []
+    guide, order, *more = command.split()
+    monkeypatch.setattr(sys, "argv", [f"{guide}.py", order, str(folder), *more])
+    with pytest.raises(SystemExit, match="another apply of this project started at .* Nothing was done"):
+        (incremental if guide == "load" else care).main()
+    assert (folder / "loading.lock").exists() and (folder / "state.json").read_bytes() == before and not there.orders
+
+
+def test_what_another_window_wrote_before_the_lock_is_not_lost(tmp_path, monkeypatch):
+    folder, there = built(tmp_path, monkeypatch)
+    project, other = build.Project(folder), build.Project(folder)
+    state, other.state["schedules"] = project.state, {"pipeline": "S"}
+    other.save()
+    with incremental.one_at_a_time(project, "apply"):
+        project.save()
+    assert state is project.state and state_of(folder)["schedules"] == {"pipeline": "S"}
 
 
 def test_the_model_is_asked_only_if_there_is_time(tmp_path, monkeypatch, capsys):

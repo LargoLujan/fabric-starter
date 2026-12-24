@@ -35,7 +35,7 @@ import incremental
 import route
 import sources
 import streams
-from fabric import AGAIN, ENDED, fab, goes_on, if_it_ends, in_time, run, show, speak, stop, together, wait_for
+from fabric import AGAIN, ENDED, fab, goes_on, if_it_ends, in_time, moment, run, show, speak, stop, together, wait_for
 from sources import SourceError
 
 EXAMPLES = {"es": "ventas_directo", "en": "live_sales"}
@@ -326,10 +326,10 @@ def apply(folder):
     live_full: silver and gold are still as they were with the previous plan."""
     project = incremental.project_of(folder)
     plan, state = project.plan, project.state
-    if problems := validate(plan, state) + build.validate(plan):
-        stop("the plan is not ready.\n" + "\n".join(f"FIX: {problem}" for problem in problems))
-    kind = "live_base" if house.used(plan["live"]) else "live_notebook"
     with incremental.one_at_a_time(project, "apply"):
+        if problems := validate(plan, state) + build.validate(plan):
+            stop("the plan is not ready.\n" + "\n".join(f"FIX: {problem}" for problem in problems))
+        kind = "live_base" if house.used(plan["live"]) else "live_notebook"
         print(build.LOOKING, flush=True)
         project.begin()
         before = state.get("live") if kind in state["items"] else None
@@ -375,8 +375,7 @@ def first_file(project):
     if half := unsent(project):
         deliver(project, half)
     elif not project.state.get("live_files") and not live["from"].startswith("http"):
-        file = build.still_there(live["from"], live["columns"], project.plan["language"])
-        upload(project, file, events_of(project, file))
+        upload(project, build.still_there(live["from"], live["columns"], project.plan["language"]))
 
 
 def apply_house(project):
@@ -459,9 +458,10 @@ def events_of(project, file):
     return ("\n".join(json.dumps(event, ensure_ascii=False) for event in events) + "\n").encode("utf-8")
 
 
-def upload(project, file, content, later=None):
-    """Send the events of a file. later: what goes after it, when everything has been sent. It answers True if they wait at the way in, because it is closed."""
-    now = datetime.datetime.now(datetime.timezone.utc)
+def upload(project, file, content=None, later=None):
+    """Send the events of a file. content: the ones that it has, if it was already read. later: what goes after it, when everything has been sent. It
+    answers True if they wait at the way in, because it is closed."""
+    content, now = content or events_of(project, file), datetime.datetime.now(datetime.timezone.utc)
     name = f"{project.state['live']['table']}__{now:%Y%m%dT%H%M%S%f}_{hashlib.sha256(content).hexdigest()[:8]}.json"  # each one has its own
     return deliver(project, {"file": name, "local": incremental.keep_copy(project, name, content), "from": str(file), "sent": now.isoformat(), "left": True}, later)
 
@@ -490,7 +490,7 @@ def deliver(project, record, later=None):
         if not fab("exists", place).lower().startswith("true"):
             fab("mkdir", place)
     note(project, record)
-    incremental.put_whole(project, record, "landing/live")
+    incremental.put_whole(project, record, f"{landing}/live")
     show(uploaded=f"{record['file']}, with {len(lines)} events, to Files/landing/live of {project.plan['names']['lakehouse']}")
     return False
 
@@ -612,7 +612,7 @@ def catch_up(project, full=False, going=None):
     if before and full and not going["full"]:
         print("\nNOTE: these are the numbers of the run that was already going, which brought only what is new. To make silver and gold again: run --full, once more.")
     elif before:
-        print(f"\nNOTE: this run started at {datetime.datetime.fromtimestamp(going['started']):%H:%M}. If something arrived after that, run takes it.")
+        print(f"\nNOTE: this run started at {moment(going['started'])}. If something arrived after that, run takes it.")
 
 
 def only_with_notebook(project):
@@ -623,13 +623,13 @@ def only_with_notebook(project):
 def switch_on(folder, minutes, idle):
     project = project_of(folder)
     only_with_notebook(project)
-    agreed(project)
     if not (1 <= minutes <= 60 and 1 <= idle <= 60):
         stop("minutes and idle go from 1 to 60. To have it on all day, the notebook is not the place: see the guide, 'On all day'.")
     state, kind = project.state, "live_notebook"
-    if "live_full" in state:
-        stop("the plan has changed, and silver and gold have to be made again with it. Do first run: it makes them.")
     with incremental.one_at_a_time(project, "on"):
+        agreed(project)
+        if "live_full" in state:
+            stop("the plan has changed, and silver and gold have to be made again with it. Do first run: it makes them.")
         print(incremental.LOOKING, flush=True)
         project.begin()
         going = state.get("live_on") or {"seen": True}
@@ -722,7 +722,7 @@ def status(folder):
         return
     going = state.get("live_running")
     if on and going and build.is_it(going, on):
-        return print(f"\nIt is catching up: an earlier command started it at {datetime.datetime.fromtimestamp(going['started']):%H:%M}, and its numbers have not been seen yet. Do run: it waits for it, and shows them.")
+        return print(f"\nIt is catching up: an earlier command started it at {moment(going['started'])}, and its numbers have not been seen yet. Do run: it waits for it, and shows them.")
     if on:
         return print(f"\nIT IS ON since {on.get('startTimeUtc') or 'a moment ago'} (UTC). " + (f"At {now['moment']} silver had {now['events_in_silver']} events" if now else "It has not read anything yet"))
     print("\nIt is off.")

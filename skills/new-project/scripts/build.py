@@ -26,7 +26,6 @@ Needs the Fabric CLI (fab), already signed in.
 """
 import argparse
 import contextlib
-import datetime
 import functools
 import hashlib
 import json
@@ -46,7 +45,7 @@ import connections
 import definitions
 import route
 import sources
-from fabric import BUSY, api, caught, count_rows, fab, goes_on, in_time, or_else, run, run_once, several, show, speak, start, stop, time_left, together, wait_for
+from fabric import BUSY, api, caught, count_rows, fab, goes_on, in_time, moment, or_else, run, run_once, several, show, speak, start, stop, time_left, together, wait_for
 from sources import SourceError, safe_name
 
 EXAMPLE = pathlib.Path(__file__).resolve().parents[1] / "example"
@@ -931,7 +930,7 @@ class Project:
             active = now["status"] in WAITING
             if going["of"] != self.seal(going["step"]):
                 if active:
-                    stop(f"{self.name(going['kind'])} is running now in Fabric since {datetime.datetime.fromtimestamp(going['started']):%H:%M}, and the plan or its files have changed after it started. Nothing was changed. "
+                    stop(f"{self.name(going['kind'])} is running now in Fabric since {moment(going['started'])}, and the plan or its files have changed after it started. Nothing was changed. "
                          f"Wait for it to end, some minutes, and do this step again. It is here: {self.link(going['kind'])}")
                 now = None
         if not now or not active and time.time() - going["started"] > 3600:  # after an hour, it is no longer the same step again
@@ -1440,7 +1439,7 @@ def unfinished(state):
     if state.get("applying"):
         return "the last apply was cut before it ended: some pieces are written and others are not. Run apply again: it goes on with the ones that are missing. After it, run makes the first load"
     if going and (going["id"] or not first):  # without its number, nobody knows if the order arrived
-        return f"{'the first' if first else 'a'} load started at {datetime.datetime.fromtimestamp(going['started']):%H:%M}, and its numbers have not been seen yet. Do run: it waits for it if it goes on, and shows its numbers"
+        return f"{'the first' if first else 'a'} load started at {moment(going['started'])}, and its numbers have not been seen yet. Do run: it waits for it if it goes on, and shows its numbers"
     if first and first["started"]:
         return "the first load did not finish, and the tables can be half done. Do run: " + ("it loads everything again" if first["full"] else "it goes on with what is missing, and then the first load is complete")
     if first:
@@ -1461,7 +1460,7 @@ def status(project):
     live = {"live_applying", "live_before", "live_remake", "live_running"} & set(state) or any(one.get("left") for one in state.get("live_files", []))
     show(project=project.plan["project"], language=project.plan["language"], workspace=project.plan["workspace"], steps_done=", ".join(state["done"]) or "none",
          next_step=f"with the new-data guide (/fabric-starter:new-data): {left}" if left
-         else f"{going['step']}. It started at {datetime.datetime.fromtimestamp(going['started']):%H:%M}, and its numbers have not been seen yet. Do it again: it goes on from where it was, and does nothing twice" if going
+         else f"{going['step']}. It started at {moment(going['started'])}, and its numbers have not been seen yet. Do it again: it goes on from where it was, and does nothing twice" if going
          else "with the live-data guide (/fabric-starter:live-data): the last thing that was done with the live data did not finish. Nothing is lost: its status says how to go on" if live
          else f"{following}. Nothing of it is in Fabric: show them the plan again, with plan, and wait for their yes" if "workspace_id" not in state
          else following or "none, the project is built")
@@ -1476,15 +1475,16 @@ def status(project):
 
 def step(project, name):
     import incremental
-    state, pending = project.state, (project.state.get("running") or {}).get("step")
-    needed = [other for other in STEPS[: STEPS.index(name)] if not (name == "pipeline" and other in ("model", "report"))]
-    if missing := [other for other in needed if other not in state["done"] or other == pending]:
-        stop(f"the step '{missing[0]}' goes first." + (" It was started, and its numbers have not been seen yet." if missing[0] == pending else ""))
-    if problems := validate(project.plan):
-        stop("the plan is not ready.\n" + "\n".join(f"FIX: {problem}" for problem in problems))
-    if "incremental" in state and name in ("bronze", "silver"):
-        incremental.step(project, name)  # it says what to do instead
+    state = project.state
     with incremental.one_at_a_time(project, name):
+        pending = (state.get("running") or {}).get("step")
+        needed = [other for other in STEPS[: STEPS.index(name)] if not (name == "pipeline" and other in ("model", "report"))]
+        if missing := [other for other in needed if other not in state["done"] or other == pending]:
+            stop(f"the step '{missing[0]}' goes first." + (" It was started, and its numbers have not been seen yet." if missing[0] == pending else ""))
+        if problems := validate(project.plan):
+            stop("the plan is not ready.\n" + "\n".join(f"FIX: {problem}" for problem in problems))
+        if "incremental" in state and name in ("bronze", "silver"):
+            incremental.step(project, name)  # it says what to do instead
         print(LOOKING, flush=True)
         project.data = read_here(project.plan) if name == "bronze" else {}
         project.begin()

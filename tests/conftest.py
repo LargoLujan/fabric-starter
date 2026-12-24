@@ -1,4 +1,4 @@
-"""Each test is a command that begins now, with all its time."""
+"""Each test is a command that begins now, with all its time, and that never talks to the real Fabric."""
 import pathlib
 import sys
 
@@ -18,3 +18,4 @@ def begin(monkeypatch, patience=510):
 def a_new_command(tmp_path, monkeypatch):
     begin(monkeypatch)
     monkeypatch.setattr(fabric, "OPEN", tmp_path / "open")  # and not the notes of this computer
+    monkeypatch.setattr(fabric, "run_now", lambda *words: pytest.fail(f"this test asks the real Fabric: {' '.join(words)}"))

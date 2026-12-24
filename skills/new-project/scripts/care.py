@@ -25,7 +25,7 @@ import house
 import incremental
 import live as live_data
 import route
-from fabric import api, run_once, several, show, speak, stop, wait_for
+from fabric import api, moment, run_once, several, show, speak, stop, wait_for
 
 SMALL = 128  # MB: a file under this is small. Under it, Spark opens many files to read little
 WHAT = {"care": "care_notebook", "load": "pipeline", "live": "live_notebook"}
@@ -276,24 +276,25 @@ def applied(folder):
 
 def apply(folder):
     project = incremental.project_of(folder)
-    if problems := validate(project):
-        stop("the plan is not ready.\n" + "\n".join(f"FIX: {problem}" for problem in problems))
-    project.begin()
-    if going(project):
-        if project.state["care"] != project.plan["care"]:
-            stop("the previous care is still running in Fabric, with other choices. Do run: it waits for it and shows its numbers. Then, apply again.")
-        return go(project)
-    seen = None
-    if "care_notebook" in project.state["items"]:
-        print("Looking at the notebook that is in Fabric now, to not lose any change made there...", flush=True)
-        seen = project.look_at(["care_notebook"])
-        if changed := incremental.by_hand(project, ["care_notebook"], seen):
-            stop(f"the notebook was changed by hand, and this has to write it again: {', '.join(changed)}. Keep a copy of your changes somewhere else and delete that folder, or leave it as it is.")
-    project.state["care"] = project.plan["care"]
-    project.save()
-    print("Writing the notebook. It takes about one minute...", flush=True)
-    project.publish("care_notebook", lambda target: definitions.write(target / "notebook-content.py", notebook(project.plan)), *(seen.values() if seen else []))
-    go(project)
+    with incremental.one_at_a_time(project, "apply"):
+        if problems := validate(project):
+            stop("the plan is not ready.\n" + "\n".join(f"FIX: {problem}" for problem in problems))
+        project.begin()
+        if going(project):
+            if project.state["care"] != project.plan["care"]:
+                stop("the previous care is still running in Fabric, with other choices. Do run: it waits for it and shows its numbers. Then, apply again.")
+            return go(project)
+        seen = None
+        if "care_notebook" in project.state["items"]:
+            print("Looking at the notebook that is in Fabric now, to not lose any change made there...", flush=True)
+            seen = project.look_at(["care_notebook"])
+            if changed := incremental.by_hand(project, ["care_notebook"], seen):
+                stop(f"the notebook was changed by hand, and this has to write it again: {', '.join(changed)}. Keep a copy of your changes somewhere else and delete that folder, or leave it as it is.")
+        project.state["care"] = project.plan["care"]
+        project.save()
+        print("Writing the notebook. It takes about one minute...", flush=True)
+        project.publish("care_notebook", lambda target: definitions.write(target / "notebook-content.py", notebook(project.plan)), *(seen.values() if seen else []))
+        go(project)
 
 
 def going(project):
@@ -306,7 +307,7 @@ def go(project):
     """Run the notebook, or wait for the run that another command left in Fabric, and show its numbers."""
     kind = "care_notebook"
     if mine := going(project):
-        print(f"The care that started at {datetime.datetime.fromtimestamp(mine['started']):%H:%M} was not seen to its end. This command waits for it if it goes on, without starting another one, and shows its numbers.", flush=True)
+        print(f"The care that started at {moment(mine['started'])} was not seen to its end. This command waits for it if it goes on, without starting another one, and shows its numbers.", flush=True)
     else:
         print("Looking after the tables. It takes between two and six minutes...", flush=True)
         mine = project.launch("caring", kind)
@@ -407,24 +408,25 @@ def schedule(folder, args):
         stop("write --until as YYYY-MM-DD.")
     if until <= now:
         stop("--until has to be later than today.")
-    path, there = schedules(project, kind)
-    mine = project.state.get("schedules", {}).get(kind)
-    if others := [one for one in there if one["id"] != mine]:
-        stop(f"{project.name(kind)} already has a schedule that this guide did not make: {'; '.join(map(said, others))}. Two would run it twice. Change it in Fabric, or delete it there first: {project.link(kind)}")
-    start = now
-    if args.every == "minutes":
-        start = now + datetime.timedelta(minutes=args.minutes)
-    if args.every == "hours":  # a start in the past runs it at once: the first one, at the next --at
-        start = now.replace(hour=int(args.at[:2]), minute=int(args.at[3:]), second=0)
-        start += datetime.timedelta(days=start <= now)
-    config = {"startDateTime": start.isoformat(), "endDateTime": until.isoformat(), "localTimeZoneId": zone}
-    config |= {"day": {"type": "Daily", "times": [args.at]}, "week": {"type": "Weekly", "weekdays": [args.on], "times": [args.at]}, "hours": {"type": "Cron", "interval": args.hours * 60}, "minutes": {"type": "Cron", "interval": args.minutes}}[args.every]
-    if any(one["id"] == mine for one in there):
-        made = api("fabric", f"{path}/{mine}", {"enabled": True, "configuration": config}, method="patch")
-    else:
-        made = api("fabric", path, {"enabled": True, "configuration": config})
-    project.state.setdefault("schedules", {})[kind] = made["id"]
-    project.save()
+    with incremental.one_at_a_time(project, "schedule"):
+        path, there = schedules(project, kind)
+        mine = project.state.get("schedules", {}).get(kind)
+        if others := [one for one in there if one["id"] != mine]:
+            stop(f"{project.name(kind)} already has a schedule that this guide did not make: {'; '.join(map(said, others))}. Two would run it twice. Change it in Fabric, or delete it there first: {project.link(kind)}")
+        start = now
+        if args.every == "minutes":
+            start = now + datetime.timedelta(minutes=args.minutes)
+        if args.every == "hours":  # a start in the past runs it at once: the first one, at the next --at
+            start = now.replace(hour=int(args.at[:2]), minute=int(args.at[3:]), second=0)
+            start += datetime.timedelta(days=start <= now)
+        config = {"startDateTime": start.isoformat(), "endDateTime": until.isoformat(), "localTimeZoneId": zone}
+        config |= {"day": {"type": "Daily", "times": [args.at]}, "week": {"type": "Weekly", "weekdays": [args.on], "times": [args.at]}, "hours": {"type": "Cron", "interval": args.hours * 60}, "minutes": {"type": "Cron", "interval": args.minutes}}[args.every]
+        if any(one["id"] == mine for one in there):
+            made = api("fabric", f"{path}/{mine}", {"enabled": True, "configuration": config}, method="patch")
+        else:
+            made = api("fabric", path, {"enabled": True, "configuration": config})
+        project.state.setdefault("schedules", {})[kind] = made["id"]
+        project.save()
     show(scheduled=f"{project.name(kind)}, {said(made)}", first_time=start.strftime("%Y-%m-%d %H:%M") if args.every in ("hours", "minutes") else "the next time that hour comes")
     print("It runs with the sign-in of the person who made it. If it fails, nobody is told until they set it up in Fabric: "
           f"open {project.link(kind)}, Schedule ('Programación' in Spanish), and write who gets the email in its part of failure notifications ('Notificaciones de error'). ASK if they want to do it now")
@@ -434,13 +436,14 @@ def schedule(folder, args):
 def unschedule(folder, what):
     project = incremental.project_of(folder)
     kind = target(project, what)
-    path, there = schedules(project, kind)
-    mine = project.state.get("schedules", {}).pop(kind, None)
-    if not mine or not any(one["id"] == mine for one in there):
+    with incremental.one_at_a_time(project, "unschedule"):
+        path, there = schedules(project, kind)
+        mine = project.state.get("schedules", {}).pop(kind, None)
+        if not mine or not any(one["id"] == mine for one in there):
+            project.save()
+            return print("There is no schedule made by this guide." + (f" There is another one, made in Fabric: {'; '.join(map(said, there))}" if there else ""))
+        api("fabric", f"{path}/{mine}", method="delete")
         project.save()
-        return print("There is no schedule made by this guide." + (f" There is another one, made in Fabric: {'; '.join(map(said, there))}" if there else ""))
-    api("fabric", f"{path}/{mine}", method="delete")
-    project.save()
     show(schedule=f"deleted. {project.name(kind)} runs only when somebody asks")
 
 
@@ -509,7 +512,9 @@ def main():
     elif args.command == "apply":
         apply(args.folder)
     elif args.command == "run":
-        go(applied(args.folder))
+        project = applied(args.folder)
+        with incremental.one_at_a_time(project, "care"):
+            go(project)
     elif args.command == "schedule":
         schedule(args.folder, args)
     elif args.command == "unschedule":

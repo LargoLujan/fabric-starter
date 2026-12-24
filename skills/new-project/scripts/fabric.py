@@ -203,9 +203,15 @@ def lasted(seconds):
     return f"{int(seconds) // 60} min {int(seconds) % 60} s" if seconds >= 60 else f"{int(seconds)} s"
 
 
+def moment(seconds):
+    """When something was, as a person says it: the hour and, if it was not today, the day."""
+    then = datetime.datetime.fromtimestamp(seconds)
+    return f"{then:%H:%M}" if then.date() == datetime.date.today() else f"{then:%H:%M} on {then:%Y-%m-%d}"
+
+
 def goes_on(what, started, active):
     """What a command says when it waits for the run that an earlier one started, instead of starting another."""
-    print(f"{what} {datetime.datetime.fromtimestamp(started):%H:%M} " + ("goes on in Fabric. This command waits for it, without starting another one, and then shows its numbers." if active
+    print(f"{what} {moment(started)} " + ("goes on in Fabric. This command waits for it, without starting another one, and then shows its numbers." if active
           else "ended in Fabric when no command was waiting for it. These are its numbers."), flush=True)
 
 
@@ -329,7 +335,7 @@ def run_once(workspace, code, old=0):
     OPEN.mkdir(exist_ok=True)
     if left := left_running(workspace, asked, old):
         note, target, facts, ended = left
-        print(f"The temporary notebook that asked the same at {datetime.datetime.fromtimestamp(facts['started']):%H:%M} "
+        print(f"The temporary notebook that asked the same at {moment(facts['started'])} "
               + ("ended in Fabric when no command was waiting for it. This is its answer." if ended else "goes on in Fabric. This command waits for it, without starting another one."), flush=True)
     else:
         name, facts = f"fabric_starter_look_{uuid.uuid4().hex[:8]}", {"asked": asked, "command": os.getpid(), "started": time.time()}

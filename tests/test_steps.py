@@ -102,7 +102,7 @@ class Cutter:
                 self.there.run_now(*words)
             if self.how == "halfway" and words[0] == "cp" and "/Files/" in words[2]:
                 self.there.put(words[2].partition("/Files/")[2], b"")
-            if self.how == "late" and words[0] in ("mkdir", "import", "job"):
+            if self.how == "late" and words[0] in ("mkdir", "import", "job", "mv"):
                 kept = shutil.copytree(words[words.index("-i") + 1], self.folder.parent / "on its way", dirs_exist_ok=True) if "-i" in words else None
                 self.late = [str(kept) if kept and word == words[words.index("-i") + 1] else word for word in words] if kept else list(words)
             with contextlib.suppress(shutil.Error):  # what is on the disk when it is cut: nothing of what comes after is written. A file that is being written in this moment can be missing

@@ -1,8 +1,10 @@
 """Loading only what is new, without Fabric: the choices, the code of the notebooks and what the totals must be."""
 import ast
+import datetime
 import json
 import pathlib
 import os
+import re
 import subprocess
 import sys
 import types
@@ -15,6 +17,7 @@ import changes
 import definitions
 import incremental
 import sources
+from fake_fabric import FakeFabric
 
 DAY_2 = {"es": "ventas_dia_2.csv", "en": "sales_day_2.csv"}
 DESTINATIONS = {
@@ -401,16 +404,19 @@ def test_the_dates_of_a_history_with_a_watermark(capsys, lang, said):
     assert said in out and "UTC" not in out and 'moment="modified_at"' in changes.silver_notebook(plan)
 
 
+def waiting(tmp_path, monkeypatch, plan, delimiter):
+    """The example, after apply, where files can arrive, and its Fabric."""
+    there, folder = FakeFabric(monkeypatch), tmp_path / "cafe"
+    definitions.write(folder / "plan.json", plan)
+    definitions.write(folder / "state.json", {"done": ["bronze", "silver", "gold"], "items": {"lakehouse": there.make("cafe_data.Lakehouse")}, "workspace": "w", "workspace_id": "W", "names": plan["names"], "layers": plan["layers"],
+                                              "goes_to": plan["destination"], "tables": [], "incremental": plan["incremental"], "sources": {name: {"delimiter": delimiter} for name in plan["tables"]}})
+    return folder, there
+
+
 def test_a_file_with_one_row(tmp_path, monkeypatch, capsys):
-    plan = example(tmp_path, monkeypatch, "en")
-    definitions.write(tmp_path / "cafe" / "plan.json", plan)
-    project = build.Project(tmp_path / "cafe")
-    project.state |= {"done": ["bronze", "silver", "gold"], "incremental": plan["incremental"], "names": plan["names"], "sources": {"sales": {"delimiter": ","}}}
-    monkeypatch.setattr(incremental, "project_of", lambda *args, **more: project)
-    monkeypatch.setattr(incremental, "waiting_folder", lambda project: "x")
-    monkeypatch.setattr(incremental, "fab", lambda *args: "")
+    folder, there = waiting(tmp_path, monkeypatch, example(tmp_path, monkeypatch, "en"), ",")
     (tmp_path / "one.csv").write_text("SaleId,Date,ProductId,Units,Price\n372,2026-12-02,1,3,1.5\n", encoding="utf-8")
-    incremental.arrive(tmp_path / "cafe", "sales", str(tmp_path / "one.csv"), False)
+    incremental.arrive(folder, "sales", str(tmp_path / "one.csv"), False)
     assert ".csv, with 1 row, to Files/landing/new of" in capsys.readouterr().out
 
 
@@ -420,29 +426,25 @@ def test_a_folder_that_is_not_a_project(tmp_path):
 
 
 def test_a_file_that_arrives(tmp_path, monkeypatch, capsys):
-    plan = example(tmp_path, monkeypatch)
-    state = {"sources": {"ventas": {"delimiter": ";"}}, "batches": {}, "names": {"lakehouse": "cafe_data"}}
-    project = types.SimpleNamespace(plan=plan, state=state, folder=tmp_path / "cafe", save=lambda: None, path=lambda kind: "w.Workspace/cafe_data.Lakehouse")
-    monkeypatch.setattr(incremental, "project_of", lambda folder, applied=False: project)
-    sent = []
-    monkeypatch.setattr(incremental, "fab", lambda *args: sent.append(args) or "true")
+    folder, there = waiting(tmp_path, monkeypatch, example(tmp_path, monkeypatch), ";")
     lines = (build.EXAMPLE / "es" / DAY_2["es"]).read_text(encoding="utf-8").splitlines()
     moved = tmp_path / "otro orden.csv"  # the same columns in another order: they are put back in the order of the first file
     moved.write_text("".join(";".join(line.split(";")[number] for number in (1, 0, 4, 3, 2)) + "\n" for line in lines), encoding="utf-8")
-    incremental.arrive("cafe", "ventas", str(moved), False)
-    copy = pathlib.Path(state["batches"]["ventas"][0]["local"]).read_text(encoding="utf-8").splitlines()
-    assert copy[0] == lines[0] and copy[1] == lines[1] and [args[0] for args in sent].count("cp") == 1
-    incremental.arrive("cafe", "ventas", str(build.EXAMPLE / "es" / DAY_2["es"]), False)  # the same rows as the last one, with another name: not uploaded
-    assert "It was not uploaded again" in capsys.readouterr().out and [args[0] for args in sent].count("cp") == 1
+    incremental.arrive(folder, "ventas", str(moved), False)
+    (name, content), = there.files.items()  # with its name, and nothing else
+    assert re.fullmatch(r"landing/new/ventas__\d{8}T\d{6}_[0-9a-f]{12}\.csv", name) and content.decode("utf-8").splitlines() == lines
+    incremental.arrive(folder, "ventas", str(build.EXAMPLE / "es" / DAY_2["es"]), False)  # the same rows as the last one, with another name: not uploaded
+    assert "It was not uploaded again" in capsys.readouterr().out and len(there.files) == 1
     other = tmp_path / "otro.csv"
     other.write_text(lines[0] + "\n" + "372;02/12/2026;1;10;1,5\n", encoding="utf-8")
-    incremental.arrive("cafe", "ventas", str(other), False)
-    incremental.arrive("cafe", "ventas", str(moved), False)  # A, B and A again: it can be right, so it goes, and the person is asked
-    assert "NOTE: it is the same as" in capsys.readouterr().out and [args[0] for args in sent].count("cp") == 3
+    incremental.arrive(folder, "ventas", str(other), False)
+    monkeypatch.setattr(incremental, "datetime", types.SimpleNamespace(datetime=types.SimpleNamespace(now=lambda zone: datetime.datetime(2026, 12, 3)), timezone=datetime.timezone))
+    incremental.arrive(folder, "ventas", str(moved), False)  # A, B and A again: it can be right, so it goes, and the person is asked
+    assert "NOTE: it is the same as" in capsys.readouterr().out and len(there.files) == 3
     short = tmp_path / "corto.csv"
     short.write_text("".join(line.rsplit(";", 1)[0] + "\n" for line in lines), encoding="utf-8")
     with pytest.raises(SystemExit, match="Missing: Precio. ventas has: Id venta, Fecha, Id producto, Unidades, Precio. Nothing was uploaded"):
-        incremental.arrive("cafe", "ventas", str(short), False)
+        incremental.arrive(folder, "ventas", str(short), False)
 
 
 def test_a_row_without_its_key_is_left_out(tmp_path):

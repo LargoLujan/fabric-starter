@@ -10,6 +10,7 @@ import pytest
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "skills/new-project/scripts"))
 import build
 import definitions
+import fabric
 import live
 import streams
 
@@ -41,7 +42,7 @@ def without_fabric(monkeypatch):
             return clock if tz else clock.replace(tzinfo=None)
 
     monkeypatch.setattr(live.datetime, "datetime", Clock)
-    monkeypatch.setattr(live, "fab", lambda *args: "true")
+    monkeypatch.setattr(fabric, "run_now", lambda *args: (0, "true"))
 
 
 def sent(project, *numbers):
@@ -171,7 +172,6 @@ def test_delete_turns_it_off_first(tmp_path, monkeypatch):
 
 
 def test_a_reading_without_an_answer_is_asked_again(monkeypatch):
-    import fabric
     answers = [(1, ""), (0, "true")]
     monkeypatch.setattr(fabric, "run_now", lambda *args: answers.pop(0))
     monkeypatch.setattr(fabric.time, "sleep", lambda seconds: None)
