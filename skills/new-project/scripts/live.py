@@ -375,7 +375,8 @@ def first_file(project):
     if half := unsent(project):
         deliver(project, half)
     elif not project.state.get("live_files") and not live["from"].startswith("http"):
-        upload(project, build.still_there(live["from"], live["columns"], project.plan["language"]))
+        file = build.still_there(live["from"], live["columns"], project.plan["language"])
+        upload(project, file, events_of(project, file))
 
 
 def apply_house(project):
@@ -448,23 +449,21 @@ def open_door(project):
         reopen(project)
 
 
-def file_name(live, content):
-    """Each file has its own: Spark never reads again a name that it has seen."""
-    return f"{live['table']}__{datetime.datetime.now(datetime.timezone.utc):%Y%m%dT%H%M%S%f}_{hashlib.sha256(content).hexdigest()[:8]}.json"
-
-
-def upload(project, file, later=None):
-    """A file of events, as what sends them would write it: JSON, one event in each line. later: what goes after it, when everything has been sent. It
-    answers True if they wait at the way in, because it is closed."""
-    live = project.state["live"]
-    found = sources.read(file)
+def events_of(project, file):
+    """A file of events, as what sends them would write it: JSON, one event in each line."""
+    live, found = project.state["live"], sources.read(file)
     expected = [column["original"] for column in live["columns"].values()]
     if missing := [name for name in expected if name not in found["header"]]:
         stop(f"{file} does not have the columns of what arrives. Missing: {', '.join(missing)}. It has: {', '.join(found['header'])}. Nothing was uploaded.")
     events = [{name: value for name, value in zip(found["header"], row) if name in expected and value.strip()} for row in found["rows"]]
-    content = ("\n".join(json.dumps(event, ensure_ascii=False) for event in events) + "\n").encode("utf-8")
-    name = file_name(live, content)
-    return deliver(project, {"file": name, "local": incremental.keep_copy(project, name, content), "from": str(file), "sent": datetime.datetime.now(datetime.timezone.utc).isoformat(), "left": True}, later)
+    return ("\n".join(json.dumps(event, ensure_ascii=False) for event in events) + "\n").encode("utf-8")
+
+
+def upload(project, file, content, later=None):
+    """Send the events of a file. later: what goes after it, when everything has been sent. It answers True if they wait at the way in, because it is closed."""
+    now = datetime.datetime.now(datetime.timezone.utc)
+    name = f"{project.state['live']['table']}__{now:%Y%m%dT%H%M%S%f}_{hashlib.sha256(content).hexdigest()[:8]}.json"  # each one has its own
+    return deliver(project, {"file": name, "local": incremental.keep_copy(project, name, content), "from": str(file), "sent": now.isoformat(), "left": True}, later)
 
 
 def unsent(project):
@@ -487,23 +486,11 @@ def deliver(project, record, later=None):
     if door.used(live):
         return through_door(project, record, lines, later)
     landing = f"{project.path('lakehouse')}/Files/landing"
-    if record in project.state.get("live_files", []):
-        with tempfile.TemporaryDirectory() as temporary:
-            code, _ = run("cp", f"{landing}/live/{record['file']}", temporary, "-f")
-            there = None if code else pathlib.Path(temporary, record["file"]).read_bytes()
-    else:
-        there = None
-        for place in (landing, f"{landing}/live"):
-            if not fab("exists", place).lower().startswith("true"):
-                fab("mkdir", place)
-    content = pathlib.Path(record["local"]).read_bytes()
-    if there != content:
-        if there is not None:  # only a part of it arrived, and it could be read already
-            record["file"] = file_name(live, content)
-        note(project, record)
-        fab("cp", record["local"], f"{landing}/live/{record['file']}", "-f")
-    record.pop("left")
+    for place in (landing, f"{landing}/live"):
+        if not fab("exists", place).lower().startswith("true"):
+            fab("mkdir", place)
     note(project, record)
+    incremental.put_whole(project, record, "landing/live")
     show(uploaded=f"{record['file']}, with {len(lines)} events, to Files/landing/live of {project.plan['names']['lakehouse']}")
     return False
 
@@ -564,19 +551,18 @@ def send(folder, file, example):
     project = project_of(folder)
     with incremental.one_at_a_time(project, "send"):
         half, later, waiting = unsent(project), "What was sent is not sent again. NEXT: run.", False
-        examples = [one for number in range(1, 10) if (one := example_of(project, number))] if example else []
+        if example:
+            sent = {pathlib.Path(one["from"]).name for one in project.state.get("live_files", []) if one is not half}
+            file = next((one for number in range(1, 10) if (one := example_of(project, number)) and pathlib.Path(one).name not in sent), None) or stop("the example has no more files: all of them were sent.")
+        if not file:
+            stop("say the file that arrives, with --file, or --example.")
+        content = events_of(project, file)
         if half:
-            print(f"The last time, {half['from']} was not sent whole. This finishes it.", flush=True)
-            waiting = deliver(project, half, later)
-        if not half or (half["from"] != str(file) if not example else pathlib.Path(half["from"]).name not in [pathlib.Path(one).name for one in examples]):  # if not, it is the same command again
-            if example:
-                sent = {pathlib.Path(one["from"]).name for one in project.state.get("live_files", [])}
-                file = next((one for one in examples if pathlib.Path(one).name not in sent), None)
-                if not file:
-                    stop("the example has no more files: all of them were sent.")
-            if not file:
-                stop("say the file that arrives, with --file, or --example.")
-            waiting = upload(project, file, later)
+            more = content != pathlib.Path(half["local"]).read_bytes()  # if not, it is the same command again. A file with the same name can have other events now
+            print(f"The last time, {half['from']} was not sent whole. This finishes it{f', and then sends {file}, as it is now' if more else ''}.", flush=True)
+            waiting = deliver(project, half, AGAIN if more else later)
+        if not half or more:
+            waiting = upload(project, file, content, later)
         print("next step: " + ("resume, to let them in. After it, run shows the numbers" if waiting else "run, which shows the numbers. The events enter by themselves, in some seconds"
               if house.used(project.state["live"]) else "it is on: it takes it by itself in some seconds" if running(project) else "nothing is loaded yet: run, or on"))
 
@@ -726,7 +712,7 @@ def status(folder):
     elif "live_remake" in state:
         print("\nWARNING: silver was being made again, and that did not finish. Nothing is lost: bronze has everything. Do run: it finishes it, and shows the numbers.")
     if half := unsent(project):
-        print(f"\nWARNING: {half['from']} was not sent whole. Do that send again: it finishes it.")
+        print(f"\nWARNING: {half['from']} was not sent whole. Send something again, that file or another one: it finishes it first.")
     print(f"\n{incremental.LOOKING}", flush=True)
     way_in, on, now, last = together(lambda: door_state(project) if door.used(live) else "", *([lambda: running(project), lambda: fetch(project, "live_now.json"), lambda: fetch(project, "live.json")] if not house.used(live) else [lambda: None] * 3))
     if door.used(live):
@@ -975,7 +961,7 @@ def main():
             project.begin()
             (count_house if house.used(project.state["live"]) else catch_up)(project, args.full)
             if half := unsent(project):
-                print(f"\nNOTE: {half['from']} was not sent whole, because that send was cut. Do it again: it finishes it.")
+                print(f"\nNOTE: {half['from']} was not sent whole, because that send was cut. Send something again, that file or another one: it finishes it first.")
     except SourceError as error:
         stop(str(error))
 

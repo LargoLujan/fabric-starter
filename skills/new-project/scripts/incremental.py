@@ -32,6 +32,7 @@ import re
 import sys
 import tempfile
 import time
+import uuid
 
 import build
 import changes
@@ -389,7 +390,27 @@ def keep_copy(project, name, content):
     target = project.folder / "batches" / name
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_bytes(content)
-    return str(target)
+    return str(target.resolve())
+
+
+def put_whole(project, record, folder):
+    """Put a file in a folder of the lakehouse that a load can be reading at this moment, whole or not at all. fab makes the file empty and then fills it, and
+    Spark never looks again at a name that it has seen, also if it was empty. So it goes up with a name that nobody looks at, and then it gets its own, which
+    only changes its name. record: what state.json says of the file. If this is cut in the middle, the next time goes on from there."""
+    place, old = f"{project.path('lakehouse')}/Files/{folder}", record.get("hidden")
+    there = lambda: fab("exists", f"{place}/{record['file']}").lower().startswith("true")
+    if old:
+        run("rm", f"{place}/{old}", "-f")  # first of all: a fab that goes on without its command cannot give it its name after this
+    if not old or not there():
+        record["hidden"] = f"_{uuid.uuid4().hex[:8]}_{record['file']}"
+        project.save()
+        fab("cp", record["local"], f"{place}/{record['hidden']}", "-f")
+        code, text = run("mv", f"{place}/{record['hidden']}", f"{place}/{record['file']}", "-f")
+        if code and not there():
+            stop(f"{record['file']} is in Fabric, and it could not get its name there, so nothing reads it yet. Do this again: it finishes it.\n{text[-600:]}")
+    record.pop("hidden", None)
+    record.pop("left", None)
+    project.save()
 
 
 def is_example(plan):

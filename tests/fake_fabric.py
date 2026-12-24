@@ -13,11 +13,12 @@ class FakeFabric:
     """items: {"cafe_2_silver.Notebook": {"id", "text"}}. story: what each question about a run answers, one after another; the last one stays.
     rows: the ones of each table, {"bronze/ventas": 371}. files: what was uploaded. leaves: what a notebook counts when it ends.
     Of the live data. way_in: how the Eventstream answers that it is, one after another too. events: the ones that it was sent. asked: the code of
-    the notebooks that ask the KQL database, and answer: what it says to them."""
+    the notebooks that ask the KQL database, and answer: what it says to them. read: what a notebook that never stops looking at the folder has read of
+    each file, which is what it had the first time that its name was there: Spark does not look at the same name twice."""
 
     def __init__(self, monkeypatch, workspace="w"):
         self.workspace, self.items, self.runs, self.orders, self.story, self.checks, self.there, self.failing, self.clock = workspace, {}, {}, [], ["Completed"], {}, {}, {}, 0.0
-        self.rows, self.files, self.leaves = {}, {}, {}
+        self.rows, self.files, self.read, self.leaves = {}, {}, {}, {}
         self.way_in, self.events, self.sendings, self.asked, self.answer = ["Running"], [], 0, [], lambda code: {}
         monkeypatch.setattr(fabric, "run_now", self.run_now)
         self.wait = fabric.time.sleep
@@ -33,6 +34,12 @@ class FakeFabric:
         self.items[name] = {"id": str(uuid.uuid4()), "text": text or ("{}" if name.endswith(".DataPipeline") else "")}
         return self.items[name]["id"]
 
+    def put(self, path, content):
+        """A file of the lakehouse, by what goes after /Files/. A notebook sees it at once, unless its name is one of those that nobody looks at."""
+        self.files[path] = content
+        if path.startswith("landing/live/") and not path.rpartition("/")[2].startswith(("_", ".")):
+            self.read.setdefault(path, content)
+
     def running(self, name, status="InProgress"):
         """A run that nobody of this computer started, such as the one of a schedule."""
         number = str(uuid.uuid4())
@@ -42,11 +49,11 @@ class FakeFabric:
     def run_now(self, *words):
         order, target = words[0], words[1] if len(words) > 1 else ""
         name = target.split("/", 1)[1] if "/" in target else ""
-        item = self.items.get(name)
+        item, file = self.items.get(name), target.partition("/Files/")[2]
         if order == "auth":
             return 0, "Logged In: True"
         if order == "exists":
-            return 0, "true" if item or target in self.there else "false"
+            return 0, "true" if item or target in self.there or file in self.files else "false"
         if order == "ls":
             return 0, "\n".join(f"{number:020}.json" for number in range(1 + self.sendings)) if name.endswith("/_delta_log") else "\n".join(self.items)
         if order == "config":
@@ -94,12 +101,17 @@ class FakeFabric:
             pathlib.Path(words[2], target.rpartition("/")[2]).write_text(json.dumps({"add": {"path": "a", "stats": json.dumps({"numRecords": rows})}}), encoding="utf-8")
             return 0, "copied"
         if order == "cp" and ".Workspace/" in target:
-            if target.partition("/Files/")[2] not in self.files:
+            if not self.files.get(file):  # an empty one cannot be copied either
                 return 1, "[NotFound] it is not there"
-            pathlib.Path(words[2], target.rpartition("/")[2]).write_bytes(self.files[target.partition("/Files/")[2]])
+            pathlib.Path(words[2], target.rpartition("/")[2]).write_bytes(self.files[file])
             return 0, "copied"
-        if order == "cp":
-            self.files[words[2].partition("/Files/")[2]] = pathlib.Path(target).read_bytes()
+        if order == "cp":  # first it makes it, empty, and then it fills it
+            for content in (b"", pathlib.Path(target).read_bytes()):
+                self.put(words[2].partition("/Files/")[2], content)
+        if order == "mv":
+            if file not in self.files:
+                return 1, "[NotFound] it is not there"
+            self.put(words[2].partition("/Files/")[2], self.files.pop(file))
         if order == "mkdir" and "/" not in name:
             if item:
                 return 1, "[AlreadyExists] An item with the same name exists"
@@ -112,6 +124,7 @@ class FakeFabric:
             return 1, "[NotFound] The requested item could not be found"
         if order == "rm":
             self.checks.pop(target.rpartition("/")[2], None)
+            self.files.pop(file, None)
             self.runs.pop((self.items.pop(name, None) or {}).get("id"), None)
         if order == "api":
             try:

@@ -1,6 +1,8 @@
 """The commands of the live data, with a Fabric that lives in memory: the three ways in, and what the same command does if the one before was cut."""
 import contextlib
 import json
+import pathlib
+import shutil
 import sys
 
 import pytest
@@ -11,7 +13,7 @@ import door
 import fabric
 import live
 from conftest import begin
-from test_steps import built, every_cut, state_of
+from test_steps import Cut, built, every_cut, state_of
 
 LEFT_OVER = {"live_applying", "live_running", "live_full", "live_off", "live_shut", "live_before", "live_remake", "running", "creating", "creating_since"}
 
@@ -36,7 +38,7 @@ def with_live(tmp_path, monkeypatch, via, *done):
         """Every event that is there, with the name of its file or of its sending."""
         if via != "files":
             return [(event.pop("_sent"), event) for event in json.loads(json.dumps(there.events))]
-        return [(name, json.loads(line)) for name, text in there.files.items() if name.startswith("landing/live/") for line in text.decode("utf-8").splitlines()]
+        return [(name, json.loads(line)) for name, text in there.read.items() for line in text.decode("utf-8").splitlines()]
 
     def counted():
         now, totals = arrived(), live.expected(build.Project(folder))["totals"]
@@ -70,6 +72,11 @@ def runs_of(there):
     return [one["status"] for one in there.runs.get(there.items.get("cafe_4_directo.Notebook", {}).get("id"), [])]
 
 
+def in_the_folder(there):
+    """The files that arrived, without the ones that nobody looks at."""
+    return {name: text for name, text in there.files.items() if name.startswith("landing/live/") and not name.rpartition("/")[2].startswith("_")}
+
+
 def as_it_should(folder, there, said, where, events, notebooks=()):
     """After any command: the same items here and in Fabric, nothing half done, each event once and every number equal."""
     project = build.Project(folder)
@@ -78,20 +85,20 @@ def as_it_should(folder, there, said, where, events, notebooks=()):
     assert {project.path(kind).split("/")[1]: number for kind, number in project.state["items"].items()} == {name: item["id"] for name, item in there.items.items() if name not in late}, where
     assert not late or " late " in where and late <= {f"{note.stem}.Notebook" for note in fabric.OPEN.glob("*.txt")}, where
     assert "NO, something is wrong" not in said and not any(one.get("left") for one in project.state["live_files"]), where
-    assert there.way_in[-1] == "Running", where
+    assert there.way_in[-1] == "Running" and there.read == in_the_folder(there), where  # each file was whole from the moment that it was there
     if notebooks != ():
         assert runs_of(there) == notebooks, where
     if events:
         assert f"{events} in silver + 0 repeated + 0 set aside. Match: yes" in said, where
 
 
-@pytest.mark.parametrize("via, how", [("files", "after"), ("files", "late"), ("eventstream", "before"), ("eventstream", "after"), ("eventhouse", "after"), ("eventhouse", "late")])
+@pytest.mark.parametrize("via, how", [("files", "after"), ("files", "late"), ("files", "halfway"), ("eventstream", "before"), ("eventstream", "after"), ("eventhouse", "after"), ("eventhouse", "late")])
 def test_an_apply_that_was_cut(tmp_path, monkeypatch, capsys, via, how):
     folder, there = with_live(tmp_path, monkeypatch, via)
     for said, where in every_cut(folder, there, how, lambda: do(folder, "apply", monkeypatch=monkeypatch), monkeypatch, capsys):
         sent_twice = via != "files" and len(there.events) == 16  # its answer was lost, so it was sent again: silver has it once
         as_it_should(folder, there, said, where, 0 if sent_twice else 8, ["Completed"] if via != "eventhouse" else [])
-        assert len(state_of(folder)["live_files"]) == 1 and (via != "files" or sum(name.startswith("landing/live/") for name in there.files) == 1), where
+        assert len(state_of(folder)["live_files"]) == 1 and (via != "files" or len(in_the_folder(there)) == 1), where
 
 
 @pytest.mark.parametrize("via", ["files", "eventstream", "eventhouse"])
@@ -156,8 +163,7 @@ def test_off_that_was_cut(tmp_path, monkeypatch, capsys, how="after"):
         assert "8 in silver" in said and "Match: yes" in said, where
 
 
-@pytest.mark.parametrize("how", ["before", "after"])
-@pytest.mark.parametrize("via", ["files", "eventstream"])
+@pytest.mark.parametrize("via, how", [("files", "before"), ("files", "after"), ("files", "halfway"), ("eventstream", "before"), ("eventstream", "after")])
 def test_a_send_that_was_cut(tmp_path, monkeypatch, capsys, via, how):
     """The same command again finishes the same file, and does not go on with the next one of the example."""
     folder, there = with_live(tmp_path, monkeypatch, via, "apply")
@@ -170,9 +176,62 @@ def test_a_send_that_was_cut(tmp_path, monkeypatch, capsys, via, how):
         elif "was not sent whole" in said:
             pytest.fail(where)
         if via == "files":
-            assert sum(name.startswith("landing/live/") for name in there.files) == len(files), where
+            assert there.read == in_the_folder(there) and len(there.read) == len(files), where
         else:
             assert files[1]["events"] == second and {event["_sent"] for event in there.events} == {one["file"] for one in files}, where
+
+
+def ids(there, via):
+    return [event["Id venta"] for event in (there.events if via != "files" else [json.loads(line) for text in there.read.values() for line in text.decode("utf-8").splitlines()])]
+
+
+@pytest.mark.parametrize("via", ["files", "eventstream", "eventhouse"])
+def test_a_file_that_changed_after_its_send_was_cut(tmp_path, monkeypatch, capsys, via):
+    """An export that always has the same name: what was left in the middle is finished, and what the file has now goes too."""
+    folder, there = with_live(tmp_path, monkeypatch, via, "apply")
+    second, third = (pathlib.Path(live.example_of(build.Project(folder), number)) for number in (2, 3))
+    export = tmp_path / "export.csv"
+    shutil.copy(second, export)
+
+    def cut(*words):
+        if words[0] == ("cp" if via == "files" else "post"):
+            raise Cut
+        return there.run_now(*words)
+    monkeypatch.setattr(fabric, "run_now", cut)
+    with pytest.raises(Cut):
+        do(folder, "send", "--file", str(export), monkeypatch=monkeypatch)
+    monkeypatch.setattr(fabric, "run_now", there.run_now)
+    do(folder, "status", monkeypatch=monkeypatch)
+    assert f"{export} was not sent whole. Send something again, that file or another one: it finishes it first" in capsys.readouterr().out
+    shutil.copy(third, export)
+    if via == "eventstream":  # and there is no time for both: the first one is waited for, and then it is the same command again, and not run
+        arrived = door.arrived
+        monkeypatch.setattr(door, "arrived", lambda project, before: fabric.leave("what is done is kept"))
+        with pytest.raises(SystemExit) as ending:
+            do(folder, "send", "--file", str(export), monkeypatch=monkeypatch)
+        assert ending.value.code == 0 and fabric.AGAIN in (said := capsys.readouterr().out) and "NEXT: run" not in said and ids(there, via)[8:] == ["1009", "1008", "1010", "1011"]
+        monkeypatch.setattr(door, "arrived", arrived)
+    do(folder, "send", "--file", str(export), monkeypatch=monkeypatch)
+    said = capsys.readouterr().out
+    assert ids(there, via)[8:] == ["1009", "1008", "1010", "1011", "1012", "1013", "1014", "1015"] and (via == "eventstream" or f"This finishes it, and then sends {export}, as it is now." in said), said
+    do(folder, "run", monkeypatch=monkeypatch)
+    said = capsys.readouterr().out
+    assert "was not sent whole" not in said and "16 arrived = 14 in silver + 1 repeated + 1 set aside. Match: yes" in said, said
+
+
+def test_an_example_that_was_cut_goes_before_the_next_one(tmp_path, monkeypatch, capsys):
+    folder, there = with_live(tmp_path, monkeypatch, "files", "apply")
+    for wanted in (["1009", "1008", "1010", "1011"], ["1012", "1013", "1014", "1015"]):
+        monkeypatch.setattr(fabric, "run_now", lambda *words: there.run_now(*words) if words[0] != "mv" else (1, "[UnexpectedError] it could not"))
+        with pytest.raises(SystemExit, match="could not get its name there, so nothing reads it yet. Do this again: it finishes it"):
+            do(folder, "send", "--example", monkeypatch=monkeypatch)
+        assert not set(wanted[2:]) & set(ids(there, "files"))
+        monkeypatch.setattr(fabric, "run_now", there.run_now)
+        do(folder, "send", "--example", monkeypatch=monkeypatch)
+        assert ids(there, "files")[-4:] == wanted and "and then sends" not in capsys.readouterr().out
+    assert not [name for name in there.files if name.rpartition("/")[2].startswith("_")]  # what was left with the other name is not there any more
+    with pytest.raises(SystemExit, match="the example has no more files"):
+        do(folder, "send", "--example", monkeypatch=monkeypatch)
 
 
 def with_time_until(monkeypatch, order):

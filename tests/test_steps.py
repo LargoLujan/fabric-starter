@@ -84,7 +84,8 @@ class Cut(BaseException):
 
 class Cutter:
     """It cuts a command in one of the times that it asks Fabric something: before the question arrives, after its answer was lost, or before, with an
-    order that arrives late, because the fab that carries it goes on without its command. From then on, nothing of that command arrives anywhere."""
+    order that arrives late, because the fab that carries it goes on without its command. Or halfway: a file is there, and it is still empty.
+    From then on, nothing of that command arrives anywhere."""
 
     def __init__(self, there, folder, when, how):
         self.there, self.folder, self.when, self.how, self.asked, self.cut, self.late, self.lock = there, folder, when, how, 0, False, None, threading.Lock()
@@ -99,6 +100,8 @@ class Cutter:
             self.cut = True
             if self.how == "after":
                 self.there.run_now(*words)
+            if self.how == "halfway" and words[0] == "cp" and "/Files/" in words[2]:
+                self.there.put(words[2].partition("/Files/")[2], b"")
             if self.how == "late" and words[0] in ("mkdir", "import", "job"):
                 kept = shutil.copytree(words[words.index("-i") + 1], self.folder.parent / "on its way", dirs_exist_ok=True) if "-i" in words else None
                 self.late = [str(kept) if kept and word == words[words.index("-i") + 1] else word for word in words] if kept else list(words)
@@ -122,7 +125,7 @@ def as_it_is_now(folder, there, monkeypatch, story):
     """What puts Fabric and the disk back as they were at the beginning, to try the same thing again. The earlier commands are not running any more."""
     monkeypatch.setattr(incremental, "alive", lambda process: False)
     monkeypatch.setattr(fabric, "alive", lambda process: False)
-    fields = ("items", "runs", "checks", "there", "files", "way_in", "events", "sendings", "asked")
+    fields = ("items", "runs", "checks", "there", "files", "read", "way_in", "events", "sendings", "asked")
     before, on_disk = {field: copy.deepcopy(getattr(there, field)) for field in fields}, folder.parent / "at the start"
     shutil.copytree(folder, on_disk)
 
