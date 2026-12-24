@@ -101,8 +101,8 @@ def test_the_live_data_from_the_beginning_to_the_end(tmp_path, monkeypatch, caps
     do(folder, "apply", monkeypatch=monkeypatch)
     said = capsys.readouterr().out
     assert said.startswith(build.LOOKING) and "8 in silver + 0 repeated" in said and "open it: https://" in said, said
-    do(folder, "send", "--example", monkeypatch=monkeypatch)
-    assert "nothing is loaded yet: run" in capsys.readouterr().out
+    do(folder, "send", "--example", monkeypatch=monkeypatch)  # an Eventhouse works by itself: there is nothing to load, or to turn on
+    assert ("next step: run, which shows the numbers. The events enter by themselves" if via == "eventhouse" else "nothing is loaded yet: run, or on") in capsys.readouterr().out
     do(folder, "run", monkeypatch=monkeypatch)
     said = capsys.readouterr().out
     as_it_should(folder, there, said, said, 0)
@@ -123,6 +123,8 @@ def test_the_live_data_from_the_beginning_to_the_end(tmp_path, monkeypatch, caps
         assert "It is off." in capsys.readouterr().out
     if via != "files":
         do(folder, "pause", monkeypatch=monkeypatch)
+        do(folder, "send", "--example", monkeypatch=monkeypatch)
+        assert "It is paused: they wait there" in (said := capsys.readouterr().out) and "next step: resume, to let them in" in said and "nothing is loaded yet" not in said
         do(folder, "resume", monkeypatch=monkeypatch)
         assert "open again" in capsys.readouterr().out
     as_it_should(folder, there, "", "", 0, ["Completed"] * 3 if via != "eventhouse" else [])

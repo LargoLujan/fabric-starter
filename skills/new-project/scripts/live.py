@@ -454,7 +454,8 @@ def file_name(live, content):
 
 
 def upload(project, file, later=None):
-    """A file of events, as what sends them would write it: JSON, one event in each line. later: what goes after it, when everything has been sent."""
+    """A file of events, as what sends them would write it: JSON, one event in each line. later: what goes after it, when everything has been sent. It
+    answers True if they wait at the way in, because it is closed."""
     live = project.state["live"]
     found = sources.read(file)
     expected = [column["original"] for column in live["columns"].values()]
@@ -463,7 +464,7 @@ def upload(project, file, later=None):
     events = [{name: value for name, value in zip(found["header"], row) if name in expected and value.strip()} for row in found["rows"]]
     content = ("\n".join(json.dumps(event, ensure_ascii=False) for event in events) + "\n").encode("utf-8")
     name = file_name(live, content)
-    deliver(project, {"file": name, "local": incremental.keep_copy(project, name, content), "from": str(file), "sent": datetime.datetime.now(datetime.timezone.utc).isoformat(), "left": True}, later)
+    return deliver(project, {"file": name, "local": incremental.keep_copy(project, name, content), "from": str(file), "sent": datetime.datetime.now(datetime.timezone.utc).isoformat(), "left": True}, later)
 
 
 def unsent(project):
@@ -480,7 +481,7 @@ def note(project, record):
 
 
 def deliver(project, record, later=None):
-    """Send a file of events, or what is left of it."""
+    """Send a file of events, or what is left of it. It answers True if they wait at the way in, because it is closed."""
     live = project.state["live"]
     lines = [line for line in pathlib.Path(record["local"]).read_text(encoding="utf-8").splitlines() if line]
     if door.used(live):
@@ -504,6 +505,7 @@ def deliver(project, record, later=None):
     record.pop("left")
     note(project, record)
     show(uploaded=f"{record['file']}, with {len(lines)} events, to Files/landing/live of {project.plan['names']['lakehouse']}")
+    return False
 
 
 def through_door(project, record, lines, later):
@@ -523,16 +525,19 @@ def through_door(project, record, lines, later):
         if_it_ends(later=later)
     show(sent=f"{len(lines)} events to the Eventstream {live['stream']}")
     if closed:
-        return print("It is paused: they wait there, one day at most, until resume.")
+        print("It is paused: they wait there, one day at most, until resume.")
+        return True
     if house.used(live):
         project.state["live_sent"] = time.time()  # run gives them some seconds to enter
-        return project.save()
+        project.save()
+        return False
     print("Waiting to see them enter in bronze...", flush=True)
     took = door.arrived(project, before)
     if took is None:
         print(f"WARNING: nothing new has entered in bronze in two minutes. Look at the Eventstream: {project.link('live_stream')}")
     else:
         show(in_bronze=f"yes, seen {took} seconds after they were sent. run counts them one by one")
+    return False
 
 
 def switch_door(folder, wanted):
@@ -558,11 +563,11 @@ def door_state(project):
 def send(folder, file, example):
     project = project_of(folder)
     with incremental.one_at_a_time(project, "send"):
-        half, later = unsent(project), "What was sent is not sent again. NEXT: run."
+        half, later, waiting = unsent(project), "What was sent is not sent again. NEXT: run.", False
         examples = [one for number in range(1, 10) if (one := example_of(project, number))] if example else []
         if half:
             print(f"The last time, {half['from']} was not sent whole. This finishes it.", flush=True)
-            deliver(project, half, later)
+            waiting = deliver(project, half, later)
         if not half or (half["from"] != str(file) if not example else pathlib.Path(half["from"]).name not in [pathlib.Path(one).name for one in examples]):  # if not, it is the same command again
             if example:
                 sent = {pathlib.Path(one["from"]).name for one in project.state.get("live_files", [])}
@@ -571,8 +576,9 @@ def send(folder, file, example):
                     stop("the example has no more files: all of them were sent.")
             if not file:
                 stop("say the file that arrives, with --file, or --example.")
-            upload(project, file, later)
-        print("next step: " + ("it is on: it takes it by itself in some seconds" if running(project) else "nothing is loaded yet: run, or on"))
+            waiting = upload(project, file, later)
+        print("next step: " + ("resume, to let them in. After it, run shows the numbers" if waiting else "run, which shows the numbers. The events enter by themselves, in some seconds"
+              if house.used(project.state["live"]) else "it is on: it takes it by itself in some seconds" if running(project) else "nothing is loaded yet: run, or on"))
 
 
 def clear_checks(project):
