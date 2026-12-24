@@ -782,14 +782,14 @@ def report_door(project, arrived):
 
 def clean_again(project):
     """Silver, made again from everything that bronze has, with the way in closed. The numbers of the end come with it.
-    live_remake is the name of this time: with it, the next command knows the notebook that an earlier one left doing it."""
+    live_remake is the name of this time: with it, the next command knows the notebook that an earlier one left doing it. live_made: when it was made, until
+    somebody sees its numbers."""
     if project.state.get("live_remake") in (None, True):
         project.state["live_remake"] = uuid.uuid4().hex
         project.save()
     print("Cleaning again everything that bronze has. It takes some minutes...", flush=True)
     found = house.ask(project, house.counts(project.plan), [*house.outside(project), *house.remake(project.plan)])
-    if project.state.get("live_shut"):
-        project.state["live_shut"] = "made"  # nothing has entered since then: what is missing is only to open it
+    project.state["live_made"] = time.time()
     project.state.pop("live_before", None)
     project.forget("live_remake")
     return found
@@ -801,8 +801,8 @@ def count_house(project, full=False, found=None):
     if state.get("live_before"):
         stop("the last change of the plan did not finish. Run apply again: it goes on from there.")
     if not found:
-        if full and state.get("live_shut") == "made":
-            print("Silver was already made again, and nothing has entered since then. This opens the way in, and shows the numbers.", flush=True)
+        if full and time.time() - state.get("live_made", 0) < 3600:
+            print(f"Silver was already made again, and the command that did it had to end before it showed its numbers. This {'opens the way in, and ' if state.get('live_shut') else ''}shows them.", flush=True)
             full = False
         if state.get("live_shut") and not (full or state.get("live_remake")):
             reopen(project)
@@ -849,7 +849,7 @@ def count_house(project, full=False, found=None):
         name = measure["name"]
         build.compare(f"  {name}", {names["silver"]: one("silver_totals")[name], **({"the files, worked out here without Fabric": outside["totals"][name]} if outside else {}), names["gold"]: one("gold_totals")[name]})
     state["live_events"] = now
-    project.save()
+    project.forget("live_made")
 
 
 def report(project, full=False, checks=None):

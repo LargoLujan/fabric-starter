@@ -16,7 +16,7 @@ import live
 from conftest import begin
 from test_steps import Cut, built, every_cut, every_end, state_of
 
-LEFT_OVER = {"live_applying", "live_running", "live_full", "live_off", "live_shut", "live_before", "live_remake", "running", "creating", "creating_since"}
+LEFT_OVER = {"live_applying", "live_running", "live_full", "live_off", "live_shut", "live_before", "live_remake", "live_made", "running", "creating", "creating_since"}
 
 
 def do(folder, command, *more, monkeypatch):
@@ -495,15 +495,27 @@ def test_silver_is_not_made_again_only_because_the_way_in_was_opening(tmp_path, 
     monkeypatch.setattr(door, "in_time", lambda *words, **more: fabric.leave("the Eventstream goes on with it in Fabric") if there.way_in == ["Resuming"] else None)
     with pytest.raises(SystemExit) as ending:
         do(folder, *order.split(), monkeypatch=monkeypatch)
-    assert ending.value.code == 0 and live.WAITS in capsys.readouterr().out and state_of(folder)["live_shut"] == "made" and len([code for code in there.asked if ".set-or-append" in code]) == 1
-    there.way_in = ["Running"]
+    times = lambda: len([code for code in there.asked if ".set-or-append" in code])
+    assert ending.value.code == 0 and live.WAITS in capsys.readouterr().out and state_of(folder)["live_shut"] and times() == 1
+    there.way_in, there.story = ["Running"], ["InProgress"]
     there.flow()
+    monkeypatch.setattr(there, "api", api)
     monkeypatch.setattr(fabric, "PATIENCE", 510)
     monkeypatch.setattr(door, "in_time", fabric.in_time)
+    with_time_until(monkeypatch, "start")  # the second one opens it, and has to end before the numbers come
+    with pytest.raises(SystemExit) as ending:
+        do(folder, *order.split(), monkeypatch=monkeypatch)
+    assert ending.value.code == 0 and live.WAITS not in capsys.readouterr().out and "live_shut" not in state_of(folder)
+    monkeypatch.setattr(fabric, "PATIENCE", 510)
+    monkeypatch.setattr(fabric, "run_now", there.run_now)
+    monkeypatch.setattr(fabric, "alive", lambda process: False)
+    next(runs[0] for number, runs in there.runs.items() if any(item["id"] == number for name, item in there.items.items() if name.startswith("fabric_starter_look_")))["status"], there.story = "Completed", ["Completed"]
     do(folder, *order.split(), monkeypatch=monkeypatch)
     said = capsys.readouterr().out
     as_it_should(folder, there, said, said, 0)
-    assert len([code for code in there.asked if ".set-or-append" in code]) == 1 and ("Silver was already made again" in said) == (order != "apply"), said
+    assert times() == 1 and ("Silver was already made again" in said) == (order != "apply"), said
+    do(folder, "run", "--full", monkeypatch=monkeypatch)  # with its numbers seen, it is another one
+    assert times() == 2 and "made again" not in capsys.readouterr().out
 
 
 @pytest.mark.parametrize("mark", [True, None])
