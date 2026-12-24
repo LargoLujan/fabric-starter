@@ -142,7 +142,7 @@ def test_an_item_of_somebody_else_is_never_touched(tmp_path, monkeypatch):
     monkeypatch.setattr(build, "fab", lambda command, *rest: "true" if command == "exists" else "another")
     monkeypatch.setattr(build, "run", lambda *args: pytest.fail("it tried to change it"))
     with pytest.raises(SystemExit, match="did not create it"):
-        project.create("report", "import")
+        project.ours("report")
 
 
 @pytest.mark.parametrize("answer", ["false", "sign in again", ""])

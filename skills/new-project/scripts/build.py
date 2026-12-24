@@ -684,8 +684,11 @@ class Project:
         if isinstance(number, SystemExit):
             raise number
         if not mine or number != mine:
-            stop(f"{self.path(kind)} already exists and this project did not create it. Nothing was changed. Choose another name in plan.json.")
+            self.of_somebody_else(kind)
         return True
+
+    def of_somebody_else(self, kind):
+        stop(f"{self.path(kind)} already exists and this project did not create it. It was not touched. Choose another name in plan.json.")
 
     def not_renamed(self, kind):
         """An item of this project is not there by its name. If it is there by its number, nobody deleted it: making another one would leave two."""
@@ -722,27 +725,41 @@ class Project:
         self.save()
 
     def begin(self):
-        """The first time, keep the names that were agreed. Later, say it if they have changed."""
+        """The first time, keep the names that were agreed. Later, they can only change for what does not exist yet."""
         agreed = {"workspace": self.plan["workspace"], "names": self.plan["names"], "layers": self.plan["layers"], "goes_to": self.plan["destination"]}
         if "workspace_id" in self.state:
-            if any(self.state[field] != value for field, value in agreed.items()):
-                stop("the names or the destination in plan.json are not the ones of the items that already exist. Put them back, or remove the project and build it again.")
-            return self.recover()
+            self.recover()
+            other, made = [field for field, value in agreed.items() if self.state[field] != value], self.state["items"]
+            if not other:
+                return
+            self.cut = None  # it had another name
+            if made or self.state.get("tables"):
+                if other != ["names"] or any(self.state["names"].get(kind) != self.plan["names"].get(kind) for kind in made):
+                    stop("the names or the destination in plan.json are not the ones of the items that already exist. Put them back, or remove the project and build it again.")
+                self.state["names"] = self.plan["names"]
+                return self.save()
         if not (number := check(self.plan["workspace"])):
             sys.exit(1)
         self.state |= agreed | {"workspace_id": number}
         self.save()
 
-    def create(self, kind, *args, asked=False):
-        """Run the fab command that creates or updates an item, without ever touching one that is not ours. asked: Fabric has just said that it is not there."""
-        target, there = self.path(kind), not asked and self.ours(kind)
-        if not there:
-            self.state |= {"creating": kind, "creating_since": time.time()}
-            self.save()
+    def create(self, kind, *args):
+        """Run the fab command that makes an item that was not there a moment ago. If somebody has made one with its name since then, such as another
+        person who does the same example in the same workspace, that one is not touched."""
+        target = self.path(kind)
+        if args[0] == "import" and kind != self.cut and self.exists(kind):  # it would write over it, without saying it
+            self.of_somebody_else(kind)
+        self.state |= {"creating": kind, "creating_since": time.time()}
+        self.save()
         for attempt in range(20):
             code, text = run(*args)
-            if not code or kind == self.cut and re.search("AlreadyExists|ItemDisplayNameAlreadyInUse", text):  # the order of the command that was cut has arrived in the meantime
+            taken = re.search("AlreadyExists|ItemDisplayNameAlreadyInUse", text)
+            if not code or taken and kind == self.cut:  # the order of the command that was cut has arrived in the meantime
                 break
+            if taken:
+                self.state.pop("creating_since", None)
+                self.forget("creating")
+                self.of_somebody_else(kind)
             if "ItemDisplayNameNotAvailableYet" not in text:
                 self.recover(0)
                 stop(f"could not create {target}.\n{text[-1200:]}")
@@ -753,8 +770,7 @@ class Project:
         else:
             self.recover(0)
             stop(f"Fabric has not freed the name {target} yet. Try again in a few minutes.")
-        if not there:  # writing on an item does not change its id
-            self.state["items"][kind] = fab("get", target, "-q", "id")
+        self.state["items"][kind] = fab("get", target, "-q", "id")
         self.state.pop("creating", None)
         self.state.pop("creating_since", None)
         self.save()
@@ -853,7 +869,7 @@ class Project:
             if mine:
                 there[kind] = order
                 continue
-            self.create(kind, *order, asked=True)
+            self.create(kind, *order)
             self.keep_mark(kind, self.in_fabric(kind) if read else None)
             said(kind, "made")
         failed = {}
@@ -1203,7 +1219,7 @@ def bronze(project):
     if not project.going:
         if "lakehouse" not in state["items"]:
             print(f"Creating the lakehouse, {project.name('lakehouse')}...", flush=True)
-            project.create("lakehouse", "mkdir", project.path("lakehouse"), "-P", "enableSchemas=true", asked=True)
+            project.create("lakehouse", "mkdir", project.path("lakehouse"), "-P", "enableSchemas=true")
         state["sources"] = {name: {"file": f"{name}.csv", "delimiter": table["delimiter"], "encoding": table["encoding"]} for name, table in project.data.items()}
         rows = {name: len(table["rows"]) for name, table in project.data.items()}
         for name, (source, count) in zip(plan["tables"], project.answers):  # the tables of Fabric
@@ -1265,7 +1281,7 @@ def place(project, create=True):
                 return None
             in_time()
             print(f"Creating the destination, {state['names']['destination']}. It can take some minutes...", flush=True)
-            project.create("destination", "mkdir", target, asked=True)
+            project.create("destination", "mkdir", target)
     number, about = together(lambda: fab("get", target, "-q", "id") if existing else state["items"]["destination" if is_new(plan) else "lakehouse"], lambda: fab("get", target, "-q", "properties"))
     found = {"type": kind, "name": existing or state["names"]["destination" if is_new(plan) else "lakehouse"], "ours": not existing, "path": target, "workspace_id": state["workspace_id"], "id": number}
     for _ in range(30):  # a new one takes a moment to have its address

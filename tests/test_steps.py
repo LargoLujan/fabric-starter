@@ -15,6 +15,7 @@ import build
 import definitions
 import fabric
 import incremental
+import remove
 from conftest import begin
 from fake_fabric import FakeFabric
 from test_incremental import example
@@ -254,6 +255,57 @@ def test_a_piece_that_somebody_gave_another_name_is_not_a_deleted_one(tmp_path, 
     there.items[item] = there.items.pop(f"zz another.{item.split('.')[1]}")
     step(folder, name, monkeypatch=monkeypatch)
     assert there.items[item]["id"] == number
+
+
+@pytest.mark.parametrize("item, name", [("cafe_data.Lakehouse", "bronze"), ("cafe_1_bronze.Notebook", "bronze"), ("cafe_2_silver.Notebook", "silver"), ("cafe_report.Report", "report")])
+def test_the_piece_that_another_person_made_a_moment_before_is_theirs(tmp_path, monkeypatch, capsys, item, name):
+    """A class that does the same example in one workspace: between the question and the order, somebody makes one with the same name."""
+    folder, there = built(tmp_path, monkeypatch, name)
+    kind, asked = {"cafe_data": "lakehouse", "cafe_1_bronze": "bronze_notebook", "cafe_2_silver": "silver_notebook", "cafe_report": "report"}[item.partition(".")[0]], []
+
+    def in_between(*words):
+        answer = there.run_now(*words)
+        if words[0] == "exists" and words[1].endswith(item):
+            asked.append(words)
+            if len(asked) == 1:
+                there.items[item] = {"id": "theirs", "text": "# the work of the other person"}
+        return answer
+    monkeypatch.setattr(fabric, "run_now", in_between)
+    with pytest.raises(SystemExit, match=f"{item} already exists and this project did not create it. It was not touched"):
+        step(folder, name, monkeypatch=monkeypatch)
+    state = state_of(folder)
+    assert there.items[item] == {"id": "theirs", "text": "# the work of the other person"} and kind not in state["items"] and "creating" not in state
+    monkeypatch.setattr(fabric, "run_now", there.run_now)
+    with pytest.raises(SystemExit, match="did not create it"):  # and the next command does not take it either
+        step(folder, name, monkeypatch=monkeypatch)
+    plan = json.loads((folder / "plan.json").read_text(encoding="utf-8"))
+    plan["names"][kind] = "mine"
+    definitions.write(folder / "plan.json", plan)
+    step(folder, name, monkeypatch=monkeypatch)  # as it says
+    assert state_of(folder)["done"][-1] == name and there.items[f"mine.{item.partition('.')[2]}"]["id"] == state_of(folder)["items"][kind] and there.items[item]["id"] == "theirs"
+    plan["names"][kind] = "another"
+    definitions.write(folder / "plan.json", plan)
+    with pytest.raises(SystemExit, match="are not the ones of the items that already exist. Put them back"):
+        step(folder, name, monkeypatch=monkeypatch)
+
+
+def test_a_first_step_that_could_make_nothing_is_not_the_end(tmp_path, monkeypatch, capsys):
+    """Without permission in that workspace: they choose another one, or delete the project and begin again."""
+    folder, there = new_project(tmp_path, monkeypatch)
+    monkeypatch.setattr(fabric, "run_now", lambda *words: (1, "[InsufficientPrivileges] You do not have permission") if words[0] == "mkdir" else there.run_now(*words))
+    with pytest.raises(SystemExit, match="could not create w.Workspace/cafe_data.Lakehouse"):
+        step(folder, "bronze", monkeypatch=monkeypatch)
+    monkeypatch.setattr(fabric, "run_now", there.run_now)
+    monkeypatch.setattr(sys, "argv", ["remove.py", str(folder), "--yes"])
+    kept = (folder / "state.json").read_bytes()
+    remove.main()
+    assert "has nothing in Fabric" in capsys.readouterr().out and not (folder / "state.json").exists() and (folder / "plan.json").exists()
+    (folder / "state.json").write_bytes(kept)
+    plan = json.loads((folder / "plan.json").read_text(encoding="utf-8"))
+    plan["workspace"], plan["names"]["lakehouse"], there.workspace = "another", "mine", "another"
+    definitions.write(folder / "plan.json", plan)
+    step(folder, "bronze", monkeypatch=monkeypatch)
+    assert state_of(folder)["done"] == ["bronze"] and state_of(folder)["workspace"] == "another" and "mine.Lakehouse" in there.items
 
 
 def test_after_an_hour_it_is_not_the_same_step_again(tmp_path, monkeypatch, capsys):
