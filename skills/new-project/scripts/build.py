@@ -1037,7 +1037,7 @@ def gold(project):
     if "incremental" in state:  # it loads only what is new: see incremental.py
         import incremental
         return incremental.step(project, "gold")
-    facts = project.notebook("gold", definitions.gold_notebook(plan, state["destination"]))
+    facts = project.notebook("gold", definitions.gold_notebook(plan | {"incremental": {}}, state["destination"]))  # with a plan of new-data and no apply yet, silver keeps no history
     show(**{f"rows in {plan['layers']['silver']}": facts["rows_read"], f"rows in {plan['layers']['gold']}, one for each group": facts["rows_saved"]})
     for name, missing in facts["without_match"].items():
         print(f"rows without a match in {name}: {missing}")

@@ -135,6 +135,18 @@ def test_an_apply_cut_after_its_last_piece_still_needs_its_load(tmp_path, monkey
     assert not there.said("import") and state_of(folder)["first_load"]["full"] and "applying" not in state_of(folder)
 
 
+def test_the_gold_of_the_first_guide_does_not_look_for_a_history_that_is_only_in_the_plan(tmp_path, monkeypatch):
+    folder, _ = built(tmp_path, monkeypatch)
+    plan = json.loads((folder / "plan.json").read_text(encoding="utf-8"))
+    plan["incremental"]["tables"]["productos"]["silver"] = "history"  # new-data showed its plan, and nobody said yes
+    definitions.write(folder / "plan.json", plan)
+    written, sums = [], {definitions.measure_column(plan, measure): 1 for measure in plan["gold"]["measures"]}
+    facts = {"rows_read": 364, "rows_saved": 364, "without_match": {}, "rows_added_by_the_joins": 0, "totals_in_silver": sums, "totals_in_gold": sums}
+    monkeypatch.setattr(build.Project, "notebook", lambda project, layer, content: written.append(content) or facts)
+    build.gold(build.Project(folder))
+    assert "spark.read" in written[0] and "_valid_from" not in written[0] and "_current" not in written[0]
+
+
 def test_after_a_load_that_failed_apply_brings_everything(tmp_path, monkeypatch, capsys):
     folder, there = built(tmp_path, monkeypatch)
     incremental.apply(folder)
