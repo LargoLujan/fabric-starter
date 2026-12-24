@@ -25,7 +25,7 @@ DESTINATIONS = {
 
 
 def example(tmp_path, monkeypatch, lang="es", to="lakehouse", load="notebook"):
-    monkeypatch.setattr(sys, "argv", ["build.py", "draft", str(tmp_path / "cafe"), "--project", "Cafe", "--workspace", "w", "--from", "example", "--lang", lang, "--to", to, "--load", load])
+    monkeypatch.setattr(sys, "argv", ["build.py", "draft", str(tmp_path / "cafe"), "--project", "Cafe", "--workspace", "w", "--from", "example", "--lang", lang, "--to", to, "--load", load, "--again"])
     build.main()
     plan = build.Project(tmp_path / "cafe").plan
     plan["incremental"] = incremental.propose(plan)

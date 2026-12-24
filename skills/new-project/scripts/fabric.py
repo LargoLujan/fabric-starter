@@ -49,6 +49,7 @@ def speak():
     """Only for a script that somebody runs, and not for its tests. What it prints goes out line by line, in UTF-8. And it is watched: it never spends
     a whole minute without a word, and it ends before Claude Code stops waiting for it, also if Fabric does not answer."""
     sys.stdout = Screen(sys.stdout.detach(), encoding="utf-8", line_buffering=True)
+    sys.stderr.reconfigure(encoding="utf-8")  # what stops a command goes there, with the names of the person in it
     clock = threading.Event()
 
     def watch():

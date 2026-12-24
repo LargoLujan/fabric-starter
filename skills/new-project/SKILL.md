@@ -1,6 +1,6 @@
 ---
 name: new-project
-description: Use it whenever someone wants to bring data into Microsoft Fabric, or a Power BI report out of it, and has nothing built yet - from a database (SQL Server, Azure SQL, Oracle...), SharePoint, an API, files, a web address, a Fabric table or only an example. It builds the project together with them, one step at a time - a few questions, a plan they approve, then bronze, silver, gold (lakehouse, warehouse or SQL database), semantic model, report and pipeline, and it helps to create the connection. "Tengo una base de datos y quiero un informe en Fabric", "móntame estos ficheros en Fabric", "guíame para montar algo en Fabric", "my first project in Fabric". Use it before asking for anything, also when they already give all the details, instead of writing scripts or instructions for them, and never ask for a password. Not for changing a project that already exists or that follows the standards of a team.
+description: Use it whenever someone wants to bring data into Microsoft Fabric, or a Power BI report out of it, and has nothing built yet - from a database (SQL Server, Azure SQL, Oracle...), SharePoint, an API, files, a web address, a Fabric table or only an example - and to go on another day with a project of this guide that is half done. It builds the project together with them, one step at a time - a few questions, a plan they approve, then bronze, silver, gold (lakehouse, warehouse or SQL database), semantic model, report and pipeline, and it helps to create the connection. "Tengo una base de datos y quiero un informe en Fabric", "móntame estos ficheros en Fabric", "guíame para montar algo en Fabric", "my first project in Fabric", "sigue con mi proyecto Ventas café". Use it before asking for anything, also when they already give all the details, instead of writing scripts or instructions for them, and never ask for a password. Not for a project that this guide did not make, or that follows the standards of a team.
 allowed-tools: Bash(python "${CLAUDE_SKILL_DIR}/scripts/build.py" *), PowerShell(python "${CLAUDE_SKILL_DIR}/scripts/build.py" *)
 ---
 
@@ -28,8 +28,11 @@ Run it exactly like that, with that path and those quotes: no `cd` before, and n
 
 ## 1. The questions
 
+**If they want to go on with a project that they already started**, such as "go on with my project Ventas café" in a new conversation, do not ask any question again. You need its folder, which is inside the current one: its name is enough. If they did not say it, ask for it. Do not look for one on the computer, and do not take the current folder as the project. Run `status "<project folder>"`: it says the language of the project, what is done and what comes next. Say that in one sentence, announce the next step as part 3 says, and go on with their yes. If everything is built, go on with "When it is finished". If nothing has been created yet, run `plan "<project folder>"` instead, show the plan again word for word, and ask for their yes as part 2 says.
+
 **If the command came with words** such as `lang=es project="Ventas" workspace="Pruebas" from=file fresh=day change=fix who=report code=yes`, they come from the web page of the guide, where the person has already chosen all that. Run `start` with those words as they came, each one between double quotes (`start "lang=es" "project=Ventas" "from=file"...`), instead of `check`. It looks at the computer and the workspace, says what is already answered, and lists **only what is left to ask, in order**. Then:
 
+- If it says ALREADY HERE, they have pasted the command of a project that they already started. Ask if they go on with that one, or if they want a new one with another name. A new plan is never written over another one unless they ask for it.
 - If something is MISSING, that goes first: say it, with the one thing to do.
 - Say in one or two sentences what you are going to build together, in their words and never in the ones of the command, and that nothing exists yet. Then ask the first thing of the list. Do not show the map again unless they ask for it (`route --needs ...`), and do not greet them with a tour of what the guide does.
 - Go through the list, one thing at a time. How to ask each one is below, in the question with that subject. With the last one answered, go to the plan.
@@ -117,7 +120,7 @@ Put there everything they answered. The name of each total is what they will rea
 
 `--needs` has the four answers, and with `who` it already chooses a new lakehouse, warehouse or SQL database. Only for one that exists, add `--to` with its name and its type: `"Sales.Warehouse"`, `"Sales.Lakehouse"`, `"Sales.SQLDatabase"`.
 
-`draft` only writes `plan.json` on this computer.
+`draft` only writes `plan.json` on this computer. It does not write over a plan that is already there. To change something, correct `plan.json`. To make the plan of this same conversation again from the beginning, add `--again`. If the plan is of another day, ask them first.
 
 Read what it prints and compare it with what they answered. If something is different, or they want other names, correct `plan.json`: totals and groups are in `gold`, names in `names`, layers in `layers`, types and keys in `tables`. Every line with ASK is a question for the person, not for you.
 

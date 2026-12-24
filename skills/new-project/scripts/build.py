@@ -289,6 +289,9 @@ def draft(args):
     folder = pathlib.Path(args.folder)
     if (folder / "state.json").exists():
         stop(f"{folder} already has a project. Use another folder, or see it with status.")
+    if (folder / "plan.json").exists() and not args.again:
+        stop(f"{folder} already has a plan, and nothing has been created with it yet. Nothing was changed. If it is the plan of this same conversation, and it "
+             "has to be made again, do the same with --again. If it is of another day, ask them first: to go on with it, see it with plan. For a new project, use another folder.")
     needs = needs_of(args.needs)
     if needs["code"] == "no" and args.load in (None, "notebook") and not any(kind_of(origin) == "web" for origin in args.origin if origin != "example"):
         stop("they said without code, and a notebook is code. Say the way with --load: copy (from files and tables in Fabric), copyjob or dataflow. 'How to bring it' says which ones fit the source. Only if they have changed their mind, after you told them why, write code=yes.")
@@ -410,7 +413,7 @@ def validate(plan):
              "To create it: connect \"<project folder>\" --name \"<name>\" --type Lakehouse --sign-in OAuth2. Then: plan \"<project folder>\" --second \"<name>\".")
     if plan["load"] in ("copy", "copyjob") and plan["source"] == "connection":
         for name, table in plan["tables"].items():
-            need(isinstance(table.get("opens"), dict), f"'{name}' cannot come with a copy: {table.get('opens') or 'write the plan again with draft'}. It is a limit of this guide or of the copies, and a notebook can bring it: load = notebook.")
+            need(isinstance(table.get("opens"), dict), f"'{name}' cannot come with a copy: {table.get('opens') or 'write the plan again with draft and --again'}. It is a limit of this guide or of the copies, and a notebook can bring it: load = notebook.")
     need(plan["destination"]["type"] in DESTINATIONS.values(), f"destination.type has to be one of: {', '.join(DESTINATIONS.values())}.")
     expected = set(KINDS) - {*LIVE, "care_notebook"} - ({item for item in LOADS.values() if item} - {LOADS.get(plan["load"])}) - (set() if is_new(plan) else {"destination"})
     need(set(names) == expected, f"names has to have exactly: {', '.join(sorted(expected))}.")
@@ -552,6 +555,20 @@ def print_plan(plan, asks=False):
 
 # ---------------------------------------------------------------- the project folder
 
+def already_here(name):
+    """The projects of the current folder with this name, and where they are: in one of its folders, or in the folder itself. The names are compared as
+    the pieces will have them, because two projects with the same pieces cannot be in one workspace. It looks nowhere else."""
+    found = []
+    for file in [pathlib.Path("plan.json"), *sorted(pathlib.Path().glob("*/plan.json"))]:
+        try:
+            plan = json.loads(file.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if isinstance(plan, dict) and "tables" in plan and safe_name(name) in [safe_name(one) for one in (str(plan.get("project")), file.parent.name) if one]:
+            found.append((plan["project"], f"the folder {file.parent}" if file.parent.name else "the current folder, which is .", file.parent))
+    return found
+
+
 def example_file(path, columns, language):
     """The file of the example, in this copy of the guide, that a path of a plan is. None if it is not one of them. Each version of the guide has its own
     folder, and the one that made the plan can be gone. So the file is known by what it has inside or, if it is not there any more, by the end of its path and
@@ -599,14 +616,16 @@ class Project:
     def __init__(self, folder):
         self.folder = pathlib.Path(folder)
         if not (self.folder / "plan.json").exists():
-            stop(f"{self.folder} is not a project: it has no plan.json. Check the folder, or make the project first with the new-project guide (/fabric-starter:new-project).")
+            here = [where for _, where, _ in already_here(self.folder.name)]
+            stop(f"{self.folder} is not a project: it has no plan.json. " + (f"The project with that name is in {' or in '.join(here)}: do the same with it." if here
+                 else "Check the folder, or make the project first with the new-project guide (/fabric-starter:new-project)."))
         try:
             self.plan = json.loads((self.folder / "plan.json").read_text(encoding="utf-8"))
         except json.JSONDecodeError as error:
             stop(f"plan.json is not well written: {error}")
         missing = [part for part in ("workspace", "destination", "names", "layers", "tables", "gold") if not isinstance(self.plan, dict) or part not in self.plan]
         if missing:  # changed by hand
-            stop(f"plan.json is not a plan of this guide: it has no {', '.join(missing)}. Undo the change by hand, or write it again with draft.")
+            stop(f"plan.json is not a plan of this guide: it has no {', '.join(missing)}. Undo the change by hand, or write it again with draft and --again.")
         if self.plan.get("source") == "file":
             for spec in self.plan["tables"].values():
                 spec["from"] = still_there(spec["from"], spec["columns"], self.plan.get("language", "en"))
@@ -1114,7 +1133,7 @@ def read_here(plan):
     for name, spec in plan["tables"].items() if plan["source"] in ("file", "web") else ():
         found[name] = table = sources.read(spec["from"])
         if table["header"] != [column.get("original", column_name) for column_name, column in spec["columns"].items()]:  # by the names in the file: the plan can give them others
-            stop(f"the columns of {spec['from']} are not the ones in the plan. Run draft again.")
+            stop(f"the columns of {spec['from']} are not the ones in the plan. Run draft again, with --again.")
     return found
 
 
@@ -1438,10 +1457,14 @@ def print_later(project):
 
 def status(project):
     state, left, going = project.state, unfinished(project.state), project.state.get("running")
-    show(workspace=project.plan["workspace"], steps_done=", ".join(state["done"]) or "none",
+    following = next((step for step in STEPS if step not in state["done"]), None)
+    show(project=project.plan["project"], language=project.plan["language"], workspace=project.plan["workspace"], steps_done=", ".join(state["done"]) or "none",
          next_step=f"with the new-data guide (/fabric-starter:new-data): {left}" if left
          else f"{going['step']}. It started at {datetime.datetime.fromtimestamp(going['started']):%H:%M}, and its numbers have not been seen yet. Do it again: it goes on from where it was, and does nothing twice" if going
-         else next((step for step in STEPS if step not in state["done"]), "none, the project is built"))
+         else f"{following}. Nothing has been created yet: show them the plan again, with plan, and wait for their yes" if "workspace_id" not in state
+         else following or "none, the project is built")
+    if following and not left and not going and "workspace_id" in state:  # in a new conversation, nobody has told it yet
+        route.print_piece(needs_in(project.plan), following, project.plan["language"])
     print_later(project)
     for kind in state["items"]:
         print(f"{project.name(kind)} ({project.type(kind)}): {project.link(kind)}")
@@ -1506,6 +1529,7 @@ def main():
     new = commands.add_parser("draft")
     new.add_argument("folder")
     new.add_argument("--project", required=True)
+    new.add_argument("--again", action="store_true")
     new.add_argument("--workspace", required=True)
     new.add_argument("--from", dest="origin", nargs="+", required=True)
     new.add_argument("--connection")
@@ -1534,6 +1558,10 @@ def main():
     try:
         if args.command == "start":
             answers, strange = route.heard(args.words)
+            if here := already_here(answers["project"]) if "project" in answers else []:
+                return print("\n".join(f"ALREADY HERE: {name}, in {where}." for name, where, _ in here)
+                             + "\nASK before anything else: do they want to go on with it, or make a new one? Nothing was changed."
+                             + f'\nTo go on with it, ask nothing else: status "{here[0][2]}". For a new one, ask for another name, and run start again with it.')
             check(answers.get("workspace"))
             return route.print_start(answers, strange, answers.get("lang", args.lang))
         if getattr(args, "workspace", None) and args.command != "check":  # its name, also when they give its id or the address of a page in it
