@@ -723,6 +723,8 @@ def status(folder):
         print("\nWARNING: the last change of the plan was cut before it ended. Nothing is lost. Run apply again: it ends it, and opens the Eventstream if this guide had closed it.")
     elif "live_applying" in state:
         print("\nWARNING: the last apply did not finish. Nothing is lost. Run apply again: it goes on from there.")
+    elif "live_remake" in state:
+        print("\nWARNING: silver was being made again, and that did not finish. Nothing is lost: bronze has everything. Do run: it finishes it, and shows the numbers.")
     if half := unsent(project):
         print(f"\nWARNING: {half['from']} was not sent whole. Do that send again: it finishes it.")
     print(f"\n{incremental.LOOKING}", flush=True)

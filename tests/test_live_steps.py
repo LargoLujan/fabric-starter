@@ -296,12 +296,16 @@ def test_the_way_in_stays_closed_while_silver_is_made_again(tmp_path, monkeypatc
     assert ending.value.code == 0 and "Until then the way in of the events is closed: what is sent waits, one day at most" in said and there.way_in == ["Paused"] and state_of(folder)["live_shut"]
     monkeypatch.setattr(fabric, "PATIENCE", 510)
     monkeypatch.setattr(fabric, "alive", lambda process: False)
+    do(folder, "status", monkeypatch=monkeypatch)
+    assert "silver was being made again, and that did not finish. Nothing is lost: bronze has everything. Do run" in capsys.readouterr().out
     run = next(runs[0] for number, runs in there.runs.items() if any(item["id"] == number for name, item in there.items.items() if name.startswith("fabric_starter_look_")))
     run["status"], there.story, there.orders = "Completed", ["Completed"], []
     do(folder, "run", monkeypatch=monkeypatch)  # without --full: what is half done is finished first. Nobody was waiting when it ended, and it is not done again
     said = capsys.readouterr().out
     assert "This is its answer" in said and not there.said("import") and there.way_in == ["Running"] and "NO, something is wrong" not in said
     as_it_should(folder, there, said, said, 8, [])
+    do(folder, "status", monkeypatch=monkeypatch)
+    assert "WARNING" not in capsys.readouterr().out
 
 
 def test_events_that_wait_to_enter_are_not_sent_again(tmp_path, monkeypatch, capsys):
