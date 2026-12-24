@@ -2,11 +2,11 @@
 
 [Español](README.es.md) · [![Tests](https://github.com/LargoLujan/fabric-starter/actions/workflows/tests.yml/badge.svg)](https://github.com/LargoLujan/fabric-starter/actions/workflows/tests.yml)
 
-Build a small data project in Microsoft Fabric with Claude Code, from zero. You say what you need in everyday words. Claude proposes the technology and tells you why, shows you a map of the whole project, and builds it one step at a time. You say yes to each step and check it.
+Build a small data project in Microsoft Fabric with Claude Code, from scratch. You say what you need in everyday words. Claude proposes the technology and tells you why, shows you a map of the whole project, and builds it one step at a time. You say yes to each step and check it.
 
-It works with your own data. If you have none, it brings the sales of a small café, which are invented.
+It works with your own data. If you do not have any, it comes with the made-up sales of a small café.
 
-**Start here: [the web page](https://manuellujanvilchez.onrender.com/fabric-starter/)** goes with you in five steps. You tick what you have, it gives you the commands that you are missing, you say what your project needs, and it writes the command that opens it. The same guide is [here on GitHub](guide/en.md).
+**Start here: [the web page](https://manuellujanvilchez.onrender.com/fabric-starter/)** takes you through it in five steps. You tick what you have, it gives you the commands for what you are missing, you say what your project needs, and it writes the command that opens it. The same guide is [here on GitHub](guide/en.md).
 
 Already working with Fabric? The next step is [Claude Code for Microsoft Fabric](https://github.com/LargoLujan/claude-code-for-fabric): Claude in your everyday work with Fabric, with production protected.
 
@@ -21,17 +21,17 @@ First, the language: English or Spanish. Then, what you have and what you need:
 3. **The map.** The whole project before anything is created. You can change an answer and see how it changes. The web page shows it too, in its [last step](https://manuellujanvilchez.onrender.com/fabric-starter/#step-5).
 4. **What do you want to know, where do we build it and what is it called?** You see every name before anything exists, and you can change them.
 
-What you have answered is not asked again. If you come from the web page, its command brings your answers, and Claude asks only what is left. And when the turn of the live data comes, or of loading only what is new, Claude goes on from there.
+Claude does not ask again what you have already answered. If you come from the web page, its command brings your answers, and Claude asks only what is left. And when it is time for live data, or for loading only what is new, Claude carries on from there.
 
 For a table in Fabric, names, ids or the address of its page in the browser all work. If the table is in another schema, it tells you where.
 
-With several tables, it joins each one to the main one or to one already joined (sales → products → categories), also when the columns have other names. If two of them have a column with the same name, such as name, it tells you, and each one can have the name of its table: product_name and category_name.
+With several tables, it joins each one to the main one or to one already joined (sales → products → categories), even when the columns have different names. If two of them have a column with the same name, such as name, it tells you, and each one can have the name of its table: product_name and category_name.
 
 <img src="images/conversation-en.svg" width="520" alt="A conversation: Claude asks where the data is, shows the plan with every name, builds bronze, shows that 371 rows came in and 371 arrived, and waits for a yes before silver.">
 
 ## Connections, step by step
 
-A connection is the address of a source together with its sign-in, and Fabric keeps both. They are often what stops people at the beginning, so Claude goes through it with you:
+A connection is the address of a source together with its sign-in, and Fabric keeps both. This is where many people get stuck at the beginning, so Claude goes through it with you:
 
 <img src="images/connection-en.svg" width="860" alt="Connections step by step: Claude looks for yours, asks Fabric what the type needs, creates it if it has no password or gives you the steps if it does, and you choose the tables.">
 
@@ -40,11 +40,11 @@ A connection is the address of a source together with its sign-in, and Fabric ke
 3. If the source needs no sign-in, it creates the connection. If it does, it gives you the steps and you write the password in Fabric, never in the chat.
 4. It shows you the tables behind it, and you choose.
 
-You have no source to practise with? There is a public one, without a password, and Claude knows its address.
+No source to practise with? There is a public one, without a password, and Claude knows its address.
 
-It opens these by itself: SQL Server, Azure SQL and SQL database in Fabric, PostgreSQL, MySQL, Oracle, OData, web (CSV, Excel, JSON), SharePoint (files and lists), Azure Blob and Data Lake, lakehouse and warehouse. For the others, Claude writes the query and shows it to you. What I have tried from beginning to end is SQL database (with my own account, and with a user and a password through a gateway), OData, the web (a CSV, and an API that answers JSON) and a SharePoint list. And, without a connection, CSV and Excel files. The others use the same path, but I have not had one to try: if one fails, [open an issue](https://github.com/LargoLujan/fabric-starter/issues).
+It opens these by itself: SQL Server, Azure SQL and SQL database in Fabric, PostgreSQL, MySQL, Oracle, OData, web (CSV, Excel, JSON), SharePoint (files and lists), Azure Blob and Data Lake, lakehouse and warehouse. For the others, Claude writes the query and shows it to you. What I have tried from beginning to end is SQL database (with my own account, and with a user and a password through a gateway), OData, the web (a CSV, and an API that returns JSON) and a SharePoint list. And, without a connection, CSV and Excel files. The others use the same path, but I have not had one to try: if one fails, [open an issue](https://github.com/LargoLujan/fabric-starter/issues).
 
-An API that answers JSON is read with all its pages. If the answer has the address of the next page, it follows it by itself. If not, Claude writes in the address the part that changes from page to page: `page={1+1}`, `offset={0+100}` or `cursor={next}`. All their pages are read, for example, in these public APIs: Northwind (OData), Rick and Morty, PokeAPI, JSONPlaceholder, GitLab and Bluesky. If a page comes again, or there are more than 1000, it stops and saves nothing.
+An API that returns JSON is read with all its pages. If the answer has the address of the next page, it follows it by itself. If not, Claude writes in the address the part that changes from page to page: `page={1+1}`, `offset={0+100}` or `cursor={next}`. All their pages are read, for example, in these public APIs: Northwind (OData), Rick and Morty, PokeAPI, JSONPlaceholder, GitLab and Bluesky. If a page comes again, or there are more than 1000, it stops and saves nothing.
 
 ## What you get
 
@@ -57,7 +57,7 @@ An API that answers JSON is read with all its pages. If the answer has the addre
 | Report | One page with the totals and their charts |
 | Pipeline | All of it again with one button |
 
-Each step shows its own check: how many rows came in, how many went out and why, and whether the totals are the same from one layer to the next. With files, also the same as the ones worked out on your computer, without Fabric.
+Each step shows its own check: how many rows came in, how many went out and why, and whether the totals are the same from one layer to the next. With files, they are also compared with the ones worked out on your computer, without Fabric.
 
 ## Before you start
 
@@ -72,7 +72,7 @@ Missing something? [Step 2 of the web page](https://manuellujanvilchez.onrender.
 
 ## Install it
 
-In the terminal of VS Code (menu **Terminal → New Terminal**):
+In the VS Code terminal (menu **Terminal → New Terminal**):
 
 ```
 claude plugin marketplace add LargoLujan/fabric-starter
@@ -85,28 +85,28 @@ Open a folder for your projects (**File → Open Folder**), click **Claude Code*
 /fabric-starter:new-project
 ```
 
-That is the sure way. You can also just say "guide me to build something in Fabric", but the smallest models do not always notice it. If it asks for permission to run the script of the guide, allow it for the whole session.
+That is the sure way. You can also just say "guide me to build something in Fabric", but the smallest models do not always notice it. If it asks for permission to run the guide's script, allow it for the whole session.
 
 ## Loading only what is new
 
-When the project is built, a second command takes care of the data that arrives after: it changes the project so that each load brings only what is new (an incremental load): a new file, the rows added or changed, the rows deleted in the source. Paste it in the chat with Claude:
+When the project is built, a second command takes care of the data that arrives later: it changes the project so that each load brings only what is new (an incremental load): a new file, the rows added or changed, the rows deleted in the source. Paste it in the chat with Claude:
 
 ```
 /fabric-starter:new-data
 ```
 
-It asks three questions for each table (what is new, whether a row can change, whether rows can be deleted), shows a plan, rewrites the notebooks and the pipeline, and makes the first load, which is complete. From then on, each load shows what each layer had, what arrived and what there is now, and the same data written in the three ways:
+It asks three questions for each table (what is new, whether a row can change, whether rows can be deleted), shows a plan, rewrites the notebooks and the pipeline, and does the first load, which brings everything. From then on, each load shows what each layer had, what arrived and what there is now, and the same data written in the three ways:
 
 | | Overwrite | Append | Merge (upsert) |
 |---|---|---|---|
-| What it does | Writes it all again | Adds the new rows at the end | Adds the new rows, changes the ones that changed, and can delete the ones that went |
+| What it does | Writes it all again | Adds the new rows at the end | Adds the new rows, changes the ones that changed, and can delete the ones that are gone |
 | Where | Gold, while it is small | Bronze: the history of what arrived | Silver: one row for each key, in its latest version |
 
-With an API, its address can also ask only for what is new, such as `updated_since=...`, so that only that travels.
+With an API, its address can also ask only for what is new, such as `updated_since=...`, so that nothing else travels.
 
-A table whose rows change can also keep its history (SCD type 2): a change closes the version that was valid and opens a new one, with its dates, and nothing is deleted. Gold then puts each row with the version that was valid on its day: if a product changes category today, the sales of before keep the category they had.
+A table whose rows change can also keep its history (SCD type 2): a change closes the version that was valid and opens a new one, with its dates, and nothing is deleted. Gold then puts each row with the version that was valid on its day: if a product changes category today, earlier sales keep the category they had.
 
-With the example, the café gets a second day: six new sales and one sale of the day before corrected. Merge leaves the right total; append counts the corrected sale twice; overwrite with only the new file loses the first day. A second run finds nothing new and writes nothing. Gold can be in the lakehouse, a warehouse or a SQL database: in the last two, the days that changed go through a `MERGE` in T-SQL.
+With the example, the café gets a second day: six new sales and a correction to one from the day before. Merge leaves the right total; append counts the corrected sale twice; overwrite with only the new file loses the first day. A second run finds nothing new and writes nothing. Gold can be in the lakehouse, a warehouse or a SQL database: in the last two, the days that changed go through a `MERGE` in T-SQL.
 
 ## Data that keeps arriving
 
@@ -116,39 +116,39 @@ Some data does not come once a day: sales, orders, sensors. A third command adds
 /fabric-starter:live-data
 ```
 
-It starts with the question that decides everything: how long can you wait to see new data? (if you answered it at the beginning, it does not ask again). If once a day is enough, it says so, and you do not need it. If not, it asks when each event happened, what never repeats, and how late one can arrive. Then it adds a notebook with its own tables, that works in two ways:
+It starts with the question that decides everything: how long can you wait to see new data? (if you answered it at the beginning, it does not ask again). If once a day is enough, it says so, and you do not need it. If not, it asks when each event happened, what never repeats, and how late one can arrive. Then it adds a notebook with its own tables, which works in two ways:
 
 | | Catch up (`run`) | Stay on (`on`) |
 |---|---|---|
-| What it does | Takes what arrived since the last time, and goes off | Looks for new files every few seconds |
-| When it goes off | When it ends | After the minutes you say, or before if nothing arrives |
+| What it does | Takes what has arrived since last time, and switches itself off | Looks for new files every few seconds |
+| When it switches off | When it ends | After the minutes you say, or sooner if nothing arrives |
 | Good for | Every few minutes, or every hour | Looking at it while it happens. It uses capacity all that time |
 
-With the example, the café sends its sales little by little. One comes late and still counts, one comes when its five minutes are already closed, one comes twice and one without its time. Each run says what entered, what did not and why, and checks it against the files, without Fabric. On the way you see what a checkpoint, a window and a watermark are, with your own numbers.
+With the example, the café sends its sales little by little. One comes late and still counts, one comes when its five minutes are already closed, one comes twice and one without its time. Each run says what went in, what did not and why, and checks it against the files, without Fabric. Along the way, you see what a checkpoint, a window and a watermark are, with your own numbers.
 
-The events can arrive in three ways. As files that something leaves in a folder, which is the simplest. Or through an **Eventstream**, when an application, a device or another service sends them one by one: it leaves them in bronze in some seconds, without code, and Spark goes on from there. While events come, it uses capacity; `pause` closes it, and what is sent waits, one day at most. Or through that Eventstream to an **Eventhouse**, a KQL database: it cleans each event when it enters, keeps it once and adds up the windows each time somebody asks, so there is no notebook to turn on, and a late event always counts. It is for many questions about the last minutes, among millions of events.
+The events can arrive in three ways. As files that something leaves in a folder, which is the simplest. Or through an **Eventstream**, when an application, a device or another service sends them one by one: it leaves them in bronze within seconds, without code, and Spark carries on from there. While events come in, it uses capacity; `pause` closes it, and what is sent waits, one day at most. Or through that Eventstream to an **Eventhouse**, a KQL database: it cleans each event as it comes in, keeps it once and adds up the windows each time someone asks, so there is no notebook to turn on, and a late event always counts. It is for asking many questions about the last few minutes, with millions of events.
 
 ## After it is built
 
-Each load leaves more files in the tables. With the months they read slower and take more space. A fourth command looks after them, and it goes in the chat like the others:
+Each load leaves more files in the tables. Over the months they get slower to read and take up more space. A fourth command looks after them, and it goes in the chat like the others:
 
 ```
 /fabric-starter:table-care
 ```
 
-It looks at each table and says how many files it has, how many are small and how much space the old ones take. If nothing is needed yet, it says so. If it is, it shows you a plan and adds a notebook that joins the small files (`OPTIMIZE`), gives gold the order that Power BI reads best (V-Order) and deletes what no version of the last days uses (`VACUUM`), with the numbers of before and after. The rows do not change.
+It looks at each table and says how many files it has, how many are small and how much space the old ones take. If nothing is needed yet, it says so. If it is, it shows you a plan and adds a notebook that joins the small files (`OPTIMIZE`), gives gold the order that Power BI reads best (V-Order) and deletes what no recent version uses (`VACUUM`), with the numbers before and after. The rows do not change.
 
-It can also have Fabric run this, the pipeline or the live data by itself, at the hour you say, and tell you what has failed in the project, since when and why.
+It can also have Fabric run this, the pipeline or the live data by itself, at the time you say, and tell you what has failed in the project, since when and why.
 
 ## Good to know
 
 - Nothing is created until you say yes to the plan.
 - It never touches an item it did not create. To delete the project, ask Claude: it shows you the list first.
 - In a lakehouse, a warehouse or a database that you already had, it only adds its table. If there is already one with that name, it stops.
-- It does not ask for passwords, it does not create gateways, and it only makes a schedule if you ask for it. For a server inside your company, somebody has to have installed the gateway.
+- It does not ask for passwords, it does not create gateways, and it only makes a schedule if you ask for it. For a server inside your company, someone must have installed a gateway.
 - To look behind a connection it creates a notebook in your workspace, runs it and deletes it. It uses a part of Fabric that is still in preview, and each query has about four minutes.
 - It is for learning and for small projects: files up to 100 MB. Each run loads everything again, until you use `/fabric-starter:new-data`.
-- The button of the pipeline reads the files that are already uploaded. If you have a new one, ask Claude to upload it first.
+- The pipeline button reads the files that are already uploaded. If you have a new one, ask Claude to upload it first.
 - Loading only what is new needs a column that grows when a row changes, such as the date of its last change, in a table in Fabric or behind a connection. Without one, everything is read each time, and merge still writes only what changed.
 - Claude sees the names of your columns, the types and the counts. The script does not print your rows.
 
@@ -156,6 +156,6 @@ Your project is a folder with `plan.json`, which is what you agreed, and `fabric
 
 ## For more
 
-Microsoft has the complete version: [skills-for-fabric](https://github.com/microsoft/skills-for-fabric), with many more workloads. This one is the door.
+Microsoft has the complete version: [skills-for-fabric](https://github.com/microsoft/skills-for-fabric), with many more workloads. This one is the way in.
 
 MIT license, except the pixel art and the pixel font in `site/public`, which come from the author's website. Independent project, not affiliated with Microsoft or Anthropic.
