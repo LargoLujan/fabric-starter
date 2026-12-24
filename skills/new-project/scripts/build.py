@@ -60,6 +60,8 @@ LINKS = {"Lakehouse": "lakehouses/{}", "Warehouse": "warehouses/{}", "SQLDatabas
 DESTINATIONS = {"lakehouse": "Lakehouse", "warehouse": "Warehouse", "sqldatabase": "SQLDatabase"}
 LOADS = {"notebook": "bronze_notebook", "copy": None, "copyjob": "copy_job", "dataflow": "dataflow"}  # the ways of bringing the data, and the item that each one needs. A copy is part of the pipeline
 SECOND = {"copyjob": "CopyJob", "dataflow": "Lakehouse"}  # the type of the other connection that they need, and it has the sign-in of the person
+ONE_NOTEBOOK = "It takes about one minute, and longer if Fabric is busy..."  # measured: between 25 and 66 seconds, with some more to start it and to know that it ended
+CODES = re.compile(r"(id|cod|code|codigo|number|numero|no)_.*|.*_(id|cod|code|codigo|number|numero|no)|id|code|codigo")  # columns that say which row it is, and are not something to add up
 DELTA_TYPES = {"byte": "integer", "short": "integer", "integer": "integer", "long": "integer", "float": "decimal", "double": "decimal", "date": "date", "timestamp": "datetime", "timestamp_ntz": "datetime"}
 
 
@@ -349,8 +351,7 @@ def draft(args):
         every = {name: facts[table]["columns"][name] for table in [main, *(join["table"] for join in joins)] for name in tables[table]["columns"]}
         dates = [name for name, column in every.items() if column["type"] in ("date", "datetime")][:1]
         groups = [name for name, column in every.items() if column["type"] == "text" and name not in linked and 1 < column.get("different", 2) <= 50 and column.get("empty", 0) <= (facts[main]["rows"] or 0) * 0.2][:2]
-        codes = re.compile(r"(id|cod|code|codigo|number|numero|no)_.*|.*_(id|cod|code|codigo|number|numero|no)|id|code|codigo")
-        numbers = [name for name, column in columns.items() if column["type"] in ("integer", "decimal") and name not in linked and not codes.fullmatch(name)][:2]
+        numbers = [name for name, column in columns.items() if column["type"] in ("integer", "decimal") and name not in linked and not CODES.fullmatch(name)][:2]
         days = every[dates[0]].get("different", 1000) if dates else 0
         plan["gold"] |= {"by": dates + groups, "time": "month" if days > 100 else "day", "measures": [{"name": definitions.label(plan, name), "sum": name} for name in numbers] + [{"name": definitions.TEXTS[args.lang]["rows"], "count": True}]}
     if args.total:
@@ -368,20 +369,18 @@ def draft(args):
     definitions.write(folder / "plan.json", plan)
     print()
     show(plan_written_in=folder / "plan.json")
-    print_plan(plan)
+    asks = []
+    for name, found in facts.items():
+        asks += [f"in {name}, {note[5:]}" for note in found.get("notes", []) if note.startswith("ASK")]  # the other notes were said when the source was looked at
+        if not found["key"] and not any("is it the key" in note for column in found["columns"].values() for note in column["notes"]):
+            asks.append(f"in {name}, which column cannot repeat? Put it in its key in plan.json, or leave it empty if only identical rows are repeated")
+        asks += [f"in {name}, column {column}: {note[5:]}" for column, details in found["columns"].items() for note in details["notes"] if note.startswith("ASK")]
+    print_plan(plan, bool(asks))
     for column in dict.fromkeys(column for _, column in renamed):
         print(f"NOTE: {column} is in more than one table, so it has the name of its table: "
               + ", ".join(f"{new_name} in {name}" for (name, old), new_name in renamed.items() if old == column) + ". Say it to the person")
-    for name, found in facts.items():
-        for note in found.get("notes", []):
-            if note.startswith("ASK"):  # the others were said when the source was looked at
-                print(f"ASK before anything else: in {name}, {note[5:]}")
-        if not found["key"] and not any("is it the key" in note for column in found["columns"].values() for note in column["notes"]):
-            print(f"ASK before anything else: in {name}, which column cannot repeat? Put it in its key in plan.json, or leave it empty if only identical rows are repeated")
-        for column, details in found["columns"].items():
-            for note in details["notes"]:
-                if note.startswith("ASK"):
-                    print(f"ASK before anything else: in {name}, column {column}: {note[5:]}")
+    for ask in asks:
+        print(f"ASK before anything else: {ask}")
 
 
 def validate(plan):
@@ -498,8 +497,8 @@ def hidden_columns(plan):
     return hidden
 
 
-def print_plan(plan):
-    """The plan as the person will read it, in their language and with every name."""
+def print_plan(plan, asks=False):
+    """The plan as the person will read it, in their language and with every name. asks: there are questions that go before it."""
     names, layers, gold, copied = plan["names"], plan["layers"], plan["gold"], plan["load"] == "copy"
     title, head, notebook_load, copy_load, cleaning, adding, naming, drawing, repeating, lakehouse, notebook, pipe, tables, table, semantic, page, origin, every, anything, joined, total, count, seen, day, month, through, places, inside = PLAN[plan["language"] if plan["language"] in PLAN else "en"]
 
@@ -540,7 +539,9 @@ def print_plan(plan):
     if hidden := hidden_columns(plan):
         print(f"NOTE: gold cannot use {', '.join(hidden)}: a table before it has a column with the same name. To use one, give it another name in tables.<table>.columns, keeping its original")
     problems = validate(plan)
-    print("\n" + ("\n".join(f"FIX: {problem}" for problem in problems) or "The plan is ready. Nothing has been created yet.\nNext: copy to the person the table and the lines above word for word, with every name, and ask if it is right or if they want other names."))
+    print("\n" + ("\n".join(f"FIX: {problem}" for problem in problems) or (
+        "The plan is not ready yet: the questions below, with ASK, go first. Nothing has been created yet.\nNext: ask them, write each answer in plan.json, and run plan. It says when it is ready, and prints the one to show." if asks else
+        "The plan is ready. Nothing has been created yet.\nNext: copy to the person the table and the lines above word for word, with every name, and ask if it is right or if they want other names.")))
     return not problems
 
 
@@ -780,7 +781,7 @@ class Project:
         """Upload a notebook, run it and return what it counted."""
         kind = f"{layer}_notebook"
         self.publish(kind, lambda target: definitions.write(target / "notebook-content.py", content))
-        print("Running the notebook. It takes between one and three minutes...", flush=True)
+        print(f"Running the notebook. {ONE_NOTEBOOK}", flush=True)
         self.run_job(kind)
         with tempfile.TemporaryDirectory() as temporary:
             fab("cp", f"{self.path('lakehouse')}/Files/checks/{layer}.json", temporary, "-f")
@@ -1135,6 +1136,11 @@ def second_connection(name, load):
     return {"id": found["id"], "name": found["displayName"]}
 
 
+def whole_chain(plan):
+    """How long a pipeline takes. Measured: between two and a half and three and a half minutes with notebooks or a copy. A Copy job and a dataflow take longer to start."""
+    return "It takes about three minutes, and longer if Fabric is busy..." if plan["load"] in ("notebook", "copy") else "It takes between three and eight minutes..."
+
+
 def pipeline(project):
     if project.plan["load"] == "copyjob" and not project.plan.get("second_connection"):
         stop("a pipeline needs a connection of type CopyJob to run a Copy job: it says with whose permission. See if they have one with: connections --search CopyJob. "
@@ -1143,7 +1149,7 @@ def pipeline(project):
         import incremental
         return incremental.step(project, "pipeline")
     publish_pipeline(project, with_notebooks=True)
-    print("Running the whole chain from the beginning. It takes between three and eight minutes...", flush=True)
+    print(f"Running the whole chain from the beginning. {whole_chain(project.plan)}", flush=True)
     project.run_job("pipeline")
     show(finished="the pipeline ran all its steps. It has no schedule: it runs only when somebody starts it" + (". It reads the files that are already uploaded: for a new file, run bronze first" if project.plan["source"] == "file" else ""))
 

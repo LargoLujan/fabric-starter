@@ -330,9 +330,9 @@ def history(name, key, required, columns, deletes="none", flag=None, moment=None
     a row deleted in the source closes its last version and opens none. Nothing is deleted.
 
     _valid_from and _valid_to say when each version was valid, and _current marks the ones valid now. The moment of a version
-    is the batch that brought it or, with a watermark that is a date, its value. Loading everything again makes the same
-    history again from bronze, if bronze still has every batch it came from. If not, the history stays, and only the last
-    batch of bronze is compared with it."""
+    is the one when its batch was loaded, in UTC or, with a watermark that is a date, its value. Loading everything again makes
+    the same history again from bronze, if bronze still has every batch it came from. If not, the history stays, and only the
+    last batch of bronze is compared with it."""
     path = f"{base}/Tables/{SILVER}/{name}"
     files, in_bronze = archive(name) if copied else (None, None)
     bronze = spark.read.format("delta").load(f"{base}/Tables/{BRONZE}/{name}")

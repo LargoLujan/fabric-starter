@@ -112,6 +112,19 @@ def test_a_column_called_month_without_dates(tmp_path, monkeypatch):
     assert build.validate(plan) == []
 
 
+def test_a_plan_without_its_key_is_not_ready(tmp_path, monkeypatch, capsys):
+    """A table in Fabric does not say its key: the plan said that it was ready, and two lines below asked for it."""
+    facts = {"origin": "S/shop/dbo/orders", "rows": 6, "repeated": None, "key": [], "columns": {"id": {"type": "integer", "original": "id", "notes": []}, "sold_on": {"type": "date", "original": "sold_on", "notes": []},
+                                                                                              "amount": {"type": "decimal", "original": "amount", "notes": []}}}
+    monkeypatch.setattr(build, "look", lambda origin: facts)
+    drafted = draft(tmp_path, monkeypatch, ["S/shop/dbo/orders"], "--lang", "en", "--by", "sold_on")
+    said = capsys.readouterr().out
+    assert "The plan is ready" not in said and "The plan is not ready yet: the questions below, with ASK, go first. Nothing has been created yet." in said
+    assert said.index("not ready yet") < said.index("ASK before anything else: in orders, which column cannot repeat?")
+    drafted["tables"]["orders"]["key"] = ["id"]
+    assert build.print_plan(drafted) and "The plan is ready. Nothing has been created yet." in capsys.readouterr().out
+
+
 def test_names_that_would_break_the_model_are_refused(tmp_path, monkeypatch):
     plan = draft(tmp_path, monkeypatch, ["example"])
     plan["gold"]["measures"][0]["name"] = "Sales]"

@@ -32,6 +32,11 @@ def show(**facts):
         print(f"{name.replace('_', ' ')}: {value}")
 
 
+def several(number, one, more=None):
+    """A number with its word: 1 row, 2 rows."""
+    return f"{number} {one if number == 1 else more or one + 's'}"
+
+
 def run_now(*args):
     fab = shutil.which("fab") or stop("the Fabric CLI is not installed. Run: pip install ms-fabric-cli")
     with AT_ONCE:

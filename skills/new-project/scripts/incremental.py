@@ -39,7 +39,7 @@ import changes
 import definitions
 import route
 import sources
-from fabric import alive, api, fab, lasted, run, show, start, stop, time_left, together, wait_for
+from fabric import alive, api, fab, lasted, run, several, show, start, stop, time_left, together, wait_for
 from sources import SourceError
 
 FIELDS = {"new": ("files", "watermark", "all"), "deletes": ("none", "full", "flag"), "bronze": ("append", "overwrite"), "silver": ("merge", "append", "overwrite", "history")}
@@ -53,7 +53,12 @@ PLAN = {
            "gold": "Gold, {0}: {1}", "gold_overwrite": "overwrite, only when silver changed", "gold_merge": "merge: only the days that changed are added up again, by {0}",
            "first": "The first load is complete. From then on, each load brings only what is new.", "address": "{0}: the address asks the source only for what is new: {1}",
            "kept": "{0} keeps the history: a change closes the version that was valid and opens a new one, and a row deleted in the source closes its last one. Nothing is deleted.",
-           "kept_gold": "Gold joins each {1} with the version of {0} that was valid on its {2}: what changes today does not change the days before. The first version of each row counts since always.",
+           "kept_utc": "_valid_from and _valid_to, the dates of each version, are in UTC and not in the local time: around midnight, a change can count for the day before or after.",
+           "kept_mark": "_valid_from and _valid_to, the dates of each version, are the ones of {0}, as the source writes them.",
+           "only_new": "WARNING: {1} only grows with new rows. If a row that is already here changes, that change will not be seen, and no load will give an error. A column with the date of the last change is better, if {0} has one.",
+           "if_new": "WARNING: if {1} stays the same when a row of {0} is corrected, that change will not be seen, and no load will give an error. A column with the date of the last change is better, if there is one.",
+           "one_day": "WARNING: {1} is a date without time. Rows of {0} that arrive later on the same day as the last load will not be seen. A date with time is better, if there is one.",
+           "kept_gold": "Gold joins each row of {1} with the version of {0} that was valid on its {2}: what changes today does not change the days before. The first version of each row counts since always.",
            "kept_now": "Gold uses the versions of {0} that are valid now: gold is not seen by a date of {1}.", "kept_full": "they close their version: each batch is the whole source", "kept_flag": "they close their version when {0} says so"},
     "es": {"title": "CARGAR SOLO LO NUEVO: {project}", "head": "| Tabla | Qué es nuevo | Bronze | Silver | Filas borradas en el origen |",
            "files": "cada fichero que llega", "watermark": "las filas con {0} por encima de la última", "all": "todo, cada vez",
@@ -62,7 +67,12 @@ PLAN = {
            "gold": "Gold, {0}: {1}", "gold_overwrite": "reescribir (overwrite), solo cuando silver cambió", "gold_merge": "actualizar (merge): solo se vuelven a sumar los días que cambiaron, por {0}",
            "first": "La primera carga es completa. Desde entonces, cada carga trae solo lo nuevo.", "address": "{0}: la dirección pide al origen solo lo nuevo: {1}",
            "kept": "{0} guarda el historial: un cambio cierra la versión que valía y abre otra nueva, y una fila borrada en el origen cierra la última. No se borra nada.",
-           "kept_gold": "Gold une cada {1} con la versión de {0} que valía en su {2}: lo que cambia hoy no cambia los días de antes. La primera versión de cada fila vale desde siempre.",
+           "kept_utc": "_valid_from y _valid_to, las fechas de cada versión, van en hora UTC y no en la hora local: cerca de la medianoche, un cambio puede contar para el día anterior o para el siguiente.",
+           "kept_mark": "_valid_from y _valid_to, las fechas de cada versión, son las de {0}, tal como las escribe el origen.",
+           "only_new": "AVISO: {1} solo crece con filas nuevas. Si cambia una fila que ya está aquí, ese cambio no se verá, y ninguna carga dará error. Es mejor una columna con la fecha del último cambio, si {0} la tiene.",
+           "if_new": "AVISO: si {1} no cambia cuando se corrige una fila de {0}, esa corrección no se verá, y ninguna carga dará error. Es mejor una columna con la fecha del último cambio, si la hay.",
+           "one_day": "AVISO: {1} es una fecha sin hora. Las filas de {0} que lleguen más tarde el mismo día de la última carga no se verán. Es mejor una fecha con hora, si la hay.",
+           "kept_gold": "Gold une cada fila de {1} con la versión de {0} que valía en su {2}: lo que cambia hoy no cambia los días de antes. La primera versión de cada fila vale desde siempre.",
            "kept_now": "Gold usa las versiones de {0} que valen ahora: gold no se ve por una fecha de {1}.", "kept_full": "cierran su versión: cada lote es el origen entero", "kept_flag": "cierran su versión cuando lo dice {0}"},
 }
 
@@ -174,14 +184,22 @@ def print_plan(plan, done=False):
         deletes = words[f"kept_{choice['deletes']}" if choice["silver"] == "history" and choice["deletes"] != "none" else choice["deletes"]].format(choice.get("flag"))
         print(f"| {name} | {new} | {words[choice['bronze']]} | {silver} | {deletes} |")
     for name, choice in inc["tables"].items():
+        spec, mark = plan["tables"][name], choice.get("watermark") if choice["new"] == "watermark" else None
+        kind = spec["columns"].get(mark, {}).get("type")
         if choice["silver"] == "history":
             print(words["kept"].format(name))
+            print(words["kept_mark"].format(mark) if kind in ("date", "datetime") else words["kept_utc"])
             if name != plan["gold"]["main"]:
                 print(words["kept_gold"].format(name, plan["gold"]["main"], date_column(plan)) if date_column(plan) else words["kept_now"].format(name, plan["gold"]["main"]))
         if choice.get("since_in_address"):
             print(words["address"].format(name, choice["since_in_address"]))
-        if choice["new"] == "watermark" and plan["tables"][name]["columns"].get(choice.get("watermark"), {}).get("type") == "date":
-            print(f"WARNING: {choice['watermark']} is a date without time. Rows that arrive later on the same day as the last load will not be seen. A date with time is better, if there is one.")
+        if kind == "date":
+            print(words["one_day"].format(name, mark))
+        if kind and (build.needs_in(plan)["change"] in ("fix", "hist") or choice["silver"] == "history"):  # what changes has to be above the watermark, or it never arrives
+            if mark in spec["key"] or kind == "integer" and build.CODES.fullmatch(mark):
+                print(words["only_new"].format(name, mark))
+            elif not CHANGING.fullmatch(mark):
+                print(words["if_new"].format(name, mark))
     gold = words["gold_merge"].format(date_column(plan)) if inc["gold"] == "merge" else words["gold_overwrite"]
     print(f"\n{words['gold'].format(plan['layers']['gold'] + '.' + plan['gold']['table'], gold)}\n{words['first']}")
     problems = validate(plan)
@@ -231,7 +249,7 @@ def look(folder):
         print("  3. ASK: can rows be deleted in the source? If yes: does each batch bring everything (then deletes = full), or does a column mark them (deletes = flag)?")
         if spec["key"]:
             print("  If a row can change, ASK: keep the version it had before? Then silver = history (SCD type 2): silver keeps every version with its dates"
-                  + (f", and gold puts each {plan['gold']['main']} with the version valid on its date. Useful when the old rows must keep what they had then, like the category of a product" if name != plan["gold"]["main"] else ""))
+                  + (f", and gold puts each row of {plan['gold']['main']} with the version valid on its date. Useful when the old rows must keep what they had then, like the category of a product" if name != plan["gold"]["main"] else ""))
         if spec.get("web"):
             print("  The address of an API can ask only for what is new, if it has a part for that, like updated_since=... ASK: does it have one? Then since_in_address, with {since} where the last value goes")
         choice = proposal["tables"][name]
@@ -365,7 +383,7 @@ def apply(folder):
         print("\nThe notebooks were already like this. Nothing was changed, and nothing has to be loaded again.")
         return show(open_it=project.link("silver_notebook"), next_step="run, when something new arrives. To load everything again: run --full")
     print("\nThe notebooks now load only what is new. Nothing has been loaded with them yet.")
-    show(open_it=project.link("silver_notebook"), next_step="run. " + ("It loads everything again, because the notebooks have changed" if everything else "It makes the first load, which is complete: it is the starting point") + ". It takes some minutes")
+    show(open_it=project.link("silver_notebook"), next_step="run. " + ("It loads everything again, because the notebooks have changed" if everything else "It makes the first load, which is complete: it is the starting point") + ". It takes between three and five minutes")
 
 
 def keep_copy(project, name, content):
@@ -420,7 +438,7 @@ def arrive(folder, table, file, example):
         fab("cp", str(path), f"{waiting_folder(project)}/{name}", "-f")
     batches.append({"file": name, "sha": sha, "local": keep_copy(project, name, content), "from": str(pathlib.Path(file).resolve()), "loaded": False})
     project.save()
-    show(uploaded=f"{name}, with {len(found['rows'])} rows, to Files/landing/new of {project.state['names']['lakehouse']}", next_step="nothing is loaded yet: run")
+    show(uploaded=f"{name}, with {several(len(found['rows']), 'row')}, to Files/landing/new of {project.state['names']['lakehouse']}", next_step="nothing is loaded yet: run")
     if older:  # right if the source sent the same again; if not, its rows put back what newer files changed
         print(f"NOTE: it is the same as {older[-1]}, which arrived before newer files. Its rows will replace what they changed. ASK if that is right before run.")
 
@@ -558,18 +576,18 @@ def load_once(project, full, going=None):
         # the numbers of a load that failed must not be read as the ones of this one
         together(*[functools.partial(run, "rm", f"{project.path('lakehouse')}/Files/checks/{layer}.json", "-f") for layer in layers])
         if "pipeline" in state["done"]:
-            print("Running the pipeline. It takes between three and eight minutes...", flush=True)
+            print(f"Running the pipeline. {build.whole_chain(plan)}", flush=True)
             going = begin_run(project, "pipeline", full, [])
         elif plan["load"] != "notebook":
             stop("with a copy or a dataflow, bronze is in the pipeline, and this project has no pipeline yet. Build it first with the new-project guide: the step pipeline.")
         else:
-            print(f"Running {layers[0]}. It takes between one and three minutes...", flush=True)
+            print(f"Running {layers[0]}. {build.ONE_NOTEBOOK}", flush=True)
             going = begin_run(project, f"{layers[0]}_notebook", full, layers[1:])
     while True:
         wait(project, going)
         if not going["then"]:
             break
-        print(f"Running {going['then'][0]}. It takes between one and three minutes...", flush=True)
+        print(f"Running {going['then'][0]}. {build.ONE_NOTEBOOK}", flush=True)
         going = begin_run(project, f"{going['then'][0]}_notebook", going["full"], going["then"][1:], going["started"])
     checks = read_checks(project, layers)
     state.pop("loading", None)  # it ended, and its numbers are here
@@ -583,7 +601,7 @@ def report_history(name, facts, full):
     """The numbers of a table of silver that keeps the history. Whether something changed."""
     if facts["first"]:
         how = "loaded everything again, as asked: the history was made again from every batch of bronze" if full else "first load, complete"
-        print(f"  {name}: {how}: {facts['rows_read']} rows read from bronze = {facts['rows_after']} versions, {facts['current_after']} of them valid now"
+        print(f"  {name}: {how}: {several(facts['rows_read'], 'row')} read from bronze = {several(facts['rows_after'], 'version')}, {facts['current_after']} of them valid now"
               + (f" ({facts['deleted_in_the_source']} closed because the row was deleted in the source)" if facts["deleted_in_the_source"] else ""))
         return True
     if facts.get("history_kept"):
@@ -592,9 +610,9 @@ def report_history(name, facts, full):
         print(f"  {name}: nothing new in bronze. Nothing changed")
         return False
     same = facts["rows_before"] + facts["inserted"] == facts["rows_after"]
-    print(f"  {name}: {facts['rows_read']} rows came from bronze. {facts['inserted']} new versions (new rows or changed ones), {facts['updated']} versions closed"
+    print(f"  {name}: {several(facts['rows_read'], 'row')} came from bronze. {several(facts['inserted'], 'new version (a new row or a changed one)', 'new versions (new rows or changed ones)')}, {several(facts['updated'], 'version')} closed"
           + (f", {facts['deleted_in_the_source']} of them because the row was deleted in the source" if facts["deleted_in_the_source"] else "")
-          + f". Nothing is deleted: {facts['rows_before']} versions before + {facts['inserted']} = {facts['rows_after']} now, {facts['current_after']} of them valid now. Match: {'yes' if same else 'NO, something is wrong'}")
+          + f". Nothing is deleted: {several(facts['rows_before'], 'version')} before + {facts['inserted']} = {facts['rows_after']} now, {facts['current_after']} of them valid now. Match: {'yes' if same else 'NO, something is wrong'}")
     return bool(facts["inserted"] or facts["updated"])
 
 
@@ -610,68 +628,74 @@ def report(project, checks, full):
             continue
         if facts is None:  # with a copy, silver says which files bronze took
             copied = checks["silver"][name].get("files_copied", [])
-            print(f"  {name}: the copy added {len(copied)} file(s){': ' + ', '.join(copied) if copied else ''}")
+            print(f"  {name}: the copy added {several(len(copied), 'file')}{': ' + ', '.join(copied) if copied else ''}")
             mark_loaded(state, name, copied + checks["silver"][name].get("in_bronze", []))
             nothing &= not copied
             continue
         if facts["new"] == "files":
             mark_loaded(state, name, facts["files"] + facts.get("in_bronze", []))
             if not facts["files"]:
-                print(f"  {name}: no new file. Nothing changed" + (f" ({len(facts['files_already_in_bronze'])} file(s) were already in bronze and were not loaded again)" if facts["files_already_in_bronze"] else ""))
+                print(f"  {name}: no new file. Nothing changed" + (f" ({several(len(facts['files_already_in_bronze']), 'file')} already in bronze, not loaded again)" if facts["files_already_in_bronze"] else ""))
                 continue
         nothing &= not facts["rows_added"] and facts["mode"] == "append"
         what = f"{', '.join(facts['files'])}: " if facts.get("files") else (f"rows with {facts['watermark']} above {facts['watermark_before']}: " if facts.get("watermark_before") else "")
         if facts["mode"] == "append":
             same = facts["rows_before"] + facts["rows_added"] == facts["rows_after"]
-            print(f"  {name}: {what}{facts['rows_before']} rows before + {facts['rows_added']} added = {facts['rows_after']} now. Match: {'yes' if same else 'NO, something is wrong'}")
+            print(f"  {name}: {what}{several(facts['rows_before'], 'row')} before + {facts['rows_added']} added = {facts['rows_after']} now. Match: {'yes' if same else 'NO, something is wrong'}")
         else:
-            print(f"  {name}: {what}rewritten with {facts['rows_added']} rows (it had {facts['rows_before']})")
+            print(f"  {name}: {what}rewritten with {several(facts['rows_added'], 'row')} (it had {facts['rows_before']})")
+        if facts.get("watermark_before") and "first_load" in state and not full:  # the first load is complete, and here it can say that it adds nothing
+            print(f"  {name}: bronze already had its rows up to there, from before, and they are not brought again. Silver and gold, below, are made again with all of them")
         if facts.get("replaced"):
-            print(f"  {name}: the {facts['replaced']} rows that the first guide loaded were replaced by this first batch, which has the same data")
+            print(f"  {name}: the {several(facts['replaced'], 'row')} that the first guide loaded {'was' if facts['replaced'] == 1 else 'were'} replaced by this first batch, which has the same data")
         if facts.get("files_not_loaded"):
             print(f"  WARNING: {name} rewrites bronze, so only the last file counts. Not loaded: {', '.join(facts['files_not_loaded'])}")
         if facts.get("in_the_source") is not None and facts["in_the_source"] != facts["rows_added"]:
-            print(f"  WARNING: the source said {facts['in_the_source']} rows and {facts['rows_added']} arrived")
+            print(f"  WARNING: the source said {several(facts['in_the_source'], 'row')} and {facts['rows_added']} arrived")
         if facts.get("with_errors"):
-            print(f"  WARNING: {facts['with_errors']} rows of {name} have something that Power Query cannot read. It was left empty")
+            print(f"  WARNING: {several(facts['with_errors'], 'row')} of {name} with something that Power Query cannot read. It was left empty")
     print("\nSILVER")
     for name, facts in checks["silver"].items():
         if facts["mode"] == "history":
             nothing &= not report_history(name, facts, full)
         elif facts["first"] or facts.get("rewritten"):
             how = "loaded everything again, as asked" if full else "first load, complete" if facts["first"] else "something arrived, so it was rewritten from all of bronze (overwrite)"
-            print(f"  {name}: {how}: {facts['rows_read']} rows read from bronze - {facts['repeated_removed']} repeated - {facts['empty_removed']} empty - {facts['gone']} without a value they need or marked as deleted = {facts['rows_after']} rows")
+            print(f"  {name}: {how}: {several(facts['rows_read'], 'row')} read from bronze - {several(facts['repeated_removed'], 'repeated or older version', 'repeated or older versions')} of the same row"
+                  f" - {facts['empty_removed']} empty - {facts['gone']} without a value they need or marked as deleted = {several(facts['rows_after'], 'row')}")
             nothing = False
         elif not facts["rows_read"]:
             print(f"  {name}: nothing new in bronze. Nothing changed")
         else:
-            changed = facts["inserted"] + facts["updated"] + facts["deleted"]
-            nothing &= not changed
+            nothing &= not facts["inserted"] + facts["updated"] + facts["deleted"]
             same = facts["rows_before"] + facts["inserted"] - facts["deleted"] == facts["rows_after"]
-            print(f"  {name}: {facts['rows_read']} rows came from bronze. {facts['inserted']} added, {facts['updated']} changed, {facts['deleted']} deleted"
-                  + (f" ({facts['rows_read'] - changed} were already the same)" if facts["rows_read"] > changed and facts["mode"] == "merge" else "")
-                  + f". {facts['rows_before']} rows before, {facts['rows_after']} now. Match: {'yes' if same else 'NO, something is wrong'}")
+            out = facts["repeated_removed"] + facts["empty_removed"] + facts["gone"]
+            equal = facts["rows_read"] - out - facts["inserted"] - facts["updated"]  # of the ones that came. A row can also be deleted because it did not come: that one does not count here
+            out -= 0 if plan["incremental"]["tables"][name]["deletes"] == "full" else facts["deleted"]  # it came to say that it goes, and it is in the ones deleted
+            others = [f"{several(equal, 'was', 'were')} already the same"] * (equal > 0) + [f"{out} left out: repeated, empty, without a value they need or marked as deleted"] * (out > 0)
+            print(f"  {name}: {several(facts['rows_read'], 'row')} came from bronze. {facts['inserted']} added, {facts['updated']} changed, {facts['deleted']} deleted"
+                  + (f" ({', '.join(others)})" if others else "")
+                  + f". {several(facts['rows_before'], 'row')} before, {facts['rows_after']} now. Match: {'yes' if same else 'NO, something is wrong'}")
         if facts.get("same_key_other_values_in_one_batch"):
-            print(f"  WARNING: in one same batch, {facts['same_key_other_values_in_one_batch']} keys came twice with other values. Only one was kept. Ask if that is right")
+            print(f"  WARNING: in one same batch, {several(facts['same_key_other_values_in_one_batch'], 'key')} came twice with other values. Only one was kept. Ask if that is right")
         if facts.get("values_not_readable"):
             print(f"  WARNING: values that did not fit their type and were left empty: {facts['values_not_readable']}")
     gold = checks["gold"]
     print("\nGOLD")
     if gold["why_everything"]:
-        print(f"  added up again entirely ({gold['why_everything']}): {gold['rows_saved']} rows, one for each {', '.join(plan['gold']['by'])}")
+        print(f"  added up again entirely ({gold['why_everything']}): {several(gold['rows_saved'], 'row')}, one for each {', '.join(plan['gold']['by'])}")
         nothing = False
     elif not gold["days_changed"]:
         print("  nothing changed in silver: gold was not touched")
     else:
         rows = gold["rows"]
-        print(f"  {gold['days_changed']} day(s) added up again: {rows['inserted']} rows added, {rows['changed']} changed, {rows['deleted']} deleted, {rows['same']} the same. {gold['rows_saved']} rows in gold, one for each {', '.join(plan['gold']['by'])}")
+        print(f"  {several(gold['days_changed'], 'day')} added up again: {several(rows['inserted'], 'row')} added, {rows['changed']} changed, {rows['deleted']} deleted, {rows['same']} the same. {several(gold['rows_saved'], 'row')} in gold, one for each {', '.join(plan['gold']['by'])}")
         nothing = False
     if gold["rows_added_by_the_joins"]:
-        print(f"  WARNING: the join repeated {gold['rows_added_by_the_joins']} rows. The totals are wrong")
+        print(f"  WARNING: the join repeated {several(gold['rows_added_by_the_joins'], 'row')}. The totals are wrong")
     for name, missing in (gold.get("without_match") or {}).items():
         if missing:
             kept = plan["incremental"]["tables"].get(name, {}).get("silver") == "history"
-            print(f"  {missing} rows of {plan['gold']['main']} without a match in {name}: they are added up without its columns"
+            print(f"  {several(missing, 'row')} of {plan['gold']['main']} without a match in {name}: {'it is' if missing == 1 else 'they are'} added up without its columns"
                   + (". With history, that includes the rows dated after theirs was deleted in the source" if kept else ""))
     outside = expected(project)
     state["totals"] = {}
@@ -685,7 +709,7 @@ def report(project, checks, full):
     main = checks["silver"].get(plan["gold"]["main"], {})
     if main.get("compare") and main["rows_read"]:
         compare = main["compare"]
-        print(f"\nTHE THREE WAYS, with {plan['gold']['main']} (what each one would leave in silver)")
+        print(f"\nTHE THREE WAYS, with {plan['gold']['main']}: what each one would leave in silver, starting from what was there just before this load")
         for measure in [None, *changes.main_sums(plan)]:
             field = "rows" if measure is None else measure
             label = "rows" if measure is None else measure
@@ -777,7 +801,7 @@ def step(project, name):
     register_stage(project)
     project.publish("gold_notebook", lambda target: definitions.write(target / "notebook-content.py", changes.gold_notebook(project.plan, project.state["destination"])))
     run("rm", f"{project.path('lakehouse')}/Files/checks/gold.json", "-f")
-    print("Running the notebook. It takes between one and three minutes...", flush=True)
+    print(f"Running the notebook. {build.ONE_NOTEBOOK}", flush=True)
     run_job(project, "gold_notebook", True)
     facts = read_checks(project, ["gold"])["gold"]
     project.state["totals"] = {}

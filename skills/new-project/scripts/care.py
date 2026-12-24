@@ -170,7 +170,7 @@ def ask(project):
     names = list(tables_of(project))
     base = f"abfss://{project.state['workspace_id']}@onelake.dfs.fabric.microsoft.com/{project.state['items']['lakehouse']}"
     code = f"import json\nfrom pyspark.sql import functions as F\nbase, checks = {json.dumps(base)}, {{}}\n{config(names)}\n{FACTS}\n{LOOK}\nnotebookutils.notebook.exit(json.dumps(checks))"
-    print("A temporary notebook looks at the tables. It takes one or two minutes...", flush=True)
+    print("A temporary notebook looks at the tables. It takes about two minutes...", flush=True)
     found = run_once(project.plan["workspace"], code, again=True)
     if "_error" in found:
         stop(f"the tables could not be looked at. {found['_error']}")

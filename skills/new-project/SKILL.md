@@ -125,7 +125,7 @@ Each other table is joined to the main one, the biggest, by a column of the main
 
 The `key` of a table is the column that cannot repeat. Two rows with the same key count once, so a wrong key loses data. If one order can have several rows, the order is not the key: leave `[]`, and only rows that are identical in every column are removed.
 
-After any change run `plan "<project folder>"`, and repeat until there is no FIX.
+If `draft` says that the plan is not ready yet, its lines with ASK go first: ask them, and write each answer in `plan.json`. After any change run `plan "<project folder>"`, and repeat until it says that the plan is ready.
 
 Show them the plan **word for word as the script prints it**: the same table, with its three columns and every name in it, and the lines below. The pieces that come later are in it without names: they have their own plan. Do not summarise it: the names are what they are approving. Add only what they need to decide, such as rows that could not be read. Say that nothing exists yet. Ask if it is right or if they want other names, and say that with their yes you start with the first step, bronze. **End your message there**, and do not build without their yes.
 

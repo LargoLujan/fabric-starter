@@ -240,7 +240,58 @@ def test_what_a_load_of_the_second_day_says(tmp_path, monkeypatch, capsys, load,
     assert "NO, something is wrong" not in out and out.count("Match: yes") == 2 + (1 if load == "notebook" and not other else 0) + 1, out
     assert "the files, worked out here without Fabric" in out and state["batches"]["ventas"][1]["loaded"]
     assert "Ventas: append 19067.9 · merge (what was done) 19004.1 · overwrite with what arrived 316.0" in out
-    assert "6 added, 1 changed, 0 deleted" in out and "2 day(s) added up again: 4 rows added, 1 changed, 0 deleted, 3 the same" in out
+    assert "6 added, 1 changed, 0 deleted. 364 rows before, 370 now" in out and "2 days added up again: 4 rows added, 1 changed, 0 deleted, 3 the same" in out
+    assert "THE THREE WAYS, with ventas: what each one would leave in silver, starting from what was there just before this load" in out
+    if load == "copy":
+        assert f"the copy added {'0 files' if other else '1 file: ' + batch}\n" in out
+    elif other:
+        assert "no new file. Nothing changed (1 file already in bronze, not loaded again)" in out
+
+
+def said_of(capsys, name, facts, *, full=False, bronze=None, plan=None, **state):
+    """What run prints of one table, from the numbers that its notebooks left."""
+    import types
+    plan = plan or tables_in_fabric() | {"source": "fabric"}
+    plan.setdefault("incremental", incremental.propose(plan))
+    gold = {"why_everything": None, "days_changed": 1, "rows": {"inserted": 1, "changed": 0, "deleted": 0, "same": 0}, "rows_added_by_the_joins": 0, "rows_saved": 1, "without_match": {"shops": 1},
+            "totals_in_silver": {"total_amount": 1.0}, "totals_in_gold": {"total_amount": 1.0}}
+    checks = {"bronze": {name: {"mode": "append", "new": "all", "files": [], "rows_before": 1, "rows_added": 1, "rows_after": 2} | (bronze or {})}, "gold": gold,
+              "silver": {name: {"first": False, "mode": "merge", "repeated_removed": 0, "empty_removed": 0, "gone": 0, "inserted": 0, "updated": 0, "deleted": 0} | facts}}
+    incremental.report(types.SimpleNamespace(plan=plan, state={"done": [], **state}, save=lambda: None), checks, full)
+    return capsys.readouterr().out
+
+
+@pytest.mark.parametrize("deletes, facts, said", [
+    ("full", {"rows_read": 5, "deleted": 1, "rows_before": 6, "rows_after": 5}, "5 rows came from bronze. 0 added, 0 changed, 1 deleted (5 were already the same). 6 rows before, 5 now. Match: yes"),
+    ("flag", {"rows_read": 5, "deleted": 1, "gone": 1, "rows_before": 6, "rows_after": 5}, "5 rows came from bronze. 0 added, 0 changed, 1 deleted (4 were already the same). 6 rows before, 5 now. Match: yes"),
+    ("flag", {"rows_read": 5, "gone": 1, "rows_before": 5, "rows_after": 5}, "0 deleted (4 were already the same, 1 left out: repeated, empty, without a value they need or marked as deleted). 5 rows before"),
+    ("none", {"rows_read": 9, "inserted": 2, "updated": 3, "repeated_removed": 2, "empty_removed": 1, "rows_before": 6, "rows_after": 8},
+     "2 added, 3 changed, 0 deleted (1 was already the same, 3 left out: repeated, empty, without a value they need or marked as deleted). 6 rows before, 8 now"),
+    ("none", {"rows_read": 1, "updated": 1, "rows_before": 1, "rows_after": 1}, "orders: 1 row came from bronze. 0 added, 1 changed, 0 deleted. 1 row before, 1 now. Match: yes"),
+])
+def test_the_rows_of_a_merge_add_up(capsys, deletes, facts, said):
+    """With deletes = full, the row that was deleted is the one that did not come: it was taken from the ones that did."""
+    plan = tables_in_fabric() | {"source": "fabric"}
+    plan["incremental"] = incremental.propose(plan)
+    plan["incremental"]["tables"]["orders"]["deletes"] = deletes
+    out = said_of(capsys, "orders", facts, plan=plan)
+    assert said in out
+    assert "1 day added up again: 1 row added" in out and "1 row in gold, one for each order_date" in out and "1 row of orders without a match in shops: it is added up without its columns" in out
+
+
+def test_loading_everything_again_counts_older_versions(capsys):
+    """The rows that go when all of bronze is read again are not only repeated: most of them are the versions of before."""
+    out = said_of(capsys, "orders", {"first": True, "rows_read": 10, "repeated_removed": 2, "rows_after": 8}, full=True)
+    assert "orders: loaded everything again, as asked: 10 rows read from bronze - 2 repeated or older versions of the same row - 0 empty - 0 without a value they need or marked as deleted = 8 rows" in out
+
+
+def test_the_first_load_says_why_a_watermark_adds_nothing(capsys):
+    facts = {"first": True, "rows_read": 6, "rows_after": 6}
+    bronze = {"new": "watermark", "watermark": "modified_at", "watermark_before": "2026-12-23 11:15:00", "rows_before": 6, "rows_added": 0, "rows_after": 6}
+    why = "orders: bronze already had its rows up to there, from before, and they are not brought again. Silver and gold, below, are made again with all of them"
+    out = said_of(capsys, "orders", facts, bronze=bronze, first_load={"full": False, "started": True})
+    assert "orders: rows with modified_at above 2026-12-23 11:15:00: 6 rows before + 0 added = 6 now. Match: yes\n  " + why in out and "NOTHING CHANGED" not in out
+    assert why not in said_of(capsys, "orders", {"rows_read": 0, "rows_before": 6, "rows_after": 6}, bronze=bronze)  # in the loads after it, there is nothing to explain
 
 
 def an_api():
@@ -292,7 +343,12 @@ def test_the_history_of_a_table(tmp_path, monkeypatch, capsys):
     assert "goes with the version that was valid on its date" in gold and '(F.col("product_id") == F.col("_key")) & fits' in gold and '.filter("_current")' not in gold
     incremental.print_plan(plan)
     out = capsys.readouterr().out
-    assert "keep the history by product_id (SCD type 2)" in out and "Gold joins each sales with the version of products that was valid on its date" in out
+    assert "keep the history by product_id (SCD type 2)" in out and "Gold joins each row of sales with the version of products that was valid on its date" in out
+    assert "_valid_from and _valid_to, the dates of each version, are in UTC and not in the local time" in out
+    plan["language"] = "es"
+    incremental.print_plan(plan)
+    out = capsys.readouterr().out
+    assert "Gold une cada fila de sales con la versión de products" in out and "_valid_from y _valid_to, las fechas de cada versión, van en hora UTC y no en la hora local" in out
     plan["incremental"]["tables"]["sales"] |= {"silver": "history", "deletes": "full"}
     assert not incremental.validate(plan)
     assert 'data = spark.read.format("delta").load(f"{base}/Tables/silver/sales").filter("_current")' in compiles(changes.gold_notebook(plan, DESTINATIONS["lakehouse"]))
@@ -305,7 +361,57 @@ def test_what_a_load_with_history_says(capsys):
     facts = {"first": False, "mode": "history", "rows_before": 4, "rows_read": 4, "inserted": 1, "updated": 1, "deleted_in_the_source": 0, "rows_after": 5, "current_after": 4}
     assert incremental.report_history("products", facts, False)
     out = capsys.readouterr().out
-    assert "1 new versions (new rows or changed ones), 1 versions closed. Nothing is deleted: 4 versions before + 1 = 5 now, 4 of them valid now. Match: yes" in out
+    assert "products: 4 rows came from bronze. 1 new version (a new row or a changed one), 1 version closed. Nothing is deleted: 4 versions before + 1 = 5 now, 4 of them valid now. Match: yes" in out
+    incremental.report_history("products", facts | {"rows_read": 1, "inserted": 2, "updated": 0, "rows_after": 6}, False)
+    assert "products: 1 row came from bronze. 2 new versions (new rows or changed ones), 0 versions closed." in capsys.readouterr().out
+
+
+ONLY_NEW = {"en": "WARNING: {} only grows with new rows. If a row that is already here changes, that change will not be seen, and no load will give an error.",
+            "es": "AVISO: {} solo crece con filas nuevas. Si cambia una fila que ya está aquí, ese cambio no se verá, y ninguna carga dará error."}
+IF_NEW = {"en": "WARNING: if {} stays the same when a row of orders is corrected, that change will not be seen, and no load will give an error.",
+          "es": "AVISO: si {} no cambia cuando se corrige una fila de orders, esa corrección no se verá, y ninguna carga dará error."}
+
+
+@pytest.mark.parametrize("lang", ["en", "es"])
+@pytest.mark.parametrize("change, silver, mark, said", [
+    ("fix", "merge", "order_id", ONLY_NEW), ("hist", "merge", "order_id", ONLY_NEW), ("fix", "merge", "ticket_number", ONLY_NEW), ("new", "history", "order_id", ONLY_NEW),
+    ("fix", "merge", "order_date", IF_NEW), ("fix", "merge", "modified_at", None), ("new", "merge", "order_id", None), ("new", "append", "order_date", None),
+])
+def test_a_watermark_that_does_not_see_the_changes(capsys, lang, change, silver, mark, said):
+    """The plan came out clean, and the corrections were lost in silence."""
+    plan = tables_in_fabric() | {"source": "fabric", "language": lang, "needs": {"change": change}}
+    plan["tables"]["orders"]["columns"]["ticket_number"] = {"original": "Ticket", "type": "integer"}
+    plan["incremental"] = incremental.propose(plan)
+    plan["incremental"]["tables"]["orders"] |= {"new": "watermark", "watermark": mark, "bronze": "append", "silver": silver}
+    assert incremental.print_plan(plan)
+    out = capsys.readouterr().out
+    assert [text for text in (*ONLY_NEW.values(), *IF_NEW.values()) if text.format(mark) in out] == ([said[lang]] if said else [])
+    assert ("{0}" in out or "{1}" in out) is False
+    if silver == "history":
+        assert ("are in UTC" if lang == "en" else "van en hora UTC") in out
+
+
+@pytest.mark.parametrize("lang, said", [("en", "the dates of each version, are the ones of modified_at, as the source writes them"), ("es", "las fechas de cada versión, son las de modified_at, tal como las escribe el origen")])
+def test_the_dates_of_a_history_with_a_watermark(capsys, lang, said):
+    plan = tables_in_fabric() | {"source": "fabric", "language": lang}
+    plan["incremental"] = incremental.propose(plan)
+    plan["incremental"]["tables"]["orders"]["silver"] = "history"
+    assert incremental.print_plan(plan)
+    out = capsys.readouterr().out
+    assert said in out and "UTC" not in out and 'moment="modified_at"' in changes.silver_notebook(plan)
+
+
+def test_a_file_with_one_row(tmp_path, monkeypatch, capsys):
+    plan = example(tmp_path, monkeypatch, "en")
+    definitions.write(tmp_path / "cafe" / "plan.json", plan)
+    project = build.Project(tmp_path / "cafe")
+    project.state |= {"done": ["bronze", "silver", "gold"], "incremental": plan["incremental"], "names": plan["names"], "sources": {"sales": {"delimiter": ","}}}
+    monkeypatch.setattr(incremental, "project_of", lambda *args, **more: project)
+    monkeypatch.setattr(incremental, "waiting_folder", lambda project: "x")
+    monkeypatch.setattr(incremental, "fab", lambda *args: "")
+    (tmp_path / "one.csv").write_text("SaleId,Date,ProductId,Units,Price\n372,2026-12-02,1,3,1.5\n", encoding="utf-8")
+    incremental.arrive(tmp_path / "cafe", "sales", str(tmp_path / "one.csv"), False)
+    assert ".csv, with 1 row, to Files/landing/new of" in capsys.readouterr().out
 
 
 def test_a_folder_that_is_not_a_project(tmp_path):
