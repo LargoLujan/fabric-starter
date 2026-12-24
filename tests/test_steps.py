@@ -603,7 +603,7 @@ def test_the_numbers_of_the_last_time_are_not_the_ones_of_a_run_that_was_cancell
     folder, there = built(tmp_path, monkeypatch, "pipeline")
     leaves, there.leaves = there.leaves, {}
     capsys.readouterr()
-    with pytest.raises(SystemExit, match=f"{RUNS[name].partition('.')[0]} ended without leaving its numbers. Usually it is because somebody cancelled it in Fabric. Do this step again"):
+    with pytest.raises(SystemExit, match=f"{RUNS[name].partition('.')[0]} ended without leaving its numbers. Usually, somebody cancelled it in Fabric: do this step again"):
         step(folder, name, monkeypatch=monkeypatch)
     assert "Match" not in capsys.readouterr().out and says(folder, capsys) == f"{name}, {OLD}"
     there.leaves = leaves

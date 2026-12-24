@@ -1022,7 +1022,7 @@ class Project:
             code, text = run("cp", f"{self.path('lakehouse')}/Files/checks/{layer}.json", temporary, "-f")
             if code and "NotFound" in text:
                 self.forget()  # the next command begins again
-                stop(f"{self.name(f'{layer}_notebook')} ended without leaving its numbers. Usually it is because somebody cancelled it in Fabric. Do this step again. It is here: {self.link(f'{layer}_notebook')}")
+                stop(f"{self.name(f'{layer}_notebook')} ended without leaving its numbers. Usually, somebody cancelled it in Fabric: do this step again. If nobody did, look at its last cell, which writes them. It is here: {self.link(f'{layer}_notebook')}")
             if code:
                 stop(f"the numbers of {layer} could not be read.\n{text[-1200:]}")
             return json.loads(pathlib.Path(temporary, f"{layer}.json").read_text(encoding="utf-8"))
