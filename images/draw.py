@@ -1,5 +1,6 @@
 """Draw the pictures of the README, in English and in Spanish: python images/draw.py"""
 import pathlib
+import re
 from xml.sax.saxutils import escape
 
 HERE = pathlib.Path(__file__).parent
@@ -29,6 +30,9 @@ TEXT = {
                  [("Application", ["sends each event"]), ("Eventstream", ["leaves it in bronze,", "without code"]), ("Notebook", ["Spark: cleans it", "and adds it up"]), ("Lakehouse", ["silver, gold"])],
                  [("Application", ["sends each event"]), ("Eventstream", ["leaves it in", "the database"]), ("Eventhouse", ["KQL: cleans it and", "adds it up by itself"])]],
         "window_label": "A line of time from 9:00 to 9:20. The newest event is of 9:16. Minus ten minutes, the watermark is at 9:06, and the window from 9:00 to 9:05 is closed. A sale of 9:03 arrives: it is saved in silver, and gold does not add it up.",
+        "vscode_label": "A drawing of the window of VS Code, with four places. One: your folders, on the left. Two: the chat with Claude, in the middle. Three: the terminal, at the bottom, only to install. Four: the Claude Code button, at the bottom right, which opens the chat.",
+        "vscode": {"menus": ["File", "Edit", "Selection", "View", "Go", "Run", "Terminal", "Help"], "places": ["Your folders", "The chat with Claude", "The terminal", "Open the chat"], "only": "only to install",
+                   "tree": ["fabric-projects", "Coffee sales"], "command": ["/fabric-starter:new-project", 'lang=en project="Coffee sales" …'], "answer": ["This is the plan, with every name.", "Is it right, or other names?"]},
         "window": {"closed": "closed", "open": "open", "late": "A sale of 9:03 arrives now", "mark": "watermark 9:06", "newest": "newest event 9:16", "wait": "10 minutes of waiting", "end": ["silver keeps it", "gold does not add it up"]},
         "cover": ("STEP BY STEP", "YOUR FIRST PROJECT", "IN MICROSOFT FABRIC", "From a source to a Power BI report", "> With Claude Code, for people starting with Fabric", ["Bronze", "Silver", "Gold", "Model", "Report", "Pipeline"]),
         "chat_label": "A conversation: Claude asks where the data is, shows the plan with every name, builds bronze, shows that 371 rows came in and 371 arrived, and waits for a yes before silver.",
@@ -59,6 +63,9 @@ TEXT = {
                  [("Aplicación", ["envía cada evento"]), ("Eventstream", ["lo deja en bronze,", "sin código"]), ("Cuaderno", ["Spark: lo limpia", "y lo suma"]), ("Lakehouse", ["silver, gold"])],
                  [("Aplicación", ["envía cada evento"]), ("Eventstream", ["lo deja en", "la base de datos"]), ("Eventhouse", ["KQL: lo limpia y", "lo suma él solo"])]],
         "window_label": "Una línea de tiempo de 9:00 a 9:20. El evento más nuevo es de las 9:16. Menos diez minutos, la marca de agua está en las 9:06, y el tramo de 9:00 a 9:05 está cerrado. Llega una venta de las 9:03: se guarda en silver, y gold no la suma.",
+        "vscode_label": "Un dibujo de la ventana de VS Code, con cuatro sitios. Uno: tus carpetas, a la izquierda. Dos: el chat con Claude, en el centro. Tres: el terminal, abajo, solo para instalar. Cuatro: el botón Claude Code, abajo a la derecha, que abre el chat.",
+        "vscode": {"menus": ["Archivo", "Editar", "Selección", "Ver", "Ir", "Ejecutar", "Terminal", "Ayuda"], "places": ["Tus carpetas", "El chat con Claude", "El terminal", "Abre el chat"], "only": "solo para instalar",
+                   "tree": ["proyectos-fabric", "Ventas café"], "command": ["/fabric-starter:new-project", 'lang=es project="Ventas café" …'], "answer": ["Este es el plan, con cada nombre.", "¿Está bien, o quieres otros?"]},
         "window": {"closed": "cerrado", "open": "abierto", "late": "Llega ahora una venta de las 9:03", "mark": "marca de agua 9:06", "newest": "evento más nuevo 9:16", "wait": "10 minutos de espera", "end": ["silver la guarda", "gold no la suma"]},
         "cover": ("PASO A PASO", "TU PRIMER PROYECTO", "EN MICROSOFT FABRIC", "De un origen a un informe de Power BI", "> Con Claude Code, para quien empieza con Fabric", ["Bronze", "Silver", "Gold", "Modelo", "Informe", "Pipeline"]),
         "chat_label": "Una conversación: Claude pregunta dónde están los datos, enseña el plan con cada nombre, monta bronze, enseña que entraron 371 filas y llegaron 371, y espera un sí antes de silver.",
@@ -69,6 +76,17 @@ TEXT = {
                  ("you", ["Sí, adelante con bronze"]),
                  ("claude", ["ventas: 371 filas en el origen,", "371 en bronze. Coinciden", "Siguiente: silver. ¿Sigo?"])],
     },
+}
+SIGNS = {  # the small signs of the window of VS Code, one square for each #
+    "code": ["..#...#..", ".#.....#.", "#.......#", ".#.....#.", "..#...#.."],
+    "star": ["#..#..#", ".#.#.#.", "..###..", "#######", "..###..", ".#.#.#.", "#..#..#"],
+    "files": ["..#####", "..#...#", "###...#", "#.#...#", "#.#####", "#...#..", "#####.."],
+    "search": [".###...", "#...#..", "#...#..", "#...#..", ".####..", "....##.", ".....##"],
+    "squares": ["###.###", "###.###", "###.###", ".......", "###.###", "###.###", "###.###"],
+    "folder": ["###....", "#######", "#.....#", "#.....#", "#######"],
+    "sheet": ["####.", "#..##", "#...#", "#...#", "#####"],
+    "send": ["...#...", "..###..", ".#####.", "...#...", "...#...", "...#..."],
+    "less": [".....", ".....", "#####"], "more": ["#####", "#...#", "#...#", "#...#", "#####"], "close": ["#...#", ".#.#.", "..#..", ".#.#.", "#...#"],
 }
 
 
@@ -196,6 +214,41 @@ def window(t):
     return svg(1080, top + 248, t["window_label"], "".join(parts))
 
 
+def sign(name, x, y, size, colour):
+    rows = "".join(f"M{x + size * run.start()} {y + size * row}h{size * len(run[0])}v{size}h-{size * len(run[0])}z" for row, line in enumerate(SIGNS[name]) for run in re.finditer("#+", line))
+    return f'<path d="{rows}" fill="{colour}"/>'
+
+
+def vscode(t):
+    """The window of VS Code, with the four places that the guide names. It is a drawing: a star for Claude and two brackets for VS Code, and not their logos."""
+    words = t["vscode"]
+    box = lambda x, y, w, h, fill: f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="{fill}"/>'
+
+    def place(number, x, y, more=""):
+        name = text(x + 50, y + 30, words["places"][number - 1], "name")
+        return (box(x, y, 38, 38, GREEN) + text(x + 19, y + 30, str(number), "name dark").replace("<text", '<text text-anchor="middle"')
+                + (name.replace("</text>", f'<tspan class="soft" dx="14">{escape(more)}</tspan></text>') if more else name))
+
+    parts = ['<style>text{font-size:24px}.name{font-size:32px;font-weight:700}.menu{font-size:20px}.soft{font-size:24px;font-weight:600;fill:#b8c3dc}.mono{font-family:Consolas,"Courier New",monospace;font-size:21px}</style>',
+             frame(8, 8, 844, 561, LINE, NIGHT)]
+    # The bar at the top and the one at the bottom keep the cut corners of the window
+    parts += [box(16, 11, 828, 48, PANEL), box(11, 16, 838, 43, PANEL), box(11, 59, 56, 451, PANEL), box(11, 510, 838, 51, PANEL), box(16, 510, 828, 56, PANEL)]
+    parts += [box(11, 59, 838, 3, LINE), box(67, 59, 3, 451, LINE), box(334, 59, 3, 451, LINE), box(337, 400, 512, 3, LINE), box(11, 507, 838, 3, LINE)]
+    menus = "".join(f'<tspan fill="{INK if name == "Terminal" else MUTED}" dx="{16 if n else 0}">{name}</tspan>' for n, name in enumerate(words["menus"]))
+    parts += [sign("code", 26, 25, 4, BLUE), f'<text x="82" y="42" class="menu">{menus}</text>'] + [sign(name, 760 + 30 * n, 27, 3, MUTED) for n, name in enumerate(("less", "more", "close"))]
+    parts += [box(11, 74, 4, 44, BLUE)] + [sign(name, 25, 82 + 58 * n, 4, MUTED if n else INK) for n, name in enumerate(("files", "search", "squares"))]
+    parts.append(place(1, 84, 76))
+    for n, (level, kind, name) in enumerate([(0, "folder", words["tree"][0]), (1, "folder", words["tree"][1]), (2, "folder", "fabric"), (2, "sheet", "plan.json")]):
+        parts += [sign(kind, 84 + 24 * level, 141 + 42 * n, 4, YELLOW if kind == "folder" else BLUE), text(122 + 24 * level, 160 + 42 * n, name)]
+    parts += [box(337, 62, 512, 42, PANEL), box(337, 62, 226, 42, NIGHT), box(337, 62, 226, 4, YELLOW), sign("star", 351, 74, 3, YELLOW), text(382, 93, "Claude Code"), sign("close", 540, 79, 2, MUTED)]
+    parts += [place(2, 353, 118), frame(400, 170, 433, 80, LINE)] + [text(418, 203 + 28 * n, line, "mono") for n, line in enumerate(words["command"])]
+    parts += [sign("star", 353, 268, 4, YELLOW)] + [text(395, 287 + 31 * n, line) for n, line in enumerate(words["answer"])]
+    parts += [frame(353, 334, 480, 52, LINE), text(373, 368, "Ask Claude", "soft"), box(787, 343, 34, 34, YELLOW), sign("send", 794, 351, 3, "#1b1300")]
+    parts += [place(3, 353, 416, words["only"]), text(353, 490, ">", "soft mono"), text(376, 490, "winget install Git.Git", "mono")]
+    parts += [place(4, 284, 519), arrow_right(576, 538, 24), frame(628, 516, 208, 44, YELLOW, "#2a2410"), sign("star", 644, 528, 3, YELLOW), text(676, 546, "Claude Code")]
+    return svg(860, 577, t["vscode_label"], "".join(parts))
+
+
 def conversation(t):
     parts, y = [], 24
     for who, lines in t["chat"]:
@@ -242,6 +295,6 @@ def cover(t):
 
 if __name__ == "__main__":
     for lang, words in TEXT.items():
-        for name, draw in (("flow", flow), ("connection", connection), ("live", live), ("window", window), ("conversation", conversation), ("cover", cover)):
+        for name, draw in (("flow", flow), ("connection", connection), ("live", live), ("window", window), ("vscode", vscode), ("conversation", conversation), ("cover", cover)):
             (HERE / f"{name}-{lang}.svg").write_text(draw(words), encoding="utf-8", newline="\n")
     print("done:", ", ".join(sorted(path.name for path in HERE.glob("*.svg"))))
