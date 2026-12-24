@@ -40,16 +40,29 @@ def run_now(*args):
 
 
 BUSY = "[UnexpectedError] 13"  # permission denied, of this computer: two fab at the same time want the same file of its sign-in
+NO_ANSWER = re.compile(r"\[UnexpectedError\] (An unexpected error occurred: )?(HTTPS?Connection|\(.{1,6}Connection )")  # the question did not reach Fabric, or nobody answered it: no network, a proxy, too long
+SIGNED_OUT = re.compile(r"^\[(AuthenticationFailed|Unauthorized)\]", re.MULTILINE)
 
 
 def run(*args):
-    """Sometimes an answer comes back empty, or the sign-in does not answer. Ask again, but only what changes nothing: an order could have arrived."""
-    reads = args[0] in ("get", "ls", "exists", "export") or args[:2] == ("table", "schema") or args[0] == "api" and "-X" not in args and "-i" not in args
+    """Sometimes an answer comes back empty, or the sign-in or the network do not answer. Ask again, but only what changes nothing: an order could have arrived.
+    Without a connection or a sign-in it stops here, and says it: if not, it would look as if what was asked for did not exist."""
+    reads = (args[0] in ("get", "ls", "exists", "export") or args[:2] in (("table", "schema"), ("auth", "status")) or args[0] == "api" and "-X" not in args and "-i" not in args
+             or args[0] == "cp" and ".Workspace/" in args[1])  # a file that comes from Fabric
     for wait in (5, 15, 0):
         code, text = run_now(*args)
-        if not code or not wait or not ("Failed to get access token" in text or reads and (not text or "Expecting value" in text or BUSY in text)):
-            return code, text.replace(BUSY, f"{BUSY}: the Fabric CLI could not use one of its own files on this computer, probably because it is running twice at the same time. Wait for the other one to finish, and do this step again.") if code else text
+        if not code:
+            return code, text
+        if not wait or not ("Failed to get access token" in text or reads and (not text or "Expecting value" in text or BUSY in text or NO_ANSWER.search(text))):
+            break
         time.sleep(wait)
+    if NO_ANSWER.search(text):
+        host, why = re.search(r"host='([^']+)'", html.unescape(text)), re.search(r"Caused by (\w+)", text)
+        stop(f"there is no connection with Fabric: {host.group(1) if host else 'it'} does not answer{f' ({why.group(1)})' if why else ''}. It can be the network of this computer, or Fabric itself. "
+             "Nothing is lost: when it is back, do this same step again.")
+    if SIGNED_OUT.search(text):
+        stop("Fabric does not accept your sign-in: it is probably too old. Open a terminal and run: fab auth login. Then do this same step again.")
+    return code, text.replace(BUSY, f"{BUSY}: the Fabric CLI could not use one of its own files on this computer, probably because it is running twice at the same time. Wait for the other one to finish, and do this step again.")
 
 
 def fab(*args):
@@ -127,11 +140,12 @@ def wait_for(item, number, started, later="", steps=list):
 
     item: workspaces/ID/items/ID. started: when it started, for the minutes. steps: the parts that are done now.
     later: how to go on if this command has to end before the run does: the run goes on in Fabric. Without it, the command waits, twenty minutes at most."""
-    how, said, last, silent = lambda: api("fabric", f"{item}/jobs/instances/{number}"), [], time.time(), 0
+    how, said, last, heard = lambda: api("fabric", f"{item}/jobs/instances/{number}"), [], time.time(), time.time()
     while True:
         one, done = together(lambda: or_else(how, {"status": ""}), lambda: or_else(steps, []))
-        silent = 0 if one["status"] else silent + 1
-        if silent > 5:  # one question without an answer is nothing, but this is more than a minute
+        if one["status"]:
+            heard = time.time()
+        elif time.time() - heard > 60:  # one question without an answer is nothing, but this is more than a minute
             try:
                 one = how()
             except SystemExit as error:

@@ -280,7 +280,8 @@ To delete the project, ask Claude. It shows you the list first, and it only dele
 | You see | What to do |
 |---|---|
 | `Command 'git' not found` when you install the guide | Run `winget install Git.Git`, open a new window and install the guide again |
-| You are not signed in to Fabric | Run `fab auth login` |
+| You are not signed in to Fabric, or it does not accept your sign-in | Run `fab auth login` |
+| There is no connection with Fabric | Nothing is lost. When the network is back, ask for the same step again |
 | The workspace has no capacity | Start the free trial, or assign a capacity in the settings of the workspace |
 | There is no table with that name | It tells you where there is one with that name, or which ones there are |
 | A connection with a sign-in fails | Sign in again in Fabric: **Manage connections and gateways**, the connection, **Edit credentials** |

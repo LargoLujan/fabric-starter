@@ -20,7 +20,7 @@ PIECES = ("bronze_notebook", "silver_notebook", "gold_notebook", "pipeline")
 
 def built(tmp_path, monkeypatch, pipeline=True):
     """The example, as the first guide leaves it, and its Fabric."""
-    plan, there = example(tmp_path, monkeypatch), FakeFabric(monkeypatch)
+    plan, there = example(tmp_path, monkeypatch) | {"needs": {"change": "fix"}}, FakeFabric(monkeypatch)
     definitions.write(tmp_path / "cafe" / "plan.json", plan)
     project, kinds = build.Project(tmp_path / "cafe"), [kind for kind in PIECES if pipeline or kind != "pipeline"]
     project.state |= {"done": [step for step in build.STEPS if pipeline or step != "pipeline"], "workspace": "w", "workspace_id": "W", "names": plan["names"], "layers": plan["layers"], "goes_to": plan["destination"], "in_fabric": {},
@@ -50,6 +50,16 @@ def other_choices(folder):
     plan = json.loads((folder / "plan.json").read_text(encoding="utf-8"))
     plan["incremental"]["gold"] = "merge"
     definitions.write(folder / "plan.json", plan)
+
+
+def both_status(folder, capsys):
+    """What the two guides say of how the project is: the one that built it, and the one that loads only what is new."""
+    said = []
+    for status in (lambda: build.status(build.Project(folder)), lambda: incremental.status(folder)):
+        status()
+        said.append(capsys.readouterr().out)
+    assert "\nnext step: with the new-data guide (/fabric-starter:new-data): the " in said[0] and "\nNEXT: the " in said[1]
+    return said
 
 
 def state_of(folder):
@@ -133,6 +143,9 @@ def test_after_a_load_that_failed_apply_brings_everything(tmp_path, monkeypatch,
         load(folder, monkeypatch=monkeypatch)
     state = state_of(folder)
     assert "loading" not in state and state["first_load"] == {"full": False, "started": True}  # part of it can be written
+    capsys.readouterr()
+    said = both_status(folder, capsys)
+    assert all("the first load did not finish, and the tables can be half done. Do run: it makes it again, complete" in one and "not done yet: Solo lo nuevo" in one for one in said)
     there.story = ["Completed"]
     load(folder, monkeypatch=monkeypatch)  # without another apply, the first load is made again as it was
     assert "This first load is complete" in capsys.readouterr().out and there.orders[-1][0] != "job"
@@ -153,8 +166,9 @@ def test_an_apply_cut_in_the_middle(tmp_path, monkeypatch, capsys):
     assert not (folder / "loading.lock").exists()
     with pytest.raises(SystemExit, match="the last apply was cut before it ended"):
         load(folder, monkeypatch=monkeypatch)
-    incremental.status(folder)
-    assert "run apply again" in capsys.readouterr().out.lower()
+    capsys.readouterr()
+    for said in both_status(folder, capsys):
+        assert "the last apply was cut before it ended: some pieces are written and others are not. Run apply again" in said and "After it, run makes the first load" in said and "not done yet: Solo lo nuevo" in said
     there.orders.clear()
     incremental.apply(folder)
     said = capsys.readouterr().out
@@ -283,11 +297,50 @@ def test_an_apply_that_was_cut_is_not_a_load_that_was_cut(tmp_path, monkeypatch,
 
 
 def test_the_wait_says_it_when_fabric_does_not_answer(monkeypatch):
-    there = FakeFabric(monkeypatch)
+    there, now = FakeFabric(monkeypatch), fabric.time.time()
+    monkeypatch.setattr(fabric.time, "time", lambda: now + there.clock)
     monkeypatch.setattr(fabric, "api", lambda *_: fabric.stop("fab does not find the network"))
     with pytest.raises(SystemExit, match=r"STOPPED: Fabric has not answered for more than a minute(.|\n)*goes on there.\nfab does not find the network\nlater"):
         fabric.wait_for("workspaces/W/items/I", "R", 0, "later")
-    assert there.clock == 50
+    assert there.clock == 70
+
+
+@pytest.mark.parametrize("moment", ["job", "wait", "numbers"])
+def test_a_load_that_loses_the_network(tmp_path, monkeypatch, capsys, moment):
+    """Wherever it goes away, status says what is missing, and the same command again ends the load that was started."""
+    folder, there = built(tmp_path, monkeypatch)
+    incremental.apply(folder)
+    fabric_answers, now = there.run_now, fabric.time.time()
+    monkeypatch.setattr(fabric.time, "time", lambda: now + there.clock)
+
+    def cut(*words):
+        started = bool(there.said("job"))
+        if moment == "job" and words[0] == "job" or moment == "wait" and started or moment == "numbers" and started and words[0] == "cp":
+            return 1, "[UnexpectedError] HTTPSConnectionPool(host='login.microsoftonline.com', port=443): Read timed out."
+        return fabric_answers(*words)
+    monkeypatch.setattr(fabric, "run_now", cut)
+    with pytest.raises(SystemExit, match="there is no connection with Fabric: login.microsoftonline.com does not answer"):
+        load(folder, monkeypatch=monkeypatch)
+    monkeypatch.setattr(fabric, "run_now", fabric_answers)
+    capsys.readouterr()
+    for said in both_status(folder, capsys):
+        assert ("the first load did not finish" if moment == "job" else "the first load started at") in said and "Do run" in said
+    load(folder, monkeypatch=monkeypatch)
+    assert len(there.said("job")) == 1 and "ventas: first load, complete" in capsys.readouterr().out and "first_load" not in state_of(folder)
+    build.status(build.Project(folder))
+    assert "done: Solo lo nuevo" in capsys.readouterr().out
+
+
+def test_an_apply_without_a_network_says_it_once(tmp_path, monkeypatch, capsys):
+    folder, there = built(tmp_path, monkeypatch)
+    away = "[UnexpectedError] HTTPSConnectionPool(host='login.microsoftonline.com', port=443): Read timed out."
+    there.failing = {name: away for name in ("cafe_2_silver.Notebook", "cafe_3_gold.Notebook")}
+    with pytest.raises(SystemExit) as cut:
+        incremental.apply(folder)
+    assert str(cut.value).count("there is no connection with Fabric") == 1 and "cafe_2_silver" in str(cut.value) and "cafe_3_gold" in str(cut.value) and "The other pieces are written. Do this step again" in str(cut.value)
+    there.orders.clear()
+    incremental.apply(folder)
+    assert sorted(there.said("import")) == ["cafe_2_silver.Notebook", "cafe_3_gold.Notebook"]
 
 
 def test_what_the_wait_says(tmp_path, monkeypatch, capsys):

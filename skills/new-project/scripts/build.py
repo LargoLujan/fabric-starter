@@ -25,6 +25,7 @@ or a file that ends in .pq with a Power Query query. To delete everything there 
 Needs the Fabric CLI (fab), already signed in.
 """
 import argparse
+import datetime
 import functools
 import hashlib
 import json
@@ -739,27 +740,30 @@ class Project:
             self.create(kind, *order)
             self.keep_mark(kind, self.in_fabric(kind))
             said(kind, "made")
-        failed = []
+        failed = {}
         with ThreadPoolExecutor(max(1, len(there))) as pool:
             going = {pool.submit(self.upload, kind, order): kind for kind, order in there.items()}
             for one in as_completed(going):
                 problem, now = one.result()
                 if problem:
-                    failed.append(f"{self.name(going[one])}: {problem[-1200:]}")
+                    failed.setdefault(problem[-1200:], []).append(self.name(going[one]))
                 else:
                     self.keep_mark(going[one], now)
                     said(going[one], "written")
         self.save()
         if failed:
-            stop("could not write " + "\n".join(failed) + "\nThe other pieces are written. Do this step again: it goes on with the ones that are missing.")
+            stop("could not write " + "\n".join(f"{', '.join(names)}: {problem}" for problem, names in failed.items()) + "\nThe other pieces are written. Do this step again: it goes on with the ones that are missing.")
         return len(writers) - same
 
     def upload(self, kind, order):
         """Write on an item that already exists, and read it again. What went wrong, if something did, and what Fabric has now. It does not touch state.json."""
         for wait in (10, 20, 0):  # with several fab at once, one can find its sign-in busy. The same content twice leaves the same, so it can be sent again
-            code, text = run(*order)
-            if not code:
-                return "", self.in_fabric(kind)
+            try:
+                code, text = run(*order)
+                if not code:
+                    return "", self.in_fabric(kind)
+            except SystemExit as error:  # there is no connection. It is said when the others end
+                return str(error).removeprefix("STOPPED: "), None
             if not wait or BUSY not in text:
                 return text, None
             time.sleep(wait)
@@ -859,27 +863,27 @@ def check(workspace):
     problems = []
     print(f"Language of this computer: {system_language() or 'unknown'}")
     print(f"Python: {sys.version.split()[0]}")
-    if not shutil.which("fab"):
-        problems.append("The Fabric CLI is missing. Run: pip install ms-fabric-cli")
-    elif "Logged In: True" not in run("auth", "status")[1]:
-        problems.append("You are not signed in to Fabric. Run in a terminal: fab auth login")
-    else:
-        print("Fabric CLI: installed and signed in")
-        try:
-            workspace = workspace_name(workspace)  # also from its id, or from the address of a page in it
-        except SystemExit as error:
-            problems.append(str(error).removeprefix("STOPPED: "))
-            workspace = None
-        if workspace:
-            code, text = run("get", f"{workspace}.Workspace", "-q", ".")
-            if code:
-                problems.append(f"The workspace '{workspace}' does not exist or you cannot open it. Create it in https://app.fabric.microsoft.com")
-            elif not json.loads(text).get("capacityId"):
-                problems.append(f"The workspace '{workspace}' has no Fabric capacity. Start the free trial, or assign a capacity in the workspace settings")
-            else:
-                print(f"Workspace: {workspace}, with capacity")
-                items = [item for item in fab("ls", f"{workspace}.Workspace").split("\n") if item.strip().endswith(tuple(f".{kind}" for kind in DESTINATIONS.values())) and "Staging" not in item]
-                print("Already in this workspace, and could be the destination:", ", ".join(map(str.strip, items[:30])) or "no lakehouse, warehouse or SQL database (other kinds of items are not listed here)")
+    try:
+        if not shutil.which("fab"):
+            problems.append("The Fabric CLI is missing. Run: pip install ms-fabric-cli")
+        elif "Logged In: True" not in run("auth", "status")[1]:
+            problems.append("You are not signed in to Fabric. Run in a terminal: fab auth login")
+        else:
+            print("Fabric CLI: installed and signed in")
+            if workspace := workspace_name(workspace):  # also from its id, or from the address of a page in it
+                code, text = run("get", f"{workspace}.Workspace", "-q", ".")
+                if code and not re.search("NotFound|Forbidden|InsufficientPrivileges", text):
+                    problems.append(f"Fabric did not say if the workspace '{workspace}' is there. Do this again.\n{text[-600:]}")
+                elif code:
+                    problems.append(f"The workspace '{workspace}' does not exist or you cannot open it. Create it in https://app.fabric.microsoft.com")
+                elif not json.loads(text).get("capacityId"):
+                    problems.append(f"The workspace '{workspace}' has no Fabric capacity. Start the free trial, or assign a capacity in the workspace settings")
+                else:
+                    print(f"Workspace: {workspace}, with capacity")
+                    items = [item for item in fab("ls", f"{workspace}.Workspace").split("\n") if item.strip().endswith(tuple(f".{kind}" for kind in DESTINATIONS.values())) and "Staging" not in item]
+                    print("Already in this workspace, and could be the destination:", ", ".join(map(str.strip, items[:30])) or "no lakehouse, warehouse or SQL database (other kinds of items are not listed here)")
+    except SystemExit as error:  # there is no connection with Fabric, or no workspace with that id
+        problems.append(str(error).removeprefix("STOPPED: "))
     print("\n".join(f"MISSING: {problem}" for problem in problems) or "Ready")
     return not problems
 
@@ -1144,17 +1148,31 @@ def pipeline(project):
     show(finished="the pipeline ran all its steps. It has no schedule: it runs only when somebody starts it" + (". It reads the files that are already uploaded: for a new file, run bronze first" if project.plan["source"] == "file" else ""))
 
 
+def unfinished(state):
+    """What was left in the middle in a project that loads only what is new, and the command of that guide that goes on with it. None if there is nothing."""
+    first, going = state.get("first_load"), state.get("loading")
+    if state.get("applying"):
+        return "the last apply was cut before it ended: some pieces are written and others are not. Run apply again: it goes on with the ones that are missing. After it, run makes the first load"
+    if going:
+        return f"{'the first' if first else 'a'} load started at {datetime.datetime.fromtimestamp(going['started']):%H:%M}, and its numbers have not been seen yet. Do run: it waits for it if it goes on, and shows its numbers"
+    if first and first["started"]:
+        return "the first load did not finish, and the tables can be half done. Do run: it makes it again, complete"
+    if first:
+        return "the first load is missing. The notebooks are ready, but nothing has been loaded with them yet. Do run: " + ("it loads everything again, because the notebooks have changed" if first["full"] else "it makes the first load, which is complete")
+
+
 def print_later(project):
     """What the person asked for at the beginning, and another guide of this plugin adds."""
-    done = {"new-data": "incremental" in project.state and "first_load" not in project.state, "live": "live" in project.state, "schedule": {"day": "pipeline", "min": "live_notebook"}.get(needs_in(project.plan)["fresh"]) in project.state.get("schedules", {}) or needs_in(project.plan)["fresh"] == "min" and "live_base" in project.state["items"], "care": "care_notebook" in project.state["items"]}
+    done = {"new-data": "incremental" in project.state and not {"first_load", "applying"} & set(project.state), "live": "live" in project.state, "schedule": {"day": "pipeline", "min": "live_notebook"}.get(needs_in(project.plan)["fresh"]) in project.state.get("schedules", {}) or needs_in(project.plan)["fresh"] == "min" and "live_base" in project.state["items"], "care": "care_notebook" in project.state["items"]}
     for piece in route.later(needs_in(project.plan)):
         text = piece[project.plan["language"]]
         print(f"asked for at the beginning, {'done' if done[piece['id']] else 'not done yet'}: {text['name']} ({text['tech']}), with /fabric-starter:{piece['guide']}")
 
 
 def status(project):
-    state = project.state
-    show(workspace=project.plan["workspace"], steps_done=", ".join(state["done"]) or "none", next_step=next((step for step in STEPS if step not in state["done"]), "none, the project is built"))
+    state, left = project.state, unfinished(project.state)
+    show(workspace=project.plan["workspace"], steps_done=", ".join(state["done"]) or "none",
+         next_step=f"with the new-data guide (/fabric-starter:new-data): {left}" if left else next((step for step in STEPS if step not in state["done"]), "none, the project is built"))
     print_later(project)
     for kind in state["items"]:
         print(f"{project.name(kind)} ({project.type(kind)}): {project.link(kind)}")

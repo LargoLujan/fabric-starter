@@ -518,13 +518,14 @@ def load(project, full):
 def begin_run(project, kind, full, then, started=None):
     """Start a run in Fabric and write down its number: if this command ends before it does, the next one waits for the same run.
     then: the layers that go after it, without a pipeline."""
+    if "first_load" in project.state:  # before the order: if its answer does not come back, it can be running
+        project.state["first_load"]["started"] = True
+        project.save()
     code, text, number = start(project.path(kind), *(["-P", "full:bool=true"] if full else []))
     project.deleted_in_fabric(kind, code, text)
     if code or not number:
         stop(f"{project.name(kind)} could not start.\n{text[-800:]}\nIt is here: {project.link(kind)}")
     project.state["loading"] = {"kind": kind, "id": number, "full": full, "then": then, "started": started or time.time()}
-    if "first_load" in project.state:
-        project.state["first_load"]["started"] = True
     project.save()
     return project.state["loading"]
 
@@ -789,16 +790,14 @@ def step(project, name):
 def status(folder):
     project = project_of(folder)
     plan, state = project.plan, project.state
+    if "incremental" in state:
+        print_plan({**plan, "incremental": state["incremental"]}, done=True)
+    else:
+        print("This project rewrites everything in each load. To load only what is new: look, draft, plan, apply, run.")
+    if left := build.unfinished(state):
+        print(f"NEXT: {left}.")
     if "incremental" not in state:
-        print("This project rewrites everything in each load. To load only what is new: look, draft, plan, apply, run." + (" The last apply was cut before it ended: run apply again." if state.get("applying") else ""))
         return build.print_later(project)
-    print_plan({**plan, "incremental": state["incremental"]}, done=True)
-    if state.get("applying"):
-        print("WARNING: the last apply was cut before it ended: some pieces are written and others are not. Run apply again: it goes on with the ones that are missing.")
-    elif going := state.get("loading"):
-        print(f"A load started at {datetime.datetime.fromtimestamp(going['started']):%H:%M}, and its numbers have not been seen yet. Do run: it waits for it if it goes on, and shows its numbers.")
-    elif first := state.get("first_load"):
-        print("NEXT: the first load is missing. The notebooks are ready, but nothing has been loaded with them yet. Do run: " + ("it loads everything again, because the notebooks have changed." if first["full"] else "it makes the first load, which is complete."))
     for name, batches in state.get("batches", {}).items():
         print(f"{name}: " + ", ".join(f"{batch['file']}{'' if batch.get('loaded') else ' (waiting)'}" for batch in batches))
     if plan.get("incremental") != state["incremental"]:

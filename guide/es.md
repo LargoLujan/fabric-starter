@@ -280,7 +280,8 @@ Para borrar el proyecto, pídeselo a Claude. Antes te enseña la lista, y solo b
 | Ves | Qué hacer |
 |---|---|
 | `Command 'git' not found` al instalar la guía | Ejecuta `winget install Git.Git`, abre otra ventana e instala la guía otra vez |
-| No has iniciado sesión en Fabric | Ejecuta `fab auth login` |
+| No has iniciado sesión en Fabric, o tu sesión ya no vale | Ejecuta `fab auth login` |
+| No hay conexión con Fabric | No se pierde nada. Cuando vuelva la red, pide otra vez el mismo paso |
 | El área de trabajo no tiene capacidad | Empieza la prueba gratuita, o asigna una capacidad en la configuración del área de trabajo |
 | No hay ninguna tabla con ese nombre | Te dice dónde hay una con ese nombre, o cuáles hay |
 | Falla una conexión con inicio de sesión | Vuelve a iniciar sesión en Fabric: **Administrar conexiones y puertas de enlace**, la conexión, **Editar credenciales** |

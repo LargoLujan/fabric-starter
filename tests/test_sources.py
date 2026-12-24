@@ -549,7 +549,60 @@ def test_ask_again_only_what_changes_nothing(monkeypatch):
         assert fabric.run(*order) == empty and len(asked) == 1  # it could have arrived: it is not sent twice
     monkeypatch.setattr(fabric, "run_now", lambda *args: asked.append(args) or (1, "[AuthenticationFailed] Failed to get access token"))
     asked.clear()
-    assert fabric.run("import", "x")[0] == 1 and len(asked) == 3  # without the sign-in nothing was sent
+    with pytest.raises(SystemExit, match="STOPPED: Fabric does not accept your sign-in.*fab auth login. Then do this same step again"):
+        fabric.run("import", "x")
+    assert len(asked) == 3  # without the sign-in nothing was sent
+
+
+NO_NETWORK = "[UnexpectedError] HTTPSConnectionPool(host=&#x27;login.microsoftonline.com&#x27;, port=443): Max retries exceeded with url: /x (Caused by NameResolutionError(&quot;HTTPSConnection(host=&#x27;login.microsoftonline.com&#x27;, port=443): Failed to resolve&quot;))"
+
+
+@pytest.mark.parametrize("said, why", [
+    (NO_NETWORK, r"login\.microsoftonline\.com does not answer \(NameResolutionError\)"),
+    ("Importing...\n[UnexpectedError] An unexpected error occurred: HTTPSConnectionPool(host='onelake.dfs.fabric.microsoft.com', port=443): Read timed out. (read timeout=240)", r"onelake\.dfs\.fabric\.microsoft\.com does not answer\."),
+    ("[UnexpectedError] An unexpected error occurred: (&#x27;Connection aborted.&#x27;, ConnectionResetError(10054, &#x27;closed&#x27;))", "it does not answer"),
+])
+def test_without_a_connection_nothing_is_missing(monkeypatch, capsys, said, why):
+    """Without a network, the workspace was said not to exist, and the guide proposed to create it."""
+    asked = []
+    monkeypatch.setattr(fabric.time, "sleep", lambda seconds: None)
+    monkeypatch.setattr(fabric, "run_now", lambda *args: asked.append(args) or (1, said))
+    for question in (lambda: fabric.run("get", "Sales.Workspace"), lambda: build.fabric_table("Sales/shop/orders"), lambda: build.from_fabric("workspaces/x", "workspace with the id x")):
+        with pytest.raises(SystemExit, match=f"STOPPED: there is no connection with Fabric: {why}.*Nothing is lost: when it is back, do this same step again"):
+            question()
+    asked.clear()
+    with pytest.raises(SystemExit):
+        fabric.run("import", "x")
+    assert len(asked) == 1  # it could have arrived: it is not sent twice
+    monkeypatch.setattr(build.shutil, "which", lambda name: name)
+    for signed in (False, True):  # it can go away at any moment: also between the sign-in and the workspace
+        monkeypatch.setattr(fabric, "run_now", lambda *args: (0, "Logged In: True") if signed and args[0] == "auth" else (1, said))
+        assert not build.check("Sales")
+        printed = capsys.readouterr().out
+        assert "MISSING: there is no connection with Fabric" in printed and "does not exist" not in printed and "not signed in" not in printed
+
+
+def test_a_short_cut_of_the_network_does_not_stop_a_question(monkeypatch):
+    answers = [(1, NO_NETWORK), (1, NO_NETWORK), (0, "W")]
+    monkeypatch.setattr(fabric.time, "sleep", lambda seconds: None)
+    monkeypatch.setattr(fabric, "run_now", lambda *args: answers.pop(0))
+    assert fabric.run("get", "Sales.Workspace") == (0, "W")
+
+
+def test_a_notebook_that_could_not_reach_its_source_is_not_a_cut_of_fabric(monkeypatch):
+    failed = (1, "[JobFailed] The run failed: HTTPSConnectionPool(host='api.example.com', port=443): Max retries exceeded")
+    monkeypatch.setattr(fabric, "run_now", lambda *args: failed)
+    assert fabric.run("job", "run", "x") == failed
+
+
+@pytest.mark.parametrize("said, printed", [
+    ("[NotFound] The Workspace 'Sales.Workspace' could not be found", "The workspace 'Sales' does not exist or you cannot open it. Create it in"),
+    ("[InternalServerError] something broke", "Fabric did not say if the workspace 'Sales' is there. Do this again.\n[InternalServerError] something broke"),
+])
+def test_a_workspace_that_is_not_there(monkeypatch, capsys, said, printed):
+    monkeypatch.setattr(build.shutil, "which", lambda name: name)
+    monkeypatch.setattr(fabric, "run_now", lambda *args: (0, "Logged In: True") if args[0] == "auth" else (1, said))
+    assert not build.check("Sales") and f"MISSING: {printed}" in capsys.readouterr().out
 
 
 def test_delete_after_a_pipeline_deleted_by_hand(tmp_path, monkeypatch, capsys):

@@ -73,7 +73,7 @@ With their yes, two commands, one after the other. Their yes is for both: do not
 1. `apply "<project folder>"` rewrites the notebooks (and the pipeline, if there is one), in about two minutes. It loads nothing. If they changed a notebook by hand, it stops and says which: ask what to do. If it was cut in the middle, run it again: it goes on with the pieces that are missing. If it says that the notebooks were already like this, there is nothing to load again: say it, and leave out the second command. Give the link of the notebooks.
 2. `run "<project folder>"` makes the first load, in some minutes. It is complete: the starting point. After a change of the choices, it loads everything again. Give the numbers of each layer.
 
-Between the two, `status` says that the first load is missing, and nothing new arrives in the tables.
+Until the first load ends well, `status` says that it is missing or that it did not finish, and which command goes on with it. The `status` of the new-project guide says it too. Until then, nothing new arrives in the tables.
 
 ## 4. A new load
 
