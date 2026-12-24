@@ -22,6 +22,9 @@ SOURCE, OPERATOR, STREAM, DESTINATION = "app", "as_text", "events_as_text", "bro
 ADDED = {"eventprocessedutctime", "partitionid", "eventenqueuedutctime"}  # the columns that Fabric adds in the table
 BATCH, BATCH_BYTES = 500, 200_000  # events in each sending: the limit of the service is one megabyte
 LOST = "What is not JSON is lost at the Eventstream, and Fabric does not say it."
+CLOSED = ("WARNING: the way in of the events is closed. This guide closed it for a moment, to make silver again, and it had to stop before it opened it. "
+          "What is sent waits, one day at most: after that it is lost. To open it now: resume")
+GOING = {"Pausing": "Paused", "Resuming": "Running", "Creating": "Running"}  # what it is doing, and how it will be. Until then, Fabric takes no other order
 
 
 def used(live):
@@ -87,12 +90,10 @@ def wait_for(project, wanted, seconds=420):
 def switch(project, wanted):
     """Close the way to bronze, or open it again where it was. What is sent in the meantime waits in the Eventstream, one day at most."""
     found = destination(project)
-    if found["status"] == wanted:
+    if (wait_for(project, GOING[found["status"]]) if found["status"] in GOING else found["status"]) == wanted:  # it was, or an earlier command had asked for it
         return wanted
     path = f"{address(project)}/destinations/{found['id']}/"
-    if found["status"] == {"Paused": "Pausing", "Running": "Resuming"}[wanted]:  # an earlier command asked for it, and had to end before it was done
-        code, text = 0, '"status_code": 200'
-    elif wanted == "Paused":
+    if wanted == "Paused":
         code, text = run("api", "-A", "fabric", path + "pause", "-X", "post")
     else:
         code, text = run("api", "-A", "fabric", path + "resume", "-X", "post", "-i", '{"startType": "WhenLastStopped"}')

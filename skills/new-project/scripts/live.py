@@ -39,6 +39,7 @@ from fabric import AGAIN, ENDED, fab, goes_on, if_it_ends, in_time, moment, run,
 from sources import SourceError
 
 EXAMPLES = {"es": "ventas_directo", "en": "live_sales"}
+WAITS = " Until then the way in of the events is closed: what is sent waits, one day at most. To open it before: resume."
 PLAN = {
     "en": {"title": "LIVE DATA: {project}", "head": "| Step | What it does | Name |", "raw": "Keeps each event as it came", "silver": "Each event once, by {key}, with its types", "gold": "Adds up {totals} in windows of {window} minutes (time: {time}), by {by}",
            "gold_all": "Adds up {totals} in windows of {window} minutes (time: {time})", "notebook": "The notebook that does it, with one checkpoint for each step", "arrives": "What arrives: files in Files/landing/live of {lakehouse}",
@@ -384,12 +385,11 @@ def apply_house(project):
     found = None
     if before := project.state.get("live_before"):
         with shut(project):
-            if "live_remake" not in project.state:
+            if project.state.get("live_remake") in (None, True):  # if not, an earlier apply has done this part
                 print("Silver has to be made again: its old tables go first, and bronze stays...", flush=True)
                 house.ask(project, orders=house.forget(before))
                 house.build(project)
             found = clean_again(project)
-            project.forget("live_before")
     else:
         house.build(project)
     open_door(project)
@@ -402,26 +402,24 @@ def apply_house(project):
 
 
 def reopen(project):
-    """Open the way in that this guide closed. If it does not open, it says so, and the next command tries again."""
-    status = door.switch(project, "Running")
-    if status == "Running":
+    """Open the way in that this guide closed. If it does not open, main says it at the end, and the next command tries again."""
+    if door.switch(project, "Running") == "Running":
         project.forget("live_shut")
         if_it_ends(note="")
-    else:
-        print(f"WARNING: the Eventstream was closed for a moment, and it has not opened yet: it is {status}. What is sent waits, one day at most. Run resume in some minutes")
 
 
 @contextlib.contextmanager
 def shut(project):
     """With the way in closed: an event that entered in the middle could be left out. What is sent waits. If this command has to end before its work does,
     it stays closed, and the next one opens it."""
-    open_before = project.state["items"].get("live_stream") and (door.destination(project)["status"] == "Running" or project.state.get("live_shut"))
+    open_before = project.state["items"].get("live_stream") and (door.destination(project)["status"] in ("Running", "Resuming") or project.state.get("live_shut"))
     if open_before:
         project.state["live_shut"] = True  # if this command is cut in the middle, the next one opens it again
         project.save()
-        if_it_ends(note=" Until then the way in of the events is closed: what is sent waits, one day at most.")
-        door.switch(project, "Paused")
+        if_it_ends(note=WAITS)
     try:
+        if open_before and (status := door.switch(project, "Paused")) != "Paused":
+            stop(f"the Eventstream has to close for a moment before silver is made again, and it did not: it is {status}. Silver was not touched. Do this again in some minutes, or look at it here: {project.link('live_stream')}")
         yield
     except BaseException as ending:
         if open_before and not (isinstance(ending, SystemExit) and ending.code == 0):
@@ -719,6 +717,11 @@ def status(folder):
         print(f"\nThe Eventstream {live['stream']} is {way_in}\nopen the Eventstream: {project.link('live_stream')}")
     if house.used(live):
         print(f"\nThere is nothing to turn on or off. The numbers of now: run\nopen the queries: {project.link('live_queries')}\nopen the KQL database: {project.link('live_base')}")
+        written = project.folder / "fabric" / f"{project.name('live_base')}.{project.type('live_base')}" / "DatabaseSchema.kql"
+        if written.is_file() and not project.touched("live_base") and written.read_text(encoding="utf-8") != house.schema({**project.plan, "live": live}):
+            print("\nNOTE: the KQL database is not as this guide writes it now: an earlier version of the guide made it, or a table of silver keeps its history since then. Run apply: it brings it up to date, and loses nothing.")
+        if state.get("live_shut") and not way_in.startswith("OPEN"):
+            print(f"\n{door.CLOSED}")
         return
     going = state.get("live_running")
     if on and going and build.is_it(going, on):
@@ -788,6 +791,9 @@ def clean_again(project):
         project.save()
     print("Cleaning again everything that bronze has. It takes some minutes...", flush=True)
     found = house.ask(project, house.counts(project.plan), [*house.outside(project), *house.remake(project.plan)])
+    if project.state.get("live_shut"):
+        project.state["live_shut"] = "made"  # nothing has entered since then: what is missing is only to open it
+    project.state.pop("live_before", None)
     project.forget("live_remake")
     return found
 
@@ -798,6 +804,9 @@ def count_house(project, full=False, found=None):
     if state.get("live_before"):
         stop("the last change of the plan did not finish. Run apply again: it goes on from there.")
     if not found:
+        if full and state.get("live_shut") == "made":
+            print("Silver was already made again, and nothing has entered since then. This opens the way in, and shows the numbers.", flush=True)
+            full = False
         if state.get("live_shut") and not (full or state.get("live_remake")):
             reopen(project)
         if (wait := 30 - (time.time() - state.pop("live_sent", 0))) > 0:
@@ -902,6 +911,45 @@ def report(project, full=False, checks=None):
         print("\nMade again from everything that arrived, all at once: an event that came late the first time can be added up now, because its window was not closed yet when it was read.")
 
 
+def left_shut(folder):
+    """If this guide closed the way in, and has not opened it. However a command ends, that is the last thing that it says: in one day, what waits is lost."""
+    file = pathlib.Path(folder, "state.json")
+    try:
+        return bool(json.loads(file.read_text(encoding="utf-8")).get("live_shut"))
+    except (OSError, ValueError):  # it is not a project: the command says it
+        return False
+
+
+def do(args):
+    if args.command == "look":
+        return look(args.folder, args.origin)
+    if args.command == "draft":
+        return draft(args.folder, args)
+    if args.command == "plan":
+        project = incremental.project_of(args.folder)
+        sys.exit(not print_plan(project.plan, project.state))
+    if args.command == "apply":
+        return apply(args.folder)
+    if args.command == "send":
+        return send(args.folder, args.file, args.example)
+    if args.command == "on":
+        return switch_on(args.folder, args.minutes, args.idle)
+    if args.command == "off":
+        return switch_off(args.folder, args.now)
+    if args.command in ("pause", "resume"):
+        return switch_door(args.folder, "Paused" if args.command == "pause" else "Running")
+    if args.command == "status":
+        return status(args.folder)
+    project = project_of(args.folder)
+    with incremental.one_at_a_time(project, "run"):
+        agreed(project)
+        print(incremental.LOOKING, flush=True)
+        project.begin()
+        (count_house if house.used(project.state["live"]) else catch_up)(project, args.full)
+        if half := unsent(project):
+            print(f"\nNOTE: {half['from']} was not sent whole, because that send was cut. Send something again, that file or another one: it finishes it first.")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     commands = parser.add_subparsers(dest="command", required=True)
@@ -934,36 +982,15 @@ def main():
     command.add_argument("folder")
     command.add_argument("--now", action="store_true")
     args = parser.parse_args()
+    if left_shut(args.folder):
+        if_it_ends(note=WAITS)
     try:
-        if args.command == "look":
-            return look(args.folder, args.origin)
-        if args.command == "draft":
-            return draft(args.folder, args)
-        if args.command == "plan":
-            project = incremental.project_of(args.folder)
-            sys.exit(not print_plan(project.plan, project.state))
-        if args.command == "apply":
-            return apply(args.folder)
-        if args.command == "send":
-            return send(args.folder, args.file, args.example)
-        if args.command == "on":
-            return switch_on(args.folder, args.minutes, args.idle)
-        if args.command == "off":
-            return switch_off(args.folder, args.now)
-        if args.command in ("pause", "resume"):
-            return switch_door(args.folder, "Paused" if args.command == "pause" else "Running")
-        if args.command == "status":
-            return status(args.folder)
-        project = project_of(args.folder)
-        agreed(project)
-        with incremental.one_at_a_time(project, "run"):
-            print(incremental.LOOKING, flush=True)
-            project.begin()
-            (count_house if house.used(project.state["live"]) else catch_up)(project, args.full)
-            if half := unsent(project):
-                print(f"\nNOTE: {half['from']} was not sent whole, because that send was cut. Send something again, that file or another one: it finishes it first.")
-    except SourceError as error:
-        stop(str(error))
+        do(args)
+    except (SystemExit, SourceError) as ending:
+        said = ending.code if isinstance(ending, SystemExit) else f"STOPPED: {ending}"
+        sys.exit(f"{said}\n{door.CLOSED}" if isinstance(said, str) and left_shut(args.folder) else said)
+    if args.command != "status" and left_shut(args.folder):  # status has just asked Fabric how it is
+        print(f"\n{door.CLOSED}")
 
 
 if __name__ == "__main__":

@@ -1482,6 +1482,9 @@ def status(project):
         print(f"{project.name(kind)} ({project.type(kind)}): {project.link(kind)}")
     if existing := project.plan["destination"]["existing"]:
         print(f"{existing} ({project.type('destination')}), which is not of this project: " + (", ".join(state.get("tables", [])) or "nothing in it yet"))
+    if state.get("live_shut"):
+        import door
+        print(f"\n{door.CLOSED}, with the live-data guide (/fabric-starter:live-data)")
 
 
 def step(project, name):

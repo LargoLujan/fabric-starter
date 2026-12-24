@@ -1,6 +1,7 @@
 """A Fabric that lives in memory: the few commands of its CLI that the scripts use, answered as the real one answers them."""
 import json
 import pathlib
+import re
 import uuid
 
 import fabric
@@ -9,17 +10,60 @@ from conftest import begin
 FILES = {"Notebook": "notebook-content.py", "DataPipeline": "pipeline-content.json"}
 
 
+class Database:
+    """The KQL database of the live data, which has what its orders leave in it: silver can be half made. What enters bronze enters rows too, if it is there.
+    The view has only what enters rows after it was made. failing: a piece of the order that it cannot do."""
+
+    def __init__(self):
+        self.bronze, self.rows, self.view, self.failing = [], None, None, None
+
+    def define(self):
+        """What its definition does: it makes what is missing, and does not touch what is there."""
+        self.rows, self.view = [] if self.rows is None else self.rows, [] if self.view is None else self.view
+
+    def enter(self, events, bronze=True):
+        for table in (self.bronze if bronze else None, self.rows, self.view if self.rows is not None else None):
+            if table is not None:
+                table += [event for event in events if table is self.bronze or event.get("Momento")]
+
+    def order(self, text):
+        if self.failing and self.failing in text:
+            raise ValueError(f"400 to {text}: it could not")
+        if text.startswith(".drop materialized-view"):
+            self.view = None
+        elif text.startswith(".drop table"):
+            self.rows = None
+        elif self.rows is None and not text.startswith(".create-or-alter external"):
+            raise ValueError(f"400 to {text}: the table is not there")
+        elif text.startswith(".clear table"):
+            self.rows = []
+        elif text.startswith(".create-or-alter materialized-view"):
+            self.define()
+        elif text.startswith(".set-or-append"):
+            self.enter(list(self.bronze), bronze=False)
+
+    def ask(self, code, numbers):
+        """What the notebook that speaks with it answers. numbers: what to say to its questions."""
+        orders, questions = (json.loads(json.loads(found)) for found in re.findall(r'json\.loads\((".*")\)', code))
+        try:
+            for order in orders:
+                self.order(order)
+        except ValueError as error:
+            return {"_error": str(error)}
+        return numbers() if questions else {}
+
+
 class FakeFabric:
     """items: {"cafe_2_silver.Notebook": {"id", "text"}}. story: what each question about a run answers, one after another; the last one stays.
     rows: the ones of each table, {"bronze/ventas": 371}. files: what was uploaded. leaves: what a notebook counts when it ends.
-    Of the live data. way_in: how the Eventstream answers that it is, one after another too. events: the ones that it was sent. asked: the code of
-    the notebooks that ask the KQL database, and answer: what it says to them. read: what a notebook that never stops looking at the folder has read of
-    each file, which is what it had the first time that its name was there: Spark does not look at the same name twice."""
+    Of the live data. way_in: how the Eventstream answers that it is, one after another too. events: the ones that it was sent, which wait there while it is
+    closed. base: where they enter. asked: the code of the temporary notebooks, and answer: what each one does and says. read: what a notebook that never stops looking at the folder has read of
+    each file, which is what it had the first time that its name was there: Spark does not look at the same name twice. The same of the files of new-data."""
 
     def __init__(self, monkeypatch, workspace="w"):
         self.workspace, self.items, self.runs, self.orders, self.story, self.checks, self.there, self.failing, self.clock = workspace, {}, {}, [], ["Completed"], {}, {}, {}, 0.0
         self.rows, self.files, self.read, self.leaves = {}, {}, {}, {}
-        self.way_in, self.events, self.sendings, self.asked, self.answer = ["Running"], [], 0, [], lambda code: {}
+        self.way_in, self.events, self.sendings, self.asked, self.answer, self.base = ["Running"], [], 0, [], lambda code: {}, Database()
         monkeypatch.setattr(fabric, "run_now", self.run_now)
         self.wait = fabric.time.sleep
         monkeypatch.setattr(fabric.time, "sleep", self.sleep)
@@ -39,6 +83,11 @@ class FakeFabric:
         self.files[path] = content
         if path.startswith(("landing/live/", "landing/new/")) and not path.rpartition("/")[2].startswith(("_", ".")):
             self.read.setdefault(path, content)
+
+    def flow(self):
+        """What waits in the Eventstream enters, if it is open."""
+        if self.way_in[-1] == "Running":
+            self.base.enter(json.loads(json.dumps(self.events[len(self.base.bronze):])))
 
     def running(self, name, status="InProgress"):
         """A run that nobody of this computer started, such as the one of a schedule."""
@@ -61,6 +110,7 @@ class FakeFabric:
         if order == "post":  # events that somebody sends to the Eventstream, which is not a command of the CLI
             self.events += [json.loads(one["Body"]) for one in json.loads(target)]
             self.sendings += 1
+            self.flow()
             return 0, ""
         if order == "get" and not name:
             return 0, json.dumps({"id": "W", "capacityId": "C"}) if words[-1] == "." else "W"
@@ -78,7 +128,11 @@ class FakeFabric:
             self.orders.append((order, started, *words[3:]))
             if started not in self.items:
                 return 1, "[NotFound] The requested item could not be found"
-            return 0, f"Job instance '{self.running(started, 'NotStarted')}' created"
+            number = self.running(started, "NotStarted")
+            if started.startswith("fabric_starter_look_"):  # a temporary notebook: it does its work, whoever is waiting for it
+                self.asked.append(self.items[started]["text"])
+                self.runs[self.items[started]["id"]][0]["answer"] = self.answer(self.asked[-1])
+            return 0, f"Job instance '{number}' created"
         self.orders.append((order, name or target, *words[2:]))
         if order == "import":
             if problem := self.failing.pop(name, None):
@@ -89,6 +143,8 @@ class FakeFabric:
             if name.endswith(".Eventhouse") and name not in self.items:  # it brings a database with its name
                 self.make(name.replace(".Eventhouse", ".KQLDatabase"))
             self.items.setdefault(name, {"id": str(uuid.uuid4())})["text"] = text
+            if name.endswith(".KQLDatabase"):
+                self.base.define()
             return 0, f"'{name}' imported"
         if order == "cp" and "/Files/checks/" in target:
             layer = target.rpartition("/")[2]
@@ -143,16 +199,15 @@ class FakeFabric:
         if path.endswith(("/pause", "/resume")):
             self.orders.append(("way in", path.rpartition("/")[2]))
             self.way_in = ["Pausing", "Paused"] if path.endswith("/pause") else ["Resuming", "Running"]
+            self.flow()
             return {}
         if path.endswith("/connection"):
             return {"fullyQualifiedNamespace": "n.servicebus.windows.net", "eventHubName": "e", "accessKeys": {"primaryConnectionString": "SharedAccessKeyName=k;SharedAccessKey=YQ=="}}
         if "/eventhouses/" in path:
             name = next(name for name, item in self.items.items() if item["id"] == path.rpartition("/")[2])
             return {"properties": {"queryServiceUri": "https://u", "databasesItemIds": [self.items[name.replace(".Eventhouse", ".KQLDatabase")]["id"]]}}
-        if "/jobs/execute/instances/" in path:  # what a temporary notebook answers
-            code = next(item["text"] for item in self.items.values() if item["id"] == path.split("/")[3])
-            self.asked.append(code)
-            return {"properties": {"exitValue": json.dumps(self.answer(code))}}
+        if "/jobs/execute/instances/" in path:
+            return {"properties": {"exitValue": json.dumps(self.runs[path.split("/")[3]][0]["answer"])}}
         if "/instances?jobType=" in path:  # the ones that the CLI does not know how to run: its answer has no number
             self.runs.setdefault(path.split("/")[3], []).insert(0, {"id": str(uuid.uuid4()), "status": "NotStarted"})
             return {}

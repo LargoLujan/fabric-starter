@@ -4,6 +4,7 @@ import json
 import pathlib
 import shutil
 import sys
+import types
 
 import pytest
 
@@ -13,7 +14,7 @@ import door
 import fabric
 import live
 from conftest import begin
-from test_steps import Cut, built, every_cut, state_of
+from test_steps import Cut, built, every_cut, every_end, state_of
 
 LEFT_OVER = {"live_applying", "live_running", "live_full", "live_off", "live_shut", "live_before", "live_remake", "running", "creating", "creating_since"}
 
@@ -37,7 +38,7 @@ def with_live(tmp_path, monkeypatch, via, *done):
     def arrived():
         """Every event that is there, with the name of its file or of its sending."""
         if via != "files":
-            return [(event.pop("_sent"), event) for event in json.loads(json.dumps(there.events))]
+            return [(event["_sent"], event) for event in there.base.bronze]
         return [(name, json.loads(line)) for name, text in there.read.items() for line in text.decode("utf-8").splitlines()]
 
     def counted():
@@ -50,17 +51,17 @@ def with_live(tmp_path, monkeypatch, via, *done):
                 "silver": {"before": 0, "now": different, "expected": different},
                 "gold": {"rows": 6, "windows": 4, "open": 1, "newest": "None", "clock": "None", "late": 0, "late_windows": [], "wrong_windows": 0, "without_match": 0}, "totals_in_silver": sums, "totals_in_gold": sums}
 
-    def answer(code):
-        if "numbers" not in code:
-            return {}
-        now = counted()
-        totals = {measure["name"]: now["totals_in_gold"][definitions.measure_column(project.plan, measure)] for measure in project.plan["live"]["measures"]}
-        every = {"bronze": {"events": now["arrived"]["events"]}, "valid": {"events": now["silver"]["now"] + now["arrived"]["repeated"]}, "keys": {"Count": now["silver"]["now"]}, "changed": {"Count": 0}, "silver": {"events": now["silver"]["now"]},
-                 "silver_totals": totals, "gold": {"rows_": 6, "windows": 4, "events": now["silver"]["now"]}, "gold_totals": totals}
+    def numbers():
+        """What the KQL database says: of bronze and of silver, each one from what it has."""
+        now, file = counted(), tmp_path / "in silver.json"
+        file.write_text("\n".join(map(json.dumps, there.base.view)), encoding="utf-8")
+        silver = live.expected(types.SimpleNamespace(state={"live": project.plan["live"], "live_files": [{"local": str(file), "sent": "2999-01-01T00:00:00+00:00"}]}))
+        every = {"bronze": {"events": now["arrived"]["events"]}, "valid": {"events": now["silver"]["now"] + now["arrived"]["repeated"]}, "keys": {"Count": now["silver"]["now"]}, "changed": {"Count": 0}, "silver": {"events": silver["events"]},
+                 "silver_totals": silver["totals"], "gold": {"rows_": 6, "windows": 4, "events": silver["events"]}, "gold_totals": silver["totals"]}
         rows = [(name, facts) for name, facts in every.items()] + [("sent", {"sent": name, "events": number}) for name, number in now["arrived"]["sent"].items()] + [("aside", {"_why": why, "events": number}) for why, number in now["arrived"]["aside"].items()]
         return {"numbers": [{"_name": name, "_found": json.dumps(facts)} for name, facts in rows]}
 
-    there.leaves, there.answer = {"live": counted}, answer
+    there.leaves, there.answer = {"live": counted}, lambda code: there.base.ask(code, numbers)
     monkeypatch.setattr(door.urllib.request, "urlopen", lambda request, timeout: contextlib.nullcontext(fabric.run_now("post", request.data.decode("utf-8"))))
     for command in done:
         do(folder, *command.split(), monkeypatch=monkeypatch)
@@ -86,6 +87,9 @@ def as_it_should(folder, there, said, where, events, notebooks=()):
     assert not late or " late " in where and late <= {f"{note.stem}.Notebook" for note in fabric.OPEN.glob("*.txt")}, where
     assert "NO, something is wrong" not in said and not any(one.get("left") for one in project.state["live_files"]), where
     assert there.way_in[-1] == "Running" and there.read == in_the_folder(there), where  # each file was whole from the moment that it was there
+    if there.base.rows is not None:  # silver has everything that bronze has, and nothing twice
+        entered = sorted(event["Id venta"] for event in there.base.bronze if event.get("Momento"))
+        assert [sorted(event["Id venta"] for event in table) for table in (there.base.rows, there.base.view)] == [entered] * 2 and len(there.base.bronze) == len(there.events), where
     if notebooks != ():
         assert runs_of(there) == notebooks, where
     if events:
@@ -179,6 +183,31 @@ def test_a_send_that_was_cut(tmp_path, monkeypatch, capsys, via, how):
             assert there.read == in_the_folder(there) and len(there.read) == len(files), where
         else:
             assert files[1]["events"] == second and {event["_sent"] for event in there.events} == {one["file"] for one in files}, where
+
+
+@pytest.mark.parametrize("via, order", [("files", "apply"), ("eventstream", "apply"), ("eventhouse", "apply"), ("eventhouse", "apply with a change"), ("files", "run"), ("eventstream", "run --full"), ("eventhouse", "run"), ("eventhouse", "run --full"),
+                                        ("files", "on"), ("eventstream", "off"), ("eventstream", "pause"), ("eventhouse", "resume")])
+def test_without_time_a_command_ends_by_itself_and_the_same_one_goes_on(tmp_path, monkeypatch, capsys, via, order):
+    before, story = {"apply": [], "apply with a change": ["apply", "send --example"], "off": ["apply"], "resume": ["apply", "pause"]}.get(order, ["apply", "send --example"]), ["NotStarted", "InProgress", "Completed"]
+    folder, there = with_live(tmp_path, monkeypatch, via, *before)
+    if order == "apply with a change":
+        plan = json.loads((folder / "plan.json").read_text(encoding="utf-8"))
+        plan["live"]["columns"]["unidades"]["type"] = "decimal"
+        definitions.write(folder / "plan.json", plan)
+    if order in ("on", "off"):
+        story = there.story = ["NotStarted", "InProgress"]
+    if order == "off":
+        do(folder, "on", monkeypatch=monkeypatch)
+        story = ["InProgress", "Completed"]
+    there.asked = []
+    for first, said, where in every_end(folder, there, lambda: do(folder, *order.split()[:1 if "change" in order else None], monkeypatch=monkeypatch), monkeypatch, capsys, story):
+        if order in ("on", "pause"):
+            assert (f"{order}: yes" if order == "on" else "eventstream: paused") in said and there.way_in[-1] == ("Paused" if order == "pause" else "Running") and runs_of(there) in (["InProgress", "Completed"], ["Completed"]), where
+            continue
+        as_it_should(folder, there, said, where, 8 if order == "apply" else 0, () if via == "eventhouse" else ["Completed"] * (1 if order == "apply" else 2))
+        assert ("SILVER" in said) == (order != "resume"), where
+        if via == "eventhouse" and order != "resume":
+            assert len([code for code in there.asked if ".set-or-append" in code]) == (order in ("run --full", "apply with a change")), where  # once, however many commands it takes
 
 
 def ids(there, via):
@@ -368,6 +397,145 @@ def test_the_way_in_stays_closed_while_silver_is_made_again(tmp_path, monkeypatc
     do(folder, "status", monkeypatch=monkeypatch)
     build.status(build.Project(folder))
     assert "WARNING" not in (said := capsys.readouterr().out) and "with the live-data guide" not in said
+
+
+@pytest.mark.parametrize("name, command", [("cafe_5_eventos.Eventstream", "apply"), ("cafe_4_kql.Eventhouse", "apply")])
+def test_a_piece_with_another_name_is_not_made_twice(tmp_path, monkeypatch, name, command):
+    folder, there = with_live(tmp_path, monkeypatch, "eventhouse", "apply")
+    there.items[f"zz another.{name.split('.')[1]}"] = there.items.pop(name)
+    with pytest.raises(SystemExit, match=f"{name.split('.')[0]} is still in Fabric, but it is called zz another now. Nothing was changed. Give it back its name in Fabric, and do this again"):
+        do(folder, command, monkeypatch=monkeypatch)
+    assert name not in there.items and name.split(".")[0] in state_of(folder)["live"].values()
+
+
+NETWORK = "[UnexpectedError] HTTPSConnectionPool(host='api.fabric.microsoft.com', port=443): Max retries exceeded (Caused by NameResolutionError())"
+
+
+@pytest.mark.parametrize("order", ["run --full", "apply"])
+@pytest.mark.parametrize("why", ["no network when silver is made", "no network after closing it", "it does not open", "it does not close", "the database fails"])
+def test_a_command_that_stops_does_not_leave_the_way_in_closed_in_silence(tmp_path, monkeypatch, capsys, order, why):
+    """It opens it before it stops. If it cannot, that is the last thing that it says, and both status too, until somebody opens it."""
+    folder, there = with_live(tmp_path, monkeypatch, "eventhouse", "apply", "send --example")
+    if order == "apply":
+        plan = json.loads((folder / "plan.json").read_text(encoding="utf-8"))
+        plan["live"]["columns"]["unidades"]["type"] = "decimal"
+        definitions.write(folder / "plan.json", plan)
+    down = []
+
+    def run_now(*words):
+        closed, text = ("way in", "pause") in there.orders, " ".join(words)
+        if why == "no network after closing it" and closed or why == "no network when silver is made" and closed and words[0] == "import" and "fabric_starter_look_" in text:
+            down.append(True)
+        if down:
+            return 1, NETWORK
+        if why == "it does not open" and "/resume" in text:
+            return 0, json.dumps({"status_code": 400, "text": {"errorCode": "OperationNotSupported"}})
+        answer = there.run_now(*words)
+        if why == "it does not close" and "/pause" in text:
+            there.way_in = ["Failed"]
+        return answer
+    monkeypatch.setattr(fabric, "run_now", run_now)
+    there.base.failing = ".set-or-append" if why == "the database fails" else None
+    monkeypatch.setattr(fabric.time, "sleep", lambda seconds: None)
+    capsys.readouterr()
+    with pytest.raises(SystemExit) as ending:
+        do(folder, *order.split(), monkeypatch=monkeypatch)
+    said, still, state = str(ending.value.code), there.way_in[-1] != "Running", state_of(folder)
+    assert said.startswith("STOPPED: ") and still == ("live_shut" in state) == (said.splitlines()[-1] == door.CLOSED), said
+    assert still == (why not in ("the database fails", "it does not close")), said  # with these two it could open it again
+    assert ("Silver was not touched" in said) == (why == "it does not close") and not (why == "it does not close" and any(".drop" in code for code in there.asked)), said
+
+    monkeypatch.setattr(fabric, "run_now", there.run_now)
+    there.base.failing = None
+    capsys.readouterr()
+    do(folder, "status", monkeypatch=monkeypatch)
+    assert (capsys.readouterr().out.rstrip().endswith(door.CLOSED)) == still
+    build.status(build.Project(folder))
+    assert (capsys.readouterr().out.rstrip().endswith(f"{door.CLOSED}, with the live-data guide (/fabric-starter:live-data)")) == still
+    if still:
+        do(folder, "send", "--example", monkeypatch=monkeypatch)  # another command that does not open it
+        assert capsys.readouterr().out.rstrip().endswith(door.CLOSED)
+        do(folder, "resume", monkeypatch=monkeypatch)
+        assert "open again" in (said := capsys.readouterr().out) and "WARNING" not in said and "live_shut" not in state_of(folder)
+    do(folder, *order.split(), monkeypatch=monkeypatch)
+    said = capsys.readouterr().out
+    as_it_should(folder, there, said, said, 0)
+    assert "WARNING" not in said
+
+
+def test_fabric_takes_one_order_at_a_time(tmp_path, monkeypatch):
+    """While the Eventstream opens or closes, any other order is refused: it waits for it to be quiet."""
+    folder, there = with_live(tmp_path, monkeypatch, "eventstream", "apply")
+    project = build.Project(folder)
+    for now, wanted, asked in ((["Resuming", "Resuming", "Running"], "Paused", ["pause"]), (["Pausing", "Paused"], "Running", ["resume"]), (["Pausing", "Paused"], "Paused", []), (["Resuming", "Running"], "Running", [])):
+        there.way_in, there.orders = list(now), []
+        api = there.api
+        monkeypatch.setattr(there, "api", lambda audience, path: api(audience, path) if not path.endswith(("/pause", "/resume")) or there.way_in[0] in ("Running", "Paused") else pytest.fail(f"{path} while it is {there.way_in}"))
+        assert door.switch(project, wanted) == wanted and [what for order, what, *_ in there.orders if order == "way in"] == asked
+        monkeypatch.setattr(there, "api", api)
+
+
+@pytest.mark.parametrize("order", ["run --full", "apply"])
+def test_silver_is_not_made_again_only_because_the_way_in_was_opening(tmp_path, monkeypatch, capsys, order):
+    folder, there = with_live(tmp_path, monkeypatch, "eventhouse", "apply", "send --example")
+    if order == "apply":
+        plan = json.loads((folder / "plan.json").read_text(encoding="utf-8"))
+        plan["live"]["columns"]["unidades"]["type"] = "decimal"
+        definitions.write(folder / "plan.json", plan)
+    with_time_until(monkeypatch, "resume")
+    api = there.api
+
+    def slow(audience, path):
+        answer = api(audience, path)
+        if path.endswith("/resume"):
+            there.way_in = ["Resuming"]
+        return answer
+    monkeypatch.setattr(there, "api", slow)
+    capsys.readouterr()
+    monkeypatch.setattr(door, "in_time", lambda *words, **more: fabric.leave("the Eventstream goes on with it in Fabric") if there.way_in == ["Resuming"] else None)
+    with pytest.raises(SystemExit) as ending:
+        do(folder, *order.split(), monkeypatch=monkeypatch)
+    assert ending.value.code == 0 and live.WAITS in capsys.readouterr().out and state_of(folder)["live_shut"] == "made" and len([code for code in there.asked if ".set-or-append" in code]) == 1
+    there.way_in = ["Running"]
+    there.flow()
+    monkeypatch.setattr(fabric, "PATIENCE", 510)
+    monkeypatch.setattr(door, "in_time", fabric.in_time)
+    do(folder, *order.split(), monkeypatch=monkeypatch)
+    said = capsys.readouterr().out
+    as_it_should(folder, there, said, said, 0)
+    assert len([code for code in there.asked if ".set-or-append" in code]) == 1 and ("Silver was already made again" in said) == (order != "apply"), said
+
+
+@pytest.mark.parametrize("mark", [True, None])
+def test_a_change_that_an_earlier_version_left_in_the_middle(tmp_path, monkeypatch, capsys, mark):
+    """That version wrote live_remake = true before it had touched anything: its silver and its database are still the old ones."""
+    folder, there = with_live(tmp_path, monkeypatch, "eventhouse", "apply", "send --example")
+    project = build.Project(folder)
+    old = json.loads(json.dumps(project.plan["live"]))
+    project.plan["live"]["columns"]["unidades"]["type"] = "decimal"
+    definitions.write(folder / "plan.json", project.plan)
+    project.state |= {"live": project.plan["live"], "live_before": old, "live_shut": True} | ({"live_remake": True} if mark else {})
+    project.save()
+    there.way_in, there.asked = ["Paused"], []
+    capsys.readouterr()
+    do(folder, "apply", monkeypatch=monkeypatch)
+    said = capsys.readouterr().out
+    as_it_should(folder, there, said, said, 0)
+    assert "cafe_4_kql.KQLDatabase" in there.said("import") and any(".drop table" in code for code in there.asked)
+
+
+def test_status_says_that_the_database_is_of_an_earlier_version(tmp_path, monkeypatch, capsys):
+    folder, there = with_live(tmp_path, monkeypatch, "eventhouse", "apply")
+    do(folder, "status", monkeypatch=monkeypatch)
+    assert "NOTE" not in capsys.readouterr().out
+    schema = live.house.schema
+    monkeypatch.setattr(live.house, "schema", lambda plan: schema(plan) + "\n// more")
+    do(folder, "status", monkeypatch=monkeypatch)
+    assert "the KQL database is not as this guide writes it now" in (said := capsys.readouterr().out) and "Run apply: it brings it up to date, and loses nothing" in said
+    do(folder, "apply", monkeypatch=monkeypatch)
+    capsys.readouterr()
+    do(folder, "status", monkeypatch=monkeypatch)
+    assert "NOTE" not in capsys.readouterr().out
 
 
 def test_events_that_wait_to_enter_are_not_sent_again(tmp_path, monkeypatch, capsys):

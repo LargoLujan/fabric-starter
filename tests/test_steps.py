@@ -125,7 +125,7 @@ def as_it_is_now(folder, there, monkeypatch, story):
     """What puts Fabric and the disk back as they were at the beginning, to try the same thing again. The earlier commands are not running any more."""
     monkeypatch.setattr(incremental, "alive", lambda process: False)
     monkeypatch.setattr(fabric, "alive", lambda process: False)
-    fields = ("items", "runs", "checks", "there", "files", "read", "way_in", "events", "sendings", "asked")
+    fields = ("items", "runs", "checks", "there", "files", "read", "way_in", "events", "sendings", "asked", "base")
     before, on_disk = {field: copy.deepcopy(getattr(there, field)) for field in fields}, folder.parent / "at the start"
     shutil.copytree(folder, on_disk)
 
