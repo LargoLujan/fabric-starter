@@ -187,7 +187,7 @@ claude</code></pre></li>
 </tbody>
 </table>
 <p>That is why each layer uses its own: bronze appends, and so it keeps the history of what arrived; silver updates; and gold, while it is small, is written again from silver.</p>
-<p><strong>What to check:</strong> ask for the load twice in a row. The second one finds nothing new, and writes nothing.</p></div></details><details id="data-that-keeps-arriving"><summary>Data that keeps arriving</summary><div class="text"><p>Sales, orders, sensors: some data arrives at all hours. This command opens another way in for it in your project, and the load of always does not change:</p>
+<p><strong>What to check:</strong> ask for the load twice in a row. The second one finds nothing new, and writes nothing.</p></div></details><details id="data-that-keeps-arriving"><summary>Data that keeps arriving</summary><div class="text"><p>Sales, orders, sensors: some data arrives at all hours. This command opens another way in for it in your project, and the usual load does not change:</p>
 <pre><code>/fabric-starter:live-data
 </code></pre>
 <p>One question decides almost everything: <strong>how long can you wait to see new data?</strong> If you answered it at the beginning, it is not asked again.</p>
@@ -201,7 +201,7 @@ claude</code></pre></li>
 <tbody>
 <tr>
 <td>Every day, or every few hours</td>
-<td>The load of always, or <a href="#load-only-what-is-new">only what is new</a>. It is the simplest and the cheapest, and Claude tells you so</td>
+<td>The usual load, or <a href="#load-only-what-is-new">only what is new</a>. It is the simplest and the cheapest, and Claude tells you so</td>
 </tr>
 <tr>
 <td>Every few minutes</td>

@@ -28,7 +28,7 @@ Start here, before any other question: **how soon do they need to see a new row?
 
 | They need it | What fits | Why |
 |---|---|---|
-| Every day, or every few hours | The load of always, or the new-data guide (`/fabric-starter:new-data`) | The simplest and the cheapest. Do not go on with this guide: say it |
+| Every day, or every few hours | The usual load, or the new-data guide (`/fabric-starter:new-data`) | The simplest and the cheapest. Do not go on with this guide: say it |
 | Every few minutes, up to an hour | This guide, with `run` when it is time | It takes what arrived since the last time, and goes off |
 | Live, while they look at it | This guide: an Eventhouse if something can send each event, or with the example; if not, files and `on` | The Eventhouse adds up by itself. With `on`, the notebook stays on for the minutes they say, and uses capacity also when nothing arrives |
 

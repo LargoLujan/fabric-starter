@@ -105,7 +105,7 @@ With the example, the café gets a second day: six new sales and one sale of the
 
 ## Data that keeps arriving
 
-Some data does not come once a day: sales, orders, sensors. A third command adds a second way in for it, with Spark Structured Streaming, without changing the load of always:
+Some data does not come once a day: sales, orders, sensors. A third command adds a second way in for it, with Spark Structured Streaming, without changing the usual load:
 
 ```
 /fabric-starter:live-data

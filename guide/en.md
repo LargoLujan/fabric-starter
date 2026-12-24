@@ -199,7 +199,7 @@ That is why each layer uses its own: bronze appends, and so it keeps the history
 
 ### Data that keeps arriving
 
-Sales, orders, sensors: some data arrives at all hours. This command opens another way in for it in your project, and the load of always does not change:
+Sales, orders, sensors: some data arrives at all hours. This command opens another way in for it in your project, and the usual load does not change:
 
 ```
 /fabric-starter:live-data
@@ -209,7 +209,7 @@ One question decides almost everything: **how long can you wait to see new data?
 
 | If this is enough | What fits |
 |---|---|
-| Every day, or every few hours | The load of always, or [only what is new](#load-only-what-is-new). It is the simplest and the cheapest, and Claude tells you so |
+| Every day, or every few hours | The usual load, or [only what is new](#load-only-what-is-new). It is the simplest and the cheapest, and Claude tells you so |
 | Every few minutes | This: it takes what arrived since the last time, and goes off |
 | Live, while you look at it | This, on for a while. While it is on it uses capacity, also when nothing arrives |
 

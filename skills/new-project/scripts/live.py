@@ -13,7 +13,7 @@
   live_data.py pause FOLDER | resume FOLDER         with an Eventstream: close its way to bronze, or open it again where it was
   live_data.py status FOLDER                        whether it is on, and the numbers of the last time
 
-It has its own tables, notebook and checkpoints: the load of always does not change, and neither does its report.
+It has its own tables, notebook and checkpoints: the usual load does not change, and neither does its report.
 """
 import argparse
 import contextlib
@@ -53,7 +53,7 @@ PLAN = {
            "late_house": "No event comes too late: gold is added up each time, so a late one is in its window as soon as it enters.",
            "open_house": "There is nothing to turn on: the Eventhouse works while events come or somebody asks, and that uses capacity. When nothing happens, it stops by itself. pause closes the way in, and what is sent waits, one day at most.",
            "keep_house": "The events are kept {keep} days, and the ones of the last {hot} days are close at hand, for quick queries. After {keep} days they are deleted by themselves.",
-           "same": "The load of always, its tables and its report do not change."},
+           "same": "The usual load, its tables and its report do not change."},
     "es": {"title": "DATOS EN DIRECTO: {project}", "head": "| Paso | Qué hace | Nombre |", "raw": "Guarda cada evento tal como llegó", "silver": "Cada evento una sola vez, por {key}, con sus tipos", "gold": "Suma {totals} en tramos de {window} minutos de {time}, por {by}",
            "gold_all": "Suma {totals} en tramos de {window} minutos de {time}", "notebook": "El cuaderno que lo hace, con un punto de control (checkpoint) para cada paso", "arrives": "Lo que llega: ficheros en Files/landing/live de {lakehouse}",
            "late": "A un evento se le espera {late} minutos. Si al llegar su tramo ya está cerrado, queda en silver y no se suma en gold.",
