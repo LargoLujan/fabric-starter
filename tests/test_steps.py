@@ -78,6 +78,7 @@ def test_the_whole_guide(tmp_path, monkeypatch, capsys):
     assert set(state["in_fabric"]) == set(state["uploaded"]) == {"bronze_notebook", "silver_notebook", "gold_notebook", "pipeline", "model", "report"} and there.files["landing/ventas.csv"].startswith(b"Id venta;Fecha")
     build.status(build.Project(folder))
     assert "next step: none, the project is built" in capsys.readouterr().out
+    assert sorted(there.exports) == sorted(item for name, item in MAKES.items() if name != "report")  # each piece is read once, while its step waits for something else. The report would be half a minute more
     there.orders.clear()
     for name in build.STEPS:
         step(folder, name, monkeypatch=monkeypatch)
@@ -596,6 +597,20 @@ def test_what_was_done_before_a_change_is_done_again(tmp_path, monkeypatch, caps
     assert says(folder, capsys) == built_
 
 
+@pytest.mark.parametrize("name", ["bronze", "silver", "gold"])
+def test_the_numbers_of_the_last_time_are_not_the_ones_of_a_run_that_was_cancelled(tmp_path, monkeypatch, capsys, name):
+    """Fabric says that a notebook was completed also when somebody cancelled it there while it was starting."""
+    folder, there = built(tmp_path, monkeypatch, "pipeline")
+    leaves, there.leaves = there.leaves, {}
+    capsys.readouterr()
+    with pytest.raises(SystemExit, match=f"{RUNS[name].partition('.')[0]} ended without leaving its numbers. Usually it is because somebody cancelled it in Fabric. Do this step again"):
+        step(folder, name, monkeypatch=monkeypatch)
+    assert "Match" not in capsys.readouterr().out and says(folder, capsys) == f"{name}, {OLD}"
+    there.leaves = leaves
+    step(folder, name, monkeypatch=monkeypatch)
+    assert there.said("job") == [RUNS[name]] * 2 and state_of(folder).get("old", []) == {"bronze": ["silver", "gold"], "silver": ["gold"]}.get(name, [])
+
+
 @pytest.mark.parametrize("name, then", [("bronze", "pipeline, again: it makes silver and gold with what bronze has now"), ("silver", f"gold, {OLD}"), ("gold", "none, the project is built")])
 def test_a_step_that_fails_when_it_is_done_again(tmp_path, monkeypatch, capsys, name, then):
     folder, there = built(tmp_path, monkeypatch, "pipeline")
@@ -655,6 +670,25 @@ def test_a_plan_that_changes_while_its_step_is_running(tmp_path, monkeypatch, ca
     ended(there, run, "gold")
     step(folder, "gold", monkeypatch=monkeypatch)
     assert there.said("job") == there.said("import") == [RUNS["gold"]] and "when no command was waiting" not in capsys.readouterr().out
+
+
+def test_a_file_that_changes_while_bronze_is_running(tmp_path, monkeypatch, capsys):
+    """The person corrects the file, with the same name and the same plan: the numbers of that run are the ones of the old file."""
+    folder, there = new_project(tmp_path, monkeypatch)
+    file = tmp_path / "ventas.csv"
+    plan = json.loads((folder / "plan.json").read_text(encoding="utf-8"))
+    shutil.copy(plan["tables"]["ventas"]["from"], file)
+    plan["tables"]["ventas"]["from"] = str(file)
+    definitions.write(folder / "plan.json", plan)
+    run = left(folder, there, "bronze", monkeypatch, capsys)
+    file.write_bytes(file.read_bytes().rstrip().rpartition(b"\n")[0] + b"\n")  # one sale less
+    with pytest.raises(SystemExit, match="the plan or its files have changed after it started. Nothing was changed"):
+        step(folder, "bronze", monkeypatch=monkeypatch)
+    ended(there, run, "bronze")
+    there.rows["bronze/ventas"] = 370
+    step(folder, "bronze", monkeypatch=monkeypatch)
+    said = capsys.readouterr().out
+    assert there.said("job") == [RUNS["bronze"]] and "when no command was waiting" not in said and "ventas: 370 rows in the source, 370 in bronze. Match: yes" in said
 
 
 def test_what_is_running_is_never_written_on(tmp_path, monkeypatch, capsys):
@@ -757,6 +791,8 @@ def test_a_run_whose_answer_has_no_number(tmp_path, monkeypatch, capsys):
     runs = there.runs[project.state["items"]["copy_job"]]
     assert going["id"] == runs[0]["id"] != old and state_of(folder)["running"]["id"] == going["id"] and len(runs) == 2
     runs[0]["status"] = "Completed"
+    lists = iter([[], runs[1:]])  # and for a moment it can be missing there
+    monkeypatch.setattr(project, "runs", lambda kind: next(lists, runs))
     project.finish()  # it is asked for in the list of all of them: the API has no other way
     monkeypatch.setattr(fabric, "run_now", lambda *words: (0, json.dumps({"status_code": 400, "text": {}})) if "post" in words else there.run_now(*words))
     project.forget()
@@ -791,6 +827,15 @@ def test_the_state_is_whole_or_it_is_the_one_of_before(tmp_path, monkeypatch):
     busy[:] = [True] * 4
     with pytest.raises(SystemExit, match="another program of this computer has it open"):
         project.save()
+    busy[:], taken, project.state["done"] = [False], [True, True, False], ["whole"]
+
+    def also_in_use(path, content):  # the same, with the new one that is written first
+        if taken.pop(0):
+            raise PermissionError
+        return write(path, content)
+    monkeypatch.setattr(definitions, "write", also_in_use)
+    project.save()
+    assert state_of(folder)["done"] == ["whole"]
 
 
 def test_one_command_at_a_time_and_the_steps_that_one_does_inside(tmp_path, monkeypatch, capsys):

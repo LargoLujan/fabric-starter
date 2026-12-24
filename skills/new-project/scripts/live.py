@@ -40,6 +40,7 @@ from sources import SourceError
 
 EXAMPLES = {"es": "ventas_directo", "en": "live_sales"}
 WAITS = " Until then the way in of the events is closed: what is sent waits, one day at most. To open it before: resume."
+WHILE_ON = ("live_now.json", "live_off.txt")  # what the notebook says while it is on, and what turns it off
 PLAN = {
     "en": {"title": "LIVE DATA: {project}", "head": "| Step | What it does | Name |", "raw": "Keeps each event as it came", "silver": "Each event once, by {key}, with its types", "gold": "Adds up {totals} in windows of {window} minutes (time: {time}), by {by}",
            "gold_all": "Adds up {totals} in windows of {window} minutes (time: {time})", "notebook": "The notebook that does it, with one checkpoint for each step", "arrives": "What arrives: files in Files/landing/live of {lakehouse}",
@@ -565,11 +566,6 @@ def send(folder, file, example):
               if house.used(project.state["live"]) else "it is on: it takes it by itself in some seconds" if running(project) else "nothing is loaded yet: run, or on"))
 
 
-def clear_checks(project):
-    """The numbers of the last time, what went wrong in it, and what turns it off: none of them can be taken for the ones of this time."""
-    together(lambda: project.forget_reason("live_notebook"), *[lambda name=name: run("rm", f"{project.path('lakehouse')}/Files/checks/{name}", "-f") for name in ("live.json", "live_now.json", "live_off.txt")])
-
-
 def fetch(project, name):
     with tempfile.TemporaryDirectory() as temporary:
         code, _ = run("cp", f"{project.path('lakehouse')}/Files/checks/{name}", temporary, "-f")
@@ -598,7 +594,7 @@ def catch_up(project, full=False, going=None):
     if not before:
         free(project)
         full = full or "live_full" in state
-        clear_checks(project)
+        project.clear_checks(kind, *WHILE_ON)
         in_time()
         print("Running the notebook. It takes between two and four minutes...", flush=True)
     going = before or project.launch("live_running", kind, *(["-P", "full:bool=true"] if full else []), full=full)
@@ -634,7 +630,7 @@ def switch_on(folder, minutes, idle):
         now = None if going.get("seen", True) else project.find(going, project.runs_there(kind))  # an earlier command turned it on, and had to end before it started
         if not now or now["status"] not in build.WAITING:
             free(project)
-            clear_checks(project)
+            project.clear_checks(kind, *WHILE_ON)
             in_time()
             print("Turning it on...", flush=True)
             going = project.launch("live_on", kind, "-P", f"minutes:int={minutes},idle:int={idle}", minutes=minutes, idle=idle, seen=False)

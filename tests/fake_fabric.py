@@ -69,7 +69,7 @@ class FakeFabric:
 
     def __init__(self, monkeypatch, workspace="w"):
         self.workspace, self.items, self.runs, self.orders, self.story, self.checks, self.there, self.failing, self.clock = workspace, {}, {}, [], ["Completed"], {}, {}, {}, 0.0
-        self.rows, self.files, self.read, self.leaves = {}, {}, {}, {}
+        self.rows, self.files, self.read, self.leaves, self.exports = {}, {}, {}, {}, []
         self.way_in, self.events, self.sendings, self.asked, self.answer, self.base = ["Running"], [], 0, [], lambda code: {}, Database()
         monkeypatch.setattr(fabric, "run_now", self.run_now)
         self.wait = fabric.time.sleep
@@ -128,6 +128,7 @@ class FakeFabric:
         if order == "get":
             return 0, item["id"] if words[-1] == "id" else json.dumps({"defaultSchema": "dbo", "connectionString": "server", "serverFqdn": "server,1433", "databaseName": "base"})
         if order == "export":
+            self.exports.append(name)
             for path, content in (item.get("files") or {FILES[name.rpartition(".")[2]]: item["text"].encode("utf-8")}).items():
                 file = pathlib.Path(words[words.index("-o") + 1], name, path)
                 file.parent.mkdir(parents=True, exist_ok=True)

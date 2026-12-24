@@ -1019,8 +1019,13 @@ class Project:
     def numbers(self, layer):
         """What a notebook counted, as it left it in the lakehouse."""
         with tempfile.TemporaryDirectory() as temporary:
-            fab("cp", f"{self.path('lakehouse')}/Files/checks/{layer}.json", temporary, "-f")
-            return json.loads(next(pathlib.Path(temporary).rglob("*.json")).read_text(encoding="utf-8"))
+            code, text = run("cp", f"{self.path('lakehouse')}/Files/checks/{layer}.json", temporary, "-f")
+            if code and "NotFound" in text:
+                self.forget()  # the next command begins again
+                stop(f"{self.name(f'{layer}_notebook')} ended without leaving its numbers. Usually it is because somebody cancelled it in Fabric. Do this step again. It is here: {self.link(f'{layer}_notebook')}")
+            if code:
+                stop(f"the numbers of {layer} could not be read.\n{text[-1200:]}")
+            return json.loads(pathlib.Path(temporary, f"{layer}.json").read_text(encoding="utf-8"))
 
     def first_look(self, name, *more):
         """What a step has to know before it changes anything, asked all at the same time: if the lakehouse is there and is ours, how its piece is now,
@@ -1099,7 +1104,7 @@ class Project:
             after = {"bronze": ["silver", "gold"] + ["pipeline"] * (self.plan["load"] == "copy"), "silver": ["gold"]}.get(name, [])  # they have what there was before this. With a copy, bronze writes the pipeline, without the notebooks
             self.state["old"] = [step for step in STEPS if step in self.state.get("old", []) or step in self.state["done"] and step in (name, *after)]
             with ThreadPoolExecutor(1) as pool:
-                pool.submit(self.forget_reason, kind)
+                pool.submit(self.clear_checks, kind)
                 publish()
             in_time()
             print(said, flush=True)
@@ -1181,20 +1186,22 @@ class Project:
             again = f"apply, of the {guide} guide" if guide else kind.split("_")[0]
             stop(f"{self.name(kind)} is not in Fabric any more: it was deleted there. Nothing was loaded. Make it again with the step {again}, and then load again.")
 
-    def reasons(self, kind):
-        """Where the notebooks leave written what went wrong, for each layer. The pipeline can fail in any of them."""
-        return {layer: f"{self.path('lakehouse')}/Files/checks/error_{layer}.txt" for layer in (("bronze", "silver", "gold") if kind == "pipeline" else (kind.split("_")[0],))}
+    def layers(self, kind):
+        """The notebooks of a run. Each one leaves its numbers in the lakehouse or, if it fails, what went wrong."""
+        return ("bronze", "silver", "gold") if kind == "pipeline" else (kind.split("_")[0],)
 
-    def forget_reason(self, kind):
-        """What went wrong the last time. Each notebook clears its own when it begins: if this one cannot even begin, the old one would hide what Fabric says."""
-        together(*[functools.partial(run, "rm", file, "-f") for file in self.reasons(kind).values()])
+    def clear_checks(self, kind, *more):
+        """Before a run, delete the numbers of the last one, and what went wrong in it. If not, they would be taken for the ones of this one when it cannot even
+        begin, or when somebody cancels it in Fabric, which can say then that it was completed. more: other files that go with them."""
+        files = [file for layer in self.layers(kind) for file in (f"{layer}.json", f"error_{layer}.txt")]
+        together(*[functools.partial(run, "rm", f"{self.path('lakehouse')}/Files/checks/{file}", "-f") for file in (*files, *more)])
 
     def reason(self, kind):
         """What went wrong, as the notebooks left it written."""
-        found, files = [], self.reasons(kind)
+        found, layers = [], self.layers(kind)
         with tempfile.TemporaryDirectory() as temporary:
-            answers = together(*[functools.partial(run, "cp", file, temporary, "-f") for file in files.values()])
-            for layer, (code, _) in zip(files, answers):
+            answers = together(*[functools.partial(run, "cp", f"{self.path('lakehouse')}/Files/checks/error_{layer}.txt", temporary, "-f") for layer in layers])
+            for layer, (code, _) in zip(layers, answers):
                 if not code:
                     text = pathlib.Path(temporary, f"error_{layer}.txt").read_text(encoding="utf-8").strip()
                     found += [f"Reason in {layer}: {text}"] if text else []
