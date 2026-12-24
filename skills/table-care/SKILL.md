@@ -37,7 +37,7 @@ The words, the first time:
 | **V-Order** | Writes the files in the order that Power BI reads best | Writing takes longer. It pays off in what Power BI reads: gold |
 | **Auto compaction** | The table joins its own small files, when a write leaves it with 50 or more | That write takes longer. For tables that are written all the time |
 
-Each layer has its own: bronze is only written, so it wants nothing extra. Silver and gold of the live data are written every few seconds: auto compaction. Gold is what the report reads: V-Order. Parts by date (partitions) are for tables of a terabyte or more: in a small one they make it slower. For a big one that is always filtered by the same columns, Microsoft recommends liquid clustering. This guide does neither: say it if they ask.
+The loads of the new-data guide already put their rows together before writing them, so each one leaves few files (in the documentation of Microsoft, *optimize write*). Each layer has its own: bronze is only written, so it wants nothing extra. Silver and gold of the live data are written every few seconds: auto compaction. Gold is what the report reads: V-Order. Parts by date (partitions) are for tables of a terabyte or more: in a small one they make it slower. For a big one that is always filtered by the same columns, Microsoft recommends liquid clustering. This guide does neither: say it if they ask.
 
 ## 2. The plan
 

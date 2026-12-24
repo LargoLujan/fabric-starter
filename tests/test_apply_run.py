@@ -356,3 +356,19 @@ def test_the_care_of_the_tables_goes_on_with_the_next_command(tmp_path, monkeypa
     care.apply(folder)  # the same command again: the notebook is not written again in the middle of its run
     said = capsys.readouterr().out
     assert not there.said("import") and not there.said("job") and "WHAT CHANGED" in said and "caring" not in state_of(folder)
+
+
+def test_files_of_a_good_size(tmp_path, monkeypatch):
+    """The rows of a load come in many parts: without this line, a table of 364 rows ended up in 171 files."""
+    line = 'spark.conf.set("spark.databricks.delta.optimizeWrite.enabled", "true")'
+    plan = example(tmp_path, monkeypatch)
+    project = build.Project(tmp_path / "cafe")
+    project.plan, project.state["done"], project.state["destination"] = plan, ["pipeline"], DESTINATIONS["lakehouse"]
+    project.state["sources"] = {name: {"file": f"{name}.csv", "delimiter": ";", "encoding": "utf-8"} for name in plan["tables"]}
+    for kind, writer in incremental.writers(project).items():
+        target = tmp_path / kind
+        if kind != "pipeline":
+            writer(target)
+            content = (target / "notebook-content.py").read_text(encoding="utf-8")
+            assert content.index(line) < content.index(".write") if ".write" in content else line in content, kind
+    assert line not in incremental.changes.gold_notebook(plan, DESTINATIONS["warehouse"])  # a warehouse looks after its own files

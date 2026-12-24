@@ -544,8 +544,14 @@ def text(plan, layer):
     return "\n".join(lines)
 
 
-def notebook(plan, layer, cells):
-    return definitions.notebook(plan, layer, cells, text(plan, layer), "\nfull = False  # True: load everything again, as the first time")
+# the rows of a load come out of the comparisons in many parts, and each part would be a file: hundreds of tiny ones for a few rows
+FILES = '''# Before writing, the rows are put together in files of a good size: a few rows in one file, and many rows in files of about 128 MB.
+# Without this, a small table ends up in hundreds of tiny files, and reading it is slow. In the Fabric documentation it is called optimize write
+spark.conf.set("spark.databricks.delta.optimizeWrite.enabled", "true")'''
+
+
+def notebook(plan, layer, cells, files=True):
+    return definitions.notebook(plan, layer, [*([FILES] if files else []), *cells], text(plan, layer), "\nfull = False  # True: load everything again, as the first time")
 
 
 def bronze_notebook(plan, sources):
@@ -655,7 +661,7 @@ checks["totals_in_gold"] = saved.agg({after}).first().asDict()
 progress[PLACE] = now
 notebookutils.fs.put(PROGRESS, json.dumps(progress), True)
 ''']
-    return notebook(plan, "gold", cells)
+    return notebook(plan, "gold", cells, files=destination["type"] == "Lakehouse")  # a warehouse and a database look after their own files
 
 
 def pipeline(plan, state, with_notebooks):
