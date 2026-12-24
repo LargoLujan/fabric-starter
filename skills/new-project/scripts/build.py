@@ -1458,12 +1458,14 @@ def print_later(project):
 def status(project):
     state, left, going = project.state, unfinished(project.state), project.state.get("running")
     following = next((step for step in STEPS if step not in state["done"]), None)
+    live = {"live_applying", "live_before", "live_remake", "live_running"} & set(state) or any(one.get("left") for one in state.get("live_files", []))
     show(project=project.plan["project"], language=project.plan["language"], workspace=project.plan["workspace"], steps_done=", ".join(state["done"]) or "none",
          next_step=f"with the new-data guide (/fabric-starter:new-data): {left}" if left
          else f"{going['step']}. It started at {datetime.datetime.fromtimestamp(going['started']):%H:%M}, and its numbers have not been seen yet. Do it again: it goes on from where it was, and does nothing twice" if going
+         else "with the live-data guide (/fabric-starter:live-data): the last thing that was done with the live data did not finish. Nothing is lost: its status says how to go on" if live
          else f"{following}. Nothing of it is in Fabric: show them the plan again, with plan, and wait for their yes" if "workspace_id" not in state
          else following or "none, the project is built")
-    if following and not left and not going and "workspace_id" in state:  # in a new conversation, nobody has told it yet
+    if following and not left and not going and not live and "workspace_id" in state:  # in a new conversation, nobody has told it yet
         route.print_piece(needs_in(project.plan), following, project.plan["language"])
     print_later(project)
     for kind in state["items"]:
