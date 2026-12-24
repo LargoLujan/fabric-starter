@@ -45,7 +45,7 @@ import connections
 import definitions
 import route
 import sources
-from fabric import BUSY, api, count_rows, fab, run, run_once, show, stop, together
+from fabric import BUSY, api, count_rows, fab, run, run_once, several, show, stop, together
 from sources import SourceError, safe_name
 
 EXAMPLE = pathlib.Path(__file__).resolve().parents[1] / "example"
@@ -253,7 +253,8 @@ def look_behind(workspace, name, addresses):
 
 def print_look(facts):
     repeated = "" if facts["repeated"] is None else f", {facts['repeated']} repeated" + (f", {facts['blank']} blank" if facts["blank"] else "")
-    print(f"\n{facts['origin']}: {facts['rows']} rows{repeated}. Key: {', '.join(facts['key']) or 'ASK: which column identifies each row?'}")
+    rows = "rows not counted yet" if facts["rows"] is None else several(facts["rows"], "row")  # a table in Fabric with a long log is not counted from here
+    print(f"\n{facts['origin']}: {rows}{repeated}. Key: {', '.join(facts['key']) or 'ASK: which column identifies each row?'}")
     if facts.get("files"):
         print(f"  {len(facts['files'])} files with the same columns, read one after the other as one table: {', '.join(facts['files'][:20])}{' ...' if len(facts['files']) > 20 else ''}")
     for name, column in facts["columns"].items():

@@ -121,6 +121,10 @@ def test_a_plan_without_its_key_is_not_ready(tmp_path, monkeypatch, capsys):
     said = capsys.readouterr().out
     assert "The plan is ready" not in said and "The plan is not ready yet: the questions below, with ASK, go first. Nothing has been created yet." in said
     assert said.index("not ready yet") < said.index("ASK before anything else: in orders, which column cannot repeat?")
+    assert "S/shop/dbo/orders: 6 rows. Key: ASK" in said
+    for rows, words in ((None, "rows not counted yet"), (1, "1 row")):
+        build.print_look(facts | {"rows": rows})
+        assert f"S/shop/dbo/orders: {words}. Key: ASK" in capsys.readouterr().out
     drafted["tables"]["orders"]["key"] = ["id"]
     assert build.print_plan(drafted) and "The plan is ready. Nothing has been created yet." in capsys.readouterr().out
 
