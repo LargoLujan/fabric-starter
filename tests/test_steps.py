@@ -527,6 +527,17 @@ def test_a_project_of_a_version_that_did_not_look_at_the_report(tmp_path, monkey
     assert (next((folder / "copies").glob(f"{REPORT} *")) / CHART).exists() and state_of(folder)["done"] == state["done"]
 
 
+def test_a_cut_after_writing_a_notebook_and_before_its_mark(tmp_path, monkeypatch, capsys):
+    """What Fabric has is what is here, although Fabric gives it with other line endings: there is nothing to ask, and nothing to keep a copy of."""
+    folder, there = built(tmp_path, monkeypatch, "gold")
+    state = state_of(folder)
+    del state["in_fabric"]["silver_notebook"]
+    definitions.write(folder / "state.json", state)
+    capsys.readouterr()
+    step(folder, "silver", monkeypatch=monkeypatch)
+    assert "does not know" not in capsys.readouterr().out and not (folder / "copies").exists() and state_of(folder)["in_fabric"]["silver_notebook"]
+
+
 def test_what_the_computer_leaves_in_a_folder_is_not_a_change(tmp_path, monkeypatch, capsys):
     folder, there = built(tmp_path, monkeypatch, "gold")
     here = folder / "fabric" / SILVER
