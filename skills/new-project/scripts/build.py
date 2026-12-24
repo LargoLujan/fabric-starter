@@ -1650,6 +1650,8 @@ def step(project, name):
             stop(f"the step '{missing[0]}' goes first." + (" It was started, and its numbers have not been seen yet." if missing[0] == pending else ""))
         if problems := validate(project.plan):
             stop("the plan is not ready.\n" + "\n".join(f"FIX: {problem}" for problem in problems))
+        if name in ("model", "report") and (left := unfinished(state)):  # gold can still be as it was before the last apply
+            stop(f"the new-data guide (/fabric-starter:new-data) goes first: {left}. Nothing was changed.")
         old = [other for other in STEPS if project.of_another_plan(other)] if name == "pipeline" else project.out_of_date()  # the pipeline makes the data of the others again, but with the notebooks that there are
         if first := next((other for other in needed if other in old), None):
             stop(f"the step '{first}' goes first: it was done before the last change, and what it has is from then. Nothing was changed.")

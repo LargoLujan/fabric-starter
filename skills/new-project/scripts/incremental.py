@@ -534,8 +534,8 @@ def left(project, full):
     now = project.find(going, project.runs_there(going["kind"]))
     active = now and (now["status"] in build.WAITING or going["then"])  # without a pipeline, some layers can still be missing
     if not now or not active and (later(project, going) or time.time() - going["started"] > 3600 or full and not going["full"]):
-        if now and now["status"] == "Completed":
-            project.state.pop("first_load", None)  # if it was the first one, it is done: what is missing is only what came after it
+        if now and now["status"] == "Completed" and project.state.pop("first_load", None):  # it is done: what is missing is only what came after it
+            project.state.pop("old", None)
         project.forget("loading")
         return None
     goes_on("The load that started at", going["started"], active)

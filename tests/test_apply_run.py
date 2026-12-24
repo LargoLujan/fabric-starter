@@ -133,7 +133,7 @@ def test_apply_with_other_choices_after_a_load_brings_everything_again(tmp_path,
 
 
 def test_a_new_total_that_goes_with_apply_is_not_asked_for_again(tmp_path, monkeypatch, capsys):
-    """Gold has it after the first load. The model and the report do not, and status names them."""
+    """Gold has it after the first load, and not before. The model and the report do not, and status names them."""
     folder, there = built(tmp_path, monkeypatch)
     plan, state = json.loads((folder / "plan.json").read_text(encoding="utf-8")), state_of(folder)
     definitions.write(folder / "state.json", state | {"made": {step: build.made_of(plan, step) for step in ("silver", "gold", "model", "report")}})
@@ -141,6 +141,9 @@ def test_a_new_total_that_goes_with_apply_is_not_asked_for_again(tmp_path, monke
     definitions.write(folder / "plan.json", plan)
     there.leaves["gold"]["totals_in_gold"] = there.leaves["gold"]["totals_in_silver"] = {definitions.measure_column(plan, measure): value for measure, value in zip(plan["gold"]["measures"], (18751.9, 8806))}
     incremental.apply(folder)
+    for name in ("model", "report"):  # they would be written with a total that the table does not have
+        with pytest.raises(SystemExit, match="goes first: the first load is missing.*Do run.*Nothing was changed"):
+            build.step(build.Project(folder), name)
     load(folder, monkeypatch=monkeypatch)
     capsys.readouterr()
     build.status(build.Project(folder))
@@ -306,12 +309,13 @@ def test_a_load_that_ended_and_is_not_the_one_asked_for_now(tmp_path, monkeypatc
     folder, there = built(tmp_path, monkeypatch)
     incremental.apply(folder)
     left_in_fabric(folder, there, monkeypatch, capsys, ago=3700 if why == "an hour has passed" else 10)
+    definitions.write(folder / "state.json", state_of(folder) | {"old": ["silver", "gold"]})  # bronze was repeated before that load
     if why == "a file arrived later":
         incremental.arrive(folder, None, None, True)
     load(folder, *(["--full"] if why == "it asks for more" else []), monkeypatch=monkeypatch)
     said = capsys.readouterr().out
     assert there.said("job") == ["cafe_pipeline.DataPipeline"] and "when no command was waiting" not in said and "did not finish" not in said  # the first load is done
-    assert (("-P", "full:bool=true") in [order[2:] for order in there.orders]) == (why == "it asks for more") and not {"loading", "first_load"} & set(state_of(folder))
+    assert (("-P", "full:bool=true") in [order[2:] for order in there.orders]) == (why == "it asks for more") and not {"loading", "first_load", "old"} & set(state_of(folder))
 
 
 def test_a_file_that_arrives_while_a_load_goes_on(tmp_path, monkeypatch, capsys):
