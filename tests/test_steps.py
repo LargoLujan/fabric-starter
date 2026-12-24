@@ -444,6 +444,7 @@ def test_the_files_of_a_piece_as_fabric_gives_them(monkeypatch, states, found):
         return 0, json.dumps({"status_code": 200, "text": {"status": states[0] if len(states) == 1 else states.pop(0)}})
     monkeypatch.setattr(fabric, "run_now", run_now)
     monkeypatch.setattr(fabric.time, "sleep", slept.append)
+    monkeypatch.setattr(fabric.time, "time", lambda: 1000 + sum(slept))
     assert fabric.definition("workspaces/W/items/I") == ({"definition/a.json": b"{}"} if found else None)
     assert asked[0] == "workspaces/W/items/I/getDefinition" and set(asked[1:]) <= {"operations/O", "operations/O/result"} and sum(slept) <= 60
     monkeypatch.setattr(fabric, "run_now", lambda *words: (0, json.dumps({"status_code": 403, "text": {"errorCode": "ItemIsProtected"}})))

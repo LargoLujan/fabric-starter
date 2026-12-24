@@ -162,10 +162,8 @@ def definition(item):
     answer = ask(f"{item}/getDefinition", "-X", "post", "--show_headers")
     if answer["status_code"] == 202:  # it is preparing them
         place = "operations/" + {name.lower(): value for name, value in answer["headers"].items()}["x-ms-operation-id"]
-        for _ in range(30):
-            now = ask(place)
-            if now["status_code"] != 200 or now["text"]["status"] not in ("NotStarted", "Running"):
-                break
+        until = time.time() + 60
+        while (now := ask(place))["status_code"] == 200 and now["text"]["status"] in ("NotStarted", "Running") and time.time() < until:
             time.sleep(2)
         answer = ask(f"{place}/result")
     return {part["path"]: base64.b64decode(part["payload"]) for part in answer["text"]["definition"]["parts"]} if answer["status_code"] == 200 else None
