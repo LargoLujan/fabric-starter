@@ -108,6 +108,8 @@ class FakeFabric:
         item, file = self.items.get(name), target.partition("/Files/")[2]
         if order == "auth":
             return 0, "Logged In: True"
+        if order == "exists" and "/Tables/" in target and target.count("/") > 3 and target.rpartition("/")[0] not in self.there:  # a table whose schema is not there
+            return 1, f"[NotFound] The path '{target}' could not be found"
         if order == "exists":
             return 0, "true" if item or target in self.there or file in self.files else "false"
         if order == "ls":
@@ -187,7 +189,7 @@ class FakeFabric:
             if target in self.there:
                 return 1, "Creating a new Directory...\n[PathAlreadyExists] The specified path already exists"
             self.there[target] = True
-        if order == "rm" and "/" not in name and not item:
+        if order == "rm" and (not item if "/" not in name else "/Tables/" in target and target not in self.there):
             return 1, "[NotFound] The requested item could not be found"
         if order == "rm":
             self.checks.pop(target.rpartition("/")[2], None)
@@ -231,6 +233,10 @@ class FakeFabric:
         runs = self.runs.get(path.split("/")[3], [])
         if path.endswith("/instances"):
             return {"value": runs}
+        if path.endswith("/cancel"):  # it takes a moment
+            self.orders.append(("cancel", next(name for name, item in self.items.items() if item["id"] == path.split("/")[3])))
+            next(run for run in runs if run["id"] == path.split("/")[-2])["status"], self.story = "Cancelling", ["InProgress", "Cancelled"]
+            return {}
         one = next(run for run in runs if run["id"] == path.rpartition("/")[2])
         one["status"] = self.story.pop(0) if len(self.story) > 1 else self.story[0]
         if one["status"] == "Completed":

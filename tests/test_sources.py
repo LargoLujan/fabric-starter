@@ -635,6 +635,7 @@ def test_delete_after_a_pipeline_deleted_by_hand(tmp_path, monkeypatch, capsys):
         def __init__(self, folder): pass
         def path(self, kind): return kind
         def exists(self, kind): return kind in there
+        def runs_there(self, kind): return []
         def ours(self, kind): return kind in there or bool(self.state["items"].pop(kind, None)) and False
         def save(self): pass
 

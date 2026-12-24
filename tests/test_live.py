@@ -158,17 +158,16 @@ def test_each_checkpoint_goes_with_its_table():
 
 def test_delete_turns_it_off_first(tmp_path, monkeypatch):
     import remove
-    project = example(tmp_path, monkeypatch)
-    project.state |= {"live": project.plan["live"], "items": {"live_notebook": "N", "lakehouse": "L"}}
+    from fake_fabric import FakeFabric
+    project, there = example(tmp_path, monkeypatch), FakeFabric(monkeypatch)
+    notebook, lakehouse = "cafe_4_directo.Notebook", "cafe_data.Lakehouse"
+    project.state |= {"live": project.plan["live"], "items": {"live_notebook": there.make(notebook), "lakehouse": there.make(lakehouse)}}
     project.save()
-    done = []
-    monkeypatch.setattr(remove.Project, "ours", lambda self, kind: True)
-    monkeypatch.setattr(remove.Project, "runs", lambda self, kind: [{"id": "7", "status": "InProgress"}, {"id": "6", "status": "Completed"}])
-    monkeypatch.setattr(remove, "fab", lambda *args: done.append(args[:2]) or "")
-    monkeypatch.setattr(remove, "run", lambda *args: (done.append((args[0], args[1])), (0, ""))[1])
+    there.running(notebook, "Completed")
+    there.running(notebook)
     monkeypatch.setattr(sys, "argv", ["remove.py", str(tmp_path / "cafe"), "--yes"])
     remove.main()
-    assert done == [("job", "run-cancel"), ("rm", "w.Workspace/cafe_4_directo.Notebook"), ("rm", "w.Workspace/cafe_data.Lakehouse")]
+    assert [order[:2] for order in there.orders if order[0] in ("cancel", "rm")] == [("cancel", notebook), ("rm", notebook), ("rm", lakehouse)]
 
 
 def test_a_reading_without_an_answer_is_asked_again(monkeypatch):

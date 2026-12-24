@@ -1,20 +1,37 @@
 """Delete from Fabric what this project created, by its id, and nothing else.
 
   remove.py FOLDER          list what would be deleted (changes nothing)
-  remove.py FOLDER --yes    delete it
+  remove.py FOLDER --yes    cancel what is running of it, and delete it
 """
 import argparse
+import functools
 import json
 import pathlib
 import shutil
 import tempfile
+import time
 
 import definitions
-from build import Project
+import incremental
+from build import WAITING, Project, is_there
 from connections import every
-from fabric import api, fab, in_time, run, run_once, speak, stop
+from fabric import api, fab, in_time, run, run_once, speak, stop, together, wait_for
 
 ORDER = ["care_notebook", "live_stream", "live_queries", "live_house", "live_notebook", "report", "model", "pipeline", "gold_notebook", "silver_notebook", "bronze_notebook", "copy_job", "dataflow", "destination", "lakehouse"]
+
+
+def stop_runs(project):
+    """Cancel what is running of this project, and wait for it to end: a notebook that goes on would write its table again, after it was deleted.
+    The pipeline goes first: it is the one that starts the others."""
+    for kinds in (["pipeline"], ["live_notebook", "care_notebook", "bronze_notebook", "copy_job", "dataflow", "silver_notebook", "gold_notebook"]):
+        kinds = [kind for kind in kinds if kind in project.state["items"]]
+        found = together(*[functools.partial(project.runs_there, kind) for kind in kinds])
+        running = [(kind, run["id"]) for kind, runs in zip(kinds, found) for run in runs if run["status"] in WAITING]
+        for kind, number in running:
+            print(f"{project.name(kind)} is running now in Fabric. Cancelling it, and waiting for it to end...", flush=True)
+            api("fabric", f"{project.item(kind)}/jobs/instances/{number}/cancel", {})
+        for kind, number in running:
+            wait_for(project.item(kind), number, time.time(), "NEXT: do the same again. It goes on from where it was.")
 
 
 def let_go(project, target):
@@ -35,7 +52,7 @@ def empty_destination(project):
         for table in tables:
             path = f"{where['path']}/Tables/{table.replace('.', '/')}"
             code, text = run("rm", path, "-f")
-            if code and not fab("exists", path).lower().startswith("false"):
+            if code and is_there(project, table)[0]:
                 stop(f"could not delete {path}. Nothing else was deleted.\n{text[-600:]}")
         for schema in schemas:
             code, text = run("ls", f"{where['path']}/Tables/{schema}")
@@ -62,6 +79,11 @@ def main():
         made.unlink()
         return print(f"Deleted: the connection {connection['name']}")
     project = Project(args.folder)
+    with incremental.one_at_a_time(project, "remove"):
+        delete(project, args.yes)
+
+
+def delete(project, yes):
     if "creating" in project.state:
         project.recover()
     items, made = project.state["items"], project.folder / "connection.json"
@@ -71,17 +93,20 @@ def main():
     connection = json.loads(made.read_text(encoding="utf-8")) if made.exists() else None
     borrowed = project.state.get("tables") if project.state.get("goes_to", {}).get("existing") else None
     if not items and not borrowed and not connection:
-        if args.yes:  # what it was going to be called there. Without it, the project can begin again as if it was the first time
+        if yes:  # what it was going to be called there. Without it, the project can begin again as if it was the first time
             (project.folder / "state.json").unlink(missing_ok=True)
         return print("This project has nothing in Fabric: it was not built, or it was deleted already. Nothing was deleted.")
-    if not args.yes:
+    if not yes:
         print("This would delete from Fabric:", *(project.path(kind) for kind in ORDER if kind in items), sep="\n")
         if borrowed:
             print(f"{', '.join(borrowed)}, inside {project.state['destination']['path']}. The rest of it is not touched")
         if connection:
             print(f"The connection {connection['name']}, which was created for this project")
+        changed = [project.files(kind).name for kind in ORDER if kind in items and project.touched(kind)]
+        print(f"And, on this computer, the folder {project.folder / 'fabric'}, with the files of each piece" + (f". These were changed by hand, and the changes would go too: {', '.join(changed)}. To keep them, copy that folder somewhere else first" if changed else ""))
         print("Nothing was deleted. Add --yes to do it.")
         return
+    stop_runs(project)
     if borrowed:
         empty_destination(project)
         project.state["tables"] = []
@@ -93,10 +118,6 @@ def main():
             if kind == "pipeline":
                 project.state["deleted_by_hand"] = known
         else:
-            if kind in ("live_notebook", "care_notebook"):  # if it is on, it would go on writing while its tables are deleted
-                for one in project.runs(kind):
-                    if one["status"] in ("NotStarted", "InProgress"):
-                        fab("job", "run-cancel", target, "--id", one["id"], "--wait")
             if kind == "pipeline" and "dataflow" in items:
                 let_go(project, target)
             code, text = run("rm", target, "-f")
@@ -118,7 +139,8 @@ def main():
     shutil.rmtree(project.folder / "fabric", ignore_errors=True)
     shutil.rmtree(project.folder / "batches", ignore_errors=True)  # the copies of the files that arrived, kept for the checks
     (project.folder / "state.json").unlink(missing_ok=True)
-    print(f"Done. Only these were deleted. The plan stays in {project.folder / 'plan.json'}, in case you want to build it again.")
+    print(f"Done. Only these were deleted. The plan stays in {project.folder / 'plan.json'}, in case you want to build it again."
+          + (f" And {project.folder / 'copies'}, with what somebody changed in Fabric and was written over." if (project.folder / "copies").exists() else ""))
 
 
 if __name__ == "__main__":

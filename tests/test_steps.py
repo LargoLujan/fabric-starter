@@ -314,6 +314,55 @@ def test_a_first_step_that_could_make_nothing_is_not_the_end(tmp_path, monkeypat
     assert state_of(folder)["done"] == ["bronze"] and state_of(folder)["workspace"] == "another" and "mine.Lakehouse" in there.items
 
 
+def deletes(folder, monkeypatch, *more):
+    begin(monkeypatch, fabric.PATIENCE)
+    monkeypatch.setattr(sys, "argv", ["remove.py", str(folder), *more])
+    remove.main()
+
+
+def test_what_is_running_is_cancelled_before_it_is_deleted(tmp_path, monkeypatch, capsys):
+    """A notebook that goes on writes its table again, after it was deleted: in a lakehouse that is not of the project, nobody deletes it later."""
+    folder, there = new_project(tmp_path, monkeypatch, to="mine.Lakehouse")
+    there.make("mine.Lakehouse")
+    for name in ("bronze", "silver"):
+        step(folder, name, monkeypatch=monkeypatch)
+    left(folder, there, "gold", monkeypatch, capsys)
+    there.running(RUNS["bronze"])  # and one that somebody started there
+    there.running(RUNS["silver"], "Completed")
+    there.orders.clear()
+    deletes(folder, monkeypatch)
+    assert not there.orders and "Cancelling" not in capsys.readouterr().out  # it only lists
+    deletes(folder, monkeypatch, "--yes")
+    done, said = [order[:2] for order in there.orders if order[0] in ("cancel", "rm")], capsys.readouterr().out
+    assert done[:3] == [("cancel", RUNS["bronze"]), ("cancel", RUNS["gold"]), ("rm", "mine.Lakehouse/Tables/gold/ventas_resumen")] and "cafe_3_gold is running now in Fabric. Cancelling it, and waiting for it to end..." in said
+    assert not [name for name in there.items if name.startswith("cafe_")] and "mine.Lakehouse" in there.items and not (folder / "state.json").exists()
+
+
+def test_nothing_is_deleted_while_another_command_works(tmp_path, monkeypatch):
+    folder, there = built(tmp_path, monkeypatch, "pipeline")
+    with incremental.one_at_a_time(build.Project(folder), "gold"):
+        monkeypatch.setattr(incremental, "TAKEN", {})  # it is of another window
+        for more in ((), ("--yes",)):
+            with pytest.raises(SystemExit, match="another gold of this project started at .* and has not finished. Nothing was done"):
+                deletes(folder, monkeypatch, *more)
+        monkeypatch.undo()
+    assert there.items[RUNS["gold"]] and not there.orders
+
+
+def test_the_changes_made_by_hand_are_named_before_they_go(tmp_path, monkeypatch, capsys):
+    folder, there = built(tmp_path, monkeypatch, "model")
+    deletes(folder, monkeypatch)
+    said = capsys.readouterr().out
+    assert f"And, on this computer, the folder {folder / 'fabric'}, with the files of each piece\nNothing was deleted" in said
+    file = folder / "fabric" / SILVER / "notebook-content.py"
+    file.write_text(file.read_text(encoding="utf-8") + "# mine\n", encoding="utf-8")
+    deletes(folder, monkeypatch)
+    assert f"These were changed by hand, and the changes would go too: {SILVER}. To keep them, copy that folder somewhere else first" in capsys.readouterr().out
+    (folder / "copies" / "one").mkdir(parents=True)
+    deletes(folder, monkeypatch, "--yes")
+    assert not (folder / "fabric").exists() and (folder / "copies" / "one").exists() and f"And {folder / 'copies'}, with what somebody changed in Fabric" in capsys.readouterr().out
+
+
 SILVER, REPORT = "cafe_2_silver.Notebook", "cafe_report.Report"
 CHART = "definition/pages/main/visuals/mine/visual.json"
 
