@@ -132,6 +132,21 @@ def test_apply_with_other_choices_after_a_load_brings_everything_again(tmp_path,
     assert "it is the new starting point" in capsys.readouterr().out and "first_load" not in state_of(folder)
 
 
+def test_a_new_total_that_goes_with_apply_is_not_asked_for_again(tmp_path, monkeypatch, capsys):
+    """Gold has it after the first load. The model and the report do not, and status names them."""
+    folder, there = built(tmp_path, monkeypatch)
+    plan, state = json.loads((folder / "plan.json").read_text(encoding="utf-8")), state_of(folder)
+    definitions.write(folder / "state.json", state | {"made": {step: build.made_of(plan, step) for step in ("silver", "gold", "model", "report")}})
+    plan["gold"]["measures"][0]["name"] = "Ventas netas"
+    definitions.write(folder / "plan.json", plan)
+    there.leaves["gold"]["totals_in_gold"] = there.leaves["gold"]["totals_in_silver"] = {definitions.measure_column(plan, measure): value for measure, value in zip(plan["gold"]["measures"], (18751.9, 8806))}
+    incremental.apply(folder)
+    load(folder, monkeypatch=monkeypatch)
+    capsys.readouterr()
+    build.status(build.Project(folder))
+    assert "\nnext step: model, again: it was done before the last change" in capsys.readouterr().out
+
+
 def test_an_apply_cut_after_its_last_piece_still_needs_its_load(tmp_path, monkeypatch):
     """Everything is written, but nobody wrote down that a load is missing: the next apply finds nothing to write, and it is missing all the same."""
     folder, there = built(tmp_path, monkeypatch)

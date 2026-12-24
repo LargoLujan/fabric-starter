@@ -323,7 +323,9 @@ def publish(project, pieces, seen=None, where=None):
     It returns how many pieces it wrote: the ones that are as they have to be are not written again."""
     project.state["destination"] = where or build.place(project)
     register_stage(project)
-    return project.publish_all(pieces, seen)
+    written = project.publish_all(pieces, seen)
+    project.state.setdefault("made", {}).update({step: build.made_of(project.plan, step) for step in ("silver", "gold")})
+    return written
 
 
 def waiting_folder(project):
