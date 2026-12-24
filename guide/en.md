@@ -63,7 +63,7 @@ fab auth login
 
 To check it, paste the line from step 1 again: all four have to say “you have it”.
 
-Do you use Fabric at more than one company with the same account? Say which one with its tenant id: `fab auth login --tenant <id>`. It is in Fabric, in the **?** at the top, **About**: it is what comes after `ctid=`.
+Do you use Fabric at more than one company with the same account? Say which one with its tenant id: `fab auth login --tenant <id>`. You will find it in Fabric, under the **?** at the top, in **About**: it is what comes after `ctid=`.
 
 ## 3. Describe your project
 
@@ -292,7 +292,7 @@ A table in Fabric is a folder of files, and each load leaves more of them. Nothi
 
 In a project that you have just built, it will probably say that it is not needed yet. Come back when it has been loading for a few weeks.
 
-**To have it run by itself,** tell Claude what, how often and at what time. It can schedule the pipeline, the live data (every ten minutes or more) and this care. Fabric does not see the files on your computer: if a new one arrives, upload it before the scheduled time. Before you say yes, keep three things in mind:
+**To have it run by itself,** tell Claude what, how often and at what time. It can schedule the pipeline, the live data (no more often than every ten minutes) and this care. Fabric does not see the files on your computer: if a new one arrives, upload it before the scheduled time. Before you say yes, keep three things in mind:
 
 1. It runs with your sign-in. If you leave, or change your password, it can stop working.
 2. It has an end date: one year, unless you choose another.

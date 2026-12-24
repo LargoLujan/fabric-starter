@@ -11,7 +11,7 @@
       {"id": "sharepoint", "en": {"label": "In SharePoint", "like": "The files and the lists that your team shares", "tech": "Files and lists"}, "es": {"label": "En SharePoint", "like": "Los ficheros y las listas que comparte tu equipo", "tech": "Ficheros y listas"}},
       {"id": "web", "en": {"label": "At a web address", "like": "A link that downloads a file", "tech": "CSV on the web"}, "es": {"label": "En una dirección web", "like": "Un enlace que descarga un fichero", "tech": "CSV en la web"}},
       {"id": "api", "en": {"label": "In an API", "like": "A help desk where programs ask for data", "tech": "JSON or OData"}, "es": {"label": "En una API", "like": "Una ventanilla donde los programas piden datos", "tech": "JSON u OData"}},
-      {"id": "fabric", "en": {"label": "Already in Fabric", "like": "A table that someone already put there", "tech": "Table of a lakehouse"}, "es": {"label": "Ya están en Fabric", "like": "Una tabla que alguien dejó allí", "tech": "Tabla de un lakehouse"}}
+      {"id": "fabric", "en": {"label": "Already in Fabric", "like": "A table that someone already put there", "tech": "Lakehouse table"}, "es": {"label": "Ya están en Fabric", "like": "Una tabla que alguien dejó allí", "tech": "Tabla de un lakehouse"}}
     ]
   },
   "questions": [
@@ -65,7 +65,7 @@
     },
     {
       "id": "bronze", "when": {"code": ["no"], "from": ["example", "file", "db", "sharepoint", "api", "fabric", "?"]},
-      "en": {"name": "Bronze", "need": "Keep the data as it came, in case you have to go back to it", "tech": "A copy or a Dataflow Gen2, and lakehouse", "why": "Nothing to program. Which of the two depends on your source, and Claude proposes it", "how": "You say from where and to where, and Fabric moves the rows. A Dataflow is the Power Query of Excel, in Fabric", "result": "One table for each source, with the same rows"},
+      "en": {"name": "Bronze", "need": "Keep the data as it came, in case you have to go back to it", "tech": "A copy or a Dataflow Gen2, and a lakehouse", "why": "Nothing to program. Which of the two depends on your source, and Claude proposes it", "how": "You say from where and to where, and Fabric moves the rows. A Dataflow is the Power Query of Excel, in Fabric", "result": "One table for each source, with the same rows"},
       "es": {"name": "Bronze", "need": "Guardar los datos como llegaron, por si hay que volver a ellos", "tech": "Copia o Dataflow Gen2, y lakehouse", "why": "No hay que programar. Cuál de las dos lo dice tu origen: Claude te la propone", "how": "Dices de dónde y a dónde, y Fabric mueve las filas. Un Dataflow es el Power Query de Excel, en Fabric", "result": "Una tabla por cada origen, con las mismas filas"}
     },
     {
@@ -130,12 +130,12 @@
     },
     {
       "id": "schedule", "guide": "table-care", "when": {"fresh": ["day"]},
-      "en": {"name": "Schedule", "need": "To have it load by itself", "tech": "Schedule of the pipeline", "why": "Fabric already has it: nothing else to install", "how": "It is an alarm clock: at the time you say, it presses the pipeline button", "result": "New data in the report, without you being there"},
+      "en": {"name": "Schedule", "need": "To have it load by itself", "tech": "Pipeline schedule", "why": "Fabric already has it: nothing else to install", "how": "It is an alarm clock: at the time you say, it presses the pipeline button", "result": "New data in the report, without you being there"},
       "es": {"name": "Horario", "need": "Que se cargue solo", "tech": "Programación del pipeline", "why": "Fabric ya la trae: no hay que instalar nada más", "how": "Es un despertador: a la hora que dices, aprieta el botón del pipeline", "result": "Datos nuevos en el informe, sin que tú estés"}
     },
     {
       "id": "schedule", "guide": "table-care", "when": {"fresh": ["min"]},
-      "en": {"name": "Schedule", "need": "To have the live data turn on by itself", "tech": "Schedule of the notebook", "why": "Between one run and the next it is off, and while it is off it uses nothing", "how": "It is an alarm clock: every few minutes, it wakes up the notebook", "result": "Fresh totals during the day, without you being there"},
+      "en": {"name": "Schedule", "need": "To have the live data turn on by itself", "tech": "Notebook schedule", "why": "Between one run and the next it is off, and while it is off it uses nothing", "how": "It is an alarm clock: every few minutes, it wakes up the notebook", "result": "Fresh totals during the day, without you being there"},
       "es": {"name": "Horario", "need": "Que los datos en directo se enciendan solos", "tech": "Programación del cuaderno", "why": "Entre una vez y otra está apagado, y apagado no gasta", "how": "Es un despertador: cada tantos minutos, despierta al cuaderno", "result": "Totales recientes durante el día, sin que tú estés"}
     },
     {
