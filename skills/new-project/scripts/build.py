@@ -67,6 +67,7 @@ LITTER = ("desktop.ini", "Thumbs.db", ".DS_Store")  # what Windows and macOS lea
 JOBS = {"CopyJob": "Execute", "Dataflow": "Refresh"}  # the items that the Fabric CLI does not know how to run, and the name that their run has in the API
 WAITING = ("NotStarted", "InProgress")
 SECOND = {"copyjob": "CopyJob", "dataflow": "Lakehouse"}  # the type of the other connection that they need, and it has the sign-in of the person
+RECENT = 5  # seconds: the oldest answer that says if a name is free, just before making an item with it
 COPY_TAKES = 480  # seconds since the model is written: the longest that it waits for the copy of a warehouse or a database, which is what a model reads
 ONE_NOTEBOOK = "It takes between one and two minutes, and longer if Fabric is busy..."  # measured: between 23 and 76 seconds of its own, and between 78 and 95 until its numbers are here
 CODES = re.compile(r"(id|cod|code|codigo|number|numero|no)_.*|.*_(id|cod|code|codigo|number|numero|no)|id|code|codigo")  # columns that say which row it is, and are not something to add up
@@ -661,7 +662,7 @@ class Project:
         if self.plan.get("source") == "file":
             for spec in self.plan["tables"].values():
                 spec["from"] = still_there(spec["from"], spec["columns"], self.plan.get("language", "en"))
-        state = self.folder / "state.json"
+        state, self.asked = self.folder / "state.json", {}  # asked: when Fabric last said if each item was there
         try:
             self.state = json.loads(state.read_text(encoding="utf-8")) if state.exists() else {"items": {}, "done": [], "written": {}}
         except json.JSONDecodeError as error:
@@ -703,6 +704,7 @@ class Project:
         answer = fab("exists", self.path(kind)).lower()
         if not answer.startswith(("true", "false")):  # any other answer is not a no: without a clear one, nothing is touched or forgotten
             stop(f"Fabric did not say if {self.path(kind)} exists. Nothing was changed. Try again.\n{answer[-600:]}")
+        self.asked[kind] = time.time()
         return answer.startswith("true")
 
     def of_another_plan(self, step):
@@ -795,7 +797,7 @@ class Project:
         """Run the fab command that makes an item that was not there a moment ago. If somebody has made one with its name since then, such as another
         person who does the same example in the same workspace, that one is not touched."""
         target = self.path(kind)
-        if args[0] == "import" and kind != self.cut and self.exists(kind):  # it would write over it, without saying it
+        if args[0] == "import" and kind != self.cut and time.time() - self.asked.get(kind, 0) > RECENT and self.exists(kind):  # it would write over it, without saying it
             self.of_somebody_else(kind)
         self.state |= {"creating": kind, "creating_since": time.time()}
         self.save()

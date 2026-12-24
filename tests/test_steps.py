@@ -65,11 +65,15 @@ def built(tmp_path, monkeypatch, until, **more):
 
 def test_the_whole_guide(tmp_path, monkeypatch, capsys):
     folder, there = new_project(tmp_path, monkeypatch)
+    questions = []
+    monkeypatch.setattr(fabric, "run_now", lambda *words: questions.append(words) or there.run_now(*words))
     capsys.readouterr()
     for name in build.STEPS:
+        questions.clear()
         step(folder, name, monkeypatch=monkeypatch)
         said = capsys.readouterr().out
         assert said.startswith(build.LOOKING) and "NO, something is wrong" not in said and "open it: https://" in said, said
+        assert sorted(words[1] for words in questions if words[0] == "exists") == sorted(["w.Workspace/cafe_data.Lakehouse", f"w.Workspace/{MAKES[name]}"])  # each question takes some seconds: the same one is not asked twice in a row
         assert said.count("Match: yes") == {"bronze": 2, "gold": 2, "model": 2}.get(name, 0), said
         assert there.said("job") == [RUNS[done] for done in build.STEPS[:build.STEPS.index(name) + 1] if done in RUNS], name
     state = state_of(folder)
@@ -269,8 +273,13 @@ def test_the_piece_that_another_person_made_a_moment_before_is_theirs(tmp_path, 
     """A class that does the same example in one workspace: between the question and the order, somebody makes one with the same name."""
     folder, there = built(tmp_path, monkeypatch, name)
     kind, asked = {"cafe_data": "lakehouse", "cafe_1_bronze": "bronze_notebook", "cafe_2_silver": "silver_notebook", "cafe_report": "report"}[item.partition(".")[0]], []
+    now = fabric.time.time()
+    monkeypatch.setattr(fabric.time, "time", lambda: now + there.clock)
+    if name != "bronze":  # as if something slow went between the two. Bronze has it: it makes the lakehouse
+        monkeypatch.setattr(build, "RECENT", -1)
 
     def in_between(*words):
+        there.clock += 30 * (words[0] == "mkdir")
         answer = there.run_now(*words)
         if words[0] == "exists" and words[1].endswith(item):
             asked.append(words)
