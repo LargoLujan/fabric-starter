@@ -507,6 +507,7 @@ def load(project, full):
     the end of, is not started again: this one waits for it and shows its numbers."""
     state = project.state
     with one_at_a_time(project, "load") as cut:
+        print("Looking at what is running in Fabric now. It takes less than half a minute, and longer if Fabric is busy...", flush=True)
         first, going = state.get("first_load"), state.get("loading")
         now = still_there(project, going) if going else None
         if going and not now:

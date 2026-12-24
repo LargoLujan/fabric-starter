@@ -91,6 +91,17 @@ def test_apply_writes_and_run_loads(tmp_path, monkeypatch, capsys):
     assert "This first load" not in capsys.readouterr().out  # the next ones are not the first
 
 
+def test_a_load_speaks_before_it_asks_fabric(tmp_path, monkeypatch, capsys):
+    """The first answers can take more than a minute: without a line before them, it looks as if it had stopped."""
+    folder, there = built(tmp_path, monkeypatch)
+    incremental.apply(folder)
+    capsys.readouterr()
+    said = []
+    monkeypatch.setattr(incremental, "busy", lambda project: said.append(capsys.readouterr().out))
+    load(folder, monkeypatch=monkeypatch)
+    assert said[0].startswith("Looking at what is running in Fabric now. ") and len(said[0].splitlines()) == 1
+
+
 def test_apply_again(tmp_path, monkeypatch, capsys):
     folder, there = built(tmp_path, monkeypatch)
     incremental.apply(folder)
