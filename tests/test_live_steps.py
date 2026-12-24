@@ -399,7 +399,7 @@ def test_the_way_in_stays_closed_while_silver_is_made_again(tmp_path, monkeypatc
     assert "WARNING" not in (said := capsys.readouterr().out) and "with the live-data guide" not in said
 
 
-@pytest.mark.parametrize("name, command", [("cafe_5_eventos.Eventstream", "apply"), ("cafe_4_kql.Eventhouse", "apply")])
+@pytest.mark.parametrize("name, command", [("cafe_5_eventos.Eventstream", "apply"), ("cafe_4_kql.Eventhouse", "apply"), ("cafe_4_kql.KQLDatabase", "apply")])
 def test_a_piece_with_another_name_is_not_made_twice(tmp_path, monkeypatch, name, command):
     folder, there = with_live(tmp_path, monkeypatch, "eventhouse", "apply")
     there.items[f"zz another.{name.split('.')[1]}"] = there.items.pop(name)

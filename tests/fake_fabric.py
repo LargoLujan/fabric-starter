@@ -220,8 +220,7 @@ class FakeFabric:
         if path.endswith("/connection"):
             return {"fullyQualifiedNamespace": "n.servicebus.windows.net", "eventHubName": "e", "accessKeys": {"primaryConnectionString": "SharedAccessKeyName=k;SharedAccessKey=YQ=="}}
         if "/eventhouses/" in path:
-            name = next(name for name, item in self.items.items() if item["id"] == path.rpartition("/")[2])
-            return {"properties": {"queryServiceUri": "https://u", "databasesItemIds": [self.items[name.replace(".Eventhouse", ".KQLDatabase")]["id"]]}}
+            return {"properties": {"queryServiceUri": "https://u", "databasesItemIds": [item["id"] for name, item in self.items.items() if name.endswith(".KQLDatabase")]}}
         if "/jobs/execute/instances/" in path:
             return {"properties": {"exitValue": json.dumps(self.runs[path.split("/")[3]][0]["answer"])}}
         if "/instances?jobType=" in path:  # the ones that the CLI does not know how to run: its answer has no number
