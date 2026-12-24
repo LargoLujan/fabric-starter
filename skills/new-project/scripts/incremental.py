@@ -29,7 +29,6 @@ import json
 import os
 import pathlib
 import re
-import shutil
 import sys
 import tempfile
 import time
@@ -39,7 +38,7 @@ import changes
 import definitions
 import route
 import sources
-from fabric import alive, api, fab, lasted, run, several, show, start, stop, time_left, together, wait_for
+from fabric import alive, api, fab, goes_on, lasted, run, several, show, speak, stop, time_left, together, wait_for
 from sources import SourceError
 
 FIELDS = {"new": ("files", "watermark", "all"), "deletes": ("none", "full", "flag"), "bronze": ("append", "overwrite"), "silver": ("merge", "append", "overwrite", "history")}
@@ -463,20 +462,26 @@ def run_job(project, kind, full):
 def busy(project):
     """The piece of the load that is running now in Fabric: a load that was cut here goes on there, and a schedule starts its own."""
     kinds = [kind for kind in ("pipeline", "bronze_notebook", "silver_notebook", "gold_notebook") if kind in project.state["items"]]
-    runs = together(*[functools.partial(project.runs, kind) for kind in kinds])
-    return next((kind for kind, found in zip(kinds, runs) if any(one["status"] in ("NotStarted", "InProgress") for one in found[:5])), None)
+    project.before = dict(zip(kinds, together(*[functools.partial(project.runs_there, kind) for kind in kinds])))
+    return next((kind for kind, found in project.before.items() if any(one["status"] in build.WAITING for one in found[:5])), None)
+
+
+TAKEN = set()  # the locks of this command: a step of build.py can end with a load
 
 
 @contextlib.contextmanager
 def one_at_a_time(project, what):
-    """One load or apply of a project at a time: two loads at once would read the numbers of each other, and apply changes the notebooks of the load.
+    """One step, load or apply of a project at a time: two loads at once would read the numbers of each other, and apply changes the notebooks of the load.
     It says which one was cut on this computer, if the last one was."""
     lock = project.folder / "loading.lock"
+    if lock in TAKEN:
+        yield None
+        return
     there = lock.read_text(encoding="utf-8").split() if lock.exists() else []
     other = (there + ["load"])[1] if there else None
     if there and time.time() - lock.stat().st_mtime < 3600 and alive(int(there[0])):  # no command waits one hour
         started = datetime.datetime.fromtimestamp(lock.stat().st_mtime)
-        stop(f"another {other} of this project started at {started:%H:%M} and has not finished. Nothing was done. Wait for it to end{' and look at its numbers' if other == 'load' else ''}."
+        stop(f"another {other} of this project started at {started:%H:%M} and has not finished. Nothing was done. Wait for it to end{'' if other == 'apply' else ' and look at its numbers'}."
              f" If there is no other window with it, delete {lock} and do this again.")
     lock.unlink(missing_ok=True)
     try:
@@ -484,22 +489,12 @@ def one_at_a_time(project, what):
             mine.write(f"{os.getpid()} {what}\n")
     except FileExistsError:
         stop("another load of this project has just started. Nothing was done. Wait for it to end and look at its numbers.")
+    TAKEN.add(lock)
     try:
         yield other
     finally:
+        TAKEN.discard(lock)
         lock.unlink(missing_ok=True)
-
-
-def still_there(project, going):
-    """The load that another command started and did not see the end of, as Fabric has it now. None if it is not in Fabric any more."""
-    if going["kind"] not in project.state["items"]:
-        return None
-    try:
-        return next((one for one in project.runs(going["kind"]) if one["id"] == going["id"]), None)
-    except SystemExit as error:
-        if "Fabric answered 404" in str(error):  # deleted there: the new load says it
-            return None
-        raise
 
 
 def load(project, full):
@@ -509,15 +504,12 @@ def load(project, full):
     with one_at_a_time(project, "load") as cut:
         print("Looking at what is running in Fabric now. It takes less than half a minute, and longer if Fabric is busy...", flush=True)
         first, going = state.get("first_load"), state.get("loading")
-        now = still_there(project, going) if going else None
-        if going and not now:
-            del state["loading"]
-            project.save()
+        now = project.find(going, project.runs_there(going["kind"])) if going else None
+        if going and not now:  # it is not in Fabric any more: a new one says it
+            project.forget("loading")
             going = None
         if going:
-            started = datetime.datetime.fromtimestamp(going["started"])
-            print(f"The load that started at {started:%H:%M} " + ("goes on in Fabric. This command waits for it, without starting another one, and then shows its numbers." if now["status"] in ("NotStarted", "InProgress")
-                  else "ended in Fabric when no command was waiting for it. These are its numbers."), flush=True)
+            goes_on("The load that started at", going["started"], now["status"] in build.WAITING)
         else:
             if kind := busy(project):
                 stop(f"{project.name(kind)} is running now in Fabric: a load that was cut on this computer goes on there, or its schedule started it. Nothing was done. Wait for it to end, some minutes, and then the same command again. It is here: {project.link(kind)}")
@@ -536,19 +528,11 @@ def load(project, full):
             print("\nNOTE: these are the numbers of the load that was already running, which brought only what is new. To load everything again: run --full, once more.")
 
 
-def begin_run(project, kind, full, then, started=None):
-    """Start a run in Fabric and write down its number: if this command ends before it does, the next one waits for the same run.
-    then: the layers that go after it, without a pipeline."""
+def begin_run(project, kind, full, then, **facts):
+    """Start a run of the load in Fabric. then: the layers that go after it, without a pipeline."""
     if "first_load" in project.state:  # before the order: if its answer does not come back, it can be running
         project.state["first_load"]["started"] = True
-        project.save()
-    code, text, number = start(project.path(kind), *(["-P", "full:bool=true"] if full else []))
-    project.deleted_in_fabric(kind, code, text)
-    if code or not number:
-        stop(f"{project.name(kind)} could not start.\n{text[-800:]}\nIt is here: {project.link(kind)}")
-    project.state["loading"] = {"kind": kind, "id": number, "full": full, "then": then, "started": started or time.time()}
-    project.save()
-    return project.state["loading"]
+    return project.launch("loading", kind, *(["-P", "full:bool=true"] if full else []), full=full, then=then, **facts)
 
 
 def pipeline_steps(project, going):
@@ -591,7 +575,7 @@ def load_once(project, full, going=None):
         if not going["then"]:
             break
         print(f"Running {going['then'][0]}. {build.ONE_NOTEBOOK}", flush=True)
-        going = begin_run(project, f"{going['then'][0]}_notebook", going["full"], going["then"][1:], going["started"])
+        going = begin_run(project, f"{going['then'][0]}_notebook", going["full"], going["then"][1:], started=going["started"])
     checks = read_checks(project, layers)
     state.pop("loading", None)  # it ended, and its numbers are here
     project.save()
@@ -797,16 +781,19 @@ def step(project, name):
         stop("the part incremental of plan.json has changed since apply. Run plan, and then apply.")
     if name == "pipeline":
         project.state["done"] = [step for step in build.STEPS if step in project.state["done"] or step == "pipeline"]
-        publish(project)
-        project.save()
+        if not project.state.get("loading"):  # if there is a load to wait for, its notebooks do not change in the middle of it
+            kinds = list(writers(project))
+            seen, running, where = together(lambda: project.look_at(kinds), lambda: busy(project), lambda: build.place(project, create=False))
+            if running:
+                stop(f"{project.name(running)} is running now in Fabric, and its notebooks cannot change in the middle of a load. Nothing was changed. Wait for it to end, some minutes, and do this step again. It is here: {project.link(running)}")
+            print(f"Writing the {len(kinds)} pieces. It takes between one and two minutes...", flush=True)
+            publish(project, seen, where)
+            project.save()
         return load(project, full=False)
     # gold, after a change of its totals: it is written again whole, with the notebook that only adds up what changes
-    register_stage(project)
-    project.publish("gold_notebook", lambda target: definitions.write(target / "notebook-content.py", changes.gold_notebook(project.plan, project.state["destination"])))
-    run("rm", f"{project.path('lakehouse')}/Files/checks/gold.json", "-f")
-    print(f"Running the notebook. {build.ONE_NOTEBOOK}", flush=True)
-    run_job(project, "gold_notebook", True)
-    facts = read_checks(project, ["gold"])["gold"]
+    if not project.going:
+        register_stage(project)
+    facts = project.notebook("gold", changes.gold_notebook(project.plan, project.state["destination"]), "-P", "full:bool=true")
     project.state["totals"] = {}
     for measure in project.plan["gold"]["measures"]:
         column, name = definitions.measure_column(project.plan, measure), measure["name"]
@@ -873,5 +860,5 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.stdout.reconfigure(encoding="utf-8")
+    speak()
     main()

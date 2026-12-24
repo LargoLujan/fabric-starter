@@ -4,18 +4,21 @@ import pathlib
 import uuid
 
 import fabric
+from conftest import begin
 
 FILES = {"Notebook": "notebook-content.py", "DataPipeline": "pipeline-content.json"}
 
 
 class FakeFabric:
-    """items: {"cafe_2_silver.Notebook": {"id", "text"}}. story: what each question about a run answers, one after another; the last one stays."""
+    """items: {"cafe_2_silver.Notebook": {"id", "text"}}. story: what each question about a run answers, one after another; the last one stays.
+    rows: the ones of each table, {"bronze/ventas": 371}. files: what was uploaded."""
 
     def __init__(self, monkeypatch, workspace="w"):
         self.workspace, self.items, self.runs, self.orders, self.story, self.checks, self.there, self.failing, self.clock = workspace, {}, {}, [], ["Completed"], {}, {}, {}, 0.0
+        self.rows, self.files = {}, {}
         monkeypatch.setattr(fabric, "run_now", self.run_now)
         monkeypatch.setattr(fabric.time, "sleep", self.sleep)
-        monkeypatch.setattr(fabric, "BEGUN", fabric.time.time())
+        begin(monkeypatch)
 
     def sleep(self, seconds):
         self.clock += seconds
@@ -34,10 +37,14 @@ class FakeFabric:
         order, target = words[0], words[1] if len(words) > 1 else ""
         name = target.split("/", 1)[1] if "/" in target else ""
         item = self.items.get(name)
+        if order == "auth":
+            return 0, "Logged In: True"
         if order == "exists":
             return 0, "true" if item or target in self.there else "false"
+        if order == "ls":
+            return 0, "00000000000000000000.json" if name.endswith("/_delta_log") else "\n".join(self.items)
         if order == "get" and not name:
-            return 0, "W"
+            return 0, json.dumps({"id": "W", "capacityId": "C"}) if words[-1] == "." else "W"
         if order in ("get", "export") and not item:
             return 1, "[NotFound] The requested item could not be found"
         if order == "get":
@@ -57,7 +64,7 @@ class FakeFabric:
         if order == "import":
             if problem := self.failing.pop(name, None):
                 return 1, problem
-            text = next(file for file in pathlib.Path(words[words.index("-i") + 1]).glob("*-content.*")).read_text(encoding="utf-8")
+            text = next((file.read_text(encoding="utf-8") for file in pathlib.Path(words[words.index("-i") + 1]).glob("*-content.*")), "")
             self.items.setdefault(name, {"id": str(uuid.uuid4())})["text"] = text
             return 0, f"'{name}' imported"
         if order == "cp" and "/Files/checks/" in target:
@@ -66,7 +73,19 @@ class FakeFabric:
                 return 1, "[NotFound] it is not there"
             pathlib.Path(words[2], layer).write_text(self.checks[layer], encoding="utf-8")
             return 0, "copied"
-        if order == "mkdir":
+        if order == "cp" and "/_delta_log/" in target:
+            rows = self.rows[target.split("/Tables/")[1].split("/_delta_log")[0]]
+            pathlib.Path(words[2], target.rpartition("/")[2]).write_text(json.dumps({"add": {"path": "a", "stats": json.dumps({"numRecords": rows})}}), encoding="utf-8")
+            return 0, "copied"
+        if order == "cp":
+            self.files[words[2].partition("/Files/")[2]] = pathlib.Path(target).read_bytes()
+        if order == "mkdir" and "/" not in name:
+            if item:
+                return 1, "[AlreadyExists] An item with the same name exists"
+            self.make(name)
+        elif order == "mkdir":
+            if target in self.there:
+                return 1, "Creating a new Directory...\n[PathAlreadyExists] The specified path already exists"
             self.there[target] = True
         if order == "rm":
             self.checks.pop(target.rpartition("/")[2], None)

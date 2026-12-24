@@ -7,13 +7,12 @@ import argparse
 import json
 import pathlib
 import shutil
-import sys
 import tempfile
 
 import definitions
 from build import Project
 from connections import every
-from fabric import api, fab, run, run_once, stop
+from fabric import api, fab, run, run_once, speak, stop
 
 ORDER = ["care_notebook", "live_stream", "live_queries", "live_house", "live_notebook", "report", "model", "pipeline", "gold_notebook", "silver_notebook", "bronze_notebook", "copy_job", "dataflow", "destination", "lakehouse"]
 
@@ -120,5 +119,5 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.stdout.reconfigure(encoding="utf-8")
+    speak()
     main()

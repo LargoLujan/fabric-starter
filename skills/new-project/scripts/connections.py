@@ -178,7 +178,7 @@ known = requests.get("https://api.powerbi.com/v2.0/myorg/me/gatewayClusterDataso
 known.raise_for_status()
 answer["places"] = {{one["id"]: one["clusterId"] for one in known.json()["value"] if one["id"] in {json.dumps([connection, second])}}}"""] if schema else []),
                       "notebookutils.notebook.exit(json.dumps(answer))"])
-    return run_once(workspace, code)
+    return run_once(workspace, code, old=1200)  # if a command had to end while the copy went on, the next one can read what this one asked
 
 
 def door(connection, address):
@@ -243,7 +243,7 @@ def look(workspace, connection, addresses):
         code = "\n".join(["import decimal, json, re, types", "from pyspark.sql import functions as F", f"connection = {json.dumps(connection['id'])}", definitions.ASK, f"TIDY = {json.dumps(definitions.TIDY)}",
                           "sources = types.ModuleType('sources')", f"exec({json.dumps((here / 'sources.py').read_text(encoding='utf-8'))}, sources.__dict__)", (here / "inside.py").read_text(encoding="utf-8"),
                           f"notebookutils.notebook.exit(json.dumps({{address: look(*start) for address, start in json.loads({json.dumps(json.dumps({address: doors[address] for address in missing}))}).items()}}))"])
-        for address, answer in run_once(workspace, code, again=True).items():
+        for address, answer in run_once(workspace, code).items():
             if "error" in answer:
                 stop(explain(connection, address, answer["error"]))
             answers[address] = answer

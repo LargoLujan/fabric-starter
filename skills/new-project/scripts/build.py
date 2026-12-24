@@ -45,7 +45,7 @@ import connections
 import definitions
 import route
 import sources
-from fabric import BUSY, api, count_rows, fab, run, run_once, several, show, stop, together
+from fabric import BUSY, api, caught, count_rows, fab, goes_on, in_time, or_else, run, run_once, several, show, speak, start, stop, time_left, together, wait_for
 from sources import SourceError, safe_name
 
 EXAMPLE = pathlib.Path(__file__).resolve().parents[1] / "example"
@@ -59,6 +59,9 @@ LIVE = {"live_notebook": "notebook", "live_stream": "stream", "live_house": "hou
 LINKS = {"Lakehouse": "lakehouses/{}", "Warehouse": "warehouses/{}", "SQLDatabase": "sqldatabases/{}", "Notebook": "synapsenotebooks/{}", "DataPipeline": "pipelines/{}", "CopyJob": "copyjobs/{}", "Dataflow": "dataflows-gen2/{}", "SemanticModel": "datasets/{}/details", "Report": "reports/{}", "Eventstream": "eventstreams/{}", "Eventhouse": "eventhouses/{}", "KQLDatabase": "databases/{}", "KQLQueryset": "queryworkbenches/{}"}
 DESTINATIONS = {"lakehouse": "Lakehouse", "warehouse": "Warehouse", "sqldatabase": "SQLDatabase"}
 LOADS = {"notebook": "bronze_notebook", "copy": None, "copyjob": "copy_job", "dataflow": "dataflow"}  # the ways of bringing the data, and the item that each one needs. A copy is part of the pipeline
+FILES = {"Notebook": ["notebook-content.py"], "DataPipeline": ["pipeline-content.json"], "CopyJob": ["copyjob-content.json"], "Dataflow": ["mashup.pq", "queryMetadata.json"]}  # what is read again from Fabric, to see what somebody changed there
+JOBS = {"CopyJob": "Execute", "Dataflow": "Refresh"}  # the items that the Fabric CLI does not know how to run, and the name that their run has in the API
+WAITING = ("NotStarted", "InProgress")
 SECOND = {"copyjob": "CopyJob", "dataflow": "Lakehouse"}  # the type of the other connection that they need, and it has the sign-in of the person
 ONE_NOTEBOOK = "It takes between one and two minutes, and longer if Fabric is busy..."  # measured: between 23 and 76 seconds of its own, and between 78 and 95 until its numbers are here
 CODES = re.compile(r"(id|cod|code|codigo|number|numero|no)_.*|.*_(id|cod|code|codigo|number|numero|no)|id|code|codigo")  # columns that say which row it is, and are not something to add up
@@ -553,8 +556,24 @@ def mark(target):
     return hashlib.sha256(b"".join(file.read_bytes() for file in sorted(target.rglob("*")) if file.is_file())).hexdigest()
 
 
+def is_it(going, run):
+    """If a run of Fabric is the one of a mark of state.json."""
+    return run["id"] == going["id"] or not going["id"] and run["id"] not in going["before"]
+
+
+def item_of(plan, name):
+    """The item that a step makes."""
+    return (LOADS[plan["load"]] or "pipeline") if name == "bronze" else f"{name}_notebook" if name in ("silver", "gold") else name
+
+
 class Project:
-    """A folder with plan.json (what was agreed), state.json (what exists in Fabric) and fabric/ (the files of each item)."""
+    """A folder with plan.json (what was agreed), state.json (what exists in Fabric) and fabric/ (the files of each item).
+
+    A command can be cut at any moment, or have to end before Fabric does. So state.json says what is being made (creating) and what is running
+    (running) from before each order is given: the same command, again, goes on from there, and makes nothing twice."""
+
+    going = cut = None  # what an earlier command left: a run of this step that nobody has seen the end of, and an item whose order can arrive late
+    data, seen, before, answers = {}, {}, {}, ()  # what a step knows before it begins: the files of this computer and, of Fabric, its piece, the runs that there were and what else it asked
 
     def __init__(self, folder):
         self.folder = pathlib.Path(folder)
@@ -574,7 +593,16 @@ class Project:
             stop(f"state.json is not well written: {error}. It is the list of what the project created in Fabric: undo the change by hand.")
 
     def save(self):
-        definitions.write(self.folder / "state.json", self.state)
+        """The whole file or nothing: if this is cut in the middle, the one of before is still good."""
+        new = self.folder / "state.json.new"
+        definitions.write(new, self.state)
+        for wait in (0.2, 1, 3, None):
+            try:
+                return new.replace(self.folder / "state.json")
+            except PermissionError:  # in Windows, while another program reads it
+                if wait is None:
+                    stop("state.json could not be written: another program of this computer has it open. Close it, and do this step again.")
+                time.sleep(wait)
 
     def type(self, kind):
         return KINDS[kind] or self.plan["destination"]["type"]
@@ -600,9 +628,13 @@ class Project:
 
     def is_ours(self, kind):
         """True if the item exists and this project created it, False if it does not exist. If it is of somebody else, stop. It only asks."""
-        if not self.exists(kind):
+        mine = self.state["items"].get(kind)
+        there, number = together(lambda: self.exists(kind), lambda: caught(lambda: fab("get", self.path(kind), "-q", "id")) if mine else None)
+        if not there:
             return False
-        if fab("get", self.path(kind), "-q", "id") != self.state["items"].get(kind):
+        if isinstance(number, SystemExit):
+            raise number
+        if not mine or number != mine:
             stop(f"{self.path(kind)} already exists and this project did not create it. Nothing was changed. Choose another name in plan.json.")
         return True
 
@@ -613,12 +645,22 @@ class Project:
             return False
         return True
 
-    def recover(self):
-        """If the last run was cut while it was creating an item, that item is ours too."""
-        kind = self.state.get("creating")
-        if kind and self.exists(kind):
+    def recover(self, minute=60):
+        """If the last command was cut while it was creating an item, that item is ours too. Its order can still be on its way: it has a minute to arrive."""
+        if not (kind := self.state.get("creating")):
+            return
+        rounds = max(0, minute - (time.time() - self.state.get("creating_since", 0))) // 20  # each one is a wait and a question
+        if not (there := self.exists(kind)) and rounds:
+            print(f"The last command was cut while it was creating {self.name(kind)}. Looking if it arrives. It takes one minute at most...", flush=True)
+        while not there and rounds:
+            time.sleep(10)
+            there, rounds = self.exists(kind), rounds - 1
+        if there:
             self.state["items"][kind] = fab("get", self.path(kind), "-q", "id")
+        else:
+            self.cut = kind
         self.state.pop("creating", None)
+        self.state.pop("creating_since", None)
         self.save()
 
     def begin(self):
@@ -628,40 +670,43 @@ class Project:
             if any(self.state[field] != value for field, value in agreed.items()):
                 stop("the names or the destination in plan.json are not the ones of the items that already exist. Put them back, or remove the project and build it again.")
             return self.recover()
-        if not check(self.plan["workspace"]):
+        if not (number := check(self.plan["workspace"])):
             sys.exit(1)
-        self.state |= agreed | {"workspace_id": fab("get", f"{self.plan['workspace']}.Workspace", "-q", "id")}
+        self.state |= agreed | {"workspace_id": number}
         self.save()
 
-    def create(self, kind, *args):
-        """Run the fab command that creates or updates an item, without ever touching one that is not ours."""
-        target, there = self.path(kind), self.ours(kind)
+    def create(self, kind, *args, asked=False):
+        """Run the fab command that creates or updates an item, without ever touching one that is not ours. asked: Fabric has just said that it is not there."""
+        target, there = self.path(kind), not asked and self.ours(kind)
         if not there:
-            self.state["creating"] = kind
+            self.state |= {"creating": kind, "creating_since": time.time()}
             self.save()
         for attempt in range(20):
             code, text = run(*args)
-            if not code:
+            if not code or kind == self.cut and re.search("AlreadyExists|ItemDisplayNameAlreadyInUse", text):  # the order of the command that was cut has arrived in the meantime
                 break
             if "ItemDisplayNameNotAvailableYet" not in text:
-                self.recover()
+                self.recover(0)
                 stop(f"could not create {target}.\n{text[-1200:]}")
             if not attempt:
                 print("This name was deleted a moment ago and Fabric has not freed it yet. Waiting...", flush=True)
+            in_time()
             time.sleep(20)
         else:
-            self.recover()
+            self.recover(0)
             stop(f"Fabric has not freed the name {target} yet. Try again in a few minutes.")
         if not there:  # writing on an item does not change its id
             self.state["items"][kind] = fab("get", target, "-q", "id")
         self.state.pop("creating", None)
+        self.state.pop("creating_since", None)
         self.save()
 
     def look_at(self, kinds):
-        """How each piece is now in Fabric, asked all at the same time: its content (None if it cannot be read), and if it is there and is ours."""
-        there = [kind for kind in kinds if self.state["items"].get(kind)]
-        found = together(*[functools.partial(self.in_fabric, kind) for kind in there], *[functools.partial(self.is_ours, kind) for kind in there])
-        seen = {kind: (found[number], found[number + len(there)]) for number, kind in enumerate(there)}
+        """How each piece is now in Fabric, asked all at the same time: its content (None if it cannot be read), and if it is there and is ours.
+        If one of its names is of somebody else, it stops here, before anything is written."""
+        kinds, there = list(kinds), [kind for kind in kinds if self.state["items"].get(kind)]
+        found = together(*[functools.partial(self.in_fabric, kind) for kind in there], *[functools.partial(self.is_ours, kind) for kind in kinds])
+        seen = {kind: (now, found[len(there) + kinds.index(kind)]) for now, kind in zip(found, there)}
         for kind, (now, mine) in seen.items():
             if mine and now is None and self.state.get("in_fabric", {}).get(kind):  # it could be read before: without it, a change made there would be lost
                 seen[kind] = self.in_fabric(kind), mine
@@ -684,7 +729,7 @@ class Project:
 
     def in_fabric(self, kind):
         """The content of an item as Fabric has it: its mark, and the text of each of its files. None if it cannot be read."""
-        names = {"Notebook": ["notebook-content.py"], "DataPipeline": ["pipeline-content.json"], "CopyJob": ["copyjob-content.json"], "Dataflow": ["mashup.pq", "queryMetadata.json"]}.get(KINDS.get(kind))
+        names = FILES.get(KINDS.get(kind))
         if not names:
             return None
         with tempfile.TemporaryDirectory() as temporary:
@@ -696,16 +741,19 @@ class Project:
         canonical = "".join(json.dumps(json.loads(text), sort_keys=True) if name.endswith(".json") else text for name, text in texts.items())
         return hashlib.sha256(canonical.encode("utf-8")).hexdigest(), texts
 
-    def publish(self, kind, writer, *seen):
-        """Write the files of an item and upload them. seen: how it is now, if look_at has already asked."""
-        self.publish_all({kind: writer}, {kind: seen[0]} if seen else None)
+    def publish(self, kind, writer, *seen, read=True):
+        """Write the files of an item and upload them. seen: how it is now, if look_at has already asked. read: if not, the one who runs it reads it
+        again while it waits."""
+        self.publish_all({kind: writer}, {kind: seen[0]} if seen else None, read)
 
-    def publish_all(self, writers, seen=None):
+    def publish_all(self, writers, seen=None, read=True):
         """Write the files of each item, with its own function, and upload them. What the person has changed by hand, here or in Fabric, is respected.
         What is already in Fabric goes all at the same time: almost all of that time is waiting. A new item goes alone, because state.json has to say
         which one is being made. An item that is as it has to be, here and in Fabric, is not uploaded again: an apply that was cut goes on where it was.
         It returns how many it wrote."""
-        seen, done, same, there = seen or self.look_at(writers), 0, 0, {}
+        seen = dict(seen or {kind: self.seen[kind] for kind in writers if kind in self.seen})
+        seen |= self.look_at([kind for kind in writers if kind not in seen])
+        done, same, there = 0, 0, {}
 
         def said(kind, how):
             nonlocal done
@@ -739,12 +787,12 @@ class Project:
             if mine:
                 there[kind] = order
                 continue
-            self.create(kind, *order)
-            self.keep_mark(kind, self.in_fabric(kind))
+            self.create(kind, *order, asked=True)
+            self.keep_mark(kind, self.in_fabric(kind) if read else None)
             said(kind, "made")
         failed = {}
         with ThreadPoolExecutor(max(1, len(there))) as pool:
-            going = {pool.submit(self.upload, kind, order): kind for kind, order in there.items()}
+            going = {pool.submit(self.upload, kind, order, read): kind for kind, order in there.items()}
             for one in as_completed(going):
                 problem, now = one.result()
                 if problem:
@@ -757,13 +805,13 @@ class Project:
             stop("could not write " + "\n".join(f"{', '.join(names)}: {problem}" for problem, names in failed.items()) + "\nThe other pieces are written. Do this step again: it goes on with the ones that are missing.")
         return len(writers) - same
 
-    def upload(self, kind, order):
+    def upload(self, kind, order, read=True):
         """Write on an item that already exists, and read it again. What went wrong, if something did, and what Fabric has now. It does not touch state.json."""
         for wait in (10, 20, 0):  # with several fab at once, one can find its sign-in busy. The same content twice leaves the same, so it can be sent again
             try:
                 code, text = run(*order)
                 if not code:
-                    return "", self.in_fabric(kind)
+                    return "", self.in_fabric(kind) if read else None
             except SystemExit as error:  # there is no connection. It is said when the others end
                 return str(error).removeprefix("STOPPED: "), None
             if not wait or BUSY not in text:
@@ -778,68 +826,176 @@ class Project:
             self.state.get("in_fabric", {}).pop(kind, None)
         self.save()
 
-    def notebook(self, layer, content):
+    def notebook(self, layer, content, *args):
         """Upload a notebook, run it and return what it counted."""
         kind = f"{layer}_notebook"
-        self.publish(kind, lambda target: definitions.write(target / "notebook-content.py", content))
-        print(f"Running the notebook. {ONE_NOTEBOOK}", flush=True)
-        self.run_job(kind)
+
+        def publish():
+            print(f"Writing the notebook, {self.name(kind)}. It takes about half a minute...", flush=True)
+            self.publish(kind, lambda target: definitions.write(target / "notebook-content.py", content), read=False)
+        self.do(layer, publish, f"Running the notebook. {ONE_NOTEBOOK}", *args)
+        return self.numbers(layer)
+
+    def numbers(self, layer):
+        """What a notebook counted, as it left it in the lakehouse."""
         with tempfile.TemporaryDirectory() as temporary:
             fab("cp", f"{self.path('lakehouse')}/Files/checks/{layer}.json", temporary, "-f")
             return json.loads(next(pathlib.Path(temporary).rglob("*.json")).read_text(encoding="utf-8"))
 
-    def run_job(self, kind):
-        if self.type(kind) in ("CopyJob", "Dataflow"):
-            return self.run_item(kind)
-        code, text = run("job", "run", self.path(kind), "--timeout", "1800")
-        self.deleted_in_fabric(kind, code, text)
-        if code or "Failed" in text:
-            stop(f"{self.name(kind)} did not finish well.\n{self.reason(kind) or self.last_failure(kind) or text[-800:]}\nIt is here: {self.link(kind)}")
+    def first_look(self, name, *more):
+        """What a step has to know before it changes anything, asked all at the same time: if the lakehouse is there and is ours, how its piece is now,
+        and if something of the project is running. If an earlier command of this step left its run in Fabric, only about it: this one waits for it.
+        more: other questions of the step. It returns if there is a lakehouse, and their answers."""
+        kind, going = item_of(self.plan, name), self.state.get("running")
+        loads = [one for one in ("pipeline", "bronze_notebook", "copy_job", "dataflow", "silver_notebook", "gold_notebook") if one in self.state["items"]] if name not in ("model", "report") else []
+        if going and going["step"] == name and kind in loads:
+            there, runs = together(lambda: self.is_ours("lakehouse"), lambda: self.runs_there(kind))
+            self.going = self.left(runs) if there else self.forget()
+            if self.going:
+                return there, []
+        there, runs, self.seen, *answers = together(lambda: self.is_ours("lakehouse"), lambda: together(*[functools.partial(self.runs_there, one) for one in loads]), lambda: self.look_at([kind]), *more)
+        self.before = dict(zip(loads, runs))
+        if active := next((one for one, found in self.before.items() if any(run["status"] in WAITING for run in found[:5])), None):
+            owner = going["step"] if going and going["kind"] == active else None
+            stop(f"{self.name(active)} is running now in Fabric" + (f": the step {owner} started it, and its numbers have not been seen yet. Nothing was changed. Do first {owner}: it waits for it, and shows them."
+                 if owner else ", and this step did not start it: it can be its schedule, or somebody there. Nothing was changed. Wait for it to end, some minutes, and do this step again.") + f" It is here: {self.link(active)}")
+        return there, answers
+
+    def seal(self, name):
+        """What the numbers of a step depend on: the plan, the files of its piece and the ones of the person. With any other, they are not the ones of this step."""
+        kind = item_of(self.plan, name)
+        target = self.folder / "fabric" / f"{self.name(kind)}.{self.type(kind)}"
+        data = {table: hashlib.sha256(found["content"]).hexdigest() for table, found in self.data.items()} if self.plan["source"] == "file" else {}
+        return hashlib.sha256(json.dumps([self.plan, mark(target) if target.exists() else "", data], sort_keys=True).encode("utf-8")).hexdigest()
+
+    def left(self, runs):
+        """The run of this step that an earlier command started and did not see the end of. None if there is nothing to wait for: the step begins."""
+        going = self.state["running"]
+        now, active = self.find(going, runs), False
+        if now:
+            active = now["status"] in WAITING
+            if going["of"] != self.seal(going["step"]):
+                if active:
+                    stop(f"{self.name(going['kind'])} is running now in Fabric since {datetime.datetime.fromtimestamp(going['started']):%H:%M}, and the plan or its files have changed after it started. Nothing was changed. "
+                         f"Wait for it to end, some minutes, and do this step again. It is here: {self.link(going['kind'])}")
+                now = None
+        if not now or not active and time.time() - going["started"] > 3600:  # after an hour, it is no longer the same step again
+            self.forget()
+            return None
+        goes_on("What this step started at", going["started"], active)
+        return going
+
+    def find(self, going, runs, cut=True):
+        """A run as Fabric has it now. If its order was cut before its number came back, it is the one that was not there before it. It has a minute to arrive.
+        None if it is not there."""
+        rounds = max(0, 60 - (time.time() - going.get("ordered", 0))) // 20
+        while True:
+            mine = [one for one in runs if is_it(going, one)]
+            if mine or going["id"] or not rounds:
+                break
+            if cut:
+                print(f"The last command was cut while it was starting {self.name(going['kind'])}. Looking if it arrives. It takes one minute at most...", flush=True)
+                cut = False
+            time.sleep(10)
+            runs, rounds = self.runs_there(going["kind"]), rounds - 1
+        if mine and not going["id"]:
+            going["id"] = mine[-1]["id"]
+            self.save()
+        return mine[-1] if mine else None
+
+    def forget(self, mark="running", instead=None):
+        self.state.pop(mark, None)
+        if instead:
+            self.state[mark] = instead
+        self.save()
+
+    def do(self, name, publish, said, *args, meanwhile=None, **facts):
+        """The run of a step: write its piece, start it and wait for it. What an earlier command of this step started is only waited for.
+        args: for the order that starts it. meanwhile: something else to ask while it runs. It returns its answer. facts: what the next command has to know."""
+        kind = item_of(self.plan, name)
+        if not self.going:
+            in_time()
+            publish()
+            in_time()
+            print(said, flush=True)
+        with ThreadPoolExecutor(2) as pool:
+            unread = self.type(kind) in FILES and kind not in self.state.get("in_fabric", {})
+            reading = pool.submit(or_else, functools.partial(self.in_fabric, kind), None) if unread else None  # a change that the person makes there later is seen against it
+            try:
+                if not self.going:
+                    self.launch("running", kind, *args, step=name, of=self.seal(name), **facts)
+                asked = pool.submit(meanwhile) if meanwhile else None
+                self.finish()
+            finally:
+                if reading:
+                    self.keep_mark(kind, reading.result())
+            return asked.result() if asked else None
+
+    def launch(self, mark, kind, *args, **facts):
+        """Start a run of an item. It is written down in this mark of state.json before the order, because its answer can be lost, and again with its number.
+        args: for the order. facts: what the next command has to know."""
+        was, now = self.state.get(mark), time.time()
+        going = self.state[mark] = {"kind": kind, "id": None, "before": [one["id"] for one in self.before.get(kind, [])], "started": now, "ordered": now, **facts}
+        self.save()
+        if self.type(kind) in JOBS:
+            code, text = run("api", "-A", "fabric", f"workspaces/{self.state['workspace_id']}/items/{self.state['items'][kind]}/jobs/instances?jobType={JOBS[self.type(kind)]}", "-X", "post")
+            code = code or not re.search(r'"status_code": 20\d', text)
+        else:
+            code, text, going["id"] = start(self.path(kind), *args)
+        if code:
+            if BUSY not in text:  # with this one, nobody knows if the order arrived: the next command looks for it
+                self.forget(mark, was)
+            self.deleted_in_fabric(kind, code, text)
+            stop(f"{self.name(kind)} could not start.\n{text[-800:]}\nIt is here: {self.link(kind)}")
+        self.save()
+        if not going["id"] and not self.find(going, self.runs_there(kind), cut=False):
+            stop(f"{self.name(kind)} was started, but Fabric does not show it yet. Do this step again in a minute. It is here: {self.link(kind)}")
+        return going
+
+    def finish(self):
+        """Wait for the run of a step, saying how it goes, and stop if it did not end well."""
+        import incremental
+        going, state = self.state["running"], self.state
+        kind = going["kind"]
+        one = wait_for(f"workspaces/{state['workspace_id']}/items/{state['items'][kind]}", going["id"], going["started"],
+                       "NEXT: do the same again. It waits for this same run, without starting another one, and then shows its numbers.",
+                       functools.partial(incremental.pipeline_steps, self, going) if kind == "pipeline" else list,
+                       (lambda: next(run for run in self.runs(kind) if run["id"] == going["id"])) if self.type(kind) in JOBS else None)
+        if one["status"] == "Completed":
+            return
+        self.forget()
+        said = self.reason(kind) or (one.get("failureReason") or {}).get("message") or one["status"]
+        if self.type(kind) == "Dataflow" and "Something went wrong" in said:  # that is all that Fabric says when it cannot write
+            said += f"\nFabric gives no reason. The usual one is that the sign-in of the connection '{self.plan['second_connection']['name']}' has expired: {connections.PORTAL}, that connection, Settings, Edit credentials ('Editar credenciales' in Spanish)."
+        stop(f"{self.name(kind)} did not finish well.\n{said}\nIt is here: {self.link(kind)}")
 
     def runs(self, kind):
         return api("fabric", f"workspaces/{self.state['workspace_id']}/items/{self.state['items'][kind]}/jobs/instances")["value"]
 
-    def last_failure(self, kind):
-        """What Fabric itself says of the last run: a copy leaves no reason of its own in the lakehouse."""
-        try:
-            return ((self.runs(kind) or [{}])[0].get("failureReason") or {}).get("message", "")
-        except SystemExit:
-            return ""
-
-    def run_item(self, kind):
-        """Run an item that the Fabric CLI does not know how to run, and wait for it."""
-        before = {one["id"] for one in self.runs(kind)}
-        code, text = run("api", "-A", "fabric", f"workspaces/{self.state['workspace_id']}/items/{self.state['items'][kind]}/jobs/instances?jobType={'Refresh' if self.type(kind) == 'Dataflow' else 'Execute'}", "-X", "post")
-        self.deleted_in_fabric(kind, code, text)
-        if code or not re.search(r'"status_code": 20\d', text):
-            stop(f"{self.name(kind)} could not start.\n{text[-800:]}")
-        for _ in range(360):  # one hour
-            time.sleep(10)
-            try:
-                now = self.runs(kind)
-            except SystemExit:  # one question without an answer does not stop what is running
-                continue
-            if new := [one for one in now if one["id"] not in before]:
-                if new[0]["status"] == "Completed":
-                    return
-                if new[0]["status"] in ("Failed", "Cancelled", "Deduped"):
-                    said = (new[0].get("failureReason") or {}).get("message") or new[0]["status"]
-                    if self.type(kind) == "Dataflow" and "Something went wrong" in said:  # that is all that Fabric says when it cannot write
-                        said += f"\nFabric gives no reason. The usual one is that the sign-in of the connection '{self.plan['second_connection']['name']}' has expired: {connections.PORTAL}, that connection, Settings, Edit credentials ('Editar credenciales' in Spanish)."
-                    stop(f"{self.name(kind)} did not finish well: {said}\nIt is here: {self.link(kind)}")
-        stop(f"{self.name(kind)} has been running for an hour. Look at it here: {self.link(kind)}")
+    def runs_there(self, kind):
+        """The runs of an item, the last one first. None of them if the item is not in Fabric any more."""
+        if kind not in self.state["items"]:
+            return []
+        found = caught(lambda: self.runs(kind))
+        if isinstance(found, SystemExit):
+            if "Fabric answered 404" not in str(found):
+                raise found
+            return []
+        return found
 
     def deleted_in_fabric(self, kind, code, text):
         if code and ("NotFound" in text or "could not be found" in text):
-            again = "pipeline" if kind == "pipeline" else "apply, of the new-data guide" if "incremental" in self.state else kind.split("_")[0]
+            guide = "live-data" if kind in LIVE else "table-care" if kind == "care_notebook" else "new-data" if "incremental" in self.state and kind != "pipeline" else None
+            again = f"apply, of the {guide} guide" if guide else kind.split("_")[0]
             stop(f"{self.name(kind)} is not in Fabric any more: it was deleted there. Nothing was loaded. Make it again with the step {again}, and then load again.")
 
     def reason(self, kind):
         """What went wrong, as the notebooks left it written. The pipeline can fail in any of them."""
-        found = []
+        found, layers = [], ("bronze", "silver", "gold") if kind == "pipeline" else (kind.split("_")[0],)
         with tempfile.TemporaryDirectory() as temporary:
-            for layer in ("bronze", "silver", "gold") if kind == "pipeline" else (kind.split("_")[0],):
-                if not run("cp", f"{self.path('lakehouse')}/Files/checks/error_{layer}.txt", temporary, "-f")[0]:
+            answers = together(*[functools.partial(run, "cp", f"{self.path('lakehouse')}/Files/checks/error_{layer}.txt", temporary, "-f") for layer in layers])
+            for layer, (code, _) in zip(layers, answers):
+                if not code:
                     text = pathlib.Path(temporary, f"error_{layer}.txt").read_text(encoding="utf-8").strip()
                     found += [f"Reason in {layer}: {text}"] if text else []
         return "\n".join(found)
@@ -862,114 +1018,155 @@ def system_language():
 
 
 def check(workspace):
-    problems = []
+    """What is missing on this computer and in Fabric. If it is nothing, the id of the workspace, or True if they have not said which one."""
+    problems, number = [], True
+
+    def about():
+        name = workspace_name(workspace)  # also from its id, or from the address of a page in it
+        return name and (name, *together(lambda: run("get", f"{name}.Workspace", "-q", "."), lambda: caught(lambda: fab("ls", f"{name}.Workspace"))))
+
     print(f"Language of this computer: {system_language() or 'unknown'}")
-    print(f"Python: {sys.version.split()[0]}")
+    print(f"Python: {sys.version.split()[0]}", flush=True)
     try:
         if not shutil.which("fab"):
             problems.append("The Fabric CLI is missing. Run: pip install ms-fabric-cli")
-        elif "Logged In: True" not in run("auth", "status")[1]:
-            problems.append("You are not signed in to Fabric. Run in a terminal: fab auth login")
         else:
-            print("Fabric CLI: installed and signed in")
-            if workspace := workspace_name(workspace):  # also from its id, or from the address of a page in it
-                code, text = run("get", f"{workspace}.Workspace", "-q", ".")
-                if code and not re.search("NotFound|Forbidden|InsufficientPrivileges", text):
-                    problems.append(f"Fabric did not say if the workspace '{workspace}' is there. Do this again.\n{text[-600:]}")
-                elif code:
-                    problems.append(f"The workspace '{workspace}' does not exist or you cannot open it. Create it in https://app.fabric.microsoft.com")
-                elif not json.loads(text).get("capacityId"):
-                    problems.append(f"The workspace '{workspace}' has no Fabric capacity. Start the free trial, or assign a capacity in the workspace settings")
-                else:
-                    print(f"Workspace: {workspace}, with capacity")
-                    items = [item for item in fab("ls", f"{workspace}.Workspace").split("\n") if item.strip().endswith(tuple(f".{kind}" for kind in DESTINATIONS.values())) and "Staging" not in item]
-                    print("Already in this workspace, and could be the destination:", ", ".join(map(str.strip, items[:30])) or "no lakehouse, warehouse or SQL database (other kinds of items are not listed here)")
+            signed, found = together(lambda: run("auth", "status")[1], lambda: caught(about))
+            if "Logged In: True" not in signed:
+                problems.append("You are not signed in to Fabric. Run in a terminal: fab auth login")
+            else:
+                print("Fabric CLI: installed and signed in")
+                if isinstance(found, SystemExit):
+                    raise found
+                if found:
+                    name, (code, text), inside_ = found
+                    if code and not re.search("NotFound|Forbidden|InsufficientPrivileges", text):
+                        problems.append(f"Fabric did not say if the workspace '{name}' is there. Do this again.\n{text[-600:]}")
+                    elif code:
+                        problems.append(f"The workspace '{name}' does not exist or you cannot open it. Create it in https://app.fabric.microsoft.com")
+                    elif not json.loads(text).get("capacityId"):
+                        problems.append(f"The workspace '{name}' has no Fabric capacity. Start the free trial, or assign a capacity in the workspace settings")
+                    elif isinstance(inside_, SystemExit):
+                        raise inside_
+                    else:
+                        number = json.loads(text)["id"]
+                        print(f"Workspace: {name}, with capacity")
+                        items = [item for item in inside_.split("\n") if item.strip().endswith(tuple(f".{kind}" for kind in DESTINATIONS.values())) and "Staging" not in item]
+                        print("Already in this workspace, and could be the destination:", ", ".join(map(str.strip, items[:30])) or "no lakehouse, warehouse or SQL database (other kinds of items are not listed here)")
     except SystemExit as error:  # there is no connection with Fabric, or no workspace with that id
         problems.append(str(error).removeprefix("STOPPED: "))
-    print("\n".join(f"MISSING: {problem}" for problem in problems) or "Ready")
-    return not problems
+    print("\n".join(f"MISSING: {problem}" for problem in problems) or "Ready", flush=True)
+    return not problems and number
 
 
 # ---------------------------------------------------------------- the steps
 
-def bronze(project):
-    if "incremental" in project.state:  # it loads only what is new: see incremental.py
-        import incremental
-        return incremental.step(project, "bronze")
-    plan, state = project.plan, project.state
-    if not project.ours("lakehouse"):
-        project.create("lakehouse", "mkdir", project.path("lakehouse"), "-P", "enableSchemas=true")
-    files = f"{project.path('lakehouse')}/Files"
-    for folder in ("landing", "checks"):
-        if not fab("exists", f"{files}/{folder}").lower().startswith("true"):
-            fab("mkdir", f"{files}/{folder}")
-    state["sources"], rows = {}, {}
-    for name, spec in plan["tables"].items():
-        if plan["source"] == "connection":
-            continue
-        if plan["source"] == "fabric":
-            state["sources"][name] = source = fabric_table(spec["from"])
-            rows[name] = count_rows(source["lakehouse"], source["table"])
-            continue
-        table = sources.read(spec["from"])
+LOOKING = "Looking at what there is in Fabric now. It takes about half a minute, and longer if Fabric is busy..."
+
+
+def read_here(plan):
+    """The files and the web addresses of the plan, read on this computer. If one is not as the plan says, it stops before anything is made in Fabric."""
+    found = {}
+    for name, spec in plan["tables"].items() if plan["source"] in ("file", "web") else ():
+        found[name] = table = sources.read(spec["from"])
         if table["header"] != [column.get("original", column_name) for column_name, column in spec["columns"].items()]:  # by the names in the file: the plan can give them others
             stop(f"the columns of {spec['from']} are not the ones in the plan. Run draft again.")
-        rows[name] = len(table["rows"])
-        state["sources"][name] = {"file": f"{name}.csv", "delimiter": table["delimiter"], "encoding": table["encoding"]}
-        if plan["source"] == "file":
-            with tempfile.TemporaryDirectory() as temporary:
-                file = pathlib.Path(temporary, f"{name}.csv")
-                file.write_bytes(table["content"])
-                fab("cp", str(file), f"{files}/landing/{name}.csv", "-f")
-    project.save()
-    if plan["load"] == "notebook":
-        facts = project.notebook("bronze", definitions.bronze_notebook(plan, state["sources"]))
-        rows |= {name: table["in_the_source"] for name, table in facts.items() if "in_the_source" in table}
-        for name, table in facts.items():
-            if table.get("with_errors"):
-                print(f"WARNING: {table['with_errors']} rows of {name} have something that Power Query cannot read. It was left empty")
-    elif plan["load"] == "dataflow":
-        bronze_schema = f"abfss://{state['workspace_id']}@onelake.dfs.fabric.microsoft.com/{state['items']['lakehouse']}/Tables/{plan['layers']['bronze']}"
-        print("Asking the source how many rows it has, and preparing the dataflow. It takes about two minutes...", flush=True)
-        found = connections.count(state["workspace"], plan["connection"]["id"], {name: spec["query"] for name, spec in plan["tables"].items()}, bronze_schema, plan["second_connection"]["id"])
-        rows |= found["rows"]
-        if missing := [one["name"] for one in (plan["connection"], plan["second_connection"]) if one["id"] not in found["places"]]:
-            stop(f"Fabric does not say where the connection {' or '.join(missing)} is. The person who runs this has to be able to use it.")
+    return found
 
-        def write_dataflow(target):
-            about, mashup = definitions.dataflow(plan, state, found["places"])
+
+def read_there(spec):
+    """A table of Fabric: where it is, and how many rows it has now."""
+    source = fabric_table(spec["from"])
+    return source, count_rows(source["lakehouse"], source["table"])
+
+
+def bring(project):
+    """The folders of the lakehouse for the data and for the numbers and, inside the first one, the files of the person."""
+    files = f"{project.path('lakehouse')}/Files"
+
+    def folder(name):
+        code, text = run("mkdir", f"{files}/{name}")
+        if code and "AlreadyExists" not in text:
+            stop(f"could not make the folder {name} in the lakehouse.\n{text[-1200:]}")
+
+    def upload(name):
+        with tempfile.TemporaryDirectory() as temporary:
+            file = pathlib.Path(temporary, f"{name}.csv")
+            file.write_bytes(project.data[name]["content"])
+            fab("cp", str(file), f"{files}/landing/{name}.csv", "-f")
+
+    together(functools.partial(folder, "landing"), functools.partial(folder, "checks"))
+    together(*[functools.partial(upload, name) for name in project.data if project.plan["source"] == "file"])
+
+
+def write_bronze(project, places):
+    """The piece that brings the data and, at the same time, what it needs in the lakehouse. places: where the connections of a dataflow are."""
+    plan, state, kind = project.plan, project.state, item_of(project.plan, "bronze")
+
+    def writer(target):
+        if kind == "dataflow":
+            about, mashup = definitions.dataflow(plan, state, places)
             definitions.write(target / "queryMetadata.json", about)
             definitions.write(target / "mashup.pq", mashup)
-        project.publish("dataflow", write_dataflow)
-        print("Running the dataflow. It takes between one and five minutes...", flush=True)
-        project.run_job("dataflow")
-    else:
-        if plan["load"] == "copyjob":
-            project.publish("copy_job", lambda target: definitions.write(target / "copyjob-content.json", definitions.copy_job(plan, state)))
+        elif kind == "copy_job":
+            definitions.write(target / "copyjob-content.json", definitions.copy_job(plan, state))
+        elif kind == "pipeline":
+            definitions.write(target / "pipeline-content.json", definitions.pipeline(plan, state, False))
         else:
-            publish_pipeline(project, with_notebooks=False)
-        with ThreadPoolExecutor(1) as pool:  # the source says how many rows it has while the copy brings them
-            counted = pool.submit(connections.count, state["workspace"], plan["connection"]["id"], {name: spec["query"] for name, spec in plan["tables"].items()}) if plan["source"] == "connection" else None
-            print("Running the copy. It takes between one and six minutes...", flush=True)
-            project.run_job(LOADS[plan["load"]] or "pipeline")
-            rows |= counted.result()["rows"] if counted else {}
-    for name in plan["tables"]:
-        if plan["source"] == "connection" and plan["load"] != "notebook":  # a dataflow leaves out, without saying it, a column whose type it cannot write
-            code, answer = run("table", "schema", f"{project.path('lakehouse')}/Tables/{plan['layers']['bronze']}/{name}", "--output_format", "json")
-            there = {field["name"] for field in json.loads(answer[answer.index("{"):])["result"]["data"]} if not code and "{" in answer else set()
-            if missing := [column for column in plan["tables"][name]["columns"] if column not in there]:
-                stop(f"{name} arrived without {', '.join(missing)}. Nothing else was done. Bring it with a notebook (load = notebook), or take those columns out of the plan.")
-        loaded = count_rows(project.path("lakehouse"), f"{plan['layers']['bronze']}/{name}")
-        if None in (rows[name], loaded):
+            definitions.write(target / "notebook-content.py", definitions.bronze_notebook(plan, state["sources"]))
+
+    print(f"Writing {project.name(kind)}" + (f", and uploading {several(len(project.data), 'file')}" if plan["source"] == "file" else "") + ". It takes about half a minute...", flush=True)
+    with ThreadPoolExecutor(1) as pool:
+        ready = pool.submit(bring, project)
+        project.publish(kind, writer, read=False)
+        ready.result()
+
+
+def bronze(project):
+    plan, state, kind = project.plan, project.state, item_of(project.plan, "bronze")
+    queries = {name: spec["query"] for name, spec in plan["tables"].items()} if plan["source"] == "connection" else {}
+    copied, places, rows = queries and plan["load"] in ("copy", "copyjob"), {}, project.going["rows"] if project.going else {}
+    if not project.going:
+        if "lakehouse" not in state["items"]:
+            print(f"Creating the lakehouse, {project.name('lakehouse')}...", flush=True)
+            project.create("lakehouse", "mkdir", project.path("lakehouse"), "-P", "enableSchemas=true", asked=True)
+        state["sources"] = {name: {"file": f"{name}.csv", "delimiter": table["delimiter"], "encoding": table["encoding"]} for name, table in project.data.items()}
+        rows = {name: len(table["rows"]) for name, table in project.data.items()}
+        for name, (source, count) in zip(plan["tables"], project.answers):  # the tables of Fabric
+            state["sources"][name], rows[name] = source, count
+        if kind == "dataflow":
+            print("Asking the source how many rows it has, and preparing the dataflow. It takes about two minutes...", flush=True)
+            found = connections.count(state["workspace"], plan["connection"]["id"], queries, f"abfss://{state['workspace_id']}@onelake.dfs.fabric.microsoft.com/{state['items']['lakehouse']}/Tables/{plan['layers']['bronze']}", plan["second_connection"]["id"])
+            rows, places = found["rows"], found["places"]
+            if missing := [one["name"] for one in (plan["connection"], plan["second_connection"]) if one["id"] not in places]:
+                stop(f"Fabric does not say where the connection {' or '.join(missing)} is. The person who runs this has to be able to use it.")
+    counted = project.do("bronze", functools.partial(write_bronze, project, places),
+                         f"Running the notebook. {ONE_NOTEBOOK}" if kind == "bronze_notebook" else f"Running the {'dataflow. It takes between one and five' if kind == 'dataflow' else 'copy. It takes between one and six'} minutes...",
+                         meanwhile=functools.partial(connections.count, state["workspace"], plan["connection"]["id"], queries) if copied else None, rows=rows)  # the source says how many rows it has while the copy brings them
+    layer, lakehouse, tables = plan["layers"]["bronze"], project.path("lakehouse"), list(plan["tables"])
+    facts, columns, loaded = together(
+        lambda: project.numbers("bronze") if kind == "bronze_notebook" else {},
+        lambda: together(*[functools.partial(run, "table", "schema", f"{lakehouse}/Tables/{layer}/{name}", "--output_format", "json") for name in tables if queries and kind != "bronze_notebook"]),
+        lambda: together(*[functools.partial(caught, functools.partial(count_rows, lakehouse, f"{layer}/{name}")) for name in tables]))
+    rows |= counted["rows"] if counted else {name: table["in_the_source"] for name, table in facts.items() if "in_the_source" in table}
+    for name, table in facts.items():
+        if table.get("with_errors"):
+            print(f"WARNING: {table['with_errors']} rows of {name} have something that Power Query cannot read. It was left empty")
+    for name, (code, answer) in zip(tables, columns):  # a dataflow leaves out, without saying it, a column whose type it cannot write
+        there = {field["name"] for field in json.loads(answer[answer.index("{"):])["result"]["data"]} if not code and "{" in answer else set()
+        if missing := [column for column in plan["tables"][name]["columns"] if column not in there]:
+            project.forget()
+            stop(f"{name} arrived without {', '.join(missing)}. Nothing else was done. Bring it with a notebook (load = notebook), or take those columns out of the plan.")
+    for name, count in zip(tables, loaded):
+        if isinstance(count, SystemExit):
+            raise count
+        if None in (rows[name], count):
             print(f"{name}: loaded. The rows could not be counted from here: look at the next step")
         else:
-            print(f"{name}: {rows[name]} rows in the source, {loaded} in {plan['layers']['bronze']}. Match: {'yes' if rows[name] == loaded else 'NO, something is wrong'}")
+            print(f"{name}: {rows[name]} rows in the source, {count} in {layer}. Match: {'yes' if rows[name] == count else 'NO, something is wrong'}")
 
 
 def silver(project):
-    if "incremental" in project.state:  # it loads only what is new: see incremental.py
-        import incremental
-        return incremental.step(project, "silver")
     for name, facts in project.notebook("silver", definitions.silver_notebook(project.plan)).items():
         print(f"{name}: {facts['rows_read']} rows read - {facts['repeated_removed']} repeated - {facts['empty_removed']} empty = {facts['rows_saved']} rows saved")
         if facts["of_them_same_key_but_different"]:
@@ -992,11 +1189,13 @@ def place(project, create=True):
         if is_new(plan) and not (project.ours if create else project.is_ours)("destination"):
             if not create:
                 return None
+            in_time()
             print(f"Creating the destination, {state['names']['destination']}. It can take some minutes...", flush=True)
-            project.create("destination", "mkdir", target)
-    found = {"type": kind, "name": existing or state["names"]["destination" if is_new(plan) else "lakehouse"], "ours": not existing, "path": target, "workspace_id": state["workspace_id"], "id": fab("get", target, "-q", "id")}
+            project.create("destination", "mkdir", target, asked=True)
+    number, about = together(lambda: fab("get", target, "-q", "id") if existing else state["items"]["destination" if is_new(plan) else "lakehouse"], lambda: fab("get", target, "-q", "properties"))
+    found = {"type": kind, "name": existing or state["names"]["destination" if is_new(plan) else "lakehouse"], "ours": not existing, "path": target, "workspace_id": state["workspace_id"], "id": number}
     for _ in range(30):  # a new one takes a moment to have its address
-        about = json.loads(fab("get", target, "-q", "properties"))
+        about = json.loads(about)
         if kind == "Lakehouse":
             if "defaultSchema" not in about:
                 stop(f"the lakehouse {found['name']} has no schemas, and this guide needs them. Choose another destination, or a new one.")
@@ -1005,7 +1204,9 @@ def place(project, create=True):
         if server and database:
             # a database that nobody has used for a while needs a minute to wake up: that is what the retries are for
             return found | {"url": f"jdbc:sqlserver://{server}:1433;database={{{database}}};encrypt=true;loginTimeout=180;connectRetryCount=8;connectRetryInterval=20"}
+        in_time()
         time.sleep(10)
+        about = fab("get", target, "-q", "properties")
     stop(f"{target} does not say its address yet. Try again in a few minutes.")
 
 
@@ -1016,7 +1217,7 @@ def is_there(project, table):
         def found(path):
             answer = run("exists", path)[1]
             return not answer.lower().startswith("false") and "[NotFound]" not in answer
-        return found(f"{where['path']}/Tables/{schema}/{name}"), found(f"{where['path']}/Tables/{schema}")
+        return tuple(together(lambda: found(f"{where['path']}/Tables/{schema}/{name}"), lambda: found(f"{where['path']}/Tables/{schema}")))
     print(f"Asking {where['name']} if it already has a table called {table}. It takes about one minute...", flush=True)
     answer = run_once(project.state["workspace"], f"""import json\n\nurl = "{where['url']}"\n{definitions.SQL}\n\n\nnotebookutils.notebook.exit(json.dumps([sql("SELECT OBJECT_ID('{table}')"), sql("SELECT SCHEMA_ID('{schema}')")]))""")
     return answer[0] is not None, answer[1] is not None
@@ -1024,17 +1225,18 @@ def is_there(project, table):
 
 def gold(project):
     plan, state = project.plan, project.state
-    state["destination"], table = place(project), f"{plan['layers']['gold']}.{plan['gold']['table']}"
-    tables = state.setdefault("tables", [])
-    if table not in tables:
-        if plan["destination"]["existing"]:
-            table_there, schema_there = is_there(project, table)
-            if table_there:
-                stop(f"{plan['destination']['existing']} already has {table}, and this project did not create it. Nothing was changed. Choose another name for gold.table in plan.json.")
-            if not schema_there:  # written down before it exists, so that it is not forgotten if the notebook fails
-                state["new_schemas"] = sorted({*state.get("new_schemas", []), plan["layers"]["gold"]})
-        tables.append(table)
-    project.save()
+    if not project.going:  # if not, all this was done before the run that this command waits for
+        state["destination"], table = next(iter(project.answers), None) or place(project), f"{plan['layers']['gold']}.{plan['gold']['table']}"
+        tables = state.setdefault("tables", [])
+        if table not in tables:
+            if plan["destination"]["existing"]:
+                table_there, schema_there = is_there(project, table)
+                if table_there:
+                    stop(f"{plan['destination']['existing']} already has {table}, and this project did not create it. Nothing was changed. Choose another name for gold.table in plan.json.")
+                if not schema_there:  # written down before it exists, so that it is not forgotten if the notebook fails
+                    state["new_schemas"] = sorted({*state.get("new_schemas", []), plan["layers"]["gold"]})
+            tables.append(table)
+        project.save()
     if "incremental" in state:  # it loads only what is new: see incremental.py
         import incremental
         return incremental.step(project, "gold")
@@ -1067,15 +1269,26 @@ def compare(name, values):
 
 def model(project):
     plan, state = project.plan, project.state
-    project.publish("model", lambda target: definitions.model(plan, state, target))
+    before = state.get("running") or {}
+    if before.get("step") != "model" or before["of"] != project.seal("model") or not project.seen.get("model", (None, True))[1]:  # if not, an earlier command wrote it, and had to end before the model had its totals
+        print(f"Writing the model, {project.name('model')}, and asking it for its totals. It takes about one minute...", flush=True)
+        in_time()
+        project.publish("model", lambda target: definitions.model(plan, state, target))
+        state["running"] = {"step": "model", "kind": "model", "started": time.time(), "of": project.seal("model")}
+        project.save()
+    else:
+        print("The model is already written. Asking it for its totals...", flush=True)
     base = f"groups/{state['workspace_id']}/datasets/{state['items']['model']}"
     names = [measure["name"] for measure in plan["gold"]["measures"]]
     query = "EVALUATE ROW(" + ", ".join(f'"m{number}", [{name}]' for number, name in enumerate(names)) + ")"
     if day := definitions.day_column(plan):  # how many days the report draws: a few, one point for each day
         query = query[:-1] + f', "days", DISTINCTCOUNT({day}))'
     for wait in (0, 30, 30, 60, 60, 120, 120):  # what is written in a warehouse or a database takes a moment to reach the copy that the model reads
+        in_time(wait)
         time.sleep(wait)
-        answer, problem = refresh(base), None
+        answer, problem = refresh(base, lambda: time_left() <= 0), None
+        if answer["status"] == "Unknown":
+            in_time()
         if answer["status"] != "Completed":
             problem = f"the model could not read the table: {answer.get('serviceExceptionJson', answer['status'])}"
         else:
@@ -1086,14 +1299,18 @@ def model(project):
             break
         print(f"The copy of {state['destination']['name']} that the model reads is not ready yet. Waiting...", flush=True)
     if problem:
+        project.forget()
         stop(f"{problem}\nIf the table {plan['layers']['gold']}.{plan['gold']['table']} is in {state['destination']['name']}, sometimes it is the model that was left in a bad state: delete only the model in Fabric, {state['names']['model']}, and run this step again.")
     for name in names:
         compare(name, {"the model": found[name], plan["layers"]["gold"]: state["totals"][name]})
 
 
 def refresh(base, enough=lambda: False):
-    """Without a first refresh the model answers 'Cannot find table'. It also makes it look again at the table. enough: when to stop waiting for it."""
-    api("powerbi", f"{base}/refreshes", {"type": "Full"})
+    """Without a first refresh the model answers 'Cannot find table'. It also makes it look again at the table. enough: when to stop waiting for it.
+    If there is one going on, such as the one of a command that was cut, that is the one it waits for."""
+    asked = caught(lambda: api("powerbi", f"{base}/refreshes", {"type": "Full"}))
+    if isinstance(asked, SystemExit) and "RefreshInProgress" not in str(asked):
+        raise asked
     for _ in range(60):
         time.sleep(4)
         last = api("powerbi", f"{base}/refreshes?$top=1")["value"][0]
@@ -1103,6 +1320,8 @@ def refresh(base, enough=lambda: False):
 
 
 def report(project):
+    print(f"Writing the report, {project.name('report')}. It takes about half a minute...", flush=True)
+    in_time()
     project.publish("report", lambda target: definitions.report(project.plan, project.state, target))
     show(created=f"a report with {', '.join(measure['name'] for measure in project.plan['gold']['measures'][:4])}")
 
@@ -1122,11 +1341,6 @@ def check_layout(target):
                 if box["x"] < area["x"] + area["width"] and area["x"] < box["x"] + box["width"] and box["y"] < area["y"] + area["height"] and area["y"] < box["y"] + box["height"]:
                     stop(f"'{name}' is on top of '{other}'. Move one of them.")
             placed.append((name, box))
-
-
-def publish_pipeline(project, with_notebooks):
-    content = definitions.pipeline(project.plan, project.state, with_notebooks)
-    project.publish("pipeline", lambda target: definitions.write(target / "pipeline-content.json", content))
 
 
 def second_connection(name, load):
@@ -1149,9 +1363,11 @@ def pipeline(project):
     if "incremental" in project.state:  # it loads only what is new: see incremental.py
         import incremental
         return incremental.step(project, "pipeline")
-    publish_pipeline(project, with_notebooks=True)
-    print(f"Running the whole chain from the beginning. {whole_chain(project.plan)}", flush=True)
-    project.run_job("pipeline")
+
+    def publish():
+        print(f"Writing the pipeline, {project.name('pipeline')}. It takes about half a minute...", flush=True)
+        project.publish("pipeline", lambda target: definitions.write(target / "pipeline-content.json", definitions.pipeline(project.plan, project.state, True)), read=False)
+    project.do("pipeline", publish, f"Running the whole chain from the beginning. {whole_chain(project.plan)}")
     show(finished="the pipeline ran all its steps. It has no schedule: it runs only when somebody starts it" + (". It reads the files that are already uploaded: for a new file, run bronze first" if project.plan["source"] == "file" else ""))
 
 
@@ -1160,7 +1376,7 @@ def unfinished(state):
     first, going = state.get("first_load"), state.get("loading")
     if state.get("applying"):
         return "the last apply was cut before it ended: some pieces are written and others are not. Run apply again: it goes on with the ones that are missing. After it, run makes the first load"
-    if going:
+    if going and (going["id"] or not first):  # without its number, nobody knows if the order arrived
         return f"{'the first' if first else 'a'} load started at {datetime.datetime.fromtimestamp(going['started']):%H:%M}, and its numbers have not been seen yet. Do run: it waits for it if it goes on, and shows its numbers"
     if first and first["started"]:
         return "the first load did not finish, and the tables can be half done. Do run: " + ("it loads everything again" if first["full"] else "it goes on with what is missing, and then the first load is complete")
@@ -1177,9 +1393,11 @@ def print_later(project):
 
 
 def status(project):
-    state, left = project.state, unfinished(project.state)
+    state, left, going = project.state, unfinished(project.state), project.state.get("running")
     show(workspace=project.plan["workspace"], steps_done=", ".join(state["done"]) or "none",
-         next_step=f"with the new-data guide (/fabric-starter:new-data): {left}" if left else next((step for step in STEPS if step not in state["done"]), "none, the project is built"))
+         next_step=f"with the new-data guide (/fabric-starter:new-data): {left}" if left
+         else f"{going['step']}. It started at {datetime.datetime.fromtimestamp(going['started']):%H:%M}, and its numbers have not been seen yet. Do it again: it goes on from where it was, and does nothing twice" if going
+         else next((step for step in STEPS if step not in state["done"]), "none, the project is built"))
     print_later(project)
     for kind in state["items"]:
         print(f"{project.name(kind)} ({project.type(kind)}): {project.link(kind)}")
@@ -1188,18 +1406,32 @@ def status(project):
 
 
 def step(project, name):
+    import incremental
+    state, pending = project.state, (project.state.get("running") or {}).get("step")
     needed = [other for other in STEPS[: STEPS.index(name)] if not (name == "pipeline" and other in ("model", "report"))]
-    if missing := [other for other in needed if other not in project.state["done"]]:
-        stop(f"the step '{missing[0]}' goes first.")
+    if missing := [other for other in needed if other not in state["done"] or other == pending]:
+        stop(f"the step '{missing[0]}' goes first." + (" It was started, and its numbers have not been seen yet." if missing[0] == pending else ""))
     if problems := validate(project.plan):
         stop("the plan is not ready.\n" + "\n".join(f"FIX: {problem}" for problem in problems))
-    project.begin()
-    if name != "bronze" and not project.ours("lakehouse"):
-        stop("the lakehouse of this project is not there any more. Remove the project and build it again.")
-    globals()[name](project)
-    state = project.state
-    state["done"] = [other for other in STEPS if other in state["done"] or other == name]
-    project.save()
+    if "incremental" in state and name in ("bronze", "silver"):
+        incremental.step(project, name)  # it says what to do instead
+    with incremental.one_at_a_time(project, name):
+        print(LOOKING, flush=True)
+        project.data = read_here(project.plan) if name == "bronze" else {}
+        project.begin()
+        if "incremental" in state and name == "pipeline":  # it looks at all its pieces itself
+            there = project.is_ours("lakehouse")
+        else:
+            there, project.answers = project.first_look(name, *([functools.partial(read_there, spec) for spec in project.plan["tables"].values()] if name == "bronze" and project.plan["source"] == "fabric"
+                                                                else [functools.partial(place, project, create=False)] if name == "gold" else []))
+        if not there:
+            state["items"].pop("lakehouse", None)
+            if name != "bronze":
+                stop("the lakehouse of this project is not there any more. Remove the project and build it again.")
+        globals()[name](project)
+        state["done"] = [other for other in STEPS if other in state["done"] or other == name]
+        state.pop("running", None)
+        project.save()
     show(open_it=project.link(name if name in KINDS else "destination" if name == "gold" and not (state["destination"]["ours"] and state["destination"]["type"] == "Lakehouse") else "lakehouse"),
          next_step=next((f"{other}. Show this result to the person first, and wait for their yes (unless they asked for every step in a row)" for other in STEPS if other not in state["done"]), "none, the project is built"))
     if following := next((other for other in STEPS if other not in state["done"]), None):
@@ -1304,5 +1536,5 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.stdout.reconfigure(encoding="utf-8")
+    speak()
     main()

@@ -466,7 +466,7 @@ def test_a_load_that_was_cut_does_not_stop_the_next_one(tmp_path, monkeypatch, c
     assert incremental.alive(os.getpid()) and not incremental.alive(ended.pid)
     (tmp_path / "loading.lock").write_text(f"{ended.pid}\n", encoding="utf-8")
     runs = [{"status": "InProgress"}]
-    project = types.SimpleNamespace(folder=tmp_path, plan={}, state={"items": {"pipeline": "P"}}, runs=lambda kind: runs, name=lambda kind: kind, link=lambda kind: "https://x")
+    project = types.SimpleNamespace(folder=tmp_path, plan={}, state={"items": {"pipeline": "P"}}, runs_there=lambda kind: runs, name=lambda kind: kind, link=lambda kind: "https://x")
     done = []
     monkeypatch.setattr(incremental, "load_once", lambda *_: done.append(True))
     with pytest.raises(SystemExit, match="pipeline is running now in Fabric"):  # cut here, but it goes on there

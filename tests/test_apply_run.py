@@ -388,10 +388,10 @@ def test_a_temporary_notebook_can_be_waited_for_again(tmp_path, monkeypatch, cap
     there.story = ["InProgress"]
     monkeypatch.setattr(fabric, "PATIENCE", 0)
     with pytest.raises(SystemExit) as ending:
-        fabric.run_once("w", "print(1)", again=True)
+        fabric.run_once("w", "print(1)")
     assert ending.value.code == 0 and "NEXT: do the same again now" in capsys.readouterr().out and len(there.items) == 1 and len(list((tmp_path / "open").iterdir())) == 1
     with pytest.raises(SystemExit):  # another question starts another notebook
-        fabric.run_once("w", "print(2)", again=True)
+        fabric.run_once("w", "print(2)")
     assert len(there.items) == 2
 
     monkeypatch.setattr(fabric, "PATIENCE", 510)
@@ -399,23 +399,17 @@ def test_a_temporary_notebook_can_be_waited_for_again(tmp_path, monkeypatch, cap
     assert not fabric.left_running("w", fabric.hashlib.sha256(b"print(1)").hexdigest())  # another window still waits for it, and will delete it
     monkeypatch.setattr(fabric, "alive", lambda process: False)
     there.story = ["InProgress", "Completed"]
-    assert fabric.run_once("w", "print(1)", again=True) == {"files": 3} and not there.said("import") and "goes on in Fabric. This command waits for it" in capsys.readouterr().out
+    assert fabric.run_once("w", "print(1)") == {"files": 3} and not there.said("import") and "goes on in Fabric. This command waits for it" in capsys.readouterr().out
     assert len(there.items) == 1 and len(list((tmp_path / "open").iterdir())) == 1  # this one was deleted, and the other one goes on
 
     there.story = ["Failed"]
     with pytest.raises(SystemExit, match="did not finish"):
-        fabric.run_once("w", "print(3)", again=True)
+        fabric.run_once("w", "print(3)")
     assert len(there.items) == 1  # one that fails is deleted too
 
-    monkeypatch.setattr(fabric, "PATIENCE", 0)  # the ones in the middle of a longer step do not leave it halfway
-    there.story = ["InProgress", "InProgress", "Completed"]
-    assert fabric.run_once("w", "print(2)") == {"files": 3} and len(there.items) == 1
-    there.story = ["InProgress"]
-    now = fabric.time.time()
-    monkeypatch.setattr(fabric.time, "time", lambda: now + there.clock)
-    with pytest.raises(SystemExit, match="did not finish: InProgress"):
-        fabric.run_once("w", "print(2)")
-    assert len(there.items) == 1 and 1200 < there.clock < 1300
+    there.runs[there.items[next(iter(there.items))]["id"]][0]["status"], there.story, there.orders = "Completed", ["Completed"], []
+    assert fabric.run_once("w", "print(2)", old=1200) == {"files": 3} and not there.said("import") and not there.items  # it ended when nobody was waiting, a moment ago
+    assert "ended in Fabric when no command was waiting for it. This is its answer." in capsys.readouterr().out
 
 
 def test_the_care_of_the_tables_goes_on_with_the_next_command(tmp_path, monkeypatch, capsys):

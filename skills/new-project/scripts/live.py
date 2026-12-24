@@ -34,7 +34,7 @@ import incremental
 import route
 import sources
 import streams
-from fabric import fab, run, show, stop
+from fabric import fab, run, show, speak, stop
 from sources import SourceError
 
 EXAMPLES = {"es": "ventas_directo", "en": "live_sales"}
@@ -830,5 +830,5 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.stdout.reconfigure(encoding="utf-8")
+    speak()
     main()
