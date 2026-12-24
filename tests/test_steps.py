@@ -348,6 +348,19 @@ def test_what_is_running_is_cancelled_before_it_is_deleted(tmp_path, monkeypatch
     assert not there.said("rm too soon") and not [name for name in there.items if name.startswith("cafe_")] and "mine.Lakehouse" in there.items and not (folder / "state.json").exists()
 
 
+def test_what_ends_while_it_is_being_cancelled(tmp_path, monkeypatch):
+    folder, there = built(tmp_path, monkeypatch, "pipeline")
+    there.running(RUNS["gold"])
+
+    def too_late(*words):
+        if words[0] == "api" and words[3].endswith("/cancel"):
+            return 0, json.dumps({"status_code": 400, "text": {"errorCode": "it has already ended"}})
+        return there.run_now(*words)
+    monkeypatch.setattr(fabric, "run_now", too_late)
+    deletes(folder, monkeypatch, "--yes")
+    assert not there.items and not there.said("rm too soon") and not (folder / "state.json").exists()
+
+
 def test_nothing_is_deleted_while_another_command_works(tmp_path, monkeypatch):
     folder, there = built(tmp_path, monkeypatch, "pipeline")
     with incremental.one_at_a_time(build.Project(folder), "gold"):

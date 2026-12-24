@@ -15,7 +15,7 @@ import definitions
 import incremental
 from build import WAITING, Project, is_there
 from connections import every
-from fabric import api, fab, in_time, run, run_once, speak, stop, together
+from fabric import api, caught, fab, in_time, run, run_once, speak, stop, together
 
 ORDER = ["care_notebook", "live_stream", "live_queries", "live_house", "live_notebook", "report", "model", "pipeline", "gold_notebook", "silver_notebook", "bronze_notebook", "copy_job", "dataflow", "destination", "lakehouse"]
 
@@ -29,7 +29,7 @@ def stop_runs(project):
         running = [(kind, run["id"]) for kind, runs in zip(kinds, found) for run in runs if run["status"] in WAITING]
         for kind, number in running:
             print(f"{project.name(kind)} is running now in Fabric. Cancelling it, and waiting for it to end...", flush=True)
-            api("fabric", f"{project.item(kind)}/jobs/instances/{number}/cancel", {})
+            caught(lambda: api("fabric", f"{project.item(kind)}/jobs/instances/{number}/cancel", {}))  # if it has just ended, Fabric answers that it cannot
         for kind, number in running:
             project.wait(kind, number, time.time(), "NEXT: do the same again. It goes on from where it was.")
 
