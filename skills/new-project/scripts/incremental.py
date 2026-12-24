@@ -608,7 +608,7 @@ def load_once(project, full, going=None):
     plan, state = project.plan, project.state
     layers = [*(["bronze"] if plan["load"] == "notebook" else []), "silver", "gold"]
     if not going:
-        project.clear_checks("pipeline")
+        project.clear_checks("pipeline", "bronze.json", "silver.json")
         if "pipeline" in state["done"]:
             print(f"Running the pipeline. {build.whole_chain(plan)}", flush=True)
             going = begin_run(project, "pipeline", full, [])

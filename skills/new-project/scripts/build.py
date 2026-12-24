@@ -1195,9 +1195,11 @@ class Project:
 
     def clear_checks(self, kind, *more):
         """Before a run, delete the numbers of the last one, and what went wrong in it. If not, they would be taken for the ones of this one when it cannot even
-        begin, or when somebody cancels it in Fabric, which can say then that it was completed. more: other files that go with them."""
-        files = [file for layer in self.layers(kind) for file in (f"{layer}.json", f"error_{layer}.txt")]
-        together(*[functools.partial(run, "rm", f"{self.path('lakehouse')}/Files/checks/{file}", "-f") for file in (*files, *more)])
+        begin, or when somebody cancels it in Fabric, which can say then that it was completed. Of the pipeline, its step only reads the ones of gold. more: other
+        files that go with them."""
+        layers = self.layers(kind)
+        files = [f"{layers[-1]}.json", *(f"error_{layer}.txt" for layer in layers), *more]
+        together(*[functools.partial(run, "rm", f"{self.path('lakehouse')}/Files/checks/{file}", "-f") for file in files])
 
     def reason(self, kind):
         """What went wrong, as the notebooks left it written."""
