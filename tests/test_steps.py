@@ -240,6 +240,22 @@ def test_a_run_that_ended_when_nobody_was_waiting(tmp_path, monkeypatch, capsys)
     assert not there.said("job") and not there.said("import") and state_of(folder)["done"][-1] == "gold"
 
 
+@pytest.mark.parametrize("name, item", [("silver", "cafe_2_silver.Notebook"), ("silver", "cafe_data.Lakehouse"), ("report", "cafe_report.Report")])
+def test_a_piece_that_somebody_gave_another_name_is_not_a_deleted_one(tmp_path, monkeypatch, capsys, name, item):
+    folder, there = built(tmp_path, monkeypatch, name)
+    if item.partition(".")[0] != "cafe_data":
+        step(folder, name, monkeypatch=monkeypatch)
+        there.orders.clear()
+    before, number = state_of(folder), there.items[item]["id"]
+    there.items[f"zz another.{item.split('.')[1]}"] = there.items.pop(item)
+    with pytest.raises(SystemExit, match=f"{item.split('.')[0]} is still in Fabric, but it is called zz another now. Nothing was changed. Give it back its name in Fabric, and do this again"):
+        step(folder, name, monkeypatch=monkeypatch)
+    assert state_of(folder) == before and not {"import", "mkdir", "job", "rm"} & {order for order, *_ in there.orders}
+    there.items[item] = there.items.pop(f"zz another.{item.split('.')[1]}")
+    step(folder, name, monkeypatch=monkeypatch)
+    assert there.items[item]["id"] == number
+
+
 def test_after_an_hour_it_is_not_the_same_step_again(tmp_path, monkeypatch, capsys):
     folder, there = built(tmp_path, monkeypatch, "gold")
     ended(there, left(folder, there, "gold", monkeypatch, capsys), "gold")

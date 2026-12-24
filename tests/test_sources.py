@@ -151,6 +151,8 @@ def test_an_item_is_only_forgotten_if_fabric_says_it_is_not_there(tmp_path, monk
     project = build.Project(tmp_path / "p")
     project.state |= {"workspace": "w", "names": project.plan["names"], "items": {"report": "mine"}, "creating": "model"}
     monkeypatch.setattr(build, "fab", lambda *args: answer)
+    monkeypatch.setattr(build, "api", lambda *args: fabric.stop("Fabric answered 404. EntityNotFound"))
+    project.state["workspace_id"] = "W"
     if answer == "false":
         assert project.ours("report") is False and "report" not in project.state["items"]
         project.recover()

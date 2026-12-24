@@ -160,6 +160,8 @@ class FakeFabric:
             return {"value": [{"activityName": name, "status": "Succeeded", "durationInMs": 61000} for name in self.steps]}
         if not any(item["id"] == path.split("/")[3] for item in self.items.values()):  # it was deleted, and its runs with it
             raise KeyError(path)
+        if path.count("/") == 3:  # the item itself, by its number
+            return {"id": path.split("/")[3], "displayName": next(name for name, item in self.items.items() if item["id"] == path.split("/")[3]).rpartition(".")[0]}
         runs = self.runs.get(path.split("/")[3], [])
         if path.endswith("/instances"):
             return {"value": runs}

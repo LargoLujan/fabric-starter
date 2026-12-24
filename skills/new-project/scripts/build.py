@@ -677,12 +677,23 @@ class Project:
         mine = self.state["items"].get(kind)
         there, number = together(lambda: self.exists(kind), lambda: caught(lambda: fab("get", self.path(kind), "-q", "id")) if mine else None)
         if not there:
+            if mine:
+                self.not_renamed(kind)
             return False
         if isinstance(number, SystemExit):
             raise number
         if not mine or number != mine:
             stop(f"{self.path(kind)} already exists and this project did not create it. Nothing was changed. Choose another name in plan.json.")
         return True
+
+    def not_renamed(self, kind):
+        """An item of this project is not there by its name. If it is there by its number, nobody deleted it: making another one would leave two."""
+        now = caught(lambda: api("fabric", self.item(kind)))
+        if not isinstance(now, SystemExit):
+            stop(f"{self.name(kind)} is still in Fabric, but " + (f"it is called {now['displayName']} now" if now["displayName"] != self.name(kind) else f"the workspace is not called {self.state['workspace']} any more")
+                 + f". Nothing was changed. Give it back its name in Fabric, and do this again. It is here: {self.link(kind)}")
+        if "Fabric answered 404" not in str(now):
+            raise now
 
     def ours(self, kind):
         """The same, and an item that does not exist any more is forgotten."""
