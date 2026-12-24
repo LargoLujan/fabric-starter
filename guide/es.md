@@ -291,7 +291,8 @@ Para borrar el proyecto, pídeselo a Claude. Antes te enseña la lista, y solo b
 | El área de trabajo no tiene capacidad | Empieza la prueba gratuita, o asigna una capacidad en la configuración del área de trabajo |
 | No hay ninguna tabla con ese nombre | Te dice dónde hay una con ese nombre, o cuáles hay |
 | Falla una conexión con inicio de sesión | Vuelve a iniciar sesión en Fabric: **Administrar conexiones y puertas de enlace**, la conexión, **Editar credenciales** |
-| Los datos en directo se han quedado a medias | No se pierde nada. Pídele a Claude que mire cómo está y repita el mismo paso |
+| `NOT FINISHED YET` | No pasa nada: Fabric está tardando más. Claude repite lo mismo y sigue donde estaba |
+| Un paso se ha quedado a medias, porque se cerró la ventana o se apagó el ordenador | No se pierde nada ni se crea nada dos veces. Pídele a Claude que mire cómo está el proyecto y repita el mismo paso |
 | Una consulta de una conexión se corta a los pocos minutos | Cada consulta tiene unos cuatro minutos. Elige menos tablas, o una más pequeña |
 
 ### Qué se ha probado

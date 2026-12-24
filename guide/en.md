@@ -291,7 +291,8 @@ To delete the project, ask Claude. It shows you the list first, and it only dele
 | The workspace has no capacity | Start the free trial, or assign a capacity in the settings of the workspace |
 | There is no table with that name | It tells you where there is one with that name, or which ones there are |
 | A connection with a sign-in fails | Sign in again in Fabric: **Manage connections and gateways**, the connection, **Edit credentials** |
-| The live data was left in the middle | Nothing is lost. Ask Claude to look at how it is, and to do the same step again |
+| `NOT FINISHED YET` | Nothing is wrong: Fabric is taking longer. Claude does the same again, and goes on from where it was |
+| A step was left in the middle, because the window was closed or the computer went off | Nothing is lost, and nothing is made twice. Ask Claude to look at how the project is, and to do the same step again |
 | A query of a connection stops after a few minutes | Each query has about four minutes. Choose fewer tables, or a smaller one |
 
 ### What has been tested
