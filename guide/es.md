@@ -14,7 +14,7 @@ Todo se hace en **Visual Studio Code** (VS Code), un programa gratuito. Tus carp
 ![Un dibujo de la ventana de VS Code, con cuatro sitios. Uno: tus carpetas, a la izquierda. Dos: el chat con Claude, en el centro. Tres: el terminal, abajo, solo para instalar. Cuatro: el botón Claude Code, abajo a la derecha, que abre el chat.](../images/vscode-es.svg)
 
 - **Visual Studio Code.** Si no lo tienes, [descárgalo](https://code.visualstudio.com/), instálalo y ábrelo. Si te sale en inglés, te ofrecerá ponerlo en español: di que sí. Si te pide iniciar sesión, elige **Continue without Signing In** (Continuar sin iniciar sesión): aquí no hace falta.
-- **El chat de Claude.** A la izquierda, pulsa **Extensions** (Extensiones), que son cuatro cuadrados. Busca `Claude Code` y pulsa **Install** (Instalar) en [la de Anthropic](https://marketplace.visualstudio.com/items?itemName=anthropic.claude-code). Si ya la tienes, abajo a la derecha pone **Claude Code**. Si te pregunta si confías en quien la publica, di que sí.
+- **El chat de Claude.** A la izquierda, pulsa **Extensions** (Extensiones), que son cuatro cuadrados. Busca `Claude Code` y pulsa **Install** (Instalar) en [la de Anthropic](https://marketplace.visualstudio.com/items?itemName=anthropic.claude-code). Si ya la tienes, abajo a la derecha pone **Claude Code**. Si te pregunta si confías en el editor «Anthropic», que es quien la publica, di que sí.
 - **Un área de trabajo de Fabric con capacidad.** Vale la [prueba gratuita](https://learn.microsoft.com/es-es/fabric/fundamentals/fabric-trial). Se entra con una cuenta de trabajo o de estudios. ¿Solo tienes un correo personal? [Así se empieza](https://learn.microsoft.com/es-es/fabric/fundamentals/free-trial-account-personal-email).
 - **Un plan de pago de Claude o una cuenta de Claude Console.** El plan gratuito no incluye Claude Code.
 - **Si usas datos del trabajo, permiso de tu empresa.** Claude ve los nombres de tus columnas y los recuentos, no tus filas. Para practicar, la guía trae sus propios datos.
@@ -90,7 +90,7 @@ Cuatro preguntas, y ninguna es de tecnología: tú dices qué necesitas, y la te
 
 De tus respuestas sale **el mapa**: el proyecto entero, pieza a pieza, con lo que hace falta, qué usa y por qué. Primero van los seis pasos de siempre. Después, lo que añaden tus respuestas: cargar solo lo nuevo, los datos en directo, un horario o el cuidado de las tablas.
 
-1. **Tu carpeta.** En VS Code, abre el menú **File → Open Folder** (Archivo → Abrir carpeta). La ventana sale en tu carpeta de usuario: pulsa **Nueva carpeta**, llámala `proyectos-fabric` y pulsa **Seleccionar carpeta**. Si VS Code te pregunta si confías en los autores de los archivos, di que sí: la acabas de crear tú.
+1. **Tu carpeta.** En VS Code, abre el menú **File → Open Folder** (Archivo → Abrir carpeta). La ventana sale en tu carpeta de usuario: pulsa **Nueva carpeta**, llámala `proyectos-fabric` y pulsa **Seleccionar carpeta**. Si VS Code te pregunta si confías en los autores de los archivos, pulsa **Yes, I trust the authors** (Sí, confío en los autores): la acabas de crear tú.
 2. **El chat.** Abajo a la derecha, pulsa **Claude Code**. La primera vez te pide entrar con tu cuenta de Claude y te pregunta si confías en la carpeta: **Trust folder**. Si a la derecha sale otro chat, el de Copilot, ciérralo con su X: no es ese.
 3. **Tu comando.** Pega en el chat el comando que [la página web](https://manuellujanvilchez.onrender.com/fabric-starter/es/#step-5) ha escrito con tus respuestas, como este, y pulsa Intro:
 

@@ -14,7 +14,7 @@ Everything happens in **Visual Studio Code** (VS Code), a free program. Your fol
 ![A drawing of the window of VS Code, with four places. One: your folders, on the left. Two: the chat with Claude, in the middle. Three: the terminal, at the bottom, only to install. Four: the Claude Code button, at the bottom right, which opens the chat.](../images/vscode-en.svg)
 
 - **Visual Studio Code.** If you do not have it, [download it](https://code.visualstudio.com/), install it and open it. If it asks you to sign in, choose **Continue without Signing In**: you do not need it here.
-- **The chat with Claude.** On the left, click **Extensions**, the four squares. Search for `Claude Code`, and click **Install** on [the one by Anthropic](https://marketplace.visualstudio.com/items?itemName=anthropic.claude-code). If you have it already, the bottom right says **Claude Code**. If it asks whether you trust the publisher, say yes.
+- **The chat with Claude.** On the left, click **Extensions**, the four squares. Search for `Claude Code`, and click **Install** on [the one by Anthropic](https://marketplace.visualstudio.com/items?itemName=anthropic.claude-code). If you have it already, the bottom right says **Claude Code**. If it asks whether you trust the publisher “Anthropic”, say yes.
 - **A Fabric workspace with capacity.** The [free trial](https://learn.microsoft.com/fabric/fundamentals/fabric-trial) works. You sign in with a work or school account. Only have a personal email? [This is how to start](https://learn.microsoft.com/en-us/fabric/fundamentals/free-trial-account-personal-email).
 - **A paid Claude plan or a Claude Console account.** The free plan does not include Claude Code.
 - **If you use data from work, permission from your company.** Claude sees the names of your columns and the counts, not your rows. To practise, the guide brings its own data.
@@ -90,7 +90,7 @@ Four questions, and none is about technology: you say what you need, and the tec
 
 From your answers comes **the map**: the whole project, piece by piece, with what you need, what it uses and why. First, the six steps that are always there. Then, what your answers add: loading only what is new, live data, a schedule or the care of the tables.
 
-1. **Your folder.** In VS Code, open the menu **File → Open Folder**. The window opens in your user folder: click **New folder**, call it `fabric-projects`, and click **Select Folder**. If VS Code asks whether you trust the authors of the files, say yes: you have just created it.
+1. **Your folder.** In VS Code, open the menu **File → Open Folder**. The window opens in your user folder: click **New folder**, call it `fabric-projects`, and click **Select Folder**. If VS Code asks whether you trust the authors of the files, click **Yes, I trust the authors**: you have just created it.
 2. **The chat.** At the bottom right, click **Claude Code**. The first time, it asks you to sign in with your Claude account, and whether you trust the folder: **Trust folder**. If another chat opens on the right, the one of Copilot, close it with its X: it is not that one.
 3. **Your command.** Paste in the chat the command that [the web page](https://manuellujanvilchez.onrender.com/fabric-starter/#step-5) wrote with your answers, such as this one, and press Enter:
 
