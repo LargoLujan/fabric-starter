@@ -749,7 +749,7 @@ class Project:
         now = caught(lambda: api("fabric", self.item(kind)))
         if not isinstance(now, SystemExit):
             stop(f"{self.name(kind)} is still in Fabric, but " + (f"it is called {now['displayName']} now" if now["displayName"] != self.name(kind) else f"the workspace is not called {self.state['workspace']} any more")
-                 + f". Nothing was changed. Give it back its name in Fabric, and do this again. It is here: {self.link(kind)}")
+                 + f". It was not touched. Give it back its name in Fabric, and do this again. It is here: {self.link(kind)}")
         if "Fabric answered 404" not in str(now):
             raise now
 

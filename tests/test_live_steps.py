@@ -403,7 +403,7 @@ def test_the_way_in_stays_closed_while_silver_is_made_again(tmp_path, monkeypatc
 def test_a_piece_with_another_name_is_not_made_twice(tmp_path, monkeypatch, name, command):
     folder, there = with_live(tmp_path, monkeypatch, "eventhouse", "apply")
     there.items[f"zz another.{name.split('.')[1]}"] = there.items.pop(name)
-    with pytest.raises(SystemExit, match=f"{name.split('.')[0]} is still in Fabric, but it is called zz another now. Nothing was changed. Give it back its name in Fabric, and do this again"):
+    with pytest.raises(SystemExit, match=f"{name.split('.')[0]} is still in Fabric, but it is called zz another now. It was not touched. Give it back its name in Fabric, and do this again"):
         do(folder, command, monkeypatch=monkeypatch)
     assert name not in there.items and name.split(".")[0] in state_of(folder)["live"].values()
 

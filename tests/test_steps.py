@@ -261,7 +261,7 @@ def test_a_piece_that_somebody_gave_another_name_is_not_a_deleted_one(tmp_path, 
         there.orders.clear()
     before, number = state_of(folder), there.items[item]["id"]
     there.items[f"zz another.{item.split('.')[1]}"] = there.items.pop(item)
-    with pytest.raises(SystemExit, match=f"{item.split('.')[0]} is still in Fabric, but it is called zz another now. Nothing was changed. Give it back its name in Fabric, and do this again"):
+    with pytest.raises(SystemExit, match=f"{item.split('.')[0]} is still in Fabric, but it is called zz another now. It was not touched. Give it back its name in Fabric, and do this again"):
         step(folder, name, monkeypatch=monkeypatch)
     assert state_of(folder) == before and not {"import", "mkdir", "job", "rm"} & {order for order, *_ in there.orders}
     there.items[item] = there.items.pop(f"zz another.{item.split('.')[1]}")
