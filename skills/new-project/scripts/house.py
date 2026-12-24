@@ -114,15 +114,15 @@ def sums(plan):
 
 
 def lookup(plan):
-    """The columns of the table of the project that the events point to: it is read from the lakehouse, without copying it."""
+    """The columns of the table of the project that the events point to: it is read from the lakehouse, without copying it. If silver keeps its history, only
+    the versions valid now. That is looked at in the table itself: in the plan it can be there before new-data makes it, or go away after."""
     join = plan["live"]["join"]
     if not join:
         return ""
     wanted = [name for name in plan["live"]["by"] if name not in plan["live"]["columns"]]
     if not wanted:
         return ""
-    history = (plan.get("incremental") or {}).get("tables", {}).get(join["table"], {}).get("silver") == "history"
-    return (f"\n    | lookup kind=leftouter (external_table({text(join['table'])}){' | where _current' if history else ''}"
+    return (f"\n    | lookup kind=leftouter (external_table({text(join['table'])}) | where column_ifexists('_current', true)"
             f" | project {named(join['main_column'])} = {named(join['lookup_column'])}, {', '.join(map(named, wanted))}) on {named(join['main_column'])}")
 
 

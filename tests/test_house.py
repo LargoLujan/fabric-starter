@@ -180,6 +180,16 @@ def test_the_numbers_are_one_query(tmp_path, monkeypatch):
     assert house.counts(project.plan)["numbers"][1].count("_name = ") == 11
 
 
+def test_the_history_is_looked_at_in_the_table_and_not_in_the_plan(tmp_path, monkeypatch):
+    """In the plan it can be there before new-data makes it: then the table has no column _current, and asking for it is an error."""
+    project = with_house(tmp_path, monkeypatch)
+    now = house.schema(project.plan)
+    assert "external_table('productos') | where column_ifexists('_current', true) | project ['id_producto'] = ['id_producto'], ['categoria']" in now
+    project.plan["incremental"] = live.incremental.propose(project.plan)
+    project.plan["incremental"]["tables"]["productos"]["silver"] = "history"
+    assert house.schema(project.plan) == now
+
+
 def test_a_join_that_gives_nothing_is_not_written(tmp_path, monkeypatch):
     project = with_house(tmp_path, monkeypatch, by=[])
     assert house.lookup(project.plan) == ""
