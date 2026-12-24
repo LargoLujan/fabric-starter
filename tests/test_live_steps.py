@@ -268,7 +268,7 @@ def with_time_until(monkeypatch, order):
     real = fabric.run_now
 
     def run_now(*words):
-        if order in words:
+        if any(word.endswith(order) for word in words):
             monkeypatch.setattr(fabric, "PATIENCE", 0)
         return real(*words)
     monkeypatch.setattr(fabric, "run_now", run_now)
@@ -352,7 +352,7 @@ def test_what_waits_for_the_change_of_the_plan(tmp_path, monkeypatch, capsys):
     plan = json.loads((folder / "plan.json").read_text(encoding="utf-8"))
     plan["live"]["window"] = 15
     definitions.write(folder / "plan.json", plan)
-    with_time_until(monkeypatch, "export")
+    with_time_until(monkeypatch, "/getDefinition")
     with pytest.raises(SystemExit) as ending:
         do(folder, "apply", monkeypatch=monkeypatch)
     assert ending.value.code == 0 and "It goes on from where it was, and does nothing twice" in capsys.readouterr().out

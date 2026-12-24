@@ -1,4 +1,5 @@
 """Talk to Fabric through its CLI: commands, the API, the rows of a table and notebooks that run once and disappear."""
+import base64
 import ctypes
 import datetime
 import functools
@@ -113,9 +114,9 @@ def run(*args):
     """Sometimes an answer comes back empty, or the sign-in or the network do not answer. Ask again, but only what changes nothing: an order could have arrived.
     A file or a folder can be sent, or deleted, again: twice leaves the same.
     Without a connection or a sign-in it stops here, and says it: if not, it would look as if what was asked for did not exist."""
-    reads = (args[0] in ("get", "ls", "exists", "export") or args[:2] in (("table", "schema"), ("auth", "status")) or args[0] == "api" and "-X" not in args and "-i" not in args
+    reads = (args[0] in ("get", "ls", "exists") or args[:2] in (("table", "schema"), ("auth", "status")) or args[0] == "api" and "-X" not in args and "-i" not in args
              or args[0] == "cp" and ".Workspace/" in args[1])  # a file that comes from Fabric
-    same = reads or args[0] == "cp" or args[0] in ("mkdir", "rm") and "/Files/" in args[1] or args[0] == "api" and args[3].endswith(("/refreshes", "/executeQueries"))  # a refresh that is already going on is not started twice
+    same = reads or args[0] == "cp" or args[0] in ("mkdir", "rm") and "/Files/" in args[1] or args[0] == "api" and args[3].endswith(("/refreshes", "/executeQueries", "/getDefinition"))  # a refresh that is already going on is not started twice
     for wait in (5, 15, 0):
         code, text = run_now(*args)
         if not code:
@@ -150,6 +151,24 @@ def api(audience, path, body=None, method="post"):
     if answer["status_code"] >= 400:
         stop(f"Fabric answered {answer['status_code']}.\n{json.dumps(answer['text'])[:1000]}")
     return answer["text"]
+
+
+def definition(item):
+    """The files that Fabric keeps of an item, by their place. None if it does not give them. fab export asks for the same, but then it sleeps for twenty
+    seconds before it looks if they are ready."""
+    def ask(path, *more):
+        code, text = run("api", "-A", "fabric", path, *more)
+        return json.loads(text) if not code else {"status_code": 0}
+    answer = ask(f"{item}/getDefinition", "-X", "post", "--show_headers")
+    if answer["status_code"] == 202:  # it is preparing them
+        place = "operations/" + {name.lower(): value for name, value in answer["headers"].items()}["x-ms-operation-id"]
+        for _ in range(30):
+            now = ask(place)
+            if now["status_code"] != 200 or now["text"]["status"] not in ("NotStarted", "Running"):
+                break
+            time.sleep(2)
+        answer = ask(f"{place}/result")
+    return {part["path"]: base64.b64decode(part["payload"]) for part in answer["text"]["definition"]["parts"]} if answer["status_code"] == 200 else None
 
 
 def together(*questions):

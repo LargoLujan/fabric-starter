@@ -1,4 +1,5 @@
 """A Fabric that lives in memory: the few commands of its CLI that the scripts use, answered as the real one answers them."""
+import base64
 import json
 import pathlib
 import re
@@ -65,11 +66,12 @@ class FakeFabric:
     rows: the ones of each table, {"bronze/ventas": 371}. files: what was uploaded. leaves: what a notebook counts when it ends.
     Of the live data. way_in: how the Eventstream answers that it is, one after another too. events: the ones that it was sent, which wait there while it is
     closed. base: where they enter. asked: the code of the temporary notebooks, and answer: what each one does and says. read: what a notebook that never stops looking at the folder has read of
-    each file, which is what it had the first time that its name was there: Spark does not look at the same name twice. The same of the files of new-data."""
+    each file, which is what it had the first time that its name was there: Spark does not look at the same name twice. The same of the files of new-data.
+    given: the pieces whose files it was asked for."""
 
     def __init__(self, monkeypatch, workspace="w"):
         self.workspace, self.items, self.runs, self.orders, self.story, self.checks, self.there, self.failing, self.clock = workspace, {}, {}, [], ["Completed"], {}, {}, {}, 0.0
-        self.rows, self.files, self.read, self.leaves, self.exports = {}, {}, {}, {}, []
+        self.rows, self.files, self.read, self.leaves, self.given = {}, {}, {}, {}, []
         self.way_in, self.events, self.sendings, self.asked, self.answer, self.base = ["Running"], [], 0, [], lambda code: {}, Database()
         monkeypatch.setattr(fabric, "run_now", self.run_now)
         self.wait = fabric.time.sleep
@@ -123,17 +125,10 @@ class FakeFabric:
             return 0, ""
         if order == "get" and not name:
             return 0, json.dumps({"id": "W", "capacityId": "C"}) if words[-1] == "." else "W"
-        if order in ("get", "export") and not item:
+        if order == "get" and not item:
             return 1, "[NotFound] The requested item could not be found"
         if order == "get":
             return 0, item["id"] if words[-1] == "id" else json.dumps({"defaultSchema": "dbo", "connectionString": "server", "serverFqdn": "server,1433", "databaseName": "base"})
-        if order == "export":
-            self.exports.append(name)
-            for path, content in (item.get("files") or {FILES[name.rpartition(".")[2]]: item["text"].encode("utf-8")}).items():
-                file = pathlib.Path(words[words.index("-o") + 1], name, path)
-                file.parent.mkdir(parents=True, exist_ok=True)
-                file.write_bytes(content.replace(b"\n", b"\r\n"))
-            return 0, "exported"
         if order == "job":
             started = words[2].split("/", 1)[1]
             self.orders.append((order, started, *words[3:]))
@@ -228,15 +223,19 @@ class FakeFabric:
             return {}
         if path.endswith("queryactivityruns"):
             return {"value": [{"activityName": name, "status": "Succeeded", "durationInMs": 61000} for name in self.steps]}
-        if not any(item["id"] == path.split("/")[3] for item in self.items.values()):  # it was deleted, and its runs with it
-            raise KeyError(path)
+        number = path.split("/")[3]
+        name = {item["id"]: name for name, item in self.items.items()}[number]  # if it was deleted, its runs went with it
         if path.count("/") == 3:  # the item itself, by its number
-            return {"id": path.split("/")[3], "displayName": next(name for name, item in self.items.items() if item["id"] == path.split("/")[3]).rpartition(".")[0]}
-        runs = self.runs.get(path.split("/")[3], [])
+            return {"id": number, "displayName": name.rpartition(".")[0]}
+        if path.endswith("/getDefinition"):
+            self.given.append(name)
+            files = self.items[name].get("files") or {FILES[name.rpartition(".")[2]]: self.items[name]["text"].encode("utf-8")}
+            return {"definition": {"parts": [{"path": file, "payload": base64.b64encode(content.replace(b"\n", b"\r\n")).decode("ascii")} for file, content in reversed(files.items())]}}  # in its own order
+        runs = self.runs.get(number, [])
         if path.endswith("/instances"):
             return {"value": runs}
         if path.endswith("/cancel"):  # it takes a moment
-            self.orders.append(("cancel", next(name for name, item in self.items.items() if item["id"] == path.split("/")[3])))
+            self.orders.append(("cancel", name))
             next(run for run in runs if run["id"] == path.split("/")[-2])["status"], self.story = "Cancelling", ["InProgress", "Cancelled"]
             return {}
         one = next(run for run in runs if run["id"] == path.rpartition("/")[2])

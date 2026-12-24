@@ -1,4 +1,5 @@
 """The steps of the first guide, with a Fabric that lives in memory: what each one says and does, and what the same command does if the one before was cut."""
+import base64
 import contextlib
 import copy
 import hashlib
@@ -82,7 +83,7 @@ def test_the_whole_guide(tmp_path, monkeypatch, capsys):
     assert set(state["in_fabric"]) == set(state["uploaded"]) == {"bronze_notebook", "silver_notebook", "gold_notebook", "pipeline", "model", "report"} and there.files["landing/ventas.csv"].startswith(b"Id venta;Fecha")
     build.status(build.Project(folder))
     assert "next step: none, the project is built" in capsys.readouterr().out
-    assert sorted(there.exports) == sorted(item for name, item in MAKES.items() if name != "report")  # each piece is read once, while its step waits for something else. The report would be half a minute more
+    assert sorted(there.given) == sorted(item for name, item in MAKES.items() if name != "report")  # each piece is read once, while its step waits for something else. The report would be half a minute more
     there.orders.clear()
     for name in build.STEPS:
         step(folder, name, monkeypatch=monkeypatch)
@@ -429,6 +430,26 @@ def test_a_notebook_that_was_changed_in_both_places(tmp_path, monkeypatch, capsy
     assert ("# in Fabric" if stays == "the one of Fabric" else "# here") in there.items[SILVER]["text"] and there.said("job") == [SILVER]
 
 
+@pytest.mark.parametrize("states, found", [([], True), (["Succeeded"], True), (["NotStarted", "Running", "Succeeded"], True), (["Failed"], False), (["Running"] * 99, False)])
+def test_the_files_of_a_piece_as_fabric_gives_them(monkeypatch, states, found):
+    """At once, or after preparing them. Nobody waits for a time that Fabric does not need, and nobody waits for ever."""
+    asked, slept, given = [], [], {"definition": {"parts": [{"path": "definition/a.json", "payload": base64.b64encode(b"{}").decode("ascii")}]}}
+
+    def run_now(*words):
+        asked.append(words[3])
+        if words[3].endswith("/getDefinition"):
+            return 0, json.dumps({"status_code": 202, "headers": {"X-MS-Operation-Id": "O"}, "text": "(Empty)"} if states else {"status_code": 200, "headers": {}, "text": given})
+        if words[3].endswith("/result"):
+            return 0, json.dumps({"status_code": 200, "text": given} if states[:1] == ["Succeeded"] else {"status_code": 400, "text": {"errorCode": "OperationHasNoResult"}})
+        return 0, json.dumps({"status_code": 200, "text": {"status": states[0] if len(states) == 1 else states.pop(0)}})
+    monkeypatch.setattr(fabric, "run_now", run_now)
+    monkeypatch.setattr(fabric.time, "sleep", slept.append)
+    assert fabric.definition("workspaces/W/items/I") == ({"definition/a.json": b"{}"} if found else None)
+    assert asked[0] == "workspaces/W/items/I/getDefinition" and set(asked[1:]) <= {"operations/O", "operations/O/result"} and sum(slept) <= 60
+    monkeypatch.setattr(fabric, "run_now", lambda *words: (0, json.dumps({"status_code": 403, "text": {"errorCode": "ItemIsProtected"}})))
+    assert fabric.definition("workspaces/W/items/I") is None
+
+
 @pytest.mark.parametrize("name, item", [("silver", SILVER), ("report", REPORT)])
 def test_what_fabric_does_not_give_back_is_not_written_over(tmp_path, monkeypatch, capsys, name, item):
     folder, there = built(tmp_path, monkeypatch, "pipeline")
@@ -438,7 +459,7 @@ def test_what_fabric_does_not_give_back_is_not_written_over(tmp_path, monkeypatc
     fails, before = [1, 1], state_of(folder)
 
     def refused(*words):
-        return (1, "[InternalServerError] it could not") if words[0] == "export" and fails and fails.pop() else there.run_now(*words)
+        return (1, "[InternalServerError] it could not") if words[0] == "api" and words[3].endswith("/getDefinition") and fails and fails.pop() else there.run_now(*words)
     monkeypatch.setattr(fabric, "run_now", refused)
     with pytest.raises(SystemExit, match="did not let this guide read .*, so nobody knows if somebody changed it there, and writing on it could lose that. Nothing was changed"):
         step(folder, name, monkeypatch=monkeypatch)

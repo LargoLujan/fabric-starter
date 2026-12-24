@@ -47,7 +47,7 @@ import connections
 import definitions
 import route
 import sources
-from fabric import BUSY, api, caught, count_rows, fab, goes_on, in_time, moment, or_else, run, run_once, several, show, speak, start, stop, time_left, together, wait_for
+from fabric import BUSY, api, caught, count_rows, definition, fab, goes_on, in_time, moment, or_else, run, run_once, several, show, speak, start, stop, time_left, together, wait_for
 from sources import SourceError, safe_name
 
 EXAMPLE = pathlib.Path(__file__).resolve().parents[1] / "example"
@@ -595,13 +595,17 @@ def still_there(path, columns, language):
 
 
 def files_of(folder):
-    """The files of a piece, by their place in its folder. The line endings of a text do not count: Fabric, Git or an editor change them."""
-    found = {file.relative_to(folder).as_posix(): file.read_bytes() for file in sorted(folder.rglob("*")) if file.is_file() and file.name not in LITTER}
-    for name, content in found.items():
+    """The files of a piece, by their place in its folder."""
+    return plain({file.relative_to(folder).as_posix(): file.read_bytes() for file in sorted(folder.rglob("*")) if file.is_file() and file.name not in LITTER})
+
+
+def plain(files):
+    """The same files. The line endings of a text do not count: Fabric, Git or an editor change them."""
+    for name, content in files.items():
         with contextlib.suppress(UnicodeDecodeError):  # an image stays as it is
             content.decode("utf-8")
-            found[name] = content.replace(b"\r\n", b"\n")
-    return found
+            files[name] = content.replace(b"\r\n", b"\n")
+    return files
 
 
 def mark(target):
@@ -610,11 +614,11 @@ def mark(target):
 
 
 def meaning(files, type):
-    """What a piece does, here or in Fabric: a JSON is the same in any order. None if one of its files is missing."""
-    names = FILES[type] or [name for name in files if name not in FABRICS]
+    """What a piece does, here or in Fabric: a JSON is the same in any order, and so are the files. None if one of them is missing."""
+    names = FILES[type] or sorted(name for name in files if name not in FABRICS)
     if any(name not in files for name in names):
         return None
-    return hashlib.sha256(b"".join(json.dumps(json.loads(files[name]), sort_keys=True).encode("utf-8") if name.endswith(".json") else files[name] for name in names)).hexdigest()
+    return hashlib.sha256(b"".join(json.dumps(json.loads(files[name]), sort_keys=True).encode("utf-8") if name.endswith((".json", ".pbism")) else files[name] for name in names)).hexdigest()
 
 
 def is_it(going, run):
@@ -896,13 +900,8 @@ class Project:
 
     def in_fabric(self, kind):
         """The content of an item as Fabric has it: its mark, and its files. None if it cannot be read."""
-        if self.type(kind) not in FILES:
-            return None
-        with tempfile.TemporaryDirectory() as temporary:
-            code, _ = run("export", self.path(kind), "-o", temporary, *(["--format", ".py"] if self.type(kind) == "Notebook" else []), "-f")
-            folder = next(pathlib.Path(temporary).iterdir(), None)
-            files = files_of(folder) if folder and not code else {}
-        number = meaning(files, self.type(kind)) if files else None
+        files = definition(self.item(kind)) if self.type(kind) in FILES else None
+        number = meaning(plain(files), self.type(kind)) if files else None
         return number and (number, files)
 
     def publish(self, kind, writer, *seen, read=True):
