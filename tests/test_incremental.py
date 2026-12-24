@@ -280,7 +280,7 @@ def test_the_rows_of_a_merge_add_up(capsys, deletes, facts, said):
 
 
 def test_loading_everything_again_counts_older_versions(capsys):
-    """The rows that go when all of bronze is read again are not only repeated: most of them are the versions of before."""
+    """The rows that go when all of bronze is read again are not only repeated: most of them are earlier versions."""
     out = said_of(capsys, "orders", {"first": True, "rows_read": 10, "repeated_removed": 2, "rows_after": 8}, full=True)
     assert "orders: loaded everything again, as asked: 10 rows read from bronze - 2 repeated or older versions of the same row - 0 empty - 0 without a value they need or marked as deleted = 8 rows" in out
 

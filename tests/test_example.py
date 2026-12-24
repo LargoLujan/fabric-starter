@@ -1,4 +1,4 @@
-"""A project made from the example by another version of the guide. Each version has its own folder, and the one of before can be gone after an update."""
+"""A project made from the example by another version of the guide. Each version has its own folder, and the previous one can be gone after an update."""
 import shutil
 
 import pytest

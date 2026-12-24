@@ -239,7 +239,7 @@ def test_a_run_that_ended_when_nobody_was_waiting(tmp_path, monkeypatch, capsys)
     cut_run()
     do(folder, "send", "--example", monkeypatch=monkeypatch)
     capsys.readouterr()
-    do(folder, "run", monkeypatch=monkeypatch)  # with something new, the numbers of before are not enough
+    do(folder, "run", monkeypatch=monkeypatch)  # with something new, the earlier numbers are not enough
     assert "ended in Fabric" not in capsys.readouterr().out and len(runs_of(there)) == 4
 
 
@@ -256,7 +256,7 @@ def test_a_change_of_the_plan_that_was_cut(tmp_path, monkeypatch, capsys, via, h
         if via == "files":
             assert "WINDOW, LATE, EVERY = 15" in there.items["cafe_4_directo.Notebook"]["text"] and any(order[0] == "job" and "full:bool=true" in order for order in there.orders), where
         else:
-            assert ["set-or-append" in code for code in there.asked if "drop table" in code or "set-or-append" in code][-1], where  # the tables of before go first
+            assert ["set-or-append" in code for code in there.asked if "drop table" in code or "set-or-append" in code][-1], where  # the previous tables go first
 
 
 def test_what_waits_for_the_change_of_the_plan(tmp_path, monkeypatch, capsys):

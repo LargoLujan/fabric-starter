@@ -7,8 +7,8 @@
   live_data.py plan FOLDER                          check that part and show what it will do (changes nothing)
   live_data.py apply FOLDER                         upload the notebook, send the file of the example of what arrives, and catch up with it
   live_data.py send FOLDER --file PATH | --example  one more file arrives, or its events are sent to the Eventstream. Nothing is loaded yet
-  live_data.py run FOLDER [--full]                  catch up with what has arrived, and go off. --full makes silver and gold again
-  live_data.py on FOLDER [--minutes N] [--idle N]   stay on: look for new files again and again. It goes off by itself
+  live_data.py run FOLDER [--full]                  catch up with what has arrived, and switch itself off. --full makes silver and gold again
+  live_data.py on FOLDER [--minutes N] [--idle N]   stay on: look for new files again and again. It switches itself off
   live_data.py off FOLDER [--now]                   turn it off, and show the numbers. --now cancels it in Fabric, without numbers
   live_data.py pause FOLDER | resume FOLDER         with an Eventstream: close its way to bronze, or open it again where it was
   live_data.py status FOLDER                        whether it is on, and the numbers of the last time
@@ -43,9 +43,9 @@ PLAN = {
     "en": {"title": "LIVE DATA: {project}", "head": "| Step | What it does | Name |", "raw": "Keeps each event as it came", "silver": "Each event once, by {key}, with its types", "gold": "Adds up {totals} in windows of {window} minutes (time: {time}), by {by}",
            "gold_all": "Adds up {totals} in windows of {window} minutes (time: {time})", "notebook": "The notebook that does it, with one checkpoint for each step", "arrives": "What arrives: files in Files/landing/live of {lakehouse}",
            "late": "An event is waited for {late} minutes. If its window is closed when it comes, it stays in silver and is not added up in gold.",
-           "off": "It is off, and uses nothing, until you ask for it: run catches up and goes off; on stays on the minutes you say, looking every {every} seconds, and goes off by itself.",
+           "off": "It is off, and uses nothing, until you ask for it: run catches up and switches itself off; on stays on for the minutes you say, looking every {every} seconds, and then switches itself off.",
            "clean": "What arrives is cleaned directly: the only copy as it came is the files themselves.", "first": "The file of the example of what arrives, {file}, enters as the first one: its events count as real ones.", "door": "Takes the events that are sent to its address, one by one, and leaves them in bronze", "arrives_door": "What arrives: events that are sent to the Eventstream {stream}",
-           "open": "The Eventstream stays open after this: while events come it uses capacity. pause closes its way to bronze, and what is sent waits, one day at most. The rest is off until you ask for it: run catches up and goes off; on stays on the minutes you say, and goes off by itself.",
+           "open": "The Eventstream stays open after this: while events come it uses capacity. pause closes its way to bronze, and what is sent waits, one day at most. The rest is off until you ask for it: run catches up and switches itself off; on stays on for the minutes you say, and then switches itself off.",
            "lost": "What is not JSON is lost at the Eventstream, and Fabric does not say it. A value of another type is not lost: everything enters as text.",
            "key": "To send events from this computer, the guide reads the key of the Eventstream each time. It is not shown or saved.",
            "written": "What sends the events has to write its values as the file of the example does: {written}.", "comma": "{name} with a comma and in quotation marks, \"1,5\" (0.125, with a point, would be read as 125)", "or_iso": " or 2026-12-31T09:05:00",
@@ -112,7 +112,7 @@ def look(folder, origin):
     print("3. Tables of the project that can add their columns: " + (", ".join(f"{name}, by {column}: {', '.join(other for other in plan['tables'][name]['columns'] if other not in plan['tables'][name]['key'])}" for name, column in points.items()) or "none"))
     if "needs" in plan and needs["fresh"] in ("min", "live"):
         print(f"At the beginning they said how soon they need it: \"{route.said(needs, 'fresh', plan['language'])}\". Do not ask it again. "
-              + ("run, with a schedule of some minutes, and it goes off between one time and the next" if needs["fresh"] == "min" else "The proposal is eventhouse, if an application can send the events, or with the example. Without anything that sends them, files, and on while they look at it"))
+              + ("run, with a schedule every few minutes: between one run and the next it is off" if needs["fresh"] == "min" else "The proposal is eventhouse, if an application can send the events, or with the example. Without anything that sends them, files, and on while they look at it"))
         route.print_piece(needs, "live", plan["language"])
     else:
         print("ASK: how often do they need to see the numbers? Every hour or every day: run, when it is time. Every few seconds, while they look at it: on")
@@ -318,12 +318,12 @@ def free(project, later="Do first run: it waits for it, and shows them."):
     going = project.state.get("live_running")
     if going and build.is_it(going, one):
         stop(f"{project.name('live_notebook')} is running now in Fabric: an earlier run or apply started it, and its numbers have not been seen yet. Nothing was done. {later}")
-    stop(f"the live data is on: it started at {one.get('startTimeUtc') or 'a moment ago'} (UTC). Nothing was done. Turn it off first with off, or wait: it goes off by itself.")
+    stop(f"the live data is on: it started at {one.get('startTimeUtc') or 'a moment ago'} (UTC). Nothing was done. Turn it off first with off, or wait: it switches itself off.")
 
 
 def apply(folder):
     """What each part does is in the state from before it is done: the same apply, again, goes on from there. live_applying: the pieces are not ready yet.
-    live_full: silver and gold are still as they were with the plan of before."""
+    live_full: silver and gold are still as they were with the previous plan."""
     project = incremental.project_of(folder)
     plan, state = project.plan, project.state
     if problems := validate(plan, state) + build.validate(plan):
@@ -352,7 +352,7 @@ def apply(folder):
                     state["live_before"] = old
         elif before and before != plan["live"]:
             state["live_full"] = True
-            state.pop("live_running", None)  # with the plan of before
+            state.pop("live_running", None)  # with the previous plan
         state |= {"live": plan["live"], "live_applying": True}
         project.save()
         if house.used(plan["live"]):
@@ -364,7 +364,7 @@ def apply(folder):
             open_door(project)
         first_file(project)
         project.forget("live_applying")
-        print(f"The live data is ready. It catches up now{'' if before else ' for the first time'}, and goes off.", flush=True)
+        print(f"The live data is ready. It catches up now{'' if before else ' for the first time'}, and then switches itself off.", flush=True)
         catch_up(project)
         show(open_it=project.link(kind))
 
@@ -690,7 +690,7 @@ def switch_off(folder, now):
             last = next((run for run in project.before[kind] if asked and run["id"] == asked["id"] and time.time() - asked["started"] < 3600), None)
             if not last:
                 return print("It is already off. See the numbers of the last time with status.")
-            goes_on("The live data, asked to go off at", asked["started"], False)
+            goes_on("The live data, asked to switch off at", asked["started"], False)
             return after(project, last, "live_off")
         if now:
             fab("job", "run-cancel", project.path(kind), "--id", one["id"], "--wait")
@@ -868,7 +868,7 @@ def report(project, full=False, checks=None):
     plan, live, arrived, silver, gold = project.plan, project.state["live"], checks["arrived"], checks["silver"], checks["gold"]
     names = f"{plan['layers']['silver']}.{live['table']}", f"{plan['layers']['gold']}.{live['gold']}"
     if on := checks.get("on"):
-        print(f"\nIt was on {max(1, round(on['seconds_on'] / 60))} minute(s), and it went off because {on['why_off']}.")
+        print(f"\nIt was on {max(1, round(on['seconds_on'] / 60))} minute(s), and it switched off because {on['why_off']}.")
     aside = sum(arrived["aside"].values())
     print(f"\nARRIVED, since the beginning: {arrived['events']} events " + (f"in bronze, through the Eventstream {live['stream']}" if door.used(live) else f"in {arrived['files']} file(s)"))
     if door.used(live):

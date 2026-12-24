@@ -128,7 +128,7 @@ def run(*args):
         stop(f"there is no connection with Fabric: {host.group(1) if host else 'it'} does not answer{f' ({why.group(1)})' if why else ''}. It can be the network of this computer, or Fabric itself. "
              "Nothing is lost: when it is back, do this same step again.")
     if SIGNED_OUT.search(text):
-        stop("Fabric does not accept your sign-in: it is probably too old. Open a terminal and run: fab auth login. Then do this same step again.")
+        stop("Fabric does not accept your sign-in: it is probably too old. In the VS Code terminal, run: fab auth login. Then do this same step again.")
     return code, text.replace(BUSY, f"{BUSY}: the Fabric CLI could not use one of its own files on this computer, probably because it is running twice at the same time. Wait for the other one to finish, and do this step again.")
 
 

@@ -374,7 +374,7 @@ def apply(folder):
         state["incremental"] = plan["incremental"]
         if new:
             state["first_load"] = {"full": bool(everything), "started": False}
-            state.pop("loading", None)  # the load of before, if its numbers were not seen, is not the one of these notebooks
+            state.pop("loading", None)  # the previous load, if its numbers were not seen, is not the one of these notebooks
         state.pop("applying", None)
         project.save()
     if not new:

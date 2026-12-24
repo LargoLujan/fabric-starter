@@ -3,7 +3,7 @@
   care.py look FOLDER                      how the tables are now: files, sizes, last care (changes nothing)
   care.py draft FOLDER [--keep DAYS] [--all]  write a proposal in plan.json, in its part "care". --all: also the tables that do not need it yet
   care.py plan FOLDER                      check that part and show what it will do (changes nothing)
-  care.py apply FOLDER                     upload the notebook and run it once, with the numbers of before and after
+  care.py apply FOLDER                     upload the notebook and run it once, with the numbers before and after
   care.py run FOLDER                       run it again. If it ends before the notebook does, the same command again goes on waiting for it
   care.py schedule FOLDER --what care|load|live --every day|week|hours|minutes --at HH:MM [--on Sunday] [--hours N] [--minutes N] [--until YYYY-MM-DD]
                                            Fabric runs it by itself
@@ -197,7 +197,7 @@ def look(folder):
         route.print_piece(needs, "schedule", project.plan["language"])
     print_facts(now)
     print(f"\nsmall: under {SMALL} MB. One or two small files are normal in a small table: the problem is many of them")
-    print("not used now: files of older versions, or left over from a load. They let you go back to a version of before, and they take space until they are deleted")
+    print("not used now: files of older versions, or left over from a load. They let you go back to an earlier version, and they take up space until they are deleted")
     print("ASK: how many days back would they need to go, if a load goes wrong? Proposal: 7, which is the least that Fabric recommends")
     print("ASK: who runs it: Fabric by itself, one day a week at night, or they do, when they want?")
 
@@ -281,7 +281,7 @@ def apply(folder):
     project.begin()
     if going(project):
         if project.state["care"] != project.plan["care"]:
-            stop("the care of before goes on in Fabric, with other choices. Do run: it waits for it and shows its numbers. And then, apply again.")
+            stop("the previous care is still running in Fabric, with other choices. Do run: it waits for it and shows its numbers. Then, apply again.")
         return go(project)
     seen = None
     if "care_notebook" in project.state["items"]:
@@ -396,7 +396,7 @@ def schedule(folder, args):
     if args.every == "hours" and not 1 <= args.hours <= 24:
         stop("--hours goes from 1 to 24.")
     if args.every == "minutes" and (args.what != "live" or not 10 <= args.minutes <= 59):
-        stop("every some minutes is for the live data (--what live), and --minutes goes from 10 to 59: each run needs some minutes to turn on, catch up and go off, and two at once would break its checkpoints. For the others, --every hours.")
+        stop("every some minutes is for the live data (--what live), and --minutes goes from 10 to 59: each run needs a few minutes to turn on, catch up and switch itself off, and two at once would break its checkpoints. For the others, --every hours.")
     zone = args.zone or time_zone()
     if not zone:
         stop('the time zone of this computer is not known. Ask where they are, and say it with --zone and the name that Windows gives it, such as --zone "Romance Standard Time" for Madrid.')

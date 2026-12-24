@@ -79,7 +79,7 @@ def test_the_whole_guide(tmp_path, monkeypatch, capsys):
 
 
 class Cut(BaseException):
-    """What nobody expects: the window is closed, or the computer goes off."""
+    """What nobody expects: the window is closed, or the computer is switched off."""
 
 
 class Cutter:
@@ -119,7 +119,7 @@ class Cutter:
 
 @contextlib.contextmanager
 def as_it_is_now(folder, there, monkeypatch, story):
-    """What puts Fabric and the disk back as they were at the beginning, to try the same thing again. The commands of before are not running any more."""
+    """What puts Fabric and the disk back as they were at the beginning, to try the same thing again. The earlier commands are not running any more."""
     monkeypatch.setattr(incremental, "alive", lambda process: False)
     monkeypatch.setattr(fabric, "alive", lambda process: False)
     fields = ("items", "runs", "checks", "there", "files", "way_in", "events", "sendings", "asked")

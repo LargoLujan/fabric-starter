@@ -131,7 +131,7 @@ table(GOLD_TABLE, names(GOLD_TYPES))
 
 RUN = r'''
 def stay_on():
-    """The queries look for new files again and again. They go off by themselves: after the minutes asked, or when nothing has arrived for a while."""
+    """The queries look for new files again and again. They stop by themselves: after the minutes asked, or when nothing has arrived for a while."""
     began = moved = time.time()
     seen, queries = {}, [start({"processingTime": f"{EVERY} seconds"}) for start in QUERIES]
     while True:
@@ -252,7 +252,7 @@ def text(plan):
             "- Cada consulta apunta hasta dónde ha leído en su punto de control (checkpoint), en Files/checkpoints/live. No lo borres: volvería a leer todo."])
     return "\n".join([
         f"{'Takes from bronze what the Eventstream ' + live['stream'] + ' leaves there: ' if door.used(live) else 'Takes the files that arrive to Files/landing/live: ' + ('it keeps them as they came in bronze, ' if live['raw'] else '')}cleans them in silver and adds up windows of {live['window']} minutes in gold.", "",
-        "- minutes = 0: it catches up with what has arrived and goes off. With a number, it stays on that many minutes and goes off by itself, or before if nothing arrives in the minutes of idle.",
+        "- minutes = 0: it catches up with what has arrived and switches itself off. With a number, it stays on for that many minutes and then switches itself off, or sooner if nothing arrives in the minutes of idle.",
         f"- What arrives more than {live['late']} minutes late can find its window closed: it stays in silver and is not added up in gold.",
         "- full = True: makes silver and gold again with everything that has arrived.",
         "- Each query notes how far it has read in its checkpoint, in Files/checkpoints/live. Do not delete it: it would read everything again."])
@@ -287,7 +287,7 @@ def notebook(plan):
         f"LOOKUP = {lookup}",
     ])
     cells = [config, changes.READS, *([named_cell({"tables": {live["table"]: live}})] if named_cell({"tables": {live["table"]: live}}) else []), STREAMS, RUN, COUNT]
-    return definitions.notebook(plan, "live", cells, text(plan), "\nminutes = 0  # 0: catch up and go off. Above 0: stay on that many minutes\nidle = 5  # and go off before if nothing arrives in these minutes\nfull = False  # True: make silver and gold again with everything that has arrived")
+    return definitions.notebook(plan, "live", cells, text(plan), "\nminutes = 0  # 0: catch up and switch off. Above 0: stay on for that many minutes\nidle = 5  # and switch off sooner if nothing arrives in these minutes\nfull = False  # True: make silver and gold again with everything that has arrived")
 
 
 def sum_type(live, measure):

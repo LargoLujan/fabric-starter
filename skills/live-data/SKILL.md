@@ -31,7 +31,7 @@ With the folder, start here, before any other question: **how soon do they need 
 | They need it | What fits | Why |
 |---|---|---|
 | Every day, or every few hours | The usual load, or the new-data guide (`/fabric-starter:new-data`) | The simplest and the cheapest. Do not go on with this guide: say it |
-| Every few minutes, up to an hour | This guide, with `run` when it is time | It takes what arrived since the last time, and goes off |
+| Every few minutes, up to an hour | This guide, with `run` when it is time | It takes what has arrived since last time, and switches itself off |
 | Live, while they look at it | This guide: an Eventhouse if something can send each event, or with the example; if not, files and `on` | The Eventhouse adds up by itself. With `on`, the notebook stays on for the minutes they say, and uses capacity also when nothing arrives |
 
 Wanting it "live" is not the same as needing it: ask what they would do differently with the number of a minute ago. If nothing, the first row is right.
@@ -92,8 +92,8 @@ With their yes, `apply "<project folder>"`. It uploads the notebook, sends the f
 - **How the values are written**: the plan says it, for the times and the decimals. An application often writes them in its own way (2026-12-31T09:05:00, 1.5), and the file of the example in another. The best example is a file with some events of the application itself, before `apply`.
 - **One more file**: `send "<project folder>" --file "<file>"`. It is uploaded, not loaded. What sends events for real can leave its files in the same folder, `Files/landing/live`: JSON, one event in each line, with the same names, each file whole and with a new name. A file changed under the same name is not read again.
 - **With an Eventstream**, `send` is the same command: it sends the events of the file one by one, and says when they enter in bronze. For that the script reads the key of the Eventstream each time, uses it and forgets it: the plan says so. The next part says how their application sends them.
-- **Catch up**: `run`. It takes what arrived, and goes off.
-- **Stay on**: `on --minutes 10 --idle 5`. Say before it that it uses capacity while it is on, and ask for their yes with the minutes. It comes back as soon as it is on; `status` says how it goes, and `off` turns it off and gives the numbers. It goes off by itself after the minutes, or before if nothing arrives in the minutes of `--idle`.
+- **Catch up**: `run`. It takes what has arrived, and switches itself off.
+- **Stay on**: `on --minutes 10 --idle 5`. Say before it that it uses capacity while it is on, and ask for their yes with the minutes. It comes back as soon as it is on; `status` says how it goes, and `off` turns it off and gives the numbers. It switches itself off after those minutes, or sooner if nothing arrives in the minutes of `--idle`.
 - **Again from the beginning**: `run --full`. It makes silver and gold again from everything that arrived. The late events can enter now, because everything is read at once: say it, the total of gold can grow.
 
 ## With an Eventstream
@@ -139,7 +139,7 @@ One `run` after each `send`: if the two files are read together, the late sale e
 
 ## On all day
 
-This guide turns it on for one hour at most, on purpose. To have it always on, Microsoft recommends a Spark job definition with retries instead of a notebook, because a session ends sooner or later, and somebody has to watch it and pay for it. To catch up every some minutes, a schedule in the notebook itself is enough: the table-care guide makes it (`/fabric-starter:table-care`), from every ten minutes, or the button Schedule in Fabric (*Programación* in Spanish). With `minutes` 0, each run catches up and goes off. Two at once would break the checkpoints: leave more time between runs than one takes.
+This guide turns it on for one hour at most, on purpose. To have it always on, Microsoft recommends a Spark job definition with retries instead of a notebook, because a session ends sooner or later, and somebody has to watch it and pay for it. To catch up every some minutes, a schedule in the notebook itself is enough: the table-care guide makes it (`/fabric-starter:table-care`), from every ten minutes, or the button Schedule in Fabric (*Programación* in Spanish). With `minutes` 0, each run catches up and switches itself off. Two at once would break the checkpoints: leave more time between runs than one takes.
 
 ## When it is finished
 

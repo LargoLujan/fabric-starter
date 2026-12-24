@@ -1,12 +1,12 @@
 ---
 name: table-care
-description: Use it to look after the tables of a project made with the new-project guide in Microsoft Fabric, once it loads every day - many small files, OPTIMIZE, VACUUM, V-Order, how far back a table can go - to have Fabric run its load by itself with a schedule, and to see what failed and why. "Optimiza las tablas", "mantenimiento", "vacuum", "va lento", "que se cargue solo cada noche", "ha fallado la carga", "table maintenance", "schedule it", "why did it fail". It looks at the tables, shows a plan they approve, adds one notebook, and shows the numbers of before and after. Not for projects that were not made with new-project.
+description: Use it to look after the tables of a project made with the new-project guide in Microsoft Fabric, once it loads every day - many small files, OPTIMIZE, VACUUM, V-Order, how far back a table can go - to have Fabric run its load by itself with a schedule, and to see what failed and why. "Optimiza las tablas", "mantenimiento", "vacuum", "va lento", "que se cargue solo cada noche", "ha fallado la carga", "table maintenance", "schedule it", "why did it fail". It looks at the tables, shows a plan they approve, adds one notebook, and shows the numbers before and after. Not for projects that were not made with new-project.
 allowed-tools: Bash(python "${CLAUDE_SKILL_DIR}/scripts/table_care.py" *), PowerShell(python "${CLAUDE_SKILL_DIR}/scripts/table_care.py" *)
 ---
 
 # Table care: after it is built, guided
 
-A table in Fabric is a folder of files, and each load leaves more of them. Nothing breaks, but with the months it reads slower and takes more space. This guide looks at the tables, joins and deletes what is needed, has Fabric do it by itself if they want, and says what failed.
+A table in Fabric is a folder of files, and each load leaves more of them. Nothing breaks, but over the months it gets slower to read and takes up more space. This guide looks at the tables, joins and deletes what is needed, has Fabric do it by itself if they want, and says what failed.
 
 Everything goes through one script. Do not create, change or delete anything in Fabric in any other way, and do not offer it, not even when they ask: no `fab` and no other tool. What the project did not create is not yours to touch.
 
@@ -35,7 +35,7 @@ The words, the first time:
 | | What it does | The risk |
 |---|---|---|
 | **OPTIMIZE** | Joins many small files into a few big ones. No row changes | It takes capacity while it works: that is why it is not done after each load |
-| **VACUUM** | Deletes the files that no recent version uses | No way back: the versions of before cannot be read any more |
+| **VACUUM** | Deletes the files that no recent version uses | No way back: the earlier versions cannot be read any more |
 | **V-Order** | Writes the files in the order that Power BI reads best | Writing takes longer. It pays off in what Power BI reads: gold |
 | **Auto compaction** | The table joins its own small files, when a write leaves it with 50 or more | That write takes longer. For tables that are written all the time |
 
@@ -68,7 +68,7 @@ table_care.py unschedule "<project folder>" --what care|load|live
 
 - **care**: this notebook. One day a week, at night, is enough for most.
 - **load**: the pipeline of the project. As often as the source changes, and not more: each run uses capacity.
-- **live**: the notebook of the live data. Each run catches up and goes off. `--every minutes` is only for this one, from 10 minutes. Leave more time between runs than one takes: two at once would break its checkpoints. `runs` says how long one takes. The first run is that many minutes from now: `--at` is not needed.
+- **live**: the notebook of the live data. Each run catches up and switches itself off. `--every minutes` is only for this one, from 10 minutes. Leave more time between runs than one takes: two at once would break its checkpoints. `runs` says how long one takes. The first run is that many minutes from now: `--at` is not needed.
 
 Ask what, how often and at what time, one question at a time, with a proposal. Say the three things that nobody expects, before running it:
 

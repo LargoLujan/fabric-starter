@@ -490,7 +490,7 @@ AFTER = {"en": "Its own plan, with its names, when we get there", "es": "Su prop
 
 def needs_in(plan):
     """What the person said that they need. A project made before this was asked has the simplest answers."""
-    who = {"Warehouse": "sql", "SQLDatabase": "app"}.get(plan.get("destination", {}).get("type"), "report")  # what is built says it better than an answer, and a project of before has no answers
+    who = {"Warehouse": "sql", "SQLDatabase": "app"}.get(plan.get("destination", {}).get("type"), "report")  # what is built says it better than an answer, and an older project has no answers
     return {**route.DEFAULT, **plan.get("needs", {}), "who": who, "code": "yes" if plan.get("load", "notebook") == "notebook" else "no"}
 
 
@@ -636,7 +636,7 @@ class Project:
             stop(f"state.json is not well written: {error}. It is the list of what the project created in Fabric: undo the change by hand.")
 
     def save(self):
-        """The whole file or nothing: if this is cut in the middle, the one of before is still good."""
+        """The whole file or nothing: if this is cut in the middle, the previous one is still good."""
         new = self.folder / "state.json.new"
         definitions.write(new, self.state)
         for wait in (0.2, 1, 3, None):
@@ -1096,7 +1096,7 @@ def check(workspace):
         else:
             signed, found = together(lambda: run("auth", "status")[1], lambda: caught(about))
             if "Logged In: True" not in signed:
-                problems.append("You are not signed in to Fabric. Run in a terminal: fab auth login")
+                problems.append("You are not signed in to Fabric. In the VS Code terminal, run: fab auth login")
             else:
                 print("Fabric CLI: installed and signed in")
                 if isinstance(found, SystemExit):
