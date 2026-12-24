@@ -115,7 +115,7 @@ def run(*args):
     Without a connection or a sign-in it stops here, and says it: if not, it would look as if what was asked for did not exist."""
     reads = (args[0] in ("get", "ls", "exists", "export") or args[:2] in (("table", "schema"), ("auth", "status")) or args[0] == "api" and "-X" not in args and "-i" not in args
              or args[0] == "cp" and ".Workspace/" in args[1])  # a file that comes from Fabric
-    same = reads or args[0] == "cp" or args[0] == "mkdir" and "/Files/" in args[1]
+    same = reads or args[0] == "cp" or args[0] == "mkdir" and "/Files/" in args[1] or args[0] == "api" and args[3].endswith(("/refreshes", "/executeQueries"))  # a refresh that is already going on is not started twice
     for wait in (5, 15, 0):
         code, text = run_now(*args)
         if not code:

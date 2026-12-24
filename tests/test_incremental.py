@@ -493,16 +493,19 @@ def test_a_change_made_in_fabric_itself(tmp_path, monkeypatch, capsys):
     target.mkdir(parents=True)
     (target / "notebook-content.py").write_text("# as the guide wrote it\n", encoding="utf-8")
     project.state = {"names": {"silver_notebook": "cafe_2_silver"}, "items": {"silver_notebook": "S"}, "written": {"silver_notebook": build.mark(target)}, "in_fabric": {"silver_notebook": "seen"}}
-    there = {"now": ("seen", {"notebook-content.py": "# as the guide wrote it\n"})}
+    there = {"now": ("seen", {"notebook-content.py": b"# as the guide wrote it\n"})}
     monkeypatch.setattr(project, "in_fabric", lambda kind: there["now"])
     assert not project.changed_in_fabric("silver_notebook")  # as the guide left it
     there["now"] = None
     assert not project.changed_in_fabric("silver_notebook")  # not in Fabric any more: it is written again
-    there["now"] = ("other", {"notebook-content.py": "# changed in Fabric\n"})
+    there["now"] = ("other", {"notebook-content.py": b"# changed in Fabric\n"})
     assert project.changed_in_fabric("silver_notebook") and "was changed in Fabric itself" in capsys.readouterr().out
     assert (target / "notebook-content.py").read_text(encoding="utf-8") == "# changed in Fabric\n"
+    there["now"] = ("another", {"notebook-content.py": b"# changed in Fabric once more\n"})
+    assert project.changed_in_fabric("silver_notebook") and (target / "notebook-content.py").read_text(encoding="utf-8") == "# changed in Fabric once more\n"
     (target / "notebook-content.py").write_text("# changed here too\n", encoding="utf-8")
-    assert not project.changed_in_fabric("silver_notebook")  # changed here by hand: that one is kept, and the guide stops
+    there["now"] = ("the last one", {"notebook-content.py": b"# and in Fabric\n"})
+    assert not project.changed_in_fabric("silver_notebook")  # changed in both places: the one of here is kept, and the guide stops
     assert (target / "notebook-content.py").read_text(encoding="utf-8") == "# changed here too\n"
 
 

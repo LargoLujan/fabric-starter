@@ -1,6 +1,7 @@
 """The steps of the first guide, with a Fabric that lives in memory: what each one says and does, and what the same command does if the one before was cut."""
 import contextlib
 import copy
+import hashlib
 import itertools
 import json
 import pathlib
@@ -74,9 +75,14 @@ def test_the_whole_guide(tmp_path, monkeypatch, capsys):
     state = state_of(folder)
     assert state["done"] == build.STEPS and not {"running", "creating", "creating_since"} & set(state) and not (folder / "loading.lock").exists() and not (folder / "state.json.new").exists()
     assert {f"{state['names'][kind]}.{build.KINDS[kind]}": number for kind, number in state["items"].items()} == {name: item["id"] for name, item in there.items.items()}
-    assert set(state["in_fabric"]) == {"bronze_notebook", "silver_notebook", "gold_notebook", "pipeline"} and there.files["landing/ventas.csv"].startswith(b"Id venta;Fecha")
+    assert set(state["in_fabric"]) == set(state["uploaded"]) == {"bronze_notebook", "silver_notebook", "gold_notebook", "pipeline", "model", "report"} and there.files["landing/ventas.csv"].startswith(b"Id venta;Fecha")
     build.status(build.Project(folder))
     assert "next step: none, the project is built" in capsys.readouterr().out
+    there.orders.clear()
+    for name in build.STEPS:
+        step(folder, name, monkeypatch=monkeypatch)
+    said = capsys.readouterr().out
+    assert not there.said("import") and "changed in Fabric" not in said and "Using your changes" not in said and not (folder / "copies").exists(), said  # everything is as it has to be: it only runs again
 
 
 class Cut(BaseException):
@@ -308,6 +314,154 @@ def test_a_first_step_that_could_make_nothing_is_not_the_end(tmp_path, monkeypat
     assert state_of(folder)["done"] == ["bronze"] and state_of(folder)["workspace"] == "another" and "mine.Lakehouse" in there.items
 
 
+SILVER, REPORT = "cafe_2_silver.Notebook", "cafe_report.Report"
+CHART = "definition/pages/main/visuals/mine/visual.json"
+
+
+def draws(there, name="mine"):
+    """The person adds a chart to the report, in Fabric. Its page is made taller for it."""
+    files = there.items[REPORT]["files"]
+    page, box = json.loads(files["definition/pages/main/page.json"]), {"x": 24, "y": 730, "width": 600, "height": 200, "z": 1, "tabOrder": 1}
+    files["definition/pages/main/page.json"] = json.dumps(page | {"height": 960}).encode()
+    files[CHART.replace("mine", name)] = json.dumps({"name": name, "position": box, "visual": {"visualType": "pieChart"}}).encode()
+
+
+def test_every_change_made_in_fabric_stays_and_not_only_the_first_one(tmp_path, monkeypatch, capsys):
+    folder, there = built(tmp_path, monkeypatch, "gold")
+    for change in ("# one, in Fabric", "# two, in Fabric"):
+        there.items[SILVER]["text"] += f"\n{change}\n"
+        step(folder, "silver", monkeypatch=monkeypatch)
+        assert change in there.items[SILVER]["text"] and "was changed in Fabric itself. The change is kept" in capsys.readouterr().out
+    assert "# one" in there.items[SILVER]["text"] and "# two" in (folder / "fabric" / SILVER / "notebook-content.py").read_text(encoding="utf-8") and not there.said("import")
+    step(folder, "silver", monkeypatch=monkeypatch)
+    assert "was changed in Fabric itself" not in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("stays", ["the one of Fabric", "the one of here"])
+def test_a_notebook_that_was_changed_in_both_places(tmp_path, monkeypatch, capsys, stays):
+    folder, there = built(tmp_path, monkeypatch, "gold")
+    here, before = folder / "fabric" / SILVER / "notebook-content.py", state_of(folder)
+    here.write_text(here.read_text(encoding="utf-8") + "\n# here\n", encoding="utf-8")
+    there.items[SILVER]["text"] += "\n# in Fabric\n"
+    with pytest.raises(SystemExit, match="cafe_2_silver was changed in Fabric, after this guide wrote it. Nothing was changed now. Its files here were changed too, in .* ASK which one"):
+        step(folder, "silver", monkeypatch=monkeypatch)
+    assert state_of(folder) == before and not there.said("import") and not there.said("job")
+    if stays == "the one of Fabric":
+        shutil.rmtree(folder / "fabric" / SILVER)
+        step(folder, "silver", monkeypatch=monkeypatch)
+        assert "# in Fabric" in here.read_text(encoding="utf-8") and not (folder / "copies").exists()
+    else:
+        step(folder, "silver", "--replace", monkeypatch=monkeypatch)
+        copy_, = (folder / "copies").glob(f"{SILVER} */notebook-content.py")
+        assert "# in Fabric" in copy_.read_text(encoding="utf-8") and str(copy_.parent) in capsys.readouterr().out
+    assert ("# in Fabric" if stays == "the one of Fabric" else "# here") in there.items[SILVER]["text"] and there.said("job") == [SILVER]
+
+
+@pytest.mark.parametrize("name, item", [("silver", SILVER), ("report", REPORT)])
+def test_what_fabric_does_not_give_back_is_not_written_over(tmp_path, monkeypatch, capsys, name, item):
+    folder, there = built(tmp_path, monkeypatch, "pipeline")
+    there.items[item]["text"] += "\n# in Fabric\n"
+    if item == REPORT:
+        draws(there)
+    fails, before = [1, 1], state_of(folder)
+
+    def refused(*words):
+        return (1, "[InternalServerError] it could not") if words[0] == "export" and fails and fails.pop() else there.run_now(*words)
+    monkeypatch.setattr(fabric, "run_now", refused)
+    with pytest.raises(SystemExit, match="did not let this guide read .*, so nobody knows if somebody changed it there, and writing on it could lose that. Nothing was changed"):
+        step(folder, name, monkeypatch=monkeypatch)
+    assert state_of(folder) == before and not there.said("import") and not there.said("job")
+    fails[:] = [1]
+    if name == "silver":  # the second time that it asks, it can
+        step(folder, name, monkeypatch=monkeypatch)
+        assert "# in Fabric" in there.items[item]["text"] and "The change is kept" in capsys.readouterr().out
+    else:
+        with pytest.raises(SystemExit, match="cafe_report was changed in Fabric"):
+            step(folder, name, monkeypatch=monkeypatch)
+        fails[:] = [1] * 9
+        step(folder, name, "--replace", monkeypatch=monkeypatch)
+        assert CHART not in there.items[REPORT]["files"]
+
+
+@pytest.mark.parametrize("item, name", [(REPORT, "report"), ("cafe_model.SemanticModel", "model")])
+def test_what_somebody_did_in_the_report_or_the_model_is_not_lost(tmp_path, monkeypatch, capsys, item, name):
+    folder, there = built(tmp_path, monkeypatch, "pipeline")
+    plan, files = json.loads((folder / "plan.json").read_text(encoding="utf-8")), there.items[item]["files"]
+    table = "definition/tables/ventas_resumen.tmdl"
+    if name == "report":
+        draws(there)
+    else:
+        files[table] += b"\tmeasure mine = 1\n"
+    plan["gold"]["measures"][0]["name"] = "Ventas netas"  # and then, another total
+    definitions.write(folder / "plan.json", plan)
+    there.leaves["gold"]["totals_in_gold"] = there.leaves["gold"]["totals_in_silver"] = {definitions.measure_column(plan, measure): value for measure, value in zip(plan["gold"]["measures"], (18751.9, 8806))}
+    for step_ in ("gold", "model", "report"):
+        if step_ == name:
+            break
+        step(folder, step_, monkeypatch=monkeypatch)
+    before, now = state_of(folder), copy.deepcopy(files)
+    with pytest.raises(SystemExit, match="was changed in Fabric, after this guide wrote it. Nothing was changed now. This step writes it whole, so what they did there would go. ASK what they want"):
+        step(folder, name, monkeypatch=monkeypatch)
+    assert state_of(folder) == before and there.items[item]["files"] == now
+    capsys.readouterr()
+    step(folder, name, "--replace", monkeypatch=monkeypatch)
+    saved, = (folder / "copies").glob(f"{item} *")
+    assert f"A copy of how it was is in {saved}" in capsys.readouterr().out and {path: build.files_of(saved)[path] for path in now} == now
+    assert b"Ventas netas" in b"".join(there.items[item]["files"].values()) and (CHART if name == "report" else table) in now
+    step(folder, name, monkeypatch=monkeypatch)  # it is as the guide left it: it does not ask any more
+    if name == "report":  # and their chart can go back
+        page = "definition/pages/main/page.json"
+        for path in (CHART, page):
+            (folder / "fabric" / item / path).parent.mkdir(exist_ok=True)
+            shutil.copy(saved / path, folder / "fabric" / item / path)
+        step(folder, name, monkeypatch=monkeypatch)
+        assert CHART in there.items[item]["files"] and b"Ventas netas" in b"".join(there.items[item]["files"].values()) and "Using your changes" in capsys.readouterr().out
+
+
+def test_a_project_of_a_version_that_did_not_look_at_the_report(tmp_path, monkeypatch, capsys):
+    folder, there = built(tmp_path, monkeypatch, "pipeline")
+    state = state_of(folder)
+    del state["uploaded"], state["in_fabric"]["report"], state["in_fabric"]["model"]
+    definitions.write(folder / "state.json", state)
+    step(folder, "report", monkeypatch=monkeypatch)  # it is as it was sent: there is nothing to say
+    assert not (folder / "copies").exists() and state_of(folder)["in_fabric"]["report"]
+    definitions.write(folder / "state.json", state)
+    draws(there)
+    capsys.readouterr()
+    for name in ("model", "report"):  # a model never comes back as it was sent
+        step(folder, name, monkeypatch=monkeypatch)
+        assert "This guide does not know if somebody changed" in capsys.readouterr().out
+    assert (next((folder / "copies").glob(f"{REPORT} *")) / CHART).exists() and state_of(folder)["done"] == state["done"]
+
+
+def test_what_the_computer_leaves_in_a_folder_is_not_a_change(tmp_path, monkeypatch, capsys):
+    folder, there = built(tmp_path, monkeypatch, "gold")
+    here = folder / "fabric" / SILVER
+    (here / "desktop.ini").write_bytes(b"[.ShellClassInfo]")
+    (here / ".DS_Store").write_bytes(b"\0\0\0\1Bud1")
+    notebook = here / "notebook-content.py"
+    notebook.write_bytes(notebook.read_bytes().replace(b"\n", b"\r\n"))
+    plan = json.loads((folder / "plan.json").read_text(encoding="utf-8"))
+    plan["tables"]["ventas"]["key"] = []
+    definitions.write(folder / "plan.json", plan)
+    before = there.items[SILVER]["text"]
+    step(folder, "silver", monkeypatch=monkeypatch)
+    assert "Using your changes" not in capsys.readouterr().out and there.items[SILVER]["text"] != before and not (here / "desktop.ini").exists()
+    (here / "desktop.ini").write_bytes(b"[.ShellClassInfo]")
+    notebook.write_bytes(notebook.read_bytes() + b"# mine\n")
+    step(folder, "silver", monkeypatch=monkeypatch)
+    assert "Using your changes" in capsys.readouterr().out and "# mine" in there.items[SILVER]["text"] and not (here / "desktop.ini").exists()  # fab would upload it too
+
+
+def test_the_mark_of_an_earlier_version_is_the_same(tmp_path):
+    """If not, every piece of the projects that are already there would look as if somebody had changed it."""
+    for name, content in {"definition/b.json": b'{"a": 1}\n', "definition/a.tmdl": "año\n".encode(), "logo.png": b"\x89PNG\r\n\x1a\n", ".platform": b"{}\n"}.items():
+        (tmp_path / name).parent.mkdir(exist_ok=True)
+        (tmp_path / name).write_bytes(content)
+    before = hashlib.sha256(b"".join(file.read_bytes() for file in sorted(tmp_path.rglob("*")) if file.is_file())).hexdigest()
+    assert build.mark(tmp_path) == before
+
+
 def test_after_an_hour_it_is_not_the_same_step_again(tmp_path, monkeypatch, capsys):
     folder, there = built(tmp_path, monkeypatch, "gold")
     ended(there, left(folder, there, "gold", monkeypatch, capsys), "gold")
@@ -376,7 +530,7 @@ def test_a_model_is_not_written_twice_to_ask_it_again(tmp_path, monkeypatch, cap
     step(folder, "model", monkeypatch=monkeypatch)
     assert there.said("import") == [MAKES["model"]] and "The model is already written. Asking it for its totals..." in capsys.readouterr().out
     step(folder, "model", monkeypatch=monkeypatch)  # and after its numbers, it is another time
-    assert len(there.said("import")) == 2
+    assert "Writing the model, cafe_model" in capsys.readouterr().out
 
 
 @pytest.mark.parametrize("to, how, orders, asked", [

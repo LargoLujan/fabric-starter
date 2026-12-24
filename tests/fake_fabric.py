@@ -7,7 +7,14 @@ import uuid
 import fabric
 from conftest import begin
 
-FILES = {"Notebook": "notebook-content.py", "DataPipeline": "pipeline-content.json"}
+FILES = {"Notebook": "notebook-content.py", "DataPipeline": "pipeline-content.json"}  # the report and the model have several, and they are kept in "files"
+
+
+def kept(name, files):
+    """What Fabric keeps of a piece that has several files. It gives back a report as it came, but for its model. A model, in its own way."""
+    if name.endswith(".SemanticModel"):
+        return {path: content.replace(b"'", b"") + b"\n" for path, content in files.items()}
+    return files | {"definition.pbir": files["definition.pbir"].replace(b"semanticmodelid=", b"Data Source=w;semanticmodelid=")}
 
 
 class Database:
@@ -119,9 +126,10 @@ class FakeFabric:
         if order == "get":
             return 0, item["id"] if words[-1] == "id" else json.dumps({"defaultSchema": "dbo", "connectionString": "server", "serverFqdn": "server,1433", "databaseName": "base"})
         if order == "export":
-            folder = pathlib.Path(words[words.index("-o") + 1], name)
-            folder.mkdir(parents=True)
-            (folder / FILES[name.rpartition(".")[2]]).write_text(item["text"], encoding="utf-8", newline="\n")
+            for path, content in (item.get("files") or {FILES[name.rpartition(".")[2]]: item["text"].encode("utf-8")}).items():
+                file = pathlib.Path(words[words.index("-o") + 1], name, path)
+                file.parent.mkdir(parents=True, exist_ok=True)
+                file.write_bytes(content.replace(b"\n", b"\r\n"))
             return 0, "exported"
         if order == "job":
             started = words[2].split("/", 1)[1]
@@ -142,7 +150,10 @@ class FakeFabric:
                 self.way_in = ["Creating", "Creating", "Running"]
             if name.endswith(".Eventhouse") and name not in self.items:  # it brings a database with its name
                 self.make(name.replace(".Eventhouse", ".KQLDatabase"))
-            self.items.setdefault(name, {"id": str(uuid.uuid4())})["text"] = text
+            item = self.items.setdefault(name, {"id": str(uuid.uuid4())})
+            item["text"], folder = text, pathlib.Path(words[words.index("-i") + 1])
+            if name.endswith((".Report", ".SemanticModel")):
+                item["files"] = kept(name, {file.relative_to(folder).as_posix(): file.read_bytes() for file in folder.rglob("*") if file.is_file()})
             if name.endswith(".KQLDatabase"):
                 self.base.define()
             return 0, f"'{name}' imported"
