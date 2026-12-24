@@ -626,6 +626,15 @@ def item_of(plan, name):
     return (LOADS[plan["load"]] or "pipeline") if name == "bronze" else f"{name}_notebook" if name in ("silver", "gold") else name
 
 
+def made_of(plan, step):
+    """The part of the plan that a step has in what it makes. Where the data comes from is not in it: that changes with each load."""
+    if step == "silver":
+        part = {name: [spec.get("key"), spec.get("required"), spec["columns"]] for name, spec in plan["tables"].items()}
+    else:  # gold, the model and the report have the same totals, groups and names
+        part = [plan.get("language"), plan["gold"], {name: {column: [about.get("type"), about.get("original")] for column, about in spec["columns"].items()} for name, spec in plan["tables"].items()}]
+    return hashlib.sha256(json.dumps([plan["layers"], part], sort_keys=True).encode("utf-8")).hexdigest()
+
+
 class Project:
     """A folder with plan.json (what was agreed), state.json (what exists in Fabric) and fabric/ (the files of each item).
 
@@ -695,6 +704,22 @@ class Project:
         if not answer.startswith(("true", "false")):  # any other answer is not a no: without a clear one, nothing is touched or forgotten
             stop(f"Fabric did not say if {self.path(kind)} exists. Nothing was changed. Try again.\n{answer[-600:]}")
         return answer.startswith("true")
+
+    def of_another_plan(self, step):
+        """If a step was done, and the part of the plan that it has inside has changed since then. In a project that loads only what is new, silver is of apply."""
+        return step in self.state["done"] and not (step == "silver" and "incremental" in self.state) and step in self.state.get("made", {}) and self.state["made"][step] != made_of(self.plan, step)
+
+    def out_of_date(self):
+        """The steps that were done before something that they need changed: the data of an earlier step (old), or the plan."""
+        return [step for step in STEPS if step in self.state["done"] and (step in self.state.get("old", []) or self.of_another_plan(step))]
+
+    def following(self):
+        """The step that goes now, and why, if it was already done. None if the project is built."""
+        done, old = self.state["done"], self.out_of_date()
+        step = next((step for step in STEPS if step not in done or step in old), None)
+        if step == "silver" and step in old and "pipeline" in done and not self.of_another_plan("silver") and not self.of_another_plan("gold"):
+            return "pipeline", "again: it makes silver and gold with what bronze has now"
+        return step, "again: it was done before the last change, and what it has is from then" if step in old else ""
 
     def is_ours(self, kind):
         """True if the item exists and this project created it, False if it does not exist. If it is of somebody else, stop. It only asks."""
@@ -1071,6 +1096,8 @@ class Project:
         kind = item_of(self.plan, name)
         if not self.going:
             in_time()
+            after = {"bronze": ["silver", "gold"] + ["pipeline"] * (self.plan["load"] == "copy"), "silver": ["gold"]}.get(name, [])  # they have what there was before this. With a copy, bronze writes the pipeline, without the notebooks
+            self.state["old"] = [step for step in STEPS if step in self.state.get("old", []) or step in self.state["done"] and step in (name, *after)]
             with ThreadPoolExecutor(1) as pool:
                 pool.submit(self.forget_reason, kind)
                 publish()
@@ -1550,6 +1577,9 @@ def pipeline(project):
         print(f"Writing the pipeline, {project.name('pipeline')}. It takes about half a minute...", flush=True)
         project.publish("pipeline", lambda target: definitions.write(target / "pipeline-content.json", definitions.pipeline(project.plan, project.state, True)), read=False)
     project.do("pipeline", publish, f"Running the whole chain from the beginning. {whole_chain(project.plan)}")
+    if "gold" in project.state.get("old", []):  # it has added up other data: the step model compares with these
+        sums = project.numbers("gold")["totals_in_gold"]
+        project.state["totals"] = {measure["name"]: sums[definitions.measure_column(project.plan, measure)] for measure in project.plan["gold"]["measures"]}
     show(finished="the pipeline ran all its steps. It has no schedule: it runs only when somebody starts it" + (". It reads the files that are already uploaded: for a new file, run bronze first" if project.plan["source"] == "file" else ""))
 
 
@@ -1576,15 +1606,15 @@ def print_later(project):
 
 def status(project):
     state, left, going = project.state, unfinished(project.state), project.state.get("running")
-    following = next((step for step in STEPS if step not in state["done"]), None)
+    following, why = project.following()
     live = {"live_applying", "live_before", "live_remake", "live_running"} & set(state) or any(one.get("left") for one in state.get("live_files", []))
     show(project=project.plan["project"], language=project.plan["language"], workspace=project.plan["workspace"], steps_done=", ".join(state["done"]) or "none",
          next_step=f"with the new-data guide (/fabric-starter:new-data): {left}" if left
          else f"{going['step']}. It started at {moment(going['started'])}, and its numbers have not been seen yet. Do it again: it goes on from where it was, and does nothing twice" if going
          else "with the live-data guide (/fabric-starter:live-data): the last thing that was done with the live data did not finish. Nothing is lost: its status says how to go on" if live
          else f"{following}. Nothing of it is in Fabric: show them the plan again, with plan, and wait for their yes" if "workspace_id" not in state
-         else following or "none, the project is built")
-    if following and not left and not going and not live and "workspace_id" in state:  # in a new conversation, nobody has told it yet
+         else f"{following}, {why}" if why else following or "none, the project is built")
+    if following and not why and not left and not going and not live and "workspace_id" in state:  # in a new conversation, nobody has told it yet
         route.print_piece(needs_in(project.plan), following, project.plan["language"])
     print_later(project)
     for kind in state["items"]:
@@ -1606,6 +1636,9 @@ def step(project, name):
             stop(f"the step '{missing[0]}' goes first." + (" It was started, and its numbers have not been seen yet." if missing[0] == pending else ""))
         if problems := validate(project.plan):
             stop("the plan is not ready.\n" + "\n".join(f"FIX: {problem}" for problem in problems))
+        old = [other for other in STEPS if project.of_another_plan(other)] if name == "pipeline" else project.out_of_date()  # the pipeline makes the data of the others again, but with the notebooks that there are
+        if first := next((other for other in needed if other in old), None):
+            stop(f"the step '{first}' goes first: it was done before the last change, and what it has is from then. Nothing was changed.")
         if "incremental" in state and name in ("bronze", "silver"):
             incremental.step(project, name)  # it says what to do instead
         print(LOOKING, flush=True)
@@ -1620,16 +1653,22 @@ def step(project, name):
             state["items"].pop("lakehouse", None)
             if name != "bronze":
                 stop("the lakehouse of this project is not there any more. Remove the project and build it again.")
+            state["done"] = []  # everything that was done was in it
         if failed := next((answer for answer in project.answers if isinstance(answer, SystemExit)), None):
             raise failed
         globals()[name](project)
         state["done"] = [other for other in STEPS if other in state["done"] or other == name]
+        state["old"] = [other for other in state.get("old", []) if other != name and not (name == "pipeline" and other in ("silver", "gold"))]
+        if name in ("silver", "gold", "model", "report"):
+            state.setdefault("made", {})[name] = made_of(project.plan, name)
         state.pop("running", None)
         project.save()
+    following, why = project.following()
     show(open_it=project.link(name if name in KINDS else "destination" if name == "gold" and not (state["destination"]["ours"] and state["destination"]["type"] == "Lakehouse") else "lakehouse"),
-         next_step=next((f"{other}. Show this result to the person first, and wait for their yes (unless they asked for every step in a row)" for other in STEPS if other not in state["done"]), "none, the project is built"))
-    if following := next((other for other in STEPS if other not in state["done"]), None):
-        route.print_piece(needs_in(project.plan), following, project.plan["language"])
+         next_step=f"{following}{', ' * bool(why)}{why}. Show this result to the person first, and wait for their yes (unless they asked for every step in a row)" if following else "none, the project is built")
+    if following:
+        if not why:
+            route.print_piece(needs_in(project.plan), following, project.plan["language"])
     else:
         print_later(project)
         if first := next(iter(route.later(needs_in(project.plan))), None):

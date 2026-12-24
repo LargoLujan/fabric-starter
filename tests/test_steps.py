@@ -486,6 +486,103 @@ def test_the_reason_of_the_last_time_does_not_hide_the_one_of_this_time(tmp_path
     assert state_of(folder)["done"] == build.STEPS[:build.STEPS.index(name)] and "running" not in state_of(folder)
 
 
+def change(folder, **more):
+    """The plan, with something changed by hand: a function for each part."""
+    plan = json.loads((folder / "plan.json").read_text(encoding="utf-8"))
+    for part, how in more.items():
+        how(plan[part])
+    definitions.write(folder / "plan.json", plan)
+    return plan
+
+
+def says(folder, capsys):
+    """What status says that goes now."""
+    capsys.readouterr()
+    build.status(build.Project(folder))
+    return re.search(r"next step: (.*)", capsys.readouterr().out).group(1)
+
+
+OLD = "again: it was done before the last change, and what it has is from then"
+
+
+def test_what_was_done_before_a_change_is_done_again(tmp_path, monkeypatch, capsys):
+    folder, there = built(tmp_path, monkeypatch, "pipeline")
+    step(folder, "pipeline", monkeypatch=monkeypatch)
+    built_ = "none, the project is built"
+    assert says(folder, capsys) == built_
+
+    # the key was wrong
+    change(folder, tables=lambda tables: tables["ventas"].update(key=["id_venta", "fecha"]))
+    assert says(folder, capsys) == f"silver, {OLD}"
+    with pytest.raises(SystemExit, match="the step 'silver' goes first: it was done before the last change, and what it has is from then. Nothing was changed"):
+        step(folder, "pipeline", monkeypatch=monkeypatch)  # it would use the notebook that there is, with the other key
+    step(folder, "silver", monkeypatch=monkeypatch)
+    assert f"next step: gold, {OLD}. Show this result" in capsys.readouterr().out and says(folder, capsys) == f"gold, {OLD}" and state_of(folder)["done"] == build.STEPS
+    for name in ("model", "report"):
+        with pytest.raises(SystemExit, match="the step 'gold' goes first: it was done before the last change"):
+            step(folder, name, monkeypatch=monkeypatch)
+    step(folder, "gold", monkeypatch=monkeypatch)
+    assert says(folder, capsys) == built_  # the model reads the table where it is, and it has the same columns
+
+    # a new file
+    there.orders.clear()
+    step(folder, "bronze", monkeypatch=monkeypatch)
+    assert "next step: pipeline, again: it makes silver and gold with what bronze has now. Show this result" in capsys.readouterr().out
+    with pytest.raises(SystemExit, match="the step 'silver' goes first"):
+        step(folder, "gold", monkeypatch=monkeypatch)
+    there.leaves["gold"] = copy.deepcopy(there.leaves["gold"])
+    there.leaves["gold"]["totals_in_gold"]["total_ventas"] = there.leaves["gold"]["totals_in_silver"]["total_ventas"] = there.model["[m0]"] = 20000.0
+    step(folder, "pipeline", monkeypatch=monkeypatch)
+    assert says(folder, capsys) == built_ and state_of(folder)["totals"]["Ventas"] == 20000.0 and there.said("job") == [RUNS["bronze"], RUNS["pipeline"]]
+    step(folder, "model", monkeypatch=monkeypatch)
+    assert "Ventas: 20000.0 in the model, 20000.0 in gold. Match: yes" in capsys.readouterr().out
+
+    # another total
+    plan = change(folder, gold=lambda gold: gold["measures"].append({"name": "Pedidos", "count": True}))
+    sums = {definitions.measure_column(plan, measure): value for measure, value in zip(plan["gold"]["measures"], (18751.9, 8806, 364))}
+    there.leaves["gold"], there.model = there.leaves["gold"] | {"totals_in_silver": sums, "totals_in_gold": sums}, {"[m0]": 18751.9, "[m1]": 8806, "[m2]": 364, "[days]": 90}
+    for name in ("gold", "model", "report"):
+        assert says(folder, capsys) == f"{name}, {OLD}"
+        step(folder, name, monkeypatch=monkeypatch)
+    assert says(folder, capsys) == built_
+
+
+@pytest.mark.parametrize("name, then", [("bronze", "pipeline, again: it makes silver and gold with what bronze has now"), ("silver", f"gold, {OLD}"), ("gold", "none, the project is built")])
+def test_a_step_that_fails_when_it_is_done_again(tmp_path, monkeypatch, capsys, name, then):
+    folder, there = built(tmp_path, monkeypatch, "pipeline")
+    step(folder, "pipeline", monkeypatch=monkeypatch)
+    there.story = ["Failed"]
+    with pytest.raises(SystemExit, match="did not finish well"):
+        step(folder, name, monkeypatch=monkeypatch)
+    assert says(folder, capsys) == (f"{name}, {OLD}" if name != "silver" else "pipeline, again: it makes silver and gold with what bronze has now")
+    there.story = ["Completed"]
+    step(folder, name, monkeypatch=monkeypatch)
+    assert says(folder, capsys) == then and state_of(folder)["done"] == build.STEPS
+
+
+def test_a_project_of_an_earlier_version_is_not_out_of_date(tmp_path, monkeypatch, capsys):
+    folder, there = built(tmp_path, monkeypatch, "pipeline")
+    state = state_of(folder)
+    del state["old"], state["made"]
+    definitions.write(folder / "state.json", state)
+    change(folder, gold=lambda gold: gold["measures"].pop())
+    assert says(folder, capsys) == "pipeline"
+    step(folder, "gold", monkeypatch=monkeypatch)
+    assert says(folder, capsys) == "pipeline"  # nobody knows how the other two were made
+
+
+def test_without_its_lakehouse_nothing_is_done(tmp_path, monkeypatch, capsys):
+    folder, there = built(tmp_path, monkeypatch, "pipeline")
+    old = state_of(folder)["items"]["lakehouse"]
+    del there.items["cafe_data.Lakehouse"]
+    for name in ("silver", "gold", "model", "report", "pipeline"):
+        with pytest.raises(SystemExit, match="the lakehouse of this project is not there any more. Remove the project and build it again"):
+            step(folder, name, monkeypatch=monkeypatch)
+    assert not there.said("import") and not there.said("job")
+    step(folder, "bronze", monkeypatch=monkeypatch)
+    assert state_of(folder)["done"] == ["bronze"] and says(folder, capsys) == "silver" and state_of(folder)["items"]["lakehouse"] != old
+
+
 def test_after_an_hour_it_is_not_the_same_step_again(tmp_path, monkeypatch, capsys):
     folder, there = built(tmp_path, monkeypatch, "gold")
     ended(there, left(folder, there, "gold", monkeypatch, capsys), "gold")

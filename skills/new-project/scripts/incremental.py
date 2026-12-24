@@ -564,6 +564,7 @@ def load(project, full):
         load_once(project, full or bool(first and first["full"]), going)
         if first:
             state.pop("first_load", None)
+            state.pop("old", None)  # it is complete: silver and gold have what bronze has
             project.save()
             show(open_it=project.link("silver_notebook"))
         if going and full and not going["full"]:
