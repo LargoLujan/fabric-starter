@@ -90,7 +90,7 @@ With their yes, `apply "<project folder>"`. It uploads the notebook, sends the f
 ## 5. Data arrives
 
 - **How the values are written**: the plan says it, for the times and the decimals. An application often writes them in its own way (2026-12-31T09:05:00, 1.5), and the file of the example in another. The best example is a file with some events of the application itself, before `apply`.
-- **One more file**: `send "<project folder>" --file "<file>"`. It is uploaded, not loaded. What sends events for real can leave its files in the same folder, `Files/landing/live`: JSON, one event in each line, with the same names, each file whole and with a new name. A file changed under the same name is not read again.
+- **One more file**: `send "<project folder>" --file "<file>"`. It is uploaded, not loaded. What sends events for real can leave its files in the same folder, `Files/landing/live`: JSON, one event in each line, with the same names, and each file with a new name. It has to appear there whole: a file that is still going up when the notebook looks is read half empty, and its name is never read again. So it goes up with a name that begins with `_`, which nobody reads, and then it is renamed. `send` does that.
 - **With an Eventstream**, `send` is the same command: it sends the events of the file one by one, and says when they enter in bronze. For that the script reads the key of the Eventstream each time, uses it and forgets it: the plan says so. The next part says how their application sends them.
 - **Catch up**: `run`. It takes what has arrived, and switches itself off.
 - **Stay on**: `on --minutes 10 --idle 5`. Say before it that it uses capacity while it is on, and ask for their yes with the minutes. It comes back as soon as it is on; `status` says how it goes, and `off` turns it off and gives the numbers. It switches itself off after those minutes, or sooner if nothing arrives in the minutes of `--idle`.
@@ -151,6 +151,6 @@ This guide turns it on for one hour at most, on purpose. To have it always on, M
 
 The script prints STOPPED and the reason. Say it in plain words with the one thing to do. What was read is in the checkpoints, so `run` goes on from there. If the reason is not there, do not guess it: say that you do not know it, and give them the link.
 
-If a change was left in the middle, `status` says it, and which command goes on with it. With an Eventhouse, a change of a type or of the key, or `run --full`, closes the way in of the events while it works: what is sent waits, one day at most. If that command had to end before, the same one opens it again when it finishes: do not leave it for another day.
+If a change was left in the middle, `status` says it, and which command goes on with it. With an Eventhouse, a change of a type or of the key, or `run --full`, closes the way in of the events while it works: what is sent waits, one day at most, and then it is lost. If that command could not open it again, its last line says so, and `status` too: do what it says now, and never leave it for another day.
 
 Do not delete a checkpoint to fix it, do not look for another way around it, and do not delete or overwrite anything the project did not create.

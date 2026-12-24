@@ -171,11 +171,16 @@ If they ask for everything at once, do the steps in a row, and at the end go thr
 
 **After some weeks of loads, a schedule, or something that failed.** Small files, old files, having Fabric run the pipeline by itself, and why a run failed: that is the table-care guide (`/fabric-starter:table-care`).
 
-**Another total, or another way to see it.** Change `plan.json` and run again `gold`, `model` and `report`. The names cannot change once the pieces exist.
+**Another total, or another way to see it.** Change `plan.json` and run again `gold`, `model` and `report`. After any change, `next step` and `status` name the first step that was done before it, and say "again": do that one, and then the ones that it names. The names cannot change once the pieces exist.
 
-**Changes by hand.** The files of each piece are in `fabric/`, in the project folder. Edit them and run that step again: the script respects files changed by hand. A notebook, the pipeline, the Copy job or the dataflow changed in Fabric itself is brought here first, so the change is not lost. To add a chart, write `fabric/*.Report/definition/pages/main/visuals/<name>/visual.json` with the Write tool: take a similar chart and change its `name`, position, title and fields. Make the page taller in `page.json` and put the chart in the new space. For values by month use columns, not a line.
+**Changes by hand.** The files of each piece are in `fabric/`, in the project folder. Edit them and run that step again: the script respects files changed by hand. A notebook, the pipeline, the Copy job or the dataflow changed in Fabric itself is brought here first, so the change is not lost. If its files here were changed too, the step stops: only one of the two can stay, so ask which. To add a chart, write `fabric/*.Report/definition/pages/main/visuals/<name>/visual.json` with the Write tool: take a similar chart and change its `name`, position, title and fields. Make the page taller in `page.json` and put the chart in the new space. For values by month use columns, not a line.
 
-**Delete.** `python "${CLAUDE_SKILL_DIR}/scripts/remove.py" "<project folder>"` shows the list. Add `--yes` only after they agree to that list. Claude Code asks for permission here, on purpose. In a destination that already existed, only the tables of this project go away. A connection that `connect` created goes too; one that the person made in Fabric stays, and deleting it is up to them.
+**The report or the model, changed in Fabric.** People add their charts there, and that is fine. But the guide writes these two whole, so if somebody changed one, its step stops before it touches anything. Ask what they want:
+
+- **Keep theirs**: leave that step. What is new, such as another total, they add there themselves: in the report, it is one more field of the model. `status` goes on naming that step, and it does not have to be done.
+- **The one of the guide**: the same step with `--replace`, only after their yes. It saves first a copy of theirs in `copies/`, in the project folder. To put their charts back in the new report, copy their folders from there (`definition/pages/main/visuals/<name>`) to the same place in `fabric/*.Report`, make the page taller in `page.json`, and run `report` again.
+
+**Delete.** `python "${CLAUDE_SKILL_DIR}/scripts/remove.py" "<project folder>"` shows the list. Add `--yes` only after they agree to that list, which also names the changes made by hand that would go. What is running is cancelled first. Claude Code asks for permission here, on purpose. In a destination that already existed, only the tables of this project go away. A connection that `connect` created goes too; one that the person made in Fabric stays, and deleting it is up to them.
 
 ## If something fails
 
