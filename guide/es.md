@@ -7,12 +7,18 @@ Cuando tu primer proyecto funcione y quieras usar Claude Code con Fabric en el t
 
 ## 1. Mira qué tienes
 
-Lo más fácil es [la página web de esta guía](https://manuellujanvilchez.onrender.com/fabric-starter/es/): marcas lo que tienes, te da solo los comandos que te faltan y al final te escribe el comando que arranca tu proyecto. Aquí está lo mismo, en el mismo orden.
+Lo más fácil es [la página web de esta guía](https://manuellujanvilchez.onrender.com/fabric-starter/es/): marcas lo que tienes, te da solo lo que te falta y al final te escribe el comando que arranca tu proyecto. Aquí está lo mismo, en el mismo orden.
 
+Todo se hace en **Visual Studio Code** (VS Code), un programa gratuito. Tus carpetas están a la izquierda, el chat con Claude en el centro y, abajo, un terminal para pegar lo que haya que instalar.
+
+![Un dibujo de la ventana de VS Code, con cuatro sitios. Uno: tus carpetas, a la izquierda. Dos: el chat con Claude, en el centro. Tres: el terminal, abajo, solo para instalar. Cuatro: el botón Claude Code, abajo a la derecha, que abre el chat.](../images/vscode-es.svg)
+
+- **Visual Studio Code.** Si no lo tienes, [descárgalo](https://code.visualstudio.com/), instálalo y ábrelo. Si te sale en inglés, te ofrecerá ponerlo en español: di que sí. Si te pide iniciar sesión, elige **Continue without Signing In** (Continuar sin iniciar sesión): aquí no hace falta.
+- **El chat de Claude.** A la izquierda, pulsa **Extensions** (Extensiones), que son cuatro cuadrados. Busca `Claude Code` y pulsa **Install** (Instalar) en [la de Anthropic](https://marketplace.visualstudio.com/items?itemName=anthropic.claude-code). Si ya la tienes, abajo a la derecha pone **Claude Code**.
 - **Un área de trabajo de Fabric con capacidad.** Vale la [prueba gratuita](https://learn.microsoft.com/es-es/fabric/fundamentals/fabric-trial).
 - **Un plan de pago de Claude o una cuenta de Claude Console.** El plan gratuito no incluye Claude Code.
 - **Si usas datos del trabajo, permiso de tu empresa.** Claude ve los nombres de tus columnas y los recuentos, no tus filas. Para practicar, la guía trae sus propios datos.
-- **Cuatro programas, en Windows.** Pega esta línea en PowerShell y te dice cuáles tienes:
+- **Cuatro programas, en Windows.** En VS Code, abre el menú **Terminal → New Terminal** (Nuevo terminal). Si no ves ese menú, está en los tres puntos de arriba. Pega ahí esta línea y pulsa Intro. Te dice cuáles tienes:
 
 ```powershell
 'claude','git','python','fab' | ForEach-Object { $v = try { & $_ --version 2>$null | Select-Object -First 1 } catch {}; "{0}: {1}" -f $_, $(if ($v) { "lo tienes ($v)" } else { 'te falta' }) }
@@ -20,21 +26,21 @@ Lo más fácil es [la página web de esta guía](https://manuellujanvilchez.onre
 
 | Programa | Para qué sirve aquí |
 |---|---|
-| Claude Code (`claude`) | Habla contigo y ejecuta cada paso |
+| Claude Code, el programa (`claude`) | Instala esta guía. El chat es su extensión para VS Code, la de arriba |
 | Git (`git`) | Claude Code lo usa para descargar esta guía |
 | Python, 3.10 o más nuevo (`python`) | Ejecuta el programa de la guía |
 | CLI de Fabric (`fab`) | Crea, ejecuta y borra las piezas de tu área de trabajo |
 
 ## 2. Instala lo que te falta
 
-Pega en PowerShell solo lo que te falta. Primero, los programas:
+En el terminal de VS Code, pega solo lo que te falta. Primero, los programas:
 
 ```powershell
 irm https://claude.ai/install.ps1 | iex
 winget install Git.Git Python.Python.3.12
 ```
 
-Cierra la ventana, abre otra y sigue con la CLI de Fabric y con esta guía. La última línea es tu inicio de sesión en Fabric: elige **Interactive with a web browser** y se abre el navegador.
+Cuando terminen, cierra VS Code del todo y ábrelo otra vez: hasta entonces no encuentra lo que acabas de instalar. Abre otro terminal y sigue con la CLI de Fabric y con esta guía. La última línea es tu inicio de sesión en Fabric: elige **Interactive with a web browser** y se abre el navegador.
 
 ```powershell
 pip install ms-fabric-cli
@@ -84,14 +90,9 @@ Cuatro preguntas, y ninguna es de tecnología: tú dices qué necesitas, y la te
 
 De tus respuestas sale **el mapa**: el proyecto entero, pieza a pieza, con lo que hace falta, qué usa y por qué. Primero van los seis pasos de siempre. Después, lo que añaden tus respuestas: cargar solo lo nuevo, los datos en directo, un horario o el cuidado de las tablas.
 
-En PowerShell, abre Claude Code en una carpeta para tus proyectos:
-
-```powershell
-mkdir -Force "$HOME\proyectos-fabric"; cd "$HOME\proyectos-fabric"
-claude
-```
-
-La primera vez te pide entrar con tu cuenta de Claude y confiar en la carpeta. Después, pega el comando que [la página web](https://manuellujanvilchez.onrender.com/fabric-starter/es/#step-5) ha escrito con tus respuestas, como este:
+1. **Tu carpeta.** En VS Code, abre el menú **File → Open Folder** (Archivo → Abrir carpeta). La ventana sale en tu carpeta de usuario: pulsa **Nueva carpeta**, llámala `proyectos-fabric` y pulsa **Seleccionar carpeta**. Si VS Code te pregunta si confías en los autores de los archivos, di que sí: la acabas de crear tú.
+2. **El chat.** Abajo a la derecha, pulsa **Claude Code**. La primera vez te pide entrar con tu cuenta de Claude y te pregunta si confías en la carpeta: **Trust folder**. Si a la derecha sale otro chat, el de Copilot, ciérralo con su X: no es ese.
+3. **Tu comando.** Pega en el chat el comando que [la página web](https://manuellujanvilchez.onrender.com/fabric-starter/es/#step-5) ha escrito con tus respuestas, como este, y pulsa Intro:
 
 ```
 /fabric-starter:new-project lang=es project="Ventas café" workspace="Pruebas" from=file fresh=day change=fix who=report code=yes
@@ -99,9 +100,13 @@ La primera vez te pide entrar con tu cuenta de Claude y confiar en la carpeta. D
 
 Claude mira tu ordenador y tu área de trabajo, te dice si falta algo y pregunta solo lo que queda de tu proyecto: qué fichero es, qué quieres saber, qué columna no se repite. Si prefieres contestarlo todo allí, escribe solo `/fabric-starter:new-project`.
 
-Te pide permiso para ejecutar el programa. Puedes darlo para toda la sesión. Tu proyecto es una carpeta nueva dentro de la que estás.
+Te pide permiso para ejecutar el programa. Puedes darlo para toda la sesión. Tu proyecto es una carpeta nueva dentro de la que has abierto: la ves a la izquierda, con el plan (`plan.json`) y el código de cada pieza (`fabric`).
 
 ![Una conversación: Claude pregunta dónde están los datos, enseña el plan con cada nombre, monta bronze, enseña que entraron 371 filas y llegaron 371, y espera un sí antes de silver.](../images/conversation-es.svg)
+
+**Otro día**, abre VS Code: vuelve él solo a tu carpeta. Si no, **File → Open Recent** (Archivo → Abrir reciente). Pulsa **Claude Code** y sigue.
+
+¿Prefieres el terminal? También vale: `cd "$HOME\proyectos-fabric"` y después `claude`.
 
 ## Mientras lo montas
 
@@ -285,8 +290,8 @@ Para borrar el proyecto, pídeselo a Claude. Antes te enseña la lista, y solo b
 
 | Ves | Qué hacer |
 |---|---|
-| `Command 'git' not found` al instalar la guía | Ejecuta `winget install Git.Git`, abre otra ventana e instala la guía otra vez |
-| No has iniciado sesión en Fabric, o tu sesión ya no vale | Ejecuta `fab auth login` |
+| `Command 'git' not found` al instalar la guía | Ejecuta `winget install Git.Git`, cierra VS Code y ábrelo otra vez, e instala la guía otra vez |
+| No has iniciado sesión en Fabric, o tu sesión ya no vale | Ejecuta `fab auth login` en el terminal de VS Code |
 | No hay conexión con Fabric | No se pierde nada. Cuando vuelva la red, pide otra vez el mismo paso |
 | El área de trabajo no tiene capacidad | Empieza la prueba gratuita, o asigna una capacidad en la configuración del área de trabajo |
 | No hay ninguna tabla con ese nombre | Te dice dónde hay una con ese nombre, o cuáles hay |

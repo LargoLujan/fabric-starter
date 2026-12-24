@@ -8,7 +8,7 @@ It works with your own data. If you have none, it brings the sales of a small ca
 
 **Start here: [the web page](https://manuellujanvilchez.onrender.com/fabric-starter/)** goes with you in five steps. You tick what you have, it gives you the commands that you are missing, you say what your project needs, and it writes the command that opens it. The same guide is [here on GitHub](guide/en.md).
 
-Already working with Fabric? The next step is [Claude Code for Microsoft Fabric](https://github.com/LargoLujan/claude-code-for-fabric): Claude in VS Code, with production protected.
+Already working with Fabric? The next step is [Claude Code for Microsoft Fabric](https://github.com/LargoLujan/claude-code-for-fabric): Claude in your everyday work with Fabric, with production protected.
 
 <img src="images/flow-en.svg" width="860" alt="Claude asks a few questions and shows a plan. Then it builds bronze, silver, gold, the semantic model, the report and the pipeline, one step at a time: you say yes to each one, and each one shows its check.">
 
@@ -62,19 +62,20 @@ Each step shows its own check: how many rows came in, how many went out and why,
 ## Before you start
 
 - A workspace in Fabric with capacity. The free trial works.
-- [Claude Code](https://code.claude.com/docs), and Git, which it uses to download the plugin.
+- [Visual Studio Code](https://code.visualstudio.com/), which is free, with [the Claude Code extension](https://marketplace.visualstudio.com/items?itemName=anthropic.claude-code), by Anthropic. The chat is there.
+- The program [Claude Code](https://code.claude.com/docs), which installs this guide, and Git, which it uses to download it.
 - Python 3.10 or newer, and the Fabric CLI: `pip install ms-fabric-cli`, and then `fab auth login`.
 
 ## Install it
 
-In a terminal:
+In the terminal of VS Code (menu **Terminal → New Terminal**):
 
 ```
 claude plugin marketplace add LargoLujan/fabric-starter
 claude plugin install fabric-starter@fabric-starter
 ```
 
-Then, inside Claude Code, from any folder:
+Open a folder for your projects (**File → Open Folder**), click **Claude Code** at the bottom right, and paste in the chat:
 
 ```
 /fabric-starter:new-project
