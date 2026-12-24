@@ -185,7 +185,9 @@ Hasta aquí, cada ejecución lo carga todo otra vez. Mientras tus datos son pequ
 /fabric-starter:new-data
 ```
 
-Te pregunta, tabla por tabla, qué es lo nuevo, si una fila puede cambiar y si puede borrarse. Después te enseña el plan. Hay tres maneras de escribir en una tabla, y con el ejemplo se ven bien. Al café le llega un segundo día, con seis ventas nuevas y una del día anterior corregida:
+Te pregunta, tabla por tabla, qué es lo nuevo, si una fila puede cambiar y si puede borrarse. Después te enseña el plan. Con tu sí, vuelve a escribir los cuadernos, en unos dos minutos, y hace la primera carga, que es completa. A partir de ahí, entra solo lo nuevo.
+
+Hay tres maneras de escribir en una tabla, y con el ejemplo se ven bien. Al café le llega un segundo día, con seis ventas nuevas y una del día anterior corregida:
 
 | Manera | Qué hace | El total con el ejemplo |
 |---|---|---|

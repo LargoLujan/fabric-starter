@@ -411,9 +411,9 @@ def test_an_upload_cut_halfway_is_not_a_change_of_the_person(tmp_path, monkeypat
     project = build.Project.__new__(build.Project)
     project.folder, project.plan = tmp_path, {}
     project.state = {"names": {"silver_notebook": "cafe_2_silver"}, "items": {"silver_notebook": "S"}, "written": {"silver_notebook": "old"}, "in_fabric": {"silver_notebook": "seen"}}
-    monkeypatch.setattr(project, "changed_in_fabric", lambda kind: False)
+    monkeypatch.setattr(project, "look_at", lambda kinds: {"silver_notebook": (("seen", {}), True)})
     monkeypatch.setattr(project, "path", lambda kind: "x")
-    monkeypatch.setattr(project, "create", lambda *args: (_ for _ in ()).throw(SystemExit("STOPPED: cut")))
+    monkeypatch.setattr(project, "upload", lambda *args: (_ for _ in ()).throw(SystemExit("STOPPED: cut")))
     with pytest.raises(SystemExit):
         project.publish("silver_notebook", lambda target: definitions.write(target / "notebook-content.py", "# new"))
     saved = json.loads((tmp_path / "state.json").read_text(encoding="utf-8"))

@@ -25,6 +25,7 @@ or a file that ends in .pq with a Power Query query. To delete everything there 
 Needs the Fabric CLI (fab), already signed in.
 """
 import argparse
+import functools
 import hashlib
 import json
 import locale
@@ -37,13 +38,13 @@ import subprocess
 import sys
 import tempfile
 import time
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, as_completed
 
 import connections
 import definitions
 import route
 import sources
-from fabric import api, count_rows, fab, run, run_once, show, stop
+from fabric import BUSY, api, count_rows, fab, run, run_once, show, stop, together
 from sources import SourceError, safe_name
 
 EXAMPLE = pathlib.Path(__file__).resolve().parents[1] / "example"
@@ -594,13 +595,19 @@ class Project:
             stop(f"Fabric did not say if {self.path(kind)} exists. Nothing was changed. Try again.\n{answer[-600:]}")
         return answer.startswith("true")
 
-    def ours(self, kind):
-        """True if the item exists and this project created it, False if it does not exist. If it is of somebody else, stop."""
+    def is_ours(self, kind):
+        """True if the item exists and this project created it, False if it does not exist. If it is of somebody else, stop. It only asks."""
         if not self.exists(kind):
-            self.state["items"].pop(kind, None)
             return False
         if fab("get", self.path(kind), "-q", "id") != self.state["items"].get(kind):
             stop(f"{self.path(kind)} already exists and this project did not create it. Nothing was changed. Choose another name in plan.json.")
+        return True
+
+    def ours(self, kind):
+        """The same, and an item that does not exist any more is forgotten."""
+        if not self.is_ours(kind):
+            self.state["items"].pop(kind, None)
+            return False
         return True
 
     def recover(self):
@@ -625,8 +632,8 @@ class Project:
 
     def create(self, kind, *args):
         """Run the fab command that creates or updates an item, without ever touching one that is not ours."""
-        target = self.path(kind)
-        if not self.ours(kind):
+        target, there = self.path(kind), self.ours(kind)
+        if not there:
             self.state["creating"] = kind
             self.save()
         for attempt in range(20):
@@ -642,18 +649,29 @@ class Project:
         else:
             self.recover()
             stop(f"Fabric has not freed the name {target} yet. Try again in a few minutes.")
-        self.state["items"][kind] = fab("get", target, "-q", "id")
+        if not there:  # writing on an item does not change its id
+            self.state["items"][kind] = fab("get", target, "-q", "id")
         self.state.pop("creating", None)
         self.save()
 
-    def changed_in_fabric(self, kind):
+    def look_at(self, kinds):
+        """How each piece is now in Fabric, asked all at the same time: its content (None if it cannot be read), and if it is there and is ours."""
+        there = [kind for kind in kinds if self.state["items"].get(kind)]
+        found = together(*[functools.partial(self.in_fabric, kind) for kind in there], *[functools.partial(self.is_ours, kind) for kind in there])
+        seen = {kind: (found[number], found[number + len(there)]) for number, kind in enumerate(there)}
+        for kind, (now, mine) in seen.items():
+            if mine and now is None and self.state.get("in_fabric", {}).get(kind):  # it could be read before: without it, a change made there would be lost
+                seen[kind] = self.in_fabric(kind), mine
+        return {kind: (None, False) for kind in kinds} | seen
+
+    def changed_in_fabric(self, kind, *given):
         """A notebook or the pipeline that the person changed in Fabric itself, after the guide wrote it, is brought here.
-        Then it counts as changed by hand, and writing it again does not lose the change."""
+        Then it counts as changed by hand, and writing it again does not lose the change. given: its content, if it was already asked for."""
         target = self.folder / "fabric" / f"{self.name(kind)}.{self.type(kind)}"
         seen = self.state.get("in_fabric", {}).get(kind)
         if not seen or not self.state["items"].get(kind) or not target.exists() or mark(target) != self.state["written"].get(kind):  # changed here by hand: that one goes
             return False
-        now = self.in_fabric(kind)
+        now = given[0] if given else self.in_fabric(kind)
         if now is None or now[0] == seen:  # not there any more (it is written again), or as the guide left it
             return False
         for name, text in now[1].items():
@@ -675,23 +693,79 @@ class Project:
         canonical = "".join(json.dumps(json.loads(text), sort_keys=True) if name.endswith(".json") else text for name, text in texts.items())
         return hashlib.sha256(canonical.encode("utf-8")).hexdigest(), texts
 
-    def publish(self, kind, writer):
-        """Write the files of an item and upload them. Files that the person has changed by hand, here or in Fabric, are respected."""
-        target = self.folder / "fabric" / f"{self.name(kind)}.{self.type(kind)}"
-        self.changed_in_fabric(kind)
-        if target.exists() and mark(target) != self.state["written"].get(kind):
-            print(f"Using your changes in {target}")
-        else:
-            shutil.rmtree(target, ignore_errors=True)
-            definitions.platform(target, KINDS[kind], self.name(kind))
-            writer(target)
-            self.state["written"][kind] = mark(target)
-        if kind == "report":
-            check_layout(target)
-        self.state.get("in_fabric", {}).pop(kind, None)
-        self.save()  # before uploading: if this is cut halfway, the next time these files are not taken for changes of the person
-        self.create(kind, "import", self.path(kind), "-i", str(target), *(["--format", ".py"] if KINDS[kind] == "Notebook" else []), "-f")
-        now = self.in_fabric(kind)  # what Fabric has just after writing it: a change made there later is seen against it
+    def publish(self, kind, writer, *seen):
+        """Write the files of an item and upload them. seen: how it is now, if look_at has already asked."""
+        self.publish_all({kind: writer}, {kind: seen[0]} if seen else None)
+
+    def publish_all(self, writers, seen=None):
+        """Write the files of each item, with its own function, and upload them. What the person has changed by hand, here or in Fabric, is respected.
+        What is already in Fabric goes all at the same time: almost all of that time is waiting. A new item goes alone, because state.json has to say
+        which one is being made. An item that is as it has to be, here and in Fabric, is not uploaded again: an apply that was cut goes on where it was.
+        It returns how many it wrote."""
+        seen, done, same, there = seen or self.look_at(writers), 0, 0, {}
+
+        def said(kind, how):
+            nonlocal done
+            done += 1
+            if len(writers) > 1:
+                print(f"  {done} of {len(writers)}: {self.name(kind)}, {how}", flush=True)
+
+        for kind, writer in writers.items():  # in their order: the pipeline needs the ids of the notebooks
+            (now, mine), target = seen[kind], self.folder / "fabric" / f"{self.name(kind)}.{self.type(kind)}"
+            if not mine:
+                self.state["items"].pop(kind, None)
+            self.changed_in_fabric(kind, now)
+            before = self.state["written"].get(kind) if target.exists() else None
+            if target.exists() and mark(target) != before:
+                print(f"Using your changes in {target}", flush=True)
+                before = None
+            else:
+                shutil.rmtree(target, ignore_errors=True)
+                definitions.platform(target, KINDS[kind], self.name(kind))
+                writer(target)
+                self.state["written"][kind] = mark(target)
+            if kind == "report":
+                check_layout(target)
+            if mine and now and before == self.state["written"][kind] and now[0] == self.state.get("in_fabric", {}).get(kind):
+                said(kind, "already as it has to be")
+                same += 1
+                continue
+            self.state.get("in_fabric", {}).pop(kind, None)
+            self.save()  # before uploading: if this is cut halfway, the next time these files are not taken for changes of the person
+            order = ("import", self.path(kind), "-i", str(target), *(["--format", ".py"] if KINDS[kind] == "Notebook" else []), "-f")
+            if mine:
+                there[kind] = order
+                continue
+            self.create(kind, *order)
+            self.keep_mark(kind, self.in_fabric(kind))
+            said(kind, "made")
+        failed = []
+        with ThreadPoolExecutor(max(1, len(there))) as pool:
+            going = {pool.submit(self.upload, kind, order): kind for kind, order in there.items()}
+            for one in as_completed(going):
+                problem, now = one.result()
+                if problem:
+                    failed.append(f"{self.name(going[one])}: {problem[-1200:]}")
+                else:
+                    self.keep_mark(going[one], now)
+                    said(going[one], "written")
+        self.save()
+        if failed:
+            stop("could not write " + "\n".join(failed) + "\nThe other pieces are written. Do this step again: it goes on with the ones that are missing.")
+        return len(writers) - same
+
+    def upload(self, kind, order):
+        """Write on an item that already exists, and read it again. What went wrong, if something did, and what Fabric has now. It does not touch state.json."""
+        for wait in (10, 20, 0):  # with several fab at once, one can find its sign-in busy. The same content twice leaves the same, so it can be sent again
+            code, text = run(*order)
+            if not code:
+                return "", self.in_fabric(kind)
+            if not wait or BUSY not in text:
+                return text, None
+            time.sleep(wait)
+
+    def keep_mark(self, kind, now):
+        """What Fabric has just after writing an item: a change made there later is seen against it."""
         if now:
             self.state.setdefault("in_fabric", {})[kind] = now[0]
         else:  # not read: an old mark would see a change that nobody made
@@ -898,8 +972,9 @@ def silver(project):
             print(f"  WARNING: values that did not fit their type and were left empty: {facts['values_not_readable']}")
 
 
-def place(project):
-    """Where the gold table goes: the lakehouse of the project, a new warehouse or database, or one that already exists."""
+def place(project, create=True):
+    """Where the gold table goes: the lakehouse of the project, a new warehouse or database, or one that already exists.
+    Without create it only asks, and does not touch state.json: None if it still has to be made."""
     plan, state = project.plan, project.state
     kind, existing = plan["destination"]["type"], plan["destination"]["existing"]
     if existing:
@@ -908,7 +983,9 @@ def place(project):
             stop(f"{target} does not exist, or you cannot open it. The destination has to be in the same workspace.")
     else:
         target = project.path("destination" if is_new(plan) else "lakehouse")
-        if is_new(plan) and not project.ours("destination"):
+        if is_new(plan) and not (project.ours if create else project.is_ours)("destination"):
+            if not create:
+                return None
             print(f"Creating the destination, {state['names']['destination']}. It can take some minutes...", flush=True)
             project.create("destination", "mkdir", target)
     found = {"type": kind, "name": existing or state["names"]["destination" if is_new(plan) else "lakehouse"], "ours": not existing, "path": target, "workspace_id": state["workspace_id"], "id": fab("get", target, "-q", "id")}
@@ -1008,13 +1085,13 @@ def model(project):
         compare(name, {"the model": found[name], plan["layers"]["gold"]: state["totals"][name]})
 
 
-def refresh(base):
-    """Without a first refresh the model answers 'Cannot find table'. It also makes it look again at the table."""
+def refresh(base, enough=lambda: False):
+    """Without a first refresh the model answers 'Cannot find table'. It also makes it look again at the table. enough: when to stop waiting for it."""
     api("powerbi", f"{base}/refreshes", {"type": "Full"})
     for _ in range(60):
         time.sleep(4)
         last = api("powerbi", f"{base}/refreshes?$top=1")["value"][0]
-        if last["status"] != "Unknown":  # Unknown means it is still running
+        if last["status"] != "Unknown" or enough():  # Unknown means it is still running
             break
     return last
 
@@ -1069,7 +1146,7 @@ def pipeline(project):
 
 def print_later(project):
     """What the person asked for at the beginning, and another guide of this plugin adds."""
-    done = {"new-data": "incremental" in project.state, "live": "live" in project.state, "schedule": {"day": "pipeline", "min": "live_notebook"}.get(needs_in(project.plan)["fresh"]) in project.state.get("schedules", {}) or needs_in(project.plan)["fresh"] == "min" and "live_base" in project.state["items"], "care": "care_notebook" in project.state["items"]}
+    done = {"new-data": "incremental" in project.state and "first_load" not in project.state, "live": "live" in project.state, "schedule": {"day": "pipeline", "min": "live_notebook"}.get(needs_in(project.plan)["fresh"]) in project.state.get("schedules", {}) or needs_in(project.plan)["fresh"] == "min" and "live_base" in project.state["items"], "care": "care_notebook" in project.state["items"]}
     for piece in route.later(needs_in(project.plan)):
         text = piece[project.plan["language"]]
         print(f"asked for at the beginning, {'done' if done[piece['id']] else 'not done yet'}: {text['name']} ({text['tech']}), with /fabric-starter:{piece['guide']}")

@@ -90,7 +90,7 @@ Cuando el proyecto está hecho, un segundo comando se ocupa de los datos que lle
 /fabric-starter:new-data
 ```
 
-Hace tres preguntas por tabla (qué es nuevo, si una fila puede cambiar, si se pueden borrar filas), enseña un plan y reescribe los cuadernos y el pipeline. Cada carga enseña lo que tenía cada capa, lo que llegó y lo que hay ahora, y los mismos datos escritos de las tres formas:
+Hace tres preguntas por tabla (qué es nuevo, si una fila puede cambiar, si se pueden borrar filas), enseña un plan, reescribe los cuadernos y el pipeline, y hace la primera carga, que es completa. A partir de ahí, cada carga enseña lo que tenía cada capa, lo que llegó y lo que hay ahora, y los mismos datos escritos de las tres formas:
 
 | | Reescribir (overwrite) | Añadir (append) | Actualizar (merge, upsert) |
 |---|---|---|---|

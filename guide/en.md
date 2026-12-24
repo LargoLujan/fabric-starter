@@ -185,7 +185,9 @@ Until here, each run loads everything again. While your data is small, that is f
 /fabric-starter:new-data
 ```
 
-It asks you, table by table, what is new, whether a row can change and whether it can be deleted. Then it shows you the plan. There are three ways of writing in a table, and the example shows them well. The café gets a second day, with six new sales and one sale of the day before corrected:
+It asks you, table by table, what is new, whether a row can change and whether it can be deleted. Then it shows you the plan. With your yes, it writes the notebooks again, in about two minutes, and makes the first load, which is complete. From then on, only what is new comes in.
+
+There are three ways of writing in a table, and the example shows them well. The café gets a second day, with six new sales and one sale of the day before corrected:
 
 | Way | What it does | The total with the example |
 |---|---|---|

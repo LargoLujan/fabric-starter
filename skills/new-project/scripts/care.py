@@ -4,7 +4,7 @@
   care.py draft FOLDER [--keep DAYS] [--all]  write a proposal in plan.json, in its part "care". --all: also the tables that do not need it yet
   care.py plan FOLDER                      check that part and show what it will do (changes nothing)
   care.py apply FOLDER                     upload the notebook and run it once, with the numbers of before and after
-  care.py run FOLDER                       run it again
+  care.py run FOLDER                       run it again. If it ends before the notebook does, the same command again goes on waiting for it
   care.py schedule FOLDER --what care|load|live --every day|week|hours|minutes --at HH:MM [--on Sunday] [--hours N] [--minutes N] [--until YYYY-MM-DD]
                                            Fabric runs it by itself
   care.py unschedule FOLDER --what care|load|live
@@ -17,6 +17,7 @@ import os
 import re
 import subprocess
 import sys
+import time
 
 import build
 import definitions
@@ -25,7 +26,7 @@ import house
 import incremental
 import live as live_data
 import route
-from fabric import api, run_once, show, stop
+from fabric import api, run_once, show, start, stop, wait_for
 
 SMALL = 128  # MB: a file under this is small. Under it, Spark opens many files to read little
 WHAT = {"care": "care_notebook", "load": "pipeline", "live": "live_notebook"}
@@ -170,7 +171,7 @@ def ask(project):
     base = f"abfss://{project.state['workspace_id']}@onelake.dfs.fabric.microsoft.com/{project.state['items']['lakehouse']}"
     code = f"import json\nfrom pyspark.sql import functions as F\nbase, checks = {json.dumps(base)}, {{}}\n{config(names)}\n{FACTS}\n{LOOK}\nnotebookutils.notebook.exit(json.dumps(checks))"
     print("A temporary notebook looks at the tables. It takes one or two minutes...", flush=True)
-    found = run_once(project.plan["workspace"], code)
+    found = run_once(project.plan["workspace"], code, again=True)
     if "_error" in found:
         stop(f"the tables could not be looked at. {found['_error']}")
     return found
@@ -278,17 +279,48 @@ def apply(folder):
     if problems := validate(project):
         stop("the plan is not ready.\n" + "\n".join(f"FIX: {problem}" for problem in problems))
     project.begin()
-    if "care_notebook" in project.state["items"] and (changed := incremental.by_hand(project, ["care_notebook"])):
-        stop(f"the notebook was changed by hand, and this has to write it again: {', '.join(changed)}. Keep a copy of your changes somewhere else and delete that folder, or leave it as it is.")
+    if going(project):
+        if project.state["care"] != project.plan["care"]:
+            stop("the care of before goes on in Fabric, with other choices. Do run: it waits for it and shows its numbers. And then, apply again.")
+        return go(project)
+    seen = None
+    if "care_notebook" in project.state["items"]:
+        print("Looking at the notebook that is in Fabric now, to not lose any change made there...", flush=True)
+        seen = project.look_at(["care_notebook"])
+        if changed := incremental.by_hand(project, ["care_notebook"], seen):
+            stop(f"the notebook was changed by hand, and this has to write it again: {', '.join(changed)}. Keep a copy of your changes somewhere else and delete that folder, or leave it as it is.")
     project.state["care"] = project.plan["care"]
     project.save()
-    project.publish("care_notebook", lambda target: definitions.write(target / "notebook-content.py", notebook(project.plan)))
+    print("Writing the notebook. It takes about one minute...", flush=True)
+    project.publish("care_notebook", lambda target: definitions.write(target / "notebook-content.py", notebook(project.plan)), *(seen.values() if seen else []))
     go(project)
 
 
+def going(project):
+    """The run that another command started, and did not see the end of, if Fabric still has it. It says when it started, too."""
+    mine = project.state.get("caring")
+    return mine and incremental.still_there(project, {"kind": "care_notebook", **mine}) and mine
+
+
 def go(project):
-    print("Looking after the tables. It takes between two and six minutes...", flush=True)
-    project.run_job("care_notebook")
+    """Run the notebook, or wait for the run that another command left in Fabric, and show its numbers."""
+    state, kind = project.state, "care_notebook"
+    if mine := going(project):
+        print(f"The care that started at {datetime.datetime.fromtimestamp(mine['started']):%H:%M} was not seen to its end. This command waits for it if it goes on, without starting another one, and shows its numbers.", flush=True)
+    else:
+        print("Looking after the tables. It takes between two and six minutes...", flush=True)
+        code, text, number = start(project.path(kind))
+        project.deleted_in_fabric(kind, code, text)
+        if code or not number:
+            stop(f"{project.name(kind)} could not start.\n{text[-800:]}\nIt is here: {project.link(kind)}")
+        mine = state["caring"] = {"id": number, "started": time.time()}
+        project.save()
+    one = wait_for(f"workspaces/{state['workspace_id']}/items/{state['items'][kind]}", mine["id"], mine["started"],
+                   "NEXT: do run. It waits for this same care, without starting another one, and shows its numbers.")
+    state.pop("caring", None)
+    project.save()
+    if one["status"] != "Completed":
+        stop(f"{project.name(kind)} did not finish well.\n{project.reason(kind) or (one.get('failureReason') or {}).get('message') or one['status']}\nIt is here: {project.link(kind)}")
     report(project)
 
 

@@ -14,7 +14,7 @@ Everything goes through one script. Do not create, change or delete anything in 
 python "${CLAUDE_SKILL_DIR}/scripts/load.py" <command> "<project folder>"
 ```
 
-Run it exactly like that, with that path and those quotes: no `cd` before, and nothing else on the line. Fabric is slow: always set the timeout of the tool to 600000 (ten minutes), wait for the result and never run it in the background. If a permission is refused, say what you wanted to run and wait. Never change the permission settings.
+Run it exactly like that, with that path and those quotes: no `cd` before, and nothing else on the line. Fabric is slow: always set the timeout of the tool to 600000 (ten minutes), wait for the result and never run it in the background. A load can last longer than that: then the command ends by itself a little before, and says NOT FINISHED YET. Nothing is wrong and nothing is lost: say it, and run the same command again, as many times as it takes. It waits for the same load, without starting another one. If a permission is refused, say what you wanted to run and wait. Never change the permission settings.
 
 ## How to talk
 
@@ -64,11 +64,16 @@ load.py draft "<project folder>" --gold overwrite|merge --set "<table>.<field>=<
 
 The fields are `new` (files, watermark or all), `watermark`, `deletes` (none, full or flag), `flag`, `bronze` (append or overwrite), `silver` (merge, append, overwrite or history) and, for an API, `since_in_address`: the part of its address that asks for what is above the last value of the watermark, with `{since}` where that value goes, such as `"orders.since_in_address=updated_since={since}"` or `"orders.since_in_address=$filter=OrderDate gt {since}"` (`{since_date}`: only its date). The rows are filtered again when they arrive, so an API that sends a little more does no harm. Without `--set`, the proposal is used. `draft` only writes the part `incremental` of `plan.json`, on this computer. After any change by hand in that part, run `plan "<project folder>"`, and repeat until there is no FIX.
 
-Show the plan **word for word as the script prints it**, the table and the lines below. Say that nothing has changed yet, and that with their yes the notebooks are rewritten and the first load, which is complete, runs. **End your message there.**
+Show the plan **word for word as the script prints it**, the table and the lines below. Say that nothing has changed yet, and that with their yes the notebooks are rewritten, and after that the first load runs, which is complete. **End your message there.**
 
-## 3. Apply
+## 3. Apply, and the first load
 
-With their yes, `apply "<project folder>"`. It rewrites the notebooks (and the pipeline, if there is one) and makes the first load. If they changed a notebook by hand, it stops and says which: ask what to do. Give the numbers of each layer and the link of the notebooks.
+With their yes, two commands, one after the other. Their yes is for both: do not ask again in the middle, only say in one line what comes now.
+
+1. `apply "<project folder>"` rewrites the notebooks (and the pipeline, if there is one), in about two minutes. It loads nothing. If they changed a notebook by hand, it stops and says which: ask what to do. If it was cut in the middle, run it again: it goes on with the pieces that are missing. If it says that the notebooks were already like this, there is nothing to load again: say it, and leave out the second command. Give the link of the notebooks.
+2. `run "<project folder>"` makes the first load, in some minutes. It is complete: the starting point. After a change of the choices, it loads everything again. Give the numbers of each layer.
+
+Between the two, `status` says that the first load is missing, and nothing new arrives in the tables.
 
 ## 4. A new load
 
@@ -76,13 +81,13 @@ With their yes, `apply "<project folder>"`. It rewrites the notebooks (and the p
 - **Any other source**: `run "<project folder>"`. If the project has a pipeline, it uses it: in Fabric, the button of the pipeline does the same, with `full` false.
 - **Everything again, as the first time**: `run "<project folder>" --full`. For a source that has changed a lot, or when the numbers do not match. A table with history is made again from the batches of bronze if bronze still has all of them (append); if not, its history stays, and only the last batch of bronze is compared with it.
 
-One load at a time: if another one of the same project is running, `run` stops and says so. If that other load was cut and is not running any more, the message says which file to delete; it also goes by itself after an hour. `run` prints, for each layer, what was there before, what arrived and what there is now, and if they match. Silver says how many rows were added, changed and deleted; with history, how many versions were opened and closed, and how many are valid now. Gold says how many days were added up again. With merge in the main table, **THE THREE WAYS** says what append, merge and overwrite would leave with that same data: show it, it is the clearest lesson. The totals are compared between silver, gold, the files worked out without Fabric and the report.
+One load at a time. If the last one was started by a command that ended before it, `run` waits for that one and shows its numbers. If the one that is running is of the schedule, or of the button in Fabric, or of another window of this computer, `run` stops and says so: do the same again when it ends. `run` prints, for each layer, what was there before, what arrived and what there is now, and if they match. Silver says how many rows were added, changed and deleted; with history, how many versions were opened and closed, and how many are valid now. Gold says how many days were added up again. With merge in the main table, **THE THREE WAYS** says what append, merge and overwrite would leave with that same data: show it, it is the clearest lesson. The totals are compared between silver, gold, the files worked out without Fabric and the report.
 
 **A WARNING or a NO in "Match" stops the work.** Say what it means with their data and ask what to do.
 
 ## The example: the café gets a second day
 
-With the example, offer the demo after apply:
+With the example, offer the demo after the first load:
 
 1. `arrive "<project folder>" --example`: the file of the next day, with six new sales and one sale of the day before corrected (24 units, not 29).
 2. `run "<project folder>"`: merge adds 6, changes 1, and leaves the rest. Show THE THREE WAYS: append counts the corrected sale twice, overwrite with only the new file loses the first day.

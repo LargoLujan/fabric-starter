@@ -14,7 +14,7 @@ Everything goes through one script. Do not create, change or delete anything in 
 python "${CLAUDE_SKILL_DIR}/scripts/build.py" <command>
 ```
 
-Run it exactly like that, with that path and those quotes: no `cd` before, and nothing else on the line. Then the person can allow it once for the whole session, the first time Claude Code asks. Fabric is slow: always set the timeout of the tool to 600000 (ten minutes), wait for the result and never run it in the background. If a permission is refused, say what you wanted to run and wait. Never change the permission settings.
+Run it exactly like that, with that path and those quotes: no `cd` before, and nothing else on the line. Then the person can allow it once for the whole session, the first time Claude Code asks. Fabric is slow: always set the timeout of the tool to 600000 (ten minutes), wait for the result and never run it in the background. If a command ends by itself a little before and says NOT FINISHED YET, nothing is wrong: run the same command again. It waits for the same work, without starting another one. If a permission is refused, say what you wanted to run and wait. Never change the permission settings.
 
 ## How to talk
 

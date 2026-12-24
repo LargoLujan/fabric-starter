@@ -90,7 +90,7 @@ When the project is built, a second command takes care of the data that arrives 
 /fabric-starter:new-data
 ```
 
-It asks three questions for each table (what is new, whether a row can change, whether rows can be deleted), shows a plan, and rewrites the notebooks and the pipeline. Each load shows what each layer had, what arrived and what there is now, and the same data written in the three ways:
+It asks three questions for each table (what is new, whether a row can change, whether rows can be deleted), shows a plan, rewrites the notebooks and the pipeline, and makes the first load, which is complete. From then on, each load shows what each layer had, what arrived and what there is now, and the same data written in the three ways:
 
 | | Overwrite | Append | Merge (upsert) |
 |---|---|---|---|

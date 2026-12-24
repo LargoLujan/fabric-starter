@@ -1,0 +1,98 @@
+"""A Fabric that lives in memory: the few commands of its CLI that the scripts use, answered as the real one answers them."""
+import json
+import pathlib
+import uuid
+
+import fabric
+
+FILES = {"Notebook": "notebook-content.py", "DataPipeline": "pipeline-content.json"}
+
+
+class FakeFabric:
+    """items: {"cafe_2_silver.Notebook": {"id", "text"}}. story: what each question about a run answers, one after another; the last one stays."""
+
+    def __init__(self, monkeypatch, workspace="w"):
+        self.workspace, self.items, self.runs, self.orders, self.story, self.checks, self.there, self.failing, self.clock = workspace, {}, {}, [], ["Completed"], {}, {}, {}, 0.0
+        monkeypatch.setattr(fabric, "run_now", self.run_now)
+        monkeypatch.setattr(fabric.time, "sleep", self.sleep)
+        monkeypatch.setattr(fabric, "BEGUN", fabric.time.time())
+
+    def sleep(self, seconds):
+        self.clock += seconds
+
+    def make(self, name, text=None):
+        self.items[name] = {"id": str(uuid.uuid4()), "text": text or ("{}" if name.endswith(".DataPipeline") else "")}
+        return self.items[name]["id"]
+
+    def running(self, name, status="InProgress"):
+        """A run that nobody of this computer started, such as the one of a schedule."""
+        number = str(uuid.uuid4())
+        self.runs.setdefault(self.items[name]["id"], []).insert(0, {"id": number, "status": status})
+        return number
+
+    def run_now(self, *words):
+        order, target = words[0], words[1] if len(words) > 1 else ""
+        name = target.split("/", 1)[1] if "/" in target else ""
+        item = self.items.get(name)
+        if order == "exists":
+            return 0, "true" if item or target in self.there else "false"
+        if order == "get" and not name:
+            return 0, "W"
+        if order in ("get", "export") and not item:
+            return 1, "[NotFound] The requested item could not be found"
+        if order == "get":
+            return 0, item["id"] if words[-1] == "id" else json.dumps({"defaultSchema": "dbo"})
+        if order == "export":
+            folder = pathlib.Path(words[words.index("-o") + 1], name)
+            folder.mkdir(parents=True)
+            (folder / FILES[name.rpartition(".")[2]]).write_text(item["text"], encoding="utf-8", newline="\n")
+            return 0, "exported"
+        if order == "job":
+            started = words[2].split("/", 1)[1]
+            self.orders.append((order, started, *words[3:]))
+            if started not in self.items:
+                return 1, "[NotFound] The requested item could not be found"
+            return 0, f"Job instance '{self.running(started, 'NotStarted')}' created"
+        self.orders.append((order, name or target, *words[2:]))
+        if order == "import":
+            if problem := self.failing.pop(name, None):
+                return 1, problem
+            text = next(file for file in pathlib.Path(words[words.index("-i") + 1]).glob("*-content.*")).read_text(encoding="utf-8")
+            self.items.setdefault(name, {"id": str(uuid.uuid4())})["text"] = text
+            return 0, f"'{name}' imported"
+        if order == "cp" and "/Files/checks/" in target:
+            layer = target.rpartition("/")[2]
+            if layer not in self.checks:
+                return 1, "[NotFound] it is not there"
+            pathlib.Path(words[2], layer).write_text(self.checks[layer], encoding="utf-8")
+            return 0, "copied"
+        if order == "mkdir":
+            self.there[target] = True
+        if order == "rm":
+            self.checks.pop(target.rpartition("/")[2], None)
+            self.items.pop(name, None)
+        if order == "api":
+            return 0, json.dumps({"status_code": 200, "text": self.api(words[2], words[3])})
+        return 0, "done"
+
+    def api(self, audience, path):
+        if audience == "powerbi":
+            if path.endswith("executeQueries"):
+                return {"results": [{"tables": [{"rows": [self.model]}]}]}
+            return {"value": [{"status": "Completed"}]}
+        if path.endswith("queryactivityruns"):
+            return {"value": [{"activityName": name, "status": "Succeeded", "durationInMs": 61000} for name in self.steps]}
+        runs = self.runs.get(path.split("/")[3], [])
+        if path.endswith("/instances"):
+            return {"value": runs}
+        one = next(run for run in runs if run["id"] == path.rpartition("/")[2])
+        one["status"] = self.story.pop(0) if len(self.story) > 1 else self.story[0]
+        if one["status"] == "Completed":
+            self.checks |= {f"{layer}.json": json.dumps(facts) for layer, facts in self.leaves.items()}
+        return one
+
+    steps, model, leaves = ["Bronze", "Silver", "Gold"], {}, {}
+
+    def said(self, order):
+        """The names of what was done with one order."""
+        return [name for kind, name, *_ in self.orders if kind == order]
