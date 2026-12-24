@@ -304,16 +304,15 @@ def going(project):
 
 def go(project):
     """Run the notebook, or wait for the run that another command left in Fabric, and show its numbers."""
-    state, kind = project.state, "care_notebook"
+    kind = "care_notebook"
     if mine := going(project):
         print(f"The care that started at {datetime.datetime.fromtimestamp(mine['started']):%H:%M} was not seen to its end. This command waits for it if it goes on, without starting another one, and shows its numbers.", flush=True)
     else:
         print("Looking after the tables. It takes between two and six minutes...", flush=True)
         mine = project.launch("caring", kind)
-    one = wait_for(f"workspaces/{state['workspace_id']}/items/{state['items'][kind]}", mine["id"], mine["started"],
+    one = wait_for(project.item(kind), mine["id"], mine["started"],
                    "NEXT: do run. It waits for this same care, without starting another one, and shows its numbers.")
-    state.pop("caring", None)
-    project.save()
+    project.forget("caring")
     if one["status"] != "Completed":
         stop(f"{project.name(kind)} did not finish well.\n{project.reason(kind) or (one.get('failureReason') or {}).get('message') or one['status']}\nIt is here: {project.link(kind)}")
     report(project)

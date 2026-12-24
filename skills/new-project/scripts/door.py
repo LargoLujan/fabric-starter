@@ -15,7 +15,7 @@ import urllib.request
 
 import definitions
 import house
-from fabric import api, run, stop
+from fabric import api, in_time, run, stop
 
 JSON = {"type": "Json", "properties": {"encoding": "UTF8"}}
 SOURCE, OPERATOR, STREAM, DESTINATION = "app", "as_text", "events_as_text", "bronze"
@@ -73,12 +73,14 @@ def destination(project):
 
 
 def wait_for(project, wanted, seconds=420):
-    """Wait until the destination is as wanted (Running or Paused), and return how it is at the end."""
+    """Wait until the destination is as wanted (Running or Paused), and return how it is at the end. If this command has to end before, Fabric goes on
+    with it, and the same command waits for it again."""
     until = time.time() + seconds
     while True:
         status = destination(project)["status"]
         if status in (wanted, "Failed", "Error") or time.time() > until:
             return status
+        in_time(what="the Eventstream goes on with it in Fabric")
         time.sleep(8)
 
 
@@ -88,7 +90,9 @@ def switch(project, wanted):
     if found["status"] == wanted:
         return wanted
     path = f"{address(project)}/destinations/{found['id']}/"
-    if wanted == "Paused":
+    if found["status"] == {"Paused": "Pausing", "Running": "Resuming"}[wanted]:  # an earlier command asked for it, and had to end before it was done
+        code, text = 0, '"status_code": 200'
+    elif wanted == "Paused":
         code, text = run("api", "-A", "fabric", path + "pause", "-X", "post")
     else:
         code, text = run("api", "-A", "fabric", path + "resume", "-X", "post", "-i", '{"startType": "WhenLastStopped"}')
@@ -148,12 +152,13 @@ def post(url, signature, batch):
 
 
 def send(project, lines, sent):
-    """Send the events, each one as one line of JSON. sent(number) writes down how many have gone."""
+    """Send the events, each one as one line of JSON. sent(number) writes down how many have gone, and that they begin to go."""
     url, signature = key(project)
     total = 0
+    sent(total)
     for batch in batches(lines):
         if problem := post(url, signature, batch):
-            stop(f"the Eventstream did not take the events: {problem}. {total} of {len(lines)} were sent. Send the file again: the ones that already entered will not count twice.")
+            stop(f"the Eventstream did not take the events: {problem}. {total} of {len(lines)} were sent. Send the file again: it goes on from there.")
         total += len(batch)
         sent(total)
 

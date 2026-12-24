@@ -24,8 +24,8 @@ BEGUN, PATIENCE = time.time(), int(os.environ.get("FABRIC_STARTER_PATIENCE", 510
 AT_ONCE = threading.BoundedSemaphore(6)  # how many fab at the same time: each one costs this computer a second or two, and then it waits for Fabric
 ENDED = ("Completed", "Failed", "Cancelled", "Deduped")
 QUIET, LAST_MINUTE = 50, 60  # seconds: the longest that a command says nothing, and what is left after its patience for an order to Fabric that is taking long
-NOW = {"said": BEGUN, "what": "it goes on", "since": BEGUN, "left": False}  # when this command last said something, what to say if it is quiet for too long, and if it has said that it ends before its work does
 AGAIN = "NEXT: do the same again. It goes on from where it was, and does nothing twice."
+NOW = {"said": BEGUN, "what": "it goes on", "since": BEGUN, "left": False, "later": AGAIN, "note": ""}  # when this command last said something, and what to say if it is quiet for too long. If it has said that it ends before its work does, and what it says then
 
 
 def stop(message):
@@ -64,15 +64,20 @@ def speak():
 def overdue(now):
     """What a command that is quiet has to say now, if it is time, and if it has to end."""
     if now - BEGUN >= PATIENCE + LAST_MINUTE:
-        return "" if NOW["left"] else unfinished("Fabric is taking its time, and what is done is kept", AGAIN), True
+        return "" if NOW["left"] else unfinished("Fabric is taking its time, and what is done is kept"), True
     return f"  {NOW['what']}: {lasted(now - NOW['since'])}" if now - NOW["said"] >= QUIET else "", False
 
 
-def unfinished(what, later):
-    return f"\nNOT FINISHED YET, and nothing is wrong: {what}. This command ends here because Claude Code stops waiting after ten minutes. {later}"
+def unfinished(what, later=None):
+    return f"\nNOT FINISHED YET, and nothing is wrong: {what}. This command ends here because Claude Code stops waiting after ten minutes. {later or NOW['later']}{NOW['note']}"
 
 
-def leave(what, later):
+def if_it_ends(**words):
+    """What to say if this command has to end before its work does. later: how to go on, when it is not the same command again. note: what the person has to know until then."""
+    NOW.update(words)
+
+
+def leave(what, later=None):
     """End this command before its work ends. If two things go on at once, only the first one says it."""
     if not NOW["left"]:
         NOW["left"] = True
@@ -80,10 +85,10 @@ def leave(what, later):
     sys.exit(0)
 
 
-def in_time(seconds=0):
+def in_time(seconds=0, what="what is done is kept"):
     """Before something that cannot be left in the middle: without this much time for it, the command ends here, and the same one goes on from this point."""
     if time_left() < seconds:
-        leave("what is done is kept", AGAIN)
+        leave(what)
 
 
 def several(number, one, more=None):
@@ -210,11 +215,11 @@ def start(target, *args):
     return code, text, number.group() if number and not code else None
 
 
-def wait_for(item, number, started, later, steps=list, how=None):
+def wait_for(item, number, started, later, steps=list, how=None, until=ENDED):
     """Wait for a run, by its number, and return how it ended. It says each part that is done, or that it goes on: it never looks as if it had stopped.
 
     item: workspaces/ID/items/ID. started: when it started, for the minutes. steps: the parts that are done now. how: another way to ask for the run.
-    later: how to go on if this command has to end before the run does: the run goes on in Fabric."""
+    later: how to go on if this command has to end before the run does: the run goes on in Fabric. until: how it has to be, to stop waiting."""
     how, said, last, heard = how or (lambda: api("fabric", f"{item}/jobs/instances/{number}")), [], time.time(), time.time()
     NOW["since"] = started
     while True:
@@ -230,8 +235,8 @@ def wait_for(item, number, started, later, steps=list, how=None):
         for step in news:
             print(f"  {step}", flush=True)
         said += news
-        if one["status"] in ENDED:
-            NOW.update(what="it goes on", since=BEGUN)
+        if one["status"] in until:
+            NOW["what"] = "it goes on"
             return one
         if time_left() <= 0:
             leave("it goes on in Fabric", later)
@@ -265,13 +270,24 @@ def count_rows(lakehouse, table):
 OPEN = pathlib.Path(tempfile.gettempdir(), "fabric_starter_open")  # the temporary notebooks of this computer that are not deleted yet
 
 
+def write_note(note, target, facts):
+    note.write_text(f"{target}\n{json.dumps(facts)}", encoding="utf-8")
+
+
+def read_note(note):
+    target, _, facts = note.read_text(encoding="utf-8").partition("\n")
+    return target, json.loads(facts or "{}")
+
+
 def clear_old():
     """Delete the temporary notebooks that a command cut in the middle left behind. Only the ones of this computer, and not the ones of a command that can still be running."""
     for note in OPEN.glob("*.txt") if OPEN.exists() else []:
-        if time.time() - note.stat().st_mtime > 1800:
-            target = note.read_text(encoding="utf-8").partition("\n")[0]
-            if not run("rm", target, "-f")[0] or "false" in run("exists", target)[1].lower():
-                note.unlink(missing_ok=True)
+        (target, facts), old = read_note(note), time.time() - note.stat().st_mtime > 1800
+        cut = "command" in facts and "run" not in facts and not alive(facts["command"])  # before the number of its run came back
+        if cut and not old and "item" in facts and (runs := or_else(lambda: api("fabric", f"{facts['item']}/jobs/instances")["value"], [])):
+            write_note(note, target, facts | {"run": runs[0]["id"]})  # it did start: the same question can still wait for it
+        elif (cut or old) and (not run("rm", target, "-f")[0] or old and "false" in run("exists", target)[1].lower()):
+            note.unlink(missing_ok=True)
 
 
 def delete(note, target):
@@ -286,13 +302,18 @@ def left_running(workspace, asked, old=0):
     """The notebook that asked the same for a command that ended before it did, if it is still running. If it ended, its answer can be old: it is asked again.
     old: unless it was asked less than these seconds ago. One that has its command still waiting, in another window, is of that command: it deletes it at the end."""
     for note in OPEN.glob("*.txt"):
-        target, _, facts = note.read_text(encoding="utf-8").partition("\n")
-        facts = json.loads(facts or "{}")
-        if facts.get("asked") == asked and target.startswith(f"{workspace}.Workspace/") and not alive(facts["command"]):
-            now = or_else(lambda: api("fabric", f"{facts['item']}/jobs/instances/{facts['run']}"), {})
-            ended = now.get("status") == "Completed" and time.time() - facts["started"] < old
-            if ended or now.get("status") in ("NotStarted", "InProgress"):
-                return note, target, facts, ended
+        target, facts = read_note(note)
+        if facts.get("asked") != asked or "run" not in facts or not target.startswith(f"{workspace}.Workspace/") or alive(facts["command"]):
+            continue
+        now = caught(lambda: api("fabric", f"{facts['item']}/jobs/instances/{facts['run']}"))
+        if isinstance(now, SystemExit):
+            if "Fabric answered 404" in str(now):  # it was deleted, and only its note stayed
+                note.unlink(missing_ok=True)
+            continue
+        ended = now["status"] == "Completed" and time.time() - facts["started"] < old
+        if ended or now["status"] in ("NotStarted", "InProgress"):
+            return note, target, facts, ended
+        delete(note, target)  # nobody wants its answer any more
 
 
 def run_once(workspace, code, old=0):
@@ -310,24 +331,25 @@ def run_once(workspace, code, old=0):
         print(f"The temporary notebook that asked the same at {datetime.datetime.fromtimestamp(facts['started']):%H:%M} "
               + ("ended in Fabric when no command was waiting for it. This is its answer." if ended else "goes on in Fabric. This command waits for it, without starting another one."), flush=True)
     else:
-        name = f"fabric_starter_look_{uuid.uuid4().hex[:8]}"
+        name, facts = f"fabric_starter_look_{uuid.uuid4().hex[:8]}", {"asked": asked, "command": os.getpid(), "started": time.time()}
         target, workspace_id, note = f"{workspace}.Workspace/{name}.Notebook", fab("get", f"{workspace}.Workspace", "-q", "id"), OPEN / f"{name}.txt"
         with tempfile.TemporaryDirectory() as temporary:
             folder = pathlib.Path(temporary, f"{name}.Notebook")
             definitions.platform(folder, "Notebook", name)
             definitions.write(folder / "notebook-content.py", definitions.notebook_file([code]))
-            note.write_text(target, encoding="utf-8")
+            write_note(note, target, facts)
             try:
                 fab("import", target, "-i", str(folder), "--format", ".py", "-f")
-                item = f"workspaces/{workspace_id}/items/{fab('get', target, '-q', 'id')}"
+                facts["item"] = f"workspaces/{workspace_id}/items/{fab('get', target, '-q', 'id')}"
+                write_note(note, target, facts)
                 _, text, number = start(target)
                 if not number:
                     stop(f"the notebook that looks at the source could not start.\n{text[-800:]}")
             except BaseException:
                 delete(note, target)
                 raise
-        facts = {"asked": asked, "item": item, "run": number, "started": time.time()}
-    note.write_text(f"{target}\n{json.dumps(facts | {'command': os.getpid()})}", encoding="utf-8")
+        facts |= {"run": number, "started": time.time()}
+    write_note(note, target, facts | {"command": os.getpid()})
     try:
         last = wait_for(facts["item"], facts["run"], facts["started"], "NEXT: do the same again now. While the notebook goes on, it waits for it, and does not start another one.")
         if last["status"] != "Completed":

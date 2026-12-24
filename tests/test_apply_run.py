@@ -383,7 +383,6 @@ def test_what_the_wait_says(tmp_path, monkeypatch, capsys):
 
 def test_a_temporary_notebook_can_be_waited_for_again(tmp_path, monkeypatch, capsys):
     there = FakeFabric(monkeypatch)
-    monkeypatch.setattr(fabric, "OPEN", tmp_path / "open")
     monkeypatch.setattr(fabric, "api", lambda audience, path, *_: {"properties": {"exitValue": '{"files": 3}'}} if "/jobs/execute/" in path else there.api(audience, path))
     there.story = ["InProgress"]
     monkeypatch.setattr(fabric, "PATIENCE", 0)

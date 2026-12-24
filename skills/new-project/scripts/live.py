@@ -25,6 +25,7 @@ import re
 import sys
 import tempfile
 import time
+import uuid
 
 import build
 import definitions
@@ -34,11 +35,10 @@ import incremental
 import route
 import sources
 import streams
-from fabric import fab, run, show, speak, stop
+from fabric import AGAIN, ENDED, fab, goes_on, if_it_ends, in_time, run, show, speak, stop, together, wait_for
 from sources import SourceError
 
 EXAMPLES = {"es": "ventas_directo", "en": "live_sales"}
-WAITING = ("NotStarted", "InProgress")
 PLAN = {
     "en": {"title": "LIVE DATA: {project}", "head": "| Step | What it does | Name |", "raw": "Keeps each event as it came", "silver": "Each event once, by {key}, with its types", "gold": "Adds up {totals} in windows of {window} minutes (time: {time}), by {by}",
            "gold_all": "Adds up {totals} in windows of {window} minutes (time: {time})", "notebook": "The notebook that does it, with one checkpoint for each step", "arrives": "What arrives: files in Files/landing/live of {lakehouse}",
@@ -302,70 +302,101 @@ def project_of(folder):
 def agreed(project):
     if project.plan.get("live") != project.state["live"]:
         stop("the part live of plan.json has changed since apply. Run plan, and then apply.")
+    if "live_applying" in project.state:
+        stop("the last apply did not finish. Run apply again: it goes on from there.")
 
 
 def running(project):
     """The run of the notebook that has not ended, if there is one: also one that somebody started in Fabric. Two at once would break the checkpoints."""
-    if not project.state["items"].get("live_notebook"):
-        return None
-    return next((one for one in project.runs("live_notebook") if one["status"] in WAITING), None)
+    project.before = {"live_notebook": project.runs_there("live_notebook")}
+    return next((one for one in project.before["live_notebook"] if one["status"] in build.WAITING), None)
 
 
-def free(project):
-    if one := running(project):
-        stop(f"the live data is on: it started at {one.get('startTimeUtc') or 'a moment ago'} (UTC). Nothing was done. Turn it off first with off, or wait: it goes off by itself.")
+def free(project, later="Do first run: it waits for it, and shows them."):
+    if not (one := running(project)):
+        return
+    going = project.state.get("live_running")
+    if going and build.is_it(going, one):
+        stop(f"{project.name('live_notebook')} is running now in Fabric: an earlier run or apply started it, and its numbers have not been seen yet. Nothing was done. {later}")
+    stop(f"the live data is on: it started at {one.get('startTimeUtc') or 'a moment ago'} (UTC). Nothing was done. Turn it off first with off, or wait: it goes off by itself.")
 
 
 def apply(folder):
+    """What each part does is in the state from before it is done: the same apply, again, goes on from there. live_applying: the pieces are not ready yet.
+    live_full: silver and gold are still as they were with the plan of before."""
     project = incremental.project_of(folder)
     plan, state = project.plan, project.state
     if problems := validate(plan, state) + build.validate(plan):
         stop("the plan is not ready.\n" + "\n".join(f"FIX: {problem}" for problem in problems))
-    project.begin()
-    again = "live" in state and ("live_base" if house.used(plan["live"]) else "live_notebook") in state["items"]
-    if again:
-        free(project)
-        if changed := incremental.by_hand(project, ["live_base" if house.used(plan["live"]) else "live_notebook"]):
+    kind = "live_base" if house.used(plan["live"]) else "live_notebook"
+    with incremental.one_at_a_time(project, "apply"):
+        print(build.LOOKING, flush=True)
+        project.begin()
+        before = state.get("live") if kind in state["items"] else None
+        if before == plan["live"] and "live_applying" not in state and (going := left(project)):  # everything is written, and an earlier command had to end before its numbers came
+            catch_up(project, going=going)
+            return show(open_it=project.link(kind))
+        if kind == "live_notebook":
+            if before:
+                _, project.seen = together(lambda: free(project, "Wait for it to end, some minutes, and do apply again."), lambda: project.look_at([kind]))
+            else:
+                state["live"] = plan["live"]  # with its names, to look at it
+                project.seen = project.look_at([kind])
+        if before and (changed := incremental.by_hand(project, [kind])):
             stop(f"{'the KQL database' if house.used(plan['live']) else 'the notebook'} was changed by hand, and this has to write it again: {', '.join(changed)}. Keep a copy of your changes somewhere else and delete that folder, or leave it as it is.")
-    before = state.get("live")
-    if house.used(plan["live"]) and again:
-        before = state.get("live_before") or before  # a change that did not finish: silver is still as it was before it
-        if house.reads_differently(before, plan["live"]) or state.get("live_remake"):
-            state["live_before"] = before
-    state["live"] = plan["live"]
-    project.save()
-    if house.used(plan["live"]):
-        return apply_house(project)
-    project.publish("live_notebook", lambda target: definitions.write(target / "notebook-content.py", streams.notebook(plan)))
-    if door.used(plan["live"]):
-        open_door(project)
-    if not state.get("live_files") and not plan["live"]["from"].startswith("http"):
-        upload(project, plan["live"]["from"])
-    print("The live data is ready. It catches up now for the first time, and goes off.", flush=True)
-    catch_up(project, full=again and before != plan["live"])
-    show(open_it=project.link("live_notebook"))
+        if before and house.used(plan["live"]):
+            old = state.get("live_before") or before  # a change that did not finish: silver is still as it was before it
+            if before != plan["live"] or "live_before" not in state:
+                again = state.pop("live_remake", None)  # of another plan, or asked by run
+                if again or "live_before" in state or house.reads_differently(old, plan["live"]):
+                    state["live_before"] = old
+        elif before and before != plan["live"]:
+            state["live_full"] = True
+            state.pop("live_running", None)  # with the plan of before
+        state |= {"live": plan["live"], "live_applying": True}
+        project.save()
+        if house.used(plan["live"]):
+            return apply_house(project)
+        in_time()
+        print(f"Writing the notebook, {project.name(kind)}. It takes about half a minute...", flush=True)
+        project.publish(kind, lambda target: definitions.write(target / "notebook-content.py", streams.notebook(plan)), read=False)
+        if door.used(plan["live"]):
+            open_door(project)
+        first_file(project)
+        project.forget("live_applying")
+        print(f"The live data is ready. It catches up now{'' if before else ' for the first time'}, and goes off.", flush=True)
+        catch_up(project)
+        show(open_it=project.link(kind))
+
+
+def first_file(project):
+    """The file of the example of what arrives is the first one. If an earlier command was cut while it was sending one, it is finished."""
+    if half := unsent(project):
+        deliver(project, half)
+    elif not project.state.get("live_files") and not project.plan["live"]["from"].startswith("http"):
+        upload(project, project.plan["live"]["from"])
 
 
 def apply_house(project):
     """The KQL database first, and then the Eventstream that writes in it. With live_before in the state, silver has to be made
-    again: it stays there until that ends well, so an apply that was cut does it whole the next time."""
-    live, found = project.plan["live"], None
+    again: it stays there until that ends well, so an apply that was cut does it whole the next time. With live_remake too, only its last part is missing."""
+    found = None
     if before := project.state.get("live_before"):
         with shut(project):
-            print("Silver has to be made again: its old tables go first, and bronze stays...", flush=True)
-            house.ask(project, orders=house.forget(before))
-            house.build(project)
+            if "live_remake" not in project.state:
+                print("Silver has to be made again: its old tables go first, and bronze stays...", flush=True)
+                house.ask(project, orders=house.forget(before))
+                house.build(project)
             found = clean_again(project)
-            project.state.pop("live_before")
-            project.save()
+            project.forget("live_before")
     else:
         house.build(project)
     open_door(project)
-    if not project.state.get("live_files") and not live["from"].startswith("http"):
-        upload(project, live["from"])
-        found = None
+    sent = len(project.state.get("live_files", []))
+    first_file(project)
+    project.forget("live_applying")
     print("The live data is ready. These are its numbers now.", flush=True)
-    count_house(project, found=found)
+    count_house(project, found=found if len(project.state.get("live_files", [])) == sent else None)
     show(open_it=project.link("live_queries"))
 
 
@@ -373,81 +404,126 @@ def reopen(project):
     """Open the way in that this guide closed. If it does not open, it says so, and the next command tries again."""
     status = door.switch(project, "Running")
     if status == "Running":
-        project.state.pop("live_shut", None)
-        project.save()
+        project.forget("live_shut")
+        if_it_ends(note="")
     else:
         print(f"WARNING: the Eventstream was closed for a moment, and it has not opened yet: it is {status}. What is sent waits, one day at most. Run resume in some minutes")
 
 
 @contextlib.contextmanager
 def shut(project):
-    """With the way in closed: an event that entered in the middle could be left out. What is sent waits."""
+    """With the way in closed: an event that entered in the middle could be left out. What is sent waits. If this command has to end before its work does,
+    it stays closed, and the next one opens it."""
     open_before = project.state["items"].get("live_stream") and (door.destination(project)["status"] == "Running" or project.state.get("live_shut"))
     if open_before:
         project.state["live_shut"] = True  # if this command is cut in the middle, the next one opens it again
         project.save()
+        if_it_ends(note=" Until then the way in of the events is closed: what is sent waits, one day at most.")
         door.switch(project, "Paused")
     try:
         yield
-    finally:
-        if open_before:
-            reopen(project)
+    except BaseException as ending:
+        if open_before and not (isinstance(ending, SystemExit) and ending.code == 0):
+            with contextlib.suppress(SystemExit):  # what went wrong is what has to be said
+                reopen(project)
+        raise
+    if open_before:
+        reopen(project)
 
 
 def open_door(project):
     """The Eventstream is made once: nothing of what it does can change later, and making it again would change its address."""
     if not project.state["items"].get("live_stream") or not project.ours("live_stream"):
+        in_time()
+        print(f"Creating the Eventstream, {project.name('live_stream')}...", flush=True)
         project.publish("live_stream", lambda target: door.write(target, project.plan, project.state))
         print("The Eventstream is made. It takes between two and four minutes to start...", flush=True)
     status = door.destination(project)["status"]
     if status not in ("Running", "Paused"):
-        status = door.wait_for(project, "Running")
-    if status == "Paused" and project.state.get("live_shut"):
-        reopen(project)
+        status = door.wait_for(project, "Paused" if status == "Pausing" else "Running")
     if status not in ("Running", "Paused"):
         stop(f"the Eventstream has not started: its way to bronze is {status}. Run apply again in some minutes, or look at it here: {project.link('live_stream')}")
+    if project.state.get("live_shut"):
+        reopen(project)
 
 
-def upload(project, file):
-    """A file of events, as what sends them would write it: JSON, one event in each line, with its own name. Spark never reads again a name that it has seen."""
-    plan, state, live = project.plan, project.state, project.state["live"]
+def file_name(live, content):
+    """Each file has its own: Spark never reads again a name that it has seen."""
+    return f"{live['table']}__{datetime.datetime.now(datetime.timezone.utc):%Y%m%dT%H%M%S%f}_{hashlib.sha256(content).hexdigest()[:8]}.json"
+
+
+def upload(project, file, later=None):
+    """A file of events, as what sends them would write it: JSON, one event in each line. later: what goes after it, when everything has been sent."""
+    live = project.state["live"]
     found = sources.read(file)
     expected = [column["original"] for column in live["columns"].values()]
     if missing := [name for name in expected if name not in found["header"]]:
         stop(f"{file} does not have the columns of what arrives. Missing: {', '.join(missing)}. It has: {', '.join(found['header'])}. Nothing was uploaded.")
     events = [{name: value for name, value in zip(found["header"], row) if name in expected and value.strip()} for row in found["rows"]]
     content = ("\n".join(json.dumps(event, ensure_ascii=False) for event in events) + "\n").encode("utf-8")
-    now = datetime.datetime.now(datetime.timezone.utc)
-    name = f"{live['table']}__{now:%Y%m%dT%H%M%S%f}_{hashlib.sha256(content).hexdigest()[:8]}.json"
-    if door.used(live):
-        return through_door(project, name, file, events, content, now)
-    landing = f"{project.path('lakehouse')}/Files/landing"
-    for place in (landing, f"{landing}/live"):
-        if not fab("exists", place).lower().startswith("true"):
-            fab("mkdir", place)
-    local = incremental.keep_copy(project, name, content)
-    fab("cp", local, f"{landing}/live/{name}", "-f")
-    state.setdefault("live_files", []).append({"file": name, "local": local, "from": str(file), "sent": now.isoformat()})
+    name = file_name(live, content)
+    deliver(project, {"file": name, "local": incremental.keep_copy(project, name, content), "from": str(file), "sent": datetime.datetime.now(datetime.timezone.utc).isoformat(), "left": True}, later)
+
+
+def unsent(project):
+    """The file that an earlier command did not send whole, because it was cut."""
+    return next((one for one in project.state.get("live_files", []) if one.get("left")), None)
+
+
+def note(project, record):
+    """A file of events is written down before it goes, with left until it has gone whole: if this command is cut in the middle, the next one finishes it."""
+    files = project.state.setdefault("live_files", [])
+    if record not in files:
+        files.append(record)
     project.save()
-    show(uploaded=f"{name}, with {len(events)} events, to Files/landing/live of {plan['names']['lakehouse']}")
 
 
-def through_door(project, name, file, events, content, now):
+def deliver(project, record, later=None):
+    """Send a file of events, or what is left of it."""
+    live = project.state["live"]
+    lines = [line for line in pathlib.Path(record["local"]).read_text(encoding="utf-8").splitlines() if line]
+    if door.used(live):
+        return through_door(project, record, lines, later)
+    landing = f"{project.path('lakehouse')}/Files/landing"
+    if record in project.state.get("live_files", []):
+        with tempfile.TemporaryDirectory() as temporary:
+            code, _ = run("cp", f"{landing}/live/{record['file']}", temporary, "-f")
+            there = None if code else pathlib.Path(temporary, record["file"]).read_bytes()
+    else:
+        there = None
+        for place in (landing, f"{landing}/live"):
+            if not fab("exists", place).lower().startswith("true"):
+                fab("mkdir", place)
+    content = pathlib.Path(record["local"]).read_bytes()
+    if there != content:
+        if there is not None:  # only a part of it arrived, and it could be read already
+            record["file"] = file_name(live, content)
+        note(project, record)
+        fab("cp", record["local"], f"{landing}/live/{record['file']}", "-f")
+    record.pop("left")
+    note(project, record)
+    show(uploaded=f"{record['file']}, with {len(lines)} events, to Files/landing/live of {project.plan['names']['lakehouse']}")
+
+
+def through_door(project, record, lines, later):
     """The same events, sent one by one to the Eventstream. Each one carries in _sent the name of its sending, to count them in bronze."""
-    record = {"file": name, "local": incremental.keep_copy(project, name, content), "from": str(file), "sent": now.isoformat(), "events": 0}
-    closed, before = door.destination(project)["status"] == "Paused", set() if house.used(project.state["live"]) else door.commits(project)
+    live, first = project.state["live"], record.get("events", 0)
+    if_it_ends(later=AGAIN)
+    closed, before = door.destination(project)["status"] == "Paused", set() if house.used(live) else door.commits(project)
 
     def sent(number):
-        if not record["events"]:
-            project.state.setdefault("live_files", []).append(record)
-        record["events"] = number
-        project.save()
+        record["events"] = first + number
+        if record["events"] == len(lines):
+            record.pop("left", None)
+        note(project, record)
 
-    door.send(project, [json.dumps(event | {"_sent": name}, ensure_ascii=False) for event in events], sent)
-    show(sent=f"{len(events)} events to the Eventstream {project.state['live']['stream']}")
+    door.send(project, [json.dumps(json.loads(line) | {"_sent": record["file"]}, ensure_ascii=False) for line in lines[first:]], sent)
+    if later:
+        if_it_ends(later=later)
+    show(sent=f"{len(lines)} events to the Eventstream {live['stream']}")
     if closed:
         return print("It is paused: they wait there, one day at most, until resume.")
-    if house.used(project.state["live"]):
+    if house.used(live):
         project.state["live_sent"] = time.time()  # run gives them some seconds to enter
         return project.save()
     print("Waiting to see them enter in bronze...", flush=True)
@@ -462,12 +538,12 @@ def switch_door(folder, wanted):
     project = project_of(folder)
     if not door.used(project.state["live"]):
         stop("the events of this project arrive as files: there is no Eventstream to pause. To stop the notebook, use off.")
-    print("It takes between one and three minutes...", flush=True)
-    status = door.switch(project, wanted)
-    if status != wanted:
-        stop(f"it is still {status}. Look at it here: {project.link('live_stream')}")
-    project.state.pop("live_shut", None)
-    project.save()
+    with incremental.one_at_a_time(project, "pause" if wanted == "Paused" else "resume"):
+        print("It takes between one and three minutes...", flush=True)
+        status = door.switch(project, wanted)
+        if status != wanted:
+            stop(f"it is still {status}. Look at it here: {project.link('live_stream')}")
+        project.forget("live_shut")
     show(eventstream="paused. What is sent waits there, one day at most: after that it is lost. To let it in: resume" if wanted == "Paused" else "open again. What was waiting enters now, in a minute or two")
 
 
@@ -480,20 +556,27 @@ def door_state(project):
 
 def send(folder, file, example):
     project = project_of(folder)
-    if example:
-        sent = {pathlib.Path(one["from"]).name for one in project.state.get("live_files", [])}
-        file = next((one for number in range(1, 10) if (one := example_of(project, number)) and pathlib.Path(one).name not in sent), None)
-        if not file:
-            stop("the example has no more files: all of them were sent.")
-    if not file:
-        stop("say the file that arrives, with --file, or --example.")
-    upload(project, file)
-    print("next step: " + ("it is on: it takes it by itself in some seconds" if running(project) else "nothing is loaded yet: run, or on"))
+    with incremental.one_at_a_time(project, "send"):
+        half, later = unsent(project), "What was sent is not sent again. NEXT: run."
+        examples = [one for number in range(1, 10) if (one := example_of(project, number))] if example else []
+        if half:
+            print(f"The last time, {half['from']} was not sent whole. This finishes it.", flush=True)
+            deliver(project, half, later)
+        if not half or (half["from"] != str(file) if not example else pathlib.Path(half["from"]).name not in [pathlib.Path(one).name for one in examples]):  # if not, it is the same command again
+            if example:
+                sent = {pathlib.Path(one["from"]).name for one in project.state.get("live_files", [])}
+                file = next((one for one in examples if pathlib.Path(one).name not in sent), None)
+                if not file:
+                    stop("the example has no more files: all of them were sent.")
+            if not file:
+                stop("say the file that arrives, with --file, or --example.")
+            upload(project, file, later)
+        print("next step: " + ("it is on: it takes it by itself in some seconds" if running(project) else "nothing is loaded yet: run, or on"))
 
 
 def clear_checks(project):
-    for name in ("live.json", "live_now.json", "live_off.txt"):
-        run("rm", f"{project.path('lakehouse')}/Files/checks/{name}", "-f")
+    """The numbers of the last time, and what turns it off: none of them can be taken for the ones of this time."""
+    together(*[lambda name=name: run("rm", f"{project.path('lakehouse')}/Files/checks/{name}", "-f") for name in ("live.json", "live_now.json", "live_off.txt")])
 
 
 def fetch(project, name):
@@ -502,11 +585,41 @@ def fetch(project, name):
         return None if code else json.loads(pathlib.Path(temporary, name).read_text(encoding="utf-8"))
 
 
-def catch_up(project, full=False):
-    clear_checks(project)
-    print("Running the notebook. It takes between two and four minutes...", flush=True)
-    incremental.run_job(project, "live_notebook", full)
-    report(project, full=full)
+def left(project, full=False):
+    """The run that an earlier command started, if nobody has seen its numbers. None if it is not there, or if it ended and this is not the same command
+    again: an hour has passed, something was sent later, or this one asks for more."""
+    if not (going := project.state.get("live_running")):
+        return None
+    now = project.find(going, project.runs_there("live_notebook"))
+    active = now and now["status"] in build.WAITING
+    later = any(datetime.datetime.fromisoformat(one["sent"]).timestamp() > going["started"] for one in project.state.get("live_files", []))
+    if not now or not active and (later or time.time() - going["started"] > 3600 or full and not going["full"]):
+        project.forget("live_running")
+        return None
+    goes_on("The run that started at", going["started"], active)
+    return going
+
+
+def catch_up(project, full=False, going=None):
+    """Run the notebook once, or wait for the run that an earlier command left in Fabric, and show its numbers. going: that run, if it was already looked for."""
+    state, kind = project.state, "live_notebook"
+    before = going or left(project, full)
+    if not before:
+        free(project)
+        full = full or "live_full" in state
+        clear_checks(project)
+        in_time()
+        print("Running the notebook. It takes between two and four minutes...", flush=True)
+    going = before or project.launch("live_running", kind, *(["-P", "full:bool=true"] if full else []), full=full)
+    with project.reading(kind):
+        last = wait_for(project.item(kind), going["id"], going["started"], "NEXT: do the same again. It waits for this same run, without starting another one, and then shows its numbers.")
+    after(project, last, "live_running")
+    if going["full"]:
+        project.forget("live_full")
+    if before and full and not going["full"]:
+        print("\nNOTE: these are the numbers of the run that was already going, which brought only what is new. To make silver and gold again: run --full, once more.")
+    elif before:
+        print(f"\nNOTE: this run started at {datetime.datetime.fromtimestamp(going['started']):%H:%M}. If something arrived after that, run takes it.")
 
 
 def only_with_notebook(project):
@@ -520,84 +633,109 @@ def switch_on(folder, minutes, idle):
     agreed(project)
     if not (1 <= minutes <= 60 and 1 <= idle <= 60):
         stop("minutes and idle go from 1 to 60. To have it on all day, the notebook is not the place: see the guide, 'On all day'.")
-    project.begin()
-    free(project)
-    clear_checks(project)
-    before = {one["id"] for one in project.runs("live_notebook")}
-    fab("job", "start", project.path("live_notebook"), "-P", f"minutes:int={minutes},idle:int={idle}")
-    for _ in range(30):
-        time.sleep(4)
-        new = next((one for one in project.runs("live_notebook") if one["id"] not in before), None)
-        if new and new["status"] != "NotStarted":
-            break
-    if not new or new["status"] not in WAITING:
-        stop(f"it did not start.\n{project.reason('live_notebook') or (new or {}).get('status', 'Fabric does not show it')}\nLook at it here: {project.link('live_notebook')}")
-    project.state["live_on"] = {"id": new["id"], "minutes": minutes, "idle": idle}
-    project.save()
-    show(on=f"yes. It looks for {'new events in bronze' if door.used(project.state['live']) else 'new files'} every {project.state['live']['every']} seconds, and starts reading in about one minute",
-         it_goes_off=f"by itself after {minutes} minutes, or before if nothing arrives for {idle}. Or now, with off", next_step="send, status, off", open_it=project.link("live_notebook"))
+    state, kind = project.state, "live_notebook"
+    if "live_full" in state:
+        stop("the plan has changed, and silver and gold have to be made again with it. Do first run: it makes them.")
+    with incremental.one_at_a_time(project, "on"):
+        print(incremental.LOOKING, flush=True)
+        project.begin()
+        going = state.get("live_on") or {"seen": True}
+        now = None if going.get("seen", True) else project.find(going, project.runs_there(kind))  # an earlier command turned it on, and had to end before it started
+        if not now or now["status"] not in build.WAITING:
+            free(project)
+            clear_checks(project)
+            in_time()
+            print("Turning it on...", flush=True)
+            going = project.launch("live_on", kind, "-P", f"minutes:int={minutes},idle:int={idle}", minutes=minutes, idle=idle, seen=False)
+        one = wait_for(project.item(kind), going["id"], going["started"], "NEXT: do the same again. It waits for this same start, without another one.", until=("InProgress", *ENDED))
+        if one["status"] == "Completed":
+            return after(project, one, "live_on")
+        if one["status"] != "InProgress":
+            project.forget("live_on")
+            stop(f"it did not start.\n{project.reason(kind) or one['status']}\nLook at it here: {project.link(kind)}")
+        going["seen"] = True
+        project.save()
+    show(on=f"yes. It looks for {'new events in bronze' if door.used(state['live']) else 'new files'} every {state['live']['every']} seconds, and starts reading in about one minute",
+         it_goes_off=f"by itself after {going['minutes']} minutes, or before if nothing arrives for {going['idle']}. Or now, with off", next_step="send, status, off", open_it=project.link(kind))
 
 
-def ended(project, wait):
-    """Wait until it is off. The last run, or None if it is still on."""
-    for number in range(wait // 10 + 1):
-        if number:
-            time.sleep(10)
-        if not running(project):
-            return project.runs("live_notebook")[0]
-    return None
-
-
-def after(project, last):
+def after(project, last, mark=None, checks=None):
+    """How a run ended: its numbers, or what went wrong. mark: the one that it has in the state, because nobody had seen its end until now.
+    checks: its numbers, if they are already here."""
+    checks = checks or (fetch(project, "live.json") if last["status"] == "Completed" else None)
+    if mark:
+        full = project.state[mark].get("full", False)
+        project.forget(mark)
     if last["status"] != "Completed":
         stop(f"the live data did not end well ({last['status']}).\n{project.reason('live_notebook') or (last.get('failureReason') or {}).get('message', '')}\n"
              f"Nothing is lost: what it had read is in its checkpoints, and run goes on from there. It is here: {project.link('live_notebook')}")
-    report(project)
+    report(project, bool(mark) and full, checks)
 
 
 def switch_off(folder, now):
     project = project_of(folder)
     only_with_notebook(project)
-    one = running(project)
-    if not one:
-        return print("It is already off. See the numbers of the last time with status.")
-    if now:
-        fab("job", "run-cancel", project.path("live_notebook"), "--id", one["id"], "--wait")
-        return print("Cancelled in Fabric: it is off. Nothing is lost: run goes on from the last thing it wrote.")
-    with tempfile.TemporaryDirectory() as temporary:
-        file = pathlib.Path(temporary, "live_off.txt")
-        file.write_text("off", encoding="utf-8")
-        fab("cp", str(file), f"{project.path('lakehouse')}/Files/checks/live_off.txt", "-f")
-    print("Asked to turn it off. It ends what it is doing, takes the last files and counts. It takes one or two minutes...", flush=True)
-    last = ended(project, 420)
-    if not last:
-        stop("it is still on after seven minutes. Cancel it in Fabric with off --now: nothing is lost.")
-    after(project, last)
+    state, kind = project.state, "live_notebook"
+    with incremental.one_at_a_time(project, "off"):
+        print(incremental.LOOKING, flush=True)
+        one, asked = running(project), state.get("live_off")
+        if not one:
+            last = next((run for run in project.before[kind] if asked and run["id"] == asked["id"] and time.time() - asked["started"] < 3600), None)
+            if not last:
+                return print("It is already off. See the numbers of the last time with status.")
+            goes_on("The live data, asked to go off at", asked["started"], False)
+            return after(project, last, "live_off")
+        if now:
+            fab("job", "run-cancel", project.path(kind), "--id", one["id"], "--wait")
+            for mark in ("live_running", "live_on", "live_off"):
+                state.pop(mark, None)
+            project.save()
+            return print("Cancelled in Fabric: it is off. Nothing is lost: run goes on from the last thing it wrote.")
+        if not asked or asked["id"] != one["id"]:
+            asked = state["live_off"] = {"id": one["id"], "started": time.time()}
+            project.save()
+        with tempfile.TemporaryDirectory() as temporary:
+            file = pathlib.Path(temporary, "live_off.txt")
+            file.write_text("off", encoding="utf-8")
+            fab("cp", str(file), f"{project.path('lakehouse')}/Files/checks/live_off.txt", "-f")
+        print("Asked to turn it off. It ends what it is doing, takes the last files and counts. It takes one or two minutes...", flush=True)
+        last = wait_for(project.item(kind), one["id"], asked["started"], "NEXT: do the same again. It waits for its end, and shows its numbers. To cut it in Fabric without them: off --now. Nothing is lost.")
+        if state.get("live_running", {}).get("id") == one["id"]:
+            state.pop("live_running")
+        after(project, last, "live_off")
 
 
 def status(folder):
     project = project_of(folder)
-    print_plan({**project.plan, "live": project.state["live"]}, done=True)
-    if project.plan.get("live") != project.state["live"]:
+    state, live = project.state, project.state["live"]
+    print_plan({**project.plan, "live": live}, done=True)
+    if project.plan.get("live") != live:
         print("WARNING: plan.json has changed since apply. Run plan, and apply again to use it.")
     build.print_later(project)
-    if project.state.get("live_before"):
+    if state.get("live_before"):
         print("\nWARNING: the last change of the plan was cut before it ended. Nothing is lost. Run apply again: it ends it, and opens the Eventstream if this guide had closed it.")
-    if door.used(project.state["live"]):
-        print(f"\nThe Eventstream {project.state['live']['stream']} is {door_state(project)}\nopen the Eventstream: {project.link('live_stream')}")
-    if house.used(project.state["live"]):
+    elif "live_applying" in state:
+        print("\nWARNING: the last apply did not finish. Nothing is lost. Run apply again: it goes on from there.")
+    if half := unsent(project):
+        print(f"\nWARNING: {half['from']} was not sent whole. Do that send again: it finishes it.")
+    print(f"\n{incremental.LOOKING}", flush=True)
+    way_in, on, now, last = together(lambda: door_state(project) if door.used(live) else "", *([lambda: running(project), lambda: fetch(project, "live_now.json"), lambda: fetch(project, "live.json")] if not house.used(live) else [lambda: None] * 3))
+    if door.used(live):
+        print(f"\nThe Eventstream {live['stream']} is {way_in}\nopen the Eventstream: {project.link('live_stream')}")
+    if house.used(live):
         print(f"\nThere is nothing to turn on or off. The numbers of now: run\nopen the queries: {project.link('live_queries')}\nopen the KQL database: {project.link('live_base')}")
         return
-    if one := running(project):
-        now = fetch(project, "live_now.json")
-        print(f"\nIT IS ON since {one.get('startTimeUtc') or 'a moment ago'} (UTC). " + (f"At {now['moment']} silver had {now['events_in_silver']} events" if now else "It has not read anything yet"))
-        return
+    going = state.get("live_running")
+    if on and going and build.is_it(going, on):
+        return print(f"\nIt is catching up: an earlier command started it at {datetime.datetime.fromtimestamp(going['started']):%H:%M}, and its numbers have not been seen yet. Do run: it waits for it, and shows them.")
+    if on:
+        return print(f"\nIT IS ON since {on.get('startTimeUtc') or 'a moment ago'} (UTC). " + (f"At {now['moment']} silver had {now['events_in_silver']} events" if now else "It has not read anything yet"))
     print("\nIt is off.")
-    runs = project.runs("live_notebook")
-    if runs and fetch(project, "live.json"):
-        after(project, runs[0])
-    elif runs:
-        after(project, runs[0]) if runs[0]["status"] != "Completed" else print("The last time it was cut, so there are no numbers. Nothing is lost: run goes on from there.")
+    if runs := project.before["live_notebook"]:
+        if last or runs[0]["status"] != "Completed":
+            after(project, runs[0], checks=last)
+        else:
+            print("The last time it was cut, so there are no numbers. Nothing is lost: run goes on from there.")
 
 
 def expected(project):
@@ -648,13 +786,14 @@ def report_door(project, arrived):
 
 
 def clean_again(project):
-    """Silver, made again from everything that bronze has, with the way in closed. The numbers of the end come with it."""
-    project.state["live_remake"] = True
-    project.save()
+    """Silver, made again from everything that bronze has, with the way in closed. The numbers of the end come with it.
+    live_remake is the name of this time: with it, the next command knows the notebook that an earlier one left doing it."""
+    if project.state.get("live_remake") in (None, True):
+        project.state["live_remake"] = uuid.uuid4().hex
+        project.save()
     print("Cleaning again everything that bronze has. It takes some minutes...", flush=True)
     found = house.ask(project, house.counts(project.plan), [*house.outside(project), *house.remake(project.plan)])
-    project.state.pop("live_remake")
-    project.save()
+    project.forget("live_remake")
     return found
 
 
@@ -667,7 +806,9 @@ def count_house(project, full=False, found=None):
         if state.get("live_shut") and not (full or state.get("live_remake")):
             reopen(project)
         if (wait := 30 - (time.time() - state.pop("live_sent", 0))) > 0:
+            print("What was just sent takes some seconds to enter. Waiting for it...", flush=True)
             time.sleep(wait)
+        in_time()
         if full or state.get("live_remake"):
             with shut(project):
                 found = clean_again(project)
@@ -710,9 +851,9 @@ def count_house(project, full=False, found=None):
     project.save()
 
 
-def report(project, full=False):
-    """What arrived, what entered and what was added up. Every number was counted again in the tables."""
-    checks = fetch(project, "live.json")
+def report(project, full=False, checks=None):
+    """What arrived, what entered and what was added up. Every number was counted again in the tables. checks: those numbers, if they are already here."""
+    checks = checks or fetch(project, "live.json")
     if checks is None:
         stop("the numbers are not there: it did not finish. Look at the notebook.")
     plan, live, arrived, silver, gold = project.plan, project.state["live"], checks["arrived"], checks["silver"], checks["gold"]
@@ -820,11 +961,12 @@ def main():
             return status(args.folder)
         project = project_of(args.folder)
         agreed(project)
-        project.begin()
-        if house.used(project.state["live"]):
-            return count_house(project, args.full)
-        free(project)
-        catch_up(project, args.full)
+        with incremental.one_at_a_time(project, "run"):
+            print(incremental.LOOKING, flush=True)
+            project.begin()
+            (count_house if house.used(project.state["live"]) else catch_up)(project, args.full)
+            if half := unsent(project):
+                print(f"\nNOTE: {half['from']} was not sent whole, because that send was cut. Do it again: it finishes it.")
     except SourceError as error:
         stop(str(error))
 

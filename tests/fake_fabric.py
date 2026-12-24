@@ -11,11 +11,14 @@ FILES = {"Notebook": "notebook-content.py", "DataPipeline": "pipeline-content.js
 
 class FakeFabric:
     """items: {"cafe_2_silver.Notebook": {"id", "text"}}. story: what each question about a run answers, one after another; the last one stays.
-    rows: the ones of each table, {"bronze/ventas": 371}. files: what was uploaded."""
+    rows: the ones of each table, {"bronze/ventas": 371}. files: what was uploaded. leaves: what a notebook counts when it ends.
+    Of the live data. way_in: how the Eventstream answers that it is, one after another too. events: the ones that it was sent. asked: the code of
+    the notebooks that ask the KQL database, and answer: what it says to them."""
 
     def __init__(self, monkeypatch, workspace="w"):
         self.workspace, self.items, self.runs, self.orders, self.story, self.checks, self.there, self.failing, self.clock = workspace, {}, {}, [], ["Completed"], {}, {}, {}, 0.0
-        self.rows, self.files = {}, {}
+        self.rows, self.files, self.leaves = {}, {}, {}
+        self.way_in, self.events, self.sendings, self.asked, self.answer = ["Running"], [], 0, [], lambda code: {}
         monkeypatch.setattr(fabric, "run_now", self.run_now)
         monkeypatch.setattr(fabric.time, "sleep", self.sleep)
         begin(monkeypatch)
@@ -42,7 +45,13 @@ class FakeFabric:
         if order == "exists":
             return 0, "true" if item or target in self.there else "false"
         if order == "ls":
-            return 0, "00000000000000000000.json" if name.endswith("/_delta_log") else "\n".join(self.items)
+            return 0, "\n".join(f"{number:020}.json" for number in range(1 + self.sendings)) if name.endswith("/_delta_log") else "\n".join(self.items)
+        if order == "config":
+            return 0, "false"
+        if order == "post":  # events that somebody sends to the Eventstream, which is not a command of the CLI
+            self.events += [json.loads(one["Body"]) for one in json.loads(target)]
+            self.sendings += 1
+            return 0, ""
         if order == "get" and not name:
             return 0, json.dumps({"id": "W", "capacityId": "C"}) if words[-1] == "." else "W"
         if order in ("get", "export") and not item:
@@ -65,6 +74,10 @@ class FakeFabric:
             if problem := self.failing.pop(name, None):
                 return 1, problem
             text = next((file.read_text(encoding="utf-8") for file in pathlib.Path(words[words.index("-i") + 1]).glob("*-content.*")), "")
+            if name.endswith(".Eventstream") and name not in self.items:
+                self.way_in = ["Creating", "Creating", "Running"]
+            if name.endswith(".Eventhouse") and name not in self.items:  # it brings a database with its name
+                self.make(name.replace(".Eventhouse", ".KQLDatabase"))
             self.items.setdefault(name, {"id": str(uuid.uuid4())})["text"] = text
             return 0, f"'{name}' imported"
         if order == "cp" and "/Files/checks/" in target:
@@ -77,6 +90,11 @@ class FakeFabric:
             rows = self.rows[target.split("/Tables/")[1].split("/_delta_log")[0]]
             pathlib.Path(words[2], target.rpartition("/")[2]).write_text(json.dumps({"add": {"path": "a", "stats": json.dumps({"numRecords": rows})}}), encoding="utf-8")
             return 0, "copied"
+        if order == "cp" and ".Workspace/" in target:
+            if target.partition("/Files/")[2] not in self.files:
+                return 1, "[NotFound] it is not there"
+            pathlib.Path(words[2], target.rpartition("/")[2]).write_bytes(self.files[target.partition("/Files/")[2]])
+            return 0, "copied"
         if order == "cp":
             self.files[words[2].partition("/Files/")[2]] = pathlib.Path(target).read_bytes()
         if order == "mkdir" and "/" not in name:
@@ -87,11 +105,16 @@ class FakeFabric:
             if target in self.there:
                 return 1, "Creating a new Directory...\n[PathAlreadyExists] The specified path already exists"
             self.there[target] = True
+        if order == "rm" and "/" not in name and not item:
+            return 1, "[NotFound] The requested item could not be found"
         if order == "rm":
             self.checks.pop(target.rpartition("/")[2], None)
-            self.items.pop(name, None)
+            self.runs.pop((self.items.pop(name, None) or {}).get("id"), None)
         if order == "api":
-            return 0, json.dumps({"status_code": 200, "text": self.api(words[2], words[3])})
+            try:
+                return 0, json.dumps({"status_code": 200, "text": self.api(words[2], words[3])})
+            except KeyError:
+                return 0, json.dumps({"status_code": 404, "text": {"errorCode": "ItemNotFound"}})
         return 0, "done"
 
     def api(self, audience, path):
@@ -99,18 +122,35 @@ class FakeFabric:
             if path.endswith("executeQueries"):
                 return {"results": [{"tables": [{"rows": [self.model]}]}]}
             return {"value": [{"status": "Completed"}]}
+        if path.endswith("/topology"):
+            return {"sources": [{"id": "S", "name": "app"}], "destinations": [{"id": "D", "name": "bronze", "status": self.way_in.pop(0) if len(self.way_in) > 1 else self.way_in[0]}]}
+        if path.endswith(("/pause", "/resume")):
+            self.orders.append(("way in", path.rpartition("/")[2]))
+            self.way_in = ["Pausing", "Paused"] if path.endswith("/pause") else ["Resuming", "Running"]
+            return {}
+        if path.endswith("/connection"):
+            return {"fullyQualifiedNamespace": "n.servicebus.windows.net", "eventHubName": "e", "accessKeys": {"primaryConnectionString": "SharedAccessKeyName=k;SharedAccessKey=YQ=="}}
+        if "/eventhouses/" in path:
+            name = next(name for name, item in self.items.items() if item["id"] == path.rpartition("/")[2])
+            return {"properties": {"queryServiceUri": "https://u", "databasesItemIds": [self.items[name.replace(".Eventhouse", ".KQLDatabase")]["id"]]}}
+        if "/jobs/execute/instances/" in path:  # what a temporary notebook answers
+            code = next(item["text"] for item in self.items.values() if item["id"] == path.split("/")[3])
+            self.asked.append(code)
+            return {"properties": {"exitValue": json.dumps(self.answer(code))}}
         if path.endswith("queryactivityruns"):
             return {"value": [{"activityName": name, "status": "Succeeded", "durationInMs": 61000} for name in self.steps]}
+        if not any(item["id"] == path.split("/")[3] for item in self.items.values()):  # it was deleted, and its runs with it
+            raise KeyError(path)
         runs = self.runs.get(path.split("/")[3], [])
         if path.endswith("/instances"):
             return {"value": runs}
         one = next(run for run in runs if run["id"] == path.rpartition("/")[2])
         one["status"] = self.story.pop(0) if len(self.story) > 1 else self.story[0]
         if one["status"] == "Completed":
-            self.checks |= {f"{layer}.json": json.dumps(facts) for layer, facts in self.leaves.items()}
+            self.checks |= {f"{layer}.json": json.dumps(facts() if callable(facts) else facts) for layer, facts in self.leaves.items()}
         return one
 
-    steps, model, leaves = ["Bronze", "Silver", "Gold"], {}, {}
+    steps, model = ["Bronze", "Silver", "Gold"], {}
 
     def said(self, order):
         """The names of what was done with one order."""

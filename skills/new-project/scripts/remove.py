@@ -12,7 +12,7 @@ import tempfile
 import definitions
 from build import Project
 from connections import every
-from fabric import api, fab, run, run_once, speak, stop
+from fabric import api, fab, in_time, run, run_once, speak, stop
 
 ORDER = ["care_notebook", "live_stream", "live_queries", "live_house", "live_notebook", "report", "model", "pipeline", "gold_notebook", "silver_notebook", "bronze_notebook", "copy_job", "dataflow", "destination", "lakehouse"]
 
@@ -85,6 +85,7 @@ def main():
         project.state["tables"] = []
         project.save()
     for kind in [kind for kind in ORDER if kind in items]:
+        in_time()
         target, known = project.path(kind), items[kind]
         if not project.ours(kind):
             if kind == "pipeline":

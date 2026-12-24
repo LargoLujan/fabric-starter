@@ -9,7 +9,7 @@ import re
 
 import definitions
 import sources
-from fabric import api, run_once, stop
+from fabric import api, in_time, run_once, stop
 
 ORDERS = {"y": "ymd", "d": "dmy", "M": "mdy"}  # the first letter of the format says in which order the date is written
 KQL_TYPES = {"integer": "long", "decimal": "real", "date": "datetime", "datetime": "datetime", "text": "string"}
@@ -236,6 +236,7 @@ def build(project):
     plan, state = project.plan, project.state
     live, where = plan["live"], state["workspace_id"]
     if not state["items"].get("live_house") or not project.ours("live_house"):
+        print(f"Creating the Eventhouse, {project.name('live_house')}...", flush=True)
         project.publish("live_house", lambda target: definitions.write(target / "EventhouseProperties.json", {}))
         state["items"].pop("live_base", None)
     made = api("fabric", f"workspaces/{where}/eventhouses/{state['items']['live_house']}")["properties"].get("databasesItemIds")
@@ -247,8 +248,10 @@ def build(project):
         definitions.write(target / "DatabaseProperties.json", {"databaseType": "ReadWrite", "parentEventhouseItemId": state["items"]["live_house"], "oneLakeCachingPeriod": f"P{live['hot']}D", "oneLakeStandardStoragePeriod": f"P{live['keep']}D"})
         definitions.write(target / "DatabaseSchema.kql", schema(plan))
 
+    in_time()
     print("Writing the KQL database. It takes one or two minutes...", flush=True)
     project.publish("live_base", base)
+    in_time()
     uri = address(project)
     if state["items"].get("live_queries") and project.ours("live_queries"):
         return  # the person may have written more queries there
@@ -287,7 +290,9 @@ notebookutils.notebook.exit(json.dumps(found, default=str))
 
 def ask(project, questions=None, orders=()):
     """Ask the database, from a notebook that is deleted at the end: the Fabric CLI cannot speak with it."""
-    found = run_once(project.plan["workspace"], ASK % tuple(json.dumps(one) for one in (address(project), project.name("live_base"), json.dumps(list(orders)), json.dumps(questions or {}))))
+    code = ASK % tuple(json.dumps(one) for one in (address(project), project.name("live_base"), json.dumps(list(orders)), json.dumps(questions or {})))
+    again = project.state.get("live_remake") if orders else None  # the name of this time that silver is made again: if an earlier command had to end before it did, its answer is still good
+    found = run_once(project.plan["workspace"], *([f"{code}# {again}\n", 86400] if again else [code]))
     if "_error" in found:
         stop(f"the KQL database did not answer. {found['_error']}\nIt is here: {project.link('live_base')}")
     for row in found.pop("numbers", []):

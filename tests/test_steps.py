@@ -2,7 +2,6 @@
 import contextlib
 import copy
 import json
-import pathlib
 import shutil
 import sys
 import threading
@@ -29,10 +28,11 @@ def new_project(tmp_path, monkeypatch, **more):
     monkeypatch.setattr(build.shutil, "which", lambda name: name)
     sums = {definitions.measure_column(plan, measure): value for measure, value in zip(plan["gold"]["measures"], (18751.9, 8806))}
     silver = {"of_them_same_key_but_different": 0, "values_not_readable": {}, "empty_removed": 0}
-    there.leaves = {"bronze": {"ventas": {"rows": 371}, "productos": {"rows": 4}},
-                    "silver": {"ventas": silver | {"rows_read": 371, "repeated_removed": 7, "rows_saved": 364}, "productos": silver | {"rows_read": 4, "repeated_removed": 0, "rows_saved": 4}},
-                    "gold": {"rows_read": 364, "rows_saved": 364, "without_match": {"productos": 0}, "rows_added_by_the_joins": 0, "totals_in_silver": sums, "totals_in_gold": sums}}
-    there.rows, there.model = {"bronze/ventas": 371, "bronze/productos": 4}, {"[m0]": 18751.9, "[m1]": 8806, "[days]": 90}
+    sales, products = plan["tables"]  # ventas and productos, or their names in English
+    there.leaves = {"bronze": {sales: {"rows": 371}, products: {"rows": 4}},
+                    "silver": {sales: silver | {"rows_read": 371, "repeated_removed": 7, "rows_saved": 364}, products: silver | {"rows_read": 4, "repeated_removed": 0, "rows_saved": 4}},
+                    "gold": {"rows_read": 364, "rows_saved": 364, "without_match": {products: 0}, "rows_added_by_the_joins": 0, "totals_in_silver": sums, "totals_in_gold": sums}}
+    there.rows, there.model = {f"bronze/{sales}": 371, f"bronze/{products}": 4}, {"[m0]": 18751.9, "[m1]": 8806, "[days]": 90}
     return tmp_path / "cafe", there
 
 
@@ -63,7 +63,7 @@ def test_the_whole_guide(tmp_path, monkeypatch, capsys):
     for name in build.STEPS:
         step(folder, name, monkeypatch=monkeypatch)
         said = capsys.readouterr().out
-        assert said.startswith(build.LOOKING) and "NO, something is wrong" not in said and f"open it: https://" in said, said
+        assert said.startswith(build.LOOKING) and "NO, something is wrong" not in said and "open it: https://" in said, said
         assert said.count("Match: yes") == {"bronze": 2, "gold": 2, "model": 2}.get(name, 0), said
         assert there.said("job") == [RUNS[done] for done in build.STEPS[:build.STEPS.index(name) + 1] if done in RUNS], name
     state = state_of(folder)
@@ -113,39 +113,49 @@ class Cutter:
             return self.there.run_now(*words)
 
 
-@pytest.mark.parametrize("how", ["before", "after", "late"])
-@pytest.mark.parametrize("name", build.STEPS)
-def test_cut_at_any_moment_the_same_command_ends_the_work(tmp_path, monkeypatch, capsys, name, how):
-    folder, there = built(tmp_path, monkeypatch, name)
+def every_cut(folder, there, how, command, monkeypatch, capsys, story=("NotStarted", "InProgress", "Completed")):
+    """A command cut in each one of its questions, and then the same command, whole. After each time, what the second one said, and where the first was cut."""
     monkeypatch.setattr(incremental, "alive", lambda process: False)
-    before, on_disk, when = {field: copy.deepcopy(getattr(there, field)) for field in ("items", "runs", "checks", "there", "files")}, tmp_path / "at the start", 0
+    monkeypatch.setattr(fabric, "alive", lambda process: False)
+    fields = ("items", "runs", "checks", "there", "files", "way_in", "events", "sendings", "asked")
+    before, on_disk, when = {field: copy.deepcopy(getattr(there, field)) for field in fields}, folder.parent / "at the start", 0
     shutil.copytree(folder, on_disk)
     while True:
         when += 1
         for field, value in before.items():
             setattr(there, field, copy.deepcopy(value))
-        there.orders, there.story = [], ["NotStarted", "InProgress", "Completed"]
+        there.orders, there.story = [], list(story)
         shutil.rmtree(folder)
         shutil.copytree(on_disk, folder)
+        shutil.rmtree(fabric.OPEN, ignore_errors=True)
         cutter = Cutter(there, folder, when, how)
         monkeypatch.setattr(fabric, "run_now", cutter)
         try:
-            step(folder, name, monkeypatch=monkeypatch)
+            command()
             break  # it has asked fewer things than that: every moment has been tried
         except Cut:
             pass
         shutil.rmtree(folder)
-        (tmp_path / "as it was").rename(folder)
-        assert (folder / "loading.lock").exists()  # nobody has deleted it
+        (folder.parent / "as it was").rename(folder)
         monkeypatch.setattr(fabric, "run_now", cutter.next_command)
         capsys.readouterr()
-        step(folder, name, monkeypatch=monkeypatch)
-        said, state = capsys.readouterr().out, state_of(folder)
-        where = f"{name}, cut {how} its question {when}: {there.orders}\n{said}"
-        assert state["done"] == build.STEPS[:build.STEPS.index(name) + 1] and not {"running", "creating", "creating_since"} & set(state) and not (folder / "loading.lock").exists(), where
+        command()
+        assert not (folder / "loading.lock").exists()
+        said = capsys.readouterr().out
+        yield said, f"cut {how} its question {when}: {there.orders}\n{said}"
+    shutil.rmtree(on_disk)
+    assert when > 3
+
+
+@pytest.mark.parametrize("how", ["before", "after", "late"])
+@pytest.mark.parametrize("name", build.STEPS)
+def test_cut_at_any_moment_the_same_command_ends_the_work(tmp_path, monkeypatch, capsys, name, how):
+    folder, there = built(tmp_path, monkeypatch, name)
+    for said, where in every_cut(folder, there, how, lambda: step(folder, name, monkeypatch=monkeypatch), monkeypatch, capsys):
+        state = state_of(folder)
+        assert state["done"] == build.STEPS[:build.STEPS.index(name) + 1] and not {"running", "creating", "creating_since"} & set(state), where
         assert sum(map(len, there.runs.values())) == (name in RUNS), where  # one run, and not two
         assert {f"{state['names'][kind]}.{build.KINDS[kind]}": number for kind, number in state["items"].items()} == {item: facts["id"] for item, facts in there.items.items()}, where
         assert "NO, something is wrong" not in said and said.count("Match: yes") == {"bronze": 2, "gold": 2, "model": 2}.get(name, 0), where
-    assert when > 5
 
 

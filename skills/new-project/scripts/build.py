@@ -25,6 +25,7 @@ or a file that ends in .pq with a Power Query query. To delete everything there 
 Needs the Fabric CLI (fab), already signed in.
 """
 import argparse
+import contextlib
 import datetime
 import functools
 import hashlib
@@ -620,6 +621,10 @@ class Project:
         item = self.state["items"].get(kind) or self.state["destination"]["id"]
         return f"https://app.fabric.microsoft.com/groups/{self.state['workspace_id']}/" + LINKS[self.type(kind)].format(item)
 
+    def item(self, kind):
+        """The same item, for the API."""
+        return f"workspaces/{self.state['workspace_id']}/items/{self.state['items'][kind]}"
+
     def exists(self, kind):
         answer = fab("exists", self.path(kind)).lower()
         if not answer.startswith(("true", "false")):  # any other answer is not a no: without a clear one, nothing is touched or forgotten
@@ -712,6 +717,11 @@ class Project:
                 seen[kind] = self.in_fabric(kind), mine
         return {kind: (None, False) for kind in kinds} | seen
 
+    def touched(self, kind):
+        """If the person has changed the files of an item here. The ones that a command was writing when it was cut are not that."""
+        target = self.folder / "fabric" / f"{self.name(kind)}.{self.type(kind)}"
+        return target.exists() and mark(target) != self.state["written"].get(kind) and self.state.get("writing") != kind
+
     def changed_in_fabric(self, kind, *given):
         """A notebook or the pipeline that the person changed in Fabric itself, after the guide wrote it, is brought here.
         Then it counts as changed by hand, and writing it again does not lose the change. given: its content, if it was already asked for."""
@@ -767,14 +777,17 @@ class Project:
                 self.state["items"].pop(kind, None)
             self.changed_in_fabric(kind, now)
             before = self.state["written"].get(kind) if target.exists() else None
-            if target.exists() and mark(target) != before:
+            if self.touched(kind):
                 print(f"Using your changes in {target}", flush=True)
                 before = None
             else:
+                self.state["writing"] = kind
+                self.save()
                 shutil.rmtree(target, ignore_errors=True)
                 definitions.platform(target, KINDS[kind], self.name(kind))
                 writer(target)
                 self.state["written"][kind] = mark(target)
+                self.state.pop("writing")
             if kind == "report":
                 check_layout(target)
             if mine and now and before == self.state["written"][kind] and now[0] == self.state.get("in_fabric", {}).get(kind):
@@ -918,18 +931,26 @@ class Project:
             publish()
             in_time()
             print(said, flush=True)
-        with ThreadPoolExecutor(2) as pool:
-            unread = self.type(kind) in FILES and kind not in self.state.get("in_fabric", {})
-            reading = pool.submit(or_else, functools.partial(self.in_fabric, kind), None) if unread else None  # a change that the person makes there later is seen against it
-            try:
-                if not self.going:
-                    self.launch("running", kind, *args, step=name, of=self.seal(name), **facts)
-                asked = pool.submit(meanwhile) if meanwhile else None
-                self.finish()
-            finally:
-                if reading:
-                    self.keep_mark(kind, reading.result())
+        with self.reading(kind), ThreadPoolExecutor(1) as pool:
+            if not self.going:
+                self.launch("running", kind, *args, step=name, of=self.seal(name), **facts)
+            asked = pool.submit(meanwhile) if meanwhile else None
+            self.finish()
             return asked.result() if asked else None
+
+    @contextlib.contextmanager
+    def reading(self, kind):
+        """While this command waits for something else, read a piece as Fabric has kept it, if nobody has done it yet: a change that the person makes there
+        later is seen against it."""
+        if self.type(kind) not in FILES or kind in self.state.get("in_fabric", {}):
+            yield
+            return
+        with ThreadPoolExecutor(1) as pool:
+            now = pool.submit(or_else, functools.partial(self.in_fabric, kind), None)
+            try:
+                yield
+            finally:
+                self.keep_mark(kind, now.result())
 
     def launch(self, mark, kind, *args, **facts):
         """Start a run of an item. It is written down in this mark of state.json before the order, because its answer can be lost, and again with its number.
@@ -938,7 +959,7 @@ class Project:
         going = self.state[mark] = {"kind": kind, "id": None, "before": [one["id"] for one in self.before.get(kind, [])], "started": now, "ordered": now, **facts}
         self.save()
         if self.type(kind) in JOBS:
-            code, text = run("api", "-A", "fabric", f"workspaces/{self.state['workspace_id']}/items/{self.state['items'][kind]}/jobs/instances?jobType={JOBS[self.type(kind)]}", "-X", "post")
+            code, text = run("api", "-A", "fabric", f"{self.item(kind)}/jobs/instances?jobType={JOBS[self.type(kind)]}", "-X", "post")
             code = code or not re.search(r'"status_code": 20\d', text)
         else:
             code, text, going["id"] = start(self.path(kind), *args)
@@ -955,9 +976,9 @@ class Project:
     def finish(self):
         """Wait for the run of a step, saying how it goes, and stop if it did not end well."""
         import incremental
-        going, state = self.state["running"], self.state
+        going = self.state["running"]
         kind = going["kind"]
-        one = wait_for(f"workspaces/{state['workspace_id']}/items/{state['items'][kind]}", going["id"], going["started"],
+        one = wait_for(self.item(kind), going["id"], going["started"],
                        "NEXT: do the same again. It waits for this same run, without starting another one, and then shows its numbers.",
                        functools.partial(incremental.pipeline_steps, self, going) if kind == "pipeline" else list,
                        (lambda: next(run for run in self.runs(kind) if run["id"] == going["id"])) if self.type(kind) in JOBS else None)
@@ -970,7 +991,7 @@ class Project:
         stop(f"{self.name(kind)} did not finish well.\n{said}\nIt is here: {self.link(kind)}")
 
     def runs(self, kind):
-        return api("fabric", f"workspaces/{self.state['workspace_id']}/items/{self.state['items'][kind]}/jobs/instances")["value"]
+        return api("fabric", f"{self.item(kind)}/jobs/instances")["value"]
 
     def runs_there(self, kind):
         """The runs of an item, the last one first. None of them if the item is not in Fabric any more."""

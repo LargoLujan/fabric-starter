@@ -286,12 +286,11 @@ mark = build.mark
 
 def by_hand(project, kinds, seen=None):
     """The pieces that the person changed by hand: rewriting them would lose those changes. seen: how they are in Fabric, if look_at has already asked."""
-    found = []
+    found, seen = [], seen or project.seen
     for kind in kinds:
-        project.changed_in_fabric(kind, *([seen[kind][0]] if seen else []))
-        target = project.folder / "fabric" / f"{project.name(kind)}.{project.type(kind)}"
-        if target.exists() and mark(target) != project.state["written"].get(kind):
-            found.append(str(target))
+        project.changed_in_fabric(kind, *([seen[kind][0]] if kind in seen else []))
+        if project.touched(kind):
+            found.append(str(project.folder / "fabric" / f"{project.name(kind)}.{project.type(kind)}"))
     return found
 
 
@@ -452,13 +451,6 @@ def read_checks(project, layers):
         return dict(zip(layers, together(*[functools.partial(read, layer) for layer in layers])))
 
 
-def run_job(project, kind, full):
-    code, text = run("job", "run", project.path(kind), "--timeout", "2400", *(["-P", "full:bool=true"] if full else []))
-    project.deleted_in_fabric(kind, code, text)
-    if code or "Failed" in text:
-        stop(f"{project.name(kind)} did not finish well.\n{project.reason(kind) or text[-800:]}\nIt is here: {project.link(kind)}")
-
-
 def busy(project):
     """The piece of the load that is running now in Fabric: a load that was cut here goes on there, and a schedule starts its own."""
     kinds = [kind for kind in ("pipeline", "bronze_notebook", "silver_notebook", "gold_notebook") if kind in project.state["items"]]
@@ -467,6 +459,8 @@ def busy(project):
 
 
 TAKEN = set()  # the locks of this command: a step of build.py can end with a load
+WITHOUT_NUMBERS = ("apply", "report", "send", "on", "pause", "resume")
+LOOKING = "Looking at what is running in Fabric now. It takes less than half a minute, and longer if Fabric is busy..."
 
 
 @contextlib.contextmanager
@@ -481,7 +475,7 @@ def one_at_a_time(project, what):
     other = (there + ["load"])[1] if there else None
     if there and time.time() - lock.stat().st_mtime < 3600 and alive(int(there[0])):  # no command waits one hour
         started = datetime.datetime.fromtimestamp(lock.stat().st_mtime)
-        stop(f"another {other} of this project started at {started:%H:%M} and has not finished. Nothing was done. Wait for it to end{'' if other == 'apply' else ' and look at its numbers'}."
+        stop(f"another {other} of this project started at {started:%H:%M} and has not finished. Nothing was done. Wait for it to end{'' if other in WITHOUT_NUMBERS else ' and look at its numbers'}."
              f" If there is no other window with it, delete {lock} and do this again.")
     lock.unlink(missing_ok=True)
     try:
@@ -502,7 +496,7 @@ def load(project, full):
     the end of, is not started again: this one waits for it and shows its numbers."""
     state = project.state
     with one_at_a_time(project, "load") as cut:
-        print("Looking at what is running in Fabric now. It takes less than half a minute, and longer if Fabric is busy...", flush=True)
+        print(LOOKING, flush=True)
         first, going = state.get("first_load"), state.get("loading")
         now = project.find(going, project.runs_there(going["kind"])) if going else None
         if going and not now:  # it is not in Fabric any more: a new one says it
@@ -545,13 +539,12 @@ def pipeline_steps(project, going):
 
 def wait(project, going):
     """Wait for a run of the load, saying what it does, and stop if it did not end well."""
-    kind, state = going["kind"], project.state
-    one = wait_for(f"workspaces/{state['workspace_id']}/items/{state['items'][kind]}", going["id"], going["started"],
+    kind = going["kind"]
+    one = wait_for(project.item(kind), going["id"], going["started"],
                    "NEXT: do the same again. It waits for this same load, without starting another one, and then shows its numbers.",
                    functools.partial(pipeline_steps, project, going) if kind == "pipeline" else list)
     if one["status"] != "Completed":
-        state.pop("loading", None)
-        project.save()
+        project.forget("loading")
         stop(f"{project.name(kind)} did not finish well.\n{project.reason(kind) or (one.get('failureReason') or {}).get('message') or one['status']}\nIt is here: {project.link(kind)}")
 
 
