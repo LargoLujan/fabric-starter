@@ -362,6 +362,20 @@ def test_what_ends_while_it_is_being_cancelled(tmp_path, monkeypatch):
     assert not there.items and not there.said("rm too soon") and not (folder / "state.json").exists()
 
 
+@pytest.mark.parametrize("item", ["cafe_report.Report", "cafe_2_silver.Notebook", "cafe_data.Lakehouse"])
+def test_a_piece_with_another_name_is_not_left_behind(tmp_path, monkeypatch, item):
+    """It would stay in Fabric, and nobody would know any more that it is of this project."""
+    folder, there = built(tmp_path, monkeypatch, "pipeline")
+    number, another = there.items[item]["id"], f"zz another.{item.partition('.')[2]}"
+    there.items[another] = there.items.pop(item)
+    with pytest.raises(SystemExit, match="is still in Fabric, but it is called zz another now. It was not touched. Give it back its name in Fabric, and do this again"):
+        deletes(folder, monkeypatch, "--yes")
+    assert there.items[another]["id"] == number in state_of(folder)["items"].values()
+    there.items[item] = there.items.pop(another)
+    deletes(folder, monkeypatch, "--yes")
+    assert not there.items and not (folder / "state.json").exists()
+
+
 def test_nothing_is_deleted_while_another_command_works(tmp_path, monkeypatch):
     folder, there = built(tmp_path, monkeypatch, "pipeline")
     with incremental.one_at_a_time(build.Project(folder), "gold"):
