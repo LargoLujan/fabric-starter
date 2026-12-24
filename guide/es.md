@@ -133,6 +133,12 @@ Todas dejan las mismas filas en bronze. Lo que cambia es cómo trabajas con ella
 
 El Copy job y el Dataflow Gen2 necesitan una conexión más, con tu cuenta. Claude te da los pasos y la creas una sola vez.
 
+### Datos en varios sitios
+
+Cada proyecto tiene un solo origen. Si tienes las ventas en una base de datos, los precios en un Excel y otra lista en SharePoint, haz un proyecto para cada sitio. Después haz uno más y dale las tablas silver de los otros. Ya están en Fabric, así que no necesita ninguna conexión. Cada una se escribe así: `área de trabajo/lakehouse/silver/tabla`.
+
+El informe sale de ese último proyecto. Los otros no lo necesitan. Si los cargas a mano, puedes parar en silver. Si quieres que se carguen solos, sigue hasta el pipeline, sin el modelo ni el informe. El último proyecto se carga siempre después de los otros.
+
 ### Dónde va el resultado
 
 | Sitio | Para quién |
@@ -222,8 +228,8 @@ Si sigues adelante, los eventos pueden llegar de tres maneras. Para aprender, em
 | | Cuándo elegirlo | Qué gasta |
 |---|---|---|
 | Ficheros | Para aprender, o si algo puede dejar un fichero en una carpeta | Nada mientras el cuaderno está apagado |
-| Eventstream | Una aplicación envía cada evento cuando pasa, y quieres las tablas en tu lakehouse | Capacidad mientras llegan eventos |
-| Eventstream y Eventhouse | Vas a hacer muchas preguntas sobre los últimos minutos, entre millones de eventos. Se pregunta en KQL | Capacidad mientras llegan eventos o alguien pregunta. Después se para solo |
+| Eventstream | Una aplicación envía cada evento cuando pasa, y quieres las tablas en tu lakehouse | Capacidad mientras llegan eventos, y hasta dos horas después del último |
+| Eventstream y Eventhouse | Vas a hacer muchas preguntas sobre los últimos minutos, entre millones de eventos. Se pregunta en KQL | Capacidad mientras llegan eventos o alguien pregunta, y hasta dos horas más. Después se para solo |
 
 La manera no se puede cambiar después, así que Claude te la pregunta antes de crear nada.
 
@@ -290,10 +296,10 @@ Para borrar el proyecto, pídeselo a Claude. Antes te enseña la lista, y solo b
 
 ### Qué se ha probado
 
-De principio a fin, en un área de trabajo de verdad: el ejemplo en un lakehouse, un warehouse y una base de datos SQL, nuevos y ya existentes; el origen público por una conexión hasta un warehouse nuevo; una base de datos SQL con una cuenta de Microsoft, y otra con usuario y contraseña por una puerta de enlace; una lista de SharePoint; un CSV de una web por una conexión; y una tabla que ya estaba en Fabric. En cada uno, los totales fueron iguales en todas las capas y en el modelo.
+De principio a fin, en un área de trabajo de verdad: el ejemplo en un lakehouse, un warehouse y una base de datos SQL, nuevos y ya existentes; el origen público por una conexión hasta un warehouse nuevo; una base de datos SQL con una cuenta de Microsoft, y otra con usuario y contraseña por una puerta de enlace; una lista de SharePoint; un CSV de una web, y una API que responde en JSON con sus páginas, por una conexión; un Excel; y una tabla que ya estaba en Fabric. En cada uno, los totales fueron iguales en todas las capas y en el modelo.
 
 También lo que viene después, con el ejemplo: el segundo día del café, los datos en directo de las tres maneras (con un Eventhouse, también cuando gold está en un warehouse), el cuidado de las tablas y las programaciones.
 
-Sin probar todavía: Oracle, Snowflake, una aplicación con Kafka que envíe eventos, y los datos en directo que suma un cuaderno cuando gold está en un warehouse, o cualquiera de las tres maneras cuando gold está en una base de datos SQL. Si alguno falla, [abre una incidencia](https://github.com/LargoLujan/fabric-starter/issues).
+Sin probar todavía: Oracle, Snowflake, una aplicación que envíe eventos con Kafka o AMQP, y los datos en directo que suma un cuaderno cuando gold está en un warehouse, o cualquiera de las tres maneras cuando gold está en una base de datos SQL. Si alguno falla, [abre una incidencia](https://github.com/LargoLujan/fabric-starter/issues).
 
 Funciona mejor con Sonnet u Opus. Con Haiku, arráncala con `/fabric-starter:new-project`.

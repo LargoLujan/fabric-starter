@@ -26,6 +26,8 @@ What they ask for says where to start: "it is slow" or "maintenance", in 1. "Run
 
 ## 1. Look
 
+You need the folder of their project: the one that the new-project guide created (it has `plan.json`: that is for you, not for them). If they did not say which one, ask for it: its name is enough. Do not look for one on the computer, do not take the current folder as the project, and do not take one from an earlier conversation. If they have no project yet, say that this guide works on one built at least until gold, and offer the new-project guide (`/fabric-starter:new-project`): the café example is enough to try both.
+
 `look "<project folder>"`. For each table: how many files it has, how many are small, how much space the files of older versions take, and when it was last looked after. **If no table has eight small files or more, and little space is not used, say it: it does not need care yet.** They can come back in some weeks, or go on to learn.
 
 The words, the first time:

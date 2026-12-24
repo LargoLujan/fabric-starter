@@ -24,7 +24,9 @@ Run it exactly like that, with that path and those quotes: no `cd` before, and n
 
 ## 1. Regular copy or streaming?
 
-Start here, before any other question: **how soon do they need to see a new row?** Run `look "<project folder>"` first, with nothing else: it says if they already answered it at the beginning of the project. If they did, do not ask it again: go on with the row that fits.
+You need the folder of their project: the one that the new-project guide created (it has `plan.json`: that is for you, not for them). If they did not say which one, ask for it: its name is enough. Do not look for one on the computer, do not take the current folder as the project, and do not take one from an earlier conversation. If they have no project yet, say that this guide works on one built at least until gold, and offer the new-project guide (`/fabric-starter:new-project`): the café example is enough to try both.
+
+With the folder, start here, before any other question: **how soon do they need to see a new row?** Run `look "<project folder>"` first, with nothing else: it says if they already answered it at the beginning of the project. If they did, do not ask it again: go on with the row that fits.
 
 | They need it | What fits | Why |
 |---|---|---|
@@ -80,7 +82,7 @@ With their yes, `apply "<project folder>"`. It uploads the notebook, sends the f
 | Word | What it is |
 |---|---|
 | Checkpoint | The note of how far each step has read. With it, turning it off and on loses nothing and repeats nothing. Deleting it makes everything be read again |
-| Window | A stretch of time that is added up on its own: from 9:00 to 9:05, from 9:05 to 9:10 |
+| Window | A stretch of time that is added up separately: from 9:00 to 9:05, from 9:05 to 9:10 |
 | Watermark | The clock of the data: the newest event minus the minutes that a late one is waited for. A window that ended before it is closed |
 | Late | An event that comes when its window is closed. It is in silver, and gold does not add it up |
 | Micro-batch | What Spark does in each look: it takes what arrived since the one before, all together |

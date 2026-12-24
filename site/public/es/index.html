@@ -96,7 +96,8 @@ claude</code></pre></li>
 </tr>
 </tbody>
 </table>
-<p>El Copy job y el Dataflow Gen2 necesitan una conexión más, con tu cuenta. Claude te da los pasos y la creas una sola vez.</p></div></details><details id="dónde-va-el-resultado"><summary>Dónde va el resultado</summary><div class="text"><table class="stack">
+<p>El Copy job y el Dataflow Gen2 necesitan una conexión más, con tu cuenta. Claude te da los pasos y la creas una sola vez.</p></div></details><details id="datos-en-varios-sitios"><summary>Datos en varios sitios</summary><div class="text"><p>Cada proyecto tiene un solo origen. Si tienes las ventas en una base de datos, los precios en un Excel y otra lista en SharePoint, haz un proyecto para cada sitio. Después haz uno más y dale las tablas silver de los otros. Ya están en Fabric, así que no necesita ninguna conexión. Cada una se escribe así: <code>área de trabajo/lakehouse/silver/tabla</code>.</p>
+<p>El informe sale de ese último proyecto. Los otros no lo necesitan. Si los cargas a mano, puedes parar en silver. Si quieres que se carguen solos, sigue hasta el pipeline, sin el modelo ni el informe. El último proyecto se carga siempre después de los otros.</p></div></details><details id="dónde-va-el-resultado"><summary>Dónde va el resultado</summary><div class="text"><table class="stack">
 <thead>
 <tr>
 <th>Sitio</th>
@@ -233,12 +234,12 @@ claude</code></pre></li>
 <tr>
 <td>Eventstream</td>
 <td>Una aplicación envía cada evento cuando pasa, y quieres las tablas en tu lakehouse</td>
-<td>Capacidad mientras llegan eventos</td>
+<td>Capacidad mientras llegan eventos, y hasta dos horas después del último</td>
 </tr>
 <tr>
 <td>Eventstream y Eventhouse</td>
 <td>Vas a hacer muchas preguntas sobre los últimos minutos, entre millones de eventos. Se pregunta en KQL</td>
-<td>Capacidad mientras llegan eventos o alguien pregunta. Después se para solo</td>
+<td>Capacidad mientras llegan eventos o alguien pregunta, y hasta dos horas más. Después se para solo</td>
 </tr>
 </tbody>
 </table>
@@ -330,9 +331,9 @@ claude</code></pre></li>
 <td>Cada consulta tiene unos cuatro minutos. Elige menos tablas, o una más pequeña</td>
 </tr>
 </tbody>
-</table></div></details><details id="qué-se-ha-probado"><summary>Qué se ha probado</summary><div class="text"><p>De principio a fin, en un área de trabajo de verdad: el ejemplo en un lakehouse, un warehouse y una base de datos SQL, nuevos y ya existentes; el origen público por una conexión hasta un warehouse nuevo; una base de datos SQL con una cuenta de Microsoft, y otra con usuario y contraseña por una puerta de enlace; una lista de SharePoint; un CSV de una web por una conexión; y una tabla que ya estaba en Fabric. En cada uno, los totales fueron iguales en todas las capas y en el modelo.</p>
+</table></div></details><details id="qué-se-ha-probado"><summary>Qué se ha probado</summary><div class="text"><p>De principio a fin, en un área de trabajo de verdad: el ejemplo en un lakehouse, un warehouse y una base de datos SQL, nuevos y ya existentes; el origen público por una conexión hasta un warehouse nuevo; una base de datos SQL con una cuenta de Microsoft, y otra con usuario y contraseña por una puerta de enlace; una lista de SharePoint; un CSV de una web, y una API que responde en JSON con sus páginas, por una conexión; un Excel; y una tabla que ya estaba en Fabric. En cada uno, los totales fueron iguales en todas las capas y en el modelo.</p>
 <p>También lo que viene después, con el ejemplo: el segundo día del café, los datos en directo de las tres maneras (con un Eventhouse, también cuando gold está en un warehouse), el cuidado de las tablas y las programaciones.</p>
-<p>Sin probar todavía: Oracle, Snowflake, una aplicación con Kafka que envíe eventos, y los datos en directo que suma un cuaderno cuando gold está en un warehouse, o cualquiera de las tres maneras cuando gold está en una base de datos SQL. Si alguno falla, <a href="https://github.com/LargoLujan/fabric-starter/issues">abre una incidencia</a>.</p>
+<p>Sin probar todavía: Oracle, Snowflake, una aplicación que envíe eventos con Kafka o AMQP, y los datos en directo que suma un cuaderno cuando gold está en un warehouse, o cualquiera de las tres maneras cuando gold está en una base de datos SQL. Si alguno falla, <a href="https://github.com/LargoLujan/fabric-starter/issues">abre una incidencia</a>.</p>
 <p>Funciona mejor con Sonnet u Opus. Con Haiku, arráncala con <code>/fabric-starter:new-project</code>.</p></div></details></div></div></section></main>
 <footer class="band"><p>Hecho por <a href="https://manuellujanvilchez.onrender.com/">Manuel Luján Vílchez</a>. Licencia MIT, salvo el pixel art y la letra pixel. Sin relación con Microsoft ni Anthropic.</p></footer>
 <script src="../art/scene-data.js"></script>
