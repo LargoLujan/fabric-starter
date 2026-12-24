@@ -569,7 +569,7 @@ def already_here(name):
         except (OSError, ValueError):
             continue
         if isinstance(plan, dict) and "tables" in plan and safe_name(name) in [safe_name(one) for one in (str(plan.get("project")), file.parent.name) if one]:
-            found.append((plan["project"], f"the folder {file.parent}" if file.parent.name else "the current folder, which is .", file.parent))
+            found.append((plan.get("project") or file.parent.name, f"the folder {file.parent}" if file.parent.name else "the current folder, which is .", file.parent))
     return found
 
 
@@ -661,9 +661,9 @@ class Project:
     def save(self):
         """The whole file or nothing: if this is cut in the middle, the previous one is still good."""
         new = self.folder / "state.json.new"
-        definitions.write(new, self.state)
         for wait in (0.2, 1, 3, None):
             try:
+                definitions.write(new, self.state)
                 return new.replace(self.folder / "state.json")
             except PermissionError:  # in Windows, while another program reads it
                 if wait is None:
@@ -1076,9 +1076,8 @@ class Project:
                 publish()
             in_time()
             print(said, flush=True)
+            self.launch("running", kind, *args, step=name, of=self.seal(name), **facts)  # alone: with another fab at the same moment, this one can find its sign-in busy, and nobody would know if the order arrived
         with self.reading(kind), ThreadPoolExecutor(1) as pool:
-            if not self.going:
-                self.launch("running", kind, *args, step=name, of=self.seal(name), **facts)
             asked = pool.submit(meanwhile) if meanwhile else None
             self.finish()
             return asked.result() if asked else None
@@ -1126,7 +1125,7 @@ class Project:
         one = wait_for(self.item(kind), going["id"], going["started"],
                        "NEXT: do the same again. It waits for this same run, without starting another one, and then shows its numbers.",
                        functools.partial(incremental.pipeline_steps, self, going) if kind == "pipeline" else list,
-                       (lambda: next(run for run in self.runs(kind) if run["id"] == going["id"])) if self.type(kind) in JOBS else None)
+                       (lambda: next((run for run in self.runs(kind) if run["id"] == going["id"]), {"status": ""})) if self.type(kind) in JOBS else None)  # an empty one is as no answer: it asks again
         if one["status"] == "Completed":
             return
         self.forget()
