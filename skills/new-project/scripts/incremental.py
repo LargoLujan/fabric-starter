@@ -160,8 +160,8 @@ def validate(plan):
     return problems
 
 
-def print_plan(plan):
-    """What each layer will do, in the language of the project, with every name."""
+def print_plan(plan, done=False):
+    """What each layer will do, in the language of the project, with every name. done: the project already works like this."""
     words, inc = PLAN.get(plan["language"], PLAN["en"]), plan["incremental"]
     print(f"\n{words['title'].format(**plan)}\n\n{words['head']}\n|---|---|---|---|---|")
     for name, choice in inc["tables"].items():
@@ -183,7 +183,7 @@ def print_plan(plan):
     gold = words["gold_merge"].format(date_column(plan)) if inc["gold"] == "merge" else words["gold_overwrite"]
     print(f"\n{words['gold'].format(plan['layers']['gold'] + '.' + plan['gold']['table'], gold)}\n{words['first']}")
     problems = validate(plan)
-    print("\n" + ("\n".join(f"FIX: {problem}" for problem in problems) or "The plan is ready. Nothing has been changed yet.\nNext: copy to the person the table and the lines above word for word, and ask if it is right."))
+    print("\n" + ("\n".join(f"FIX: {problem}" for problem in problems) or ("This is how the project loads now." if done else "The plan is ready. Nothing has been changed yet.\nNext: copy to the person the table and the lines above word for word, and ask if it is right.")))
     return not problems
 
 
@@ -693,7 +693,7 @@ def status(folder):
     if "incremental" not in state:
         print("This project rewrites everything in each load. To load only what is new: look, draft, plan, apply.")
         return build.print_later(project)
-    print_plan({**plan, "incremental": state["incremental"]})
+    print_plan({**plan, "incremental": state["incremental"]}, done=True)
     for name, batches in state.get("batches", {}).items():
         print(f"{name}: " + ", ".join(f"{batch['file']}{'' if batch.get('loaded') else ' (waiting)'}" for batch in batches))
     if plan.get("incremental") != state["incremental"]:

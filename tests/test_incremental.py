@@ -419,3 +419,13 @@ def test_an_upload_cut_halfway_is_not_a_change_of_the_person(tmp_path, monkeypat
     saved = json.loads((tmp_path / "state.json").read_text(encoding="utf-8"))
     target = tmp_path / "fabric" / "cafe_2_silver.Notebook"
     assert saved["written"]["silver_notebook"] == build.mark(target) and "silver_notebook" not in saved["in_fabric"]
+
+
+def test_status_does_not_ask_to_approve_a_plan_that_is_already_applied(tmp_path, monkeypatch, capsys):
+    plan = example(tmp_path, monkeypatch)
+    capsys.readouterr()
+    incremental.print_plan(plan)
+    assert "Nothing has been changed yet" in capsys.readouterr().out
+    incremental.print_plan(plan, done=True)
+    said = capsys.readouterr().out
+    assert "This is how the project loads now." in said and "Nothing has been changed yet" not in said and "ask if it is right" not in said
