@@ -20,11 +20,14 @@ class FakeFabric:
         self.rows, self.files, self.leaves = {}, {}, {}
         self.way_in, self.events, self.sendings, self.asked, self.answer = ["Running"], [], 0, [], lambda code: {}
         monkeypatch.setattr(fabric, "run_now", self.run_now)
+        self.wait = fabric.time.sleep
         monkeypatch.setattr(fabric.time, "sleep", self.sleep)
         begin(monkeypatch)
 
     def sleep(self, seconds):
         self.clock += seconds
+        if seconds < 3:  # not for Fabric, but for this computer: in Windows, another program can have state.json open for a moment
+            self.wait(seconds)
 
     def make(self, name, text=None):
         self.items[name] = {"id": str(uuid.uuid4()), "text": text or ("{}" if name.endswith(".DataPipeline") else "")}
