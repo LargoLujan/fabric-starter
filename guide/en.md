@@ -9,14 +9,15 @@ When your first project works and you want to use Claude Code on Fabric at work,
 
 The easiest way is [the web page of this guide](https://manuellujanvilchez.onrender.com/fabric-starter/): you tick what you have, it gives you only what you are missing, and at the end it writes the command that starts your project. Here is the same, in the same order.
 
-Everything happens in **Visual Studio Code** (VS Code), a free program. Your folders are on the left, the chat with Claude is in the middle and, at the bottom, there is a terminal to paste what you have to install.
+Everything happens in **Visual Studio Code** (VS Code), a free program. Your folders are on the left, the chat with Claude is in the middle and, at the bottom, there is a terminal, where you paste the install commands.
 
 ![A drawing of the window of VS Code, with four places. One: your folders, on the left. Two: the chat with Claude, in the middle. Three: the terminal, at the bottom, only to install. Four: the Claude Code button, at the bottom right, which opens the chat.](../images/vscode-en.svg)
 
 - **Visual Studio Code.** If you do not have it, [download it](https://code.visualstudio.com/), install it and open it. If it asks you to sign in, choose **Continue without Signing In**: you do not need it here.
-- **The chat with Claude.** On the left, click **Extensions**, the four squares. Search for `Claude Code`, and click **Install** on [the one by Anthropic](https://marketplace.visualstudio.com/items?itemName=anthropic.claude-code). If you have it already, the bottom right says **Claude Code**. If it asks whether you trust the publisher “Anthropic”, say yes.
-- **A Fabric workspace with capacity.** The [free trial](https://learn.microsoft.com/fabric/fundamentals/fabric-trial) works. You sign in with a work or school account. Only have a personal email? [This is how to start](https://learn.microsoft.com/en-us/fabric/fundamentals/free-trial-account-personal-email).
-- **A paid Claude plan or a Claude Console account.** The free plan does not include Claude Code.
+- **The chat with Claude.** It is an extension, an add-on for VS Code. On the left, click **Extensions**, the four squares. Search for `Claude Code`, and click **Install** on [the one by Anthropic](https://marketplace.visualstudio.com/items?itemName=anthropic.claude-code). If you have it already, the bottom right says **Claude Code**. If it asks whether you trust the publisher “Anthropic”, say yes. The Claude Code program is something else: it comes in step 2.
+- **A Fabric workspace with capacity.** It is where everything is built. Capacity is the power that Fabric works with, and the [free trial](https://learn.microsoft.com/fabric/fundamentals/fabric-trial) includes it. The trial lasts 60 days, and you sign in with a work or school account. Only have a personal email? [Start here](https://learn.microsoft.com/en-us/fabric/fundamentals/free-trial-account-personal-email). If it does not let you start the trial, ask whoever looks after Fabric at your company.
+- **No workspace yet? Create it.** At [app.fabric.microsoft.com](https://app.fabric.microsoft.com), click **Workspaces** and then **New workspace**. Give it a name and, in **Advanced**, choose the type **Fabric Trial**. Finish with **Apply**.
+- **A paid Claude plan or a Claude Console account.** Claude is an AI assistant, made by a company called Anthropic. The Pro plan is enough; the free one does not include Claude Code. With Claude Console, you pay for what you use.
 - **If you use data from work, permission from your company.** Claude sees the names of your columns and the counts, not your rows. To practise, the guide brings its own data.
 - **Four programs, on Windows.** In VS Code, open the menu **Terminal → New Terminal**. If you do not see that menu, it is in the three dots at the top. Paste this line there and press Enter. It tells you which ones you have:
 
@@ -31,15 +32,23 @@ Everything happens in **Visual Studio Code** (VS Code), a free program. Your fol
 | Python, 3.10 or newer (`python`) | Runs the script of the guide |
 | Fabric CLI (`fab`) | Creates, runs and deletes the items in your workspace |
 
+This guide is not only for reading: you also install it. It is an add-on for Claude Code, and with it Claude knows how to do these steps.
+
 ## 2. Install what is missing
 
-In the terminal of VS Code, paste only what you are missing. First, the programs. If you already have one of them, take it out of the line:
+Paste each block in the terminal of VS Code with **Ctrl+V**, press **Enter** and wait. It has finished when the line that starts with `PS` comes back. If VS Code warns you that you are pasting several lines, click **Paste**, not **Paste as one line**.
+
+First, the programs. If you already have one of them, take it out of the line:
 
 ```powershell
 winget install Anthropic.ClaudeCode Git.Git Python.Python.3.12
 ```
 
-When they finish, close VS Code completely and open it again: until then, it does not find what you have just installed. Open another terminal, and go on with the Fabric CLI and this guide. The last line is your sign-in to Fabric. It asks how to sign in: with the arrow keys, choose **Interactive with a web browser** and press Enter. The browser opens: use the account you use in Fabric.
+- If it asks you to accept some terms, type `Y` and press Enter.
+- If Windows asks for permission in another window, say yes. If it asks for an administrator password, tell your IT team.
+- When it finishes, close VS Code completely and open it again: until then, it does not find what you have just installed. Open another terminal, and go on.
+
+Then, the Fabric CLI, this guide and your sign-in to Fabric:
 
 ```powershell
 pip install ms-fabric-cli
@@ -48,17 +57,27 @@ claude plugin install fabric-starter@fabric-starter
 fab auth login
 ```
 
-If your account works in the Fabric of more than one company, say which one with its tenant id: `fab auth login --tenant <id>`.
+- At the end it asks how to sign in to Fabric: with the arrow keys, choose **Interactive with a web browser** and press Enter.
+- A window opens to choose your account: use the one you use in Fabric. If you do not see the window, look behind VS Code.
+- If there is no error, you are signed in.
+
+To check it, paste the line from step 1 again: all four have to say “you have it”.
+
+Do you use Fabric at more than one company with the same account? Say which one with its tenant id: `fab auth login --tenant <id>`. It is in Fabric, in the **?** at the top, **About**: it is what comes after `ctid=`.
 
 ## 3. Say which project it is
 
-Its **name**, the **workspace** where it goes and **where your data is now**: a file, a database, SharePoint, a web address, an API, a table that is already in Fabric, or the example, which is the sales of a small café, invented.
+You do not have to write anything yet: you fill it in on [the web page](https://manuellujanvilchez.onrender.com/fabric-starter/#step-3), or Claude asks you in step 5.
 
-If you do not know something yet, leave it: Claude asks you.
+Your project needs three things: a **name**, the **workspace** where it goes and **where your data is now**: a file (up to 100 MB), a database, SharePoint, a web address, an API, a table that is already in Fabric, or the example, which is the sales of a small café, invented.
+
+If you do not know something yet, leave it empty.
 
 ## 4. Say what you need
 
-Four questions, and none is about technology: you say what you need, and the technology comes from there. Each answer has an everyday comparison and its technical name:
+Four questions, and none is about technology: you say what you need, and the technology comes from there. Here too, there is nothing to write: you choose on [the web page](https://manuellujanvilchez.onrender.com/fabric-starter/#step-4), or Claude asks you in step 5.
+
+Each answer has an everyday comparison and its technical name:
 
 | **How long can you wait to see new data?** | |
 |---|---|
@@ -87,23 +106,25 @@ Four questions, and none is about technology: you say what you need, and the tec
 
 ## 5. Open it
 
-From your answers comes **the map**: the whole project, piece by piece, with what you need, what it uses and why. First, the six steps that are always there. Then, what your answers add: loading only what is new, live data, a schedule or the care of the tables.
+From your answers comes **the map**: the whole project, piece by piece, with what you need, what it uses and why. Nothing has been created yet. First, the six steps that are always there. Then, what your answers add: loading only what is new, live data, a schedule or the care of the tables.
 
 1. **Your folder.** In VS Code, open the menu **File → Open Folder**. The window opens in your user folder: click **New folder**, call it `fabric-projects`, and click **Select Folder**. If VS Code asks whether you trust the authors of the files, click **Yes, I trust the authors**: you have just created it.
-2. **The chat.** At the bottom right, click **Claude Code**. The first time, it asks you to sign in with your Claude account, and whether you trust the folder: **Trust folder**. If another chat opens on the right, the one of Copilot, close it with its X: it is not that one.
+2. **The chat.** At the bottom right, click **Claude Code**. The first time, it asks how to sign in: **Claude.ai Subscription** if you have a paid plan, or **Anthropic Console**. Your browser opens: accept, and go back to VS Code. Then it asks whether you trust the folder: click **Trust folder**. If the Copilot chat opens on the right, close it: it is not that one.
 3. **Your command.** Paste in the chat the command that [the web page](https://manuellujanvilchez.onrender.com/fabric-starter/#step-5) wrote with your answers, such as this one, and press Enter:
 
 ```
 /fabric-starter:new-project lang=en project="Coffee sales" workspace="Tests" from=file fresh=day change=fix who=report code=yes
 ```
 
+What starts with `/` goes in the chat. Everything else goes in the terminal.
+
 Claude looks at your computer and your workspace, says if something is missing, and asks only what is left for your project: which file it is, what you want to know, which column never repeats. If you prefer to answer everything there, write only `/fabric-starter:new-project`.
 
-It asks for permission to run the script. You can allow it for the whole session. Your project is a new folder inside the one you have opened: you see it on the left, with the plan (`plan.json`) and the code of each piece (`fabric`).
+If it asks for permission to run the script of the guide, allow it for the whole session. Your project shows up on the left, in a new folder inside the one you have opened, with the plan (`plan.json`) and the code of each piece (`fabric`).
 
 ![A conversation: Claude asks where the data is, shows the plan with every name, builds bronze, shows that 371 rows came in and 371 arrived, and waits for a yes before silver.](../images/conversation-en.svg)
 
-**Another day**, open VS Code: it goes back to your folder by itself. If not, **File → Open Recent**. Click **Claude Code** and go on.
+**Another day**, open VS Code: your folder and your conversation come back by themselves. Do not paste the command again. If your folder is not there, **File → Open Recent**. If the chat is empty, click **Session history**, the clock at the top, and choose the last conversation.
 
 Do you prefer the terminal? It works too: `cd "$HOME\fabric-projects"`, and then `claude`.
 
@@ -119,6 +140,8 @@ A connection is the address of a source together with its sign-in. Fabric keeps 
 4. It shows you the tables behind the connection, and you choose.
 
 ![Connections step by step: Claude looks for yours, asks Fabric what the type needs, creates it if it has no password or gives you the steps if it does, and you choose the tables.](../images/connection-en.svg)
+
+If the database is on one of your company's servers, it needs a gateway: ask your IT team.
 
 To practise, ask for the public source. It is a small shop with orders, customers and products, and it needs no password.
 
@@ -163,7 +186,7 @@ It may ask you one more thing: which column never repeats, such as the number of
 
 ### Bronze, silver and gold
 
-These are the three layers of the medallion architecture. Each step stops, shows its check and waits for your yes.
+These are the three layers of the medallion architecture. Each step takes a few minutes. Then it stops, shows its check and waits for your yes.
 
 | Layer | What it does | What to check |
 |---|---|---|
@@ -171,7 +194,7 @@ These are the three layers of the medallion architecture. Each step stops, shows
 | Silver | Removes repeated and empty rows, and gives each column its type | Rows read, minus the ones removed, equals rows saved |
 | Gold | Adds up the totals by what you chose | The totals are the same in silver and in gold |
 
-Each step gives you a link. In the lakehouse, open **Tables**, then the schema, and then the table.
+Each step gives you a link. A lakehouse is where Fabric keeps your files and your tables; a schema is a folder of tables. In the lakehouse, open **Tables**, then the schema, and then the table.
 
 ![Claude asks a few questions and shows a plan. Then it builds bronze, silver, gold, the semantic model, the report and the pipeline, one step at a time: you say yes to each one, and each one shows its check.](../images/flow-en.svg)
 
@@ -181,7 +204,9 @@ Each step gives you a link. In the lakehouse, open **Tables**, then the schema, 
 - **Report.** One page with the totals at the top and a chart for each thing you chose. Check: the big numbers are the ones of the model, with two decimals when they have them.
 - **Pipeline.** All the steps again, with one button. Check: in its last run, every box is green.
 
-The pipeline has no schedule: it runs when you start it, until you [give it one](#look-after-the-tables-and-schedule-it). When new data arrives, press **Run**, and the report shows the new numbers.
+The pipeline has no schedule: it runs when you start it, until you [give it one](#look-after-the-tables-and-schedule-it).
+
+New data? If it is in a file, ask Claude to upload it first. Then open the pipeline with the link that Claude gave you, click **Run**, and the report shows the new numbers.
 
 ## Once it works
 
@@ -189,7 +214,7 @@ The pipeline has no schedule: it runs when you start it, until you [give it one]
 
 > This, the live data and the care of the tables are the pieces of the map that your answers add. If you asked for them at the beginning, Claude goes on with them after the pipeline and does not repeat the questions. If not, you can add them whenever you want, each one with its command.
 
-Until here, each run loads everything again. While your data is small, that is fine. When it grows, or a file arrives every day, this command brings in only what changed:
+Until here, each run loads everything again. While your data is small, that is fine. When it grows, or a file arrives every day, this command brings in only what changed. Paste it in the chat with Claude:
 
 ```
 /fabric-starter:new-data
@@ -211,7 +236,7 @@ That is why each layer uses its own: bronze appends, and so it keeps the history
 
 ### Data that keeps arriving
 
-Sales, orders, sensors: some data arrives at all hours. This command opens another way in for it in your project, and the usual load does not change:
+Sales, orders, sensors: some data arrives at all hours. This command opens another way in for it in your project, and the usual load does not change. Paste it in the chat with Claude:
 
 ```
 /fabric-starter:live-data
@@ -253,7 +278,7 @@ There is another word that you will see often, **checkpoint**: the note of how f
 
 ### Look after the tables, and schedule it
 
-A table in Fabric is a folder of files, and each load leaves more of them. Nothing breaks, but with the months it reads slower and takes more space. This command looks at it and, when it is needed, puts it right:
+A table in Fabric is a folder of files, and each load leaves more of them. Nothing breaks, but with the months it reads slower and takes more space. This command looks at it and, when it is needed, puts it right. Paste it in the chat with Claude:
 
 ```
 /fabric-starter:table-care
@@ -289,8 +314,8 @@ To delete the project, ask Claude. It shows you the list first, and it only dele
 
 | You see | What to do |
 |---|---|
-| `Command 'git' not found` when you install the guide | Run `winget install Git.Git`, close VS Code and open it again, and install the guide again |
-| `claude` is not recognized | Close VS Code completely and open it again. If nothing changes, paste `winget install Anthropic.ClaudeCode` in the terminal, and close and open VS Code once more |
+| `Command 'git' not found` when you install the guide | Paste `winget install Git.Git` in the terminal of VS Code, close VS Code and open it again, and install the guide again |
+| `claude` is not recognized | Close VS Code completely and open it again. If nothing changes, paste `winget install Anthropic.ClaudeCode` in the terminal of VS Code, and close and open VS Code once more |
 | You are not signed in to Fabric, or it does not accept your sign-in | Run `fab auth login` in the terminal of VS Code |
 | There is no connection with Fabric | Nothing is lost. When the network is back, ask for the same step again |
 | The workspace has no capacity | Start the free trial, or assign a capacity in the settings of the workspace |

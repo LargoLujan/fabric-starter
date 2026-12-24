@@ -61,10 +61,14 @@ Cada paso trae su comprobación: cuántas filas entraron, cuántas salieron y po
 
 ## Antes de empezar
 
+- Un ordenador con Windows.
 - Un área de trabajo de Fabric con capacidad. Vale la prueba gratuita.
+- Un plan de pago de Claude o una cuenta de Claude Console. El plan gratuito no incluye Claude Code.
 - [Visual Studio Code](https://code.visualstudio.com/), gratuito, con [la extensión Claude Code](https://marketplace.visualstudio.com/items?itemName=anthropic.claude-code), de Anthropic. Ahí está el chat.
 - El programa [Claude Code](https://code.claude.com/docs), que instala esta guía, y Git, que usa para descargarla.
 - Python 3.10 o más nuevo, y la CLI de Fabric: `pip install ms-fabric-cli` y después `fab auth login`.
+
+¿Te falta algo? El [paso 2 de la página web](https://manuellujanvilchez.onrender.com/fabric-starter/es/#step-2) te da los comandos para instalarlo.
 
 ## Instalarlo
 
@@ -81,11 +85,11 @@ Abre una carpeta para tus proyectos (**File → Open Folder**, Archivo → Abrir
 /fabric-starter:new-project
 ```
 
-Es lo más seguro. También puedes decirle sin más «guíame para montar algo en Fabric», pero los modelos más pequeños no siempre se dan cuenta. La primera vez, Claude Code pide permiso para usar el programa: puedes dárselo para toda la sesión.
+Es lo más seguro. También puedes decirle sin más «guíame para montar algo en Fabric», pero los modelos más pequeños no siempre se dan cuenta. Si te pide permiso para ejecutar el programa de la guía, dáselo para toda la sesión.
 
 ## Cargar solo lo nuevo
 
-Cuando el proyecto está hecho, un segundo comando se ocupa de los datos que llegan después: lo cambia para que cada carga traiga solo lo nuevo (una carga incremental): un fichero nuevo, las filas añadidas o cambiadas, las filas borradas en el origen.
+Cuando el proyecto está hecho, un segundo comando se ocupa de los datos que llegan después: lo cambia para que cada carga traiga solo lo nuevo (una carga incremental): un fichero nuevo, las filas añadidas o cambiadas, las filas borradas en el origen. Se pega en el chat con Claude:
 
 ```
 /fabric-starter:new-data
@@ -106,7 +110,7 @@ Con el ejemplo, la cafetería tiene un segundo día: seis ventas nuevas y una ve
 
 ## Datos que no paran de llegar
 
-Hay datos que no llegan una vez al día: ventas, pedidos, sensores. Un tercer comando les abre una segunda entrada, con Spark Structured Streaming, sin cambiar la carga de siempre:
+Hay datos que no llegan una vez al día: ventas, pedidos, sensores. Un tercer comando les abre una segunda entrada, con Spark Structured Streaming, sin cambiar la carga de siempre. También se pega en el chat:
 
 ```
 /fabric-starter:live-data
@@ -126,7 +130,7 @@ Los eventos pueden llegar de tres maneras. Como ficheros que algo deja en una ca
 
 ## Cuando ya está montado
 
-Cada carga deja más ficheros en las tablas. Con los meses se leen más despacio y ocupan más. Un cuarto comando las cuida:
+Cada carga deja más ficheros en las tablas. Con los meses se leen más despacio y ocupan más. Un cuarto comando las cuida, y va en el chat como los otros:
 
 ```
 /fabric-starter:table-care

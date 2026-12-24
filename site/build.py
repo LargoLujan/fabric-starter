@@ -34,30 +34,41 @@ TEXT = {
                short=("What you have", "Install", "Your project", "What you need", "Open it"),
                titles=("See what you have", "Install what is missing", "Say which project it is", "Say what you need", "Open your project"),
                account="In your account", computer="On your computer, with Windows",
-               have=dict(fabric=("A Fabric workspace with capacity", "It is where everything is built. The free trial works."), claude_plan=("A paid Claude plan, or a Claude Console account", "The free plan does not include Claude Code."),
-                         git=("Git", "Claude Code uses it to download this guide."), python=("Python", "It runs the script of the guide. 3.10 or newer."), claude=("Claude Code, the program", "It installs this guide. In the line it shows up as <code>claude</code>. The extension does not count: it only adds the chat."), fab=("Fabric CLI", "It creates the pieces in your workspace."), guide=("This guide", "Only if you have used it before.")),
+               have=dict(fabric=("A Fabric workspace with capacity", "It is where everything is built. Capacity is the power that Fabric works with: the free trial includes it."), claude_plan=("A paid Claude plan, or a Claude Console account", "Claude is an AI assistant, made by a company called Anthropic. The Pro plan is enough; the free one does not include Claude Code. With Claude Console, you pay for what you use."),
+                         git=("Git", "Claude Code uses it to download this guide."), python=("Python", "It runs the script of the guide. 3.10 or newer."), claude=("Claude Code, the program", "It installs this guide. In the result it shows up as <code>claude</code>. The extension does not count: it only adds the chat."), fab=("Fabric CLI", "It creates the pieces in your workspace. In the result it shows up as <code>fab</code>."), guide=("This guide", "It is not only for reading: you also install it. It is an add-on for Claude Code, and with it Claude knows how to do these steps. Tick it only if you have already installed it on this computer.")),
                mark="Tick what you already have. What you do not tick, you will install in the next step.",
-               inside="Everything happens in <b>Visual Studio Code</b> (VS Code), a free program. Your folders are on the left, the chat with Claude is in the middle and, at the bottom, there is a terminal to paste what you have to install.",
+               inside="Everything happens in <b>Visual Studio Code</b> (VS Code), a free program. Your folders are on the left, the chat with Claude is in the middle and, at the bottom, there is a terminal, where you paste the install commands.",
                vscode=('<b>Visual Studio Code.</b> If you do not have it, <a href="https://code.visualstudio.com/">download it</a>, install it and open it. If it asks you to sign in, choose <b>Continue without Signing In</b>: you do not need it here.',
-                       '<b>The chat with Claude.</b> On the left, click <b>Extensions</b>, the four squares. Search for <b>Claude Code</b>, and click <b>Install</b> on the one by Anthropic. You can also <a href="vscode:extension/anthropic.claude-code">open it in VS Code from here</a>. If you have it already, the bottom right says <b>Claude Code</b>. If it asks whether you trust the publisher “Anthropic”, say yes.',
+                       '<b>The chat with Claude.</b> It is an extension, an add-on for VS Code. On the left, click <b>Extensions</b>, the four squares. Search for <b>Claude Code</b>, and click <b>Install</b> on the one by Anthropic. You can also <a href="vscode:extension/anthropic.claude-code">open it in VS Code from here</a>. If you have it already, the bottom right says <b>Claude Code</b>. If it asks whether you trust the publisher “Anthropic”, say yes. The Claude Code program is something else: it comes in step 2.',
                        "<b>The terminal.</b> Open the menu <b>Terminal → New Terminal</b>. If you do not see that menu, it is in the three dots at the top."),
-               line="Paste this line there and press Enter. It tells you which programs you have, and you tick them below:",
+               line="Paste this line there and press Enter:", found="It tells you which programs you have. Come back to this page, and tick here the ones that say “you have it”:",
                missing="You are missing", nothing="You have everything. In the next step you only sign in.",
-               only="Here is only what you did not tick. Paste each block in the terminal of VS Code and wait until it finishes. If it asks something, answer there.",
-               trial='<b>The workspace.</b> Start the <a href="https://learn.microsoft.com/fabric/fundamentals/fabric-trial">free trial of Fabric</a>, and create a workspace at <a href="https://app.fabric.microsoft.com">app.fabric.microsoft.com</a>. You sign in with a work or school account. Only have a personal email? <a href="https://learn.microsoft.com/en-us/fabric/fundamentals/free-trial-account-personal-email">This is how to start</a>.',
-               pay='<b>The Claude plan.</b> Choose one that includes Claude Code at <a href="https://claude.com/pricing">claude.com/pricing</a>.',
-               programs="The programs", again="When it finishes, close VS Code completely and open it again: until then, it does not find what you have just installed. Open another terminal, and go on.",
-               rest="The guide, and your sign-in to Fabric", signin="At the end it asks how to sign in: with the arrow keys, choose <b>Interactive with a web browser</b> and press Enter. Use the account you use in Fabric.",
+               only="Here is only what you did not tick.",
+               account_steps=(("fabric", '<b>The free trial of Fabric.</b> It lasts 60 days. <a href="https://learn.microsoft.com/fabric/fundamentals/fabric-trial">This is how to start it</a>, with a work or school account. Only have a personal email? <a href="https://learn.microsoft.com/en-us/fabric/fundamentals/free-trial-account-personal-email">Start here</a>. If it does not let you start the trial, ask whoever looks after Fabric at your company.'),
+                              ("fabric", '<b>The workspace.</b> At <a href="https://app.fabric.microsoft.com">app.fabric.microsoft.com</a>, click <b>Workspaces</b> and then <b>New workspace</b>. Give it a name and, in <b>Advanced</b>, choose the type <b>Fabric Trial</b>. Finish with <b>Apply</b>.'),
+                              ("claude_plan", '<b>The Claude plan.</b> Choose one that includes Claude Code, such as Pro, at <a href="https://claude.com/pricing">claude.com/pricing</a>.')),
+               paste="Paste each block in the terminal of VS Code with <b>Ctrl+V</b>, press <b>Enter</b> and wait. It has finished when the line that starts with <b>PS</b> comes back. If VS Code warns you that you are pasting several lines, click <b>Paste</b>, not <b>Paste as one line</b>.",
+               programs="The programs", winget=("If it asks you to accept some terms, type <b>Y</b> and press Enter.",
+                                                "If Windows asks for permission in another window, say yes. If it asks for an administrator password, tell your IT team.",
+                                                "When it finishes, close VS Code completely and open it again: until then, it does not find what you have just installed. Open another terminal, and go on."),
+               rest="The guide, and your sign-in to Fabric", signin=("At the end it asks how to sign in to Fabric: with the arrow keys, choose <b>Interactive with a web browser</b> and press Enter.",
+                                                                     "A window opens to choose your account: use the one you use in Fabric. If you do not see the window, look behind VS Code.",
+                                                                     "If there is no error, you are signed in."),
+               check='To check it, paste the line from <a href="#step-1">step 1</a> again: all four have to say “you have it”.',
                tenant="Does your account work in the Fabric of more than one company?", tenant_how="If so, paste here the tenant URL of the one you want: in Fabric, the <b>?</b> at the top, <b>About</b>. If not, leave it empty.",
-               lead="If you do not know something yet, leave it empty: Claude asks you. What you write here does not leave your browser.",
+               lead="If you do not know something yet, leave it empty: Claude asks you. What you write here does not leave your browser, and it is deleted when you close this tab.",
                project="What is it called?", project_how="Each piece takes its name from it.", project_like="Coffee sales", workspace="In which workspace does it go?", workspace_how="Its name, or the address of its page.", workspace_like="Tests",
+               data=("<b>Data from work?</b> Ask your company for permission. Claude sees the names of your columns and the counts, not your rows.",
+                     "<b>A file?</b> Up to 100 MB each.",
+                     "<b>A database on one of your company's servers?</b> It needs a gateway: ask your IT team."),
                needs="Four questions, and none is about technology: that comes from your answers. If you are going to use the example, you can leave them as they are.",
-               map="This is your project. Open a piece to see why it is there, how it works and what it leaves you. If something is not right, go back and change your answer.",
+               map="This is the map of your project: nothing has been created yet. Click a piece to see why it is there, how it works and what you get from it. If something is not right, go back and change your answer.",
                open=("<b>Your folder.</b> In VS Code, open the menu <b>File → Open Folder</b>. The window opens in your user folder: click <b>New folder</b>, call it <code>fabric-projects</code>, and click <b>Select Folder</b>. If VS Code asks whether you trust the authors of the files, click <b>Yes, I trust the authors</b>: you have just created it.",
-                     "<b>The chat.</b> At the bottom right, click <b>Claude Code</b>. The first time, it asks you to sign in with your Claude account, and whether you trust the folder: <b>Trust folder</b>. If another chat opens on the right, the one of Copilot, close it with its X: it is not that one.",
-                     "<b>Your command.</b> Paste in the chat this command, which has your answers, and press Enter:"),
-               then="From there, Claude goes on with you. It looks at whether something is missing, and asks only this:", yes="Then it shows you the plan, with every name. Nothing is created until you say yes.",
-               another="<b>Another day</b>, open VS Code: it goes back to your folder by itself. If not, <b>File → Open Recent</b>. Click <b>Claude Code</b> and go on."),
+                     "<b>The chat.</b> At the bottom right, click <b>Claude Code</b>. The first time, it asks how to sign in: <b>Claude.ai Subscription</b> if you have a paid plan, or <b>Anthropic Console</b>. Your browser opens: accept, and go back to VS Code. Then it asks whether you trust the folder: click <b>Trust folder</b>. If the Copilot chat opens on the right, close it: it is not that one.",
+                     "<b>Your command.</b> Paste this command in the chat: it has your answers. Then press Enter:"),
+               slash="What starts with <code>/</code> goes in the chat. Everything else goes in the terminal.", allow="If it asks for permission to run the script of the guide, allow it for the whole session.",
+               then="From there, Claude goes on with you. It looks at whether something is missing, and asks only this:", yes="Then it shows you the plan, with every name. Nothing is created until you say yes. Your project shows up on the left, in a new folder.",
+               another="<b>Another day</b>, open VS Code: your folder and your conversation come back by themselves. Do not paste the command again. If your folder is not there, <b>File → Open Recent</b>. If the chat is empty, click <b>Session history</b>, the clock at the top, and choose the last conversation."),
     "es": dict(start="Empezar: mira qué tienes", code="Ver el código", copy="Copiar", copied="Copiado", nav="Pasos", author="Web de Manuel Luján Vílchez", language="Idioma",
                video="Míralo en vídeo", length="Tres minutos: qué hace, cómo se instala y cómo va un proyecto, paso a paso. En el vídeo se instala con PowerShell; aquí, con VS Code, es más fácil. La voz es la mía, generada con IA.", youtube="Verlo en YouTube",
                alt="Una conversación: Claude pregunta dónde están los datos, enseña el plan con cada nombre, monta bronze, enseña que entraron 371 filas y llegaron 371, y espera un sí antes de silver.",
@@ -67,30 +78,41 @@ TEXT = {
                short=("Qué tienes", "Instala", "Tu proyecto", "Qué necesitas", "Ábrelo"),
                titles=("Mira qué tienes", "Instala lo que te falta", "Di cuál es tu proyecto", "Di qué necesitas", "Abre tu proyecto"),
                account="En tu cuenta", computer="En tu ordenador, con Windows",
-               have=dict(fabric=("Un área de trabajo de Fabric con capacidad", "Es donde se monta todo. Vale la prueba gratuita."), claude_plan=("Un plan de pago de Claude, o una cuenta de Claude Console", "El plan gratuito no incluye Claude Code."),
-                         git=("Git", "Claude Code lo usa para descargar esta guía."), python=("Python", "Ejecuta el programa de la guía. 3.10 o más nuevo."), claude=("Claude Code, el programa", "Instala esta guía. En la línea sale como <code>claude</code>. La extensión no cuenta: solo pone el chat."), fab=("CLI de Fabric", "Crea las piezas en tu área de trabajo."), guide=("Esta guía", "Solo si ya la has usado antes.")),
+               have=dict(fabric=("Un área de trabajo de Fabric con capacidad", "Es donde se monta todo. La capacidad es la potencia con la que trabaja Fabric: la prueba gratuita la trae."), claude_plan=("Un plan de pago de Claude, o una cuenta de Claude Console", "Claude es un asistente de inteligencia artificial, de la empresa Anthropic. Vale el plan Pro; el gratuito no incluye Claude Code. Con Claude Console pagas lo que usas."),
+                         git=("Git", "Claude Code lo usa para descargar esta guía."), python=("Python", "Ejecuta el programa de la guía. 3.10 o más nuevo."), claude=("Claude Code, el programa", "Instala esta guía. En el resultado sale como <code>claude</code>. La extensión no cuenta: solo pone el chat."), fab=("CLI de Fabric", "Crea las piezas en tu área de trabajo. En el resultado sale como <code>fab</code>."), guide=("Esta guía", "Además de leerse, se instala: es un añadido de Claude Code, y con él Claude sabe hacer estos pasos. Márcala solo si ya la instalaste en este ordenador.")),
                mark="Marca lo que ya tienes. Lo que no marques lo instalas en el paso siguiente.",
                inside="Todo se hace en <b>Visual Studio Code</b> (VS Code), un programa gratuito. Tus carpetas están a la izquierda, el chat con Claude en el centro y, abajo, un terminal para pegar lo que haya que instalar.",
                vscode=('<b>Visual Studio Code.</b> Si no lo tienes, <a href="https://code.visualstudio.com/">descárgalo</a>, instálalo y ábrelo. Si te sale en inglés, te ofrecerá ponerlo en español: di que sí. Si te pide iniciar sesión, elige <b>Continue without Signing In</b> (Continuar sin iniciar sesión): aquí no hace falta.',
-                       '<b>El chat de Claude.</b> A la izquierda, pulsa <b>Extensions</b> (Extensiones), que son cuatro cuadrados. Busca <b>Claude Code</b> y pulsa <b>Install</b> (Instalar) en la de Anthropic. También puedes <a href="vscode:extension/anthropic.claude-code">abrirla en VS Code desde aquí</a>. Si ya la tienes, abajo a la derecha pone <b>Claude Code</b>. Si te pregunta si confías en el editor «Anthropic», que es quien la publica, di que sí.',
+                       '<b>El chat de Claude.</b> Es una extensión, un añadido de VS Code. A la izquierda, pulsa <b>Extensions</b> (Extensiones), que son cuatro cuadrados. Busca <b>Claude Code</b> y pulsa <b>Install</b> (Instalar) en la de Anthropic. También puedes <a href="vscode:extension/anthropic.claude-code">abrirla en VS Code desde aquí</a>. Si ya la tienes, abajo a la derecha pone <b>Claude Code</b>. Si te pregunta si confías en el editor «Anthropic», que es quien la publica, di que sí. El programa Claude Code es otra cosa, y va en el paso 2.',
                        "<b>El terminal.</b> Abre el menú <b>Terminal → New Terminal</b> (Nuevo terminal). Si no ves ese menú, está en los tres puntos de arriba."),
-               line="Pega ahí esta línea y pulsa Intro. Te dice qué programas tienes, y los marcas abajo:",
+               line="Pega ahí esta línea y pulsa Intro:", found="Te dice qué programas tienes. Vuelve a esta página y marca aquí los que digan «lo tienes»:",
                missing="Te falta", nothing="Lo tienes todo. En el paso siguiente solo inicias sesión.",
-               only="Aquí está solo lo que no has marcado. Pega cada bloque en el terminal de VS Code y espera a que termine. Si te pregunta algo, contesta ahí.",
-               trial='<b>El área de trabajo.</b> Empieza la <a href="https://learn.microsoft.com/es-es/fabric/fundamentals/fabric-trial">prueba gratuita de Fabric</a> y crea un área de trabajo en <a href="https://app.fabric.microsoft.com">app.fabric.microsoft.com</a>. Se entra con una cuenta de trabajo o de estudios. ¿Solo tienes un correo personal? <a href="https://learn.microsoft.com/es-es/fabric/fundamentals/free-trial-account-personal-email">Así se empieza</a>.',
-               pay='<b>El plan de Claude.</b> Elige uno que incluya Claude Code en <a href="https://claude.com/pricing">claude.com/pricing</a>.',
-               programs="Los programas", again="Cuando termine, cierra VS Code del todo y ábrelo otra vez: hasta entonces no encuentra lo que acabas de instalar. Abre otro terminal y sigue.",
-               rest="La guía y tu inicio de sesión en Fabric", signin="Al final pregunta cómo entrar: con las flechas, elige <b>Interactive with a web browser</b> y pulsa Intro. Usa la cuenta con la que entras en Fabric.",
+               only="Aquí está solo lo que no has marcado.",
+               account_steps=(("fabric", '<b>La prueba gratuita de Fabric.</b> Dura 60 días. <a href="https://learn.microsoft.com/es-es/fabric/fundamentals/fabric-trial">Así se empieza</a>, con una cuenta de trabajo o de estudios. ¿Solo tienes un correo personal? <a href="https://learn.microsoft.com/es-es/fabric/fundamentals/free-trial-account-personal-email">Empieza por aquí</a>. Si no te deja empezar la prueba, pregunta a quien lleva Fabric en tu empresa.'),
+                              ("fabric", '<b>El área de trabajo.</b> En <a href="https://app.fabric.microsoft.com">app.fabric.microsoft.com</a>, pulsa <b>Workspaces</b> (Áreas de trabajo) y después <b>New workspace</b> (Nueva área de trabajo). Ponle un nombre y, en <b>Advanced</b> (Avanzado), elige el tipo <b>Fabric Trial</b> (Prueba de Fabric). Termina con <b>Apply</b> (Aplicar).'),
+                              ("claude_plan", '<b>El plan de Claude.</b> Elige uno que incluya Claude Code, como el Pro, en <a href="https://claude.com/pricing">claude.com/pricing</a>.')),
+               paste="Pega cada bloque en el terminal de VS Code con <b>Ctrl+V</b>, pulsa <b>Intro</b> y espera. Ha terminado cuando vuelve a salir la línea que empieza por <b>PS</b>. Si VS Code avisa de que pegas varias líneas, pulsa <b>Paste</b> (Pegar), no <b>Paste as one line</b>.",
+               programs="Los programas", winget=("Si te pide aceptar unas condiciones, escribe <b>Y</b> y pulsa Intro.",
+                                                 "Si Windows pide permiso en otra ventana, di que sí. Si pide la contraseña de un administrador, avisa a informática.",
+                                                 "Cuando termine, cierra VS Code del todo y ábrelo otra vez: hasta entonces no encuentra lo que acabas de instalar. Abre otro terminal y sigue."),
+               rest="La guía y tu inicio de sesión en Fabric", signin=("Al final te pregunta cómo entrar en Fabric: con las flechas, elige <b>Interactive with a web browser</b> y pulsa Intro.",
+                                                                       "Sale una ventana para elegir tu cuenta: usa la cuenta con la que entras en Fabric. ¿No la ves? Mira detrás de VS Code.",
+                                                                       "Si no sale un error, ya has entrado."),
+               check='Para comprobarlo, pega otra vez la línea del <a href="#step-1">paso 1</a>: los cuatro tienen que decir «lo tienes».',
                tenant="¿Tu cuenta entra en el Fabric de más de una empresa?", tenant_how="Si es así, pega aquí la dirección URL de inquilino (tenant) de la que quieres: en Fabric, el <b>?</b> de arriba, <b>Acerca de</b>. Si no, déjalo vacío.",
-               lead="Si algo no lo sabes todavía, déjalo vacío: te lo pregunta Claude. Lo que escribes aquí no sale de tu navegador.",
+               lead="Si algo no lo sabes todavía, déjalo vacío: te lo pregunta Claude. Lo que escribes aquí no sale de tu navegador, y se borra al cerrar esta pestaña.",
                project="¿Cómo se llama?", project_how="Cada pieza toma su nombre de él.", project_like="Ventas café", workspace="¿En qué área de trabajo va?", workspace_how="Su nombre, o la dirección de su página.", workspace_like="Pruebas",
+               data=("<b>¿Son datos del trabajo?</b> Pide permiso a tu empresa. Claude ve los nombres de tus columnas y los recuentos, no tus filas.",
+                     "<b>¿Un fichero?</b> Hasta 100 MB cada uno.",
+                     "<b>¿Una base de datos en un servidor de tu empresa?</b> Hace falta una puerta de enlace (gateway): pregunta a informática."),
                needs="Cuatro preguntas, y ninguna es de tecnología: esa sale de tus respuestas. Si vas a usar el ejemplo, puedes dejarlas como están.",
-               map="Este es tu proyecto. Abre una pieza para ver por qué está, cómo funciona y qué te deja. Si algo no te cuadra, vuelve atrás y cambia la respuesta.",
+               map="Este es el mapa de tu proyecto: todavía no hay nada creado. Pulsa una pieza para ver por qué está, cómo funciona y qué te deja. Si algo no te cuadra, vuelve atrás y cambia la respuesta.",
                open=("<b>Tu carpeta.</b> En VS Code, abre el menú <b>File → Open Folder</b> (Archivo → Abrir carpeta). La ventana sale en tu carpeta de usuario: pulsa <b>Nueva carpeta</b>, llámala <code>proyectos-fabric</code> y pulsa <b>Seleccionar carpeta</b>. Si VS Code te pregunta si confías en los autores de los archivos, pulsa <b>Yes, I trust the authors</b> (Sí, confío en los autores): la acabas de crear tú.",
-                     "<b>El chat.</b> Abajo a la derecha, pulsa <b>Claude Code</b>. La primera vez te pide entrar con tu cuenta de Claude y te pregunta si confías en la carpeta: <b>Trust folder</b>. Si a la derecha sale otro chat, el de Copilot, ciérralo con su X: no es ese.",
+                     "<b>El chat.</b> Abajo a la derecha, pulsa <b>Claude Code</b>. La primera vez te pregunta cómo entrar: <b>Claude.ai Subscription</b> si tienes un plan de pago, o <b>Anthropic Console</b>. Se abre el navegador: acepta, y vuelve a VS Code. Después te pregunta si confías en la carpeta: pulsa <b>Trust folder</b>. Si a la derecha se abre el chat de Copilot, ciérralo: no es ese.",
                      "<b>Tu comando.</b> Pega en el chat este comando, que lleva tus respuestas, y pulsa Intro:"),
-               then="A partir de ahí, Claude sigue contigo. Mira si falta algo y te pregunta solo esto:", yes="Después te enseña el plan, con cada nombre. No se crea nada hasta que dices que sí.",
-               another="<b>Otro día</b>, abre VS Code: vuelve él solo a tu carpeta. Si no, <b>File → Open Recent</b> (Archivo → Abrir reciente). Pulsa <b>Claude Code</b> y sigue."),
+               slash="Lo que empieza por <code>/</code> va en el chat. Lo demás, en el terminal.", allow="Si te pide permiso para ejecutar el programa de la guía, dáselo para toda la sesión.",
+               then="A partir de ahí, Claude sigue contigo. Mira si falta algo y te pregunta solo esto:", yes="Después te enseña el plan, con cada nombre. No se crea nada hasta que dices que sí. Tu proyecto sale a la izquierda, en una carpeta nueva.",
+               another="<b>Otro día</b>, abre VS Code: vuelven solas tu carpeta y tu conversación. No pegues otra vez el comando. Si no sale tu carpeta, <b>File → Open Recent</b> (Archivo → Abrir reciente). Si el chat sale vacío, pulsa <b>Session history</b>, el reloj de arriba, y elige la última conversación."),
 }
 FIRST = {**route.DEFAULT, "from": route.ORIGIN["default"], "project": "no", "workspace": "no"}  # before they answer anything
 COMMANDS = {  # what installs each thing: the ones of the guide. What can ask something goes last in its block, so that it does not take the next line as the answer
@@ -138,27 +160,32 @@ def wizard(lang, line, picture):
 
     programs = "".join(f'<span data-need="{name}"> {program}</span>' for name, program in WINGET.items())
     rest = "".join(f'<span data-need="{name}">{say(one)}\n</span>' for name, one in COMMANDS.items())
+    def notes(texts):
+        return f'<ul class="notes">{"".join(f"<li>{one}</li>" for one in texts)}</ul>'
+
     command = f"/fabric-starter:new-project lang={lang} from={FIRST['from']} " + " ".join(f"{name}={value}" for name, value in route.DEFAULT.items())
     none = "" if route.later(route.DEFAULT) else " hidden"
     steps = [
         f'''<p>{t["mark"]}</p>
 <fieldset><legend>{t["account"]}</legend>{tick("fabric")}{tick("claude_plan")}</fieldset>
 <h3>{t["computer"]}</h3><p>{t["inside"]}</p>{picture}
-<ul class="notes">{"".join(f"<li>{one}</li>" for one in t["vscode"])}</ul>
-<p>{t["line"]}</p><pre><code>{say(line)}</code></pre>
+{notes(t["vscode"])}
+<p>{t["line"]}</p><pre><code>{say(line)}</code></pre><p>{t["found"]}</p>
 <fieldset class="near">{tick("claude")}{tick("git")}{tick("python")}{tick("fab")}{tick("guide")}</fieldset>
 <p class="missing" aria-live="polite" data-missing="{t["missing"]}" data-nothing="{t["nothing"]}"></p>''',
         f'''<p>{t["only"]}</p>
-<ul class="notes"><li data-need="fabric">{t["trial"]}</li><li data-need="claude_plan">{t["pay"]}</li></ul>
-<div data-need="claude git python"><h3>{t["programs"]}</h3><pre><code>winget install{programs}</code></pre><p>{t["again"]}</p></div>
+<ul class="notes" data-need="fabric claude_plan">{"".join(f'<li data-need="{name}">{one}</li>' for name, one in t["account_steps"])}</ul>
+<p>{t["paste"]}</p>
+<div data-need="claude git python"><h3>{t["programs"]}</h3><pre><code>winget install{programs}</code></pre>{notes(t["winget"])}</div>
 <h3>{t["rest"]}</h3>{field("tenant")}
-<pre><code>{rest}<span data-have="guide" hidden>{say(UPDATE)}\n</span><span id="login">fab auth login</span></code></pre><p>{t["signin"]}</p>''',
-        f'''<p>{t["lead"]}</p><div class="fields">{field("project")}{field("workspace")}</div>{question("from", route.ORIGIN, lang)}''',
+<pre><code>{rest}<span data-have="guide" hidden>{say(UPDATE)}\n</span><span id="login">fab auth login</span></code></pre>{notes(t["signin"])}
+<p>{t["check"]}</p>''',
+        f'''<p>{t["lead"]}</p><div class="fields">{field("project")}{field("workspace")}</div>{question("from", route.ORIGIN, lang)}{notes(t["data"])}''',
         f'''<p>{t["needs"]}</p>{"".join(question(name, asked, lang) for name, asked in route.QUESTIONS.items())}''',
         f'''<p>{t["map"]}</p>
 <div class="map"><h3>{words["first"]}</h3><ol>{pieces(False)}</ol><div{none}><h3>{words["later"]}</h3><ol>{pieces(True)}</ol></div><ul class="notes">{rules("notes")}</ul></div>
 <ol class="open">{"".join(f"<li><p>{one}</p></li>" for one in t["open"][:2])}
-<li><p>{t["open"][2]}</p><pre class="long"><code id="command">{command}</code></pre></li></ol>
+<li><p>{t["open"][2]}</p><pre class="long"><code id="command">{command}</code></pre><p>{t["slash"]}</p><p>{t["allow"]}</p></li></ol>
 <p>{t["then"]}</p><ul class="notes">{rules("asks")}</ul><p>{t["yes"]}</p>
 <p>{t["another"]}</p>''',
     ]

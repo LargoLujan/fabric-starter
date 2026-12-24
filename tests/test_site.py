@@ -72,15 +72,45 @@ def test_winget_installs_the_three_programs_in_one_line(lang):
 def test_the_page_has_the_links_that_the_guide_gives_to_begin(lang):
     begin = read(f"guide/{lang}.md").split("\n## 1. ")[1].split("\n## 3. ")[0]
     links = [link for link in re.findall(r"\]\((https://[^)]+)\)", begin) if link != SHOP and "/fabric-starter/" not in link]  # the page opens the extension in VS Code
-    assert len(links) == 3 and all(f'href="{link}"' in "".join(steps(lang)[:2]) for link in links), links
+    assert len(links) == 4 and all(f'href="{link}"' in "".join(steps(lang)[:2]) for link in links), links
 
 
 @in_both
 def test_the_last_step_opens_the_folder_and_the_chat_with_the_mouse(lang):
     guide, page = read(f"guide/{lang}.md").split("\n## 5. ")[1].split("\n## ")[0], steps(lang)[4]
     assert "mkdir" not in guide + page and page.count("<pre") == 1
-    in_order(guide, "File → Open Folder", f"`{FOLDER[lang]}`", "Trust folder", "\n/fabric-starter:new-project ", "File → Open Recent", f'cd "$HOME\\{FOLDER[lang]}"')
-    in_order(page, "File → Open Folder", f"<code>{FOLDER[lang]}</code>", "Trust folder", 'id="command">/fabric-starter:new-project ', "File → Open Recent")
+    in_order(guide, "File → Open Folder", f"`{FOLDER[lang]}`", "Trust folder", "\n/fabric-starter:new-project ", "File → Open Recent", "Session history", f'cd "$HOME\\{FOLDER[lang]}"')
+    in_order(page, "File → Open Folder", f"<code>{FOLDER[lang]}</code>", "Trust folder", 'id="command">/fabric-starter:new-project ', "File → Open Recent", "Session history")
+
+
+@in_both
+def test_it_says_how_to_paste_and_how_to_know_that_it_went_well(lang):
+    """The button Copy leaves out the last line break: without Enter, the last line does not run."""
+    have_it = {"en": "“{}”", "es": "«{}»"}[lang].format(re.search(r'\{ "([^(]+) \(', the_line(lang))[1])  # what the line of step 1 answers
+    for text in (read(f"guide/{lang}.md").split("\n## 2. ")[1].split("\n## 3. ")[0], steps(lang)[1]):
+        in_order(re.sub(r"\*\*|</?b>", "", text), "Ctrl+V", {"en": "press Enter", "es": "pulsa Intro"}[lang], "PS", "Paste as one line", "winget install", "fab auth login", "Interactive with a web browser", have_it)
+
+
+@in_both
+def test_what_starts_with_a_slash_goes_in_the_chat(lang):
+    rule = {"en": "What starts with / goes in the chat. Everything else goes in the terminal.", "es": "Lo que empieza por / va en el chat. Lo demás, en el terminal."}[lang]
+    assert rule in read(f"guide/{lang}.md").replace("`", "") and rule in re.sub("</?code>", "", steps(lang)[4])
+    for name in (f"guide/{lang}.md", "README.es.md" if lang == "es" else "README.md"):
+        before = re.findall(r"([^\n]+)\n\n```\n/fabric-starter:", read(name))
+        assert len(before) == 4 and all("chat" in one for one in before), before
+
+
+@in_both
+def test_the_data_has_its_three_warnings_where_it_is_chosen(lang):
+    allowed, size, gateway, connection = {"en": ("permission", "100 MB", "needs a gateway", "A connection"), "es": ("permiso", "100 MB", "falta una puerta de enlace", "Una conexión")}[lang]
+    in_order(steps(lang)[2], 'name="from"', allowed, size, gateway)
+    in_order(read(f"guide/{lang}.md"), allowed, "\n## 3. ", size, f"\n### {connection}\n", gateway)
+
+
+@pytest.mark.parametrize("name, step", [("README.md", "/fabric-starter/#step-2)"), ("README.es.md", "/fabric-starter/es/#step-2)")])
+def test_the_readme_says_all_that_you_need_and_where_to_install_it(name, step):
+    needs = next(part for part in read(name).split("\n## ") if SHOP in part)
+    in_order(needs, "Windows", "Claude Console", SHOP, "fab auth login", step)
 
 
 def test_in_spanish_a_menu_has_its_two_names():

@@ -61,10 +61,14 @@ Each step shows its own check: how many rows came in, how many went out and why,
 
 ## Before you start
 
+- A computer with Windows.
 - A workspace in Fabric with capacity. The free trial works.
+- A paid Claude plan, or a Claude Console account. The free plan does not include Claude Code.
 - [Visual Studio Code](https://code.visualstudio.com/), which is free, with [the Claude Code extension](https://marketplace.visualstudio.com/items?itemName=anthropic.claude-code), by Anthropic. The chat is there.
 - The program [Claude Code](https://code.claude.com/docs), which installs this guide, and Git, which it uses to download it.
 - Python 3.10 or newer, and the Fabric CLI: `pip install ms-fabric-cli`, and then `fab auth login`.
+
+Missing something? [Step 2 of the web page](https://manuellujanvilchez.onrender.com/fabric-starter/#step-2) gives you the commands to install it.
 
 ## Install it
 
@@ -81,11 +85,11 @@ Open a folder for your projects (**File → Open Folder**), click **Claude Code*
 /fabric-starter:new-project
 ```
 
-That is the sure way. You can also just say "guide me to build something in Fabric", but the smallest models do not always notice it. The first time, Claude Code asks for permission to run the script: you can allow it for the whole session.
+That is the sure way. You can also just say "guide me to build something in Fabric", but the smallest models do not always notice it. If it asks for permission to run the script of the guide, allow it for the whole session.
 
 ## Loading only what is new
 
-When the project is built, a second command takes care of the data that arrives after: it changes the project so that each load brings only what is new (an incremental load): a new file, the rows added or changed, the rows deleted in the source.
+When the project is built, a second command takes care of the data that arrives after: it changes the project so that each load brings only what is new (an incremental load): a new file, the rows added or changed, the rows deleted in the source. Paste it in the chat with Claude:
 
 ```
 /fabric-starter:new-data
@@ -106,7 +110,7 @@ With the example, the café gets a second day: six new sales and one sale of the
 
 ## Data that keeps arriving
 
-Some data does not come once a day: sales, orders, sensors. A third command adds a second way in for it, with Spark Structured Streaming, without changing the usual load:
+Some data does not come once a day: sales, orders, sensors. A third command adds a second way in for it, with Spark Structured Streaming, without changing the usual load. It goes in the chat too:
 
 ```
 /fabric-starter:live-data
@@ -126,7 +130,7 @@ The events can arrive in three ways. As files that something leaves in a folder,
 
 ## After it is built
 
-Each load leaves more files in the tables. With the months they read slower and take more space. A fourth command looks after them:
+Each load leaves more files in the tables. With the months they read slower and take more space. A fourth command looks after them, and it goes in the chat like the others:
 
 ```
 /fabric-starter:table-care
