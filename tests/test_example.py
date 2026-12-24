@@ -41,7 +41,7 @@ def test_the_second_day_arrives_after_an_update(tmp_path, monkeypatch, capsys, l
 def test_the_guide_goes_on_after_an_update(tmp_path, monkeypatch, capsys):
     folder, there = with_another_version(tmp_path, monkeypatch, lambda: built(tmp_path, monkeypatch, "gold"), True)
     capsys.readouterr()
-    for name in ("bronze", "gold", "model"):  # the ones that read the files again
+    for name in ("bronze", "silver", "gold", "model"):  # bronze and gold read the files again
         step(folder, name, monkeypatch=monkeypatch)
     said = capsys.readouterr().out
     assert said.count("Match: yes") == 6 and said.count("18751.9 in the files, worked out here without Fabric") == 1
