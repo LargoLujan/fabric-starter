@@ -60,7 +60,7 @@ LINKS = {"Lakehouse": "lakehouses/{}", "Warehouse": "warehouses/{}", "SQLDatabas
 DESTINATIONS = {"lakehouse": "Lakehouse", "warehouse": "Warehouse", "sqldatabase": "SQLDatabase"}
 LOADS = {"notebook": "bronze_notebook", "copy": None, "copyjob": "copy_job", "dataflow": "dataflow"}  # the ways of bringing the data, and the item that each one needs. A copy is part of the pipeline
 SECOND = {"copyjob": "CopyJob", "dataflow": "Lakehouse"}  # the type of the other connection that they need, and it has the sign-in of the person
-ONE_NOTEBOOK = "It takes about one minute, and longer if Fabric is busy..."  # measured: between 25 and 66 seconds, with some more to start it and to know that it ended
+ONE_NOTEBOOK = "It takes between one and two minutes, and longer if Fabric is busy..."  # measured: between 23 and 76 seconds of its own, and between 78 and 95 until its numbers are here
 CODES = re.compile(r"(id|cod|code|codigo|number|numero|no)_.*|.*_(id|cod|code|codigo|number|numero|no)|id|code|codigo")  # columns that say which row it is, and are not something to add up
 DELTA_TYPES = {"byte": "integer", "short": "integer", "integer": "integer", "long": "integer", "float": "decimal", "double": "decimal", "date": "date", "timestamp": "datetime", "timestamp_ntz": "datetime"}
 
@@ -1138,8 +1138,8 @@ def second_connection(name, load):
 
 
 def whole_chain(plan):
-    """How long a pipeline takes. Measured: between two and a half and three and a half minutes with notebooks or a copy. A Copy job and a dataflow take longer to start."""
-    return "It takes about three minutes, and longer if Fabric is busy..." if plan["load"] in ("notebook", "copy") else "It takes between three and eight minutes..."
+    """How long a pipeline takes. Measured until its numbers are here: between three and four minutes with notebooks or a copy. A Copy job and a dataflow take longer to start."""
+    return "It takes between three and four minutes, and longer if Fabric is busy..." if plan["load"] in ("notebook", "copy") else "It takes between three and eight minutes..."
 
 
 def pipeline(project):
