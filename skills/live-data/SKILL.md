@@ -14,7 +14,7 @@ Everything goes through one script. Do not create, change or delete anything in 
 python "${CLAUDE_SKILL_DIR}/scripts/live_data.py" <command> "<project folder>"
 ```
 
-Run it exactly like that, with that path and those quotes: no `cd` before, and nothing else on the line. Fabric is slow: always set the timeout of the tool to 600000 (ten minutes), wait for the result and never run it in the background. If a permission is refused, say what you wanted to run and wait. Never change the permission settings.
+Run it exactly like that, with that path and those quotes: no `cd` before, and nothing else on the line. Fabric is slow: always set the timeout of the tool to 600000 (ten minutes), wait for the result and never run it in the background. A command that needs more time ends by itself a little before, and says NOT FINISHED YET. Nothing is wrong and nothing is lost: say it in one line, and do what its NEXT says, which is almost always the same command again, as many times as it takes. It waits for the same work, does nothing twice, and needs no new yes. A command that was cut in the middle goes on in the same way. If a permission is refused, say what you wanted to run and wait. Never change the permission settings.
 
 ## How to talk
 
@@ -151,6 +151,6 @@ This guide turns it on for one hour at most, on purpose. To have it always on, M
 
 The script prints STOPPED and the reason. Say it in plain words with the one thing to do. What was read is in the checkpoints, so `run` goes on from there. If the reason is not there, do not guess it: say that you do not know it, and give them the link.
 
-If a command was cut because it took more than ten minutes, or because somebody stopped it, nothing is lost: run `status`, which says if a change was left in the middle, and then the same command again. With an Eventhouse, a change of a type or of the key, or `run --full`, can take that long. If `status` says that the Eventstream is paused and they did not pause it, the same command opens it again when it ends.
+If a change was left in the middle, `status` says it, and which command goes on with it. With an Eventhouse, a change of a type or of the key, or `run --full`, closes the way in of the events while it works: what is sent waits, one day at most. If that command had to end before, the same one opens it again when it finishes: do not leave it for another day.
 
 Do not delete a checkpoint to fix it, do not look for another way around it, and do not delete or overwrite anything the project did not create.

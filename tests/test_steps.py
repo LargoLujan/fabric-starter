@@ -1,7 +1,10 @@
 """The steps of the first guide, with a Fabric that lives in memory: what each one says and does, and what the same command does if the one before was cut."""
 import contextlib
 import copy
+import itertools
 import json
+import pathlib
+import re
 import shutil
 import sys
 import threading
@@ -16,6 +19,7 @@ from conftest import begin
 from fake_fabric import FakeFabric
 from test_incremental import example
 
+ROOT = pathlib.Path(__file__).resolve().parents[1]
 RUNS = {"bronze": "cafe_1_bronze.Notebook", "silver": "cafe_2_silver.Notebook", "gold": "cafe_3_gold.Notebook", "pipeline": "cafe_pipeline.DataPipeline"}
 MAKES = {**RUNS, "model": "cafe_model.SemanticModel", "report": "cafe_report.Report"}
 
@@ -113,38 +117,70 @@ class Cutter:
             return self.there.run_now(*words)
 
 
-def every_cut(folder, there, how, command, monkeypatch, capsys, story=("NotStarted", "InProgress", "Completed")):
-    """A command cut in each one of its questions, and then the same command, whole. After each time, what the second one said, and where the first was cut."""
+@contextlib.contextmanager
+def as_it_is_now(folder, there, monkeypatch, story):
+    """What puts Fabric and the disk back as they were at the beginning, to try the same thing again. The commands of before are not running any more."""
     monkeypatch.setattr(incremental, "alive", lambda process: False)
     monkeypatch.setattr(fabric, "alive", lambda process: False)
     fields = ("items", "runs", "checks", "there", "files", "way_in", "events", "sendings", "asked")
-    before, on_disk, when = {field: copy.deepcopy(getattr(there, field)) for field in fields}, folder.parent / "at the start", 0
+    before, on_disk = {field: copy.deepcopy(getattr(there, field)) for field in fields}, folder.parent / "at the start"
     shutil.copytree(folder, on_disk)
-    while True:
-        when += 1
+
+    def back():
         for field, value in before.items():
             setattr(there, field, copy.deepcopy(value))
         there.orders, there.story = [], list(story)
         shutil.rmtree(folder)
         shutil.copytree(on_disk, folder)
         shutil.rmtree(fabric.OPEN, ignore_errors=True)
-        cutter = Cutter(there, folder, when, how)
-        monkeypatch.setattr(fabric, "run_now", cutter)
-        try:
-            command()
-            break  # it has asked fewer things than that: every moment has been tried
-        except Cut:
-            pass
-        shutil.rmtree(folder)
-        (folder.parent / "as it was").rename(folder)
-        monkeypatch.setattr(fabric, "run_now", cutter.next_command)
-        capsys.readouterr()
-        command()
-        assert not (folder / "loading.lock").exists()
-        said = capsys.readouterr().out
-        yield said, f"cut {how} its question {when}: {there.orders}\n{said}"
+    yield back
     shutil.rmtree(on_disk)
+
+
+def every_cut(folder, there, how, command, monkeypatch, capsys, story=("NotStarted", "InProgress", "Completed")):
+    """A command cut in each one of its questions, and then the same command, whole. After each time, what the second one said, and where the first was cut."""
+    with as_it_is_now(folder, there, monkeypatch, story) as back:
+        for when in itertools.count(1):
+            back()
+            cutter = Cutter(there, folder, when, how)
+            monkeypatch.setattr(fabric, "run_now", cutter)
+            try:
+                command()
+                break  # it has asked fewer things than that: every moment has been tried
+            except Cut:
+                pass
+            shutil.rmtree(folder)
+            (folder.parent / "as it was").rename(folder)
+            monkeypatch.setattr(fabric, "run_now", cutter.next_command)
+            capsys.readouterr()
+            command()
+            assert not (folder / "loading.lock").exists()
+            said = capsys.readouterr().out
+            yield said, f"cut {how} its question {when}: {there.orders}\n{said}"
     assert when > 3
+
+
+def every_end(folder, there, command, monkeypatch, capsys, story=("NotStarted", "InProgress", "Completed")):
+    """A command whose time is over in each one of the moments when it looks at the clock, and then the same one, with time. What each of them said."""
+    with as_it_is_now(folder, there, monkeypatch, story) as back:
+        for when in itertools.count(1):
+            back()
+            looked = itertools.count(1)
+            for script in (fabric, build):
+                monkeypatch.setattr(script, "time_left", lambda: -1 if next(looked) >= when else 500)
+            try:
+                command()
+                break
+            except SystemExit as ending:
+                first = capsys.readouterr().out
+                assert ending.code == 0 and first.count("NOT FINISHED YET, and nothing is wrong") == 1, f"{ending} {first}"
+            assert not (folder / "loading.lock").exists()
+            for script in (fabric, build):
+                monkeypatch.setattr(script, "time_left", lambda: 500)
+            command()
+            said = capsys.readouterr().out
+            yield first, said, f"without time in its look {when}: {there.orders}\n{first}\n{said}"
+    assert when > 1
 
 
 @pytest.mark.parametrize("how", ["before", "after", "late"])
@@ -152,10 +188,201 @@ def every_cut(folder, there, how, command, monkeypatch, capsys, story=("NotStart
 def test_cut_at_any_moment_the_same_command_ends_the_work(tmp_path, monkeypatch, capsys, name, how):
     folder, there = built(tmp_path, monkeypatch, name)
     for said, where in every_cut(folder, there, how, lambda: step(folder, name, monkeypatch=monkeypatch), monkeypatch, capsys):
-        state = state_of(folder)
-        assert state["done"] == build.STEPS[:build.STEPS.index(name) + 1] and not {"running", "creating", "creating_since"} & set(state), where
-        assert sum(map(len, there.runs.values())) == (name in RUNS), where  # one run, and not two
-        assert {f"{state['names'][kind]}.{build.KINDS[kind]}": number for kind, number in state["items"].items()} == {item: facts["id"] for item, facts in there.items.items()}, where
-        assert "NO, something is wrong" not in said and said.count("Match: yes") == {"bronze": 2, "gold": 2, "model": 2}.get(name, 0), where
+        as_it_ends(folder, there, name, said, where)
 
 
+@pytest.mark.parametrize("name", build.STEPS)
+def test_without_time_a_step_ends_by_itself_and_the_same_one_goes_on(tmp_path, monkeypatch, capsys, name):
+    folder, there = built(tmp_path, monkeypatch, name)
+    for first, said, where in every_end(folder, there, lambda: step(folder, name, monkeypatch=monkeypatch), monkeypatch, capsys):
+        as_it_ends(folder, there, name, said, where)
+        assert "NEXT: do the same again. It " in first, where
+
+
+def as_it_ends(folder, there, name, said, where):
+    """After a step that was left in the middle and done again: everything is there, once, and its numbers have been seen."""
+    state = state_of(folder)
+    assert state["done"] == build.STEPS[:build.STEPS.index(name) + 1] and not {"running", "creating", "creating_since", "writing"} & set(state), where
+    assert sum(map(len, there.runs.values())) == (name in RUNS), where  # one run, and not two
+    assert {f"{state['names'][kind]}.{build.KINDS[kind]}": number for kind, number in state["items"].items()} == {item: facts["id"] for item, facts in there.items.items()}, where
+    assert "NO, something is wrong" not in said and said.count("Match: yes") == {"bronze": 2, "gold": 2, "model": 2}.get(name, 0), where
+
+
+def left(folder, there, name, monkeypatch, capsys):
+    """A step that had to end while its run goes on in Fabric. That run."""
+    there.story = ["InProgress"]
+    monkeypatch.setattr(fabric, "time_left", lambda: 0)
+    with pytest.raises(SystemExit) as ending:
+        step(folder, name, monkeypatch=monkeypatch)
+    monkeypatch.setattr(fabric, "time_left", lambda: 500)
+    assert ending.value.code == 0 and "It waits for this same run, without starting another one, and then shows its numbers." in capsys.readouterr().out
+    there.story, there.orders = ["Completed"], []
+    return there.runs[there.items[RUNS[name]]["id"]][0]
+
+
+def ended(there, run, layer):
+    """What Fabric leaves when a run ends and no command is waiting for it."""
+    run["status"], there.checks[f"{layer}.json"] = "Completed", json.dumps(there.leaves[layer])
+
+
+def test_a_run_that_ended_when_nobody_was_waiting(tmp_path, monkeypatch, capsys):
+    folder, there = built(tmp_path, monkeypatch, "gold")
+    run = left(folder, there, "gold", monkeypatch, capsys)
+    build.status(build.Project(folder))
+    assert re.search(r"next step: gold\. It started at \d\d:\d\d, and its numbers have not been seen yet", capsys.readouterr().out)
+    ended(there, run, "gold")
+    step(folder, "gold", monkeypatch=monkeypatch)
+    said = capsys.readouterr().out
+    assert re.search(r"What this step started at \d\d:\d\d ended in Fabric when no command was waiting for it\. These are its numbers\.", said) and said.count("Match: yes") == 2
+    assert not there.said("job") and not there.said("import") and state_of(folder)["done"][-1] == "gold"
+
+
+def test_after_an_hour_it_is_not_the_same_step_again(tmp_path, monkeypatch, capsys):
+    folder, there = built(tmp_path, monkeypatch, "gold")
+    ended(there, left(folder, there, "gold", monkeypatch, capsys), "gold")
+    state = state_of(folder)
+    state["running"]["started"] -= 4000
+    definitions.write(folder / "state.json", state)
+    step(folder, "gold", monkeypatch=monkeypatch)
+    assert there.said("job") == [RUNS["gold"]] and "when no command was waiting" not in capsys.readouterr().out
+
+
+def test_a_plan_that_changes_while_its_step_is_running(tmp_path, monkeypatch, capsys):
+    """The numbers of that run are of another plan: they are not the ones of this step."""
+    folder, there = built(tmp_path, monkeypatch, "gold")
+    run = left(folder, there, "gold", monkeypatch, capsys)
+    plan = json.loads((folder / "plan.json").read_text(encoding="utf-8"))
+    plan["gold"]["by"].remove("producto")
+    definitions.write(folder / "plan.json", plan)
+    with pytest.raises(SystemExit, match="the plan or its files have changed after it started. Nothing was changed"):
+        step(folder, "gold", monkeypatch=monkeypatch)
+    assert not there.said("job") and not there.said("import")
+    ended(there, run, "gold")
+    step(folder, "gold", monkeypatch=monkeypatch)
+    assert there.said("job") == there.said("import") == [RUNS["gold"]] and "when no command was waiting" not in capsys.readouterr().out
+
+
+def test_what_is_running_is_never_written_on(tmp_path, monkeypatch, capsys):
+    folder, there = built(tmp_path, monkeypatch, "pipeline")
+    left(folder, there, "gold", monkeypatch, capsys)  # done once more, after a change of the totals
+    with pytest.raises(SystemExit, match="the step gold started it, and its numbers have not been seen yet. Nothing was changed. Do first gold"):
+        step(folder, "silver", monkeypatch=monkeypatch)
+    folder, there = built(tmp_path / "other", monkeypatch, "pipeline")
+    there.running(RUNS["silver"])
+    for name in ("bronze", "silver", "gold", "pipeline"):
+        with pytest.raises(SystemExit, match="this step did not start it: it can be its schedule, or somebody there. Nothing was changed"):
+            step(folder, name, monkeypatch=monkeypatch)
+    assert not there.said("import") and not there.said("job")
+    step(folder, "report", monkeypatch=monkeypatch)  # it changes nothing of what is running
+
+
+def test_a_step_that_was_left_goes_before_the_next_one(tmp_path, monkeypatch, capsys):
+    folder, there = built(tmp_path, monkeypatch, "silver")
+    left(folder, there, "silver", monkeypatch, capsys)
+    with pytest.raises(SystemExit, match="the step 'silver' goes first. It was started, and its numbers have not been seen yet"):
+        step(folder, "gold", monkeypatch=monkeypatch)
+    assert not there.orders
+
+
+def test_nothing_is_made_if_a_file_is_not_there(tmp_path, monkeypatch):
+    folder, there = new_project(tmp_path, monkeypatch)
+    plan = json.loads((folder / "plan.json").read_text(encoding="utf-8"))
+    plan["tables"]["ventas"]["from"] = str(tmp_path / "ventas.csv")
+    definitions.write(folder / "plan.json", plan)
+    with pytest.raises(SystemExit, match="ventas.csv"):
+        step(folder, "bronze", monkeypatch=monkeypatch)
+    assert not there.items and not there.orders and not (folder / "loading.lock").exists()
+
+
+def test_a_model_is_not_written_twice_to_ask_it_again(tmp_path, monkeypatch, capsys):
+    folder, there = built(tmp_path, monkeypatch, "model")
+    refresh = build.refresh
+    monkeypatch.setattr(build, "refresh", lambda base, enough: fabric.leave("it goes on in Fabric"))
+    with pytest.raises(SystemExit) as ending:
+        step(folder, "model", monkeypatch=monkeypatch)
+    assert ending.value.code == 0 and there.said("import") == [MAKES["model"]]
+    monkeypatch.setattr(build, "refresh", refresh)
+    step(folder, "model", monkeypatch=monkeypatch)
+    assert there.said("import") == [MAKES["model"]] and "The model is already written. Asking it for its totals..." in capsys.readouterr().out
+    step(folder, "model", monkeypatch=monkeypatch)  # and after its numbers, it is another time
+    assert len(there.said("import")) == 2
+
+
+def test_a_run_whose_answer_has_no_number(tmp_path, monkeypatch, capsys):
+    """A Copy job and a dataflow are started with the API, and it does not say the number of the run: it is the one that was not there before."""
+    folder, there = built(tmp_path, monkeypatch, "silver")
+    project = build.Project(folder)
+    project.state["names"]["copy_job"], project.state["items"]["copy_job"] = "cafe_copy", there.make("cafe_copy.CopyJob")
+    old = there.running("cafe_copy.CopyJob", "Completed")
+    project.before = {"copy_job": project.runs_there("copy_job")}
+    going = project.launch("running", "copy_job", step="bronze", of="")
+    runs = there.runs[project.state["items"]["copy_job"]]
+    assert going["id"] == runs[0]["id"] != old and state_of(folder)["running"]["id"] == going["id"] and len(runs) == 2
+    runs[0]["status"] = "Completed"
+    project.finish()  # it is asked for in the list of all of them: the API has no other way
+    monkeypatch.setattr(fabric, "run_now", lambda *words: (0, json.dumps({"status_code": 400, "text": {}})) if "post" in words else there.run_now(*words))
+    project.forget()
+    with pytest.raises(SystemExit, match="could not start"):
+        project.launch("running", "copy_job", step="bronze", of="")
+    assert "running" not in state_of(folder)
+
+
+def test_the_state_is_whole_or_it_is_the_one_of_before(tmp_path, monkeypatch):
+    folder, there = new_project(tmp_path, monkeypatch)
+    step(folder, "bronze", monkeypatch=monkeypatch)
+    project, before, replace, busy = build.Project(folder), (folder / "state.json").read_bytes(), pathlib.Path.replace, [True, True, False]
+    project.state["done"] = ["half"]
+    write = definitions.write
+
+    def cut(path, content):
+        path.write_text('{"items": {', encoding="utf-8")
+        raise Cut
+    monkeypatch.setattr(definitions, "write", cut)
+    with pytest.raises(Cut):
+        project.save()
+    assert (folder / "state.json").read_bytes() == before and build.Project(folder).state["done"] == ["bronze"]
+    monkeypatch.setattr(definitions, "write", write)
+
+    def in_use(self, target):  # another program reads it in that moment
+        if busy.pop(0):
+            raise PermissionError
+        return replace(self, target)
+    monkeypatch.setattr(pathlib.Path, "replace", in_use)
+    project.save()
+    assert state_of(folder)["done"] == ["half"]
+    busy[:] = [True] * 4
+    with pytest.raises(SystemExit, match="another program of this computer has it open"):
+        project.save()
+
+
+def test_one_command_at_a_time_and_the_steps_that_one_does_inside(tmp_path, monkeypatch, capsys):
+    folder, there = built(tmp_path, monkeypatch, "gold")
+    project, lock = build.Project(folder), folder / "loading.lock"
+    with incremental.one_at_a_time(project, "apply"):
+        with incremental.one_at_a_time(project, "load"):  # of the same command
+            assert lock.read_text(encoding="utf-8").endswith(" apply\n")
+        assert lock.exists()
+    assert not lock.exists()
+    lock.write_text("1 gold\n", encoding="utf-8")
+    monkeypatch.setattr(incremental, "alive", lambda process: True)
+    with pytest.raises(SystemExit, match="another gold of this project started at"):
+        step(folder, "gold", monkeypatch=monkeypatch)
+    assert not there.orders and lock.exists()
+
+
+def test_what_a_quiet_command_says(monkeypatch):
+    begin(monkeypatch, 510)
+    now = fabric.BEGUN
+    assert fabric.overdue(now + 49) == ("", False) and fabric.overdue(now + 50) == ("  it goes on: 50 s", False)
+    fabric.NOW |= {"what": "waiting for Fabric to start it", "said": now + 100}
+    assert fabric.overdue(now + 149) == ("", False) and fabric.overdue(now + 151) == ("  waiting for Fabric to start it: 2 min 31 s", False)
+    words, over = fabric.overdue(now + 570)  # an order to Fabric is taking too long: it does not wait for it
+    assert over and "NOT FINISHED YET, and nothing is wrong: Fabric is taking its time, and what is done is kept." in words and words.endswith(fabric.AGAIN)
+    fabric.NOW["left"] = True  # it has said it already
+    assert fabric.overdue(now + 570) == ("", True)
+
+
+def test_the_four_guides_say_the_same_of_a_command_that_ends_by_itself():
+    said = {re.search(r"Fabric is slow: always set the timeout.*?Never change the permission settings\.", (ROOT / "skills" / guide / "SKILL.md").read_text(encoding="utf-8")).group()
+            for guide in ("new-project", "new-data", "live-data", "table-care")}
+    assert len(said) == 1 and "NOT FINISHED YET" in said.pop()

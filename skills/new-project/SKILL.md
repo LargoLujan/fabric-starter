@@ -14,7 +14,7 @@ Everything goes through one script. Do not create, change or delete anything in 
 python "${CLAUDE_SKILL_DIR}/scripts/build.py" <command>
 ```
 
-Run it exactly like that, with that path and those quotes: no `cd` before, and nothing else on the line. Then the person can allow it once for the whole session, the first time Claude Code asks. Fabric is slow: always set the timeout of the tool to 600000 (ten minutes), wait for the result and never run it in the background. If a command ends by itself a little before and says NOT FINISHED YET, nothing is wrong: run the same command again. It waits for the same work, without starting another one. If a permission is refused, say what you wanted to run and wait. Never change the permission settings.
+Run it exactly like that, with that path and those quotes: no `cd` before, and nothing else on the line. Then the person can allow it once for the whole session, the first time Claude Code asks. Fabric is slow: always set the timeout of the tool to 600000 (ten minutes), wait for the result and never run it in the background. A command that needs more time ends by itself a little before, and says NOT FINISHED YET. Nothing is wrong and nothing is lost: say it in one line, and do what its NEXT says, which is almost always the same command again, as many times as it takes. It waits for the same work, does nothing twice, and needs no new yes. A command that was cut in the middle goes on in the same way. If a permission is refused, say what you wanted to run and wait. Never change the permission settings.
 
 ## How to talk
 
@@ -135,7 +135,7 @@ Show them the plan **word for word as the script prints it**: the same table, wi
 
 The yes to the plan is also the yes to `bronze`. **For each one, in this order:**
 
-1. After their yes, run that one command. One yes is for one step. It takes between one and six minutes.
+1. After their yes, run that one command. One yes is for one step. It takes between one and four minutes, and longer if Fabric is busy.
 2. Tell them what was created and its numbers, give the link (`open it`), and one thing to look at there.
 3. In the same message, announce the next step. The script gives its story, in a line that starts with "About": what they need, what it uses, why that one, how it works and what they get. Tell it in three or four sentences, with their data (their tables, their totals), not as a list. The first time, before bronze, `route` has already told what it is for: one sentence is enough. Ask if you can go on. **End your message there.** "Shall I go on?" alone is not enough: they have to know what they are saying yes to.
 

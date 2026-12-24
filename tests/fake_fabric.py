@@ -137,6 +137,9 @@ class FakeFabric:
             code = next(item["text"] for item in self.items.values() if item["id"] == path.split("/")[3])
             self.asked.append(code)
             return {"properties": {"exitValue": json.dumps(self.answer(code))}}
+        if "/instances?jobType=" in path:  # the ones that the CLI does not know how to run: its answer has no number
+            self.runs.setdefault(path.split("/")[3], []).insert(0, {"id": str(uuid.uuid4()), "status": "NotStarted"})
+            return {}
         if path.endswith("queryactivityruns"):
             return {"value": [{"activityName": name, "status": "Succeeded", "durationInMs": 61000} for name in self.steps]}
         if not any(item["id"] == path.split("/")[3] for item in self.items.values()):  # it was deleted, and its runs with it

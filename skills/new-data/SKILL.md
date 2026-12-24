@@ -14,7 +14,7 @@ Everything goes through one script. Do not create, change or delete anything in 
 python "${CLAUDE_SKILL_DIR}/scripts/load.py" <command> "<project folder>"
 ```
 
-Run it exactly like that, with that path and those quotes: no `cd` before, and nothing else on the line. Fabric is slow: always set the timeout of the tool to 600000 (ten minutes), wait for the result and never run it in the background. A load can last longer than that: then the command ends by itself a little before, and says NOT FINISHED YET. Nothing is wrong and nothing is lost: say it, and run the same command again, as many times as it takes. It waits for the same load, without starting another one. If a permission is refused, say what you wanted to run and wait. Never change the permission settings.
+Run it exactly like that, with that path and those quotes: no `cd` before, and nothing else on the line. Fabric is slow: always set the timeout of the tool to 600000 (ten minutes), wait for the result and never run it in the background. A command that needs more time ends by itself a little before, and says NOT FINISHED YET. Nothing is wrong and nothing is lost: say it in one line, and do what its NEXT says, which is almost always the same command again, as many times as it takes. It waits for the same work, does nothing twice, and needs no new yes. A command that was cut in the middle goes on in the same way. If a permission is refused, say what you wanted to run and wait. Never change the permission settings.
 
 ## How to talk
 
