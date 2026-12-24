@@ -993,9 +993,10 @@ class Project:
             time.sleep(wait)
 
     def just_written(self, kind, read):
-        """How Fabric has an item that was written now. A report comes back as it was sent, so nobody waits for it: it would be half a minute more. A model
-        does not: Fabric writes it in its own way. read: if not, somebody else reads it while it waits for something."""
-        return (meaning(files_of(self.files(kind)), "Report"), {}) if self.type(kind) == "Report" else self.in_fabric(kind) if read else None
+        """How Fabric has an item that was written now. A report comes back as it was sent, so nobody waits for it: it would be half a minute more. If that
+        changed some day, the guide would see a change that nobody made: after --replace it is read, and it does not ask again. A model never comes back
+        as it was sent: Fabric writes it in its own way. read: if not, somebody else reads it while it waits for something."""
+        return (meaning(files_of(self.files(kind)), "Report"), {}) if self.type(kind) == "Report" and not self.replace else self.in_fabric(kind) if read else None
 
     def keep_mark(self, kind, now, sent=None):
         """What Fabric has just after writing an item: a change made there later is seen against it. sent: the mark of the files that were uploaded."""

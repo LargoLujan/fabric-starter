@@ -526,6 +526,25 @@ def test_what_somebody_did_in_the_report_or_the_model_is_not_lost(tmp_path, monk
         assert CHART in there.items[item]["files"] and b"Ventas netas" in b"".join(there.items[item]["files"].values()) and "Using your changes" in capsys.readouterr().out
 
 
+def test_a_report_that_fabric_gives_in_its_own_way_is_asked_about_only_once(tmp_path, monkeypatch):
+    """Today it gives them as they were sent. If that changes some day, one --replace is enough."""
+    folder, there = built(tmp_path, monkeypatch, "pipeline")
+
+    def in_its_way(item):
+        files = fabric.definition(item)
+        return files | {"definition/new.json": b"{}"} if "definition/pages/main/page.json" in files else files
+    monkeypatch.setattr(build, "definition", in_its_way)
+    with pytest.raises(SystemExit, match="cafe_report was changed in Fabric"):
+        step(folder, "report", monkeypatch=monkeypatch)
+    step(folder, "report", "--replace", monkeypatch=monkeypatch)
+    there.orders.clear()
+    step(folder, "report", monkeypatch=monkeypatch)
+    assert not there.said("import")
+    draws(there)
+    with pytest.raises(SystemExit, match="cafe_report was changed in Fabric"):
+        step(folder, "report", monkeypatch=monkeypatch)
+
+
 def test_a_project_of_a_version_that_did_not_look_at_the_report(tmp_path, monkeypatch, capsys):
     folder, there = built(tmp_path, monkeypatch, "pipeline")
     state = state_of(folder)
