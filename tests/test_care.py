@@ -116,6 +116,13 @@ def test_what_fails_now_is_told_apart_from_what_failed_before(tmp_path, monkeypa
     assert "failing now, 2 time(s) in a row. Why: bad date" in said and "it has worked since then. Why: no network" in said and "1 piece(s) failing now" in said
 
 
+def test_one_file_is_not_several(capsys):
+    one = {"files": 1, "small": 1, "bytes": 6144, "disk_bytes": 12288, "vorder": 0, "optimize": None, "vacuum": None}
+    care.print_facts({"silver/a": one | {"disk_files": 2}, "silver/b": one | {"disk_files": 3}, "silver/c": one | {"disk_files": 1}})
+    said = capsys.readouterr().out
+    assert " 1 file, 6 KB " in said and " 2 files, 6 KB " in said and " nothing " in said
+
+
 def test_the_notebook_goes_with_the_project():
     assert "care_notebook" in remove.ORDER and "care_notebook" in build.KINDS
 

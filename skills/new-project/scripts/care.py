@@ -26,7 +26,7 @@ import house
 import incremental
 import live as live_data
 import route
-from fabric import api, run_once, show, start, stop, wait_for
+from fabric import api, run_once, several, show, start, stop, wait_for
 
 SMALL = 128  # MB: a file under this is small. Under it, Spark opens many files to read little
 WHAT = {"care": "care_notebook", "load": "pipeline", "live": "live_notebook"}
@@ -185,7 +185,8 @@ def print_facts(now):
     print(f"\n{'table':42} {'files':>6} {'small':>6} {'size':>10} {'not used now':>22}  V-Order  last joined (UTC)  last cleaned (UTC)")
     for name, one in now.items():
         old, bytes_ = one["disk_files"] - one["files"], one["disk_bytes"] - one["bytes"]
-        print(f"{name:42} {one['files']:>6} {one['small']:>6} {size(one['bytes']):>10} {f'{old} files, {size(bytes_)}' if old > 0 else 'nothing':>22}  {'yes' if one['files'] and one['vorder'] == one['files'] else 'some' if one['vorder'] else 'no':7}  {one['optimize'] or 'never':17}  {one['vacuum'] or 'never'}")
+        unused = f"{several(old, 'file')}, {size(bytes_)}" if old > 0 else "nothing"
+        print(f"{name:42} {one['files']:>6} {one['small']:>6} {size(one['bytes']):>10} {unused:>22}  {'yes' if one['files'] and one['vorder'] == one['files'] else 'some' if one['vorder'] else 'no':7}  {one['optimize'] or 'never':17}  {one['vacuum'] or 'never'}")
 
 
 def look(folder):
@@ -463,7 +464,7 @@ def runs(folder, days):
         ended = [one for one in found if one["status"] in ("Completed", "Failed")]  # one that is running, or that somebody cancelled, does not say if it works
         in_a_row = next((number for number, one in enumerate(ended) if one["status"] != "Failed"), len(ended))
         minutes = [seconds / 60 for one in found if one["status"] == "Completed" and (seconds := lasted(one)) is not None]
-        print(f"{project.name(kind)}: {len(found)} runs, {len(failed)} failed" + (f". One takes {sum(minutes) / len(minutes):.1f} minutes, the longest {max(minutes):.1f}" if minutes else ""))
+        print(f"{project.name(kind)}: {several(len(found), 'run')}, {len(failed)} failed" + (f". One takes {sum(minutes) / len(minutes):.1f} minutes, the longest {max(minutes):.1f}" if minutes else ""))
         if found:
             print(f"  the last one: {found[0]['status']}, {(found[0].get('startTimeUtc') or 'not started')[:16]}")
         if in_a_row:
