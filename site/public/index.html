@@ -39,8 +39,7 @@
 <fieldset class="near"><label class="card tick"><input type="checkbox" name="have" value="claude"><span><b>Claude Code, the program</b>It installs this guide. In the line it shows up as <code>claude</code>. The extension does not count: it only adds the chat.</span></label><label class="card tick"><input type="checkbox" name="have" value="git"><span><b>Git</b>Claude Code uses it to download this guide.</span></label><label class="card tick"><input type="checkbox" name="have" value="python"><span><b>Python</b>It runs the script of the guide. 3.10 or newer.</span></label><label class="card tick"><input type="checkbox" name="have" value="fab"><span><b>Fabric CLI</b>It creates the pieces in your workspace.</span></label><label class="card tick"><input type="checkbox" name="have" value="guide"><span><b>This guide</b>Only if you have used it before.</span></label></fieldset>
 <p class="missing" aria-live="polite" data-missing="You are missing" data-nothing="You have everything. In the next step you only sign in."></p><p class="go"><a class="main" href="#step-2">Next: Install</a></p></div></section><section id="step-2" class="band step"><div class="wide"><p class="count">Step 2 of 5</p><h2 tabindex="-1"><span>Install what is missing</span></h2><p>Here is only what you did not tick. Paste each block in the terminal of VS Code and wait until it finishes. If it asks something, answer there.</p>
 <ul class="notes"><li data-need="fabric"><b>The workspace.</b> Start the <a href="https://learn.microsoft.com/fabric/fundamentals/fabric-trial">free trial of Fabric</a>, and create a workspace at <a href="https://app.fabric.microsoft.com">app.fabric.microsoft.com</a>. You sign in with a work or school account. Only have a personal email? <a href="https://learn.microsoft.com/en-us/fabric/fundamentals/free-trial-account-personal-email">This is how to start</a>.</li><li data-need="claude_plan"><b>The Claude plan.</b> Choose one that includes Claude Code at <a href="https://claude.com/pricing">claude.com/pricing</a>.</li></ul>
-<div data-need="claude git python"><h3>The programs</h3><pre><code><span data-need="claude">irm https://claude.ai/install.ps1 | iex
-</span><span data-need="git python">winget install<span data-need="git"> Git.Git</span><span data-need="python"> Python.Python.3.12</span></span></code></pre><p>When it finishes, close VS Code completely and open it again: until then, it does not find what you have just installed. Open another terminal, and go on.</p></div>
+<div data-need="claude git python"><h3>The programs</h3><pre><code>winget install<span data-need="claude"> Anthropic.ClaudeCode</span><span data-need="git"> Git.Git</span><span data-need="python"> Python.Python.3.12</span></code></pre><p>When it finishes, close VS Code completely and open it again: until then, it does not find what you have just installed. Open another terminal, and go on.</p></div>
 <h3>The guide, and your sign-in to Fabric</h3><label class="field"><b>Does your account work in the Fabric of more than one company?</b><span>If so, paste here the tenant URL of the one you want: in Fabric, the <b>?</b> at the top, <b>About</b>. If not, leave it empty.</span><input type="text" name="tenant" autocomplete="off" spellcheck="false" placeholder="https://app.fabric.microsoft.com/home?ctid=..."></label>
 <pre><code><span data-need="fab">pip install ms-fabric-cli
 </span><span data-need="guide">claude plugin marketplace add LargoLujan/fabric-starter
@@ -303,6 +302,10 @@ claude plugin update fabric-starter@fabric-starter
 <tr>
 <td><code>Command 'git' not found</code> when you install the guide</td>
 <td>Run <code>winget install Git.Git</code>, close VS Code and open it again, and install the guide again</td>
+</tr>
+<tr>
+<td><code>claude</code> is not recognized</td>
+<td>Close VS Code completely and open it again. If nothing changes, paste <code>winget install Anthropic.ClaudeCode</code> in the terminal, and close and open VS Code once more</td>
 </tr>
 <tr>
 <td>You are not signed in to Fabric, or it does not accept your sign-in</td>

@@ -33,11 +33,10 @@ Todo se hace en **Visual Studio Code** (VS Code), un programa gratuito. Tus carp
 
 ## 2. Instala lo que te falta
 
-En el terminal de VS Code, pega solo lo que te falta. Primero, los programas:
+En el terminal de VS Code, pega solo lo que te falta. Primero, los programas. Si ya tienes alguno, quítalo de la línea:
 
 ```powershell
-irm https://claude.ai/install.ps1 | iex
-winget install Git.Git Python.Python.3.12
+winget install Anthropic.ClaudeCode Git.Git Python.Python.3.12
 ```
 
 Cuando terminen, cierra VS Code del todo y ábrelo otra vez: hasta entonces no encuentra lo que acabas de instalar. Abre otro terminal y sigue con la CLI de Fabric y con esta guía. La última línea es tu inicio de sesión en Fabric. Te pregunta cómo entrar: con las flechas, elige **Interactive with a web browser** y pulsa Intro. Se abre el navegador: usa la cuenta con la que entras en Fabric.
@@ -291,6 +290,7 @@ Para borrar el proyecto, pídeselo a Claude. Antes te enseña la lista, y solo b
 | Ves | Qué hacer |
 |---|---|
 | `Command 'git' not found` al instalar la guía | Ejecuta `winget install Git.Git`, cierra VS Code y ábrelo otra vez, e instala la guía otra vez |
+| `claude` no se reconoce | Cierra VS Code del todo y ábrelo otra vez. Si sigue igual, pega `winget install Anthropic.ClaudeCode` en el terminal, y cierra y abre VS Code otra vez |
 | No has iniciado sesión en Fabric, o tu sesión ya no vale | Ejecuta `fab auth login` en el terminal de VS Code |
 | No hay conexión con Fabric | No se pierde nada. Cuando vuelva la red, pide otra vez el mismo paso |
 | El área de trabajo no tiene capacidad | Empieza la prueba gratuita, o asigna una capacidad en la configuración del área de trabajo |

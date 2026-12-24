@@ -60,6 +60,15 @@ def test_the_ticks_are_the_programs_of_the_line_and_each_one_has_its_part_in_ste
 
 
 @in_both
+def test_winget_installs_the_three_programs_in_one_line(lang):
+    """Claude Code too: on a clean Windows, its own installer does not add its folder to the PATH, and claude is not found."""
+    programs = {"claude": "Anthropic.ClaudeCode", "git": "Git.Git", "python": "Python.Python.3.12"}
+    line, block = "winget install " + " ".join(programs.values()), re.search(r"<pre><code>(winget install.+?)</code></pre>", steps(lang)[1])[1]
+    assert f"\n{line}\n" in read(f"guide/{lang}.md") and re.sub("<[^>]+>", "", block) == line
+    assert dict(re.findall(r'data-need="(\w+)"> ([\w.]+)<', block)) == programs  # and the page gives only what is missing
+
+
+@in_both
 def test_the_page_has_the_links_that_the_guide_gives_to_begin(lang):
     begin = read(f"guide/{lang}.md").split("\n## 1. ")[1].split("\n## 3. ")[0]
     links = [link for link in re.findall(r"\]\((https://[^)]+)\)", begin) if link != SHOP and "/fabric-starter/" not in link]  # the page opens the extension in VS Code
@@ -89,4 +98,4 @@ def test_github_has_only_links_that_it_opens(name):
 def test_nobody_is_sent_to_a_powershell_window():
     """Only the text beside the video can name it: it says how the video installs it."""
     for text in [read(name).replace("```powershell\n", "") for name in ON_GITHUB] + steps("en") + steps("es"):
-        assert "powershell" not in text.lower()
+        assert "powershell" not in text.lower() and not re.search(r"\birm\b|install\.ps1", text)

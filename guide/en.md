@@ -33,11 +33,10 @@ Everything happens in **Visual Studio Code** (VS Code), a free program. Your fol
 
 ## 2. Install what is missing
 
-In the terminal of VS Code, paste only what you are missing. First, the programs:
+In the terminal of VS Code, paste only what you are missing. First, the programs. If you already have one of them, take it out of the line:
 
 ```powershell
-irm https://claude.ai/install.ps1 | iex
-winget install Git.Git Python.Python.3.12
+winget install Anthropic.ClaudeCode Git.Git Python.Python.3.12
 ```
 
 When they finish, close VS Code completely and open it again: until then, it does not find what you have just installed. Open another terminal, and go on with the Fabric CLI and this guide. The last line is your sign-in to Fabric. It asks how to sign in: with the arrow keys, choose **Interactive with a web browser** and press Enter. The browser opens: use the account you use in Fabric.
@@ -291,6 +290,7 @@ To delete the project, ask Claude. It shows you the list first, and it only dele
 | You see | What to do |
 |---|---|
 | `Command 'git' not found` when you install the guide | Run `winget install Git.Git`, close VS Code and open it again, and install the guide again |
+| `claude` is not recognized | Close VS Code completely and open it again. If nothing changes, paste `winget install Anthropic.ClaudeCode` in the terminal, and close and open VS Code once more |
 | You are not signed in to Fabric, or it does not accept your sign-in | Run `fab auth login` in the terminal of VS Code |
 | There is no connection with Fabric | Nothing is lost. When the network is back, ask for the same step again |
 | The workspace has no capacity | Start the free trial, or assign a capacity in the settings of the workspace |

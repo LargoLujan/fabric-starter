@@ -94,10 +94,10 @@ TEXT = {
 }
 FIRST = {**route.DEFAULT, "from": route.ORIGIN["default"], "project": "no", "workspace": "no"}  # before they answer anything
 COMMANDS = {  # what installs each thing: the ones of the guide. What can ask something goes last in its block, so that it does not take the next line as the answer
-    "programs": [("claude", "irm https://claude.ai/install.ps1 | iex")],
-    "rest": [("fab", "pip install ms-fabric-cli"), ("guide", "claude plugin marketplace add LargoLujan/fabric-starter\nclaude plugin install fabric-starter@fabric-starter")],
+    "fab": "pip install ms-fabric-cli", "guide": "claude plugin marketplace add LargoLujan/fabric-starter\nclaude plugin install fabric-starter@fabric-starter",
 }
-WINGET = {"git": "Git.Git", "python": "Python.Python.3.12"}  # in one line: winget can ask to accept its terms the first time
+# In one line, because winget can ask to accept its terms the first time. Claude Code too: on a clean Windows, its own installer does not add its folder to the PATH, and claude is not found
+WINGET = {"claude": "Anthropic.ClaudeCode", "git": "Git.Git", "python": "Python.Python.3.12"}
 UPDATE = "claude plugin marketplace update fabric-starter\nclaude plugin update fabric-starter@fabric-starter"  # for who has the guide already
 
 
@@ -124,9 +124,6 @@ def wizard(lang, line, picture):
         label, how = t["have"][name]
         return f'<label class="card tick"><input type="checkbox" name="have" value="{name}"><span><b>{label}</b>{how}</span></label>'
 
-    def lines(part):
-        return "".join(f'<span data-need="{name}">{say(command)}\n</span>' for name, command in COMMANDS[part])
-
     def field(name):
         return f'<label class="field"><b>{t[name]}</b><span>{t[name + "_how"]}</span><input type="text" name="{name}" autocomplete="off" spellcheck="false"' + (f' placeholder="{t[name + "_like"]}"' if name + "_like" in t else ' placeholder="https://app.fabric.microsoft.com/home?ctid=..."') + "></label>"
 
@@ -139,6 +136,8 @@ def wizard(lang, line, picture):
     def rules(name):
         return "".join(f'<li {rule(one["when"])}>{say(one[lang])}</li>' for one in route.ROUTE[name])
 
+    programs = "".join(f'<span data-need="{name}"> {program}</span>' for name, program in WINGET.items())
+    rest = "".join(f'<span data-need="{name}">{say(one)}\n</span>' for name, one in COMMANDS.items())
     command = f"/fabric-starter:new-project lang={lang} from={FIRST['from']} " + " ".join(f"{name}={value}" for name, value in route.DEFAULT.items())
     none = "" if route.later(route.DEFAULT) else " hidden"
     steps = [
@@ -151,9 +150,9 @@ def wizard(lang, line, picture):
 <p class="missing" aria-live="polite" data-missing="{t["missing"]}" data-nothing="{t["nothing"]}"></p>''',
         f'''<p>{t["only"]}</p>
 <ul class="notes"><li data-need="fabric">{t["trial"]}</li><li data-need="claude_plan">{t["pay"]}</li></ul>
-<div data-need="claude git python"><h3>{t["programs"]}</h3><pre><code>{lines("programs")}<span data-need="git python">winget install{"".join(f'<span data-need="{name}"> {program}</span>' for name, program in WINGET.items())}</span></code></pre><p>{t["again"]}</p></div>
+<div data-need="claude git python"><h3>{t["programs"]}</h3><pre><code>winget install{programs}</code></pre><p>{t["again"]}</p></div>
 <h3>{t["rest"]}</h3>{field("tenant")}
-<pre><code>{lines("rest")}<span data-have="guide" hidden>{say(UPDATE)}\n</span><span id="login">fab auth login</span></code></pre><p>{t["signin"]}</p>''',
+<pre><code>{rest}<span data-have="guide" hidden>{say(UPDATE)}\n</span><span id="login">fab auth login</span></code></pre><p>{t["signin"]}</p>''',
         f'''<p>{t["lead"]}</p><div class="fields">{field("project")}{field("workspace")}</div>{question("from", route.ORIGIN, lang)}''',
         f'''<p>{t["needs"]}</p>{"".join(question(name, asked, lang) for name, asked in route.QUESTIONS.items())}''',
         f'''<p>{t["map"]}</p>
