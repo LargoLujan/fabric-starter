@@ -1154,10 +1154,8 @@ class Project:
         import incremental
         going = self.state["running"]
         kind = going["kind"]
-        one = wait_for(self.item(kind), going["id"], going["started"],
-                       "NEXT: do the same again. It waits for this same run, without starting another one, and then shows its numbers.",
-                       functools.partial(incremental.pipeline_steps, self, going) if kind == "pipeline" else list,
-                       (lambda: next((run for run in self.runs(kind) if run["id"] == going["id"]), {"status": ""})) if self.type(kind) in JOBS else None)  # an empty one is as no answer: it asks again
+        one = self.wait(kind, going["id"], going["started"], "NEXT: do the same again. It waits for this same run, without starting another one, and then shows its numbers.",
+                        functools.partial(incremental.pipeline_steps, self, going) if kind == "pipeline" else list)
         if one["status"] == "Completed":
             return
         self.forget()
@@ -1165,6 +1163,11 @@ class Project:
         if self.type(kind) == "Dataflow" and "Something went wrong" in said:  # that is all that Fabric says when it cannot write
             said += f"\nFabric gives no reason. The usual one is that the sign-in of the connection '{self.plan['second_connection']['name']}' has expired: {connections.PORTAL}, that connection, Settings, Edit credentials ('Editar credenciales' in Spanish)."
         stop(f"{self.name(kind)} did not finish well.\n{said}\nIt is here: {self.link(kind)}")
+
+    def wait(self, kind, number, started, later, steps=list):
+        """Wait for a run of an item. The ones that the Fabric CLI does not know how to run are looked for among all its runs."""
+        among = lambda: next((run for run in self.runs(kind) if run["id"] == number), {"status": ""})  # an empty one is as no answer: it asks again
+        return wait_for(self.item(kind), number, started, later, steps, among if self.type(kind) in JOBS else None)
 
     def runs(self, kind):
         return api("fabric", f"{self.item(kind)}/jobs/instances")["value"]
