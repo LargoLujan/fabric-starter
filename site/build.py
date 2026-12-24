@@ -26,7 +26,7 @@ YOUTUBE = {"en": "https://youtu.be/ljSnYqM11Oo", "es": "https://youtu.be/d8v23h_
 POLICY = "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; media-src 'self'; base-uri 'none'; form-action 'none'"
 TEXT = {
     "en": dict(start="Start: see what you have", code="See the code", copy="Copy", copied="Copied", nav="Steps", author="Website of Manuel Luján Vílchez", language="Language",
-               video="Watch it first", length="Three minutes: what it does, how to install it and how a project goes, step by step. The voice is mine, generated with AI.", youtube="Watch it on YouTube",
+               video="Watch it first", length="Three minutes: what it does, how to install it and how a project goes, step by step. The video installs it with PowerShell; here, with VS Code, it is easier. The voice is mine, generated with AI.", youtube="Watch it on YouTube",
                alt="A conversation: Claude asks where the data is, shows the plan with every name, builds bronze, shows that 371 rows came in and 371 arrived, and waits for a yes before silver.",
                foot="Made by", rights="MIT license, except the pixel art and the pixel font. Not affiliated with Microsoft or Anthropic.",
                more="To look things up", still="Without JavaScript this page does not change with your answers: it shows everything to install, and the simplest project.",
@@ -35,24 +35,31 @@ TEXT = {
                titles=("See what you have", "Install what is missing", "Say which project it is", "Say what you need", "Open your project"),
                account="In your account", computer="On your computer, with Windows",
                have=dict(fabric=("A Fabric workspace with capacity", "It is where everything is built. The free trial works."), claude_plan=("A paid Claude plan, or a Claude Console account", "The free plan does not include Claude Code."),
-                         git=("Git", "Claude Code uses it to download this guide."), python=("Python", "It runs the script of the guide. 3.10 or newer."), claude=("Claude Code", "It talks with you and runs each step."), fab=("Fabric CLI", "It creates the pieces in your workspace."), guide=("This guide", "Only if you have used it before.")),
+                         git=("Git", "Claude Code uses it to download this guide."), python=("Python", "It runs the script of the guide. 3.10 or newer."), claude=("Claude Code, the program", "It installs this guide. The line calls it <code>claude</code>."), fab=("Fabric CLI", "It creates the pieces in your workspace."), guide=("This guide", "Only if you have used it before.")),
                mark="Tick what you already have. What you do not tick, you will install in the next step.",
-               line="Open PowerShell (Start, and write <b>PowerShell</b>) and paste this line. It tells you which programs you have, and you tick them below:",
+               inside="Everything happens in <b>Visual Studio Code</b> (VS Code), a free program. Your folders are on the left, the chat with Claude is in the middle and, at the bottom, there is a terminal to paste what you have to install.",
+               vscode=('<b>Visual Studio Code.</b> If you do not have it, <a href="https://code.visualstudio.com/">download it</a>, install it and open it. If it asks you to sign in, choose <b>Continue without Signing In</b>: you do not need it here.',
+                       '<b>The chat with Claude.</b> On the left, click <b>Extensions</b>, the four squares. Search for <b>Claude Code</b>, and click <b>Install</b> on the one by Anthropic. You can also <a href="vscode:extension/anthropic.claude-code">open it in VS Code from here</a>. If you have it already, the bottom right says <b>Claude Code</b>.',
+                       "<b>The terminal.</b> Open the menu <b>Terminal → New Terminal</b>. If you do not see that menu, it is in the three dots at the top."),
+               line="Paste this line there and press Enter. It tells you which programs you have, and you tick them below:",
                missing="You are missing", nothing="You have everything. In the next step you only sign in.",
-               only="Here is only what you did not tick. Paste each block in PowerShell and wait until it finishes. If it asks something, answer there.",
+               only="Here is only what you did not tick. Paste each block in the terminal of VS Code and wait until it finishes. If it asks something, answer there.",
                trial='<b>The workspace.</b> Start the <a href="https://learn.microsoft.com/fabric/fundamentals/fabric-trial">free trial of Fabric</a>, and create a workspace at <a href="https://app.fabric.microsoft.com">app.fabric.microsoft.com</a>.',
                pay='<b>The Claude plan.</b> Choose one that includes Claude Code at <a href="https://claude.com/pricing">claude.com/pricing</a>.',
-               programs="The programs", again="When it finishes, close the window and open a new one: until then, it does not find what you have just installed.",
+               programs="The programs", again="When it finishes, close VS Code completely and open it again: until then, it does not find what you have just installed. Open another terminal, and go on.",
                rest="The guide, and your sign-in to Fabric", signin="At the end it asks how to sign in. Choose <b>Interactive with a web browser</b>, and use the account of your company or of your trial.",
                tenant="Does your account work in the Fabric of more than one company?", tenant_how="If so, paste here the tenant URL of the one you want: in Fabric, the <b>?</b> at the top, <b>About</b>. If not, leave it empty.",
                lead="If you do not know something yet, leave it empty: Claude asks you. What you write here does not leave your browser.",
                project="What is it called?", project_how="Each piece takes its name from it.", project_like="Coffee sales", workspace="In which workspace does it go?", workspace_how="Its name, or the address of its page.", workspace_like="Tests",
                needs="Four questions, and none is about technology: that comes from your answers. If you are going to use the example, you can leave them as they are.",
                map="This is your project. Open a piece to see why it is there, how it works and what it leaves you. If something is not right, go back and change your answer.",
-               one="Open Claude Code in a folder for your projects. In PowerShell:", folder="fabric-projects", two="Paste your command. The first time, before that, Claude Code asks you to sign in and to trust the folder:",
-               then="From there, Claude goes on with you. It looks at whether something is missing, and asks only this:", yes="Then it shows you the plan, with every name. Nothing is created until you say yes."),
+               open=("<b>Your folder.</b> In VS Code, open the menu <b>File → Open Folder</b>. The window opens in your user folder: click <b>New folder</b>, call it <code>fabric-projects</code>, and click <b>Select Folder</b>. If VS Code asks whether you trust the authors of the files, say yes: you have just created it.",
+                     "<b>The chat.</b> At the bottom right, click <b>Claude Code</b>. The first time, it asks you to sign in with your Claude account, and whether you trust the folder: <b>Trust folder</b>. If another chat opens on the right, the one of Copilot, close it with its X: it is not that one.",
+                     "<b>Your command.</b> Paste in the chat this command, which has your answers, and press Enter:"),
+               then="From there, Claude goes on with you. It looks at whether something is missing, and asks only this:", yes="Then it shows you the plan, with every name. Nothing is created until you say yes.",
+               another="<b>Another day</b>, open VS Code: it goes back to your folder by itself. If not, <b>File → Open Recent</b>. Click <b>Claude Code</b> and go on."),
     "es": dict(start="Empezar: mira qué tienes", code="Ver el código", copy="Copiar", copied="Copiado", nav="Pasos", author="Web de Manuel Luján Vílchez", language="Idioma",
-               video="Míralo en vídeo", length="Tres minutos: qué hace, cómo se instala y cómo va un proyecto, paso a paso. La voz es la mía, generada con IA.", youtube="Verlo en YouTube",
+               video="Míralo en vídeo", length="Tres minutos: qué hace, cómo se instala y cómo va un proyecto, paso a paso. En el vídeo se instala con PowerShell; aquí, con VS Code, es más fácil. La voz es la mía, generada con IA.", youtube="Verlo en YouTube",
                alt="Una conversación: Claude pregunta dónde están los datos, enseña el plan con cada nombre, monta bronze, enseña que entraron 371 filas y llegaron 371, y espera un sí antes de silver.",
                foot="Hecho por", rights="Licencia MIT, salvo el pixel art y la letra pixel. Sin relación con Microsoft ni Anthropic.",
                more="Para consultar", still="Sin JavaScript esta página no cambia con tus respuestas: enseña todo lo que hay que instalar y el proyecto más sencillo.",
@@ -61,22 +68,29 @@ TEXT = {
                titles=("Mira qué tienes", "Instala lo que te falta", "Di cuál es tu proyecto", "Di qué necesitas", "Abre tu proyecto"),
                account="En tu cuenta", computer="En tu ordenador, con Windows",
                have=dict(fabric=("Un área de trabajo de Fabric con capacidad", "Es donde se monta todo. Vale la prueba gratuita."), claude_plan=("Un plan de pago de Claude, o una cuenta de Claude Console", "El plan gratuito no incluye Claude Code."),
-                         git=("Git", "Claude Code lo usa para descargar esta guía."), python=("Python", "Ejecuta el programa de la guía. 3.10 o más nuevo."), claude=("Claude Code", "Habla contigo y ejecuta cada paso."), fab=("CLI de Fabric", "Crea las piezas en tu área de trabajo."), guide=("Esta guía", "Solo si ya la has usado antes.")),
+                         git=("Git", "Claude Code lo usa para descargar esta guía."), python=("Python", "Ejecuta el programa de la guía. 3.10 o más nuevo."), claude=("Claude Code, el programa", "Instala esta guía. En la línea sale como <code>claude</code>."), fab=("CLI de Fabric", "Crea las piezas en tu área de trabajo."), guide=("Esta guía", "Solo si ya la has usado antes.")),
                mark="Marca lo que ya tienes. Lo que no marques lo instalas en el paso siguiente.",
-               line="Abre PowerShell (Inicio, y escribe <b>PowerShell</b>) y pega esta línea. Te dice qué programas tienes, y los marcas abajo:",
+               inside="Todo se hace en <b>Visual Studio Code</b> (VS Code), un programa gratuito. Tus carpetas están a la izquierda, el chat con Claude en el centro y, abajo, un terminal para pegar lo que haya que instalar.",
+               vscode=('<b>Visual Studio Code.</b> Si no lo tienes, <a href="https://code.visualstudio.com/">descárgalo</a>, instálalo y ábrelo. Si te sale en inglés, te ofrecerá ponerlo en español: di que sí. Si te pide iniciar sesión, elige <b>Continue without Signing In</b> (Continuar sin iniciar sesión): aquí no hace falta.',
+                       '<b>El chat de Claude.</b> A la izquierda, pulsa <b>Extensions</b> (Extensiones), que son cuatro cuadrados. Busca <b>Claude Code</b> y pulsa <b>Install</b> (Instalar) en la de Anthropic. También puedes <a href="vscode:extension/anthropic.claude-code">abrirla en VS Code desde aquí</a>. Si ya la tienes, abajo a la derecha pone <b>Claude Code</b>.',
+                       "<b>El terminal.</b> Abre el menú <b>Terminal → New Terminal</b> (Nuevo terminal). Si no ves ese menú, está en los tres puntos de arriba."),
+               line="Pega ahí esta línea y pulsa Intro. Te dice qué programas tienes, y los marcas abajo:",
                missing="Te falta", nothing="Lo tienes todo. En el paso siguiente solo inicias sesión.",
-               only="Aquí está solo lo que no has marcado. Pega cada bloque en PowerShell y espera a que termine. Si te pregunta algo, contesta ahí.",
+               only="Aquí está solo lo que no has marcado. Pega cada bloque en el terminal de VS Code y espera a que termine. Si te pregunta algo, contesta ahí.",
                trial='<b>El área de trabajo.</b> Empieza la <a href="https://learn.microsoft.com/es-es/fabric/fundamentals/fabric-trial">prueba gratuita de Fabric</a> y crea un área de trabajo en <a href="https://app.fabric.microsoft.com">app.fabric.microsoft.com</a>.',
                pay='<b>El plan de Claude.</b> Elige uno que incluya Claude Code en <a href="https://claude.com/pricing">claude.com/pricing</a>.',
-               programs="Los programas", again="Cuando termine, cierra la ventana y abre otra: hasta entonces no encuentra lo que acabas de instalar.",
+               programs="Los programas", again="Cuando termine, cierra VS Code del todo y ábrelo otra vez: hasta entonces no encuentra lo que acabas de instalar. Abre otro terminal y sigue.",
                rest="La guía y tu inicio de sesión en Fabric", signin="Al final pregunta cómo entrar. Elige <b>Interactive with a web browser</b> y usa la cuenta de tu empresa o la de tu prueba.",
                tenant="¿Tu cuenta entra en el Fabric de más de una empresa?", tenant_how="Si es así, pega aquí la dirección URL de inquilino (tenant) de la que quieres: en Fabric, el <b>?</b> de arriba, <b>Acerca de</b>. Si no, déjalo vacío.",
                lead="Si algo no lo sabes todavía, déjalo vacío: te lo pregunta Claude. Lo que escribes aquí no sale de tu navegador.",
                project="¿Cómo se llama?", project_how="Cada pieza toma su nombre de él.", project_like="Ventas café", workspace="¿En qué área de trabajo va?", workspace_how="Su nombre, o la dirección de su página.", workspace_like="Pruebas",
                needs="Cuatro preguntas, y ninguna es de tecnología: esa sale de tus respuestas. Si vas a usar el ejemplo, puedes dejarlas como están.",
                map="Este es tu proyecto. Abre una pieza para ver por qué está, cómo funciona y qué te deja. Si algo no te cuadra, vuelve atrás y cambia la respuesta.",
-               one="Abre Claude Code en una carpeta para tus proyectos. En PowerShell:", folder="proyectos-fabric", two="Pega tu comando. La primera vez, antes, Claude Code te pide iniciar sesión y confiar en la carpeta:",
-               then="A partir de ahí, Claude sigue contigo. Mira si falta algo y te pregunta solo esto:", yes="Después te enseña el plan, con cada nombre. No se crea nada hasta que dices que sí."),
+               open=("<b>Tu carpeta.</b> En VS Code, abre el menú <b>File → Open Folder</b> (Archivo → Abrir carpeta). La ventana sale en tu carpeta de usuario: pulsa <b>Nueva carpeta</b>, llámala <code>proyectos-fabric</code> y pulsa <b>Seleccionar carpeta</b>. Si VS Code te pregunta si confías en los autores de los archivos, di que sí: la acabas de crear tú.",
+                     "<b>El chat.</b> Abajo a la derecha, pulsa <b>Claude Code</b>. La primera vez te pide entrar con tu cuenta de Claude y te pregunta si confías en la carpeta: <b>Trust folder</b>. Si a la derecha sale otro chat, el de Copilot, ciérralo con su X: no es ese.",
+                     "<b>Tu comando.</b> Pega en el chat este comando, que lleva tus respuestas, y pulsa Intro:"),
+               then="A partir de ahí, Claude sigue contigo. Mira si falta algo y te pregunta solo esto:", yes="Después te enseña el plan, con cada nombre. No se crea nada hasta que dices que sí.",
+               another="<b>Otro día</b>, abre VS Code: vuelve él solo a tu carpeta. Si no, <b>File → Open Recent</b> (Archivo → Abrir reciente). Pulsa <b>Claude Code</b> y sigue."),
 }
 FIRST = {**route.DEFAULT, "from": route.ORIGIN["default"], "project": "no", "workspace": "no"}  # before they answer anything
 COMMANDS = {  # what installs each thing: the ones of the guide. What can ask something goes last in its block, so that it does not take the next line as the answer
@@ -102,7 +116,7 @@ def question(name, asked, lang):
         f'<label class="card"><input type="radio" name="{name}" value="{option["id"]}"{" checked" if option["id"] == asked["default"] else ""}><span><b>{say(option[lang]["label"])}</b>{say(option[lang]["like"])}<i>{say(option[lang]["tech"])}</i></span></label>' for option in asked["options"]) + "</fieldset>"
 
 
-def wizard(lang, line):
+def wizard(lang, line, picture):
     """The five steps. guide.js shows them one by one, and in each one what fits the answers, with the rules written in data-when, data-need and data-have."""
     t, words, say = TEXT[lang], route.ROUTE["words"][lang], html.escape
 
@@ -130,7 +144,9 @@ def wizard(lang, line):
     steps = [
         f'''<p>{t["mark"]}</p>
 <fieldset><legend>{t["account"]}</legend>{tick("fabric")}{tick("claude_plan")}</fieldset>
-<h3>{t["computer"]}</h3><p>{t["line"]}</p><pre><code>{say(line)}</code></pre>
+<h3>{t["computer"]}</h3><p>{t["inside"]}</p>{picture}
+<ul class="notes">{"".join(f"<li>{one}</li>" for one in t["vscode"])}</ul>
+<p>{t["line"]}</p><pre><code>{say(line)}</code></pre>
 <fieldset class="near">{tick("claude")}{tick("git")}{tick("python")}{tick("fab")}{tick("guide")}</fieldset>
 <p class="missing" aria-live="polite" data-missing="{t["missing"]}" data-nothing="{t["nothing"]}"></p>''',
         f'''<p>{t["only"]}</p>
@@ -142,9 +158,10 @@ def wizard(lang, line):
         f'''<p>{t["needs"]}</p>{"".join(question(name, asked, lang) for name, asked in route.QUESTIONS.items())}''',
         f'''<p>{t["map"]}</p>
 <div class="map"><h3>{words["first"]}</h3><ol>{pieces(False)}</ol><div{none}><h3>{words["later"]}</h3><ol>{pieces(True)}</ol></div><ul class="notes">{rules("notes")}</ul></div>
-<ol class="open"><li><p>{t["one"]}</p><pre><code>mkdir -Force "$HOME\\{t["folder"]}"; cd "$HOME\\{t["folder"]}"\nclaude</code></pre></li>
-<li><p>{t["two"]}</p><pre class="long"><code id="command">{command}</code></pre></li>
-<li><p>{t["then"]}</p><ul class="notes">{rules("asks")}</ul><p>{t["yes"]}</p></li></ol>''',
+<ol class="open">{"".join(f"<li><p>{one}</p></li>" for one in t["open"][:2])}
+<li><p>{t["open"][2]}</p><pre class="long"><code id="command">{command}</code></pre></li></ol>
+<p>{t["then"]}</p><ul class="notes">{rules("asks")}</ul><p>{t["yes"]}</p>
+<p>{t["another"]}</p>''',
     ]
     out = []
     for number, (title, content) in enumerate(zip(t["titles"], steps), 1):
@@ -166,6 +183,9 @@ def page(lang):
     title, rest = re.match(r"# (.+?)\n\n(.*)", source, re.S).groups()
     intro, body = rest.split("\n## ", 1)
     line = re.search(r"```powershell\n('claude'.+)\n```", body)[1]
+    alt, src = re.search(r"!\[(.+?)\]\((.+?/vscode-.+?)\)", body).groups()
+    size = re.search(r'width="\d+" height="\d+"', (ROOT / f"images/vscode-{lang}.svg").read_text(encoding="utf-8"))[0]
+    picture = f'<img src="{src}" alt="{html.escape(alt)}" {size} loading="lazy">'
     nav = [f'<a href="#step-{number}">{number} · {html.escape(name)}</a>' for number, name in enumerate(t["short"], 1)] + [f'<a href="#more">{t["more"]}</a>']
     groups = []
     for part in body.split("\n## "):  # the five steps are the wizard; the rest is to look things up, and opens with a click
@@ -222,7 +242,7 @@ def page(lang):
 <p class="go"><a class="main" href="#step-1">{t["start"]}</a><a href="{REPO}">{t["code"]}</a></p>
 <div class="desk" aria-hidden="true"><img src="{up}art/desk.webp" alt=""></div></div>
 <figure><img src="{up}art/conversation-{lang}.svg" alt="{html.escape(t["alt"])}" width="804" height="560"></figure></div></div>
-<main>{wizard(lang, line)}
+<main>{wizard(lang, line, picture)}
 {video}<section id="more" class="band"><div class="row"><h2><span>{t["more"]}</span></h2></div>{"".join(groups)}</section></main>
 <footer class="band"><p>{t["foot"]} <a href="{AUTHOR}">Manuel Luján Vílchez</a>. {t["rights"]}</p></footer>
 <script src="{up}art/scene-data.js"></script>
