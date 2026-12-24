@@ -28,13 +28,13 @@
     },
     {
       "id": "change", "default": "all",
-      "en": {"short": "Changes", "ask": "What happens to your data as time goes by?"},
+      "en": {"short": "Changes", "ask": "What happens to your data over time?"},
       "es": {"short": "Cambios", "ask": "¿Qué les pasa a tus datos con el tiempo?"},
       "options": [
         {"id": "all", "en": {"label": "There is not much: load it all", "like": "Like a shopping list: you throw the old one away and write it again", "tech": "Full load (overwrite)"}, "es": {"label": "Son pocos: que se carguen enteros", "like": "Como la lista de la compra: tiras la vieja y la escribes otra vez", "tech": "Carga completa (overwrite)"}},
         {"id": "new", "en": {"label": "Only new rows arrive", "like": "Like a diary: you write at the end, and what is written stays as it is", "tech": "Incremental load that adds (append)"}, "es": {"label": "Solo llegan filas nuevas", "like": "Como un diario: escribes al final, y lo escrito no se toca", "tech": "Carga incremental que añade (append)"}},
         {"id": "fix", "en": {"label": "Old rows change too", "like": "Like your contacts: someone changes their number, and you keep only the right one", "tech": "Incremental load that updates (merge or upsert)"}, "es": {"label": "Lo de antes también cambia", "like": "Como la agenda del móvil: alguien cambia de número y te quedas solo con el bueno", "tech": "Carga incremental que actualiza (merge o upsert)"}},
-        {"id": "hist", "en": {"label": "It changes, and I want to remember how it was", "like": "Like the addresses where you have lived: you keep the current one, and the old ones with their dates", "tech": "History of changes (slowly changing dimension, SCD type 2)"}, "es": {"label": "Cambia, y quiero recordar cómo era", "like": "Como las casas donde has vivido: tienes la dirección de ahora, y las de antes con sus fechas", "tech": "Histórico de cambios (dimensión que cambia despacio, SCD tipo 2)"}}
+        {"id": "hist", "en": {"label": "It changes, and I want to remember what it was like", "like": "Like the addresses where you have lived: you keep the current one, and the old ones with their dates", "tech": "History of changes (slowly changing dimension, SCD type 2)"}, "es": {"label": "Cambia, y quiero recordar cómo era", "like": "Como las casas donde has vivido: tienes la dirección de ahora, y las de antes con sus fechas", "tech": "Histórico de cambios (dimensión que cambia despacio, SCD tipo 2)"}}
       ]
     },
     {

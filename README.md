@@ -17,7 +17,7 @@ Already working with Fabric? The next step is [Claude Code for Microsoft Fabric]
 First, the language: English or Spanish. Then, what you have and what you need:
 
 1. **Where is the data?** A file (CSV, Excel, JSON or Parquet, or several that are the same table, such as one for each month), a web address, a table that is already in Fabric or anything behind a connection: a database, SharePoint, an API... Or the example, to see it work with almost no questions.
-2. **What do you need?** Four questions in everyday words: how long you can wait to see new data, what happens to your data as time goes by, who will use the result and whether you want to see the code. Claude proposes the technology, and tells you why that one and how it works.
+2. **What do you need?** Four questions in everyday words: how long you can wait to see new data, what happens to your data over time, who will use the result and whether you want to see the code. Claude proposes the technology, and tells you why that one and how it works.
 3. **The map.** The whole project before anything is created. You can change an answer and see how it changes. The web page shows it too, in its [last step](https://manuellujanvilchez.onrender.com/fabric-starter/#step-5).
 4. **What do you want to know, where do we build it and what is it called?** You see every name before anything exists, and you can change them.
 

@@ -86,12 +86,12 @@ Each answer has an everyday comparison and its technical name:
 | A few minutes | Like a bus: it comes every few minutes and picks up whoever is waiting. *Micro-batches with Spark Structured Streaming* |
 | I want it live | Like a match on television: you see it while it happens. *Streaming with Eventstream and Eventhouse* |
 
-| **What happens to your data as time goes by?** | |
+| **What happens to your data over time?** | |
 |---|---|
 | There is not much: load it all | Like a shopping list: you throw the old one away and write it again. *Full load (overwrite)* |
 | Only new rows arrive | Like a diary: you write at the end, and what is written stays as it is. *Incremental load that adds (append)* |
 | Old rows change too | Like your contacts: someone changes their number, and you keep only the right one. *Incremental load that updates (merge or upsert)* |
-| It changes, and I want to remember how it was | Like the addresses where you have lived: you keep the current one, and the old ones with their dates. *History of changes (slowly changing dimension, SCD type 2)* |
+| It changes, and I want to remember what it was like | Like the addresses where you have lived: you keep the current one, and the old ones with their dates. *History of changes (slowly changing dimension, SCD type 2)* |
 
 | **Who will use the result?** | |
 |---|---|
