@@ -523,7 +523,9 @@ def load(project, full):
             if cut == "load":
                 print("The last load was cut on this computer before its numbers were shown. In Fabric there is nothing running, so this one goes on.", flush=True)
             if first:
-                print("This load brings everything again, because the notebooks have changed: it is the new starting point." if first["full"] else "This first load is complete: it is the starting point.", flush=True)
+                print("This load brings everything again, because the notebooks have changed: it is the new starting point." if first["full"]
+                      else "The first load did not finish. This one goes on with what is missing, and then it is complete: it is the starting point." if first["started"]  # what it finished is not loaded again
+                      else "This first load is complete: it is the starting point.", flush=True)
         load_once(project, full or bool(first and first["full"]), going)
         if first:
             state.pop("first_load", None)

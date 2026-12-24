@@ -1163,7 +1163,7 @@ def unfinished(state):
     if going:
         return f"{'the first' if first else 'a'} load started at {datetime.datetime.fromtimestamp(going['started']):%H:%M}, and its numbers have not been seen yet. Do run: it waits for it if it goes on, and shows its numbers"
     if first and first["started"]:
-        return "the first load did not finish, and the tables can be half done. Do run: it makes it again, complete"
+        return "the first load did not finish, and the tables can be half done. Do run: " + ("it loads everything again" if first["full"] else "it goes on with what is missing, and then the first load is complete")
     if first:
         return "the first load is missing. The notebooks are ready, but nothing has been loaded with them yet. Do run: " + ("it loads everything again, because the notebooks have changed" if first["full"] else "it makes the first load, which is complete")
 

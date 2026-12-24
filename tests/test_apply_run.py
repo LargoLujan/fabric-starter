@@ -157,15 +157,18 @@ def test_after_a_load_that_failed_apply_brings_everything(tmp_path, monkeypatch,
     assert "loading" not in state and state["first_load"] == {"full": False, "started": True}  # part of it can be written
     capsys.readouterr()
     said = both_status(folder, capsys)
-    assert all("the first load did not finish, and the tables can be half done. Do run: it makes it again, complete" in one and "not done yet: Solo lo nuevo" in one for one in said)
+    assert all("the first load did not finish, and the tables can be half done. Do run: it goes on with what is missing, and then the first load is complete" in one and "not done yet: Solo lo nuevo" in one for one in said)
     there.story = ["Completed"]
-    load(folder, monkeypatch=monkeypatch)  # without another apply, the first load is made again as it was
-    assert "This first load is complete" in capsys.readouterr().out and there.orders[-1][0] != "job"
+    load(folder, monkeypatch=monkeypatch)  # without another apply, it goes on with the tables that the one that failed did not write
+    said = capsys.readouterr().out
+    assert "The first load did not finish. This one goes on with what is missing" in said and "This first load is complete" not in said and not any("full:bool=true" in order for order in there.orders)
     there.story = ["Failed"]
     other_choices(folder)
     incremental.apply(folder)
     with pytest.raises(SystemExit):
         load(folder, monkeypatch=monkeypatch)
+    capsys.readouterr()
+    assert all("the first load did not finish, and the tables can be half done. Do run: it loads everything again" in one for one in both_status(folder, capsys))
     incremental.apply(folder)  # nothing to write, but what is missing is still missing
     assert state_of(folder)["first_load"] == {"full": True, "started": False}
 
