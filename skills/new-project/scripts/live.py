@@ -485,9 +485,10 @@ def deliver(project, record, later=None):
     if door.used(live):
         return through_door(project, record, lines, later)
     landing = f"{project.path('lakehouse')}/Files/landing"
-    for place in (landing, f"{landing}/live"):
-        if not fab("exists", place).lower().startswith("true"):
-            fab("mkdir", place)
+    if not run("exists", f"{landing}/live")[1].lower().startswith("true"):  # if it is there, so is the one that it is in
+        for place in (landing, f"{landing}/live"):
+            if not fab("exists", place).lower().startswith("true"):
+                fab("mkdir", place)
     note(project, record)
     incremental.put_whole(project, record, f"{landing}/live")
     show(uploaded=f"{record['file']}, with {len(lines)} events, to Files/landing/live of {project.plan['names']['lakehouse']}")
