@@ -323,13 +323,14 @@ To delete the project, ask Claude. It shows you the list first, and it only dele
 | A connection with a sign-in fails | Sign in again in Fabric: **Manage connections and gateways**, the connection, **Edit credentials** |
 | `NOT FINISHED YET` | Nothing is wrong: Fabric is taking longer. Claude runs the same step again, and carries on from where it was |
 | A step stopped halfway, because the window was closed or the computer was switched off | Nothing is lost, and nothing is created twice. Ask Claude to check how the project is, and to repeat the same step |
+| You changed the report or the model in Fabric, and that step stops | Nothing is lost. Claude asks if you want to keep yours, or if the guide writes it again. If it does, it saves a copy of yours first |
 | A query of a connection stops after a few minutes | Each query has about four minutes. Choose fewer tables, or a smaller one |
 
 ### What has been tested
 
 From beginning to end, in a real workspace: the example in a lakehouse, a warehouse and a SQL database, new and existing ones; the public source through a connection to a new warehouse; a SQL database with a Microsoft account, and another one with a user and a password through a gateway; a SharePoint list; a CSV on the web, and an API that returns JSON with its pages, through a connection; an Excel file with one sheet for each table; and a table that was already in Fabric. In each one, the totals were the same in every layer and in the model.
 
-Also what comes later, with the example: the second day of the café, the live data in the three ways (with an Eventhouse, also when gold is in a warehouse), table care and the schedules.
+Also what comes later, with the example: the second day of the café, the live data in the three ways (with an Eventhouse, also when gold is in a warehouse), table care and the schedules. And what can go wrong: a step cut halfway, losing the network, and a piece that somebody changed in Fabric, or gave another name.
 
 Not tested yet: Oracle, Snowflake, an application that sends events with Kafka or AMQP, and the live data that a notebook adds up when gold is in a warehouse, or any of the three ways when gold is in a SQL database. If one of them fails, [open an issue](https://github.com/LargoLujan/fabric-starter/issues).
 

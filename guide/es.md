@@ -323,13 +323,14 @@ Para borrar el proyecto, pídeselo a Claude. Antes te enseña la lista, y solo b
 | Falla una conexión con inicio de sesión | Vuelve a iniciar sesión en Fabric: **Administrar conexiones y puertas de enlace**, la conexión, **Editar credenciales** |
 | `NOT FINISHED YET` | No pasa nada: Fabric está tardando más. Claude repite lo mismo y sigue donde estaba |
 | Un paso se ha quedado a medias, porque se cerró la ventana o se apagó el ordenador | No se pierde nada ni se crea nada dos veces. Pídele a Claude que mire cómo está el proyecto y repita el mismo paso |
+| Cambiaste el informe o el modelo en Fabric, y ese paso se para | No se pierde nada. Claude te pregunta si te quedas con el tuyo o si la guía lo escribe otra vez. Si lo escribe, guarda antes una copia del tuyo |
 | Una consulta de una conexión se corta a los pocos minutos | Cada consulta tiene unos cuatro minutos. Elige menos tablas, o una más pequeña |
 
 ### Qué se ha probado
 
 De principio a fin, en un área de trabajo de verdad: el ejemplo en un lakehouse, un warehouse y una base de datos SQL, nuevos y ya existentes; el origen público por una conexión hasta un warehouse nuevo; una base de datos SQL con una cuenta de Microsoft, y otra con usuario y contraseña por una puerta de enlace; una lista de SharePoint; un CSV de una web, y una API que responde en JSON con sus páginas, por una conexión; un Excel; y una tabla que ya estaba en Fabric. En cada uno, los totales fueron iguales en todas las capas y en el modelo.
 
-También lo que viene después, con el ejemplo: el segundo día del café, los datos en directo de las tres maneras (con un Eventhouse, también cuando gold está en un warehouse), el cuidado de las tablas y las programaciones.
+También lo que viene después, con el ejemplo: el segundo día del café, los datos en directo de las tres maneras (con un Eventhouse, también cuando gold está en un warehouse), el cuidado de las tablas y las programaciones. Y lo que puede torcerse: un paso cortado a medias, quedarse sin red, y una pieza que alguien cambió en Fabric o a la que puso otro nombre.
 
 Sin probar todavía: Oracle, Snowflake, una aplicación que envíe eventos con Kafka o AMQP, y los datos en directo que suma un cuaderno cuando gold está en un warehouse, o cualquiera de las tres maneras cuando gold está en una base de datos SQL. Si alguno falla, [abre una incidencia](https://github.com/LargoLujan/fabric-starter/issues).
 

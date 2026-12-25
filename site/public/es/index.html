@@ -340,12 +340,16 @@ claude plugin update fabric-starter@fabric-starter
 <td>No se pierde nada ni se crea nada dos veces. Pídele a Claude que mire cómo está el proyecto y repita el mismo paso</td>
 </tr>
 <tr>
+<td>Cambiaste el informe o el modelo en Fabric, y ese paso se para</td>
+<td>No se pierde nada. Claude te pregunta si te quedas con el tuyo o si la guía lo escribe otra vez. Si lo escribe, guarda antes una copia del tuyo</td>
+</tr>
+<tr>
 <td>Una consulta de una conexión se corta a los pocos minutos</td>
 <td>Cada consulta tiene unos cuatro minutos. Elige menos tablas, o una más pequeña</td>
 </tr>
 </tbody>
 </table></div></details><details id="qué-se-ha-probado"><summary>Qué se ha probado</summary><div class="text"><p>De principio a fin, en un área de trabajo de verdad: el ejemplo en un lakehouse, un warehouse y una base de datos SQL, nuevos y ya existentes; el origen público por una conexión hasta un warehouse nuevo; una base de datos SQL con una cuenta de Microsoft, y otra con usuario y contraseña por una puerta de enlace; una lista de SharePoint; un CSV de una web, y una API que responde en JSON con sus páginas, por una conexión; un Excel; y una tabla que ya estaba en Fabric. En cada uno, los totales fueron iguales en todas las capas y en el modelo.</p>
-<p>También lo que viene después, con el ejemplo: el segundo día del café, los datos en directo de las tres maneras (con un Eventhouse, también cuando gold está en un warehouse), el cuidado de las tablas y las programaciones.</p>
+<p>También lo que viene después, con el ejemplo: el segundo día del café, los datos en directo de las tres maneras (con un Eventhouse, también cuando gold está en un warehouse), el cuidado de las tablas y las programaciones. Y lo que puede torcerse: un paso cortado a medias, quedarse sin red, y una pieza que alguien cambió en Fabric o a la que puso otro nombre.</p>
 <p>Sin probar todavía: Oracle, Snowflake, una aplicación que envíe eventos con Kafka o AMQP, y los datos en directo que suma un cuaderno cuando gold está en un warehouse, o cualquiera de las tres maneras cuando gold está en una base de datos SQL. Si alguno falla, <a href="https://github.com/LargoLujan/fabric-starter/issues">abre una incidencia</a>.</p>
 <p>Funciona mejor con Sonnet u Opus. Con Haiku, arráncala con <code>/fabric-starter:new-project</code>.</p></div></details></div></div></section></main>
 <footer class="band"><p>Hecho por <a href="https://manuellujanvilchez.onrender.com/">Manuel Luján Vílchez</a>. Licencia MIT, salvo el pixel art y la letra pixel. Sin relación con Microsoft ni Anthropic.</p></footer>
