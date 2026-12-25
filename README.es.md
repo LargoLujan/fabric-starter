@@ -6,7 +6,7 @@ Monta un proyecto de datos pequeño en Microsoft Fabric con Claude Code, desde c
 
 Funciona con tus datos. Si no tienes, trae las ventas de un café pequeño, que son inventadas.
 
-**Empieza aquí: [la página web](https://manuellujanvilchez.onrender.com/fabric-starter/es/).** Va de principio a fin, en cinco partes, y cada paso dice dónde estás, qué haces, qué contesta Claude y qué comprobar:
+**Empieza aquí: [la página web](https://manuellujanvilchez.onrender.com/fabric-starter/es/).** Va de principio a fin, en cinco etapas, y cada paso dice dónde estás, qué haces, qué contesta Claude y qué comprobar:
 
 1. **Prepáralo todo.** Marcas lo que ya tienes, te da los comandos para instalar lo que te falta y te escribe el que abre tu proyecto.
 2. **Tu primer proyecto**, con las ventas del café.
@@ -26,7 +26,7 @@ Lo primero, el idioma: español o inglés. Después, qué tienes y qué necesita
 
 1. **¿Dónde están los datos?** Un fichero (CSV, Excel, JSON o Parquet, o varios que son la misma tabla, como uno por mes), una dirección web, una tabla que ya está en Fabric o cualquier cosa detrás de una conexión: una base de datos, SharePoint, una API... O el ejemplo, para verlo funcionar casi sin preguntas.
 2. **¿Qué necesitas?** Cuatro preguntas en palabras corrientes: cuánto puedes esperar para ver un dato nuevo, qué les pasa a tus datos con el tiempo, quién va a usar el resultado y si quieres ver el código. Claude propone la tecnología, y te dice por qué esa y cómo funciona.
-3. **El mapa.** El proyecto entero antes de crear nada. Puedes cambiar una respuesta y ver cómo cambia. La web también te lo enseña, en el [paso 5 de la parte 1](https://manuellujanvilchez.onrender.com/fabric-starter/es/#step-5).
+3. **El mapa.** El proyecto entero antes de crear nada. Puedes cambiar una respuesta y ver cómo cambia. La web también te lo enseña, en el [paso 5 de la etapa 1](https://manuellujanvilchez.onrender.com/fabric-starter/es/#step-5).
 4. **¿Qué quieres saber, dónde lo montamos y cómo se llama?** Ves todos los nombres antes de que exista nada, y puedes cambiarlos.
 
 Lo que ya has contestado no se vuelve a preguntar. Si vienes de la web, su comando trae tus respuestas y Claude pregunta solo lo que queda. Y cuando llega el turno de los datos en directo o de cargar solo lo nuevo, Claude sigue desde ahí.

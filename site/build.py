@@ -34,11 +34,11 @@ YOUTUBE = {"en": "https://youtu.be/ljSnYqM11Oo", "es": "https://youtu.be/d8v23h_
 POLICY = "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; media-src 'self'; base-uri 'none'; form-action 'none'"
 PLAYER = "; frame-src https://www.youtube-nocookie.com"  # and the player, when there are videos: guide.js opens it when somebody asks for a minute
 TEXT = {  # what is only in the web. The rest is the text of the guide
-    "en": dict(tabs=("Start", "1 · Get ready", "2 · First project", "3 · Your data", "4 · Loads", "5 · Live data", "Help"), part="Part {}", of="Step {} of {}", steps="The {} steps", inside_part="On this page", before="Before", after="Next", video_at="Video {} · {}",
+    "en": dict(tabs=("Start", "1 · Get ready", "2 · First project", "3 · Your data", "4 · Loads", "5 · Live data", "Help"), part="Stage {}", of="Step {} of {}", steps="The {} steps", inside_part="On this page", before="Before", after="Next", video_at="Video {} · {}",
                start="Start here", code="See it on GitHub", copy="Copy", copied="Copied", close="Close", nav="Steps", author="Website of Manuel Luján Vílchez", language="Language",
-               to=dict(terminal="Paste it in the terminal", chat="Paste it in the chat with Claude", out="What comes out", json="An example"), yours="Your answer in part 1",
+               to=dict(terminal="Paste it in the terminal", chat="Paste it in the chat with Claude", out="What comes out", json="An example"), yours="Your answer in stage 1",
                phone="On your phone? You can read the guide here. To do it, open it on your computer: there are things to copy and paste.", send="Send me the link",
-               films=("Video 1: Bring in your data", "Video 2: Incremental loads", "Video 3: Live data"), together="The videos and this guide are one help: the same café, the same steps and the same numbers. Watch it first, or go step by step: each part, and each step, takes you to its minute.",
+               films=("Video 1: Bring in your data", "Video 2: Incremental loads", "Video 3: Live data"), together="The videos and this guide are one help: the same café, the same steps and the same numbers. Watch it first, or go step by step: each stage, and each step, takes you to its minute.",
                video="Watch it first", length="Three minutes: what it does, how to install it and how a project goes, step by step. The video installs it with PowerShell; here, with VS Code, it is easier. The voice is mine, generated with AI.", youtube="Watch it on YouTube",
                foot="Made by", rights="MIT license, except the pixel art and the pixel font. Not affiliated with Microsoft or Anthropic.",
                still="Without JavaScript this page does not change with your answers: it shows everything to install, and the simplest project.",
@@ -59,11 +59,11 @@ TEXT = {  # what is only in the web. The rest is the text of the guide
                answered="With the café, these four are already answered. Have a look at them, and go on.", command="It has your answers. Copy it, paste it in the chat and press <b>Enter</b>:",
                check="<strong>What to check:</strong> Claude answers. It checks whether anything is missing, and asks only this:", map="The map of your project", map_how="This is what you are going to build. Click a piece to see what it is for, how it works and what you get from it. If something is not right, go back and change your answer.",
                then=("<b>Has Claude answered? Go on with {}.</b> There you build the café, step by step.", "<b>It is your own data: go on with {}.</b> Your case is open there, with what you are going to answer.")),
-    "es": dict(tabs=("Inicio", "1 · Prepáralo", "2 · Primer proyecto", "3 · Tus datos", "4 · Cargas", "5 · En directo", "Ayuda"), part="Parte {}", of="Paso {} de {}", steps="Los {} pasos", inside_part="En esta página", before="Antes", after="Siguiente", video_at="Vídeo {} · {}",
+    "es": dict(tabs=("Inicio", "1 · Prepáralo", "2 · Primer proyecto", "3 · Tus datos", "4 · Cargas", "5 · En directo", "Ayuda"), part="Etapa {}", of="Paso {} de {}", steps="Los {} pasos", inside_part="En esta página", before="Antes", after="Siguiente", video_at="Vídeo {} · {}",
                start="Empieza aquí", code="Ver en GitHub", copy="Copiar", copied="Copiado", close="Cerrar", nav="Pasos", author="Web de Manuel Luján Vílchez", language="Idioma",
-               to=dict(terminal="Pégalo en el terminal", chat="Pégalo en el chat de Claude", out="Lo que sale", json="Un ejemplo"), yours="Lo que elegiste en la parte 1",
+               to=dict(terminal="Pégalo en el terminal", chat="Pégalo en el chat de Claude", out="Lo que sale", json="Un ejemplo"), yours="Lo que elegiste en la etapa 1",
                phone="¿Estás en el móvil? Aquí puedes leer la guía. Para hacerla, ábrela en el ordenador: hay que copiar y pegar.", send="Enviarme el enlace",
-               films=("Vídeo 1: Cómo traer tus datos", "Vídeo 2: Cargas incrementales", "Vídeo 3: Datos en directo"), together="Los vídeos y esta guía son la misma ayuda: el mismo café, los mismos pasos y los mismos números. Míralo primero en vídeo, o ve paso a paso: cada parte, y cada paso, te lleva a su minuto.",
+               films=("Vídeo 1: Cómo traer tus datos", "Vídeo 2: Cargas incrementales", "Vídeo 3: Datos en directo"), together="Los vídeos y esta guía son la misma ayuda: el mismo café, los mismos pasos y los mismos números. Míralo primero en vídeo, o ve paso a paso: cada etapa, y cada paso, te lleva a su minuto.",
                video="Míralo en vídeo", length="Tres minutos: qué hace, cómo se instala y cómo va un proyecto, paso a paso. En el vídeo se instala con PowerShell; aquí, con VS Code, es más fácil. La voz es la mía, generada con IA.", youtube="Verlo en YouTube",
                foot="Hecho por", rights="Licencia MIT, salvo el pixel art y la letra pixel. Sin relación con Microsoft ni Anthropic.",
                still="Sin JavaScript esta página no cambia con tus respuestas: enseña todo lo que hay que instalar y el proyecto más sencillo.",
@@ -313,7 +313,7 @@ class Dress:
 
     def table(self, text):
         rows = [[cell.strip() for cell in line.strip("|").split("|")] for line in text.split("\n") if not re.fullmatch(r"[|\-: ]+", line)]
-        if rows[0][0] in ("Parte", "Part"):  # the way through the guide
+        if rows[0][0] in ("Etapa", "Stage"):  # the way through the guide
             names = [self.line(re.sub(r"(?<=\[)\d+\. ", "", part)) for part, _, _ in rows[1:]]
             return '<ol class="way">' + "".join(f"<li><b>{name}</b><span>{self.line(do)}</span><i>{self.line(end)}</i>{self.films[number]}</li>" for number, (name, (_, do, end)) in enumerate(zip(names, rows[1:]), 1)) + "</ol>"
         wide = [max(len(re.sub(r"[*`\[]|\]\(.+?\)", "", row[n])) for row in rows) for n in range(len(rows[0]))]

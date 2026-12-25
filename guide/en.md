@@ -6,14 +6,14 @@ From your data to a Power BI report that updates by itself. You say what you wan
 - **Claude Code.** A chat with Claude, an artificial intelligence. You talk to it in your own words, and it does the work with you. *Like a colleague who already knows Fabric.*
 - **Visual Studio Code.** A free program for your computer, with that chat and your folders. We call it VS Code. *Like your desk.*
 
-**What you need:** a computer with Windows, a Fabric account (the trial is free, and lasts 60 days) and a paid Claude plan. The programs are free. You get everything in part 1.
+**What you need:** a computer with Windows, a Fabric account (the trial is free, and lasts 60 days) and a paid Claude plan. The programs are free. You get everything in stage 1.
 
-There are five parts. Do them in order: each one starts where the last one ends. Do the example first, which is the sales of a café. With an Excel file of your own, the steps are the same. With a database there is one more: the connection.
+There are five stages. Do them in order: each one starts where the last one ends. Do the example first, which is the sales of a café. With an Excel file of your own, the steps are the same. With a database there is one more: the connection.
 
 <!-- web films -->
 <!-- / -->
 
-| Part | What you do | What you end up with |
+| Stage | What you do | What you end up with |
 |---|---|---|
 | [1. Get everything ready](#1-get-everything-ready) | You install what you are missing, and say what you want to build | A command: the line that you paste in the chat so that Claude starts |
 | [2. Your first project](#2-your-first-project) | You build the sales of a café, step by step | A Power BI report |
@@ -259,7 +259,7 @@ claude plugin list
 
 <!-- video 1 3:33 -->
 
-> **What have you just installed?** Four commands, which you type in the chat with Claude. `new-project` builds the project: it is the one in step 5. `new-data` makes it load only what is new, and `table-care` puts it on a schedule and looks after the tables: both are in [part 4](#4-loads-that-run-by-themselves). And `live-data`, in [part 5](#5-live-data), is for data that never stops arriving. You do not have to learn them: type `/` in the chat, and Claude shows them to you.
+> **What have you just installed?** Four commands, which you type in the chat with Claude. `new-project` builds the project: it is the one in step 5. `new-data` makes it load only what is new, and `table-care` puts it on a schedule and looks after the tables: both are in [stage 4](#4-loads-that-run-by-themselves). And `live-data`, in [stage 5](#5-live-data), is for data that never stops arriving. You do not have to learn them: type `/` in the chat, and Claude shows them to you.
 
 #### 7. Choose a Claude plan
 
@@ -324,11 +324,11 @@ You do not have to write anything here: you fill it in on [the web page](https:/
 - **Which workspace it goes in.** Its name works, and so does the address of its page.
 - **Where your data is now.** In a file, a database, SharePoint, a web address, an API, a table that is already in Fabric, or nowhere: you use the example, the made-up sales of a café.
 
-Is it your first time? Choose the example. It is the sales of a café, and it is what you build in part 2.
+Is it your first time? Choose the example. It is the sales of a café, and it is what you build in stage 2.
 <!-- / -->
 
 - **Is it data from work?** Ask your company for permission. The guide asks Claude not to read your rows: only the names of the columns, the counts and the totals.
-- **Is it your own data, and not the example?** [Part 3](#3-with-your-own-data) tells you what you need for each place.
+- **Is it your own data, and not the example?** [Stage 3](#3-with-your-own-data) tells you what you need for each place.
 
 ### 4. Say what you need
 
@@ -399,7 +399,7 @@ What you say to Claude goes in the chat. In the terminal, only what you install.
 <!-- / -->
 
 <!-- web then -->
-Did you choose the example? Go on with [part 2](#2-your-first-project), and build it step by step. Is it your own data? In [part 3](#3-with-your-own-data) you see what to answer.
+Did you choose the example? Go on with [stage 2](#2-your-first-project), and build it step by step. Is it your own data? In [stage 3](#3-with-your-own-data) you see what to answer.
 <!-- / -->
 
 Leaving it for another day? See [how to come back](#when-you-come-back-another-day).
@@ -412,9 +412,9 @@ Files → Bronze → Silver → Gold → Model → Report
 
 The data is made up and comes with the guide, so you can try things without fear.
 
-**Before you start,** do [part 1](#1-get-everything-ready). **Have you already pasted your command? Do not paste it again:** Claude is waiting for you. If you have not, it is in [its last step](#5-paste-your-command).
+**Before you start,** do [stage 1](#1-get-everything-ready). **Have you already pasted your command? Do not paste it again:** Claude is waiting for you. If you have not, it is in [its last step](#5-paste-your-command).
 
-Here you build the café, and each step tells you which number has to come out. Did you choose your own data? Go to [part 3](#3-with-your-own-data).
+Here you build the café, and each step tells you which number has to come out. Did you choose your own data? Go to [stage 3](#3-with-your-own-data).
 
 ### 1. Four words you will see
 
@@ -498,7 +498,7 @@ Look at three things:
 
 1. **The names.** If you want to change one, say so now. Once the piece exists, it cannot be changed.
 2. **How each total is worked out.** It is below the table: Sales = units × price.
-3. **The last three steps.** They come from your answers in part 1, and you build them in [part 4](#4-loads-that-run-by-themselves). Are they not there? That is fine: you gave other answers, or you pasted the command without them. You build them there all the same.
+3. **The last three steps.** They come from your answers in stage 1, and you build them in [stage 4](#4-loads-that-run-by-themselves). Are they not there? That is fine: you gave other answers, or you pasted the command without them. You build them there all the same.
 
 > **Claude:** This is the plan. Nothing exists in Fabric yet. Is this right, or do you want other names?
 >
@@ -619,7 +619,7 @@ Do you want to start it yourself? On that same page, click **Run**. Each box tur
 
 > **Have you changed a file on your computer?** The button is not enough: Fabric cannot see your computer. Tell Claude: “I have changed the file, load it again”.
 
-Then Claude offers to go on with what is left: it is [part 4](#4-loads-that-run-by-themselves). Would you rather stop here? Write: “not now”.
+Then Claude offers to go on with what is left: it is [stage 4](#4-loads-that-run-by-themselves). Would you rather stop here? Write: “not now”.
 
 ### 11. You have your first project
 
@@ -646,8 +646,8 @@ Open VS Code: your folder and your conversation come back by themselves. Do not 
 
 #### Where do I go from here?
 
-- Do you want to do it **with your own data**? Go on with [part 3](#3-with-your-own-data).
-- Do you want the café to **load by itself every night**? Go to [part 4](#4-loads-that-run-by-themselves).
+- Do you want to do it **with your own data**? Go on with [stage 3](#3-with-your-own-data).
+- Do you want the café to **load by itself every night**? Go to [stage 4](#4-loads-that-run-by-themselves).
 
 ## 3. With your own data
 
@@ -655,7 +655,7 @@ Now, with what is yours. The steps are the same as with the café. Only one thin
 
 Your data → What brings it in → Bronze → Silver → Gold → Report
 
-**Before you start,** build the café in [part 2](#2-your-first-project): it is the quickest way to understand the rest. Is it data from work? Ask your company for permission.
+**Before you start,** build the café in [stage 2](#2-your-first-project): it is the quickest way to understand the rest. Is it data from work? Ask your company for permission.
 
 ### 1. Say where your data is
 
@@ -667,7 +667,7 @@ That place is called the **source**, and each project has one. Several files or 
 
 **Have you already pasted your command, with your own data chosen?** Open your source, below. If not:
 
-1. Go back to part 1, [step 3](#3-describe-your-project). Give it another name and choose where your data is.
+1. Go back to stage 1, [step 3](#3-describe-your-project). Give it another name and choose where your data is.
 2. Answer the [four questions](#4-say-what-you-need), now thinking of your own data.
 3. In [step 5](#5-paste-your-command) you have your new command. Paste it in the chat with Claude, in the same folder as always. The same chat works.
 4. Come back to this page.
@@ -828,7 +828,7 @@ Go on with [step 5](#5-choose-how-to-bring-it-in).
 
 Ask for the public source. It is Northwind, a made-up store from Microsoft, with orders, customers and products. It needs no password, so it is the best way to stop being afraid of connections.
 
-To practice, you do not have to go back to part 1. Paste this in the chat with Claude:
+To practice, you do not have to go back to stage 1. Paste this in the chat with Claude:
 
 ```
 /fabric-starter:new-project
@@ -992,7 +992,7 @@ You already know where the data comes from. Now, what brings it into Fabric. It 
 - **Copy in a pipeline.** The same, as one more step in the pipeline. No code. *Like writing one more task on your list.*
 - **Dataflow Gen2.** The Power Query of Excel, inside Fabric. You change your data with buttons. *Like the macro recorder: every click is written down.*
 
-In part 1 you said whether you want to see the code. With that, Claude suggests one:
+In stage 1 you said whether you want to see the code. With that, Claude suggests one:
 
 > **Claude:** Your data is in a SQL Server, and you would rather not see code. I suggest a Copy job: it copies the tables just as they are. Is that all right?
 >
@@ -1030,7 +1030,7 @@ In part 1 you said whether you want to see the code. With that, Claude suggests 
 
 *You are in: VS Code · the chat with Claude*
 
-The result is the gold table. Where it goes depends on who uses it. You answered that in part 1, so Claude already knows:
+The result is the gold table. Where it goes depends on who uses it. You answered that in stage 1, so Claude already knows:
 
 - **The same lakehouse.** Only for the Power BI report. There is nothing else to look after. *Like your fridge: close at hand.*
 - **A warehouse.** For people who ask questions in SQL, which is the language to ask tables. *Like a library: many people come to look things up.*
@@ -1042,7 +1042,7 @@ It can be a new one, or one that you already have in that workspace. In one that
 
 *You are in: VS Code · the chat with Claude*
 
-From here it is the same as with the café: the plan, bronze, silver, gold, the model, the report and the pipeline. Follow the steps of part 2, from [step 3](#3-tell-claude-what-you-want-to-know). With your own data, Claude asks you one more thing:
+From here it is the same as with the café: the plan, bronze, silver, gold, the model, the report and the pipeline. Follow the steps of stage 2, from [step 3](#3-tell-claude-what-you-want-to-know). With your own data, Claude asks you one more thing:
 
 > **Claude:** Which column never repeats in sales? I think it is invoice_number.
 >
@@ -1066,15 +1066,15 @@ It is the **key**: it is how each row is recognized, like the license plate of a
 | A database, and later only what is new | A notebook |
 | A server inside the company | The same, with a gateway |
 
-You have your data in Fabric. In [part 4](#4-loads-that-run-by-themselves), it comes in by itself every night.
+You have your data in Fabric. In [stage 4](#4-loads-that-run-by-themselves), it comes in by itself every night.
 
 ## 4. Loads that run by themselves
 
-Your project works, but each load brings everything in, and you are the one who starts it. At the end of this part only what is new comes in, every night, and you get an email if something fails.
+Your project works, but each load brings everything in, and you are the one who starts it. At the end of this stage only what is new comes in, every night, and you get an email if something fails.
 
 Something new arrives → It loads at night → It tells you if it fails
 
-**Before you start,** you need a project that is already built. Here we go on with the café from [part 2](#2-your-first-project). The first three steps are to understand what you are going to answer. Would you rather do it now? Go to [step 4](#4-ask-it-to-load-only-what-is-new), and come back if you get lost.
+**Before you start,** you need a project that is already built. Here we go on with the café from [stage 2](#2-your-first-project). The first three steps are to understand what you are going to answer. Would you rather do it now? Go to [step 4](#4-ask-it-to-load-only-what-is-new), and come back if you get lost.
 
 > **Do you have little data, and does it come from a connection?** A schedule is enough: go to [step 10](#10-give-it-a-schedule). You do not need to load only what is new.
 
@@ -1182,7 +1182,7 @@ Did you close the window? [Go back to your folder and your chat](#when-you-come-
 >
 > **Claude:** I have looked at your tables. sales has a key: sale_id. products too: product_id. I have a few questions, one at a time.
 
-There are three questions: what is new, whether it can change and whether it can be deleted. What you already answered in part 1, it does not ask again.
+There are three questions: what is new, whether it can change and whether it can be deleted. What you already answered in stage 1, it does not ask again.
 
 > **Did you choose the Copy job to bring the data in?** Then this command does not work for you. With a Copy job, loading only what is new is set in its page in Fabric.
 
@@ -1353,7 +1353,7 @@ It works with your computer off: Fabric does the work, not your laptop. You can 
 | Once a day | Every night |
 | All day, and people look at it often | Every few hours |
 | Once a week | Once a week |
-| All day, and you need it right away | With [part 5](#5-live-data) |
+| All day, and you need it right away | With [stage 5](#5-live-data) |
 
 <!-- video 2 15:01 -->
 
@@ -1471,7 +1471,7 @@ Was it only a test? Write: “delete everything”. Claude shows you the list of
 
 Forgotten the commands? Say it in your own words. It understands you too.
 
-And if your data never stops arriving, and you need it in minutes? Go on with [part 5](#5-live-data).
+And if your data never stops arriving, and you need it in minutes? Go on with [stage 5](#5-live-data).
 
 ## 5. Live data
 
@@ -1479,7 +1479,7 @@ Sales, orders, sensors: some data arrives at all hours. Here you collect it as i
 
 The register → A sale → Bronze → Silver → Gold
 
-**Before you start,** you need a project that is already built, such as the café from [part 2](#2-your-first-project). The first three steps help you decide. Do you already know? Go to [step 4](#4-ask-to-see-the-sales-live).
+**Before you start,** you need a project that is already built, such as the café from [stage 2](#2-your-first-project). The first three steps help you decide. Do you already know? Go to [step 4](#4-ask-to-see-the-sales-live).
 
 ### 1. Do you really need it?
 
@@ -1496,7 +1496,7 @@ The first question is how long you can wait to see new data:
 - **Every few minutes.** It takes what has arrived, and goes. *Like the bus: it picks up whoever is waiting.*
 - **Live.** You see it as it happens. *Like a game on TV.*
 
-For the first two, [part 4](#4-loads-that-run-by-themselves) is enough. The other two are **streaming**, and they are what you build here.
+For the first two, [stage 4](#4-loads-that-run-by-themselves) is enough. The other two are **streaming**, and they are what you build here.
 
 <!-- video 3 1:42 -->
 
@@ -1585,7 +1585,7 @@ Open your folder and your chat, [as always](#when-you-come-back-another-day). Wr
 >
 > **You:** Coffee sales
 
-> **Are you starting a project from scratch?** In part 1, answer that you can wait “A few minutes”. When the pipeline is done, Claude goes on with this. If you also asked to load only what is new, that comes first.
+> **Are you starting a project from scratch?** In stage 1, answer that you can wait “A few minutes”. When the pipeline is done, Claude goes on with this. If you also asked to load only what is new, that comes first.
 
 ### 5. Answer its questions
 
@@ -1864,7 +1864,7 @@ They are written in **KQL**, the language of the Eventhouses. You read it from t
 >
 > **You:** Yes
 
-Ten minutes is the minimum in this guide. If a load takes longer, space them out more. And [ask for an email if it fails](#11-ask-for-an-email-if-it-fails), as in part 4. With an Eventhouse you do not need a schedule: it is always up to date.
+Ten minutes is the minimum in this guide. If a load takes longer, space them out more. And [ask for an email if it fails](#11-ask-for-an-email-if-it-fails), as in stage 4. With an Eventhouse you do not need a schedule: it is always up to date.
 
 > **And on, all day?** The guide avoids it on purpose: it always uses capacity, and somebody has to watch it. For that, Microsoft recommends another piece, the **Spark job definition**: with retries turned on, it starts again by itself if it fails. The guide does not build it.
 
@@ -1911,7 +1911,7 @@ Want to stop using capacity? Write “stop the schedule”. With an Eventstream,
 
 | Your case | What to use |
 |---|---|
-| Once a day is enough | The usual load, from [part 4](#4-loads-that-run-by-themselves) |
+| Once a day is enough | The usual load, from [stage 4](#4-loads-that-run-by-themselves) |
 | I want it every few minutes, and I have files | Files and Spark, with a schedule |
 | An application sends, and I want the tables in the lakehouse | Eventstream and Spark |
 | Live, with many questions | Eventstream and Eventhouse |
@@ -2104,8 +2104,8 @@ Your project is a folder on your computer, inside `fabric-projects`. It has `pla
 
 - The café, with the result in a lakehouse, in a warehouse and in a SQL database
 - The sources on [this list](#4-what-i-have-tested-and-what-i-have-not)
-- The loads of part 4, with the second day of the café
-- The three ways in of part 5
+- The loads of stage 4, with the second day of the café
+- The three ways in of stage 5
 - What can go wrong: a step left halfway, losing the network, and a piece that somebody changed in Fabric
 
 With each source, the totals were the same in silver, in gold and in the model.
@@ -2120,7 +2120,7 @@ It works best with Sonnet or Opus. With Haiku, always start with the command `/f
 
 ### What is coming
 
-Two parts are missing, and I am working on them:
+Two stages are missing, and I am working on them:
 
 - **Governance.** Who can see each piece of data, and where it comes from.
 - **CI/CD.** How to move your changes from test to production without breaking anything.

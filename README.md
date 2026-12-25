@@ -6,7 +6,7 @@ Build a small data project in Microsoft Fabric with Claude Code, from scratch. Y
 
 It works with your own data. If you do not have any, it comes with the made-up sales of a small café.
 
-**Start here: [the web page](https://manuellujanvilchez.onrender.com/fabric-starter/).** It goes from beginning to end, in five parts, and each step says where you are, what to do, what Claude answers and what to check:
+**Start here: [the web page](https://manuellujanvilchez.onrender.com/fabric-starter/).** It goes from beginning to end, in five stages, and each step says where you are, what to do, what Claude answers and what to check:
 
 1. **Get everything ready.** You select what you already have, it gives you the commands for what you are missing, and it writes the one that opens your project.
 2. **Your first project**, with the sales of the café.
@@ -26,7 +26,7 @@ First, the language: English or Spanish. Then, what you have and what you need:
 
 1. **Where is the data?** A file (CSV, Excel, JSON or Parquet, or several that are the same table, such as one for each month), a web address, a table that is already in Fabric or anything behind a connection: a database, SharePoint, an API... Or the example, to see it work with almost no questions.
 2. **What do you need?** Four questions in everyday words: how long you can wait to see new data, what happens to your data over time, who will use the result and whether you want to see the code. Claude proposes the technology, and tells you why that one and how it works.
-3. **The map.** The whole project before anything is created. You can change an answer and see how it changes. The web page shows it too, in [step 5 of part 1](https://manuellujanvilchez.onrender.com/fabric-starter/#step-5).
+3. **The map.** The whole project before anything is created. You can change an answer and see how it changes. The web page shows it too, in [step 5 of stage 1](https://manuellujanvilchez.onrender.com/fabric-starter/#step-5).
 4. **What do you want to know, where do we build it and what is it called?** You see every name before anything exists, and you can change them.
 
 Claude does not ask again what you have already answered. If you come from the web page, its command brings your answers, and Claude asks only what is left. And when it is time for live data, or for loading only what is new, Claude carries on from there.

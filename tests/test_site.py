@@ -118,6 +118,15 @@ def test_after_part_one_each_answer_goes_on_in_its_place(lang, site):
 
 
 @in_both
+def test_the_guide_goes_in_stages_because_each_video_has_its_own_parts(lang, site):
+    """The second stage, the first project, is “part one” in its video. With the same word for both, a number would mean two things."""
+    word, taken = {"en": ("stage", "part"), "es": ("etapa", "parte")}[lang]
+    pages = [read(f"site/public/{folder}index.html") for folder in site.FOLDERS[lang]]
+    for text in (read(f"guide/{lang}.md"), read({"en": "README.md", "es": "README.es.md"}[lang]), *pages):
+        assert re.search(rf"\b{word} \d", text, re.I) and not re.search(rf"\b{taken} \d", text, re.I)
+
+
+@in_both
 def test_the_videos_and_the_guide_are_one_path(lang, site, monkeypatch):
     """Each part goes in the order of its video. The day that the videos are public, each part and each step takes you to its minute. Until then, nothing speaks of them."""
     for number in range(1, 6):
