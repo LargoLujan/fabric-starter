@@ -153,7 +153,8 @@ También puede hacer que Fabric ejecute esto, el pipeline o los datos en directo
 ## Conviene saber
 
 - Tu proyecto no se monta hasta que dices que sí al plan.
-- Nunca toca algo que no haya creado. Para borrar el proyecto, pídeselo a Claude: antes te enseña la lista.
+- El programa no cambia ni borra piezas que no haya creado, y la guía se lo pide también a Claude.
+- Para borrar el proyecto, pídeselo a Claude. La guía le dice que antes te enseñe la lista, y que espere a tu sí. Cada pieza se va entera, con todo lo que haya dentro, también lo que hayas puesto tú.
 - En un lakehouse, un warehouse o una base de datos que ya tenías, solo añade su tabla. Si ya hay una con ese nombre, se para.
 - No pide contraseñas, no crea puertas de enlace, y solo hace una programación si se la pides. Para un servidor de dentro de tu empresa, alguien tiene que haber instalado la puerta de enlace.
 - Para mirar detrás de una conexión, antes del plan, crea un cuaderno en tu área de trabajo, lo ejecuta y lo borra. Usa una parte de Fabric que todavía está en versión preliminar, y cada consulta tiene unos cuatro minutos.

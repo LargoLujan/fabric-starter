@@ -648,7 +648,7 @@ En Fabric tienes un lakehouse, tres cuadernos, un modelo, un informe y un pipeli
 | Enseñárselo a alguien | Abre el informe y pulsa **Share** (Compartir). Esa persona puede necesitar una licencia de Power BI |
 | Cambiar algo | Dile, por ejemplo: «añade un total con las ventas de cada mes» |
 | Entender una pieza | Dile: «explícame qué hace el cuaderno de silver» |
-| Borrarlo todo | Si vas a hacer las etapas 4 y 5, espera: siguen con este café. Si no, dile: «bórralo todo». Antes te enseña la lista, y solo borra lo que creó |
+| Borrarlo todo | Si vas a hacer las etapas 4 y 5, espera: siguen con este café. Si no, dile: «bórralo todo». La guía le pide que antes te enseñe la lista, y que espere a tu sí. Se va lo que creó, con [todo lo que haya dentro](#cámbialo-o-bórralo) |
 
 #### Cuando vuelvas otro día
 
@@ -1481,7 +1481,9 @@ Con un proyecto recién montado, lo normal es que te diga que todavía no hace f
 
 ¿Vas a hacer la [etapa 5](#5-datos-en-directo)? No borres el café todavía: allí sigues con él.
 
-¿Ya has terminado, y era solo una prueba? Escribe: «bórralo todo». Claude te enseña la lista de lo que creó, y no borra nada hasta que dices que sí. Después, no cuentes con recuperarlo. Lo que ya tenías no lo toca. Y si creaste tú una conexión, esa se queda.
+¿Ya has terminado, y era solo una prueba? Escribe: «bórralo todo». La guía le pide a Claude que te enseñe la lista de lo que creó, y que espere a tu sí. Es una regla, no una barrera: lee la lista antes de contestar. Claude solo borra lo suyo: lo que ya tenías no lo toca. Y si creaste tú una conexión, esa se queda.
+
+**Cuidado:** lo suyo se va con todo lo que haya dentro. ¿Has guardado algo tuyo en ese lakehouse? Sácalo antes. Después, no cuentes con recuperarlo.
 
 ### 15. La chuleta
 
@@ -1939,7 +1941,7 @@ El checkpoint sabe por dónde iba: no se repite ni se pierde nada.
 
 ¿No quieres gastar más? Escribe «quita el horario de lo directo». Con un Eventstream, páusalo, y para tu aplicación.
 
-**Cuidado:** los datos en directo no se borran sueltos. Con «bórralo todo» se va el proyecto entero, también el informe. Antes te enseña la lista. Después, no cuentes con recuperarlo.
+**Cuidado:** los datos en directo no se borran sueltos. Con «bórralo todo» se va el proyecto entero: el informe, el lakehouse y, si lo tienes, el Eventhouse, con todo lo que haya dentro. La guía le pide a Claude que antes te enseñe la lista, y que espere a tu sí. Después, no cuentes con recuperarlo.
 
 ### 16. La chuleta
 
@@ -2037,7 +2039,7 @@ No hace falta que te los aprendas. Con tus palabras también te entiende:
 | Saber qué ha pasado | «¿ha fallado la carga de Ventas café?» |
 | Cuidar las tablas | «mira si las tablas necesitan cuidado», y «hazlo cada domingo» |
 | Parar el horario | «quita el horario», y di cuál si tienes varios |
-| Borrarlo todo | «bórralo todo» |
+| Borrarlo todo, con [lo que haya dentro](#cámbialo-o-bórralo) | «bórralo todo» |
 
 #### En directo
 
@@ -2136,9 +2138,11 @@ Tu proyecto es una carpeta de tu ordenador, dentro de `proyectos-fabric`. Tiene 
 
 **Para cambiarlo,** díselo a Claude: otro total, otra manera de verlo u otro gráfico. Cambia el plan, y vuelve a montar solo los pasos que hacen falta.
 
-**Para borrarlo,** escribe «bórralo todo». Antes te enseña la lista. Solo borra lo que creó: nunca tu origen, ni una tabla que ya estaba.
+**Para borrarlo,** escribe «bórralo todo». La guía le pide a Claude que antes te enseñe la lista, y que espere a tu sí. Solo borra las piezas que creó el proyecto: nunca tu origen, ni una tabla que ya estaba.
 
-**Cuidado:** no borres esa carpeta por tu cuenta. En ella está la lista de lo que Claude creó. Sin ella no reconoce sus piezas, y tendrías que borrarlas tú en Fabric, una a una.
+**Lo que haya dentro también se va.** Si el proyecto creó un lakehouse, un warehouse, una base de datos SQL o un Eventhouse, se borra entero, también lo que hayas puesto tú. Saca antes lo que quieras guardar.
+
+**Cuidado:** no borres por tu cuenta la carpeta del proyecto. En ella está la lista de lo que Claude creó. Sin ella no reconoce sus piezas, y tendrías que borrarlas tú en Fabric, una a una.
 
 ### Qué se ha probado
 

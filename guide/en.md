@@ -646,7 +646,7 @@ In Fabric you have a lakehouse, three notebooks, a model, a report and a pipelin
 | Show it to somebody | Open the report and click **Share**. That person may need a Power BI license |
 | Change something | Say, for example: “add a total with the sales of each month” |
 | Understand a piece | Say: “explain what the silver notebook does” |
-| Delete it all | If you are going to do stages 4 and 5, wait: they go on with this café. If not, say: “delete everything”. It shows you the list first, and it deletes only what it created |
+| Delete it all | If you are going to do stages 4 and 5, wait: they go on with this café. If not, say: “delete everything”. The guide asks it to show you the list first, and to wait for your yes. What it created goes, with [everything inside](#change-it-or-delete-it) |
 
 #### When you come back another day
 
@@ -1479,7 +1479,9 @@ Do you like it as it is? Do nothing: it goes on loading every night. If you no l
 
 Are you going to do [stage 5](#5-live-data)? Do not delete the café yet: you go on with it there.
 
-Are you done, and was it only a test? Write: “delete everything”. Claude shows you the list of what it created, and deletes nothing until you say yes. After that, do not count on getting it back. What you already had, it does not touch. And if you created a connection yourself, that one stays.
+Are you done, and was it only a test? Write: “delete everything”. The guide asks Claude to show you the list of what it created, and to wait for your yes. It is a rule, not a wall: read the list before you answer. Claude deletes only its own things: it does not touch what you already had. And if you created a connection yourself, that one stays.
+
+**Be careful:** its things go with everything inside them. Did you keep anything of your own in that lakehouse? Take it out first. After that, do not count on getting it back.
 
 ### 15. The cheat sheet
 
@@ -1937,7 +1939,7 @@ The checkpoint knows where it was: nothing is repeated, and nothing is lost.
 
 Want to stop using capacity? Write “stop the schedule of the live data”. With an Eventstream, pause it, and stop your application.
 
-**Be careful:** the live data cannot be deleted separately. With “delete everything” the whole project goes, the report too. It shows you the list first. After that, do not count on getting it back.
+**Be careful:** the live data cannot be deleted separately. With “delete everything” the whole project goes: the report, the lakehouse and, if you have one, the Eventhouse, with everything inside them. The guide asks Claude to show you the list first, and to wait for your yes. After that, do not count on getting it back.
 
 ### 16. The cheat sheet
 
@@ -2035,7 +2037,7 @@ You do not have to learn them. It understands your own words too:
 | Know what happened | “has the load of Coffee sales failed?” |
 | Look after the tables | “see if the tables need care”, and “do it every Sunday” |
 | Stop the schedule | “stop the schedule”, and say which one if you have several |
-| Delete it all | “delete everything” |
+| Delete it all, with [everything inside](#change-it-or-delete-it) | “delete everything” |
 
 #### Live
 
@@ -2134,9 +2136,11 @@ Your project is a folder on your computer, inside `fabric-projects`. It has `pla
 
 **To change it,** tell Claude: another total, another way to see it or another chart. It changes the plan, and builds again only the steps that are needed.
 
-**To delete it,** write “delete everything”. It shows you the list first. It deletes only what it created: never your source, and never a table that was already there.
+**To delete it,** write “delete everything”. The guide asks Claude to show you the list first, and to wait for your yes. It deletes only the pieces that the project created: never your source, and never a table that was already there.
 
-**Be careful:** do not delete that folder yourself. It has the list of what Claude created. Without it, Claude does not recognize its pieces, and you would have to delete them yourself in Fabric, one by one.
+**What is inside goes too.** If the project created a lakehouse, a warehouse, a SQL database or an Eventhouse, it is deleted whole, including anything that you put there. Take out first what you want to keep.
+
+**Be careful:** do not delete the folder of the project yourself. It has the list of what Claude created. Without it, Claude does not recognize its pieces, and you would have to delete them yourself in Fabric, one by one.
 
 ### What has been tested
 

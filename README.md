@@ -153,7 +153,8 @@ It can also have Fabric run this, the pipeline or the live data by itself, at th
 ## Good to know
 
 - Your project is not built until you say yes to the plan.
-- It never touches an item it did not create. To delete the project, ask Claude: it shows you the list first.
+- The script does not change or delete any item it did not create, and the guide asks the same of Claude.
+- To delete the project, ask Claude. The guide tells it to show you the list first, and to wait for your yes. Each item is deleted whole, with everything inside it, including anything that you put there.
 - In a lakehouse, a warehouse or a database that you already had, it only adds its table. If there is already one with that name, it stops.
 - It does not ask for passwords, it does not create gateways, and it only makes a schedule if you ask for it. For a server inside your company, someone must have installed a gateway.
 - To look behind a connection, before the plan, it creates a notebook in your workspace, runs it and deletes it. It uses a part of Fabric that is still in preview, and each query has about four minutes.
