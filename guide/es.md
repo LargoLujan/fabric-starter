@@ -581,7 +581,7 @@ El tercer cuaderno une cada venta con su producto y suma. Así queda el primer d
 >
 > **Tú:** Sí, sigue
 
-**Qué comprobar:** que los tres sean iguales. No te lo saltes: es tu seguro. Si un número no cuadra, Claude se para y te lo dice.
+**Qué comprobar:** que los tres sean iguales. No te lo saltes: es tu seguro. Si un número no cuadra, Claude tiene que pararse y decírtelo. Pero míralos tú también.
 
 ### 8. El modelo: cada total, con su nombre
 
@@ -720,7 +720,7 @@ Claude mira cuántas filas hay, si alguna está repetida o vacía, y qué column
 
 > **¿Pesa mucho?** Caben hasta 100 MB por tabla. Para empezar, guarda solo una parte, como el último año.
 
-> **¿Va a ver Claude mis datos?** Ve la primera fila, la de los títulos, los recuentos y los totales. Si algo falla, también el mensaje del error. La guía le pide que no lea tus filas. Para que no las vea, no abras el fichero en VS Code ni lo arrastres al chat.
+> **¿Va a ver Claude mis datos?** Ve la primera fila, la de los títulos, los recuentos y los totales. Si algo falla, también el mensaje del error. La guía le pide que no lea tus filas. Es una regla, no una barrera: no abras el fichero en VS Code ni lo arrastres al chat.
 
 #### Una base de datos
 
@@ -2112,7 +2112,7 @@ Por orden alfabético. Las que tienen enlace están contadas con un ejemplo.
 ### Tus datos y tus contraseñas
 
 - **Las contraseñas se escriben en Fabric,** nunca en el chat. ¿Se te ha escapado una? Cámbiala.
-- **Claude ve los nombres de las columnas, los recuentos y los totales.** En un fichero, los nombres son su primera fila. Si algo falla, ve también el mensaje del error. La guía le pide que no lea tus filas. Es una regla, no una barrera: no abras tus ficheros en VS Code ni los arrastres al chat.
+- **Claude ve los nombres de las columnas, sus tipos, los recuentos y los totales.** En un fichero, los nombres son su primera fila. Si algo falla, ve también el mensaje del error. El programa no enseña tus filas, y la guía le pide a Claude que no las lea. Es una regla, no una barrera: no abras tus ficheros en VS Code ni los arrastres al chat.
 - **Lo que escribes en el chat, y lo que Claude lee, pasa por Anthropic,** la empresa que lo hace. Por eso, si son datos del trabajo, pide permiso antes.
 - **Tus ficheros van a tu lakehouse,** en tu Fabric. De los que cargas más adelante queda también una copia en la carpeta de tu proyecto, en tu ordenador.
 - **Lo que escribes en la página web de la guía** no sale de tu navegador, y se borra al cerrar la pestaña.

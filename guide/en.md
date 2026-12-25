@@ -579,7 +579,7 @@ The third notebook joins each sale with its product and adds up. This is the fir
 >
 > **You:** Yes, go on
 
-**What to check:** that all three are the same. Do not skip this: it is your safety net. If a number does not match, Claude stops and tells you.
+**What to check:** that all three are the same. Do not skip this: it is your safety net. If a number does not match, Claude has to stop and tell you. But look at them yourself too.
 
 ### 8. The model: each total, with its name
 
@@ -718,7 +718,7 @@ Claude looks at how many rows there are, whether any of them is repeated or empt
 
 > **Is it a big file?** Each table can be up to 100 MB. To start, save only a part of it, such as the last year.
 
-> **Is Claude going to see my data?** It sees the first row, the one with the titles, the counts and the totals. If something fails, the message of the error too. The guide asks it not to read your rows. So that it does not see them, do not open the file in VS Code or drag it to the chat.
+> **Is Claude going to see my data?** It sees the first row, the one with the titles, the counts and the totals. If something fails, the message of the error too. The guide asks it not to read your rows. It is a rule, not a wall: do not open the file in VS Code or drag it to the chat.
 
 #### A database
 
@@ -2110,7 +2110,7 @@ In alphabetical order. The ones with a link are explained with an example.
 ### Your data and your passwords
 
 - **Passwords are typed in Fabric,** never in the chat. Did you type one by mistake? Change it.
-- **Claude sees the names of the columns, the counts and the totals.** In a file, the names are its first row. If something fails, it sees the message of the error too. The guide asks it not to read your rows. It is a rule, not a wall: do not open your files in VS Code or drag them to the chat.
+- **Claude sees the names of the columns, their types, the counts and the totals.** In a file, the names are its first row. If something fails, it sees the message of the error too. The program does not show your rows, and the guide asks Claude not to read them. It is a rule, not a wall: do not open your files in VS Code or drag them to the chat.
 - **What you write in the chat, and what Claude reads, goes through Anthropic,** the company that makes it. That is why, if it is data from work, you should ask for permission first.
 - **Your files go to your lakehouse,** in your Fabric. Of the ones that you load later on, a copy also stays in the folder of your project, on your computer.
 - **What you write on the web page of the guide** does not leave your browser, and it is deleted when you close the tab.

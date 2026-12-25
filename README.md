@@ -16,7 +16,7 @@ It works with your own data. If you do not have any, it comes with the made-up s
 
 The same guide is [here on GitHub](guide/en.md).
 
-Already working with Fabric? The next step is [Claude Code for Microsoft Fabric](https://github.com/LargoLujan/claude-code-for-fabric): Claude in your everyday work with Fabric, with production protected.
+Already working with Fabric? The next step is [Claude Code for Microsoft Fabric](https://github.com/LargoLujan/claude-code-for-fabric): Claude in your everyday work with Fabric, with production protected against accidents.
 
 <img src="images/flow-en.svg" width="860" alt="Claude asks a few questions and shows a plan. Then it builds bronze, silver, gold, the semantic model, the report and the pipeline, one step at a time: you say yes to each one, and each one shows its check.">
 
@@ -156,12 +156,12 @@ It can also have Fabric run this, the pipeline or the live data by itself, at th
 - The script does not change or delete any item it did not create, and the guide asks the same of Claude.
 - To delete the project, ask Claude. The guide tells it to show you the list first, and to wait for your yes. Each item is deleted whole, with everything inside it, including anything that you put there.
 - In a lakehouse, a warehouse or a database that you already had, it only adds its table. If there is already one with that name, it stops.
-- It does not ask for passwords, it does not create gateways, and it only makes a schedule if you ask for it. For a server inside your company, someone must have installed a gateway.
+- The script does not ask for passwords, and the guide tells Claude not to ask for them. It does not create gateways, and it only makes a schedule if you ask for it. For a server inside your company, someone must have installed a gateway.
 - To look behind a connection, before the plan, it creates a notebook in your workspace, runs it and deletes it. It uses a part of Fabric that is still in preview, and each query has about four minutes.
 - It is for learning and for small projects: up to 100 MB for each table that comes from files. Each run loads everything again, until you use `/fabric-starter:new-data`.
 - The pipeline button reads the files that are already uploaded. If you have a new one, ask Claude to upload it first.
 - Loading only what is new needs a column that grows when a row changes, such as the date of its last change, in a table in Fabric or behind a connection. Without one, everything is read each time, and merge still writes only what changed.
-- Claude sees the names of your columns, their types, the counts and the totals. The script does not print your rows.
+- Claude sees the names of your columns, their types, the counts and the totals. If something fails, the message of the error too. The script does not print your rows, and the guide asks Claude not to read them: it is a rule, not a wall. Do not open your files in VS Code or drag them to the chat. And what Claude reads goes through Anthropic: if it is data from work, ask for permission first.
 
 Your project is a folder with `plan.json`, which is what you agreed, and `fabric/`, the files of each piece. You can change them and ask for that step again.
 

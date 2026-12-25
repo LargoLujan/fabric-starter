@@ -16,7 +16,7 @@ Funciona con tus datos. Si no tienes, trae las ventas de un café pequeño, que 
 
 La misma guía está [aquí en GitHub](guide/es.md).
 
-¿Ya trabajas con Fabric? El siguiente paso es [Claude Code para Microsoft Fabric](https://github.com/LargoLujan/claude-code-for-fabric/blob/main/README.es.md): Claude en tu trabajo de cada día con Fabric, con producción protegida.
+¿Ya trabajas con Fabric? El siguiente paso es [Claude Code para Microsoft Fabric](https://github.com/LargoLujan/claude-code-for-fabric/blob/main/README.es.md): Claude en tu trabajo de cada día con Fabric, con producción protegida de los descuidos.
 
 <img src="images/flow-es.svg" width="860" alt="Claude hace unas pocas preguntas y enseña un plan. Después monta bronze, silver, gold, el modelo semántico, el informe y el pipeline, paso a paso: dices que sí a cada uno, y cada uno enseña su comprobación.">
 
@@ -156,12 +156,12 @@ También puede hacer que Fabric ejecute esto, el pipeline o los datos en directo
 - El programa no cambia ni borra piezas que no haya creado, y la guía se lo pide también a Claude.
 - Para borrar el proyecto, pídeselo a Claude. La guía le dice que antes te enseñe la lista, y que espere a tu sí. Cada pieza se va entera, con todo lo que haya dentro, también lo que hayas puesto tú.
 - En un lakehouse, un warehouse o una base de datos que ya tenías, solo añade su tabla. Si ya hay una con ese nombre, se para.
-- No pide contraseñas, no crea puertas de enlace, y solo hace una programación si se la pides. Para un servidor de dentro de tu empresa, alguien tiene que haber instalado la puerta de enlace.
+- El programa no pide contraseñas, y la guía le dice a Claude que tampoco las pida. No crea puertas de enlace, y solo hace una programación si se la pides. Para un servidor de dentro de tu empresa, alguien tiene que haber instalado la puerta de enlace.
 - Para mirar detrás de una conexión, antes del plan, crea un cuaderno en tu área de trabajo, lo ejecuta y lo borra. Usa una parte de Fabric que todavía está en versión preliminar, y cada consulta tiene unos cuatro minutos.
 - Es para aprender y para proyectos pequeños: hasta 100 MB por cada tabla que viene de ficheros. Cada ejecución lo carga todo de nuevo, hasta que usas `/fabric-starter:new-data`.
 - El botón del pipeline lee los ficheros que ya están subidos. Si tienes uno nuevo, pídele a Claude que lo suba antes.
 - Cargar solo lo nuevo necesita, en una tabla de Fabric o detrás de una conexión, una columna que crezca cuando una fila cambia, como la fecha de su último cambio. Sin ella se lee todo cada vez, y merge sigue escribiendo solo lo que cambió.
-- Claude ve los nombres de tus columnas, sus tipos, los recuentos y los totales. El programa no enseña tus filas.
+- Claude ve los nombres de tus columnas, sus tipos, los recuentos y los totales. Si algo falla, también el mensaje del error. El programa no enseña tus filas, y la guía le pide a Claude que no las lea: es una regla, no una barrera. No abras tus ficheros en VS Code ni los arrastres al chat. Y lo que Claude lee pasa por Anthropic: si son datos del trabajo, pide permiso antes.
 
 Tu proyecto es una carpeta con `plan.json`, que es lo que acordaste, y `fabric/`, los ficheros de cada pieza. Puedes cambiarlos y pedir ese paso otra vez.
 
