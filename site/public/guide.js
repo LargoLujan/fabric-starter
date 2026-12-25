@@ -17,8 +17,11 @@
   if (list) {
     const links = [...list.querySelectorAll('a')], now = document.createElement('a');
     now.className = 'now'; now.href = '#list'; list.after(now);
+    let last;
     const mark = () => {
       const n = stages.findLastIndex(one => one.getBoundingClientRect().top < innerHeight * .4);
+      if (n === last) return;
+      last = n; if (n >= 0) list.scrollTop = links[n].offsetTop - list.offsetTop - list.clientHeight / 2;
       line.style.transform = `scaleX(${(n + 1) / stages.length})`; now.hidden = n < 0;
       links.forEach((a, i) => i === n ? a.setAttribute('aria-current', 'step') : a.removeAttribute('aria-current'));
       if (n >= 0) now.textContent = [stages[n].querySelector('.count')?.textContent, stages[n].querySelector('h2').textContent].filter(Boolean).join(' · ');
@@ -32,7 +35,7 @@
     let from; try { from = JSON.parse(sessionStorage.getItem('fabric-starter'))?.find(([name]) => name === 'from')?.[1]; } catch { }
     const yours = picks.find(one => one.dataset.from === from), open = () => {
       const one = picks.find(one => one.id === decodeURIComponent(location.hash.slice(1)));
-      if (one) { one.open = true; one.scrollIntoView(); }
+      if (one) { one.open = true; one.scrollIntoView({ behavior: 'instant' }); }
     };
     if (yours) { yours.classList.add('yours'); yours.querySelector('summary').dataset.yours = yours.dataset.yours; yours.open = true; }
     open(); addEventListener('hashchange', open);
@@ -103,7 +106,10 @@
       const target = document.getElementById(old[id] ?? id);
       if (steps.includes(target)) show(steps.indexOf(target) + 1, true);
     };
-    form.onsubmit = event => { event.preventDefault(); if (now < steps.length) location.hash = `step-${now + 1}`; };
+    // From one step to another here, and not with the jump of the browser, which leaves the five steps out of sight
+    const to = hash => { history.pushState(null, '', hash); go(); };
+    form.onsubmit = event => { event.preventDefault(); if (now < steps.length) to(`#step-${now + 1}`); };
+    addEventListener('click', event => { const a = event.target.closest('a[href^="#step-"]'); if (a && !(event.ctrlKey || event.metaKey || event.shiftKey)) { event.preventDefault(); to(a.hash); } });
     show(1); go();
     addEventListener('hashchange', go); addEventListener('scroll', mark, { passive: true });
   }

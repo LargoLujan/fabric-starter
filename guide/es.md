@@ -1567,7 +1567,7 @@ Todavía no ha creado nada. Te enseña esto:
 | 3. Gold | Suma cada tramo de 5 minutos, por categoría | `gold.ventas_directo_tramos` |
 | 4. Spark | El cuaderno que lo hace | `ventas_cafe_4_directo` |
 
-Mira la última línea: la carga de siempre, sus tablas y su informe no cambian.
+Debajo de la tabla te dice algo importante: la carga de siempre, sus tablas y su informe no cambian.
 
 > **Claude:** Este es el plan. ¿Lo monto?
 >
