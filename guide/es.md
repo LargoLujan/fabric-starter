@@ -480,6 +480,8 @@ Claude no dice siempre las mismas frases, así que las tuyas no serán iguales q
 
 ### 4. Lee el plan, y di que sí
 
+<!-- video 1 6:11 -->
+
 *Estás en: VS Code · el chat de Claude*
 
 Antes de crear nada, Claude te enseña el plan: qué va a crear y cómo se va a llamar cada cosa.
@@ -533,6 +535,8 @@ Claude crea el lakehouse, sube los dos ficheros y los carga con el primer cuader
 
 ### 6. Silver: se limpian
 
+<!-- video 1 6:43 -->
+
 *Estás en: VS Code · el chat de Claude*
 
 El segundo cuaderno quita las filas repetidas, las vacías y las que no se pueden sumar, como una venta sin unidades. Y da a cada columna su tipo: una fecha es una fecha, y un número es un número.
@@ -549,6 +553,8 @@ El segundo cuaderno quita las filas repetidas, las vacías y las que no se puede
 **Qué comprobar:** la resta. 371 − 6 − 1 = 364.
 
 ### 7. Gold: se suman
+
+<!-- video 1 6:49 -->
 
 *Estás en: VS Code · el chat de Claude*
 
@@ -575,6 +581,8 @@ El tercer cuaderno une cada venta con su producto y suma. Así queda el primer d
 
 ### 8. El modelo: cada total, con su nombre
 
+<!-- video 1 7:00 -->
+
 *Estás en: VS Code · el chat de Claude*
 
 El modelo semántico guarda las fórmulas. Se escriben una vez, y todos los informes suman igual.
@@ -593,7 +601,7 @@ El modelo semántico guarda las fórmulas. Se escriben una vez, y todos los info
 
 ### 9. El informe: ábrelo
 
-<!-- video 1 7:00 -->
+<!-- video 1 7:04 -->
 
 *Estás en: Fabric*
 
@@ -606,6 +614,8 @@ Claude te da el enlace. Ábrelo: es una página de Power BI con los totales arri
 ¿Está bien? Vuelve al chat y dile que siga.
 
 ### 10. El pipeline: todo otra vez, con un botón
+
+<!-- video 1 7:16 -->
 
 *Estás en: VS Code · el chat de Claude*
 

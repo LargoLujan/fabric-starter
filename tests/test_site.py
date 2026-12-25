@@ -133,6 +133,8 @@ def test_the_videos_and_the_guide_are_one_path(lang, site, monkeypatch):
         minutes = [[site.seconds(one) for one in re.findall(r"<!-- video \d ([\d:]+) -->", step)] for step in part(lang, number).split("\n### ")]
         minutes = [one for step in minutes for one in (step[:1] if number == 3 else step)]  # in part 3 each one opens only the place where their data is
         assert minutes == sorted(minutes), number
+    alone = [(number, step.split(".")[0]) for number in range(1, 6) for step in part(lang, number).split("\n### ")[1:] if "<!-- video " not in step]
+    assert alone == [(2, "11"), (3, "7")]  # the end of the first project, and the plan with your own data, which goes as the one of the café
     monkeypatch.setitem(site.VIDEOS, lang, {})
     assert not any('class="film"' in page or "frame-src" in page for page in (site.cover(lang), *(site.page(lang, number) for number in range(2, 6))))
     monkeypatch.setitem(site.VIDEOS, lang, {number: f"https://video.example/{number}" for number in site.FILMS})

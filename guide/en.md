@@ -478,6 +478,8 @@ Claude does not always use the same sentences, so yours will not be the same as 
 
 ### 4. Read the plan, and say yes
 
+<!-- video 1 6:38 -->
+
 *You are in: VS Code · the chat with Claude*
 
 Before it creates anything, Claude shows you the plan: what it is going to create, and what each thing will be called.
@@ -531,6 +533,8 @@ Do you want to see it? Open the link that Claude gives you: it is your lakehouse
 
 ### 6. Silver: it gets cleaned
 
+<!-- video 1 7:11 -->
+
 *You are in: VS Code · the chat with Claude*
 
 The second notebook removes the repeated rows, the empty ones and the ones that cannot be added up, such as a sale without units. And it gives each column its type: a date is a date, and a number is a number.
@@ -547,6 +551,8 @@ The second notebook removes the repeated rows, the empty ones and the ones that 
 **What to check:** the subtraction. 371 − 6 − 1 = 364.
 
 ### 7. Gold: it gets added up
+
+<!-- video 1 7:18 -->
 
 *You are in: VS Code · the chat with Claude*
 
@@ -573,6 +579,8 @@ The third notebook joins each sale with its product and adds up. This is the fir
 
 ### 8. The model: each total, with its name
 
+<!-- video 1 7:31 -->
+
 *You are in: VS Code · the chat with Claude*
 
 The semantic model keeps the formulas. They are written once, and every report adds up in the same way.
@@ -591,7 +599,7 @@ The semantic model keeps the formulas. They are written once, and every report a
 
 ### 9. The report: open it
 
-<!-- video 1 7:31 -->
+<!-- video 1 7:36 -->
 
 *You are in: Fabric*
 
@@ -604,6 +612,8 @@ Claude gives you the link. Open it: it is a Power BI page with the totals at the
 Is it right? Go back to the chat and tell it to go on.
 
 ### 10. The pipeline: everything again, with one button
+
+<!-- video 1 7:49 -->
 
 *You are in: VS Code · the chat with Claude*
 
