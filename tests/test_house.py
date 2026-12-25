@@ -198,5 +198,5 @@ def test_a_join_that_gives_nothing_is_not_written(tmp_path, monkeypatch):
 def test_the_totals_have_no_tail_and_the_queries_open(tmp_path, monkeypatch):
     project = with_house(tmp_path, monkeypatch)
     totals = house.sums(project.plan)
-    assert totals["Ventas"].startswith("round(sum(") and totals["Unidades vendidas"] == "sum(['unidades'])"
+    assert totals["Ventas"].startswith("round(sum(") and totals["Unidades"] == "sum(['unidades'])" and totals["Líneas de venta"] == "count()"
     assert live.build.LINKS["KQLQueryset"] == "queryworkbenches/{}"  # with /querysets/ in the middle, Fabric answers with an error

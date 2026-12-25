@@ -19,7 +19,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../../art/icon.png" type="image/png">
 <link rel="preload" href="../../fonts/pixel.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="../../style.css?v=0034de0f">
+<link rel="stylesheet" href="../../style.css?v=3525c177">
 </head>
 <body id="top" data-copy="Copiar" data-copied="Copiado">
 <div class="progress" aria-hidden="true"><span></span></div>
@@ -116,7 +116,7 @@
 </table><p>Mira tres cosas:</p><ol>
 <li><strong>Los nombres.</strong> Si quieres cambiar alguno, dilo ahora. Cuando la pieza existe, ya no se puede.</li>
 <li><strong>Cómo se calcula cada total.</strong> Está debajo de la tabla: Ventas = unidades × precio.</li>
-<li><strong>Los tres últimos pasos.</strong> Salen de tus respuestas de la parte 1, y los montas en la <a href="../../es/cargas/index.html">parte 4</a>. ¿No te salen? No pasa nada: es que contestaste otra cosa.</li>
+<li><strong>Los tres últimos pasos.</strong> Salen de tus respuestas de la parte 1, y los montas en la <a href="../../es/cargas/index.html">parte 4</a>. ¿No te salen? No pasa nada: es que contestaste otra cosa, o pegaste el comando sin tus respuestas. Allí los montas igual.</li>
 </ol><div class="talk"><p class="tab"><svg class="sign" viewBox="0 0 7 7" width="14" height="14" aria-hidden="true"><path d="M0 0h1v1h-1zM3 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM3 1h1v1h-1zM5 1h1v1h-1zM2 2h3v1h-3zM0 3h7v1h-7zM2 4h3v1h-3zM1 5h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM3 6h1v1h-1zM6 6h1v1h-1z" fill="currentColor"/></svg>Claude Code</p><div class="claude"><p class="who">Claude</p><p>Este es el plan. Todavía no existe nada en Fabric. ¿Está bien así, o quieres otros nombres?</p></div><div class="you"><p class="who">Tú</p><p>Está bien, sí</p></div></div><p>Con ese sí empieza el primer paso.</p></section><section class="stage" id="5-bronze-entran-los-datos"><p class="count">Paso 5 de 11</p><h2 tabindex="-1">Bronze: entran los datos</h2><p class="places"><span class="place at-chat">Estás en: VS Code · el chat de Claude</span></p><p>Claude crea el lakehouse, sube los dos ficheros y los carga con el primer cuaderno. Cada paso tarda unos minutos, y es normal.</p><div class="talk"><p class="tab"><svg class="sign" viewBox="0 0 7 7" width="14" height="14" aria-hidden="true"><path d="M0 0h1v1h-1zM3 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM3 1h1v1h-1zM5 1h1v1h-1zM2 2h3v1h-3zM0 3h7v1h-7zM2 4h3v1h-3zM1 5h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM3 6h1v1h-1zM6 6h1v1h-1z" fill="currentColor"/></svg>Claude Code</p><div class="claude"><p class="who">Claude</p><p>Bronze ya está:</p>
 <ul>
 <li>ventas: <strong>371</strong> filas en el fichero y <strong>371</strong> en bronze</li>
@@ -199,11 +199,11 @@
 <td>Dile: «bórralo todo». Antes te enseña la lista, y solo borra lo que creó</td>
 </tr>
 </tbody>
-</table><h3 id="cuando-vuelvas-otro-día">Cuando vuelvas otro día</h3><p>Abre VS Code: vuelven solas tu carpeta y tu conversación. No pegues otra vez el comando que empieza el proyecto: escribe en el chat qué quieres hacer.</p><details class="help"><summary>¿No sale tu carpeta?</summary><ol class="flow"><li class="abre-el-menú-file">Abre el menú **File</li><li class="open-recent-archivo">Open Recent** (Archivo</li><li class="abrir-reciente">Abrir reciente).</li></ol></details><details class="help"><summary>¿No sale el chat?</summary><p>Pulsa <strong>Claude Code</strong>, abajo a la derecha.</p></details><details class="help"><summary>¿El chat sale vacío?</summary><p>Pulsa <strong>Session history</strong>, el reloj de arriba, y elige la última conversación. Si no está, abre un chat nuevo y escribe «sigue con mi proyecto», con su nombre: a los 30 días, las conversaciones se borran, y tu proyecto no.</p></details><h3 id="por-dónde-sigo">¿Por dónde sigo?</h3><ul>
+</table><h3 id="cuando-vuelvas-otro-día">Cuando vuelvas otro día</h3><p>Abre VS Code: vuelven solas tu carpeta y tu conversación. No pegues otra vez el comando que empieza el proyecto: escribe en el chat qué quieres hacer.</p><details class="help"><summary>¿No sale tu carpeta?</summary><ol class="flow"><li class="abre-el-menú-file">Abre el menú **File</li><li class="open-recent-archivo">Open Recent** (Archivo</li><li class="abrir-reciente">Abrir reciente).</li></ol></details><details class="help"><summary>¿No sale el chat?</summary><p>Pulsa <strong>Claude Code</strong>, abajo a la derecha.</p></details><details class="help"><summary>¿El chat sale vacío?</summary><p>Pulsa <strong>Session history</strong>, el reloj de arriba, y elige la última conversación. Si no está, mira abajo del todo, en <strong>Archived sessions</strong>: ahí van a los 14 días. ¿Tampoco? Abre un chat nuevo y escribe «sigue con mi proyecto», con su nombre: a los 30 días, las conversaciones se borran, y tu proyecto no.</p></details><h3 id="por-dónde-sigo">¿Por dónde sigo?</h3><ul>
 <li>¿Quieres hacerlo <strong>con tus datos</strong>? Sigue con la <a href="../../es/tus-datos/index.html">parte 3</a>.</li>
 <li>¿Quieres que el café <strong>se cargue solo cada noche</strong>? Ve a la <a href="../../es/cargas/index.html">parte 4</a>.</li>
 </ul></section><p class="go beside"><a class="back" href="../../es/index.html#step-1"><small>Antes: Parte 1</small>Prepáralo todo</a><a class="main" href="../../es/tus-datos/index.html"><small>Siguiente: Parte 3</small>Con tus datos</a></p></div></div></main>
 <footer class="band"><p>Hecho por <a href="https://manuellujanvilchez.onrender.com/">Manuel Luján Vílchez</a>. <a href="https://github.com/LargoLujan/fabric-starter">Ver en GitHub</a>. Licencia MIT, salvo el pixel art y la letra pixel. Sin relación con Microsoft ni Anthropic.</p></footer>
-<script src="../../guide.js?v=6f498a30"></script>
+<script src="../../guide.js?v=c6bf5c3f"></script>
 </body>
 </html>

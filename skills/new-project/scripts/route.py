@@ -55,7 +55,9 @@ def heard(words):
     answers, strange = {}, []
     for word in words:
         name, _, value = word.partition("=")
-        name, value = name.strip().lower(), value.strip().strip("\"'\u201c\u201d").strip()
+        name, value = name.strip().lower(), value.strip()
+        if len(value) > 1 and value[0] + value[-1] in ('""', "''", "\u201c\u201d"):  # the quotes of the command, and not an apostrophe that is part of the name
+            value = value[1:-1].strip()
         if name in ("project", "workspace") and value or value in known.get(name, []):
             answers[name] = value
         else:

@@ -33,13 +33,13 @@ def new_project(tmp_path, monkeypatch, **more):
     del plan["incremental"]
     definitions.write(tmp_path / "cafe" / "plan.json", plan)
     monkeypatch.setattr(build.shutil, "which", lambda name: name)
-    sums = {definitions.measure_column(plan, measure): value for measure, value in zip(plan["gold"]["measures"], (18751.9, 8806))}
+    sums = {definitions.measure_column(plan, measure): value for measure, value in zip(plan["gold"]["measures"], (18751.9, 8806, 364))}
     silver = {"of_them_same_key_but_different": 0, "values_not_readable": {}, "empty_removed": 0}
     sales, products = plan["tables"]  # ventas and productos, or their names in English
     there.leaves = {"bronze": {sales: {"rows": 371}, products: {"rows": 4}},
                     "silver": {sales: silver | {"rows_read": 371, "repeated_removed": 7, "rows_saved": 364}, products: silver | {"rows_read": 4, "repeated_removed": 0, "rows_saved": 4}},
                     "gold": {"rows_read": 364, "rows_saved": 364, "without_match": {products: 0}, "rows_added_by_the_joins": 0, "totals_in_silver": sums, "totals_in_gold": sums}}
-    there.rows, there.model = {f"bronze/{sales}": 371, f"bronze/{products}": 4}, {"[m0]": 18751.9, "[m1]": 8806, "[days]": 90}
+    there.rows, there.model = {f"bronze/{sales}": 371, f"bronze/{products}": 4}, {"[m0]": 18751.9, "[m1]": 8806, "[m2]": 364, "[days]": 90}
     return tmp_path / "cafe", there
 
 
@@ -75,7 +75,7 @@ def test_the_whole_guide(tmp_path, monkeypatch, capsys):
         said = capsys.readouterr().out
         assert said.startswith(build.LOOKING) and "NO, something is wrong" not in said and "open it: https://" in said, said
         assert sorted(words[1] for words in questions if words[0] == "exists") == sorted(["w.Workspace/cafe_data.Lakehouse", *[f"w.Workspace/{MAKES[name]}"] * (1 + (name == "bronze"))])  # each question takes some seconds: the same one is not asked twice in a row. Bronze makes the lakehouse in between
-        assert said.count("Match: yes") == {"bronze": 2, "gold": 2, "model": 2}.get(name, 0), said
+        assert said.count("Match: yes") == {"bronze": 2, "gold": 3, "model": 3}.get(name, 0), said
         assert there.said("job") == [RUNS[done] for done in build.STEPS[:build.STEPS.index(name) + 1] if done in RUNS], name
     state = state_of(folder)
     assert state["done"] == build.STEPS and not {"running", "creating", "creating_since"} & set(state) and not (folder / "loading.lock").exists() and not (folder / "state.json.new").exists()
@@ -221,7 +221,7 @@ def as_it_ends(folder, there, name, said, where):
     assert state["done"] == build.STEPS[:build.STEPS.index(name) + 1] and not {"running", "creating", "creating_since", "writing"} & set(state), where
     assert sum(map(len, there.runs.values())) == (name in RUNS), where  # one run, and not two
     assert {f"{state['names'][kind]}.{build.KINDS[kind]}": number for kind, number in state["items"].items()} == {item: facts["id"] for item, facts in there.items.items()}, where
-    assert "NO, something is wrong" not in said and said.count("Match: yes") == {"bronze": 2, "gold": 2, "model": 2}.get(name, 0), where
+    assert "NO, something is wrong" not in said and said.count("Match: yes") == {"bronze": 2, "gold": 3, "model": 3}.get(name, 0), where
 
 
 def left(folder, there, name, monkeypatch, capsys):
@@ -249,7 +249,7 @@ def test_a_run_that_ended_when_nobody_was_waiting(tmp_path, monkeypatch, capsys)
     ended(there, run, "gold")
     step(folder, "gold", monkeypatch=monkeypatch)
     said = capsys.readouterr().out
-    assert re.search(r"What this step started at \d\d:\d\d ended in Fabric when no command was waiting for it\. These are its numbers\.", said) and said.count("Match: yes") == 2
+    assert re.search(r"What this step started at \d\d:\d\d ended in Fabric when no command was waiting for it\. These are its numbers\.", said) and said.count("Match: yes") == 3
     assert not there.said("job") and not there.said("import") and state_of(folder)["done"][-1] == "gold"
 
 
@@ -499,7 +499,7 @@ def test_what_somebody_did_in_the_report_or_the_model_is_not_lost(tmp_path, monk
         files[table] += b"\tmeasure mine = 1\n"
     plan["gold"]["measures"][0]["name"] = "Ventas netas"  # and then, another total
     definitions.write(folder / "plan.json", plan)
-    there.leaves["gold"]["totals_in_gold"] = there.leaves["gold"]["totals_in_silver"] = {definitions.measure_column(plan, measure): value for measure, value in zip(plan["gold"]["measures"], (18751.9, 8806))}
+    there.leaves["gold"]["totals_in_gold"] = there.leaves["gold"]["totals_in_silver"] = {definitions.measure_column(plan, measure): value for measure, value in zip(plan["gold"]["measures"], (18751.9, 8806, 364))}
     for step_ in ("gold", "model", "report"):
         if step_ == name:
             break
@@ -674,8 +674,8 @@ def test_what_was_done_before_a_change_is_done_again(tmp_path, monkeypatch, caps
 
     # another total
     plan = change(folder, gold=lambda gold: gold["measures"].append({"name": "Pedidos", "count": True}))
-    sums = {definitions.measure_column(plan, measure): value for measure, value in zip(plan["gold"]["measures"], (18751.9, 8806, 364))}
-    there.leaves["gold"], there.model = there.leaves["gold"] | {"totals_in_silver": sums, "totals_in_gold": sums}, {"[m0]": 18751.9, "[m1]": 8806, "[m2]": 364, "[days]": 90}
+    sums = {definitions.measure_column(plan, measure): value for measure, value in zip(plan["gold"]["measures"], (18751.9, 8806, 364, 364))}
+    there.leaves["gold"], there.model = there.leaves["gold"] | {"totals_in_silver": sums, "totals_in_gold": sums}, {"[m0]": 18751.9, "[m1]": 8806, "[m2]": 364, "[m3]": 364, "[days]": 90}
     for name in ("gold", "model", "report"):
         assert says(folder, capsys) == f"{name}, {OLD}"
         step(folder, name, monkeypatch=monkeypatch)
@@ -861,7 +861,7 @@ def test_the_model_always_ends_with_its_answer(tmp_path, monkeypatch, capsys, to
     if how == "it fails":
         assert "the model could not read the table: ModelRefreshFailed" in ending and "running" not in state_of(folder)
     else:
-        assert not ending and said.count("Match: yes") == (1 if how == "never the same" else 2) and said.count("Match: NO, something is wrong") == (how == "never the same")
+        assert not ending and said.count("Match: yes") == (2 if how == "never the same" else 3) and said.count("Match: NO, something is wrong") == (how == "never the same")
         assert state_of(folder)["done"][-1] == "model" and "running" not in state_of(folder)
 
 

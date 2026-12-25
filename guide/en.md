@@ -292,7 +292,7 @@ Is it your first time? Choose the example. It is the sales of a café, and it is
 Four questions, and none of them is about technology. You say what you need, and the technology follows from that. Not sure about one? Leave the first answer: it is the simplest.
 
 <!-- web questions -->
-There is nothing to write here either: you choose on [the web page](https://manuellujanvilchez.onrender.com/fabric-starter/#step-4), or Claude asks you in step 5. Each answer has a comparison, and then its technical name:
+There is nothing to write here either: you choose on [the web page](https://manuellujanvilchez.onrender.com/fabric-starter/#step-4), or Claude asks you in step 5. With the example it does not ask: the café's answers are in the command that you have there. Each answer has a comparison, and then its technical name:
 
 | **How long can you wait to see new data?** | |
 |---|---|
@@ -488,7 +488,7 @@ Look at three things:
 
 1. **The names.** If you want to change one, say so now. Once the piece exists, it cannot be changed.
 2. **How each total is worked out.** It is below the table: Sales = units × price.
-3. **The last three steps.** They come from your answers in part 1, and you build them in [part 4](#4-loads-that-run-by-themselves). Are they not there? That is fine: you gave other answers.
+3. **The last three steps.** They come from your answers in part 1, and you build them in [part 4](#4-loads-that-run-by-themselves). Are they not there? That is fine: you gave other answers, or you pasted the command without them. You build them there all the same.
 
 > **Claude:** This is the plan. Nothing exists in Fabric yet. Is this right, or do you want other names?
 >
@@ -632,7 +632,7 @@ Open VS Code: your folder and your conversation come back by themselves. Do not 
 
 > **Is the chat not there?** Click **Claude Code**, at the bottom right.
 
-> **Is the chat empty?** Click **Session history**, the clock at the top, and choose the last conversation. If it is not there, open a new chat and write “go on with my project”, with its name: conversations are deleted after 30 days, and your project is not.
+> **Is the chat empty?** Click **Session history**, the clock at the top, and choose the last conversation. If it is not there, look at the very bottom, in **Archived sessions**: they go there after 14 days. Not there either? Open a new chat and write “go on with my project”, with its name: conversations are deleted after 30 days, and your project is not.
 
 #### Where do I go from here?
 
@@ -694,7 +694,7 @@ Claude looks at how many rows there are, whether any of them is repeated or empt
 
 > **Is it a big file?** Each table can be up to 100 MB. To start, save only a part of it, such as the last year.
 
-> **Is Claude going to see my data?** It sees the names of the columns, the counts and the totals. The guide asks it not to read your rows. So that it does not see them, do not open the file in VS Code or drag it to the chat.
+> **Is Claude going to see my data?** It sees the first row, the one with the titles, the counts and the totals. If something fails, the message of the error too. The guide asks it not to read your rows. So that it does not see them, do not open the file in VS Code or drag it to the chat.
 
 #### A database
 
@@ -2058,7 +2058,7 @@ In alphabetical order. The ones with a link are explained with an example.
 ### Your data and your passwords
 
 - **Passwords are typed in Fabric,** never in the chat. Did you type one by mistake? Change it.
-- **Claude sees the names of the columns, the counts and the totals.** The guide asks it not to read your rows. It is a rule, not a wall: do not open your files in VS Code or drag them to the chat.
+- **Claude sees the names of the columns, the counts and the totals.** In a file, the names are its first row. If something fails, it sees the message of the error too. The guide asks it not to read your rows. It is a rule, not a wall: do not open your files in VS Code or drag them to the chat.
 - **What you write in the chat, and what Claude reads, goes through Anthropic,** the company that makes it. That is why, if it is data from work, you should ask for permission first.
 - **Your files go to your lakehouse,** in your Fabric. Of the ones that you load later on, a copy also stays in the folder of your project, on your computer.
 - **What you write on the web page of the guide** does not leave your browser, and it is deleted when you close the tab.

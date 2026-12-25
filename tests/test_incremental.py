@@ -104,10 +104,10 @@ def test_what_the_second_day_must_leave(tmp_path, monkeypatch, lang):
         found = sources.totals(plan, {main: rows, **lookups})
         return [round(found[name], 2) for name in names]
 
-    assert totals(sources.clean(day_1, spec)) == [18751.9, 8806]
-    assert totals(sources.clean([day_1, day_2], spec)) == [19004.1, 8932]  # merge
-    assert totals(sources.clean(day_1, spec) + sources.clean(day_2, spec)) == [19067.9, 8961]  # append
-    assert totals(sources.clean(day_2, spec)) == [316.0, 155]  # overwrite with only what arrived
+    assert totals(sources.clean(day_1, spec)) == [18751.9, 8806, 364]
+    assert totals(sources.clean([day_1, day_2], spec)) == [19004.1, 8932, 370]  # merge
+    assert totals(sources.clean(day_1, spec) + sources.clean(day_2, spec)) == [19067.9, 8961, 371]  # append
+    assert totals(sources.clean(day_2, spec)) == [316.0, 155, 7]  # overwrite with only what arrived
 
 
 def test_the_latest_batch_wins_and_columns_must_be_the_same(tmp_path):
@@ -226,14 +226,14 @@ def test_what_a_load_of_the_second_day_says(tmp_path, monkeypatch, capsys, load,
         "ventas": [{"file": "ventas.csv", "local": day_1, "loaded": True}, {"file": batch, "local": day_2, "loaded": False}],
         "productos": [{"file": "productos.csv", "local": plan["tables"]["productos"]["from"], "loaded": True}]}}
     project = types.SimpleNamespace(plan=plan, state=state, save=lambda: None)
-    sums = {definitions.measure_column(plan, measure): value for measure, value in zip(plan["gold"]["measures"], (19004.1, 8932))}
+    sums = {definitions.measure_column(plan, measure): value for measure, value in zip(plan["gold"]["measures"], (19004.1, 8932, 370))}
     nothing_new = {"first": False, "mode": "merge", "rows_before": 4, "rows_read": 0, "repeated_removed": 0, "empty_removed": 0, "gone": 0, "same_key_other_values_in_one_batch": 0, "values_not_readable": {}}
     checks = {
         "silver": {
             "ventas": {"first": False, "mode": "merge", "rows_before": 364, "rows_read": 7, "repeated_removed": 0, "empty_removed": 0, "gone": 0, "same_key_other_values_in_one_batch": 0,
                        "values_not_readable": {}, "inserted": 6, "updated": 1, "deleted": 0, "rows_after": 370,
-                       "compare": {"before": {"rows": 364, "Ventas": 18751.9, "Unidades vendidas": 8806}, "arrived": {"rows": 7, "Ventas": 316.0, "Unidades vendidas": 155},
-                                   "after": {"rows": 370, "Ventas": 19004.1, "Unidades vendidas": 8932}}},
+                       "compare": {"before": {"rows": 364, "Ventas": 18751.9, "Unidades": 8806, "Líneas de venta": 364}, "arrived": {"rows": 7, "Ventas": 316.0, "Unidades": 155, "Líneas de venta": 7},
+                                   "after": {"rows": 370, "Ventas": 19004.1, "Unidades": 8932, "Líneas de venta": 370}}},
             "productos": nothing_new | {"inserted": 0, "updated": 0, "deleted": 0, "rows_after": 4}},
         "gold": {"mode": "merge", "why_everything": None, "days_changed": 2, "rows": {"inserted": 4, "changed": 1, "deleted": 0, "same": 3}, "rows_added_by_the_joins": 0,
                  "rows_saved": 120, "totals_in_silver": sums, "totals_in_gold": sums}}
@@ -248,7 +248,7 @@ def test_what_a_load_of_the_second_day_says(tmp_path, monkeypatch, capsys, load,
         checks["silver"]["ventas"]["in_bronze"] = [batch]
     incremental.report(project, checks, False)
     out = capsys.readouterr().out
-    assert "NO, something is wrong" not in out and out.count("Match: yes") == 2 + (1 if load == "notebook" and not other else 0) + 1, out
+    assert "NO, something is wrong" not in out and out.count("Match: yes") == 3 + (1 if load == "notebook" and not other else 0) + 1, out
     assert "the files, worked out here without Fabric" in out and state["batches"]["ventas"][1]["loaded"]
     assert "Ventas: append 19067.9 · merge (what was done) 19004.1 · overwrite with what arrived 316.0" in out
     assert "6 added, 1 changed, 0 deleted. 364 rows before, 370 now" in out and "2 days added up again: 4 rows added, 1 changed, 0 deleted, 3 the same" in out

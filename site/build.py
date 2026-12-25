@@ -47,9 +47,11 @@ TEXT = {  # what is only in the web. The rest is the text of the guide
                          claude_plan=("A paid Claude plan", "Claude is the artificial intelligence that you are going to talk to. The Pro plan is enough; the free one does not include Claude Code. An account in Claude Console, where you pay for what you use, works too."),
                          claude=("Claude Code, the program", "It installs this guide. In the result it is <code>claude</code>. The extension does not count: it only adds the chat."), git=("Git", "Claude Code uses it to download this guide."), python=("Python", "It runs the small program that comes with this guide. From 3.10 to 3.14. Do you get another number? Do not select it."),
                          fab=("Fabric CLI", "Claude uses it to work in your Fabric. In the result it is <code>fab</code>."), guide=("This guide", "You install it in step 2. Select it only if you have already done it.")),
-               found="Come back to this page, and select here the ones that say “you have it”:", missing="You are missing", nothing="You have everything. In the next step you only update the guide and sign in.",
+               found="Come back to this page, and select here the ones that say “you have it”:", programs="Your programs", missing="You are missing", nothing="You have everything. In the next step you only update the guide and sign in.",
                only="Here you see only what you did not select.", paste="Copy this line, which has only what you are missing. Paste it in the terminal and press <b>Enter</b>:", paste_rest="Copy these lines, paste them all together in the terminal, and press <b>Enter</b>:", update="The two lines that start with <code>claude plugin</code> bring up to date the guide that you already had. After them, open a new chat.",
                many="Do you use Fabric at more than one company with the same account?", tenant="Which one do you want?", tenant_how="Paste here its tenant URL: in Fabric, the <b>?</b> at the top, <b>About</b>. The lines below change by themselves.",
+               tenant_wrong="The company's code is not there. Copy the whole address that you see in About.",
+               workspace_wrong="That name has a character that does not fit in the command. Paste the address of its page here instead: open the workspace in Fabric, and copy it from the browser.",
                first="Is it your first time? Do the café.", coffee="Fill it in with the café", coffee_done="Done. This step and the next one have their answers now. One thing is left: write the name of your workspace.",
                lead="If you do not know something yet, leave it empty: Claude will ask you. What you write here does not leave your browser, and it is deleted when you close this tab.",
                project="What is it called?", project_how="Everything that Claude creates starts with this name.", project_like="Coffee sales", workspace="Which workspace will it go in?", workspace_how="Its name, or the address of its page.", workspace_like="Tests",
@@ -70,9 +72,11 @@ TEXT = {  # what is only in the web. The rest is the text of the guide
                          claude_plan=("Un plan de pago de Claude", "Claude es la inteligencia artificial con la que vas a hablar. Vale el plan Pro; el gratuito no incluye Claude Code. También vale una cuenta de Claude Console, donde pagas lo que usas."),
                          claude=("Claude Code, el programa", "Instala esta guía. En el resultado es <code>claude</code>. La extensión no cuenta: solo pone el chat."), git=("Git", "Claude Code lo usa para descargar esta guía."), python=("Python", "Ejecuta el pequeño programa que trae esta guía. De la 3.10 a la 3.14. ¿Te sale otro número? No lo marques."),
                          fab=("CLI de Fabric", "Claude lo usa para trabajar en tu Fabric. En el resultado es <code>fab</code>."), guide=("Esta guía", "Se instala en el paso 2. Márcala solo si ya lo hiciste.")),
-               found="Vuelve a esta página, y marca aquí los que digan «lo tienes»:", missing="Te falta", nothing="Lo tienes todo. En el paso siguiente solo actualizas la guía e inicias sesión.",
+               found="Vuelve a esta página, y marca aquí los que digan «lo tienes»:", programs="Tus programas", missing="Te falta", nothing="Lo tienes todo. En el paso siguiente solo actualizas la guía e inicias sesión.",
                only="Aquí está solo lo que no has marcado.", paste="Copia esta línea, que lleva solo lo que te falta. Pégala en el terminal y pulsa <b>Intro</b>:", paste_rest="Copia estas líneas, pégalas todas juntas en el terminal y pulsa <b>Intro</b>:", update="Las dos líneas que empiezan por <code>claude plugin</code> ponen al día la guía que ya tenías. Después de pegarlas, abre un chat nuevo.",
                many="¿Tu cuenta entra en el Fabric de más de una empresa?", tenant="¿En cuál quieres entrar?", tenant_how="Pega aquí su dirección URL de inquilino (tenant): en Fabric, el <b>?</b> de arriba, <b>About</b> (Acerca de). Las líneas de abajo cambian solas.",
+               tenant_wrong="Ahí no está el código de la empresa. Copia la dirección entera que sale en About (Acerca de).",
+               workspace_wrong="Ese nombre lleva un signo que no cabe en el comando. Pega aquí la dirección de su página: abre el área de trabajo en Fabric, y cópiala del navegador.",
                first="¿Es tu primera vez? Haz el café.", coffee="Rellenar con el café", coffee_done="Hecho. Este paso y el siguiente ya tienen sus respuestas. Te falta una cosa: escribe el nombre de tu área de trabajo.",
                lead="Si algo no lo sabes todavía, déjalo vacío: te lo pregunta Claude. Lo que escribes aquí no sale de tu navegador, y se borra al cerrar esta pestaña.",
                project="¿Cómo se llama?", project_how="Todo lo que cree Claude empieza por este nombre.", project_like="Ventas café", workspace="¿En qué área de trabajo va?", workspace_how="Su nombre, o la dirección de su página.", workspace_like="Pruebas",
@@ -121,7 +125,10 @@ def wizard(lang, parts, dress):
         return "".join(f'<label class="card tick"><input type="checkbox" name="have" value="{name}"><span><b>{t["have"][name][0]}</b>{t["have"][name][1]}</span></label>' for name in names)
 
     def field(name):
-        return f'<label class="field"><b>{t[name]}</b><span>{t[name + "_how"]}</span><input type="text" name="{name}" autocomplete="off" spellcheck="false"' + (f' placeholder="{t[name + "_like"]}"' if name + "_like" in t else ' placeholder="https://app.fabric.microsoft.com/home?ctid=..."') + "></label>"
+        like, wrong = t.get(name + "_like", "https://app.fabric.microsoft.com/home?ctid=..."), t.get(name + "_wrong")
+        longest = "" if wrong else ' maxlength="80"'  # the name of the project: the ones of its pieces are longer, and Fabric has a limit
+        return (f'<div><label class="field"><b>{t[name]}</b><span>{t[name + "_how"]}</span><input type="text" name="{name}" autocomplete="off" spellcheck="false" placeholder="{like}"{longest}></label>'
+                + (f'<p class="wrong" role="alert" data-wrong="{name}" data-text="{wrong}"></p>' if wrong else "") + "</div>")
 
     def pieces(later):
         return "".join(
@@ -141,7 +148,7 @@ def wizard(lang, parts, dress):
     ways = [(rule({"from": [one["id"]]}), *((0, 2, "") if one["id"] == "example" else (1, 3, case[one["id"]]))) for one in route.ORIGIN["options"]]
     dress.put.update({  # what the web shows in each mark of the guide
         "account": f'<p>{t["mark"]}</p><fieldset><legend>{t["account"]}</legend>{ticks("fabric", "claude_plan")}</fieldset>',
-        "programs": f'<p>{t["found"]}</p><fieldset class="near">{ticks("claude", "git", "python", "fab", "guide")}</fieldset><p class="missing" aria-live="polite" data-missing="{t["missing"]}" data-nothing="{t["nothing"]}"></p>',
+        "programs": f'<p>{t["found"]}</p><fieldset class="near" aria-label="{t["programs"]}">{ticks("claude", "git", "python", "fab", "guide")}</fieldset><p class="missing" aria-live="polite" data-missing="{t["missing"]}" data-nothing="{t["nothing"]}"></p>',
         "only": f'<p>{t["only"]}</p>',
         "winget": f'<p>{t["paste"]}</p>{dress.box("terminal", f"winget install{programs}")}',
         "tenant": f'<details class="help"><summary>{t["many"]}</summary>{field("tenant")}</details>',

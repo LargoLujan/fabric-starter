@@ -294,7 +294,7 @@ Aquí no tienes que escribir nada: lo rellenas en [la página web](https://manue
 Cuatro preguntas, y ninguna es de tecnología. Tú dices qué necesitas, y la tecnología sale de ahí. ¿Dudas en alguna? Deja la primera: es la más sencilla.
 
 <!-- web questions -->
-Tampoco aquí tienes que escribir nada: eliges en [la página web](https://manuellujanvilchez.onrender.com/fabric-starter/es/#step-4), o te lo pregunta Claude en el paso 5. Cada respuesta lleva una comparación, y detrás su nombre técnico:
+Tampoco aquí tienes que escribir nada: eliges en [la página web](https://manuellujanvilchez.onrender.com/fabric-starter/es/#step-4), o te lo pregunta Claude en el paso 5. Con el ejemplo no te lo pregunta: las respuestas del café van en el comando que tienes allí. Cada respuesta lleva una comparación, y detrás su nombre técnico:
 
 | **¿Cuánto puedes esperar para ver un dato nuevo?** | |
 |---|---|
@@ -490,7 +490,7 @@ Mira tres cosas:
 
 1. **Los nombres.** Si quieres cambiar alguno, dilo ahora. Cuando la pieza existe, ya no se puede.
 2. **Cómo se calcula cada total.** Está debajo de la tabla: Ventas = unidades × precio.
-3. **Los tres últimos pasos.** Salen de tus respuestas de la parte 1, y los montas en la [parte 4](#4-cargas-que-se-hacen-solas). ¿No te salen? No pasa nada: es que contestaste otra cosa.
+3. **Los tres últimos pasos.** Salen de tus respuestas de la parte 1, y los montas en la [parte 4](#4-cargas-que-se-hacen-solas). ¿No te salen? No pasa nada: es que contestaste otra cosa, o pegaste el comando sin tus respuestas. Allí los montas igual.
 
 > **Claude:** Este es el plan. Todavía no existe nada en Fabric. ¿Está bien así, o quieres otros nombres?
 >
@@ -634,7 +634,7 @@ Abre VS Code: vuelven solas tu carpeta y tu conversación. No pegues otra vez el
 
 > **¿No sale el chat?** Pulsa **Claude Code**, abajo a la derecha.
 
-> **¿El chat sale vacío?** Pulsa **Session history**, el reloj de arriba, y elige la última conversación. Si no está, abre un chat nuevo y escribe «sigue con mi proyecto», con su nombre: a los 30 días, las conversaciones se borran, y tu proyecto no.
+> **¿El chat sale vacío?** Pulsa **Session history**, el reloj de arriba, y elige la última conversación. Si no está, mira abajo del todo, en **Archived sessions**: ahí van a los 14 días. ¿Tampoco? Abre un chat nuevo y escribe «sigue con mi proyecto», con su nombre: a los 30 días, las conversaciones se borran, y tu proyecto no.
 
 #### ¿Por dónde sigo?
 
@@ -696,7 +696,7 @@ Claude mira cuántas filas hay, si alguna está repetida o vacía, y qué column
 
 > **¿Pesa mucho?** Caben hasta 100 MB por tabla. Para empezar, guarda solo una parte, como el último año.
 
-> **¿Va a ver Claude mis datos?** Ve los nombres de las columnas, los recuentos y los totales. La guía le pide que no lea tus filas. Para que no las vea, no abras el fichero en VS Code ni lo arrastres al chat.
+> **¿Va a ver Claude mis datos?** Ve la primera fila, la de los títulos, los recuentos y los totales. Si algo falla, también el mensaje del error. La guía le pide que no lea tus filas. Para que no las vea, no abras el fichero en VS Code ni lo arrastres al chat.
 
 #### Una base de datos
 
@@ -860,7 +860,7 @@ Claude te enseña solo las maneras que valen para tu origen. En Fabric las verá
 
 | Tú entras con… | Fabric lo llama |
 |---|---|
-| Tu cuenta de Microsoft. Vale para SharePoint y para muchas bases de datos | OAuth 2.0, o Organizational account (Cuenta de organización) |
+| Tu cuenta de Microsoft. Vale para SharePoint y para muchas bases de datos | OAuth 2.0, u Organizational account (la cuenta de tu organización) |
 | Usuario y contraseña | Basic (Básica) |
 | Una clave de acceso: un texto largo que te da el servicio | Key, o SAS |
 | Una aplicación de tu empresa. Te la prepara quien lleva los permisos | Service principal (Entidad de servicio) |
@@ -2060,7 +2060,7 @@ Por orden alfabético. Las que tienen enlace están contadas con un ejemplo.
 ### Tus datos y tus contraseñas
 
 - **Las contraseñas se escriben en Fabric,** nunca en el chat. ¿Se te ha escapado una? Cámbiala.
-- **Claude ve los nombres de las columnas, los recuentos y los totales.** La guía le pide que no lea tus filas. Es una regla, no una barrera: no abras tus ficheros en VS Code ni los arrastres al chat.
+- **Claude ve los nombres de las columnas, los recuentos y los totales.** En un fichero, los nombres son su primera fila. Si algo falla, ve también el mensaje del error. La guía le pide que no lea tus filas. Es una regla, no una barrera: no abras tus ficheros en VS Code ni los arrastres al chat.
 - **Lo que escribes en el chat, y lo que Claude lee, pasa por Anthropic,** la empresa que lo hace. Por eso, si son datos del trabajo, pide permiso antes.
 - **Tus ficheros van a tu lakehouse,** en tu Fabric. De los que cargas más adelante queda también una copia en la carpeta de tu proyecto, en tu ordenador.
 - **Lo que escribes en la página web de la guía** no sale de tu navegador, y se borra al cerrar la pestaña.

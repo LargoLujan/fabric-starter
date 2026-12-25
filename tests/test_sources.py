@@ -1,6 +1,7 @@
 """What does not need Fabric: reading files, types, cleaning and totals. Run: python -m pytest tests"""
 import json
 import pathlib
+import re
 import sys
 
 import pytest
@@ -54,14 +55,16 @@ def test_a_calculation_is_not_code():
             sources.parse(bad, columns)
 
 
-@pytest.mark.parametrize("lang, names", [("en", ("Revenue", "Units sold")), ("es", ("Ventas", "Unidades vendidas"))])
+@pytest.mark.parametrize("lang, names", [("en", ("Sales", "Units", "Sales lines")), ("es", ("Ventas", "Unidades", "Líneas de venta"))])
 def test_the_example_has_the_same_totals_in_both_languages(tmp_path, monkeypatch, lang, names):
     monkeypatch.setattr(sys, "argv", ["build.py", "draft", str(tmp_path / "cafe"), "--project", "Cafe", "--workspace", "w", "--from", "example", "--lang", lang])
     build.main()
     plan = build.Project(tmp_path / "cafe").plan
     assert not build.validate(plan)
     totals = sources.totals(plan)
-    assert (round(totals[names[0]], 2), totals[names[1]]) == (18751.9, 8806)
+    assert [round(totals[name], 2) for name in names] == [18751.9, 8806, 364] and list(names) == [total["name"] for total in plan["gold"]["measures"]]
+    guide = (pathlib.Path(__file__).parents[1] / "guide" / f"{lang}.md").read_text(encoding="utf-8")
+    assert all(len(re.findall(rf"^> - {name}(?::|$)", guide, re.M)) == 2 for name in names)  # the guide proposes the same ones, and then says what each one adds up to
 
 
 def test_a_join_that_would_repeat_rows_is_refused(tmp_path, monkeypatch):

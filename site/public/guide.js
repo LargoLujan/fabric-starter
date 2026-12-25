@@ -1,12 +1,17 @@
 // Copy buttons, table labels for narrow screens, the step where the reader is and, in the cover, the five steps of part 1 one by one, with what each answer changes in them.
 {
   const { copy, copied } = document.body.dataset, lang = document.documentElement.lang;
+  const place = () => { try { return decodeURIComponent(location.hash.slice(1)); } catch { return ''; } };  // the part of the page that the address names
   for (const c of document.querySelectorAll('.stack:not(.two) td')) c.dataset.l = c.closest('table').rows[0].cells[c.cellIndex].textContent.replace(/[^…?]$/, '$&:');
   for (const pre of document.querySelectorAll('pre:not(.to-out)')) {
     const box = document.createElement('div'), b = document.createElement('button');
     box.className = 'code'; b.type = 'button'; b.textContent = copy;
     pre.before(box); box.append(pre, b); pre.tabIndex = 0;
-    b.onclick = async () => { await navigator.clipboard.writeText(pre.innerText.trimEnd()); b.textContent = copied; setTimeout(() => b.textContent = copy, 1600); };
+    b.onclick = async () => {
+      try { await navigator.clipboard.writeText(pre.innerText.trimEnd()); b.textContent = copied; }
+      catch { getSelection().selectAllChildren(pre); b.textContent = 'Ctrl + C'; }  // the browser does not let the page copy: it is selected, and they copy it
+      setTimeout(() => b.textContent = copy, 1600);
+    };
   }
   const nav = document.querySelector('.bar nav'), tabs = [...nav.querySelectorAll('a')], line = document.querySelector('.progress span');
   const centre = () => { const tab = nav.querySelector('[aria-current]'); if (tab) nav.scrollLeft = tab.offsetLeft - nav.offsetLeft - 40; };
@@ -34,7 +39,7 @@
   if (picks.length) {
     let from; try { from = JSON.parse(sessionStorage.getItem('fabric-starter'))?.find(([name]) => name === 'from')?.[1]; } catch { }
     const yours = picks.find(one => one.dataset.from === from), open = () => {
-      const one = picks.find(one => one.id === decodeURIComponent(location.hash.slice(1)));
+      const one = picks.find(one => one.id === place());
       if (one) { one.open = true; one.scrollIntoView({ behavior: 'instant' }); }
     };
     if (yours) { yours.classList.add('yours'); yours.querySelector('summary').dataset.yours = yours.dataset.yours; yours.open = true; }
@@ -49,11 +54,15 @@
   if (form) {
     const steps = [...form.querySelectorAll('.step')], five = [...document.querySelectorAll('.five a')], missing = form.querySelector('.missing'), key = 'fabric-starter';
     const fits = (when, said) => when.any ? when.any.some(one => fits(one, said)) : Object.entries(when).every(([name, values]) => values.includes(said[name]));
-    // A name goes between double quotes in the command: without the signs that would end them, or that a terminal reads
-    const clean = text => text.replace(/["'`$\\<>|\r\n]/g, '').trim();
+    // A name goes between double quotes in the command. A new one goes without the signs that would end them, or that a terminal reads. The one of a workspace
+    // that exists cannot change: with one of those signs it is left out, and the page asks for its address instead
+    const clean = text => text.replace(/["'`$\\<>|\u201c\u201d\u201e\r\n]/g, '').replace(/^[\s-]+/, '').trim(), odd = /["`$\\\u201c\u201d\u201e\r\n]/;
+    const code = '([0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12})', tenantIn = text => (RegExp(`ctid=${code}`, 'i').exec(text) ?? RegExp(`^\\s*${code}\\s*$`, 'i').exec(text))?.[1];
     const draw = () => {
       const said = Object.fromEntries(new FormData(form)), have = new FormData(form).getAll('have');
-      const project = clean(said.project), workspace = clean(said.workspace), tenant = /[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}/i.exec(said.tenant)?.[0];
+      const project = clean(said.project), workspace = odd.test(said.workspace) ? '' : said.workspace.trim(), tenant = tenantIn(said.tenant);
+      const wrong = { workspace: said.workspace.trim() && !workspace, tenant: said.tenant.trim() && !tenant };
+      for (const one of form.querySelectorAll('[data-wrong]')) { const text = wrong[one.dataset.wrong] ? one.dataset.text : ''; if (one.textContent !== text) one.textContent = text; }
       const { have: _, tenant: __, ...needs } = { ...said, project: project ? 'yes' : 'no', workspace: workspace ? 'yes' : 'no' };
       for (const one of form.querySelectorAll('[data-when]')) one.hidden = !fits(JSON.parse(one.dataset.when), needs);
       for (const one of form.querySelectorAll('[data-need]')) one.hidden = one.dataset.need.split(' ').every(name => have.includes(name));
@@ -71,6 +80,7 @@
     try {
       kept = JSON.parse(sessionStorage.getItem(key));
       if (kept) for (const input of form.elements) if (input.name) { if (input.type === 'text') input.value = kept.find(([name]) => name === input.name)?.[1] ?? ''; else input.checked = kept.some(([name, value]) => name === input.name && value === input.value); }
+      for (const input of form.elements) if (input.type === 'radio' && input.defaultChecked && !form.elements[input.name].value) input.checked = true;  // an answer that the page does not have any more
     } catch { }
     // The example comes with its answers. With their own data, the four questions go back to the beginning, if nobody has touched them
     const coffee = form.querySelector('[data-coffee]'), said = coffee.parentElement.lastElementChild, { project: _, from: __, ...four } = JSON.parse(coffee.dataset.coffee);
@@ -106,14 +116,22 @@
     };
     const moved = JSON.parse(document.querySelector('main').dataset.moved);
     const go = () => {
-      const id = decodeURIComponent(location.hash.slice(1));
+      const id = place();
+      if (!id) return show(1);
       if (moved[id]) return location.replace(moved[id]);  // it was here before, and now it has its own page
       const target = document.getElementById(old[id] ?? id);
       if (steps.includes(target)) show(steps.indexOf(target) + 1, true);
     };
     // From one step to another here, and not with the jump of the browser, which leaves the five steps out of sight
     const to = hash => { history.pushState(null, '', hash); go(); };
-    form.onsubmit = event => { event.preventDefault(); if (now < steps.length) to(`#step-${now + 1}`); };
+    form.onsubmit = event => event.preventDefault();
+    // Enter goes on to the next question, and not to the next step, which would leave the others without an answer
+    form.onkeydown = event => {
+      if (event.key !== 'Enter' || event.target.type !== 'text') return;
+      event.preventDefault();
+      const all = [...form.elements].filter(one => one.name && one.offsetParent && (one.type !== 'radio' || one.checked));
+      all[all.indexOf(event.target) + 1]?.focus();
+    };
     addEventListener('click', event => { const a = event.target.closest('a[href^="#step-"]'); if (a && !(event.ctrlKey || event.metaKey || event.shiftKey)) { event.preventDefault(); to(a.hash); } });
     show(1); go();
     addEventListener('hashchange', go); addEventListener('scroll', mark, { passive: true });

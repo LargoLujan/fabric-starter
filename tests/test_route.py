@@ -207,6 +207,11 @@ def test_the_way_without_code_is_said_or_asked():
     assert route.way({**route.DEFAULT, "code": "no", "change": "fix", "from": "file"}) == "copy"
 
 
+@pytest.mark.parametrize("word, name", [("workspace='24 Ventas", "'24 Ventas"), ("workspace=Manuel's tests | DEV", "Manuel's tests | DEV"), ('workspace="Pruebas"', "Pruebas"), ("workspace='Pruebas'", "Pruebas"), ("workspace=\u201cPruebas\u201d", "Pruebas")])
+def test_the_name_of_a_workspace_is_the_one_that_they_have(word, name):
+    assert route.heard([word])[0] == {"workspace": name}  # without the quotes of the command, and with the apostrophe that is part of it
+
+
 def test_words_that_are_wrong_or_missing_are_asked(capsys):
     answers, strange = route.heard(["lang=xx", 'project="Mi café"', "workspace=", "from=file", "fresh=never", "change=B"])
     assert answers == {"project": "Mi café", "from": "file"} and strange == ["lang=xx", "workspace=", "fresh=never", "change=B"]

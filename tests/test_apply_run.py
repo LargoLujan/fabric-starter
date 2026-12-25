@@ -32,14 +32,14 @@ def built(tmp_path, monkeypatch, pipeline=True):
     project.publish_all({kind: lambda target, kind=kind: definitions.write(target / ("pipeline-content.json" if kind == "pipeline" else "notebook-content.py"), {"of": kind} if kind == "pipeline" else f"# {kind}") for kind in kinds})
     project.save()
     there.orders.clear()
-    sums = {definitions.measure_column(plan, measure): value for measure, value in zip(plan["gold"]["measures"], (18751.9, 8806))}
+    sums = {definitions.measure_column(plan, measure): value for measure, value in zip(plan["gold"]["measures"], (18751.9, 8806, 364))}
     bronze = {"new": "files", "files_not_loaded": [], "files_already_in_bronze": [], "rows_before": 0}
     silver = {"first": True, "mode": "overwrite", "rows_before": 0, "empty_removed": 0, "gone": 0, "same_key_other_values_in_one_batch": 0, "values_not_readable": {}, "updated": 0, "deleted": 0}
     there.leaves = {
         "bronze": {"ventas": bronze | {"mode": "append", "files": ["ventas.csv"], "rows_added": 371, "rows_after": 371}, "productos": bronze | {"mode": "overwrite", "files": ["productos.csv"], "rows_added": 4, "rows_after": 4}},
         "silver": {"ventas": silver | {"rows_read": 371, "repeated_removed": 7, "rows_after": 364, "inserted": 364}, "productos": silver | {"rows_read": 4, "repeated_removed": 0, "rows_after": 4, "inserted": 4}},
         "gold": {"why_everything": "the first load", "rows_saved": 364, "rows_added_by_the_joins": 0, "totals_in_silver": sums, "totals_in_gold": sums}}
-    there.model = {"[m0]": 18751.9, "[m1]": 8806}
+    there.model = {"[m0]": 18751.9, "[m1]": 8806, "[m2]": 364}
     return tmp_path / "cafe", there
 
 
@@ -139,7 +139,7 @@ def test_a_new_total_that_goes_with_apply_is_not_asked_for_again(tmp_path, monke
     definitions.write(folder / "state.json", state | {"made": {step: build.made_of(plan, step) for step in ("silver", "gold", "model", "report")}})
     plan["gold"]["measures"][0]["name"] = "Ventas netas"
     definitions.write(folder / "plan.json", plan)
-    there.leaves["gold"]["totals_in_gold"] = there.leaves["gold"]["totals_in_silver"] = {definitions.measure_column(plan, measure): value for measure, value in zip(plan["gold"]["measures"], (18751.9, 8806))}
+    there.leaves["gold"]["totals_in_gold"] = there.leaves["gold"]["totals_in_silver"] = {definitions.measure_column(plan, measure): value for measure, value in zip(plan["gold"]["measures"], (18751.9, 8806, 364))}
     incremental.apply(folder)
     for name in ("model", "report"):  # they would be written with a total that the table does not have
         with pytest.raises(SystemExit, match="goes first: the first load is missing.*Do run.*Nothing was changed"):
@@ -477,7 +477,7 @@ def test_what_another_window_wrote_before_the_lock_is_not_lost(tmp_path, monkeyp
 def test_the_model_is_asked_only_if_there_is_time(tmp_path, monkeypatch, capsys):
     folder, there = built(tmp_path, monkeypatch)
     incremental.apply(folder)
-    there.model = {"[m0]": 1, "[m1]": 1}
+    there.model = {"[m0]": 1, "[m1]": 1, "[m2]": 1}
     load(folder, monkeypatch=monkeypatch)
     said = capsys.readouterr().out
     assert said.count("it does not have the new totals yet") == 3 and "WARNING: the model did not show the new totals yet" in said

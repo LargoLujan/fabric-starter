@@ -44,7 +44,7 @@ def test_the_guide_goes_on_after_an_update(tmp_path, monkeypatch, capsys):
     for name in ("bronze", "silver", "gold", "model"):  # bronze and gold read the files again
         step(folder, name, monkeypatch=monkeypatch)
     said = capsys.readouterr().out
-    assert said.count("Match: yes") == 6 and said.count("18751.9 in the files, worked out here without Fabric") == 1
+    assert said.count("Match: yes") == 8 and said.count("18751.9 in the files, worked out here without Fabric") == 1
 
 
 @pytest.mark.parametrize("gone", [False, True])

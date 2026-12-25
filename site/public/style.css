@@ -12,7 +12,7 @@ h2{font:clamp(20px,2.2vw,30px)/1.25 var(--pixel);letter-spacing:2px;text-transfo
 .text>:first-child{margin-top:0}.text>:last-child{margin-bottom:0}
 .text p,.text li,blockquote{max-width:72ch}.text p,.text li{color:var(--soft)}strong{color:var(--ink)}
 a{color:var(--blue);text-underline-offset:3px}a:hover{color:#a9d0ff}
-:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}pre:focus-visible,.pick>summary:focus-visible{outline-offset:-6px}
 .progress{position:fixed;inset:0 0 auto;height:4px;z-index:4;pointer-events:none}.progress span{display:block;height:100%;background:linear-gradient(90deg,var(--green),var(--amber));transform:scaleX(0);transform-origin:0 50%}
 .bar{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:20px;padding:10px max(2.5vw,16px);background:var(--bg);box-shadow:0 2px 0 var(--line)}
 .brand{display:flex;align-items:center;gap:10px;flex:none;color:var(--ink);text-decoration:none;font:20px var(--pixel);letter-spacing:2px;min-height:36px}.brand img{border:2px solid var(--green);image-rendering:pixelated}
@@ -35,11 +35,11 @@ figure{margin:0}svg{display:block;flex:none}
 fieldset{border:0;margin:28px 0 0;padding:0;display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}.near{margin-top:18px}legend{font-weight:700;font-size:19px;margin-bottom:12px}
 .card{position:relative;display:grid;cursor:pointer}.card input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
 .card span{padding:14px 16px;font-size:15px;line-height:1.45;color:var(--soft);background:var(--panel);box-shadow:inset 0 0 0 2px var(--line);clip-path:var(--step)}.card b{display:block;font-size:17px;color:var(--ink);margin-bottom:4px}.card i{display:block;font-style:normal;font-size:14px;margin-top:8px;color:var(--blue)}
-.card input:hover+span{background:var(--panel2)}.card input:checked+span{background:#12382f;box-shadow:inset 0 0 0 3px var(--green)}.card input:checked+span i{color:var(--green)}.card input:focus-visible+span{box-shadow:inset 0 0 0 3px var(--amber)}
+.card input:hover+span{background:var(--panel2)}.card input:checked+span{background:#12382f;box-shadow:inset 0 0 0 3px var(--green)}.card input:checked+span i{color:var(--green)}.card input:focus-visible+span{outline:3px solid var(--amber);outline-offset:-8px}
 .tick span{padding-left:52px;position:relative}.tick span::before{content:"";position:absolute;left:16px;top:17px;width:20px;height:20px;border:2px solid var(--hi);background:var(--bg)}.tick input:checked+span::before{border-color:var(--green);background:var(--green);box-shadow:inset 0 0 0 3px #12382f}
 .missing{padding:14px 18px;background:var(--panel);border-left:4px solid var(--amber);color:var(--ink)!important;margin:24px 0 0}
 .fields{display:grid;gap:18px 28px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));margin-top:24px}.field{display:block;max-width:72ch;color:var(--soft);font-size:16px}.field b{display:block;color:var(--ink);font-size:19px}.field span b{display:inline;font-size:inherit}
-.field input{display:block;width:100%;min-height:46px;margin-top:10px;padding:8px 14px;font:17px var(--body);color:var(--ink);background:#060a14;border:2px solid var(--hi);border-radius:0}.field input::placeholder{color:#8593b5}
+.field input{display:block;width:100%;min-height:46px;margin-top:10px;padding:8px 14px;font:17px var(--body);color:var(--ink);background:#060a14;border:2px solid var(--hi);border-radius:0}.field input::placeholder{color:#8593b5}.wrong{max-width:72ch;margin:10px 0 0;color:var(--amber)}.wrong:empty{margin:0}
 .step .go{margin-top:36px}
 /* Small steps inside a step, and the clicks inside them, with the same green squares as the drawings */
 .open{list-style:none;counter-reset:open;margin:30px 0 0;padding:0}.open>li{counter-increment:open;position:relative;display:flow-root;padding:26px 0 26px 58px;border-top:2px solid var(--line)}.open>li::before{content:counter(open);position:absolute;left:4px;top:24px;font:36px/1 var(--pixel);color:var(--green)}

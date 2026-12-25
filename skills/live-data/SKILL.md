@@ -59,7 +59,7 @@ The live data has its own tables: the report of the project goes on showing the 
    | They are clean and added up | When the notebook runs | When the notebook runs | At once: when they enter, and when somebody asks |
    | A late event | Not added up if its window is closed | The same | Always added up |
    | What it uses | Nothing while the notebook is off | Capacity while events come. Microsoft says that it charges nothing after two hours without them | The same, and the database, while events come or somebody asks. It stops by itself |
-   | What can be lost | Nothing: a broken line is set aside | What is not JSON, without a warning, and what waits for more than one day while it is paused | The same |
+   | What can be lost | Nothing of the files that arrive whole: a broken line is set aside | What is not JSON, without a warning, and what waits for more than one day while it is paused | The same |
    | Language | Spark, in Python | Spark, in Python | KQL |
 
    It cannot be changed after apply. With no application that sends events, files is right: it is simpler, and learning is the same.

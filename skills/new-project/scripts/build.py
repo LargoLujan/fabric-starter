@@ -52,8 +52,8 @@ from sources import SourceError, safe_name
 
 EXAMPLE = pathlib.Path(__file__).resolve().parents[1] / "example"
 EXAMPLES = {
-    "en": {"files": ["sales.csv", "products.csv"], "by": ["date", "product", "category"], "measures": [{"name": "Revenue", "sum": "units * price"}, {"name": "Units sold", "sum": "units"}]},
-    "es": {"files": ["ventas.csv", "productos.csv"], "by": ["fecha", "producto", "categoria"], "measures": [{"name": "Ventas", "sum": "unidades * precio"}, {"name": "Unidades vendidas", "sum": "unidades"}]},
+    "en": {"files": ["sales.csv", "products.csv"], "by": ["date", "product", "category"], "measures": [{"name": "Sales", "sum": "units * price"}, {"name": "Units", "sum": "units"}, {"name": "Sales lines", "count": True}]},
+    "es": {"files": ["ventas.csv", "productos.csv"], "by": ["fecha", "producto", "categoria"], "measures": [{"name": "Ventas", "sum": "unidades * precio"}, {"name": "Unidades", "sum": "unidades"}, {"name": "Líneas de venta", "count": True}]},
 }
 STEPS = ["bronze", "silver", "gold", "model", "report", "pipeline"]
 KINDS = {"lakehouse": "Lakehouse", "destination": None, "bronze_notebook": "Notebook", "copy_job": "CopyJob", "dataflow": "Dataflow", "silver_notebook": "Notebook", "gold_notebook": "Notebook", "pipeline": "DataPipeline", "model": "SemanticModel", "report": "Report", "care_notebook": "Notebook", "live_notebook": "Notebook", "live_stream": "Eventstream", "live_house": "Eventhouse", "live_base": "KQLDatabase", "live_queries": "KQLQueryset"}
@@ -1779,7 +1779,11 @@ def main():
             example = [str(EXAMPLE / lang / file) for lang in ("es", "en") for file in EXAMPLES[lang]["files"]]
             for origin in (example if args.origin == ["example"] else args.origin):
                 print_look(look(origin))
-            return print("" if args.origin == ["example"] else ASK_NEEDS)
+            if args.origin != ["example"]:
+                return print(ASK_NEEDS)
+            for lang, one in EXAMPLES.items():
+                print(f"\nPropose these totals in {route.LANGUAGES[lang]}, by {', '.join(one['by'])}: " + " · ".join(f"{total['name']} = {total.get('sum', 'count')}" for total in one["measures"]))
+            return
         if args.command == "draft":
             return draft(args)
         project = Project(args.folder)

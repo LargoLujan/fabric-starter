@@ -52,7 +52,7 @@ def sent(project, *numbers):
         live.upload(project, live.example_of(project, number))
 
 
-@pytest.mark.parametrize("lang, table, time, by, total", [("es", "ventas_directo", "momento", "categoria", "Ventas"), ("en", "live_sales", "moment", "category", "Revenue")])
+@pytest.mark.parametrize("lang, table, time, by, total", [("es", "ventas_directo", "momento", "categoria", "Ventas"), ("en", "live_sales", "moment", "category", "Sales")])
 def test_the_proposal_for_the_example(tmp_path, monkeypatch, lang, table, time, by, total):
     project = example(tmp_path, monkeypatch, lang)
     found = project.plan["live"]
@@ -106,7 +106,7 @@ def test_the_first_one_stays_and_the_future_does_not_enter(tmp_path, monkeypatch
     file.write_text("Unidades;Id venta;Momento;Id producto;Precio;Otra\n99;1001;01/12/2026 09:00;1;1,5;x\n1;2000;01/12/2999 09:00;1;1,5;x\n1;2001;01/12/2026 09:30;1;1,5;x\n", encoding="utf-8")
     live.upload(project, str(file))  # other order and one column more: each value goes with its name
     found = live.expected(project)
-    assert found["events"] == 9 and found["totals"]["Unidades vendidas"] == 16 + 1
+    assert found["events"] == 9 and found["totals"]["Unidades"] == 16 + 1 and found["totals"]["Líneas de venta"] == 9
 
 
 def test_a_file_with_other_columns_is_not_uploaded(tmp_path, monkeypatch):
@@ -129,8 +129,8 @@ CHECKS = {
     "arrived": {"files": 3, "events": 16, "aside": {"without a time that can be read": 1}, "repeated": 1, "same_key_other_values": 0, "not_readable": {}},
     "silver": {"before": 11, "now": 14, "expected": 14},
     "gold": {"rows_before": 6, "rows": 8, "windows": 5, "open": 3, "newest": "2026-12-01 09:20:00", "clock": "2026-12-01 09:10:00", "late": 1, "late_windows": ["2026-12-01 09:00"], "wrong_windows": 0, "without_match": 0},
-    "totals_in_silver": {"total_ventas": 72.8, "total_unidades_vendidas": 40}, "totals_in_gold": {"total_ventas": 57.8, "total_unidades_vendidas": 30},
-    "totals_in_silver_same": {"total_ventas": 60, "total_unidades_vendidas": 20}, "totals_in_gold_same": {"total_ventas": 60, "total_unidades_vendidas": 20},
+    "totals_in_silver": {"total_ventas": 72.8, "total_unidades": 40, "total_lineas_de_venta": 14}, "totals_in_gold": {"total_ventas": 57.8, "total_unidades": 30, "total_lineas_de_venta": 13},
+    "totals_in_silver_same": {"total_ventas": 60, "total_unidades": 20, "total_lineas_de_venta": 11}, "totals_in_gold_same": {"total_ventas": 60, "total_unidades": 20, "total_lineas_de_venta": 11},
 }
 
 
