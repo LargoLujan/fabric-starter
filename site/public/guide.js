@@ -8,7 +8,7 @@
     pre.before(box); box.append(pre, b); pre.tabIndex = 0;
     b.onclick = async () => { await navigator.clipboard.writeText(pre.innerText.trimEnd()); b.textContent = copied; setTimeout(() => b.textContent = copy, 1600); };
   }
-  const nav = document.querySelector('.bar nav'), tabs = [...nav.children], line = document.querySelector('.progress span');
+  const nav = document.querySelector('.bar nav'), tabs = [...nav.querySelectorAll('a')], line = document.querySelector('.progress span');
   const centre = () => { const tab = nav.querySelector('[aria-current]'); if (tab) nav.scrollLeft = tab.offsetLeft - nav.offsetLeft - 40; };
   centre();
 
