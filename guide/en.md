@@ -850,13 +850,13 @@ The type of that connection is OData: a standard way of asking for tables over t
 
 A **connection** is an address and a way to sign in, saved together in Fabric. It is like giving a neighbor your address and a key: they let themselves in when needed, without calling you each time. You create it once, and you can use it in other projects.
 
-Is your data in a file, in Fabric or at a web address that does not ask for a password? You do not need one: go to [step 5](#5-choose-how-to-bring-it-in).
+Is your data in a file, in Fabric or at a web address that does not ask for a password? You do not need one: go to [step 5, “Choose how to bring it in”](#5-choose-how-to-bring-it-in).
 
 #### 1. See if you already have it
 
 *You are in: VS Code · the chat with Claude*
 
-Claude does this: it looks through your connections. If there is one that works, it asks you if it is that one. Say yes, and go to [step 5](#5-choose-how-to-bring-it-in).
+Claude does this: it looks through your connections. If there is one that works, it asks you if it is that one. Say yes, and go to [number 5 of this step](#5-go-back-to-the-chat-and-say-done): Claude looks at what is inside.
 
 #### 2. Say how you sign in
 
@@ -874,7 +874,7 @@ Claude shows you only the ways that work with your source. In Fabric they have a
 | A company app. Whoever manages the permissions gets it ready for you | Service principal |
 | Nothing, because the data is public | Anonymous |
 
-With public data, Claude creates the connection and you are done. With the others, you create it, because they need your account or your password.
+With public data, Claude creates the connection: go to number 5 too. With the others, you create it, because they need your account or your password.
 
 #### 3. Ask if you need a gateway
 

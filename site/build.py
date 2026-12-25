@@ -32,9 +32,10 @@ FILMS = {1: (1, 2, 3), 2: (4,), 3: (5,)}  # the parts of the guide that each vid
 YOUTUBE = {"en": "https://youtu.be/ljSnYqM11Oo", "es": "https://youtu.be/d8v23h_BSXk"}
 # Only its own files: no inline scripts or styles, no other servers
 POLICY = "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; media-src 'self'; base-uri 'none'; form-action 'none'"
+PLAYER = "; frame-src https://www.youtube-nocookie.com"  # and the player, when there are videos: guide.js opens it when somebody asks for a minute
 TEXT = {  # what is only in the web. The rest is the text of the guide
     "en": dict(tabs=("Start", "1 · Get ready", "2 · First project", "3 · Your data", "4 · Loads", "5 · Live data", "Help"), part="Part {}", of="Step {} of {}", steps="The {} steps", inside_part="On this page", before="Before", after="Next", video_at="Video {} · {}",
-               start="Start here", code="See it on GitHub", copy="Copy", copied="Copied", nav="Steps", author="Website of Manuel Luján Vílchez", language="Language",
+               start="Start here", code="See it on GitHub", copy="Copy", copied="Copied", close="Close", nav="Steps", author="Website of Manuel Luján Vílchez", language="Language",
                to=dict(terminal="Paste it in the terminal", chat="Paste it in the chat with Claude", out="What comes out", json="An example"), yours="Your answer in part 1",
                phone="On your phone? You can read the guide here. To do it, open it on your computer: there are things to copy and paste.", send="Send me the link",
                films=("Video 1: Bring in your data", "Video 2: Incremental loads", "Video 3: Live data"), together="The videos and this guide are one help: the same café, the same steps and the same numbers. Watch it first, or go step by step: each part, and each step, takes you to its minute.",
@@ -59,7 +60,7 @@ TEXT = {  # what is only in the web. The rest is the text of the guide
                check="<strong>What to check:</strong> Claude answers. It checks whether anything is missing, and asks only this:", map="The map of your project", map_how="This is what you are going to build. Click a piece to see what it is for, how it works and what you get from it. If something is not right, go back and change your answer.",
                then=("<b>Has Claude answered? Go on with {}.</b> There you build the café, step by step.", "<b>It is your own data: go on with {}.</b> Your case is open there, with what you are going to answer.")),
     "es": dict(tabs=("Inicio", "1 · Prepáralo", "2 · Primer proyecto", "3 · Tus datos", "4 · Cargas", "5 · En directo", "Ayuda"), part="Parte {}", of="Paso {} de {}", steps="Los {} pasos", inside_part="En esta página", before="Antes", after="Siguiente", video_at="Vídeo {} · {}",
-               start="Empieza aquí", code="Ver en GitHub", copy="Copiar", copied="Copiado", nav="Pasos", author="Web de Manuel Luján Vílchez", language="Idioma",
+               start="Empieza aquí", code="Ver en GitHub", copy="Copiar", copied="Copiado", close="Cerrar", nav="Pasos", author="Web de Manuel Luján Vílchez", language="Idioma",
                to=dict(terminal="Pégalo en el terminal", chat="Pégalo en el chat de Claude", out="Lo que sale", json="Un ejemplo"), yours="Lo que elegiste en la parte 1",
                phone="¿Estás en el móvil? Aquí puedes leer la guía. Para hacerla, ábrela en el ordenador: hay que copiar y pegar.", send="Enviarme el enlace",
                films=("Vídeo 1: Cómo traer tus datos", "Vídeo 2: Cargas incrementales", "Vídeo 3: Datos en directo"), together="Los vídeos y esta guía son la misma ayuda: el mismo café, los mismos pasos y los mismos números. Míralo primero en vídeo, o ve paso a paso: cada parte, y cada paso, te lleva a su minuto.",
@@ -354,7 +355,7 @@ def shell(lang, here, title, first, content, scripts=()):
 <html lang="{lang}">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="{POLICY}">
+<meta http-equiv="Content-Security-Policy" content="{POLICY + PLAYER * bool(VIDEOS[lang])}">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{html.escape(title)}</title>
 <meta name="description" content="{html.escape(first)}">
@@ -373,7 +374,7 @@ def shell(lang, here, title, first, content, scripts=()):
 <link rel="preload" href="{up}fonts/pixel.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="stylesheet" href="{up}{fresh("style.css")}">
 </head>
-<body id="top" data-copy="{t["copy"]}" data-copied="{t["copied"]}">
+<body id="top" data-copy="{t["copy"]}" data-copied="{t["copied"]}" data-close="{t["close"]}">
 <div class="progress" aria-hidden="true"><span></span></div>
 <header class="bar"><a class="brand" href="{AUTHOR}" aria-label="{t["author"]}"><img src="{up}art/icon.png" alt="" width="28" height="28">MLV</a>
 <nav aria-label="{t["nav"]}">{tabs}</nav>

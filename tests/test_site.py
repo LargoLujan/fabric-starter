@@ -125,10 +125,12 @@ def test_the_videos_and_the_guide_are_one_path(lang, site, monkeypatch):
         minutes = [one for step in minutes for one in (step[:1] if number == 3 else step)]  # in part 3 each one opens only the place where their data is
         assert minutes == sorted(minutes), number
     monkeypatch.setitem(site.VIDEOS, lang, {})
-    assert not any('class="film"' in page for page in (site.cover(lang), *(site.page(lang, number) for number in range(2, 6))))
+    assert not any('class="film"' in page or "frame-src" in page for page in (site.cover(lang), *(site.page(lang, number) for number in range(2, 6))))
     monkeypatch.setitem(site.VIDEOS, lang, {number: f"https://video.example/{number}" for number in site.FILMS})
     cover, pages = site.cover(lang), {number: site.page(lang, number) for number in range(2, 6)}
     way = re.findall(r"<li>.*?</li>", re.search(r'<ol class="way">.*?</ol>', cover)[0])
+    player = re.search(r"https://[\w.-]+(?=/embed)", read("site/public/guide.js"))[0]  # guide.js opens the minute over the page, and the page has to let it
+    assert all(f"frame-src {player}" in page.split("</head>")[0] for page in (cover, *pages.values()))
     first = {number: next(film for film, parts in site.FILMS.items() if number in parts) for number in range(1, 6)}
     assert len(way) == 5 and all(f'href="https://video.example/{first[number]}?t=' in one for number, one in enumerate(way, 1))
     for number, page in pages.items():

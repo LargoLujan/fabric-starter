@@ -50,6 +50,22 @@
   const send = document.querySelector('.phone button');
   if (send && navigator.share) { send.hidden = false; send.onclick = () => navigator.share({ title: document.title, url: location.origin + location.pathname }).catch(() => { }); }
 
+  // The minute of a video opens over the page, so that its step stays in sight. Nothing is asked to YouTube before that click, and with Ctrl the link opens there
+  let screen, link;
+  const shut = () => { screen.remove(); link.focus({ preventScroll: true }); };
+  addEventListener('click', event => {
+    const a = event.target.closest('.film a');
+    if (!a || event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    event.preventDefault(); screen?.remove(); link = a;  // a new frame each time: with the same one, the button Back would go through its minutes
+    const [head, name, b, frame] = ['p', 'b', 'button', 'iframe'].map(one => document.createElement(one)), { pathname, searchParams } = new URL(a.href);
+    screen = document.createElement('section'); screen.className = 'screen'; screen.tabIndex = -1;
+    name.textContent = frame.title = a.textContent; screen.setAttribute('aria-label', a.textContent);
+    b.type = 'button'; b.textContent = document.body.dataset.close; b.onclick = shut; screen.onkeydown = event => { if (event.key === 'Escape') shut(); };
+    frame.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture';
+    frame.src = `https://www.youtube-nocookie.com/embed${pathname}?${new URLSearchParams({ start: searchParams.get('t'), autoplay: 1, playsinline: 1, rel: 0, cc_load_policy: 1, cc_lang_pref: lang, hl: lang })}`;
+    head.append(name, b); screen.append(head, frame); document.body.append(screen); screen.focus({ preventScroll: true });
+  });
+
   const form = document.querySelector('#wizard');
   if (form) {
     const steps = [...form.querySelectorAll('.step')], five = [...document.querySelectorAll('.five a')], missing = form.querySelector('.missing'), key = 'fabric-starter';

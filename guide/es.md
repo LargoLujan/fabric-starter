@@ -852,13 +852,13 @@ El tipo de esa conexión es OData: una manera estándar de pedir tablas por la w
 
 Una **conexión** es una dirección con su inicio de sesión, guardados juntos en Fabric. Es como dejarle a un vecino la dirección de tu casa y una llave: entra cuando hace falta, y no te llama cada vez. Se crea una vez, y te vale para otros proyectos.
 
-¿Tus datos están en un fichero, en Fabric o en una dirección web que no pide contraseña? No te hace falta: salta al [paso 5](#5-elige-cómo-se-traen).
+¿Tus datos están en un fichero, en Fabric o en una dirección web que no pide contraseña? No te hace falta: salta al [paso 5, «Elige cómo se traen»](#5-elige-cómo-se-traen).
 
 #### 1. Mira si ya la tienes
 
 *Estás en: VS Code · el chat de Claude*
 
-Lo hace Claude: busca entre tus conexiones. Si hay una que sirva, te pregunta si es esa. Di que sí, y salta al [paso 5](#5-elige-cómo-se-traen).
+Lo hace Claude: busca entre tus conexiones. Si hay una que sirva, te pregunta si es esa. Di que sí, y salta al [punto 5 de este paso](#5-vuelve-al-chat-y-di-ya-está): Claude mira qué hay dentro.
 
 #### 2. Di cómo entras
 
@@ -876,7 +876,7 @@ Claude te enseña solo las maneras que valen para tu origen. En Fabric las verá
 | Una aplicación de tu empresa. Te la prepara quien lleva los permisos | Service principal (Entidad de servicio) |
 | Nada, porque los datos son públicos | Anonymous (Anónimo) |
 
-Con datos públicos, la conexión la crea Claude y has terminado. Con las demás, la creas tú, porque llevan tu cuenta o tu contraseña.
+Con datos públicos, la conexión la crea Claude: salta también al punto 5. Con las demás, la creas tú, porque llevan tu cuenta o tu contraseña.
 
 #### 3. Pregunta si hace falta una puerta de enlace
 
