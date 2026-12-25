@@ -193,6 +193,7 @@ def test_the_two_languages_go_in_the_same_order():
 @in_both
 def test_each_step_says_where_you_are(lang):
     """In the terminal, in the chat, in Fabric or on the page; or that it is only to read, or only for some."""
+    assert not re.search(r"\*[^*\n]+\* \*[^*\n]", read(f"guide/{lang}.md")), "GitHub joins two labels that have only a space between them"
     for number in range(1, 6):
         for step in re.split(r"\n### ", part(lang, number))[1:]:
             places = re.findall(r"^\*([^*\n]+)\*$", step, re.M)

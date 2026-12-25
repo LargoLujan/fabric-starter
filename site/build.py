@@ -261,7 +261,7 @@ class Dress:
             return self.put[found[1]]
         if found := re.fullmatch(r"```(\w*)\n(.*)\n```", text, re.S):
             return self.box({"powershell": "terminal", "text": "out", "json": "json"}.get(found[1], "chat"), html.escape(found[2], quote=False))
-        if re.fullmatch(r"(\*[^*\n]+\*\s*)+", text):
+        if re.fullmatch(r"(\*[^*\n]+\*,?\s*)+", text):  # the commas are for who reads it on GitHub
             return '<p class="places">' + "".join(self.place(one) for one in re.findall(r"\*([^*]+)\*", text)) + "</p>"
         if text.startswith(">"):
             said = re.sub(r"^> ?", "", text, flags=re.M)

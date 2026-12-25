@@ -21,9 +21,9 @@ There are five stages, and they go in order. In stage 2 you build an example: th
 | [4. Loads that run by themselves](#4-loads-that-run-by-themselves) | What is new comes in every night, and you get an email if something fails | A report that is brought up to date every night |
 | [5. Live data](#5-live-data) | You collect the sales as they arrive | Totals that change every few minutes, or live |
 
-At each step you see where you are, what you do, what Claude answers and what you should get:
+At each step you see what you do, what Claude answers and what you should get. And at the top, a label that tells you where you are:
 
-*VS Code · the terminal* *VS Code · the chat with Claude* *Fabric* *This page*
+*VS Code · the terminal*, *VS Code · the chat with Claude*, *Fabric*, *This page*
 
 Something does not work? Go to [Help](#help).
 

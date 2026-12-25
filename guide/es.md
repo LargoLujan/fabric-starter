@@ -21,9 +21,9 @@ Son cinco etapas, y van en orden. En la 2 montas un ejemplo: las ventas de un ca
 | [4. Cargas que se hacen solas](#4-cargas-que-se-hacen-solas) | Lo nuevo entra cada noche, y te llega un correo si algo falla | Un informe que se pone al día cada noche |
 | [5. Datos en directo](#5-datos-en-directo) | Recoges las ventas mientras llegan | Totales que cambian cada pocos minutos, o en vivo |
 
-En cada paso verás dónde estás, qué haces, qué contesta Claude y qué tiene que salir:
+En cada paso verás qué haces, qué contesta Claude y qué tiene que salir. Y arriba, una etiqueta que te dice dónde estás:
 
-*VS Code · el terminal* *VS Code · el chat de Claude* *Fabric* *Esta página*
+*VS Code · el terminal*, *VS Code · el chat de Claude*, *Fabric*, *Esta página*
 
 ¿Algo no sale? Ve a la [ayuda](#ayuda).
 
