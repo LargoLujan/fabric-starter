@@ -1259,7 +1259,7 @@ En el café, no se borra nada. Con tus datos, piénsalo bien, porque la fila que
 
 | Cómo te llegan los datos | Qué pasa con una fila borrada |
 |---|---|
-| Solo lo nuevo | No se ve. Con una base de datos, [cárgalo todo otra vez](#9-cárgalo-dos-veces-sin-miedo) de vez en cuando |
+| Solo lo nuevo | No se ve. Con una base de datos que todavía guarda lo antiguo, [cárgalo todo otra vez](#9-cárgalo-dos-veces-sin-miedo) de vez en cuando |
 | Todo, cada vez | Si contestas que sí se pueden borrar, se borra también en tu tabla. Si contestas que no, se queda |
 | Con una columna que dice cuáles están anuladas | Se usa esa columna. Es lo mejor: dile a Claude cuál es. Entiende «sí», «1», «x», «anulada», «cancelada» o «borrada». Otra palabra, no |
 
@@ -1336,7 +1336,9 @@ El fichero ya está leído, así que no entra otra vez. A esto se le llama **ide
 
 **Qué comprobar:** de las dos maneras, el total sigue siendo 19.004,1.
 
-**Cuidado:** no borres nunca bronze. Es lo que permite rehacer lo demás, también el historial.
+**Cuidado:** no borres nunca bronze. Con ficheros, guarda todo lo que ha llegado: con eso se rehace lo demás, también el historial.
+
+**¿Tus datos vienen de una base de datos?** Ahí, cargarlo todo otra vez rehace también bronze, con lo que haya hoy en el origen. Lo que ya no esté allí se pierde, salvo en las tablas con historial. Si tu base de datos borra lo antiguo, no lo hagas. Con una API, SharePoint o una tabla de Fabric pasa lo mismo.
 
 > **¿Se puede hacer desde Fabric?** Sí. El pipeline tiene un interruptor que se llama `full`. Encendido (`true`), lo carga todo. Lo normal es que esté apagado (`false`).
 
@@ -2034,7 +2036,7 @@ No hace falta que te los aprendas. Con tus palabras también te entiende:
 | Probarlo con el café | «haz la prueba del segundo día» |
 | Cargar un fichero nuevo | «ha llegado un fichero de ventas», y su ruta |
 | Dejarlo subido para la noche | «sube el fichero de hoy», y su ruta |
-| Rehacerlo, si los números no cuadran | «hazlo todo otra vez, desde el principio» |
+| Rehacerlo, si los números no cuadran. Con una base de datos, [mira antes esto](#9-cárgalo-dos-veces-sin-miedo) | «hazlo todo otra vez, desde el principio» |
 | Ponerle un horario | «que se cargue solo cada noche» |
 | Saber qué ha pasado | «¿ha fallado la carga de Ventas café?» |
 | Cuidar las tablas | «mira si las tablas necesitan cuidado», y «hazlo cada domingo» |

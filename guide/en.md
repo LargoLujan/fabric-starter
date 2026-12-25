@@ -1257,7 +1257,7 @@ In the café, nothing is deleted. With your own data, think about it, because a 
 
 | How the data arrives | What happens with a deleted row |
 |---|---|
-| Only what is new | It is not seen. With a database, [load it all again](#9-load-it-twice-without-fear) now and then |
+| Only what is new | It is not seen. With a database that still has the old data, [load it all again](#9-load-it-twice-without-fear) now and then |
 | Everything, each time | If you answer that rows can be deleted, it is deleted from your table too. If you answer no, it stays |
 | With a column that says which ones are canceled | That column is used. It is the best one: tell Claude which one it is. It understands “yes”, “1”, “x”, “canceled”, “voided” or “deleted”. Not other words |
 
@@ -1334,7 +1334,9 @@ And if one day the numbers do not match, or your source has changed a lot? Load 
 
 **What to check:** both ways, the total is still 19,004.1.
 
-**Be careful:** never delete bronze. It is what lets you rebuild the rest, the history too.
+**Be careful:** never delete bronze. With files, it keeps everything that has arrived: that is what lets you rebuild the rest, the history too.
+
+**Does your data come from a database?** There, loading everything again rebuilds bronze too, with what the source has today. What is no longer there is lost, except in the tables that keep the history. If your database deletes the old data, do not do it. With an API, SharePoint or a Fabric table, it is the same.
 
 > **Can it be done from Fabric?** Yes. The pipeline has a switch called `full`. On (`true`), it loads everything. Normally it is off (`false`).
 
@@ -2032,7 +2034,7 @@ You do not have to learn them. It understands your own words too:
 | Try it with the café | “do the second day” |
 | Load a new file | “a sales file has arrived”, and its path |
 | Leave it uploaded for the night | “upload today's file”, and its path |
-| Do it again, if the numbers do not match | “do it all again, from the beginning” |
+| Do it again, if the numbers do not match. With a database, [look at this first](#9-load-it-twice-without-fear) | “do it all again, from the beginning” |
 | Give it a schedule | “make it load by itself every night” |
 | Know what happened | “has the load of Coffee sales failed?” |
 | Look after the tables | “see if the tables need care”, and “do it every Sunday” |
