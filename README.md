@@ -6,7 +6,15 @@ Build a small data project in Microsoft Fabric with Claude Code, from scratch. Y
 
 It works with your own data. If you do not have any, it comes with the made-up sales of a small café.
 
-**Start here: [the web page](https://manuellujanvilchez.onrender.com/fabric-starter/)** takes you through it in five steps. You tick what you have, it gives you the commands for what you are missing, you say what your project needs, and it writes the command that opens it. The same guide is [here on GitHub](guide/en.md).
+**Start here: [the web page](https://manuellujanvilchez.onrender.com/fabric-starter/).** It goes from beginning to end, in five parts, and each step says where you are, what to do, what Claude answers and what to check:
+
+1. **Get everything ready.** You select what you already have, it gives you the commands for what you are missing, and it writes the one that opens your project.
+2. **Your first project**, with the sales of the café.
+3. **With your own data**: files, a database, SharePoint or an API.
+4. **Loads that run by themselves**: only what is new, with a schedule, and an email if it fails.
+5. **Live data**: the sales as they arrive.
+
+The same guide is [here on GitHub](guide/en.md).
 
 Already working with Fabric? The next step is [Claude Code for Microsoft Fabric](https://github.com/LargoLujan/claude-code-for-fabric): Claude in your everyday work with Fabric, with production protected.
 
@@ -18,7 +26,7 @@ First, the language: English or Spanish. Then, what you have and what you need:
 
 1. **Where is the data?** A file (CSV, Excel, JSON or Parquet, or several that are the same table, such as one for each month), a web address, a table that is already in Fabric or anything behind a connection: a database, SharePoint, an API... Or the example, to see it work with almost no questions.
 2. **What do you need?** Four questions in everyday words: how long you can wait to see new data, what happens to your data over time, who will use the result and whether you want to see the code. Claude proposes the technology, and tells you why that one and how it works.
-3. **The map.** The whole project before anything is created. You can change an answer and see how it changes. The web page shows it too, in its [last step](https://manuellujanvilchez.onrender.com/fabric-starter/#step-5).
+3. **The map.** The whole project before anything is created. You can change an answer and see how it changes. The web page shows it too, in [step 5 of part 1](https://manuellujanvilchez.onrender.com/fabric-starter/#step-5).
 4. **What do you want to know, where do we build it and what is it called?** You see every name before anything exists, and you can change them.
 
 Claude does not ask again what you have already answered. If you come from the web page, its command brings your answers, and Claude asks only what is left. And when it is time for live data, or for loading only what is new, Claude carries on from there.
@@ -40,7 +48,7 @@ A connection is the address of a source together with its sign-in, and Fabric ke
 3. If the source needs no sign-in, it creates the connection. If it does, it gives you the steps and you write the password in Fabric, never in the chat.
 4. It shows you the tables behind it, and you choose.
 
-No source to practise with? There is a public one, without a password, and Claude knows its address.
+No source to practice with? There is a public one, without a password, and Claude knows its address.
 
 It opens these by itself: SQL Server, Azure SQL and SQL database in Fabric, PostgreSQL, MySQL, Oracle, OData, web (CSV, Excel, JSON), SharePoint (files and lists), Azure Blob and Data Lake, lakehouse and warehouse. For the others, Claude writes the query and shows it to you. What I have tried from beginning to end is SQL database (with my own account, and with a user and a password through a gateway), OData, the web (a CSV, and an API that returns JSON) and a SharePoint list. And, without a connection, CSV and Excel files. The others use the same path, but I have not had one to try: if one fails, [open an issue](https://github.com/LargoLujan/fabric-starter/issues).
 
@@ -66,7 +74,7 @@ Each step shows its own check: how many rows came in, how many went out and why,
 - A paid Claude plan, or a Claude Console account. The free plan does not include Claude Code.
 - [Visual Studio Code](https://code.visualstudio.com/), which is free, with [the Claude Code extension](https://marketplace.visualstudio.com/items?itemName=anthropic.claude-code), by Anthropic. The chat is there.
 - The program [Claude Code](https://code.claude.com/docs), which installs this guide, and Git, which it uses to download it.
-- Python 3.10 or newer, and the Fabric CLI: `pip install ms-fabric-cli`, and then `fab auth login`.
+- Python, from 3.10 to 3.14, and the Fabric CLI: `pip install ms-fabric-cli`, and then `fab auth login`.
 
 Missing something? [Step 2 of the web page](https://manuellujanvilchez.onrender.com/fabric-starter/#step-2) gives you the commands to install it.
 
@@ -121,7 +129,7 @@ It starts with the question that decides everything: how long can you wait to se
 | | Catch up (`run`) | Stay on (`on`) |
 |---|---|---|
 | What it does | Takes what has arrived since last time, and switches itself off | Looks for new files every few seconds |
-| When it switches off | When it ends | After the minutes you say, or sooner if nothing arrives |
+| When it switches off | When it ends | After the number of minutes you choose, or sooner if nothing arrives |
 | Good for | Every few minutes, or every hour | Looking at it while it happens. It uses capacity all that time |
 
 With the example, the café sends its sales little by little. One comes late and still counts, one comes when its five minutes are already closed, one comes twice and one without its time. Each run says what went in, what did not and why, and checks it against the files, without Fabric. Along the way, you see what a checkpoint, a window and a watermark are, with your own numbers.
@@ -142,15 +150,15 @@ It can also have Fabric run this, the pipeline or the live data by itself, at th
 
 ## Good to know
 
-- Nothing is created until you say yes to the plan.
+- Your project is not built until you say yes to the plan.
 - It never touches an item it did not create. To delete the project, ask Claude: it shows you the list first.
 - In a lakehouse, a warehouse or a database that you already had, it only adds its table. If there is already one with that name, it stops.
 - It does not ask for passwords, it does not create gateways, and it only makes a schedule if you ask for it. For a server inside your company, someone must have installed a gateway.
-- To look behind a connection it creates a notebook in your workspace, runs it and deletes it. It uses a part of Fabric that is still in preview, and each query has about four minutes.
-- It is for learning and for small projects: files up to 100 MB. Each run loads everything again, until you use `/fabric-starter:new-data`.
+- To look behind a connection, before the plan, it creates a notebook in your workspace, runs it and deletes it. It uses a part of Fabric that is still in preview, and each query has about four minutes.
+- It is for learning and for small projects: up to 100 MB for each table that comes from files. Each run loads everything again, until you use `/fabric-starter:new-data`.
 - The pipeline button reads the files that are already uploaded. If you have a new one, ask Claude to upload it first.
 - Loading only what is new needs a column that grows when a row changes, such as the date of its last change, in a table in Fabric or behind a connection. Without one, everything is read each time, and merge still writes only what changed.
-- Claude sees the names of your columns, the types and the counts. The script does not print your rows.
+- Claude sees the names of your columns, their types, the counts and the totals. The script does not print your rows.
 
 Your project is a folder with `plan.json`, which is what you agreed, and `fabric/`, the files of each piece. You can change them and ask for that step again.
 

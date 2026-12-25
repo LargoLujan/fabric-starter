@@ -1,6 +1,6 @@
 name: A connection that fails
 description: A type of connection that the guide could not read.
-labels: [connection]
+labels: [bug]
 body:
   - type: input
     id: type
@@ -20,4 +20,4 @@ body:
     id: sign_in
     attributes:
       label: Sign-in of the connection
-      options: [None, Microsoft account, User and password, Key or token, Other]
+      options: [No sign-in (Anonymous), Microsoft account, User and password, Key or token, Other]

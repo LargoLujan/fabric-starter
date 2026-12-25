@@ -6,7 +6,15 @@ Monta un proyecto de datos pequeño en Microsoft Fabric con Claude Code, desde c
 
 Funciona con tus datos. Si no tienes, trae las ventas de un café pequeño, que son inventadas.
 
-**Empieza aquí: [la página web](https://manuellujanvilchez.onrender.com/fabric-starter/es/)** te lleva en cinco pasos. Marcas lo que tienes, te da los comandos que te faltan, dices qué necesita tu proyecto y te escribe el comando que lo abre. La misma guía está [aquí en GitHub](guide/es.md).
+**Empieza aquí: [la página web](https://manuellujanvilchez.onrender.com/fabric-starter/es/).** Va de principio a fin, en cinco partes, y cada paso dice dónde estás, qué haces, qué contesta Claude y qué comprobar:
+
+1. **Prepáralo todo.** Marcas lo que ya tienes, te da los comandos para instalar lo que te falta y te escribe el que abre tu proyecto.
+2. **Tu primer proyecto**, con las ventas del café.
+3. **Con tus datos**: ficheros, una base de datos, SharePoint o una API.
+4. **Cargas que se hacen solas**: solo lo nuevo, con su horario y un correo si falla.
+5. **Datos en directo**: las ventas, mientras llegan.
+
+La misma guía está [aquí en GitHub](guide/es.md).
 
 ¿Ya trabajas con Fabric? El siguiente paso es [Claude Code para Microsoft Fabric](https://github.com/LargoLujan/claude-code-for-fabric/blob/main/README.es.md): Claude en tu trabajo de cada día con Fabric, con producción protegida.
 
@@ -18,7 +26,7 @@ Lo primero, el idioma: español o inglés. Después, qué tienes y qué necesita
 
 1. **¿Dónde están los datos?** Un fichero (CSV, Excel, JSON o Parquet, o varios que son la misma tabla, como uno por mes), una dirección web, una tabla que ya está en Fabric o cualquier cosa detrás de una conexión: una base de datos, SharePoint, una API... O el ejemplo, para verlo funcionar casi sin preguntas.
 2. **¿Qué necesitas?** Cuatro preguntas en palabras corrientes: cuánto puedes esperar para ver un dato nuevo, qué les pasa a tus datos con el tiempo, quién va a usar el resultado y si quieres ver el código. Claude propone la tecnología, y te dice por qué esa y cómo funciona.
-3. **El mapa.** El proyecto entero antes de crear nada. Puedes cambiar una respuesta y ver cómo cambia. La web también te lo enseña, en su [último paso](https://manuellujanvilchez.onrender.com/fabric-starter/es/#step-5).
+3. **El mapa.** El proyecto entero antes de crear nada. Puedes cambiar una respuesta y ver cómo cambia. La web también te lo enseña, en el [paso 5 de la parte 1](https://manuellujanvilchez.onrender.com/fabric-starter/es/#step-5).
 4. **¿Qué quieres saber, dónde lo montamos y cómo se llama?** Ves todos los nombres antes de que exista nada, y puedes cambiarlos.
 
 Lo que ya has contestado no se vuelve a preguntar. Si vienes de la web, su comando trae tus respuestas y Claude pregunta solo lo que queda. Y cuando llega el turno de los datos en directo o de cargar solo lo nuevo, Claude sigue desde ahí.
@@ -66,7 +74,7 @@ Cada paso trae su comprobación: cuántas filas entraron, cuántas salieron y po
 - Un plan de pago de Claude o una cuenta de Claude Console. El plan gratuito no incluye Claude Code.
 - [Visual Studio Code](https://code.visualstudio.com/), gratuito, con [la extensión Claude Code](https://marketplace.visualstudio.com/items?itemName=anthropic.claude-code), de Anthropic. Ahí está el chat.
 - El programa [Claude Code](https://code.claude.com/docs), que instala esta guía, y Git, que usa para descargarla.
-- Python 3.10 o más nuevo, y la CLI de Fabric: `pip install ms-fabric-cli` y después `fab auth login`.
+- Python, de la 3.10 a la 3.14, y la CLI de Fabric: `pip install ms-fabric-cli` y después `fab auth login`.
 
 ¿Te falta algo? El [paso 2 de la página web](https://manuellujanvilchez.onrender.com/fabric-starter/es/#step-2) te da los comandos para instalarlo.
 
@@ -106,7 +114,7 @@ Con una API, su dirección puede pedir además solo lo nuevo, como `updated_sinc
 
 Una tabla cuyas filas cambian puede guardar además su historial (SCD tipo 2): un cambio cierra la versión que valía y abre otra nueva, con sus fechas, y no se borra nada. Gold une entonces cada fila con la versión que valía en su día: si un producto cambia hoy de categoría, las ventas de antes se quedan con la que tenían.
 
-Con el ejemplo, la cafetería tiene un segundo día: seis ventas nuevas y una venta del día anterior corregida. Merge deja el total bueno; append cuenta dos veces la venta corregida; reescribir solo con el fichero nuevo pierde el primer día. Una segunda ejecución no encuentra nada nuevo y no escribe nada. Gold puede estar en el lakehouse, en un warehouse o en una base de datos SQL: en los dos últimos, los días que cambiaron pasan por un `MERGE` en T-SQL.
+Con el ejemplo, el café tiene un segundo día: seis ventas nuevas y una venta del día anterior corregida. Merge deja el total bueno; append cuenta dos veces la venta corregida; reescribir solo con el fichero nuevo pierde el primer día. Una segunda ejecución no encuentra nada nuevo y no escribe nada. Gold puede estar en el lakehouse, en un warehouse o en una base de datos SQL: en los dos últimos, los días que cambiaron pasan por un `MERGE` en T-SQL.
 
 ## Datos que no paran de llegar
 
@@ -124,7 +132,7 @@ Empieza por la pregunta que lo decide todo: ¿cuánto puedes esperar para ver un
 | Cuándo se apaga | Al terminar | A los minutos que digas, o antes si no llega nada |
 | Para qué sirve | Cada pocos minutos, o cada hora | Para mirarlo mientras pasa. Gasta capacidad todo ese rato |
 
-Con el ejemplo, la cafetería manda sus ventas poco a poco. Una llega tarde y todavía cuenta, otra llega cuando sus cinco minutos ya están cerrados, otra llega dos veces y otra viene sin su hora. Cada ejecución dice qué entró, qué no y por qué, y lo compara con los ficheros, sin Fabric. Por el camino ves qué es un punto de control (checkpoint), una ventana y una marca de agua (watermark), con tus propios números.
+Con el ejemplo, el café manda sus ventas poco a poco. Una llega tarde y todavía cuenta, otra llega cuando sus cinco minutos ya están cerrados, otra llega dos veces y otra viene sin su hora. Cada ejecución dice qué entró, qué no y por qué, y lo compara con los ficheros, sin Fabric. Por el camino ves qué es un punto de control (checkpoint), un tramo (window) y una marca de agua (watermark), con tus propios números.
 
 Los eventos pueden llegar de tres maneras. Como ficheros que algo deja en una carpeta, que es lo más sencillo. O por un **Eventstream**, cuando una aplicación, un dispositivo u otro servicio los envía uno a uno: los deja en bronze en unos segundos, sin código, y Spark sigue desde ahí. Mientras llegan eventos, gasta capacidad; `pause` lo cierra, y lo que se envíe espera, un día como mucho. O por ese Eventstream hasta un **Eventhouse**, una base de datos KQL: limpia cada evento al entrar, lo guarda una sola vez y suma los tramos cada vez que alguien pregunta, así que no hay cuaderno que encender, y un evento tardío siempre cuenta. Es para hacer muchas preguntas sobre los últimos minutos, entre millones de eventos.
 
@@ -142,15 +150,15 @@ También puede hacer que Fabric ejecute esto, el pipeline o los datos en directo
 
 ## Conviene saber
 
-- No se crea nada hasta que dices que sí al plan.
+- Tu proyecto no se monta hasta que dices que sí al plan.
 - Nunca toca algo que no haya creado. Para borrar el proyecto, pídeselo a Claude: antes te enseña la lista.
 - En un lakehouse, un warehouse o una base de datos que ya tenías, solo añade su tabla. Si ya hay una con ese nombre, se para.
 - No pide contraseñas, no crea puertas de enlace, y solo hace una programación si se la pides. Para un servidor de dentro de tu empresa, alguien tiene que haber instalado la puerta de enlace.
-- Para mirar detrás de una conexión crea un cuaderno en tu área de trabajo, lo ejecuta y lo borra. Usa una parte de Fabric que todavía está en versión preliminar, y cada consulta tiene unos cuatro minutos.
-- Es para aprender y para proyectos pequeños: ficheros de hasta 100 MB. Cada ejecución lo carga todo de nuevo, hasta que usas `/fabric-starter:new-data`.
+- Para mirar detrás de una conexión, antes del plan, crea un cuaderno en tu área de trabajo, lo ejecuta y lo borra. Usa una parte de Fabric que todavía está en versión preliminar, y cada consulta tiene unos cuatro minutos.
+- Es para aprender y para proyectos pequeños: hasta 100 MB por cada tabla que viene de ficheros. Cada ejecución lo carga todo de nuevo, hasta que usas `/fabric-starter:new-data`.
 - El botón del pipeline lee los ficheros que ya están subidos. Si tienes uno nuevo, pídele a Claude que lo suba antes.
 - Cargar solo lo nuevo necesita, en una tabla de Fabric o detrás de una conexión, una columna que crezca cuando una fila cambia, como la fecha de su último cambio. Sin ella se lee todo cada vez, y merge sigue escribiendo solo lo que cambió.
-- Claude ve los nombres de tus columnas, los tipos y los recuentos. El programa no enseña tus filas.
+- Claude ve los nombres de tus columnas, sus tipos, los recuentos y los totales. El programa no enseña tus filas.
 
 Tu proyecto es una carpeta con `plan.json`, que es lo que acordaste, y `fabric/`, los ficheros de cada pieza. Puedes cambiarlos y pedir ese paso otra vez.
 

@@ -19,10 +19,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
----
-
-This license covers the tooling, catalog and documentation in this repository.
-The third-party skills listed in catalog.json are NOT part of this repository:
-they are downloaded from their original sources, pinned to a specific commit,
-and each one keeps its own license (recorded next to it and in DETAIL.md).

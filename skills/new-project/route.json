@@ -10,7 +10,7 @@
       {"id": "db", "en": {"label": "In a database", "like": "Where your company's programs keep their data", "tech": "SQL Server, Azure SQL, PostgreSQL, Oracle..."}, "es": {"label": "En una base de datos", "like": "Donde guarda lo suyo un programa de la empresa", "tech": "SQL Server, Azure SQL, PostgreSQL, Oracle..."}},
       {"id": "sharepoint", "en": {"label": "In SharePoint", "like": "The files and the lists that your team shares", "tech": "Files and lists"}, "es": {"label": "En SharePoint", "like": "Los ficheros y las listas que comparte tu equipo", "tech": "Ficheros y listas"}},
       {"id": "web", "en": {"label": "At a web address", "like": "A link that downloads a file", "tech": "CSV on the web"}, "es": {"label": "En una dirección web", "like": "Un enlace que descarga un fichero", "tech": "CSV en la web"}},
-      {"id": "api", "en": {"label": "In an API", "like": "A help desk where programs ask for data", "tech": "JSON or OData"}, "es": {"label": "En una API", "like": "Una ventanilla donde los programas piden datos", "tech": "JSON u OData"}},
+      {"id": "api", "en": {"label": "In an API", "like": "A service window where one program asks another for data", "tech": "JSON or OData"}, "es": {"label": "En una API", "like": "Una ventanilla donde los programas piden datos", "tech": "JSON u OData"}},
       {"id": "fabric", "en": {"label": "Already in Fabric", "like": "A table that someone already put there", "tech": "Lakehouse table"}, "es": {"label": "Ya están en Fabric", "like": "Una tabla que alguien dejó allí", "tech": "Tabla de un lakehouse"}}
     ]
   },
@@ -20,10 +20,10 @@
       "en": {"short": "Fresh data", "ask": "How long can you wait to see new data?"},
       "es": {"short": "Dato nuevo", "ask": "¿Cuánto puedes esperar para ver un dato nuevo?"},
       "options": [
-        {"id": "ask", "en": {"label": "I load it when I want", "like": "Like checking the letterbox when you feel like it", "tech": "Load on demand"}, "es": {"label": "Lo cargo yo cuando quiera", "like": "Como mirar el buzón cuando te apetece", "tech": "Carga a mano"}},
+        {"id": "ask", "en": {"label": "I load it when I want", "like": "Like checking the mailbox when you feel like it", "tech": "Load on demand"}, "es": {"label": "Lo cargo yo cuando quiera", "like": "Como mirar el buzón cuando te apetece", "tech": "Carga a mano"}},
         {"id": "day", "en": {"label": "Every day, or every few hours", "like": "Like the newspaper: it is there when you get up", "tech": "Batch load with a schedule"}, "es": {"label": "Cada día o cada pocas horas", "like": "Como el periódico: ya está cuando te levantas", "tech": "Carga por lotes con horario"}},
         {"id": "min", "en": {"label": "A few minutes", "like": "Like a bus: it comes every few minutes and picks up whoever is waiting", "tech": "Micro-batches with Spark Structured Streaming"}, "es": {"label": "Unos minutos", "like": "Como un autobús: pasa cada pocos minutos y recoge a quien espera", "tech": "Microlotes con Spark Structured Streaming"}},
-        {"id": "live", "en": {"label": "I want it live", "like": "Like a match on television: you see it while it happens", "tech": "Streaming with Eventstream and Eventhouse"}, "es": {"label": "Lo quiero en vivo", "like": "Como un partido en la tele: lo ves mientras pasa", "tech": "Streaming con Eventstream y Eventhouse"}}
+        {"id": "live", "en": {"label": "I want it live", "like": "Like a game on TV: you see it while it happens", "tech": "Streaming with Eventstream and Eventhouse"}, "es": {"label": "Lo quiero en vivo", "like": "Como un partido en la tele: lo ves mientras pasa", "tech": "Streaming con Eventstream y Eventhouse"}}
       ]
     },
     {
@@ -33,7 +33,7 @@
       "options": [
         {"id": "all", "en": {"label": "There is not much: load it all", "like": "Like a shopping list: you throw the old one away and write it again", "tech": "Full load (overwrite)"}, "es": {"label": "Son pocos: que se carguen enteros", "like": "Como la lista de la compra: tiras la vieja y la escribes otra vez", "tech": "Carga completa (overwrite)"}},
         {"id": "new", "en": {"label": "Only new rows arrive", "like": "Like a diary: you write at the end, and what is written stays as it is", "tech": "Incremental load that adds (append)"}, "es": {"label": "Solo llegan filas nuevas", "like": "Como un diario: escribes al final, y lo escrito no se toca", "tech": "Carga incremental que añade (append)"}},
-        {"id": "fix", "en": {"label": "Old rows change too", "like": "Like your contacts: someone changes their number, and you keep only the right one", "tech": "Incremental load that updates (merge or upsert)"}, "es": {"label": "Lo de antes también cambia", "like": "Como la agenda del móvil: alguien cambia de número y te quedas solo con el bueno", "tech": "Carga incremental que actualiza (merge o upsert)"}},
+        {"id": "fix", "en": {"label": "Old rows change too", "like": "Like the contacts on your phone: someone changes their number, and you keep only the right one", "tech": "Incremental load that updates (merge or upsert)"}, "es": {"label": "Lo de antes también cambia", "like": "Como la agenda del móvil: alguien cambia de número y te quedas solo con el bueno", "tech": "Carga incremental que actualiza (merge o upsert)"}},
         {"id": "hist", "en": {"label": "It changes, and I want to remember what it was like", "like": "Like the addresses where you have lived: you keep the current one, and the old ones with their dates", "tech": "History of changes (slowly changing dimension, SCD type 2)"}, "es": {"label": "Cambia, y quiero recordar cómo era", "like": "Como las casas donde has vivido: tienes la dirección de ahora, y las de antes con sus fechas", "tech": "Histórico de cambios (dimensión que cambia despacio, SCD tipo 2)"}}
       ]
     },
@@ -44,7 +44,7 @@
       "options": [
         {"id": "report", "en": {"label": "Only the Power BI report", "like": "Like food in your own fridge: close at hand, and nothing else to look after", "tech": "Lakehouse"}, "es": {"label": "Solo el informe de Power BI", "like": "Como tener la comida en tu nevera: a mano, y sin nada más que cuidar", "tech": "Lakehouse"}},
         {"id": "sql", "en": {"label": "People who work with SQL", "like": "Like a library: everybody comes to look things up, in a language they know", "tech": "Warehouse"}, "es": {"label": "Gente que trabaja con SQL", "like": "Como una biblioteca: todos vienen a consultar, en un idioma que conocen", "tech": "Warehouse (almacén de datos)"}},
-        {"id": "app", "en": {"label": "An application too", "like": "Like a shop counter: many small things in and out, all day", "tech": "SQL database"}, "es": {"label": "También una aplicación", "like": "Como el mostrador de una tienda: entran y salen cosas pequeñas todo el día", "tech": "Base de datos SQL"}}
+        {"id": "app", "en": {"label": "An application too", "like": "Like a store counter: many small things in and out, all day", "tech": "SQL database"}, "es": {"label": "También una aplicación", "like": "Como el mostrador de una tienda: entran y salen cosas pequeñas todo el día", "tech": "Base de datos SQL"}}
       ]
     },
     {
@@ -120,7 +120,7 @@
     },
     {
       "id": "live", "guide": "live-data", "when": {"fresh": ["min"]},
-      "en": {"name": "Live data", "need": "See what has just happened in a few minutes", "tech": "Spark Structured Streaming", "why": "It turns on, takes what has arrived and switches itself off: it does not use capacity all day", "how": "It keeps a note of how far it has read (checkpoint), so it loses nothing and repeats nothing", "result": "Your totals in windows of a few minutes"},
+      "en": {"name": "Live data", "need": "See what has just happened, within a few minutes", "tech": "Spark Structured Streaming", "why": "It turns on, takes what has arrived and switches itself off: it does not use capacity all day", "how": "It keeps a note of how far it has read (checkpoint), so it loses nothing and repeats nothing", "result": "Your totals in windows of a few minutes"},
       "es": {"name": "Datos en directo", "need": "Ver en unos minutos lo que acaba de pasar", "tech": "Spark Structured Streaming", "why": "Se enciende, recoge lo que ha llegado y se apaga: no gasta capacidad todo el día", "how": "Guarda una nota de hasta dónde ha leído (checkpoint), y así no pierde ni repite nada", "result": "Tus totales por tramos de pocos minutos"}
     },
     {

@@ -33,7 +33,7 @@ You install what you are missing, and say what you want to build. You do it only
 <!-- video 1 1:28 -->
 
 <!-- web account -->
-The easiest way is [the web page of this guide](https://manuellujanvilchez.onrender.com/fabric-starter/): you tick what you have, it gives you only what you are missing, and at the end it writes your command. Here you have the same, in the same order.
+The easiest way is [the web page of this guide](https://manuellujanvilchez.onrender.com/fabric-starter/): you select what you have, it gives you only what you are missing, and at the end it writes your command. Here you have the same, in the same order.
 
 You need two things in your account. If you do not have them, you get them in step 2:
 
@@ -291,7 +291,7 @@ There is nothing to write here either: you choose on [the web page](https://manu
 |---|---|
 | Only the Power BI report | Like food in your own fridge: close at hand, and nothing else to look after. *Lakehouse* |
 | People who work with SQL | Like a library: everybody comes to look things up, in a language they know. *Warehouse* |
-| An application too | Like a shop counter: many small things in and out, all day. *SQL database* |
+| An application too | Like a store counter: many small things in and out, all day. *SQL database* |
 
 | **Do you want to see the code?** | |
 |---|---|
@@ -813,7 +813,9 @@ With public data, Claude creates the connection and you are done. With the other
 
 <!-- video 1 10:54 -->
 
-Only if the server is inside your company's network. Fabric is on the internet, and it cannot get in there on its own.
+*Only if the server is inside your company*
+
+Fabric is on the internet, and it cannot get into your company's network on its own. You need a gateway.
 
 - **Gateway.** A program, on a computer in your company, that lets the data through to Fabric. *Like the doorman of a building: brings down what you ask for.*
 
@@ -855,7 +857,7 @@ To look inside, Claude creates a temporary notebook in your workspace, and delet
 
 **What to check:** Claude tells you the names of your tables. If you see them, the connection works.
 
-> **Claude cannot find it?** The name of the connection has to be the one that Claude gave you, letter by letter.
+> **Not found?** The name of the connection has to be the one that Claude gave you, letter by letter.
 
 > **Does it say that it cannot get in?** Open the connection in Fabric, click **Edit credentials** and type again how you sign in.
 
@@ -1859,7 +1861,7 @@ First of all, ask Claude: “what happened?”. It reads the message, and tells 
 | You see | What to do |
 |---|---|
 | Fabric does not accept your sign-in | Paste `fab auth login` in the terminal, and repeat the step |
-| There is no connection with Fabric | Nothing is lost. When the network is back, ask for the same step again |
+| There is no connection to Fabric | Nothing is lost. When the network is back, ask for the same step again |
 | The workspace has no capacity | Start the free trial, or assign a capacity in the workspace settings |
 | `NOT FINISHED YET` | That is normal: Fabric is taking longer. Claude repeats the same step, and goes on from where it was |
 | The window was closed, or the computer was turned off, halfway through a step | Nothing is created twice. Write: “check how the project is, and go on” |

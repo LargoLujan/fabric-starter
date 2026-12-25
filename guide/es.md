@@ -815,7 +815,9 @@ Con datos públicos, la conexión la crea Claude y has terminado. Con las demás
 
 <!-- video 1 10:01 -->
 
-Solo si el servidor está dentro de la red de tu empresa. Fabric está en internet y no puede entrar ahí solo.
+*Solo si el servidor está dentro de tu empresa*
+
+Fabric está en internet, y no puede entrar solo en la red de tu empresa. Hace falta una puerta de enlace.
 
 - **Puerta de enlace.** Un programa, en un ordenador de tu empresa, que deja pasar los datos hasta Fabric. En inglés, gateway. *Como el portero de un edificio: baja lo que le pides.*
 
