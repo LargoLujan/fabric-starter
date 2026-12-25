@@ -669,7 +669,7 @@ Now, with your own data. The steps are the same as with the café. Only one thin
 
 Your data → What brings it in → Bronze → Silver → Gold → Report
 
-**Before you start,** build the café in [stage 2](#2-your-first-project): it is the quickest way to understand the rest. Is it data from work? Ask your company for permission.
+**Before you start,** build the café in [stage 2](#2-your-first-project): it is the quickest way to understand the rest. **Have you already pasted your command with your own data?** Go on here: Claude is waiting for you. Is it data from work? Ask your company for permission.
 
 ### 1. Say where your data is
 
@@ -817,7 +817,7 @@ It can be a link that downloads a CSV, like the ones on public data websites. If
 
 > **You:** The data is in `https://cafe.example/sales.csv`
 
-A web address always comes in with a notebook, so there is nothing to choose. Go on with [step 6](#6-say-where-the-result-goes).
+Does it ask for a password? Then you need a connection: go on with [step 2](#2-create-the-connection-if-you-need-one). If it does not, a notebook always brings it in, so there is nothing to choose: go on with [step 6](#6-say-where-the-result-goes).
 
 #### A table that is already in Fabric
 
@@ -858,7 +858,7 @@ It goes without your answers, so Claude also asks you the language and what you 
 >
 > **You:** Yes, create it
 
-The type of that connection is OData: a standard way of asking for tables over the web. Go on with [step 5](#5-choose-how-to-bring-it-in).
+The type of that connection is OData: a standard way of asking for tables over the web. Then it asks you which tables you want: go on with [number 5 of step 2](#5-go-back-to-the-chat-and-say-done).
 
 ### 2. Create the connection, if you need one
 
@@ -967,7 +967,7 @@ The sales in a SQL Server, the prices in an Excel file and the products in a Sha
 >
 > **You:** Yes
 
-The first three do not need a model or a report: only their silver table, which is already clean. The last one needs no connection, because everything is already in Fabric. Claude asks you which column they share, such as the product number. You do the steps that are left once in each project.
+The first three do not need a model or a report: only their silver table, which is already clean. The last one needs no connection, because everything is already in Fabric. Claude asks you which column they share, such as the product number. Do this page once for each project, from [step 1](#1-say-where-your-data-is).
 
 > **Do you want them to load by themselves?** Then go on with each one as far as the pipeline, also without a model or a report. The last one always loads after the others.
 
@@ -1217,7 +1217,7 @@ With files it is easy: what is new is each file that arrives, and it does not re
 | Your source | How it knows what is new |
 |---|---|
 | Files | Each file that arrives |
-| A database, or a Fabric table | A column that always goes up, such as the date of the last change. A notebook has to bring the data in |
+| A database, an API or a Fabric table | A column that always goes up, such as the date of the last change. A notebook has to bring the data in |
 | None of that | It reads everything each time, and compares. With small tables, that is fine |
 
 <!-- video 2 9:05 -->
@@ -1248,6 +1248,8 @@ With files it is easy: what is new is each file that arrives, and it does not re
 > **Claude:** Can rows be deleted in the source?
 >
 > **You:** No
+
+> **Does it ask you, and not suggest it?** That is because you gave another answer in stage 1. Say that your data changes, and that you want to remember what it was like.
 
 <!-- video 2 10:58 -->
 
@@ -1468,6 +1470,8 @@ With a project that you have just built, it will normally tell you that it is no
 <!-- video 2 18:24 -->
 
 *You are in: VS Code · the chat with Claude*
+
+Do you like it as it is? Do nothing: it goes on loading every night. If you no longer want it to load by itself, write:
 
 > **You:** Stop the schedule
 >
@@ -1744,7 +1748,7 @@ The register lost its connection for a while, and a sale from 9:03 is going to a
 
 It does not look at the clock on the wall: it looks at the time of the sales. Of the ones it already has, the newest is from 9:16. It takes away the ten minutes of wait, and that leaves 9:06. That is the **watermark**. The window from 9:00 to 9:05 ended before that, so it is closed.
 
-> **Was the watermark not something else?** In stage 4, with a database, it said how far you had read. Here, it says which windows close.
+> **Did “watermark” mean something else before?** In stage 4, with a database, it said how far you had read. Here, it says which windows close.
 
 <!-- video 3 10:18 -->
 
@@ -1894,7 +1898,7 @@ With the example there is no need: all its sales have arrived. With yours, ask f
 >
 > **You:** Yes
 
-Ten minutes is the minimum in this guide. If a load takes longer, space them out more. And [ask for an email if it fails](#11-ask-for-an-email-if-it-fails), as in stage 4. With an Eventhouse you do not need a schedule: it is always up to date.
+Ten minutes is the minimum in this guide. If a load takes longer, space them out more. And [ask for an email if it fails](#11-ask-for-an-email-if-it-fails), as in stage 4, but on the page of that notebook: the email of the pipeline does not cover the live data. With an Eventhouse you do not need a schedule: it is always up to date.
 
 > **And on, all day?** The guide avoids it on purpose: it always uses capacity, and somebody has to watch it. For that, Microsoft recommends another piece, the **Spark job definition**: with retries turned on, it starts again by itself if it fails. The guide does not build it.
 
@@ -2136,7 +2140,7 @@ Your project is a folder on your computer, inside `fabric-projects`. It has `pla
 
 - The café, with the result in a lakehouse, in a warehouse and in a SQL database
 - The sources on [this list](#4-what-i-have-tested-and-what-i-have-not)
-- The loads of stage 4, with the second day of the café
+- The loads of stage 4, with the second day of the café, and the schedule, which starts by itself
 - The three ways in of stage 5
 - What can go wrong: a step left halfway, losing the network, and a piece that somebody changed in Fabric
 

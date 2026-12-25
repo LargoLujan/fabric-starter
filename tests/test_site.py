@@ -236,7 +236,7 @@ def test_the_café_is_there_until_the_last_stage(lang):
     delete, name = {"en": ("“delete everything”", "“with Coffee sales”"), "es": ("«bórralo todo»", "«con Ventas café»")}[lang]
     word = {"en": "stage", "es": "etapa"}[lang]
     in_order(part(lang, 2, 11), f"{word}s 4 ", delete)
-    in_order(part(lang, 4, 14), f"[{word} 5](", delete)
+    in_order(part(lang, 4, 14), {"en": "Do nothing", "es": "No hagas nada"}[lang], {"en": "> **You:** Stop the schedule", "es": "> **Tú:** Quita el horario"}[lang], f"[{word} 5](", delete)  # who likes the schedule keeps it
     in_order(part(lang, 4, 4), name, "/fabric-starter:new-data")
 
 

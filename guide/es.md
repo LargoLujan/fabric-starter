@@ -671,7 +671,7 @@ Ahora, con lo tuyo. Los pasos son los mismos que con el café. Solo cambia una c
 
 Tus datos → Quién los trae → Bronze → Silver → Gold → Informe
 
-**Antes de empezar,** monta el café de la [etapa 2](#2-tu-primer-proyecto): es la manera más rápida de entender lo demás. ¿Son datos del trabajo? Pide permiso a tu empresa.
+**Antes de empezar,** monta el café de la [etapa 2](#2-tu-primer-proyecto): es la manera más rápida de entender lo demás. **¿Ya has pegado tu comando con tus datos?** Sigue aquí: Claude te está esperando. ¿Son datos del trabajo? Pide permiso a tu empresa.
 
 ### 1. Di dónde están tus datos
 
@@ -819,7 +819,7 @@ Vale un enlace que descarga un CSV, como los de las páginas de datos públicos.
 
 > **Tú:** Los datos están en `https://cafe.example/ventas.csv`
 
-Una dirección web se trae siempre con un cuaderno, así que no hay nada que elegir. Sigue en el [paso 6](#6-di-dónde-se-queda-el-resultado).
+¿Pide contraseña? Entonces hace falta una conexión: sigue en el [paso 2](#2-crea-la-conexión-si-te-hace-falta). Si no la pide, la trae siempre un cuaderno, así que no hay nada que elegir: sigue en el [paso 6](#6-di-dónde-se-queda-el-resultado).
 
 #### Una tabla que ya está en Fabric
 
@@ -860,7 +860,7 @@ Va sin tus respuestas, así que Claude te pregunta también el idioma y lo que c
 >
 > **Tú:** Sí, créala
 
-El tipo de esa conexión es OData: una manera estándar de pedir tablas por la web. Sigue en el [paso 5](#5-elige-cómo-se-traen).
+El tipo de esa conexión es OData: una manera estándar de pedir tablas por la web. Después te pregunta qué tablas quieres: sigue en el [punto 5 del paso 2](#5-vuelve-al-chat-y-di-ya-está).
 
 ### 2. Crea la conexión, si te hace falta
 
@@ -969,7 +969,7 @@ Las ventas en un SQL Server, los precios en un Excel y los productos en una list
 >
 > **Tú:** Sí
 
-Los tres primeros no necesitan modelo ni informe: solo su tabla silver, que ya está limpia. El último no necesita ninguna conexión, porque todo está ya en Fabric. Claude te pregunta qué columna tienen en común, como el número de producto. Los pasos que quedan se hacen una vez en cada proyecto.
+Los tres primeros no necesitan modelo ni informe: solo su tabla silver, que ya está limpia. El último no necesita ninguna conexión, porque todo está ya en Fabric. Claude te pregunta qué columna tienen en común, como el número de producto. Haz esta página una vez por cada proyecto, desde el [paso 1](#1-di-dónde-están-tus-datos).
 
 > **¿Quieres que se carguen solos?** Entonces sigue en cada uno hasta el pipeline, también sin modelo ni informe. El último se carga siempre después de los otros.
 
@@ -1219,7 +1219,7 @@ Con ficheros es fácil: lo nuevo es cada fichero que llega, y los que ya leyó n
 | Tu origen | Cómo sabe qué es nuevo |
 |---|---|
 | Ficheros | Cada fichero que llega |
-| Una base de datos, o una tabla de Fabric | Una columna que crece, como la fecha del último cambio. Tiene que traer los datos un cuaderno |
+| Una base de datos, una API o una tabla de Fabric | Una columna que crece, como la fecha del último cambio. Tiene que traer los datos un cuaderno |
 | No hay nada de eso | Lo lee todo cada vez, y compara. Con tablas pequeñas no pasa nada |
 
 <!-- video 2 8:15 -->
@@ -1250,6 +1250,8 @@ Con ficheros es fácil: lo nuevo es cada fichero que llega, y los que ya leyó n
 > **Claude:** ¿Se pueden borrar filas en el origen?
 >
 > **Tú:** No
+
+> **¿No te lo propone, y te lo pregunta?** Es que en la etapa 1 contestaste otra cosa. Dile que tus datos cambian, y que quieres recordar cómo eran.
 
 <!-- video 2 9:58 -->
 
@@ -1470,6 +1472,8 @@ Con un proyecto recién montado, lo normal es que te diga que todavía no hace f
 <!-- video 2 16:44 -->
 
 *Estás en: VS Code · el chat de Claude*
+
+¿Te gusta como está? No hagas nada: sigue entrando cada noche. Si ya no quieres que se cargue solo, escribe:
 
 > **Tú:** Quita el horario
 >
@@ -1896,7 +1900,7 @@ Con el ejemplo no hace falta: ya han llegado todas sus ventas. Con las tuyas, p�
 >
 > **Tú:** Sí
 
-Diez minutos es lo mínimo en esta guía. Si una carga tarda más, sepáralas más. Y [pide un correo si falla](#11-pide-un-correo-si-falla), como en la etapa 4. Con un Eventhouse no hace falta horario: siempre está al día.
+Diez minutos es lo mínimo en esta guía. Si una carga tarda más, sepáralas más. Y [pide un correo si falla](#11-pide-un-correo-si-falla), como en la etapa 4, pero en la página de ese cuaderno: el correo del pipeline no avisa de lo directo. Con un Eventhouse no hace falta horario: siempre está al día.
 
 > **¿Y encendido todo el día?** La guía lo evita a propósito: gasta siempre, y alguien tiene que vigilarlo. Para eso, Microsoft recomienda otra pieza, la **definición de trabajo de Spark**: con los reintentos activados, vuelve a arrancar sola si se cae. La guía no la monta.
 
@@ -2138,7 +2142,7 @@ Tu proyecto es una carpeta de tu ordenador, dentro de `proyectos-fabric`. Tiene 
 
 - El café, con el resultado en un lakehouse, en un warehouse y en una base de datos SQL
 - Los orígenes de [esta lista](#4-qué-he-probado-y-qué-no)
-- Las cargas de la etapa 4, con el segundo día del café
+- Las cargas de la etapa 4, con el segundo día del café, y el horario, que arranca solo
 - Los tres caminos de la etapa 5
 - Lo que se puede torcer: un paso a medias, quedarse sin red, y una pieza que alguien cambió en Fabric
 
