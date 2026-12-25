@@ -663,7 +663,7 @@ Your data → What brings it in → Bronze → Silver → Gold → Report
 
 *You are in: this page*
 
-That place is called the **source**, and each project has one. Several files or several tables from the same place are one project. If they are in two places, they are two projects, and then [you join them](#6-join-several-places).
+That place is called the **source**, and each project has one. Several files or several tables from the same place are one project. If they are in two places, they are two projects, and then [you join them](#3-join-several-places).
 
 **Have you already pasted your command, with your own data chosen?** Open your source, below. If not:
 
@@ -692,7 +692,7 @@ It is the easiest one: you do not need a connection. It can be an Excel file (`.
 >
 > **You:** Sales
 
-Claude looks at how many rows there are, whether any of them is repeated or empty, and which column never repeats. Go on with [step 3](#3-choose-how-to-bring-it-in). Did you say yes to seeing the code, and you only want the report? Then there is nothing left to choose: go to [step 5](#5-read-the-plan-and-build-it).
+Claude looks at how many rows there are, whether any of them is repeated or empty, and which column never repeats. Go on with [step 5](#5-choose-how-to-bring-it-in). Did you say yes to seeing the code, and you only want the report? Then there is nothing left to choose: go to [step 7](#7-read-the-plan-and-build-it).
 
 > **Is “Copy as path” not there?** On Windows 10, hold down the **Shift** key while you right-click.
 
@@ -739,7 +739,7 @@ Claude asks you for them one at a time:
 
 Here you only say how you sign in. The password is not typed in the chat: it is typed in Fabric. Go on with [step 2](#2-create-the-connection-if-you-need-one).
 
-> **Is it not a SQL Server?** The guide can also open Azure SQL, PostgreSQL, MySQL and Oracle. But [I have not tested those](#7-what-i-have-tested-and-what-i-have-not).
+> **Is it not a SQL Server?** The guide can also open Azure SQL, PostgreSQL, MySQL and Oracle. But [I have not tested those](#4-what-i-have-tested-and-what-i-have-not).
 
 #### SharePoint
 
@@ -785,7 +785,7 @@ Notice that: an API does not give you everything at once. It gives you a hundred
 
 **What to check:** the number of rows. If it is a round number, such as 100, be suspicious: it may be only the first page.
 
-If it asks for a key, go on with [step 2](#2-create-the-connection-if-you-need-one). If not, with [step 3](#3-choose-how-to-bring-it-in).
+If it asks for a key, go on with [step 2](#2-create-the-connection-if-you-need-one). If not, with [step 5](#5-choose-how-to-bring-it-in).
 
 > **Does it ask how your API counts pages?** It is in its documentation. It can count pages (1, 2, 3…), count rows (0, 100, 200…) or give a code for the next one. Tell Claude what it says there, and Claude writes it.
 
@@ -801,7 +801,7 @@ It can be a link that downloads a CSV, like the ones on public data websites. If
 
 > **You:** The data is in `https://cafe.example/sales.csv`
 
-A web address always comes in with a notebook, so there is nothing to choose. Go on with [step 4](#4-say-where-the-result-goes).
+A web address always comes in with a notebook, so there is nothing to choose. Go on with [step 6](#6-say-where-the-result-goes).
 
 #### A table that is already in Fabric
 
@@ -818,7 +818,7 @@ You do not need a connection.
 >
 > **Claude:** Found. I know how many rows and which columns it has.
 
-Go on with [step 3](#3-choose-how-to-bring-it-in).
+Go on with [step 5](#5-choose-how-to-bring-it-in).
 
 #### None of these: I want to practice with a connection
 
@@ -842,7 +842,7 @@ When it asks you where your data is, answer:
 >
 > **You:** Yes, create it
 
-The type of that connection is OData: a standard way of asking for tables over the web. Go on with [step 3](#3-choose-how-to-bring-it-in).
+The type of that connection is OData: a standard way of asking for tables over the web. Go on with [step 5](#5-choose-how-to-bring-it-in).
 
 ### 2. Create the connection, if you need one
 
@@ -850,13 +850,13 @@ The type of that connection is OData: a standard way of asking for tables over t
 
 A **connection** is an address and a way to sign in, saved together in Fabric. It is like giving a neighbor your address and a key: they let themselves in when needed, without calling you each time. You create it once, and you can use it in other projects.
 
-Is your data in a file, in Fabric or at a web address that does not ask for a password? You do not need one: go to [step 3](#3-choose-how-to-bring-it-in).
+Is your data in a file, in Fabric or at a web address that does not ask for a password? You do not need one: go to [step 5](#5-choose-how-to-bring-it-in).
 
 #### 1. See if you already have it
 
 *You are in: VS Code · the chat with Claude*
 
-Claude does this: it looks through your connections. If there is one that works, it asks you if it is that one. Say yes, and go to [step 3](#3-choose-how-to-bring-it-in).
+Claude does this: it looks through your connections. If there is one that works, it asks you if it is that one. Say yes, and go to [step 5](#5-choose-how-to-bring-it-in).
 
 #### 2. Say how you sign in
 
@@ -930,7 +930,56 @@ To look inside, Claude creates a temporary notebook in your workspace, and delet
 
 > **Does it say that it cannot get in?** Look for the connection in Fabric, in that same list. Open its **Settings**, click **Edit credentials** and type again how you sign in.
 
-### 3. Choose how to bring it in
+### 3. Join several places
+
+<!-- video 1 13:25 -->
+
+*Only if your data is in more than one place*
+
+The sales in a SQL Server, the prices in an Excel file and the products in a SharePoint list. It happens a lot. It is three projects, and one more that joins them:
+
+| Project | Where its data comes from | What it ends up with |
+|---|---|---|
+| 1. Sales | A SQL Server | `silver.sales` |
+| 2. Prices | An Excel file | `silver.prices` |
+| 3. Products | A SharePoint list | `silver.products` |
+| 4. The café | The three tables above | The report |
+
+> **You:** The sales are in a SQL Server, the prices in an Excel file and the products in a SharePoint list
+>
+> **Claude:** That is three places. I suggest one project for each, and another one that joins their tables, already clean. The report comes from that one. Shall we start with the sales?
+>
+> **You:** Yes
+
+The first three do not need a model or a report: only their silver table, which is already clean. The last one needs no connection, because everything is already in Fabric. Claude asks you which column they share, such as the product number. You do the steps that are left once in each project.
+
+> **Do you want them to load by themselves?** Then go on with each one as far as the pipeline, also without a model or a report. The last one always loads after the others.
+
+### 4. What I have tested, and what I have not
+
+<!-- video 1 13:57 -->
+
+*Only to read*
+
+**Tested from start to finish, in Fabric:**
+
+- CSV, Excel, JSON and Parquet files
+- SQL Server, and the SQL database in Fabric
+- SharePoint lists
+- A CSV on a website, and APIs that answer in JSON or in OData
+- Fabric tables
+
+**Ready, but not tested:**
+
+- SharePoint files
+- Azure SQL, PostgreSQL, MySQL and Oracle
+- Azure storage: Blob Storage and Data Lake
+
+If you use one that I have not tested, compare the number of rows carefully. And if something fails, [tell me](https://github.com/LargoLujan/fabric-starter/issues).
+
+> **Is your source not on the list?** Claude can write the query in Power Query, the data tool of Excel, and it shows it to you before using it. I have not tested that either.
+
+### 5. Choose how to bring it in
 
 <!-- video 1 14:48 -->
 
@@ -975,7 +1024,7 @@ In part 1 you said whether you want to see the code. With that, Claude suggests 
 
 > **What is Spark?** The engine of the notebook: it splits the work between several computers. You will see its name, but you do not have to do anything with it.
 
-### 4. Say where the result goes
+### 6. Say where the result goes
 
 <!-- video 1 17:40 -->
 
@@ -989,7 +1038,7 @@ The result is the gold table. Where it goes depends on who uses it. You answered
 
 It can be a new one, or one that you already have in that workspace. In one that you already have, Claude only adds its table. If there is already one with that name, it stops.
 
-### 5. Read the plan, and build it
+### 7. Read the plan, and build it
 
 *You are in: VS Code · the chat with Claude*
 
@@ -1002,55 +1051,6 @@ From here it is the same as with the café: the plan, bronze, silver, gold, the 
 It is the **key**: it is how each row is recognized, like the license plate of a car. It has nothing to do with a password. If an order has several lines, its number repeats, and it is not the key. Not sure? Say that there is none.
 
 **What to check:** when you have the report, come back here and look at two numbers. In bronze, the same rows as in your source. And in the report, a total that you already know, such as last month's sales.
-
-### 6. Join several places
-
-<!-- video 1 13:25 -->
-
-*Only if your data is in more than one place*
-
-The sales in a SQL Server, the prices in an Excel file and the products in a SharePoint list. It happens a lot. It is three projects, and one more that joins them:
-
-| Project | Where its data comes from | What it ends up with |
-|---|---|---|
-| 1. Sales | A SQL Server | `silver.sales` |
-| 2. Prices | An Excel file | `silver.prices` |
-| 3. Products | A SharePoint list | `silver.products` |
-| 4. The café | The three tables above | The report |
-
-> **You:** The sales are in a SQL Server, the prices in an Excel file and the products in a SharePoint list
->
-> **Claude:** That is three places. I suggest one project for each, and another one that joins their tables, already clean. The report comes from that one. Shall we start with the sales?
->
-> **You:** Yes
-
-The first three do not need a model or a report: only their silver table, which is already clean. The last one needs no connection, because everything is already in Fabric. Claude asks you which column they share, such as the product number.
-
-> **Do you want them to load by themselves?** Then go on with each one as far as the pipeline, also without a model or a report. The last one always loads after the others.
-
-### 7. What I have tested, and what I have not
-
-<!-- video 1 13:57 -->
-
-*Only to read*
-
-**Tested from start to finish, in Fabric:**
-
-- CSV, Excel, JSON and Parquet files
-- SQL Server, and the SQL database in Fabric
-- SharePoint lists
-- A CSV on a website, and APIs that answer in JSON or in OData
-- Fabric tables
-
-**Ready, but not tested:**
-
-- SharePoint files
-- Azure SQL, PostgreSQL, MySQL and Oracle
-- Azure storage: Blob Storage and Data Lake
-
-If you use one that I have not tested, compare the number of rows carefully. And if something fails, [tell me](https://github.com/LargoLujan/fabric-starter/issues).
-
-> **Is your source not on the list?** Claude can write the query in Power Query, the data tool of Excel, and it shows it to you before using it. I have not tested that either.
 
 ### 8. The cheat sheet
 
@@ -2027,9 +2027,9 @@ In alphabetical order. The ones with a link are explained with an example.
 | [Checkpoint](#7-send-more-sales-and-catch-up) | The bookmark of the notebook, in the live data |
 | CI/CD | Moving your changes from test to production without breaking anything. Coming soon |
 | [Connection](#2-create-the-connection-if-you-need-one) | An address and a way to sign in, saved in Fabric |
-| [Copy job](#3-choose-how-to-bring-it-in) | A list of tables that are copied just as they are |
+| [Copy job](#5-choose-how-to-bring-it-in) | A list of tables that are copied just as they are |
 | CSV | A table saved as text. You can open it with Excel |
-| [Dataflow Gen2](#3-choose-how-to-bring-it-in) | The Power Query of Excel, inside Fabric |
+| [Dataflow Gen2](#5-choose-how-to-bring-it-in) | The Power Query of Excel, inside Fabric |
 | [Dimension](#2-do-you-want-to-remember-how-it-was) | A table that describes things: products, customers, stores |
 | [Event](#2-three-words-you-will-see) | Something that happened, with its time. Like a receipt |
 | [Eventhouse](#3-the-three-ways-in) | A database made for events, which answers quickly |
@@ -2056,11 +2056,11 @@ In alphabetical order. The ones with a link are explained with an example.
 | [SCD type 2](#2-do-you-want-to-remember-how-it-was) | Keeping the history: what is true now, and what was true before, with its dates |
 | [Semantic model](#1-four-words-you-will-see) | Your formulas, each one with its name |
 | [Spark](#3-the-three-ways-in) | The engine of the notebooks |
-| [SQL](#4-say-where-the-result-goes) | The language to ask the tables |
+| [SQL](#6-say-where-the-result-goes) | The language to ask the tables |
 | [Streaming](#2-three-words-you-will-see) | Working on the events as they arrive. Like a conveyor belt that never stops |
 | Tenant | Your company's space in Microsoft. If you work for two, you have two |
 | Terminal | The window where you paste commands. Here, only to install |
-| [Warehouse](#4-say-where-the-result-goes) | A store of data, for people who ask questions in SQL. Like a library |
+| [Warehouse](#6-say-where-the-result-goes) | A store of data, for people who ask questions in SQL. Like a library |
 | [Watermark](#9-a-sale-arrives-late) | How far it has read. In live data, the time before which it no longer waits for anybody |
 | [Window](#5-answer-its-questions) | A stretch of time that is added up on its own. Like counting the register every five minutes |
 | [Workspace](#1-see-what-you-have) | The folder in Fabric where your project is |
@@ -2103,7 +2103,7 @@ Your project is a folder on your computer, inside `fabric-projects`. It has `pla
 **From start to finish, in Fabric:**
 
 - The café, with the result in a lakehouse, in a warehouse and in a SQL database
-- The sources on [this list](#7-what-i-have-tested-and-what-i-have-not)
+- The sources on [this list](#4-what-i-have-tested-and-what-i-have-not)
 - The loads of part 4, with the second day of the café
 - The three ways in of part 5
 - What can go wrong: a step left halfway, losing the network, and a piece that somebody changed in Fabric
@@ -2112,7 +2112,7 @@ With each source, the totals were the same in silver, in gold and in the model.
 
 **Not tested yet:**
 
-- The sources marked that way on [that same list](#7-what-i-have-tested-and-what-i-have-not)
+- The sources marked that way on [that same list](#4-what-i-have-tested-and-what-i-have-not)
 - An application that sends sales with Kafka or with AMQP
 - The live data with a notebook, if the result is in a warehouse. And the live data in any way, if it is in a SQL database
 

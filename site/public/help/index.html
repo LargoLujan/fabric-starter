@@ -19,7 +19,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../art/icon.png" type="image/png">
 <link rel="preload" href="../fonts/pixel.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="../style.css?v=3525c177">
+<link rel="stylesheet" href="../style.css?v=b797816f">
 </head>
 <body id="top" data-copy="Copy" data-copied="Copied">
 <div class="progress" aria-hidden="true"><span></span></div>
@@ -300,7 +300,7 @@
 <td>An address and a way to sign in, saved in Fabric</td>
 </tr>
 <tr>
-<td><a href="../your-data/index.html#3-choose-how-to-bring-it-in">Copy job</a></td>
+<td><a href="../your-data/index.html#5-choose-how-to-bring-it-in">Copy job</a></td>
 <td>A list of tables that are copied just as they are</td>
 </tr>
 <tr>
@@ -308,7 +308,7 @@
 <td>A table saved as text. You can open it with Excel</td>
 </tr>
 <tr>
-<td><a href="../your-data/index.html#3-choose-how-to-bring-it-in">Dataflow Gen2</a></td>
+<td><a href="../your-data/index.html#5-choose-how-to-bring-it-in">Dataflow Gen2</a></td>
 <td>The Power Query of Excel, inside Fabric</td>
 </tr>
 <tr>
@@ -416,7 +416,7 @@
 <td>The engine of the notebooks</td>
 </tr>
 <tr>
-<td><a href="../your-data/index.html#4-say-where-the-result-goes">SQL</a></td>
+<td><a href="../your-data/index.html#6-say-where-the-result-goes">SQL</a></td>
 <td>The language to ask the tables</td>
 </tr>
 <tr>
@@ -432,7 +432,7 @@
 <td>The window where you paste commands. Here, only to install</td>
 </tr>
 <tr>
-<td><a href="../your-data/index.html#4-say-where-the-result-goes">Warehouse</a></td>
+<td><a href="../your-data/index.html#6-say-where-the-result-goes">Warehouse</a></td>
 <td>A store of data, for people who ask questions in SQL. Like a library</td>
 </tr>
 <tr>
@@ -480,12 +480,12 @@
 </tbody>
 </table></section><section class="stage" id="change-it-or-delete-it"><h2 tabindex="-1">Change it, or delete it</h2><p>Your project is a folder on your computer, inside <code>fabric-projects</code>. It has <code>plan.json</code>, which is what you agreed, and <code>fabric</code>, with the files of each piece.</p><p><strong>To change it,</strong> tell Claude: another total, another way to see it or another chart. It changes the plan, and builds again only the steps that are needed.</p><p><strong>To delete it,</strong> write “delete everything”. It shows you the list first. It deletes only what it created: never your source, and never a table that was already there.</p><p><strong>Be careful:</strong> do not delete that folder yourself. It has the list of what Claude created. Without it, Claude does not recognize its pieces, and you would have to delete them yourself in Fabric, one by one.</p></section><section class="stage" id="what-has-been-tested"><h2 tabindex="-1">What has been tested</h2><p><strong>From start to finish, in Fabric:</strong></p><ul>
 <li>The café, with the result in a lakehouse, in a warehouse and in a SQL database</li>
-<li>The sources on <a href="../your-data/index.html#7-what-i-have-tested-and-what-i-have-not">this list</a></li>
+<li>The sources on <a href="../your-data/index.html#4-what-i-have-tested-and-what-i-have-not">this list</a></li>
 <li>The loads of part 4, with the second day of the café</li>
 <li>The three ways in of part 5</li>
 <li>What can go wrong: a step left halfway, losing the network, and a piece that somebody changed in Fabric</li>
 </ul><p>With each source, the totals were the same in silver, in gold and in the model.</p><p><strong>Not tested yet:</strong></p><ul>
-<li>The sources marked that way on <a href="../your-data/index.html#7-what-i-have-tested-and-what-i-have-not">that same list</a></li>
+<li>The sources marked that way on <a href="../your-data/index.html#4-what-i-have-tested-and-what-i-have-not">that same list</a></li>
 <li>An application that sends sales with Kafka or with AMQP</li>
 <li>The live data with a notebook, if the result is in a warehouse. And the live data in any way, if it is in a SQL database</li>
 </ul><p>It works best with Sonnet or Opus. With Haiku, always start with the command <code>/fabric-starter:new-project</code>.</p></section><section class="stage" id="what-is-coming"><h2 tabindex="-1">What is coming</h2><p>Two parts are missing, and I am working on them:</p><ul>

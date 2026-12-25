@@ -91,9 +91,9 @@ COMMANDS = {  # what installs each thing: the ones of the guide. What can ask so
 # In one line, because winget can ask to accept its terms the first time. Claude Code too: on a clean Windows, its own installer does not add its folder to the PATH, and claude is not found
 WINGET = {"claude": "Anthropic.ClaudeCode", "git": "Git.Git", "python": "Python.Python.3.12"}
 MOVED = {  # what the page had before in one place, and where it is now: a link that somebody has kept still works
-    "en": {"a-connection": (3, 2), "four-ways-to-bring-the-data": (3, 3), "where-the-result-goes": (3, 4), "data-in-several-places": (3, 6), "the-plan": (2, 4), "bronze-silver-and-gold": (2, 5), "model-report-and-pipeline": (2, 8), "load-only-what-is-new": (4, 4),
+    "en": {"a-connection": (3, 2), "four-ways-to-bring-the-data": (3, 5), "where-the-result-goes": (3, 6), "data-in-several-places": (3, 3), "the-plan": (2, 4), "bronze-silver-and-gold": (2, 5), "model-report-and-pipeline": (2, 8), "load-only-what-is-new": (4, 4),
            "look-after-the-tables-and-schedule-it": (4, 13), "data-that-keeps-arriving": (5, 1), "when-something-fails": (6, 1), "change-it-or-delete-it": (6, 6), "what-has-been-tested": (6, 7), "more": (6, 1)},
-    "es": {"una-conexión": (3, 2), "cuatro-maneras-de-traer-los-datos": (3, 3), "dónde-va-el-resultado": (3, 4), "datos-en-varios-sitios": (3, 6), "el-plan": (2, 4), "bronze-silver-y-gold": (2, 5), "modelo-informe-y-pipeline": (2, 8), "carga-solo-lo-nuevo": (4, 4),
+    "es": {"una-conexión": (3, 2), "cuatro-maneras-de-traer-los-datos": (3, 5), "dónde-va-el-resultado": (3, 6), "datos-en-varios-sitios": (3, 3), "el-plan": (2, 4), "bronze-silver-y-gold": (2, 5), "modelo-informe-y-pipeline": (2, 8), "carga-solo-lo-nuevo": (4, 4),
            "cuida-las-tablas-y-prográmalo": (4, 13), "datos-que-no-paran-de-llegar": (5, 1), "si-algo-falla": (6, 1), "cámbialo-o-bórralo": (6, 6), "qué-se-ha-probado": (6, 7), "more": (6, 1)},
 }
 UPDATE = "claude plugin marketplace update fabric-starter\nclaude plugin update fabric-starter@fabric-starter"  # for who has the guide already
@@ -158,7 +158,7 @@ def wizard(lang, parts, dress):
         "questions": f'<p class="check" {rule({name: [value] for name, value in COFFEE.items()})}>{t["answered"]}</p>' + "".join(question(name, asked, lang) for name, asked in route.QUESTIONS.items()),
         "command": f'<p>{t["command"]}</p>{dress.box("chat", command, "command")}',
         "asks": f'<p class="check">{t["check"]}</p>{rules("asks")}',
-        "map": f'<details class="map"><summary>{t["map"]}</summary><p>{t["map_how"]}</p><h5>{words["first"]}</h5><ol>{pieces(False)}</ol><div{none}><h5>{words["later"]}</h5><ol>{pieces(True)}</ol></div>{rules("notes")}</details>',
+        "map": f'<details class="map"><summary>{t["map"]}</summary><p>{t["map_how"]}</p><h4>{words["first"]}</h4><ol>{pieces(False)}</ol><div{none}><h4>{words["later"]}</h4><ol>{pieces(True)}</ol></div>{rules("notes")}</details>',
         "then": "".join(f'<p class="then" {when}>' + t["then"][own].format(f'<a href="{way(lang, 0, to, place)}">{t["part"].format(to).lower()}</a>') + "</p>" for when, own, to, place in ways),
     })
     out = []

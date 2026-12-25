@@ -665,7 +665,7 @@ Tus datos → Quién los trae → Bronze → Silver → Gold → Informe
 
 *Estás en: esta página*
 
-Ese sitio se llama **origen**, y cada proyecto tiene uno. Varios ficheros o varias tablas del mismo sitio son un solo proyecto. Si están en dos sitios, son dos proyectos, y después [los juntas](#6-junta-varios-sitios).
+Ese sitio se llama **origen**, y cada proyecto tiene uno. Varios ficheros o varias tablas del mismo sitio son un solo proyecto. Si están en dos sitios, son dos proyectos, y después [los juntas](#3-junta-varios-sitios).
 
 **¿Ya has pegado tu comando, con tus datos elegidos?** Abre tu origen, más abajo. Si no:
 
@@ -694,7 +694,7 @@ Es lo más fácil: no hace falta conexión. Vale un Excel (`.xlsx`) o un CSV, qu
 >
 > **Tú:** Ventas
 
-Claude mira cuántas filas hay, si alguna está repetida o vacía, y qué columna no se repite nunca. Sigue en el [paso 3](#3-elige-cómo-se-traen). ¿Dijiste que sí a ver el código, y solo quieres el informe? Entonces no queda nada que elegir: ve al [paso 5](#5-lee-el-plan-y-móntalo).
+Claude mira cuántas filas hay, si alguna está repetida o vacía, y qué columna no se repite nunca. Sigue en el [paso 5](#5-elige-cómo-se-traen). ¿Dijiste que sí a ver el código, y solo quieres el informe? Entonces no queda nada que elegir: ve al [paso 7](#7-lee-el-plan-y-móntalo).
 
 > **¿No ves «Copiar como ruta de acceso»?** En Windows 10, pulsa también la tecla **Mayús** mientras usas el botón derecho.
 
@@ -741,7 +741,7 @@ Claude te lo pregunta de una en una:
 
 Aquí dices solo cómo entras. La contraseña no se escribe en el chat: se escribe en Fabric. Sigue en el [paso 2](#2-crea-la-conexión-si-te-hace-falta).
 
-> **¿No es un SQL Server?** La guía también sabe abrir Azure SQL, PostgreSQL, MySQL y Oracle. Pero esas [no las he probado](#7-qué-he-probado-y-qué-no).
+> **¿No es un SQL Server?** La guía también sabe abrir Azure SQL, PostgreSQL, MySQL y Oracle. Pero esas [no las he probado](#4-qué-he-probado-y-qué-no).
 
 #### SharePoint
 
@@ -787,7 +787,7 @@ Fíjate en eso: una API no te lo da todo de golpe. Te da cien pedidos, y te dice
 
 **Qué comprobar:** el número de filas. Si es redondo, como 100, sospecha: puede ser solo la primera página.
 
-Si pide una clave, sigue en el [paso 2](#2-crea-la-conexión-si-te-hace-falta). Si no, en el [paso 3](#3-elige-cómo-se-traen).
+Si pide una clave, sigue en el [paso 2](#2-crea-la-conexión-si-te-hace-falta). Si no, en el [paso 5](#5-elige-cómo-se-traen).
 
 > **¿Te pregunta cómo cuenta páginas tu API?** Está en su documentación. Puede contar páginas (1, 2, 3…), contar filas (0, 100, 200…) o dar un código para la siguiente. Dile a Claude lo que pone allí, y lo escribe él.
 
@@ -803,7 +803,7 @@ Vale un enlace que descarga un CSV, como los de las páginas de datos públicos.
 
 > **Tú:** Los datos están en `https://cafe.example/ventas.csv`
 
-Una dirección web se trae siempre con un cuaderno, así que no hay nada que elegir. Sigue en el [paso 4](#4-di-dónde-se-queda-el-resultado).
+Una dirección web se trae siempre con un cuaderno, así que no hay nada que elegir. Sigue en el [paso 6](#6-di-dónde-se-queda-el-resultado).
 
 #### Una tabla que ya está en Fabric
 
@@ -820,7 +820,7 @@ No hace falta conexión.
 >
 > **Claude:** Encontrada. Ya sé cuántas filas y qué columnas tiene.
 
-Sigue en el [paso 3](#3-elige-cómo-se-traen).
+Sigue en el [paso 5](#5-elige-cómo-se-traen).
 
 #### Ninguno: quiero practicar con una conexión
 
@@ -844,7 +844,7 @@ Cuando te pregunte dónde están tus datos, contesta:
 >
 > **Tú:** Sí, créala
 
-El tipo de esa conexión es OData: una manera estándar de pedir tablas por la web. Sigue en el [paso 3](#3-elige-cómo-se-traen).
+El tipo de esa conexión es OData: una manera estándar de pedir tablas por la web. Sigue en el [paso 5](#5-elige-cómo-se-traen).
 
 ### 2. Crea la conexión, si te hace falta
 
@@ -852,13 +852,13 @@ El tipo de esa conexión es OData: una manera estándar de pedir tablas por la w
 
 Una **conexión** es una dirección con su inicio de sesión, guardados juntos en Fabric. Es como dejarle a un vecino la dirección de tu casa y una llave: entra cuando hace falta, y no te llama cada vez. Se crea una vez, y te vale para otros proyectos.
 
-¿Tus datos están en un fichero, en Fabric o en una dirección web que no pide contraseña? No te hace falta: salta al [paso 3](#3-elige-cómo-se-traen).
+¿Tus datos están en un fichero, en Fabric o en una dirección web que no pide contraseña? No te hace falta: salta al [paso 5](#5-elige-cómo-se-traen).
 
 #### 1. Mira si ya la tienes
 
 *Estás en: VS Code · el chat de Claude*
 
-Lo hace Claude: busca entre tus conexiones. Si hay una que sirva, te pregunta si es esa. Di que sí, y salta al [paso 3](#3-elige-cómo-se-traen).
+Lo hace Claude: busca entre tus conexiones. Si hay una que sirva, te pregunta si es esa. Di que sí, y salta al [paso 5](#5-elige-cómo-se-traen).
 
 #### 2. Di cómo entras
 
@@ -932,7 +932,56 @@ Para mirar dentro, Claude crea en tu área de trabajo un cuaderno temporal, y lo
 
 > **¿Dice que no puede entrar?** Busca la conexión en Fabric, en esa misma lista. Abre su **Settings** (Configuración), pulsa **Edit credentials** (Editar credenciales) y vuelve a escribir cómo entras.
 
-### 3. Elige cómo se traen
+### 3. Junta varios sitios
+
+<!-- video 1 12:15 -->
+
+*Solo si tus datos están en más de un sitio*
+
+Las ventas en un SQL Server, los precios en un Excel y los productos en una lista de SharePoint. Pasa mucho. Son tres proyectos, y uno más que los junta:
+
+| Proyecto | De dónde salen sus datos | Con qué acaba |
+|---|---|---|
+| 1. Ventas | Un SQL Server | `silver.ventas` |
+| 2. Precios | Un Excel | `silver.precios` |
+| 3. Productos | Una lista de SharePoint | `silver.productos` |
+| 4. El café | Las tres tablas de antes | El informe |
+
+> **Tú:** Las ventas están en un SQL Server, los precios en un Excel y los productos en una lista de SharePoint
+>
+> **Claude:** Son tres sitios. Te propongo un proyecto para cada uno, y otro que junta sus tablas ya limpias. El informe sale de ese. ¿Empezamos por las ventas?
+>
+> **Tú:** Sí
+
+Los tres primeros no necesitan modelo ni informe: solo su tabla silver, que ya está limpia. El último no necesita ninguna conexión, porque todo está ya en Fabric. Claude te pregunta qué columna tienen en común, como el número de producto. Los pasos que quedan se hacen una vez en cada proyecto.
+
+> **¿Quieres que se carguen solos?** Entonces sigue en cada uno hasta el pipeline, también sin modelo ni informe. El último se carga siempre después de los otros.
+
+### 4. Qué he probado, y qué no
+
+<!-- video 1 12:45 -->
+
+*Solo para leer*
+
+**Probado de principio a fin, en Fabric:**
+
+- Ficheros CSV, Excel, JSON y Parquet
+- SQL Server, y la base de datos SQL de Fabric
+- Listas de SharePoint
+- Un CSV de una web, y API que contestan en JSON o en OData
+- Tablas de Fabric
+
+**Preparado, pero sin probar:**
+
+- Ficheros de SharePoint
+- Azure SQL, PostgreSQL, MySQL y Oracle
+- Los almacenes de Azure: Blob Storage y Data Lake
+
+Si usas uno de los que no he probado, compara bien el número de filas. Y si algo falla, [cuéntamelo](https://github.com/LargoLujan/fabric-starter/issues).
+
+> **¿Tu origen no está en la lista?** Claude puede escribir la consulta en Power Query, la herramienta de datos de Excel, y te la enseña antes de usarla. Eso tampoco lo he probado.
+
+### 5. Elige cómo se traen
 
 <!-- video 1 13:34 -->
 
@@ -977,7 +1026,7 @@ En la parte 1 dijiste si quieres ver el código. Con eso, Claude te propone una:
 
 > **¿Qué es Spark?** El motor del cuaderno: reparte el trabajo entre varios ordenadores. Verás su nombre, pero no tienes que hacer nada con él.
 
-### 4. Di dónde se queda el resultado
+### 6. Di dónde se queda el resultado
 
 <!-- video 1 16:07 -->
 
@@ -991,7 +1040,7 @@ El resultado es la tabla gold. Dónde va depende de quién la use. Lo contestast
 
 Puede ser uno nuevo, o uno que ya tengas en esa área de trabajo. En uno que ya tienes, Claude solo añade su tabla. Si ya hay una con ese nombre, se para.
 
-### 5. Lee el plan, y móntalo
+### 7. Lee el plan, y móntalo
 
 *Estás en: VS Code · el chat de Claude*
 
@@ -1004,55 +1053,6 @@ Desde aquí es igual que con el café: el plan, bronze, silver, gold, el modelo,
 Es la **clave**: sirve para reconocer cada fila, como la matrícula de un coche. No tiene nada que ver con una contraseña. Si un pedido tiene varias líneas, su número se repite, y no es la clave. ¿No lo tienes claro? Di que ninguna.
 
 **Qué comprobar:** cuando tengas el informe, vuelve aquí y mira dos números. En bronze, las mismas filas que en tu origen. Y en el informe, un total que ya conozcas, como las ventas del mes pasado.
-
-### 6. Junta varios sitios
-
-<!-- video 1 12:15 -->
-
-*Solo si tus datos están en más de un sitio*
-
-Las ventas en un SQL Server, los precios en un Excel y los productos en una lista de SharePoint. Pasa mucho. Son tres proyectos, y uno más que los junta:
-
-| Proyecto | De dónde salen sus datos | Con qué acaba |
-|---|---|---|
-| 1. Ventas | Un SQL Server | `silver.ventas` |
-| 2. Precios | Un Excel | `silver.precios` |
-| 3. Productos | Una lista de SharePoint | `silver.productos` |
-| 4. El café | Las tres tablas de antes | El informe |
-
-> **Tú:** Las ventas están en un SQL Server, los precios en un Excel y los productos en una lista de SharePoint
->
-> **Claude:** Son tres sitios. Te propongo un proyecto para cada uno, y otro que junta sus tablas ya limpias. El informe sale de ese. ¿Empezamos por las ventas?
->
-> **Tú:** Sí
-
-Los tres primeros no necesitan modelo ni informe: solo su tabla silver, que ya está limpia. El último no necesita ninguna conexión, porque todo está ya en Fabric. Claude te pregunta qué columna tienen en común, como el número de producto.
-
-> **¿Quieres que se carguen solos?** Entonces sigue en cada uno hasta el pipeline, también sin modelo ni informe. El último se carga siempre después de los otros.
-
-### 7. Qué he probado, y qué no
-
-<!-- video 1 12:45 -->
-
-*Solo para leer*
-
-**Probado de principio a fin, en Fabric:**
-
-- Ficheros CSV, Excel, JSON y Parquet
-- SQL Server, y la base de datos SQL de Fabric
-- Listas de SharePoint
-- Un CSV de una web, y API que contestan en JSON o en OData
-- Tablas de Fabric
-
-**Preparado, pero sin probar:**
-
-- Ficheros de SharePoint
-- Azure SQL, PostgreSQL, MySQL y Oracle
-- Los almacenes de Azure: Blob Storage y Data Lake
-
-Si usas uno de los que no he probado, compara bien el número de filas. Y si algo falla, [cuéntamelo](https://github.com/LargoLujan/fabric-starter/issues).
-
-> **¿Tu origen no está en la lista?** Claude puede escribir la consulta en Power Query, la herramienta de datos de Excel, y te la enseña antes de usarla. Eso tampoco lo he probado.
 
 ### 8. La chuleta
 
@@ -2034,10 +2034,10 @@ Por orden alfabético. Las que tienen enlace están contadas con un ejemplo.
 | [Clave](#1-cuatro-maneras-de-escribir-en-una-tabla) | La columna que no se repite nunca. Como la matrícula de un coche |
 | CLI de Fabric | El programa del terminal que habla con Fabric. Se escribe `fab` |
 | [Conexión](#2-crea-la-conexión-si-te-hace-falta) | Una dirección con su inicio de sesión, guardados en Fabric |
-| [Copy job](#3-elige-cómo-se-traen) | Una lista de tablas que se copian tal como están |
+| [Copy job](#5-elige-cómo-se-traen) | Una lista de tablas que se copian tal como están |
 | CSV | Una tabla escrita como texto. Se abre con Excel |
 | [Cuaderno (notebook)](#1-cuatro-palabras-que-vas-a-ver) | Una página con código, que se ejecuta de arriba abajo |
-| [Dataflow Gen2](#3-elige-cómo-se-traen) | El Power Query de Excel, dentro de Fabric |
+| [Dataflow Gen2](#5-elige-cómo-se-traen) | El Power Query de Excel, dentro de Fabric |
 | [Dimensión](#2-quieres-recordar-cómo-era-antes) | Una tabla que describe cosas: productos, clientes, tiendas |
 | [Evento](#2-tres-palabras-que-vas-a-ver) | Algo que ha pasado, con su hora. Como un ticket |
 | [Eventhouse](#3-los-tres-caminos) | Una base de datos hecha para eventos, que contesta rápido |
@@ -2061,11 +2061,11 @@ Por orden alfabético. Las que tienen enlace están contadas con un ejemplo.
 | Python | El idioma en que está escrita la guía. Solo hay que instalarlo |
 | [SCD tipo 2](#2-quieres-recordar-cómo-era-antes) | Guardar el historial: lo de ahora, y lo de antes con sus fechas |
 | [Spark](#3-los-tres-caminos) | El motor de los cuadernos |
-| [SQL](#4-di-dónde-se-queda-el-resultado) | El idioma para preguntar a las tablas |
+| [SQL](#6-di-dónde-se-queda-el-resultado) | El idioma para preguntar a las tablas |
 | [Streaming](#2-tres-palabras-que-vas-a-ver) | Tratar los eventos según llegan. Como una cinta que no para |
 | Terminal | La ventana donde se pegan órdenes. Aquí, solo para instalar |
 | [Tramo (window)](#5-contesta-a-sus-preguntas) | Un rato que se suma aparte. Como hacer caja cada cinco minutos |
-| [Warehouse](#4-di-dónde-se-queda-el-resultado) | Un almacén de datos, para quien consulta con SQL. Como una biblioteca |
+| [Warehouse](#6-di-dónde-se-queda-el-resultado) | Un almacén de datos, para quien consulta con SQL. Como una biblioteca |
 
 ### Tus datos y tus contraseñas
 
@@ -2105,7 +2105,7 @@ Tu proyecto es una carpeta de tu ordenador, dentro de `proyectos-fabric`. Tiene 
 **De principio a fin, en Fabric:**
 
 - El café, con el resultado en un lakehouse, en un warehouse y en una base de datos SQL
-- Los orígenes de [esta lista](#7-qué-he-probado-y-qué-no)
+- Los orígenes de [esta lista](#4-qué-he-probado-y-qué-no)
 - Las cargas de la parte 4, con el segundo día del café
 - Los tres caminos de la parte 5
 - Lo que se puede torcer: un paso a medias, quedarse sin red, y una pieza que alguien cambió en Fabric
@@ -2114,7 +2114,7 @@ Con cada origen, los totales eran iguales en silver, en gold y en el modelo.
 
 **Sin probar todavía:**
 
-- Los orígenes marcados así en [esa misma lista](#7-qué-he-probado-y-qué-no)
+- Los orígenes marcados así en [esa misma lista](#4-qué-he-probado-y-qué-no)
 - Una aplicación que envíe ventas con Kafka o con AMQP
 - Los datos en directo con un cuaderno, si el resultado está en un warehouse. Y de cualquier manera, si está en una base de datos SQL
 
