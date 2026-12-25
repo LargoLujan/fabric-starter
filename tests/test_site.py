@@ -93,14 +93,16 @@ def test_the_page_has_the_links_that_the_guide_gives_to_begin(lang):
 
 
 @in_both
-def test_the_last_step_opens_the_folder_and_the_chat_with_the_mouse(lang):
-    guide, page = part(lang, 1, 5), steps(lang)[4]
-    assert "mkdir" not in guide + page and page.count("<pre") == 1
-    in_order(guide, "File → Open Folder", f"`{FOLDER[lang]}`", "Trust folder", "\n/fabric-starter:new-project ")
-    in_order(page, "File → Open Folder", f"<code>{FOLDER[lang]}</code>", "Trust folder", 'id="command">/fabric-starter:new-project ')
+def test_the_folder_and_the_chat_open_with_the_mouse_and_then_they_only_paste(lang):
+    """As in the video: the folder and the chat are the end of what is done once, and the last step is only the command."""
+    guide, page, last = part(lang, 1, 2), steps(lang)[1], steps(lang)[4]
+    assert "mkdir" not in guide + page + last and last.count("<pre") == 1 and "File → Open Folder" not in last
+    in_order(guide, "\nfab auth login", "\nclaude plugin list", "File → Open Folder", f"`{FOLDER[lang]}`", "Trust folder")
+    in_order(page, 'id="login"', "claude plugin list", "File → Open Folder", f"<code>{FOLDER[lang]}</code>", "Trust folder")
+    in_order(last, 'id="command">/fabric-starter:new-project ', "File → Open Recent")
     back = {"en": "when-you-come-back-another-day", "es": "cuando-vuelvas-otro-día"}[lang]  # how to come back is in part 2, and the parts that come later send there too
     in_order(part(lang, 2, 11), "File → Open Recent", "Session history")
-    assert f'#{back}">' in page and all(f"(#{back})" in part(lang, number) for number in (1, 4, 5))
+    assert f'#{back}">' in last and all(f"(#{back})" in part(lang, number) for number in (1, 4, 5))
 
 
 @in_both
@@ -117,8 +119,8 @@ def test_after_part_one_each_answer_goes_on_in_its_place(lang, site):
 
 @in_both
 def test_the_videos_and_the_guide_are_one_path(lang, site, monkeypatch):
-    """Parts 2, 4 and 5 go in the order of their video. The day that the videos are public, each part and each step takes you to its minute. Until then, nothing speaks of them."""
-    for number in (2, 4, 5):
+    """Parts 1, 2, 4 and 5 go in the order of their video. The day that the videos are public, each part and each step takes you to its minute. Until then, nothing speaks of them."""
+    for number in (1, 2, 4, 5):
         minutes = [site.seconds(one) for one in re.findall(r"<!-- video \d ([\d:]+) -->", part(lang, number))]
         assert minutes == sorted(minutes)
     monkeypatch.setitem(site.VIDEOS, lang, {})

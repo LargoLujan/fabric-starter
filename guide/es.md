@@ -33,11 +33,23 @@ Instalas lo que te falta y dices qué quieres montar. Al terminar tienes un coma
 
 ### 1. Mira qué tienes
 
+<!-- web easy -->
+Lo más fácil es [la página web de esta guía](https://manuellujanvilchez.onrender.com/fabric-starter/es/): marcas lo que tienes, te da solo lo que te falta y al final te escribe tu comando. Aquí está lo mismo, en el mismo orden.
+<!-- / -->
+
+<!-- video 1 0:39 -->
+
+Vas a trabajar en dos sitios. El primero es **Visual Studio Code** (VS Code), un programa gratuito. A la izquierda tienes tus carpetas. En el centro, el chat con Claude. Y abajo se abre el terminal, que es donde se pegan órdenes: solo lo usas para instalar.
+
+![Un dibujo de la ventana de VS Code, con cuatro sitios. Uno: tus carpetas, a la izquierda. Dos: el chat con Claude, en el centro. Tres: el terminal, abajo, solo para instalar. Cuatro: el botón Claude Code, abajo a la derecha, que abre el chat.](../images/vscode-es.svg)
+
+El segundo sitio es **Fabric**, la página web donde queda todo lo que montas. Las contraseñas de tus datos se escriben ahí, y en ningún otro sitio.
+
+#### Tus cuentas
+
 <!-- video 1 1:20 -->
 
 <!-- web account -->
-Lo más fácil es [la página web de esta guía](https://manuellujanvilchez.onrender.com/fabric-starter/es/): marcas lo que tienes, te da solo lo que te falta y al final te escribe tu comando. Aquí está lo mismo, en el mismo orden.
-
 Necesitas dos cosas. Si no las tienes, las consigues en el paso 2:
 
 - **Un área de trabajo de Fabric, con capacidad.** Es la carpeta de Fabric donde se guarda tu proyecto. La capacidad es la potencia con la que trabaja: la prueba gratuita la trae.
@@ -48,13 +60,7 @@ Necesitas dos cosas. Si no las tienes, las consigues en el paso 2:
 
 #### En tu ordenador, con Windows
 
-<!-- video 1 0:39 -->
-
-Vas a trabajar en dos sitios. El primero es **Visual Studio Code** (VS Code), un programa gratuito. A la izquierda tienes tus carpetas. En el centro, el chat con Claude. Y abajo se abre el terminal, que es donde se pegan órdenes: solo lo usas para instalar.
-
-![Un dibujo de la ventana de VS Code, con cuatro sitios. Uno: tus carpetas, a la izquierda. Dos: el chat con Claude, en el centro. Tres: el terminal, abajo, solo para instalar. Cuatro: el botón Claude Code, abajo a la derecha, que abre el chat.](../images/vscode-es.svg)
-
-El segundo sitio es **Fabric**, la página web donde queda todo lo que montas. Las contraseñas de tus datos se escriben ahí, y en ningún otro sitio.
+Primero, VS Code y su chat. Después, una línea que mira qué programas tienes ya.
 
 #### 1. Descarga Visual Studio Code
 
@@ -253,13 +259,17 @@ claude plugin list
 
 > **¿No sale `fabric-starter`?** Pega otra vez las dos líneas de antes que empiezan por `claude plugin`.
 
+<!-- video 1 3:15 -->
+
+> **¿Qué acabas de instalar?** Cuatro comandos, que se escriben en el chat de Claude. `new-project` monta el proyecto: es el del paso 5. `new-data` hace que cargue solo lo nuevo, y `table-care` le pone horario y cuida las tablas: los dos son de la [parte 4](#4-cargas-que-se-hacen-solas). Y `live-data`, de la [parte 5](#5-datos-en-directo), es para datos que no paran de llegar. No hace falta que te los aprendas: escribe `/` en el chat, y Claude te los enseña.
+
 #### 7. Elige un plan de Claude
 
 <!-- need claude_plan -->
 
 *Estás en: tu navegador*
 
-Es lo único que pagas para empezar, y por eso va al final.
+Es lo único que pagas para empezar. Por eso va ahora, cuando lo demás ya está.
 
 1. Abre [claude.com/pricing](https://claude.com/pricing), que está en inglés.
 2. Elige **Pro**. En diciembre de 2026 cuesta unos 20 dólares al mes, más impuestos.
@@ -268,7 +278,44 @@ Es lo único que pagas para empezar, y por eso va al final.
 
 > **¿Prefieres pagar solo lo que uses?** Abre una cuenta de Claude Console, en vez de un plan.
 
+#### 8. Crea tu carpeta
+
+<!-- video 1 4:48 -->
+
+*Estás en: VS Code*
+
+![Tu carpeta, en tres pasos. Uno: el menú Archivo, Abrir carpeta. Dos: Nueva carpeta, y su nombre, proyectos-fabric. Tres: Seleccionar carpeta.](../images/folder-es.svg)
+
+1. Abre el menú **File → Open Folder** (Archivo → Abrir carpeta).
+2. Ve a un sitio que encuentres después, como Documentos.
+3. Pulsa **Nueva carpeta** y llámala `proyectos-fabric`.
+4. Pulsa **Seleccionar carpeta**.
+
+> **¿Te pregunta si confías en los autores de los archivos?** Pulsa **Yes, I trust the authors** (Sí, confío en los autores): la carpeta la acabas de crear tú.
+
+> **¿Ya tienes una carpeta de otro proyecto?** Vale la misma. Ábrela en **File → Open Recent** (Archivo → Abrir reciente).
+
+**Qué comprobar:** tu carpeta sale a la izquierda.
+
+#### 9. Abre el chat
+
+*Estás en: VS Code*
+
+1. Abajo a la derecha, pulsa **Claude Code**.
+2. La primera vez te pide entrar en Claude. Elige **Claude.ai Subscription** si tienes un plan de pago, o **Anthropic Console** si tu cuenta es de Claude Console. Se abre el navegador: acepta, y vuelve a VS Code.
+3. Cuando te pregunte si confías en la carpeta, pulsa **Trust folder**: la acabas de crear tú.
+
+**Qué comprobar:** abajo hay una caja para escribir. Ahí le hablas a Claude.
+
+> **¿Se ha abierto un chat de Copilot, a la derecha?** Ciérralo: no es ese.
+
+> **¿Qué modelo elijo?** Deja el que viene. Si eliges tú, que sea Sonnet u Opus: con Haiku va peor.
+
+> **¿Se queda en «Starting Claude Code…»?** Está esperando a que contestes si confías en la carpeta. Busca esa ventana, y pulsa **Trust folder**.
+
 ### 3. Di cuál es tu proyecto
+
+<!-- video 1 5:25 -->
 
 *Estás en: esta página*
 
@@ -287,7 +334,7 @@ Aquí no tienes que escribir nada: lo rellenas en [la página web](https://manue
 
 ### 4. Di qué necesitas
 
-<!-- video 1 5:25 -->
+<!-- video 1 5:33 -->
 
 *Estás en: esta página*
 
@@ -324,42 +371,9 @@ Tampoco aquí tienes que escribir nada: eliges en [la página web](https://manue
 El café contesta: cada día; cambia, y quiero recordar cómo era; solo el informe; y sí, quiero aprenderlo.
 <!-- / -->
 
-### 5. Ábrelo
+### 5. Pega tu comando
 
-<!-- video 1 4:48 -->
-
-Ya está todo. Te quedan tres cosas: tu carpeta, el chat y tu comando.
-
-#### 1. Crea tu carpeta
-
-*Estás en: VS Code*
-
-![Tu carpeta, en tres pasos. Uno: el menú Archivo, Abrir carpeta. Dos: Nueva carpeta, y su nombre, proyectos-fabric. Tres: Seleccionar carpeta.](../images/folder-es.svg)
-
-1. Abre el menú **File → Open Folder** (Archivo → Abrir carpeta).
-2. Ve a un sitio que encuentres después, como Documentos.
-3. Pulsa **Nueva carpeta** y llámala `proyectos-fabric`.
-4. Pulsa **Seleccionar carpeta**.
-
-> **¿Te pregunta si confías en los autores de los archivos?** Pulsa **Yes, I trust the authors** (Sí, confío en los autores): la carpeta la acabas de crear tú.
-
-**Qué comprobar:** tu carpeta sale a la izquierda.
-
-#### 2. Abre el chat
-
-*Estás en: VS Code*
-
-1. Abajo a la derecha, pulsa **Claude Code**.
-2. La primera vez te pide entrar en Claude. Elige **Claude.ai Subscription** si tienes un plan de pago, o **Anthropic Console** si tu cuenta es de Claude Console. Se abre el navegador: acepta, y vuelve a VS Code.
-3. Cuando te pregunte si confías en la carpeta, pulsa **Trust folder**: la acabas de crear tú.
-
-**Qué comprobar:** abajo hay una caja para escribir. Ahí le hablas a Claude.
-
-> **¿Se ha abierto un chat de Copilot, a la derecha?** Ciérralo: no es ese.
-
-> **¿Qué modelo elijo?** Deja el que viene. Si eliges tú, que sea Sonnet u Opus: con Haiku va peor.
-
-#### 3. Pega tu comando
+<!-- video 1 5:50 -->
 
 *Estás en: VS Code · el chat de Claude*
 
@@ -375,11 +389,7 @@ Si prefieres contestarlo todo allí, escribe solo `/fabric-starter:new-project`.
 
 Lo que le dices a Claude va en el chat. En el terminal, solo lo de instalar.
 
-<!-- video 1 3:15 -->
-
-> **¿Hay más comandos?** Son cuatro. Este, `new-project`, monta el proyecto. `new-data` hace que cargue solo lo nuevo, y `table-care` le pone horario y cuida las tablas: los dos son de la [parte 4](#4-cargas-que-se-hacen-solas). Y `live-data`, de la [parte 5](#5-datos-en-directo), es para datos que no paran de llegar. No hace falta que te los aprendas: escribe `/` en el chat, y Claude te los enseña.
-
-> **¿Se queda en «Starting Claude Code…»?** Está esperando a que contestes si confías en la carpeta. Busca esa ventana, y pulsa **Trust folder**.
+> **¿Has cerrado VS Code, o el chat?** Abre VS Code. Tu carpeta está en **File → Open Recent** (Archivo → Abrir reciente). Después pulsa **Claude Code**, abajo a la derecha.
 
 > **¿Te pide permiso para ejecutar el programa de la guía?** Pulsa el botón que empieza por **Yes, allow**, o por **Yes, and don't ask again**. Así no te lo pregunta cada vez.
 
@@ -404,7 +414,7 @@ Ficheros → Bronze → Silver → Gold → Modelo → Informe
 
 Los datos son inventados y vienen con la guía, así que puedes probar sin miedo.
 
-**Antes de empezar,** haz la [parte 1](#1-prepáralo-todo). **¿Ya has pegado tu comando? No lo pegues otra vez:** Claude te está esperando. Si todavía no, lo tienes en [su último paso](#5-ábrelo).
+**Antes de empezar,** haz la [parte 1](#1-prepáralo-todo). **¿Ya has pegado tu comando? No lo pegues otra vez:** Claude te está esperando. Si todavía no, lo tienes en [su último paso](#5-pega-tu-comando).
 
 Aquí montas el café, y cada paso te dice qué número tiene que salir. ¿Has elegido tus datos? Ve a la [parte 3](#3-con-tus-datos).
 
@@ -661,7 +671,7 @@ Ese sitio se llama **origen**, y cada proyecto tiene uno. Varios ficheros o vari
 
 1. Vuelve a la parte 1, [paso 3](#3-di-cuál-es-tu-proyecto). Pon otro nombre y elige dónde están tus datos.
 2. Contesta las [cuatro preguntas](#4-di-qué-necesitas), ahora pensando en tus datos.
-3. En el [paso 5](#5-ábrelo) tienes tu comando nuevo. Pégalo en el chat de Claude, en la misma carpeta de siempre. Vale el mismo chat.
+3. En el [paso 5](#5-pega-tu-comando) tienes tu comando nuevo. Pégalo en el chat de Claude, en la misma carpeta de siempre. Vale el mismo chat.
 4. Vuelve a esta página.
 
 Claude te pregunta por tu origen. Abre aquí el tuyo, y verás qué contestar:
@@ -842,7 +852,7 @@ El tipo de esa conexión es OData: una manera estándar de pedir tablas por la w
 
 Una **conexión** es una dirección con su inicio de sesión, guardados juntos en Fabric. Es como dejarle a un vecino la dirección de tu casa y una llave: entra cuando hace falta, y no te llama cada vez. Se crea una vez, y te vale para otros proyectos.
 
-¿Tus datos están en un fichero, en una dirección web o en Fabric? No te hace falta: salta al [paso 3](#3-elige-cómo-se-traen).
+¿Tus datos están en un fichero, en Fabric o en una dirección web que no pide contraseña? No te hace falta: salta al [paso 3](#3-elige-cómo-se-traen).
 
 #### 1. Mira si ya la tienes
 
@@ -1791,7 +1801,7 @@ JSON es una manera de escribir datos: cada nombre, con su valor, como un formula
 
 Escribe la hora y los decimales igual que en ese fichero: `1,5`, y no `1.5`. Si no, la venta puede quedarse apartada, o sumar mal.
 
-**Qué comprobar:** Claude te dice cuántas ventas han entrado. Compáralas con las que envías: lo que no es JSON se pierde, y nadie avisa.
+**Qué comprobar:** en el chat, escribe «ponte al día», y Claude te dice cuántas ventas han entrado. Compáralas con las que envías: lo que no es JSON se pierde, y nadie avisa.
 
 > **¿Por qué los números van entre comillas?** En bronze todo entra como texto, para no perder una venta por un valor raro. En silver, el «2» vuelve a ser un número.
 
@@ -1873,7 +1883,7 @@ Tu informe sigue con la carga de siempre. Los datos en directo tienen sus propia
 | El cuaderno | En tu lakehouse: **Tables** (Tablas), **gold** y `ventas_directo_tramos` |
 | Un Eventhouse | En sus consultas, pulsando **Run** (Ejecutar) |
 
-> **¿Quieres una pantalla que se mueva sola?** La guía no la hace. Puedes hacer un informe nuevo que se actualice solo. Mientras esté abierto, pregunta sin parar, y gasta.
+> **¿Quieres una pantalla que se mueva sola?** La guía no la hace. Puedes hacer tú un informe nuevo, y encender en él **Page refresh** (Actualización de página): Microsoft cuenta [cómo se hace](https://learn.microsoft.com/es-es/power-bi/create-reports/desktop-automatic-page-refresh). Mientras esté abierto, pregunta sin parar, y gasta.
 
 ### 15. Si se corta, o si quieres borrarlo
 

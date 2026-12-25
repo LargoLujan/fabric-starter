@@ -33,11 +33,23 @@ You install what you are missing, and say what you want to build. At the end you
 
 ### 1. See what you have
 
+<!-- web easy -->
+The easiest way is [the web page of this guide](https://manuellujanvilchez.onrender.com/fabric-starter/): you select what you have, it gives you only what you are missing, and at the end it writes your command. Here you have the same, in the same order.
+<!-- / -->
+
+<!-- video 1 0:43 -->
+
+You are going to work in two places. The first one is **Visual Studio Code** (VS Code), a free program. On the left you have your folders. In the middle, the chat with Claude. And at the bottom you can open the terminal, which is where you paste commands: you use it only to install.
+
+![A drawing of the VS Code window, with four places. One: your folders, on the left. Two: the chat with Claude, in the middle. Three: the terminal, at the bottom, only to install. Four: the Claude Code button, at the bottom right, which opens the chat.](../images/vscode-en.svg)
+
+The second place is **Fabric**, the website where everything that you build ends up. The passwords of your data are typed there, and nowhere else.
+
+#### Your accounts
+
 <!-- video 1 1:28 -->
 
 <!-- web account -->
-The easiest way is [the web page of this guide](https://manuellujanvilchez.onrender.com/fabric-starter/): you select what you have, it gives you only what you are missing, and at the end it writes your command. Here you have the same, in the same order.
-
 You need two things. If you do not have them, you get them in step 2:
 
 - **A Fabric workspace, with capacity.** It is the folder in Fabric where your project is kept. Capacity is the power that it works with: the free trial includes it.
@@ -48,13 +60,7 @@ You need two things. If you do not have them, you get them in step 2:
 
 #### On your computer, with Windows
 
-<!-- video 1 0:43 -->
-
-You are going to work in two places. The first one is **Visual Studio Code** (VS Code), a free program. On the left you have your folders. In the middle, the chat with Claude. And at the bottom you can open the terminal, which is where you paste commands: you use it only to install.
-
-![A drawing of the VS Code window, with four places. One: your folders, on the left. Two: the chat with Claude, in the middle. Three: the terminal, at the bottom, only to install. Four: the Claude Code button, at the bottom right, which opens the chat.](../images/vscode-en.svg)
-
-The second place is **Fabric**, the website where everything that you build ends up. The passwords of your data are typed there, and nowhere else.
+First, VS Code and its chat. Then, a line that looks at which programs you already have.
 
 #### 1. Download Visual Studio Code
 
@@ -251,13 +257,17 @@ claude plugin list
 
 > **Is `fabric-starter` not there?** Paste again the two lines from before that start with `claude plugin`.
 
+<!-- video 1 3:33 -->
+
+> **What have you just installed?** Four commands, which you type in the chat with Claude. `new-project` builds the project: it is the one in step 5. `new-data` makes it load only what is new, and `table-care` puts it on a schedule and looks after the tables: both are in [part 4](#4-loads-that-run-by-themselves). And `live-data`, in [part 5](#5-live-data), is for data that never stops arriving. You do not have to learn them: type `/` in the chat, and Claude shows them to you.
+
 #### 7. Choose a Claude plan
 
 <!-- need claude_plan -->
 
 *You are in: your browser*
 
-It is the only thing that you pay for to get started, and that is why it goes last.
+It is the only thing that you pay for to get started. That is why it comes now, when everything else is ready.
 
 1. Open [claude.com/pricing](https://claude.com/pricing).
 2. Choose **Pro**. In December 2026 it costs about 20 dollars a month, plus tax.
@@ -266,7 +276,44 @@ It is the only thing that you pay for to get started, and that is why it goes la
 
 > **Would you rather pay only for what you use?** Open a Claude Console account, instead of a plan.
 
+#### 8. Create your folder
+
+<!-- video 1 5:10 -->
+
+*You are in: VS Code*
+
+![Your folder, in three steps. One: the menu File, Open Folder. Two: New folder, and its name, fabric-projects. Three: Select Folder.](../images/folder-en.svg)
+
+1. Open the menu **File → Open Folder**.
+2. Go to a place that you will find later, such as Documents.
+3. Click **New folder** and call it `fabric-projects`.
+4. Click **Select Folder**.
+
+> **Does it ask whether you trust the authors of the files?** Click **Yes, I trust the authors**: you have just created the folder yourself.
+
+> **Do you already have a folder from another project?** The same one works. Open it in **File → Open Recent**.
+
+**What to check:** your folder shows up on the left.
+
+#### 9. Open the chat
+
+*You are in: VS Code*
+
+1. At the bottom right, click **Claude Code**.
+2. The first time, it asks you to sign in to Claude. Choose **Claude.ai Subscription** if you have a paid plan, or **Anthropic Console** if your account is a Claude Console one. Your browser opens: accept, and go back to VS Code.
+3. When it asks whether you trust the folder, click **Trust folder**: you have just created it yourself.
+
+**What to check:** at the bottom there is a box to write in. That is where you talk to Claude.
+
+> **Has a Copilot chat opened on the right?** Close it: it is not that one.
+
+> **Which model do I choose?** Leave the one it has. If you choose, take Sonnet or Opus: with Haiku it does not go as well.
+
+> **Is it stuck on “Starting Claude Code…”?** It is waiting for you to say whether you trust the folder. Look for that window, and click **Trust folder**.
+
 ### 3. Describe your project
+
+<!-- video 1 5:50 -->
 
 *You are in: this page*
 
@@ -285,7 +332,7 @@ Is it your first time? Choose the example. It is the sales of a café, and it is
 
 ### 4. Say what you need
 
-<!-- video 1 5:50 -->
+<!-- video 1 5:59 -->
 
 *You are in: this page*
 
@@ -322,42 +369,9 @@ There is nothing to write here either: you choose on [the web page](https://manu
 The café answers: every day; it changes, and I want to remember what it was like; only the report; and yes, I want to learn it.
 <!-- / -->
 
-### 5. Open it
+### 5. Paste your command
 
-<!-- video 1 5:10 -->
-
-Everything is ready. You have three things left: your folder, the chat and your command.
-
-#### 1. Create your folder
-
-*You are in: VS Code*
-
-![Your folder, in three steps. One: the menu File, Open Folder. Two: New folder, and its name, fabric-projects. Three: Select Folder.](../images/folder-en.svg)
-
-1. Open the menu **File → Open Folder**.
-2. Go to a place that you will find later, such as Documents.
-3. Click **New folder** and call it `fabric-projects`.
-4. Click **Select Folder**.
-
-> **Does it ask whether you trust the authors of the files?** Click **Yes, I trust the authors**: you have just created the folder yourself.
-
-**What to check:** your folder shows up on the left.
-
-#### 2. Open the chat
-
-*You are in: VS Code*
-
-1. At the bottom right, click **Claude Code**.
-2. The first time, it asks you to sign in to Claude. Choose **Claude.ai Subscription** if you have a paid plan, or **Anthropic Console** if your account is a Claude Console one. Your browser opens: accept, and go back to VS Code.
-3. When it asks whether you trust the folder, click **Trust folder**: you have just created it yourself.
-
-**What to check:** at the bottom there is a box to write in. That is where you talk to Claude.
-
-> **Has a Copilot chat opened on the right?** Close it: it is not that one.
-
-> **Which model do I choose?** Leave the one it has. If you choose, take Sonnet or Opus: with Haiku it does not go as well.
-
-#### 3. Paste your command
+<!-- video 1 6:17 -->
 
 *You are in: VS Code · the chat with Claude*
 
@@ -373,11 +387,7 @@ If you would rather answer everything there, write only `/fabric-starter:new-pro
 
 What you say to Claude goes in the chat. In the terminal, only what you install.
 
-<!-- video 1 3:33 -->
-
-> **Are there more commands?** There are four. This one, `new-project`, builds the project. `new-data` makes it load only what is new, and `table-care` puts it on a schedule and looks after the tables: both are in [part 4](#4-loads-that-run-by-themselves). And `live-data`, in [part 5](#5-live-data), is for data that never stops arriving. You do not have to learn them: type `/` in the chat, and Claude shows them to you.
-
-> **Is it stuck on “Starting Claude Code…”?** It is waiting for you to say whether you trust the folder. Look for that window, and click **Trust folder**.
+> **Did you close VS Code, or the chat?** Open VS Code. Your folder is in **File → Open Recent**. Then click **Claude Code**, at the bottom right.
 
 > **Does it ask for permission to run the guide's program?** Click the button that starts with **Yes, allow**, or with **Yes, and don't ask again**. That way it does not ask you each time.
 
@@ -402,7 +412,7 @@ Files → Bronze → Silver → Gold → Model → Report
 
 The data is made up and comes with the guide, so you can try things without fear.
 
-**Before you start,** do [part 1](#1-get-everything-ready). **Have you already pasted your command? Do not paste it again:** Claude is waiting for you. If you have not, it is in [its last step](#5-open-it).
+**Before you start,** do [part 1](#1-get-everything-ready). **Have you already pasted your command? Do not paste it again:** Claude is waiting for you. If you have not, it is in [its last step](#5-paste-your-command).
 
 Here you build the café, and each step tells you which number has to come out. Did you choose your own data? Go to [part 3](#3-with-your-own-data).
 
@@ -659,7 +669,7 @@ That place is called the **source**, and each project has one. Several files or 
 
 1. Go back to part 1, [step 3](#3-describe-your-project). Give it another name and choose where your data is.
 2. Answer the [four questions](#4-say-what-you-need), now thinking of your own data.
-3. In [step 5](#5-open-it) you have your new command. Paste it in the chat with Claude, in the same folder as always. The same chat works.
+3. In [step 5](#5-paste-your-command) you have your new command. Paste it in the chat with Claude, in the same folder as always. The same chat works.
 4. Come back to this page.
 
 Claude asks you about your source. Open yours here, and you will see what to answer:
@@ -840,7 +850,7 @@ The type of that connection is OData: a standard way of asking for tables over t
 
 A **connection** is an address and a way to sign in, saved together in Fabric. It is like giving a neighbor your address and a key: they let themselves in when needed, without calling you each time. You create it once, and you can use it in other projects.
 
-Is your data in a file, at a web address or in Fabric? You do not need one: go to [step 3](#3-choose-how-to-bring-it-in).
+Is your data in a file, in Fabric or at a web address that does not ask for a password? You do not need one: go to [step 3](#3-choose-how-to-bring-it-in).
 
 #### 1. See if you already have it
 
@@ -1789,7 +1799,7 @@ JSON is a way of writing data: each name, with its value, like a form that is fi
 
 Write the time and the decimals in the same way as in that file: `1.5`, and not `1,5`. If not, the sale may be set aside, or add up wrong.
 
-**What to check:** Claude tells you how many sales have come in. Compare them with the ones that you send: what is not JSON is lost, without a warning.
+**What to check:** in the chat, write “catch up”, and Claude tells you how many sales have come in. Compare them with the ones that you send: what is not JSON is lost, without a warning.
 
 > **Why are the numbers in quotes?** In bronze everything comes in as text, so that no sale is lost because of a strange value. In silver, the “2” becomes a number again.
 
@@ -1871,7 +1881,7 @@ Your report goes on with the usual load. The live data has its own tables, and i
 | The notebook | In your lakehouse: **Tables**, **gold** and `live_sales_windows` |
 | An Eventhouse | In its queries, by clicking **Run** |
 
-> **Do you want a screen that moves by itself?** The guide does not make it. You can make a new report that refreshes on its own. While it is open, it asks non-stop, and uses capacity.
+> **Do you want a screen that moves by itself?** The guide does not make it. You can make a new report yourself, and turn on its **Page refresh**: Microsoft explains [how to do it](https://learn.microsoft.com/power-bi/create-reports/desktop-automatic-page-refresh). While it is open, it asks non-stop, and uses capacity.
 
 ### 15. If it stops, or if you want to delete it
 

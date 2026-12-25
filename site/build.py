@@ -41,14 +41,14 @@ TEXT = {  # what is only in the web. The rest is the text of the guide
                video="Watch it first", length="Three minutes: what it does, how to install it and how a project goes, step by step. The video installs it with PowerShell; here, with VS Code, it is easier. The voice is mine, generated with AI.", youtube="Watch it on YouTube",
                foot="Made by", rights="MIT license, except the pixel art and the pixel font. Not affiliated with Microsoft or Anthropic.",
                still="Without JavaScript this page does not change with your answers: it shows everything to install, and the simplest project.",
-               back="Back", next="Next", short=("What you have", "Install", "Your project", "What you need", "Open it"),
+               back="Back", next="Next", short=("What you have", "Install", "Your project", "What you need", "Your command"),
                mark="Select what you already have. Not sure what something is? Leave it: you get it in the next step.", account="Your accounts",
                have=dict(fabric=("A Fabric workspace", "It is the folder in Fabric where your project is kept. It has to have capacity, which is the power that Fabric works with: the free trial includes it."),
                          claude_plan=("A paid Claude plan", "Claude is the artificial intelligence that you are going to talk to. The Pro plan is enough; the free one does not include Claude Code. An account in Claude Console, where you pay for what you use, works too."),
                          claude=("Claude Code, the program", "It installs this guide. In the result it is <code>claude</code>. The extension does not count: it only adds the chat."), git=("Git", "Claude Code uses it to download this guide."), python=("Python", "It runs the small program that comes with this guide. From 3.10 to 3.14. Do you get another number? Do not select it."),
                          fab=("Fabric CLI", "Claude uses it to work in your Fabric. In the result it is <code>fab</code>."), guide=("This guide", "You install it in step 2. Select it only if you have already done it.")),
-               found="Come back to this page, and select here the ones that say “you have it”:", programs="Your programs", missing="You are missing", nothing="You have everything. In the next step you only update the guide and sign in.",
-               only="Here you see only what you did not select.", paste="Copy this line, which has only what you are missing. Paste it in the terminal and press <b>Enter</b>:", paste_rest="Copy these lines, paste them all together in the terminal, and press <b>Enter</b>:", update="The two lines that start with <code>claude plugin</code> bring up to date the guide that you already had. After them, open a new chat.",
+               found="Come back to this page, and select here the ones that say “you have it”:", programs="Your programs", missing="You are missing", nothing="You have everything. In the next step you only update the guide, sign in and open the chat.",
+               only="Here you see only what you did not select. The last two points are for everyone: your folder and the chat.", paste="Copy this line, which has only what you are missing. Paste it in the terminal and press <b>Enter</b>:", paste_rest="Copy these lines, paste them all together in the terminal, and press <b>Enter</b>:", update="The two lines that start with <code>claude plugin</code> bring up to date the guide that you already had. After them, open a new chat.",
                many="Do you use Fabric at more than one company with the same account?", tenant="Which one do you want?", tenant_how="Paste here its tenant URL: in Fabric, the <b>?</b> at the top, <b>About</b>. The lines below change by themselves.",
                tenant_wrong="The company's code is not there. Copy the whole address that you see in About.",
                workspace_wrong="That name has a character that does not fit in the command. Paste the address of its page here instead: open the workspace in Fabric, and copy it from the browser.",
@@ -66,14 +66,14 @@ TEXT = {  # what is only in the web. The rest is the text of the guide
                video="Míralo en vídeo", length="Tres minutos: qué hace, cómo se instala y cómo va un proyecto, paso a paso. En el vídeo se instala con PowerShell; aquí, con VS Code, es más fácil. La voz es la mía, generada con IA.", youtube="Verlo en YouTube",
                foot="Hecho por", rights="Licencia MIT, salvo el pixel art y la letra pixel. Sin relación con Microsoft ni Anthropic.",
                still="Sin JavaScript esta página no cambia con tus respuestas: enseña todo lo que hay que instalar y el proyecto más sencillo.",
-               back="Atrás", next="Siguiente", short=("Qué tienes", "Instala", "Tu proyecto", "Qué necesitas", "Ábrelo"),
+               back="Atrás", next="Siguiente", short=("Qué tienes", "Instala", "Tu proyecto", "Qué necesitas", "Tu comando"),
                mark="Marca lo que ya tienes. ¿Algo no te suena? Déjalo sin marcar: lo consigues en el paso siguiente.", account="Tus cuentas",
                have=dict(fabric=("Un área de trabajo de Fabric", "Es la carpeta de Fabric donde se guarda tu proyecto. Tiene que tener capacidad, que es la potencia con la que trabaja Fabric: la prueba gratuita la trae."),
                          claude_plan=("Un plan de pago de Claude", "Claude es la inteligencia artificial con la que vas a hablar. Vale el plan Pro; el gratuito no incluye Claude Code. También vale una cuenta de Claude Console, donde pagas lo que usas."),
                          claude=("Claude Code, el programa", "Instala esta guía. En el resultado es <code>claude</code>. La extensión no cuenta: solo pone el chat."), git=("Git", "Claude Code lo usa para descargar esta guía."), python=("Python", "Ejecuta el pequeño programa que trae esta guía. De la 3.10 a la 3.14. ¿Te sale otro número? No lo marques."),
                          fab=("CLI de Fabric", "Claude lo usa para trabajar en tu Fabric. En el resultado es <code>fab</code>."), guide=("Esta guía", "Se instala en el paso 2. Márcala solo si ya lo hiciste.")),
-               found="Vuelve a esta página, y marca aquí los que digan «lo tienes»:", programs="Tus programas", missing="Te falta", nothing="Lo tienes todo. En el paso siguiente solo actualizas la guía e inicias sesión.",
-               only="Aquí está solo lo que no has marcado.", paste="Copia esta línea, que lleva solo lo que te falta. Pégala en el terminal y pulsa <b>Intro</b>:", paste_rest="Copia estas líneas, pégalas todas juntas en el terminal y pulsa <b>Intro</b>:", update="Las dos líneas que empiezan por <code>claude plugin</code> ponen al día la guía que ya tenías. Después de pegarlas, abre un chat nuevo.",
+               found="Vuelve a esta página, y marca aquí los que digan «lo tienes»:", programs="Tus programas", missing="Te falta", nothing="Lo tienes todo. En el paso siguiente solo actualizas la guía, inicias sesión y abres el chat.",
+               only="Aquí está solo lo que no has marcado. Los dos últimos puntos son para todos: tu carpeta y el chat.", paste="Copia esta línea, que lleva solo lo que te falta. Pégala en el terminal y pulsa <b>Intro</b>:", paste_rest="Copia estas líneas, pégalas todas juntas en el terminal y pulsa <b>Intro</b>:", update="Las dos líneas que empiezan por <code>claude plugin</code> ponen al día la guía que ya tenías. Después de pegarlas, abre un chat nuevo.",
                many="¿Tu cuenta entra en el Fabric de más de una empresa?", tenant="¿En cuál quieres entrar?", tenant_how="Pega aquí su dirección URL de inquilino (tenant): en Fabric, el <b>?</b> de arriba, <b>About</b> (Acerca de). Las líneas de abajo cambian solas.",
                tenant_wrong="Ahí no está el código de la empresa. Copia la dirección entera que sale en About (Acerca de).",
                workspace_wrong="Ese nombre lleva un signo que no cabe en el comando. Pega aquí la dirección de su página: abre el área de trabajo en Fabric, y cópiala del navegador.",
@@ -147,7 +147,7 @@ def wizard(lang, parts, dress):
     case = {kind: anchor(name) for name, kind in re.findall(r"^#### (.+)\n\s*<!-- pick (\w+) -->", parts[2][2][0][1], re.M)}
     ways = [(rule({"from": [one["id"]]}), *((0, 2, "") if one["id"] == "example" else (1, 3, case[one["id"]]))) for one in route.ORIGIN["options"]]
     dress.put.update({  # what the web shows in each mark of the guide
-        "account": f'<p>{t["mark"]}</p><fieldset><legend>{t["account"]}</legend>{ticks("fabric", "claude_plan")}</fieldset>',
+        "easy": "", "account": f'<p>{t["mark"]}</p><fieldset class="near" aria-label="{t["account"]}">{ticks("fabric", "claude_plan")}</fieldset>',
         "programs": f'<p>{t["found"]}</p><fieldset class="near" aria-label="{t["programs"]}">{ticks("claude", "git", "python", "fab", "guide")}</fieldset><p class="missing" aria-live="polite" data-missing="{t["missing"]}" data-nothing="{t["nothing"]}"></p>',
         "only": f'<p>{t["only"]}</p>',
         "winget": f'<p>{t["paste"]}</p>{dress.box("terminal", f"winget install{programs}")}',
@@ -268,7 +268,7 @@ class Dress:
                 return self.chat(said)
             if found := re.fullmatch(r"\*\*(.+?\?)\*\* (.+)", said, re.S):
                 return f'<details class="help"><summary>{self.line(found[1])}</summary>{self.blocks(found[2])}</details>'
-        if text.count(" → ") > 1 and "\n" not in text and text[0] not in "|-*>`":
+        if text.count(" → ") > 1 and not re.search(r"[\n.*|`]", text):  # and not a sentence with the names of two menus
             return self.flow(text.split(" → "))
         if all(re.fullmatch(r"- \*\*[^*]+\.\*\* .+ \*[^*]+\*", line) for line in text.split("\n")):
             return self.words(text)
