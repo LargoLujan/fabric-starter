@@ -121,7 +121,8 @@ def connect(folder, name, type_name, fields, sign_in):
         print(f"3. Connection name: {name}\n4. Connection type: {kind['type']} (the list can have a longer name, such as SQL Server for SQL)")
         print("\n".join(f"5. {field}: {value}" for field, value in fields.items()))
         spanish = f" ('{IN_SPANISH[sign_in]}' in Spanish)" if sign_in in IN_SPANISH else ""
-        print(f"6. Authentication method: {sign_in}{spanish}. The password or the key is written there by the person. Never in this conversation\n7. Create\nThen find it with: connections --search \"{name}\"")
+        account = "Then Edit credentials ('Editar credenciales'), and the person signs in with their account in the window that opens. If it does not open, the browser is blocking it"
+        print(f"6. Authentication method: {sign_in}{spanish}. {account if sign_in == 'OAuth2' else 'The password or the key is written there by the person. Never in this conversation'}\n7. Create\nThen find it with: connections --search \"{name}\"")
         return
     body = lambda skip: {
         "connectivityType": "ShareableCloud", "displayName": name, "privacyLevel": "Public",

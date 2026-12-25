@@ -15,7 +15,8 @@ def py(value):
     """A value written as Python, for the code of a notebook: None and not null."""
     return "None" if value is None else json.dumps(value, ensure_ascii=False)
 
-FLAGGED = ["1", "true", "yes", "y", "x", "s", "si", "sí", "d", "deleted", "borrado"]  # what a column that marks deleted rows can say
+FLAGGED = ["1", "true", "yes", "y", "x", "d", "deleted", "removed", "canceled", "cancelled", "void", "voided",
+           "s", "si", "sí", "verdadero", "borrado", "borrada", "eliminado", "eliminada", "anulado", "anulada", "cancelado", "cancelada"]  # what a column that marks deleted rows can say
 TEXT = {
     "en": {"bronze": "Adds what is new, with its origin and the moment it was loaded.", "silver": "Keeps one row for each key with its latest version: it adds, updates and deletes only what changed.",
            "gold": "Adds up again only what changed in silver, or everything when it has to.", "append": "added at the end", "overwrite": "rewritten",

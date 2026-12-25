@@ -19,7 +19,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../../art/icon.png" type="image/png">
 <link rel="preload" href="../../fonts/pixel.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="../../style.css?v=0fa1f4bb">
+<link rel="stylesheet" href="../../style.css?v=0034de0f">
 </head>
 <body id="top" data-copy="Copiar" data-copied="Copiado">
 <div class="progress" aria-hidden="true"><span></span></div>
@@ -90,8 +90,8 @@
 <td>No se crea nada dos veces. Escribe: «mira cómo está el proyecto, y sigue»</td>
 </tr>
 <tr>
-<td>Cambiaste en Fabric el informe, o un cuaderno, y Claude se para</td>
-<td>No se pierde nada. Te pregunta si te quedas con el tuyo o si lo escribe otra vez</td>
+<td>Cambiaste en Fabric el informe o el modelo, y Claude se para</td>
+<td>No se pierde nada. Te pregunta si te quedas con el tuyo o si lo escribe otra vez. Si cambiaste un cuaderno, lo guarda y sigue: solo pregunta si tiene que escribirlo de nuevo</td>
 </tr>
 <tr>
 <td>No encuentra la tabla</td>
@@ -108,11 +108,11 @@
 <tbody>
 <tr>
 <td>Fabric no puede entrar</td>
-<td>Abre la conexión, pulsa <strong>Edit credentials</strong> (Editar credenciales) e inicia sesión otra vez</td>
+<td>Busca la conexión donde <a href="../../es/tus-datos/index.html#4-créala-en-fabric">la creaste</a>. Abre su <strong>Settings</strong> (Configuración), pulsa <strong>Edit credentials</strong> (Editar credenciales) e inicia sesión otra vez</td>
 </tr>
 <tr>
 <td>La consulta se corta a los pocos minutos</td>
-<td>Tiene unos cuatro minutos, y tres si pasa por una puerta de enlace. Elige menos tablas, o una más pequeña</td>
+<td>Cada consulta tiene unos cuatro minutos, y tres si pasa por una puerta de enlace. Elige una tabla más pequeña, o dile a Claude que traiga menos filas, como las del último año</td>
 </tr>
 <tr>
 <td>La capacidad está llena, o en pausa</td>
@@ -452,7 +452,7 @@
 <li><strong>Las contraseñas se escriben en Fabric,</strong> nunca en el chat. ¿Se te ha escapado una? Cámbiala.</li>
 <li><strong>Claude ve los nombres de las columnas, los recuentos y los totales.</strong> La guía le pide que no lea tus filas. Es una regla, no una barrera: no abras tus ficheros en VS Code ni los arrastres al chat.</li>
 <li><strong>Lo que escribes en el chat, y lo que Claude lee, pasa por Anthropic,</strong> la empresa que lo hace. Por eso, si son datos del trabajo, pide permiso antes.</li>
-<li><strong>Tus ficheros van a tu lakehouse,</strong> en tu Fabric. A ningún sitio más.</li>
+<li><strong>Tus ficheros van a tu lakehouse,</strong> en tu Fabric. De los que cargas más adelante queda también una copia en la carpeta de tu proyecto, en tu ordenador.</li>
 <li><strong>Lo que escribes en la página web de la guía</strong> no sale de tu navegador, y se borra al cerrar la pestaña.</li>
 </ul></section><section class="stage" id="qué-cuesta-y-qué-gasta"><h2 tabindex="-1">Qué cuesta, y qué gasta</h2><p>VS Code, Git, Python, la CLI de Fabric y esta guía son gratuitos. Se pagan dos cosas:</p><ul>
 <li><strong>Claude.</strong> Un plan de pago, o una cuenta de Claude Console. El plan Pro cuesta unos 20 dólares al mes, más impuestos, en diciembre de 2026.</li>
@@ -478,13 +478,13 @@
 <td>Mientras llegan ventas, o alguien pregunta. Después se para solo</td>
 </tr>
 </tbody>
-</table></section><section class="stage" id="cámbialo-o-bórralo"><h2 tabindex="-1">Cámbialo, o bórralo</h2><p>Tu proyecto es una carpeta de tu ordenador, dentro de <code>proyectos-fabric</code>. Tiene <code>plan.json</code>, que es lo que acordaste, y <code>fabric</code>, con los ficheros de cada pieza.</p><p><strong>Para cambiarlo,</strong> díselo a Claude: otro total, otra manera de verlo u otro gráfico. Cambia el plan, y vuelve a montar solo ese paso.</p><p><strong>Para borrarlo,</strong> escribe «bórralo todo». Antes te enseña la lista. Solo borra lo que creó: nunca tu origen, ni una tabla que ya estaba.</p><p><strong>Cuidado:</strong> no borres esa carpeta por tu cuenta. En ella está la lista de lo que Claude creó. Sin ella no reconoce sus piezas, y tendrías que borrarlas tú en Fabric, una a una.</p></section><section class="stage" id="qué-se-ha-probado"><h2 tabindex="-1">Qué se ha probado</h2><p><strong>De principio a fin, en Fabric:</strong></p><ul>
+</table></section><section class="stage" id="cámbialo-o-bórralo"><h2 tabindex="-1">Cámbialo, o bórralo</h2><p>Tu proyecto es una carpeta de tu ordenador, dentro de <code>proyectos-fabric</code>. Tiene <code>plan.json</code>, que es lo que acordaste, y <code>fabric</code>, con los ficheros de cada pieza.</p><p><strong>Para cambiarlo,</strong> díselo a Claude: otro total, otra manera de verlo u otro gráfico. Cambia el plan, y vuelve a montar solo los pasos que hacen falta.</p><p><strong>Para borrarlo,</strong> escribe «bórralo todo». Antes te enseña la lista. Solo borra lo que creó: nunca tu origen, ni una tabla que ya estaba.</p><p><strong>Cuidado:</strong> no borres esa carpeta por tu cuenta. En ella está la lista de lo que Claude creó. Sin ella no reconoce sus piezas, y tendrías que borrarlas tú en Fabric, una a una.</p></section><section class="stage" id="qué-se-ha-probado"><h2 tabindex="-1">Qué se ha probado</h2><p><strong>De principio a fin, en Fabric:</strong></p><ul>
 <li>El café, con el resultado en un lakehouse, en un warehouse y en una base de datos SQL</li>
 <li>Los orígenes de <a href="../../es/tus-datos/index.html#7-qué-he-probado-y-qué-no">esta lista</a></li>
 <li>Las cargas de la parte 4, con el segundo día del café</li>
 <li>Los tres caminos de la parte 5</li>
 <li>Lo que se puede torcer: un paso a medias, quedarse sin red, y una pieza que alguien cambió en Fabric</li>
-</ul><p>En cada uno, los totales eran iguales en silver, en gold y en el modelo.</p><p><strong>Sin probar todavía:</strong></p><ul>
+</ul><p>Con cada origen, los totales eran iguales en silver, en gold y en el modelo.</p><p><strong>Sin probar todavía:</strong></p><ul>
 <li>Los orígenes marcados así en <a href="../../es/tus-datos/index.html#7-qué-he-probado-y-qué-no">esa misma lista</a></li>
 <li>Una aplicación que envíe ventas con Kafka o con AMQP</li>
 <li>Los datos en directo con un cuaderno, si el resultado está en un warehouse. Y de cualquier manera, si está en una base de datos SQL</li>

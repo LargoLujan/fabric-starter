@@ -223,6 +223,9 @@ def test_what_needs_a_sign_in_is_not_created_here(tmp_path, monkeypatch, capsys)
     said = capsys.readouterr().out
     assert "written there by the person" in said and not list(tmp_path.iterdir())
     assert "New ('Nuevo' in Spanish), and then Cloud ('Nube')" in said and "Authentication method: Basic ('Básica' in Spanish)." in said  # with Fabric in Spanish, the buttons have other names
+    connections.connect(tmp_path, "Shop", "sql", {"server": "s"}, "OAuth2")
+    said = capsys.readouterr().out
+    assert said.index("Edit credentials ('Editar credenciales')") < said.index("7. Create") and "password" not in said  # with an account there is one more button to click before Create
     for fields, way in (({"database": "d"}, "Basic"), ({"server": "s"}, "Anonymous"), ({"server": "s", "password": "p"}, "Basic")):
         with pytest.raises(SystemExit):
             connections.connect(tmp_path, "Shop", "SQL", fields, way)

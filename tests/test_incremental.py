@@ -184,6 +184,14 @@ def test_a_watermark_for_tables_and_connections(source):
     assert any("deletes = full" in problem for problem in incremental.validate(plan))
 
 
+@pytest.mark.parametrize("language, start, words", [("en", "It understands", "“(.+?)”"), ("es", "Entiende", "«(.+?)»")])
+def test_the_words_of_the_guide_mark_a_deleted_row(language, start, words):
+    """The guide says what a column can say in a deleted row. The notebook has to understand each word: with another one the row stays, and nothing warns."""
+    guide = (pathlib.Path(__file__).parents[1] / "guide" / f"{language}.md").read_text(encoding="utf-8")
+    said = re.findall(words, next(line for line in guide.splitlines() if start in line).split(start)[1])
+    assert len(said) == 6 and set(said) <= set(changes.FLAGGED)
+
+
 def test_the_watermark_as_power_query_writes_it():
     namespace = {}
     exec("import datetime\n" + changes.CONNECTION.split("def load(")[0], namespace)

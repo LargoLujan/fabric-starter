@@ -19,7 +19,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../art/icon.png" type="image/png">
 <link rel="preload" href="../fonts/pixel.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="../style.css?v=0fa1f4bb">
+<link rel="stylesheet" href="../style.css?v=0034de0f">
 </head>
 <body id="top" data-copy="Copy" data-copied="Copied">
 <div class="progress" aria-hidden="true"><span></span></div>
@@ -90,8 +90,8 @@
 <td>Nothing is created twice. Write: “check how the project is, and go on”</td>
 </tr>
 <tr>
-<td>You changed the report or a notebook in Fabric, and Claude stops</td>
-<td>Nothing is lost. It asks whether you keep yours or it writes it again</td>
+<td>You changed the report or the model in Fabric, and Claude stops</td>
+<td>Nothing is lost. It asks whether you keep yours or it writes it again. If you changed a notebook, it keeps it and goes on: it asks only if it has to write it again</td>
 </tr>
 <tr>
 <td>It does not find the table</td>
@@ -108,11 +108,11 @@
 <tbody>
 <tr>
 <td>Fabric cannot get in</td>
-<td>Open the connection, click <strong>Edit credentials</strong> and sign in again</td>
+<td>Look for the connection where <a href="../your-data/index.html#4-create-it-in-fabric">you created it</a>. Open its <strong>Settings</strong>, click <strong>Edit credentials</strong> and sign in again</td>
 </tr>
 <tr>
 <td>The query stops after a few minutes</td>
-<td>It has about four minutes, and three if it goes through a gateway. Choose fewer tables, or a smaller one</td>
+<td>Each query has about four minutes, and three if it goes through a gateway. Choose a smaller table, or tell Claude to bring in fewer rows, such as the ones from the last year</td>
 </tr>
 <tr>
 <td>The capacity is full, or paused</td>
@@ -452,7 +452,7 @@
 <li><strong>Passwords are typed in Fabric,</strong> never in the chat. Did you type one by mistake? Change it.</li>
 <li><strong>Claude sees the names of the columns, the counts and the totals.</strong> The guide asks it not to read your rows. It is a rule, not a wall: do not open your files in VS Code or drag them to the chat.</li>
 <li><strong>What you write in the chat, and what Claude reads, goes through Anthropic,</strong> the company that makes it. That is why, if it is data from work, you should ask for permission first.</li>
-<li><strong>Your files go to your lakehouse,</strong> in your Fabric. Nowhere else.</li>
+<li><strong>Your files go to your lakehouse,</strong> in your Fabric. Of the ones that you load later on, a copy also stays in the folder of your project, on your computer.</li>
 <li><strong>What you write on the web page of the guide</strong> does not leave your browser, and it is deleted when you close the tab.</li>
 </ul></section><section class="stage" id="what-it-costs-and-what-it-uses"><h2 tabindex="-1">What it costs, and what it uses</h2><p>VS Code, Git, Python, the Fabric CLI and this guide are free. You pay for two things:</p><ul>
 <li><strong>Claude.</strong> A paid plan, or a Claude Console account. The Pro plan costs about 20 dollars a month, plus tax, in December 2026.</li>
@@ -478,13 +478,13 @@
 <td>While sales come in, or somebody asks. Then it stops by itself</td>
 </tr>
 </tbody>
-</table></section><section class="stage" id="change-it-or-delete-it"><h2 tabindex="-1">Change it, or delete it</h2><p>Your project is a folder on your computer, inside <code>fabric-projects</code>. It has <code>plan.json</code>, which is what you agreed, and <code>fabric</code>, with the files of each piece.</p><p><strong>To change it,</strong> tell Claude: another total, another way to see it or another chart. It changes the plan, and builds only that step again.</p><p><strong>To delete it,</strong> write “delete everything”. It shows you the list first. It deletes only what it created: never your source, and never a table that was already there.</p><p><strong>Be careful:</strong> do not delete that folder yourself. It has the list of what Claude created. Without it, Claude does not recognize its pieces, and you would have to delete them yourself in Fabric, one by one.</p></section><section class="stage" id="what-has-been-tested"><h2 tabindex="-1">What has been tested</h2><p><strong>From start to finish, in Fabric:</strong></p><ul>
+</table></section><section class="stage" id="change-it-or-delete-it"><h2 tabindex="-1">Change it, or delete it</h2><p>Your project is a folder on your computer, inside <code>fabric-projects</code>. It has <code>plan.json</code>, which is what you agreed, and <code>fabric</code>, with the files of each piece.</p><p><strong>To change it,</strong> tell Claude: another total, another way to see it or another chart. It changes the plan, and builds again only the steps that are needed.</p><p><strong>To delete it,</strong> write “delete everything”. It shows you the list first. It deletes only what it created: never your source, and never a table that was already there.</p><p><strong>Be careful:</strong> do not delete that folder yourself. It has the list of what Claude created. Without it, Claude does not recognize its pieces, and you would have to delete them yourself in Fabric, one by one.</p></section><section class="stage" id="what-has-been-tested"><h2 tabindex="-1">What has been tested</h2><p><strong>From start to finish, in Fabric:</strong></p><ul>
 <li>The café, with the result in a lakehouse, in a warehouse and in a SQL database</li>
 <li>The sources on <a href="../your-data/index.html#7-what-i-have-tested-and-what-i-have-not">this list</a></li>
 <li>The loads of part 4, with the second day of the café</li>
 <li>The three ways in of part 5</li>
 <li>What can go wrong: a step left halfway, losing the network, and a piece that somebody changed in Fabric</li>
-</ul><p>In each one, the totals were the same in silver, in gold and in the model.</p><p><strong>Not tested yet:</strong></p><ul>
+</ul><p>With each source, the totals were the same in silver, in gold and in the model.</p><p><strong>Not tested yet:</strong></p><ul>
 <li>The sources marked that way on <a href="../your-data/index.html#7-what-i-have-tested-and-what-i-have-not">that same list</a></li>
 <li>An application that sends sales with Kafka or with AMQP</li>
 <li>The live data with a notebook, if the result is in a warehouse. And the live data in any way, if it is in a SQL database</li>

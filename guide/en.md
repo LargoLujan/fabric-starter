@@ -54,7 +54,7 @@ You are going to work in two places. The first one is **Visual Studio Code** (VS
 
 ![A drawing of the VS Code window, with four places. One: your folders, on the left. Two: the chat with Claude, in the middle. Three: the terminal, at the bottom, only to install. Four: the Claude Code button, at the bottom right, which opens the chat.](../images/vscode-en.svg)
 
-The second place is **Fabric**, the website where everything that you build ends up. It is also the only place where you type passwords.
+The second place is **Fabric**, the website where everything that you build ends up. The passwords of your data are typed there, and nowhere else.
 
 #### 1. Download Visual Studio Code
 
@@ -231,7 +231,7 @@ The last one is to sign in to Fabric. It asks you how:
 > **Is that window not there?** Look behind VS Code.
 
 <!-- web update -->
-> **Did you have the guide already?** Update it with two lines: `claude plugin marketplace update fabric-starter` and `claude plugin update fabric-starter@fabric-starter`.
+> **Did you have the guide already?** Update it with two lines: `claude plugin marketplace update fabric-starter` and `claude plugin update fabric-starter@fabric-starter`. Then open a new chat.
 <!-- / -->
 
 #### 6. Check that everything is there
@@ -349,7 +349,7 @@ Everything is ready. You have three things left: your folder, the chat and your 
 
 1. At the bottom right, click **Claude Code**.
 2. The first time, it asks you to sign in to Claude. Choose **Claude.ai Subscription** if you have a paid plan, or **Anthropic Console** if your account is a Claude Console one. Your browser opens: accept, and go back to VS Code.
-3. Then it asks whether you trust the folder. You have just created it yourself: click **Trust folder**.
+3. When it asks whether you trust the folder, click **Trust folder**: you have just created it yourself.
 
 **What to check:** at the bottom there is a box to write in. That is where you talk to Claude.
 
@@ -376,6 +376,8 @@ What you say to Claude goes in the chat. In the terminal, only what you install.
 <!-- video 1 3:33 -->
 
 > **Are there more commands?** There are four. This one, `new-project`, builds the project. `new-data` makes it load only what is new, and `table-care` puts it on a schedule and looks after the tables: both are in [part 4](#4-loads-that-run-by-themselves). And `live-data`, in [part 5](#5-live-data), is for data that never stops arriving. You do not have to learn them: type `/` in the chat, and Claude shows them to you.
+
+> **Is it stuck on “Starting Claude Code…”?** It is waiting for you to say whether you trust the folder. Look for that window, and click **Trust folder**.
 
 > **Does it ask for permission to run the guide's program?** Click the button that starts with **Yes, allow**, or with **Yes, and don't ask again**. That way it does not ask you each time.
 
@@ -668,7 +670,7 @@ Claude asks you about your source. Open yours here, and you will see what to ans
 
 <!-- video 1 8:43 -->
 
-It is the easiest one: you do not need a connection. It can be an Excel file or a CSV, which is a table saved as text. A JSON or a Parquet file works too: if you do not know them, you do not need them.
+It is the easiest one: you do not need a connection. It can be an Excel file (`.xlsx`) or a CSV, which is a table saved as text. A JSON or a Parquet file works too: if you do not know them, you do not need them.
 
 1. Open the file and check that the first row is the one with the column names, with nothing above it. Then close it.
 2. Right-click the file, and choose **Copy as path**. The path is the address of the file inside your computer.
@@ -681,6 +683,8 @@ It is the easiest one: you do not need a connection. It can be an Excel file or 
 > **You:** Sales
 
 Claude looks at how many rows there are, whether any of them is repeated or empty, and which column never repeats. Go on with [step 3](#3-choose-how-to-bring-it-in). Did you say yes to seeing the code, and you only want the report? Then there is nothing left to choose: go to [step 5](#5-read-the-plan-and-build-it).
+
+> **Is “Copy as path” not there?** On Windows 10, hold down the **Shift** key while you right-click.
 
 > **And when my Excel file changes?** Save it, close it and write: “I have changed the Excel file, load it again”.
 
@@ -753,7 +757,7 @@ Not sure what the list is called? Ask it to show you the ones there are:
 >
 > **You:** Orders
 
-You create the connection in [step 2](#2-create-the-connection-if-you-need-one), with your Microsoft account.
+To show you the lists, Claude needs the connection. Create it first, with your Microsoft account: the steps are in [step 2](#2-create-the-connection-if-you-need-one).
 
 #### An API
 
@@ -781,8 +785,8 @@ If it asks for a key, go on with [step 2](#2-create-the-connection-if-you-need-o
 
 It can be a link that downloads a CSV, like the ones on public data websites. If it does not ask for a password, you do not need a connection.
 
-1. Right-click the download button, and choose **Copy link address**.
-2. Try it: paste it in a new tab. The file has to download. If a page opens instead, that is not the link.
+1. Right-click the download button, and choose **Copy link address**. In Edge it is called **Copy link**.
+2. Try it: paste it in a new tab. The file has to download. If a page that is not the file opens instead, that is not the link.
 3. Paste it in the chat:
 
 > **You:** The data is in `https://cafe.example/sales.csv`
@@ -854,7 +858,7 @@ Claude shows you only the ways that work with your source. In Fabric they have a
 
 | You sign in with… | Fabric calls it |
 |---|---|
-| Your Microsoft account. It works for SharePoint and for many databases | OAuth 2.0 |
+| Your Microsoft account. It works for SharePoint and for many databases | OAuth 2.0, or Organizational account |
 | A username and a password | Basic |
 | An access key: a long code that the service gives you | Key, or SAS |
 | A company app. Whoever manages the permissions gets it ready for you | Service principal |
@@ -887,8 +891,10 @@ Claude gives you the name, the type and each value. You copy them here:
 1. At the top right, click the gear. Then, **Manage connections and gateways**.
 2. Click **New** and choose **Cloud**. With a gateway, choose **On-premises** and which one.
 3. Write the name that Claude gave you, the type, the server and the database.
-4. Choose how you sign in. The password is typed here, and only here.
+4. Choose how you sign in. If it is with your account, click **Edit credentials** and sign in. If it is with a password, you type it here, and only here.
 5. Click **Create**.
+
+> **Does the sign-in window not open?** Your browser may be blocking it. Look for a notice in the address bar, and allow pop-ups from that page.
 
 > **Did you type the password in the chat by mistake?** Change it. It is the safest thing to do.
 
@@ -912,7 +918,7 @@ To look inside, Claude creates a temporary notebook in your workspace, and delet
 
 > **Not found?** The name of the connection has to be the one that Claude gave you, letter by letter.
 
-> **Does it say that it cannot get in?** Open the connection in Fabric, click **Edit credentials** and type again how you sign in.
+> **Does it say that it cannot get in?** Look for the connection in Fabric, in that same list. Open its **Settings**, click **Edit credentials** and type again how you sign in.
 
 ### 3. Choose how to bring it in
 
@@ -941,7 +947,7 @@ In part 1 you said whether you want to see the code. With that, Claude suggests 
 > |---|---|
 > | A file, or a table in Fabric | Notebook, or copy in a pipeline |
 > | A web address | Notebook |
-> | SQL Server | All four |
+> | SQL Server, or Azure SQL | All four |
 > | Another database | Notebook, or Dataflow Gen2 |
 > | SharePoint, or an API | Notebook, or Dataflow Gen2 |
 > | A database, and later only what is new | Notebook |
@@ -953,7 +959,7 @@ In part 1 you said whether you want to see the code. With that, Claude suggests 
 > | Notebook | You want to learn, or your source is an API | It is code, although Claude writes it |
 > | Copy job | There are many tables, and you do not want code | It brings everything in each time, and it needs another connection |
 > | Copy in a pipeline | They are files, and you do not want code. Or you already use pipelines at work | Fifty tables are fifty boxes: a Copy job is better |
-> | Dataflow Gen2 | You come from Excel or Power BI | With a lot of data it is slower and uses more. It needs another connection |
+> | Dataflow Gen2 | You come from Excel or Power BI | With a lot of data it is usually slower and uses more. It needs another connection |
 
 > **Does it ask for another connection?** The Copy job and the Dataflow Gen2 work with your permission, and Fabric keeps it in one more connection. For the Dataflow, it is the one that lets it write to your lakehouse. Claude gives you the steps, the same as in [step 2](#2-create-the-connection-if-you-need-one). You create it once.
 
@@ -1110,7 +1116,7 @@ That is what the history is for. The old row is not deleted: it is closed, and a
 | Croissant | Food | the start | Dec 2 | no |
 | Croissant | Pastries | Dec 2 | | yes |
 
-The croissant has two rows, and that is right: they are two points in time of the same product. Each sale looks for the one that was valid on its date. So October stays as it was, and December comes out with the new category.
+The croissant has two rows, and that is right: they are two points in time of the same product. Each sale looks for the one that was valid on its date. So October stays as it was, and December comes out with the new category. The load writes down the date: it is the day when the change arrives, or the one that your source says.
 
 **Do you need it?** Ask yourself this: when someone looks at last year, do they want to see it as it was then? If so, keep the history. If you do not mind, update, which is simpler.
 
@@ -1124,13 +1130,13 @@ This change of the croissant is only to understand it: it is not in the test of 
 
 *Only to read*
 
-You do not choose one for the whole project: each layer has its own. This is what Claude is going to suggest. You decide:
+You do not choose one for the whole project: each layer has its own. This is what Claude suggests for the café. With your own data it can change, and you decide:
 
 | Layer | Way | Why |
 |---|---|---|
 | Bronze | Append | It keeps everything that arrives, like a diary. If something goes wrong, the rest is made again from here |
 | Silver | Update, or keep the history | It has the right row of each thing |
-| Gold | Overwrite | It is the answer, and it is small. If it is very big, only the days that have changed are updated |
+| Gold | Overwrite | It is the answer, and it is small. If it is very big, tell Claude to update only the days that have changed |
 
 <!-- video 2 7:18 -->
 
@@ -1185,7 +1191,7 @@ With files it is easy: what is new is each file that arrives, and it does not re
 | Your source | How it knows what is new |
 |---|---|
 | Files | Each file that arrives |
-| A database, or a Fabric table | A column that always goes up, such as the date of the last change |
+| A database, or a Fabric table | A column that always goes up, such as the date of the last change. A notebook has to bring the data in |
 | None of that | It reads everything each time, and compares. With small tables, that is fine |
 
 <!-- video 2 9:05 -->
@@ -1224,10 +1230,10 @@ In the café, nothing is deleted. With your own data, think about it, because a 
 | How the data arrives | What happens with a deleted row |
 |---|---|
 | Only what is new | It is not seen. With a database, [load it all again](#9-load-it-twice-without-fear) now and then |
-| Everything, each time | Whatever is missing is deleted from your table too |
-| With a column that says which ones are canceled | That column is used. It is the best one: tell Claude |
+| Everything, each time | If you answer that rows can be deleted, it is deleted from your table too. If you answer no, it stays |
+| With a column that says which ones are canceled | That column is used. It is the best one: tell Claude which one it is. It understands “yes”, “1”, “x”, “canceled”, “voided” or “deleted”. Not other words |
 
-With history nothing is deleted: the last version is closed, and you know that it existed.
+With history nothing is deleted: if Claude sees the delete, it closes the last version, and you know that it existed. If only what is new arrives, it never sees it: there you need that column.
 
 ### 7. Read the load plan, and say yes
 
@@ -1359,7 +1365,7 @@ Only you can do this step, and it takes a minute. Claude gives you the link to t
 ![The email that tells you about a failure, in three steps. One: Schedule, at the top of the pipeline. Two: Failure notifications, with who gets the email. Three: Save.](../images/email-en.svg)
 
 1. Open the pipeline and click **Schedule**. It is at the top, in the **Home** tab.
-2. In **Failure notifications**, write who gets the email: you, and somebody else, in case you are on vacation. They have to be people in your organization.
+2. In **Failure notifications**, write who gets the email: you, and somebody else, in case you are on vacation. They have to be people or groups that are already in your organization.
 3. Click **Save**.
 
 It only tells you about the scheduled loads. Not about the ones you start by hand.
@@ -1386,7 +1392,7 @@ It is nearly always one of these four:
 
 | What happened | What to do |
 |---|---|
-| The connection has expired | Open it in Fabric, click **Edit credentials** and sign in again |
+| The connection has expired | In Fabric, click the gear, and **Manage connections and gateways**. Look for the connection, open its **Settings**, click **Edit credentials** and sign in again |
 | The source has changed, for example a column with another name | The plan has to change. Ask Claude to do it |
 | The capacity is full, or paused | Talk to whoever manages it, and try later |
 | The database is off, or the gateway | Ask for it to be turned on |
@@ -1437,7 +1443,7 @@ With a project that you have just built, it will normally tell you that it is no
 >
 > **Claude:** Stopped. The tables and the report are still there.
 
-Was it only a test? Write: “delete everything”. Claude shows you the list of what it created, and deletes nothing until you say yes. After that there is no way back. What you already had, it does not touch. And if you created a connection yourself, that one stays.
+Was it only a test? Write: “delete everything”. Claude shows you the list of what it created, and deletes nothing until you say yes. After that, do not count on getting it back. What you already had, it does not touch. And if you created a connection yourself, that one stays.
 
 ### 15. The cheat sheet
 
@@ -1518,7 +1524,7 @@ The sales can get to your tables in three ways. They are built with these pieces
 
 Something leaves files → Notebook with Spark → Your tables
 
-It is the best one to learn, and the one in the example. It works if a program can leave files in a folder of your lakehouse, or if you send them yourself. With the notebook off, it uses nothing. And it loses nothing: a broken line is set aside.
+It is the best one to learn, and the one in the example. It works if a program can leave files in a folder of your lakehouse, or if you send them yourself. With the notebook off, it uses nothing. And it loses nothing that arrives whole: a broken line is set aside.
 
 #### 2. Eventstream and Spark
 
@@ -1534,7 +1540,7 @@ It is for when an application, such as the program of the register, sends each s
 
 Your application → Eventstream → Eventhouse
 
-It is for seeing it live, and asking many questions about the last few minutes. There is no notebook: the Eventhouse cleans and adds up by itself. It uses capacity while sales come in, or while somebody asks. Then it stops by itself. Do not leave a report open that refreshes on its own: it asks non-stop.
+It is for seeing it live, and asking many questions about the last few minutes. There is no notebook: the Eventhouse cleans and adds up by itself. It uses capacity while sales come in, and for up to two hours after. Also while somebody asks. Then it stops by itself. Do not leave a report open that refreshes on its own: it asks non-stop.
 
 #### Which one do I choose?
 
@@ -1569,7 +1575,7 @@ Open your folder and your chat, [as always](#when-you-come-back-another-day). Wr
 >
 > **You:** Coffee sales
 
-> **Are you starting a project from scratch?** In part 1, answer that you can wait “A few minutes”. When the pipeline is done, Claude goes on with this.
+> **Are you starting a project from scratch?** In part 1, answer that you can wait “A few minutes”. When the pipeline is done, Claude goes on with this. If you also asked to load only what is new, that comes first.
 
 ### 5. Answer its questions
 
@@ -1646,7 +1652,7 @@ Below the table it tells you something important: the usual load, its tables and
 
 **Be careful:** what goes in, stays. In your own project, use real sales, not made-up ones.
 
-> **Did you choose an Eventhouse?** The plan says how long it keeps the sales: one year, and then they are deleted by themselves. Do you want another time? Say so before your yes.
+> **Did you choose an Eventhouse?** The plan says how long it keeps the sales: one year, and then they are deleted by themselves. Do you want another time? Tell Claude, now or later on.
 
 ### 7. Send more sales, and catch up
 
@@ -1781,7 +1787,7 @@ JSON is a way of writing data: each name, with its value, like a form that is fi
 }
 ```
 
-Write the time in the same way as in that file. If not, the sale may be set aside.
+Write the time and the decimals in the same way as in that file: `1.5`, and not `1,5`. If not, the sale may be set aside, or add up wrong.
 
 **What to check:** Claude tells you how many sales have come in. Compare them with the ones that you send: what is not JSON is lost, without a warning.
 
@@ -1824,11 +1830,13 @@ To see them, in Fabric:
 | Windows | The total of every five minutes, added up right now |
 | Chart | How many sales there are in each window |
 
+There are two more, if you are curious: **Sliding window** and **Where the space goes**.
+
 They are written in **KQL**, the language of the Eventhouses. You read it from top to bottom, and the bar `|` means “and then”.
 
 <!-- video 3 14:24 -->
 
-> **How long are the sales kept?** One year, and then they are deleted by themselves: that is the **retention**. The ones from the last month are closer at hand, to answer quickly: that is the **cache**. Both numbers are in [the plan](#6-read-the-plan-and-set-it-up-live): if you want others, say so before your yes.
+> **How long are the sales kept?** One year, and then they are deleted by themselves: that is the **retention**. The ones from the last month are closer at hand, to answer quickly: that is the **cache**. Both numbers are in [the plan](#6-read-the-plan-and-set-it-up-live): if you want others, tell Claude.
 
 > **Where does the category come from?** It does not come in the sale: it is in the products table of your lakehouse. An **external table** looks at it there, without copying it. It is like looking in the fridge without taking anything out.
 
@@ -1848,7 +1856,7 @@ They are written in **KQL**, the language of the Eventhouses. You read it from t
 
 Ten minutes is the minimum in this guide. If a load takes longer, space them out more. And [ask for an email if it fails](#11-ask-for-an-email-if-it-fails), as in part 4. With an Eventhouse you do not need a schedule: it is always up to date.
 
-> **And on, all day?** The guide avoids it on purpose: it always uses capacity, and somebody has to watch it. For that, Microsoft recommends another piece, the **Spark job definition**, which starts again by itself if it fails. The guide does not build it.
+> **And on, all day?** The guide avoids it on purpose: it always uses capacity, and somebody has to watch it. For that, Microsoft recommends another piece, the **Spark job definition**: with retries turned on, it starts again by itself if it fails. The guide does not build it.
 
 ### 14. See the result
 
@@ -1883,7 +1891,7 @@ The checkpoint knows where it was: nothing is repeated, and nothing is lost.
 
 Want to stop using capacity? Write “stop the schedule”. With an Eventstream, pause it, and stop your application.
 
-**Be careful:** the live data is not deleted on its own. With “delete everything” the whole project goes, the report too. It shows you the list first. After that there is no way back.
+**Be careful:** the live data is not deleted on its own. With “delete everything” the whole project goes, the report too. It shows you the list first. After that, do not count on getting it back.
 
 ### 16. The cheat sheet
 
@@ -1932,15 +1940,15 @@ First of all, ask Claude: “what happened?”. It reads the message, and tells 
 | `NOT FINISHED YET` | That is normal: Fabric is taking longer. Claude repeats the same step, and goes on from where it was |
 | Claude stops, and talks about a `limit` | You have reached the limit of your Claude plan. You have not broken anything. Wait until the time that it says, and write: “check how the project is, and go on”. If it offers you to pay more, you can say no |
 | The window was closed, or the computer was turned off, halfway through a step | Nothing is created twice. Write: “check how the project is, and go on” |
-| You changed the report or a notebook in Fabric, and Claude stops | Nothing is lost. It asks whether you keep yours or it writes it again |
+| You changed the report or the model in Fabric, and Claude stops | Nothing is lost. It asks whether you keep yours or it writes it again. If you changed a notebook, it keeps it and goes on: it asks only if it has to write it again |
 | It does not find the table | Check the name. Claude tells you which ones there are |
 
 #### With a connection
 
 | You see | What to do |
 |---|---|
-| Fabric cannot get in | Open the connection, click **Edit credentials** and sign in again |
-| The query stops after a few minutes | It has about four minutes, and three if it goes through a gateway. Choose fewer tables, or a smaller one |
+| Fabric cannot get in | Look for the connection where [you created it](#4-create-it-in-fabric). Open its **Settings**, click **Edit credentials** and sign in again |
+| The query stops after a few minutes | Each query has about four minutes, and three if it goes through a gateway. Choose a smaller table, or tell Claude to bring in fewer rows, such as the ones from the last year |
 | The capacity is full, or paused | Talk to whoever manages it, and try later |
 
 Still not working? [Tell me](https://github.com/LargoLujan/fabric-starter/issues), with the message that you see and without any of your data.
@@ -2052,7 +2060,7 @@ In alphabetical order. The ones with a link are explained with an example.
 - **Passwords are typed in Fabric,** never in the chat. Did you type one by mistake? Change it.
 - **Claude sees the names of the columns, the counts and the totals.** The guide asks it not to read your rows. It is a rule, not a wall: do not open your files in VS Code or drag them to the chat.
 - **What you write in the chat, and what Claude reads, goes through Anthropic,** the company that makes it. That is why, if it is data from work, you should ask for permission first.
-- **Your files go to your lakehouse,** in your Fabric. Nowhere else.
+- **Your files go to your lakehouse,** in your Fabric. Of the ones that you load later on, a copy also stays in the folder of your project, on your computer.
 - **What you write on the web page of the guide** does not leave your browser, and it is deleted when you close the tab.
 
 ### What it costs, and what it uses
@@ -2074,7 +2082,7 @@ Each load uses capacity while it works. When it finishes, it does not. With live
 
 Your project is a folder on your computer, inside `fabric-projects`. It has `plan.json`, which is what you agreed, and `fabric`, with the files of each piece.
 
-**To change it,** tell Claude: another total, another way to see it or another chart. It changes the plan, and builds only that step again.
+**To change it,** tell Claude: another total, another way to see it or another chart. It changes the plan, and builds again only the steps that are needed.
 
 **To delete it,** write “delete everything”. It shows you the list first. It deletes only what it created: never your source, and never a table that was already there.
 
@@ -2090,7 +2098,7 @@ Your project is a folder on your computer, inside `fabric-projects`. It has `pla
 - The three ways in of part 5
 - What can go wrong: a step left halfway, losing the network, and a piece that somebody changed in Fabric
 
-In each one, the totals were the same in silver, in gold and in the model.
+With each source, the totals were the same in silver, in gold and in the model.
 
 **Not tested yet:**
 
