@@ -7,10 +7,31 @@ permissions:
   contents: read
 jobs:
   install:
+    name: It has ${{ matrix.has }}
     runs-on: windows-latest
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        has: [Git and Python, none of the programs]
     steps:
       - uses: actions/checkout@v7
+      - name: Take away the Git and the Python of GitHub
+        if: matrix.has == 'none of the programs'
+        shell: powershell
+        run: |
+          $python = Split-Path (Get-Command python).Source
+          foreach ($one in ("$env:ProgramFiles\Git\unins000.exe", '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART'), ((Get-Item "$python\python-*.exe").FullName, '/uninstall /quiet')) {
+              $code = (Start-Process $one[0] $one[1] -Wait -PassThru).ExitCode
+              "$($one[0]): $code"
+              if ($code) { throw 'It was not uninstalled: this case would prove nothing.' }
+          }
+          'What is left of that Python:'
+          Get-ChildItem $python, "$python\Scripts" -Name -ErrorAction SilentlyContinue
+          cmd /c rd /s /q $python  # its pip stays behind, and without its Python it does nothing and says nothing
+          $left = 'git', 'python', 'pip' | Where-Object { try { & $_ --version 2>$null } catch {} }
+          if ($left) { throw "Still here: $left. This case would prove nothing." }
+          exit 0  # and not the last number that a missing program left
       - name: Steps 1 and 2 of the guide, line by line
         shell: powershell
         run: .\tests\install.ps1
