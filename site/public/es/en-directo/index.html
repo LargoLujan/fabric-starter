@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; media-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Datos en directo · Microsoft Fabric desde cero, paso a paso</title>
+<meta name="description" content="Ventas, pedidos, sensores: hay datos que llegan a todas horas. Aquí los recoges mientras llegan, sin cambiar la carga de siempre.">
+<meta name="author" content="Manuel Luján Vílchez">
+<link rel="canonical" href="https://manuellujanvilchez.onrender.com/fabric-starter/es/en-directo/">
+<link rel="alternate" hreflang="en" href="https://manuellujanvilchez.onrender.com/fabric-starter/live-data/">
+<link rel="alternate" hreflang="es" href="https://manuellujanvilchez.onrender.com/fabric-starter/es/en-directo/">
+<meta name="theme-color" content="#0b1020">
+<meta property="og:title" content="Datos en directo · Microsoft Fabric desde cero, paso a paso">
+<meta property="og:description" content="Ventas, pedidos, sensores: hay datos que llegan a todas horas. Aquí los recoges mientras llegan, sin cambiar la carga de siempre.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://manuellujanvilchez.onrender.com/fabric-starter/es/en-directo/">
+<meta property="og:image" content="https://manuellujanvilchez.onrender.com/fabric-starter/art/cover-es.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../../art/icon.png" type="image/png">
+<link rel="preload" href="../../fonts/pixel.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="../../style.css?v=8af06bb8">
+</head>
+<body id="top" data-copy="Copiar" data-copied="Copiado">
+<div class="progress" aria-hidden="true"><span></span></div>
+<header class="bar"><a class="brand" href="https://manuellujanvilchez.onrender.com/" aria-label="Web de Manuel Luján Vílchez"><img src="../../art/icon.png" alt="" width="28" height="28">MLV</a>
+<nav aria-label="Pasos"><a href="../../es/index.html">Inicio</a><a href="../../es/index.html#step-1">1 · Prepáralo</a><a href="../../es/primer-proyecto/index.html">2 · Primer proyecto</a><a href="../../es/tus-datos/index.html">3 · Tus datos</a><a href="../../es/cargas/index.html">4 · Cargas</a><a href="#top" aria-current="page">5 · En directo</a><a href="../../es/ayuda/index.html">Ayuda</a></nav>
+<div class="lang" role="group" aria-label="Idioma"><a lang="es" href="#top" aria-current="page">ES</a><a lang="en" href="../../live-data/index.html">EN</a></div></header>
+<div class="band top"><div class="wide text"><p class="count">Parte 5</p><h1>Datos en directo</h1><p class="intro">Ventas, pedidos, sensores: hay datos que llegan a todas horas. Aquí los recoges mientras llegan, sin cambiar la carga de siempre.</p><ol class="flow"><li class="la-caja">La caja</li><li class="una-venta">Una venta</li><li class="bronze">Bronze</li><li class="silver">Silver</li><li class="gold">Gold</li></ol><p><strong>Antes de empezar,</strong> necesitas un proyecto ya montado, como el café de la <a href="../../es/primer-proyecto/index.html">parte 2</a>. Los tres primeros pasos te ayudan a decidir. ¿Ya lo tienes claro? Ve al <a href="#4-pídele-ver-las-ventas-en-directo">paso 4</a>.</p></div></div>
+<main class="band"><div class="guide"><nav class="list" id="list"><h2>Los 16 pasos</h2><ol><li class="group">Decide si te hace falta</li><li><a href="#1-de-verdad-lo-necesitas"><b>1</b><span>¿De verdad lo necesitas?</span></a></li><li><a href="#2-tres-palabras-que-vas-a-ver"><b>2</b><span>Tres palabras que vas a ver</span></a></li><li><a href="#3-los-tres-caminos"><b>3</b><span>Los tres caminos</span></a></li><li class="group">Montarlo con el café</li><li><a href="#4-pídele-ver-las-ventas-en-directo"><b>4</b><span>Pídele ver las ventas en directo</span></a></li><li><a href="#5-contesta-a-sus-preguntas"><b>5</b><span>Contesta a sus preguntas</span></a></li><li><a href="#6-lee-el-plan-y-móntalo-en-directo"><b>6</b><span>Lee el plan, y móntalo en directo</span></a></li><li><a href="#7-envía-más-ventas-y-ponte-al-día"><b>7</b><span>Envía más ventas, y ponte al día</span></a></li><li><a href="#8-enciéndelo-un-rato"><b>8</b><span>Enciéndelo un rato</span></a></li><li class="group">Lo que siempre pasa</li><li><a href="#9-una-venta-llega-tarde"><b>9</b><span>Una venta llega tarde</span></a></li><li><a href="#10-cuenta-lo-que-ha-llegado"><b>10</b><span>Cuenta lo que ha llegado</span></a></li><li class="group">Con Eventstream y Eventhouse</li><li><a href="#11-conecta-tu-aplicación"><b>11</b><span>Conecta tu aplicación</span></a></li><li><a href="#12-mira-las-consultas-del-eventhouse"><b>12</b><span>Mira las consultas del Eventhouse</span></a></li><li class="group">En el día a día</li><li><a href="#13-que-se-ponga-al-día-solo"><b>13</b><span>Que se ponga al día solo</span></a></li><li><a href="#14-mira-el-resultado"><b>14</b><span>Mira el resultado</span></a></li><li><a href="#15-si-se-corta-o-si-quieres-borrarlo"><b>15</b><span>Si se corta, o si quieres borrarlo</span></a></li><li><a href="#16-la-chuleta"><b>16</b><span>La chuleta</span></a></li></ol></nav>
+<div class="text"><section class="stage" id="1-de-verdad-lo-necesitas"><p class="count">Paso 1 de 16</p><h2 tabindex="-1">¿De verdad lo necesitas?</h2><p class="places"><span class="place at-read">Solo para leer</span></p><p>La primera pregunta es cuánto puedes esperar para ver un dato nuevo:</p><ul class="words"><li class="cuando-quieras"><svg class="sign" viewBox="0 0 9 8" width="36" height="32" aria-hidden="true"><path d="M1 0h7v1h-7zM0 1h1v1h-1zM8 1h1v1h-1zM0 2h1v1h-1zM2 2h5v1h-5zM8 2h1v1h-1zM0 3h1v1h-1zM8 3h1v1h-1zM0 4h9v1h-9zM4 5h1v1h-1zM4 6h1v1h-1zM4 7h1v1h-1z" fill="currentColor"/></svg><div><b>Cuando quieras</b><span>Lo cargas tú, a mano.</span><i>Como el buzón: lo miras cuando te apetece.</i></div></li><li class="cada-día-o-cada-pocas-horas"><svg class="sign" viewBox="0 0 10 9" width="40" height="36" aria-hidden="true"><path d="M0 0h10v1h-10zM0 1h1v1h-1zM9 1h1v1h-1zM0 2h1v1h-1zM2 2h6v1h-6zM9 2h1v1h-1zM0 3h1v1h-1zM9 3h1v1h-1zM0 4h1v1h-1zM2 4h3v1h-3zM6 4h2v1h-2zM9 4h1v1h-1zM0 5h1v1h-1zM2 5h3v1h-3zM9 5h1v1h-1zM0 6h1v1h-1zM2 6h3v1h-3zM6 6h2v1h-2zM9 6h1v1h-1zM0 7h1v1h-1zM9 7h1v1h-1zM0 8h10v1h-10z" fill="currentColor"/></svg><div><b>Cada día, o cada pocas horas</b><span>Es la carga de siempre, con su horario.</span><i>Como el periódico: ya está cuando te levantas.</i></div></li><li class="cada-pocos-minutos"><svg class="sign" viewBox="0 0 12 8" width="48" height="32" aria-hidden="true"><path d="M1 0h10v1h-10zM0 1h1v1h-1zM11 1h1v1h-1zM0 2h1v1h-1zM2 2h2v1h-2zM5 2h2v1h-2zM8 2h2v1h-2zM11 2h1v1h-1zM0 3h1v1h-1zM2 3h2v1h-2zM5 3h2v1h-2zM8 3h2v1h-2zM11 3h1v1h-1zM0 4h1v1h-1zM11 4h1v1h-1zM0 5h12v1h-12zM0 6h12v1h-12zM2 7h2v1h-2zM8 7h2v1h-2z" fill="currentColor"/></svg><div><b>Cada pocos minutos</b><span>Recoge lo que ha llegado, y se va.</span><i>Como el autobús: recoge a quien espera.</i></div></li><li class="en-vivo"><svg class="sign" viewBox="0 0 10 9" width="40" height="36" aria-hidden="true"><path d="M2 0h1v1h-1zM7 0h1v1h-1zM3 1h1v1h-1zM6 1h1v1h-1zM0 2h10v1h-10zM0 3h1v1h-1zM9 3h1v1h-1zM0 4h1v1h-1zM9 4h1v1h-1zM0 5h1v1h-1zM9 5h1v1h-1zM0 6h1v1h-1zM9 6h1v1h-1zM0 7h10v1h-10zM2 8h2v1h-2zM6 8h2v1h-2z" fill="currentColor"/></svg><div><b>En vivo</b><span>Lo ves mientras pasa.</span><i>Como un partido en la tele.</i></div></li></ul><p>Para las dos primeras te basta con la <a href="../../es/cargas/index.html">parte 4</a>. Las otras dos son <strong>streaming</strong>, y son lo que montas aquí.</p><p>Quererlo en vivo no es lo mismo que necesitarlo. ¿Qué harías distinto con el dato de hace un minuto? Si ves que se acaban los cruasanes y horneas más, cambia algo. Si lo vas a mirar mañana en una reunión, no: quédate con la carga de siempre, que es más sencilla y más barata.</p><p>Más barata, porque lo que está en directo gasta <strong>capacidad</strong>: la potencia de cálculo que tienes en Fabric. Es como la potencia de la luz: si lo enchufas todo a la vez, saltan los plomos. Aquí no se va la luz: Fabric va más lento, o no acepta lo siguiente que le pides.</p></section><section class="stage" id="2-tres-palabras-que-vas-a-ver"><p class="count">Paso 2 de 16</p><h2 tabindex="-1">Tres palabras que vas a ver</h2><p class="places"><span class="place at-read">Solo para leer</span></p><ul class="words"><li class="evento"><svg class="sign" viewBox="0 0 8 10" width="32" height="40" aria-hidden="true"><path d="M0 0h8v1h-8zM0 1h1v1h-1zM7 1h1v1h-1zM0 2h1v1h-1zM2 2h4v1h-4zM7 2h1v1h-1zM0 3h1v1h-1zM7 3h1v1h-1zM0 4h1v1h-1zM2 4h4v1h-4zM7 4h1v1h-1zM0 5h1v1h-1zM7 5h1v1h-1zM0 6h1v1h-1zM2 6h2v1h-2zM7 6h1v1h-1zM0 7h1v1h-1zM7 7h1v1h-1zM0 8h1v1h-1zM2 8h1v1h-1zM5 8h1v1h-1zM7 8h1v1h-1zM0 9h2v1h-2zM3 9h2v1h-2zM6 9h2v1h-2z" fill="currentColor"/></svg><div><b>Evento</b><span>Algo que ha pasado, con su hora. Aquí, cada venta.</span><i>Como un ticket.</i></div></li><li class="streaming"><svg class="sign" viewBox="0 0 12 7" width="48" height="28" aria-hidden="true"><path d="M2 0h3v1h-3zM7 0h3v1h-3zM2 1h1v1h-1zM4 1h1v1h-1zM7 1h1v1h-1zM9 1h1v1h-1zM2 2h3v1h-3zM7 2h3v1h-3zM0 3h12v1h-12zM0 4h1v1h-1zM2 4h1v1h-1zM4 4h1v1h-1zM6 4h1v1h-1zM8 4h1v1h-1zM10 4h2v1h-2zM0 5h12v1h-12zM2 6h2v1h-2zM8 6h2v1h-2z" fill="currentColor"/></svg><div><b>Streaming</b><span>Tratar los eventos según llegan.</span><i>Como una cinta que no para.</i></div></li><li class="microlote"><svg class="sign" viewBox="0 0 12 8" width="48" height="32" aria-hidden="true"><path d="M1 0h10v1h-10zM0 1h1v1h-1zM11 1h1v1h-1zM0 2h1v1h-1zM2 2h2v1h-2zM5 2h2v1h-2zM8 2h2v1h-2zM11 2h1v1h-1zM0 3h1v1h-1zM2 3h2v1h-2zM5 3h2v1h-2zM8 3h2v1h-2zM11 3h1v1h-1zM0 4h1v1h-1zM11 4h1v1h-1zM0 5h12v1h-12zM0 6h12v1h-12zM2 7h2v1h-2zM8 7h2v1h-2z" fill="currentColor"/></svg><div><b>Microlote</b><span>Recoger de una vez lo que ha llegado desde la última vez.</span><i>Como el autobús.</i></div></li></ul></section><section class="stage" id="3-los-tres-caminos"><p class="count">Paso 3 de 16</p><h2 tabindex="-1">Los tres caminos</h2><p class="places"><span class="place at-read">Solo para leer</span></p><p>Las ventas pueden llegar a tus tablas de tres maneras. Se montan con estas piezas:</p><ul class="words"><li class="spark"><svg class="sign" viewBox="0 0 7 9" width="28" height="36" aria-hidden="true"><path d="M4 0h3v1h-3zM3 1h3v1h-3zM2 2h3v1h-3zM1 3h6v1h-6zM3 4h3v1h-3zM2 5h3v1h-3zM1 6h3v1h-3zM1 7h2v1h-2zM0 8h1v1h-1z" fill="currentColor"/></svg><div><b>Spark</b><span>El motor del cuaderno. Mira qué hay nuevo, lo trata y apunta hasta dónde ha leído.</span><i>Como leer un libro con un punto de lectura.</i></div></li><li class="eventstream"><svg class="sign" viewBox="0 0 10 8" width="40" height="32" aria-hidden="true"><path d="M4 0h2v1h-2zM3 1h4v1h-4zM1 2h8v1h-8zM1 3h8v1h-8zM0 4h10v1h-10zM0 5h10v1h-10zM0 7h10v1h-10z" fill="currentColor"/></svg><div><b>Eventstream</b><span>La puerta de entrada. Recibe las ventas de una en una, y las deja en una tabla, sin código.</span><i>Como la recepción de un hotel: siempre hay alguien.</i></div></li><li class="eventhouse"><svg class="sign" viewBox="0 0 12 9" width="48" height="36" aria-hidden="true"><path d="M0 0h12v1h-12zM0 1h1v1h-1zM11 1h1v1h-1zM0 2h1v1h-1zM2 2h2v1h-2zM8 2h1v1h-1zM11 2h1v1h-1zM0 3h1v1h-1zM3 3h1v1h-1zM5 3h1v1h-1zM7 3h2v1h-2zM11 3h1v1h-1zM0 4h1v1h-1zM2 4h2v1h-2zM8 4h1v1h-1zM11 4h1v1h-1zM0 5h1v1h-1zM2 5h1v1h-1zM5 5h1v1h-1zM8 5h1v1h-1zM11 5h1v1h-1zM0 6h1v1h-1zM2 6h2v1h-2zM7 6h3v1h-3zM11 6h1v1h-1zM0 7h1v1h-1zM11 7h1v1h-1zM0 8h12v1h-12z" fill="currentColor"/></svg><div><b>Eventhouse</b><span>Una base de datos hecha para eventos. Contesta rápido, entre millones de ellos.</span><i>Como preguntar cómo va el partido: te dicen el marcador.</i></div></li></ul><ol class="open"><li id="1-ficheros-y-spark"><h3>Ficheros y Spark</h3><ol class="flow"><li class="algo-deja-ficheros">Algo deja ficheros</li><li class="cuaderno-con-spark">Cuaderno con Spark</li><li class="tus-tablas">Tus tablas</li></ol><p>Es el mejor para aprender, y el del ejemplo. Vale si un programa puede dejar un fichero en una carpeta, o si lo haces tú. Con el cuaderno apagado no gasta nada. Y no pierde nada: una línea rota se aparta.</p></li><li id="2-eventstream-y-spark"><h3>Eventstream y Spark</h3><ol class="flow"><li class="tu-aplicación">Tu aplicación</li><li class="eventstream">Eventstream</li><li class="cuaderno-con-spark">Cuaderno con Spark</li><li class="tus-tablas">Tus tablas</li></ol><p>Es para cuando una aplicación, como el programa de la caja, envía cada venta al momento, y quieres las tablas en tu lakehouse. Gasta mientras llegan ventas, y hasta dos horas después. También mientras el cuaderno está encendido.</p></li><li id="3-eventstream-y-eventhouse"><h3>Eventstream y Eventhouse</h3><ol class="flow"><li class="tu-aplicación">Tu aplicación</li><li class="eventstream">Eventstream</li><li class="eventhouse">Eventhouse</li></ol><p>Es para verlo en vivo, y preguntar mucho por los últimos minutos. No hay cuaderno: el Eventhouse limpia y suma él solo. Gasta mientras llegan ventas, o mientras alguien pregunta. Después se para solo.</p></li></ol><h3 id="cuál-elijo">¿Cuál elijo?</h3><table class="stack two">
+<thead>
+<tr>
+<th>Tu caso</th>
+<th>Tu camino</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Estás aprendiendo, o algo deja ficheros</td>
+<td>1. Ficheros y Spark</td>
+</tr>
+<tr>
+<td>Una aplicación envía cada venta, y quieres las tablas en tu lakehouse</td>
+<td>2. Eventstream y Spark</td>
+</tr>
+<tr>
+<td>Vas a preguntar mucho por los últimos minutos</td>
+<td>3. Eventstream y Eventhouse</td>
+</tr>
+<tr>
+<td>Una venta que llega tarde tiene que sumar siempre</td>
+<td>3. Eventstream y Eventhouse</td>
+</tr>
+</tbody>
+</table><p>Elige con calma: en ese proyecto ya no se cambia. Si dudas, empieza por los ficheros. Los pasos que siguen son con ficheros, y con el ejemplo del café.</p></section><section class="stage" id="4-pídele-ver-las-ventas-en-directo"><p class="count">Paso 4 de 16</p><h2 tabindex="-1">Pídele ver las ventas en directo</h2><p class="places"><span class="place at-chat">Estás en: VS Code · el chat de Claude</span></p><p>Escríbelo con tus palabras, o pega el comando:</p><pre class="to-chat" data-to="Pégalo en el chat de Claude"><code>/fabric-starter:live-data</code></pre><div class="talk"><p class="tab"><svg class="sign" viewBox="0 0 7 7" width="14" height="14" aria-hidden="true"><path d="M0 0h1v1h-1zM3 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM3 1h1v1h-1zM5 1h1v1h-1zM2 2h3v1h-3zM0 3h7v1h-7zM2 4h3v1h-3zM1 5h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM3 6h1v1h-1zM6 6h1v1h-1z" fill="currentColor"/></svg>Claude Code</p><div class="you"><p class="who">Tú</p><p>Quiero ver las ventas en directo</p></div><div class="claude"><p class="who">Claude</p><p>¿Con qué proyecto trabajamos?</p></div><div class="you"><p class="who">Tú</p><p>Ventas café</p></div></div><details class="help"><summary>¿Empiezas un proyecto de cero?</summary><p>En la parte 1, contesta que puedes esperar «Unos minutos». Cuando termine el pipeline, Claude sigue con esto.</p></details></section><section class="stage" id="5-contesta-a-sus-preguntas"><p class="count">Paso 5 de 16</p><h2 tabindex="-1">Contesta a sus preguntas</h2><p class="places"><span class="place at-chat">Estás en: VS Code · el chat de Claude</span></p><p>Van de una en una. Con el ejemplo, contesta así:</p><div class="talk"><p class="tab"><svg class="sign" viewBox="0 0 7 7" width="14" height="14" aria-hidden="true"><path d="M0 0h1v1h-1zM3 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM3 1h1v1h-1zM5 1h1v1h-1zM2 2h3v1h-3zM0 3h7v1h-7zM2 4h3v1h-3zM1 5h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM3 6h1v1h-1zM6 6h1v1h-1z" fill="currentColor"/></svg>Claude Code</p><div class="claude"><p class="who">Claude</p><p>¿Cada cuánto necesitas ver una venta nueva?</p></div><div class="you"><p class="who">Tú</p><p>Cada pocos minutos</p></div><div class="claude"><p class="who">Claude</p><p>¿Tienes un fichero con algunas ventas, como van a llegar?</p></div><div class="you"><p class="who">Tú</p><p>Usa el del ejemplo</p></div><div class="claude"><p class="who">Claude</p><p>He mirado el fichero: 8 ventas. Cuándo pasó: Momento. Qué no se repite: Id venta. ¿Tramos de cuántos minutos, y cuánto puede tardar en llegar una venta? Te propongo 5, y 10.</p></div><div class="you"><p class="who">Tú</p><p>Vale</p></div><div class="claude"><p class="who">Claude</p><p>¿Cómo llegan las ventas?</p></div><div class="you"><p class="who">Tú</p><p>Ficheros en una carpeta</p></div><div class="claude"><p class="who">Claude</p><p>¿Las guardo primero tal como llegan, o las limpio directamente?</p></div><div class="you"><p class="who">Tú</p><p>Tal como llegan, y luego limpiar</p></div></div><p>Puede que te pregunte menos: lo que ya sabe, te lo propone. Con tus datos, esto es lo que hay detrás de cada pregunta:</p><table class="stack two">
+<thead>
+<tr>
+<th>Te pregunta por…</th>
+<th>Qué quiere decir</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Un fichero de muestra</td>
+<td>Unas ventas como las que van a llegar. Mejor si las escribe tu aplicación: así se ve cómo pone la hora y los decimales</td>
+</tr>
+<tr>
+<td>Cuándo pasó</td>
+<td>La hora de la venta, no la hora en que llega</td>
+</tr>
+<tr>
+<td>Qué no se repite</td>
+<td>El número de venta. Si una llega dos veces, cuenta una</td>
+</tr>
+<tr>
+<td>Los tramos</td>
+<td>Un <strong>tramo</strong> (window) es un rato que se suma aparte: de 9:00 a 9:05, uno. Como hacer caja cada cinco minutos</td>
+</tr>
+<tr>
+<td>La espera</td>
+<td>Los minutos que se espera a una venta tardía. Después el tramo se cierra, y su total ya no cambia</td>
+</tr>
+<tr>
+<td>Cómo llegan</td>
+<td>Es uno de los tres caminos</td>
+</tr>
+<tr>
+<td>Si las guarda tal como llegan</td>
+<td>Di que sí. Es como guardar el ticket: si mañana ves un error, vuelves al original</td>
+</tr>
+</tbody>
+</table><details class="help"><summary>¿Quieres probar otro camino?</summary><p>Haz otro proyecto de prueba, y elige ese. No te hace falta una aplicación: Claude envía las ventas del ejemplo.</p></details></section><section class="stage" id="6-lee-el-plan-y-móntalo-en-directo"><p class="count">Paso 6 de 16</p><h2 tabindex="-1">Lee el plan, y móntalo en directo</h2><p class="places"><span class="place at-chat">Estás en: VS Code · el chat de Claude</span></p><p>Todavía no ha creado nada. Te enseña esto:</p><table class="stack">
+<thead>
+<tr>
+<th>Paso</th>
+<th>Qué hace</th>
+<th>Nombre</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. Bronze</td>
+<td>Guarda cada venta como llegó</td>
+<td><code>bronze.ventas_directo</code></td>
+</tr>
+<tr>
+<td>2. Silver</td>
+<td>Cada venta, una sola vez</td>
+<td><code>silver.ventas_directo</code></td>
+</tr>
+<tr>
+<td>3. Gold</td>
+<td>Suma cada tramo de 5 minutos, por categoría</td>
+<td><code>gold.ventas_directo_tramos</code></td>
+</tr>
+<tr>
+<td>4. Spark</td>
+<td>El cuaderno que lo hace</td>
+<td><code>ventas_cafe_4_directo</code></td>
+</tr>
+</tbody>
+</table><p>Mira la última línea: la carga de siempre, sus tablas y su informe no cambian.</p><div class="talk"><p class="tab"><svg class="sign" viewBox="0 0 7 7" width="14" height="14" aria-hidden="true"><path d="M0 0h1v1h-1zM3 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM3 1h1v1h-1zM5 1h1v1h-1zM2 2h3v1h-3zM0 3h7v1h-7zM2 4h3v1h-3zM1 5h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM3 6h1v1h-1zM6 6h1v1h-1z" fill="currentColor"/></svg>Claude Code</p><div class="claude"><p class="who">Claude</p><p>Este es el plan. ¿Lo monto?</p></div><div class="you"><p class="who">Tú</p><p>Sí, está bien. Adelante</p></div><div class="claude"><p class="who">Claude</p><p>Ya está. He subido el cuaderno, he enviado el primer fichero y lo he puesto al día:</p>
+<ul>
+<li>Bronze: <strong>8</strong> ventas</li>
+<li>Silver: <strong>8</strong>, ninguna repetida</li>
+<li>Gold: <strong>32,1</strong>, en tres tramos</li>
+</ul></div></div><p class="check"><strong>Qué comprobar:</strong> 8, 8 y 32,1. Los tres tramos suman 9,2 + 10,5 + 12,4.</p><p><strong>Cuidado:</strong> lo que entra se queda. En tu proyecto, usa ventas de verdad, no inventadas.</p></section><section class="stage" id="7-envía-más-ventas-y-ponte-al-día"><p class="count">Paso 7 de 16</p><h2 tabindex="-1">Envía más ventas, y ponte al día</h2><p class="places"><span class="place at-chat">Estás en: VS Code · el chat de Claude</span></p><div class="talk"><p class="tab"><svg class="sign" viewBox="0 0 7 7" width="14" height="14" aria-hidden="true"><path d="M0 0h1v1h-1zM3 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM3 1h1v1h-1zM5 1h1v1h-1zM2 2h3v1h-3zM0 3h7v1h-7zM2 4h3v1h-3zM1 5h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM3 6h1v1h-1zM6 6h1v1h-1z" fill="currentColor"/></svg>Claude Code</p><div class="you"><p class="who">Tú</p><p>Envía las siguientes ventas del ejemplo</p></div><div class="claude"><p class="who">Claude</p><p>Enviadas. Están en la carpeta, sin cargar.</p></div><div class="you"><p class="who">Tú</p><p>Ponte al día</p></div><div class="claude"><p class="who">Claude</p><p>Al día, y apagado. Han llegado <strong>12</strong> ventas: <strong>11</strong> distintas, y <strong>1</strong> repetida, porque la caja la envió dos veces. Total: <strong>51,6</strong></p></div></div><p>Enviar no es cargar. Es como echar una carta: falta que alguien abra el buzón. Con «ponte al día», el cuaderno se enciende, lee lo nuevo y se apaga.</p><p>¿Cómo sabe qué es nuevo? Por el <strong>checkpoint</strong>, su punto de lectura. No repite nada, ni se salta nada. No lo borres nunca.</p><p class="check"><strong>Qué comprobar:</strong> 51,6. Hazlo de uno en uno: un envío, y ponte al día. Las cuatro ventas que quedan son para el <a href="#9-una-venta-llega-tarde">paso 9</a>.</p><details class="help"><summary>¿Y con tus ficheros?</summary><p>Escribe: «envía este fichero», y pega su ruta.</p></details></section><section class="stage" id="8-enciéndelo-un-rato"><p class="count">Paso 8 de 16</p><h2 tabindex="-1">Enciéndelo un rato</h2><p class="places"><span class="place at-chat">Estás en: VS Code · el chat de Claude</span></p><p>También puedes dejarlo encendido, y que lo que envíes entre solo:</p><div class="talk"><p class="tab"><svg class="sign" viewBox="0 0 7 7" width="14" height="14" aria-hidden="true"><path d="M0 0h1v1h-1zM3 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM3 1h1v1h-1zM5 1h1v1h-1zM2 2h3v1h-3zM0 3h7v1h-7zM2 4h3v1h-3zM1 5h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM3 6h1v1h-1zM6 6h1v1h-1z" fill="currentColor"/></svg>Claude Code</p><div class="you"><p class="who">Tú</p><p>Enciéndelo cinco minutos</p></div><div class="claude"><p class="who">Claude</p><p>Mientras esté encendido gasta capacidad, aunque no llegue nada. ¿Lo enciendo?</p></div><div class="you"><p class="who">Tú</p><p>Sí</p></div><div class="claude"><p class="who">Claude</p><p>Encendido. Se apaga solo en cinco minutos.</p></div></div><p>Tarda más o menos un minuto en empezar. Después mira cada diez segundos si hay algo nuevo. Se apaga solo al acabar, o antes si no llega nada: una hora, como mucho. ¿Ya has visto bastante? Escribe: «apágalo».</p><details class="help"><summary>¿Usas un Eventhouse?</summary><p>Este paso no existe: no hay cuaderno que encender.</p></details></section><section class="stage" id="9-una-venta-llega-tarde"><p class="count">Paso 9 de 16</p><h2 tabindex="-1">Una venta llega tarde</h2><p class="places"><span class="place at-chat">Estás en: VS Code · el chat de Claude</span></p><div class="talk"><p class="tab"><svg class="sign" viewBox="0 0 7 7" width="14" height="14" aria-hidden="true"><path d="M0 0h1v1h-1zM3 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM3 1h1v1h-1zM5 1h1v1h-1zM2 2h3v1h-3zM0 3h7v1h-7zM2 4h3v1h-3zM1 5h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM3 6h1v1h-1zM6 6h1v1h-1z" fill="currentColor"/></svg>Claude Code</p><div class="you"><p class="who">Tú</p><p>Envía las siguientes ventas, y ponte al día</p></div><div class="claude"><p class="who">Claude</p><p>Han llegado <strong>4</strong>. Una es de las 9:03, y su tramo ya estaba cerrado: está en silver, pero gold no la suma. Total: <strong>61,8</strong></p></div></div><p>No es un error. La caja se quedó sin red, y la venta llegó tarde. ¿Por qué estaba cerrado su tramo?</p><p><img src="../../art/window-es.svg" alt="Una línea de tiempo de 9:00 a 9:20. El evento más nuevo es de las 9:16. Menos diez minutos, la marca de agua está en las 9:06, y el tramo de 9:00 a 9:05 está cerrado. Llega una venta de las 9:03: se guarda en silver, y gold no la suma." width="640" height="504" loading="lazy"></p><p>Spark no mira el reloj de la pared: mira la hora de las ventas. La más nueva es de las 9:16. Le quita los diez minutos de espera, y quedan las 9:06. Esa es la <strong>marca de agua</strong> (watermark). El tramo de 9:00 a 9:05 acabó antes, así que está cerrado.</p><p>Con un Eventhouse, esa venta sí suma:</p><table class="stack">
+<thead>
+<tr>
+<th>Con…</th>
+<th>Total</th>
+<th>Por qué</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>El cuaderno</td>
+<td>61,8</td>
+<td>Escribe el total y, al cerrar el tramo, ya no lo toca. Como pegar solo los valores en Excel</td>
+</tr>
+<tr>
+<td>Un Eventhouse</td>
+<td>76,8</td>
+<td>Suma otra vez cada vez que preguntas. Como dejar la fórmula</td>
+</tr>
+</tbody>
+</table><p>La diferencia es 15,0: justo lo que vale esa venta.</p><p>¿Quieres que entre también con el cuaderno? Escribe: «haz lo directo otra vez, desde el principio». Al leerlo todo junto, la tardía puede entrar.</p></section><section class="stage" id="10-cuenta-lo-que-ha-llegado"><p class="count">Paso 10 de 16</p><h2 tabindex="-1">Cuenta lo que ha llegado</h2><p class="places"><span class="place at-chat">Estás en: VS Code · el chat de Claude</span></p><table class="stack two">
+<thead>
+<tr>
+<th>Ventas</th>
+<th>Cuántas</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Han llegado</td>
+<td>16</td>
+</tr>
+<tr>
+<td>Están en silver</td>
+<td>14</td>
+</tr>
+<tr>
+<td>Repetida: cuenta una sola vez</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Apartada: no tenía hora</td>
+<td>1</td>
+</tr>
+</tbody>
+</table><p>La que no tiene hora no se tira: se queda en bronze, apartada.</p><p class="check"><strong>Qué comprobar:</strong> 16 = 14 + 1 + 1. Si algo no cuadra, Claude te lo dice.</p></section><section class="stage" id="11-conecta-tu-aplicación"><p class="count">Paso 11 de 16</p><h2 tabindex="-1">Conecta tu aplicación</h2><p class="places"><span class="place at-read">Solo con Eventstream</span></p><p>En los caminos 2 y 3, las ventas las envía tu aplicación. ¿Usas ficheros? Salta al <a href="#13-que-se-ponga-al-día-solo">paso 13</a>. ¿No programas? Haz este paso con quien lleva la aplicación.</p><ol class="open"><li id="1-copia-la-dirección-y-la-clave"><h3>Copia la dirección y la clave</h3><p class="places"><span class="place at-fabric">Estás en: Fabric</span></p><ol>
+<li>En el chat, pregunta «¿cómo va lo directo?», y abre el enlace del Eventstream.</li>
+<li>Pulsa el origen, que se llama <strong>app</strong>. Es la caja de la izquierda del dibujo.</li>
+<li>Abajo, en <strong>Details</strong> (Detalles), abre la pestaña <strong>Event Hub</strong> (Centro de eventos), y en ella la página de la clave SAS.</li>
+<li>Copia en tu aplicación la <strong>cadena de conexión</strong> de la clave principal. Lleva juntas la dirección y la clave.</li>
+</ol><p><strong>Cuidado:</strong> esa clave es una contraseña. No la pegues en el chat: quien la tenga puede enviar ventas.</p></li><li id="2-envía-cada-venta-en-json"><h3>Envía cada venta en JSON</h3><p class="places"><span class="place at-read">Estás en: tu aplicación</span></p><p>JSON es una manera de escribir datos: cada nombre, con su valor, como un formulario relleno. Los nombres son los de tu fichero de muestra:</p><pre class="to-json" data-to="Un ejemplo"><code>{
+  "Id venta": "1016",
+  "Momento": "01/12/2026 09:21",
+  "Id producto": "1",
+  "Unidades": "2",
+  "Precio": "1,5"
+}</code></pre><p>Escribe la hora igual que en ese fichero. Si no, la venta puede quedarse apartada.</p><p class="check"><strong>Qué comprobar:</strong> compara las ventas que envías con las que entran. Lo que no es JSON se pierde, y nadie avisa.</p><details class="help"><summary>¿Por qué los números van entre comillas?</summary><p>En bronze todo entra como texto, para no perder una venta por un valor raro. En silver, el «2» vuelve a ser un número.</p></details></li><li id="3-cierra-la-puerta-y-ábrela"><h3>Cierra la puerta, y ábrela</h3><p class="places"><span class="place at-chat">Estás en: VS Code · el chat de Claude</span></p><p>Para parar un rato, escribe «pausa el Eventstream». Tarda de uno a tres minutos. Lo que envíe tu aplicación espera en una cola, un día como mucho: lo que lleve más tiempo se pierde. Para seguir, escribe «reanúdalo».</p><p><strong>Cuidado:</strong> en pausa sigue gastando si tu aplicación sigue enviando. Para no gastar, párala también.</p></li></ol></section><section class="stage" id="12-mira-las-consultas-del-eventhouse"><p class="count">Paso 12 de 16</p><h2 tabindex="-1">Mira las consultas del Eventhouse</h2><p class="places"><span class="place at-read">Solo con Eventhouse</span></p><p>En el camino 3 no hay cuaderno. Limpian y suman tres piezas, que crea Claude:</p><ul class="words"><li class="política-de-actualización"><svg class="sign" viewBox="0 0 9 9" width="36" height="36" aria-hidden="true"><path d="M4 0h1v1h-1zM3 1h3v1h-3zM3 2h3v1h-3zM2 3h5v1h-5zM1 4h7v1h-7zM1 5h2v1h-2zM4 5h4v1h-4zM1 6h2v1h-2zM4 6h4v1h-4zM1 7h3v1h-3zM6 7h2v1h-2zM2 8h5v1h-5z" fill="currentColor"/></svg><div><b>Política de actualización</b><span>Una regla que limpia cada venta al entrar.</span><i>Como lavar la verdura nada más llegar.</i></div></li><li class="vista-materializada"><svg class="sign" viewBox="0 0 10 9" width="40" height="36" aria-hidden="true"><path d="M0 0h6v1h-6zM0 1h1v1h-1zM5 1h1v1h-1zM0 2h1v1h-1zM3 2h7v1h-7zM0 3h1v1h-1zM3 3h1v1h-1zM9 3h1v1h-1zM0 4h4v1h-4zM5 4h3v1h-3zM9 4h1v1h-1zM3 5h1v1h-1zM9 5h1v1h-1zM3 6h1v1h-1zM5 6h3v1h-3zM9 6h1v1h-1zM3 7h1v1h-1zM9 7h1v1h-1zM3 8h7v1h-7z" fill="currentColor"/></svg><div><b>Vista materializada</b><span>Deja cada venta una sola vez.</span><i>Como «Quitar duplicados» de Excel, siempre al día.</i></div></li><li class="función"><svg class="sign" viewBox="0 0 12 5" width="48" height="20" aria-hidden="true"><path d="M0 0h1v1h-1zM4 0h1v1h-1zM1 1h1v1h-1zM3 1h1v1h-1zM6 1h5v1h-5zM2 2h1v1h-1zM1 3h1v1h-1zM3 3h1v1h-1zM6 3h5v1h-5zM0 4h1v1h-1zM4 4h1v1h-1z" fill="currentColor"/></svg><div><b>Función</b><span>Es gold: una consulta con nombre, que suma cuando miras.</span><i>Como una fórmula de Excel.</i></div></li></ul><p>Para verlas, en Fabric:</p><ol>
+<li>En el chat, pregunta «¿cómo va lo directo?», y abre el enlace de las consultas.</li>
+<li>Cada pestaña es una consulta ya hecha. Elige una, y pulsa <strong>Run</strong> (Ejecutar).</li>
+<li>¿Han pasado unos minutos? Pulsa otra vez, y están al día.</li>
+</ol><table class="stack two">
+<thead>
+<tr>
+<th>Pestaña</th>
+<th>Qué enseña</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Últimos eventos</td>
+<td>Las veinte últimas ventas que llegaron</td>
+</tr>
+<tr>
+<td>Apartados</td>
+<td>Las que no se pudieron leer: cuándo, por qué y de dónde</td>
+</tr>
+<tr>
+<td>Tramos</td>
+<td>El total de cada cinco minutos, sumado ahora mismo</td>
+</tr>
+<tr>
+<td>Gráfico</td>
+<td>Cuántas ventas hay en cada tramo</td>
+</tr>
+</tbody>
+</table><p>Están escritas en <strong>KQL</strong>, el idioma de los Eventhouse. Se lee de arriba abajo, y la barra <code>|</code> quiere decir «y después».</p><details class="help"><summary>¿Cuánto tiempo se guardan las ventas?</summary><p>Un año, y se borran solas: eso es la <strong>retención</strong>. Las del último mes están más a mano, para contestar rápido: eso es la <strong>caché</strong>. ¿Quieres otros días? Dilo antes de tu sí al plan.</p></details><details class="help"><summary>¿De dónde sale la categoría?</summary><p>No viene en la venta: está en la tabla de productos de tu lakehouse. Una <strong>tabla externa</strong> la mira allí, sin copiarla. Es como mirar en la nevera sin sacar nada.</p></details></section><section class="stage" id="13-que-se-ponga-al-día-solo"><p class="count">Paso 13 de 16</p><h2 tabindex="-1">Que se ponga al día solo</h2><p class="places"><span class="place at-chat">Estás en: VS Code · el chat de Claude</span></p><div class="talk"><p class="tab"><svg class="sign" viewBox="0 0 7 7" width="14" height="14" aria-hidden="true"><path d="M0 0h1v1h-1zM3 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM3 1h1v1h-1zM5 1h1v1h-1zM2 2h3v1h-3zM0 3h7v1h-7zM2 4h3v1h-3zM1 5h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM3 6h1v1h-1zM6 6h1v1h-1z" fill="currentColor"/></svg>Claude Code</p><div class="you"><p class="who">Tú</p><p>Que lo directo se ponga al día cada diez minutos</p></div><div class="claude"><p class="who">Claude</p><p>Te propongo programar el cuaderno cada 10 minutos. Cada vez se enciende, recoge lo que ha llegado y se apaga. ¿Lo hago?</p></div><div class="you"><p class="who">Tú</p><p>Sí</p></div></div><p>Diez minutos es lo mínimo en esta guía. Si una carga tarda más, sepáralas más. Y <a href="../../es/cargas/index.html#11-pide-un-correo-si-falla">pide un correo si falla</a>, como en la parte 4. Con un Eventhouse no hace falta horario: siempre está al día.</p><details class="help"><summary>¿Y encendido todo el día?</summary><p>La guía lo evita a propósito: gasta siempre, y alguien tiene que vigilarlo. Para eso, Microsoft recomienda otra pieza, la <strong>definición de trabajo de Spark</strong>, que se levanta sola si se cae. La guía no la monta.</p></details></section><section class="stage" id="14-mira-el-resultado"><p class="count">Paso 14 de 16</p><h2 tabindex="-1">Mira el resultado</h2><p class="places"><span class="place at-fabric">Estás en: Fabric</span></p><p>Tu informe sigue con la carga de siempre. Lo directo tiene sus propias tablas, y si algo falla ahí, el informe de cada mañana sigue bien.</p><table class="stack two">
+<thead>
+<tr>
+<th>Con…</th>
+<th>Dónde lo ves</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>El cuaderno</td>
+<td>En tu lakehouse: <strong>Tables</strong> (Tablas), <strong>gold</strong> y <code>ventas_directo_tramos</code></td>
+</tr>
+<tr>
+<td>Un Eventhouse</td>
+<td>En sus consultas, pulsando <strong>Run</strong> (Ejecutar)</td>
+</tr>
+</tbody>
+</table><details class="help"><summary>¿Quieres una pantalla que se mueva sola?</summary><p>La guía no la hace. Puedes hacer un informe nuevo que se actualice solo. Mientras esté abierto, pregunta sin parar, y gasta.</p></details></section><section class="stage" id="15-si-se-corta-o-si-quieres-borrarlo"><p class="count">Paso 15 de 16</p><h2 tabindex="-1">Si se corta, o si quieres borrarlo</h2><p class="places"><span class="place at-chat">Estás en: VS Code · el chat de Claude</span></p><div class="talk"><p class="tab"><svg class="sign" viewBox="0 0 7 7" width="14" height="14" aria-hidden="true"><path d="M0 0h1v1h-1zM3 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM3 1h1v1h-1zM5 1h1v1h-1zM2 2h3v1h-3zM0 3h7v1h-7zM2 4h3v1h-3zM1 5h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM3 6h1v1h-1zM6 6h1v1h-1z" fill="currentColor"/></svg>Claude Code</p><div class="you"><p class="who">Tú</p><p>¿Cómo va lo directo?</p></div><div class="claude"><p class="who">Claude</p><p>Está apagado. La última vez no acabó.</p></div><div class="you"><p class="who">Tú</p><p>Ponte al día otra vez</p></div><div class="claude"><p class="who">Claude</p><p>Al día. He seguido por donde iba.</p></div></div><p>El checkpoint sabe por dónde iba: no se repite ni se pierde nada.</p><p>¿No quieres gastar más? Escribe «quita el horario». Con un Eventstream, páusalo, y para tu aplicación.</p><p><strong>Cuidado:</strong> lo directo no se borra suelto. Con «bórralo todo» se va el proyecto entero, también el informe. Antes te enseña la lista. Después no hay vuelta atrás.</p></section><section class="stage" id="16-la-chuleta"><p class="count">Paso 16 de 16</p><h2 tabindex="-1">La chuleta</h2><p class="places"><span class="place at-read">Solo para leer</span></p><table class="stack two">
+<thead>
+<tr>
+<th>Tu caso</th>
+<th>Qué usar</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Me basta con una vez al día</td>
+<td>La carga de siempre, de la <a href="../../es/cargas/index.html">parte 4</a></td>
+</tr>
+<tr>
+<td>Lo quiero cada pocos minutos, y tengo ficheros</td>
+<td>Ficheros y Spark, con un horario</td>
+</tr>
+<tr>
+<td>Una aplicación envía, y quiero las tablas en el lakehouse</td>
+<td>Eventstream y Spark</td>
+</tr>
+<tr>
+<td>En vivo, con muchas preguntas</td>
+<td>Eventstream y Eventhouse</td>
+</tr>
+<tr>
+<td>Llegan tarde, y tienen que sumar siempre</td>
+<td>Eventstream y Eventhouse</td>
+</tr>
+<tr>
+<td>El cuaderno, encendido todo el día</td>
+<td>Una definición de trabajo de Spark</td>
+</tr>
+</tbody>
+</table><p>Los tres caminos están probados con el ejemplo del café.</p><p>Ya has hecho el camino entero: traer los datos, que se carguen solos, y verlos en directo. Próximamente, dos temas más: <strong>gobernanza</strong>, que es quién puede ver cada dato y de dónde viene, y <strong>CI/CD</strong>, que es pasar los cambios de pruebas a producción sin romper nada.</p></section><p class="go beside"><a class="back" href="../../es/cargas/index.html"><small>Antes: Parte 4</small>Cargas que se hacen solas</a><a class="main" href="../../es/ayuda/index.html"><small>Siguiente</small>Ayuda</a></p></div></div></main>
+<footer class="band"><p>Hecho por <a href="https://manuellujanvilchez.onrender.com/">Manuel Luján Vílchez</a>. Licencia MIT, salvo el pixel art y la letra pixel. Sin relación con Microsoft ni Anthropic.</p></footer>
+<script src="../../guide.js?v=37364b39"></script>
+</body>
+</html>

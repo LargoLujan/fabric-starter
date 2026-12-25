@@ -1,54 +1,209 @@
-# Tu primer proyecto en Microsoft Fabric, paso a paso
+# Microsoft Fabric desde cero, paso a paso
 
-Pasa de un origen a un informe de Power BI, por bronze, silver y gold, con Claude Code a tu lado. Claude monta cada pieza, y tú das el sí a cada paso y lo compruebas. Para quien empieza con Fabric.
+De tus datos a un informe de Power BI que se actualiza solo. Tú dices qué quieres, Claude lo monta contigo y en cada paso compruebas los números. No hace falta saber programar.
 
-Cuando tu primer proyecto funcione y quieras usar Claude Code con Fabric en el trabajo, con producción protegida, la siguiente guía es [Claude Code para Microsoft Fabric](https://manuellujanvilchez.onrender.com/claude-code-fabric/es/).
+- **Microsoft Fabric.** La página web de Microsoft donde queda todo: tus datos, ya limpios y sumados, y el informe. *Como una cocina con todo dentro.*
+- **Claude Code.** Un chat con Claude, una inteligencia artificial. Le hablas con tus palabras, y hace el trabajo contigo. *Como un compañero que ya sabe Fabric.*
+- **Visual Studio Code.** Un programa gratuito para tu ordenador, donde tienes ese chat y tus carpetas. Lo llamamos VS Code. *Como tu mesa de trabajo.*
 
+**Qué necesitas:** un ordenador con Windows, una cuenta de Fabric (la prueba es gratuita, y dura 60 días) y un plan de pago de Claude. Los programas son gratuitos. Todo se consigue en la parte 1.
 
-## 1. Mira qué tienes
+Son cinco partes, y van en orden, igual que los vídeos. Haz primero el café de ejemplo: después, con tus datos, es igual.
 
-Lo más fácil es [la página web de esta guía](https://manuellujanvilchez.onrender.com/fabric-starter/es/): marcas lo que tienes, te da solo lo que te falta y al final te escribe el comando que arranca tu proyecto. Aquí está lo mismo, en el mismo orden.
+| Parte | Qué haces | Con qué acabas |
+|---|---|---|
+| [1. Prepáralo todo](#1-prepáralo-todo) | Instalas lo que te falta y dices qué quieres montar | Un comando, listo para pegar |
+| [2. Tu primer proyecto](#2-tu-primer-proyecto) | Montas las ventas de un café, paso a paso | Un informe de Power BI |
+| [3. Con tus datos](#3-con-tus-datos) | Traes un Excel, una base de datos, SharePoint o una API | Lo mismo, con lo tuyo |
+| [4. Cargas que se hacen solas](#4-cargas-que-se-hacen-solas) | Cargas solo lo nuevo, con su horario y un correo si falla | Un informe al día, sin tocar nada |
+| [5. Datos en directo](#5-datos-en-directo) | Recoges las ventas mientras llegan | Totales que cambian cada pocos minutos, o en vivo |
 
-Todo se hace en **Visual Studio Code** (VS Code), un programa gratuito. Tus carpetas están a la izquierda, el chat con Claude en el centro y, abajo, un terminal para pegar lo que haya que instalar.
+En cada paso verás dónde estás, qué haces, qué contesta Claude y qué tiene que salir:
+
+*VS Code · el terminal* *VS Code · el chat de Claude* *Fabric* *Esta página*
+
+¿Algo no sale? Ve a la [ayuda](#ayuda).
+
+## 1. Prepáralo todo
+
+Instalas lo que te falta y dices qué quieres montar. Se hace una sola vez. Al terminar tienes un comando, listo para pegar en el chat de Claude.
+
+### 1. Mira qué tienes
+
+<!-- video 1 1:20 -->
+
+<!-- web account -->
+Lo más fácil es [la página web de esta guía](https://manuellujanvilchez.onrender.com/fabric-starter/es/): marcas lo que tienes, te da solo lo que te falta y al final te escribe tu comando. Aquí está lo mismo, en el mismo orden.
+
+Necesitas dos cosas en tu cuenta. Si no las tienes, las consigues en el paso 2:
+
+- **Un área de trabajo de Fabric, con capacidad.** Es la carpeta de Fabric donde se guarda tu proyecto. La capacidad es la potencia con la que trabaja: la prueba gratuita la trae.
+- **Un plan de pago de Claude, o una cuenta de Claude Console.** Vale el plan Pro; el gratuito no incluye Claude Code. Con Claude Console pagas lo que usas.
+<!-- / -->
+
+#### En tu ordenador, con Windows
+
+<!-- video 1 0:39 -->
+
+Vas a trabajar en dos sitios. El primero es **Visual Studio Code** (VS Code), un programa gratuito. A la izquierda tienes tus carpetas. En el centro, el chat con Claude. Y abajo se abre el terminal, que es donde se pegan órdenes: solo lo usas para instalar.
 
 ![Un dibujo de la ventana de VS Code, con cuatro sitios. Uno: tus carpetas, a la izquierda. Dos: el chat con Claude, en el centro. Tres: el terminal, abajo, solo para instalar. Cuatro: el botón Claude Code, abajo a la derecha, que abre el chat.](../images/vscode-es.svg)
 
-- **Visual Studio Code.** Si no lo tienes, [descárgalo](https://code.visualstudio.com/), instálalo y ábrelo. Si te sale en inglés, te ofrecerá ponerlo en español: di que sí. Si te pide iniciar sesión, elige **Continue without Signing In** (Continuar sin iniciar sesión): aquí no hace falta.
-- **El chat de Claude.** Es una extensión, un añadido de VS Code. A la izquierda, pulsa **Extensions** (Extensiones), que son cuatro cuadrados. Busca `Claude Code` y pulsa **Install** (Instalar) en [la de Anthropic](https://marketplace.visualstudio.com/items?itemName=anthropic.claude-code). Si ya la tienes, abajo a la derecha pone **Claude Code**. Si te pregunta si confías en el editor «Anthropic», que es quien la publica, di que sí. El programa Claude Code es otra cosa, y va en el paso 2.
-- **Un área de trabajo de Fabric con capacidad.** Es donde se monta todo. La capacidad es la potencia con la que trabaja Fabric, y la [prueba gratuita](https://learn.microsoft.com/es-es/fabric/fundamentals/fabric-trial) la trae. Dura 60 días, y se entra con una cuenta de trabajo o de estudios. ¿Solo tienes un correo personal? [Empieza por aquí](https://learn.microsoft.com/es-es/fabric/fundamentals/free-trial-account-personal-email). Si no te deja empezar la prueba, pregunta a quien lleva Fabric en tu empresa.
-- **¿No tienes el área de trabajo? Créala.** En [app.fabric.microsoft.com](https://app.fabric.microsoft.com), pulsa **Workspaces** (Áreas de trabajo) y después **New workspace** (Nueva área de trabajo). Ponle un nombre y, en **Advanced** (Avanzado), elige el tipo **Fabric Trial** (Prueba de Fabric). Termina con **Apply** (Aplicar).
-- **Un plan de pago de Claude o una cuenta de Claude Console.** Claude es un asistente de inteligencia artificial, de la empresa Anthropic. Vale el plan Pro; el gratuito no incluye Claude Code. Con Claude Console pagas lo que usas.
-- **Si usas datos del trabajo, permiso de tu empresa.** Claude ve los nombres de tus columnas y los recuentos, no tus filas. Para practicar, la guía trae sus propios datos.
-- **Cuatro programas, en Windows.** En VS Code, abre el menú **Terminal → New Terminal** (Nuevo terminal). Si no ves ese menú, está en los tres puntos de arriba. Pega ahí esta línea y pulsa Intro. Te dice cuáles tienes:
+El segundo sitio es **Fabric**, la página web donde queda todo lo que montas. Es también el único sitio donde escribes contraseñas.
+
+#### 1. Descarga Visual Studio Code
+
+*Estás en: tu navegador*
+
+[Descárgalo de su página](https://code.visualstudio.com/), instálalo y ábrelo. ¿Ya lo tienes? Ábrelo.
+
+> **¿Te pide iniciar sesión?** Elige **Continue without Signing In** (Continuar sin iniciar sesión): aquí no hace falta.
+
+> **¿Te sale en inglés?** Si tu Windows está en español, VS Code te ofrece cambiarlo: di que sí. Si no te lo ofrece, sigue: aquí tienes el nombre de cada botón en los dos idiomas.
+
+#### 2. Pon el chat de Claude
+
+*Estás en: VS Code*
+
+El chat es una extensión, un añadido de VS Code.
+
+![Las extensiones de VS Code, en tres pasos. Uno: Extensiones, los cuatro cuadrados de la izquierda. Dos: busca Claude Code. Tres: Instalar, en la de Anthropic.](../images/extension-es.svg)
+
+1. A la izquierda, pulsa **Extensions** (Extensiones). Son cuatro cuadrados.
+2. Busca `Claude Code`.
+3. En la de Anthropic, pulsa **Install** (Instalar).
+
+También puedes [abrirla desde este enlace](https://marketplace.visualstudio.com/items?itemName=anthropic.claude-code).
+
+> **¿Te pregunta si confías en «Anthropic»?** Es la empresa que hace Claude. Pulsa **Trust Publisher & Install** (Editor de confianza & instalar).
+
+**Qué comprobar:** abajo a la derecha de la ventana pone **Claude Code**.
+
+#### 3. Abre el terminal
+
+*Estás en: VS Code*
+
+Arriba, abre el menú **Terminal → New Terminal** (Nuevo terminal). Se abre en la parte de abajo.
+
+> **¿No ves ese menú?** Está en los tres puntos de arriba.
+
+#### 4. Mira qué programas tienes
+
+*Estás en: VS Code · el terminal*
+
+La guía usa cuatro programas. Copia esta línea, pégala en el terminal con **Ctrl+V** y pulsa **Intro**:
 
 ```powershell
 'claude','git','python','fab' | ForEach-Object { $v = try { & $_ --version 2>$null | Select-Object -First 1 } catch {}; "{0}: {1}" -f $_, $(if ($v) { "lo tienes ($v)" } else { 'te falta' }) }
 ```
 
+Te dice cuáles tienes. Sale algo así:
+
+```text
+claude: te falta
+git: lo tienes (git version 2.45.2.windows.1)
+python: te falta
+fab: te falta
+```
+
+Si es la primera vez, lo normal es que te falten casi todos.
+
+> **¿Dice que te falta «claude», y acabas de instalarlo?** Es normal. De momento solo has puesto el chat. El programa es otra cosa, y va en el paso 2.
+
+<!-- web programs -->
 | Programa | Para qué sirve aquí |
 |---|---|
 | Claude Code, el programa (`claude`) | Instala esta guía. La extensión no cuenta: solo pone el chat |
 | Git (`git`) | Claude Code lo usa para descargar esta guía |
-| Python, 3.10 o más nuevo (`python`) | Ejecuta el programa de la guía |
+| Python, de la 3.10 a la 3.14 (`python`) | Ejecuta el programa de la guía |
 | CLI de Fabric (`fab`) | Crea, ejecuta y borra las piezas de tu área de trabajo |
+<!-- / -->
 
-La guía, además de leerse, se instala: es un añadido de Claude Code, y con él Claude sabe hacer estos pasos.
+### 2. Instala lo que te falta
 
-## 2. Instala lo que te falta
+<!-- video 1 1:55 -->
 
-Pega cada bloque en el terminal de VS Code con **Ctrl+V**, pulsa **Intro** y espera. Ha terminado cuando vuelve a salir la línea que empieza por `PS`. Si VS Code avisa de que pegas varias líneas, pulsa **Paste** (Pegar), no **Paste as one line**.
+<!-- web only -->
+Haz solo lo que te falte. Si ya lo tienes todo, ve al punto 6.
+<!-- / -->
 
-Primero, los programas. Si ya tienes alguno, quítalo de la línea:
+#### 1. Empieza la prueba gratuita de Fabric
+
+<!-- need fabric -->
+
+*Estás en: Fabric*
+
+Dura 60 días. Se entra con una cuenta de trabajo o de estudios.
+
+1. Abre [app.fabric.microsoft.com](https://app.fabric.microsoft.com) y entra con tu cuenta.
+2. Arriba a la derecha, pulsa tu foto. Después, **Start trial** (Iniciar prueba) o **Free trial** (Prueba gratuita).
+3. Acepta las condiciones y pulsa **Activate** (Activar).
+
+> **¿Tu empresa ya usa Fabric?** Quizá no te haga falta la prueba. Pregunta si hay un área de trabajo con capacidad para ti.
+
+> **¿No ves ese botón, o no te deja?** Puede que tu empresa lo tenga apagado: pregunta a quien lleva Fabric. Microsoft cuenta [todos los casos aquí](https://learn.microsoft.com/es-es/fabric/fundamentals/fabric-trial).
+
+> **¿Solo tienes un correo personal?** Se puede, pero es más largo. Creas una cuenta de Azure, que puede pedirte un teléfono y una forma de pago. Dentro creas un usuario, y con ese entras en Fabric. [Estos son los pasos](https://learn.microsoft.com/es-es/fabric/fundamentals/free-trial-account-personal-email). Con una cuenta recién creada, Microsoft no asegura la prueba: hazlo antes de pagar Claude.
+
+#### 2. Crea tu área de trabajo
+
+<!-- need fabric -->
+
+*Estás en: Fabric*
+
+1. A la izquierda, pulsa **Workspaces** (Áreas de trabajo), y después **New workspace** (Nueva área de trabajo).
+2. Ponle un nombre, como `Pruebas`. Acuérdate de él: se lo vas a decir a Claude.
+3. Abre **Advanced** (Avanzado) y elige el tipo **Fabric Trial**, el de la prueba.
+4. Pulsa **Apply** (Aplicar).
+
+#### 3. Elige un plan de Claude
+
+<!-- need claude_plan -->
+
+*Estás en: tu navegador*
+
+En [claude.com/pricing](https://claude.com/pricing), elige uno que incluya Claude Code, como el Pro. O abre una cuenta de Claude Console, donde pagas lo que usas.
+
+#### 4. Instala los programas
+
+<!-- need claude git python -->
+
+*Estás en: VS Code · el terminal*
+
+<!-- web winget -->
+Si ya tienes alguno, quítalo de la línea. Pégala en el terminal y pulsa **Intro**:
 
 ```powershell
 winget install Anthropic.ClaudeCode Git.Git Python.Python.3.12
 ```
+<!-- / -->
 
 - Si te pide aceptar unas condiciones, escribe `Y` y pulsa Intro.
-- Si Windows pide permiso en otra ventana, di que sí. Si pide la contraseña de un administrador, avisa a informática.
-- Cuando termine, cierra VS Code del todo y ábrelo otra vez: hasta entonces no encuentra lo que acabas de instalar. Abre otro terminal y sigue.
+- Si Windows pide permiso en otra ventana, di que sí.
+- Si pide la contraseña de un administrador, avisa a informática.
 
-Después, la CLI de Fabric, esta guía y tu inicio de sesión en Fabric:
+**Qué comprobar:** ha terminado cuando vuelve a salir una línea que empieza por `PS`.
+
+#### 5. Cierra VS Code, y ábrelo otra vez
+
+<!-- need claude git python -->
+
+*Estás en: VS Code*
+
+Cierra VS Code del todo y ábrelo. Si no, no encuentra lo que acabas de instalar. Después, abre otra vez el terminal: **Terminal → New Terminal** (Nuevo terminal).
+
+#### 6. Instala la guía, y entra en Fabric
+
+*Estás en: VS Code · el terminal*
+
+La guía, además de leerse, se instala: es un añadido de Claude Code, y con él Claude sabe hacer estos pasos.
+
+<!-- web tenant -->
+> **¿Tu cuenta entra en el Fabric de más de una empresa?** Di en cuál: `fab auth login --tenant <código>`. El código está en Fabric, en el **?** de arriba, **About** (Acerca de): es lo que va detrás de `ctid=`.
+<!-- / -->
+
+<!-- web rest -->
+Pega estas líneas, todas juntas, y pulsa **Intro**:
 
 ```powershell
 pip install ms-fabric-cli
@@ -56,28 +211,69 @@ claude plugin marketplace add LargoLujan/fabric-starter
 claude plugin install fabric-starter@fabric-starter
 fab auth login
 ```
+<!-- / -->
 
-- Al final te pregunta cómo entrar en Fabric: con las flechas, elige **Interactive with a web browser** y pulsa Intro.
-- Sale una ventana para elegir tu cuenta: usa la cuenta con la que entras en Fabric. ¿No la ves? Mira detrás de VS Code.
-- Si no sale un error, ya has entrado.
+> **¿VS Code avisa de que pegas varias líneas?** Pulsa **Paste** (Pegar), no **Paste as one line**.
 
-Para comprobarlo, pega otra vez la línea del paso 1: los cuatro tienen que decir «lo tienes».
+La última es para entrar en Fabric. Te pregunta cómo:
 
-¿Tu cuenta entra en el Fabric de más de una empresa? Di en cuál con el código de su inquilino (tenant): `fab auth login --tenant <código>`. Está en Fabric, en el **?** de arriba, **Acerca de** (About): es lo que va detrás de `ctid=`.
+```text
+? How would you like to authenticate Fabric CLI?
+> Interactive with a web browser
+  Service principal authentication with secret
+  ...
+```
 
-## 3. Di cuál es tu proyecto
+1. Con las flechas del teclado, elige **Interactive with a web browser**, y pulsa **Intro**.
+2. Sale una ventana: elige la cuenta con la que entras en Fabric.
 
-No tienes que escribir nada todavía: lo rellenas en [la página web](https://manuellujanvilchez.onrender.com/fabric-starter/es/#step-3), o te lo pregunta Claude en el paso 5.
+> **¿No ves esa ventana?** Mira detrás de VS Code.
 
-Son tres cosas: su **nombre**, el **área de trabajo** donde va y **dónde están ahora tus datos**: un fichero (de hasta 100 MB), una base de datos, SharePoint, una dirección web, una API, una tabla que ya está en Fabric, o el ejemplo, que son las ventas de un café pequeño, inventadas.
+<!-- web update -->
+> **¿Ya tenías la guía?** Actualízala con dos líneas: `claude plugin marketplace update fabric-starter` y `claude plugin update fabric-starter@fabric-starter`.
+<!-- / -->
 
-Si algo no lo sabes todavía, déjalo vacío.
+#### 7. Comprueba que está todo
 
-## 4. Di qué necesitas
+*Estás en: VS Code · el terminal*
 
-Cuatro preguntas, y ninguna es de tecnología: tú dices qué necesitas, y la tecnología sale de ahí. Tampoco aquí tienes que escribir nada: eliges en [la página web](https://manuellujanvilchez.onrender.com/fabric-starter/es/#step-4), o te lo pregunta Claude en el paso 5.
+Pega otra vez la línea que mira tus programas:
 
-Cada respuesta tiene una comparación de andar por casa y su nombre técnico:
+```powershell
+'claude','git','python','fab' | ForEach-Object { $v = try { & $_ --version 2>$null | Select-Object -First 1 } catch {}; "{0}: {1}" -f $_, $(if ($v) { "lo tienes ($v)" } else { 'te falta' }) }
+```
+
+**Qué comprobar:** los cuatro dicen «lo tienes».
+
+> **¿Alguno sigue en «te falta»?** Cierra VS Code del todo, ábrelo y prueba otra vez. Si sigue igual, mira [Si algo falla](#si-algo-falla).
+
+### 3. Di cuál es tu proyecto
+
+*Estás en: esta página*
+
+<!-- web project -->
+Aquí no tienes que escribir nada: lo rellenas en [la página web](https://manuellujanvilchez.onrender.com/fabric-starter/es/#step-3), o te lo pregunta Claude en el paso 5. Son tres cosas:
+
+- **Cómo se llama.** Cada pieza toma su nombre de él.
+- **En qué área de trabajo va.** Vale su nombre, o la dirección de su página.
+- **Dónde están ahora tus datos.** En un fichero, una base de datos, SharePoint, una dirección web, una API, una tabla que ya está en Fabric, o en ningún sitio: usas el ejemplo, las ventas inventadas de un café.
+
+¿Es tu primera vez? Elige el ejemplo. Son las ventas de un café, y es lo que sale en el vídeo y en la parte 2.
+<!-- / -->
+
+- **¿Son datos del trabajo?** Pide permiso a tu empresa. Claude ve los nombres de tus columnas, los recuentos y los totales, no tus filas.
+- **¿Son tuyos, y no el ejemplo?** La [parte 3](#3-con-tus-datos) te dice qué necesitas para cada sitio.
+
+### 4. Di qué necesitas
+
+<!-- video 1 5:25 -->
+
+*Estás en: esta página*
+
+Cuatro preguntas, y ninguna es de tecnología. Tú dices qué necesitas, y la tecnología sale de ahí. ¿Dudas en alguna? Deja la primera: es la más sencilla.
+
+<!-- web questions -->
+Tampoco aquí tienes que escribir nada: eliges en [la página web](https://manuellujanvilchez.onrender.com/fabric-starter/es/#step-4), o te lo pregunta Claude en el paso 5. Cada respuesta lleva una comparación, y detrás su nombre técnico:
 
 | **¿Cuánto puedes esperar para ver un dato nuevo?** | |
 |---|---|
@@ -104,234 +300,1742 @@ Cada respuesta tiene una comparación de andar por casa y su nombre técnico:
 | Sí, quiero aprenderlo | Como cocinar con la receta delante. *Cuaderno (notebook)* |
 | Mejor sin código | Como pedir de la carta. *Copia o Dataflow Gen2* |
 
-## 5. Ábrelo
+En el vídeo, el café contesta: cada día; cambia, y quiero recordar cómo era; solo el informe; y sí, quiero aprenderlo.
+<!-- / -->
 
-De tus respuestas sale **el mapa**: el proyecto entero, pieza a pieza, con lo que hace falta, qué usa y por qué. Todavía no hay nada creado. Primero van los seis pasos de siempre. Después, lo que añaden tus respuestas: cargar solo lo nuevo, los datos en directo, un horario o el cuidado de las tablas.
+### 5. Ábrelo
 
-1. **Tu carpeta.** En VS Code, abre el menú **File → Open Folder** (Archivo → Abrir carpeta). La ventana sale en tu carpeta de usuario: pulsa **Nueva carpeta**, llámala `proyectos-fabric` y pulsa **Seleccionar carpeta**. Si VS Code te pregunta si confías en los autores de los archivos, pulsa **Yes, I trust the authors** (Sí, confío en los autores): la acabas de crear tú.
-2. **El chat.** Abajo a la derecha, pulsa **Claude Code**. La primera vez te pregunta cómo entrar: **Claude.ai Subscription** si tienes un plan de pago, o **Anthropic Console**. Se abre el navegador: acepta, y vuelve a VS Code. Después te pregunta si confías en la carpeta: pulsa **Trust folder**. Si a la derecha se abre el chat de Copilot, ciérralo: no es ese.
-3. **Tu comando.** Pega en el chat el comando que [la página web](https://manuellujanvilchez.onrender.com/fabric-starter/es/#step-5) ha escrito con tus respuestas, como este, y pulsa Intro:
+<!-- video 1 4:48 -->
+
+Ya está todo. Te quedan tres cosas: tu carpeta, el chat y tu comando.
+
+#### 1. Crea tu carpeta
+
+*Estás en: VS Code*
+
+![Tu carpeta, en tres pasos. Uno: el menú Archivo, Abrir carpeta. Dos: Nueva carpeta, y su nombre, proyectos-fabric. Tres: Seleccionar carpeta.](../images/folder-es.svg)
+
+1. Abre el menú **File → Open Folder** (Archivo → Abrir carpeta).
+2. Pulsa **Nueva carpeta** y llámala `proyectos-fabric`.
+3. Pulsa **Seleccionar carpeta**.
+
+> **¿Te pregunta si confías en los autores de los archivos?** Pulsa **Yes, I trust the authors** (Sí, confío en los autores): la carpeta la acabas de crear tú.
+
+**Qué comprobar:** tu carpeta sale a la izquierda.
+
+#### 2. Abre el chat
+
+*Estás en: VS Code*
+
+Abajo a la derecha, pulsa **Claude Code**.
+
+> **¿Te pide entrar en Claude?** Solo pasa la primera vez. Elige **Claude.ai Subscription** si tienes un plan de pago, o **Anthropic Console**. Se abre el navegador: acepta, y vuelve a VS Code.
+
+> **¿Te pregunta si confías en la carpeta?** Pulsa **Trust folder**.
+
+> **¿Se ha abierto un chat de Copilot, a la derecha?** Ciérralo: no es ese.
+
+#### 3. Pega tu comando
+
+*Estás en: VS Code · el chat de Claude*
+
+<!-- web command -->
+Lo escribe [la página web](https://manuellujanvilchez.onrender.com/fabric-starter/es/#step-5) con tus respuestas. El del café es este. Pégalo en el chat y pulsa **Intro**:
 
 ```
-/fabric-starter:new-project lang=es project="Ventas café" workspace="Pruebas" from=file fresh=day change=fix who=report code=yes
+/fabric-starter:new-project lang=es project="Ventas café" workspace="Pruebas" from=example fresh=day change=hist who=report code=yes
 ```
+
+Si prefieres contestarlo todo allí, escribe solo `/fabric-starter:new-project`.
+<!-- / -->
 
 Lo que empieza por `/` va en el chat. Lo demás, en el terminal.
 
-Claude mira tu ordenador y tu área de trabajo, te dice si falta algo y pregunta solo lo que queda de tu proyecto: qué fichero es, qué quieres saber, qué columna no se repite. Si prefieres contestarlo todo allí, escribe solo `/fabric-starter:new-project`.
+<!-- video 1 3:15 -->
 
-Si te pide permiso para ejecutar el programa de la guía, dáselo para toda la sesión. Tu proyecto sale a la izquierda, en una carpeta nueva dentro de la que has abierto, con el plan (`plan.json`) y el código de cada pieza (`fabric`).
+> **¿Hay más comandos?** Son cuatro, y no hace falta que te los aprendas. Escribe `/` en el chat, y Claude te los enseña. Los otros tres son de las partes 4 y 5.
 
-![Una conversación: Claude pregunta dónde están los datos, enseña el plan con cada nombre, monta bronze, enseña que entraron 371 filas y llegaron 371, y espera un sí antes de silver.](../images/conversation-es.svg)
+> **¿Te pide permiso para ejecutar el programa de la guía?** Di que sí, para toda la sesión.
 
-**Otro día**, abre VS Code: vuelven solas tu carpeta y tu conversación. No pegues otra vez el comando. Si no sale tu carpeta, **File → Open Recent** (Archivo → Abrir reciente). Si el chat sale vacío, pulsa **Session history**, el reloj de arriba, y elige la última conversación.
+<!-- web asks -->
+**Qué comprobar:** Claude te contesta. Mira tu ordenador y tu área de trabajo, te dice si falta algo, y pregunta solo lo que queda de tu proyecto.
+<!-- / -->
 
-¿Prefieres el terminal? También vale: `cd "$HOME\proyectos-fabric"` y después `claude`.
+A partir de aquí, sigue en la [parte 2](#2-tu-primer-proyecto): vas a montarlo paso a paso.
 
-## Mientras lo montas
+<!-- web map -->
+<!-- / -->
 
-### Una conexión
+#### Cuando vuelvas otro día
 
-Una conexión es la dirección de un origen junto con su inicio de sesión. Fabric guarda las dos cosas, y así lee una base de datos, SharePoint o una API. Es donde mucha gente se atasca, así que Claude lo hace contigo:
+Abre VS Code: vuelven solas tu carpeta y tu conversación. No pegues otra vez el comando que empieza el proyecto: escribe qué quieres hacer.
 
-1. Busca las conexiones que ya tienes.
-2. Si no hay ninguna, le pregunta a Fabric qué pide ese tipo y te explica cada campo.
-3. Si el origen no pide contraseña, Claude crea la conexión. Si la pide, te da los pasos y la contraseña la escribes tú en Fabric: en el engranaje de arriba a la derecha, **Administrar conexiones y puertas de enlace**, y luego **Nuevo**.
-4. Te enseña las tablas que hay detrás de la conexión, y eliges.
+> **¿No sale tu carpeta?** Abre el menú **File → Open Recent** (Archivo → Abrir reciente).
 
-![Las conexiones, paso a paso: Claude busca las tuyas, pregunta a Fabric qué pide el tipo, la crea si no lleva contraseña o te da los pasos si la lleva, y eliges las tablas.](../images/connection-es.svg)
+> **¿El chat sale vacío?** Pulsa **Session history**, el reloj de arriba, y elige la última conversación. Si no está, abre un chat nuevo y escribe «sigue con mi proyecto», con su nombre: a los 30 días, las conversaciones se borran, y tu proyecto no.
 
-Si la base de datos está en un servidor de tu empresa, hace falta una puerta de enlace (gateway): pregunta a informática.
+## 2. Tu primer proyecto
 
-Para practicar, pide el origen público. Es una tienda pequeña con pedidos, clientes y productos, y no pide contraseña.
+Vas a montar un proyecto pequeño y completo: las ventas de un café. Empiezas con dos ficheros y acabas con un informe de Power BI. Claude monta cada pieza, te enseña sus números y espera. Tú los miras y dices que sí.
 
-> No escribas nunca una contraseña en el chat. Si se te escapa, cámbiala.
+Ficheros → Bronze → Silver → Gold → Modelo → Informe
 
-### Cuatro maneras de traer los datos
+Los datos son inventados y vienen con la guía, así que puedes probar sin miedo.
 
-Todas dejan las mismas filas en bronze. Lo que cambia es cómo trabajas con ellas:
+**Antes de empezar,** haz la [parte 1](#1-prepáralo-todo). Termina cuando pegas tu comando en el chat de Claude. Si quieres los mismos números que aquí y que en el vídeo, usa el comando del café. Cambia solo `Pruebas` por el nombre de tu área de trabajo:
 
-| | Cuándo elegirla | Desde dónde, en esta guía |
+```
+/fabric-starter:new-project lang=es project="Ventas café" workspace="Pruebas" from=example fresh=day change=hist who=report code=yes
+```
+
+### 1. Cuatro palabras que vas a ver
+
+<!-- video 1 3:51 -->
+
+*Solo para leer*
+
+Claude crea estas piezas por ti, en Fabric. No hace falta que las aprendas: te basta con reconocerlas.
+
+- **Lakehouse.** Donde se guardan tus datos: ficheros y tablas. *Como tu nevera.*
+- **Cuaderno.** Una página con código, que se ejecuta de arriba abajo. La escribe Claude. *Como una receta.*
+- **Pipeline.** La lista de pasos, uno detrás de otro, con un solo botón. Si tienes Fabric en español, lo verás como «canalización». *Como una lista de tareas.*
+- **Modelo semántico.** Tus fórmulas, cada una con su nombre, para que Power BI las entienda. *Por ejemplo: Ventas = unidades × precio.*
+
+### 2. Las tres capas: bronze, silver y gold
+
+<!-- video 1 4:26 -->
+
+*Solo para leer*
+
+Dentro del lakehouse, los datos pasan por tres capas. En cada una están un poco más listos.
+
+- **Bronze.** Lo que llega, tal como llega. *Como la compra, sin sacar de la bolsa.*
+- **Silver.** Lo mismo, sin filas repetidas ni vacías. *Como la verdura, ya lavada.*
+- **Gold.** La respuesta, ya sumada. *Como el plato en la mesa.*
+
+Míralo con cuatro filas del fichero del café:
+
+| Id venta | Producto | Unidades | ¿Pasa a silver? |
+|---|---|---|---|
+| 17 | Café | 54 | ✓ sí |
+| 18 | Té | 17 | ✓ sí |
+| 18 | Té | 17 | ✗ repetida |
+| 365 | Café | | ✗ sin unidades |
+
+Bronze guarda las cuatro. Silver se queda con dos. Y gold suma las que quedan: cuánto se vendió cada día, de cada producto.
+
+### 3. Dile a Claude qué quieres saber
+
+<!-- video 1 6:01 -->
+
+*Estás en: VS Code · el chat de Claude*
+
+Ya has pegado tu comando. Claude comprueba que lo tienes todo, mira los ficheros del café y te pregunta solo lo que falta: qué totales quieres.
+
+> **Claude:** Vamos a montar las ventas de tu café. Todavía no hay nada creado. ¿Qué quieres saber? Te propongo estos totales, por día, por producto y por categoría:
+>
+> - Ventas: unidades × precio
+> - Unidades
+> - Líneas de venta: cuántas ventas hay
+>
+> **Tú:** Sí, esos totales, y por día
+
+¿Prefieres otra cosa? Pídela con tus palabras, como «mejor por meses».
+
+Claude no dice siempre las mismas frases, así que las tuyas no serán iguales que estas. Los números, sí.
+
+> **¿Te pide permiso para ejecutar un programa?** Es el de la guía, el que crea las piezas en Fabric. Di que sí, para toda la sesión.
+
+### 4. Lee el plan, y di que sí
+
+*Estás en: VS Code · el chat de Claude*
+
+Antes de crear nada, Claude te enseña el plan: qué va a crear y cómo se va a llamar cada cosa.
+
+**Tiene que salir una tabla como esta,** con algo más de detalle:
+
+| Paso | Qué hace | Nombre |
 |---|---|---|
-| Cuaderno | Quieres leer y cambiar el código, el origen es una API o más adelante querrás cargar solo lo nuevo | Todo |
-| Copy job | Quieres las tablas de una base de datos tal como están, sin código | Bases de datos SQL |
-| Copia en un pipeline | Ya trabajas con pipelines, o tienes ficheros y no quieres código | Ficheros, tablas de Fabric y bases de datos SQL |
-| Dataflow Gen2 | Conoces Power Query de Excel o Power BI, o no quieres código | Cualquier conexión |
+| 1. Bronze | Trae los datos | `ventas_cafe_1_bronze` |
+| 2. Silver | Los limpia | `ventas_cafe_2_silver` |
+| 3. Gold | Une y suma | `ventas_cafe_3_gold` |
+| 4. Modelo semántico | Pone nombre a los totales | `ventas_cafe_model` |
+| 5. Informe | Los enseña en una página | `ventas_cafe_report` |
+| 6. Pipeline | Lo repite todo con un botón | `ventas_cafe_pipeline` |
+| 7, 8 y 9 | Solo lo nuevo, el horario y el cuidado de las tablas | Más adelante |
 
-El Copy job y el Dataflow Gen2 necesitan una conexión más, con tu cuenta. Claude te da los pasos y la creas una sola vez.
+Mira tres cosas:
 
-### Datos en varios sitios
+1. **Los nombres.** Si quieres cambiar alguno, dilo ahora. Cuando la pieza existe, ya no se puede.
+2. **Cómo se calcula cada total.** Está debajo de la tabla: Ventas = unidades × precio.
+3. **Los tres últimos pasos.** Salen de tus respuestas de la parte 1. Los montas en la [parte 4](#4-cargas-que-se-hacen-solas).
 
-Cada proyecto tiene un solo origen. Si tienes las ventas en una base de datos, los precios en un Excel y otra lista en SharePoint, haz un proyecto para cada sitio. Después haz uno más y dale las tablas silver de los otros. Ya están en Fabric, así que no necesita ninguna conexión. Cada una se escribe así: `área de trabajo/lakehouse/silver/tabla`.
+> **Claude:** Este es el plan. Todavía no existe nada en Fabric. ¿Está bien así, o quieres otros nombres?
+>
+> **Tú:** Está bien, sí
 
-El informe sale de ese último proyecto. Los otros no lo necesitan. Si los cargas a mano, puedes parar en silver. Si quieres que se carguen solos, sigue hasta el pipeline, sin el modelo ni el informe. El último proyecto se carga siempre después de los otros.
+Con ese sí empieza el primer paso.
 
-### Dónde va el resultado
+### 5. Bronze: entran los datos
 
-| Sitio | Para quién |
+<!-- video 1 6:29 -->
+
+*Estás en: VS Code · el chat de Claude*
+
+Claude crea el lakehouse, sube los dos ficheros y los carga con el primer cuaderno. Cada paso tarda unos minutos, y es normal.
+
+> **Claude:** Bronze ya está:
+>
+> - ventas: **371** filas en el fichero y **371** en bronze
+> - productos: **4** filas en el fichero y **4** en bronze
+>
+> Ahora toca silver: quita lo repetido y lo vacío. ¿Sigo?
+>
+> **Tú:** Sí, sigue
+
+**Qué comprobar:** que los dos números sean iguales. 371 y 371: ha entrado todo.
+
+¿Quieres verlo? Abre el enlace que te da Claude: es tu lakehouse, en Fabric. Pulsa **Tables** (Tablas), después **bronze** y después **ventas**.
+
+### 6. Silver: se limpian
+
+*Estás en: VS Code · el chat de Claude*
+
+El segundo cuaderno quita las filas repetidas, las vacías y las que no se pueden sumar, como una venta sin unidades. Y da a cada columna su tipo: una fecha es una fecha, y un número es un número.
+
+> **Claude:** Silver ya está:
+>
+> - ventas: **371** filas, menos **6** repetidas y **1** sin unidades, son **364**
+> - productos: **4** filas, y ninguna repetida
+>
+> Ahora toca gold: une cada venta con su producto, y suma. ¿Sigo?
+>
+> **Tú:** Sí, sigue
+
+**Qué comprobar:** la resta. 371 − 6 − 1 = 364.
+
+### 7. Gold: se suman
+
+*Estás en: VS Code · el chat de Claude*
+
+El tercer cuaderno une cada venta con su producto y suma. Así queda el primer día en la tabla `gold.ventas_resumen`:
+
+| Fecha | Producto | Categoría | Ventas |
+|---|---|---|---|
+| 01/09/2026 | Café | Bebida | 43,5 |
+| 01/09/2026 | Té | Bebida | 25,2 |
+| 01/09/2026 | Cruasán | Comida | 57,2 |
+| 01/09/2026 | Bocadillo | Comida | 54,0 |
+
+> **Claude:** Gold ya está. El total de Ventas es el mismo en los tres sitios:
+>
+> - **18.751,9** en silver
+> - **18.751,9** en gold
+> - **18.751,9** en los ficheros, sumado aparte, sin Fabric
+>
+> Ahora toca el modelo: pone nombre a los totales. ¿Sigo?
+>
+> **Tú:** Sí, sigue
+
+**Qué comprobar:** que los tres sean iguales. No te lo saltes: es tu seguro. Si un número no cuadra, Claude se para y te lo dice.
+
+### 8. El modelo: cada total, con su nombre
+
+*Estás en: VS Code · el chat de Claude*
+
+El modelo semántico guarda las fórmulas. Se escriben una vez, y todos los informes suman igual.
+
+> **Claude:** El modelo ya está, y suma lo mismo que gold:
+>
+> - Ventas: **18.751,9**
+> - Unidades: **8.806**
+> - Líneas de venta: **364**
+>
+> Ahora toca el informe. ¿Sigo?
+>
+> **Tú:** Sí, sigue
+
+**Qué comprobar:** que Ventas siga siendo 18.751,9.
+
+### 9. El informe: ábrelo
+
+<!-- video 1 7:00 -->
+
+*Estás en: Fabric*
+
+Claude te da el enlace. Ábrelo: es una página de Power BI con los totales arriba y las ventas por día, por producto y por categoría.
+
+![El informe del café. Arriba, tres números: Ventas, 18.751,9; Unidades, 8.806; Líneas de venta, 364. Debajo, una línea con las ventas de cada día. Y dos gráficos de barras: por producto, con el cruasán el primero, y por categoría, con la comida la primera.](../images/report-es.svg)
+
+**Qué comprobar:** el número de arriba. Tiene que ser 18.751,9, el mismo que en gold.
+
+¿Está bien? Vuelve al chat y dile que siga.
+
+### 10. El pipeline: todo otra vez, con un botón
+
+*Estás en: VS Code · el chat de Claude*
+
+Hasta aquí has ido paso a paso. El pipeline guarda esos pasos en orden, para repetirlos cuando haya datos nuevos. Claude lo crea y lo ejecuta entero una vez.
+
+✓ Bronze → ✓ Silver → ✓ Gold
+
+> **Claude:** El pipeline ya está, y ha terminado todos sus pasos. No tiene horario: se ejecuta cuando tú lo lanzas.
+
+**Qué comprobar:** abre su enlace. Las tres cajas tienen que estar en verde.
+
+¿Quieres lanzarlo tú? En esa misma página, pulsa **Run** (Ejecutar), y mira cómo se ponen en verde las tres cajas. Al terminar, el informe enseña los números nuevos.
+
+### 11. Ya tienes tu primer proyecto
+
+*Solo para leer*
+
+En Fabric tienes un lakehouse, tres cuadernos, un modelo, un informe y un pipeline. Y en tu ordenador, una carpeta con el plan y el código de cada pieza.
+
+| Si quieres… | Haz esto |
 |---|---|
-| El mismo lakehouse | Lo más sencillo: no hay nada más que cuidar |
-| Un warehouse | Para quien trabaja con SQL |
-| Una base de datos SQL | Para cuando una aplicación también la lea o escriba en ella |
+| Seguir otro día | Abre VS Code. Vuelven solas tu carpeta y tu conversación: escribe en el chat qué quieres hacer |
+| Cambiar algo | Dile, por ejemplo: «añade un total con las ventas de cada mes» |
+| Entender una pieza | Dile: «explícame qué hace el cuaderno de silver» |
+| Borrarlo todo | Dile: «bórralo todo». Antes te enseña la lista, y solo borra lo que creó |
 
-Puede ser uno nuevo o uno que ya tengas en esa área de trabajo. En uno que ya tienes, solo añade su tabla, y si ya hay una con ese nombre, se para.
+Y ahora, elige:
 
-### El plan
+- ¿Quieres hacerlo **con tus datos**? Sigue con la [parte 3](#3-con-tus-datos).
+- ¿Quieres que el café **se cargue solo cada noche**? Ve a la [parte 4](#4-cargas-que-se-hacen-solas).
 
-Antes de que exista nada, Claude te enseña una tabla con cada paso y cada nombre: el lakehouse, los cuadernos, las tablas, el modelo, el informe y el pipeline. Puedes cambiar cualquier nombre. Lo que sale de tus respuestas va al final de la tabla, sin nombres: tiene su propio plan cuando le toca.
+## 3. Con tus datos
 
-Puede que te pregunte una cosa más: qué columna no se repite nunca, como el número de un pedido. Con ella, silver deja una fila por cada valor. Si no lo tienes claro, di que ninguna: entonces solo quita las filas que son iguales en todas las columnas.
+Ahora, con lo tuyo. Los pasos son los mismos que con el café. Solo cambia una cosa: de dónde vienen los datos.
 
-**No se crea nada hasta que dices que sí al plan.**
+Tus datos → Quién los trae → Bronze → Silver → Gold → Informe
 
-### Bronze, silver y gold
+**Antes de empezar,** monta el café de la [parte 2](#2-tu-primer-proyecto): es la manera más rápida de entender lo demás. ¿Son datos del trabajo? Pide permiso a tu empresa.
 
-Son las tres capas de la arquitectura medallion. Cada paso tarda unos minutos. Después se para, enseña su comprobación y espera tu sí.
+### 1. Di dónde están tus datos
 
-| Capa | Qué hace | Qué comprobar |
+<!-- video 1 7:35 -->
+
+*Estás en: esta página*
+
+Ese sitio se llama **origen**, y cada proyecto tiene uno. Varios ficheros o varias tablas del mismo sitio son un solo proyecto. Si están en dos sitios, son dos proyectos, y después [los juntas](#6-junta-varios-sitios).
+
+1. Vuelve a la parte 1, [paso 3](#3-di-cuál-es-tu-proyecto). Pon otro nombre y elige dónde están tus datos.
+2. En el [paso 5](#5-ábrelo) tienes tu comando nuevo. Pégalo en el chat de Claude, en la misma carpeta de siempre.
+3. Claude te pregunta por tu origen. Abre aquí el tuyo, y verás qué contestar:
+
+#### Un fichero de tu ordenador
+
+<!-- pick file -->
+
+<!-- video 1 8:04 -->
+
+Es lo más fácil: no hace falta conexión. Vale un Excel o un CSV, que es una tabla escrita como texto. También un JSON o un Parquet: si no los conoces, no te hacen falta.
+
+1. Abre el fichero y mira que la primera fila sea la de los títulos, sin nada encima. Después, ciérralo.
+2. Pulsa sobre él con el botón derecho, y elige **Copiar como ruta de acceso**. La ruta es la dirección del fichero dentro de tu ordenador.
+3. Pégala en el chat:
+
+> **Tú:** Mis ventas están en `C:\datos\ventas.xlsx`
+>
+> **Claude:** Es un Excel con dos hojas: Ventas y Notas. ¿Cuál es la buena?
+>
+> **Tú:** Ventas
+
+Claude mira cuántas filas hay, si alguna está repetida o vacía, y qué columna no se repite nunca. Sigue en el [paso 3](#3-elige-quién-los-trae).
+
+> **¿Tienes un fichero por mes?** Dile: «tengo uno por mes: ventas_enero, ventas_febrero…». Si tienen las mismas columnas, los lee juntos, como una sola tabla. Lo verás escrito `ventas_*.csv`: el asterisco quiere decir «todos los que empiecen así».
+
+> **¿Las ventas están en un fichero, y los productos en otro?** Dale los dos. Es un solo proyecto, igual que el café.
+
+> **¿Pesa mucho?** Caben hasta 100 MB por tabla. Para empezar, guarda solo una parte, como el último año.
+
+> **¿Va a ver Claude mis datos?** Ve los nombres de las columnas, los recuentos y los totales. La guía le pide que no lea tus filas. Para que no las vea, no abras el fichero en VS Code ni lo arrastres al chat.
+
+#### Una base de datos
+
+<!-- pick db -->
+
+<!-- video 1 9:01 -->
+
+Es donde guarda lo suyo un programa de la empresa. Pide estas tres cosas a quien la lleva:
+
+- **Servidor.** El ordenador donde está la base de datos. *Como la dirección de un edificio.*
+- **Base de datos.** Su nombre dentro de ese servidor. *Como el piso y la puerta.*
+- **Inicio de sesión.** Tu cuenta, o un usuario y una contraseña. *Como la llave.*
+
+Claude te lo pregunta de una en una:
+
+> **Tú:** Tengo los datos en un SQL Server
+>
+> **Claude:** He mirado tus conexiones y no hay ninguna de ese tipo. La creamos. ¿Cómo se llama el servidor?
+>
+> **Tú:** servidor-cafe
+>
+> **Claude:** ¿Y la base de datos?
+>
+> **Tú:** tienda
+>
+> **Claude:** ¿Cómo entras en ella?
+>
+> - Con mi cuenta
+> - Usuario y contraseña
+>
+> **Tú:** Usuario y contraseña
+
+Aquí dices solo cómo entras. La contraseña no se escribe en el chat: se escribe en Fabric. Sigue en el [paso 2](#2-crea-la-conexión-si-te-hace-falta).
+
+> **¿No es un SQL Server?** La guía también sabe abrir Azure SQL, PostgreSQL, MySQL y Oracle. Pero esas [no las he probado](#7-qué-he-probado-y-qué-no).
+
+#### SharePoint
+
+<!-- pick sharepoint -->
+
+<!-- video 1 10:54 -->
+
+Son los ficheros y las listas que comparte tu equipo. Una **lista** es una tabla que se rellena desde la web. Hace falta una conexión: la dirección del sitio, y tu cuenta.
+
+1. Abre el sitio en tu navegador, y copia su dirección solo hasta el nombre del sitio.
+2. Pégala en el chat, y di qué quieres. De un fichero, su carpeta, su nombre y, si es un Excel, la hoja. De una lista, su nombre.
+
+| La dirección | ¿La copias? |
+|---|---|
+| `https://cafe.sharepoint.com/sites/ventas` | ✓ sí |
+| `/Documentos%20compartidos/Forms/AllItems.aspx` | ✗ no |
+
+¿No sabes cómo se llama la lista? Pídele que te enseñe las que hay:
+
+> **Tú:** Mis datos están en `https://cafe.sharepoint.com/sites/ventas`. Enséñame las listas que hay en ese sitio
+>
+> **Claude:** Hay tres listas: Pedidos, Productos y Tareas. ¿Cuál quieres?
+>
+> **Tú:** Pedidos
+
+La conexión la creas en el [paso 2](#2-crea-la-conexión-si-te-hace-falta), con tu cuenta de Microsoft.
+
+#### Una API
+
+<!-- pick api -->
+
+<!-- video 1 11:19 -->
+
+Una API es una ventanilla donde un programa le pide datos a otro. Hace falta una conexión: su dirección y, si la pide, una clave. Si es pública, la conexión la crea Claude.
+
+> **Tú:** Quiero los pedidos de `https://api.cafe.example/v2`
+>
+> **Claude:** Los da de cien en cien. He encontrado dónde está la página siguiente, así que los traigo todos.
+
+Fíjate en eso: una API no te lo da todo de golpe. Te da cien pedidos, y te dice dónde están los cien siguientes. Eso son **páginas**. Si te quedas en la primera, te faltan datos, y no sale ningún error.
+
+**Qué comprobar:** el número de filas. Si es redondo, como 100, sospecha: puede ser solo la primera página.
+
+Si pide una clave, sigue en el [paso 2](#2-crea-la-conexión-si-te-hace-falta). Si no, en el [paso 3](#3-elige-quién-los-trae).
+
+> **¿Te pregunta cómo cuenta páginas tu API?** Está en su documentación. Puede contar páginas (1, 2, 3…), contar filas (0, 100, 200…) o dar un código para la siguiente. Dile a Claude lo que pone allí, y lo escribe él.
+
+#### Una dirección web
+
+<!-- pick web -->
+
+Vale un enlace que descarga un CSV, como los de las páginas de datos públicos. Si no pide contraseña, no hace falta conexión.
+
+1. Pulsa el botón de descarga con el botón derecho, y elige **Copiar dirección de enlace**.
+2. Pruébala: pégala en una pestaña nueva. Se tiene que descargar el fichero. Si se abre una página, ese no es el enlace.
+3. Pégala en el chat:
+
+> **Tú:** Los datos están en `https://cafe.example/ventas.csv`
+
+Una dirección web se trae siempre con un cuaderno, así que no hay nada que elegir. Sigue en el [paso 4](#4-di-dónde-se-queda-el-resultado).
+
+#### Una tabla que ya está en Fabric
+
+<!-- pick fabric -->
+
+<!-- video 1 11:48 -->
+
+No hace falta conexión.
+
+1. Abre su lakehouse en Fabric, y copia la dirección del navegador.
+2. Pégala en el chat, con el nombre de la tabla:
+
+> **Tú:** Está en Fabric: `https://app.fabric.microsoft.com/groups/.../lakehouses/...` La tabla se llama ventas
+>
+> **Claude:** Encontrada. Ya sé cuántas filas y qué columnas tiene.
+
+Sigue en el [paso 3](#3-elige-quién-los-trae).
+
+#### Ninguno: quiero practicar con una conexión
+
+<!-- pick practice -->
+
+<!-- video 1 11:48 -->
+
+Pide el origen público. Es Northwind, una tienda inventada de Microsoft, con pedidos, clientes y productos. No pide contraseña, así que es la mejor manera de perderles el miedo a las conexiones.
+
+> **Tú:** Quiero practicar con una conexión, pero no tengo base de datos
+>
+> **Claude:** Podemos usar Northwind, una tienda inventada. No pide contraseña, así que la conexión la creo yo. ¿Te parece?
+>
+> **Tú:** Sí, créala
+
+El tipo de esa conexión es OData: una manera estándar de pedir tablas por la web. Sigue en el [paso 3](#3-elige-quién-los-trae).
+
+### 2. Crea la conexión, si te hace falta
+
+<!-- video 1 8:37 -->
+
+Una **conexión** es una dirección con su inicio de sesión, guardados juntos en Fabric. Es como dejarle a un vecino la dirección de tu casa y una llave: entra cuando hace falta, y no te llama cada vez. Se crea una vez, y te vale para otros proyectos.
+
+¿Tus datos están en un fichero, en una dirección web o en Fabric? No te hace falta: salta al [paso 3](#3-elige-quién-los-trae).
+
+#### 1. Mira si ya la tienes
+
+*Estás en: VS Code · el chat de Claude*
+
+Lo hace Claude: busca entre tus conexiones. Si hay una que sirva, te pregunta si es esa. Di que sí, y salta al [paso 3](#3-elige-quién-los-trae).
+
+#### 2. Di cómo entras
+
+<!-- video 1 9:29 -->
+
+*Estás en: VS Code · el chat de Claude*
+
+Claude te enseña solo las maneras que valen para tu origen. En Fabric las verás con otro nombre:
+
+| Tú entras con… | Fabric lo llama |
+|---|---|
+| Tu cuenta de Microsoft. Vale para SharePoint y para muchas bases de datos | OAuth 2.0 |
+| Usuario y contraseña | Basic (Básica) |
+| Una clave de acceso: un texto largo que te da el servicio | Key, o SAS |
+| Una aplicación de tu empresa. Te la prepara quien lleva los permisos | Service principal (Entidad de servicio) |
+| Nada, porque los datos son públicos | Anonymous (Anónimo) |
+
+Con datos públicos, la conexión la crea Claude y has terminado. Con las demás, la creas tú, porque llevan tu cuenta o tu contraseña.
+
+#### 3. Pregunta si hace falta una puerta de enlace
+
+<!-- video 1 10:01 -->
+
+Solo si el servidor está dentro de la red de tu empresa. Fabric está en internet y no puede entrar ahí solo.
+
+- **Puerta de enlace.** Un programa, en un ordenador de tu empresa, que deja pasar los datos hasta Fabric. En inglés, gateway. *Como el portero de un edificio: baja lo que le pides.*
+
+Normalmente ya hay una, y la lleva informática. Pregúntales: «¿tenemos una puerta de enlace para Fabric, y me das permiso para usarla?».
+
+#### 4. Créala en Fabric
+
+<!-- video 1 10:25 -->
+
+*Estás en: Fabric*
+
+Claude te da el nombre, el tipo y cada dato. Tú los copias aquí:
+
+![Una conexión nueva, en cinco pasos. Uno: el engranaje, Administrar conexiones y puertas de enlace. Dos: Nuevo, y Nube. Tres: su nombre, su tipo, el servidor y la base de datos. Cuatro: cómo entras, y la contraseña. Cinco: Crear.](../images/create-es.svg)
+
+1. Arriba a la derecha, pulsa el engranaje. Después, **Manage connections and gateways** (Administrar conexiones y puertas de enlace).
+2. Pulsa **New** (Nuevo) y elige **Cloud** (Nube). Con una puerta de enlace, elige **On-premises** (Local) y cuál es.
+3. Escribe el nombre que te ha dado Claude, el tipo, el servidor y la base de datos.
+4. Elige cómo entras. La contraseña se escribe aquí, y solo aquí.
+5. Pulsa **Create** (Crear).
+
+> **¿Se te ha escapado la contraseña en el chat?** Cámbiala. Es lo más seguro.
+
+#### 5. Vuelve al chat, y di «ya está»
+
+*Estás en: VS Code · el chat de Claude*
+
+> **Tú:** Ya está
+>
+> **Claude:** La he encontrado. Voy a mirar qué hay dentro: tarda unos dos minutos.
+>
+> **Claude:** Hay cuatro tablas: pedidos, clientes, productos y facturas. ¿Cuáles quieres?
+>
+> **Tú:** Pedidos y productos
+
+Elige la tabla que tiene los importes, y las que ponen nombre a las cosas, como la de productos.
+
+Para mirar dentro, Claude crea en tu área de trabajo un cuaderno temporal, y lo borra al terminar. No cambia nada en tu origen.
+
+**Qué comprobar:** Claude te dice los nombres de tus tablas. Si los ves, la conexión funciona.
+
+> **¿No la encuentra?** El nombre de la conexión tiene que ser el que te dio Claude, letra por letra.
+
+> **¿Dice que no puede entrar?** Abre la conexión en Fabric, pulsa **Edit credentials** (Editar credenciales) y vuelve a escribir cómo entras.
+
+### 3. Elige quién los trae
+
+<!-- video 1 13:34 -->
+
+*Estás en: VS Code · el chat de Claude*
+
+Ya sabes de dónde vienen los datos. Ahora, quién los lleva a Fabric. Es como una mudanza: puedes cargar tú las cajas, o llamar a una empresa. Las cajas llegan igual.
+
+- **Cuaderno.** Una página con código. Lo escribe Claude, y tú puedes leerlo. Es la del café. *Como cocinar con la receta delante.*
+- **Copy job.** Una lista de tablas que se copian tal como están. Sin código. *Como la hoja de encargo de una mudanza.*
+- **Copia en un pipeline.** Lo mismo, como un paso más del pipeline. Sin código. *Como una caja por cada tabla.*
+- **Dataflow Gen2.** El Power Query de Excel, dentro de Fabric. Cambias tus datos con botones. *Como la grabadora de macros: cada clic queda apuntado.*
+
+En la parte 1 dijiste si quieres ver el código. Con eso, Claude te propone una:
+
+> **Claude:** Tus datos están en un SQL Server, y prefieres no ver código. Te propongo un Copy job: copia las tablas tal como están. ¿Te parece bien?
+>
+> **Tú:** Sí
+
+<!-- video 1 15:38 -->
+
+¿Quieres elegir tú? Busca tu origen:
+
+| Tu origen | Qué vale |
+|---|---|
+| Un fichero, o una tabla de Fabric | Cuaderno, o copia en un pipeline |
+| Una dirección web | Cuaderno |
+| SQL Server | Las cuatro |
+| Otra base de datos | Cuaderno, o Dataflow Gen2 |
+| SharePoint, o una API | Cuaderno, o Dataflow Gen2 |
+| Una base de datos, y más adelante solo lo nuevo | Cuaderno |
+
+Es lo que hace esta guía: algunos de estos límites no son de Fabric. Y si valen varias, mira esto:
+
+| Manera | Elígela si… | Ten en cuenta |
 |---|---|---|
-| Bronze | Trae los datos tal como llegan | Las filas del origen y las de bronze son las mismas |
-| Silver | Quita las filas repetidas y vacías, y da a cada columna su tipo | Filas leídas, menos las quitadas, es igual a filas guardadas |
-| Gold | Suma los totales por lo que elegiste | Los totales son iguales en silver y en gold |
+| Cuaderno | Quieres aprender, o tu origen es una API | Es código, aunque lo escribe Claude |
+| Copy job | Son muchas tablas, y no quieres código | Lo trae todo cada vez, y necesita otra conexión |
+| Copia en un pipeline | En tu trabajo ya usáis pipelines | Con cincuenta tablas son cincuenta cajas: mejor un Copy job |
+| Dataflow Gen2 | Vienes de Excel o de Power BI | Con muchos datos es más lento y gasta más. Necesita otra conexión |
 
-Cada paso te da un enlace. Un lakehouse es donde Fabric guarda tus ficheros y tus tablas; un esquema, una carpeta de tablas. En el lakehouse, abre **Tables**, después el esquema y después la tabla.
+> **¿Te pide otra conexión?** El Copy job y el Dataflow Gen2 trabajan con tu permiso, y Fabric lo guarda en una conexión más. Claude te da los pasos, iguales que los del [paso 2](#2-crea-la-conexión-si-te-hace-falta). Se crea una vez.
 
-![Claude hace unas pocas preguntas y enseña un plan. Después monta bronze, silver, gold, el modelo semántico, el informe y el pipeline, paso a paso: dices que sí a cada uno, y cada uno enseña su comprobación.](../images/flow-es.svg)
+> **¿Qué es Spark?** El motor del cuaderno: reparte el trabajo entre varios ordenadores. Verás su nombre, pero no tienes que hacer nada con él.
 
-### Modelo, informe y pipeline
+### 4. Di dónde se queda el resultado
 
-- **Modelo semántico.** Pone nombre a cada total, para Power BI. Comprueba que los totales del modelo son los mismos que los de gold.
-- **Informe.** Una página con los totales arriba y un gráfico por cada cosa que elegiste. Comprueba que los números grandes son los del modelo, con dos decimales si los tienen.
-- **Pipeline.** Todos los pasos otra vez, con un botón. Con Fabric en español lo verás como *canalización*. Comprueba que en su última ejecución todas las cajas están en verde.
+<!-- video 1 16:07 -->
 
-El pipeline no tiene horario: se ejecuta cuando tú lo lanzas, hasta que le [pones uno](#cuida-las-tablas-y-prográmalo).
+*Estás en: VS Code · el chat de Claude*
 
-¿Llegan datos nuevos? Si están en un fichero, pide antes a Claude que lo suba. Después, abre el pipeline con el enlace que te dio, pulsa **Run** (Ejecutar), y el informe enseña los números nuevos.
+El resultado es la tabla gold. Dónde va depende de quién la use. Lo contestaste en la parte 1, así que Claude ya lo sabe:
 
-## Cuando ya funciona
+- **El mismo lakehouse.** Solo para el informe de Power BI. No hay nada más que cuidar. *Como tu nevera: a mano.*
+- **Un warehouse.** Para gente que consulta con SQL, que es el idioma para preguntar a las tablas. *Como una biblioteca: vienen muchos a consultar.*
+- **Una base de datos SQL.** Para una aplicación, que lee y escribe cosas pequeñas todo el día. *Como el mostrador del café.*
 
-### Carga solo lo nuevo
+Puede ser uno nuevo, o uno que ya tengas en esa área de trabajo. En uno que ya tienes, Claude solo añade su tabla. Si ya hay una con ese nombre, se para.
 
-> Esto, los datos en directo y el cuidado de las tablas son las piezas del mapa que añaden tus respuestas. Si las pediste al principio, Claude sigue con ellas al terminar el pipeline y no repite las preguntas. Si no, puedes añadirlas cuando quieras, cada una con su comando.
+### 5. Lee el plan, y móntalo
 
-Hasta aquí, cada ejecución lo carga todo otra vez. Mientras tus datos son pequeños, está bien así. Cuando crecen, o te llega un fichero cada día, este comando hace que entre solo lo que cambió. Pégalo en el chat con Claude:
+*Estás en: VS Code · el chat de Claude*
+
+Desde aquí es igual que con el café: el plan, bronze, silver, gold, el modelo, el informe y el pipeline. Sigue los pasos de la parte 2, desde el [paso 3](#3-dile-a-claude-qué-quieres-saber). Con tus datos, Claude te pregunta una cosa más:
+
+> **Claude:** ¿Qué columna no se repite nunca en ventas? Creo que es numero_factura.
+>
+> **Tú:** Sí, esa
+
+Es la **clave**: sirve para reconocer cada fila, como la matrícula de un coche. No tiene nada que ver con una contraseña. Si un pedido tiene varias líneas, su número se repite, y no es la clave. ¿No lo tienes claro? Di que ninguna.
+
+**Qué comprobar:** dos números. En bronze, las mismas filas que en tu origen. Y en el informe, un total que ya conozcas, como las ventas del mes pasado.
+
+### 6. Junta varios sitios
+
+<!-- video 1 12:15 -->
+
+*Solo si tus datos están en más de un sitio*
+
+Las ventas en un SQL Server, los precios en un Excel y los productos en una lista de SharePoint. Pasa mucho. Son tres proyectos, y uno más que los junta:
+
+| Proyecto | De dónde salen sus datos | Con qué acaba |
+|---|---|---|
+| 1. Ventas | Un SQL Server | `silver.ventas` |
+| 2. Precios | Un Excel | `silver.precios` |
+| 3. Productos | Una lista de SharePoint | `silver.productos` |
+| 4. El café | Las tres tablas de antes | El informe |
+
+> **Tú:** Las ventas están en un SQL Server, los precios en un Excel y los productos en una lista de SharePoint
+>
+> **Claude:** Son tres sitios. Te propongo un proyecto para cada uno, y otro que junta sus tablas ya limpias. El informe sale de ese. ¿Empezamos por las ventas?
+>
+> **Tú:** Sí
+
+Los tres primeros no necesitan modelo ni informe: solo su tabla silver, que ya está limpia. El último no necesita ninguna conexión, porque todo está ya en Fabric. Claude te pregunta qué columna tienen en común, como el número de producto.
+
+> **¿Quieres que se carguen solos?** Entonces sigue en cada uno hasta el pipeline, también sin modelo ni informe. El último se carga siempre después de los otros.
+
+### 7. Qué he probado, y qué no
+
+<!-- video 1 12:45 -->
+
+*Solo para leer*
+
+**Probado de principio a fin, en Fabric:**
+
+- Ficheros CSV, Excel, JSON y Parquet
+- SQL Server, y la base de datos SQL de Fabric
+- Listas de SharePoint
+- Un CSV de una web, y API que contestan en JSON o en OData
+- Tablas de Fabric
+
+**Preparado, pero sin probar:**
+
+- Ficheros de SharePoint
+- Azure SQL, PostgreSQL, MySQL y Oracle
+- Los almacenes de Azure: Blob Storage y Data Lake
+
+Si usas uno de los que no he probado, compara bien el número de filas. Y si algo falla, [cuéntamelo](https://github.com/LargoLujan/fabric-starter/issues).
+
+> **¿Tu origen no está en la lista?** Claude puede escribir la consulta en Power Query, la herramienta de datos de Excel, y te la enseña antes de usarla. Eso tampoco lo he probado.
+
+### 8. La chuleta
+
+<!-- video 1 16:42 -->
+
+*Solo para leer*
+
+| Tu caso | Qué usar |
+|---|---|
+| Ficheros en tu ordenador | Un cuaderno, sin conexión |
+| Tablas de un SQL Server, sin código | Un Copy job |
+| SharePoint o una API, sin código | Un Dataflow Gen2 |
+| Una base de datos, y luego solo lo nuevo | Un cuaderno |
+| Un servidor dentro de la empresa | Lo mismo, con una puerta de enlace |
+
+Ya tienes tus datos en Fabric. En la [parte 4](#4-cargas-que-se-hacen-solas), que entren solos cada noche.
+
+## 4. Cargas que se hacen solas
+
+Tu proyecto ya funciona, pero cada carga lo trae todo, y la lanzas tú. Al acabar esta parte entra solo lo nuevo, cada noche, y te llega un correo si algo falla.
+
+Llega lo nuevo → Se carga de noche → Te avisa si falla
+
+**Antes de empezar,** necesitas un proyecto ya montado. Aquí seguimos con el café de la [parte 2](#2-tu-primer-proyecto). Los tres primeros pasos son para entender lo que vas a contestar. ¿Prefieres hacerlo ya? Ve al [paso 4](#4-pídele-que-cargue-solo-lo-nuevo), y vuelve si te pierdes.
+
+### 1. Cuatro maneras de escribir en una tabla
+
+<!-- group Escribirlos bien -->
+
+<!-- video 2 1:06 -->
+
+*Solo para leer*
+
+Hasta ahora, cada carga lo trae todo, desde el principio. Es una **carga completa**: como fotocopiar el libro entero cada día. Una **carga incremental** trae solo lo que ha cambiado: como fotocopiar solo la página nueva. Es más rápida y gasta menos, pero hay que decidir cómo se escribe lo nuevo. Hay cuatro maneras:
+
+- **Reescribir (overwrite).** Borra lo que había, y lo escribe todo otra vez. *Como la lista de la compra: tiras la vieja y haces otra.*
+- **Añadir (append).** Pone lo nuevo al final, y no toca lo de antes. *Como un diario: cada día escribes debajo.*
+- **Actualizar (merge).** Busca cada fila: si está, la cambia, y si no, la añade. También se llama upsert. *Como la agenda del móvil: cambias el número en su ficha.*
+- **Guardar el historial (SCD tipo 2).** Deja lo de ahora, y también lo de antes con sus fechas. *Como tus direcciones: la de ahora, y las casas donde viviste.*
+
+Para actualizar hace falta la **clave**: la columna que no se repite nunca. Es como la matrícula de un coche: aunque lo pintes de otro color, sigue siendo el mismo. En el café es el número de venta. Sin clave, no se puede actualizar.
+
+<!-- video 2 3:43 -->
+
+Míralo con el café. Al día siguiente llega un fichero con seis ventas nuevas, y una de ayer corregida: eran 29 cruasanes, y son 24.
+
+| Manera | El total | Qué ha pasado |
+|---|---|---|
+| Actualizar | 19.004,1 | ✓ cada venta cuenta una vez |
+| Añadir | 19.067,9 | ✗ la corregida cuenta dos veces |
+| Reescribir | 316,0 | ✗ se han perdido tres meses |
+
+Ninguna de las tres da error. Por eso hay que mirar siempre el total.
+
+> **¿Merece la pena?** Si tu tabla se carga entera en unos minutos, no te compliques: reescribirla es sencillo, y casi no falla. El café es pequeño, y lo hacemos para aprender.
+
+### 2. ¿Quieres recordar cómo era antes?
+
+<!-- video 2 4:13 -->
+
+*Solo para leer*
+
+El 2 de diciembre, el café decide que el cruasán ya no es comida: ahora es bollería. Si solo actualizas la fila, los cruasanes de octubre también pasan a ser bollería. Y el informe de octubre, que ya habías enseñado, da otros números.
+
+Para eso está el historial. La fila vieja no se borra: se cierra, y se abre una nueva.
+
+<!-- video 2 5:10 -->
+
+| Producto | Categoría | Desde | Hasta | ¿Vale hoy? |
+|---|---|---|---|---|
+| Cruasán | Comida | siempre | 2 dic | no |
+| Cruasán | Bollería | 2 dic | | sí |
+
+El cruasán tiene dos filas, y es lo correcto: son dos momentos del mismo producto. Cada venta busca la que valía en su fecha. Así, octubre se queda como estaba, y diciembre sale con la categoría nueva.
+
+**¿Te hace falta?** Hazte esta pregunta: cuando alguien mire el año pasado, ¿quiere verlo como era entonces? Si es que sí, guarda el historial. Si te da igual, actualiza, que es más sencillo.
+
+> **¿Qué quiere decir SCD?** Son las siglas en inglés de «dimensión que cambia despacio». Una **dimensión** es una tabla que describe cosas: productos, clientes, tiendas. El tipo 1 se queda solo con lo de ahora. El tipo 2 guarda también lo de antes.
+
+### 3. Cada capa, a su manera
+
+<!-- video 2 6:05 -->
+
+*Solo para leer*
+
+No eliges una para todo el proyecto: cada capa tiene la suya. Esto es lo que Claude te va a proponer:
+
+| Capa | Manera | Por qué |
+|---|---|---|
+| Bronze | Añadir | Guarda todo lo que llega, como un diario. Si algo va mal, lo demás se rehace desde aquí |
+| Silver | Actualizar, o guardar el historial | Tiene la fila buena de cada cosa |
+| Gold | Reescribir | Es la respuesta, y es pequeña |
+
+<!-- video 2 6:34 -->
+
+¿Y con tus datos? Busca tu caso:
+
+| Tus datos | La manera, en silver |
+|---|---|
+| Una lista pequeña, que siempre llega entera | Reescribir |
+| Visitas o lecturas de un sensor, que nunca cambian | Añadir |
+| Pedidos o ventas que se corrigen | Actualizar |
+| Clientes que se mudan, y quieres recordar dónde vivían | Guardar el historial |
+| Una tabla sin clave | Reescribir, si llega entera. Añadir, solo si sus filas nunca cambian |
+
+### 4. Pídele que cargue solo lo nuevo
+
+<!-- group Cargar solo lo nuevo -->
+
+<!-- video 2 7:12 -->
+
+*Estás en: VS Code · el chat de Claude*
+
+¿Sigues en la misma conversación del café? Escribe: «sigue con lo que toca».
+
+¿Habías cerrado la ventana? Abre VS Code, que vuelve solo a tu carpeta. Pulsa **Claude Code**, abajo a la derecha, y pega este comando:
 
 ```
 /fabric-starter:new-data
 ```
 
-Te pregunta, tabla por tabla, qué es lo nuevo, si una fila puede cambiar y si puede borrarse. Después te enseña el plan. Con tu sí, vuelve a escribir los cuadernos, en unos dos minutos, y hace la primera carga, que es completa. A partir de ahí, entra solo lo nuevo.
+> **Claude:** ¿Con qué proyecto trabajamos?
+>
+> **Tú:** Ventas café
+>
+> **Claude:** He mirado tus tablas. ventas tiene clave: id_venta. productos también: id_producto. Te hago unas preguntas, de una en una.
 
-Hay tres maneras de escribir en una tabla, y con el ejemplo se ven bien. Al café le llega un segundo día, con seis ventas nuevas y una del día anterior corregida:
+Son tres preguntas: qué es nuevo, si puede cambiar y si se puede borrar. Lo que ya contestaste en la parte 1 no te lo repite.
 
-| Manera | Qué hace | El total con el ejemplo |
-|---|---|---|
-| Actualizar (merge) | Añade las filas nuevas y cambia las corregidas | 19.004,1. Es el bueno |
-| Añadir (append) | Pone las filas nuevas al final | 19.067,9. La venta corregida cuenta dos veces |
-| Reescribir (overwrite) | Borra lo que había y deja solo lo que llegó | 316,0. Se pierde el primer día |
+> **¿Elegiste el Copy job para traer los datos?** Entonces este comando no te vale. Con un Copy job, cargar solo lo nuevo se configura en su página de Fabric.
 
-Por eso cada capa usa la suya: bronze añade, y así guarda la historia de lo que llegó; silver actualiza; y gold, mientras es pequeña, se reescribe a partir de silver.
+### 5. Contesta: ¿qué es nuevo?
 
-**Qué comprobar:** pide la carga dos veces seguidas. La segunda no encuentra nada nuevo y no escribe nada.
+<!-- video 2 7:51 -->
 
-### Datos que no paran de llegar
+*Estás en: VS Code · el chat de Claude*
 
-Ventas, pedidos, sensores: hay datos que llegan a todas horas. Este comando les abre otra entrada en tu proyecto, sin cambiar la carga de siempre. Pégalo en el chat con Claude:
+> **Claude:** Cada fichero de ventas que llegue, ¿trae solo lo nuevo o corregido, o trae todo otra vez?
+>
+> **Tú:** Solo lo nuevo o corregido
 
-```
-/fabric-starter:live-data
-```
+Con ficheros es fácil: lo nuevo es cada fichero que llega, y los que ya leyó no los repite. Con otros orígenes hace falta una pista:
 
-Una pregunta lo decide casi todo: **¿cuánto puedes esperar para ver un dato nuevo?** Si la contestaste al principio, no se repite.
-
-| Si te vale | Lo que encaja |
+| Tu origen | Cómo sabe qué es nuevo |
 |---|---|
-| Cada día, o cada pocas horas | La carga de siempre, o [solo lo nuevo](#carga-solo-lo-nuevo). Es lo más sencillo y lo más barato, y Claude te lo dice |
-| Cada pocos minutos | Esto: recoge lo que llegó desde la última vez y se apaga |
-| En vivo, mientras lo miras | Esto, encendido un rato. Mientras está encendido gasta capacidad, aunque no llegue nada |
+| Ficheros | Cada fichero que llega |
+| Una base de datos, o una tabla de Fabric | Una columna que crece, como la fecha del último cambio |
+| No hay nada de eso | Lo lee todo cada vez, y compara. Con tablas pequeñas no pasa nada |
 
-Si sigues adelante, los eventos pueden llegar de tres maneras. Para aprender, empieza por los ficheros:
+<!-- video 2 8:15 -->
 
-![Tres caminos. Uno: ficheros en una carpeta, un cuaderno de Spark y las tablas del lakehouse. Dos: una aplicación, un Eventstream que deja los eventos en bronze y el cuaderno de Spark. Tres: una aplicación, un Eventstream y un Eventhouse, que limpia y suma él solo.](../images/live-es.svg)
+Al terminar, la carga apunta la última fecha que ha leído. Eso es la **marca de agua** (watermark), y es como el punto de lectura de un libro: la próxima vez sigue desde ahí. Busca una columna que se llame «fecha de modificación», o algo parecido. Mejor si lleva la hora.
 
-| | Cuándo elegirlo | Qué gasta |
-|---|---|---|
-| Ficheros | Para aprender, o si algo puede dejar un fichero en una carpeta | Nada mientras el cuaderno está apagado |
-| Eventstream | Una aplicación envía cada evento cuando pasa, y quieres las tablas en tu lakehouse | Capacidad mientras llegan eventos, y hasta dos horas después del último |
-| Eventstream y Eventhouse | Vas a hacer muchas preguntas sobre los últimos minutos, entre millones de eventos. Se pregunta en KQL | Capacidad mientras llegan eventos o alguien pregunta, y hasta dos horas más. Después se para solo |
+<!-- video 2 8:43 -->
 
-La manera no se puede cambiar después, así que Claude te la pregunta antes de crear nada.
+**Cuidado:** no uses el número de pedido. Parece buena idea, porque siempre crece, pero solo crece con pedidos nuevos. Si hoy alguien corrige el pedido 101, su número sigue siendo 101, y la carga no lo mira. ¿Solo tienes el número? Díselo a Claude: mejor leerlo todo que perder cambios.
 
-#### El evento que llega tarde
+> **¿Tu origen es una API?** Muchas dejan pedir solo lo que ha cambiado desde una fecha. Está en su documentación, con un nombre como `updated_since`. Dile a Claude lo que pone allí, y él pone la última fecha en cada carga. Si tu API no lo tiene, lo trae todo y se queda solo con lo nuevo.
 
-Gold suma por tramos de tiempo: de 9:00 a 9:05, de 9:05 a 9:10. Pero una venta de las 9:03 puede llegar a las 9:16, porque la caja se quedó sin red. ¿Cuánto se la espera? Eso es la **marca de agua** (watermark): la hora del evento más nuevo, menos los minutos que tú digas. Los tramos que terminaron antes de esa hora están cerrados.
+### 6. Contesta: ¿puede cambiar, o borrarse?
 
-![Una línea de tiempo de 9:00 a 9:20. El evento más nuevo es de las 9:16. Menos diez minutos, la marca de agua está en las 9:06, y el tramo de 9:00 a 9:05 está cerrado. Llega una venta de las 9:03: se guarda en silver, y gold no la suma.](../images/window-es.svg)
+<!-- video 2 9:36 -->
 
-En el ejemplo pasa justo eso. Al final, silver tiene 76,8 y gold 61,8: la diferencia es esa venta, de 15,0. No es un error, y Claude te dice cuántas son y de qué tramo. Con un Eventhouse no hay tramos cerrados, porque gold se suma cada vez que alguien pregunta, y da 76,8.
+*Estás en: VS Code · el chat de Claude*
 
-Hay otra palabra que verás mucho, **checkpoint**: la nota de hasta dónde se ha leído. Gracias a ella, apagarlo y encenderlo no pierde nada ni repite nada.
+> **Claude:** Dijiste que tus datos cambian, y que quieres recordar cómo eran. Te propongo esto:
+>
+> - ventas: la última versión de cada venta
+> - productos: todas las versiones, con sus fechas
+>
+> ¿Está bien así?
+>
+> **Tú:** Sí
+>
+> **Claude:** ¿Se pueden borrar filas en el origen?
+>
+> **Tú:** No
 
-**Qué comprobar:** que lo que llegó sea igual a lo que entró en silver, más lo repetido, más lo apartado. Con el ejemplo: 16 = 14 + 1 + 1.
+<!-- video 2 9:58 -->
 
-> Un Eventstream abierto sigue gastando mientras lleguen eventos. Cuando termines, pide a Claude que lo cierre. Lo que se envíe mientras está cerrado espera un día como mucho.
+En el café, no se borra nada. Con tus datos, piénsalo bien, porque la fila que falta no avisa:
 
-### Cuida las tablas y prográmalo
+| Cómo te llegan los datos | Qué pasa con una fila borrada |
+|---|---|
+| Solo lo nuevo | No se ve. Con una base de datos, haz una carga completa de vez en cuando |
+| Todo, cada vez | La que falta se borra también en tu tabla |
+| Con una columna que dice cuáles están anuladas | Se usa esa columna. Es lo mejor: díselo a Claude |
 
-Una tabla de Fabric es una carpeta de ficheros, y cada carga deja más. Nada se rompe, pero con los meses se lee más despacio y ocupa más. Este comando lo mira y, si hace falta, lo arregla. Pégalo en el chat con Claude:
+Con historial no se borra nada: se cierra la última versión, y sabes que existió.
+
+### 7. Lee el plan de carga, y di que sí
+
+<!-- video 2 10:31 -->
+
+*Estás en: VS Code · el chat de Claude*
+
+Si te pregunta cómo escribir gold, contesta «reescribir». Después te enseña otro plan, con una fila por cada tabla:
+
+| Tabla | Qué es nuevo | Bronze | Silver | Filas borradas |
+|---|---|---|---|---|
+| ventas | Cada fichero que llega | Añadir | Actualizar por `id_venta` | No se ven |
+| productos | Cada fichero que llega | Añadir | Guardar el historial | No se ven |
+
+Debajo dice qué hace con gold: reescribirla, pero solo cuando silver ha cambiado.
+
+> **Claude:** Este es el plan. Todavía no ha cambiado nada. ¿Lo aplico?
+>
+> **Tú:** Sí, aplícalo
+
+Con tu sí, vuelve a escribir los cuadernos y hace la primera carga, que es completa. Desde entonces, solo entra lo nuevo.
+
+**Qué comprobar:** el total sigue siendo 18.751,9. Todavía no ha llegado nada nuevo.
+
+### 8. Llega un fichero nuevo
+
+<!-- video 2 11:02 -->
+
+*Estás en: VS Code · el chat de Claude*
+
+Con el café, escribe: «haz la prueba del segundo día». Con tus datos, di qué ha llegado y pega su ruta:
+
+> **Tú:** Ha llegado un fichero de ventas: `C:\datos\ventas_dia_2.csv`. Cárgalo
+>
+> **Claude:** Subido, con **7** filas. Todavía no está cargado: ahora lanzo la carga.
+>
+> **Claude:** Ya está cargado:
+>
+> - Bronze: **7** filas añadidas
+> - Silver: **6** añadidas, **1** cambiada y **0** borradas
+> - Gold: el total es **19.004,1**
+
+Subir no es cargar. El fichero espera en una carpeta de tu lakehouse hasta la próxima carga.
+
+**Qué comprobar:** 19.004,1 en silver, en gold y en el informe. Es el total bueno del [paso 1](#1-cuatro-maneras-de-escribir-en-una-tabla).
+
+### 9. Cárgalo dos veces, sin miedo
+
+<!-- video 2 11:32 -->
+
+*Estás en: VS Code · el chat de Claude*
+
+> **Tú:** Lanza la carga otra vez
+>
+> **Claude:** No hay nada nuevo. Silver y gold se quedan como estaban.
+
+El fichero ya está leído, así que no entra otra vez. A esto se le llama **idempotente**: hacerlo dos veces deja lo mismo que hacerlo una. Es como el botón del ascensor.
+
+<!-- video 2 11:54 -->
+
+¿Y si un día los números no cuadran, o tu origen ha cambiado mucho? Cárgalo todo otra vez, como el primer día:
+
+> **Tú:** Hazlo todo otra vez, desde el principio
+>
+> **Claude:** Rehago silver y gold con todos los ficheros que guarda bronze. Tarda más que una carga normal. ¿Lo hago?
+>
+> **Tú:** Sí
+
+**Cuidado:** no borres nunca bronze. Es lo que permite rehacer lo demás, también el historial.
+
+> **¿Se puede hacer desde Fabric?** Sí. El pipeline tiene un interruptor que se llama `full`. Encendido (`true`), lo carga todo. Lo normal es que esté apagado (`false`).
+
+### 10. Ponle un horario
+
+<!-- group Que se haga solo -->
+
+<!-- video 2 12:30 -->
+
+*Estás en: VS Code · el chat de Claude*
+
+Hasta ahora, la carga la lanzas tú. Ponle un despertador:
+
+> **Tú:** Quiero que se cargue solo cada noche
+>
+> **Claude:** Te propongo que Fabric lance el pipeline cada día a las 03:00. ¿Lo programo así?
+>
+> **Tú:** Sí, a las 03:00
+>
+> **Claude:** Programado: cada día a las 03:00.
+
+Funciona con tu ordenador apagado: trabaja Fabric, no tu portátil. También lo puedes pedir con su comando:
 
 ```
 /fabric-starter:table-care
 ```
 
-| Palabra | Qué hace | Qué hay que saber |
+**¿Tus datos son ficheros?** El horario no los busca en tu ordenador. Cada tarde, dile a Claude: «sube el fichero de hoy». De noche se carga. Si tus datos vienen de una conexión, no tienes que hacer nada.
+
+<!-- video 2 13:07 -->
+
+**¿Cada cuánto?** Tan a menudo como cambie tu origen. Cada carga usa **capacidad**, la potencia de Fabric que paga tu empresa, y cargar más es gastar por gastar.
+
+| Tu origen cambia… | Cárgalo |
+|---|---|
+| Una vez al día | Cada noche |
+| Todo el día, y se mira a menudo | Cada pocas horas |
+| Una vez a la semana | Una vez a la semana |
+| Todo el día, y lo necesitas al momento | Con la [parte 5](#5-datos-en-directo) |
+
+<!-- video 2 13:40 -->
+
+Un horario tiene cuatro sorpresas. Mejor saberlas hoy:
+
+1. **Funciona con tu cuenta.** Si te vas, o cambia tu contraseña, puede dejar de funcionar.
+2. **Tiene fecha de fin.** Si no dices otra, un año. Apúntala en tu calendario.
+3. **Caduca si no entras.** Pasa cuando llevas 90 días sin abrir Fabric.
+4. **Si falla, nadie te avisa.** Hasta que lo configures: es el paso siguiente.
+
+### 11. Pide un correo si falla
+
+<!-- video 2 14:04 -->
+
+*Estás en: Fabric*
+
+Este paso solo lo puedes hacer tú, y es un minuto. Claude te da el enlace del pipeline.
+
+![El correo que te avisa de un fallo, en tres pasos. Uno: Programación, arriba en el pipeline. Dos: Notificaciones de error, con quién recibe el correo. Tres: Guardar.](../images/email-es.svg)
+
+1. Abre el pipeline y pulsa **Schedule** (Programación). Está arriba, en la pestaña **Home** (Inicio).
+2. En **Failure notifications** (Notificaciones de error), escribe quién recibe el correo: tú, y alguien más, por si estás de vacaciones. Tienen que ser personas de tu organización.
+3. Pulsa **Save** (Guardar).
+
+Solo avisa de las cargas del horario. Si la lanzas tú a mano, no.
+
+### 12. Si falla, pregunta por qué
+
+<!-- video 2 14:29 -->
+
+*Estás en: VS Code · el chat de Claude*
+
+Un día te llega el correo. Tranquilidad: le pasa a todo el mundo. Abre VS Code, pulsa **Claude Code** y pregunta:
+
+> **Tú:** ¿Ha fallado la carga de Ventas café?
+>
+> **Claude:** El pipeline se ha ejecutado 14 veces, y ha fallado 1. Falla ahora. El motivo: la conexión con tu base de datos ha caducado, y Fabric ya no puede entrar.
+>
+> Lo arreglas tú: abre la conexión en Fabric, y vuelve a iniciar sesión. Luego lanzo la carga otra vez.
+
+Te dice qué falla, por qué y quién puede arreglarlo. Si no sabe el motivo, te lo dice: no se lo inventa.
+
+<!-- video 2 14:56 -->
+
+Casi siempre es uno de estos cuatro:
+
+| Qué ha pasado | Qué hacer |
+|---|---|
+| La conexión ha caducado | Ábrela en Fabric, e inicia sesión otra vez |
+| El origen ha cambiado, por ejemplo una columna con otro nombre | Hay que cambiar el plan. Pídeselo a Claude |
+| La capacidad está llena, o en pausa | Habla con quien la lleva, y prueba más tarde |
+| La base de datos está apagada, o la puerta de enlace | Pide que la enciendan |
+
+> **¿Ha fallado muchas veces seguidas?** Fabric apaga el horario. Cuando lo arregles, dile a Claude que lo encienda otra vez.
+
+### 13. Cuida las tablas
+
+<!-- video 2 15:26 -->
+
+*Estás en: VS Code · el chat de Claude*
+
+Pasan los meses, y el informe va más lento. Por dentro, una tabla de Fabric es una carpeta con ficheros, y cada carga deja alguno más. Es como un trastero: cada día metes una caja pequeña, y al final no encuentras nada. No se rompe nada, pero abrir mil ficheros pequeños cuesta más que abrir uno grande.
+
+<!-- video 2 15:47 -->
+
+Hay tres remedios. Los nombres asustan, pero son sencillos:
+
+- **OPTIMIZE.** Junta muchos ficheros pequeños en unos pocos grandes. No cambia ninguna fila. *Como pasar de mil cajitas a diez cajas.*
+- **VACUUM.** Borra los ficheros viejos que ya nadie usa. No tiene vuelta atrás, y por eso guarda siete días como mínimo. *Como vaciar la papelera.*
+- **V-Order.** Ordena los ficheros como mejor los lee Power BI. Va en gold. *Como la ropa, doblada y por colores.*
+
+<!-- video 2 16:16 -->
+
+Los hace Claude, con el mismo comando del horario, `/fabric-starter:table-care`, o si se lo pides:
+
+> **Tú:** Han pasado dos meses, y va lento. ¿Miras las tablas?
+>
+> **Claude:** Sí, ahora hace falta. Este es el plan: juntar los ficheros de silver.ventas, y guardar siete días. ¿Lo hago?
+>
+> **Tú:** Sí, y hazlo cada domingo
+
+Con un proyecto recién montado, lo normal es que te diga que todavía no hace falta. Una vez a la semana, de noche, es suficiente.
+
+**Qué comprobar:** hay menos ficheros, y las filas son las mismas.
+
+> **¿Tu resultado va a un warehouse, o a una base de datos SQL?** Esos se cuidan solos.
+
+### 14. Quita el horario, o bórralo todo
+
+<!-- video 2 16:44 -->
+
+*Estás en: VS Code · el chat de Claude*
+
+> **Tú:** Quita el horario
+>
+> **Claude:** Quitado. Las tablas y el informe siguen ahí.
+
+¿Era solo una prueba? Escribe: «bórralo todo». Claude te enseña la lista de lo que creó, y no borra nada hasta que dices que sí. Después no hay vuelta atrás. Lo que ya tenías no lo toca. Y si creaste tú una conexión, esa se queda.
+
+### 15. La chuleta
+
+<!-- video 2 17:03 -->
+
+*Solo para leer*
+
+| Quieres… | Dilo con tus palabras | O con el comando |
 |---|---|---|
-| OPTIMIZE | Junta muchos ficheros pequeños en pocos grandes | Las filas no cambian. Gasta capacidad mientras trabaja |
-| V-Order | Escribe los ficheros en el orden que mejor lee Power BI | Va en gold, que es lo que lee el informe |
-| VACUUM | Borra los ficheros que ya no usa ninguna versión reciente | No tiene vuelta atrás. La guía guarda siete días como mínimo |
+| Empezar un proyecto | «Quiero un informe con los datos de mi SQL Server» | `/fabric-starter:new-project` |
+| Cargar solo lo nuevo | «Que cargue solo lo nuevo» | `/fabric-starter:new-data` |
+| Ponerle un horario | «Que se cargue solo cada noche» | `/fabric-starter:table-care` |
+| Saber qué ha fallado | «¿Ha fallado la carga?» | `/fabric-starter:table-care` |
+| Que vaya más rápido | «Va lento» | `/fabric-starter:table-care` |
 
-En un proyecto recién montado, lo normal es que te diga que todavía no hace falta. Vuelve cuando lleve unas semanas cargando.
+¿No te acuerdas de ningún comando? Díselo con tus palabras. También te entiende.
 
-**Para que se ejecute solo,** díselo a Claude: qué, cada cuánto y a qué hora. Puede programar el pipeline, los datos en directo (desde cada diez minutos) y este cuidado. Fabric no ve los ficheros de tu ordenador: si llega uno nuevo, súbelo antes de la hora. Antes de decir que sí, ten en cuenta tres cosas:
+¿Y si tus datos no paran de llegar, y los necesitas en minutos? Sigue con la [parte 5](#5-datos-en-directo).
 
-1. Se ejecuta con tu cuenta. Si te vas o cambias la contraseña, puede dejar de funcionar.
-2. Tiene fecha de fin: un año, si no dices otra.
-3. Si falla, nadie se entera hasta que tú pones un correo en Fabric. Claude te da el enlace y te dice dónde: el botón **Programación**, y dentro, **Notificaciones de error**.
+## 5. Datos en directo
 
-**Si algo ha fallado,** pregúntale qué ha pasado. Te dice qué pieza falla ahora, cuál falló y ya funciona, y el motivo que da Fabric.
+Ventas, pedidos, sensores: hay datos que llegan a todas horas. Aquí los recoges mientras llegan, sin cambiar la carga de siempre.
 
-**Qué comprobar:** las filas de antes y de después son las mismas, y hay menos ficheros o los mismos.
+La caja → Una venta → Bronze → Silver → Gold
 
-### Cámbialo o bórralo
+**Antes de empezar,** necesitas un proyecto ya montado, como el café de la [parte 2](#2-tu-primer-proyecto). Los tres primeros pasos te ayudan a decidir. ¿Ya lo tienes claro? Ve al [paso 4](#4-pídele-ver-las-ventas-en-directo).
 
-Tu proyecto es una carpeta con `plan.json`, que es lo que acordaste, y `fabric/`, los ficheros de cada pieza. Pídele a Claude otro total u otra forma de verlo, y vuelve a montar ese paso.
+### 1. ¿De verdad lo necesitas?
 
-Para borrar el proyecto, pídeselo a Claude. Antes te enseña la lista, y solo borra lo que creó: nunca un origen, ni una tabla que ya estaba.
+<!-- group Decide si te hace falta -->
 
-## Por si hace falta
+<!-- video 3 1:13 -->
+
+*Solo para leer*
+
+La primera pregunta es cuánto puedes esperar para ver un dato nuevo:
+
+- **Cuando quieras.** Lo cargas tú, a mano. *Como el buzón: lo miras cuando te apetece.*
+- **Cada día, o cada pocas horas.** Es la carga de siempre, con su horario. *Como el periódico: ya está cuando te levantas.*
+- **Cada pocos minutos.** Recoge lo que ha llegado, y se va. *Como el autobús: recoge a quien espera.*
+- **En vivo.** Lo ves mientras pasa. *Como un partido en la tele.*
+
+Para las dos primeras te basta con la [parte 4](#4-cargas-que-se-hacen-solas). Las otras dos son **streaming**, y son lo que montas aquí.
+
+<!-- video 3 1:35 -->
+
+Quererlo en vivo no es lo mismo que necesitarlo. ¿Qué harías distinto con el dato de hace un minuto? Si ves que se acaban los cruasanes y horneas más, cambia algo. Si lo vas a mirar mañana en una reunión, no: quédate con la carga de siempre, que es más sencilla y más barata.
+
+<!-- video 3 1:53 -->
+
+Más barata, porque lo que está en directo gasta **capacidad**: la potencia de cálculo que tienes en Fabric. Es como la potencia de la luz: si lo enchufas todo a la vez, saltan los plomos. Aquí no se va la luz: Fabric va más lento, o no acepta lo siguiente que le pides.
+
+### 2. Tres palabras que vas a ver
+
+<!-- video 3 2:14 -->
+
+*Solo para leer*
+
+- **Evento.** Algo que ha pasado, con su hora. Aquí, cada venta. *Como un ticket.*
+- **Streaming.** Tratar los eventos según llegan. *Como una cinta que no para.*
+- **Microlote.** Recoger de una vez lo que ha llegado desde la última vez. *Como el autobús.*
+
+### 3. Los tres caminos
+
+<!-- video 3 2:32 -->
+
+*Solo para leer*
+
+Las ventas pueden llegar a tus tablas de tres maneras. Se montan con estas piezas:
+
+- **Spark.** El motor del cuaderno. Mira qué hay nuevo, lo trata y apunta hasta dónde ha leído. *Como leer un libro con un punto de lectura.*
+- **Eventstream.** La puerta de entrada. Recibe las ventas de una en una, y las deja en una tabla, sin código. *Como la recepción de un hotel: siempre hay alguien.*
+- **Eventhouse.** Una base de datos hecha para eventos. Contesta rápido, entre millones de ellos. *Como preguntar cómo va el partido: te dicen el marcador.*
+
+#### 1. Ficheros y Spark
+
+<!-- video 3 3:03 -->
+
+Algo deja ficheros → Cuaderno con Spark → Tus tablas
+
+Es el mejor para aprender, y el del ejemplo. Vale si un programa puede dejar un fichero en una carpeta, o si lo haces tú. Con el cuaderno apagado no gasta nada. Y no pierde nada: una línea rota se aparta.
+
+#### 2. Eventstream y Spark
+
+<!-- video 3 3:47 -->
+
+Tu aplicación → Eventstream → Cuaderno con Spark → Tus tablas
+
+Es para cuando una aplicación, como el programa de la caja, envía cada venta al momento, y quieres las tablas en tu lakehouse. Gasta mientras llegan ventas, y hasta dos horas después. También mientras el cuaderno está encendido.
+
+#### 3. Eventstream y Eventhouse
+
+<!-- video 3 4:32 -->
+
+Tu aplicación → Eventstream → Eventhouse
+
+Es para verlo en vivo, y preguntar mucho por los últimos minutos. No hay cuaderno: el Eventhouse limpia y suma él solo. Gasta mientras llegan ventas, o mientras alguien pregunta. Después se para solo.
+
+#### ¿Cuál elijo?
+
+<!-- video 3 4:54 -->
+
+| Tu caso | Tu camino |
+|---|---|
+| Estás aprendiendo, o algo deja ficheros | 1. Ficheros y Spark |
+| Una aplicación envía cada venta, y quieres las tablas en tu lakehouse | 2. Eventstream y Spark |
+| Vas a preguntar mucho por los últimos minutos | 3. Eventstream y Eventhouse |
+| Una venta que llega tarde tiene que sumar siempre | 3. Eventstream y Eventhouse |
+
+Elige con calma: en ese proyecto ya no se cambia. Si dudas, empieza por los ficheros. Los pasos que siguen son con ficheros, y con el ejemplo del café.
+
+### 4. Pídele ver las ventas en directo
+
+<!-- group Montarlo con el café -->
+
+<!-- video 3 5:27 -->
+
+*Estás en: VS Code · el chat de Claude*
+
+Escríbelo con tus palabras, o pega el comando:
+
+```
+/fabric-starter:live-data
+```
+
+> **Tú:** Quiero ver las ventas en directo
+>
+> **Claude:** ¿Con qué proyecto trabajamos?
+>
+> **Tú:** Ventas café
+
+> **¿Empiezas un proyecto de cero?** En la parte 1, contesta que puedes esperar «Unos minutos». Cuando termine el pipeline, Claude sigue con esto.
+
+### 5. Contesta a sus preguntas
+
+<!-- video 3 5:52 -->
+
+*Estás en: VS Code · el chat de Claude*
+
+Van de una en una. Con el ejemplo, contesta así:
+
+> **Claude:** ¿Cada cuánto necesitas ver una venta nueva?
+>
+> **Tú:** Cada pocos minutos
+>
+> **Claude:** ¿Tienes un fichero con algunas ventas, como van a llegar?
+>
+> **Tú:** Usa el del ejemplo
+>
+> **Claude:** He mirado el fichero: 8 ventas. Cuándo pasó: Momento. Qué no se repite: Id venta. ¿Tramos de cuántos minutos, y cuánto puede tardar en llegar una venta? Te propongo 5, y 10.
+>
+> **Tú:** Vale
+>
+> **Claude:** ¿Cómo llegan las ventas?
+>
+> **Tú:** Ficheros en una carpeta
+>
+> **Claude:** ¿Las guardo primero tal como llegan, o las limpio directamente?
+>
+> **Tú:** Tal como llegan, y luego limpiar
+
+Puede que te pregunte menos: lo que ya sabe, te lo propone. Con tus datos, esto es lo que hay detrás de cada pregunta:
+
+| Te pregunta por… | Qué quiere decir |
+|---|---|
+| Un fichero de muestra | Unas ventas como las que van a llegar. Mejor si las escribe tu aplicación: así se ve cómo pone la hora y los decimales |
+| Cuándo pasó | La hora de la venta, no la hora en que llega |
+| Qué no se repite | El número de venta. Si una llega dos veces, cuenta una |
+| Los tramos | Un **tramo** (window) es un rato que se suma aparte: de 9:00 a 9:05, uno. Como hacer caja cada cinco minutos |
+| La espera | Los minutos que se espera a una venta tardía. Después el tramo se cierra, y su total ya no cambia |
+| Cómo llegan | Es uno de los tres caminos |
+| Si las guarda tal como llegan | Di que sí. Es como guardar el ticket: si mañana ves un error, vuelves al original |
+
+> **¿Quieres probar otro camino?** Haz otro proyecto de prueba, y elige ese. No te hace falta una aplicación: Claude envía las ventas del ejemplo.
+
+### 6. Lee el plan, y móntalo en directo
+
+<!-- video 3 7:20 -->
+
+*Estás en: VS Code · el chat de Claude*
+
+Todavía no ha creado nada. Te enseña esto:
+
+| Paso | Qué hace | Nombre |
+|---|---|---|
+| 1. Bronze | Guarda cada venta como llegó | `bronze.ventas_directo` |
+| 2. Silver | Cada venta, una sola vez | `silver.ventas_directo` |
+| 3. Gold | Suma cada tramo de 5 minutos, por categoría | `gold.ventas_directo_tramos` |
+| 4. Spark | El cuaderno que lo hace | `ventas_cafe_4_directo` |
+
+Mira la última línea: la carga de siempre, sus tablas y su informe no cambian.
+
+> **Claude:** Este es el plan. ¿Lo monto?
+>
+> **Tú:** Sí, está bien. Adelante
+>
+> **Claude:** Ya está. He subido el cuaderno, he enviado el primer fichero y lo he puesto al día:
+>
+> - Bronze: **8** ventas
+> - Silver: **8**, ninguna repetida
+> - Gold: **32,1**, en tres tramos
+
+<!-- video 3 7:41 -->
+
+**Qué comprobar:** 8, 8 y 32,1. Los tres tramos suman 9,2 + 10,5 + 12,4.
+
+**Cuidado:** lo que entra se queda. En tu proyecto, usa ventas de verdad, no inventadas.
+
+### 7. Envía más ventas, y ponte al día
+
+<!-- video 3 8:01 -->
+
+*Estás en: VS Code · el chat de Claude*
+
+> **Tú:** Envía las siguientes ventas del ejemplo
+>
+> **Claude:** Enviadas. Están en la carpeta, sin cargar.
+>
+> **Tú:** Ponte al día
+>
+> **Claude:** Al día, y apagado. Han llegado **12** ventas: **11** distintas, y **1** repetida, porque la caja la envió dos veces. Total: **51,6**
+
+Enviar no es cargar. Es como echar una carta: falta que alguien abra el buzón. Con «ponte al día», el cuaderno se enciende, lee lo nuevo y se apaga.
+
+¿Cómo sabe qué es nuevo? Por el **checkpoint**, su punto de lectura. No repite nada, ni se salta nada. No lo borres nunca.
+
+**Qué comprobar:** 51,6. Hazlo de uno en uno: un envío, y ponte al día. Las cuatro ventas que quedan son para el [paso 9](#9-una-venta-llega-tarde).
+
+> **¿Y con tus ficheros?** Escribe: «envía este fichero», y pega su ruta.
+
+### 8. Enciéndelo un rato
+
+<!-- video 3 8:22 -->
+
+*Estás en: VS Code · el chat de Claude*
+
+También puedes dejarlo encendido, y que lo que envíes entre solo:
+
+> **Tú:** Enciéndelo cinco minutos
+>
+> **Claude:** Mientras esté encendido gasta capacidad, aunque no llegue nada. ¿Lo enciendo?
+>
+> **Tú:** Sí
+>
+> **Claude:** Encendido. Se apaga solo en cinco minutos.
+
+Tarda más o menos un minuto en empezar. Después mira cada diez segundos si hay algo nuevo. Se apaga solo al acabar, o antes si no llega nada: una hora, como mucho. ¿Ya has visto bastante? Escribe: «apágalo».
+
+> **¿Usas un Eventhouse?** Este paso no existe: no hay cuaderno que encender.
+
+### 9. Una venta llega tarde
+
+<!-- group Lo que siempre pasa -->
+
+<!-- video 3 8:53 -->
+
+*Estás en: VS Code · el chat de Claude*
+
+> **Tú:** Envía las siguientes ventas, y ponte al día
+>
+> **Claude:** Han llegado **4**. Una es de las 9:03, y su tramo ya estaba cerrado: está en silver, pero gold no la suma. Total: **61,8**
+
+No es un error. La caja se quedó sin red, y la venta llegó tarde. ¿Por qué estaba cerrado su tramo?
+
+![Una línea de tiempo de 9:00 a 9:20. El evento más nuevo es de las 9:16. Menos diez minutos, la marca de agua está en las 9:06, y el tramo de 9:00 a 9:05 está cerrado. Llega una venta de las 9:03: se guarda en silver, y gold no la suma.](../images/window-es.svg)
+
+Spark no mira el reloj de la pared: mira la hora de las ventas. La más nueva es de las 9:16. Le quita los diez minutos de espera, y quedan las 9:06. Esa es la **marca de agua** (watermark). El tramo de 9:00 a 9:05 acabó antes, así que está cerrado.
+
+<!-- video 3 9:19 -->
+
+Con un Eventhouse, esa venta sí suma:
+
+| Con… | Total | Por qué |
+|---|---|---|
+| El cuaderno | 61,8 | Escribe el total y, al cerrar el tramo, ya no lo toca. Como pegar solo los valores en Excel |
+| Un Eventhouse | 76,8 | Suma otra vez cada vez que preguntas. Como dejar la fórmula |
+
+La diferencia es 15,0: justo lo que vale esa venta.
+
+<!-- video 3 9:44 -->
+
+¿Quieres que entre también con el cuaderno? Escribe: «haz lo directo otra vez, desde el principio». Al leerlo todo junto, la tardía puede entrar.
+
+### 10. Cuenta lo que ha llegado
+
+<!-- video 3 10:07 -->
+
+*Estás en: VS Code · el chat de Claude*
+
+| Ventas | Cuántas |
+|---|---|
+| Han llegado | 16 |
+| Están en silver | 14 |
+| Repetida: cuenta una sola vez | 1 |
+| Apartada: no tenía hora | 1 |
+
+La que no tiene hora no se tira: se queda en bronze, apartada.
+
+**Qué comprobar:** 16 = 14 + 1 + 1. Si algo no cuadra, Claude te lo dice.
+
+### 11. Conecta tu aplicación
+
+<!-- group Con Eventstream y Eventhouse -->
+
+<!-- video 3 10:40 -->
+
+*Solo con Eventstream*
+
+En los caminos 2 y 3, las ventas las envía tu aplicación. ¿Usas ficheros? Salta al [paso 13](#13-que-se-ponga-al-día-solo). ¿No programas? Haz este paso con quien lleva la aplicación.
+
+#### 1. Copia la dirección y la clave
+
+*Estás en: Fabric*
+
+1. En el chat, pregunta «¿cómo va lo directo?», y abre el enlace del Eventstream.
+2. Pulsa el origen, que se llama **app**. Es la caja de la izquierda del dibujo.
+3. Abajo, en **Details** (Detalles), abre la pestaña **Event Hub** (Centro de eventos), y en ella la página de la clave SAS.
+4. Copia en tu aplicación la **cadena de conexión** de la clave principal. Lleva juntas la dirección y la clave.
+
+**Cuidado:** esa clave es una contraseña. No la pegues en el chat: quien la tenga puede enviar ventas.
+
+#### 2. Envía cada venta en JSON
+
+<!-- video 3 11:03 -->
+
+*Estás en: tu aplicación*
+
+JSON es una manera de escribir datos: cada nombre, con su valor, como un formulario relleno. Los nombres son los de tu fichero de muestra:
+
+```json
+{
+  "Id venta": "1016",
+  "Momento": "01/12/2026 09:21",
+  "Id producto": "1",
+  "Unidades": "2",
+  "Precio": "1,5"
+}
+```
+
+Escribe la hora igual que en ese fichero. Si no, la venta puede quedarse apartada.
+
+**Qué comprobar:** compara las ventas que envías con las que entran. Lo que no es JSON se pierde, y nadie avisa.
+
+> **¿Por qué los números van entre comillas?** En bronze todo entra como texto, para no perder una venta por un valor raro. En silver, el «2» vuelve a ser un número.
+
+#### 3. Cierra la puerta, y ábrela
+
+<!-- video 3 11:30 -->
+
+*Estás en: VS Code · el chat de Claude*
+
+Para parar un rato, escribe «pausa el Eventstream». Tarda de uno a tres minutos. Lo que envíe tu aplicación espera en una cola, un día como mucho: lo que lleve más tiempo se pierde. Para seguir, escribe «reanúdalo».
+
+**Cuidado:** en pausa sigue gastando si tu aplicación sigue enviando. Para no gastar, párala también.
+
+### 12. Mira las consultas del Eventhouse
+
+<!-- video 3 11:50 -->
+
+*Solo con Eventhouse*
+
+En el camino 3 no hay cuaderno. Limpian y suman tres piezas, que crea Claude:
+
+- **Política de actualización.** Una regla que limpia cada venta al entrar. *Como lavar la verdura nada más llegar.*
+- **Vista materializada.** Deja cada venta una sola vez. *Como «Quitar duplicados» de Excel, siempre al día.*
+- **Función.** Es gold: una consulta con nombre, que suma cuando miras. *Como una fórmula de Excel.*
+
+<!-- video 3 12:16 -->
+
+Para verlas, en Fabric:
+
+1. En el chat, pregunta «¿cómo va lo directo?», y abre el enlace de las consultas.
+2. Cada pestaña es una consulta ya hecha. Elige una, y pulsa **Run** (Ejecutar).
+3. ¿Han pasado unos minutos? Pulsa otra vez, y están al día.
+
+| Pestaña | Qué enseña |
+|---|---|
+| Últimos eventos | Las veinte últimas ventas que llegaron |
+| Apartados | Las que no se pudieron leer: cuándo, por qué y de dónde |
+| Tramos | El total de cada cinco minutos, sumado ahora mismo |
+| Gráfico | Cuántas ventas hay en cada tramo |
+
+Están escritas en **KQL**, el idioma de los Eventhouse. Se lee de arriba abajo, y la barra `|` quiere decir «y después».
+
+<!-- video 3 13:04 -->
+
+> **¿Cuánto tiempo se guardan las ventas?** Un año, y se borran solas: eso es la **retención**. Las del último mes están más a mano, para contestar rápido: eso es la **caché**. ¿Quieres otros días? Dilo antes de tu sí al plan.
+
+> **¿De dónde sale la categoría?** No viene en la venta: está en la tabla de productos de tu lakehouse. Una **tabla externa** la mira allí, sin copiarla. Es como mirar en la nevera sin sacar nada.
+
+### 13. Que se ponga al día solo
+
+<!-- group En el día a día -->
+
+<!-- video 3 13:39 -->
+
+*Estás en: VS Code · el chat de Claude*
+
+> **Tú:** Que lo directo se ponga al día cada diez minutos
+>
+> **Claude:** Te propongo programar el cuaderno cada 10 minutos. Cada vez se enciende, recoge lo que ha llegado y se apaga. ¿Lo hago?
+>
+> **Tú:** Sí
+
+Diez minutos es lo mínimo en esta guía. Si una carga tarda más, sepáralas más. Y [pide un correo si falla](#11-pide-un-correo-si-falla), como en la parte 4. Con un Eventhouse no hace falta horario: siempre está al día.
+
+> **¿Y encendido todo el día?** La guía lo evita a propósito: gasta siempre, y alguien tiene que vigilarlo. Para eso, Microsoft recomienda otra pieza, la **definición de trabajo de Spark**, que se levanta sola si se cae. La guía no la monta.
+
+### 14. Mira el resultado
+
+<!-- video 3 14:06 -->
+
+*Estás en: Fabric*
+
+Tu informe sigue con la carga de siempre. Lo directo tiene sus propias tablas, y si algo falla ahí, el informe de cada mañana sigue bien.
+
+| Con… | Dónde lo ves |
+|---|---|
+| El cuaderno | En tu lakehouse: **Tables** (Tablas), **gold** y `ventas_directo_tramos` |
+| Un Eventhouse | En sus consultas, pulsando **Run** (Ejecutar) |
+
+> **¿Quieres una pantalla que se mueva sola?** La guía no la hace. Puedes hacer un informe nuevo que se actualice solo. Mientras esté abierto, pregunta sin parar, y gasta.
+
+### 15. Si se corta, o si quieres borrarlo
+
+<!-- video 3 14:31 -->
+
+*Estás en: VS Code · el chat de Claude*
+
+> **Tú:** ¿Cómo va lo directo?
+>
+> **Claude:** Está apagado. La última vez no acabó.
+>
+> **Tú:** Ponte al día otra vez
+>
+> **Claude:** Al día. He seguido por donde iba.
+
+El checkpoint sabe por dónde iba: no se repite ni se pierde nada.
+
+¿No quieres gastar más? Escribe «quita el horario». Con un Eventstream, páusalo, y para tu aplicación.
+
+**Cuidado:** lo directo no se borra suelto. Con «bórralo todo» se va el proyecto entero, también el informe. Antes te enseña la lista. Después no hay vuelta atrás.
+
+### 16. La chuleta
+
+<!-- video 3 14:54 -->
+
+*Solo para leer*
+
+| Tu caso | Qué usar |
+|---|---|
+| Me basta con una vez al día | La carga de siempre, de la [parte 4](#4-cargas-que-se-hacen-solas) |
+| Lo quiero cada pocos minutos, y tengo ficheros | Ficheros y Spark, con un horario |
+| Una aplicación envía, y quiero las tablas en el lakehouse | Eventstream y Spark |
+| En vivo, con muchas preguntas | Eventstream y Eventhouse |
+| Llegan tarde, y tienen que sumar siempre | Eventstream y Eventhouse |
+| El cuaderno, encendido todo el día | Una definición de trabajo de Spark |
+
+Los tres caminos están probados con el ejemplo del café.
+
+Ya has hecho el camino entero: traer los datos, que se carguen solos, y verlos en directo. Próximamente, dos temas más: **gobernanza**, que es quién puede ver cada dato y de dónde viene, y **CI/CD**, que es pasar los cambios de pruebas a producción sin romper nada.
+
+## Ayuda
+
+Busca aquí lo que necesites. No hace falta leerla entera.
 
 ### Si algo falla
 
+Lo primero, pregúntale a Claude: «¿qué ha pasado?». Lee el aviso, te dice el motivo y qué puedes hacer tú. Si no lo sabe, te lo dice también.
+
+#### Al instalar
+
 | Ves | Qué hacer |
 |---|---|
-| `Command 'git' not found` al instalar la guía | Pega `winget install Git.Git` en el terminal de VS Code, cierra VS Code y ábrelo otra vez, e instala la guía otra vez |
-| `claude` no se reconoce | Cierra VS Code del todo y ábrelo otra vez. Si sigue igual, pega `winget install Anthropic.ClaudeCode` en el terminal de VS Code, y cierra y abre VS Code otra vez |
-| No has iniciado sesión en Fabric, o tu sesión ya no vale | Ejecuta `fab auth login` en el terminal de VS Code |
+| El terminal no conoce `claude`, `git` o `python` | Cierra VS Code del todo y ábrelo otra vez. Si sigue igual, repite el [paso 2](#2-instala-lo-que-te-falta) |
+| El terminal no conoce `fab` | Pega `python -m pip install ms-fabric-cli`, y cierra y abre VS Code |
+| `Command 'git' not found` al instalar la guía | Falta Git. Pega `winget install Git.Git`, cierra y abre VS Code, e instala la guía otra vez |
+| Falta `openpyxl` o `pyarrow` | Es para leer un Excel o un Parquet. Claude te da una línea: pégala en el terminal |
+
+#### Al montar o cargar
+
+| Ves | Qué hacer |
+|---|---|
+| Fabric no acepta tu inicio de sesión | Pega `fab auth login` en el terminal, y repite el paso |
 | No hay conexión con Fabric | No se pierde nada. Cuando vuelva la red, pide otra vez el mismo paso |
 | El área de trabajo no tiene capacidad | Empieza la prueba gratuita, o asigna una capacidad en la configuración del área de trabajo |
-| No hay ninguna tabla con ese nombre | Te dice dónde hay una con ese nombre, o cuáles hay |
-| Falla una conexión con inicio de sesión | Vuelve a iniciar sesión en Fabric: **Administrar conexiones y puertas de enlace**, la conexión, **Editar credenciales** |
-| `NOT FINISHED YET` | No pasa nada: Fabric está tardando más. Claude repite lo mismo y sigue donde estaba |
-| Un paso se ha quedado a medias, porque se cerró la ventana o se apagó el ordenador | No se pierde nada ni se crea nada dos veces. Pídele a Claude que mire cómo está el proyecto y repita el mismo paso |
-| Cambiaste el informe o el modelo en Fabric, y ese paso se para | No se pierde nada. Claude te pregunta si te quedas con el tuyo o si la guía lo escribe otra vez. Si lo escribe, guarda antes una copia del tuyo |
-| Una consulta de una conexión se corta a los pocos minutos | Cada consulta tiene unos cuatro minutos. Elige menos tablas, o una más pequeña |
+| `NOT FINISHED YET` | Es normal: Fabric tarda más. Claude repite lo mismo, y sigue donde estaba |
+| Se cerró la ventana, o se apagó el ordenador, a mitad de un paso | No se crea nada dos veces. Escribe: «mira cómo está el proyecto, y sigue» |
+| Cambiaste en Fabric el informe, o un cuaderno, y Claude se para | No se pierde nada. Te pregunta si te quedas con el tuyo o si lo escribe otra vez |
+| No encuentra la tabla | Mira el nombre. Claude te dice las que hay |
+
+#### Con una conexión
+
+| Ves | Qué hacer |
+|---|---|
+| Fabric no puede entrar | Abre la conexión, pulsa **Edit credentials** (Editar credenciales) e inicia sesión otra vez |
+| La consulta se corta a los pocos minutos | Tiene unos cuatro minutos, y tres si pasa por una puerta de enlace. Elige menos tablas, o una más pequeña |
+| La capacidad está llena, o en pausa | Habla con quien la lleva, y prueba más tarde |
+
+¿Sigue sin salir? [Cuéntamelo](https://github.com/LargoLujan/fabric-starter/issues), con el aviso que ves y sin datos tuyos.
+
+### Qué decirle a Claude
+
+Escribe `/` en el chat, y te enseña los cuatro comandos de la guía:
+
+| Comando | Para qué |
+|---|---|
+| `/fabric-starter:new-project` | Empezar un proyecto |
+| `/fabric-starter:new-data` | Cargar solo lo nuevo |
+| `/fabric-starter:table-care` | Ponerle un horario, cuidar las tablas y saber qué ha fallado |
+| `/fabric-starter:live-data` | Ver los datos en directo |
+
+No hace falta que te los aprendas. Con tus palabras también te entiende:
+
+#### Mientras lo montas
+
+| Quieres… | Escribe |
+|---|---|
+| Pasar al paso siguiente | «sigue» |
+| Decir que has creado la conexión | «ya está» |
+| Ver las listas de un SharePoint | «enséñame las listas que hay en ese sitio» |
+| Entender una pieza | «explícame qué hace el cuaderno de silver» |
+| Volver otro día, en un chat nuevo | «sigue con mi proyecto Ventas café» |
+
+#### Con las cargas
+
+| Quieres… | Escribe |
+|---|---|
+| Seguir con las cargas, en la misma conversación | «sigue con lo que toca» |
+| Probarlo con el café | «haz la prueba del segundo día» |
+| Cargar un fichero nuevo | «sube el fichero de hoy», y su ruta |
+| Rehacerlo, si los números no cuadran | «hazlo todo otra vez, desde el principio» |
+| Ponerle un horario | «que se cargue solo cada noche» |
+| Saber qué ha pasado | «¿ha fallado la carga de Ventas café?» |
+| Cuidar las tablas | «mira si las tablas necesitan cuidado», y «hazlo cada domingo» |
+| Parar el horario | «quita el horario» |
+| Borrarlo todo | «bórralo todo» |
+
+#### En directo
+
+| Quieres… | Escribe |
+|---|---|
+| Empezar | «quiero ver las ventas en directo» |
+| Enviar ventas del café | «envía las siguientes ventas del ejemplo» |
+| Enviar un fichero tuyo | «envía este fichero», y su ruta |
+| Recoger lo que ha llegado | «ponte al día» |
+| Dejarlo un rato | «enciéndelo cinco minutos» |
+| Parar | «apágalo» |
+| Que sea automático | «que lo directo se ponga al día cada diez minutos» |
+| Saber cómo está, y sus enlaces | «¿cómo va lo directo?» |
+| Cerrar la entrada, y abrirla | «pausa el Eventstream», y «reanúdalo» |
+| Sumar también las que llegaron tarde | «haz lo directo otra vez, desde el principio» |
+
+### Las palabras
+
+Por orden alfabético. Las que tienen enlace están contadas con un ejemplo.
+
+| Palabra | Qué es |
+|---|---|
+| [API](#una-api) | Una ventanilla donde un programa le pide datos a otro |
+| [Área de trabajo](#1-mira-qué-tienes) | La carpeta de Fabric donde está tu proyecto |
+| [Bronze, silver y gold](#2-las-tres-capas-bronze-silver-y-gold) | Las tres capas: lo que llega, lo limpio y lo sumado. También se llama arquitectura medallion |
+| Capacidad | La potencia de cálculo que tienes en Fabric. Como la potencia de la luz |
+| [Carga completa](#1-cuatro-maneras-de-escribir-en-una-tabla) | Traerlo todo cada vez. Como fotocopiar el libro entero |
+| [Carga incremental](#1-cuatro-maneras-de-escribir-en-una-tabla) | Traer solo lo nuevo. Como fotocopiar la página nueva |
+| [Checkpoint](#7-envía-más-ventas-y-ponte-al-día) | El punto de lectura del cuaderno, en los datos en directo |
+| CI/CD | Pasar los cambios de pruebas a producción sin romper nada. Próximamente |
+| [Clave](#1-cuatro-maneras-de-escribir-en-una-tabla) | La columna que no se repite nunca. Como la matrícula de un coche |
+| CLI de Fabric | El programa del terminal que habla con Fabric. Se escribe `fab` |
+| [Conexión](#2-crea-la-conexión-si-te-hace-falta) | Una dirección con su inicio de sesión, guardados en Fabric |
+| [Copy job](#3-elige-quién-los-trae) | Una lista de tablas que se copian tal como están |
+| CSV | Una tabla escrita como texto. Se abre con Excel |
+| [Cuaderno (notebook)](#1-cuatro-palabras-que-vas-a-ver) | Una página con código, que se ejecuta de arriba abajo |
+| [Dataflow Gen2](#3-elige-quién-los-trae) | El Power Query de Excel, dentro de Fabric |
+| [Dimensión](#2-quieres-recordar-cómo-era-antes) | Una tabla que describe cosas: productos, clientes, tiendas |
+| [Evento](#2-tres-palabras-que-vas-a-ver) | Algo que ha pasado, con su hora. Como un ticket |
+| [Eventhouse](#3-los-tres-caminos) | Una base de datos hecha para eventos, que contesta rápido |
+| [Eventstream](#3-los-tres-caminos) | La puerta de entrada de los eventos. Los recibe de uno en uno |
+| Git | El programa con el que Claude Code descarga esta guía |
+| Gobernanza | Quién puede ver cada dato, y de dónde viene. Próximamente |
+| Inquilino (tenant) | El espacio de tu empresa en Microsoft. Si trabajas para dos, tienes dos |
+| [JSON](#2-envía-cada-venta-en-json) | Una manera de escribir datos: cada nombre, con su valor |
+| Kafka y AMQP | Otras dos maneras de enviar eventos a un Eventstream |
+| [KQL](#12-mira-las-consultas-del-eventhouse) | El idioma para preguntar a un Eventhouse |
+| [Lakehouse](#1-cuatro-palabras-que-vas-a-ver) | Donde se guardan tus ficheros y tus tablas. Como tu nevera |
+| [Marca de agua (watermark)](#9-una-venta-llega-tarde) | Hasta dónde se ha leído. En directo, la hora desde la que ya no se espera a nadie |
+| [Microlote](#2-tres-palabras-que-vas-a-ver) | Recoger de una vez lo que ha llegado. Como el autobús |
+| [Modelo semántico](#1-cuatro-palabras-que-vas-a-ver) | Tus fórmulas, cada una con su nombre |
+| [OData](#ninguno-quiero-practicar-con-una-conexión) | Una manera estándar de pedir tablas por la web |
+| Parquet | Un fichero que guarda una tabla en poco sitio. No se abre con Excel |
+| [Pipeline](#1-cuatro-palabras-que-vas-a-ver) | La lista de pasos, con un solo botón. En español, canalización |
+| Power BI | El programa de Microsoft que hace los informes. Está dentro de Fabric |
+| Power Query | La herramienta de Excel para traer y cambiar datos con botones |
+| [Puerta de enlace (gateway)](#3-pregunta-si-hace-falta-una-puerta-de-enlace) | El programa que deja pasar los datos de tu empresa hasta Fabric |
+| Python | El idioma en que está escrita la guía. Solo hay que instalarlo |
+| [SCD tipo 2](#2-quieres-recordar-cómo-era-antes) | Guardar el historial: lo de ahora, y lo de antes con sus fechas |
+| [Spark](#3-los-tres-caminos) | El motor de los cuadernos |
+| [SQL](#4-di-dónde-se-queda-el-resultado) | El idioma para preguntar a las tablas |
+| [Streaming](#2-tres-palabras-que-vas-a-ver) | Tratar los eventos según llegan. Como una cinta que no para |
+| Terminal | La ventana donde se pegan órdenes. Aquí, solo para instalar |
+| [Tramo (window)](#5-contesta-a-sus-preguntas) | Un rato que se suma aparte. Como hacer caja cada cinco minutos |
+| [Warehouse](#4-di-dónde-se-queda-el-resultado) | Un almacén de datos, para quien consulta con SQL. Como una biblioteca |
+
+### Tus datos y tus contraseñas
+
+- **Las contraseñas se escriben en Fabric,** nunca en el chat. ¿Se te ha escapado una? Cámbiala.
+- **Claude ve los nombres de las columnas, los recuentos y los totales.** La guía le pide que no lea tus filas. Es una regla, no una barrera: no abras tus ficheros en VS Code ni los arrastres al chat.
+- **Lo que escribes en el chat, y lo que Claude lee, pasa por Anthropic,** la empresa que lo hace. Por eso, si son datos del trabajo, pide permiso antes.
+- **Tus ficheros van a tu lakehouse,** en tu Fabric. A ningún sitio más.
+- **Lo que escribes en la página web de la guía** no sale de tu navegador, y se borra al cerrar la pestaña.
+
+### Qué cuesta, y qué gasta
+
+VS Code, Git, Python, la CLI de Fabric y esta guía son gratuitos. Se pagan dos cosas:
+
+- **Claude.** Un plan de pago, o una cuenta de Claude Console.
+- **Fabric.** La prueba gratuita dura 60 días. Después, lo que no es de Power BI deja de abrirse, y se guarda 14 días más. Para seguir hace falta una capacidad de pago, que normalmente pone tu empresa.
+
+Cada carga gasta capacidad mientras trabaja. Al terminar, no. Con los datos en directo, mira esto:
+
+| Pieza | Cuándo gasta |
+|---|---|
+| El cuaderno de lo directo | Mientras está encendido, aunque no llegue nada |
+| Un Eventstream | Mientras llegan ventas, y hasta dos horas después. En pausa también, si tu aplicación sigue enviando |
+| Un Eventhouse | Mientras llegan ventas, o alguien pregunta. Después se para solo |
+
+### Cámbialo, o bórralo
+
+Tu proyecto es una carpeta de tu ordenador, dentro de `proyectos-fabric`. Tiene `plan.json`, que es lo que acordaste, y `fabric`, con los ficheros de cada pieza.
+
+**Para cambiarlo,** díselo a Claude: otro total, otra manera de verlo u otro gráfico. Cambia el plan, y vuelve a montar solo ese paso.
+
+**Para borrarlo,** escribe «bórralo todo». Antes te enseña la lista. Solo borra lo que creó: nunca tu origen, ni una tabla que ya estaba.
+
+**Cuidado:** no borres esa carpeta por tu cuenta. En ella está la lista de lo que Claude creó. Sin ella no reconoce sus piezas, y tendrías que borrarlas tú en Fabric, una a una.
 
 ### Qué se ha probado
 
-De principio a fin, en un área de trabajo de verdad: el ejemplo en un lakehouse, un warehouse y una base de datos SQL, nuevos y ya existentes; el origen público por una conexión hasta un warehouse nuevo; una base de datos SQL con una cuenta de Microsoft, y otra con usuario y contraseña por una puerta de enlace; una lista de SharePoint; un CSV de una web, y una API que responde en JSON con sus páginas, por una conexión; un Excel; y una tabla que ya estaba en Fabric. En cada uno, los totales fueron iguales en todas las capas y en el modelo.
+**De principio a fin, en Fabric:**
 
-También lo que viene después, con el ejemplo: el segundo día del café, los datos en directo de las tres maneras (con un Eventhouse, también cuando gold está en un warehouse), el cuidado de las tablas y las programaciones. Y lo que puede torcerse: un paso cortado a medias, quedarse sin red, y una pieza que alguien cambió en Fabric o a la que puso otro nombre.
+- El café, con el resultado en un lakehouse, en un warehouse y en una base de datos SQL
+- Los orígenes de [esta lista](#7-qué-he-probado-y-qué-no)
+- Las cargas de la parte 4, con el segundo día del café
+- Los tres caminos de la parte 5
+- Lo que se puede torcer: un paso a medias, quedarse sin red, y una pieza que alguien cambió en Fabric
 
-Sin probar todavía: Oracle, Snowflake, una aplicación que envíe eventos con Kafka o AMQP, y los datos en directo que suma un cuaderno cuando gold está en un warehouse, o cualquiera de las tres maneras cuando gold está en una base de datos SQL. Si alguno falla, [abre una incidencia](https://github.com/LargoLujan/fabric-starter/issues).
+En cada uno, los totales eran iguales en silver, en gold y en el modelo.
 
-Funciona mejor con Sonnet u Opus. Con Haiku, arráncala con `/fabric-starter:new-project`.
+**Sin probar todavía:**
+
+- Los orígenes marcados así en [esa misma lista](#7-qué-he-probado-y-qué-no)
+- Una aplicación que envíe ventas con Kafka o con AMQP
+- Lo directo con un cuaderno, si el resultado está en un warehouse. Y lo directo de cualquier manera, si está en una base de datos SQL
+
+Funciona mejor con Sonnet o con Opus. Con Haiku, empieza siempre con el comando `/fabric-starter:new-project`.
+
+### Lo que viene
+
+Faltan dos partes, y las estoy preparando:
+
+- **Gobernanza.** Quién puede ver cada dato, y de dónde viene.
+- **CI/CD.** Cómo pasar los cambios de pruebas a producción sin romper nada.

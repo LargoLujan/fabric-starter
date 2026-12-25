@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; media-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ayuda · Microsoft Fabric desde cero, paso a paso</title>
+<meta name="description" content="Busca aquí lo que necesites. No hace falta leerla entera.">
+<meta name="author" content="Manuel Luján Vílchez">
+<link rel="canonical" href="https://manuellujanvilchez.onrender.com/fabric-starter/es/ayuda/">
+<link rel="alternate" hreflang="en" href="https://manuellujanvilchez.onrender.com/fabric-starter/help/">
+<link rel="alternate" hreflang="es" href="https://manuellujanvilchez.onrender.com/fabric-starter/es/ayuda/">
+<meta name="theme-color" content="#0b1020">
+<meta property="og:title" content="Ayuda · Microsoft Fabric desde cero, paso a paso">
+<meta property="og:description" content="Busca aquí lo que necesites. No hace falta leerla entera.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://manuellujanvilchez.onrender.com/fabric-starter/es/ayuda/">
+<meta property="og:image" content="https://manuellujanvilchez.onrender.com/fabric-starter/art/cover-es.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../../art/icon.png" type="image/png">
+<link rel="preload" href="../../fonts/pixel.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="../../style.css?v=8af06bb8">
+</head>
+<body id="top" data-copy="Copiar" data-copied="Copiado">
+<div class="progress" aria-hidden="true"><span></span></div>
+<header class="bar"><a class="brand" href="https://manuellujanvilchez.onrender.com/" aria-label="Web de Manuel Luján Vílchez"><img src="../../art/icon.png" alt="" width="28" height="28">MLV</a>
+<nav aria-label="Pasos"><a href="../../es/index.html">Inicio</a><a href="../../es/index.html#step-1">1 · Prepáralo</a><a href="../../es/primer-proyecto/index.html">2 · Primer proyecto</a><a href="../../es/tus-datos/index.html">3 · Tus datos</a><a href="../../es/cargas/index.html">4 · Cargas</a><a href="../../es/en-directo/index.html">5 · En directo</a><a href="#top" aria-current="page">Ayuda</a></nav>
+<div class="lang" role="group" aria-label="Idioma"><a lang="es" href="#top" aria-current="page">ES</a><a lang="en" href="../../help/index.html">EN</a></div></header>
+<div class="band top"><div class="wide text"><h1>Ayuda</h1><p class="intro">Busca aquí lo que necesites. No hace falta leerla entera.</p></div></div>
+<main class="band"><div class="guide"><nav class="list" id="list"><h2>En esta página</h2><ol><li><a href="#si-algo-falla"><span>Si algo falla</span></a></li><li><a href="#qué-decirle-a-claude"><span>Qué decirle a Claude</span></a></li><li><a href="#las-palabras"><span>Las palabras</span></a></li><li><a href="#tus-datos-y-tus-contraseñas"><span>Tus datos y tus contraseñas</span></a></li><li><a href="#qué-cuesta-y-qué-gasta"><span>Qué cuesta, y qué gasta</span></a></li><li><a href="#cámbialo-o-bórralo"><span>Cámbialo, o bórralo</span></a></li><li><a href="#qué-se-ha-probado"><span>Qué se ha probado</span></a></li><li><a href="#lo-que-viene"><span>Lo que viene</span></a></li></ol></nav>
+<div class="text"><section class="stage" id="si-algo-falla"><h2 tabindex="-1">Si algo falla</h2><p>Lo primero, pregúntale a Claude: «¿qué ha pasado?». Lee el aviso, te dice el motivo y qué puedes hacer tú. Si no lo sabe, te lo dice también.</p><h3 id="al-instalar">Al instalar</h3><table class="stack two">
+<thead>
+<tr>
+<th>Ves</th>
+<th>Qué hacer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>El terminal no conoce <code>claude</code>, <code>git</code> o <code>python</code></td>
+<td>Cierra VS Code del todo y ábrelo otra vez. Si sigue igual, repite el <a href="../../es/index.html#step-2">paso 2</a></td>
+</tr>
+<tr>
+<td>El terminal no conoce <code>fab</code></td>
+<td>Pega <code>python -m pip install ms-fabric-cli</code>, y cierra y abre VS Code</td>
+</tr>
+<tr>
+<td><code>Command 'git' not found</code> al instalar la guía</td>
+<td>Falta Git. Pega <code>winget install Git.Git</code>, cierra y abre VS Code, e instala la guía otra vez</td>
+</tr>
+<tr>
+<td>Falta <code>openpyxl</code> o <code>pyarrow</code></td>
+<td>Es para leer un Excel o un Parquet. Claude te da una línea: pégala en el terminal</td>
+</tr>
+</tbody>
+</table><h3 id="al-montar-o-cargar">Al montar o cargar</h3><table class="stack two">
+<thead>
+<tr>
+<th>Ves</th>
+<th>Qué hacer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Fabric no acepta tu inicio de sesión</td>
+<td>Pega <code>fab auth login</code> en el terminal, y repite el paso</td>
+</tr>
+<tr>
+<td>No hay conexión con Fabric</td>
+<td>No se pierde nada. Cuando vuelva la red, pide otra vez el mismo paso</td>
+</tr>
+<tr>
+<td>El área de trabajo no tiene capacidad</td>
+<td>Empieza la prueba gratuita, o asigna una capacidad en la configuración del área de trabajo</td>
+</tr>
+<tr>
+<td><code>NOT FINISHED YET</code></td>
+<td>Es normal: Fabric tarda más. Claude repite lo mismo, y sigue donde estaba</td>
+</tr>
+<tr>
+<td>Se cerró la ventana, o se apagó el ordenador, a mitad de un paso</td>
+<td>No se crea nada dos veces. Escribe: «mira cómo está el proyecto, y sigue»</td>
+</tr>
+<tr>
+<td>Cambiaste en Fabric el informe, o un cuaderno, y Claude se para</td>
+<td>No se pierde nada. Te pregunta si te quedas con el tuyo o si lo escribe otra vez</td>
+</tr>
+<tr>
+<td>No encuentra la tabla</td>
+<td>Mira el nombre. Claude te dice las que hay</td>
+</tr>
+</tbody>
+</table><h3 id="con-una-conexión">Con una conexión</h3><table class="stack two">
+<thead>
+<tr>
+<th>Ves</th>
+<th>Qué hacer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Fabric no puede entrar</td>
+<td>Abre la conexión, pulsa <strong>Edit credentials</strong> (Editar credenciales) e inicia sesión otra vez</td>
+</tr>
+<tr>
+<td>La consulta se corta a los pocos minutos</td>
+<td>Tiene unos cuatro minutos, y tres si pasa por una puerta de enlace. Elige menos tablas, o una más pequeña</td>
+</tr>
+<tr>
+<td>La capacidad está llena, o en pausa</td>
+<td>Habla con quien la lleva, y prueba más tarde</td>
+</tr>
+</tbody>
+</table><p>¿Sigue sin salir? <a href="https://github.com/LargoLujan/fabric-starter/issues">Cuéntamelo</a>, con el aviso que ves y sin datos tuyos.</p></section><section class="stage" id="qué-decirle-a-claude"><h2 tabindex="-1">Qué decirle a Claude</h2><p>Escribe <code>/</code> en el chat, y te enseña los cuatro comandos de la guía:</p><table class="stack two">
+<thead>
+<tr>
+<th>Comando</th>
+<th>Para qué</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>/fabric-starter:new-project</code></td>
+<td>Empezar un proyecto</td>
+</tr>
+<tr>
+<td><code>/fabric-starter:new-data</code></td>
+<td>Cargar solo lo nuevo</td>
+</tr>
+<tr>
+<td><code>/fabric-starter:table-care</code></td>
+<td>Ponerle un horario, cuidar las tablas y saber qué ha fallado</td>
+</tr>
+<tr>
+<td><code>/fabric-starter:live-data</code></td>
+<td>Ver los datos en directo</td>
+</tr>
+</tbody>
+</table><p>No hace falta que te los aprendas. Con tus palabras también te entiende:</p><h3 id="mientras-lo-montas">Mientras lo montas</h3><table class="stack two">
+<thead>
+<tr>
+<th>Quieres…</th>
+<th>Escribe</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pasar al paso siguiente</td>
+<td>«sigue»</td>
+</tr>
+<tr>
+<td>Decir que has creado la conexión</td>
+<td>«ya está»</td>
+</tr>
+<tr>
+<td>Ver las listas de un SharePoint</td>
+<td>«enséñame las listas que hay en ese sitio»</td>
+</tr>
+<tr>
+<td>Entender una pieza</td>
+<td>«explícame qué hace el cuaderno de silver»</td>
+</tr>
+<tr>
+<td>Volver otro día, en un chat nuevo</td>
+<td>«sigue con mi proyecto Ventas café»</td>
+</tr>
+</tbody>
+</table><h3 id="con-las-cargas">Con las cargas</h3><table class="stack two">
+<thead>
+<tr>
+<th>Quieres…</th>
+<th>Escribe</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Seguir con las cargas, en la misma conversación</td>
+<td>«sigue con lo que toca»</td>
+</tr>
+<tr>
+<td>Probarlo con el café</td>
+<td>«haz la prueba del segundo día»</td>
+</tr>
+<tr>
+<td>Cargar un fichero nuevo</td>
+<td>«sube el fichero de hoy», y su ruta</td>
+</tr>
+<tr>
+<td>Rehacerlo, si los números no cuadran</td>
+<td>«hazlo todo otra vez, desde el principio»</td>
+</tr>
+<tr>
+<td>Ponerle un horario</td>
+<td>«que se cargue solo cada noche»</td>
+</tr>
+<tr>
+<td>Saber qué ha pasado</td>
+<td>«¿ha fallado la carga de Ventas café?»</td>
+</tr>
+<tr>
+<td>Cuidar las tablas</td>
+<td>«mira si las tablas necesitan cuidado», y «hazlo cada domingo»</td>
+</tr>
+<tr>
+<td>Parar el horario</td>
+<td>«quita el horario»</td>
+</tr>
+<tr>
+<td>Borrarlo todo</td>
+<td>«bórralo todo»</td>
+</tr>
+</tbody>
+</table><h3 id="en-directo">En directo</h3><table class="stack two">
+<thead>
+<tr>
+<th>Quieres…</th>
+<th>Escribe</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Empezar</td>
+<td>«quiero ver las ventas en directo»</td>
+</tr>
+<tr>
+<td>Enviar ventas del café</td>
+<td>«envía las siguientes ventas del ejemplo»</td>
+</tr>
+<tr>
+<td>Enviar un fichero tuyo</td>
+<td>«envía este fichero», y su ruta</td>
+</tr>
+<tr>
+<td>Recoger lo que ha llegado</td>
+<td>«ponte al día»</td>
+</tr>
+<tr>
+<td>Dejarlo un rato</td>
+<td>«enciéndelo cinco minutos»</td>
+</tr>
+<tr>
+<td>Parar</td>
+<td>«apágalo»</td>
+</tr>
+<tr>
+<td>Que sea automático</td>
+<td>«que lo directo se ponga al día cada diez minutos»</td>
+</tr>
+<tr>
+<td>Saber cómo está, y sus enlaces</td>
+<td>«¿cómo va lo directo?»</td>
+</tr>
+<tr>
+<td>Cerrar la entrada, y abrirla</td>
+<td>«pausa el Eventstream», y «reanúdalo»</td>
+</tr>
+<tr>
+<td>Sumar también las que llegaron tarde</td>
+<td>«haz lo directo otra vez, desde el principio»</td>
+</tr>
+</tbody>
+</table></section><section class="stage" id="las-palabras"><h2 tabindex="-1">Las palabras</h2><p>Por orden alfabético. Las que tienen enlace están contadas con un ejemplo.</p><table class="stack two">
+<thead>
+<tr>
+<th>Palabra</th>
+<th>Qué es</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="../../es/tus-datos/index.html#una-api">API</a></td>
+<td>Una ventanilla donde un programa le pide datos a otro</td>
+</tr>
+<tr>
+<td><a href="../../es/index.html#step-1">Área de trabajo</a></td>
+<td>La carpeta de Fabric donde está tu proyecto</td>
+</tr>
+<tr>
+<td><a href="../../es/primer-proyecto/index.html#2-las-tres-capas-bronze-silver-y-gold">Bronze, silver y gold</a></td>
+<td>Las tres capas: lo que llega, lo limpio y lo sumado. También se llama arquitectura medallion</td>
+</tr>
+<tr>
+<td>Capacidad</td>
+<td>La potencia de cálculo que tienes en Fabric. Como la potencia de la luz</td>
+</tr>
+<tr>
+<td><a href="../../es/cargas/index.html#1-cuatro-maneras-de-escribir-en-una-tabla">Carga completa</a></td>
+<td>Traerlo todo cada vez. Como fotocopiar el libro entero</td>
+</tr>
+<tr>
+<td><a href="../../es/cargas/index.html#1-cuatro-maneras-de-escribir-en-una-tabla">Carga incremental</a></td>
+<td>Traer solo lo nuevo. Como fotocopiar la página nueva</td>
+</tr>
+<tr>
+<td><a href="../../es/en-directo/index.html#7-envía-más-ventas-y-ponte-al-día">Checkpoint</a></td>
+<td>El punto de lectura del cuaderno, en los datos en directo</td>
+</tr>
+<tr>
+<td>CI/CD</td>
+<td>Pasar los cambios de pruebas a producción sin romper nada. Próximamente</td>
+</tr>
+<tr>
+<td><a href="../../es/cargas/index.html#1-cuatro-maneras-de-escribir-en-una-tabla">Clave</a></td>
+<td>La columna que no se repite nunca. Como la matrícula de un coche</td>
+</tr>
+<tr>
+<td>CLI de Fabric</td>
+<td>El programa del terminal que habla con Fabric. Se escribe <code>fab</code></td>
+</tr>
+<tr>
+<td><a href="../../es/tus-datos/index.html#2-crea-la-conexión-si-te-hace-falta">Conexión</a></td>
+<td>Una dirección con su inicio de sesión, guardados en Fabric</td>
+</tr>
+<tr>
+<td><a href="../../es/tus-datos/index.html#3-elige-quién-los-trae">Copy job</a></td>
+<td>Una lista de tablas que se copian tal como están</td>
+</tr>
+<tr>
+<td>CSV</td>
+<td>Una tabla escrita como texto. Se abre con Excel</td>
+</tr>
+<tr>
+<td><a href="../../es/primer-proyecto/index.html#1-cuatro-palabras-que-vas-a-ver">Cuaderno (notebook)</a></td>
+<td>Una página con código, que se ejecuta de arriba abajo</td>
+</tr>
+<tr>
+<td><a href="../../es/tus-datos/index.html#3-elige-quién-los-trae">Dataflow Gen2</a></td>
+<td>El Power Query de Excel, dentro de Fabric</td>
+</tr>
+<tr>
+<td><a href="../../es/cargas/index.html#2-quieres-recordar-cómo-era-antes">Dimensión</a></td>
+<td>Una tabla que describe cosas: productos, clientes, tiendas</td>
+</tr>
+<tr>
+<td><a href="../../es/en-directo/index.html#2-tres-palabras-que-vas-a-ver">Evento</a></td>
+<td>Algo que ha pasado, con su hora. Como un ticket</td>
+</tr>
+<tr>
+<td><a href="../../es/en-directo/index.html#3-los-tres-caminos">Eventhouse</a></td>
+<td>Una base de datos hecha para eventos, que contesta rápido</td>
+</tr>
+<tr>
+<td><a href="../../es/en-directo/index.html#3-los-tres-caminos">Eventstream</a></td>
+<td>La puerta de entrada de los eventos. Los recibe de uno en uno</td>
+</tr>
+<tr>
+<td>Git</td>
+<td>El programa con el que Claude Code descarga esta guía</td>
+</tr>
+<tr>
+<td>Gobernanza</td>
+<td>Quién puede ver cada dato, y de dónde viene. Próximamente</td>
+</tr>
+<tr>
+<td>Inquilino (tenant)</td>
+<td>El espacio de tu empresa en Microsoft. Si trabajas para dos, tienes dos</td>
+</tr>
+<tr>
+<td><a href="../../es/en-directo/index.html#2-envía-cada-venta-en-json">JSON</a></td>
+<td>Una manera de escribir datos: cada nombre, con su valor</td>
+</tr>
+<tr>
+<td>Kafka y AMQP</td>
+<td>Otras dos maneras de enviar eventos a un Eventstream</td>
+</tr>
+<tr>
+<td><a href="../../es/en-directo/index.html#12-mira-las-consultas-del-eventhouse">KQL</a></td>
+<td>El idioma para preguntar a un Eventhouse</td>
+</tr>
+<tr>
+<td><a href="../../es/primer-proyecto/index.html#1-cuatro-palabras-que-vas-a-ver">Lakehouse</a></td>
+<td>Donde se guardan tus ficheros y tus tablas. Como tu nevera</td>
+</tr>
+<tr>
+<td><a href="../../es/en-directo/index.html#9-una-venta-llega-tarde">Marca de agua (watermark)</a></td>
+<td>Hasta dónde se ha leído. En directo, la hora desde la que ya no se espera a nadie</td>
+</tr>
+<tr>
+<td><a href="../../es/en-directo/index.html#2-tres-palabras-que-vas-a-ver">Microlote</a></td>
+<td>Recoger de una vez lo que ha llegado. Como el autobús</td>
+</tr>
+<tr>
+<td><a href="../../es/primer-proyecto/index.html#1-cuatro-palabras-que-vas-a-ver">Modelo semántico</a></td>
+<td>Tus fórmulas, cada una con su nombre</td>
+</tr>
+<tr>
+<td><a href="../../es/tus-datos/index.html#ninguno-quiero-practicar-con-una-conexión">OData</a></td>
+<td>Una manera estándar de pedir tablas por la web</td>
+</tr>
+<tr>
+<td>Parquet</td>
+<td>Un fichero que guarda una tabla en poco sitio. No se abre con Excel</td>
+</tr>
+<tr>
+<td><a href="../../es/primer-proyecto/index.html#1-cuatro-palabras-que-vas-a-ver">Pipeline</a></td>
+<td>La lista de pasos, con un solo botón. En español, canalización</td>
+</tr>
+<tr>
+<td>Power BI</td>
+<td>El programa de Microsoft que hace los informes. Está dentro de Fabric</td>
+</tr>
+<tr>
+<td>Power Query</td>
+<td>La herramienta de Excel para traer y cambiar datos con botones</td>
+</tr>
+<tr>
+<td><a href="../../es/tus-datos/index.html#3-pregunta-si-hace-falta-una-puerta-de-enlace">Puerta de enlace (gateway)</a></td>
+<td>El programa que deja pasar los datos de tu empresa hasta Fabric</td>
+</tr>
+<tr>
+<td>Python</td>
+<td>El idioma en que está escrita la guía. Solo hay que instalarlo</td>
+</tr>
+<tr>
+<td><a href="../../es/cargas/index.html#2-quieres-recordar-cómo-era-antes">SCD tipo 2</a></td>
+<td>Guardar el historial: lo de ahora, y lo de antes con sus fechas</td>
+</tr>
+<tr>
+<td><a href="../../es/en-directo/index.html#3-los-tres-caminos">Spark</a></td>
+<td>El motor de los cuadernos</td>
+</tr>
+<tr>
+<td><a href="../../es/tus-datos/index.html#4-di-dónde-se-queda-el-resultado">SQL</a></td>
+<td>El idioma para preguntar a las tablas</td>
+</tr>
+<tr>
+<td><a href="../../es/en-directo/index.html#2-tres-palabras-que-vas-a-ver">Streaming</a></td>
+<td>Tratar los eventos según llegan. Como una cinta que no para</td>
+</tr>
+<tr>
+<td>Terminal</td>
+<td>La ventana donde se pegan órdenes. Aquí, solo para instalar</td>
+</tr>
+<tr>
+<td><a href="../../es/en-directo/index.html#5-contesta-a-sus-preguntas">Tramo (window)</a></td>
+<td>Un rato que se suma aparte. Como hacer caja cada cinco minutos</td>
+</tr>
+<tr>
+<td><a href="../../es/tus-datos/index.html#4-di-dónde-se-queda-el-resultado">Warehouse</a></td>
+<td>Un almacén de datos, para quien consulta con SQL. Como una biblioteca</td>
+</tr>
+</tbody>
+</table></section><section class="stage" id="tus-datos-y-tus-contraseñas"><h2 tabindex="-1">Tus datos y tus contraseñas</h2><ul>
+<li><strong>Las contraseñas se escriben en Fabric,</strong> nunca en el chat. ¿Se te ha escapado una? Cámbiala.</li>
+<li><strong>Claude ve los nombres de las columnas, los recuentos y los totales.</strong> La guía le pide que no lea tus filas. Es una regla, no una barrera: no abras tus ficheros en VS Code ni los arrastres al chat.</li>
+<li><strong>Lo que escribes en el chat, y lo que Claude lee, pasa por Anthropic,</strong> la empresa que lo hace. Por eso, si son datos del trabajo, pide permiso antes.</li>
+<li><strong>Tus ficheros van a tu lakehouse,</strong> en tu Fabric. A ningún sitio más.</li>
+<li><strong>Lo que escribes en la página web de la guía</strong> no sale de tu navegador, y se borra al cerrar la pestaña.</li>
+</ul></section><section class="stage" id="qué-cuesta-y-qué-gasta"><h2 tabindex="-1">Qué cuesta, y qué gasta</h2><p>VS Code, Git, Python, la CLI de Fabric y esta guía son gratuitos. Se pagan dos cosas:</p><ul>
+<li><strong>Claude.</strong> Un plan de pago, o una cuenta de Claude Console.</li>
+<li><strong>Fabric.</strong> La prueba gratuita dura 60 días. Después, lo que no es de Power BI deja de abrirse, y se guarda 14 días más. Para seguir hace falta una capacidad de pago, que normalmente pone tu empresa.</li>
+</ul><p>Cada carga gasta capacidad mientras trabaja. Al terminar, no. Con los datos en directo, mira esto:</p><table class="stack two">
+<thead>
+<tr>
+<th>Pieza</th>
+<th>Cuándo gasta</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>El cuaderno de lo directo</td>
+<td>Mientras está encendido, aunque no llegue nada</td>
+</tr>
+<tr>
+<td>Un Eventstream</td>
+<td>Mientras llegan ventas, y hasta dos horas después. En pausa también, si tu aplicación sigue enviando</td>
+</tr>
+<tr>
+<td>Un Eventhouse</td>
+<td>Mientras llegan ventas, o alguien pregunta. Después se para solo</td>
+</tr>
+</tbody>
+</table></section><section class="stage" id="cámbialo-o-bórralo"><h2 tabindex="-1">Cámbialo, o bórralo</h2><p>Tu proyecto es una carpeta de tu ordenador, dentro de <code>proyectos-fabric</code>. Tiene <code>plan.json</code>, que es lo que acordaste, y <code>fabric</code>, con los ficheros de cada pieza.</p><p><strong>Para cambiarlo,</strong> díselo a Claude: otro total, otra manera de verlo u otro gráfico. Cambia el plan, y vuelve a montar solo ese paso.</p><p><strong>Para borrarlo,</strong> escribe «bórralo todo». Antes te enseña la lista. Solo borra lo que creó: nunca tu origen, ni una tabla que ya estaba.</p><p><strong>Cuidado:</strong> no borres esa carpeta por tu cuenta. En ella está la lista de lo que Claude creó. Sin ella no reconoce sus piezas, y tendrías que borrarlas tú en Fabric, una a una.</p></section><section class="stage" id="qué-se-ha-probado"><h2 tabindex="-1">Qué se ha probado</h2><p><strong>De principio a fin, en Fabric:</strong></p><ul>
+<li>El café, con el resultado en un lakehouse, en un warehouse y en una base de datos SQL</li>
+<li>Los orígenes de <a href="../../es/tus-datos/index.html#7-qué-he-probado-y-qué-no">esta lista</a></li>
+<li>Las cargas de la parte 4, con el segundo día del café</li>
+<li>Los tres caminos de la parte 5</li>
+<li>Lo que se puede torcer: un paso a medias, quedarse sin red, y una pieza que alguien cambió en Fabric</li>
+</ul><p>En cada uno, los totales eran iguales en silver, en gold y en el modelo.</p><p><strong>Sin probar todavía:</strong></p><ul>
+<li>Los orígenes marcados así en <a href="../../es/tus-datos/index.html#7-qué-he-probado-y-qué-no">esa misma lista</a></li>
+<li>Una aplicación que envíe ventas con Kafka o con AMQP</li>
+<li>Lo directo con un cuaderno, si el resultado está en un warehouse. Y lo directo de cualquier manera, si está en una base de datos SQL</li>
+</ul><p>Funciona mejor con Sonnet o con Opus. Con Haiku, empieza siempre con el comando <code>/fabric-starter:new-project</code>.</p></section><section class="stage" id="lo-que-viene"><h2 tabindex="-1">Lo que viene</h2><p>Faltan dos partes, y las estoy preparando:</p><ul>
+<li><strong>Gobernanza.</strong> Quién puede ver cada dato, y de dónde viene.</li>
+<li><strong>CI/CD.</strong> Cómo pasar los cambios de pruebas a producción sin romper nada.</li>
+</ul></section><p class="go beside"><a class="back" href="../../es/en-directo/index.html"><small>Antes: Parte 5</small>Datos en directo</a></p></div></div></main>
+<footer class="band"><p>Hecho por <a href="https://manuellujanvilchez.onrender.com/">Manuel Luján Vílchez</a>. Licencia MIT, salvo el pixel art y la letra pixel. Sin relación con Microsoft ni Anthropic.</p></footer>
+<script src="../../guide.js?v=37364b39"></script>
+</body>
+</html>

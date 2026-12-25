@@ -1,4 +1,4 @@
-"""Build the web page of the guide from guide/en.md and guide/es.md, with the pictures of images/.
+"""Build the web pages of the guide from guide/en.md and guide/es.md, with the pictures of images/: one page for each part.
 
 Usage: pip install markdown && python site/build.py
 """
@@ -13,106 +13,67 @@ import sys
 import markdown
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "skills/new-project/scripts"))
+sys.path[:0] = [str(ROOT / "skills/new-project/scripts"), str(ROOT / "images")]
+import draw  # noqa: E402  the small signs are the ones of the pictures
 import route  # noqa: E402  the questions and the pieces are the ones that the guide uses
 
 OUT = ROOT / "site/public"
 REPO = "https://github.com/LargoLujan/fabric-starter"
 AUTHOR = "https://manuellujanvilchez.onrender.com/"
 WEB = AUTHOR + "fabric-starter/"  # where site/public is published
-# The videos live next to the published site, in videos/, so that cloning this repository stays small
+FOLDERS = {  # where each part is: the cover, the parts from 1 to 5, and the help. Part 1 is the wizard, and it is in the cover
+    "en": ("", "", "first-project/", "your-data/", "loads/", "live-data/", "help/"),
+    "es": ("es/", "es/", "es/primer-proyecto/", "es/tus-datos/", "es/cargas/", "es/en-directo/", "es/ayuda/"),
+}
+# The videos of the series, when they are public: number -> address. The guide says the minute of each step in a comment: <!-- video 1 3:51 -->
+VIDEOS = {"en": {}, "es": {}}
+# The short video lives next to the published site, in videos/, so that cloning this repository stays small
 YOUTUBE = {"en": "https://youtu.be/ljSnYqM11Oo", "es": "https://youtu.be/d8v23h_BSXk"}
 # Only its own files: no inline scripts or styles, no other servers
 POLICY = "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; media-src 'self'; base-uri 'none'; form-action 'none'"
-TEXT = {
-    "en": dict(start="Start: see what you have", code="See the code", copy="Copy", copied="Copied", nav="Steps", author="Website of Manuel Luján Vílchez", language="Language",
+TEXT = {  # what is only in the web. The rest is the text of the guide
+    "en": dict(tabs=("Start", "1 · Get ready", "2 · First project", "3 · Your data", "4 · Loads", "5 · Live data", "Help"), part="Part {}", of="Step {} of {}", steps="The {} steps", inside_part="In this page", before="Before", after="Next", video_at="Video {} · {}",
+               start="Start with part 1", code="See the code", copy="Copy", copied="Copied", nav="Steps", author="Website of Manuel Luján Vílchez", language="Language",
+               to=dict(terminal="Paste it in the terminal", chat="Paste it in the chat with Claude", out="What comes out", json="An example"), yours="Your answer in part 1",
+               phone="On your phone? You can read the guide here. To do it, open it on your computer: there are things to copy and paste.", send="Send me the link",
                video="Watch it first", length="Three minutes: what it does, how to install it and how a project goes, step by step. The video installs it with PowerShell; here, with VS Code, it is easier. The voice is mine, generated with AI.", youtube="Watch it on YouTube",
-               alt="A conversation: Claude asks where the data is, shows the plan with every name, builds bronze, shows that 371 rows came in and 371 arrived, and waits for a yes before silver.",
                foot="Made by", rights="MIT license, except the pixel art and the pixel font. Not affiliated with Microsoft or Anthropic.",
-               more="To look things up", still="Without JavaScript this page does not change with your answers: it shows everything to install, and the simplest project.",
-               step="Step {} of 5", back="Back", next="Next",
-               short=("What you have", "Install", "Your project", "What you need", "Open it"),
-               titles=("See what you have", "Install what is missing", "Describe your project", "Say what you need", "Open your project"),
-               account="In your account", computer="On your computer, with Windows",
-               have=dict(fabric=("A Fabric workspace with capacity", "It is where everything is built. Capacity is the power that Fabric works with: the free trial includes it."), claude_plan=("A paid Claude plan, or a Claude Console account", "Claude is an AI assistant, made by a company called Anthropic. The Pro plan is enough; the free one does not include Claude Code. With Claude Console, you pay for what you use."),
-                         git=("Git", "Claude Code uses it to download this guide."), python=("Python", "It runs the guide's script. 3.10 or newer."), claude=("Claude Code, the program", "It installs this guide. In the result it shows up as <code>claude</code>. The extension does not count: it only adds the chat."), fab=("Fabric CLI", "It creates the pieces in your workspace. In the result it shows up as <code>fab</code>."), guide=("This guide", "It is not only for reading: you also install it. It is an add-on for Claude Code, and with it Claude knows how to do these steps. Tick it only if you have already installed it on this computer.")),
-               mark="Tick what you already have. You will install the rest in the next step.",
-               inside="Everything happens in <b>Visual Studio Code</b> (VS Code), a free program. Your folders are on the left, the chat with Claude is in the middle and, at the bottom, there is a terminal, where you paste the install commands.",
-               vscode=('<b>Visual Studio Code.</b> If you do not have it, <a href="https://code.visualstudio.com/">download it</a>, install it and open it. If it asks you to sign in, choose <b>Continue without Signing In</b>: you do not need it here.',
-                       '<b>The chat with Claude.</b> It is an extension, an add-on for VS Code. On the left, click <b>Extensions</b>, the four squares. Search for <b>Claude Code</b>, and click <b>Install</b> on the one by Anthropic. You can also <a href="vscode:extension/anthropic.claude-code">open it in VS Code from here</a>. If you have it already, the bottom right says <b>Claude Code</b>. If it asks whether you trust the publisher “Anthropic”, say yes. The Claude Code program is something else: it comes in step 2.',
-                       "<b>The terminal.</b> Open the menu <b>Terminal → New Terminal</b>. If you do not see that menu, it is under the three dots at the top."),
-               line="Paste this line there and press Enter:", found="It tells you which programs you have. Come back to this page, and tick here the ones that say “you have it”:",
-               missing="You are missing", nothing="You have everything. In the next step you only sign in.",
-               only="Here you see only what you did not tick.",
-               account_steps=(("fabric", '<b>The Fabric free trial.</b> It lasts 60 days. <a href="https://learn.microsoft.com/fabric/fundamentals/fabric-trial">This is how to start it</a>, with a work or school account. Only have a personal email? <a href="https://learn.microsoft.com/en-us/fabric/fundamentals/free-trial-account-personal-email">Start here</a>. If it does not let you start the trial, ask whoever looks after Fabric at your company.'),
-                              ("fabric", '<b>The workspace.</b> At <a href="https://app.fabric.microsoft.com">app.fabric.microsoft.com</a>, click <b>Workspaces</b> and then <b>New workspace</b>. Give it a name and, in <b>Advanced</b>, choose the type <b>Fabric Trial</b>. Finish with <b>Apply</b>.'),
-                              ("claude_plan", '<b>The Claude plan.</b> Choose one that includes Claude Code, such as Pro, at <a href="https://claude.com/pricing">claude.com/pricing</a>.')),
-               paste="Paste each block in the VS Code terminal with <b>Ctrl+V</b>, press <b>Enter</b> and wait. It has finished when the line that starts with <b>PS</b> comes back. If VS Code warns you that you are pasting several lines, click <b>Paste</b>, not <b>Paste as one line</b>.",
-               programs="The programs", winget=("If it asks you to accept some terms, type <b>Y</b> and press Enter.",
-                                                "If Windows asks for permission in another window, say yes. If it asks for an administrator password, tell your IT team.",
-                                                "When it finishes, close VS Code completely and open it again: until then, it cannot find what you have just installed. Then open another terminal, and carry on."),
-               rest="The guide, and your sign-in to Fabric", signin=("At the end it asks how to sign in to Fabric: with the arrow keys, choose <b>Interactive with a web browser</b> and press Enter.",
-                                                                     "A window opens to choose your account: use the one you use in Fabric. If you do not see the window, look behind VS Code.",
-                                                                     "If there is no error, you are signed in."),
-               check='To check it, paste the line from <a href="#step-1">step 1</a> again: all four have to say “you have it”.',
-               tenant="Do you use Fabric at more than one company with the same account?", tenant_how="If so, paste here the tenant URL of the one you want: in Fabric, the <b>?</b> at the top, <b>About</b>. If not, leave it empty.",
+               still="Without JavaScript this page does not change with your answers: it shows everything to install, and the simplest project.",
+               back="Back", next="Next", short=("What you have", "Install", "Your project", "What you need", "Open it"),
+               mark="Tick what you already have. Does something mean nothing to you? Leave it: you get it in the next step.", account="In your account",
+               have=dict(fabric=("A Fabric workspace", "It is the folder in Fabric where your project is kept. It has to have capacity, which is the power that Fabric works with: the free trial includes it."),
+                         claude_plan=("A paid Claude plan", "Claude is the artificial intelligence that you are going to talk to. The Pro plan is enough; the free one does not include Claude Code. An account in Claude Console, where you pay for what you use, works too."),
+                         claude=("Claude Code, the program", "It installs this guide. In the result it is <code>claude</code>."), git=("Git", "Claude Code uses it to download this guide."), python=("Python", "It runs the small program that comes with this guide. From 3.10 to 3.14."),
+                         fab=("Fabric CLI", "It creates the pieces in your workspace. In the result it is <code>fab</code>."), guide=("This guide", "Tick it only if you have already installed it on this computer.")),
+               found="Come back to this page, and tick here the ones that say “you have it”:", missing="You are missing", nothing="You have everything. In the next step you only update the guide and sign in.",
+               only="Here you see only what you did not tick.", paste="Copy this line, which has only what you are missing. Paste it in the terminal and press <b>Enter</b>:", paste_rest="Copy these lines, paste them all together in the terminal, and press <b>Enter</b>:",
+               many="Do you use Fabric at more than one company with the same account?", tenant="Which one do you want?", tenant_how="Paste here its tenant URL: in Fabric, the <b>?</b> at the top, <b>About</b>. The lines below change by themselves.",
+               first="Is it your first time? Do the café, as in the video.", coffee="Fill it in with the café", coffee_done="Done: this step and the next one have the answers of the video. Change only the workspace: write the name of yours.",
                lead="If you do not know something yet, leave it empty: Claude will ask you. What you write here does not leave your browser, and it is deleted when you close this tab.",
                project="What is it called?", project_how="Each piece takes its name from it.", project_like="Coffee sales", workspace="Which workspace will it go in?", workspace_how="Its name, or the address of its page.", workspace_like="Tests",
-               data=("<b>Data from work?</b> Ask your company for permission. Claude sees the names of your columns and the counts, not your rows.",
-                     "<b>Files?</b> Up to 100 MB each.",
-                     "<b>A database on one of your company's servers?</b> It needs a gateway: ask your IT team."),
-               needs="Four questions, and none of them is about technology: that comes from your answers. If you are going to use the example, you can leave them as they are.",
-               map="This is the map of your project: nothing has been created yet. Click a piece to see why it is there, how it works and what you get from it. If something is not right, go back and change your answer.",
-               open=("<b>Your folder.</b> In VS Code, open the menu <b>File → Open Folder</b>. The window opens in your user folder: click <b>New folder</b>, call it <code>fabric-projects</code>, and click <b>Select Folder</b>. If VS Code asks whether you trust the authors of the files, click <b>Yes, I trust the authors</b>: you have just created it.",
-                     "<b>The chat.</b> At the bottom right, click <b>Claude Code</b>. The first time, it asks how to sign in: <b>Claude.ai Subscription</b> if you have a paid plan, or <b>Anthropic Console</b>. Your browser opens: accept, and go back to VS Code. Then it asks whether you trust the folder: click <b>Trust folder</b>. If the Copilot chat opens on the right, close it: it is not that one.",
-                     "<b>Your command.</b> Paste this command in the chat: it has your answers. Then press Enter:"),
-               slash="What starts with <code>/</code> goes in the chat. Everything else goes in the terminal.", allow="If it asks for permission to run the guide's script, allow it for the whole session.",
-               then="Claude takes it from there. It checks whether anything is missing, and asks only this:", yes="Then it shows you the plan, with every name. Nothing is created until you say yes. Your project shows up on the left, in a new folder.",
-               another="<b>Another day</b>, open VS Code: your folder and your conversation come back by themselves. Do not paste the command again. If your folder is not there, <b>File → Open Recent</b>. If the chat is empty, click <b>Session history</b>, the clock at the top, and choose the last conversation."),
-    "es": dict(start="Empezar: mira qué tienes", code="Ver el código", copy="Copiar", copied="Copiado", nav="Pasos", author="Web de Manuel Luján Vílchez", language="Idioma",
+               answered="With the café, these four are already answered, as in the video. Have a look at them, and go on.", command="It has your answers. Copy it, paste it in the chat and press <b>Enter</b>:",
+               check="<strong>What to check:</strong> Claude answers. It checks whether anything is missing, and asks only this:", map="The map of your project", map_how="This is what you are going to build. Click a piece to see what it is for, how it works and what you get from it. If something is not right, go back and change your answer."),
+    "es": dict(tabs=("Inicio", "1 · Prepáralo", "2 · Primer proyecto", "3 · Tus datos", "4 · Cargas", "5 · En directo", "Ayuda"), part="Parte {}", of="Paso {} de {}", steps="Los {} pasos", inside_part="En esta página", before="Antes", after="Siguiente", video_at="Vídeo {} · {}",
+               start="Empieza por la parte 1", code="Ver el código", copy="Copiar", copied="Copiado", nav="Pasos", author="Web de Manuel Luján Vílchez", language="Idioma",
+               to=dict(terminal="Pégalo en el terminal", chat="Pégalo en el chat de Claude", out="Lo que sale", json="Un ejemplo"), yours="Lo que elegiste en la parte 1",
+               phone="¿Estás en el móvil? Aquí puedes leer la guía. Para hacerla, ábrela en el ordenador: hay que copiar y pegar.", send="Enviarme el enlace",
                video="Míralo en vídeo", length="Tres minutos: qué hace, cómo se instala y cómo va un proyecto, paso a paso. En el vídeo se instala con PowerShell; aquí, con VS Code, es más fácil. La voz es la mía, generada con IA.", youtube="Verlo en YouTube",
-               alt="Una conversación: Claude pregunta dónde están los datos, enseña el plan con cada nombre, monta bronze, enseña que entraron 371 filas y llegaron 371, y espera un sí antes de silver.",
                foot="Hecho por", rights="Licencia MIT, salvo el pixel art y la letra pixel. Sin relación con Microsoft ni Anthropic.",
-               more="Para consultar", still="Sin JavaScript esta página no cambia con tus respuestas: enseña todo lo que hay que instalar y el proyecto más sencillo.",
-               step="Paso {} de 5", back="Atrás", next="Siguiente",
-               short=("Qué tienes", "Instala", "Tu proyecto", "Qué necesitas", "Ábrelo"),
-               titles=("Mira qué tienes", "Instala lo que te falta", "Di cuál es tu proyecto", "Di qué necesitas", "Abre tu proyecto"),
-               account="En tu cuenta", computer="En tu ordenador, con Windows",
-               have=dict(fabric=("Un área de trabajo de Fabric con capacidad", "Es donde se monta todo. La capacidad es la potencia con la que trabaja Fabric: la prueba gratuita la trae."), claude_plan=("Un plan de pago de Claude, o una cuenta de Claude Console", "Claude es un asistente de inteligencia artificial, de la empresa Anthropic. Vale el plan Pro; el gratuito no incluye Claude Code. Con Claude Console pagas lo que usas."),
-                         git=("Git", "Claude Code lo usa para descargar esta guía."), python=("Python", "Ejecuta el programa de la guía. 3.10 o más nuevo."), claude=("Claude Code, el programa", "Instala esta guía. En el resultado sale como <code>claude</code>. La extensión no cuenta: solo pone el chat."), fab=("CLI de Fabric", "Crea las piezas en tu área de trabajo. En el resultado sale como <code>fab</code>."), guide=("Esta guía", "Además de leerse, se instala: es un añadido de Claude Code, y con él Claude sabe hacer estos pasos. Márcala solo si ya la instalaste en este ordenador.")),
-               mark="Marca lo que ya tienes. Lo que no marques lo instalas en el paso siguiente.",
-               inside="Todo se hace en <b>Visual Studio Code</b> (VS Code), un programa gratuito. Tus carpetas están a la izquierda, el chat con Claude en el centro y, abajo, un terminal para pegar lo que haya que instalar.",
-               vscode=('<b>Visual Studio Code.</b> Si no lo tienes, <a href="https://code.visualstudio.com/">descárgalo</a>, instálalo y ábrelo. Si te sale en inglés, te ofrecerá ponerlo en español: di que sí. Si te pide iniciar sesión, elige <b>Continue without Signing In</b> (Continuar sin iniciar sesión): aquí no hace falta.',
-                       '<b>El chat de Claude.</b> Es una extensión, un añadido de VS Code. A la izquierda, pulsa <b>Extensions</b> (Extensiones), que son cuatro cuadrados. Busca <b>Claude Code</b> y pulsa <b>Install</b> (Instalar) en la de Anthropic. También puedes <a href="vscode:extension/anthropic.claude-code">abrirla en VS Code desde aquí</a>. Si ya la tienes, abajo a la derecha pone <b>Claude Code</b>. Si te pregunta si confías en el editor «Anthropic», que es quien la publica, di que sí. El programa Claude Code es otra cosa, y va en el paso 2.',
-                       "<b>El terminal.</b> Abre el menú <b>Terminal → New Terminal</b> (Nuevo terminal). Si no ves ese menú, está en los tres puntos de arriba."),
-               line="Pega ahí esta línea y pulsa Intro:", found="Te dice qué programas tienes. Vuelve a esta página y marca aquí los que digan «lo tienes»:",
-               missing="Te falta", nothing="Lo tienes todo. En el paso siguiente solo inicias sesión.",
-               only="Aquí está solo lo que no has marcado.",
-               account_steps=(("fabric", '<b>La prueba gratuita de Fabric.</b> Dura 60 días. <a href="https://learn.microsoft.com/es-es/fabric/fundamentals/fabric-trial">Así se empieza</a>, con una cuenta de trabajo o de estudios. ¿Solo tienes un correo personal? <a href="https://learn.microsoft.com/es-es/fabric/fundamentals/free-trial-account-personal-email">Empieza por aquí</a>. Si no te deja empezar la prueba, pregunta a quien lleva Fabric en tu empresa.'),
-                              ("fabric", '<b>El área de trabajo.</b> En <a href="https://app.fabric.microsoft.com">app.fabric.microsoft.com</a>, pulsa <b>Workspaces</b> (Áreas de trabajo) y después <b>New workspace</b> (Nueva área de trabajo). Ponle un nombre y, en <b>Advanced</b> (Avanzado), elige el tipo <b>Fabric Trial</b> (Prueba de Fabric). Termina con <b>Apply</b> (Aplicar).'),
-                              ("claude_plan", '<b>El plan de Claude.</b> Elige uno que incluya Claude Code, como el Pro, en <a href="https://claude.com/pricing">claude.com/pricing</a>.')),
-               paste="Pega cada bloque en el terminal de VS Code con <b>Ctrl+V</b>, pulsa <b>Intro</b> y espera. Ha terminado cuando vuelve a salir la línea que empieza por <b>PS</b>. Si VS Code avisa de que pegas varias líneas, pulsa <b>Paste</b> (Pegar), no <b>Paste as one line</b>.",
-               programs="Los programas", winget=("Si te pide aceptar unas condiciones, escribe <b>Y</b> y pulsa Intro.",
-                                                 "Si Windows pide permiso en otra ventana, di que sí. Si pide la contraseña de un administrador, avisa a informática.",
-                                                 "Cuando termine, cierra VS Code del todo y ábrelo otra vez: hasta entonces no encuentra lo que acabas de instalar. Abre otro terminal y sigue."),
-               rest="La guía y tu inicio de sesión en Fabric", signin=("Al final te pregunta cómo entrar en Fabric: con las flechas, elige <b>Interactive with a web browser</b> y pulsa Intro.",
-                                                                       "Sale una ventana para elegir tu cuenta: usa la cuenta con la que entras en Fabric. ¿No la ves? Mira detrás de VS Code.",
-                                                                       "Si no sale un error, ya has entrado."),
-               check='Para comprobarlo, pega otra vez la línea del <a href="#step-1">paso 1</a>: los cuatro tienen que decir «lo tienes».',
-               tenant="¿Tu cuenta entra en el Fabric de más de una empresa?", tenant_how="Si es así, pega aquí la dirección URL de inquilino (tenant) de la que quieres: en Fabric, el <b>?</b> de arriba, <b>Acerca de</b>. Si no, déjalo vacío.",
+               still="Sin JavaScript esta página no cambia con tus respuestas: enseña todo lo que hay que instalar y el proyecto más sencillo.",
+               back="Atrás", next="Siguiente", short=("Qué tienes", "Instala", "Tu proyecto", "Qué necesitas", "Ábrelo"),
+               mark="Marca lo que ya tienes. ¿Algo no te suena? Déjalo sin marcar: lo consigues en el paso siguiente.", account="En tu cuenta",
+               have=dict(fabric=("Un área de trabajo de Fabric", "Es la carpeta de Fabric donde se guarda tu proyecto. Tiene que tener capacidad, que es la potencia con la que trabaja Fabric: la prueba gratuita la trae."),
+                         claude_plan=("Un plan de pago de Claude", "Claude es la inteligencia artificial con la que vas a hablar. Vale el plan Pro; el gratuito no incluye Claude Code. También vale una cuenta de Claude Console, donde pagas lo que usas."),
+                         claude=("Claude Code, el programa", "Instala esta guía. En el resultado es <code>claude</code>."), git=("Git", "Claude Code lo usa para descargar esta guía."), python=("Python", "Ejecuta el pequeño programa que trae esta guía. De la 3.10 a la 3.14."),
+                         fab=("CLI de Fabric", "Crea las piezas en tu área de trabajo. En el resultado es <code>fab</code>."), guide=("Esta guía", "Márcala solo si ya la instalaste en este ordenador.")),
+               found="Vuelve a esta página, y marca aquí los que digan «lo tienes»:", missing="Te falta", nothing="Lo tienes todo. En el paso siguiente solo actualizas la guía e inicias sesión.",
+               only="Aquí está solo lo que no has marcado.", paste="Copia esta línea, que lleva solo lo que te falta. Pégala en el terminal y pulsa <b>Intro</b>:", paste_rest="Copia estas líneas, pégalas todas juntas en el terminal y pulsa <b>Intro</b>:",
+               many="¿Tu cuenta entra en el Fabric de más de una empresa?", tenant="¿En cuál quieres entrar?", tenant_how="Pega aquí su dirección URL de inquilino (tenant): en Fabric, el <b>?</b> de arriba, <b>About</b> (Acerca de). Las líneas de abajo cambian solas.",
+               first="¿Es tu primera vez? Haz el café, como en el vídeo.", coffee="Rellenar con el café", coffee_done="Hecho: este paso y el siguiente llevan las respuestas del vídeo. Cambia solo el área de trabajo: escribe el nombre de la tuya.",
                lead="Si algo no lo sabes todavía, déjalo vacío: te lo pregunta Claude. Lo que escribes aquí no sale de tu navegador, y se borra al cerrar esta pestaña.",
                project="¿Cómo se llama?", project_how="Cada pieza toma su nombre de él.", project_like="Ventas café", workspace="¿En qué área de trabajo va?", workspace_how="Su nombre, o la dirección de su página.", workspace_like="Pruebas",
-               data=("<b>¿Son datos del trabajo?</b> Pide permiso a tu empresa. Claude ve los nombres de tus columnas y los recuentos, no tus filas.",
-                     "<b>¿Ficheros?</b> Hasta 100 MB cada uno.",
-                     "<b>¿Una base de datos en un servidor de tu empresa?</b> Hace falta una puerta de enlace (gateway): pregunta a informática."),
-               needs="Cuatro preguntas, y ninguna es de tecnología: esa sale de tus respuestas. Si vas a usar el ejemplo, puedes dejarlas como están.",
-               map="Este es el mapa de tu proyecto: todavía no hay nada creado. Pulsa una pieza para ver por qué está, cómo funciona y qué te deja. Si algo no te cuadra, vuelve atrás y cambia la respuesta.",
-               open=("<b>Tu carpeta.</b> En VS Code, abre el menú <b>File → Open Folder</b> (Archivo → Abrir carpeta). La ventana sale en tu carpeta de usuario: pulsa <b>Nueva carpeta</b>, llámala <code>proyectos-fabric</code> y pulsa <b>Seleccionar carpeta</b>. Si VS Code te pregunta si confías en los autores de los archivos, pulsa <b>Yes, I trust the authors</b> (Sí, confío en los autores): la acabas de crear tú.",
-                     "<b>El chat.</b> Abajo a la derecha, pulsa <b>Claude Code</b>. La primera vez te pregunta cómo entrar: <b>Claude.ai Subscription</b> si tienes un plan de pago, o <b>Anthropic Console</b>. Se abre el navegador: acepta, y vuelve a VS Code. Después te pregunta si confías en la carpeta: pulsa <b>Trust folder</b>. Si a la derecha se abre el chat de Copilot, ciérralo: no es ese.",
-                     "<b>Tu comando.</b> Pega en el chat este comando, que lleva tus respuestas, y pulsa Intro:"),
-               slash="Lo que empieza por <code>/</code> va en el chat. Lo demás, en el terminal.", allow="Si te pide permiso para ejecutar el programa de la guía, dáselo para toda la sesión.",
-               then="A partir de ahí, Claude sigue contigo. Mira si falta algo y te pregunta solo esto:", yes="Después te enseña el plan, con cada nombre. No se crea nada hasta que dices que sí. Tu proyecto sale a la izquierda, en una carpeta nueva.",
-               another="<b>Otro día</b>, abre VS Code: vuelven solas tu carpeta y tu conversación. No pegues otra vez el comando. Si no sale tu carpeta, <b>File → Open Recent</b> (Archivo → Abrir reciente). Si el chat sale vacío, pulsa <b>Session history</b>, el reloj de arriba, y elige la última conversación."),
+               answered="Con el café, estas cuatro ya están contestadas, como en el vídeo. Míralas, y sigue.", command="Lleva tus respuestas. Cópialo, pégalo en el chat y pulsa <b>Intro</b>:",
+               check="<strong>Qué comprobar:</strong> Claude te contesta. Mira si te falta algo, y te pregunta solo esto:", map="El mapa de tu proyecto", map_how="Esto es lo que vas a montar. Pulsa una pieza para ver para qué está, cómo funciona y qué te deja. Si algo no te cuadra, vuelve atrás y cambia la respuesta."),
 }
 FIRST = {**route.DEFAULT, "from": route.ORIGIN["default"], "project": "no", "workspace": "no"}  # before they answer anything
 COMMANDS = {  # what installs each thing: the ones of the guide. What can ask something goes last in its block, so that it does not take the next line as the answer
@@ -120,6 +81,12 @@ COMMANDS = {  # what installs each thing: the ones of the guide. What can ask so
 }
 # In one line, because winget can ask to accept its terms the first time. Claude Code too: on a clean Windows, its own installer does not add its folder to the PATH, and claude is not found
 WINGET = {"claude": "Anthropic.ClaudeCode", "git": "Git.Git", "python": "Python.Python.3.12"}
+MOVED = {  # what the page had before in one place, and where it is now: a link that somebody has kept still works
+    "en": {"a-connection": (3, 2), "four-ways-to-bring-the-data": (3, 3), "where-the-result-goes": (3, 4), "data-in-several-places": (3, 6), "the-plan": (2, 4), "bronze-silver-and-gold": (2, 5), "model-report-and-pipeline": (2, 8), "load-only-what-is-new": (4, 4),
+           "look-after-the-tables-and-schedule-it": (4, 13), "data-that-keeps-arriving": (5, 1), "when-something-fails": (6, 1), "change-it-or-delete-it": (6, 6), "what-has-been-tested": (6, 7), "more": (6, 1)},
+    "es": {"una-conexión": (3, 2), "cuatro-maneras-de-traer-los-datos": (3, 3), "dónde-va-el-resultado": (3, 4), "datos-en-varios-sitios": (3, 6), "el-plan": (2, 4), "bronze-silver-y-gold": (2, 5), "modelo-informe-y-pipeline": (2, 8), "carga-solo-lo-nuevo": (4, 4),
+           "cuida-las-tablas-y-prográmalo": (4, 13), "datos-que-no-paran-de-llegar": (5, 1), "si-algo-falla": (6, 1), "cámbialo-o-bórralo": (6, 6), "qué-se-ha-probado": (6, 7), "more": (6, 1)},
+}
 UPDATE = "claude plugin marketplace update fabric-starter\nclaude plugin update fabric-starter@fabric-starter"  # for who has the guide already
 
 
@@ -138,13 +105,15 @@ def question(name, asked, lang):
         f'<label class="card"><input type="radio" name="{name}" value="{option["id"]}"{" checked" if option["id"] == asked["default"] else ""}><span><b>{say(option[lang]["label"])}</b>{say(option[lang]["like"])}<i>{say(option[lang]["tech"])}</i></span></label>' for option in asked["options"]) + "</fieldset>"
 
 
-def wizard(lang, line, picture):
-    """The five steps. guide.js shows them one by one, and in each one what fits the answers, with the rules written in data-when, data-need and data-have."""
+COFFEE = {"from": "example", "fresh": "day", "change": "hist", "who": "report", "code": "yes"}  # what the video answers
+
+
+def wizard(lang, steps, dress, following):
+    """Part 1 in its five steps, with the text of the guide. guide.js shows them one by one, and in each one what fits the answers, with the rules written in data-when, data-need and data-have."""
     t, words, say = TEXT[lang], route.ROUTE["words"][lang], html.escape
 
-    def tick(name):
-        label, how = t["have"][name]
-        return f'<label class="card tick"><input type="checkbox" name="have" value="{name}"><span><b>{label}</b>{how}</span></label>'
+    def ticks(*names):
+        return "".join(f'<label class="card tick"><input type="checkbox" name="have" value="{name}"><span><b>{t["have"][name][0]}</b>{t["have"][name][1]}</span></label>' for name in names)
 
     def field(name):
         return f'<label class="field"><b>{t[name]}</b><span>{t[name + "_how"]}</span><input type="text" name="{name}" autocomplete="off" spellcheck="false"' + (f' placeholder="{t[name + "_like"]}"' if name + "_like" in t else ' placeholder="https://app.fabric.microsoft.com/home?ctid=..."') + "></label>"
@@ -156,44 +125,32 @@ def wizard(lang, line, picture):
             for piece in route.ROUTE["pieces"] if ("guide" in piece) == later)
 
     def rules(name):
-        return "".join(f'<li {rule(one["when"])}>{say(one[lang])}</li>' for one in route.ROUTE[name])
+        return '<ul class="notes">' + "".join(f'<li {rule(one["when"])}>{say(one[lang])}</li>' for one in route.ROUTE[name]) + "</ul>"
 
     programs = "".join(f'<span data-need="{name}"> {program}</span>' for name, program in WINGET.items())
-    rest = "".join(f'<span data-need="{name}">{say(one)}\n</span>' for name, one in COMMANDS.items())
-    def notes(texts):
-        return f'<ul class="notes">{"".join(f"<li>{one}</li>" for one in texts)}</ul>'
-
+    rest = "".join(f'<span data-need="{name}">{say(one)}\n</span>' for name, one in COMMANDS.items()) + f'<span data-have="guide" hidden>{say(UPDATE)}\n</span><span id="login">fab auth login</span>'
     command = f"/fabric-starter:new-project lang={lang} from={FIRST['from']} " + " ".join(f"{name}={value}" for name, value in route.DEFAULT.items())
     none = "" if route.later(route.DEFAULT) else " hidden"
-    steps = [
-        f'''<p>{t["mark"]}</p>
-<fieldset><legend>{t["account"]}</legend>{tick("fabric")}{tick("claude_plan")}</fieldset>
-<h3>{t["computer"]}</h3><p>{t["inside"]}</p>{picture}
-{notes(t["vscode"])}
-<p>{t["line"]}</p><pre><code>{say(line)}</code></pre><p>{t["found"]}</p>
-<fieldset class="near">{tick("claude")}{tick("git")}{tick("python")}{tick("fab")}{tick("guide")}</fieldset>
-<p class="missing" aria-live="polite" data-missing="{t["missing"]}" data-nothing="{t["nothing"]}"></p>''',
-        f'''<p>{t["only"]}</p>
-<ul class="notes" data-need="fabric claude_plan">{"".join(f'<li data-need="{name}">{one}</li>' for name, one in t["account_steps"])}</ul>
-<p>{t["paste"]}</p>
-<div data-need="claude git python"><h3>{t["programs"]}</h3><pre><code>winget install{programs}</code></pre>{notes(t["winget"])}</div>
-<h3>{t["rest"]}</h3>{field("tenant")}
-<pre><code>{rest}<span data-have="guide" hidden>{say(UPDATE)}\n</span><span id="login">fab auth login</span></code></pre>{notes(t["signin"])}
-<p>{t["check"]}</p>''',
-        f'''<p>{t["lead"]}</p><div class="fields">{field("project")}{field("workspace")}</div>{question("from", route.ORIGIN, lang)}{notes(t["data"])}''',
-        f'''<p>{t["needs"]}</p>{"".join(question(name, asked, lang) for name, asked in route.QUESTIONS.items())}''',
-        f'''<p>{t["map"]}</p>
-<div class="map"><h3>{words["first"]}</h3><ol>{pieces(False)}</ol><div{none}><h3>{words["later"]}</h3><ol>{pieces(True)}</ol></div><ul class="notes">{rules("notes")}</ul></div>
-<ol class="open">{"".join(f"<li><p>{one}</p></li>" for one in t["open"][:2])}
-<li><p>{t["open"][2]}</p><pre class="long"><code id="command">{command}</code></pre><p>{t["slash"]}</p><p>{t["allow"]}</p></li></ol>
-<p>{t["then"]}</p><ul class="notes">{rules("asks")}</ul><p>{t["yes"]}</p>
-<p>{t["another"]}</p>''',
-    ]
+    dress.put = {  # what the web shows in each mark of the guide
+        "account": f'<p>{t["mark"]}</p><fieldset><legend>{t["account"]}</legend>{ticks("fabric", "claude_plan")}</fieldset>',
+        "programs": f'<p>{t["found"]}</p><fieldset class="near">{ticks("claude", "git", "python", "fab", "guide")}</fieldset><p class="missing" aria-live="polite" data-missing="{t["missing"]}" data-nothing="{t["nothing"]}"></p>',
+        "only": f'<p>{t["only"]}</p>',
+        "winget": f'<p>{t["paste"]}</p>{dress.box("terminal", f"winget install{programs}")}',
+        "tenant": f'<details class="help"><summary>{t["many"]}</summary>{field("tenant")}</details>',
+        "rest": f'<p>{t["paste_rest"]}</p>{dress.box("terminal", rest)}', "update": "",
+        "project": f'<div class="first" hidden><p>{t["first"]}</p><button type="button" data-coffee="{html.escape(json.dumps({"project": t["project_like"], **COFFEE}), quote=True)}">{t["coffee"]}</button><p role="status" hidden>{t["coffee_done"]}</p></div>'
+                   f'<p>{t["lead"]}</p><div class="fields">{field("project")}{field("workspace")}</div>{question("from", route.ORIGIN, lang)}',
+        "questions": f'<p class="check" {rule({name: [value] for name, value in COFFEE.items()})}>{t["answered"]}</p>' + "".join(question(name, asked, lang) for name, asked in route.QUESTIONS.items()),
+        "command": f'<p>{t["command"]}</p>{dress.box("chat", command, "command")}',
+        "asks": f'<p class="check">{t["check"]}</p>{rules("asks")}',
+        "map": f'<details class="map"><summary>{t["map"]}</summary><p>{t["map_how"]}</p><h5>{words["first"]}</h5><ol>{pieces(False)}</ol><div{none}><h5>{words["later"]}</h5><ol>{pieces(True)}</ol></div>{rules("notes")}</details>',
+    }
     out = []
-    for number, (title, content) in enumerate(zip(t["titles"], steps), 1):
-        go = (f'<a href="#step-{number - 1}">{t["back"]}</a>' if number > 1 else "") + (f'<a class="main" href="#step-{number + 1}">{t["next"]}: {t["short"][number]}</a>' if number < 5 else "")
-        out.append(f'<section id="step-{number}" class="band step"><div class="wide"><p class="count">{t["step"].format(number)}</p><h2 tabindex="-1"><span>{title}</span></h2>{content}<p class="go">{go}</p></div></section>')
-    return f'<noscript><div class="band"><div class="wide"><p>{t["still"]}</p></div></div></noscript><form id="wizard" autocomplete="off">{"".join(out)}</form>'
+    for number, (title, text) in enumerate(steps, 1):
+        go = (f'<a href="#step-{number - 1}">{t["back"]}</a>' if number > 1 else "") + (f'<a class="main" href="#step-{number + 1}">{t["next"]}: {t["short"][number]}</a>' if number < 5 else f'<a class="main" href="{following[0]}">{t["next"]}: {following[1]}</a>')
+        out.append(f'<section id="step-{number}" class="step"><div class="wide"><p class="count">{t["of"].format(number, 5)}</p><h3 class="name" tabindex="-1">{title.split(". ", 1)[1]}</h3>{dress(text)}<p class="go">{go}</p></div></section>')
+    five = "".join(f'<li><a href="#step-{number}">{name}</a></li>' for number, name in enumerate(t["short"], 1))
+    return f'<noscript><div class="band"><div class="wide"><p>{t["still"]}</p></div></div></noscript><div class="wide"><ol class="five" aria-label="{t["nav"]}">{five}</ol></div><form id="wizard" autocomplete="off">{"".join(out)}</form>'
 
 
 def anchor(name):
@@ -201,40 +158,164 @@ def anchor(name):
     return re.sub(r"[^\w -]", "", name.lower()).replace(" ", "-")
 
 
-def page(lang):
-    t = TEXT[lang]
-    up = "" if lang == "en" else "../"
-    source = (ROOT / f"guide/{lang}.md").read_text(encoding="utf-8")
-    source = source.replace("](../images/", f"]({up}art/")
-    title, rest = re.match(r"# (.+?)\n\n(.*)", source, re.S).groups()
-    intro, body = rest.split("\n## ", 1)
-    line = re.search(r"```powershell\n('claude'.+)\n```", body)[1]
-    alt, src = re.search(r"!\[(.+?)\]\((.+?/vscode-.+?)\)", body).groups()
-    size = re.search(r'width="\d+" height="\d+"', (ROOT / f"images/vscode-{lang}.svg").read_text(encoding="utf-8"))[0]
-    picture = f'<img src="{src}" alt="{html.escape(alt)}" {size} loading="lazy">'
-    nav = [f'<a href="#step-{number}">{number} · {html.escape(name)}</a>' for number, name in enumerate(t["short"], 1)] + [f'<a href="#more">{t["more"]}</a>']
-    groups = []
-    for part in body.split("\n## "):  # the five steps are the wizard; the rest is to look things up, and opens with a click
-        heading, text = part.split("\n", 1)
-        if re.match(r"\d+\. ", heading):
-            continue
-        entries = []
-        for entry in text.split("\n### ")[1:]:
-            name, content = entry.split("\n", 1)
-            content = markdown.markdown(content, extensions=["tables", "fenced_code", "sane_lists"]).replace("<table>", '<table class="stack">')
-            content = re.sub(r'<img alt="([^"]*)" src="([^"]*)" />', r'<img src="\2" alt="\1" loading="lazy">', content)
-            entries.append(f'<details id="{anchor(name)}"><summary>{html.escape(name)}</summary><div class="text">{content}</div></details>')
-        groups.append(f'<div class="row"><h3>{html.escape(heading)}</h3><div>{"".join(entries)}</div></div>')
-    other = f'{up}{"es/" if lang == "en" else ""}index.html'
-    here = ' aria-current="true"'
-    languages = "".join(f'<a lang="{code}" href="{"#top" if code == lang else other}"{here if code == lang else ""}>{code.upper()}</a>' for code in ("es", "en"))
-    media = f"{up}../videos/fabric-starter-{lang}"
-    video = f'''<div class="band video"><div class="row"><div><h2><span>{t["video"]}</span></h2><p>{t["length"]}</p><p><a href="{YOUTUBE[lang]}">{t["youtube"]}</a></p></div>
-<video controls playsinline preload="none" width="1920" height="1080" poster="{up}art/video-{lang}.webp"><source src="{media}.mp4" type="video/mp4"><track kind="captions" srclang="{lang}" label="{"English" if lang == "en" else "Español"}" src="{media}.vtt"></video></div></div>
-'''
-    lead, *more = intro.strip().split("\n\n")  # the first paragraph describes the page; the rest, such as a link to the other guide, goes below it
-    first = re.sub(r"\s+", " ", lead).strip()
-    also = markdown.markdown("\n\n".join(more)).replace("<p>", '<p class="intro">')
+def cut(lang):
+    """The guide in its parts: the title, what it says before the first part and, for each part, its name, what it says before its first step, and its steps."""
+    title, rest = re.match(r"# (.+?)\n\n(.*)", (ROOT / f"guide/{lang}.md").read_text(encoding="utf-8"), re.S).groups()
+    intro, *parts = rest.split("\n## ")
+    out = []
+    for part in parts:
+        name, text = part.split("\n", 1)
+        lead, *steps = text.split("\n### ")
+        out.append((name, lead.strip(), [tuple(one.split("\n", 1)) for one in steps]))
+    return title, intro.strip(), out
+
+
+def way(lang, here, number, place=""):
+    """The address of a part, seen from the page of another one."""
+    if FOLDERS[lang][here] == FOLDERS[lang][number]:
+        return "#" + (place or "top")
+    return "../" * FOLDERS[lang][here].count("/") + FOLDERS[lang][number] + "index.html" + ("#" + place if place else "")
+
+
+class Dress:
+    """Turn the text of the guide into the pieces of the web. It is plain Markdown, which GitHub shows too, and here some of it has its own look:
+    who says what in the chat, where you are, the new words, what to check, and what to do if it does not come out."""
+
+    def __init__(self, lang, here, parts):
+        self.lang, self.here, self.t, self.up = lang, here, TEXT[lang], "../" * FOLDERS[lang][here].count("/")
+        self.put = {}  # what the web shows between two marks of the guide, <!-- web name --> and <!-- / -->
+        self.homes = {}  # where each heading of the guide is in the web. If two are the same, a link goes to the first one, as in GitHub
+        for number, (name, _, steps) in enumerate(parts, 1):
+            self.homes.setdefault(anchor(name), (number, "step-1" if number == 1 else ""))
+            for n, (step, text) in enumerate(steps, 1):
+                for one in [step, *re.findall(r"^#### (.+)", text, re.M)]:
+                    self.homes.setdefault(anchor(one), (number, f"step-{n}" if number == 1 else anchor(one)))
+
+    def html(self, text):
+        out = markdown.markdown(text, extensions=["tables", "fenced_code", "sane_lists"])
+        out = re.sub(r'<img alt="([^"]*)" src="\.\./images/([^"]*)" />', self.picture, out)
+        out = out.replace("https://marketplace.visualstudio.com/items?itemName=", "vscode:extension/")  # from the web, a click opens VS Code
+        return re.sub(r'href="#([^"]+)"', lambda found: f'href="{way(self.lang, self.here, *self.homes[found[1]])}"', out)
+
+    def box(self, kind, code, name=""):
+        """What to copy, and where to paste it; or what comes out of the terminal, which is not to be copied."""
+        return f'<pre class="to-{kind}" data-to="{self.t["to"][kind]}"><code{f""" id="{name}" """.rstrip() if name else ""}>{code}</code></pre>'
+
+    def picture(self, found):
+        size = re.search(r'width="\d+" height="\d+"', (ROOT / "images" / found[2]).read_text(encoding="utf-8"))[0]
+        return f'<img src="{self.up}art/{found[2]}" alt="{found[1]}" {size} loading="lazy">'
+
+    def line(self, text):
+        return self.html(text).removeprefix("<p>").removesuffix("</p>")
+
+    def __call__(self, text):
+        """The text of a step. The headings with a number are small steps inside it, and the web numbers them again when some are hidden.
+        The ones marked with <!-- pick file --> are the answers to one question: each one opens, and guide.js opens the one they chose in part 1."""
+        text = re.sub(r"(<!-- web \w+ -->)\n(?:.*?\n)?<!-- / -->", r"\1", text, flags=re.S)
+        text = re.sub(r"\A\s*<!-- group .+? -->", "", text)
+        lead, *small = re.split(r"^#### ", text, flags=re.M)
+        out, items = [self.blocks(lead)], []
+        for name, _, body in (one.partition("\n") for one in [*small, ""]):
+            number = re.match(r"\d+\. ", name)
+            if items and not number:
+                out.append(f'<ol class="open">{"".join(items)}</ol>')
+                items = []
+            if number:
+                need = re.match(r"\s*<!-- need (.+?) -->", body)
+                items.append(f"""<li id="{anchor(name)}"{f' data-need="{need[1]}"' if need else ""}><h4>{self.line(name[number.end():])}</h4>{self.blocks(body[need.end():] if need else body)}</li>""")
+            elif pick := re.match(r"\s*<!-- pick (\w+) -->", body):
+                tech = next((one[self.lang]["tech"] for one in route.ORIGIN["options"] if one["id"] == pick[1]), "")
+                out.append(f'''<details class="pick" id="{anchor(name)}" data-from="{pick[1]}" data-yours="{self.t["yours"]}"><summary><b>{self.line(name)}</b><span>{html.escape(tech)}</span></summary>{self.blocks(body[pick.end():])}</details>''')
+            elif name:
+                out.append(f'<h4 id="{anchor(name)}">{self.line(name)}</h4>{self.blocks(body)}')
+        return "".join(out)
+
+    def blocks(self, text):
+        return "".join(self.block(one) for one in re.findall(r"```.*?\n```|(?:(?!\n{2,}(?=\S)|\n```).)+", text.strip(), re.S) if one.strip())
+
+    def block(self, text):
+        text = text.strip("\n")
+        if found := re.fullmatch(r"<!-- video (\d) ([\d:]+) -->", text):
+            return self.film(*found.groups())
+        if found := re.fullmatch(r"<!-- web (\w+) -->", text):
+            return self.put[found[1]]
+        if found := re.fullmatch(r"```(\w*)\n(.*)\n```", text, re.S):
+            return self.box({"powershell": "terminal", "text": "out", "json": "json"}.get(found[1], "chat"), html.escape(found[2], quote=False))
+        if re.fullmatch(r"(\*[^*\n]+\*\s*)+", text):
+            return '<p class="places">' + "".join(self.place(one) for one in re.findall(r"\*([^*]+)\*", text)) + "</p>"
+        if text.startswith(">"):
+            said = re.sub(r"^> ?", "", text, flags=re.M)
+            if re.match(r"\*\*(Claude|Tú|You):\*\*", said):
+                return self.chat(said)
+            if found := re.fullmatch(r"\*\*(.+?\?)\*\* (.+)", said, re.S):
+                return f'<details class="help"><summary>{self.line(found[1])}</summary>{self.html(found[2])}</details>'
+        if text.count(" → ") > 1 and "\n" not in text and text[0] not in "|-*>`":
+            return self.flow(text.split(" → "))
+        if all(re.fullmatch(r"- \*\*[^*]+\.\*\* .+ \*[^*]+\*", line) for line in text.split("\n")):
+            return self.words(text)
+        if text.startswith("|"):
+            return self.table(text)
+        out = self.html(text)
+        return out.replace("<p>", '<p class="check">', 1) if re.match(r"\*\*(Qué comprobar|What to check)", text) else out
+
+    def film(self, number, minute):
+        address = VIDEOS[self.lang].get(int(number))
+        seconds = sum(int(one) * 60 ** n for n, one in enumerate(reversed(minute.split(":"))))
+        return f'<p class="film"><a href="{address}?t={seconds}">{self.t["video_at"].format(number, minute)}</a></p>' if address else ""
+
+    def place(self, text):
+        kinds = (("chat", "chat"), ("terminal", "terminal"), ("Fabric", "fabric"), ("VS Code", "code"), ("página", "page"), ("page", "page"), ("navegador", "page"), ("browser", "page"))
+        return f'<span class="place at-{next((kind for word, kind in kinds if word in text), "read")}">{html.escape(text)}</span>'
+
+    def chat(self, text):
+        said = re.split(r"^\*\*(Claude|Tú|You):\*\* ?", text, flags=re.M)[1:]
+        return '<div class="talk"><p class="tab">' + sign("star", 2) + "Claude Code</p>" + "".join(
+            f'<div class="{"claude" if who == "Claude" else "you"}"><p class="who">{who}</p>{self.html(words.strip())}</div>' for who, words in zip(said[::2], said[1::2])) + "</div>"
+
+    def flow(self, names):
+        return '<ol class="flow">' + "".join(f'<li class="ok" data-n="{html.escape(name[2:])}"><span>{html.escape(name)}</span></li>' if name.startswith("✓") else f'<li class="{anchor(name)}">{html.escape(name)}</li>' for name in names) + "</ol>"
+
+    def words(self, text):
+        out = []
+        for line in text.split("\n"):
+            word, says, like = re.fullmatch(r"- \*\*([^*]+)\.\*\* (.+) \*([^*]+)\*", line).groups()
+            out.append(f'<li class="{anchor(word)}">{sign(SIGNS[anchor(word)], 4) if anchor(word) in SIGNS else ""}<div><b>{html.escape(word)}</b><span>{self.line(says)}</span><i>{self.line(like)}</i></div></li>')
+        return f'<ul class="words">{"".join(out)}</ul>'
+
+    def table(self, text):
+        rows = [[cell.strip() for cell in line.strip("|").split("|")] for line in text.split("\n") if not re.fullmatch(r"[|\-: ]+", line)]
+        if rows[0][0] in ("Parte", "Part"):  # the way through the guide
+            names = [self.line(re.sub(r"(?<=\[)\d+\. ", "", part)) for part, _, _ in rows[1:]]
+            return '<ol class="way">' + "".join(f"<li><b>{name}</b><span>{self.line(do)}</span><i>{self.line(end)}</i></li>" for name, (_, do, end) in zip(names, rows[1:])) + "</ol>"
+        wide = [max(len(re.sub(r"[*`\[]|\]\(.+?\)", "", row[n])) for row in rows) for n in range(len(rows[0]))]
+        kind = "small" if max(wide) < 27 and sum(wide) < 62 else "stack two" if len(wide) == 2 else "stack"  # on a phone, a long one is a list
+        out = self.html(text).replace("<table>", f'<table class="{kind}">')
+        return re.sub(r"<tr>(?=(?:(?!</tr>).)*<td>([✓✗])(?:(?!</tr>).)*</tr>)", lambda found: f'<tr class="{"yes" if found[1] == "✓" else "no"}">', out, flags=re.S)
+
+
+SIGNS = {  # the small drawing of each new word, in the two languages
+    "microsoft-fabric": "pot", "claude-code": "star", "visual-studio-code": "code", "lakehouse": "fridge", "cuaderno": "recipe", "notebook": "recipe", "pipeline": "list", "modelo-semántico": "formula", "semantic-model": "formula",
+    "bronze": "bag", "silver": "drop", "gold": "plate", "servidor": "server", "server": "server", "base-de-datos": "database", "database": "database", "inicio-de-sesión": "key", "sign-in": "key", "puerta-de-enlace": "door", "gateway": "door",
+    "copy-job": "boxes", "copia-en-un-pipeline": "list", "copy-in-a-pipeline": "list", "dataflow-gen2": "record", "el-mismo-lakehouse": "fridge", "the-same-lakehouse": "fridge", "un-warehouse": "books", "a-warehouse": "books", "una-base-de-datos-sql": "shop", "a-sql-database": "shop",
+    "reescribir-overwrite": "list", "overwrite": "list", "añadir-append": "diary", "append": "diary", "actualizar-merge": "phone", "update-merge": "phone", "guardar-el-historial-scd-tipo-2": "house", "keep-the-history-scd-type-2": "house",
+    "optimize": "boxes", "vacuum": "bin", "v-order": "shirt", "cuando-quieras": "mailbox", "whenever-you-want": "mailbox", "cada-día-o-cada-pocas-horas": "paper", "every-day-or-every-few-hours": "paper", "cada-pocos-minutos": "bus", "every-few-minutes": "bus", "en-vivo": "tv", "live": "tv",
+    "evento": "ticket", "event": "ticket", "streaming": "belt", "microlote": "bus", "micro-batch": "bus", "spark": "bolt", "eventstream": "bell", "eventhouse": "score",
+    "política-de-actualización": "drop", "update-policy": "drop", "vista-materializada": "less-twice", "materialized-view": "less-twice", "función": "formula", "function": "formula",
+}
+
+
+def sign(name, size):
+    """A small drawing, one square for each #."""
+    rows = draw.SIGNS[name]
+    return f'<svg class="sign" viewBox="0 0 {len(rows[0])} {len(rows)}" width="{size * len(rows[0])}" height="{size * len(rows)}" aria-hidden="true">{draw.sign(name, 0, 0, 1, "currentColor")}</svg>'
+
+
+def shell(lang, here, title, first, content, scripts=()):
+    """What every page has: the head, the bar with the parts, and the foot."""
+    t, up, address = TEXT[lang], "../" * FOLDERS[lang][here].count("/"), WEB + FOLDERS[lang][here]
+    now = ("", ' aria-current="page"')
+    tabs = "".join(f'<a href="{way(lang, here, number, "step-1" if number == 1 else "")}"{now[number == here]}>{name}</a>' for number, name in enumerate(t["tabs"]))
+    languages = "".join(f'<a lang="{code}" href="{"#top" if code == lang else up + FOLDERS[code][here] + "index.html"}"{now[code == lang]}>{code.upper()}</a>' for code in ("es", "en"))
     return f'''<!DOCTYPE html>
 <html lang="{lang}">
 <head>
@@ -244,14 +325,14 @@ def page(lang):
 <title>{html.escape(title)}</title>
 <meta name="description" content="{html.escape(first)}">
 <meta name="author" content="Manuel Luján Vílchez">
-<link rel="canonical" href="{WEB}{"es/" if lang == "es" else ""}">
-<link rel="alternate" hreflang="en" href="{WEB}">
-<link rel="alternate" hreflang="es" href="{WEB}es/">
+<link rel="canonical" href="{address}">
+<link rel="alternate" hreflang="en" href="{WEB}{FOLDERS["en"][here]}">
+<link rel="alternate" hreflang="es" href="{WEB}{FOLDERS["es"][here]}">
 <meta name="theme-color" content="#0b1020">
 <meta property="og:title" content="{html.escape(title)}">
 <meta property="og:description" content="{html.escape(first)}">
 <meta property="og:type" content="article">
-<meta property="og:url" content="{WEB}{"es/" if lang == "es" else ""}">
+<meta property="og:url" content="{address}">
 <meta property="og:image" content="{WEB}art/cover-{lang}.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="{up}art/icon.png" type="image/png">
@@ -261,29 +342,75 @@ def page(lang):
 <body id="top" data-copy="{t["copy"]}" data-copied="{t["copied"]}">
 <div class="progress" aria-hidden="true"><span></span></div>
 <header class="bar"><a class="brand" href="{AUTHOR}" aria-label="{t["author"]}"><img src="{up}art/icon.png" alt="" width="28" height="28">MLV</a>
-<nav aria-label="{t["nav"]}">{"".join(nav)}</nav>
+<nav aria-label="{t["nav"]}">{tabs}</nav>
 <div class="lang" role="group" aria-label="{t["language"]}">{languages}</div></header>
-<div class="band hero"><canvas id="scene" width="480" height="270" aria-hidden="true"></canvas><div class="row">
-<div><h1>{html.escape(title)}</h1><p class="intro">{html.escape(first)}</p>{also}
-<p class="go"><a class="main" href="#step-1">{t["start"]}</a><a href="{REPO}">{t["code"]}</a></p>
-<div class="desk" aria-hidden="true"><img src="{up}art/desk.webp" alt=""></div></div>
-<figure><img src="{up}art/conversation-{lang}.svg" alt="{html.escape(t["alt"])}" width="804" height="560"></figure></div></div>
-<main>{wizard(lang, line, picture)}
-{video}<section id="more" class="band"><div class="row"><h2><span>{t["more"]}</span></h2></div>{"".join(groups)}</section></main>
+{content}
 <footer class="band"><p>{t["foot"]} <a href="{AUTHOR}">Manuel Luján Vílchez</a>. {t["rights"]}</p></footer>
-<script src="{up}art/scene-data.js"></script>
-<script src="{up}art/scene.js"></script>
-<script src="{up}{fresh("guide.js")}"></script>
+{"".join(f'<script src="{up}{one}"></script>' for one in (*scripts, fresh("guide.js")))}
 </body>
 </html>
 '''
 
 
+def plain(text):
+    """The first paragraph of a text, without its marks: it describes the page in a search."""
+    return re.sub(r"\[(.+?)\]\(.+?\)|[*`]", r"\1", re.sub(r"\s+", " ", text.split("\n\n")[0])).strip()
+
+
+def cover(lang):
+    """The first page: what this is, the way through the parts, and part 1, which is the wizard."""
+    title, intro, parts = cut(lang)
+    t, up, dress = TEXT[lang], "../" * FOLDERS[lang][0].count("/"), Dress(lang, 0, parts)
+    name, lead, steps = parts[0]
+    first, more = intro.split("\n\n", 1)
+    more = dress(more)
+    report = dress.html(re.search(r"!\[.+?\]\(.+?/report-.+?\)", "\n".join(text for _, text in parts[1][2]))[0]).removeprefix("<p>").removesuffix("</p>")
+    moved = {old: way(lang, 0, number, anchor(parts[number - 1][2][step - 1][0])) for old, (number, step) in MOVED[lang].items()}
+    media = f"{up}../videos/fabric-starter-{lang}"
+    video = f'''<div class="band video"><div class="row"><div><h2><span>{t["video"]}</span></h2><p>{t["length"]}</p><p><a href="{YOUTUBE[lang]}">{t["youtube"]}</a></p></div>
+<video controls playsinline preload="none" width="1920" height="1080" poster="{up}art/video-{lang}.webp"><source src="{media}.mp4" type="video/mp4"><track kind="captions" srclang="{lang}" label="{"English" if lang == "en" else "Español"}" src="{media}.vtt"></video></div></div>'''
+    return shell(lang, 0, title, plain(first), f'''<div class="band hero"><canvas id="scene" width="480" height="270" aria-hidden="true"></canvas><div class="row">
+<div><h1>{html.escape(title)}</h1><p class="intro">{dress.line(first)}</p>
+<p class="go"><a class="main" href="#step-1">{t["start"]}</a><a href="{REPO}">{t["code"]}</a></p>
+<div class="desk" aria-hidden="true"><img src="{up}art/desk.webp" alt=""></div></div>
+<figure>{report}</figure></div></div>
+<main data-moved="{html.escape(json.dumps(moved, ensure_ascii=False), quote=True)}"><div class="band open-way"><div class="wide text"><p class="phone">{t["phone"]} <button type="button" hidden>{t["send"]}</button></p>{more}</div></div>
+<section id="part-1" class="band part-1"><div class="wide"><p class="count">{t["part"].format(1)}</p><h2>{html.escape(name.split(". ", 1)[1])}</h2>{dress(lead)}</div>
+{wizard(lang, steps, dress, (way(lang, 0, 2), html.escape(parts[1][0].split(". ", 1)[1])))}</section>
+{video}</main>''', ("art/scene-data.js", "art/scene.js"))
+
+
+def page(lang, number):
+    """The page of a part: what you will have at the end, the list of its steps, and the steps one below the other."""
+    title, _, parts = cut(lang)
+    t, dress = TEXT[lang], Dress(lang, number, parts)
+    name, lead, steps = parts[number - 1]
+    of = [re.fullmatch(r"(?:(\d+)\. )?(.+)", one).groups() for one, _ in steps]
+    count = sum(1 for n, _ in of if n)
+    short = name.split(". ", 1)[-1]
+    first, more = (lead + "\n\n").split("\n\n", 1)
+    more = dress(more)
+    names = ""
+    for (one, text), (n, said) in zip(steps, of):  # <!-- group Name --> at the start of a step begins a block of steps, as in the video
+        group = re.match(r"\s*<!-- group (.+?) -->", text)
+        names += (f'<li class="group">{html.escape(group[1])}</li>' if group else "") + f'<li><a href="#{anchor(one)}">{f"<b>{n}</b>" if n else ""}<span>{html.escape(said)}</span></a></li>'
+    body = "".join(f'<section class="stage" id="{anchor(one)}">{f"""<p class="count">{t["of"].format(n, count)}</p>""" if n else ""}<h2 tabindex="-1">{html.escape(said)}</h2>{dress(text).replace("<h4", "<h3").replace("</h4>", "</h3>")}</section>' for (one, text), (n, said) in zip(steps, of))
+    if twice := [one for one in re.findall(r' id="([^"]+)"', body) if body.count(f' id="{one}"') > 1]:
+        raise SystemExit(f"{lang}, part {number}: two headings have the same address, {', '.join(sorted(set(twice)))}. Change one.")
+    beside = [(way(lang, number, other, "step-1" if other == 1 else ""), t[side], t["part"].format(other) if other < 6 else "", parts[other - 1][0].split(". ", 1)[-1]) for side, other in (("before", number - 1), ("after", number + 1)) if 1 <= other <= len(parts)]
+    go = "".join(f'<a class="{"main" if side == t["after"] else "back"}" href="{address}"><small>{side}{": " + part if part else ""}</small>{html.escape(other)}</a>' for address, side, part, other in beside)
+    return shell(lang, number, f"{short} · {title}", plain(first), f'''<div class="band top"><div class="wide text">{f"""<p class="count">{t["part"].format(number)}</p>""" if number < 6 else ""}<h1>{html.escape(short)}</h1><p class="intro">{dress.line(first)}</p>{more}</div></div>
+<main class="band"><div class="guide"><nav class="list" id="list"><h2>{t["steps"].format(count) if count else t["inside_part"]}</h2><ol>{names}</ol></nav>
+<div class="text">{body}<p class="go beside">{go}</p></div></div></main>''')
+
+
 if __name__ == "__main__":
-    (OUT / "es").mkdir(parents=True, exist_ok=True)
     for picture in (ROOT / "images").glob("*.svg"):
         if not picture.name.startswith("cover-"):
             shutil.copyfile(picture, OUT / "art" / picture.name)
-    for lang, path in (("en", "index.html"), ("es", "es/index.html")):
-        (OUT / path).write_text(page(lang), encoding="utf-8", newline="\n")
+    for lang in sys.argv[1:] or FOLDERS:
+        for number, folder in enumerate(FOLDERS[lang]):
+            if number != 1:
+                (OUT / folder).mkdir(parents=True, exist_ok=True)
+                (OUT / folder / "index.html").write_text(page(lang, number) if number else cover(lang), encoding="utf-8", newline="\n")
     print("Built", OUT)

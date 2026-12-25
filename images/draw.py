@@ -1,4 +1,6 @@
 """Draw the pictures of the README, in English and in Spanish: python images/draw.py"""
+import collections
+import csv
 import pathlib
 import re
 from xml.sax.saxutils import escape
@@ -32,14 +34,28 @@ TEXT = {
         "window_label": "A timeline from 9:00 to 9:20. The newest event is from 9:16. Minus ten minutes, the watermark is at 9:06, and the window from 9:00 to 9:05 is closed. A sale from 9:03 arrives: it is saved in silver, and gold does not add it up.",
         "vscode_label": "A drawing of the VS Code window, with four places. One: your folders, on the left. Two: the chat with Claude, in the middle. Three: the terminal, at the bottom, only to install. Four: the Claude Code button, at the bottom right, which opens the chat.",
         "vscode": {"menus": ["File", "Edit", "Selection", "View", "Go", "Run", "Terminal", "Help"], "places": ["Your folders", "The chat with Claude", "The terminal", "Open the chat"], "only": "only to install",
-                   "tree": ["fabric-projects", "Coffee sales"], "command": ["/fabric-starter:new-project", 'lang=en project="Coffee sales" …'], "answer": ["This is the plan, with every name.", "Do you want to change any?"]},
-        "window": {"closed": "closed", "open": "open", "late": "A sale from 9:03 arrives now", "mark": "watermark 9:06", "newest": "newest event 9:16", "wait": "10 minutes of waiting", "end": ["silver keeps it", "gold does not add it up"]},
+                   "tree": ["fabric-projects", "Coffee sales"], "command": ["/fabric-starter:new-project", 'lang=en project="Coffee sales" …'], "answer": ["This is the plan, with every name.", "Is it OK, or do you want others?"]},
+        "window": {"closed": "closed", "open": "open", "late": "A sale from 9:03 arrives now", "mark": ("watermark", "9:06"), "newest": ("newest event", "9:16"), "wait": "10 minutes", "end": ["silver keeps it", "gold does not add it up"]},
         "cover": ("STEP BY STEP", "YOUR FIRST PROJECT", "IN MICROSOFT FABRIC", "From a source to a Power BI report", "> With Claude Code, for people starting with Fabric", ["Bronze", "Silver", "Gold", "Model", "Report", "Pipeline"]),
+        "report": (("Sales", "Units", "Sales lines"), ("Sales by day", "By product", "By category")),
+        "report_label": "The report of the café. At the top, three numbers: Sales, 18,751.9; Units, 8,806; Sales lines, 364. Below, a line with the sales of each day. And two bar charts: by product, with the croissant first, and by category, with food first.",
+        "screens": {  # what to click in a window, in order: its title, what it says for who cannot see it, and its rows
+            "extension": ("VS Code", "The extensions of VS Code, in three steps. One: Extensions, the four squares on the left. Two: search for Claude Code. Three: Install, on the one by Anthropic.",
+                          [(1, "sign", "squares", "Extensions", "the four squares, on the left"), (2, "field", "search", "Claude Code"), (3, "card", "star", "Claude Code", "Anthropic", "Install")]),
+            "folder": ("VS Code", "Your folder, in three steps. One: the menu File, Open Folder. Two: New folder, and its name, fabric-projects. Three: Select Folder.",
+                       [(1, "menu", "File", "Open Folder..."), (2, "new", "New folder", "fabric-projects"), (3, "main", "Select Folder")]),
+            "create": ("Fabric", "A new connection, in five steps. One: the gear, Manage connections and gateways. Two: New, and Cloud. Three: its name, its type, the server and the database. Four: how you sign in, and the password. Five: Create.",
+                       [(1, "sign", "gear", "The gear, at the top right", "Manage connections and gateways"), (2, "choice", "New", ("On-premises", "Cloud"), 1),
+                        (3, "form", (("Connection name", "the one Claude gave you"), ("Connection type", "SQL Server"), ("Server", "server-cafe"), ("Database", "store"))),
+                        (4, "form", (("Authentication method", "Basic"), ("Password", "* * * * * * * *"))), (5, "main", "Create")]),
+            "email": ("Fabric", "The email that tells you about a failure, in three steps. One: Schedule, at the top of the pipeline. Two: Failure notifications, with who gets the email. Three: Save.",
+                      [(1, "sign", "clock", "Schedule", "at the top of the pipeline, in Home"), (2, "form", (("Failure notifications", "you, and someone else"),)), (3, "main", "Save")]),
+        },
         "chat_label": "A conversation: Claude asks where the data is, shows the plan with every name, builds bronze, shows that 371 rows came in and 371 arrived, and waits for a yes before silver.",
         "chat": [("claude", ["Where is the data?"]),
                  ("buttons", ["A file", "A connection", "A Fabric table", "The example"]),
                  ("you", ["The example"]),
-                 ("claude", ["PLAN: Coffee, in your workspace", "1. Bronze: coffee_data, bronze.sales", "2. Silver: coffee_2_silver ...", "Do you want to change any?"]),
+                 ("claude", ["PLAN: Coffee sales, in Tests", "1. Bronze: coffee_sales_1_bronze", "2. Silver: coffee_sales_2_silver ...", "Is this OK, or do you want other names?"]),
                  ("you", ["Yes, go on with bronze"]),
                  ("claude", ["sales: 371 rows in the source,", "371 in bronze. Match: yes", "Next: silver. Shall I go on?"])],
     },
@@ -66,18 +82,40 @@ TEXT = {
         "vscode_label": "Un dibujo de la ventana de VS Code, con cuatro sitios. Uno: tus carpetas, a la izquierda. Dos: el chat con Claude, en el centro. Tres: el terminal, abajo, solo para instalar. Cuatro: el botón Claude Code, abajo a la derecha, que abre el chat.",
         "vscode": {"menus": ["Archivo", "Editar", "Selección", "Ver", "Ir a", "Ejecutar", "Terminal", "Ayuda"], "places": ["Tus carpetas", "El chat con Claude", "El terminal", "Abre el chat"], "only": "solo para instalar",
                    "tree": ["proyectos-fabric", "Ventas café"], "command": ["/fabric-starter:new-project", 'lang=es project="Ventas café" …'], "answer": ["Este es el plan, con cada nombre.", "¿Está bien, o quieres otros?"]},
-        "window": {"closed": "cerrado", "open": "abierto", "late": "Llega ahora una venta de las 9:03", "mark": "marca de agua 9:06", "newest": "evento más nuevo 9:16", "wait": "10 minutos de espera", "end": ["silver la guarda", "gold no la suma"]},
+        "window": {"closed": "cerrado", "open": "abierto", "late": "Llega ahora una venta de las 9:03", "mark": ("marca de agua", "9:06"), "newest": ("evento más nuevo", "9:16"), "wait": "10 minutos", "end": ["silver la guarda", "gold no la suma"]},
         "cover": ("PASO A PASO", "TU PRIMER PROYECTO", "EN MICROSOFT FABRIC", "De un origen a un informe de Power BI", "> Con Claude Code, para quien empieza con Fabric", ["Bronze", "Silver", "Gold", "Modelo", "Informe", "Pipeline"]),
+        "report": (("Ventas", "Unidades", "Líneas de venta"), ("Ventas por día", "Por producto", "Por categoría")),
+        "report_label": "El informe del café. Arriba, tres números: Ventas, 18.751,9; Unidades, 8.806; Líneas de venta, 364. Debajo, una línea con las ventas de cada día. Y dos gráficos de barras: por producto, con el cruasán el primero, y por categoría, con la comida la primera.",
+        "screens": {
+            "extension": ("VS Code", "Las extensiones de VS Code, en tres pasos. Uno: Extensiones, los cuatro cuadrados de la izquierda. Dos: busca Claude Code. Tres: Instalar, en la de Anthropic.",
+                          [(1, "sign", "squares", "Extensiones", "los cuatro cuadrados, a la izquierda"), (2, "field", "search", "Claude Code"), (3, "card", "star", "Claude Code", "Anthropic", "Instalar")]),
+            "folder": ("VS Code", "Tu carpeta, en tres pasos. Uno: el menú Archivo, Abrir carpeta. Dos: Nueva carpeta, y su nombre, proyectos-fabric. Tres: Seleccionar carpeta.",
+                       [(1, "menu", "Archivo", "Abrir carpeta..."), (2, "new", "Nueva carpeta", "proyectos-fabric"), (3, "main", "Seleccionar carpeta")]),
+            "create": ("Fabric", "Una conexión nueva, en cinco pasos. Uno: el engranaje, Administrar conexiones y puertas de enlace. Dos: Nuevo, y Nube. Tres: su nombre, su tipo, el servidor y la base de datos. Cuatro: cómo entras, y la contraseña. Cinco: Crear.",
+                       [(1, "sign", "gear", "El engranaje, arriba a la derecha", "Administrar conexiones", "y puertas de enlace"), (2, "choice", "Nuevo", ("Local", "Nube"), 1),
+                        (3, "form", (("Nombre de la conexión", "el que te ha dado Claude"), ("Tipo de conexión", "SQL Server"), ("Servidor", "servidor-cafe"), ("Base de datos", "tienda"))),
+                        (4, "form", (("Método de autenticación", "Básica"), ("Contraseña", "* * * * * * * *"))), (5, "main", "Crear")]),
+            "email": ("Fabric", "El correo que te avisa de un fallo, en tres pasos. Uno: Programación, arriba en el pipeline. Dos: Notificaciones de error, con quién recibe el correo. Tres: Guardar.",
+                      [(1, "sign", "clock", "Programación", "arriba en el pipeline, en Inicio"), (2, "form", (("Notificaciones de error", "tú, y alguien más"),)), (3, "main", "Guardar")]),
+        },
         "chat_label": "Una conversación: Claude pregunta dónde están los datos, enseña el plan con cada nombre, monta bronze, enseña que entraron 371 filas y llegaron 371, y espera un sí antes de silver.",
         "chat": [("claude", ["¿Dónde están los datos?"]),
                  ("buttons", ["Un fichero", "Una conexión", "Una tabla de Fabric", "El ejemplo"]),
                  ("you", ["El ejemplo"]),
-                 ("claude", ["PLAN: Cafetería, en tu área de trabajo", "1. Bronze: cafeteria_data, bronze.ventas", "2. Silver: cafeteria_2_silver ...", "¿Está bien, o quieres otros nombres?"]),
+                 ("claude", ["PLAN: Ventas café, en Pruebas", "1. Bronze: ventas_cafe_1_bronze", "2. Silver: ventas_cafe_2_silver ...", "¿Está bien, o quieres otros nombres?"]),
                  ("you", ["Sí, adelante con bronze"]),
                  ("claude", ["ventas: 371 filas en el origen,", "371 en bronze. Coinciden", "Siguiente: silver. ¿Sigo?"])],
     },
 }
-SIGNS = {  # the small signs of the window of VS Code, one square for each #
+SIGNS = {  # the small signs, one square for each #. First, the ones of the new words, which the web uses
+    "fridge": [".########.", "#........#", "#.#......#", "#.#......#", "#........#", "##########", "#........#", "#.#......#", "#.#......#", "#........#", ".########."],
+    "recipe": ["##########", "#.#......#", "#.#.####.#", "#.#......#", "#.#.####.#", "#.#......#", "#.#.###..#", "#.#......#", "##########"],
+    "list": ["###.......", "###.######", "###.......", "..........", "###.......", "###.######", "###.......", "..........", "###.......", "###.######", "###......."],
+    "formula": ["#...#.......", ".#.#..#####.", "..#.........", ".#.#..#####.", "#...#......."],
+    "bag": ["...####...", "..#....#..", "..#....#..", "##########", "#........#", "#.#....#.#", "#........#", "#........#", "#........#", "##########"],
+    "drop": ["....#....", "...###...", "...###...", "..#####..", ".#######.", ".##.####.", ".##.####.", ".###..##.", "..#####.."],
+    "plate": [".....##.....", "...######...", "..##.#####..", ".##.#######.", ".##########.", "............", "############", ".##########."],
+    "pot": ["..#...#...#.", ".#...#...#..", "............", "############", ".##########.", "############", "############", ".##########.", "..########.."],
     "code": ["..#...#..", ".#.....#.", "#.......#", ".#.....#.", "..#...#.."],
     "star": ["#..#..#", ".#.#.#.", "..###..", "#######", "..###..", ".#.#.#.", "#..#..#"],
     "files": ["..#####", "..#...#", "###...#", "#.#...#", "#.#####", "#...#..", "#####.."],
@@ -86,6 +124,32 @@ SIGNS = {  # the small signs of the window of VS Code, one square for each #
     "folder": ["###....", "#######", "#.....#", "#.....#", "#######"],
     "sheet": ["####.", "#..##", "#...#", "#...#", "#####"],
     "send": ["...#...", "..###..", ".#####.", "...#...", "...#...", "...#..."],
+    "gear": ["....#....", ".#.###.#.", "..#####..", ".##...##.", "###...###", ".##...##.", "..#####..", ".#.###.#.", "....#...."],
+    "clock": ["..#####..", ".#.....#.", "#...#...#", "#...#...#", "#...###.#", "#.......#", "#.......#", ".#.....#.", "..#####.."],
+    "server": ["##########", "#.##.....#", "##########", "..........", "##########", "#.##.....#", "##########", "..........", "##########", "#.##.....#", "##########"],
+    "database": ["..######..", ".#......#.", "##......##", "#.######.#", "#........#", "##......##", "#.######.#", "#........#", "##......##", "..######.."],
+    "key": [".###........", "#...#.......", "#...########", "#...#..#..#.", ".###...#..#."],
+    "less-twice": ["######....", "#....#....", "#..#######", "#..#.....#", "####.###.#", "...#.....#", "...#.###.#", "...#.....#", "...#######"],
+    "door": ["##########", "#........#", "#.######.#", "#.#....#.#", "#.#....#.#", "#.#....#.#", "#.#..#.#.#", "#.#....#.#", "#.#....#.#", "###....###"],
+    "boxes": ["...####...", "...#..#...", "...####...", "..........", "####..####", "#..#..#..#", "#..#..#..#", "####..####"],
+    "record": ["..#####..", ".#.....#.", "#..###..#", "#.#####.#", "#.#####.#", "#.#####.#", "#..###..#", ".#.....#.", "..#####.."],
+    "books": ["##.....##.", "##.###.##.", "##.###.##.", "##.###.##.", "##.###.##.", "##.###.##.", "##.###.##.", "##########"],
+    "shop": [".########.", "#.##..##.#", "#.##..##.#", "##########", ".#......#.", ".#.##.#.#.", ".#.##.#.#.", ".#....#.#.", ".########."],
+    "diary": ["##########", "##.......#", "##.#####.#", "##.......#", "##.#####.#", "##.......#", "##.###...#", "##.......#", "##########"],
+    "phone": [".######.", ".#....#.", ".#.##.#.", ".#....#.", ".#.##.#.", ".#....#.", ".#.##.#.", ".#....#.", ".######.", ".##..##.", ".######."],
+    "house": ["....##....", "...####...", "..######..", ".########.", "##########", ".#......#.", ".#.##...#.", ".#.##.#.#.", ".#.##...#.", ".########."],
+    "ticket": ["########", "#......#", "#.####.#", "#......#", "#.####.#", "#......#", "#.##...#", "#......#", "#.#..#.#", "##.##.##"],
+    "belt": ["..###..###..", "..#.#..#.#..", "..###..###..", "############", "#.#.#.#.#.##", "############", "..##....##.."],
+    "bus": [".##########.", "#..........#", "#.##.##.##.#", "#.##.##.##.#", "#..........#", "############", "############", "..##....##.."],
+    "mailbox": [".#######.", "#.......#", "#.#####.#", "#.......#", "#########", "....#....", "....#....", "....#...."],
+    "paper": ["##########", "#........#", "#.######.#", "#........#", "#.###.##.#", "#.###....#", "#.###.##.#", "#........#", "##########"],
+    "tv": ["..#....#..", "...#..#...", "##########", "#........#", "#........#", "#........#", "#........#", "##########", "..##..##.."],
+    "bell": ["....##....", "...####...", ".########.", ".########.", "##########", "##########", "..........", "##########"],
+    "score": ["############", "#..........#", "#.##....#..#", "#..#.#.##..#", "#.##....#..#", "#.#..#..#..#", "#.##...###.#", "#..........#", "############"],
+    "bolt": ["....###", "...###.", "..###..", ".######", "...###.", "..###..", ".###...", ".##....", "#......"],
+    "bookmark": ["#######", "#.....#", "#.....#", "#.....#", "#.....#", "#..#..#", "#.#.#.#", "##...##"],
+    "bin": ["...####...", "##########", "..........", ".########.", ".#.#..#.#.", ".#.#..#.#.", ".#.#..#.#.", ".#.#..#.#.", ".########."],
+    "shirt": [".##....##.", "####..####", "##########", "##.####.##", "...####...", "...####...", "...####..."],
     "less": [".....", ".....", "#####"], "more": ["#####", "#...#", "#...#", "#...#", "#####"], "close": ["#...#", ".#.#.", "..#..", ".#.#.", "#...#"],
 }
 
@@ -196,22 +260,20 @@ def live(t):
 
 
 def window(t):
-    """The windows of the example, from 9:00 to 9:20, and the sale that comes when its window is closed."""
-    words, start, minute, top = t["window"], 60, 48, 150
-    at = lambda minutes: start + minutes * minute
-    parts = []
+    """The windows of the example, from 9:00 to 9:20, and the sale that comes when its window is closed. Narrow, with big letters, to read it on a phone too."""
+    words, minute, top = t["window"], 28, 118
+    at = lambda minutes: 40 + minutes * minute
+    middle = lambda x, y, said, kind="": text(x, y, said, kind).replace("<text", '<text text-anchor="middle"')
+    bar = lambda x, y, w, h, fill: f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="{fill}"/>'
+    parts = ['<style>text{font-size:25px}.strong{font-weight:700}.soft{font-size:22px;fill:#b8c3dc}</style>', text(40, 44, words["late"], "strong"), arrow_down(at(3), 58, 40, YELLOW)]
     for n in range(4):
-        closed = n == 0
-        parts += [frame(at(5 * n) + 3, top, 5 * minute - 6, 84, LINE if closed else GREEN, NIGHT if closed else PANEL),
-                  text(at(5 * n) + 5 * minute / 2, top + (66 if closed else 50), words["closed" if closed else "open"], "small" if closed else "").replace("<text", '<text text-anchor="middle"')]
-    parts += [text(at(5 * n), top + 112, f"9:{5 * n:02}", "small").replace("<text", '<text text-anchor="middle"') for n in range(5)]
-    parts += [f'<rect x="{at(3) - 7}" y="{top + 18}" width="14" height="14" fill="{YELLOW}"/>', arrow_down(at(3), 62, 74, YELLOW), text(start, 48, words["late"])]
-    parts += [f'<rect x="{at(6) - 2}" y="{top - 22}" width="4" height="150" fill="{BLUE}"/>', f'<rect x="{at(16) - 2}" y="{top - 22}" width="4" height="150" fill="{BLUE}"/>',
-              text(at(6), top - 34, words["mark"]).replace("<text", '<text text-anchor="middle"'), text(at(16), top - 34, words["newest"]).replace("<text", '<text text-anchor="middle"'),
-              f'<rect x="{at(6)}" y="{top + 126}" width="{10 * minute}" height="4" fill="{BLUE}"/>', text(at(11), top + 154, words["wait"], "small").replace("<text", '<text text-anchor="middle"')]
-    keeps, not_added = words["end"]
-    parts += [tick(start, top + 172), text(start + 38, top + 188, keeps), f'<rect x="{start + 4}" y="{top + 214}" width="20" height="4" fill="{YELLOW}"/>', text(start + 38, top + 222, not_added)]
-    return svg(1080, top + 248, t["window_label"], "".join(parts))
+        parts += [frame(at(5 * n) + 2, top, 5 * minute - 4, 84, LINE if n == 0 else GREEN, NIGHT if n == 0 else PANEL), middle(at(5 * n) + 5 * minute / 2, top + (70 if n == 0 else 51), words["open" if n else "closed"], "soft" if n == 0 else "")]
+    parts += [bar(at(3) - 8, top + 18, 16, 16, YELLOW)] + [middle(at(5 * n), top + 114, f"9:{5 * n:02}", "soft") for n in range(5)]
+    parts += [bar(at(minutes) - 2, top + 62, 4, 136, BLUE) for minutes in (6, 16)] + [bar(at(6), top + 194, 10 * minute, 4, BLUE), middle(at(11), top + 184, words["wait"])]
+    for minutes, said in ((6, words["mark"]), (16, words["newest"])):
+        parts += [middle(at(minutes), top + 230, said[0], "soft"), middle(at(minutes), top + 262, said[1], "strong")]
+    parts += [tick(40, top + 300), text(80, top + 318, words["end"][0]), bar(44, top + 346, 20, 5, YELLOW), text(80, top + 357, words["end"][1])]
+    return svg(640, top + 386, t["window_label"], "".join(parts))
 
 
 def sign(name, x, y, size, colour):
@@ -249,6 +311,54 @@ def vscode(t):
     return svg(860, 577, t["vscode_label"], "".join(parts))
 
 
+def screen(t, name):
+    """What to click in a window, with a number for each thing. It is a drawing, with the words of that window, and not a picture of it."""
+    title, label, rows = t["screens"][name]
+    box = lambda x, y, w, h, fill: f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="{fill}"/>'
+    wide = lambda words: 14 * len(words) + 44
+    colour, x, y, parts = (GREEN if title == "Fabric" else BLUE), 88, 88, []
+
+    def button(x, y, words, main):
+        return frame(x, y, wide(words), 52, YELLOW if main else LINE, YELLOW if main else PANEL) + text(x + 22, y + 35, words, "strong on" if main else "strong")
+
+    for number, kind, *words in rows:
+        parts.append(box(26, y + 5, 42, 42, GREEN) + text(47, y + 37, str(number), "number dark").replace("<text", '<text text-anchor="middle"'))
+        if kind == "sign":
+            parts += [sign(words[0], x, y + 6, 4, colour), text(x + 54, y + 24, words[1], "strong")] + [text(x + 54, y + 54 + 28 * n, line, "soft") for n, line in enumerate(words[2:])]
+            y += 60 + 28 * len(words[2:])
+        elif kind == "field":
+            parts += [frame(x, y, 528, 54, LINE, NIGHT), sign(words[0], x + 18, y + 15, 4, MUTED), text(x + 60, y + 36, words[1])]
+            y += 78
+        elif kind == "card":
+            parts += [frame(x, y, 528, 94, YELLOW), sign(words[0], x + 22, y + 26, 6, YELLOW), text(x + 86, y + 42, words[1], "strong"), text(x + 86, y + 72, words[2], "soft"), button(x + 510 - wide(words[3]), y + 21, words[3], True)]
+            y += 118
+        elif kind == "menu":
+            parts += [text(x, y + 35, words[0], "strong"), arrow_right(x + 14 * len(words[0]) + 14, y + 26, 22), button(x + 14 * len(words[0]) + 66, y, words[1], False)]
+            y += 78
+        elif kind == "new":
+            parts += [button(x, y, words[0], False), sign("folder", x + 20, y + 76, 5, YELLOW), text(x + 70, y + 98, words[1], "strong")]
+            y += 132
+        elif kind == "choice":
+            parts += [button(x, y, words[0], False), arrow_right(x + wide(words[0]) + 8, y + 26, 22)]
+            at = x + wide(words[0]) + 56
+            for n, one in enumerate(words[1]):
+                parts.append(button(at, y, one, n == words[2]))
+                at += wide(one) + 12
+            y += 78
+        elif kind == "form":
+            for name_, value in words[0]:
+                parts += [text(x, y + 22, name_, "soft"), frame(x, y + 34, 528, 50, LINE, NIGHT), text(x + 20, y + 67, value)]
+                y += 98
+            y += 10
+        else:
+            parts.append(button(x, y, words[0], True))
+            y += 78
+    y += 2
+    style = '<style>text{font-size:25px}.strong{font-weight:700}.number{font-size:32px;font-weight:700}.soft{font-size:22px;fill:#b8c3dc}</style>'
+    top = frame(4, 4, 632, y - 8, LINE, NIGHT) + box(12, 7, 616, 50, PANEL) + box(7, 12, 626, 45, PANEL) + box(7, 57, 626, 3, LINE) + (sign("code", 24, 22, 4, BLUE) if title == "VS Code" else box(28, 20, 24, 24, GREEN)) + text(76, 41, title, "strong")
+    return svg(640, y, label, style + top + "".join(parts))
+
+
 def conversation(t):
     parts, y = [], 24
     for who, lines in t["chat"]:
@@ -270,6 +380,43 @@ def conversation(t):
                 parts.append(tick(x + width - 48, y + 20))
         y += height + 16
     return svg(804, y + 8, t["chat_label"], "".join(parts))
+
+
+def sales(lang):
+    """The totals of the example, worked out from its files as the guide does: a sale once, and only the ones with units."""
+    folder = HERE.parent / "skills/new-project/example" / lang
+    number = lambda words: float(words.replace(",", "."))
+    with open(folder / ("productos.csv" if lang == "es" else "products.csv"), encoding="utf-8-sig") as file:
+        products = {row[0]: row[1:3] for row in list(csv.reader(file, delimiter=";" if lang == "es" else ","))[1:]}
+    with open(folder / ("ventas.csv" if lang == "es" else "sales.csv"), encoding="utf-8-sig") as file:
+        rows = {row[0]: row for row in list(csv.reader(file, delimiter=";" if lang == "es" else ","))[1:] if row[3]}
+    by = {"day": collections.Counter(), "product": collections.Counter(), "category": collections.Counter()}
+    for _, day, product, units, price in rows.values():
+        for kind, name in (("day", day), ("product", products[product][0]), ("category", products[product][1])):
+            by[kind][name] += int(units) * number(price)
+    return sum(int(row[3]) * number(row[4]) for row in rows.values()), sum(int(row[3]) for row in rows.values()), len(rows), by
+
+
+def report(t, lang):
+    """The report of the example: the three totals, a line with each day, and the bars of each product and each category."""
+    total, units, lines, by = sales(lang)
+    write = lambda number, decimals=1: (f"{number:,.{decimals}f}".translate(str.maketrans(",.", ".,")) if lang == "es" else f"{number:,.{decimals}f}")
+    names, titles = t["report"]
+    parts = [f'<style>.n{{font:700 34px Consolas,"Courier New",monospace}}.t{{font-size:23px;font-weight:700}}.l{{font-size:22px;fill:{MUTED}}}</style>']
+    for n, (name, value) in enumerate(zip(names, (write(total), write(units, 0), write(lines, 0)))):
+        x = 16 + n * 205
+        parts += [frame(x, 16, 197, 104, GREEN if n == 0 else LINE), text(x + 16, 62, value, "n"), text(x + 16, 98, name, "l")]
+    days = list(by["day"].values())
+    high, x, y, w, h = max(days) * 1.06, 34, 330, 572, 136
+    points = "".join(f"{'L' if n else 'M'}{x + w * n / (len(days) - 1):.1f} {y - h * day / high:.1f}" for n, day in enumerate(days))
+    parts += [frame(16, 136, 607, 212, LINE), text(34, 172, titles[0], "t"), f'<path d="M{x} {y}h{w}" stroke="{LINE}" stroke-width="3"/><path d="{points}" fill="none" stroke="{BLUE}" stroke-width="4"/>']
+    for n, kind in enumerate(("product", "category")):
+        x, rows = 16 + n * 308, by[kind].most_common()
+        parts += [frame(x, 364, 299, 292, LINE), text(x + 18, 400, titles[n + 1], "t")]
+        for k, (name, value) in enumerate(rows):
+            y = 436 + k * 56
+            parts += [text(x + 18, y, name, "l"), text(x + 281, y, write(value), "l").replace("<text", '<text text-anchor="end"'), f'<rect x="{x + 18}" y="{y + 10}" width="{263 * value / rows[0][1]:.0f}" height="14" fill="{BLUE}"/>']
+    return svg(639, 672, t["report_label"], "".join(parts))
 
 
 def cover(t):
@@ -297,4 +444,7 @@ if __name__ == "__main__":
     for lang, words in TEXT.items():
         for name, draw in (("flow", flow), ("connection", connection), ("live", live), ("window", window), ("vscode", vscode), ("conversation", conversation), ("cover", cover)):
             (HERE / f"{name}-{lang}.svg").write_text(draw(words), encoding="utf-8", newline="\n")
+        (HERE / f"report-{lang}.svg").write_text(report(words, lang), encoding="utf-8", newline="\n")
+        for name in words["screens"]:
+            (HERE / f"{name}-{lang}.svg").write_text(screen(words, name), encoding="utf-8", newline="\n")
     print("done:", ", ".join(sorted(path.name for path in HERE.glob("*.svg"))))
