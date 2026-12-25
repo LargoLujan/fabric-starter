@@ -1534,6 +1534,8 @@ Quererlo en vivo no es lo mismo que necesitarlo. ¿Qué harías distinto con el 
 
 Más barata, porque lo que está en directo gasta **capacidad**: la potencia de cálculo que tienes en Fabric. Es como la potencia de la luz: si lo enchufas todo a la vez, saltan los plomos. Aquí no se va la luz: Fabric va más lento, o no acepta lo siguiente que le pides.
 
+**¿Tienes una capacidad de pago nueva?** Viene con el exceso de capacidad encendido (*Capacity overage*): lo que te pasas se cobra al triple, hasta un tope. Se apaga en los ajustes de la capacidad.
+
 ### 2. Tres palabras que vas a ver
 
 <!-- video 3 2:14 -->
@@ -2117,6 +2119,8 @@ VS Code, Git, Python, la CLI de Fabric y esta guía son gratuitos. Se pagan dos 
 
 - **Claude.** Un plan de pago, o una cuenta de Claude Console. El plan Pro cuesta unos 20 dólares al mes, más impuestos, en diciembre de 2026.
 - **Fabric.** La prueba gratuita dura 60 días. Después, lo que no es de Power BI deja de abrirse, y se guarda 14 días más. Para seguir hace falta una capacidad de pago, que normalmente pone tu empresa.
+
+**Cuidado:** una capacidad de pago nueva viene con el exceso de capacidad encendido (*Capacity overage*). Lo que te pasas se cobra al triple, hasta un tope. Se apaga en sus ajustes.
 
 Cada carga gasta capacidad mientras trabaja. Al terminar, no. Con los datos en directo, mira esto:
 

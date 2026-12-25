@@ -1532,6 +1532,8 @@ Wanting it live is not the same as needing it. What would you do differently wit
 
 Cheaper, because what is live uses **capacity**: the computing power that you have in Fabric. It is like the power in your home: plug in everything at once, and the breaker trips. Here the lights do not go out: Fabric gets slower, or does not accept the next thing that you ask for.
 
+**Do you have a new paid capacity?** It comes with *Capacity overage* turned on: what goes over is charged at three times the price, up to a limit. You can turn it off in the settings of the capacity.
+
 ### 2. Three words you will see
 
 <!-- video 3 2:26 -->
@@ -2115,6 +2117,8 @@ VS Code, Git, Python, the Fabric CLI and this guide are free. You pay for two th
 
 - **Claude.** A paid plan, or a Claude Console account. The Pro plan costs about 20 dollars a month, plus tax, in December 2026.
 - **Fabric.** The free trial lasts 60 days. After that, what is not from Power BI stops opening, and it is kept for 14 more days. To go on you need a paid capacity, which your company usually provides.
+
+**Be careful:** a new paid capacity comes with *Capacity overage* turned on. What goes over is charged at three times the price, up to a limit. You can turn it off in its settings.
 
 Each load uses capacity while it works. When it finishes, it does not. With live data, look at this:
 
