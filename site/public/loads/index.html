@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; media-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loads that run by themselves · Microsoft Fabric from scratch, step by step</title>
+<meta name="description" content="Your project works, but each load brings everything in, and you are the one who starts it. At the end of this part only what is new comes in, every night, and you get an email if something fails.">
+<meta name="author" content="Manuel Luján Vílchez">
+<link rel="canonical" href="https://manuellujanvilchez.onrender.com/fabric-starter/loads/">
+<link rel="alternate" hreflang="en" href="https://manuellujanvilchez.onrender.com/fabric-starter/loads/">
+<link rel="alternate" hreflang="es" href="https://manuellujanvilchez.onrender.com/fabric-starter/es/cargas/">
+<meta name="theme-color" content="#0b1020">
+<meta property="og:title" content="Loads that run by themselves · Microsoft Fabric from scratch, step by step">
+<meta property="og:description" content="Your project works, but each load brings everything in, and you are the one who starts it. At the end of this part only what is new comes in, every night, and you get an email if something fails.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://manuellujanvilchez.onrender.com/fabric-starter/loads/">
+<meta property="og:image" content="https://manuellujanvilchez.onrender.com/fabric-starter/art/cover-en.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../art/icon.png" type="image/png">
+<link rel="preload" href="../fonts/pixel.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="../style.css?v=19ca06c8">
+</head>
+<body id="top" data-copy="Copy" data-copied="Copied">
+<div class="progress" aria-hidden="true"><span></span></div>
+<header class="bar"><a class="brand" href="https://manuellujanvilchez.onrender.com/" aria-label="Website of Manuel Luján Vílchez"><img src="../art/icon.png" alt="" width="28" height="28">MLV</a>
+<nav aria-label="Steps"><a href="../index.html">Start</a><a href="../index.html#step-1">1 · Get ready</a><a href="../first-project/index.html">2 · First project</a><a href="../your-data/index.html">3 · Your data</a><a href="#top" aria-current="page">4 · Loads</a><a href="../live-data/index.html">5 · Live data</a><a href="../help/index.html">Help</a></nav>
+<div class="lang" role="group" aria-label="Language"><a lang="es" href="../es/cargas/index.html">ES</a><a lang="en" href="#top" aria-current="page">EN</a></div></header>
+<div class="band top"><div class="wide text"><p class="count">Part 4</p><h1>Loads that run by themselves</h1><p class="intro">Your project works, but each load brings everything in, and you are the one who starts it. At the end of this part only what is new comes in, every night, and you get an email if something fails.</p><ol class="flow"><li class="something-new-arrives">Something new arrives</li><li class="it-loads-at-night">It loads at night</li><li class="it-tells-you-if-it-fails">It tells you if it fails</li></ol><p><strong>Before you start,</strong> you need a project that is already built. Here we go on with the café from <a href="../first-project/index.html">part 2</a>. The first three steps are to understand what you are going to answer. Would you rather do it now? Go to <a href="#4-ask-it-to-load-only-what-is-new">step 4</a>, and come back if you get lost.</p></div></div>
+<main class="band"><div class="guide"><nav class="list" id="list"><h2>The 15 steps</h2><ol><li class="group">Write it the right way</li><li><a href="#1-four-ways-to-write-to-a-table"><b>1</b><span>Four ways to write to a table</span></a></li><li><a href="#2-do-you-want-to-remember-how-it-was"><b>2</b><span>Do you want to remember how it was?</span></a></li><li><a href="#3-each-layer-has-its-own-way"><b>3</b><span>Each layer has its own way</span></a></li><li class="group">Load only what is new</li><li><a href="#4-ask-it-to-load-only-what-is-new"><b>4</b><span>Ask it to load only what is new</span></a></li><li><a href="#5-answer-what-is-new"><b>5</b><span>Answer: what is new?</span></a></li><li><a href="#6-answer-can-it-change-or-be-deleted"><b>6</b><span>Answer: can it change, or be deleted?</span></a></li><li><a href="#7-read-the-load-plan-and-say-yes"><b>7</b><span>Read the load plan, and say yes</span></a></li><li><a href="#8-a-new-file-arrives"><b>8</b><span>A new file arrives</span></a></li><li><a href="#9-load-it-twice-without-fear"><b>9</b><span>Load it twice, without fear</span></a></li><li class="group">Let it run by itself</li><li><a href="#10-give-it-a-schedule"><b>10</b><span>Give it a schedule</span></a></li><li><a href="#11-ask-for-an-email-if-it-fails"><b>11</b><span>Ask for an email if it fails</span></a></li><li><a href="#12-if-it-fails-ask-why"><b>12</b><span>If it fails, ask why</span></a></li><li><a href="#13-look-after-the-tables"><b>13</b><span>Look after the tables</span></a></li><li><a href="#14-stop-the-schedule-or-delete-it-all"><b>14</b><span>Stop the schedule, or delete it all</span></a></li><li><a href="#15-the-cheat-sheet"><b>15</b><span>The cheat sheet</span></a></li></ol></nav>
+<div class="text"><section class="stage" id="1-four-ways-to-write-to-a-table"><p class="count">Step 1 of 15</p><h2 tabindex="-1">Four ways to write to a table</h2><p class="places"><span class="place at-read">Only to read</span></p><p>So far, each load brings everything in, from the beginning. It is a <strong>full load</strong>: like photocopying the whole book every day. An <strong>incremental load</strong> brings only what has changed: like photocopying only the new page. It is faster and it costs less, but you have to decide how the new data is written. There are four ways:</p><ul class="words"><li class="overwrite"><svg class="sign" viewBox="0 0 10 11" width="40" height="44" aria-hidden="true"><path d="M0 0h3v1h-3zM0 1h3v1h-3zM4 1h6v1h-6zM0 2h3v1h-3zM0 4h3v1h-3zM0 5h3v1h-3zM4 5h6v1h-6zM0 6h3v1h-3zM0 8h3v1h-3zM0 9h3v1h-3zM4 9h6v1h-6zM0 10h3v1h-3z" fill="currentColor"/></svg><div><b>Overwrite</b><span>It deletes what there was, and writes it all again.</span><i>Like a shopping list: you throw the old one away and make another.</i></div></li><li class="append"><svg class="sign" viewBox="0 0 10 9" width="40" height="36" aria-hidden="true"><path d="M0 0h10v1h-10zM0 1h2v1h-2zM9 1h1v1h-1zM0 2h2v1h-2zM3 2h5v1h-5zM9 2h1v1h-1zM0 3h2v1h-2zM9 3h1v1h-1zM0 4h2v1h-2zM3 4h5v1h-5zM9 4h1v1h-1zM0 5h2v1h-2zM9 5h1v1h-1zM0 6h2v1h-2zM3 6h3v1h-3zM9 6h1v1h-1zM0 7h2v1h-2zM9 7h1v1h-1zM0 8h10v1h-10z" fill="currentColor"/></svg><div><b>Append</b><span>It puts what is new at the end, and does not touch what was there before.</span><i>Like a diary: each day you write below.</i></div></li><li class="update-merge"><svg class="sign" viewBox="0 0 8 11" width="32" height="44" aria-hidden="true"><path d="M1 0h6v1h-6zM1 1h1v1h-1zM6 1h1v1h-1zM1 2h1v1h-1zM3 2h2v1h-2zM6 2h1v1h-1zM1 3h1v1h-1zM6 3h1v1h-1zM1 4h1v1h-1zM3 4h2v1h-2zM6 4h1v1h-1zM1 5h1v1h-1zM6 5h1v1h-1zM1 6h1v1h-1zM3 6h2v1h-2zM6 6h1v1h-1zM1 7h1v1h-1zM6 7h1v1h-1zM1 8h6v1h-6zM1 9h2v1h-2zM5 9h2v1h-2zM1 10h6v1h-6z" fill="currentColor"/></svg><div><b>Update (merge)</b><span>It looks for each row: if it is there, it changes it, and if not, it adds it. It is also called upsert.</span><i>Like the contacts on your phone: you change the number in their contact.</i></div></li><li class="keep-the-history-scd-type-2"><svg class="sign" viewBox="0 0 10 10" width="40" height="40" aria-hidden="true"><path d="M4 0h2v1h-2zM3 1h4v1h-4zM2 2h6v1h-6zM1 3h8v1h-8zM0 4h10v1h-10zM1 5h1v1h-1zM8 5h1v1h-1zM1 6h1v1h-1zM3 6h2v1h-2zM8 6h1v1h-1zM1 7h1v1h-1zM3 7h2v1h-2zM6 7h1v1h-1zM8 7h1v1h-1zM1 8h1v1h-1zM3 8h2v1h-2zM8 8h1v1h-1zM1 9h8v1h-8z" fill="currentColor"/></svg><div><b>Keep the history (SCD type 2)</b><span>It keeps what is true now, and also what was true before, with its dates.</span><i>Like your addresses: the one you have now, and the houses where you used to live.</i></div></li></ul><p>To update, you need the <strong>key</strong>: the column that never repeats. It is like the license plate of a car: even if you paint it another color, it is still the same one. In the café, it is the sale number. Without a key, you cannot update.</p><p>See it with the café. The next day a file arrives with six new sales, and one from yesterday, corrected: it was 29 croissants, and it is 24.</p><table class="stack">
+<thead>
+<tr>
+<th>Way</th>
+<th>The total</th>
+<th>What happened</th>
+</tr>
+</thead>
+<tbody>
+<tr class="yes">
+<td>Update</td>
+<td>19,004.1</td>
+<td>✓ each sale counts once</td>
+</tr>
+<tr class="no">
+<td>Append</td>
+<td>19,067.9</td>
+<td>✗ the corrected one counts twice</td>
+</tr>
+<tr class="no">
+<td>Overwrite</td>
+<td>316.0</td>
+<td>✗ three months are gone</td>
+</tr>
+</tbody>
+</table><p>None of the three gives an error. That is why you always have to check the total.</p><details class="help"><summary>Is it worth it?</summary><p>If your table loads completely in a few minutes, keep it simple: overwriting is easy, and it rarely fails. The café is small, and we do this to learn.</p></details></section><section class="stage" id="2-do-you-want-to-remember-how-it-was"><p class="count">Step 2 of 15</p><h2 tabindex="-1">Do you want to remember how it was?</h2><p class="places"><span class="place at-read">Only to read</span></p><p>On December 2, the café decides that the croissant is not food any more: now it is a pastry. If you only update the row, the croissants of October become pastries too. And the October report, which you had already shown, gives other numbers.</p><p>That is what the history is for. The old row is not deleted: it is closed, and a new one opens.</p><table class="small">
+<thead>
+<tr>
+<th>Product</th>
+<th>Category</th>
+<th>From</th>
+<th>Until</th>
+<th>Is it valid today?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Croissant</td>
+<td>Food</td>
+<td>the start</td>
+<td>Dec 2</td>
+<td>no</td>
+</tr>
+<tr>
+<td>Croissant</td>
+<td>Pastries</td>
+<td>Dec 2</td>
+<td></td>
+<td>yes</td>
+</tr>
+</tbody>
+</table><p>The croissant has two rows, and that is right: they are two points in time of the same product. Each sale looks for the one that was valid on its date. So October stays as it was, and December comes out with the new category.</p><p><strong>Do you need it?</strong> Ask yourself this: when someone looks at last year, do they want to see it as it was then? If so, keep the history. If you do not mind, update, which is simpler.</p><details class="help"><summary>What does SCD mean?</summary><p>It stands for “slowly changing dimension”. A <strong>dimension</strong> is a table that describes things: products, customers, stores. Type 1 keeps only what is true now. Type 2 keeps what was true before, too.</p></details></section><section class="stage" id="3-each-layer-has-its-own-way"><p class="count">Step 3 of 15</p><h2 tabindex="-1">Each layer has its own way</h2><p class="places"><span class="place at-read">Only to read</span></p><p>You do not choose one for the whole project: each layer has its own. This is what Claude is going to suggest:</p><table class="stack">
+<thead>
+<tr>
+<th>Layer</th>
+<th>Way</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Bronze</td>
+<td>Append</td>
+<td>It keeps everything that arrives, like a diary. If something goes wrong, the rest is made again from here</td>
+</tr>
+<tr>
+<td>Silver</td>
+<td>Update, or keep the history</td>
+<td>It has the right row of each thing</td>
+</tr>
+<tr>
+<td>Gold</td>
+<td>Overwrite</td>
+<td>It is the answer, and it is small</td>
+</tr>
+</tbody>
+</table><p>And with your own data? Look for your case:</p><table class="stack two">
+<thead>
+<tr>
+<th>Your data</th>
+<th>The way, in silver</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A small list that always arrives complete</td>
+<td>Overwrite</td>
+</tr>
+<tr>
+<td>Visits, or readings from a sensor, which never change</td>
+<td>Append</td>
+</tr>
+<tr>
+<td>Orders or sales that get corrected</td>
+<td>Update</td>
+</tr>
+<tr>
+<td>Customers who move, and you want to remember where they lived</td>
+<td>Keep the history</td>
+</tr>
+<tr>
+<td>A table without a key</td>
+<td>Overwrite, if it arrives complete. Append, only if its rows never change</td>
+</tr>
+</tbody>
+</table></section><section class="stage" id="4-ask-it-to-load-only-what-is-new"><p class="count">Step 4 of 15</p><h2 tabindex="-1">Ask it to load only what is new</h2><p class="places"><span class="place at-chat">You are in: VS Code · the chat with Claude</span></p><p>Are you still in the same conversation as the café? Write: “go on with the next step”.</p><p>Did you close the window? Open VS Code, which goes back to your folder by itself. Click <strong>Claude Code</strong>, at the bottom right, and paste this command:</p><pre class="to-chat" data-to="Paste it in the chat with Claude"><code>/fabric-starter:new-data</code></pre><div class="talk"><p class="tab"><svg class="sign" viewBox="0 0 7 7" width="14" height="14" aria-hidden="true"><path d="M0 0h1v1h-1zM3 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM3 1h1v1h-1zM5 1h1v1h-1zM2 2h3v1h-3zM0 3h7v1h-7zM2 4h3v1h-3zM1 5h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM3 6h1v1h-1zM6 6h1v1h-1z" fill="currentColor"/></svg>Claude Code</p><div class="claude"><p class="who">Claude</p><p>Which project should I use?</p></div><div class="you"><p class="who">You</p><p>Coffee sales</p></div><div class="claude"><p class="who">Claude</p><p>I have looked at your tables. sales has a key: sale_id. products too: product_id. I have a few questions, one at a time.</p></div></div><p>There are three questions: what is new, whether it can change and whether it can be deleted. What you already answered in part 1, it does not ask again.</p><details class="help"><summary>Did you choose the Copy job to bring the data in?</summary><p>Then this command does not work for you. With a Copy job, loading only what is new is set in its page in Fabric.</p></details></section><section class="stage" id="5-answer-what-is-new"><p class="count">Step 5 of 15</p><h2 tabindex="-1">Answer: what is new?</h2><p class="places"><span class="place at-chat">You are in: VS Code · the chat with Claude</span></p><div class="talk"><p class="tab"><svg class="sign" viewBox="0 0 7 7" width="14" height="14" aria-hidden="true"><path d="M0 0h1v1h-1zM3 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM3 1h1v1h-1zM5 1h1v1h-1zM2 2h3v1h-3zM0 3h7v1h-7zM2 4h3v1h-3zM1 5h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM3 6h1v1h-1zM6 6h1v1h-1z" fill="currentColor"/></svg>Claude Code</p><div class="claude"><p class="who">Claude</p><p>Does each sales file that arrives bring only what is new or corrected, or everything again?</p></div><div class="you"><p class="who">You</p><p>Only what is new or corrected</p></div></div><p>With files it is easy: what is new is each file that arrives, and it does not read again the ones it has already read. With other sources it needs a clue:</p><table class="stack two">
+<thead>
+<tr>
+<th>Your source</th>
+<th>How it knows what is new</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Files</td>
+<td>Each file that arrives</td>
+</tr>
+<tr>
+<td>A database, or a Fabric table</td>
+<td>A column that always goes up, such as the date of the last change</td>
+</tr>
+<tr>
+<td>None of that</td>
+<td>It reads everything each time, and compares. With small tables, that is fine</td>
+</tr>
+</tbody>
+</table><p>At the end, the load writes down the last date that it has read. That is the <strong>watermark</strong>, and it is like a bookmark in a book: next time it goes on from there. Look for a column called “modified date”, or something like it. Better if it has the time.</p><p><strong>Be careful:</strong> do not use the order number. It looks like a good idea, because it always goes up, but it only goes up with new orders. If someone corrects order 101 today, its number is still 101, and the load does not look at it. Do you only have the number? Tell Claude: reading everything is better than losing changes.</p><details class="help"><summary>Is your source an API?</summary><p>Many let you ask only for what has changed since a date. It is in their documentation, with a name such as <code>updated_since</code>. Tell Claude what it says there, and Claude puts the last date in each load. If your API does not have it, it brings in everything and keeps only what is new.</p></details></section><section class="stage" id="6-answer-can-it-change-or-be-deleted"><p class="count">Step 6 of 15</p><h2 tabindex="-1">Answer: can it change, or be deleted?</h2><p class="places"><span class="place at-chat">You are in: VS Code · the chat with Claude</span></p><div class="talk"><p class="tab"><svg class="sign" viewBox="0 0 7 7" width="14" height="14" aria-hidden="true"><path d="M0 0h1v1h-1zM3 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM3 1h1v1h-1zM5 1h1v1h-1zM2 2h3v1h-3zM0 3h7v1h-7zM2 4h3v1h-3zM1 5h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM3 6h1v1h-1zM6 6h1v1h-1z" fill="currentColor"/></svg>Claude Code</p><div class="claude"><p class="who">Claude</p><p>You said that your data changes, and that you want to remember what it was like. I suggest this:</p>
+<ul>
+<li>sales: the latest version of each sale</li>
+<li>products: every version, with its dates</li>
+</ul>
+<p>Is this right?</p></div><div class="you"><p class="who">You</p><p>Yes</p></div><div class="claude"><p class="who">Claude</p><p>Can rows be deleted in the source?</p></div><div class="you"><p class="who">You</p><p>No</p></div></div><p>In the café, nothing is deleted. With your own data, think about it, because a missing row does not warn you:</p><table class="stack two">
+<thead>
+<tr>
+<th>How the data arrives</th>
+<th>What happens with a deleted row</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Only what is new</td>
+<td>It is not seen. With a database, do a full load now and then</td>
+</tr>
+<tr>
+<td>Everything, each time</td>
+<td>Whatever is missing is deleted from your table too</td>
+</tr>
+<tr>
+<td>With a column that says which ones are canceled</td>
+<td>That column is used. It is the best one: tell Claude</td>
+</tr>
+</tbody>
+</table><p>With history nothing is deleted: the last version is closed, and you know that it existed.</p></section><section class="stage" id="7-read-the-load-plan-and-say-yes"><p class="count">Step 7 of 15</p><h2 tabindex="-1">Read the load plan, and say yes</h2><p class="places"><span class="place at-chat">You are in: VS Code · the chat with Claude</span></p><p>If it asks you how to write gold, answer “overwrite”. Then it shows you another plan, with one row for each table:</p><table class="stack">
+<thead>
+<tr>
+<th>Table</th>
+<th>What is new</th>
+<th>Bronze</th>
+<th>Silver</th>
+<th>Deleted rows</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>sales</td>
+<td>Each file that arrives</td>
+<td>Append</td>
+<td>Update by <code class="name">sale_id</code></td>
+<td>Not seen</td>
+</tr>
+<tr>
+<td>products</td>
+<td>Each file that arrives</td>
+<td>Append</td>
+<td>Keep the history</td>
+<td>Not seen</td>
+</tr>
+</tbody>
+</table><p>Below, it says what it does with gold: overwrite it, but only when silver has changed.</p><div class="talk"><p class="tab"><svg class="sign" viewBox="0 0 7 7" width="14" height="14" aria-hidden="true"><path d="M0 0h1v1h-1zM3 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM3 1h1v1h-1zM5 1h1v1h-1zM2 2h3v1h-3zM0 3h7v1h-7zM2 4h3v1h-3zM1 5h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM3 6h1v1h-1zM6 6h1v1h-1z" fill="currentColor"/></svg>Claude Code</p><div class="claude"><p class="who">Claude</p><p>This is the plan. Nothing has changed yet. Shall I apply it?</p></div><div class="you"><p class="who">You</p><p>Yes, apply it</p></div></div><p>With your yes, it writes the notebooks again and does the first load, which is a full one. From then on, only what is new comes in.</p><p class="check"><strong>What to check:</strong> the total is still 18,751.9. Nothing new has arrived yet.</p></section><section class="stage" id="8-a-new-file-arrives"><p class="count">Step 8 of 15</p><h2 tabindex="-1">A new file arrives</h2><p class="places"><span class="place at-chat">You are in: VS Code · the chat with Claude</span></p><p>With the café, write: “do the second day”. With your own data, say what has arrived and paste its path:</p><div class="talk"><p class="tab"><svg class="sign" viewBox="0 0 7 7" width="14" height="14" aria-hidden="true"><path d="M0 0h1v1h-1zM3 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM3 1h1v1h-1zM5 1h1v1h-1zM2 2h3v1h-3zM0 3h7v1h-7zM2 4h3v1h-3zM1 5h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM3 6h1v1h-1zM6 6h1v1h-1z" fill="currentColor"/></svg>Claude Code</p><div class="you"><p class="who">You</p><p>A sales file has arrived: <code>C:\data\sales_day_2.csv</code>. Load it</p></div><div class="claude"><p class="who">Claude</p><p>Uploaded, with <strong>7</strong> rows. It is not loaded yet: now I start the load.</p></div><div class="claude"><p class="who">Claude</p><p>It is loaded:</p>
+<ul>
+<li>Bronze: <strong>7</strong> rows added</li>
+<li>Silver: <strong>6</strong> added, <strong>1</strong> changed and <strong>0</strong> deleted</li>
+<li>Gold: the total is <strong>19,004.1</strong></li>
+</ul></div></div><p>Uploading is not loading. The file waits in a folder of your lakehouse until the next load.</p><p class="check"><strong>What to check:</strong> 19,004.1 in silver, in gold and in the report. It is the right total from <a href="#1-four-ways-to-write-to-a-table">step 1</a>.</p></section><section class="stage" id="9-load-it-twice-without-fear"><p class="count">Step 9 of 15</p><h2 tabindex="-1">Load it twice, without fear</h2><p class="places"><span class="place at-chat">You are in: VS Code · the chat with Claude</span></p><div class="talk"><p class="tab"><svg class="sign" viewBox="0 0 7 7" width="14" height="14" aria-hidden="true"><path d="M0 0h1v1h-1zM3 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM3 1h1v1h-1zM5 1h1v1h-1zM2 2h3v1h-3zM0 3h7v1h-7zM2 4h3v1h-3zM1 5h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM3 6h1v1h-1zM6 6h1v1h-1z" fill="currentColor"/></svg>Claude Code</p><div class="you"><p class="who">You</p><p>Run the load again</p></div><div class="claude"><p class="who">Claude</p><p>There is nothing new. Silver and gold stay as they were.</p></div></div><p>The file has already been read, so it does not come in again. This is called <strong>idempotent</strong>: doing it twice gives the same result as doing it once. It is like the button of an elevator.</p><p>And if one day the numbers do not match, or your source has changed a lot? Load everything again, like the first day:</p><div class="talk"><p class="tab"><svg class="sign" viewBox="0 0 7 7" width="14" height="14" aria-hidden="true"><path d="M0 0h1v1h-1zM3 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM3 1h1v1h-1zM5 1h1v1h-1zM2 2h3v1h-3zM0 3h7v1h-7zM2 4h3v1h-3zM1 5h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM3 6h1v1h-1zM6 6h1v1h-1z" fill="currentColor"/></svg>Claude Code</p><div class="you"><p class="who">You</p><p>Do it all again, from the beginning</p></div><div class="claude"><p class="who">Claude</p><p>I will rebuild silver and gold from all the files that bronze kept. It takes longer than a normal load. Shall I?</p></div><div class="you"><p class="who">You</p><p>Yes</p></div></div><p><strong>Be careful:</strong> never delete bronze. It is what lets you rebuild the rest, the history too.</p><details class="help"><summary>Can it be done from Fabric?</summary><p>Yes. The pipeline has a switch called <code>full</code>. On (<code>true</code>), it loads everything. Normally it is off (<code>false</code>).</p></details></section><section class="stage" id="10-give-it-a-schedule"><p class="count">Step 10 of 15</p><h2 tabindex="-1">Give it a schedule</h2><p class="places"><span class="place at-chat">You are in: VS Code · the chat with Claude</span></p><p>So far, you are the one who starts the load. Give it an alarm clock:</p><div class="talk"><p class="tab"><svg class="sign" viewBox="0 0 7 7" width="14" height="14" aria-hidden="true"><path d="M0 0h1v1h-1zM3 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM3 1h1v1h-1zM5 1h1v1h-1zM2 2h3v1h-3zM0 3h7v1h-7zM2 4h3v1h-3zM1 5h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM3 6h1v1h-1zM6 6h1v1h-1z" fill="currentColor"/></svg>Claude Code</p><div class="you"><p class="who">You</p><p>I want it to load by itself every night</p></div><div class="claude"><p class="who">Claude</p><p>I suggest that Fabric runs the pipeline every day at 03:00. Shall I schedule it?</p></div><div class="you"><p class="who">You</p><p>Yes, at 03:00</p></div><div class="claude"><p class="who">Claude</p><p>Scheduled: every day at 03:00.</p></div></div><p>It works with your computer off: Fabric does the work, not your laptop. You can also ask for it with its command:</p><pre class="to-chat" data-to="Paste it in the chat with Claude"><code>/fabric-starter:table-care</code></pre><p><strong>Is your data in files?</strong> The schedule does not look for them on your computer. Each afternoon, tell Claude: “upload today's file”. At night it loads. If your data comes from a connection, you do not have to do anything.</p><p><strong>How often?</strong> As often as your source changes. Each load uses <strong>capacity</strong>, the power of Fabric that your company pays for, and loading more than that is a waste of money.</p><table class="stack two">
+<thead>
+<tr>
+<th>Your source changes…</th>
+<th>Load it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Once a day</td>
+<td>Every night</td>
+</tr>
+<tr>
+<td>All day, and people look at it often</td>
+<td>Every few hours</td>
+</tr>
+<tr>
+<td>Once a week</td>
+<td>Once a week</td>
+</tr>
+<tr>
+<td>All day, and you need it right away</td>
+<td>With <a href="../live-data/index.html">part 5</a></td>
+</tr>
+</tbody>
+</table><p>A schedule has four surprises. It is better to know them today:</p><ol>
+<li><strong>It runs with your account.</strong> If you leave, or your password changes, it can stop working.</li>
+<li><strong>It has an end date.</strong> One year, if you do not say another. Write it down in your calendar.</li>
+<li><strong>It expires if you do not sign in.</strong> It happens when you go 90 days without opening Fabric.</li>
+<li><strong>If it fails, nobody tells you.</strong> Until you set it up: it is the next step.</li>
+</ol></section><section class="stage" id="11-ask-for-an-email-if-it-fails"><p class="count">Step 11 of 15</p><h2 tabindex="-1">Ask for an email if it fails</h2><p class="places"><span class="place at-fabric">You are in: Fabric</span></p><p>Only you can do this step, and it takes a minute. Claude gives you the link to the pipeline.</p><p><img src="../art/email-en.svg" alt="The email that tells you about a failure, in three steps. One: Schedule, at the top of the pipeline. Two: Failure notifications, with who gets the email. Three: Save." width="640" height="364" loading="lazy"></p><ol>
+<li>Open the pipeline and click <strong>Schedule</strong>. It is at the top, in the <strong>Home</strong> tab.</li>
+<li>In <strong>Failure notifications</strong>, write who gets the email: you, and somebody else, in case you are on vacation. They have to be people in your organization.</li>
+<li>Click <strong>Save</strong>.</li>
+</ol><p>It only tells you about the scheduled loads. Not about the ones you start by hand.</p></section><section class="stage" id="12-if-it-fails-ask-why"><p class="count">Step 12 of 15</p><h2 tabindex="-1">If it fails, ask why</h2><p class="places"><span class="place at-chat">You are in: VS Code · the chat with Claude</span></p><p>One day you get the email. Do not worry: it happens to everyone. Open VS Code, click <strong>Claude Code</strong> and ask:</p><div class="talk"><p class="tab"><svg class="sign" viewBox="0 0 7 7" width="14" height="14" aria-hidden="true"><path d="M0 0h1v1h-1zM3 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM3 1h1v1h-1zM5 1h1v1h-1zM2 2h3v1h-3zM0 3h7v1h-7zM2 4h3v1h-3zM1 5h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM3 6h1v1h-1zM6 6h1v1h-1z" fill="currentColor"/></svg>Claude Code</p><div class="you"><p class="who">You</p><p>Has the load of Coffee sales failed?</p></div><div class="claude"><p class="who">Claude</p><p>The pipeline has run 14 times, and it has failed once. It is failing now. The reason: the connection to your database has expired, and Fabric can no longer get in.</p>
+<p>You can fix it: open the connection in Fabric, and sign in again. Then I will run the load again.</p></div></div><p>It tells you what fails, why and who can fix it. If it does not know the reason, it says so: it does not make one up.</p><p>It is nearly always one of these four:</p><table class="stack two">
+<thead>
+<tr>
+<th>What happened</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The connection has expired</td>
+<td>Open it in Fabric, and sign in again</td>
+</tr>
+<tr>
+<td>The source has changed, for example a column with another name</td>
+<td>The plan has to change. Ask Claude to do it</td>
+</tr>
+<tr>
+<td>The capacity is full, or paused</td>
+<td>Talk to whoever manages it, and try later</td>
+</tr>
+<tr>
+<td>The database is off, or the gateway</td>
+<td>Ask for it to be turned on</td>
+</tr>
+</tbody>
+</table><details class="help"><summary>Has it failed many times in a row?</summary><p>Fabric turns the schedule off. When you have fixed it, tell Claude to turn it on again.</p></details></section><section class="stage" id="13-look-after-the-tables"><p class="count">Step 13 of 15</p><h2 tabindex="-1">Look after the tables</h2><p class="places"><span class="place at-chat">You are in: VS Code · the chat with Claude</span></p><p>The months go by, and the report gets slower. On the inside, a Fabric table is a folder with files, and each load leaves a few more. It is like a storage room: every day you put in one small box, and in the end you cannot find anything. Nothing breaks, but opening a thousand small files takes longer than opening a big one.</p><p>There are three remedies. The names look scary, but they are simple:</p><ul class="words"><li class="optimize"><svg class="sign" viewBox="0 0 10 8" width="40" height="32" aria-hidden="true"><path d="M3 0h4v1h-4zM3 1h1v1h-1zM6 1h1v1h-1zM3 2h4v1h-4zM0 4h4v1h-4zM6 4h4v1h-4zM0 5h1v1h-1zM3 5h1v1h-1zM6 5h1v1h-1zM9 5h1v1h-1zM0 6h1v1h-1zM3 6h1v1h-1zM6 6h1v1h-1zM9 6h1v1h-1zM0 7h4v1h-4zM6 7h4v1h-4z" fill="currentColor"/></svg><div><b>OPTIMIZE</b><span>It joins many small files into a few big ones. It changes no row.</span><i>Like going from a thousand small boxes to ten big ones.</i></div></li><li class="vacuum"><svg class="sign" viewBox="0 0 10 9" width="40" height="36" aria-hidden="true"><path d="M3 0h4v1h-4zM0 1h10v1h-10zM1 3h8v1h-8zM1 4h1v1h-1zM3 4h1v1h-1zM6 4h1v1h-1zM8 4h1v1h-1zM1 5h1v1h-1zM3 5h1v1h-1zM6 5h1v1h-1zM8 5h1v1h-1zM1 6h1v1h-1zM3 6h1v1h-1zM6 6h1v1h-1zM8 6h1v1h-1zM1 7h1v1h-1zM3 7h1v1h-1zM6 7h1v1h-1zM8 7h1v1h-1zM1 8h8v1h-8z" fill="currentColor"/></svg><div><b>VACUUM</b><span>It deletes the old files that nobody uses any more. It cannot be undone, and that is why it keeps at least seven days.</span><i>Like emptying the trash.</i></div></li><li class="v-order"><svg class="sign" viewBox="0 0 10 7" width="40" height="28" aria-hidden="true"><path d="M1 0h2v1h-2zM7 0h2v1h-2zM0 1h4v1h-4zM6 1h4v1h-4zM0 2h10v1h-10zM0 3h2v1h-2zM3 3h4v1h-4zM8 3h2v1h-2zM3 4h4v1h-4zM3 5h4v1h-4zM3 6h4v1h-4z" fill="currentColor"/></svg><div><b>V-Order</b><span>It arranges the files the way Power BI reads them best. It goes in gold.</span><i>Like clothes, folded and sorted by color.</i></div></li></ul><p>Claude does them, with the same command as the schedule, <code>/fabric-starter:table-care</code>, or if you ask for it:</p><div class="talk"><p class="tab"><svg class="sign" viewBox="0 0 7 7" width="14" height="14" aria-hidden="true"><path d="M0 0h1v1h-1zM3 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM3 1h1v1h-1zM5 1h1v1h-1zM2 2h3v1h-3zM0 3h7v1h-7zM2 4h3v1h-3zM1 5h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM3 6h1v1h-1zM6 6h1v1h-1z" fill="currentColor"/></svg>Claude Code</p><div class="you"><p class="who">You</p><p>Two months have passed, and it is slow. Can you look at the tables?</p></div><div class="claude"><p class="who">Claude</p><p>Yes, now they need it. This is the plan: join the files of silver.sales, and keep seven days. Shall I?</p></div><div class="you"><p class="who">You</p><p>Yes, and do it every Sunday</p></div></div><p>With a project that you have just built, it will normally tell you that it is not needed yet. Once a week, at night, is enough.</p><p class="check"><strong>What to check:</strong> there are fewer files, and the rows are the same.</p><details class="help"><summary>Does your result go to a warehouse, or to a SQL database?</summary><p>They look after themselves.</p></details></section><section class="stage" id="14-stop-the-schedule-or-delete-it-all"><p class="count">Step 14 of 15</p><h2 tabindex="-1">Stop the schedule, or delete it all</h2><p class="places"><span class="place at-chat">You are in: VS Code · the chat with Claude</span></p><div class="talk"><p class="tab"><svg class="sign" viewBox="0 0 7 7" width="14" height="14" aria-hidden="true"><path d="M0 0h1v1h-1zM3 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM3 1h1v1h-1zM5 1h1v1h-1zM2 2h3v1h-3zM0 3h7v1h-7zM2 4h3v1h-3zM1 5h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM3 6h1v1h-1zM6 6h1v1h-1z" fill="currentColor"/></svg>Claude Code</p><div class="you"><p class="who">You</p><p>Stop the schedule</p></div><div class="claude"><p class="who">Claude</p><p>Stopped. The tables and the report are still there.</p></div></div><p>Was it only a test? Write: “delete everything”. Claude shows you the list of what it created, and deletes nothing until you say yes. After that there is no way back. What you already had, it does not touch. And if you created a connection yourself, that one stays.</p></section><section class="stage" id="15-the-cheat-sheet"><p class="count">Step 15 of 15</p><h2 tabindex="-1">The cheat sheet</h2><p class="places"><span class="place at-read">Only to read</span></p><table class="stack">
+<thead>
+<tr>
+<th>You want to…</th>
+<th>Say it in your own words</th>
+<th>Or with the command</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Start a project</td>
+<td>“I want a report with the data in my SQL Server”</td>
+<td><code>/<wbr>fabric-starter:new-project</code></td>
+</tr>
+<tr>
+<td>Load only what is new</td>
+<td>“Load only what is new”</td>
+<td><code class="name">/fabric-starter:new-data</code></td>
+</tr>
+<tr>
+<td>Give it a schedule</td>
+<td>“Make it load by itself every night”</td>
+<td><code class="name">/fabric-starter:table-care</code></td>
+</tr>
+<tr>
+<td>Know what has failed</td>
+<td>“Has the load failed?”</td>
+<td><code class="name">/fabric-starter:table-care</code></td>
+</tr>
+<tr>
+<td>Make it faster</td>
+<td>“It is slow”</td>
+<td><code class="name">/fabric-starter:table-care</code></td>
+</tr>
+</tbody>
+</table><p>Forgotten the commands? Say it in your own words. It understands you too.</p><p>And if your data never stops arriving, and you need it in minutes? Go on with <a href="../live-data/index.html">part 5</a>.</p></section><p class="go beside"><a class="back" href="../your-data/index.html"><small>Before: Part 3</small>With your own data</a><a class="main" href="../live-data/index.html"><small>Next: Part 5</small>Live data</a></p></div></div></main>
+<footer class="band"><p>Made by <a href="https://manuellujanvilchez.onrender.com/">Manuel Luján Vílchez</a>. MIT license, except the pixel art and the pixel font. Not affiliated with Microsoft or Anthropic.</p></footer>
+<script src="../guide.js?v=64749d1a"></script>
+</body>
+</html>
