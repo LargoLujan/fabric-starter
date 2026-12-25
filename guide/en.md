@@ -1410,15 +1410,15 @@ It only tells you about the scheduled loads. Not about the ones you start by han
 
 *You are in: VS Code · the chat with Claude*
 
-One day you get the email. Do not worry: it happens to everyone. Open VS Code, click **Claude Code** and ask. In this example, the sales come from a database:
+One day you get the email. Do not worry: it happens to everyone. Open VS Code, click **Claude Code** and ask:
 
 > **You:** Has the load of Coffee sales failed?
 >
-> **Claude:** The pipeline has run 14 times, and it has failed once. It is failing now. The reason: the connection to your database has expired, and Fabric can no longer get in.
+> **Claude:** The pipeline has run 14 times, and it has failed once. It is failing now. The reason: the Fabric capacity was full. There was no room for this load.
 >
-> You can fix it: open the connection in Fabric, and sign in again. Then I will run the load again.
+> Tell whoever manages the capacity. When there is room, I will run the load again.
 
-It tells you what fails, why and who can fix it. If it does not know the reason, it says so: it does not make one up.
+It tells you what fails, why and who can fix it. If it does not know the reason, the guide asks it to say so, and not to make one up.
 
 <!-- video 2 16:25 -->
 
@@ -1968,7 +1968,7 @@ Look here for what you need. You do not have to read all of it.
 
 ### If something fails
 
-First of all, ask Claude: “what happened?”. It reads the message, and tells you the reason and what you can do. If it does not know, it says so too.
+First of all, ask Claude: “what happened?”. It reads the message, and tells you the reason and what you can do. If it does not know, the guide asks it to say so.
 
 #### When you install
 

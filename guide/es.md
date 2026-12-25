@@ -1412,15 +1412,15 @@ Solo avisa de las cargas del horario. Si la lanzas tú a mano, no.
 
 *Estás en: VS Code · el chat de Claude*
 
-Un día te llega el correo. Tranquilidad: le pasa a todo el mundo. Abre VS Code, pulsa **Claude Code** y pregunta. En este ejemplo, las ventas vienen de una base de datos:
+Un día te llega el correo. Tranquilidad: le pasa a todo el mundo. Abre VS Code, pulsa **Claude Code** y pregunta:
 
 > **Tú:** ¿Ha fallado la carga de Ventas café?
 >
-> **Claude:** El pipeline se ha ejecutado 14 veces, y ha fallado 1. Falla ahora. El motivo: la conexión con tu base de datos ha caducado, y Fabric ya no puede entrar.
+> **Claude:** El pipeline se ha ejecutado 14 veces, y ha fallado 1. Falla ahora. El motivo: la capacidad de Fabric estaba llena. No había sitio para esta carga.
 >
-> Lo arreglas tú: abre la conexión en Fabric, y vuelve a iniciar sesión. Luego lanzo la carga otra vez.
+> Avisa a quien lleva la capacidad. Cuando haya sitio, lanzo la carga otra vez.
 
-Te dice qué falla, por qué y quién puede arreglarlo. Si no sabe el motivo, te lo dice: no se lo inventa.
+Te dice qué falla, por qué y quién puede arreglarlo. Si no sabe el motivo, la guía le pide que te lo diga, y que no se lo invente.
 
 <!-- video 2 14:56 -->
 
@@ -1970,7 +1970,7 @@ Busca aquí lo que necesites. No hace falta leerla entera.
 
 ### Si algo falla
 
-Lo primero, pregúntale a Claude: «¿qué ha pasado?». Lee el aviso, te dice el motivo y qué puedes hacer tú. Si no lo sabe, te lo dice también.
+Lo primero, pregúntale a Claude: «¿qué ha pasado?». Lee el aviso, te dice el motivo y qué puedes hacer tú. Si no lo sabe, la guía le pide que te lo diga.
 
 #### Al instalar
 
