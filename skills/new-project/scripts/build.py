@@ -825,6 +825,7 @@ class Project:
             self.recover(0)
             stop(f"Fabric has not freed the name {target} yet. Try again in a few minutes.")
         self.state["items"][kind] = fab("get", target, "-q", "id")
+        self.asked.clear()  # making one takes its time: what Fabric said before about the next one is old
         self.state.pop("creating", None)
         self.state.pop("creating_since", None)
         self.save()
