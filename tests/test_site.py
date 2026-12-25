@@ -227,6 +227,17 @@ def test_the_numbers_of_the_café_are_the_ones_of_the_example(lang):
     everything = {row[0]: row for row in one + two + three if row[1]}
     assert say(total(one)) in fifth and say(total({row[0]: row for row in one + two}.values())) in fifth and say(total(everything.values())) in fifth
     assert f"{len(one + two + three)} = {len(everything)} + 1 + 1" in fifth
+    assert {"en": "{}, {} and {} |", "es": "{}, {} y {} |"}[lang].format(len(one), len(two), len(three)) in fifth  # what each batch brings, to add it up
+
+
+@in_both
+def test_the_café_is_there_until_the_last_stage(lang):
+    """Stages 4 and 5 go on with it. Before that, who is told how to delete everything is told first to wait. And stage 4 says its name: stage 3 has built another project in the same chat."""
+    delete, name = {"en": ("“delete everything”", "“with Coffee sales”"), "es": ("«bórralo todo»", "«con Ventas café»")}[lang]
+    word = {"en": "stage", "es": "etapa"}[lang]
+    in_order(part(lang, 2, 11), f"{word}s 4 ", delete)
+    in_order(part(lang, 4, 14), f"[{word} 5](", delete)
+    in_order(part(lang, 4, 4), name, "/fabric-starter:new-data")
 
 
 @pytest.mark.parametrize("name, step", [("README.md", "/fabric-starter/#step-2)"), ("README.es.md", "/fabric-starter/es/#step-2)")])

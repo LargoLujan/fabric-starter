@@ -8,7 +8,7 @@ De tus datos a un informe de Power BI que se actualiza solo. Tú dices qué quie
 
 **Qué necesitas:** un ordenador con Windows, una cuenta de Fabric (la prueba es gratuita, y dura 60 días) y un plan de pago de Claude. Los programas son gratuitos. Todo se consigue en la etapa 1.
 
-Son cinco etapas. Hazlas en orden: cada una empieza donde acaba la anterior. Haz primero el ejemplo, que son las ventas de un café. Con un Excel tuyo, los pasos son los mismos. Con una base de datos hay uno más: la conexión.
+Son cinco etapas, y van en orden. En la 2 montas un ejemplo: las ventas de un café. En la 3 haces lo mismo con tus datos: con un Excel los pasos son iguales, y con una base de datos hay uno más, la conexión. En la 4 y la 5 vuelves al café, para que se cargue solo y para verlo en directo.
 
 <!-- web films -->
 <!-- / -->
@@ -63,6 +63,8 @@ Necesitas dos cosas. Si no las tienes, las consigues en el paso 2:
 Primero, VS Code y su chat. Después, una línea que mira qué programas tienes ya.
 
 #### 1. Descarga Visual Studio Code
+
+<!-- video 1 1:55 -->
 
 *Estás en: tu navegador*
 
@@ -136,7 +138,7 @@ Si es la primera vez, lo normal es que te falten casi todos.
 
 ### 2. Instala lo que te falta
 
-<!-- video 1 1:55 -->
+<!-- video 1 2:41 -->
 
 <!-- web only -->
 Haz solo lo que te falte. Si ya lo tienes todo, ve al punto 5.
@@ -474,6 +476,8 @@ Ya has pegado tu comando. Claude comprueba que lo tienes todo, mira los ficheros
 
 ¿Prefieres otra cosa? Pídela con tus palabras, como «mejor por meses».
 
+> **¿Te pregunta también el nombre, o el área de trabajo?** Es que los dejaste en blanco. Contesta «Ventas café», y el nombre de tu área.
+
 Claude no dice siempre las mismas frases, así que las tuyas no serán iguales que estas. Los números, sí.
 
 > **¿Te pide permiso para ejecutar un programa?** Es el de la guía, el que crea las piezas en Fabric. Pulsa el botón que empieza por **Yes, allow**, o por **Yes, and don't ask again**.
@@ -631,7 +635,7 @@ Hasta aquí has ido paso a paso. El pipeline guarda esos pasos en orden, para re
 
 > **¿Has cambiado un fichero de tu ordenador?** El botón no basta: Fabric no ve tu ordenador. Dile a Claude: «he cambiado el fichero, cárgalo otra vez».
 
-Después, Claude te propone seguir con lo que falta: es la [etapa 4](#4-cargas-que-se-hacen-solas). ¿Prefieres parar aquí? Escribe: «ahora no».
+Después, Claude te propone seguir con lo que falta: es la [etapa 4](#4-cargas-que-se-hacen-solas). Si vas en orden, escribe «ahora no»: antes viene la [etapa 3](#3-con-tus-datos), con tus datos. ¿Prefieres seguir ya con el café? Dile que sí, y ve al [paso 4 de la etapa 4](#4-pídele-que-cargue-solo-lo-nuevo).
 
 ### 11. Ya tienes tu primer proyecto
 
@@ -644,7 +648,7 @@ En Fabric tienes un lakehouse, tres cuadernos, un modelo, un informe y un pipeli
 | Enseñárselo a alguien | Abre el informe y pulsa **Share** (Compartir). Esa persona puede necesitar una licencia de Power BI |
 | Cambiar algo | Dile, por ejemplo: «añade un total con las ventas de cada mes» |
 | Entender una pieza | Dile: «explícame qué hace el cuaderno de silver» |
-| Borrarlo todo | Dile: «bórralo todo». Antes te enseña la lista, y solo borra lo que creó |
+| Borrarlo todo | Si vas a hacer las etapas 4 y 5, espera: siguen con este café. Si no, dile: «bórralo todo». Antes te enseña la lista, y solo borra lo que creó |
 
 #### Cuando vuelvas otro día
 
@@ -724,7 +728,7 @@ Claude mira cuántas filas hay, si alguna está repetida o vacía, y qué column
 
 <!-- video 1 9:01 -->
 
-Es donde un programa de la empresa guarda sus datos. Pide estas tres cosas a quien la lleva, y pregúntale también si hace falta una [puerta de enlace](#3-pregunta-si-hace-falta-una-puerta-de-enlace):
+Es donde un programa de la empresa guarda sus datos. Hace falta una conexión: su dirección, y cómo entras. Pide estas tres cosas a quien la lleva, y pregúntale también si hace falta una [puerta de enlace](#3-pregunta-si-hace-falta-una-puerta-de-enlace):
 
 - **Servidor.** El ordenador donde está la base de datos. *Como la dirección de un edificio.*
 - **Base de datos.** Su nombre dentro de ese servidor. *Como el piso y la puerta.*
@@ -771,15 +775,15 @@ Son los ficheros y las listas que comparte tu equipo. Una **lista** es una tabla
 
 Las listas las he probado. Los ficheros, todavía no: si usas uno, compara bien el número de filas.
 
-¿No sabes cómo se llama la lista? Pídele que te enseñe las que hay:
+Ahora crea la conexión, con tu cuenta de Microsoft: son los pasos del [paso 2](#2-crea-la-conexión-si-te-hace-falta).
+
+¿No sabes cómo se llama la lista? Cuando tengas la conexión, pídele que te enseñe las que hay:
 
 > **Tú:** Mis datos están en `https://cafe.sharepoint.com/sites/ventas`. Enséñame las listas que hay en ese sitio
 >
 > **Claude:** Hay tres listas: Pedidos, Productos y Tareas. ¿Cuál quieres?
 >
 > **Tú:** Pedidos
-
-Para enseñarte las listas, Claude necesita la conexión. Créala antes, con tu cuenta de Microsoft: son los pasos del [paso 2](#2-crea-la-conexión-si-te-hace-falta).
 
 #### Una API
 
@@ -804,6 +808,8 @@ Si pide una clave, sigue en el [paso 2](#2-crea-la-conexión-si-te-hace-falta). 
 #### Una dirección web
 
 <!-- pick web -->
+
+<!-- video 1 8:30 -->
 
 Vale un enlace que descarga un CSV, como los de las páginas de datos públicos. Si no pide contraseña, no hace falta conexión.
 
@@ -846,7 +852,7 @@ Para practicar no hace falta que vuelvas a la etapa 1. Pega esto en el chat de C
 /fabric-starter:new-project
 ```
 
-Cuando te pregunte dónde están tus datos, contesta:
+Va sin tus respuestas, así que Claude te pregunta también el idioma y lo que contestaste en la etapa 1. Cuando te pregunte dónde están tus datos, dile:
 
 > **Tú:** Quiero practicar con una conexión, pero no tengo base de datos
 >
@@ -955,7 +961,7 @@ Las ventas en un SQL Server, los precios en un Excel y los productos en una list
 | 1. Ventas | Un SQL Server | `silver.ventas` |
 | 2. Precios | Un Excel | `silver.precios` |
 | 3. Productos | Una lista de SharePoint | `silver.productos` |
-| 4. El café | Las tres tablas de antes | El informe |
+| 4. El que las junta | Las tres tablas de antes | El informe |
 
 > **Tú:** Las ventas están en un SQL Server, los precios en un Excel y los productos en una lista de SharePoint
 >
@@ -1078,7 +1084,7 @@ Es la **clave**: sirve para reconocer cada fila, como la matrícula de un coche.
 | Una base de datos, y luego solo lo nuevo | Un cuaderno |
 | Un servidor dentro de la empresa | Lo mismo, con una puerta de enlace |
 
-Ya tienes tus datos en Fabric. En la [etapa 4](#4-cargas-que-se-hacen-solas), que entren solos cada noche.
+Ya tienes tus datos en Fabric. En la [etapa 4](#4-cargas-que-se-hacen-solas) vuelves al café, para que se cargue solo cada noche. Después, haz lo mismo con los tuyos.
 
 ## 4. Cargas que se hacen solas
 
@@ -1113,9 +1119,9 @@ Míralo con el café. Al día siguiente llega un fichero con seis ventas nuevas,
 
 | Manera | El total | Qué ha pasado |
 |---|---|---|
-| Actualizar | 19.004,1 | ✓ cada venta cuenta una vez |
-| Añadir | 19.067,9 | ✗ la corregida cuenta dos veces |
-| Reescribir | 316,0 | ✗ se han perdido tres meses |
+| Actualizar (merge) | 19.004,1 | ✓ cada venta cuenta una vez |
+| Añadir (append) | 19.067,9 | ✗ la corregida cuenta dos veces |
+| Reescribir (overwrite) | 316,0 | ✗ se han perdido tres meses |
 
 Ninguna de las tres da error. Por eso hay que mirar siempre el total. Cuando actualizas, Claude te enseña también estos tres totales con tus datos.
 
@@ -1166,10 +1172,10 @@ No eliges una para todo el proyecto: cada capa tiene la suya. Esto es lo que Cla
 
 | Tus datos | La manera, en silver |
 |---|---|
-| Una lista pequeña, que siempre llega entera | Reescribir |
-| Visitas o lecturas de un sensor, que nunca cambian | Añadir |
-| Pedidos o ventas que se corrigen | Actualizar |
-| Clientes que se mudan, y quieres recordar dónde vivían | Guardar el historial |
+| Una lista pequeña, que siempre llega entera | Reescribir (overwrite) |
+| Visitas o lecturas de un sensor, que nunca cambian | Añadir (append) |
+| Pedidos o ventas que se corrigen | Actualizar (merge) |
+| Clientes que se mudan, y quieres recordar dónde vivían | Guardar el historial (SCD tipo 2) |
 | Una tabla sin clave | Reescribir, si llega entera. Añadir, solo si sus filas nunca cambian |
 
 ### 4. Pídele que cargue solo lo nuevo
@@ -1180,9 +1186,7 @@ No eliges una para todo el proyecto: cada capa tiene la suya. Esto es lo que Cla
 
 *Estás en: VS Code · el chat de Claude*
 
-¿Sigues en la misma conversación del café? Escribe: «sigue con lo que toca».
-
-¿Habías cerrado la ventana? [Vuelve a tu carpeta y a tu chat](#cuando-vuelvas-otro-día), y pega este comando:
+¿Habías cerrado la ventana? [Vuelve a tu carpeta y a tu chat](#cuando-vuelvas-otro-día). Después, pega este comando. Si Claude no te pregunta con qué proyecto, díselo tú: «con Ventas café».
 
 ```
 /fabric-starter:new-data
@@ -1195,6 +1199,8 @@ No eliges una para todo el proyecto: cada capa tiene la suya. Esto es lo que Cla
 > **Claude:** He mirado tus tablas. ventas tiene clave: id_venta. productos también: id_producto. Te hago unas preguntas, de una en una.
 
 Son tres preguntas: qué es nuevo, si puede cambiar y si se puede borrar. Lo que ya contestaste en la etapa 1 no te lo repite.
+
+> **¿Acabas de montar el café, y sigues en el mismo chat?** No te hace falta el comando. Escribe: «sigue con lo que toca».
 
 > **¿Elegiste el Copy job para traer los datos?** Entonces este comando no te vale. Con un Copy job, cargar solo lo nuevo se configura en su página de Fabric.
 
@@ -1267,8 +1273,8 @@ Si te pregunta cómo escribir gold, contesta «reescribir». Después te enseña
 
 | Tabla | Qué es nuevo | Bronze | Silver | Filas borradas |
 |---|---|---|---|---|
-| ventas | Cada fichero que llega | Añadir | Actualizar por `id_venta` | No se ven |
-| productos | Cada fichero que llega | Añadir | Guardar el historial | No se ven |
+| ventas | Cada fichero que llega | Añadir (append) | Actualizar por `id_venta` (merge) | No se ven |
+| productos | Cada fichero que llega | Añadir (append) | Guardar el historial (SCD tipo 2) | No se ven |
 
 Debajo dice qué hace con gold: reescribirla, pero solo cuando silver ha cambiado.
 
@@ -1300,7 +1306,7 @@ El café trae el fichero del día siguiente, para que pruebes. Pídeselo:
 
 Subir no es cargar. El fichero espera en una carpeta de tu lakehouse hasta la próxima carga.
 
-**Qué comprobar:** 19.004,1 en silver, en gold y en el informe. Es el total bueno del [paso 1](#1-cuatro-maneras-de-escribir-en-una-tabla).
+**Qué comprobar:** 19.004,1 en silver, en gold y en el informe. Es el total bueno del [paso 1](#1-cuatro-maneras-de-escribir-en-una-tabla). Claude te enseña también los otros dos, para que compares.
 
 > **¿Y con tus datos?** Escribe «ha llegado un fichero de ventas», y pega su ruta.
 
@@ -1325,6 +1331,8 @@ El fichero ya está leído, así que no entra otra vez. A esto se le llama **ide
 > **Claude:** Rehago silver y gold con todos los ficheros que guarda bronze. Tarda más que una carga normal. ¿Lo hago?
 >
 > **Tú:** Sí
+
+**Qué comprobar:** de las dos maneras, el total sigue siendo 19.004,1.
 
 **Cuidado:** no borres nunca bronze. Es lo que permite rehacer lo demás, también el historial.
 
@@ -1356,6 +1364,8 @@ Funciona con tu ordenador apagado: trabaja Fabric, no tu portátil. También lo 
 
 **¿Tus datos son ficheros?** El horario no los busca en tu ordenador. Cada tarde, dile a Claude «sube el fichero de hoy», y pega su ruta. De noche se carga. Si tus datos vienen de una conexión, no tienes que hacer nada.
 
+**Qué comprobar:** mañana, el total sigue siendo 19.004,1. Es lo normal: al café ya no le llegan más ficheros. ¿Quieres saber si se ha cargado? [Pregúntaselo a Claude](#12-si-falla-pregunta-por-qué).
+
 <!-- video 2 13:07 -->
 
 **¿Cada cuánto?** Tan a menudo como cambie tu origen. Cada carga usa **capacidad**, la potencia de Fabric que paga tu empresa, y cargar más es gastar por gastar.
@@ -1365,7 +1375,7 @@ Funciona con tu ordenador apagado: trabaja Fabric, no tu portátil. También lo 
 | Una vez al día | Cada noche |
 | Todo el día, y se mira a menudo | Cada pocas horas |
 | Una vez a la semana | Una vez a la semana |
-| Todo el día, y lo necesitas al momento | Con la [etapa 5](#5-datos-en-directo) |
+| Todo el día, y lo necesitas en minutos, o al momento | Con la [etapa 5](#5-datos-en-directo) |
 
 <!-- video 2 13:40 -->
 
@@ -1398,7 +1408,7 @@ Solo avisa de las cargas del horario. Si la lanzas tú a mano, no.
 
 *Estás en: VS Code · el chat de Claude*
 
-Un día te llega el correo. Tranquilidad: le pasa a todo el mundo. Abre VS Code, pulsa **Claude Code** y pregunta:
+Un día te llega el correo. Tranquilidad: le pasa a todo el mundo. Abre VS Code, pulsa **Claude Code** y pregunta. En este ejemplo, las ventas vienen de una base de datos:
 
 > **Tú:** ¿Ha fallado la carga de Ventas café?
 >
@@ -1465,7 +1475,9 @@ Con un proyecto recién montado, lo normal es que te diga que todavía no hace f
 >
 > **Claude:** Quitado. Las tablas y el informe siguen ahí.
 
-¿Era solo una prueba? Escribe: «bórralo todo». Claude te enseña la lista de lo que creó, y no borra nada hasta que dices que sí. Después, no cuentes con recuperarlo. Lo que ya tenías no lo toca. Y si creaste tú una conexión, esa se queda.
+¿Vas a hacer la [etapa 5](#5-datos-en-directo)? No borres el café todavía: allí sigues con él.
+
+¿Ya has terminado, y era solo una prueba? Escribe: «bórralo todo». Claude te enseña la lista de lo que creó, y no borra nada hasta que dices que sí. Después, no cuentes con recuperarlo. Lo que ya tenías no lo toca. Y si creaste tú una conexión, esa se queda.
 
 ### 15. La chuleta
 
@@ -1688,7 +1700,7 @@ Debajo de la tabla te dice algo importante: la carga de siempre, sus tablas y su
 >
 > **Tú:** Ponte al día
 >
-> **Claude:** Al día, y apagado. Han llegado **12** ventas: **11** distintas, y **1** repetida, porque la caja la envió dos veces. Total: **51,6**
+> **Claude:** Al día, y apagado. Con las **8** de antes, han llegado **12** ventas: **11** distintas, y **1** repetida, porque la caja la envió dos veces. Total: **51,6**
 
 Enviar no es cargar. Es como echar una carta: falta que alguien abra el buzón. Con «ponte al día», el cuaderno se enciende, lee lo nuevo y se apaga.
 
@@ -1728,19 +1740,23 @@ Tarda más o menos un minuto en empezar. Después mira cada diez segundos si hay
 
 *Estás en: VS Code · el chat de Claude*
 
-> **Tú:** Envía las siguientes ventas, y ponte al día
->
-> **Claude:** Han llegado **4**. Una es de las 9:03, y su tramo ya estaba cerrado: está en silver, pero gold no la suma. Total: **61,8**
-
-No es un error. La caja se quedó sin red, y la venta llegó tarde. ¿Por qué estaba cerrado su tramo?
+La caja se quedó un rato sin red, y una venta de las 9:03 va a llegar tarde. ¿Se sumará? Así lo decide Spark:
 
 ![Una línea de tiempo de 9:00 a 9:20. El evento más nuevo es de las 9:16. Menos diez minutos, la marca de agua está en las 9:06, y el tramo de 9:00 a 9:05 está cerrado. Llega una venta de las 9:03: se guarda en silver, y gold no la suma.](../images/window-es.svg)
 
-Spark no mira el reloj de la pared: mira la hora de las ventas. La más nueva es de las 9:16. Le quita los diez minutos de espera, y quedan las 9:06. Esa es la **marca de agua** (watermark). El tramo de 9:00 a 9:05 acabó antes, así que está cerrado.
+No mira el reloj de la pared: mira la hora de las ventas. De las que ya tiene, la más nueva es de las 9:16. Le quita los diez minutos de espera, y quedan las 9:06. Esa es la **marca de agua** (watermark). El tramo de 9:00 a 9:05 acabó antes, así que está cerrado.
+
+> **¿La marca de agua no era otra cosa?** En la etapa 4, con una base de datos, decía hasta dónde habías leído. Aquí dice qué tramos se cierran.
 
 <!-- video 3 9:19 -->
 
-Con un Eventhouse, esa venta sí suma:
+Ahora envíala, y compruébalo:
+
+> **Tú:** Envía las siguientes ventas, y ponte al día
+>
+> **Claude:** Han llegado **4** más. Una viene sin hora, y la he apartado. Otra es de las 9:03, y su tramo ya estaba cerrado: está en silver, pero gold no la suma. Total: **61,8**
+
+No es un error. Con un Eventhouse, esa venta sí suma:
 
 | Con… | Total | Por qué |
 |---|---|---|
@@ -1759,9 +1775,11 @@ La diferencia es 15,0: justo lo que vale esa venta.
 
 *Estás en: VS Code · el chat de Claude*
 
+Claude te da esta cuenta cada vez que se pone al día. ¿Quieres verla otra vez? Pregunta: «¿cómo va lo directo?».
+
 | Ventas | Cuántas |
 |---|---|
-| Han llegado | 16 |
+| Han llegado, en tres envíos: 8, 4 y 4 | 16 |
 | Están en silver | 14 |
 | Repetida: cuenta una sola vez | 1 |
 | Apartada: no tenía hora | 1 |
@@ -1870,6 +1888,8 @@ Están escritas en **KQL**, el idioma de los Eventhouse. Se lee de arriba abajo,
 
 *Estás en: VS Code · el chat de Claude*
 
+Con el ejemplo no hace falta: ya han llegado todas sus ventas. Con las tuyas, pídelo así:
+
 > **Tú:** Que lo directo se ponga al día cada diez minutos
 >
 > **Claude:** Te propongo programar el cuaderno cada 10 minutos. Cada vez se enciende, recoge lo que ha llegado y se apaga. ¿Lo hago?
@@ -1911,7 +1931,7 @@ Tu informe sigue con la carga de siempre. Los datos en directo tienen sus propia
 
 El checkpoint sabe por dónde iba: no se repite ni se pierde nada.
 
-¿No quieres gastar más? Escribe «quita el horario». Con un Eventstream, páusalo, y para tu aplicación.
+¿No quieres gastar más? Escribe «quita el horario de lo directo». Con un Eventstream, páusalo, y para tu aplicación.
 
 **Cuidado:** los datos en directo no se borran sueltos. Con «bórralo todo» se va el proyecto entero, también el informe. Antes te enseña la lista. Después, no cuentes con recuperarlo.
 
@@ -2002,14 +2022,15 @@ No hace falta que te los aprendas. Con tus palabras también te entiende:
 
 | Quieres… | Escribe |
 |---|---|
-| Seguir con las cargas, en la misma conversación | «sigue con lo que toca» |
+| Seguir con las cargas, nada más montar el proyecto | «sigue con lo que toca» |
 | Probarlo con el café | «haz la prueba del segundo día» |
-| Cargar un fichero nuevo | «sube el fichero de hoy», y su ruta |
+| Cargar un fichero nuevo | «ha llegado un fichero de ventas», y su ruta |
+| Dejarlo subido para la noche | «sube el fichero de hoy», y su ruta |
 | Rehacerlo, si los números no cuadran | «hazlo todo otra vez, desde el principio» |
 | Ponerle un horario | «que se cargue solo cada noche» |
 | Saber qué ha pasado | «¿ha fallado la carga de Ventas café?» |
 | Cuidar las tablas | «mira si las tablas necesitan cuidado», y «hazlo cada domingo» |
-| Parar el horario | «quita el horario» |
+| Parar el horario | «quita el horario», y di cuál si tienes varios |
 | Borrarlo todo | «bórralo todo» |
 
 #### En directo
@@ -2023,6 +2044,7 @@ No hace falta que te los aprendas. Con tus palabras también te entiende:
 | Dejarlo un rato | «enciéndelo cinco minutos» |
 | Parar | «apágalo» |
 | Que sea automático | «que lo directo se ponga al día cada diez minutos» |
+| Quitarle ese horario | «quita el horario de lo directo» |
 | Saber cómo está, y sus enlaces | «¿cómo va lo directo?» |
 | Cerrar la entrada, y abrirla | «pausa el Eventstream», y «reanúdalo» |
 | Sumar también las que llegaron tarde | «haz lo directo otra vez, desde el principio» |
