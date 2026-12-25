@@ -1,5 +1,7 @@
 """The guide goes in one path, the same in the two languages, and the web pages come from it. Everything happens inside VS Code, and each step says where."""
 import html
+import importlib.util
+import json
 import pathlib
 import re
 
@@ -14,6 +16,15 @@ in_both = pytest.mark.parametrize("lang", ["en", "es"])
 
 def read(name):
     return (ROOT / name).read_text(encoding="utf-8")
+
+
+@pytest.fixture(scope="module")
+def site():
+    """The program that builds the pages."""
+    spec = importlib.util.spec_from_file_location("site_build", ROOT / "site/build.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
 
 
 def steps(lang):
@@ -85,8 +96,41 @@ def test_the_page_has_the_links_that_the_guide_gives_to_begin(lang):
 def test_the_last_step_opens_the_folder_and_the_chat_with_the_mouse(lang):
     guide, page = part(lang, 1, 5), steps(lang)[4]
     assert "mkdir" not in guide + page and page.count("<pre") == 1
-    in_order(guide, "File → Open Folder", f"`{FOLDER[lang]}`", "Trust folder", "\n/fabric-starter:new-project ", "File → Open Recent", "Session history")
-    in_order(page, "File → Open Folder", f"<code>{FOLDER[lang]}</code>", "Trust folder", 'id="command">/fabric-starter:new-project ', "File → Open Recent", "Session history")
+    in_order(guide, "File → Open Folder", f"`{FOLDER[lang]}`", "Trust folder", "\n/fabric-starter:new-project ")
+    in_order(page, "File → Open Folder", f"<code>{FOLDER[lang]}</code>", "Trust folder", 'id="command">/fabric-starter:new-project ')
+    back = {"en": "when-you-come-back-another-day", "es": "cuando-vuelvas-otro-día"}[lang]  # how to come back is in part 2, and the parts that come later send there too
+    in_order(part(lang, 2, 11), "File → Open Recent", "Session history")
+    assert f'#{back}">' in page and all(f"(#{back})" in part(lang, number) for number in (1, 4, 5))
+
+
+@in_both
+def test_after_part_one_each_answer_goes_on_in_its_place(lang, site):
+    """The example goes to part 2, and each source to its own case in part 3."""
+    here = ROOT / "site/public" / site.FOLDERS[lang][0]
+    for where in ("then", "main"):
+        ends = re.findall(rf"""<[ap] class="{where}" data-when='(.+?)'.*?href="([^"#]+)#?([^"]*)">""", steps(lang)[4])
+        assert [json.loads(html.unescape(when))["from"] for when, _, _ in ends] == [[one["id"]] for one in site.route.ORIGIN["options"]]
+        for (when, page, place), one in zip(ends, site.route.ORIGIN["options"]):
+            text = (here / page).read_text(encoding="utf-8")
+            assert (page.endswith(site.FOLDERS[lang][2].split("/")[-2] + "/index.html") and not place) if one["id"] == "example" else f'class="pick" id="{place}" data-from="{one["id"]}"' in text, one["id"]
+
+
+@in_both
+def test_the_videos_and_the_guide_are_one_path(lang, site, monkeypatch):
+    """Parts 2, 4 and 5 go in the order of their video. The day that the videos are public, each part and each step takes you to its minute. Until then, nothing speaks of them."""
+    for number in (2, 4, 5):
+        minutes = [site.seconds(one) for one in re.findall(r"<!-- video \d ([\d:]+) -->", part(lang, number))]
+        assert minutes == sorted(minutes)
+    monkeypatch.setitem(site.VIDEOS, lang, {})
+    assert not any('class="film"' in page for page in (site.cover(lang), *(site.page(lang, number) for number in range(2, 6))))
+    monkeypatch.setitem(site.VIDEOS, lang, {number: f"https://video.example/{number}" for number in site.FILMS})
+    cover, pages = site.cover(lang), {number: site.page(lang, number) for number in range(2, 6)}
+    way = re.findall(r"<li>.*?</li>", re.search(r'<ol class="way">.*?</ol>', cover)[0])
+    first = {number: next(film for film, parts in site.FILMS.items() if number in parts) for number in range(1, 6)}
+    assert len(way) == 5 and all(f'href="https://video.example/{first[number]}?t=' in one for number, one in enumerate(way, 1))
+    for number, page in pages.items():
+        assert f'href="https://video.example/{first[number]}?t=' in page.split("<main")[0]  # at the top of the part
+        assert page.split("<main")[1].count('class="film"') == part(lang, number).count("<!-- video ")
 
 
 @in_both
@@ -101,8 +145,8 @@ def test_it_says_how_to_paste_and_how_to_know_that_it_went_well(lang):
 
 @in_both
 def test_what_starts_with_a_slash_goes_in_the_chat(lang):
-    rule = {"en": "What starts with / goes in the chat. Everything else goes in the terminal.", "es": "Lo que empieza por / va en el chat. Lo demás, en el terminal."}[lang]
-    assert rule in read(f"guide/{lang}.md").replace("`", "") and rule in re.sub("</?code>", "", steps(lang)[4])
+    rule = {"en": "What you say to Claude goes in the chat. In the terminal, only what you install.", "es": "Lo que le dices a Claude va en el chat. En el terminal, solo lo de instalar."}[lang]
+    assert rule in part(lang, 1, 5) and rule in steps(lang)[4]
     before = re.findall(r"([^\n]+)\n\n```\n/fabric-starter:", read("README.es.md" if lang == "es" else "README.md"))
     assert len(before) == 4 and all("chat" in one for one in before), before
     guide = read(f"guide/{lang}.md")

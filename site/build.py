@@ -27,53 +27,58 @@ FOLDERS = {  # where each part is: the cover, the parts from 1 to 5, and the hel
 }
 # The videos of the series, when they are public: number -> address. The guide says the minute of each step in a comment: <!-- video 1 3:51 -->
 VIDEOS = {"en": {}, "es": {}}
+FILMS = {1: (1, 2, 3), 2: (4,), 3: (5,)}  # the parts of the guide that each video goes with
 # The short video lives next to the published site, in videos/, so that cloning this repository stays small
 YOUTUBE = {"en": "https://youtu.be/ljSnYqM11Oo", "es": "https://youtu.be/d8v23h_BSXk"}
 # Only its own files: no inline scripts or styles, no other servers
 POLICY = "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; media-src 'self'; base-uri 'none'; form-action 'none'"
 TEXT = {  # what is only in the web. The rest is the text of the guide
     "en": dict(tabs=("Start", "1 · Get ready", "2 · First project", "3 · Your data", "4 · Loads", "5 · Live data", "Help"), part="Part {}", of="Step {} of {}", steps="The {} steps", inside_part="On this page", before="Before", after="Next", video_at="Video {} · {}",
-               start="Start with part 1", code="See the code", copy="Copy", copied="Copied", nav="Steps", author="Website of Manuel Luján Vílchez", language="Language",
+               start="Start here", code="See it on GitHub", copy="Copy", copied="Copied", nav="Steps", author="Website of Manuel Luján Vílchez", language="Language",
                to=dict(terminal="Paste it in the terminal", chat="Paste it in the chat with Claude", out="What comes out", json="An example"), yours="Your answer in part 1",
                phone="On your phone? You can read the guide here. To do it, open it on your computer: there are things to copy and paste.", send="Send me the link",
+               films=("Video 1: Bring in your data", "Video 2: Incremental loads", "Video 3: Live data"), together="The videos and this guide are one help: the same café, the same steps and the same numbers. Watch it first, or go step by step: each part, and each step, takes you to its minute.",
                video="Watch it first", length="Three minutes: what it does, how to install it and how a project goes, step by step. The video installs it with PowerShell; here, with VS Code, it is easier. The voice is mine, generated with AI.", youtube="Watch it on YouTube",
                foot="Made by", rights="MIT license, except the pixel art and the pixel font. Not affiliated with Microsoft or Anthropic.",
                still="Without JavaScript this page does not change with your answers: it shows everything to install, and the simplest project.",
                back="Back", next="Next", short=("What you have", "Install", "Your project", "What you need", "Open it"),
-               mark="Select what you already have. Not sure what something is? Leave it: you get it in the next step.", account="In your account",
+               mark="Select what you already have. Not sure what something is? Leave it: you get it in the next step.", account="Your accounts",
                have=dict(fabric=("A Fabric workspace", "It is the folder in Fabric where your project is kept. It has to have capacity, which is the power that Fabric works with: the free trial includes it."),
                          claude_plan=("A paid Claude plan", "Claude is the artificial intelligence that you are going to talk to. The Pro plan is enough; the free one does not include Claude Code. An account in Claude Console, where you pay for what you use, works too."),
-                         claude=("Claude Code, the program", "It installs this guide. In the result it is <code>claude</code>. The extension does not count: it only adds the chat."), git=("Git", "Claude Code uses it to download this guide."), python=("Python", "It runs the small program that comes with this guide. From 3.10 to 3.14."),
-                         fab=("Fabric CLI", "It creates the pieces in your workspace. In the result it is <code>fab</code>."), guide=("This guide", "Select it only if you have already installed it on this computer.")),
+                         claude=("Claude Code, the program", "It installs this guide. In the result it is <code>claude</code>. The extension does not count: it only adds the chat."), git=("Git", "Claude Code uses it to download this guide."), python=("Python", "It runs the small program that comes with this guide. From 3.10 to 3.14. Do you get another number? Do not select it."),
+                         fab=("Fabric CLI", "Claude uses it to work in your Fabric. In the result it is <code>fab</code>."), guide=("This guide", "You install it in step 2. Select it only if you have already done it.")),
                found="Come back to this page, and select here the ones that say “you have it”:", missing="You are missing", nothing="You have everything. In the next step you only update the guide and sign in.",
-               only="Here you see only what you did not select.", paste="Copy this line, which has only what you are missing. Paste it in the terminal and press <b>Enter</b>:", paste_rest="Copy these lines, paste them all together in the terminal, and press <b>Enter</b>:",
+               only="Here you see only what you did not select.", paste="Copy this line, which has only what you are missing. Paste it in the terminal and press <b>Enter</b>:", paste_rest="Copy these lines, paste them all together in the terminal, and press <b>Enter</b>:", update="The two lines that start with <code>claude plugin</code> bring up to date the guide that you already had.",
                many="Do you use Fabric at more than one company with the same account?", tenant="Which one do you want?", tenant_how="Paste here its tenant URL: in Fabric, the <b>?</b> at the top, <b>About</b>. The lines below change by themselves.",
-               first="Is it your first time? Do the café, as in the video.", coffee="Fill it in with the café", coffee_done="Done: this step and the next one have the answers of the video. Change only the workspace: write the name of yours.",
+               first="Is it your first time? Do the café.", coffee="Fill it in with the café", coffee_done="Done. This step and the next one have their answers now. One thing is left: write the name of your workspace.",
                lead="If you do not know something yet, leave it empty: Claude will ask you. What you write here does not leave your browser, and it is deleted when you close this tab.",
-               project="What is it called?", project_how="Each piece takes its name from it.", project_like="Coffee sales", workspace="Which workspace will it go in?", workspace_how="Its name, or the address of its page.", workspace_like="Tests",
-               answered="With the café, these four are already answered, as in the video. Have a look at them, and go on.", command="It has your answers. Copy it, paste it in the chat and press <b>Enter</b>:",
-               check="<strong>What to check:</strong> Claude answers. It checks whether anything is missing, and asks only this:", map="The map of your project", map_how="This is what you are going to build. Click a piece to see what it is for, how it works and what you get from it. If something is not right, go back and change your answer."),
+               project="What is it called?", project_how="Everything that Claude creates starts with this name.", project_like="Coffee sales", workspace="Which workspace will it go in?", workspace_how="Its name, or the address of its page.", workspace_like="Tests",
+               answered="With the café, these four are already answered. Have a look at them, and go on.", command="It has your answers. Copy it, paste it in the chat and press <b>Enter</b>:",
+               check="<strong>What to check:</strong> Claude answers. It checks whether anything is missing, and asks only this:", map="The map of your project", map_how="This is what you are going to build. Click a piece to see what it is for, how it works and what you get from it. If something is not right, go back and change your answer.",
+               then=("<b>Has Claude answered? Go on with {}.</b> There you build the café, step by step.", "<b>It is your own data: go on with {}.</b> Your case is open there, with what you are going to answer.")),
     "es": dict(tabs=("Inicio", "1 · Prepáralo", "2 · Primer proyecto", "3 · Tus datos", "4 · Cargas", "5 · En directo", "Ayuda"), part="Parte {}", of="Paso {} de {}", steps="Los {} pasos", inside_part="En esta página", before="Antes", after="Siguiente", video_at="Vídeo {} · {}",
-               start="Empieza por la parte 1", code="Ver el código", copy="Copiar", copied="Copiado", nav="Pasos", author="Web de Manuel Luján Vílchez", language="Idioma",
+               start="Empieza aquí", code="Ver en GitHub", copy="Copiar", copied="Copiado", nav="Pasos", author="Web de Manuel Luján Vílchez", language="Idioma",
                to=dict(terminal="Pégalo en el terminal", chat="Pégalo en el chat de Claude", out="Lo que sale", json="Un ejemplo"), yours="Lo que elegiste en la parte 1",
                phone="¿Estás en el móvil? Aquí puedes leer la guía. Para hacerla, ábrela en el ordenador: hay que copiar y pegar.", send="Enviarme el enlace",
+               films=("Vídeo 1: Cómo traer tus datos", "Vídeo 2: Cargas incrementales", "Vídeo 3: Datos en directo"), together="Los vídeos y esta guía son la misma ayuda: el mismo café, los mismos pasos y los mismos números. Míralo primero en vídeo, o ve paso a paso: cada parte, y cada paso, te lleva a su minuto.",
                video="Míralo en vídeo", length="Tres minutos: qué hace, cómo se instala y cómo va un proyecto, paso a paso. En el vídeo se instala con PowerShell; aquí, con VS Code, es más fácil. La voz es la mía, generada con IA.", youtube="Verlo en YouTube",
                foot="Hecho por", rights="Licencia MIT, salvo el pixel art y la letra pixel. Sin relación con Microsoft ni Anthropic.",
                still="Sin JavaScript esta página no cambia con tus respuestas: enseña todo lo que hay que instalar y el proyecto más sencillo.",
                back="Atrás", next="Siguiente", short=("Qué tienes", "Instala", "Tu proyecto", "Qué necesitas", "Ábrelo"),
-               mark="Marca lo que ya tienes. ¿Algo no te suena? Déjalo sin marcar: lo consigues en el paso siguiente.", account="En tu cuenta",
+               mark="Marca lo que ya tienes. ¿Algo no te suena? Déjalo sin marcar: lo consigues en el paso siguiente.", account="Tus cuentas",
                have=dict(fabric=("Un área de trabajo de Fabric", "Es la carpeta de Fabric donde se guarda tu proyecto. Tiene que tener capacidad, que es la potencia con la que trabaja Fabric: la prueba gratuita la trae."),
                          claude_plan=("Un plan de pago de Claude", "Claude es la inteligencia artificial con la que vas a hablar. Vale el plan Pro; el gratuito no incluye Claude Code. También vale una cuenta de Claude Console, donde pagas lo que usas."),
-                         claude=("Claude Code, el programa", "Instala esta guía. En el resultado es <code>claude</code>. La extensión no cuenta: solo pone el chat."), git=("Git", "Claude Code lo usa para descargar esta guía."), python=("Python", "Ejecuta el pequeño programa que trae esta guía. De la 3.10 a la 3.14."),
-                         fab=("CLI de Fabric", "Crea las piezas en tu área de trabajo. En el resultado es <code>fab</code>."), guide=("Esta guía", "Márcala solo si ya la instalaste en este ordenador.")),
+                         claude=("Claude Code, el programa", "Instala esta guía. En el resultado es <code>claude</code>. La extensión no cuenta: solo pone el chat."), git=("Git", "Claude Code lo usa para descargar esta guía."), python=("Python", "Ejecuta el pequeño programa que trae esta guía. De la 3.10 a la 3.14. ¿Te sale otro número? No lo marques."),
+                         fab=("CLI de Fabric", "Claude lo usa para trabajar en tu Fabric. En el resultado es <code>fab</code>."), guide=("Esta guía", "Se instala en el paso 2. Márcala solo si ya lo hiciste.")),
                found="Vuelve a esta página, y marca aquí los que digan «lo tienes»:", missing="Te falta", nothing="Lo tienes todo. En el paso siguiente solo actualizas la guía e inicias sesión.",
-               only="Aquí está solo lo que no has marcado.", paste="Copia esta línea, que lleva solo lo que te falta. Pégala en el terminal y pulsa <b>Intro</b>:", paste_rest="Copia estas líneas, pégalas todas juntas en el terminal y pulsa <b>Intro</b>:",
+               only="Aquí está solo lo que no has marcado.", paste="Copia esta línea, que lleva solo lo que te falta. Pégala en el terminal y pulsa <b>Intro</b>:", paste_rest="Copia estas líneas, pégalas todas juntas en el terminal y pulsa <b>Intro</b>:", update="Las dos líneas que empiezan por <code>claude plugin</code> ponen al día la guía que ya tenías.",
                many="¿Tu cuenta entra en el Fabric de más de una empresa?", tenant="¿En cuál quieres entrar?", tenant_how="Pega aquí su dirección URL de inquilino (tenant): en Fabric, el <b>?</b> de arriba, <b>About</b> (Acerca de). Las líneas de abajo cambian solas.",
-               first="¿Es tu primera vez? Haz el café, como en el vídeo.", coffee="Rellenar con el café", coffee_done="Hecho: este paso y el siguiente llevan las respuestas del vídeo. Cambia solo el área de trabajo: escribe el nombre de la tuya.",
+               first="¿Es tu primera vez? Haz el café.", coffee="Rellenar con el café", coffee_done="Hecho. Este paso y el siguiente ya tienen sus respuestas. Te falta una cosa: escribe el nombre de tu área de trabajo.",
                lead="Si algo no lo sabes todavía, déjalo vacío: te lo pregunta Claude. Lo que escribes aquí no sale de tu navegador, y se borra al cerrar esta pestaña.",
-               project="¿Cómo se llama?", project_how="Cada pieza toma su nombre de él.", project_like="Ventas café", workspace="¿En qué área de trabajo va?", workspace_how="Su nombre, o la dirección de su página.", workspace_like="Pruebas",
-               answered="Con el café, estas cuatro ya están contestadas, como en el vídeo. Míralas, y sigue.", command="Lleva tus respuestas. Cópialo, pégalo en el chat y pulsa <b>Intro</b>:",
-               check="<strong>Qué comprobar:</strong> Claude te contesta. Mira si te falta algo, y te pregunta solo esto:", map="El mapa de tu proyecto", map_how="Esto es lo que vas a montar. Pulsa una pieza para ver para qué está, cómo funciona y qué te deja. Si algo no te cuadra, vuelve atrás y cambia la respuesta."),
+               project="¿Cómo se llama?", project_how="Todo lo que cree Claude empieza por este nombre.", project_like="Ventas café", workspace="¿En qué área de trabajo va?", workspace_how="Su nombre, o la dirección de su página.", workspace_like="Pruebas",
+               answered="Con el café, estas cuatro ya están contestadas. Míralas, y sigue.", command="Lleva tus respuestas. Cópialo, pégalo en el chat y pulsa <b>Intro</b>:",
+               check="<strong>Qué comprobar:</strong> Claude te contesta. Mira si te falta algo, y te pregunta solo esto:", map="El mapa de tu proyecto", map_how="Esto es lo que vas a montar. Pulsa una pieza para ver para qué está, cómo funciona y qué te deja. Si algo no te cuadra, vuelve atrás y cambia la respuesta.",
+               then=("<b>¿Claude ya te ha contestado? Sigue en la {}.</b> Ahí montas el café, paso a paso.", "<b>Son tus datos: sigue en la {}.</b> Allí tienes abierto tu caso, con lo que vas a contestar.")),
 }
 FIRST = {**route.DEFAULT, "from": route.ORIGIN["default"], "project": "no", "workspace": "no"}  # before they answer anything
 COMMANDS = {  # what installs each thing: the ones of the guide. What can ask something goes last in its block, so that it does not take the next line as the answer
@@ -108,9 +113,9 @@ def question(name, asked, lang):
 COFFEE = {"from": "example", "fresh": "day", "change": "hist", "who": "report", "code": "yes"}  # what the video answers
 
 
-def wizard(lang, steps, dress, following):
+def wizard(lang, parts, dress):
     """Part 1 in its five steps, with the text of the guide. guide.js shows them one by one, and in each one what fits the answers, with the rules written in data-when, data-need and data-have."""
-    t, words, say = TEXT[lang], route.ROUTE["words"][lang], html.escape
+    t, words, say, steps = TEXT[lang], route.ROUTE["words"][lang], html.escape, parts[0][2]
 
     def ticks(*names):
         return "".join(f'<label class="card tick"><input type="checkbox" name="have" value="{name}"><span><b>{t["have"][name][0]}</b>{t["have"][name][1]}</span></label>' for name in names)
@@ -131,23 +136,28 @@ def wizard(lang, steps, dress, following):
     rest = "".join(f'<span data-need="{name}">{say(one)}\n</span>' for name, one in COMMANDS.items()) + f'<span data-have="guide" hidden>{say(UPDATE)}\n</span><span id="login">fab auth login</span>'
     command = f"/fabric-starter:new-project lang={lang} from={FIRST['from']} " + " ".join(f"{name}={value}" for name, value in route.DEFAULT.items())
     none = "" if route.later(route.DEFAULT) else " hidden"
-    dress.put = {  # what the web shows in each mark of the guide
+    # Where they go on after part 1: with the example, to part 2; with their own data, to their case in part 3
+    case = {kind: anchor(name) for name, kind in re.findall(r"^#### (.+)\n\s*<!-- pick (\w+) -->", parts[2][2][0][1], re.M)}
+    ways = [(rule({"from": [one["id"]]}), *((0, 2, "") if one["id"] == "example" else (1, 3, case[one["id"]]))) for one in route.ORIGIN["options"]]
+    dress.put.update({  # what the web shows in each mark of the guide
         "account": f'<p>{t["mark"]}</p><fieldset><legend>{t["account"]}</legend>{ticks("fabric", "claude_plan")}</fieldset>',
         "programs": f'<p>{t["found"]}</p><fieldset class="near">{ticks("claude", "git", "python", "fab", "guide")}</fieldset><p class="missing" aria-live="polite" data-missing="{t["missing"]}" data-nothing="{t["nothing"]}"></p>',
         "only": f'<p>{t["only"]}</p>',
         "winget": f'<p>{t["paste"]}</p>{dress.box("terminal", f"winget install{programs}")}',
         "tenant": f'<details class="help"><summary>{t["many"]}</summary>{field("tenant")}</details>',
-        "rest": f'<p>{t["paste_rest"]}</p>{dress.box("terminal", rest)}', "update": "",
+        "rest": f'<p>{t["paste_rest"]}</p>{dress.box("terminal", rest)}', "update": f'<p data-have="guide" hidden>{t["update"]}</p>',
         "project": f'<div class="first" hidden><p>{t["first"]}</p><button type="button" data-coffee="{html.escape(json.dumps({"project": t["project_like"], **COFFEE}), quote=True)}">{t["coffee"]}</button><p role="status" hidden>{t["coffee_done"]}</p></div>'
                    f'<p>{t["lead"]}</p><div class="fields">{field("project")}{field("workspace")}</div>{question("from", route.ORIGIN, lang)}',
         "questions": f'<p class="check" {rule({name: [value] for name, value in COFFEE.items()})}>{t["answered"]}</p>' + "".join(question(name, asked, lang) for name, asked in route.QUESTIONS.items()),
         "command": f'<p>{t["command"]}</p>{dress.box("chat", command, "command")}',
         "asks": f'<p class="check">{t["check"]}</p>{rules("asks")}',
         "map": f'<details class="map"><summary>{t["map"]}</summary><p>{t["map_how"]}</p><h5>{words["first"]}</h5><ol>{pieces(False)}</ol><div{none}><h5>{words["later"]}</h5><ol>{pieces(True)}</ol></div>{rules("notes")}</details>',
-    }
+        "then": "".join(f'<p class="then" {when}>' + t["then"][own].format(f'<a href="{way(lang, 0, to, place)}">{t["part"].format(to).lower()}</a>') + "</p>" for when, own, to, place in ways),
+    })
     out = []
     for number, (title, text) in enumerate(steps, 1):
-        go = (f'<a href="#step-{number - 1}">{t["back"]}</a>' if number > 1 else "") + (f'<a class="main" href="#step-{number + 1}">{t["next"]}: {t["short"][number]}</a>' if number < 5 else f'<a class="main" href="{following[0]}">{t["next"]}: {following[1]}</a>')
+        go = (f'<a href="#step-{number - 1}">{t["back"]}</a>' if number > 1 else "") + (f'<a class="main" href="#step-{number + 1}">{t["next"]}: {t["short"][number]}</a>' if number < 5 else "".join(
+            f'<a class="main" {when} href="{way(lang, 0, to, place)}">{t["next"]}: {say(parts[to - 1][0].split(". ", 1)[1])}</a>' for when, _, to, place in ways))
         out.append(f'<section id="step-{number}" class="step"><div class="wide"><p class="count">{t["of"].format(number, 5)}</p><h3 class="name" tabindex="-1">{title.split(". ", 1)[1]}</h3>{dress(text)}<p class="go">{go}</p></div></section>')
     five = "".join(f'<li><a href="#step-{number}">{name}</a></li>' for number, name in enumerate(t["short"], 1))
     return f'<noscript><div class="band"><div class="wide"><p>{t["still"]}</p></div></div></noscript><div class="wide"><ol class="five" aria-label="{t["nav"]}">{five}</ol></div><form id="wizard" autocomplete="off">{"".join(out)}</form>'
@@ -183,7 +193,8 @@ class Dress:
 
     def __init__(self, lang, here, parts):
         self.lang, self.here, self.t, self.up = lang, here, TEXT[lang], "../" * FOLDERS[lang][here].count("/")
-        self.put = {}  # what the web shows between two marks of the guide, <!-- web name --> and <!-- / -->
+        self.put = {"films": f'<p>{self.t["together"]}</p>' if VIDEOS[lang] else ""}  # what the web shows between two marks of the guide, <!-- web name --> and <!-- / -->
+        self.films = {number: self.whole(number, lead + "".join(text for _, text in steps)) for number, (_, lead, steps) in enumerate(parts, 1)}
         self.homes = {}  # where each heading of the guide is in the web. If two are the same, a link goes to the first one, as in GitHub
         for number, (name, _, steps) in enumerate(parts, 1):
             self.homes.setdefault(anchor(name), (number, "step-1" if number == 1 else ""))
@@ -195,6 +206,7 @@ class Dress:
         out = markdown.markdown(text, extensions=["tables", "fenced_code", "sane_lists"])
         out = re.sub(r'<img alt="([^"]*)" src="\.\./images/([^"]*)" />', self.picture, out)
         out = out.replace("https://marketplace.visualstudio.com/items?itemName=", "vscode:extension/")  # from the web, a click opens VS Code
+        out = out.replace('<a href="https://', '<a target="_blank" rel="noopener" href="https://')  # another website, without losing this page
         return re.sub(r'href="#([^"]+)"', lambda found: f'href="{way(self.lang, self.here, *self.homes[found[1]])}"', out)
 
     def box(self, kind, code, name=""):
@@ -211,7 +223,7 @@ class Dress:
     def __call__(self, text):
         """The text of a step. The headings with a number are small steps inside it, and the web numbers them again when some are hidden.
         The ones marked with <!-- pick file --> are the answers to one question: each one opens, and guide.js opens the one they chose in part 1."""
-        text = re.sub(r"(<!-- web \w+ -->)\n(?:.*?\n)?<!-- / -->", r"\1", text, flags=re.S)
+        text = re.sub(r"(<!-- web \w+ -->)\n(?:.*?\n)??<!-- / -->", r"\1", text, flags=re.S)
         text = re.sub(r"\A\s*<!-- group .+? -->", "", text)
         lead, *small = re.split(r"^#### ", text, flags=re.M)
         out, items = [self.blocks(lead)], []
@@ -248,7 +260,7 @@ class Dress:
             if re.match(r"\*\*(Claude|Tú|You):\*\*", said):
                 return self.chat(said)
             if found := re.fullmatch(r"\*\*(.+?\?)\*\* (.+)", said, re.S):
-                return f'<details class="help"><summary>{self.line(found[1])}</summary>{self.html(found[2])}</details>'
+                return f'<details class="help"><summary>{self.line(found[1])}</summary>{self.blocks(found[2])}</details>'
         if text.count(" → ") > 1 and "\n" not in text and text[0] not in "|-*>`":
             return self.flow(text.split(" → "))
         if all(re.fullmatch(r"- \*\*[^*]+\.\*\* .+ \*[^*]+\*", line) for line in text.split("\n")):
@@ -258,10 +270,19 @@ class Dress:
         out = self.html(text)
         return out.replace("<p>", '<p class="check">', 1) if re.match(r"\*\*(Qué comprobar|What to check)", text) else out
 
-    def film(self, number, minute):
+    def film(self, number, minute, name=""):
+        """The video, from the minute of a step."""
         address = VIDEOS[self.lang].get(int(number))
-        seconds = sum(int(one) * 60 ** n for n, one in enumerate(reversed(minute.split(":"))))
-        return f'<p class="film"><a href="{address}?t={seconds}">{self.t["video_at"].format(number, minute)}</a></p>' if address else ""
+        return f'<p class="film"><a target="_blank" rel="noopener" href="{address}?t={seconds(minute)}">{name or self.t["video_at"].format(number, minute)}</a></p>' if address else ""
+
+    def whole(self, part, text):
+        """The video of a part. If it goes with other parts too, from the first minute of this one."""
+        minutes = re.findall(r"<!-- video (\d) ([\d:]+) -->", text)
+        if not minutes:
+            return ""  # the help has no video
+        number, minute = min(minutes, key=lambda one: seconds(one[1]))
+        name, alone = self.t["films"][int(number) - 1], FILMS[int(number)] == (part,)
+        return self.film(number, "0:00" if alone else minute, name if alone else f"{name} · {minute}")
 
     def place(self, text):
         kinds = (("chat", "chat"), ("terminal", "terminal"), ("Fabric", "fabric"), ("VS Code", "code"), ("página", "page"), ("page", "page"), ("navegador", "page"), ("browser", "page"))
@@ -286,13 +307,17 @@ class Dress:
         rows = [[cell.strip() for cell in line.strip("|").split("|")] for line in text.split("\n") if not re.fullmatch(r"[|\-: ]+", line)]
         if rows[0][0] in ("Parte", "Part"):  # the way through the guide
             names = [self.line(re.sub(r"(?<=\[)\d+\. ", "", part)) for part, _, _ in rows[1:]]
-            return '<ol class="way">' + "".join(f"<li><b>{name}</b><span>{self.line(do)}</span><i>{self.line(end)}</i></li>" for name, (_, do, end) in zip(names, rows[1:])) + "</ol>"
+            return '<ol class="way">' + "".join(f"<li><b>{name}</b><span>{self.line(do)}</span><i>{self.line(end)}</i>{self.films[number]}</li>" for number, (name, (_, do, end)) in enumerate(zip(names, rows[1:]), 1)) + "</ol>"
         wide = [max(len(re.sub(r"[*`\[]|\]\(.+?\)", "", row[n])) for row in rows) for n in range(len(rows[0]))]
         kind = "small" if max(wide) < 27 and sum(wide) < 62 else "stack two" if len(wide) == 2 else "stack"  # on a phone, a long one is a list
         out = self.html(text).replace("<table>", f'<table class="{kind}">')
         # A name goes in one line. A long one, such as an address, can only be cut after one of its signs
         out = re.sub(r"<code>([^<\s]+)</code>", lambda found: f'<code class="name">{found[1]}</code>' if len(html.unescape(found[1])) < 27 else "<code>" + re.sub(r"(//?|_|%20)(?=[^/])", r"\1<wbr>", found[1]) + "</code>", out)
         return re.sub(r"<tr>(?=(?:(?!</tr>).)*<td>([✓✗])(?:(?!</tr>).)*</tr>)", lambda found: f'<tr class="{"yes" if found[1] == "✓" else "no"}">', out, flags=re.S)
+
+
+def seconds(minute):
+    return sum(int(one) * 60 ** n for n, one in enumerate(reversed(minute.split(":"))))
 
 
 SIGNS = {  # the small drawing of each new word, in the two languages
@@ -347,7 +372,7 @@ def shell(lang, here, title, first, content, scripts=()):
 <nav aria-label="{t["nav"]}">{tabs}</nav>
 <div class="lang" role="group" aria-label="{t["language"]}">{languages}</div></header>
 {content}
-<footer class="band"><p>{t["foot"]} <a href="{AUTHOR}">Manuel Luján Vílchez</a>. {t["rights"]}</p></footer>
+<footer class="band"><p>{t["foot"]} <a href="{AUTHOR}">Manuel Luján Vílchez</a>. <a href="{REPO}">{t["code"]}</a>. {t["rights"]}</p></footer>
 {"".join(f'<script src="{up}{one}"></script>' for one in (*scripts, fresh("guide.js")))}
 </body>
 </html>
@@ -363,22 +388,22 @@ def cover(lang):
     """The first page: what this is, the way through the parts, and part 1, which is the wizard."""
     title, intro, parts = cut(lang)
     t, up, dress = TEXT[lang], "../" * FOLDERS[lang][0].count("/"), Dress(lang, 0, parts)
-    name, lead, steps = parts[0]
+    name, lead, _ = parts[0]
     first, more = intro.split("\n\n", 1)
     more = dress(more)
     report = dress.html(re.search(r"!\[.+?\]\(.+?/report-.+?\)", "\n".join(text for _, text in parts[1][2]))[0]).removeprefix("<p>").removesuffix("</p>")
     moved = {old: way(lang, 0, number, anchor(parts[number - 1][2][step - 1][0])) for old, (number, step) in MOVED[lang].items()}
     media = f"{up}../videos/fabric-starter-{lang}"
-    video = f'''<div class="band video"><div class="row"><div><h2><span>{t["video"]}</span></h2><p>{t["length"]}</p><p><a href="{YOUTUBE[lang]}">{t["youtube"]}</a></p></div>
+    video = "" if VIDEOS[lang] else f'''<div class="band video"><div class="row"><div><h2><span>{t["video"]}</span></h2><p>{t["length"]}</p><p><a href="{YOUTUBE[lang]}">{t["youtube"]}</a></p></div>
 <video controls playsinline preload="none" width="1920" height="1080" poster="{up}art/video-{lang}.webp"><source src="{media}.mp4" type="video/mp4"><track kind="captions" srclang="{lang}" label="{"English" if lang == "en" else "Español"}" src="{media}.vtt"></video></div></div>'''
     return shell(lang, 0, title, plain(first), f'''<div class="band hero"><canvas id="scene" width="480" height="270" aria-hidden="true"></canvas><div class="row">
 <div><h1>{html.escape(title)}</h1><p class="intro">{dress.line(first)}</p>
-<p class="go"><a class="main" href="#step-1">{t["start"]}</a><a href="{REPO}">{t["code"]}</a></p>
+<p class="go"><a class="main" href="#start">{t["start"]}</a></p>
 <div class="desk" aria-hidden="true"><img src="{up}art/desk.webp" alt=""></div></div>
 <figure>{report}</figure></div></div>
-<main data-moved="{html.escape(json.dumps(moved, ensure_ascii=False), quote=True)}"><div class="band open-way"><div class="wide text"><p class="phone">{t["phone"]} <button type="button" hidden>{t["send"]}</button></p>{more}</div></div>
+<main data-moved="{html.escape(json.dumps(moved, ensure_ascii=False), quote=True)}"><div class="band open-way" id="start"><div class="wide text"><p class="phone">{t["phone"]} <button type="button" hidden>{t["send"]}</button></p>{more}</div></div>
 <section id="part-1" class="band part-1"><div class="wide"><p class="count">{t["part"].format(1)}</p><h2>{html.escape(name.split(". ", 1)[1])}</h2>{dress(lead)}</div>
-{wizard(lang, steps, dress, (way(lang, 0, 2), html.escape(parts[1][0].split(". ", 1)[1])))}</section>
+{wizard(lang, parts, dress)}</section>
 {video}</main>''', ("art/scene-data.js", "art/scene.js"))
 
 
@@ -401,7 +426,7 @@ def page(lang, number):
         raise SystemExit(f"{lang}, part {number}: two headings have the same address, {', '.join(sorted(set(twice)))}. Change one.")
     beside = [(way(lang, number, other, "step-1" if other == 1 else ""), t[side], t["part"].format(other) if other < 6 else "", parts[other - 1][0].split(". ", 1)[-1]) for side, other in (("before", number - 1), ("after", number + 1)) if 1 <= other <= len(parts)]
     go = "".join(f'<a class="{"main" if side == t["after"] else "back"}" href="{address}"><small>{side}{": " + part if part else ""}</small>{html.escape(other)}</a>' for address, side, part, other in beside)
-    return shell(lang, number, f"{short} · {title}", plain(first), f'''<div class="band top"><div class="wide text">{f"""<p class="count">{t["part"].format(number)}</p>""" if number < 6 else ""}<h1>{html.escape(short)}</h1><p class="intro">{dress.line(first)}</p>{more}</div></div>
+    return shell(lang, number, f"{short} · {title}", plain(first), f'''<div class="band top"><div class="wide text">{f"""<p class="count">{t["part"].format(number)}</p>""" if number < 6 else ""}<h1>{html.escape(short)}</h1><p class="intro">{dress.line(first)}</p>{dress.films[number]}{more}</div></div>
 <main class="band"><div class="guide"><nav class="list" id="list"><h2>{t["steps"].format(count) if count else t["inside_part"]}</h2><ol>{names}</ol></nav>
 <div class="text">{body}<p class="go beside">{go}</p></div></div></main>''')
 

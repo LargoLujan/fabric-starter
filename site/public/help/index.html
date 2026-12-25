@@ -19,7 +19,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../art/icon.png" type="image/png">
 <link rel="preload" href="../fonts/pixel.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="../style.css?v=1e7dea7c">
+<link rel="stylesheet" href="../style.css?v=0fa1f4bb">
 </head>
 <body id="top" data-copy="Copy" data-copied="Copied">
 <div class="progress" aria-hidden="true"><span></span></div>
@@ -49,6 +49,10 @@
 <td>Git is missing. Paste <code>winget install Git.Git</code>, close and open VS Code, and install the guide again</td>
 </tr>
 <tr>
+<td>You type <code class="name">/</code> in the chat, and the commands of the guide are not there</td>
+<td>The guide is not installed. <a href="../index.html#step-2">Install it</a>, and then close VS Code and open it</td>
+</tr>
+<tr>
 <td><code class="name">openpyxl</code> or <code class="name">pyarrow</code> is missing</td>
 <td>It is to read an Excel or a Parquet file. Claude gives you a line: paste it in the terminal</td>
 </tr>
@@ -76,6 +80,10 @@
 <tr>
 <td><code>NOT FINISHED YET</code></td>
 <td>That is normal: Fabric is taking longer. Claude repeats the same step, and goes on from where it was</td>
+</tr>
+<tr>
+<td>Claude stops, and talks about a <code class="name">limit</code></td>
+<td>You have reached the limit of your Claude plan. You have not broken anything. Wait until the time that it says, and write: “check how the project is, and go on”. If it offers you to pay more, you can say no</td>
 </tr>
 <tr>
 <td>The window was closed, or the computer was turned off, halfway through a step</td>
@@ -111,7 +119,7 @@
 <td>Talk to whoever manages it, and try later</td>
 </tr>
 </tbody>
-</table><p>Still not working? <a href="https://github.com/LargoLujan/fabric-starter/issues">Tell me</a>, with the message that you see and without any of your data.</p></section><section class="stage" id="what-to-say-to-claude"><h2 tabindex="-1">What to say to Claude</h2><p>Type <code>/</code> in the chat, and it shows you the four commands of the guide:</p><table class="stack two">
+</table><p>Still not working? <a target="_blank" rel="noopener" href="https://github.com/LargoLujan/fabric-starter/issues">Tell me</a>, with the message that you see and without any of your data.</p></section><section class="stage" id="what-to-say-to-claude"><h2 tabindex="-1">What to say to Claude</h2><p>Type <code>/</code> in the chat, and it shows you the four commands of the guide:</p><table class="stack two">
 <thead>
 <tr>
 <th>Command</th>
@@ -292,7 +300,7 @@
 <td>An address and a way to sign in, saved in Fabric</td>
 </tr>
 <tr>
-<td><a href="../your-data/index.html#3-choose-what-brings-it-in">Copy job</a></td>
+<td><a href="../your-data/index.html#3-choose-how-to-bring-it-in">Copy job</a></td>
 <td>A list of tables that are copied just as they are</td>
 </tr>
 <tr>
@@ -300,7 +308,7 @@
 <td>A table saved as text. You can open it with Excel</td>
 </tr>
 <tr>
-<td><a href="../your-data/index.html#3-choose-what-brings-it-in">Dataflow Gen2</a></td>
+<td><a href="../your-data/index.html#3-choose-how-to-bring-it-in">Dataflow Gen2</a></td>
 <td>The Power Query of Excel, inside Fabric</td>
 </tr>
 <tr>
@@ -447,7 +455,7 @@
 <li><strong>Your files go to your lakehouse,</strong> in your Fabric. Nowhere else.</li>
 <li><strong>What you write on the web page of the guide</strong> does not leave your browser, and it is deleted when you close the tab.</li>
 </ul></section><section class="stage" id="what-it-costs-and-what-it-uses"><h2 tabindex="-1">What it costs, and what it uses</h2><p>VS Code, Git, Python, the Fabric CLI and this guide are free. You pay for two things:</p><ul>
-<li><strong>Claude.</strong> A paid plan, or a Claude Console account.</li>
+<li><strong>Claude.</strong> A paid plan, or a Claude Console account. The Pro plan costs about 20 dollars a month, plus tax, in December 2026.</li>
 <li><strong>Fabric.</strong> The free trial lasts 60 days. After that, what is not from Power BI stops opening, and it is kept for 14 more days. To go on you need a paid capacity, which your company usually provides.</li>
 </ul><p>Each load uses capacity while it works. When it finishes, it does not. With live data, look at this:</p><table class="stack two">
 <thead>
@@ -484,7 +492,7 @@
 <li><strong>Governance.</strong> Who can see each piece of data, and where it comes from.</li>
 <li><strong>CI/CD.</strong> How to move your changes from test to production without breaking anything.</li>
 </ul></section><p class="go beside"><a class="back" href="../live-data/index.html"><small>Before: Part 5</small>Live data</a></p></div></div></main>
-<footer class="band"><p>Made by <a href="https://manuellujanvilchez.onrender.com/">Manuel Luján Vílchez</a>. MIT license, except the pixel art and the pixel font. Not affiliated with Microsoft or Anthropic.</p></footer>
-<script src="../guide.js?v=bf9699f0"></script>
+<footer class="band"><p>Made by <a href="https://manuellujanvilchez.onrender.com/">Manuel Luján Vílchez</a>. <a href="https://github.com/LargoLujan/fabric-starter">See it on GitHub</a>. MIT license, except the pixel art and the pixel font. Not affiliated with Microsoft or Anthropic.</p></footer>
+<script src="../guide.js?v=6f498a30"></script>
 </body>
 </html>

@@ -158,7 +158,7 @@
     {"id": "totals", "when": {}, "en": "What you want to know: the totals, and how to split them, such as by day or by product. It proposes some with your columns", "es": "Qué quieres saber: los totales, y cómo repartirlos: por día, por producto... Te propone unos con tus columnas"},
     {"id": "place", "when": {"who": ["sql", "app"]}, "en": "Where the result goes: somewhere new, or somewhere you already have", "es": "El sitio del resultado: uno nuevo, o uno que ya tienes"},
     {"id": "project", "when": {"project": ["no"]}, "en": "The name of the project", "es": "El nombre del proyecto"},
-    {"id": "key", "when": {"from": ["file", "db", "sharepoint", "web", "api", "fabric"]}, "en": "Which column never repeats, such as the order number", "es": "Qué columna no se repite nunca, como el número de un pedido"}
+    {"id": "key", "when": {"from": ["file", "db", "sharepoint", "web", "api", "fabric"]}, "en": "Which column never repeats, such as the number of each sale", "es": "Qué columna no se repite nunca, como el número de cada venta"}
   ],
   "notes": [
     {"id": "files", "when": {"fresh": ["day"], "from": ["file", "?"]}, "en": "Fabric does not see the files on your computer: with a schedule, a new file has to be uploaded before the scheduled time. What is at a web address, behind a connection or in a Fabric table, it reads by itself.", "es": "Fabric no ve los ficheros de tu ordenador: con un horario, un fichero nuevo hay que subirlo antes de su hora. Lo que está en una dirección web, detrás de una conexión o en una tabla de Fabric lo lee él solo."},

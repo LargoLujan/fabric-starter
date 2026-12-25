@@ -67,19 +67,24 @@
       try { sessionStorage.setItem(key, JSON.stringify([...new FormData(form)])); } catch { }
     };
     // The answers stay in this tab until it is closed, also when they change the language
+    let kept;
     try {
-      const kept = JSON.parse(sessionStorage.getItem(key));
+      kept = JSON.parse(sessionStorage.getItem(key));
       if (kept) for (const input of form.elements) if (input.name) { if (input.type === 'text') input.value = kept.find(([name]) => name === input.name)?.[1] ?? ''; else input.checked = kept.some(([name, value]) => name === input.name && value === input.value); }
     } catch { }
-    form.oninput = draw; draw();
-    // The example, with the answers of the video, in one click
-    const coffee = form.querySelector('[data-coffee]'), said = coffee.parentElement.lastElementChild;
+    // The example comes with its answers. With their own data, the four questions go back to the beginning, if nobody has touched them
+    const coffee = form.querySelector('[data-coffee]'), said = coffee.parentElement.lastElementChild, { project: _, from: __, ...four } = JSON.parse(coffee.dataset.coffee);
+    const answer = example => {
+      if (example) for (const [name, value] of Object.entries(four)) form.elements[name].value = value;
+      else if (Object.entries(four).every(([name, value]) => form.elements[name].value === value)) for (const name in four) for (const one of form.elements[name]) one.checked = one.defaultChecked;
+    };
+    if (!kept) answer(form.elements.from.value === 'example');
+    form.oninput = event => { if (event.target.name === 'from') answer(event.target.value === 'example'); draw(); };
+    draw();
+    // And everything else that the example needs, in one click
     coffee.parentElement.hidden = false;
     coffee.onclick = () => {
-      for (const [name, value] of Object.entries(JSON.parse(coffee.dataset.coffee))) {
-        const one = form.elements[name];
-        one.value = value;
-      }
+      for (const [name, value] of Object.entries(JSON.parse(coffee.dataset.coffee))) form.elements[name].value = value;
       draw(); said.hidden = false;
     };
 

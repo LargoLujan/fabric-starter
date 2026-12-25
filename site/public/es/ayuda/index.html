@@ -19,7 +19,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../../art/icon.png" type="image/png">
 <link rel="preload" href="../../fonts/pixel.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="../../style.css?v=1e7dea7c">
+<link rel="stylesheet" href="../../style.css?v=0fa1f4bb">
 </head>
 <body id="top" data-copy="Copiar" data-copied="Copiado">
 <div class="progress" aria-hidden="true"><span></span></div>
@@ -49,6 +49,10 @@
 <td>Falta Git. Pega <code>winget install Git.Git</code>, cierra y abre VS Code, e instala la guía otra vez</td>
 </tr>
 <tr>
+<td>Escribes <code class="name">/</code> en el chat, y no salen los comandos de la guía</td>
+<td>La guía no está instalada. <a href="../../es/index.html#step-2">Instálala</a>, y después cierra VS Code y ábrelo</td>
+</tr>
+<tr>
 <td>Falta <code class="name">openpyxl</code> o <code class="name">pyarrow</code></td>
 <td>Es para leer un Excel o un Parquet. Claude te da una línea: pégala en el terminal</td>
 </tr>
@@ -76,6 +80,10 @@
 <tr>
 <td><code>NOT FINISHED YET</code></td>
 <td>Es normal: Fabric tarda más. Claude repite lo mismo, y sigue donde estaba</td>
+</tr>
+<tr>
+<td>Claude se para, y habla de un límite (<code class="name">limit</code>)</td>
+<td>Has llegado al límite de tu plan de Claude. No has roto nada. Espera a la hora que pone, y escribe: «mira cómo está el proyecto, y sigue». Si te ofrece pagar más, puedes decir que no</td>
 </tr>
 <tr>
 <td>Se cerró la ventana, o se apagó el ordenador, a mitad de un paso</td>
@@ -111,7 +119,7 @@
 <td>Habla con quien la lleva, y prueba más tarde</td>
 </tr>
 </tbody>
-</table><p>¿Sigue sin salir? <a href="https://github.com/LargoLujan/fabric-starter/issues">Cuéntamelo</a>, con el aviso que ves y sin datos tuyos.</p></section><section class="stage" id="qué-decirle-a-claude"><h2 tabindex="-1">Qué decirle a Claude</h2><p>Escribe <code>/</code> en el chat, y te enseña los cuatro comandos de la guía:</p><table class="stack two">
+</table><p>¿Sigue sin salir? <a target="_blank" rel="noopener" href="https://github.com/LargoLujan/fabric-starter/issues">Cuéntamelo</a>, con el aviso que ves y sin datos tuyos.</p></section><section class="stage" id="qué-decirle-a-claude"><h2 tabindex="-1">Qué decirle a Claude</h2><p>Escribe <code>/</code> en el chat, y te enseña los cuatro comandos de la guía:</p><table class="stack two">
 <thead>
 <tr>
 <th>Comando</th>
@@ -312,7 +320,7 @@
 <td>Una dirección con su inicio de sesión, guardados en Fabric</td>
 </tr>
 <tr>
-<td><a href="../../es/tus-datos/index.html#3-elige-quién-los-trae">Copy job</a></td>
+<td><a href="../../es/tus-datos/index.html#3-elige-cómo-se-traen">Copy job</a></td>
 <td>Una lista de tablas que se copian tal como están</td>
 </tr>
 <tr>
@@ -324,7 +332,7 @@
 <td>Una página con código, que se ejecuta de arriba abajo</td>
 </tr>
 <tr>
-<td><a href="../../es/tus-datos/index.html#3-elige-quién-los-trae">Dataflow Gen2</a></td>
+<td><a href="../../es/tus-datos/index.html#3-elige-cómo-se-traen">Dataflow Gen2</a></td>
 <td>El Power Query de Excel, dentro de Fabric</td>
 </tr>
 <tr>
@@ -447,7 +455,7 @@
 <li><strong>Tus ficheros van a tu lakehouse,</strong> en tu Fabric. A ningún sitio más.</li>
 <li><strong>Lo que escribes en la página web de la guía</strong> no sale de tu navegador, y se borra al cerrar la pestaña.</li>
 </ul></section><section class="stage" id="qué-cuesta-y-qué-gasta"><h2 tabindex="-1">Qué cuesta, y qué gasta</h2><p>VS Code, Git, Python, la CLI de Fabric y esta guía son gratuitos. Se pagan dos cosas:</p><ul>
-<li><strong>Claude.</strong> Un plan de pago, o una cuenta de Claude Console.</li>
+<li><strong>Claude.</strong> Un plan de pago, o una cuenta de Claude Console. El plan Pro cuesta unos 20 dólares al mes, más impuestos, en diciembre de 2026.</li>
 <li><strong>Fabric.</strong> La prueba gratuita dura 60 días. Después, lo que no es de Power BI deja de abrirse, y se guarda 14 días más. Para seguir hace falta una capacidad de pago, que normalmente pone tu empresa.</li>
 </ul><p>Cada carga gasta capacidad mientras trabaja. Al terminar, no. Con los datos en directo, mira esto:</p><table class="stack two">
 <thead>
@@ -458,7 +466,7 @@
 </thead>
 <tbody>
 <tr>
-<td>El cuaderno de lo directo</td>
+<td>El cuaderno de los datos en directo</td>
 <td>Mientras está encendido, aunque no llegue nada</td>
 </tr>
 <tr>
@@ -479,12 +487,12 @@
 </ul><p>En cada uno, los totales eran iguales en silver, en gold y en el modelo.</p><p><strong>Sin probar todavía:</strong></p><ul>
 <li>Los orígenes marcados así en <a href="../../es/tus-datos/index.html#7-qué-he-probado-y-qué-no">esa misma lista</a></li>
 <li>Una aplicación que envíe ventas con Kafka o con AMQP</li>
-<li>Lo directo con un cuaderno, si el resultado está en un warehouse. Y lo directo de cualquier manera, si está en una base de datos SQL</li>
+<li>Los datos en directo con un cuaderno, si el resultado está en un warehouse. Y de cualquier manera, si está en una base de datos SQL</li>
 </ul><p>Funciona mejor con Sonnet o con Opus. Con Haiku, empieza siempre con el comando <code>/fabric-starter:new-project</code>.</p></section><section class="stage" id="lo-que-viene"><h2 tabindex="-1">Lo que viene</h2><p>Faltan dos partes, y las estoy preparando:</p><ul>
 <li><strong>Gobernanza.</strong> Quién puede ver cada dato, y de dónde viene.</li>
 <li><strong>CI/CD.</strong> Cómo pasar los cambios de pruebas a producción sin romper nada.</li>
 </ul></section><p class="go beside"><a class="back" href="../../es/en-directo/index.html"><small>Antes: Parte 5</small>Datos en directo</a></p></div></div></main>
-<footer class="band"><p>Hecho por <a href="https://manuellujanvilchez.onrender.com/">Manuel Luján Vílchez</a>. Licencia MIT, salvo el pixel art y la letra pixel. Sin relación con Microsoft ni Anthropic.</p></footer>
-<script src="../../guide.js?v=bf9699f0"></script>
+<footer class="band"><p>Hecho por <a href="https://manuellujanvilchez.onrender.com/">Manuel Luján Vílchez</a>. <a href="https://github.com/LargoLujan/fabric-starter">Ver en GitHub</a>. Licencia MIT, salvo el pixel art y la letra pixel. Sin relación con Microsoft ni Anthropic.</p></footer>
+<script src="../../guide.js?v=6f498a30"></script>
 </body>
 </html>
