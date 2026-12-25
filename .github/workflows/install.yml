@@ -1,0 +1,16 @@
+name: Install on a Windows without Claude Code
+on:
+  pull_request:
+    paths: [guide/en.md, site/build.py, .claude-plugin/**, tests/install.ps1, .github/workflows/install.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  install:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - name: Steps 1 and 2 of the guide, line by line
+        shell: powershell
+        run: .\tests\install.ps1
