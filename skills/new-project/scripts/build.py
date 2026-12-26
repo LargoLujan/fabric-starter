@@ -469,6 +469,54 @@ def validate(plan):
     dated = any(columns.get(name, {}).get("type") in ("date", "datetime") for name in gold["by"])
     final = [*gold["by"], *([definitions.TEXTS[plan["language"]]["month"]] if dated and plan["language"] in definitions.TEXTS else []), *(safe_name(measure.get("name", "")) for measure in gold["measures"])]
     need(len(set(final)) == len(final), "Two columns or totals of the gold table have the same name.")
+    return problems or wrong_rules(plan)
+
+
+def wrong_rules(plan):
+    """What cannot be in the rules of a plan: the roles of the model, with what each one sees, and what each thing is. The rest of the plan has to be right already."""
+    if not (rules := plan.get("rules")):
+        return []
+    problems, names, groups, totals = [], {}, definitions.groups_of(plan), [measure["name"] for measure in plan["gold"]["measures"]]
+
+    def need(condition, problem):
+        if not condition:
+            problems.append(problem)
+        return condition
+
+    if not need(isinstance(rules, dict) and isinstance(rules.get("roles") or [], list) and isinstance(rules.get("describe") or {}, dict), 'rules has to be {"roles": [...], "describe": {...}}, or only one of the two.'):
+        return problems
+    for role in rules.get("roles") or []:
+        name = role.get("name") if isinstance(role, dict) else None
+        if not need(isinstance(name, str) and name.strip(), "Each role needs a name: the one of the people who are in it, such as Kitchen."):
+            continue
+        need(re.fullmatch(r"[^,\r\n\t]{1,100}", name) and name == name.strip(), f"'{name}' cannot be the name of a role: it has to be in one line, without commas or a space at its ends, and with 100 letters at most.")
+        need(safe_name(name) not in names, f"Two roles have the same name, or almost: '{names.get(safe_name(name))}' and '{name}'.")
+        names[safe_name(name)] = name
+        column, values, hidden = role.get("column"), role.get("values") or [], role.get("hide") or []
+        if not need(isinstance(values, list) and isinstance(hidden, list), f"The role '{name}' needs its values, and what it hides, in a list: [\"...\"]."):
+            continue
+        if not column:
+            need(not values, f"The role '{name}' has values, and not the column that they are of. To let it see everything, take them out.")
+        elif need(isinstance(column, str) and column in groups, f"The role '{name}' looks at '{column}', which is not a column of gold with groups. It can be: {', '.join(groups)}.") \
+                and need(values, f"The role '{name}' needs at least one value of '{column}'. To let it see everything, take the column out."):
+            for value in values:
+                try:
+                    definitions.dax_value(groups[column], value)
+                except ValueError as error:
+                    problems.append(f"The role '{name}' cannot look for that in '{column}': {error}.")
+        for one in hidden:
+            need(isinstance(one, str) and definitions.to_hide(plan, one), f"The role '{name}' hides '{one}', which is not a total or a column of gold. It can be: {', '.join([*totals, *groups])}.")
+            need(one != column or not column, f"The role '{name}' hides '{one}', and it needs it to know which rows it sees.")
+    texts, known = rules.get("describe") or {}, {"items": KINDS, "columns": groups, "measures": totals}
+    need(set(texts) <= {"table", *known}, f"rules.describe can have: table, {', '.join(known)}.")
+    need(isinstance(texts.get("table") or "", str), "rules.describe.table has to be a text.")
+    for part, there in known.items():
+        if not need(isinstance(texts.get(part) or {}, dict), f"rules.describe.{part} has to have each name with its text."):
+            continue
+        for name, about in (texts.get(part) or {}).items():
+            need(name in there, f"rules.describe.{part} has '{name}', and there is none. It can be: {', '.join(plan['names'] if part == 'items' else there)}.")
+            if need(isinstance(about or "", str), f"rules.describe.{part}.{name} has to be a text.") and part == "items":
+                need(len(about or "") <= 256, f"What '{name}' is has {len(about or '')} letters, and Fabric takes 256 at most.")
     return problems
 
 
@@ -637,6 +685,8 @@ def made_of(plan, step):
         part = {name: [spec.get("key"), spec.get("required"), spec["columns"]] for name, spec in plan["tables"].items()}
     else:  # gold, the model and the report have the same totals, groups and names
         part = [plan.get("language"), plan["gold"], {name: {column: [about.get("type"), about.get("original")] for column, about in spec["columns"].items()} for name, spec in plan["tables"].items()}]
+        if step == "model" and (rules := definitions.rules_in_model(plan)):
+            part.append(rules)
     return hashlib.sha256(json.dumps([plan["layers"], part], sort_keys=True).encode("utf-8")).hexdigest()
 
 
@@ -726,6 +776,21 @@ class Project:
         if step == "silver" and step in old and "pipeline" in done and not self.of_another_plan("silver") and not self.of_another_plan("gold"):
             return "pipeline", "again: it makes silver and gold with what bronze has now"
         return step, "again: it was done before the last change, and what it has is from then" if step in old else ""
+
+    def rules_wait(self):
+        """What to say when the rules of the plan are not the ones of the model that is in Fabric: somebody wrote them, and the person has not said yes to them yet.
+        Empty if they are the same, or if there is no model."""
+        if "model" not in self.state["done"] or definitions.rules_in_model(self.plan) == definitions.rules_in_model(self.state):
+            return ""
+        return "the rules of the plan (who sees what, and what each thing is) are not the ones that the model has. Show them with plan, and put them with apply after their yes"
+
+    def keep_rules(self):
+        """The rules that the model has inside from now on. What each item is does not go in the model, and it stays as it was."""
+        rules, items = definitions.rules_in_model(self.plan), self.state.pop("rules", {}).get("describe", {}).get("items")
+        if items:
+            rules["describe"] = {**rules.get("describe", {}), "items": items}
+        if rules:
+            self.state["rules"] = rules
 
     def is_ours(self, kind):
         """True if the item exists and this project created it, False if it does not exist. If it is of somebody else, stop. It only asks."""
@@ -874,6 +939,9 @@ class Project:
                     f"Its files here were changed too, in {self.files(kind)}, and only one of the two can stay. ASK which one. The one of Fabric: delete that folder and do this step again, which brings it here. The one of this computer: do this step again with --replace. It saves first a copy of the other one."
                     if FILES[self.type(kind)] else "This step writes it whole, so what they did there would go. ASK what they want. To keep it as they have it: leave this step. To have it written by the guide: do this step again with --replace. It saves first a copy of how it is now.")
                     + f" It is here: {self.link(kind)}")
+            if kind == "model" and self.touched(kind) and definitions.rules_in_model(self.plan) != definitions.rules_in_model(self.state):  # they would stay out, and everybody would see everything
+                stop(f"the files of {self.name(kind)} were changed by hand, in {self.files(kind)}, and the rules of the plan are not in them. Nothing was changed. "
+                     "ASK what they want. To have the model written by the guide, with its rules: keep a copy of what they changed, delete that folder, and do this again.")
 
     def changed_in_fabric(self, kind, *given):
         """A notebook or the pipeline that the person changed in Fabric itself, after the guide wrote it, is brought here.
@@ -919,12 +987,15 @@ class Project:
         seen |= self.look_at([kind for kind in writers if kind not in seen])
         self.ask_first(seen)
         done, same, there, marks = 0, 0, {}, {}
+        roles = (self.state.get("rules") or {}).get("roles") and definitions.rules_in_model(self.plan).get("roles")
 
         def said(kind, how):
             nonlocal done
             done += 1
             if len(writers) > 1:
                 print(f"  {done} of {len(writers)}: {self.name(kind)}, {how}", flush=True)
+            if kind == "model" and roles and how in ("made", "written"):
+                print(f"NOTE: {self.name(kind)} has roles, and it was {how} again. Look in Fabric that the people are still in theirs: in the workspace, More options (...) of the model, Security. It is here: {self.link(kind)}", flush=True)
 
         for kind, writer in writers.items():  # in their order: the pipeline needs the ids of the notebooks
             (now, mine), target = seen[kind], self.files(kind)
@@ -1003,6 +1074,8 @@ class Project:
         """What Fabric has just after writing an item: a change made there later is seen against it. sent: the mark of the files that were uploaded."""
         if sent:
             self.state.setdefault("uploaded", {})[kind] = sent
+            if kind == "model":
+                self.keep_rules()
         if now:
             self.state.setdefault("in_fabric", {})[kind] = now[0]
         else:  # not read: an old mark would see a change that nobody made
@@ -1055,7 +1128,8 @@ class Project:
         kind = item_of(self.plan, name)
         target = self.files(kind)
         data = {table: hashlib.sha256(found["content"]).hexdigest() for table, found in self.data.items()} if self.plan["source"] == "file" else {}
-        return hashlib.sha256(json.dumps([self.plan, mark(target) if target.exists() else "", data], sort_keys=True).encode("utf-8")).hexdigest()
+        plan = {part: about for part, about in self.plan.items() if part != "rules" or name == "model"}  # the rules are only of the model
+        return hashlib.sha256(json.dumps([plan, mark(target) if target.exists() else "", data], sort_keys=True).encode("utf-8")).hexdigest()
 
     def left(self, runs):
         """The run of this step that an earlier command started and did not see the end of. None if there is nothing to wait for: the step begins."""
@@ -1622,11 +1696,13 @@ def print_later(project):
 def status(project):
     state, left, going = project.state, unfinished(project.state), project.state.get("running")
     following, why = project.following()
+    waiting = project.rules_wait()
     live = {"live_applying", "live_before", "live_remake", "live_running"} & set(state) or any(one.get("left") for one in state.get("live_files", []))
     show(project=project.plan["project"], language=project.plan["language"], workspace=project.plan["workspace"], steps_done=", ".join(state["done"]) or "none",
          next_step=f"with the new-data guide (/fabric-starter:new-data): {left}" if left
          else f"{going['step']}. It started at {moment(going['started'])}, and its numbers have not been seen yet. Do it again: it goes on from where it was, and does nothing twice" if going
          else "with the live-data guide (/fabric-starter:live-data): the last thing that was done with the live data did not finish. Nothing is lost: its status says how to go on" if live
+         else f"with the data-rules guide (/fabric-starter:data-rules): {waiting}" if waiting and following in ("model", None)
          else f"{following}. Nothing of it is in Fabric: show them the plan again, with plan, and wait for their yes" if "workspace_id" not in state
          else f"{following}, {why}" if why else following or "none, the project is built")
     if following and not why and not left and not going and not live and "workspace_id" in state:  # in a new conversation, nobody has told it yet
@@ -1655,6 +1731,8 @@ def step(project, name):
             stop(f"the new-data guide (/fabric-starter:new-data) goes first: {left}. Nothing was changed.")
         old = [other for other in STEPS if project.of_another_plan(other)] if name == "pipeline" else project.out_of_date()  # the pipeline makes the data of the others again, but with the notebooks that there are
         if first := next((other for other in needed if other in old), None):
+            if first == "model" and (waiting := project.rules_wait()):
+                stop(f"the data-rules guide (/fabric-starter:data-rules) goes first: {waiting}. Nothing was changed.")
             stop(f"the step '{first}' goes first: it was done before the last change, and what it has is from then. Nothing was changed.")
         if "incremental" in state and name in ("bronze", "silver"):
             incremental.step(project, name)  # it says what to do instead
@@ -1794,6 +1872,8 @@ def main():
             definitions.write(project.folder / "plan.json", project.plan)
         if args.command == "plan":
             sys.exit(not print_plan(project.plan))
+        if args.command == "model" and (waiting := project.rules_wait()):  # this step would put them without their yes
+            stop(f"the data-rules guide (/fabric-starter:data-rules) goes first: {waiting}. Nothing was changed.")
         project.replace = args.replace
         step(project, args.command)
     except SourceError as error:

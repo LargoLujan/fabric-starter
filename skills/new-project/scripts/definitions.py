@@ -1,4 +1,6 @@
 """Write the files of each Fabric item from the plan: notebooks, pipeline, semantic model and report."""
+import datetime
+import decimal
 import json
 import re
 import uuid
@@ -102,13 +104,58 @@ def platform(folder, kind, name):
     write(folder / ".platform", {"$schema": SCHEMA + "gitIntegration/platformProperties/2.0.0/schema.json", "metadata": {"type": kind, "displayName": name}, "config": {"version": "2.0", "logicalId": NO_ID}})
 
 
+def quote(name):
+    """A name in single quotes, as TMDL and DAX write it. The ones that it has inside go twice."""
+    return "'" + name.replace("'", "''") + "'"
+
+
+def name_in_model(plan, column):
+    """The name that a column of gold has in the model. The one of a total is hidden, and people read its measure instead."""
+    return column if column in totals_of(plan) else label(plan, column)
+
+
+def dax_column(plan, column):
+    """A column of gold, written for DAX with the name that it has in the model: 'ventas_resumen'[Categoría]."""
+    return f"{quote(plan['gold']['table'])}[{name_in_model(plan, column).replace(']', ']]')}]"
+
+
+def dax_value(kind, value):
+    """A value, written for DAX. kind: the type of its column. A ValueError says why it cannot be one of them."""
+    if isinstance(value, bool) or not isinstance(value, (str, int, float)):
+        raise ValueError(f"{json.dumps(value, ensure_ascii=False)} is not a value")
+    text = str(value) if kind == "text" else str(value).strip()
+    if kind == "date":
+        try:
+            day = datetime.date.fromisoformat(text)
+        except ValueError:
+            raise ValueError(f"'{text}' is not a date. Write it as YYYY-MM-DD") from None
+        return f"DATE({day.year}, {day.month}, {day.day})"
+    if kind in ("integer", "decimal"):
+        try:
+            number = decimal.Decimal(text)
+        except decimal.InvalidOperation:
+            number = decimal.Decimal("NaN")
+        if not number.is_finite() or kind == "integer" and number % 1:
+            raise ValueError(f"'{text}' is not a number{' without decimals' if kind == 'integer' else ', with a point for its decimals'}")
+        return str(int(number)) if kind == "integer" else f"{number:f}"
+    if not text.strip() or re.search(r"[\r\n\t]", text):
+        raise ValueError(f"'{text}' is empty, or it is not in one line")
+    return '"' + text.replace('"', '""') + '"'
+
+
+def dax_filter(plan, column, values):
+    """Only the rows with one of these values in a column of gold, written for DAX: 'ventas_resumen'[Categoría] = "Comida". It is what a role of the model sees."""
+    written = [dax_value(gold_columns(plan)[column], value) for value in values]
+    return f"{dax_column(plan, column)} = {written[0]}" if len(written) == 1 else f"{dax_column(plan, column)} IN {{{', '.join(written)}}}"
+
+
 def day_column(plan):
     """The column of the model with the dates that the report draws day by day, written for DAX. None if it draws months or no dates."""
     kinds = gold_columns(plan)
     dates = [name for name in plan["gold"]["by"] if kinds[name] == "date"][:1]
     if not dates or plan["gold"].get("time") == "month":
         return None
-    return "'" + plan["gold"]["table"].replace("'", "''") + "'[" + label(plan, dates[0]).replace("]", "]]") + "]"
+    return dax_column(plan, dates[0])
 
 
 def number_format(plan, measure):
@@ -277,7 +324,35 @@ def gold_columns(plan):
     result = {name: columns[name]["type"].replace("datetime", "date") for name in plan["gold"]["by"]}
     if any(kind == "date" for kind in result.values()):
         result[TEXTS[plan["language"]]["month"]] = "text"
-    return result | {measure_column(plan, measure): "integer" if "count" in measure else "decimal" for measure in plan["gold"]["measures"]}
+    return result | {column: "integer" if "count" in measure else "decimal" for column, measure in totals_of(plan).items()}
+
+
+def totals_of(plan):
+    """The columns of gold with a total, and the total of each one."""
+    return {measure_column(plan, measure): measure for measure in plan["gold"]["measures"]}
+
+
+def groups_of(plan):
+    """The columns of gold that are not a total, name -> type: the rows can be shared out by them."""
+    return {name: kind for name, kind in gold_columns(plan).items() if name not in totals_of(plan)}
+
+
+def to_hide(plan, name):
+    """The column of gold that has to be hidden for a role not to see something: a total, by its name, or a column. None if there is nothing with that name."""
+    return next((column for column, measure in totals_of(plan).items() if measure["name"] == name), name if name in groups_of(plan) else None)
+
+
+def rules_in_model(plan):
+    """The part of the rules that goes inside the model: its roles, and what its table, its columns and its totals are. With only what there is, and nothing if there is none.
+    The descriptions of the items are not in it. It is the same for what is wanted (the plan) and for what is there (state.json)."""
+    def kept(about, kind):
+        return about if isinstance(about, kind) else kind()
+
+    rules = kept(plan.get("rules"), dict)
+    roles = [{"name": role.get("name"), "column": role.get("column"), "values": role.get("values") or [], "hide": role.get("hide") or []} for role in kept(rules.get("roles"), list) if isinstance(role, dict)]
+    texts = {part: {name: text for name, text in about.items() if text} if isinstance(about, dict) else about for part, about in kept(rules.get("describe"), dict).items() if part != "items"}
+    found = {"roles": roles, "describe": {part: about for part, about in texts.items() if about}}
+    return {part: about for part, about in found.items() if about}
 
 
 def gold_place(plan, destination):
@@ -491,25 +566,41 @@ def pipeline(plan, state, with_notebooks):
 
 
 def model(plan, state, folder):
-    """A Direct Lake model on the gold table: it reads the table where it is, without another copy."""
-    def quote(name):
-        return "'" + name.replace("'", "''") + "'"
+    """A Direct Lake model on the gold table: it reads the table where it is, without another copy. If the plan has rules, with its roles, and with what each thing is."""
+    def about(what, tab=""):
+        """What something is, for the people who use the model. It goes just above it."""
+        return [f"{tab}/// {line}".rstrip() for line in (what or "").strip().splitlines()]
 
     name = plan["gold"]["table"]
     table = quote(name)  # always with quotes: it can be a reserved word, such as order
-    lines = [f"table {table}", ""]
-    measures = {measure_column(plan, measure): measure for measure in plan["gold"]["measures"]}
+    rules, measures = rules_in_model(plan), totals_of(plan)
+    texts = {"table": "", "columns": {}, "measures": {}} | rules.get("describe", {})
+    lines = [*about(texts["table"]), f"table {table}", ""]
     for column, measure in measures.items():
-        lines += [f"\tmeasure {quote(measure['name'])} = SUM({table}[{column}])", f"\t\tformatString: {number_format(plan, measure)}", ""]
+        lines += [*about(texts["measures"].get(measure["name"]), "\t"), f"\tmeasure {quote(measure['name'])} = SUM({table}[{column}])", f"\t\tformatString: {number_format(plan, measure)}", ""]
     for column, kind in gold_columns(plan).items():
         hidden = column in measures
-        lines += [f"\tcolumn {column if hidden else quote(label(plan, column))}", f"\t\tdataType: {TYPES[kind]}", *(["\t\tisHidden"] if hidden else []), *(["\t\tformatString: Short Date"] if kind == "date" else []), "\t\tsummarizeBy: none", f"\t\tsourceColumn: {column}", ""]
+        lines += [*about(texts["columns"].get(column), "\t"), f"\tcolumn {column if hidden else quote(label(plan, column))}", f"\t\tdataType: {TYPES[kind]}", *(["\t\tisHidden"] if hidden else []), *(["\t\tformatString: Short Date"] if kind == "date" else []), "\t\tsummarizeBy: none", f"\t\tsourceColumn: {column}", ""]
     lines += [f"\tpartition {table} = entity", "\t\tmode: directLake", "\t\tsource", f"\t\t\tentityName: {name}", f"\t\t\tschemaName: {plan['layers']['gold']}", "\t\t\texpressionSource: OneLake", ""]
     write(folder / "definition.pbism", {"version": "4.2", "settings": {}})
     write(folder / "definition/database.tmdl", "database\n\tcompatibilityLevel: 1604\n")
-    write(folder / "definition/model.tmdl", f"model Model\n\tculture: {TEXTS[plan['language']]['culture']}\n\tdefaultPowerBIDataSourceVersion: powerBI_V3\n\nref table {table}\n")
+    write(folder / "definition/model.tmdl", f"model Model\n\tculture: {TEXTS[plan['language']]['culture']}\n\tdefaultPowerBIDataSourceVersion: powerBI_V3\n\nref table {table}\n" + "".join(f"ref role {quote(role['name'])}\n" for role in rules.get("roles", [])))
     write(folder / "definition/expressions.tmdl", f'expression OneLake =\n\t\tlet\n\t\t    Source = AzureStorage.DataLake("https://onelake.dfs.fabric.microsoft.com/{state["workspace_id"]}/{state["destination"]["id"]}", [HierarchicalNavigation=true])\n\t\tin\n\t\t    Source\n')
     write(folder / f"definition/tables/{name}.tmdl", "\n".join(lines))
+    for role in rules.get("roles", []):
+        write(folder / f"definition/roles/{safe_name(role['name'])}.tmdl", role_file(plan, role))
+
+
+def role_file(plan, role):
+    """A role of the model: the rows that its people see, all of them if it has no column, and what is hidden from them as if it did not exist. Rows and columns go
+    in the same role: from two different ones, Power BI gives an error."""
+    lines = [f"role {quote(role['name'])}", "\tmodelPermission: read", ""]
+    hidden = dict.fromkeys(to_hide(plan, name) for name in role["hide"])
+    if role["column"] or hidden:
+        lines += [f"\ttablePermission {quote(plan['gold']['table'])}" + (f" = {dax_filter(plan, role['column'], role['values'])}" if role["column"] else ""), ""]
+    for column in hidden:
+        lines += [f"\t\tcolumnPermission {quote(name_in_model(plan, column))}", "\t\t\tmetadataPermission: none", ""]
+    return "\n".join(lines)
 
 
 def report(plan, state, folder):

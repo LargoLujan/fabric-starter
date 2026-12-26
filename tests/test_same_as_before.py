@@ -62,6 +62,17 @@ def test_the_usual_steps(tmp_path, monkeypatch, lang, to, load):
     same(f"steps {lang} {to} {load}", marks(*whole(tmp_path, monkeypatch, lang=lang, to=to, load=load)))
 
 
+@pytest.mark.parametrize("rules", [{}, {"roles": [], "describe": {}}, {"describe": {"items": {"lakehouse": "Los datos"}, "table": "", "columns": {"categoria": None}}}])
+def test_rules_with_nothing_for_the_model(tmp_path, monkeypatch, rules):
+    same("steps es lakehouse notebook", marks(*whole(tmp_path, monkeypatch, rules)))
+
+
+@pytest.mark.parametrize("rules", [{"roles": [{"name": "Cocina", "column": "categoria", "values": ["Comida"]}]}, {"describe": {"measures": {"Ventas": "Unidades por precio"}}}])
+def test_the_rules_only_change_the_model(tmp_path, monkeypatch, rules):
+    now, before = marks(*whole(tmp_path, monkeypatch, rules)), json.loads(BEFORE.read_text(encoding="utf-8"))["steps es lakehouse notebook"]
+    assert set(now) == set(before) and {piece for piece in now if now[piece] != before[piece]} == {"cafe_model.SemanticModel", "made of model"}
+
+
 @pytest.mark.parametrize("lang, change", [("es", "hist"), ("en", "fix")])
 def test_what_the_other_guides_add(tmp_path, monkeypatch, lang, change):
     """The pieces of new-data, the notebook of table-care and the one of live-data."""
