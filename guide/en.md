@@ -648,7 +648,7 @@ In Fabric you have a lakehouse, three notebooks, a model, a report and a pipelin
 | Show it to somebody | **Share** is not enough: the report reads the data with the account of whoever looks at it, and that person may see it empty. How to give them access goes in stage 6, “Who sees what”, which I am working on: until then, show it on your own screen |
 | Change something | Say, for example: “add a total with the sales of each month” |
 | Understand a piece | Say: “explain what the silver notebook does” |
-| Delete it all | If you are going to do stages 4 and 5, wait: they go on with this café. If not, say: “delete everything”. The guide asks it to show you the list first, and to wait for your yes. What it created goes, with [everything inside](#change-it-or-delete-it) |
+| Delete it all | If you are going to do stages 4 and 5, wait: they go on with this café. If not, say: “delete everything”. The guide asks Claude to show you the list first, and to wait for your yes. What it created goes, with [everything inside](#change-it-or-delete-it) |
 
 #### When you come back another day
 
@@ -2144,7 +2144,7 @@ Your project is a folder on your computer, inside `fabric-projects`. It has `pla
 
 **To delete it,** write “delete everything”. The guide asks Claude to show you the list first, and to wait for your yes. It deletes only the pieces that the project created: never your source, and never a table that was already there.
 
-**What is inside goes too.** If the project created a lakehouse, a warehouse, a SQL database or an Eventhouse, it is deleted whole, including anything that you put there. Take out first what you want to keep.
+**What is inside goes too.** If the project created a lakehouse, a warehouse, a SQL database or an Eventhouse, it is deleted whole, including anything that you put there. First, take out what you want to keep.
 
 **Be careful:** do not delete the folder of the project yourself. It has the list of what Claude created. Without it, Claude does not recognize its pieces, and you would have to delete them yourself in Fabric, one by one.
 

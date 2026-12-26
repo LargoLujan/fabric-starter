@@ -650,7 +650,7 @@ En Fabric tienes un lakehouse, tres cuadernos, un modelo, un informe y un pipeli
 | Enseñárselo a alguien | Con **Share** (Compartir) no basta: el informe lee los datos con la cuenta de quien mira, y esa persona puede verlo vacío. Cómo darle acceso va en la etapa 6, «Quién ve qué», que estoy preparando: hasta entonces, enséñaselo tú en tu pantalla |
 | Cambiar algo | Dile, por ejemplo: «añade un total con las ventas de cada mes» |
 | Entender una pieza | Dile: «explícame qué hace el cuaderno de silver» |
-| Borrarlo todo | Si vas a hacer las etapas 4 y 5, espera: siguen con este café. Si no, dile: «bórralo todo». La guía le pide que antes te enseñe la lista, y que espere a tu sí. Se va lo que creó, con [todo lo que haya dentro](#cámbialo-o-bórralo) |
+| Borrarlo todo | Si vas a hacer las etapas 4 y 5, espera: siguen con este café. Si no, dile: «bórralo todo». La guía le pide a Claude que antes te enseñe la lista, y que espere a tu sí. Se va lo que creó, con [todo lo que haya dentro](#cámbialo-o-bórralo) |
 
 #### Cuando vuelvas otro día
 
