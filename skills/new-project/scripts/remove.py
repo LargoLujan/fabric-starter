@@ -98,6 +98,8 @@ def delete(project, yes):
         return print("This project has nothing in Fabric: it was not built, or it was deleted already. Nothing was deleted.")
     if not yes:
         print("This would delete from Fabric:", *(project.path(kind) for kind in ORDER if kind in items), sep="\n")
+        if whole := [project.path(kind) for kind in ("live_house", "destination", "lakehouse") if kind in items]:
+            print(f"These go whole, with everything inside, also what somebody put there by hand: {', '.join(whole)}")
         if borrowed:
             print(f"{', '.join(borrowed)}, inside {project.state['destination']['path']}. The rest of it is not touched")
         if connection:

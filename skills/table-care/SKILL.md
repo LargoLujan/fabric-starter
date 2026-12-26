@@ -95,4 +95,4 @@ With gold in a warehouse or in a SQL database, and with live data in an Eventhou
 
 ## When it is finished
 
-**Delete.** The notebook and its schedule go with the project: `python "${CLAUDE_SKILL_DIR}/../new-project/scripts/remove.py" "<project folder>"` shows the list, and `--yes` only after they agree to it. Claude Code asks for permission here, on purpose. To stop only the schedule, `unschedule`.
+**Delete.** The notebook and its schedule go with the project: `python "${CLAUDE_SKILL_DIR}/../new-project/scripts/remove.py" "<project folder>"` shows the list, and `--yes` only after they agree to it. This command is not one of the allowed ones, on purpose. In automatic mode Claude Code may not ask for permission: their yes to the list is what counts. To stop only the schedule, `unschedule`.

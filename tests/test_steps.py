@@ -398,6 +398,20 @@ def test_the_changes_made_by_hand_are_named_before_they_go(tmp_path, monkeypatch
     assert not (folder / "fabric").exists() and (folder / "copies" / "one").exists() and f"And {folder / 'copies'}, with what somebody changed in Fabric" in capsys.readouterr().out
 
 
+@pytest.mark.parametrize("to, whole", [("lakehouse", ["cafe_data.Lakehouse"]), ("warehouse", ["cafe_warehouse.Warehouse", "cafe_data.Lakehouse"]), ("mine.Lakehouse", ["cafe_data.Lakehouse"])])
+def test_what_goes_with_everything_inside_is_said_before_it_goes(tmp_path, monkeypatch, capsys, to, whole):
+    """A table that the person made in the lakehouse of the project goes with it. In a lakehouse that was already there, only the tables of the project go."""
+    folder, there = new_project(tmp_path, monkeypatch, to=to)
+    if to == "mine.Lakehouse":
+        there.make(to)
+    for name in ("bronze", "silver", "gold"):
+        step(folder, name, monkeypatch=monkeypatch)
+    deletes(folder, monkeypatch)
+    said = capsys.readouterr().out
+    assert f"These go whole, with everything inside, also what somebody put there by hand: {', '.join(f'w.Workspace/{name}' for name in whole)}\n" in said
+    assert ("gold.ventas_resumen, inside w.Workspace/mine.Lakehouse. The rest of it is not touched" in said) == (to == "mine.Lakehouse") and "Nothing was deleted" in said
+
+
 SILVER, REPORT = "cafe_2_silver.Notebook", "cafe_report.Report"
 CHART = "definition/pages/main/visuals/mine/visual.json"
 
