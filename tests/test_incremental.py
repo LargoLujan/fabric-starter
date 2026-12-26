@@ -110,6 +110,22 @@ def test_what_the_second_day_must_leave(tmp_path, monkeypatch, lang):
     assert totals(sources.clean(day_2, spec)) == [316.0, 155, 7]  # overwrite with only what arrived
 
 
+@pytest.mark.parametrize("lang", ["es", "en"])
+def test_what_the_third_day_must_leave(tmp_path, monkeypatch, lang):
+    """Four new sales, that arrive only in Production: with them its totals are not the ones of Tests any more."""
+    plan = example(tmp_path, monkeypatch, lang)
+    main, days = plan["gold"]["main"], [*files(plan, lang), str(build.EXAMPLE / lang / incremental.DAY_3[lang])]
+    plan["gold"]["measures"].append({"name": "with tax", "sum": f"{plan['gold']['measures'][0]['sum']} * 1.1"})
+    lookups = {name: sources.clean(spec["from"], spec) for name, spec in plan["tables"].items() if name != main}
+
+    def totals(files):
+        found = sources.totals(plan, {main: sources.clean(files, plan["tables"][main]), **lookups})
+        return [round(found[measure["name"]], 2) for measure in plan["gold"]["measures"]]
+
+    assert totals(days[:2]) == [19004.1, 8932, 370, 20904.51] and totals(days[2:]) == [88.0, 44, 4, 96.8] and totals(days) == [19092.1, 8976, 374, 21001.31]
+    assert [pathlib.Path(day).read_bytes().count(b"\r") for day in days] == [0, 0, 0] and all(pathlib.Path(day).read_bytes().endswith(b"\n") for day in days)
+
+
 def test_the_latest_batch_wins_and_columns_must_be_the_same(tmp_path):
     first, second, other = tmp_path / "1.csv", tmp_path / "2.csv", tmp_path / "3.csv"
     first.write_text("id,units\n1,5\n2,7\n", encoding="utf-8")
@@ -453,6 +469,25 @@ def test_a_file_that_arrives(tmp_path, monkeypatch, capsys):
     short.write_text("".join(line.rsplit(";", 1)[0] + "\n" for line in lines), encoding="utf-8")
     with pytest.raises(SystemExit, match="Missing: Precio. ventas has: Id venta, Fecha, Id producto, Unidades, Precio. Nothing was uploaded"):
         incremental.arrive(folder, "ventas", str(short), False)
+
+
+@pytest.mark.parametrize("lang", ["es", "en"])
+def test_each_day_of_the_example_arrives_with_its_number(tmp_path, monkeypatch, capsys, lang):
+    """Without a number it is the second one, as always, also with the folder after it."""
+    folder, there = waiting(tmp_path, monkeypatch, example(tmp_path, monkeypatch, lang), {"es": ";", "en": ","}[lang])
+
+    def arrives(*words):
+        capsys.readouterr()
+        monkeypatch.setattr(sys, "argv", ["load.py", "arrive", *words])
+        incremental.main()
+        said = capsys.readouterr().out
+        return next((rows for rows in (7, 4) if f"with {rows} rows, to Files/landing/new" in said), "the same as the last file" if "is the same as the last file" in said else said)
+    assert [arrives(str(folder), "--example"), arrives("--example", str(folder)), arrives(str(folder), "--example", "2")] == [7, "the same as the last file", "the same as the last file"]
+    assert [arrives(str(folder), "--example", "3"), arrives("--example", "3", str(folder))] == [4, "the same as the last file"]
+    assert [content.decode("utf-8") for content in there.files.values()] == [(build.EXAMPLE / lang / name[lang]).read_text(encoding="utf-8") for name in (incremental.DAY_2, incremental.DAY_3)]
+    with pytest.raises(SystemExit):
+        arrives(str(folder), "--example", "4")
+    assert len(there.files) == 2
 
 
 def test_a_row_without_its_key_is_left_out(tmp_path):

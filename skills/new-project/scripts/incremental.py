@@ -6,7 +6,7 @@
   load.py plan FOLDER            check that part and show what each layer will do (changes nothing)
   load.py apply FOLDER           rewrite the notebooks (and the pipeline). It loads nothing
   load.py arrive FOLDER --table NAME --file PATH     a new file arrives: it is uploaded, not loaded yet
-  load.py arrive FOLDER --example                    the second day of the example
+  load.py arrive FOLDER --example [3]                the second day of the example, or the third one
   load.py run FOLDER [--full]    load what is new, layer by layer, and show the numbers. The first one after apply is complete. --full loads everything again.
                                  If it ends before the load does, the same command again goes on waiting for it
   load.py status FOLDER          what each table does, and the files that arrived
@@ -44,6 +44,7 @@ from sources import SourceError
 
 FIELDS = {"new": ("files", "watermark", "all"), "deletes": ("none", "full", "flag"), "bronze": ("append", "overwrite"), "silver": ("merge", "append", "overwrite", "history")}
 DAY_2 = {"es": "ventas_dia_2.csv", "en": "sales_day_2.csv"}
+DAY_3 = {"es": "ventas_dia_3.csv", "en": "sales_day_3.csv"}
 CHANGING = re.compile(r".*(modif|updat|chang|cambi|actualiz|last|ultim|version|stamp|edit).*")
 PLAN = {
     "en": {"title": "LOADING ONLY WHAT IS NEW: {project}", "head": "| Table | What is new | Bronze | Silver | Rows deleted in the source |",
@@ -433,6 +434,7 @@ def is_example(plan):
 
 
 def arrive(folder, table, file, example):
+    """A new file of a table: it is uploaded, and the next load takes it. example: the one of the second day of the example, or 3, the one of the third."""
     project = project_of(folder, applied=True)
     plan = project.plan
     if plan["source"] != "file":
@@ -440,7 +442,7 @@ def arrive(folder, table, file, example):
     if example:
         if not is_example(plan):
             stop("this project is not the example. Say which file arrives, and for which table: --table and --file.")
-        table, file = plan["gold"]["main"], str(build.EXAMPLE / plan["language"] / DAY_2[plan["language"]])
+        table, file = plan["gold"]["main"], str(build.EXAMPLE / plan["language"] / (DAY_3 if example == 3 else DAY_2)[plan["language"]])
     if table not in plan["tables"] or not file:
         stop(f"say the table, one of: {', '.join(plan['tables'])}, and the file that arrives.")
     found = sources.read(file)
@@ -912,11 +914,14 @@ def main():
     new.add_argument("folder")
     new.add_argument("--table")
     new.add_argument("--file")
-    new.add_argument("--example", action="store_true")
+    new.add_argument("--example", nargs="?", type=int, const=2, choices=(2, 3), metavar="DAY")
     load_ = commands.add_parser("run")
     load_.add_argument("folder")
     load_.add_argument("--full", action="store_true")
-    args = parser.parse_args()
+    words = sys.argv[1:]
+    if "--example" in words[:-1] and words[words.index("--example") + 1] not in ("2", "3"):  # what goes after it is not the day: it is the second one, as always
+        words.insert(words.index("--example") + 1, "2")
+    args = parser.parse_args(words)
     try:
         if args.command == "look":
             return look(args.folder)
