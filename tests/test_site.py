@@ -118,6 +118,18 @@ def test_after_part_one_each_answer_goes_on_in_its_place(lang, site):
 
 
 @in_both
+def test_an_old_link_goes_to_the_step_that_has_it_now(lang, site):
+    """The page had everything in one place. An address that somebody kept goes on working, also when the guide gets more steps."""
+    here = ROOT / "site/public" / site.FOLDERS[lang][0]
+    moved = json.loads(html.unescape(re.search(r'<main data-moved="([^"]+)"', (here / "index.html").read_text(encoding="utf-8"))[1]))
+    assert moved.keys() == site.MOVED[lang].keys() and len(moved) == 14
+    for old, address in moved.items():
+        page, place = address.split("#")
+        found = re.search(rf'<section class="stage" id="{re.escape(place)}">.*?<h2[^>]*>(.+?)</h2>', (here / page).read_text(encoding="utf-8"), re.S)
+        assert found and html.unescape(found[1]) == site.MOVED[lang][old], old
+
+
+@in_both
 def test_the_guide_goes_in_stages_because_each_video_has_its_own_parts(lang, site):
     """The second stage, the first project, is “part one” in its video. With the same word for both, a number would mean two things."""
     word, taken = {"en": ("stage", "part"), "es": ("etapa", "parte")}[lang]
