@@ -1340,7 +1340,7 @@ El fichero ya está leído, así que no entra otra vez. A esto se le llama **ide
 
 **Qué comprobar:** de las dos maneras, el total sigue siendo 19.004,1.
 
-**Cuidado:** no borres nunca bronze. Con ficheros, guarda todo lo que ha llegado: con eso se rehace lo demás, también el historial.
+**Cuidado:** no borres nunca bronze. Con ficheros, si tu plan dice «añadir» en bronze, ahí está todo lo que ha llegado: con eso se rehace lo demás, también el historial.
 
 **¿Tus datos vienen de una base de datos?** Ahí, cargarlo todo otra vez rehace también bronze, con lo que haya hoy en el origen. Lo que ya no esté allí se pierde, salvo en las tablas con historial. Si tu base de datos borra lo antiguo, no lo hagas. Con una API, SharePoint o una tabla de Fabric pasa lo mismo.
 

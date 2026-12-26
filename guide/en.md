@@ -1338,7 +1338,7 @@ And if one day the numbers do not match, or your source has changed a lot? Load 
 
 **What to check:** both ways, the total is still 19,004.1.
 
-**Be careful:** never delete bronze. With files, it keeps everything that has arrived: that is what lets you rebuild the rest, the history too.
+**Be careful:** never delete bronze. With files, if your plan says “append” for bronze, everything that has arrived is there: that is what lets you rebuild the rest, the history too.
 
 **Does your data come from a database?** There, loading everything again rebuilds bronze too, with what the source has today. What is no longer there is lost, except in the tables that keep the history. If your database deletes the old data, do not do it. With an API, SharePoint or a Fabric table, it is the same.
 
