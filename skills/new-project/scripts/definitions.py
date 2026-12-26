@@ -131,7 +131,7 @@ def dax_value(kind, value):
     text = str(value) if kind == "text" else str(value).strip()
     if kind == "date":
         try:
-            day = datetime.date.fromisoformat(text)
+            day = datetime.datetime.strptime(text, "%Y-%m-%d")
         except ValueError:
             raise ValueError(f"'{text}' is not a date. Write it as YYYY-MM-DD") from None
         return f"DATE({day.year}, {day.month}, {day.day})"

@@ -97,7 +97,7 @@ def test_a_value_as_dax_writes_it(kind, value, written):
 
 @pytest.mark.parametrize("kind, value, problem", [
     ("integer", "7.5", "is not a number without decimals"), ("integer", "siete", "is not a number"), ("decimal", "1,5", "with a point for its decimals"), ("decimal", "NaN", "is not a number"), ("decimal", "Infinity", "is not a number"),
-    ("date", "01/12/2026", "Write it as YYYY-MM-DD"), ("date", "2026-02-30", "is not a date"), ("text", "", "is empty"), ("text", "a\nb", "not in one line"), ("text", None, "is not a value"),
+    ("date", "01/12/2026", "Write it as YYYY-MM-DD"), ("date", "20261201", "is not a date"), ("date", "2026-02-30", "is not a date"), ("text", "", "is empty"), ("text", "a\nb", "not in one line"), ("text", None, "is not a value"),
     ("text", True, "is not a value"), ("text", ["a"], "is not a value")])
 def test_a_value_that_cannot_be_one(kind, value, problem):
     with pytest.raises(ValueError, match=problem):
