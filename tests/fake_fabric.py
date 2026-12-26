@@ -225,6 +225,7 @@ class FakeFabric:
             if started not in self.items:
                 return 1, "[NotFound] The requested item could not be found"
             number = self.running(started, "NotStarted")
+            self.runs[self.items[started]["id"]][0]["full"] = "full:bool=true" in words
             if started.startswith("fabric_starter_look_"):  # a temporary notebook: it does its work, whoever is waiting for it
                 self.asked.append(self.items[started]["text"])
                 self.runs[self.items[started]["id"]][0]["answer"] = self.answer(self.asked[-1])

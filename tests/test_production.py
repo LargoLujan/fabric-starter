@@ -46,10 +46,10 @@ def deploy(folder, copy, by_hand=(), replace=False, more=lambda project: None):
     return project
 
 
-def another_total(folder, *areas):
+def another_total(folder, *areas, name="Ventas con IVA"):
     """The person adds a total in Tests: gold, the model and the report have it inside."""
     plan = json.loads((folder / "plan.json").read_text(encoding="utf-8"))
-    plan["gold"]["measures"].append({"name": "Ventas con IVA", "sum": "unidades * precio * 1.1"})
+    plan["gold"]["measures"].append({"name": name, "sum": f"{plan['gold']['measures'][0]['sum']} * 1.1"})
     definitions.write(folder / "plan.json", plan)
     for area in areas:
         for totals in ("totals_in_silver", "totals_in_gold"):
@@ -501,12 +501,13 @@ def test_a_piece_of_that_version_with_a_change_of_the_person(tmp_path, monkeypat
     assert "Using your changes" in capsys.readouterr().out and not there.said("import") and there.items["cafe_3_gold.Notebook"]["text"].endswith("# mine\n")
 
 
-@pytest.mark.parametrize("kind, reader", [("report", None), ("gold_notebook", "pipeline"), ("model", "report")])
-def test_a_piece_that_is_not_there_any_more_is_made_again(tmp_path, monkeypatch, capsys, kind, reader):
+@pytest.mark.parametrize("kind, reader, too", [("report", None, []), ("gold_notebook", "pipeline", []), ("model", "report", []), ("model", "report", ["report"])])
+def test_a_piece_that_is_not_there_any_more_is_made_again(tmp_path, monkeypatch, capsys, kind, reader, too):
     """It has another id, and the piece that uses it has to know it, although nothing else of that one has changed."""
     folder, there, first, plan = another_version(tmp_path, monkeypatch, capsys)
     ids = build.Project(folder).ids()
-    del there.items[ITEMS[kind]]
+    for gone in (kind, *too):  # nobody has written if Fabric deletes a report with its model
+        del there.items[ITEMS[gone]]
     for said, where in every_cut(folder, there, "after", lambda: go_back(folder, first, plan, ids=ids), monkeypatch, capsys):
         now, state = there.items[ITEMS[kind]]["id"], state_of(folder)
         assert now == state["items"][kind] != ids[kind] and build.Project(folder).following() == (None, ""), where
