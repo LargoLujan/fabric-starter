@@ -45,9 +45,10 @@ def marks(folder, there):
     return found | {f"made of {name}": build.made_of(plan, name)[:20] for name in ("silver", "gold", "model", "report")}
 
 
-def whole(tmp_path, monkeypatch, rules=None, **more):
-    """The example, from the first step to the last one."""
+def whole(tmp_path, monkeypatch, rules=None, number=None, **more):
+    """The example, from the first step to the last one. number: the id of its workspace."""
     folder, there = new_project(tmp_path, monkeypatch, **more)
+    there.number = number or there.number
     if rules is not None:
         definitions.write(folder / "plan.json", build.Project(folder).plan | {"rules": rules})
     for name in build.STEPS:

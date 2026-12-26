@@ -497,7 +497,7 @@ def busy(project):
 
 
 TAKEN = {}  # the locks of this command, with what was cut before it, and the project that has it: a step of build.py can end with a load
-WITHOUT_NUMBERS = ("apply", "arrive", "report", "send", "on", "pause", "resume", "schedule", "unschedule", "remove")
+WITHOUT_NUMBERS = ("apply", "arrive", "report", "send", "on", "pause", "resume", "schedule", "unschedule", "remove", "save", "back", "upload")
 LOOKING = "Looking at what is running in Fabric now. It takes less than half a minute, and longer if Fabric is busy..."
 
 

@@ -1,8 +1,8 @@
 """What the steps give to the orders that come after them: a copy in Production, which only deploy changes, and files that go to Fabric as they are."""
 import json
 import re
-import shutil
 import sys
+import uuid
 
 import pytest
 
@@ -24,20 +24,20 @@ ITEMS = {"report": "cafe_report.Report", "gold_notebook": "cafe_3_gold.Notebook"
 
 def two(tmp_path, monkeypatch, **more):
     """A project that is done in Tests, and what deploy finds: another workspace, which is empty, and a folder with the same plan for it."""
-    folder, there = whole(tmp_path, monkeypatch, **more)
+    folder, there = whole(tmp_path, monkeypatch, number=str(uuid.uuid4()), **more)
     other, copy = there.also("p"), tmp_path / "cafe - p"
     definitions.write(copy / "plan.json", build.Project(folder).plan | {"workspace": "p", "copy_of": "../cafe"})
     there.orders.clear()
     return folder, copy, there, other
 
 
-def deploy(folder, copy, by_hand=None, replace=False, more=lambda project: None):
-    """What deploy does, in short: the plan of Tests, and each step that is not as it says. by_hand: what the person changed there. more: what goes after the steps."""
+def deploy(folder, copy, by_hand=(), replace=False, more=lambda project: None):
+    """What deploy does, in short: the plan of Tests, and each step that is not as it says. by_hand: the pieces that the person changed there. more: what goes after the steps."""
     tests, project = build.Project(folder), build.Project(copy)
     with build.deploying(project, replace) as given:
         project.plan = tests.plan | {"workspace": project.plan["workspace"], "copy_of": project.plan["copy_of"]}
         definitions.write(copy / "plan.json", project.plan)
-        given |= by_hand or {}
+        given |= {kind: tests.in_fabric(kind)[1] for kind in by_hand}
         for name in build.STEPS:
             if name not in project.state["done"] or project.of_another_plan(name) or build.item_of(project.plan, name) in given or project.state.get("running", {}).get("step") == name:
                 build.step(project, name)
@@ -54,6 +54,15 @@ def another_total(folder, *areas):
         for totals in ("totals_in_silver", "totals_in_gold"):
             area.leaves["gold"][totals] = area.leaves["gold"][totals] | {"total_ventas_con_iva": 20627.09}
         area.model = area.model | {"[m3]": 20627.09}
+
+
+def each_one_with_its_ids(folder, copy, there, other):
+    """No piece of a workspace has inside an id of the other one, and all the ones of a project are in its pieces."""
+    ids = {area: build.Project(place).ids() for area, place in ((there, folder), (other, copy))}
+    for area, another in ((there, other), (other, there)):
+        inside = b"".join(content for item in area.items.values() for content in item.get("sent", {}).values()).decode("utf-8")
+        assert not [what for what, number in ids[another].items() if number in inside]
+        assert {what for what, number in ids[area].items() if number in inside} >= {"workspace", "lakehouse", "bronze_notebook", "silver_notebook", "gold_notebook", "model", "place"}
 
 
 def everything(folder):
@@ -110,11 +119,10 @@ def test_deploy_builds_in_production_what_there_is_in_tests(tmp_path, monkeypatc
     deploy(folder, copy)
     said = capsys.readouterr().out
     assert said.count("Match: yes") == 8 and "next step" not in said and "NEXT" not in said and "for a new file, run bronze first" not in said  # each step does not send to the following one: deploy does them
-    tests, state = state_of(folder), state_of(copy)
+    state = state_of(copy)
     assert state["done"] == build.STEPS and "deploying" not in state and state["workspace_id"] == other.number and not there.orders  # and nothing of Tests was touched
     assert sorted(other.items) == sorted(there.items) and not {item["id"] for item in other.items.values()} & {item["id"] for item in there.items.values()}
-    inside = json.dumps([[content.decode("utf-8") for content in item["sent"].values()] for item in other.items.values() if "sent" in item])
-    assert other.number in inside and not [number for number in [tests["workspace_id"], *tests["items"].values()] if f'"{number}"' in inside or len(number) > 5 and number in inside]
+    each_one_with_its_ids(folder, copy, there, other)
     build.status(build.Project(copy))
     assert "next step: none, the project is built" in capsys.readouterr().out
 
@@ -136,28 +144,87 @@ def test_a_change_of_tests_travels(tmp_path, monkeypatch, capsys):
     assert "next step: with the to-production guide (/fabric-starter:to-production): it is not as its plan.json says" in capsys.readouterr().out
 
 
-def test_what_the_person_changed_in_tests_travels_too(tmp_path, monkeypatch, capsys):
-    """The report as somebody left it, and a pipeline that has the numbers of the other pieces: they are not known until those are there."""
+def test_a_change_that_goes_back_in_tests_goes_back_in_production(tmp_path, monkeypatch, capsys):
+    """Each step looks at what its piece has inside, and not at what was done after the last deploy: with the plan of before, again, Production is as it was."""
     folder, copy, there, other = two(tmp_path, monkeypatch)
-    page, numbers = {"displayName": "Mi página"}, []
+    deploy(folder, copy)
+    first, totals, plan = {name: item["sent"] for name, item in other.items.items() if "sent" in item}, state_of(copy)["totals"], (folder / "plan.json").read_bytes()
+    numbers = [(area, dict(area.leaves["gold"]), area.model) for area in (there, other)]
+    another_total(folder, there, other)
+    for name in ("gold", "model", "report"):
+        step(folder, name, monkeypatch=monkeypatch)
+    deploy(folder, copy)
+    assert {name for name, files in first.items() if files != other.items[name]["sent"]} == {ITEMS["gold_notebook"], ITEMS["model"], ITEMS["report"]} and len(state_of(copy)["totals"]) == len(totals) + 1
+    (folder / "plan.json").write_bytes(plan)
+    for area, gold, model in numbers:
+        area.leaves["gold"], area.model = gold, model
+    for name in ("gold", "model", "report"):
+        step(folder, name, monkeypatch=monkeypatch)
+    deploy(folder, copy)
+    assert {name: item["sent"] for name, item in other.items.items() if "sent" in item} == first and state_of(copy)["totals"] == totals and not build.Project(copy).out_of_date()
+    other.orders.clear()
+    deploy(folder, copy)
+    assert not other.said("import") and "NO, something is wrong" not in capsys.readouterr().out
 
-    def chain(target):
-        numbers.append(dict(build.Project(copy).state["items"]))
-        definitions.write(target / "pipeline-content.json", {"runs": numbers[-1]["gold_notebook"]})
-    report = {name.removeprefix("fabric/cafe_report.Report/"): content for name, content in everything(folder).items() if "cafe_report.Report" in name} | {PAGE: json.dumps(page).encode("utf-8"), ".platform": b"{}"}
-    deploy(folder, copy, {"report": report, "pipeline": chain})
-    state, sent = state_of(copy), {kind: other.items[ITEMS[kind]]["sent"] for kind in ("report", "pipeline")}
-    assert json.loads(sent["report"][PAGE]) == page and json.loads(sent["report"][".platform"])["metadata"]["displayName"] == "cafe_report"  # its name is the one of the project
-    assert json.loads(sent["pipeline"]["pipeline-content.json"]) == {"runs": other.items["cafe_3_gold.Notebook"]["id"]}
-    project = build.Project(copy)
-    assert state["written"]["report"] == state["uploaded"]["report"] == build.mark(project.files("report")) and not project.touched("report") and not project.given
+
+def test_who_sees_what_travels_with_the_model(tmp_path, monkeypatch, capsys):
+    """The people of each role do not: they are put in Fabric, in each workspace."""
+    kitchen, counter = ({"name": name, "column": "categoria", "values": [value]} for name, value in (("Cocina", "Comida"), ("Barra", "Bebida")))
+    folder, copy, there, other = two(tmp_path, monkeypatch, rules={"roles": [kitchen]})
+    note = "NOTE: cafe_model has roles, and it was written again. Look in Fabric that the people are still in theirs"
+    capsys.readouterr()
+    deploy(folder, copy)
+    assert note not in capsys.readouterr().out and state_of(copy)["rules"] == state_of(folder)["rules"]  # it is new: there is nobody in them yet
+    definitions.write(folder / "plan.json", json.loads((folder / "plan.json").read_text(encoding="utf-8")) | {"rules": {"roles": [kitchen, counter]}})
+    build.step(build.Project(folder), "model")
     other.orders.clear()
     capsys.readouterr()
-    deploy(folder, copy, {"report": report})
+    deploy(folder, copy)
+    said, roles = capsys.readouterr().out, {path: content for path, content in other.items[ITEMS["model"]]["sent"].items() if "roles/" in path}
+    assert other.said("import") == [ITEMS["model"]] and said.count(note) == 1 and [role["name"] for role in state_of(copy)["rules"]["roles"]] == ["Cocina", "Barra"]
+    assert sorted(roles) == ["definition/roles/barra.tmdl", "definition/roles/cocina.tmdl"] and roles == {path: content for path, content in there.items[ITEMS["model"]]["sent"].items() if "roles/" in path}
+
+
+def test_what_the_person_changed_in_tests_travels_too(tmp_path, monkeypatch, capsys):
+    """The pieces as somebody left them in the workspace of Tests, with the ids of Production: also the first time, when there is still nothing there."""
+    folder, copy, there, other = two(tmp_path, monkeypatch)
+    page = {"displayName": "Mi página"}
+    there.items["cafe_report.Report"]["files"] |= {PAGE: json.dumps(page).encode("utf-8"), ".platform": b"{}"}
+    there.items["cafe_3_gold.Notebook"]["text"] += "\n# mine\n"
+    there.items["cafe_pipeline.DataPipeline"]["text"] = there.items["cafe_pipeline.DataPipeline"]["text"].replace('"Gold"', '"My gold"')
+    deploy(folder, copy, ["report", "gold_notebook", "pipeline"])
+    sent = {kind: other.items[ITEMS[kind]]["sent"] for kind in ("report", "gold_notebook", "pipeline")}
+    assert json.loads(sent["report"][PAGE]) == page and b"# mine" in sent["gold_notebook"]["notebook-content.py"] and b"My gold" in sent["pipeline"]["pipeline-content.json"]
+    assert json.loads(sent["report"][".platform"])["metadata"]["displayName"] == "cafe_report" and b"Data Source" not in sent["report"]["definition.pbir"]  # its name and its model are the ones of here
+    each_one_with_its_ids(folder, copy, there, other)
+    project = build.Project(copy)
+    assert all(project.state["written"][kind] == project.state["uploaded"][kind] == build.mark(project.files(kind)) for kind in sent) and not project.given and not project.theirs
+    other.orders.clear()
+    capsys.readouterr()
+    deploy(folder, copy, ["report"])
     assert not other.said("import")  # it is already there
     with build.deploying(project):  # and now it is the one of the guide again
         build.step(project, "report")
     assert other.said("import") == ["cafe_report.Report"] and "Using your changes" not in capsys.readouterr().out and json.loads(other.items["cafe_report.Report"]["sent"][PAGE]) != page
+
+
+def test_what_the_person_changed_in_a_project_that_loads_only_what_is_new(tmp_path, monkeypatch, capsys):
+    """Its notebooks are the ones of apply. So they go in the dictionary after the first steps, which make the usual ones."""
+    folder, copy, there, other = two(tmp_path, monkeypatch)
+    incremental.draft(folder, None, [])
+    incremental.apply(folder)
+    there.items["cafe_3_gold.Notebook"]["text"] += "\n# mine\n"
+
+    def more(project):
+        other.leaves = leaves(project.plan)
+        project.given["gold_notebook"] = build.Project(folder).in_fabric("gold_notebook")[1]
+        incremental.apply(copy)
+        incremental.load(project, False)
+    deploy(folder, copy, more=more)
+    each_one_with_its_ids(folder, copy, there, other)
+    mine, theirs = (area.items["cafe_3_gold.Notebook"]["text"] for area in (other, there))
+    assert mine != theirs and mine.replace(other.number, there.number).replace(other.items["cafe_data.Lakehouse"]["id"], there.items["cafe_data.Lakehouse"]["id"]) == theirs and "# mine" in mine
+    assert "NO, something is wrong" not in capsys.readouterr().out and "first_load" not in state_of(copy) and not build.Project(copy).out_of_date()
 
 
 @pytest.mark.parametrize("name, kind", [("gold", "gold_notebook"), ("model", "model"), ("report", "report")])
@@ -284,10 +351,13 @@ def another_version(tmp_path, monkeypatch, capsys):
 
 
 def go_back(folder, pieces, plan, **more):
+    """What an order that goes back does, in short: the plan of that version, and its files. How many it uploaded, and the project."""
     project = build.Project(folder)
-    project.plan = plan
-    definitions.write(folder / "plan.json", plan)
-    return project.upload_as_is(pieces, **more), project
+    with incremental.one_at_a_time(project, "back"):
+        project.begin()
+        project.plan = plan
+        definitions.write(folder / "plan.json", plan)
+        return project.upload_as_is(pieces, **more), project
 
 
 def as_it_was(folder, there, first, plan, where=""):
@@ -312,7 +382,7 @@ def test_files_that_go_up_as_they_are(tmp_path, monkeypatch, capsys):
     build.status(build.Project(folder))
     assert "next step: none, the project is built" in capsys.readouterr().out
     there.orders.clear()
-    assert go_back(folder, first, plan)[0] == 0 or there.said("import") == ["cafe_model.SemanticModel"]  # again, and nothing goes up, unless Fabric writes it in another way
+    assert go_back(folder, first, plan)[0] == 0 and not there.said("import")  # again, and nothing goes up
     for name in ("gold", "model", "report"):
         step(folder, name, monkeypatch=monkeypatch)
     said = capsys.readouterr().out
@@ -354,12 +424,18 @@ def test_a_piece_of_that_version_with_a_change_of_the_person(tmp_path, monkeypat
     assert "Using your changes" in capsys.readouterr().out and not there.said("import") and there.items["cafe_3_gold.Notebook"]["text"].endswith("# mine\n")
 
 
-def test_a_piece_that_is_not_there_any_more_is_made_again(tmp_path, monkeypatch, capsys):
+@pytest.mark.parametrize("kind, reader", [("report", None), ("gold_notebook", "pipeline"), ("model", "report")])
+def test_a_piece_that_is_not_there_any_more_is_made_again(tmp_path, monkeypatch, capsys, kind, reader):
+    """It has another id, and the piece that uses it has to know it, although nothing else of that one has changed."""
     folder, there, first, plan = another_version(tmp_path, monkeypatch, capsys)
-    old = there.items.pop("cafe_report.Report")["id"]
-    go_back(folder, first, plan)
-    assert there.items["cafe_report.Report"]["id"] != old and state_of(folder)["items"]["report"] == there.items["cafe_report.Report"]["id"]
-    as_it_was(folder, there, first, plan)
+    ids = build.Project(folder).ids()
+    del there.items[ITEMS[kind]]
+    for said, where in every_cut(folder, there, "after", lambda: go_back(folder, first, plan, ids=ids), monkeypatch, capsys):
+        now, state = there.items[ITEMS[kind]]["id"], state_of(folder)
+        assert now == state["items"][kind] != ids[kind] and build.Project(folder).following() == (None, ""), where
+        if reader:
+            used = b"".join(there.items[ITEMS[reader]]["sent"].values())
+            assert now.encode("utf-8") in used and ids[kind].encode("utf-8") not in used and state["uploaded"][reader] == build.mark(folder / "fabric" / ITEMS[reader]), where
 
 
 def test_only_the_plan_goes_back(tmp_path, monkeypatch, capsys):

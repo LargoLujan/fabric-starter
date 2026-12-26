@@ -294,7 +294,7 @@ def draft(args):
     folder = pathlib.Path(args.folder)
     if (folder / "state.json").exists():
         stop(f"{folder} already has a project. Use another folder, or see it with status.")
-    if is_production(folder):
+    if tests_of(folder):
         stop(f"{folder} has the plan of a copy in Production, which is the one of its project in Tests. Nothing was changed. For another project, use another folder.")
     if (folder / "plan.json").exists() and not args.again:
         stop(f"{folder} already has a plan, and nothing of it is in Fabric. Nothing was changed. If it is the plan of this same conversation, and it "
@@ -625,13 +625,19 @@ def already_here(name):
     return [one for _, one in sorted(found, key=lambda one: one[0])]
 
 
-def is_production(folder):
-    """If a folder has the copy in Production of a project, as its plan.json says it."""
+def tests_of(folder):
+    """The folder of the project in Tests, if this one has its copy in Production: its plan.json says it. None if it is not a copy."""
     try:
         plan = json.loads((folder / "plan.json").read_text(encoding="utf-8"))
     except (OSError, ValueError):
-        return False
-    return isinstance(plan, dict) and bool(plan.get("copy_of"))
+        return None
+    return pathlib.Path(os.path.normpath(folder / str(plan["copy_of"]))) if isinstance(plan, dict) and plan.get("copy_of") else None
+
+
+def production_of(folder):
+    """The folder with the copy in Production of a project, which is beside its own. None if it has none."""
+    here = folder.resolve()
+    return next((file.parent for file in sorted(here.parent.glob("*/plan.json")) if (tests := tests_of(file.parent)) and tests.resolve() == here), None)
 
 
 def example_file(path, columns, language):
@@ -681,16 +687,6 @@ def meaning(files, type):
     return hashlib.sha256(b"".join(json.dumps(json.loads(files[name]), sort_keys=True).encode("utf-8") if name.endswith((".json", ".pbism")) else files[name] for name in names)).hexdigest()
 
 
-def these(files):
-    """What writes in a folder these files as they are, {path: content}. The .platform of a piece is always the one of its project: it has its name."""
-    def write(target):
-        for name, content in files.items():
-            if name != ".platform":
-                (target / name).parent.mkdir(parents=True, exist_ok=True)
-                (target / name).write_bytes(content)
-    return write
-
-
 def is_it(going, run):
     """If a run of Fabric is the one of a mark of state.json."""
     return run["id"] == going["id"] or not going["id"] and run["id"] not in going["before"]
@@ -720,7 +716,7 @@ class Project:
 
     going = cut = None  # what an earlier command left: a run of this step that nobody has seen the end of, and an item whose order can arrive late
     replace = False  # if the person said yes to writing over what somebody changed in Fabric
-    deploys, given = False, {}  # if it is deploy who writes now, and the files of the person that it brings: see deploying
+    deploys, given, theirs = False, {}, {}  # if it is deploy who writes now, the files of the person that it brings from Tests, and the ids of there: see deploying
     data, seen, before, answers = {}, {}, {}, ()  # what a step knows before it begins: the files of this computer and, of Fabric, its piece, the runs that there were and what else it asked
 
     def __init__(self, folder):
@@ -773,6 +769,13 @@ class Project:
         item = self.state["items"].get(kind) or self.state["destination"]["id"]
         return f"https://app.fabric.microsoft.com/groups/{self.state['workspace_id']}/" + LINKS[self.type(kind)].format(item)
 
+    def ids(self):
+        """What its pieces have inside to find the others, {what it is: its id}: the workspace, each item, and the place of the result with its address. In another workspace
+        they are others, and so is the one of a piece that somebody deleted and is made again."""
+        place = self.state.get("destination") or {}
+        found = {"workspace": self.state.get("workspace_id"), **self.state["items"], "place": place.get("id"), "address": place.get("url")}
+        return {what: number for what, number in found.items() if number}
+
     def item(self, kind):
         """The same item, for the API."""
         return f"workspaces/{self.state['workspace_id']}/items/{self.state['items'][kind]}"
@@ -803,11 +806,7 @@ class Project:
     def stop_if_production(self):
         """Stop if this is the copy in Production. What its pieces are changes in Tests, and only deploy brings it: every order that writes a piece, or that changes plan.json, begins with this."""
         if self.plan.get("copy_of") and not self.deploys:
-            stop(f"This is the copy in Production. Change it in Tests, and bring it here with deploy (/fabric-starter:to-production). Nothing was changed. The project of Tests is in {self.tests_folder()}")
-
-    def tests_folder(self):
-        """The folder of the project in Tests, if this one is its copy in Production."""
-        return os.path.normpath(self.folder / self.plan["copy_of"])
+            stop(f"This is the copy in Production. Change it in Tests, and bring it here with deploy (/fabric-starter:to-production). Nothing was changed. The project of Tests is in {tests_of(self.folder)}")
 
     def rules_wait(self):
         """What to say when the rules of the plan are not the ones of the model that is in Fabric: somebody wrote them, and the person has not said yes to them yet.
@@ -1015,6 +1014,21 @@ class Project:
         number = meaning(plain(files), self.type(kind)) if files else None
         return number and (number, files)
 
+    def these(self, files, ids):
+        """What writes in a folder these files as they are, {path: content}. Only what is of the project where they were is changed: the ids that they bring (`ids`, as ids() gave them there)
+        are the ones of this project now, a report reads the model of this project, and a piece has the name that it has here."""
+        def write(target):
+            now = self.ids()
+            for path, content in files.items():
+                for what, number in ids.items():
+                    content = content.replace(number.encode("utf-8"), now.get(what, number).encode("utf-8"))
+                if path != ".platform":
+                    (target / path).parent.mkdir(parents=True, exist_ok=True)
+                    (target / path).write_bytes(content)
+            if "definition.pbir" in files:
+                definitions.report_reads(now["model"], target)
+        return write
+
     def publish(self, kind, writer, *seen, read=True):
         """Write the files of an item and upload them. seen: how it is now, if look_at has already asked. read: if not, the one who runs it reads it
         again while it waits."""
@@ -1056,7 +1070,9 @@ class Project:
                 print(f"NOTE: {self.name(kind)} is written again without a copy of how it was: Fabric did not let this guide read it.", flush=True)
             else:
                 self.changed_in_fabric(kind, now)
-            sent, writer = self.sent(kind), self.given.get(kind, writer)
+            sent = self.sent(kind)
+            if kind in self.given:
+                writer = self.these(self.given[kind], self.theirs)
             if not whole and self.touched(kind):
                 print(f"Using your changes in {target}", flush=True)
             else:
@@ -1064,7 +1080,7 @@ class Project:
                 self.save()
                 shutil.rmtree(target, ignore_errors=True)
                 definitions.platform(target, KINDS[kind], self.name(kind))
-                (these(writer) if isinstance(writer, dict) else writer)(target)
+                writer(target)
                 self.state["written"][kind] = mark(target)
                 self.state.pop("writing")
             for file in [file for file in target.rglob("*") if file.name in LITTER]:  # fab uploads everything that there is in the folder
@@ -1072,7 +1088,7 @@ class Project:
             if kind == "report" and not as_is and kind not in self.given:
                 check_layout(target)
             marks[kind] = mark(target)
-            if mine and now and (marks[kind] == sent and now[0] == self.state.get("in_fabric", {}).get(kind) or as_is and now[0] == meaning(files_of(target), self.type(kind))):
+            if mine and now and (marks[kind] == sent and now[0] == self.state.get("in_fabric", {}).get(kind) or as_is and now[0] == meaning(files_of(target), self.type(kind)) and self.reads_its_model(kind, now)):
                 if as_is:
                     self.keep_mark(kind, now, marks[kind])
                 said(kind, "already as it has to be")
@@ -1102,12 +1118,19 @@ class Project:
             stop("could not write " + "\n".join(f"{', '.join(names)}: {problem}" for problem, names in failed.items()) + "\nThe other pieces are written. Do this step again: it goes on with the ones that are missing.")
         return len(writers) - same
 
-    def upload_as_is(self, pieces, by_hand=(), seen=None):
+    def reads_its_model(self, kind, now):
+        """If a report reads the model of the project. If that was deleted, and made again, it has another id. now: how the report is in Fabric, as in_fabric gives it."""
+        return kind != "report" or self.state["items"].get("model", "").encode("utf-8") in now[1].get("definition.pbir", b"")
+
+    def upload_as_is(self, pieces, ids=None, by_hand=(), seen=None):
         """Upload these files to their pieces as they are, {kind: {path: content}}, and write down that it is what there is: in the folder fabric, and in the marks of state.json (written,
-        uploaded, in_fabric and made). After it, status asks for nothing again, and nobody sees a change that nobody made. The plan has to be already the one that goes with these files.
-        What each piece has now is lost, here and in Fabric: who calls this has kept it before. by_hand: the ones whose files have a change of the person, for the next steps to respect it.
-        seen: how they are now, if look_at has already asked. It returns how many it uploaded: a piece that is already like this stays as it is."""
-        written = self.publish_all(pieces, seen, as_is=True)
+        uploaded, in_fabric and made). After it, status asks for nothing again, and nobody sees a change that nobody made. It returns how many it uploaded: a piece that is already like this
+        stays as it is, so give it all the ones of that day.
+        Before it: the lock and begin(), as every order; the plan that goes with these files, in project.plan and in plan.json; and a copy of what there is now, which is lost here and in Fabric.
+        ids: the ones that the project had that day, as ids() gave them, because a piece that was made again since then has another one. by_hand: the pieces whose files have a change of the
+        person, for the next steps to respect it. seen: how they are now, if look_at has already asked."""
+        ids = ids or self.ids()
+        written = self.publish_all({kind: self.these(pieces[kind], ids) for kind in KINDS if kind in pieces}, seen, as_is=True)  # in this order, each one finds the ones that it needs already made
         for kind in by_hand:  # nobody takes these files for the ones of the guide
             self.state["written"].pop(kind, None)
         self.as_the_plan_says([step for step in ("silver", "gold", "model", "report") if item_of(self.plan, step) in pieces])
@@ -1418,19 +1441,20 @@ def check(workspace):
 @contextlib.contextmanager
 def deploying(project, replace=False):
     """For deploy, and for nobody else: all that it does in the copy in Production goes inside this. There, the steps and the orders that write pieces stop, and in here they work: they are
-    a part of deploy. It gives a dictionary, for the pieces that the person changed by hand in Tests: each one goes in it before its step, {kind: its files, or a function that writes them in a
-    folder}, and its step uploads those files and not the ones of the guide. replace: if they said yes to writing over what somebody changed in Production.
+    a part of deploy. It gives a dictionary, for the pieces that the person changed by hand in Tests: each one goes in it before its step, {kind: its files, as in_fabric gives them there},
+    and its step uploads those files, with the ids of Production, and not the ones of the guide. replace: if they said yes to writing over what somebody changed in Production.
     While it has not ended well, state.json says it (deploying), and so does the status of that project."""
     import incremental
     if not project.plan.get("copy_of"):
         stop(f"{project.folder} is not the copy in Production: deploy does not write in it. Nothing was changed.")
+    tests = Project(tests_of(project.folder))
     with incremental.one_at_a_time(project, "deploy"), part_of("deploy"):
         project.state["deploying"] = time.time()
-        Project.deploys, Project.given, Project.replace = True, {}, replace
+        Project.deploys, Project.given, Project.theirs, Project.replace = True, {}, tests.ids(), replace
         try:
             yield Project.given
         finally:
-            Project.deploys, Project.given, Project.replace = False, {}, False
+            Project.deploys, Project.given, Project.theirs, Project.replace = False, {}, {}, False
         project.forget("deploying")
 
 
@@ -1790,7 +1814,7 @@ def status(project):
                        else "nothing of it is in Fabric yet. Show them what deploy would do, with plan, and wait for their yes" if "workspace_id" not in state
                        else "it is not as its plan.json says. Show them what deploy would do, with plan, and wait for their yes" if following or waiting or "applying" in state else None)
     live = {"live_applying", "live_before", "live_remake", "live_running"} & set(state) or any(one.get("left") for one in state.get("live_files", []))
-    show(project=project.plan["project"], language=project.plan["language"], workspace=project.plan["workspace"], **({"copy in Production of": project.tests_folder()} if copy else {}), steps_done=", ".join(state["done"]) or "none",
+    show(project=project.plan["project"], language=project.plan["language"], workspace=project.plan["workspace"], **({"copy in Production of": tests_of(project.folder)} if copy else {}), steps_done=", ".join(state["done"]) or "none",
          next_step=f"with the to-production guide (/fabric-starter:to-production): {deploy}" if deploy
          else f"with the new-data guide (/fabric-starter:new-data): {left}" if left
          else f"{going['step']}. It started at {moment(going['started'])}, and its numbers have not been seen yet. Do it again: it goes on from where it was, and does nothing twice" if going

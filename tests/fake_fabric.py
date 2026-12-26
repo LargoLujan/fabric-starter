@@ -15,10 +15,10 @@ REFUSED = {403: {"errorCode": "InsufficientPrivileges", "message": "The caller d
 
 
 def kept(name, files, workspace):
-    """What Fabric keeps of a piece that has several files. It gives back a report as it came, but for its model. A model, in its own way."""
+    """What Fabric keeps of a piece that has several files. It gives back a report as it came, but for its model. A model, in its own way: the same, if it comes like that."""
     if name.endswith(".SemanticModel"):
-        return {path: content.replace(b"'", b"") + b"\n" for path, content in files.items()}
-    return files | {"definition.pbir": files["definition.pbir"].replace(b"semanticmodelid=", f"Data Source={workspace};semanticmodelid=".encode("utf-8"))}
+        return {path: content.replace(b"'", b"").rstrip(b"\n") + b"\n\n" for path, content in files.items()}
+    return files | {"definition.pbir": re.sub(rb'"(Data Source=[^;]*;)?semanticmodelid=', f'"Data Source={workspace};semanticmodelid='.encode("utf-8"), files["definition.pbir"])}
 
 
 class Database:

@@ -100,6 +100,11 @@ def write(file, content):
     file.write_text(content if isinstance(content, str) else json.dumps(content, indent=2, ensure_ascii=False), encoding="utf-8", newline="\n")
 
 
+def report_reads(model, folder):
+    """Which model a report reads, by its id."""
+    write(folder / "definition.pbir", {"$schema": SCHEMA + "item/report/definitionProperties/2.0.0/schema.json", "version": "4.0", "datasetReference": {"byConnection": {"connectionString": f"semanticmodelid={model}"}}})
+
+
 def platform(folder, kind, name):
     write(folder / ".platform", {"$schema": SCHEMA + "gitIntegration/platformProperties/2.0.0/schema.json", "metadata": {"type": kind, "displayName": name}, "config": {"version": "2.0", "logicalId": NO_ID}})
 
@@ -631,7 +636,7 @@ def report(plan, state, folder):
     measures = [measure["name"] for measure in plan["gold"]["measures"]]
     dates = [name for name in plan["gold"]["by"] if kinds[name] == "date"][:1]
     groups = [name for name in plan["gold"]["by"] if kinds[name] != "date"][:2]
-    write(folder / "definition.pbir", {"$schema": schema + "definitionProperties/2.0.0/schema.json", "version": "4.0", "datasetReference": {"byConnection": {"connectionString": f"semanticmodelid={state['items']['model']}"}}})
+    report_reads(state["items"]["model"], folder)
     write(folder / "definition/version.json", {"$schema": schema + "definition/versionMetadata/1.0.0/schema.json", "version": "2.0.0"})
     write(folder / "definition/report.json", {"$schema": schema + "definition/report/3.1.0/schema.json", "themeCollection": {"baseTheme": {"name": "CY25SU12", "reportVersionAtImport": {"visual": "2.5.0", "report": "3.1.0", "page": "2.3.0"}, "type": "SharedResources"}}, "settings": {"useStylableVisualContainerHeader": True, "defaultDrillFilterOtherVisuals": True, "useEnhancedTooltips": True}})
     write(folder / "definition/pages/pages.json", {"$schema": schema + "definition/pagesMetadata/1.0.0/schema.json", "pageOrder": ["main"], "activePageName": "main"})
