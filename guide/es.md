@@ -2156,7 +2156,9 @@ Tu proyecto es una carpeta de tu ordenador, dentro de `proyectos-fabric`. Tiene 
 
 - El café, con el resultado en un lakehouse, en un warehouse y en una base de datos SQL
 - Los orígenes de [esta lista](#4-qué-he-probado-y-qué-no)
-- Las cargas de la etapa 4, con el segundo día del café, y el horario, que arranca solo
+- Las cargas de la etapa 4, con el segundo día del café, y el horario, que arranca solo. Ahí, gold se actualizó (merge): no se reescribió entera
+- El cuidado de las tablas: juntar ficheros (OPTIMIZE), borrar los viejos (VACUUM), y su horario
+- Preguntar cómo han ido las cargas, cuando todas habían ido bien
 - Los tres caminos de la etapa 5
 - Lo que se puede torcer: un paso a medias, quedarse sin red, y una pieza que alguien cambió en Fabric
 
@@ -2165,6 +2167,10 @@ Con cada origen, los totales eran iguales en silver, en gold y en el modelo.
 **Sin probar todavía:**
 
 - Los orígenes marcados así en [esa misma lista](#4-qué-he-probado-y-qué-no)
+- Reescribir gold entera en una carga normal, cuando llega algo nuevo. Es lo que contestas en el [paso 7 de la etapa 4](#7-lee-el-plan-de-carga-y-di-que-sí): compara bien el total en silver, en gold y en el informe
+- Silver con añadir (append) o con reescribir (overwrite), cuando llegan datos nuevos
+- Que Claude explique un fallo de verdad: hasta hoy no ha fallado ninguna carga mientras yo miraba
+- Volver a encender un horario que Fabric apagó
 - Una aplicación que envíe ventas con Kafka o con AMQP
 - Los datos en directo con un cuaderno, si el resultado está en un warehouse. Y de cualquier manera, si está en una base de datos SQL
 

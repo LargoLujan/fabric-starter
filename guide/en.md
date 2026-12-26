@@ -2154,7 +2154,9 @@ Your project is a folder on your computer, inside `fabric-projects`. It has `pla
 
 - The café, with the result in a lakehouse, in a warehouse and in a SQL database
 - The sources on [this list](#4-what-i-have-tested-and-what-i-have-not)
-- The loads of stage 4, with the second day of the café, and the schedule, which starts by itself
+- The loads of stage 4, with the second day of the café, and the schedule, which starts by itself. There, gold was updated (merge): it was not overwritten whole
+- Table care: joining files (OPTIMIZE), deleting the old ones (VACUUM), and its schedule
+- Asking how the loads went, when all of them had gone well
 - The three ways in of stage 5
 - What can go wrong: a step left halfway, losing the network, and a piece that somebody changed in Fabric
 
@@ -2163,6 +2165,10 @@ With each source, the totals were the same in silver, in gold and in the model.
 **Not tested yet:**
 
 - The sources marked that way on [that same list](#4-what-i-have-tested-and-what-i-have-not)
+- Overwriting gold whole in a normal load, when something new arrives. It is what you answer in [step 7 of stage 4](#7-read-the-load-plan-and-say-yes): compare the total carefully in silver, in gold and in the report
+- Silver with append or with overwrite, when new data arrives
+- Claude explaining a real failure: so far, no load has failed while I was looking
+- Turning on again a schedule that Fabric turned off
 - An application that sends sales with Kafka or with AMQP
 - The live data with a notebook, if the result is in a warehouse. And the live data in any way, if it is in a SQL database
 
