@@ -52,7 +52,7 @@ PLAN = {
            "none": "not seen", "full": "deleted too: each batch is the whole source", "flag": "deleted when {0} says so",
            "gold": "Gold, {0}: {1}", "gold_overwrite": "overwrite, only when silver changed", "gold_merge": "merge: only the days that changed are added up again, by {0}",
            "first": "The first load is complete. From then on, each load brings only what is new.", "address": "{0}: the address asks the source only for what is new: {1}",
-           "kept": "{0} keeps the history: a change closes the version that was valid and opens a new one, and a row deleted in the source closes its last one. Nothing is deleted.",
+           "kept": "{0} keeps the history: a change closes the version that was valid and opens a new one. Nothing is deleted.", "kept_gone": "A row deleted in the source closes its last version.",
            "kept_utc": "_valid_from and _valid_to, the dates of each version, are in UTC and not in the local time: around midnight, a change can count for the day before or after.",
            "kept_mark": "_valid_from and _valid_to, the dates of each version, are the ones of {0}, as the source writes them.",
            "only_new": "WARNING: {1} only grows with new rows. If a row that is already here changes, that change will not be seen, and no load will give an error. A column with the date of the last change is better, if {0} has one.",
@@ -66,7 +66,7 @@ PLAN = {
            "none": "no se ven", "full": "también se borran: cada lote es el origen entero", "flag": "se borran cuando lo dice {0}",
            "gold": "Gold, {0}: {1}", "gold_overwrite": "reescribir (overwrite), solo cuando silver cambió", "gold_merge": "actualizar (merge): solo se vuelven a sumar los días que cambiaron, por {0}",
            "first": "La primera carga es completa. Desde entonces, cada carga trae solo lo nuevo.", "address": "{0}: la dirección pide al origen solo lo nuevo: {1}",
-           "kept": "{0} guarda el historial: un cambio cierra la versión que valía y abre otra nueva, y una fila borrada en el origen cierra la última. No se borra nada.",
+           "kept": "{0} guarda el historial: un cambio cierra la versión que valía y abre otra nueva. No se borra nada.", "kept_gone": "Una fila borrada en el origen cierra su última versión.",
            "kept_utc": "_valid_from y _valid_to, las fechas de cada versión, van en hora UTC y no en la hora local: cerca de la medianoche, un cambio puede contar para el día anterior o para el siguiente.",
            "kept_mark": "_valid_from y _valid_to, las fechas de cada versión, son las de {0}, tal como las escribe el origen.",
            "only_new": "AVISO: {1} solo crece con filas nuevas. Si cambia una fila que ya está aquí, ese cambio no se verá, y ninguna carga dará error. Es mejor una columna con la fecha del último cambio, si {0} la tiene.",
@@ -187,7 +187,7 @@ def print_plan(plan, done=False):
         spec, mark = plan["tables"][name], choice.get("watermark") if choice["new"] == "watermark" else None
         kind = spec["columns"].get(mark, {}).get("type")
         if choice["silver"] == "history":
-            print(words["kept"].format(name))
+            print(words["kept"].format(name) + (" " + words["kept_gone"] if choice["deletes"] != "none" else ""))
             print(words["kept_mark"].format(mark) if kind in ("date", "datetime") else words["kept_utc"])
             if name != plan["gold"]["main"]:
                 print(words["kept_gold"].format(name, plan["gold"]["main"], date_column(plan)) if date_column(plan) else words["kept_now"].format(name, plan["gold"]["main"]))

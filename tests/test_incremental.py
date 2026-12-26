@@ -368,6 +368,27 @@ def test_the_history_of_a_table(tmp_path, monkeypatch, capsys):
     assert any("history needs a key" in problem for problem in incremental.validate(plan))
 
 
+KEEPS = {"en": "products keeps the history: a change closes the version that was valid and opens a new one. Nothing is deleted.",
+         "es": "products guarda el historial: un cambio cierra la versión que valía y abre otra nueva. No se borra nada."}
+GONE = {"en": "A row deleted in the source closes its last version.", "es": "Una fila borrada en el origen cierra su última versión."}
+
+
+@pytest.mark.parametrize("lang, deletes, cell", [
+    ("en", "none", "not seen"), ("en", "full", "they close their version: each batch is the whole source"), ("en", "flag", "they close their version when category says so"),
+    ("es", "none", "no se ven"), ("es", "full", "cierran su versión: cada lote es el origen entero"), ("es", "flag", "cierran su versión cuando lo dice category"),
+])
+def test_the_plan_of_a_history_only_speaks_of_deleted_rows_if_it_sees_them(tmp_path, monkeypatch, capsys, lang, deletes, cell):
+    """The table said that they are not seen and, two lines below, the plan said what each one does."""
+    plan = example(tmp_path, monkeypatch, "en")
+    plan["language"] = lang
+    plan["incremental"]["tables"]["products"] |= {"silver": "history", "bronze": "append", "deletes": deletes, "flag": "category" if deletes == "flag" else None}
+    capsys.readouterr()
+    assert incremental.print_plan(plan)
+    lines = capsys.readouterr().out.splitlines()
+    assert [line for line in lines if line.startswith("| products |")][0].endswith(f"| {cell} |")
+    assert KEEPS[lang] + ("" if deletes == "none" else f" {GONE[lang]}") in lines
+
+
 def test_what_a_load_with_history_says(capsys):
     facts = {"first": False, "mode": "history", "rows_before": 4, "rows_read": 4, "inserted": 1, "updated": 1, "deleted_in_the_source": 0, "rows_after": 5, "current_after": 4}
     assert incremental.report_history("products", facts, False)
