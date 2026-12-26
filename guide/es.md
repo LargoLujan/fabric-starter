@@ -793,17 +793,19 @@ Ahora crea la conexión, con tu cuenta de Microsoft: son los pasos del [paso 2](
 
 Una API es una ventanilla donde un programa le pide datos a otro. Hace falta una conexión: su dirección y, si la pide, una clave. Si es pública, la conexión la crea Claude.
 
+Dale a Claude la dirección sin ninguna clave dentro, y di qué quieres. A veces la clave va al final, detrás de algo como `api_key=`: quita ese trozo. Es como una contraseña, y se escribe en Fabric, nunca en el chat.
+
 > **Tú:** Quiero los pedidos de `https://api.cafe.example/v2`
 >
 > **Claude:** Los da de cien en cien. He encontrado dónde está la página siguiente, así que los traigo todos.
 
 Fíjate en eso: una API no te lo da todo de golpe. Te da cien pedidos, y te dice dónde están los cien siguientes. Eso son **páginas**. Si te quedas en la primera, te faltan datos, y no sale ningún error.
 
-**Qué comprobar:** el número de filas. Si es redondo, como 100, sospecha: puede ser solo la primera página.
+**Qué comprobar:** mira siempre cuántas filas entran, y si son las que debería haber. Si faltan, o si es un número redondo, como 100, puede ser solo la primera página.
 
 Si pide una clave, sigue en el [paso 2](#2-crea-la-conexión-si-te-hace-falta). Si no, en el [paso 5](#5-elige-cómo-se-traen).
 
-> **¿Te pregunta cómo cuenta páginas tu API?** Está en su documentación. Puede contar páginas (1, 2, 3…), contar filas (0, 100, 200…) o dar un código para la siguiente. Dile a Claude lo que pone allí, y lo escribe él.
+> **¿Faltan filas, o Claude te pregunta cómo cuenta páginas tu API?** Mira su documentación: puede contar páginas (1, 2, 3…), contar filas (0, 100, 200…) o dar un código para la siguiente. Dile a Claude lo que pone allí, y lo escribe él.
 
 #### Una dirección web
 

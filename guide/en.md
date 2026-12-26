@@ -791,17 +791,19 @@ Not sure what the list is called? Once you have the connection, ask Claude to sh
 
 An API is a service window where one program asks another for data. You need a connection: its address and, if it asks for one, a key. If it is public, Claude creates the connection.
 
+Give Claude the address with no key in it, and say what you want. Sometimes the key is at the end, after something like `api_key=`: take that part out. It is like a password, and it is typed in Fabric, never in the chat.
+
 > **You:** I want the orders from `https://api.cafe.example/v2`
 >
 > **Claude:** It gives them a hundred at a time. I have found where the next page is, so I will bring them all in.
 
 Notice that: an API does not give you everything at once. It gives you a hundred orders, and tells you where the next hundred are. Those are **pages**. If you stop at the first one, data is missing, and there is no error.
 
-**What to check:** the number of rows. If it is a round number, such as 100, be suspicious: it may be only the first page.
+**What to check:** always look at how many rows come in, and whether they are as many as there should be. If some are missing, or if it is a round number, such as 100, it may be only the first page.
 
 If it asks for a key, go on with [step 2](#2-create-the-connection-if-you-need-one). If not, with [step 5](#5-choose-how-to-bring-it-in).
 
-> **Does it ask how your API counts pages?** It is in its documentation. It can count pages (1, 2, 3…), count rows (0, 100, 200…) or give a code for the next one. Tell Claude what it says there, and Claude writes it.
+> **Are rows missing, or does Claude ask how your API counts pages?** Look in its documentation: it can count pages (1, 2, 3…), count rows (0, 100, 200…) or give a code for the next one. Tell Claude what it says there, and Claude writes it.
 
 #### A web address
 
