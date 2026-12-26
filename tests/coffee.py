@@ -12,15 +12,22 @@ LAYERS = ("bronze", "silver", "gold")
 
 
 class Coffee:
-    """folder: the project, whose plan is of the example. area: its workspace, a FakeFabric, before the first step. Each run that ends there does its work, once."""
+    """folder: the project, whose plan is of the example. area: its workspace, a FakeFabric. It comes before the first step or after some of them, and always before new-data.
+    Each run that ends there does its work, once."""
 
     def __init__(self, folder, area):
         self.folder, self.area, self.seen, self.facts = folder, area, set(), {}
         self.files, self.read, self.silver, self.gold, self.changed = {}, {}, {}, None, False  # by table: the files that bronze has, the ones that silver has read, and its rows. The rows of gold, before they are grouped, and if silver has others now
-        area.leaves, area.model = {layer: functools.partial(self.left, layer) for layer in LAYERS}, self.answers
+        area.leaves, area.model = area.leaves | {layer: functools.partial(self.left, layer) for layer in LAYERS}, self.answers  # the care and the live data have their own
+        if (folder / "state.json").exists():  # what the steps that are done left
+            state, self.seen = self.written("state"), {one["id"] for runs in area.runs.values() for one in runs}
+            assert "incremental" not in state, "the coffee comes before new-data"
+            for name in [name for name in LAYERS if name in state["done"]]:
+                self.run(f"{name}_notebook")
 
     def total(self, name, **only):
         """What the report shows of a total, by its name in the model. only: of the rows with one of these values, total("Ventas", categoria=["Comida"])."""
+        self.catch_up()
         column = self.known()[name]
         return round(sum(row[column] for row in self.gold if all(row[one] in values for one, values in only.items())), 2)
 
@@ -41,14 +48,18 @@ class Coffee:
     # ---------------------------------------------------------------- what FakeFabric asks
 
     def left(self, layer):
-        """What the last run of a layer counted. First, each run that has ended since then does its work."""
+        """What the last run of a layer counted."""
+        self.catch_up()
+        return self.facts.get(layer, {})
+
+    def catch_up(self):
+        """Each run that has ended since the last time does its work."""
         kinds = {f"{name}.{build.KINDS[kind]}": kind for kind, name in self.written("state")["names"].items()}
         for name in [name for name in self.area.items if name in kinds]:
             for one in reversed(self.area.runs.get(self.area.items[name]["id"], [])):
                 if one["status"] == "Completed" and one["id"] not in self.seen:
                     self.seen.add(one["id"])
                     self.run(kinds[name], one.get("full"))
-        return self.facts.get(layer, {})
 
     def known(self):
         """The totals that the model has in Fabric now, name -> column of gold."""

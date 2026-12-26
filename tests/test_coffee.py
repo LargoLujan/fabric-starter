@@ -10,15 +10,16 @@ import definitions
 import incremental
 from coffee import Coffee
 from test_apply_run import load
+from test_live_steps import do, with_live
 from test_production import another_total, deploy, each_one_with_its_ids
 from test_steps import new_project, state_of, step
 
 FOOD, DRINKS, TAX = {"es": "Comida", "en": "Food"}, {"es": "Bebida", "en": "Drinks"}, {"es": "Ventas con IVA", "en": "Sales with tax"}
 
 
-def until_the_second_day(tmp_path, monkeypatch, lang="es"):
+def until_the_second_day(tmp_path, monkeypatch, **more):
     """The project as it is when who sees what, its versions and Production begin."""
-    folder, there = new_project(tmp_path, monkeypatch, lang=lang)
+    folder, there = new_project(tmp_path, monkeypatch, **more)
     there.number, coffee = str(uuid.uuid4()), Coffee(folder, there)
     for name in build.STEPS:
         step(folder, name, monkeypatch=monkeypatch)
@@ -33,9 +34,9 @@ def until_the_second_day(tmp_path, monkeypatch, lang="es"):
     return folder, there, coffee
 
 
-@pytest.mark.parametrize("lang", ["es", "en"])
-def test_from_tests_to_production(tmp_path, monkeypatch, capsys, lang):
-    folder, there, tests = until_the_second_day(tmp_path, monkeypatch, lang)
+@pytest.mark.parametrize("lang, to", [("es", "lakehouse"), ("en", "lakehouse"), ("es", "warehouse"), ("en", "sqldatabase")])
+def test_from_tests_to_production(tmp_path, monkeypatch, capsys, lang, to):
+    folder, there, tests = until_the_second_day(tmp_path, monkeypatch, lang=lang, to=to)
     sales, units, lines = tests.known()
     column = next(name for name in definitions.groups_of(build.Project(folder).plan) if name.startswith("categor"))
     assert [[tests.total(name, **{column: [value]}) for name in (sales, units, lines)] for value in (FOOD[lang], DRINKS[lang])] == [[10849.2, 3794, 185], [8154.9, 5138, 185]]
@@ -90,6 +91,18 @@ def test_back_to_the_version_that_was_right(tmp_path, monkeypatch, capsys):
     assert "nothing changed in silver: gold was not touched" in capsys.readouterr().out and coffee.totals() == [20904.51, 8932, 370]  # nothing has arrived, so gold stays
     load(folder, "--full", monkeypatch=monkeypatch)
     assert coffee.totals() == [19004.1, 8932, 370] and "NO, something is wrong" not in capsys.readouterr().out
+
+
+def test_a_project_with_live_data(tmp_path, monkeypatch):
+    """The sales of today have their own notebook and their own numbers. Here the coffee comes when gold is already made."""
+    folder, there = with_live(tmp_path, monkeypatch, "files", "apply")
+    coffee = Coffee(folder, there)
+    for name in build.STEPS[3:]:
+        step(folder, name, monkeypatch=monkeypatch)
+    before = coffee.totals()
+    do(folder, "send", "--example", monkeypatch=monkeypatch)
+    do(folder, "run", monkeypatch=monkeypatch)
+    assert coffee.totals() == before == [18751.9, 8806, 364]
 
 
 def test_the_numbers_are_the_ones_of_the_files(tmp_path, monkeypatch, capsys):
