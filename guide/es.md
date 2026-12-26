@@ -175,6 +175,8 @@ Dura 60 días. Se entra con una cuenta de trabajo o de estudios.
 3. Abre **Advanced** (Avanzado) y elige el tipo **Fabric Trial**, el de la prueba.
 4. Pulsa **Apply** (Aplicar).
 
+Quien tenga acceso a tu área de trabajo puede ver los datos que subas a ella. Para probar, lo mejor es una nueva, como esta.
+
 #### 3. Instala los programas
 
 <!-- need claude git python -->
@@ -645,7 +647,7 @@ En Fabric tienes un lakehouse, tres cuadernos, un modelo, un informe y un pipeli
 
 | Si quieres… | Haz esto |
 |---|---|
-| Enseñárselo a alguien | Abre el informe y pulsa **Share** (Compartir). Esa persona puede necesitar una licencia de Power BI |
+| Enseñárselo a alguien | Con **Share** (Compartir) no basta: el informe lee los datos con la cuenta de quien mira, y esa persona puede verlo vacío. Cómo darle acceso va en la etapa 6, «Quién ve qué», que estoy preparando: hasta entonces, enséñaselo tú en tu pantalla |
 | Cambiar algo | Dile, por ejemplo: «añade un total con las ventas de cada mes» |
 | Entender una pieza | Dile: «explícame qué hace el cuaderno de silver» |
 | Borrarlo todo | Si vas a hacer las etapas 4 y 5, espera: siguen con este café. Si no, dile: «bórralo todo». La guía le pide que antes te enseñe la lista, y que espere a tu sí. Se va lo que creó, con [todo lo que haya dentro](#cámbialo-o-bórralo) |
@@ -671,7 +673,7 @@ Ahora, con lo tuyo. Los pasos son los mismos que con el café. Solo cambia una c
 
 Tus datos → Quién los trae → Bronze → Silver → Gold → Informe
 
-**Antes de empezar,** monta el café de la [etapa 2](#2-tu-primer-proyecto): es la manera más rápida de entender lo demás. **¿Ya has pegado tu comando con tus datos?** Sigue aquí: Claude te está esperando. ¿Son datos del trabajo? Pide permiso a tu empresa.
+**Antes de empezar,** monta el café de la [etapa 2](#2-tu-primer-proyecto): es la manera más rápida de entender lo demás. **¿Ya has pegado tu comando con tus datos?** Sigue aquí: Claude te está esperando. ¿Son datos del trabajo? Pide permiso a tu empresa. Y piensa en quién más tiene acceso a tu área de trabajo: puede ver los datos que subas a ella.
 
 ### 1. Di dónde están tus datos
 
@@ -2116,7 +2118,7 @@ Por orden alfabético. Las que tienen enlace están contadas con un ejemplo.
 - **Las contraseñas se escriben en Fabric,** nunca en el chat. ¿Se te ha escapado una? Cámbiala.
 - **Claude ve los nombres de las columnas, sus tipos, los recuentos y los totales.** En un fichero, los nombres son su primera fila. Si algo falla, ve también el mensaje del error. El programa no enseña tus filas, y la guía le pide a Claude que no las lea. Es una regla, no una barrera: no abras tus ficheros en VS Code ni los arrastres al chat.
 - **Lo que escribes en el chat, y lo que Claude lee, pasa por Anthropic,** la empresa que lo hace. Por eso, si son datos del trabajo, pide permiso antes.
-- **Tus ficheros van a tu lakehouse,** en tu Fabric. De los que cargas más adelante queda también una copia en la carpeta de tu proyecto, en tu ordenador.
+- **Tus ficheros van a tu lakehouse,** en tu Fabric. Quien tenga acceso a tu área de trabajo puede ver esos datos. De los que cargas más adelante queda también una copia en la carpeta de tu proyecto, en tu ordenador.
 - **Lo que escribes en la página web de la guía** no sale de tu navegador, y se borra al cerrar la pestaña.
 
 ### Qué cuesta, y qué gasta

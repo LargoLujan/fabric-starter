@@ -173,6 +173,8 @@ It lasts 60 days. You sign in with a work or school account.
 3. Open **Advanced** and choose the type **Fabric Trial**, the one for the trial.
 4. Click **Apply**.
 
+Anyone with access to your workspace can see the data that you upload to it. To try things out, a new one is best, like this one.
+
 #### 3. Install the programs
 
 <!-- need claude git python -->
@@ -643,7 +645,7 @@ In Fabric you have a lakehouse, three notebooks, a model, a report and a pipelin
 
 | If you want to… | Do this |
 |---|---|
-| Show it to somebody | Open the report and click **Share**. That person may need a Power BI license |
+| Show it to somebody | **Share** is not enough: the report reads the data with the account of whoever looks at it, and that person may see it empty. How to give them access goes in stage 6, “Who sees what”, which I am working on: until then, show it on your own screen |
 | Change something | Say, for example: “add a total with the sales of each month” |
 | Understand a piece | Say: “explain what the silver notebook does” |
 | Delete it all | If you are going to do stages 4 and 5, wait: they go on with this café. If not, say: “delete everything”. The guide asks it to show you the list first, and to wait for your yes. What it created goes, with [everything inside](#change-it-or-delete-it) |
@@ -669,7 +671,7 @@ Now, with your own data. The steps are the same as with the café. Only one thin
 
 Your data → What brings it in → Bronze → Silver → Gold → Report
 
-**Before you start,** build the café in [stage 2](#2-your-first-project): it is the quickest way to understand the rest. **Have you already pasted your command with your own data?** Go on here: Claude is waiting for you. Is it data from work? Ask your company for permission.
+**Before you start,** build the café in [stage 2](#2-your-first-project): it is the quickest way to understand the rest. **Have you already pasted your command with your own data?** Go on here: Claude is waiting for you. Is it data from work? Ask your company for permission. And think about who else has access to your workspace: they can see the data that you upload to it.
 
 ### 1. Say where your data is
 
@@ -2114,7 +2116,7 @@ In alphabetical order. The ones with a link are explained with an example.
 - **Passwords are typed in Fabric,** never in the chat. Did you type one by mistake? Change it.
 - **Claude sees the names of the columns, their types, the counts and the totals.** In a file, the names are its first row. If something fails, it sees the message of the error too. The program does not show your rows, and the guide asks Claude not to read them. It is a rule, not a wall: do not open your files in VS Code or drag them to the chat.
 - **What you write in the chat, and what Claude reads, goes through Anthropic,** the company that makes it. That is why, if it is data from work, you should ask for permission first.
-- **Your files go to your lakehouse,** in your Fabric. Of the ones that you load later on, a copy also stays in the folder of your project, on your computer.
+- **Your files go to your lakehouse,** in your Fabric. Anyone with access to your workspace can see that data. Of the ones that you load later on, a copy also stays in the folder of your project, on your computer.
 - **What you write on the web page of the guide** does not leave your browser, and it is deleted when you close the tab.
 
 ### What it costs, and what it uses
