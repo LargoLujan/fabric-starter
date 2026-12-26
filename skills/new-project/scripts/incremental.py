@@ -159,7 +159,7 @@ def validate(plan):
         if deletes != "none":
             need(silver in ("merge", "history"), f"{name}: to delete rows, silver has to be merge, or history.")
         if deletes == "full":
-            need(new in ("files", "all"), f"{name}: deletes = full means that each batch is the whole source. With a watermark only the new rows come: use flag, or load everything again sometimes with --full.")
+            need(new in ("files", "all"), f"{name}: deletes = full means that each batch is the whole source. With a watermark only the new rows come: use flag. Or load everything again now and then with --full, if the source still has its old rows. In a table that keeps its history, that does not find the deleted ones.")
         if deletes == "flag":
             need(choice.get("flag") in spec["columns"], f"{name}.flag has to be the column that marks the deleted rows: one of {', '.join(spec['columns'])}.")
         if silver == "overwrite" and bronze == "overwrite" and new == "files" and deletes == "none":
