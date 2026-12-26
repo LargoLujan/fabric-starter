@@ -37,7 +37,7 @@ You install what you are missing, and say what you want to build. At the end you
 The easiest way is [the web page of this guide](https://manuellujanvilchez.onrender.com/fabric-starter/): you select what you have, it gives you only what you are missing, and at the end it writes your command. Here you have the same, in the same order.
 <!-- / -->
 
-<!-- video 1 0:43 -->
+<!-- video 1 0:44 -->
 
 You are going to work in two places. The first one is **Visual Studio Code** (VS Code), a free program. On the left you have your folders. In the middle, the chat with Claude. And at the bottom you can open the terminal, which is where you paste commands: you use it only to install.
 
@@ -261,7 +261,7 @@ claude plugin list
 
 > **Is `fabric-starter` not there?** Paste again the two lines from before that start with `claude plugin`.
 
-<!-- video 1 3:33 -->
+<!-- video 1 3:34 -->
 
 > **What have you just installed?** Four commands, which you type in the chat with Claude. `new-project` builds the project: it is the one in step 5. `new-data` makes it load only what is new, and `table-care` puts it on a schedule and looks after the tables: both are in [stage 4](#4-loads-that-run-by-themselves). And `live-data`, in [stage 5](#5-live-data), is for data that never stops arriving. You do not have to learn them: type `/` in the chat, and Claude shows them to you.
 
@@ -282,7 +282,7 @@ It is the only thing that you pay for to get started. That is why it comes now, 
 
 #### 8. Create your folder
 
-<!-- video 1 5:10 -->
+<!-- video 1 5:11 -->
 
 *You are in: VS Code*
 
@@ -422,7 +422,7 @@ Here you build the café, and each step tells you which number has to come out. 
 
 ### 1. Four words you will see
 
-<!-- video 1 4:12 -->
+<!-- video 1 4:13 -->
 
 *Only to read*
 
@@ -460,7 +460,7 @@ Bronze keeps all four. Silver keeps two. And gold adds up the ones that are left
 
 ### 3. Tell Claude what you want to know
 
-<!-- video 1 6:27 -->
+<!-- video 1 6:28 -->
 
 *You are in: VS Code · the chat with Claude*
 
@@ -484,7 +484,7 @@ Claude does not always use the same sentences, so yours will not be the same as 
 
 ### 4. Read the plan, and say yes
 
-<!-- video 1 6:38 -->
+<!-- video 1 6:39 -->
 
 *You are in: VS Code · the chat with Claude*
 
@@ -516,7 +516,7 @@ With that yes, the first step begins.
 
 ### 5. Bronze: the data comes in
 
-<!-- video 1 6:56 -->
+<!-- video 1 6:57 -->
 
 *You are in: VS Code · the chat with Claude*
 
@@ -539,7 +539,7 @@ Do you want to see it? Open the link that Claude gives you: it is your lakehouse
 
 ### 6. Silver: it gets cleaned
 
-<!-- video 1 7:11 -->
+<!-- video 1 7:12 -->
 
 *You are in: VS Code · the chat with Claude*
 
@@ -558,7 +558,7 @@ The second notebook removes the repeated rows, the empty ones and the ones that 
 
 ### 7. Gold: it gets added up
 
-<!-- video 1 7:18 -->
+<!-- video 1 7:19 -->
 
 *You are in: VS Code · the chat with Claude*
 
@@ -585,7 +585,7 @@ The third notebook joins each sale with its product and adds up. This is the fir
 
 ### 8. The model: each total, with its name
 
-<!-- video 1 7:31 -->
+<!-- video 1 7:35 -->
 
 *You are in: VS Code · the chat with Claude*
 
@@ -605,7 +605,7 @@ The semantic model keeps the formulas. They are written once, and every report a
 
 ### 9. The report: open it
 
-<!-- video 1 7:36 -->
+<!-- video 1 7:39 -->
 
 *You are in: Fabric*
 
@@ -619,7 +619,7 @@ Is it right? Go back to the chat and tell it to go on.
 
 ### 10. The pipeline: everything again, with one button
 
-<!-- video 1 7:49 -->
+<!-- video 1 7:52 -->
 
 *You are in: VS Code · the chat with Claude*
 
@@ -675,7 +675,7 @@ Your data → What brings it in → Bronze → Silver → Gold → Report
 
 ### 1. Say where your data is
 
-<!-- video 1 8:07 -->
+<!-- video 1 8:13 -->
 
 *You are in: this page*
 
@@ -694,7 +694,7 @@ Claude asks you about your source. Open yours here, and you will see what to ans
 
 <!-- pick file -->
 
-<!-- video 1 8:43 -->
+<!-- video 1 8:49 -->
 
 It is the easiest one: you do not need a connection. It can be an Excel file (`.xlsx`) or a CSV, which is a table saved as text. A JSON or a Parquet file works too: if you do not know them, you do not need them.
 
@@ -726,7 +726,7 @@ Claude looks at how many rows there are, whether any of them is repeated or empt
 
 <!-- pick db -->
 
-<!-- video 1 9:49 -->
+<!-- video 1 10:02 -->
 
 It is where a company program keeps its data. You need a connection: its address, and how you sign in. Ask whoever looks after it for these three things, and ask too if you need a [gateway](#3-ask-if-you-need-a-gateway):
 
@@ -761,7 +761,7 @@ Here you only say how you sign in. The password is not typed in the chat: it is 
 
 <!-- pick sharepoint -->
 
-<!-- video 1 11:53 -->
+<!-- video 1 12:06 -->
 
 It is the files and the lists that your team shares. A **list** is a table that people fill in on the web. You need a connection: the address of the site, and your account.
 
@@ -789,7 +789,7 @@ Not sure what the list is called? Once you have the connection, ask Claude to sh
 
 <!-- pick api -->
 
-<!-- video 1 12:22 -->
+<!-- video 1 12:35 -->
 
 An API is a service window where one program asks another for data. You need a connection: its address and, if it asks for one, a key. If it is public, Claude creates the connection.
 
@@ -811,7 +811,7 @@ If it asks for a key, go on with [step 2](#2-create-the-connection-if-you-need-o
 
 <!-- pick web -->
 
-<!-- video 1 9:15 -->
+<!-- video 1 9:26 -->
 
 It can be a link that downloads a CSV, like the ones on public data websites. If it does not ask for a password, you do not need a connection.
 
@@ -827,7 +827,7 @@ Does it ask for a password? Then you need a connection: go on with [step 2](#2-c
 
 <!-- pick fabric -->
 
-<!-- video 1 12:54 -->
+<!-- video 1 13:13 -->
 
 You do not need a connection.
 
@@ -844,7 +844,7 @@ Go on with [step 5](#5-choose-how-to-bring-it-in).
 
 <!-- pick practice -->
 
-<!-- video 1 12:54 -->
+<!-- video 1 13:13 -->
 
 Ask for the public source. It is Northwind, a made-up store from Microsoft, with orders, customers and products. It needs no password, so it is the best way to stop being afraid of connections.
 
@@ -866,7 +866,7 @@ The type of that connection is OData: a standard way of asking for tables over t
 
 ### 2. Create the connection, if you need one
 
-<!-- video 1 9:22 -->
+<!-- video 1 9:35 -->
 
 A **connection** is an address and a way to sign in, saved together in Fabric. It is like giving a neighbor your address and a key: they let themselves in when needed, without calling you each time. You create it once, and you can use it in other projects.
 
@@ -880,7 +880,7 @@ Claude does this: it looks through your connections. If there is one that works,
 
 #### 2. Say how you sign in
 
-<!-- video 1 10:20 -->
+<!-- video 1 10:33 -->
 
 *You are in: VS Code · the chat with Claude*
 
@@ -898,7 +898,7 @@ With public data, Claude creates the connection: go to number 5 too. With the ot
 
 #### 3. Ask if you need a gateway
 
-<!-- video 1 10:54 -->
+<!-- video 1 11:07 -->
 
 *Only if the server is inside your company*
 
@@ -910,7 +910,7 @@ Usually there is one already, and the IT team looks after it. Ask them: “do we
 
 #### 4. Create it in Fabric
 
-<!-- video 1 11:21 -->
+<!-- video 1 11:34 -->
 
 *You are in: Fabric*
 
@@ -952,7 +952,7 @@ To look inside, Claude creates a temporary notebook in your workspace, and delet
 
 ### 3. Join several places
 
-<!-- video 1 13:25 -->
+<!-- video 1 13:44 -->
 
 *Only if your data is in more than one place*
 
@@ -977,7 +977,7 @@ The first three do not need a model or a report: only their silver table, which 
 
 ### 4. What I have tested, and what I have not
 
-<!-- video 1 13:57 -->
+<!-- video 1 14:16 -->
 
 *Only to read*
 
@@ -1001,7 +1001,7 @@ If you use one that I have not tested, compare the number of rows carefully. And
 
 ### 5. Choose how to bring it in
 
-<!-- video 1 14:48 -->
+<!-- video 1 15:07 -->
 
 *You are in: VS Code · the chat with Claude*
 
@@ -1018,7 +1018,7 @@ In stage 1 you said whether you want to see the code. With that, Claude suggests
 >
 > **You:** Yes
 
-<!-- video 1 17:09 -->
+<!-- video 1 17:29 -->
 
 > **Do you want to choose yourself?** Look for your source:
 >
@@ -1046,7 +1046,7 @@ In stage 1 you said whether you want to see the code. With that, Claude suggests
 
 ### 6. Say where the result goes
 
-<!-- video 1 17:40 -->
+<!-- video 1 17:59 -->
 
 *You are in: VS Code · the chat with Claude*
 
@@ -1074,7 +1074,7 @@ It is the **key**: it is how each row is recognized, like the license plate of a
 
 ### 8. The cheat sheet
 
-<!-- video 1 18:18 -->
+<!-- video 1 18:38 -->
 
 *Only to read*
 
@@ -1168,7 +1168,7 @@ You do not choose one for the whole project: each layer has its own. This is wha
 | Silver | Update, or keep the history | It has the right row of each thing |
 | Gold | Overwrite | It is the answer, and it is small. If it is very big, tell Claude to update only the days that have changed |
 
-<!-- video 2 7:18 -->
+<!-- video 2 7:19 -->
 
 And with your own data? Look for your case:
 
@@ -1184,7 +1184,7 @@ And with your own data? Look for your case:
 
 <!-- group Load only what is new -->
 
-<!-- video 2 7:56 -->
+<!-- video 2 7:57 -->
 
 *You are in: VS Code · the chat with Claude*
 
@@ -1224,11 +1224,11 @@ With files it is easy: what is new is each file that arrives, and it does not re
 | A database, an API or a Fabric table | A column that always goes up, such as the date of the last change. A notebook has to bring the data in |
 | None of that | It reads everything each time, and compares. With small tables, that is fine |
 
-<!-- video 2 9:05 -->
+<!-- video 2 9:07 -->
 
 > **Does your data come from a database?** At the end, the load writes down the last date that it has read. That is the **watermark**, and it is like a bookmark in a book: next time it goes on from there. Look for a column called “modified date”, or something like it. Better if it has the time.
 >
-> <!-- video 2 9:34 -->
+> <!-- video 2 9:36 -->
 >
 > **Be careful:** do not use the order number. It looks like a good idea, because it always goes up, but it only goes up with new orders. If someone corrects order 101 today, its number is still 101, and the load does not look at it. Do you only have the number? Tell Claude: reading everything is better than losing changes.
 
@@ -1236,7 +1236,7 @@ With files it is easy: what is new is each file that arrives, and it does not re
 
 ### 6. Answer: can it change, or be deleted?
 
-<!-- video 2 10:34 -->
+<!-- video 2 10:35 -->
 
 *You are in: VS Code · the chat with Claude*
 
@@ -1255,7 +1255,7 @@ With files it is easy: what is new is each file that arrives, and it does not re
 
 > **Does it ask you, and not suggest it?** That is because you gave another answer in stage 1. Say that your data changes, and that you want to remember what it was like.
 
-<!-- video 2 10:58 -->
+<!-- video 2 11:00 -->
 
 In the café, nothing is deleted. With your own data, think about it, because a missing row does not warn you:
 
@@ -1269,7 +1269,7 @@ With history nothing is deleted: if Claude sees the delete, it closes the last v
 
 ### 7. Read the load plan, and say yes
 
-<!-- video 2 11:34 -->
+<!-- video 2 11:41 -->
 
 *You are in: VS Code · the chat with Claude*
 
@@ -1292,7 +1292,7 @@ With your yes, it writes the notebooks again and does the first load, which is a
 
 ### 8. A new file arrives
 
-<!-- video 2 12:08 -->
+<!-- video 2 12:15 -->
 
 *You are in: VS Code · the chat with Claude*
 
@@ -1316,7 +1316,7 @@ Uploading is not loading. The file waits in a folder of your lakehouse until the
 
 ### 9. Load it twice, without fear
 
-<!-- video 2 12:42 -->
+<!-- video 2 12:49 -->
 
 *You are in: VS Code · the chat with Claude*
 
@@ -1326,7 +1326,7 @@ Uploading is not loading. The file waits in a folder of your lakehouse until the
 
 The file has already been read, so it does not come in again. This is called **idempotent**: doing it twice gives the same result as doing it once. It is like the button of an elevator.
 
-<!-- video 2 13:05 -->
+<!-- video 2 13:12 -->
 
 And if one day the numbers do not match, or your source has changed a lot? Load everything again, like the first day:
 
@@ -1348,7 +1348,7 @@ And if one day the numbers do not match, or your source has changed a lot? Load 
 
 <!-- group Let it run by itself -->
 
-<!-- video 2 13:44 -->
+<!-- video 2 13:51 -->
 
 *You are in: VS Code · the chat with Claude*
 
@@ -1372,7 +1372,7 @@ It works with your computer off: Fabric does the work, not your laptop. You can 
 
 **What to check:** tomorrow, the total is still 19,004.1. That is normal: the café has no more files to come. Do you want to know if it loaded? [Ask Claude](#12-if-it-fails-ask-why).
 
-<!-- video 2 14:26 -->
+<!-- video 2 14:33 -->
 
 **How often?** As often as your source changes. Each load uses **capacity**, the power of Fabric that your company pays for, and loading more than that is a waste of money.
 
@@ -1383,7 +1383,7 @@ It works with your computer off: Fabric does the work, not your laptop. You can 
 | Once a week | Once a week |
 | All day, and you need it in minutes, or right away | With [stage 5](#5-live-data) |
 
-<!-- video 2 15:01 -->
+<!-- video 2 15:08 -->
 
 A schedule has four surprises. It is better to know them today:
 
@@ -1394,7 +1394,7 @@ A schedule has four surprises. It is better to know them today:
 
 ### 11. Ask for an email if it fails
 
-<!-- video 2 15:31 -->
+<!-- video 2 15:38 -->
 
 *You are in: Fabric*
 
@@ -1410,7 +1410,7 @@ It only tells you about the scheduled loads. Not about the ones you start by han
 
 ### 12. If it fails, ask why
 
-<!-- video 2 15:58 -->
+<!-- video 2 16:05 -->
 
 *You are in: VS Code · the chat with Claude*
 
@@ -1424,7 +1424,7 @@ One day you get the email. Do not worry: it happens to everyone. Open VS Code, c
 
 It tells you what fails, why and who can fix it. If it does not know the reason, the guide asks it to say so, and not to make one up.
 
-<!-- video 2 16:25 -->
+<!-- video 2 16:34 -->
 
 It is nearly always one of these four:
 
@@ -1439,13 +1439,13 @@ It is nearly always one of these four:
 
 ### 13. Look after the tables
 
-<!-- video 2 16:58 -->
+<!-- video 2 17:07 -->
 
 *You are in: VS Code · the chat with Claude*
 
 The months go by, and the report gets slower. On the inside, a Fabric table is a folder with files, and each load leaves a few more. It is like a storage room: every day you put in one small box, and in the end you cannot find anything. Nothing breaks, but opening a thousand small files takes longer than opening a big one.
 
-<!-- video 2 17:21 -->
+<!-- video 2 17:30 -->
 
 There are three remedies. The names look scary, but they are simple:
 
@@ -1453,7 +1453,7 @@ There are three remedies. The names look scary, but they are simple:
 - **VACUUM.** It deletes the old files that nobody uses any more. It cannot be undone, and that is why it keeps at least seven days. *Like emptying the trash.*
 - **V-Order.** It arranges the files the way Power BI reads them best. It goes in gold. *Like clothes, folded and sorted by color.*
 
-<!-- video 2 17:52 -->
+<!-- video 2 18:01 -->
 
 Claude does them, with the same command as the schedule, `/fabric-starter:table-care`, or if you ask for it:
 
@@ -1473,7 +1473,7 @@ With a project that you have just built, it will normally tell you that it is no
 
 ### 14. Stop the schedule, or delete it all
 
-<!-- video 2 18:24 -->
+<!-- video 2 18:32 -->
 
 *You are in: VS Code · the chat with Claude*
 
@@ -1491,7 +1491,7 @@ Are you done, and was it only a test? Write: “delete everything”. The guide 
 
 ### 15. The cheat sheet
 
-<!-- video 2 18:51 -->
+<!-- video 2 19:01 -->
 
 *Only to read*
 
@@ -1519,7 +1519,7 @@ The register → A sale → Bronze → Silver → Gold
 
 <!-- group Decide if you need it -->
 
-<!-- video 3 1:20 -->
+<!-- video 3 1:21 -->
 
 *Only to read*
 
@@ -1532,11 +1532,11 @@ The first question is how long you can wait to see new data:
 
 For the first two, [stage 4](#4-loads-that-run-by-themselves) is enough. The other two are **streaming**, and they are what you build here.
 
-<!-- video 3 1:42 -->
+<!-- video 3 1:43 -->
 
 Wanting it live is not the same as needing it. What would you do differently with a number from a minute ago? If you see that the croissants are running out and you bake more, something changes. If you are going to look at it tomorrow in a meeting, it does not: stay with the usual load, which is simpler and cheaper.
 
-<!-- video 3 2:02 -->
+<!-- video 3 2:03 -->
 
 Cheaper, because what is live uses **capacity**: the computing power that you have in Fabric. It is like the power in your home: plug in everything at once, and the breaker trips. Here the lights do not go out: Fabric gets slower, or does not accept the next thing that you ask for.
 
@@ -1544,7 +1544,7 @@ Cheaper, because what is live uses **capacity**: the computing power that you ha
 
 ### 2. Three words you will see
 
-<!-- video 3 2:26 -->
+<!-- video 3 2:32 -->
 
 *Only to read*
 
@@ -1554,7 +1554,7 @@ Cheaper, because what is live uses **capacity**: the computing power that you ha
 
 ### 3. The three ways in
 
-<!-- video 3 2:47 -->
+<!-- video 3 2:54 -->
 
 *Only to read*
 
@@ -1566,7 +1566,7 @@ The sales can get to your tables in three ways. They are built with these pieces
 
 #### 1. Files and Spark
 
-<!-- video 3 3:20 -->
+<!-- video 3 3:26 -->
 
 Something leaves files → Notebook with Spark → Your tables
 
@@ -1574,7 +1574,7 @@ It is the best one to learn, and the one in the example. It works if a program c
 
 #### 2. Eventstream and Spark
 
-<!-- video 3 4:05 -->
+<!-- video 3 4:15 -->
 
 Your application → Eventstream → Notebook with Spark → Your tables
 
@@ -1582,7 +1582,7 @@ It is for when an application, such as the program of the register, sends each s
 
 #### 3. Eventstream and Eventhouse
 
-<!-- video 3 4:56 -->
+<!-- video 3 5:06 -->
 
 Your application → Eventstream → Eventhouse
 
@@ -1590,7 +1590,7 @@ It is for seeing it live, and asking many questions about the last few minutes. 
 
 #### Which one do I choose?
 
-<!-- video 3 5:22 -->
+<!-- video 3 5:35 -->
 
 | Your case | Your way in |
 |---|---|
@@ -1605,7 +1605,7 @@ Take your time to choose: in that project you cannot change it later. If in doub
 
 <!-- group Build it with the café -->
 
-<!-- video 3 5:57 -->
+<!-- video 3 6:10 -->
 
 *You are in: VS Code · the chat with Claude*
 
@@ -1625,7 +1625,7 @@ Open your folder and your chat, [as always](#when-you-come-back-another-day). Wr
 
 ### 5. Answer its questions
 
-<!-- video 3 6:25 -->
+<!-- video 3 6:38 -->
 
 *You are in: VS Code · the chat with Claude*
 
@@ -1667,7 +1667,7 @@ It may ask you fewer questions: what it already knows, it suggests. With your ow
 
 ### 6. Read the plan, and set it up live
 
-<!-- video 3 8:06 -->
+<!-- video 3 8:19 -->
 
 *You are in: VS Code · the chat with Claude*
 
@@ -1692,7 +1692,7 @@ Below the table it tells you something important: the usual load, its tables and
 > - Silver: **8**, none repeated
 > - Gold: **32.1**, in three windows
 
-<!-- video 3 8:28 -->
+<!-- video 3 8:41 -->
 
 **What to check:** 8, 8 and 32.1. The three windows add up 9.2 + 10.5 + 12.4.
 
@@ -1702,7 +1702,7 @@ Below the table it tells you something important: the usual load, its tables and
 
 ### 7. Send more sales, and catch up
 
-<!-- video 3 8:50 -->
+<!-- video 3 9:03 -->
 
 *You are in: VS Code · the chat with Claude*
 
@@ -1726,7 +1726,7 @@ How does it know what is new? With the **checkpoint**, its bookmark. It repeats 
 
 ### 8. Turn it on for a while
 
-<!-- video 3 9:12 -->
+<!-- video 3 9:25 -->
 
 *You are in: VS Code · the chat with Claude*
 
@@ -1748,7 +1748,7 @@ It takes about one minute to start. Then it looks every ten seconds to see if th
 
 <!-- group What always happens -->
 
-<!-- video 3 9:48 -->
+<!-- video 3 10:01 -->
 
 *You are in: VS Code · the chat with Claude*
 
@@ -1760,7 +1760,7 @@ It does not look at the clock on the wall: it looks at the time of the sales. Of
 
 > **Did “watermark” mean something else before?** In stage 4, with a database, it said how far you had read. Here, it says which windows close.
 
-<!-- video 3 10:18 -->
+<!-- video 3 10:31 -->
 
 Now send it, and check:
 
@@ -1777,13 +1777,13 @@ It is not a mistake. With an Eventhouse, that sale is added up:
 
 The difference is 15.0: exactly what that sale is worth.
 
-<!-- video 3 10:44 -->
+<!-- video 3 10:57 -->
 
 Do you want it in with the notebook too? Write: “do the live data again, from the beginning”. When it reads everything together, the late one can get in.
 
 ### 10. Count what has arrived
 
-<!-- video 3 11:10 -->
+<!-- video 3 11:23 -->
 
 *You are in: VS Code · the chat with Claude*
 
@@ -1804,7 +1804,7 @@ The one without a time is not thrown away: it stays in bronze, set aside.
 
 <!-- group With Eventstream and Eventhouse -->
 
-<!-- video 3 11:47 -->
+<!-- video 3 12:00 -->
 
 *Only with Eventstream*
 
@@ -1823,7 +1823,7 @@ In ways 2 and 3, your application sends the sales. Do you use files? Go to [step
 
 #### 2. Send each sale as JSON
 
-<!-- video 3 12:12 -->
+<!-- video 3 12:25 -->
 
 *You are in: your application*
 
@@ -1847,7 +1847,7 @@ Write the time and the decimals in the same way as in that file: `1.5`, and not 
 
 #### 3. Close the door, and open it
 
-<!-- video 3 12:42 -->
+<!-- video 3 12:58 -->
 
 *You are in: VS Code · the chat with Claude*
 
@@ -1857,7 +1857,7 @@ To stop for a while, write “pause the Eventstream”. It takes from one to thr
 
 ### 12. Look at the queries of the Eventhouse
 
-<!-- video 3 13:02 -->
+<!-- video 3 13:19 -->
 
 *Only with Eventhouse*
 
@@ -1867,7 +1867,7 @@ In way 3 there is no notebook. Three pieces clean and add up, and Claude creates
 - **Materialized view.** It keeps each sale only once. *Like “Remove Duplicates” in Excel, always up to date.*
 - **Function.** It is gold: a query with a name, which adds up when you look. *Like an Excel formula.*
 
-<!-- video 3 13:32 -->
+<!-- video 3 13:49 -->
 
 To see them, in Fabric:
 
@@ -1886,7 +1886,7 @@ There are two more, if you are curious: **Sliding window** and **Where the space
 
 They are written in **KQL**, the language of the Eventhouses. You read it from top to bottom, and the bar `|` means “and then”.
 
-<!-- video 3 14:24 -->
+<!-- video 3 14:40 -->
 
 > **How long are the sales kept?** One year, and then they are deleted by themselves: that is the **retention**. The ones from the last month are closer at hand, to answer quickly: that is the **cache**. Both numbers are in [the plan](#6-read-the-plan-and-set-it-up-live): if you want others, tell Claude.
 
@@ -1896,7 +1896,7 @@ They are written in **KQL**, the language of the Eventhouses. You read it from t
 
 <!-- group Everyday use -->
 
-<!-- video 3 15:03 -->
+<!-- video 3 15:19 -->
 
 *You are in: VS Code · the chat with Claude*
 
@@ -1914,7 +1914,7 @@ Ten minutes is the minimum in this guide. If a load takes longer, space them out
 
 ### 14. See the result
 
-<!-- video 3 15:35 -->
+<!-- video 3 15:51 -->
 
 *You are in: Fabric*
 
@@ -1929,7 +1929,7 @@ Your report goes on with the usual load. The live data has its own tables, and i
 
 ### 15. If it stops, or if you want to delete it
 
-<!-- video 3 16:03 -->
+<!-- video 3 16:18 -->
 
 *You are in: VS Code · the chat with Claude*
 
@@ -1949,7 +1949,7 @@ Want to stop using capacity? Write “stop the schedule of the live data”. Wit
 
 ### 16. The cheat sheet
 
-<!-- video 3 16:29 -->
+<!-- video 3 16:47 -->
 
 *Only to read*
 

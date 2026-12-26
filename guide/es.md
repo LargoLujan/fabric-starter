@@ -37,7 +37,7 @@ Instalas lo que te falta y dices qué quieres montar. Al terminar tienes un coma
 Lo más fácil es [la página web de esta guía](https://manuellujanvilchez.onrender.com/fabric-starter/es/): marcas lo que tienes, te da solo lo que te falta y al final te escribe tu comando. Aquí está lo mismo, en el mismo orden.
 <!-- / -->
 
-<!-- video 1 0:39 -->
+<!-- video 1 0:40 -->
 
 Vas a trabajar en dos sitios. El primero es **Visual Studio Code** (VS Code), un programa gratuito. A la izquierda tienes tus carpetas. En el centro, el chat con Claude. Y abajo se abre el terminal, que es donde se pegan órdenes: solo lo usas para instalar.
 
@@ -47,7 +47,7 @@ El segundo sitio es **Fabric**, la página web donde queda todo lo que montas. L
 
 #### Tus cuentas
 
-<!-- video 1 1:20 -->
+<!-- video 1 1:21 -->
 
 <!-- web account -->
 Necesitas dos cosas. Si no las tienes, las consigues en el paso 2:
@@ -263,7 +263,7 @@ claude plugin list
 
 > **¿No sale `fabric-starter`?** Pega otra vez las dos líneas de antes que empiezan por `claude plugin`.
 
-<!-- video 1 3:15 -->
+<!-- video 1 3:16 -->
 
 > **¿Qué acabas de instalar?** Cuatro comandos, que se escriben en el chat de Claude. `new-project` monta el proyecto: es el del paso 5. `new-data` hace que cargue solo lo nuevo, y `table-care` le pone horario y cuida las tablas: los dos son de la [etapa 4](#4-cargas-que-se-hacen-solas). Y `live-data`, de la [etapa 5](#5-datos-en-directo), es para datos que no paran de llegar. No hace falta que te los aprendas: escribe `/` en el chat, y Claude te los enseña.
 
@@ -284,7 +284,7 @@ Es lo único que pagas para empezar. Por eso va ahora, cuando lo demás ya está
 
 #### 8. Crea tu carpeta
 
-<!-- video 1 4:48 -->
+<!-- video 1 4:49 -->
 
 *Estás en: VS Code*
 
@@ -462,7 +462,7 @@ Bronze guarda las cuatro. Silver se queda con dos. Y gold suma las que quedan: c
 
 ### 3. Dile a Claude qué quieres saber
 
-<!-- video 1 6:01 -->
+<!-- video 1 6:02 -->
 
 *Estás en: VS Code · el chat de Claude*
 
@@ -587,7 +587,7 @@ El tercer cuaderno une cada venta con su producto y suma. Así queda el primer d
 
 ### 8. El modelo: cada total, con su nombre
 
-<!-- video 1 7:00 -->
+<!-- video 1 7:02 -->
 
 *Estás en: VS Code · el chat de Claude*
 
@@ -607,7 +607,7 @@ El modelo semántico guarda las fórmulas. Se escriben una vez, y todos los info
 
 ### 9. El informe: ábrelo
 
-<!-- video 1 7:04 -->
+<!-- video 1 7:05 -->
 
 *Estás en: Fabric*
 
@@ -621,7 +621,7 @@ Claude te da el enlace. Ábrelo: es una página de Power BI con los totales arri
 
 ### 10. El pipeline: todo otra vez, con un botón
 
-<!-- video 1 7:16 -->
+<!-- video 1 7:18 -->
 
 *Estás en: VS Code · el chat de Claude*
 
@@ -677,7 +677,7 @@ Tus datos → Quién los trae → Bronze → Silver → Gold → Informe
 
 ### 1. Di dónde están tus datos
 
-<!-- video 1 7:35 -->
+<!-- video 1 7:40 -->
 
 *Estás en: esta página*
 
@@ -696,7 +696,7 @@ Claude te pregunta por tu origen. Abre aquí el tuyo, y verás qué contestar:
 
 <!-- pick file -->
 
-<!-- video 1 8:04 -->
+<!-- video 1 8:09 -->
 
 Es lo más fácil: no hace falta conexión. Vale un Excel (`.xlsx`) o un CSV, que es una tabla escrita como texto. También un JSON o un Parquet: si no los conoces, no te hacen falta.
 
@@ -728,7 +728,7 @@ Claude mira cuántas filas hay, si alguna está repetida o vacía, y qué column
 
 <!-- pick db -->
 
-<!-- video 1 9:01 -->
+<!-- video 1 9:11 -->
 
 Es donde un programa de la empresa guarda sus datos. Hace falta una conexión: su dirección, y cómo entras. Pide estas tres cosas a quien la lleva, y pregúntale también si hace falta una [puerta de enlace](#3-pregunta-si-hace-falta-una-puerta-de-enlace):
 
@@ -763,7 +763,7 @@ Aquí dices solo cómo entras. La contraseña no se escribe en el chat: se escri
 
 <!-- pick sharepoint -->
 
-<!-- video 1 10:54 -->
+<!-- video 1 11:04 -->
 
 Son los ficheros y las listas que comparte tu equipo. Una **lista** es una tabla que se rellena desde la web. Hace falta una conexión: la dirección del sitio, y tu cuenta.
 
@@ -791,7 +791,7 @@ Ahora crea la conexión, con tu cuenta de Microsoft: son los pasos del [paso 2](
 
 <!-- pick api -->
 
-<!-- video 1 11:19 -->
+<!-- video 1 11:29 -->
 
 Una API es una ventanilla donde un programa le pide datos a otro. Hace falta una conexión: su dirección y, si la pide, una clave. Si es pública, la conexión la crea Claude.
 
@@ -813,7 +813,7 @@ Si pide una clave, sigue en el [paso 2](#2-crea-la-conexión-si-te-hace-falta). 
 
 <!-- pick web -->
 
-<!-- video 1 8:30 -->
+<!-- video 1 8:40 -->
 
 Vale un enlace que descarga un CSV, como los de las páginas de datos públicos. Si no pide contraseña, no hace falta conexión.
 
@@ -829,7 +829,7 @@ Vale un enlace que descarga un CSV, como los de las páginas de datos públicos.
 
 <!-- pick fabric -->
 
-<!-- video 1 11:48 -->
+<!-- video 1 12:01 -->
 
 No hace falta conexión.
 
@@ -846,7 +846,7 @@ Sigue en el [paso 5](#5-elige-cómo-se-traen).
 
 <!-- pick practice -->
 
-<!-- video 1 11:48 -->
+<!-- video 1 12:01 -->
 
 Pide el origen público. Es Northwind, una tienda inventada de Microsoft, con pedidos, clientes y productos. No pide contraseña, así que es la mejor manera de perderles el miedo a las conexiones.
 
@@ -868,7 +868,7 @@ El tipo de esa conexión es OData: una manera estándar de pedir tablas por la w
 
 ### 2. Crea la conexión, si te hace falta
 
-<!-- video 1 8:37 -->
+<!-- video 1 8:47 -->
 
 Una **conexión** es una dirección con su inicio de sesión, guardados juntos en Fabric. Es como dejarle a un vecino la dirección de tu casa y una llave: entra cuando hace falta, y no te llama cada vez. Se crea una vez, y te vale para otros proyectos.
 
@@ -882,7 +882,7 @@ Lo hace Claude: busca entre tus conexiones. Si hay una que sirva, te pregunta si
 
 #### 2. Di cómo entras
 
-<!-- video 1 9:29 -->
+<!-- video 1 9:39 -->
 
 *Estás en: VS Code · el chat de Claude*
 
@@ -900,7 +900,7 @@ Con datos públicos, la conexión la crea Claude: salta también al punto 5. Con
 
 #### 3. Pregunta si hace falta una puerta de enlace
 
-<!-- video 1 10:01 -->
+<!-- video 1 10:11 -->
 
 *Solo si el servidor está dentro de tu empresa*
 
@@ -912,7 +912,7 @@ Normalmente ya hay una, y la lleva informática. Pregúntales: «¿tenemos una p
 
 #### 4. Créala en Fabric
 
-<!-- video 1 10:25 -->
+<!-- video 1 10:35 -->
 
 *Estás en: Fabric*
 
@@ -954,7 +954,7 @@ Para mirar dentro, Claude crea en tu área de trabajo un cuaderno temporal, y lo
 
 ### 3. Junta varios sitios
 
-<!-- video 1 12:15 -->
+<!-- video 1 12:28 -->
 
 *Solo si tus datos están en más de un sitio*
 
@@ -979,7 +979,7 @@ Los tres primeros no necesitan modelo ni informe: solo su tabla silver, que ya e
 
 ### 4. Qué he probado, y qué no
 
-<!-- video 1 12:45 -->
+<!-- video 1 12:59 -->
 
 *Solo para leer*
 
@@ -1003,7 +1003,7 @@ Si usas uno de los que no he probado, compara bien el número de filas. Y si alg
 
 ### 5. Elige cómo se traen
 
-<!-- video 1 13:34 -->
+<!-- video 1 13:48 -->
 
 *Estás en: VS Code · el chat de Claude*
 
@@ -1020,7 +1020,7 @@ En la etapa 1 dijiste si quieres ver el código. Con eso, Claude te propone una:
 >
 > **Tú:** Sí
 
-<!-- video 1 15:38 -->
+<!-- video 1 15:52 -->
 
 > **¿Quieres elegir tú?** Busca tu origen:
 >
@@ -1048,7 +1048,7 @@ En la etapa 1 dijiste si quieres ver el código. Con eso, Claude te propone una:
 
 ### 6. Di dónde se queda el resultado
 
-<!-- video 1 16:07 -->
+<!-- video 1 16:21 -->
 
 *Estás en: VS Code · el chat de Claude*
 
@@ -1076,7 +1076,7 @@ Es la **clave**: sirve para reconocer cada fila, como la matrícula de un coche.
 
 ### 8. La chuleta
 
-<!-- video 1 16:42 -->
+<!-- video 1 16:56 -->
 
 *Solo para leer*
 
@@ -1141,7 +1141,7 @@ El 2 de diciembre, el café decide que el cruasán ya no es comida: ahora es bol
 
 Para eso está el historial. La fila vieja no se borra: se cierra, y se abre una nueva.
 
-<!-- video 2 5:10 -->
+<!-- video 2 5:11 -->
 
 | Producto | Categoría | Desde | Hasta | ¿Vale hoy? |
 |---|---|---|---|---|
@@ -1158,7 +1158,7 @@ Este cambio del cruasán es solo para entenderlo: en la prueba del [paso 8](#8-l
 
 ### 3. Cada capa, a su manera
 
-<!-- video 2 6:05 -->
+<!-- video 2 6:06 -->
 
 *Solo para leer*
 
@@ -1226,11 +1226,11 @@ Con ficheros es fácil: lo nuevo es cada fichero que llega, y los que ya leyó n
 | Una base de datos, una API o una tabla de Fabric | Una columna que crece, como la fecha del último cambio. Tiene que traer los datos un cuaderno |
 | No hay nada de eso | Lo lee todo cada vez, y compara. Con tablas pequeñas no pasa nada |
 
-<!-- video 2 8:15 -->
+<!-- video 2 8:16 -->
 
 > **¿Tus datos vienen de una base de datos?** Al terminar, la carga apunta la última fecha que ha leído. Eso es la **marca de agua** (watermark), y es como el punto de lectura de un libro: la próxima vez sigue desde ahí. Busca una columna que se llame «fecha de modificación», o algo parecido. Mejor si lleva la hora.
 >
-> <!-- video 2 8:43 -->
+> <!-- video 2 8:44 -->
 >
 > **Cuidado:** no uses el número de pedido. Parece buena idea, porque siempre crece, pero solo crece con pedidos nuevos. Si hoy alguien corrige el pedido 101, su número sigue siendo 101, y la carga no lo mira. ¿Solo tienes el número? Díselo a Claude: mejor leerlo todo que perder cambios.
 
@@ -1257,7 +1257,7 @@ Con ficheros es fácil: lo nuevo es cada fichero que llega, y los que ya leyó n
 
 > **¿No te lo propone, y te lo pregunta?** Es que en la etapa 1 contestaste otra cosa. Dile que tus datos cambian, y que quieres recordar cómo eran.
 
-<!-- video 2 9:58 -->
+<!-- video 2 9:59 -->
 
 En el café, no se borra nada. Con tus datos, piénsalo bien, porque la fila que falta no avisa:
 
@@ -1271,7 +1271,7 @@ Con historial no se borra nada: si Claude ve el borrado, cierra la última versi
 
 ### 7. Lee el plan de carga, y di que sí
 
-<!-- video 2 10:31 -->
+<!-- video 2 10:35 -->
 
 *Estás en: VS Code · el chat de Claude*
 
@@ -1294,7 +1294,7 @@ Con tu sí, vuelve a escribir los cuadernos y hace la primera carga, que es comp
 
 ### 8. Llega un fichero nuevo
 
-<!-- video 2 11:02 -->
+<!-- video 2 11:06 -->
 
 *Estás en: VS Code · el chat de Claude*
 
@@ -1318,7 +1318,7 @@ Subir no es cargar. El fichero espera en una carpeta de tu lakehouse hasta la pr
 
 ### 9. Cárgalo dos veces, sin miedo
 
-<!-- video 2 11:32 -->
+<!-- video 2 11:36 -->
 
 *Estás en: VS Code · el chat de Claude*
 
@@ -1328,7 +1328,7 @@ Subir no es cargar. El fichero espera en una carpeta de tu lakehouse hasta la pr
 
 El fichero ya está leído, así que no entra otra vez. A esto se le llama **idempotente**: hacerlo dos veces deja lo mismo que hacerlo una. Es como el botón del ascensor.
 
-<!-- video 2 11:54 -->
+<!-- video 2 11:58 -->
 
 ¿Y si un día los números no cuadran, o tu origen ha cambiado mucho? Cárgalo todo otra vez, como el primer día:
 
@@ -1350,7 +1350,7 @@ El fichero ya está leído, así que no entra otra vez. A esto se le llama **ide
 
 <!-- group Que se haga solo -->
 
-<!-- video 2 12:30 -->
+<!-- video 2 12:34 -->
 
 *Estás en: VS Code · el chat de Claude*
 
@@ -1374,7 +1374,7 @@ Funciona con tu ordenador apagado: trabaja Fabric, no tu portátil. También lo 
 
 **Qué comprobar:** mañana, el total sigue siendo 19.004,1. Es lo normal: al café ya no le llegan más ficheros. ¿Quieres saber si se ha cargado? [Pregúntaselo a Claude](#12-si-falla-pregunta-por-qué).
 
-<!-- video 2 13:07 -->
+<!-- video 2 13:11 -->
 
 **¿Cada cuánto?** Tan a menudo como cambie tu origen. Cada carga usa **capacidad**, la potencia de Fabric que paga tu empresa, y cargar más es gastar por gastar.
 
@@ -1385,7 +1385,7 @@ Funciona con tu ordenador apagado: trabaja Fabric, no tu portátil. También lo 
 | Una vez a la semana | Una vez a la semana |
 | Todo el día, y lo necesitas en minutos, o al momento | Con la [etapa 5](#5-datos-en-directo) |
 
-<!-- video 2 13:40 -->
+<!-- video 2 13:44 -->
 
 Un horario tiene cuatro sorpresas. Mejor saberlas hoy:
 
@@ -1396,7 +1396,7 @@ Un horario tiene cuatro sorpresas. Mejor saberlas hoy:
 
 ### 11. Pide un correo si falla
 
-<!-- video 2 14:04 -->
+<!-- video 2 14:08 -->
 
 *Estás en: Fabric*
 
@@ -1412,7 +1412,7 @@ Solo avisa de las cargas del horario. Si la lanzas tú a mano, no.
 
 ### 12. Si falla, pregunta por qué
 
-<!-- video 2 14:29 -->
+<!-- video 2 14:33 -->
 
 *Estás en: VS Code · el chat de Claude*
 
@@ -1426,7 +1426,7 @@ Un día te llega el correo. Tranquilidad: le pasa a todo el mundo. Abre VS Code,
 
 Te dice qué falla, por qué y quién puede arreglarlo. Si no sabe el motivo, la guía le pide que te lo diga, y que no se lo invente.
 
-<!-- video 2 14:56 -->
+<!-- video 2 15:00 -->
 
 Casi siempre es uno de estos cuatro:
 
@@ -1441,13 +1441,13 @@ Casi siempre es uno de estos cuatro:
 
 ### 13. Cuida las tablas
 
-<!-- video 2 15:26 -->
+<!-- video 2 15:31 -->
 
 *Estás en: VS Code · el chat de Claude*
 
 Pasan los meses, y el informe va más lento. Por dentro, una tabla de Fabric es una carpeta con ficheros, y cada carga deja alguno más. Es como un trastero: cada día metes una caja pequeña, y al final no encuentras nada. No se rompe nada, pero abrir mil ficheros pequeños cuesta más que abrir uno grande.
 
-<!-- video 2 15:47 -->
+<!-- video 2 15:52 -->
 
 Hay tres remedios. Los nombres asustan, pero son sencillos:
 
@@ -1455,7 +1455,7 @@ Hay tres remedios. Los nombres asustan, pero son sencillos:
 - **VACUUM.** Borra los ficheros viejos que ya nadie usa. No tiene vuelta atrás, y por eso guarda siete días como mínimo. *Como vaciar la papelera.*
 - **V-Order.** Ordena los ficheros como mejor los lee Power BI. Va en gold. *Como la ropa, doblada y por colores.*
 
-<!-- video 2 16:16 -->
+<!-- video 2 16:21 -->
 
 Los hace Claude, con el mismo comando del horario, `/fabric-starter:table-care`, o si se lo pides:
 
@@ -1475,7 +1475,7 @@ Con un proyecto recién montado, lo normal es que te diga que todavía no hace f
 
 ### 14. Quita el horario, o bórralo todo
 
-<!-- video 2 16:44 -->
+<!-- video 2 16:49 -->
 
 *Estás en: VS Code · el chat de Claude*
 
@@ -1493,7 +1493,7 @@ Con un proyecto recién montado, lo normal es que te diga que todavía no hace f
 
 ### 15. La chuleta
 
-<!-- video 2 17:03 -->
+<!-- video 2 17:11 -->
 
 *Solo para leer*
 
@@ -1546,7 +1546,7 @@ Más barata, porque lo que está en directo gasta **capacidad**: la potencia de 
 
 ### 2. Tres palabras que vas a ver
 
-<!-- video 3 2:14 -->
+<!-- video 3 2:19 -->
 
 *Solo para leer*
 
@@ -1556,7 +1556,7 @@ Más barata, porque lo que está en directo gasta **capacidad**: la potencia de 
 
 ### 3. Los tres caminos
 
-<!-- video 3 2:32 -->
+<!-- video 3 2:38 -->
 
 *Solo para leer*
 
@@ -1568,7 +1568,7 @@ Las ventas pueden llegar a tus tablas de tres maneras. Se montan con estas pieza
 
 #### 1. Ficheros y Spark
 
-<!-- video 3 3:03 -->
+<!-- video 3 3:08 -->
 
 Algo deja ficheros → Cuaderno con Spark → Tus tablas
 
@@ -1576,7 +1576,7 @@ Es el mejor para aprender, y el del ejemplo. Vale si un programa puede dejar fic
 
 #### 2. Eventstream y Spark
 
-<!-- video 3 3:47 -->
+<!-- video 3 3:57 -->
 
 Tu aplicación → Eventstream → Cuaderno con Spark → Tus tablas
 
@@ -1584,7 +1584,7 @@ Es para cuando una aplicación, como el programa de la caja, envía cada venta a
 
 #### 3. Eventstream y Eventhouse
 
-<!-- video 3 4:32 -->
+<!-- video 3 4:41 -->
 
 Tu aplicación → Eventstream → Eventhouse
 
@@ -1592,7 +1592,7 @@ Es para verlo en vivo, y preguntar mucho por los últimos minutos. No hay cuader
 
 #### ¿Cuál elijo?
 
-<!-- video 3 4:54 -->
+<!-- video 3 5:06 -->
 
 | Tu caso | Tu camino |
 |---|---|
@@ -1607,7 +1607,7 @@ Elige con calma: en ese proyecto ya no se cambia. Si dudas, empieza por los fich
 
 <!-- group Montarlo con el café -->
 
-<!-- video 3 5:27 -->
+<!-- video 3 5:38 -->
 
 *Estás en: VS Code · el chat de Claude*
 
@@ -1627,7 +1627,7 @@ Abre tu carpeta y tu chat, [como siempre](#cuando-vuelvas-otro-día). Escríbelo
 
 ### 5. Contesta a sus preguntas
 
-<!-- video 3 5:52 -->
+<!-- video 3 6:03 -->
 
 *Estás en: VS Code · el chat de Claude*
 
@@ -1669,7 +1669,7 @@ Puede que te pregunte menos: lo que ya sabe, te lo propone. Con tus datos, esto 
 
 ### 6. Lee el plan, y móntalo en directo
 
-<!-- video 3 7:20 -->
+<!-- video 3 7:32 -->
 
 *Estás en: VS Code · el chat de Claude*
 
@@ -1694,7 +1694,7 @@ Debajo de la tabla te dice algo importante: la carga de siempre, sus tablas y su
 > - Silver: **8**, ninguna repetida
 > - Gold: **32,1**, en tres tramos
 
-<!-- video 3 7:41 -->
+<!-- video 3 7:52 -->
 
 **Qué comprobar:** 8, 8 y 32,1. Los tres tramos suman 9,2 + 10,5 + 12,4.
 
@@ -1704,7 +1704,7 @@ Debajo de la tabla te dice algo importante: la carga de siempre, sus tablas y su
 
 ### 7. Envía más ventas, y ponte al día
 
-<!-- video 3 8:01 -->
+<!-- video 3 8:13 -->
 
 *Estás en: VS Code · el chat de Claude*
 
@@ -1728,7 +1728,7 @@ Enviar no es cargar. Es como echar una carta: falta que alguien abra el buzón. 
 
 ### 8. Enciéndelo un rato
 
-<!-- video 3 8:22 -->
+<!-- video 3 8:33 -->
 
 *Estás en: VS Code · el chat de Claude*
 
@@ -1750,7 +1750,7 @@ Tarda más o menos un minuto en empezar. Después mira cada diez segundos si hay
 
 <!-- group Lo que siempre pasa -->
 
-<!-- video 3 8:53 -->
+<!-- video 3 9:05 -->
 
 *Estás en: VS Code · el chat de Claude*
 
@@ -1762,7 +1762,7 @@ No mira el reloj de la pared: mira la hora de las ventas. De las que ya tiene, l
 
 > **¿La marca de agua no era otra cosa?** En la etapa 4, con una base de datos, decía hasta dónde habías leído. Aquí dice qué tramos se cierran.
 
-<!-- video 3 9:19 -->
+<!-- video 3 9:30 -->
 
 Ahora envíala, y compruébalo:
 
@@ -1779,13 +1779,13 @@ No es un error. Con un Eventhouse, esa venta sí suma:
 
 La diferencia es 15,0: justo lo que vale esa venta.
 
-<!-- video 3 9:44 -->
+<!-- video 3 9:55 -->
 
 ¿Quieres que entre también con el cuaderno? Escribe: «haz lo directo otra vez, desde el principio». Al leerlo todo junto, la tardía puede entrar.
 
 ### 10. Cuenta lo que ha llegado
 
-<!-- video 3 10:07 -->
+<!-- video 3 10:19 -->
 
 *Estás en: VS Code · el chat de Claude*
 
@@ -1806,7 +1806,7 @@ La que no tiene hora no se tira: se queda en bronze, apartada.
 
 <!-- group Con Eventstream y Eventhouse -->
 
-<!-- video 3 10:40 -->
+<!-- video 3 10:51 -->
 
 *Solo con Eventstream*
 
@@ -1825,7 +1825,7 @@ En los caminos 2 y 3, las ventas las envía tu aplicación. ¿Usas ficheros? Sal
 
 #### 2. Envía cada venta en JSON
 
-<!-- video 3 11:03 -->
+<!-- video 3 11:15 -->
 
 *Estás en: tu aplicación*
 
@@ -1849,7 +1849,7 @@ Escribe la hora y los decimales igual que en ese fichero: `1,5`, y no `1.5`. Si 
 
 #### 3. Cierra la puerta, y ábrela
 
-<!-- video 3 11:30 -->
+<!-- video 3 11:43 -->
 
 *Estás en: VS Code · el chat de Claude*
 
@@ -1859,7 +1859,7 @@ Para parar un rato, escribe «pausa el Eventstream». Tarda de uno a tres minuto
 
 ### 12. Mira las consultas del Eventhouse
 
-<!-- video 3 11:50 -->
+<!-- video 3 12:03 -->
 
 *Solo con Eventhouse*
 
@@ -1869,7 +1869,7 @@ En el camino 3 no hay cuaderno. Limpian y suman tres piezas, que crea Claude:
 - **Vista materializada.** Deja cada venta una sola vez. *Como «Quitar duplicados» de Excel, siempre al día.*
 - **Función.** Es gold: una consulta con nombre, que suma cuando miras. *Como una fórmula de Excel.*
 
-<!-- video 3 12:16 -->
+<!-- video 3 12:29 -->
 
 Para verlas, en Fabric:
 
@@ -1888,7 +1888,7 @@ Hay dos más, por si tienes curiosidad: **Ventana deslizante** y **Dónde se va 
 
 Están escritas en **KQL**, el idioma de los Eventhouse. Se lee de arriba abajo, y la barra `|` quiere decir «y después».
 
-<!-- video 3 13:04 -->
+<!-- video 3 13:17 -->
 
 > **¿Cuánto tiempo se guardan las ventas?** Un año, y se borran solas: eso es la **retención**. Las del último mes están más a mano, para contestar rápido: eso es la **caché**. Los dos números salen en [el plan](#6-lee-el-plan-y-móntalo-en-directo): si quieres otros, díselo a Claude.
 
@@ -1898,7 +1898,7 @@ Están escritas en **KQL**, el idioma de los Eventhouse. Se lee de arriba abajo,
 
 <!-- group En el día a día -->
 
-<!-- video 3 13:39 -->
+<!-- video 3 13:52 -->
 
 *Estás en: VS Code · el chat de Claude*
 
@@ -1916,7 +1916,7 @@ Diez minutos es lo mínimo en esta guía. Si una carga tarda más, sepáralas m�
 
 ### 14. Mira el resultado
 
-<!-- video 3 14:06 -->
+<!-- video 3 14:19 -->
 
 *Estás en: Fabric*
 
@@ -1931,7 +1931,7 @@ Tu informe sigue con la carga de siempre. Los datos en directo tienen sus propia
 
 ### 15. Si se corta, o si quieres borrarlo
 
-<!-- video 3 14:31 -->
+<!-- video 3 14:43 -->
 
 *Estás en: VS Code · el chat de Claude*
 
@@ -1951,7 +1951,7 @@ El checkpoint sabe por dónde iba: no se repite ni se pierde nada.
 
 ### 16. La chuleta
 
-<!-- video 3 14:54 -->
+<!-- video 3 15:07 -->
 
 *Solo para leer*
 
