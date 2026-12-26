@@ -1,5 +1,6 @@
 """Talk to Fabric through its CLI: commands, the API, the rows of a table and notebooks that run once and disappear."""
 import base64
+import contextlib
 import ctypes
 import datetime
 import functools
@@ -26,16 +27,20 @@ AT_ONCE = threading.BoundedSemaphore(6)  # how many fab at the same time: each o
 ENDED = ("Completed", "Failed", "Cancelled", "Deduped")
 QUIET, LAST_MINUTE = 50, 60  # seconds: the longest that a command says nothing, and what is left after its patience for an order to Fabric that is taking long
 AGAIN = "NEXT: do the same again. It goes on from where it was, and does nothing twice."
-NOW = {"said": BEGUN, "what": "it goes on", "since": BEGUN, "left": False, "later": AGAIN, "note": ""}  # when this command last said something, and what to say if it is quiet for too long. If it has said that it ends before its work does, and what it says then
+NOW = {"said": BEGUN, "what": "it goes on", "since": BEGUN, "left": False, "later": AGAIN, "note": "", "order": None}  # when this command last said something, and what to say if it is quiet for too long. If it has said that it ends before its work does, and what it says then. order: the bigger one that this is a part of
+TOO_MANY, TIMES = 30, 3  # after a 429 of Fabric: the seconds to wait when it does not say how many, and how many times the same is asked again
 
 
 def stop(message):
+    if NOW["order"] and f"do {NOW['order']} again" not in message:
+        message += f"\nWhen it is solved, do {NOW['order']} again, and not only this step: it goes on from where it was."
     sys.exit(f"STOPPED: {html.unescape(message)}")  # fab writes some errors for a web page, with &#x27; for an apostrophe
 
 
 def show(**facts):
     for name, value in facts.items():
-        print(f"{name.replace('_', ' ')}: {value}")
+        if name != "next_step" or not NOW["order"]:  # what comes after a step, the bigger order knows it
+            print(f"{name.replace('_', ' ')}: {value}")
 
 
 class Screen(io.TextIOWrapper):
@@ -71,7 +76,24 @@ def overdue(now):
 
 
 def unfinished(what, later=None):
-    return f"\nNOT FINISHED YET, and nothing is wrong: {what}. This command ends here because Claude Code stops waiting after ten minutes. {later or NOW['later']}{NOW['note']}"
+    return f"\nNOT FINISHED YET, and nothing is wrong: {what}. This command ends here because Claude Code stops waiting after ten minutes. {how_to_go_on(later)}{NOW['note']}"
+
+
+def how_to_go_on(later=None):
+    """What to do after a command that ended before its work did. In a part of a bigger order it is always that order, whatever the part says."""
+    return f"NEXT: do {NOW['order']} again. It goes on from where it was, and does nothing twice." if NOW["order"] else later or NOW["later"]
+
+
+@contextlib.contextmanager
+def part_of(order):
+    """For an order that does the steps of other ones, such as deploy. What is done inside is a part of it: if the time ends, or something stops it, what the person
+    has to do again is that order, and not the step. A part can have parts: the one of outside is the one that the person asked for."""
+    before = NOW["order"]
+    NOW["order"] = before or order
+    try:
+        yield
+    finally:
+        NOW["order"] = before
 
 
 def if_it_ends(**words):
@@ -108,6 +130,43 @@ def run_now(*args):
 BUSY = "[UnexpectedError] 13"  # permission denied, of this computer: two fab at the same time want the same file of its sign-in
 NO_ANSWER = re.compile(r"\[UnexpectedError\] (An unexpected error occurred: )?(HTTPS?Connection|\(.{1,6}Connection )")  # the question did not reach Fabric, or nobody answered it: no network, a proxy, too long
 SIGNED_OUT = re.compile(r"^\[(AuthenticationFailed|Unauthorized)\]", re.MULTILINE)
+NOT_ALLOWED = re.compile(r"\[(Forbidden|InsufficientPrivileges)\]")
+
+
+def without_permission(role="Contributor"):
+    """What a 403 means. role: the one that it usually needs."""
+    return (f"Your account does not have permission for this. It usually needs to be {role} in the workspace{'' if role == 'Admin' else ', or more'}: "
+            "whoever runs the workspace gives that role, in Manage access.")
+
+
+def answer_of(text):
+    """An answer of the API, with its number. Nothing in it if this is not one."""
+    try:
+        answer = json.loads(text)
+    except ValueError:
+        return {}
+    return answer if isinstance(answer, dict) else {}
+
+
+def attended(*args):
+    """What fab says, once Fabric has looked at it. A 429 means that it is getting too many questions, and that it has not looked at this one: anything can be asked
+    again, also an order, because it has not been done. How long to wait comes in the headers of the answer."""
+    if args[0] != "api":
+        return run_now(*args)
+    hidden = [] if "--show_headers" in args else ["--show_headers"]
+    for turn in range(TIMES + 1):
+        code, text = run_now(*args, *hidden)
+        answer = answer_of(text)
+        if code or turn == TIMES or answer.get("status_code") != 429:
+            break
+        asked = {name.lower(): str(value) for name, value in answer.get("headers", {}).items()}.get("retry-after", "")
+        wait = max(int(asked), 1) if asked.isdecimal() else TOO_MANY
+        in_time(wait, f"Fabric is getting too many questions, and it asks to wait {lasted(wait)}")
+        print(f"  Fabric is getting too many questions. It asks to wait {lasted(wait)}, and then this goes on", flush=True)
+        time.sleep(wait)
+    if hidden and "headers" in answer:  # who asked did not want them
+        text = json.dumps({name: value for name, value in answer.items() if name != "headers"}, ensure_ascii=False)
+    return code, text
 
 
 def run(*args):
@@ -118,7 +177,7 @@ def run(*args):
              or args[0] == "cp" and ".Workspace/" in args[1])  # a file that comes from Fabric
     same = reads or args[0] == "cp" or args[0] in ("mkdir", "rm") and "/Files/" in args[1] or args[0] == "api" and args[3].endswith(("/refreshes", "/executeQueries", "/getDefinition"))  # a refresh that is already going on is not started twice
     for wait in (5, 15, 0):
-        code, text = run_now(*args)
+        code, text = attended(*args)
         if not code:
             return code, text
         if not wait or not ("Failed to get access token" in text or same and (BUSY in text or NO_ANSWER.search(text)) or reads and (not text or "Expecting value" in text)):
@@ -130,6 +189,8 @@ def run(*args):
              "Nothing is lost: when it is back, do this same step again.")
     if SIGNED_OUT.search(text):
         stop("Fabric does not accept your sign-in: it is probably too old. In the VS Code terminal, run: fab auth login. Then do this same step again.")
+    if NOT_ALLOWED.search(text):
+        text += f"\n{without_permission()}"
     return code, text.replace(BUSY, f"{BUSY}: the Fabric CLI could not use one of its own files on this computer, probably because it is running twice at the same time. Wait for the other one to finish, and do this step again.")
 
 
@@ -138,7 +199,9 @@ def fab(*args):
     return text if not code else stop(f"fab {args[0]} failed.\n{text[-1200:]}")
 
 
-def api(audience, path, body=None, method="post"):
+def api(audience, path, body=None, method="post", role="Contributor"):
+    """What the API of Fabric answers, or the one of Power BI (audience: fabric, or powerbi). It is a GET without a body, and a POST with it. method: another one, such as patch.
+    role: the one that the person usually needs in the workspace for this, to say it if Fabric does not let them."""
     with tempfile.TemporaryDirectory() as folder:
         args = ["api", "-A", audience, path]
         if body is not None:
@@ -149,7 +212,8 @@ def api(audience, path, body=None, method="post"):
             args += ["-X", method]
         answer = json.loads(fab(*args))
     if answer["status_code"] >= 400:
-        stop(f"Fabric answered {answer['status_code']}.\n{json.dumps(answer['text'])[:1000]}")
+        why = {403: f" {without_permission(role)}", 429: " It is getting too many questions from this account. Wait a few minutes, and do this same step again."}.get(answer["status_code"], "")
+        stop(f"Fabric answered {answer['status_code']}.{why}\n{json.dumps(answer['text'])[:1000]}")
     return answer["text"]
 
 
@@ -254,7 +318,7 @@ def wait_for(item, number, started, later, steps=list, how=None, until=ENDED):
             try:
                 one = how()
             except SystemExit as error:
-                stop(f"Fabric has not answered for more than a minute. What was started goes on there.\n{str(error).removeprefix('STOPPED: ')}\n{later}")
+                stop(f"Fabric has not answered for more than a minute. What was started goes on there.\n{str(error).removeprefix('STOPPED: ')}\n{how_to_go_on(later)}")
         news = [step for step in done if step not in said]
         for step in news:
             print(f"  {step}", flush=True)

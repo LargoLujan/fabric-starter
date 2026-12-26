@@ -1,6 +1,7 @@
 """A Fabric that lives in memory: the few commands of its CLI that the scripts use, answered as the real one answers them."""
 import base64
 import json
+import math
 import pathlib
 import re
 import uuid
@@ -9,13 +10,15 @@ import fabric
 from conftest import begin
 
 FILES = {"Notebook": "notebook-content.py", "DataPipeline": "pipeline-content.json"}  # the report and the model have several, and they are kept in "files"
+REFUSED = {403: {"errorCode": "InsufficientPrivileges", "message": "The caller does not have sufficient permissions to perform this operation"},
+           404: {"errorCode": "ItemNotFound"}, 429: {"errorCode": "RequestBlocked", "message": "Request is blocked by the upstream service"}}
 
 
-def kept(name, files):
+def kept(name, files, workspace):
     """What Fabric keeps of a piece that has several files. It gives back a report as it came, but for its model. A model, in its own way."""
     if name.endswith(".SemanticModel"):
         return {path: content.replace(b"'", b"") + b"\n" for path, content in files.items()}
-    return files | {"definition.pbir": files["definition.pbir"].replace(b"semanticmodelid=", b"Data Source=w;semanticmodelid=")}
+    return files | {"definition.pbir": files["definition.pbir"].replace(b"semanticmodelid=", f"Data Source={workspace};semanticmodelid=".encode("utf-8"))}
 
 
 class Database:
@@ -67,16 +70,40 @@ class FakeFabric:
     Of the live data. way_in: how the Eventstream answers that it is, one after another too. events: the ones that it was sent, which wait there while it is
     closed. base: where they enter. asked: the code of the temporary notebooks, and answer: what each one does and says. read: what a notebook that never stops looking at the folder has read of
     each file, which is what it had the first time that its name was there: Spark does not look at the same name twice. The same of the files of new-data.
-    given: the pieces whose files it was asked for."""
+    given: the pieces whose files it was asked for. sent, in an item: its files as they were sent, byte by byte.
+    workspace and number: its name and its id. also makes another workspace, with everything of its own: what is made in one is not in the other. areas: all of them.
+    calls: what its API was asked, in order: (method, address, body). reply: what it answers to something, instead of the usual, such as a 403 or a 429.
+    model: the row that the semantic model answers. Or a function, which gets the DAX of the question and gives its rows."""
 
-    def __init__(self, monkeypatch, workspace="w"):
-        self.workspace, self.items, self.runs, self.orders, self.story, self.checks, self.there, self.failing, self.clock = workspace, {}, {}, [], ["Completed"], {}, {}, {}, 0.0
-        self.rows, self.files, self.read, self.leaves, self.given = {}, {}, {}, {}, []
-        self.way_in, self.events, self.sendings, self.asked, self.answer, self.base = ["Running"], [], 0, [], lambda code: {}, Database()
+    def __init__(self, monkeypatch, workspace="w", number="W"):
+        self.areas, self.calls, self.replies = [], [], []
+        self.empty(workspace, number)
         monkeypatch.setattr(fabric, "run_now", self.run_now)
         self.wait = fabric.time.sleep
         monkeypatch.setattr(fabric.time, "sleep", self.sleep)
         begin(monkeypatch)
+
+    def empty(self, workspace, number):
+        """A workspace with nothing in it."""
+        self.workspace, self.items, self.runs, self.orders, self.story, self.checks, self.there, self.failing, self.clock = workspace, {}, {}, [], ["Completed"], {}, {}, {}, 0.0
+        self.rows, self.files, self.read, self.leaves, self.given = {}, {}, {}, {}, []
+        self.way_in, self.events, self.sendings, self.asked, self.answer, self.base = ["Running"], [], 0, [], lambda code: {}, Database()
+        self.number = number
+        self.areas.append(self)
+
+    def also(self, workspace, number=None):
+        """Another workspace of the same Fabric, and it is empty. What its notebooks count and what its model answers are the same as here, until the test says something else: they are the same
+        notebooks. Its orders are its own, and the calls to the API are all together. For addresses that are not mixed up, give another number to the first one too, before anything is made in it."""
+        other = object.__new__(type(self))
+        other.areas, other.calls, other.replies, other.wait = self.areas, self.calls, self.replies, self.wait
+        other.empty(workspace, number or str(uuid.uuid4()))
+        other.leaves, other.rows, other.model, other.steps, other.answer = dict(self.leaves), dict(self.rows), self.model, self.steps, self.answer
+        return other
+
+    def reply(self, where, text=None, method=None, status=200, headers=None, times=math.inf):
+        """What the API answers from now on when the address has these words, whatever the workspace. text: also a function, which gets the body of the question. method: only to this one, such as GET.
+        times: only so many, and then the usual. The last reply that was given goes first."""
+        self.replies.insert(0, {"where": where, "text": REFUSED.get(status, {}) if text is None else text, "method": method, "status": status, "headers": headers or {}, "times": times})
 
     def sleep(self, seconds):
         self.clock += seconds
@@ -104,7 +131,70 @@ class FakeFabric:
         self.runs.setdefault(self.items[name]["id"], []).insert(0, {"id": number, "status": status})
         return number
 
+    def area(self, workspace=None, number=None):
+        """The workspace with this name, or with this number. If there is only one, it is that one, whatever the order says."""
+        return self if len(self.areas) < 2 else next((area for area in self.areas if workspace == area.workspace or number == area.number), None)
+
     def run_now(self, *words):
+        """What fab answers. Each workspace does what is for it, and the first one what is for none."""
+        if words[0] == "api":
+            return self.asks(*words)
+        named = next((found for word in words[1:] if (found := re.match(r"([^/\\]+)\.Workspace(/|$)", word))), None)
+        area = self.area(workspace=named.group(1)) if named else self
+        if area:
+            return area.does(*words)
+        return (0, "false") if words[0] == "exists" else (1, f"[NotFound] The Workspace '{named.group(1)}.Workspace' could not be found")
+
+    def asks(self, *words):
+        """What fab api answers: the number of the answer, its text and, if they are asked for, its headers. With a 403 or a 429 it ends well too: it is an answer like any other.
+        The real one asks some of them again by itself, when a 429 says how long to wait."""
+        path, method, body = words[3], words[words.index("-X") + 1].upper() if "-X" in words else "GET", words[words.index("-i") + 1] if "-i" in words else None
+        if body is not None:
+            body = json.loads(body if body.startswith("{") else pathlib.Path(body).read_text(encoding="utf-8"))
+        self.calls.append((method, path, body))
+        found = re.search(r"(?:workspaces|groups)/([^/?]+)", path)
+        area, status, headers = self.area(number=found.group(1)) if found else self, 200, {}
+        if said := next((one for one in self.replies if one["where"] in path and one["method"] in (None, method) and one["times"] > 0), None):
+            said["times"] -= 1
+            status, headers, text = said["status"], said["headers"], said["text"](body) if callable(said["text"]) else said["text"]
+        elif not area:
+            status, text = 404, {"errorCode": "WorkspaceNotFound"}
+        else:
+            try:
+                text = area.says(method, words[2], path, body)
+            except KeyError:
+                status, text = 404, REFUSED[404]
+            except IndexError:
+                raise AssertionError(f"this Fabric does not know what to answer to {method} {path}: tell it with reply") from None
+        return 0, json.dumps({"status_code": status, **({"headers": headers} if "--show_headers" in words else {}), "text": text})
+
+    def says(self, method, audience, path, body):
+        """The usual answer. What only needs the address is in api, and here is the rest: a question to the model, when the test has a function for it, the description of an item and its schedules."""
+        if callable(self.model) and path.endswith("executeQueries"):
+            rows = self.model(body["queries"][0]["query"])
+            return {"results": [{"tables": [{"rows": rows if isinstance(rows, list) else [rows]}]}]}
+        if "/schedules" not in path and method not in ("PATCH", "DELETE"):
+            return self.api(audience, path)
+        name = {item["id"]: name for name, item in self.items.items()}[path.split("/")[3]]
+        if "/schedules" not in path:
+            assert method == "PATCH" and list(body) == ["description"], f"this Fabric does not know how to do {method} {path} {body}: tell it with reply"
+            self.items[name] |= body
+            return self.about(name)
+        there, number = self.items[name].setdefault("schedules", {}), path.partition("/schedules")[2].strip("/")
+        if method == "GET":
+            return {"value": list(there.values())}
+        if method == "DELETE":
+            return "(Empty)" if there.pop(number) else None
+        number = number or str(uuid.uuid4())
+        there[number] = there.get(number, {}) | body | {"id": number}
+        return there[number]
+
+    def about(self, name):
+        """What the API says of an item."""
+        kind = name.rpartition(".")
+        return {"id": self.items[name]["id"], "displayName": kind[0], "type": kind[2], "description": self.items[name].get("description", ""), "workspaceId": self.number}
+
+    def does(self, *words):
         order, target = words[0], words[1] if len(words) > 1 else ""
         name = target.split("/", 1)[1] if "/" in target else ""
         item, file = self.items.get(name), target.partition("/Files/")[2]
@@ -113,7 +203,7 @@ class FakeFabric:
         if order == "exists" and "/Tables/" in target and target.count("/") > 3 and target.rpartition("/")[0] not in self.there:  # a table whose schema is not there
             return 1, f"[NotFound] The path '{target}' could not be found"
         if order == "exists":
-            return 0, "true" if item or target in self.there or file in self.files else "false"
+            return 0, "true" if item or target in self.there or file in self.files or target == f"{self.workspace}.Workspace" else "false"
         if order == "ls":
             return 0, "\n".join(f"{number:020}.json" for number in range(1 + self.sendings)) if name.endswith("/_delta_log") else "\n".join(self.items)
         if order == "config":
@@ -124,7 +214,7 @@ class FakeFabric:
             self.flow()
             return 0, ""
         if order == "get" and not name:
-            return 0, json.dumps({"id": "W", "capacityId": "C"}) if words[-1] == "." else "W"
+            return 0, json.dumps({"id": self.number, "capacityId": "C"}) if words[-1] == "." else self.number
         if order == "get" and not item:
             return 1, "[NotFound] The requested item could not be found"
         if order == "get":
@@ -152,8 +242,9 @@ class FakeFabric:
                 self.make(name.replace(".Eventhouse", ".KQLDatabase"))
             item = self.items.setdefault(name, {"id": str(uuid.uuid4())})
             item["text"], folder = text, pathlib.Path(words[words.index("-i") + 1])
+            item["sent"] = {file.relative_to(folder).as_posix(): file.read_bytes() for file in folder.rglob("*") if file.is_file()}
             if name.endswith((".Report", ".SemanticModel")):
-                item["files"] = kept(name, {file.relative_to(folder).as_posix(): file.read_bytes() for file in folder.rglob("*") if file.is_file()})
+                item["files"] = kept(name, item["sent"], self.workspace)
             if name.endswith(".KQLDatabase"):
                 self.base.define()
             return 0, f"'{name}' imported"
@@ -193,11 +284,6 @@ class FakeFabric:
             self.checks.pop(target.rpartition("/")[2], None)
             self.files.pop(file, None)
             self.runs.pop((self.items.pop(name, None) or {}).get("id"), None)
-        if order == "api":
-            try:
-                return 0, json.dumps({"status_code": 200, "text": self.api(words[2], words[3])})
-            except KeyError:
-                return 0, json.dumps({"status_code": 404, "text": {"errorCode": "ItemNotFound"}})
         return 0, "done"
 
     def api(self, audience, path):
@@ -223,10 +309,15 @@ class FakeFabric:
             return {}
         if path.endswith("queryactivityruns"):
             return {"value": [{"activityName": name, "status": "Succeeded", "durationInMs": 61000} for name in self.steps]}
+        if path == "workspaces" or re.fullmatch("workspaces/[^/]+", path):
+            areas = [{"id": area.number, "displayName": area.workspace, "type": "Workspace", "capacityId": "C"} for area in self.areas if path == "workspaces" or area is self]
+            return {"value": areas} if path == "workspaces" else areas[0]
+        if re.fullmatch("workspaces/[^/]+/items", path):
+            return {"value": [self.about(name) for name in self.items]}
         number = path.split("/")[3]
         name = {item["id"]: name for name, item in self.items.items()}[number]  # if it was deleted, its runs went with it
         if path.count("/") == 3:  # the item itself, by its number
-            return {"id": number, "displayName": name.rpartition(".")[0]}
+            return self.about(name)
         if path.endswith("/getDefinition"):
             self.given.append(name)
             files = self.items[name].get("files") or {FILES[name.rpartition(".")[2]]: self.items[name]["text"].encode("utf-8")}
