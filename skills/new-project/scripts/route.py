@@ -129,6 +129,13 @@ def print_map(needs, lang, asked=True):
     print("\nNext: copy the map to the person word for word, with its two tables. Nothing exists yet, and they can change an answer. Before that, compare what they said, above, with what they really answered. Ask if the map is right.")
 
 
+def print_grow(done, lang):
+    """What can come once the project is built, each thing with its guide. It is not in the map: nobody has asked for it. done: the ones that the project already has."""
+    for piece in ROUTE["grow"]:
+        text = piece[lang]
+        print(f"from here, {'done' if piece['id'] in done else 'if they want it'}: {text['name']}. {text['need']} ({text['tech']}), with /fabric-starter:{piece['guide']}")
+
+
 def print_piece(needs, name, lang):
     """The story of one piece, for when its turn comes."""
     words = ROUTE["words"][lang]

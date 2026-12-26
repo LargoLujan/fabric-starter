@@ -12,10 +12,11 @@ import definitions
 import fabric
 import incremental
 import live
+import remove
 from conftest import begin
 from test_apply_run import leaves
 from test_same_as_before import whole
-from test_steps import every_cut, every_end, state_of, step
+from test_steps import deletes, every_cut, every_end, state_of, step
 
 COPY = "STOPPED: This is the copy in Production. Change it in Tests, and bring it here with deploy (/fabric-starter:to-production). Nothing was changed."
 PAGE = "definition/pages/main/page.json"
@@ -333,6 +334,82 @@ def test_the_project_goes_before_its_copy(tmp_path, monkeypatch, capsys):
     folder.rename(tmp_path / "zeta")
     monkeypatch.chdir(tmp_path)
     assert [(name, where) for name, where, _ in build.already_here("Cafe")] == [("Cafe", "the folder zeta"), ("Cafe", "the folder cafe - p, which is its copy in Production")]
+
+
+def test_status_says_what_can_come_after_a_project_that_is_built(tmp_path, monkeypatch, capsys):
+    folder, copy, there, other = two(tmp_path, monkeypatch, rules={"describe": {"measures": {"Ventas": "Unidades por precio"}}})
+
+    def after(folder):
+        capsys.readouterr()
+        build.status(build.Project(folder))
+        return [line.removeprefix("from here, ").partition(".")[0] for line in capsys.readouterr().out.splitlines() if line.startswith("from here, ")]
+    assert after(folder) == ["if they want it: Quién ve qué", "done: Orden y confianza", "if they want it: Tus versiones", "if they want it: De pruebas a producción"] and not after(copy)
+    deploy(folder, copy)
+    definitions.write(folder / ".git" / "HEAD", {"ref": "main"})
+    assert after(folder) == ["if they want it: Quién ve qué", "done: Orden y confianza", "done: Tus versiones", "done: De pruebas a producción"] and not after(copy)
+    another_total(folder)
+    assert not after(folder)  # first, what is not finished
+    assert build.production_of(folder) == copy and build.tests_of(copy) == folder and build.tests_of(folder) is build.production_of(copy) is None
+    monkeypatch.chdir(folder)
+    assert build.production_of(build.Project(".").folder) == copy
+
+
+def test_a_plan_that_is_not_one_is_of_nobody(tmp_path):
+    for name, text in {"one": "{", "two": "[1]", "three": '{"copy_of": true}', "four": '{"copy_of": ""}'}.items():
+        (tmp_path / name).mkdir()
+        (tmp_path / name / "plan.json").write_text(text, encoding="utf-8")
+        assert build.production_of(tmp_path / name) is None and (build.tests_of(tmp_path / name) is None or name == "three")
+    assert build.tests_of(tmp_path / "nothing") is None
+
+
+def test_deleting_the_copy_says_first_that_it_is_production(tmp_path, monkeypatch, capsys):
+    folder, copy, there, other = two(tmp_path, monkeypatch)
+    deploy(folder, copy)
+    before = everything(folder)
+    capsys.readouterr()
+    deletes(folder, monkeypatch)
+    said = capsys.readouterr().out
+    assert "PRODUCTION" not in said and f"\nThe workspace w stays\nIts copy in Production, in {copy}, stays as it is\nAnd, on this computer" in said
+    deletes(copy, monkeypatch)
+    said = capsys.readouterr().out
+    assert said.startswith(f"WARNING: this is PRODUCTION, what people look at every day, and not a test. The project of Tests is in {folder}, and nothing of it is deleted.") and "\np.Workspace/cafe_report.Report\n" in said
+    assert "\nThe workspace p stays\n" in said and "Its copy" not in said and len(other.items) == 7
+    deletes(copy, monkeypatch, "--yes")
+    assert not other.items and len(there.items) == 7 and everything(folder) == before and (copy / "plan.json").exists() and not (copy / "state.json").exists()
+    deploy(folder, copy)  # and it can be made again
+    assert state_of(copy)["done"] == build.STEPS and sorted(other.items) == sorted(there.items)
+
+
+def test_the_connection_that_production_uses_is_not_deleted_with_tests(tmp_path, monkeypatch, capsys):
+    folder, copy, there, other = two(tmp_path, monkeypatch, rules={"roles": [{"name": "Cocina", "column": "categoria", "values": ["Comida"]}]})
+    made, mine = folder / "connection.json", {"id": "C", "name": "the sales"}
+    definitions.write(made, mine)
+    monkeypatch.setattr(remove, "every", lambda: [mine])
+    there.reply("connections/C", method="DELETE")
+    deletes(folder, monkeypatch)
+    said = capsys.readouterr().out
+    assert "The connection the sales, which was created for this project" in said and "The workspace w stays, and so does its identity, if somebody made one for it" in said  # the copy is only a plan
+    deploy(folder, copy)
+    capsys.readouterr()
+    deletes(folder, monkeypatch)
+    assert f"Its copy in Production, in {copy}, stays as it is, and so does the connection the sales, because it uses it" in capsys.readouterr().out
+    deletes(folder, monkeypatch, "--yes")
+    assert not there.items and len(other.items) == 7 and made.exists() and not [call for call in there.calls if call[0] == "DELETE"]
+    deletes(copy, monkeypatch, "--yes")
+    capsys.readouterr()
+    deletes(folder, monkeypatch, "--yes")  # now nobody uses it
+    assert "Deleted: the connection the sales" in capsys.readouterr().out and not made.exists() and [call[1] for call in there.calls if call[0] == "DELETE"] == ["connections/C"]
+
+
+def test_deleting_a_project_leaves_its_versions(tmp_path, monkeypatch, capsys):
+    folder, there = whole(tmp_path, monkeypatch)
+    deletes(folder, monkeypatch)
+    assert "Git" not in capsys.readouterr().out
+    definitions.write(folder / ".git" / "HEAD", {"ref": "main"})
+    deletes(folder, monkeypatch)
+    assert f"The versions that Git keeps in {folder} stay too, with the code of each piece\nAnd, on this computer, the folder" in capsys.readouterr().out
+    deletes(folder, monkeypatch, "--yes")
+    assert not there.items and (folder / ".git" / "HEAD").exists() and "And the versions that Git keeps, with the code of each piece." in capsys.readouterr().out
 
 
 # ---------------------------------------------------------------- files that go up as they are

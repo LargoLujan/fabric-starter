@@ -13,7 +13,7 @@ import time
 
 import definitions
 import incremental
-from build import WAITING, Project, is_there
+from build import WAITING, Project, is_there, production_of, tests_of
 from connections import every
 from fabric import api, caught, fab, in_time, run, run_once, speak, stop, together
 
@@ -86,22 +86,31 @@ def main():
 def delete(project, yes):
     if "creating" in project.state:
         project.recover()
-    items, made = project.state["items"], project.folder / "connection.json"
+    items, made, versions = project.state["items"], project.folder / "connection.json", (project.folder / ".git").exists()
     held = project.state.get("deleted_by_hand")
     if held and "pipeline" not in items and project.exists("pipeline") and fab("get", project.path("pipeline"), "-q", "id") == held:
         items["pipeline"] = held  # the person restored it from the recycle bin: it is ours again
-    connection = json.loads(made.read_text(encoding="utf-8")) if made.exists() else None
+    copy = production_of(project.folder)
+    copy = copy if copy and (copy / "state.json").exists() else None  # what it reads with the same connection would stop arriving
+    connection = json.loads(made.read_text(encoding="utf-8")) if made.exists() and not copy else None
     borrowed = project.state.get("tables") if project.state.get("goes_to", {}).get("existing") else None
     if not items and not borrowed and not connection:
         if yes:  # what it was going to be called there. Without it, the project can begin again as if it was the first time
             (project.folder / "state.json").unlink(missing_ok=True)
         return print("This project has nothing in Fabric: it was not built, or it was deleted already. Nothing was deleted.")
     if not yes:
+        if project.plan.get("copy_of"):
+            print(f"WARNING: this is PRODUCTION, what people look at every day, and not a test. The project of Tests is in {tests_of(project.folder)}, and nothing of it is deleted. Say this first of all.\n")
         print("This would delete from Fabric:", *(project.path(kind) for kind in ORDER if kind in items), sep="\n")
         if borrowed:
             print(f"{', '.join(borrowed)}, inside {project.state['destination']['path']}. The rest of it is not touched")
         if connection:
             print(f"The connection {connection['name']}, which was created for this project")
+        print(f"The workspace {project.plan['workspace']} stays" + (", and so does its identity, if somebody made one for it" if (project.state.get("rules") or {}).get("roles") else ""))
+        if copy:
+            print(f"Its copy in Production, in {copy}, stays as it is" + (f", and so does the connection {json.loads(made.read_text(encoding='utf-8'))['name']}, because it uses it" if made.exists() else ""))
+        if versions:
+            print(f"The versions that Git keeps in {project.folder} stay too, with the code of each piece")
         changed = [project.files(kind).name for kind in ORDER if kind in items and project.touched(kind)]
         print(f"And, on this computer, the folder {project.folder / 'fabric'}, with the files of each piece" + (f". These were changed by hand, and the changes would go too: {', '.join(changed)}. To keep them, copy that folder somewhere else first" if changed else ""))
         print("Nothing was deleted. Add --yes to do it.")
@@ -140,7 +149,8 @@ def delete(project, yes):
     shutil.rmtree(project.folder / "batches", ignore_errors=True)  # the copies of the files that arrived, kept for the checks
     (project.folder / "state.json").unlink(missing_ok=True)
     print(f"Done. Only these were deleted. The plan stays in {project.folder / 'plan.json'}, in case you want to build it again."
-          + (f" And {project.folder / 'copies'}, with what somebody changed in Fabric and was written over." if (project.folder / "copies").exists() else ""))
+          + (f" And {project.folder / 'copies'}, with what somebody changed in Fabric and was written over." if (project.folder / "copies").exists() else "")
+          + (" And the versions that Git keeps, with the code of each piece." if versions else ""))
 
 
 if __name__ == "__main__":

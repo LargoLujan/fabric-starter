@@ -1814,6 +1814,13 @@ def print_later(project):
         print(f"asked for at the beginning, {'done' if done[piece['id']] else 'not done yet'}: {text['name']} ({text['tech']}), with /fabric-starter:{piece['guide']}")
 
 
+def print_grow(project):
+    """What can come now that the project is built: who sees what, what each thing is, its versions and Production."""
+    rules, copy = project.state.get("rules") or {}, production_of(project.folder)
+    there = {"who-sees": rules.get("roles"), "what-it-is": rules.get("describe"), "versions": (project.folder / ".git").exists(), "production": copy and (copy / "state.json").exists()}
+    route.print_grow([name for name, found in there.items() if found], project.plan["language"])
+
+
 def status(project):
     state, left, going = project.state, unfinished(project.state), project.state.get("running")
     following, why = project.following()
@@ -1833,6 +1840,8 @@ def status(project):
     if following and not why and not left and not going and not live and not copy and "workspace_id" in state:  # in a new conversation, nobody has told it yet
         route.print_piece(needs_in(project.plan), following, project.plan["language"])
     print_later(project)
+    if not (following or left or going or live or waiting or copy):
+        print_grow(project)
     for kind in state["items"]:
         print(f"{project.name(kind)} ({project.type(kind)}): {project.link(kind)}")
     if existing := project.plan["destination"]["existing"]:
