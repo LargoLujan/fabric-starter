@@ -12,6 +12,7 @@ SHOP = "https://marketplace.visualstudio.com/items?itemName=anthropic.claude-cod
 FOLDER = {"en": "fabric-projects", "es": "proyectos-fabric"}
 ON_GITHUB = ["README.md", "README.es.md", "guide/en.md", "guide/es.md"]
 in_both = pytest.mark.parametrize("lang", ["en", "es"])
+WAITING = (6, 7, 8, 9)  # the stages whose video is not out yet: their steps have no minute. When it is out, put the minutes in the guide and take its stages out of here
 
 
 def read(name):
@@ -36,6 +37,11 @@ def part(lang, number, step=None):
     """A part of the guide, or one of its steps."""
     text = re.split(r"\n## ", read(f"guide/{lang}.md"))[number]
     return text if step is None else re.split(r"\n### ", text)[step]
+
+
+def every(site):
+    """The numbers of the stages that the guide has today."""
+    return range(1, len(site.NOW) + 1)
 
 
 def the_line(lang):
@@ -93,7 +99,7 @@ def test_the_page_has_the_links_that_the_guide_gives_to_begin(lang):
 
 
 @in_both
-def test_the_folder_and_the_chat_open_with_the_mouse_and_then_they_only_paste(lang):
+def test_the_folder_and_the_chat_open_with_the_mouse_and_then_they_only_paste(lang, site):
     """As in the video: the folder and the chat are the end of what is done once, and the last step is only the command."""
     guide, page, last = part(lang, 1, 2), steps(lang)[1], steps(lang)[4]
     assert "mkdir" not in guide + page + last and last.count("<pre") == 1 and "File → Open Folder" not in last
@@ -102,7 +108,7 @@ def test_the_folder_and_the_chat_open_with_the_mouse_and_then_they_only_paste(la
     in_order(last, 'id="command">/fabric-starter:new-project ', "File → Open Recent")
     back = {"en": "when-you-come-back-another-day", "es": "cuando-vuelvas-otro-día"}[lang]  # how to come back is in part 2, and the parts that come later send there too
     in_order(part(lang, 2, 11), "File → Open Recent", "Session history")
-    assert f'#{back}">' in last and all(f"(#{back})" in part(lang, number) for number in (1, 4, 5))
+    assert f'#{back}">' in last and [number for number in every(site) if f"(#{back})" not in part(lang, number)] == [2, 3]  # part 3 starts in the page of part 1
 
 
 @in_both
@@ -139,23 +145,61 @@ def test_the_guide_goes_in_stages_because_each_video_has_its_own_parts(lang, sit
 
 
 @in_both
+def test_the_menu_says_where_you_are_and_what_comes_before_and_after(lang, site):
+    """With the names of the guide, and each one goes to its page. The cover has two menus: guide.js shows the second one in part 1, which is there too."""
+    names, many = [html.escape(name) for name, _, _ in site.cut(lang)[2]], len(site.NOW)
+    for here, folder in enumerate(site.FOLDERS[lang]):
+        if here == 1:
+            continue
+        where = ROOT / "site/public" / folder
+        page = (where / "index.html").read_text(encoding="utf-8")
+        bars = re.findall(r'<nav class="stages".*?</nav>', page)
+        assert [" hidden>" in one.split("<details")[0].split("<a")[0] for one in bars] == [False, True][: 1 if here else 2]
+        for at, bar in zip((here,) if here else (0, 1), bars, strict=True):
+            rows = re.findall(r'<li><a href="([^"]+)"([^>]*)><b>(\d+)</b> <span>([^<]+)</span>', bar)
+            near = re.findall(r'<a class="(before|after)" rel="\w+" href="([^"]+)"><small>[^<]+</small> <span>([^<]+)</span></a>', bar)
+            assert [f"{number}. {name}" for _, _, number, name in rows] == names[:many]
+            assert [int(number) for _, mark, number, _ in rows if "aria-current" in mark] == [number for number in every(site) if number == at]
+            assert [(side, name) for side, _, name in near] == [(side, names[number - 1]) for side, number in (("before", at - 1), ("after", at + 1)) if at <= many and 1 <= number <= many]
+            for address, name in [*((one[0], one[3]) for one in rows), *((one[1], one[2].split(". ", 1)[1]) for one in near)]:
+                file, place = address.split("#") if "#" in address else (address, "")
+                text = (where / file).read_text(encoding="utf-8") if file else page
+                assert re.search(rf"<h[12][^>]*>{re.escape(name)}</h[12]>", text) and (place in ("", "top") or f'id="{place}"' in text), address
+        apart = re.findall(r'<a class="apart" href="([^"]+)"([^>]*)>([^<]+)</a>', page)
+        assert len(apart) == 2 and apart[1][2] == names[-1] and ["aria-current" in mark for _, mark, _ in apart] == [not here, here > many]
+
+
+@in_both
+def test_a_stage_is_one_line_in_the_list_of_the_web(lang, site, monkeypatch):
+    """The ones that are still to come too. Each one has a folder that no other one has, and a video with its title; and each block of the menu has its name."""
+    folders, films = [one[lang] for one in site.STAGES], [one["film"] for one in site.STAGES]
+    assert folders[0] == "" and all(re.fullmatch(r"[a-z-]+/", one) for one in folders[1:]) and len({*folders, site.HELP[lang]}) == len(folders) + 1
+    assert films == sorted(films) and {*films} == {*range(1, len(site.TEXT[lang]["films"]) + 1)}
+    monkeypatch.setattr(site, "NOW", site.STAGES)
+    rows = site.blocks(lang, folders)
+    assert all(name for name, _ in rows) and [row for _, some in rows for row in some] == [*enumerate(folders, 1)]
+
+
+@in_both
 def test_the_videos_and_the_guide_are_one_path(lang, site, monkeypatch):
     """Each part goes in the order of its video. The day that the videos are public, each part and each step takes you to its minute. Until then, nothing speaks of them."""
-    for number in range(1, 6):
+    out = [number for number in every(site) if number not in WAITING]
+    assert not [number for number in every(site) if number in WAITING and "<!-- video " in part(lang, number)], "its video is out: take the stage out of WAITING"
+    for number in out:
         minutes = [[site.seconds(one) for one in re.findall(r"<!-- video \d ([\d:]+) -->", step)] for step in part(lang, number).split("\n### ")]
         minutes = [one for step in minutes for one in (step[:1] if number == 3 else step)]  # in part 3 each one opens only the place where their data is
         assert minutes == sorted(minutes), number
-    alone = [(number, step.split(".")[0]) for number in range(1, 6) for step in part(lang, number).split("\n### ")[1:] if "<!-- video " not in step]
+    alone = [(number, step.split(".")[0]) for number in out for step in part(lang, number).split("\n### ")[1:] if "<!-- video " not in step]
     assert alone == [(2, "11"), (3, "7")]  # the end of the first project, and the plan with your own data, which goes as the one of the café
     monkeypatch.setitem(site.VIDEOS, lang, {})
-    assert not any('class="film"' in page or "frame-src" in page for page in (site.cover(lang), *(site.page(lang, number) for number in range(2, 6))))
+    assert not any('class="film"' in page or "frame-src" in page for page in (site.cover(lang), *(site.page(lang, number) for number in every(site)[1:])))
     monkeypatch.setitem(site.VIDEOS, lang, {number: f"https://video.example/{number}" for number in site.FILMS})
-    cover, pages = site.cover(lang), {number: site.page(lang, number) for number in range(2, 6)}
-    way = re.findall(r"<li>.*?</li>", re.search(r'<ol class="way">.*?</ol>', cover)[0])
+    cover, pages = site.cover(lang), {number: site.page(lang, number) for number in every(site)[1:]}
+    way = [row for block in re.findall(r'<ol class="way">.*?</ol>', cover) for row in re.findall(r"<li .*?</li>", block)]
     player = re.search(r"https://[\w.-]+(?=/embed)", read("site/public/guide.js"))[0]  # guide.js opens the minute over the page, and the page has to let it
     assert all(f"frame-src {player}" in page.split("</head>")[0] for page in (cover, *pages.values()))
-    first = {number: next(film for film, parts in site.FILMS.items() if number in parts) for number in range(1, 6)}
-    assert len(way) == 5 and all(f'href="https://video.example/{first[number]}?t=' in one for number, one in enumerate(way, 1))
+    first = {number: next(film for film, parts in site.FILMS.items() if number in parts) for number in every(site)}
+    assert [int(re.search(r'data-n="(\d+)"', one)[1]) for one in way] == [*every(site)] and all(f'href="https://video.example/{first[number]}?t=' in one for number, one in enumerate(way, 1))
     for number, page in pages.items():
         assert f'href="https://video.example/{first[number]}?t=' in page.split("<main")[0]  # at the top of the part
         assert page.split("<main")[1].count('class="film"') == part(lang, number).count("<!-- video ")
@@ -176,7 +220,7 @@ def test_what_starts_with_a_slash_goes_in_the_chat(lang):
     rule = {"en": "What you say to Claude goes in the chat. In the terminal, only what you install.", "es": "Lo que le dices a Claude va en el chat. En el terminal, solo lo de instalar."}[lang]
     assert rule in part(lang, 1, 5) and rule in steps(lang)[4]
     before = re.findall(r"([^\n]+)\n\n```\n/fabric-starter:", read("README.es.md" if lang == "es" else "README.md"))
-    assert len(before) == 4 and all("chat" in one for one in before), before
+    assert len(before) == len(list((ROOT / "skills").iterdir())) and all("chat" in one for one in before), before
     guide = read(f"guide/{lang}.md")
     commands = list(re.finditer(r"\n```\n/fabric-starter:([\w-]+)", guide))
     assert {one[1] for one in commands} == {one.name for one in (ROOT / "skills").iterdir()}
@@ -203,14 +247,16 @@ def test_the_two_languages_go_in_the_same_order():
 
 
 @in_both
-def test_each_step_says_where_you_are(lang):
-    """In the terminal, in the chat, in Fabric or on the page; or that it is only to read, or only for some."""
+def test_each_step_says_where_you_are(lang, site):
+    """In the terminal, in the chat, in Fabric, in GitHub or on the page; or that it is only to read, or only for some. And the web knows that place, and gives it its color."""
     assert not re.search(r"\*[^*\n]+\* \*[^*\n]", read(f"guide/{lang}.md")), "GitHub joins two labels that have only a space between them"
-    for number in range(1, 6):
+    dress = site.Dress(lang, 0, site.cut(lang)[2])
+    for number in every(site):
         for step in re.split(r"\n### ", part(lang, number))[1:]:
             places = re.findall(r"^\*([^*\n]+)\*$", step, re.M)
             small = len(re.findall(r"^#### \d+\. ", step, re.M))
             assert places and (len(places) >= small or places[0].startswith(("Only", "Solo"))), step.split("\n")[0]
+            assert not [one for one in places if "at-read" in dress.place(one) and not one.startswith(("Only", "Solo"))], step.split("\n")[0]
 
 
 @in_both
@@ -244,12 +290,15 @@ def test_the_numbers_of_the_café_are_the_ones_of_the_example(lang):
 
 
 @in_both
-def test_the_café_is_there_until_the_last_stage(lang):
-    """Stages 4 and 5 go on with it. Before that, who is told how to delete everything is told first to wait. And stage 4 says its name: stage 3 has built another project in the same chat."""
+def test_the_café_is_there_until_the_last_stage(lang, site):
+    """From stage 4, all of them go on with it. Before the last one, who is told how to delete everything is told first to wait. And stage 4 says its name: stage 3 has built another project in the same chat."""
     delete, name = {"en": ("“delete everything”", "“with Coffee sales”"), "es": ("«bórralo todo»", "«con Ventas café»")}[lang]
     word = {"en": "stage", "es": "etapa"}[lang]
     in_order(part(lang, 2, 11), f"{word}s 4 ", delete)
     in_order(part(lang, 4, 14), {"en": "Do nothing", "es": "No hagas nada"}[lang], {"en": "> **You:** Stop the schedule", "es": "> **Tú:** Quita el horario"}[lang], f"[{word} 5](", delete)  # who likes the schedule keeps it
+    for number in every(site)[3:-1]:
+        if delete in part(lang, number):
+            in_order(part(lang, number), f"[{word} {number + 1}](", delete)
     in_order(part(lang, 4, 4), name, "/fabric-starter:new-data")
 
 
