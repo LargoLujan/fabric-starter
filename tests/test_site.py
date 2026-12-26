@@ -260,6 +260,16 @@ def test_each_step_says_where_you_are(lang, site):
 
 
 @in_both
+def test_each_new_word_has_its_small_drawing(lang, site):
+    """In the lists of words: - **Word.** What it is. *Like something that they know*. A drawing has room for 12 squares, and 11 lines."""
+    drawings = site.draw.SIGNS
+    assert {*site.SIGNS.values()} <= drawings.keys() and all(len(rows) < 12 and len(rows[0]) < 13 and {*map(len, rows)} == {len(rows[0])} for rows in drawings.values())
+    for folder in site.FOLDERS[lang]:
+        without = re.findall(r'<li class="[^"]*"><div><b>([^<]+)</b>', read(f"site/public/{folder}index.html"))
+        assert not without, "give each one its drawing in SIGNS, in site/build.py"
+
+
+@in_both
 def test_the_numbers_of_the_café_are_the_ones_of_the_example(lang):
     """What the guide says that has to come out is what comes out of the files that it brings."""
     name, sep, comma = {"en": ("sales", ",", "."), "es": ("ventas", ";", ",")}[lang]

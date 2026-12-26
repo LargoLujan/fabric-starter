@@ -336,7 +336,7 @@ class Dress:
         out = []
         for line in text.split("\n"):
             word, says, like = re.fullmatch(r"- \*\*([^*]+)\.\*\* (.+) \*([^*]+)\*", line).groups()
-            out.append(f'<li class="{anchor(word)}">{sign(SIGNS[anchor(word)], 4) if anchor(word) in SIGNS else ""}<div><b>{html.escape(word)}</b><span>{self.line(says)}</span><i>{self.line(like)}</i></div></li>')
+            out.append(f'<li class="{anchor(word)}">{sign(drawn(word), 4) if drawn(word) else ""}<div><b>{html.escape(word)}</b><span>{self.line(says)}</span><i>{self.line(like)}</i></div></li>')
         return f'<ul class="words">{"".join(out)}</ul>'
 
     def table(self, text):
@@ -369,7 +369,25 @@ SIGNS = {  # the small drawing of each new word, in the two languages
     "optimize": "boxes", "vacuum": "bin", "v-order": "shirt", "cuando-quieras": "mailbox", "whenever-you-want": "mailbox", "cada-día-o-cada-pocas-horas": "paper", "every-day-or-every-few-hours": "paper", "cada-pocos-minutos": "bus", "every-few-minutes": "bus", "en-vivo": "tv", "live": "tv",
     "evento": "ticket", "event": "ticket", "streaming": "belt", "microlote": "bus", "micro-batch": "bus", "spark": "bolt", "eventstream": "bell", "eventhouse": "score",
     "política-de-actualización": "drop", "update-policy": "drop", "vista-materializada": "less-twice", "materialized-view": "less-twice", "función": "formula", "function": "formula",
+    # who sees what
+    "permiso": "key", "permission": "key", "rol": "mailboxes", "rol-del-modelo": "mailboxes", "role": "mailboxes", "model-role": "mailboxes", "role-in-the-model": "mailboxes", "grupo": "people", "grupo-de-seguridad": "people", "group": "people", "security-group": "people",
+    "identidad-del-área": "card", "workspace-identity": "card", "tarjeta": "card", "card": "card", "inicio-de-sesión-único": "key", "single-sign-on": "key", "aplicación": "robot", "application": "robot", "entidad-de-servicio": "robot", "service-principal": "robot",
+    "seguridad-por-filas": "rows", "seguridad-de-filas": "rows", "rls": "rows", "row-level-security": "rows", "seguridad-por-columnas": "columns", "ols": "columns", "object-level-security": "columns", "column-level-security": "columns", "seguridad-de-onelake": "doorman", "onelake-security": "doorman",
+    # order and trust
+    "aprobación": "stamp", "sello": "stamp", "endorsement": "stamp", "badge": "stamp", "promocionado": "star", "promoted": "star", "certificado": "stamp", "certified": "stamp", "datos-maestros": "diary", "master-data": "diary", "contacto": "phone", "contact": "phone",
+    "etiqueta-de-confidencialidad": "notice", "sensitivity-label": "notice", "linaje": "lineage", "lineage": "lineage", "análisis-de-impacto": "impact", "impact-analysis": "impact", "catálogo": "catalog", "catálogo-de-onelake": "catalog", "catalog": "catalog", "onelake-catalog": "catalog", "papelera": "bin", "recycle-bin": "bin",
+    # versions
+    "git": "disk", "versión": "version", "version": "version", "commit": "version", "historial": "history", "history": "history", "repositorio": "archive", "repository": "archive", "github": "safe", "token": "key", "rama": "branch", "branch": "branch", "pull-request": "merge", "conflicto": "clash", "conflict": "clash",
+    # tests and production
+    "pruebas": "pan", "tests": "pan", "producción": "hat", "production": "hat", "entorno": "kitchens", "environment": "kitchens", "cicd": "kitchens", "canalización-de-implementación": "lift", "deployment-pipeline": "lift", "regla-de-implementación": "ticket", "deployment-rule": "ticket",
+    "biblioteca-de-variables": "jars", "variable-library": "jars", "conjunto-de-valores": "list", "value-set": "list", "receta": "recipe", "recipe": "recipe", "plato": "plate", "dish": "plate",
 }
+
+
+def drawn(word):
+    """The name of the drawing of a word, or nothing. "Version (commit)" and "A version" have the one of "Version"."""
+    short = re.sub(r" \(.+\)", "", word)
+    return next((SIGNS[anchor(one)] for one in (word, short, re.sub(r"^(?:an?|the|el|la|los|las|una?) ", "", short, flags=re.I)) if anchor(one) in SIGNS), "")
 
 
 def sign(name, size):
