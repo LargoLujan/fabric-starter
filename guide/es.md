@@ -2156,7 +2156,7 @@ Tu proyecto es una carpeta de tu ordenador, dentro de `proyectos-fabric`. Tiene 
 
 - El café, con el resultado en un lakehouse, en un warehouse y en una base de datos SQL
 - Los orígenes de [esta lista](#4-qué-he-probado-y-qué-no)
-- Las cargas de la etapa 4, con el segundo día del café, y el horario, que arranca solo. Ahí, gold se actualizó (merge): no se reescribió entera
+- Las cargas de la etapa 4, con el segundo día del café, y el horario, que arranca solo. Con gold, de las dos maneras: reescrita entera (overwrite) y actualizada (merge)
 - El cuidado de las tablas: juntar ficheros (OPTIMIZE), borrar los viejos (VACUUM), y su horario
 - Preguntar cómo han ido las cargas, cuando todas habían ido bien
 - Los tres caminos de la etapa 5
@@ -2167,7 +2167,6 @@ Con cada origen, los totales eran iguales en silver, en gold y en el modelo.
 **Sin probar todavía:**
 
 - Los orígenes marcados así en [esa misma lista](#4-qué-he-probado-y-qué-no)
-- Reescribir gold entera en una carga normal, cuando llega algo nuevo. Es lo que contestas en el [paso 7 de la etapa 4](#7-lee-el-plan-de-carga-y-di-que-sí): compara bien el total en silver, en gold y en el informe
 - Silver con añadir (append) o con reescribir (overwrite), cuando llegan datos nuevos
 - Las cargas de la etapa 4, si tus datos son una tabla de Fabric y la traes con una copia en un pipeline
 - Las cargas de la etapa 4, si el resultado va a un sitio que ya tenías: tu lakehouse, tu warehouse o tu base de datos SQL
