@@ -229,6 +229,24 @@ def test_a_model_with_roles_that_is_written_again(tmp_path, monkeypatch, capsys)
     assert look not in capsys.readouterr().out and "rules" not in state_of(folder) and not [name for name in there.items["cafe_model.SemanticModel"]["sent"] if "roles/" in name]
 
 
+def test_the_people_of_the_roles_are_not_a_change_and_are_not_kept(tmp_path, monkeypatch, capsys):
+    """Nobody has written if Fabric gives them with the model. If it does, putting somebody in a role is not changing the model, and no file of here has their addresses."""
+    folder, there = whole(tmp_path, monkeypatch, COFFEE)
+    files, there.orders = there.items["cafe_model.SemanticModel"]["files"], []
+    files["definition/roles/cocina.tmdl"] += b"\tmember 'someone@example.com' = auto\n\n\tmember 'The kitchen' = group\n\t\tannotation of = kitchen\n"
+    project = build.Project(folder)
+    now = project.in_fabric("model")
+    assert now[0] == state_of(folder)["in_fabric"]["model"] and not project.changed_by_hand("model", now) and not [word for word in (b"member", b"example.com", b"kitchen") if word in b"".join(now[1].values())]
+    assert now[1]["definition/roles/cocina.tmdl"].startswith(b"role Cocina\n\tmodelPermission: read\n\n\ttablePermission ventas_resumen = ")
+    step(folder, "model", monkeypatch=monkeypatch)
+    assert not there.said("import")
+    files["definition/model.tmdl"] += b"\n/// mine\n"
+    capsys.readouterr()
+    step(folder, "model", "--replace", monkeypatch=monkeypatch)
+    kept = b"".join(file.read_bytes() for file in (folder / "copies").rglob("*") if file.is_file())
+    assert there.said("import") == ["cafe_model.SemanticModel"] and b"/// mine" in kept and b"role Cocina" in kept and b"example.com" not in kept and "example.com" not in capsys.readouterr().out
+
+
 def test_what_the_items_are_stays_as_it_was(tmp_path, monkeypatch):
     """data-rules writes it in Fabric, one by one, and in state.json: the model does not touch it."""
     folder, _ = whole(tmp_path, monkeypatch, {"describe": {"items": {"lakehouse": "Los datos"}}})

@@ -674,6 +674,14 @@ def plain(files):
     return files
 
 
+def without_people(files):
+    """The same files, without the people of the roles of a model. They are put in Fabric: they are not a change of the model, and their addresses are not kept here, nor in a copy of it."""
+    for name, content in files.items():
+        if name.startswith("definition/roles/"):
+            files[name] = re.sub(rb"\n{3,}", b"\n\n", re.sub(rb"(?m)^\tmember\b.*(\n\t\t.*)*\n?", b"", content)).rstrip() + b"\n"
+    return files
+
+
 def mark(target):
     """What the files of a piece are like now: changes by hand are seen by it."""
     return hashlib.sha256(b"".join(files_of(target).values())).hexdigest()
@@ -1011,7 +1019,7 @@ class Project:
     def in_fabric(self, kind):
         """The content of an item as Fabric has it: its mark, and its files. None if it cannot be read."""
         files = definition(self.item(kind)) if self.type(kind) in FILES else None
-        number = meaning(plain(files), self.type(kind)) if files else None
+        number = meaning(without_people(plain(files)), self.type(kind)) if files else None
         return number and (number, files)
 
     def these(self, files, ids):
