@@ -210,6 +210,7 @@ def propose(project, keep, everything):
 
 def draft(folder, keep, everything):
     project = incremental.project_of(folder)
+    project.stop_if_production()
     project.plan["care"] = propose(project, keep, everything)
     definitions.write(project.folder / "plan.json", project.plan)
     show(plan_written_in=project.folder / "plan.json")
@@ -276,6 +277,7 @@ def applied(folder):
 
 def apply(folder):
     project = incremental.project_of(folder)
+    project.stop_if_production()
     with incremental.one_at_a_time(project, "apply"):
         if problems := validate(project):
             stop("the plan is not ready.\n" + "\n".join(f"FIX: {problem}" for problem in problems))

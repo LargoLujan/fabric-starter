@@ -47,7 +47,7 @@ import connections
 import definitions
 import route
 import sources
-from fabric import BUSY, api, caught, count_rows, definition, fab, goes_on, in_time, moment, or_else, run, run_once, several, show, speak, start, stop, time_left, together, wait_for
+from fabric import BUSY, api, caught, count_rows, definition, fab, goes_on, in_time, is_a_part, moment, or_else, part_of, run, run_once, several, show, speak, start, stop, time_left, together, wait_for
 from sources import SourceError, safe_name
 
 EXAMPLE = pathlib.Path(__file__).resolve().parents[1] / "example"
@@ -294,6 +294,8 @@ def draft(args):
     folder = pathlib.Path(args.folder)
     if (folder / "state.json").exists():
         stop(f"{folder} already has a project. Use another folder, or see it with status.")
+    if is_production(folder):
+        stop(f"{folder} has the plan of a copy in Production, which is the one of its project in Tests. Nothing was changed. For another project, use another folder.")
     if (folder / "plan.json").exists() and not args.again:
         stop(f"{folder} already has a plan, and nothing of it is in Fabric. Nothing was changed. If it is the plan of this same conversation, and it "
              "has to be made again, do the same with --again. If it is of another day, ask them first: to go on with it, see it with plan. For a new project, use another folder.")
@@ -610,7 +612,7 @@ def print_plan(plan, asks=False):
 
 def already_here(name):
     """The projects of the current folder with this name, and where they are: in one of its folders, or in the folder itself. The names are compared as
-    the pieces will have them, because two projects with the same pieces cannot be in one workspace. It looks nowhere else."""
+    the pieces will have them, because two projects with the same pieces cannot be in one workspace. It looks nowhere else. A copy in Production goes after its project."""
     found = []
     for file in [pathlib.Path("plan.json"), *sorted(pathlib.Path().glob("*/plan.json"))]:
         try:
@@ -618,8 +620,18 @@ def already_here(name):
         except (OSError, ValueError):
             continue
         if isinstance(plan, dict) and "tables" in plan and safe_name(name) in [safe_name(one) for one in (str(plan.get("project")), file.parent.name) if one]:
-            found.append((plan.get("project") or file.parent.name, f"the folder {file.parent}" if file.parent.name else "the current folder, which is .", file.parent))
-    return found
+            copy = bool(plan.get("copy_of"))
+            found.append((copy, (plan.get("project") or file.parent.name, (f"the folder {file.parent}" if file.parent.name else "the current folder, which is .") + ", which is its copy in Production" * copy, file.parent)))
+    return [one for _, one in sorted(found, key=lambda one: one[0])]
+
+
+def is_production(folder):
+    """If a folder has the copy in Production of a project, as its plan.json says it."""
+    try:
+        plan = json.loads((folder / "plan.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return False
+    return isinstance(plan, dict) and bool(plan.get("copy_of"))
 
 
 def example_file(path, columns, language):
@@ -669,6 +681,16 @@ def meaning(files, type):
     return hashlib.sha256(b"".join(json.dumps(json.loads(files[name]), sort_keys=True).encode("utf-8") if name.endswith((".json", ".pbism")) else files[name] for name in names)).hexdigest()
 
 
+def these(files):
+    """What writes in a folder these files as they are, {path: content}. The .platform of a piece is always the one of its project: it has its name."""
+    def write(target):
+        for name, content in files.items():
+            if name != ".platform":
+                (target / name).parent.mkdir(parents=True, exist_ok=True)
+                (target / name).write_bytes(content)
+    return write
+
+
 def is_it(going, run):
     """If a run of Fabric is the one of a mark of state.json."""
     return run["id"] == going["id"] or not going["id"] and run["id"] not in going["before"]
@@ -698,6 +720,7 @@ class Project:
 
     going = cut = None  # what an earlier command left: a run of this step that nobody has seen the end of, and an item whose order can arrive late
     replace = False  # if the person said yes to writing over what somebody changed in Fabric
+    deploys, given = False, {}  # if it is deploy who writes now, and the files of the person that it brings: see deploying
     data, seen, before, answers = {}, {}, {}, ()  # what a step knows before it begins: the files of this computer and, of Fabric, its piece, the runs that there were and what else it asked
 
     def __init__(self, folder):
@@ -777,6 +800,15 @@ class Project:
             return "pipeline", "again: it makes silver and gold with what bronze has now"
         return step, "again: it was done before the last change, and what it has is from then" if step in old else ""
 
+    def stop_if_production(self):
+        """Stop if this is the copy in Production. What its pieces are changes in Tests, and only deploy brings it: every order that writes a piece, or that changes plan.json, begins with this."""
+        if self.plan.get("copy_of") and not self.deploys:
+            stop(f"This is the copy in Production. Change it in Tests, and bring it here with deploy (/fabric-starter:to-production). Nothing was changed. The project of Tests is in {self.tests_folder()}")
+
+    def tests_folder(self):
+        """The folder of the project in Tests, if this one is its copy in Production."""
+        return os.path.normpath(self.folder / self.plan["copy_of"])
+
     def rules_wait(self):
         """What to say when the rules of the plan are not the ones of the model that is in Fabric: somebody wrote them, and the person has not said yes to them yet.
         Empty if they are the same, or if there is no model."""
@@ -807,7 +839,7 @@ class Project:
         return True
 
     def of_somebody_else(self, kind):
-        stop(f"{self.path(kind)} already exists and this project did not create it. It was not touched. Choose another name in plan.json.")
+        stop(f"{self.path(kind)} already exists and this project did not create it. It was not touched. " + ("Production needs a workspace without pieces with these names: an empty one is best." if self.plan.get("copy_of") else "Choose another name in plan.json."))
 
     def not_renamed(self, kind):
         """An item of this project is not there by its name. If it is there by its number, nobody deleted it: making another one would leave two."""
@@ -925,15 +957,25 @@ class Project:
 
     def would_lose(self, kind, now):
         """What writing on an item would lose. None: nothing. bring: a change that somebody made in Fabric, and that can come here. ask: the same, but its files here
-        were changed too, or it is the report or the model, which do not come here. unknown: there is no mark of how the guide left it."""
+        were changed too, or it is the report or the model, which do not come here, or this is the copy in Production. unknown: there is no mark of how the guide left it."""
         target, was = self.files(kind), self.state.get("in_fabric", {}).get(kind)
         if not now or now[0] == was or target.exists() and now[0] == meaning(files_of(target), self.type(kind)):
             return None
-        return "unknown" if not was else "ask" if not FILES[self.type(kind)] or target.exists() and mark(target) != self.sent(kind) else "bring"
+        return "unknown" if not was else "ask" if self.plan.get("copy_of") or not FILES[self.type(kind)] or target.exists() and mark(target) != self.sent(kind) else "bring"
+
+    def changed_by_hand(self, kind, now):
+        """If somebody changed a piece after the guide wrote it, in its files here or in Fabric. now: how it is there, as in_fabric gives it."""
+        return self.touched(kind) or self.would_lose(kind, now) in ("bring", "ask")
 
     def ask_first(self, seen):
         """Before anything is written, stop if a change that somebody made in Fabric would be lost."""
         for kind, (now, mine) in seen.items():
+            if self.plan.get("copy_of"):
+                here = self.touched(kind)
+                if not self.replace and (here or mine and self.would_lose(kind, now) == "ask"):
+                    stop(f"{self.name(kind)} was changed in Production{', in its files of this computer' if here else ''}, after deploy put it there. Nothing was changed now. ASK what they want. To keep that change: make it in Tests too. "
+                         f"Then, or if it can go: do deploy again with --replace. It saves first a copy of how it is now. It is here: {self.files(kind) if here else self.link(kind)}")
+                continue
             if mine and not self.replace and self.would_lose(kind, now) == "ask":
                 stop(f"{self.name(kind)} was changed in Fabric, after this guide wrote it. Nothing was changed now. " + (
                     f"Its files here were changed too, in {self.files(kind)}, and only one of the two can stay. ASK which one. The one of Fabric: delete that folder and do this step again, which brings it here. The one of this computer: do this step again with --replace. It saves first a copy of the other one."
@@ -978,14 +1020,16 @@ class Project:
         again while it waits."""
         self.publish_all({kind: writer}, {kind: seen[0]} if seen else None, read)
 
-    def publish_all(self, writers, seen=None, read=True):
+    def publish_all(self, writers, seen=None, read=True, as_is=False):
         """Write the files of each item, with its own function, and upload them. What the person has changed by hand, here or in Fabric, is respected.
         What is already in Fabric goes all at the same time: almost all of that time is waiting. A new item goes alone, because state.json has to say
         which one is being made. An item that is as it has to be, here and in Fabric, is not uploaded again: an apply that was cut goes on where it was.
-        It returns how many it wrote."""
+        as_is: it is upload_as_is who asks. It returns how many it wrote."""
+        self.stop_if_production()
         seen = dict(seen or {kind: self.seen[kind] for kind in writers if kind in self.seen})
         seen |= self.look_at([kind for kind in writers if kind not in seen])
-        self.ask_first(seen)
+        if not as_is:
+            self.ask_first(seen)
         done, same, there, marks = 0, 0, {}, {}
         roles = (self.state.get("rules") or {}).get("roles") and definitions.rules_in_model(self.plan).get("roles")
 
@@ -999,31 +1043,38 @@ class Project:
 
         for kind, writer in writers.items():  # in their order: the pipeline needs the ids of the notebooks
             (now, mine), target = seen[kind], self.files(kind)
+            whole = as_is or bool(self.plan.get("copy_of"))  # its files are the ones that it is given, and never the ones that there are here
+            if whole and self.touched(kind) and mark(target) != self.sent(kind):
+                self.keep_copy(kind, files_of(target), f"The files of {self.name(kind)} here had a change that was not in Fabric.")
             if not mine:
                 self.state["items"].pop(kind, None)
+            elif as_is:
+                pass  # who asks has kept what there is
             elif (lost := self.would_lose(kind, now)) and (lost == "unknown" or self.replace):
                 self.keep_copy(kind, now[1], f"This guide does not know if somebody changed {self.name(kind)} in Fabric, and it is written again now." if lost == "unknown" else f"{self.name(kind)} was changed in Fabric, and it is written again now.")
             elif self.replace and not now and self.type(kind) in FILES:
                 print(f"NOTE: {self.name(kind)} is written again without a copy of how it was: Fabric did not let this guide read it.", flush=True)
             else:
                 self.changed_in_fabric(kind, now)
-            sent = self.sent(kind)
-            if self.touched(kind):
+            sent, writer = self.sent(kind), self.given.get(kind, writer)
+            if not whole and self.touched(kind):
                 print(f"Using your changes in {target}", flush=True)
             else:
                 self.state["writing"] = kind
                 self.save()
                 shutil.rmtree(target, ignore_errors=True)
                 definitions.platform(target, KINDS[kind], self.name(kind))
-                writer(target)
+                (these(writer) if isinstance(writer, dict) else writer)(target)
                 self.state["written"][kind] = mark(target)
                 self.state.pop("writing")
             for file in [file for file in target.rglob("*") if file.name in LITTER]:  # fab uploads everything that there is in the folder
                 file.unlink()
-            if kind == "report":
+            if kind == "report" and not as_is and kind not in self.given:
                 check_layout(target)
             marks[kind] = mark(target)
-            if mine and now and marks[kind] == sent and now[0] == self.state.get("in_fabric", {}).get(kind):
+            if mine and now and (marks[kind] == sent and now[0] == self.state.get("in_fabric", {}).get(kind) or as_is and now[0] == meaning(files_of(target), self.type(kind))):
+                if as_is:
+                    self.keep_mark(kind, now, marks[kind])
                 said(kind, "already as it has to be")
                 same += 1
                 continue
@@ -1050,6 +1101,22 @@ class Project:
         if failed:
             stop("could not write " + "\n".join(f"{', '.join(names)}: {problem}" for problem, names in failed.items()) + "\nThe other pieces are written. Do this step again: it goes on with the ones that are missing.")
         return len(writers) - same
+
+    def upload_as_is(self, pieces, by_hand=(), seen=None):
+        """Upload these files to their pieces as they are, {kind: {path: content}}, and write down that it is what there is: in the folder fabric, and in the marks of state.json (written,
+        uploaded, in_fabric and made). After it, status asks for nothing again, and nobody sees a change that nobody made. The plan has to be already the one that goes with these files.
+        What each piece has now is lost, here and in Fabric: who calls this has kept it before. by_hand: the ones whose files have a change of the person, for the next steps to respect it.
+        seen: how they are now, if look_at has already asked. It returns how many it uploaded: a piece that is already like this stays as it is."""
+        written = self.publish_all(pieces, seen, as_is=True)
+        for kind in by_hand:  # nobody takes these files for the ones of the guide
+            self.state["written"].pop(kind, None)
+        self.as_the_plan_says([step for step in ("silver", "gold", "model", "report") if item_of(self.plan, step) in pieces])
+        return written
+
+    def as_the_plan_says(self, steps=("silver", "gold", "model", "report")):
+        """Write down that these steps, the ones of them that are done, have in Fabric what the plan of now says: status does not ask for them again."""
+        self.state.setdefault("made", {}).update({step: made_of(self.plan, step) for step in steps if step in self.state["done"]})
+        self.save()
 
     def upload(self, kind, order, read=True):
         """Write on an item that already exists, and read it again. What went wrong, if something did, and what Fabric has now. It does not touch state.json."""
@@ -1346,6 +1413,25 @@ def check(workspace):
         problems.append(str(error).removeprefix("STOPPED: "))
     print("\n".join(f"MISSING: {problem}" for problem in problems) or "Ready", flush=True)
     return not problems and number
+
+
+@contextlib.contextmanager
+def deploying(project, replace=False):
+    """For deploy, and for nobody else: all that it does in the copy in Production goes inside this. There, the steps and the orders that write pieces stop, and in here they work: they are
+    a part of deploy. It gives a dictionary, for the pieces that the person changed by hand in Tests: each one goes in it before its step, {kind: its files, or a function that writes them in a
+    folder}, and its step uploads those files and not the ones of the guide. replace: if they said yes to writing over what somebody changed in Production.
+    While it has not ended well, state.json says it (deploying), and so does the status of that project."""
+    import incremental
+    if not project.plan.get("copy_of"):
+        stop(f"{project.folder} is not the copy in Production: deploy does not write in it. Nothing was changed.")
+    with incremental.one_at_a_time(project, "deploy"), part_of("deploy"):
+        project.state["deploying"] = time.time()
+        Project.deploys, Project.given, Project.replace = True, {}, replace
+        try:
+            yield Project.given
+        finally:
+            Project.deploys, Project.given, Project.replace = False, {}, False
+        project.forget("deploying")
 
 
 # ---------------------------------------------------------------- the steps
@@ -1669,7 +1755,8 @@ def pipeline(project):
     if "gold" in project.state.get("old", []):  # it has added up other data: the step model compares with these
         sums = project.numbers("gold")["totals_in_gold"]
         project.state["totals"] = {measure["name"]: sums[definitions.measure_column(project.plan, measure)] for measure in project.plan["gold"]["measures"]}
-    show(finished="the pipeline ran all its steps. It has no schedule: it runs only when somebody starts it" + (". It reads the files that are already uploaded: for a new file, run bronze first" if project.plan["source"] == "file" else ""))
+    show(finished="the pipeline ran all its steps. It has no schedule: it runs only when somebody starts it"
+         + (f". It reads the files that are already uploaded: {'a new one comes with deploy' if project.plan.get('copy_of') else 'for a new file, run bronze first'}" if project.plan["source"] == "file" else ""))
 
 
 def unfinished(state):
@@ -1689,6 +1776,8 @@ def print_later(project):
     """What the person asked for at the beginning, and another guide of this plugin adds."""
     done = {"new-data": "incremental" in project.state and not {"first_load", "applying"} & set(project.state), "live": "live" in project.state, "schedule": {"day": "pipeline", "min": "live_notebook"}.get(needs_in(project.plan)["fresh"]) in project.state.get("schedules", {}) or needs_in(project.plan)["fresh"] == "min" and "live_base" in project.state["items"], "care": "care_notebook" in project.state["items"]}
     for piece in route.later(needs_in(project.plan)):
+        if project.plan.get("copy_of") and piece["id"] != "schedule":  # the others come with deploy
+            continue
         text = piece[project.plan["language"]]
         print(f"asked for at the beginning, {'done' if done[piece['id']] else 'not done yet'}: {text['name']} ({text['tech']}), with /fabric-starter:{piece['guide']}")
 
@@ -1696,16 +1785,20 @@ def print_later(project):
 def status(project):
     state, left, going = project.state, unfinished(project.state), project.state.get("running")
     following, why = project.following()
-    waiting = project.rules_wait()
+    waiting, copy = project.rules_wait(), project.plan.get("copy_of")
+    deploy = copy and ("the last deploy did not finish. Do deploy again: it goes on from where it was" if "deploying" in state
+                       else "nothing of it is in Fabric yet. Show them what deploy would do, with plan, and wait for their yes" if "workspace_id" not in state
+                       else "it is not as its plan.json says. Show them what deploy would do, with plan, and wait for their yes" if following or waiting or "applying" in state else None)
     live = {"live_applying", "live_before", "live_remake", "live_running"} & set(state) or any(one.get("left") for one in state.get("live_files", []))
-    show(project=project.plan["project"], language=project.plan["language"], workspace=project.plan["workspace"], steps_done=", ".join(state["done"]) or "none",
-         next_step=f"with the new-data guide (/fabric-starter:new-data): {left}" if left
+    show(project=project.plan["project"], language=project.plan["language"], workspace=project.plan["workspace"], **({"copy in Production of": project.tests_folder()} if copy else {}), steps_done=", ".join(state["done"]) or "none",
+         next_step=f"with the to-production guide (/fabric-starter:to-production): {deploy}" if deploy
+         else f"with the new-data guide (/fabric-starter:new-data): {left}" if left
          else f"{going['step']}. It started at {moment(going['started'])}, and its numbers have not been seen yet. Do it again: it goes on from where it was, and does nothing twice" if going
          else "with the live-data guide (/fabric-starter:live-data): the last thing that was done with the live data did not finish. Nothing is lost: its status says how to go on" if live
          else f"with the data-rules guide (/fabric-starter:data-rules): {waiting}" if waiting and following in ("model", None)
          else f"{following}. Nothing of it is in Fabric: show them the plan again, with plan, and wait for their yes" if "workspace_id" not in state
          else f"{following}, {why}" if why else following or "none, the project is built")
-    if following and not why and not left and not going and not live and "workspace_id" in state:  # in a new conversation, nobody has told it yet
+    if following and not why and not left and not going and not live and not copy and "workspace_id" in state:  # in a new conversation, nobody has told it yet
         route.print_piece(needs_in(project.plan), following, project.plan["language"])
     print_later(project)
     for kind in state["items"]:
@@ -1719,6 +1812,7 @@ def status(project):
 
 def step(project, name):
     import incremental
+    project.stop_if_production()
     state = project.state
     with incremental.one_at_a_time(project, name):
         pending = (state.get("running") or {}).get("step")
@@ -1761,6 +1855,8 @@ def step(project, name):
     following, why = project.following()
     show(open_it=project.link(name if name in KINDS else "destination" if name == "gold" and not (state["destination"]["ours"] and state["destination"]["type"] == "Lakehouse") else "lakehouse"),
          next_step=f"{following}{', ' * bool(why)}{why}. Show this result to the person first, and wait for their yes (unless they asked for every step in a row)" if following else "none, the project is built")
+    if is_a_part():
+        return
     if following:
         if not why:
             route.print_piece(needs_in(project.plan), following, project.plan["language"])
@@ -1868,6 +1964,7 @@ def main():
         if args.command == "status":
             return status(project)
         if getattr(args, "second", None):
+            project.stop_if_production()
             project.plan["second_connection"] = second_connection(args.second, project.plan["load"])
             definitions.write(project.folder / "plan.json", project.plan)
         if args.command == "plan":

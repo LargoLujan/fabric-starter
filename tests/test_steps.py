@@ -91,6 +91,18 @@ def test_the_whole_guide(tmp_path, monkeypatch, capsys):
     assert not there.said("import") and "changed in Fabric" not in said and "Using your changes" not in said and not (folder / "copies").exists(), said  # everything is as it has to be: it only runs again
 
 
+def keep_as_it_is(folder, place):
+    """A copy of a folder in one moment. If something else of the same command is writing in it meanwhile, it is made again: half of before and half of after is what no cut leaves."""
+    def inside(where):
+        return {file.relative_to(where): file.read_bytes() for file in where.rglob("*") if file.is_file()}
+    while True:
+        shutil.rmtree(place, ignore_errors=True)
+        with contextlib.suppress(OSError):  # a file that is being written in this moment
+            shutil.copytree(folder, place)
+            if inside(place) == inside(folder):
+                return
+
+
 class Cut(BaseException):
     """What nobody expects: the window is closed, or the computer is switched off."""
 
@@ -118,8 +130,7 @@ class Cutter:
             if self.how == "late" and words[0] in ("mkdir", "import", "job", "mv"):
                 kept = shutil.copytree(words[words.index("-i") + 1], self.folder.parent / "on its way", dirs_exist_ok=True) if "-i" in words else None
                 self.late = [str(kept) if kept and word == words[words.index("-i") + 1] else word for word in words] if kept else list(words)
-            with contextlib.suppress(shutil.Error):  # what is on the disk when it is cut: nothing of what comes after is written. A file that is being written in this moment can be missing
-                shutil.copytree(self.folder, self.folder.parent / "as it was")
+            keep_as_it_is(self.folder, self.folder.parent / "as it was")  # what is on the disk when it is cut: nothing of what comes after is written
             raise Cut
 
     def next_command(self, *words, wait=[0]):

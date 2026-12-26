@@ -263,6 +263,7 @@ def look(folder):
 
 def draft(folder, gold, settings):
     project = project_of(folder)
+    project.stop_if_production()
     plan = project.plan
     inc = propose(plan)
     inc["gold"] = gold or inc["gold"]
@@ -286,8 +287,12 @@ mark = build.mark
 
 
 def by_hand(project, kinds, seen=None):
-    """The pieces that the person changed by hand: rewriting them would lose those changes. seen: how they are in Fabric, if look_at has already asked."""
+    """The pieces that the person changed by hand: rewriting them would lose those changes. seen: how they are in Fabric, if look_at has already asked.
+    In the copy in Production there are none: it stops if somebody changed one there, or deploy writes over it, if they said yes."""
     found, seen = [], seen or project.seen
+    if project.plan.get("copy_of"):
+        project.ask_first({kind: seen[kind] for kind in kinds if kind in seen})
+        return found
     for kind in kinds:
         project.changed_in_fabric(kind, *([seen[kind][0]] if kind in seen else []))
         if project.touched(kind):
@@ -348,6 +353,7 @@ def first_batches(project):
 def apply(folder):
     """Write the notebooks and the pipeline. It loads nothing: the first load is of run, and so neither of them passes the ten minutes that a command has."""
     project = project_of(folder)
+    project.stop_if_production()
     plan, state = project.plan, project.state
     with one_at_a_time(project, "apply"):
         if problems := validate(plan) + build.validate(plan):
@@ -490,7 +496,7 @@ def busy(project):
     return next((kind for kind, found in project.before.items() if any(one["status"] in build.WAITING for one in found[:5])), None)
 
 
-TAKEN = {}  # the locks of this command, and what was cut before it: a step of build.py can end with a load
+TAKEN = {}  # the locks of this command, with what was cut before it, and the project that has it: a step of build.py can end with a load
 WITHOUT_NUMBERS = ("apply", "arrive", "report", "send", "on", "pause", "resume", "schedule", "unschedule", "remove")
 LOOKING = "Looking at what is running in Fabric now. It takes less than half a minute, and longer if Fabric is busy..."
 
@@ -498,10 +504,22 @@ LOOKING = "Looking at what is running in Fabric now. It takes less than half a m
 @contextlib.contextmanager
 def one_at_a_time(project, what):
     """One command of a project at a time, if it writes in state.json: two loads at once would read the numbers of each other, and apply changes the notebooks
-    of the load. It says which one was cut on this computer, if the last one was."""
+    of the load. It says which one was cut on this computer, if the last one was. An order inside another one, such as an apply inside deploy, has the same lock. If it
+    has opened the project again, both know the same of it: what it does with state.json is there for the one of outside when it ends."""
     lock, state = project.folder / "loading.lock", project.folder / "state.json"
-    if lock in TAKEN:
-        yield TAKEN[lock]
+    place = lock.resolve()
+    if place in TAKEN:
+        cut, outside = TAKEN[place]
+        if outside is project:
+            yield cut
+            return
+        copy_state(outside, project)
+        TAKEN[place] = cut, project
+        try:
+            yield cut
+        finally:
+            TAKEN[place] = cut, outside
+            copy_state(project, outside)
         return
     there = lock.read_text(encoding="utf-8").split() if lock.exists() else []
     other = (there + ["load"])[1] if there else None
@@ -514,7 +532,7 @@ def one_at_a_time(project, what):
             mine.write(f"{os.getpid()} {what}\n")
     except FileExistsError:
         stop("another command of this project has just started. Nothing was done. Wait for it to end, and do this again.")
-    TAKEN[lock] = other
+    TAKEN[place] = other, project
     try:
         if state.exists():  # another command could write in it after this one read it, and before this lock. The same dictionary, which already has other names
             now = json.loads(state.read_text(encoding="utf-8"))
@@ -522,8 +540,15 @@ def one_at_a_time(project, what):
             project.state.update(now)
         yield other
     finally:
-        del TAKEN[lock]
+        del TAKEN[place]
         lock.unlink(missing_ok=True)
+
+
+def copy_state(one, other):
+    """What one object of a project knows, for another one of the same project. The same dictionary, which already has other names."""
+    known = dict(one.state)
+    other.state.clear()
+    other.state.update(known)
 
 
 def left(project, full):

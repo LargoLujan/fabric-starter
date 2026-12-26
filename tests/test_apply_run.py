@@ -20,6 +20,18 @@ from test_steps import Cut, every_cut, step
 PIECES = ("bronze_notebook", "silver_notebook", "gold_notebook", "pipeline")
 
 
+def leaves(plan):
+    """What the notebooks that load only what is new count in the first load of the example, layer by layer: what FakeFabric has to leave."""
+    sums = {definitions.measure_column(plan, measure): value for measure, value in zip(plan["gold"]["measures"], (18751.9, 8806, 364))}
+    bronze = {"new": "files", "files_not_loaded": [], "files_already_in_bronze": [], "rows_before": 0}
+    silver = {"first": True, "mode": "overwrite", "rows_before": 0, "empty_removed": 0, "gone": 0, "same_key_other_values_in_one_batch": 0, "values_not_readable": {}, "updated": 0, "deleted": 0}
+    sales, products = plan["tables"]  # ventas and productos, or their names in English
+    return {
+        "bronze": {sales: bronze | {"mode": "append", "files": [f"{sales}.csv"], "rows_added": 371, "rows_after": 371}, products: bronze | {"mode": "overwrite", "files": [f"{products}.csv"], "rows_added": 4, "rows_after": 4}},
+        "silver": {sales: silver | {"rows_read": 371, "repeated_removed": 7, "rows_after": 364, "inserted": 364}, products: silver | {"rows_read": 4, "repeated_removed": 0, "rows_after": 4, "inserted": 4}},
+        "gold": {"why_everything": "the first load", "rows_saved": 364, "rows_added_by_the_joins": 0, "totals_in_silver": sums, "totals_in_gold": sums}}
+
+
 def built(tmp_path, monkeypatch, pipeline=True):
     """The example, as the first guide leaves it, and its Fabric."""
     plan, there = example(tmp_path, monkeypatch) | {"needs": {"change": "fix"}}, FakeFabric(monkeypatch)
@@ -32,14 +44,7 @@ def built(tmp_path, monkeypatch, pipeline=True):
     project.publish_all({kind: lambda target, kind=kind: definitions.write(target / ("pipeline-content.json" if kind == "pipeline" else "notebook-content.py"), {"of": kind} if kind == "pipeline" else f"# {kind}") for kind in kinds})
     project.save()
     there.orders.clear()
-    sums = {definitions.measure_column(plan, measure): value for measure, value in zip(plan["gold"]["measures"], (18751.9, 8806, 364))}
-    bronze = {"new": "files", "files_not_loaded": [], "files_already_in_bronze": [], "rows_before": 0}
-    silver = {"first": True, "mode": "overwrite", "rows_before": 0, "empty_removed": 0, "gone": 0, "same_key_other_values_in_one_batch": 0, "values_not_readable": {}, "updated": 0, "deleted": 0}
-    there.leaves = {
-        "bronze": {"ventas": bronze | {"mode": "append", "files": ["ventas.csv"], "rows_added": 371, "rows_after": 371}, "productos": bronze | {"mode": "overwrite", "files": ["productos.csv"], "rows_added": 4, "rows_after": 4}},
-        "silver": {"ventas": silver | {"rows_read": 371, "repeated_removed": 7, "rows_after": 364, "inserted": 364}, "productos": silver | {"rows_read": 4, "repeated_removed": 0, "rows_after": 4, "inserted": 4}},
-        "gold": {"why_everything": "the first load", "rows_saved": 364, "rows_added_by_the_joins": 0, "totals_in_silver": sums, "totals_in_gold": sums}}
-    there.model = {"[m0]": 18751.9, "[m1]": 8806, "[m2]": 364}
+    there.leaves, there.model = leaves(plan), {"[m0]": 18751.9, "[m1]": 8806, "[m2]": 364}
     return tmp_path / "cafe", there
 
 

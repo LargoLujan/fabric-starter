@@ -39,7 +39,7 @@ def stop(message):
 
 def show(**facts):
     for name, value in facts.items():
-        if name != "next_step" or not NOW["order"]:  # what comes after a step, the bigger order knows it
+        if name != "next_step" or not is_a_part():
             print(f"{name.replace('_', ' ')}: {value}")
 
 
@@ -94,6 +94,11 @@ def part_of(order):
         yield
     finally:
         NOW["order"] = before
+
+
+def is_a_part():
+    """If this is a part of a bigger order: what goes after it is said there."""
+    return bool(NOW["order"])
 
 
 def if_it_ends(**words):

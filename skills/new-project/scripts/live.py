@@ -162,6 +162,7 @@ def join_of(plan, live):
 
 def draft(folder, args):
     project = incremental.project_of(folder)
+    project.stop_if_production()
     plan, origin = project.plan, origin_of(project, args.origin)
     live = propose(plan, origin, sources.look(origin))
     for field in ("key", "time", "window", "late", "every", "by", "keep", "hot"):
@@ -327,6 +328,7 @@ def apply(folder):
     """What each part does is in the state from before it is done: the same apply, again, goes on from there. live_applying: the pieces are not ready yet.
     live_full: silver and gold are still as they were with the previous plan."""
     project = incremental.project_of(folder)
+    project.stop_if_production()
     plan, state = project.plan, project.state
     with incremental.one_at_a_time(project, "apply"):
         if problems := validate(plan, state) + build.validate(plan):
