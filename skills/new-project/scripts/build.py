@@ -1028,7 +1028,7 @@ class Project:
         def write(target):
             now = self.ids()
             for path, content in files.items():
-                for what, number in ids.items():
+                for what, number in sorted(ids.items(), key=lambda one: -len(one[1])):  # the address goes first: the one of a database has the id of the database inside
                     content = content.replace(number.encode("utf-8"), now.get(what, number).encode("utf-8"))
                 if path != ".platform":
                     (target / path).parent.mkdir(parents=True, exist_ok=True)

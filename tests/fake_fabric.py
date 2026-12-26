@@ -218,7 +218,8 @@ class FakeFabric:
         if order == "get" and not item:
             return 1, "[NotFound] The requested item could not be found"
         if order == "get":
-            return 0, item["id"] if words[-1] == "id" else json.dumps({"defaultSchema": "dbo", "connectionString": "server", "serverFqdn": "server,1433", "databaseName": "base"})
+            server, database = ("server", "base") if self.number == "W" else (f"server-{self.number[:8]}", f"base-{item['id']}")  # the real one gives another address in each workspace, and a database has its id in its name
+            return 0, item["id"] if words[-1] == "id" else json.dumps({"defaultSchema": "dbo", "connectionString": server, "serverFqdn": f"{server},1433", "databaseName": database})
         if order == "job":
             started = words[2].split("/", 1)[1]
             self.orders.append((order, started, *words[3:]))

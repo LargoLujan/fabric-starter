@@ -63,7 +63,7 @@ def each_one_with_its_ids(folder, copy, there, other):
     for area, another in ((there, other), (other, there)):
         inside = b"".join(content for item in area.items.values() for content in item.get("sent", {}).values()).decode("utf-8")
         assert not [what for what, number in ids[another].items() if number in inside]
-        assert {what for what, number in ids[area].items() if number in inside} >= {"workspace", "lakehouse", "bronze_notebook", "silver_notebook", "gold_notebook", "model", "place"}
+        assert {what for what, number in ids[area].items() if number in inside} >= {"workspace", "bronze_notebook", "silver_notebook", "gold_notebook", "model", "place", "address" if "address" in ids[area] else "lakehouse"}
 
 
 def everything(folder):
@@ -207,6 +207,18 @@ def test_what_the_person_changed_in_tests_travels_too(tmp_path, monkeypatch, cap
     with build.deploying(project):  # and now it is the one of the guide again
         build.step(project, "report")
     assert other.said("import") == ["cafe_report.Report"] and "Using your changes" not in capsys.readouterr().out and json.loads(other.items["cafe_report.Report"]["sent"][PAGE]) != page
+
+
+@pytest.mark.parametrize("by_hand", [[], ["gold_notebook"]])
+@pytest.mark.parametrize("to", ["warehouse", "sqldatabase"])
+def test_a_result_that_is_not_in_the_lakehouse(tmp_path, monkeypatch, to, by_hand):
+    """Its address is another one in Production, and the one of a database has inside the id of the database too."""
+    folder, copy, there, other = two(tmp_path, monkeypatch, to=to)
+    there.items["cafe_3_gold.Notebook"]["text"] += "\n# mine\n"
+    deploy(folder, copy, by_hand)
+    each_one_with_its_ids(folder, copy, there, other)
+    gold = other.items["cafe_3_gold.Notebook"]["text"]
+    assert build.Project(copy).ids()["address"] in gold and build.Project(folder).ids()["address"] not in gold and there.number not in gold and gold.endswith("# mine\n") == bool(by_hand)
 
 
 def test_what_the_person_changed_in_a_project_that_loads_only_what_is_new(tmp_path, monkeypatch, capsys):
