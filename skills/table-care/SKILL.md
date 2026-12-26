@@ -19,7 +19,7 @@ Run it exactly like that, with that path and those quotes: no `cd` before, and n
 ## How to talk
 
 - Use the language of the project (`language` in `plan.json`), from the first message to the last. Short sentences, everyday words. Translate what the script prints.
-- Give the numbers the script prints; never invent or round one, and never promise how much faster it will be.
+- The rows are theirs: never open or print the data files. Give the numbers the script prints; never invent or round one, and never promise how much faster it will be.
 - Every line with ASK is a question for the person, not for you.
 
 What they ask for says where to start: "it is slow" or "maintenance", in 1. "Run it every night", in 4. "It failed", in 5.

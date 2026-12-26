@@ -55,7 +55,7 @@ Then ask these, **one at a time** except where it says together, with the option
    - The pieces of the second part are built after the others, each one with its own few questions: say it, so that nobody waits for them in the plan.
    - *How we bring it* comes from the question about the code: follow "How to bring it", below. Ask only if two ways fit. From a web address there is only the notebook.
 3. **What do you want to know?** Propose two or three totals and how to split them: a date, by day or by month, and one or two groups. Only with columns that `look` found. With the example, propose the ones that `look example` prints, with those same names: they are the ones that the guide and its videos show, and `draft` has them already. Prices and percentages are not added up: multiply by the units, or leave them out. `count` counts the rows of the biggest table: if one order has several rows, that is the number of lines, not of orders, and its name has to say it.
-4. **Where do we build it?** The name of the workspace (its id, or the address of one of its pages, also work). Run `check --workspace "<name>"`. If they have none, tell them to create it in https://app.fabric.microsoft.com and wait.
+4. **Where do we build it?** The name of the workspace (its id, or the address of one of its pages, also work). Run `check --workspace "<name>"`. If they have none, tell them to create it in https://app.fabric.microsoft.com and wait. Say in one sentence that anyone with access to that workspace can see the data that goes into it: for a first try, one of their own is best.
 5. **Where do we leave the result?** The table with the answer, which is the one that Power BI reads. They have already said who will use it, and that decides it: only the report, *the same lakehouse*; people who work with SQL, *a warehouse*; an application too, *a SQL database*. Do not ask it again. With a warehouse or a database, ask only if it is a new one, or one that already exists in that workspace, if there is any: `check --workspace` gives their names. In one that exists, only that table is added.
 6. **What is it called?** One name for the project. The names of the pieces come from it.
 
@@ -170,6 +170,8 @@ If they ask for everything at once, do the steps in a row, and at the end go thr
 **Data that keeps arriving.** For events that come little by little, such as sales or sensors, and have to be seen in minutes or seconds, the live-data guide (`/fabric-starter:live-data`) adds a notebook with its own tables, and turns it on and off. For once a day it is not needed.
 
 **After some weeks of loads, a schedule, or something that failed.** Small files, old files, having Fabric run the pipeline by itself, and why a run failed: that is the table-care guide (`/fabric-starter:table-care`).
+
+**Showing the report to somebody.** **Share** alone is not enough: the model reads the data with the account of whoever opens the report, and that person may see it empty. Say so. Do not propose a role in the workspace as a quick way out: it opens all the tables to that person.
 
 **Another total, or another way to see it.** Change `plan.json` and run again `gold`, `model` and `report`. After any change, `next step` and `status` name the first step that was done before it, and say "again": do that one, and then the ones that it names. The names cannot change once the pieces exist.
 
