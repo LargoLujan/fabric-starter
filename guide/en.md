@@ -2167,7 +2167,9 @@ With each source, the totals were the same in silver, in gold and in the model.
 - The sources marked that way on [that same list](#4-what-i-have-tested-and-what-i-have-not)
 - Overwriting gold whole in a normal load, when something new arrives. It is what you answer in [step 7 of stage 4](#7-read-the-load-plan-and-say-yes): compare the total carefully in silver, in gold and in the report
 - Silver with append or with overwrite, when new data arrives
-- Claude explaining a real failure: so far, no load has failed while I was looking
+- The loads of stage 4, if your data is a table in Fabric and you bring it in with a copy in a pipeline
+- The loads of stage 4, if the result goes to a place that you already had: your lakehouse, your warehouse or your SQL database
+- Claude explaining a real failure: when I asked about the loads, none had failed
 - Turning on again a schedule that Fabric turned off
 - An application that sends sales with Kafka or with AMQP
 - The live data with a notebook, if the result is in a warehouse. And the live data in any way, if it is in a SQL database
