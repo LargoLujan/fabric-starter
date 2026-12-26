@@ -107,14 +107,16 @@ def open_file(steps, name):
             return [*steps, ["(let found = Json.Document(", ")" + ("[" + sources.m_name(field) + "]" if field else "") + ", names = List.Union(List.Transform(List.FirstN(found, 1000), Record.FieldNames)) in Table.FromRecords(found, names, MissingField.UseNull))"]]
         names = json.loads(text(f"Text.FromBinary(Json.FromValue(List.Union(List.Transform(List.FirstN({rows}, 1000), Record.FieldNames))))"))
         found = {**web, "list": field, "columns": names, "pages": how_pages_go(query, web)}
-        pages = found["pages"] or {}
-        notes.append({"link": lambda: f"Pages: the answer has the address of the next page in {'.'.join(pages['field'])}. All of them are read, one after another",
-                      "counter": lambda: f"Pages: {pages['name']} = {pages['start']}, {pages['start'] + pages['step']}, {pages['start'] + 2 * pages['step']}... until a page comes empty",
-                      "cursor": lambda: f"Pages: {pages['name']} takes the token that each answer gives in {'.'.join(pages['field'])}, until there is none or a page comes empty",
-                      }.get(pages.get("by"), lambda: "Pages: only one. The answer says nothing of a next one")())
-        if not pages:  # an API that gives the next page only in a header Link (GitHub, GitLab) looks like this, and Power Query does not show that header
+        pages = found["pages"]
+        if pages:
+            notes.append({"link": lambda: f"Pages: the answer has the address of the next page in {'.'.join(pages['field'])}. All of them are read, one after another",
+                          "counter": lambda: f"Pages: {pages['name']} = {pages['start']}, {pages['start'] + pages['step']}, {pages['start'] + 2 * pages['step']}... until a page comes empty",
+                          "cursor": lambda: f"Pages: {pages['name']} takes the token that each answer gives in {'.'.join(pages['field'])}, until there is none or a page comes empty",
+                          }[pages["by"]]())
+        elif not notes:  # if the answer says that there are more, how_pages_go has already asked for them
             many = int(text(f"Text.From(List.Count({rows}))"))
-            if many in ROUND or str(many) in web["asked"].values():
+            notes.append(f"Pages: only one, with {many} {'row' if many == 1 else 'rows'}. The answer says nothing of a next one: ask the person if there should be more")
+            if many in ROUND or str(many) in web["asked"].values():  # an API that gives the next page only in a header Link (GitHub, GitLab) looks like this, and Power Query does not show that header
                 notes.append(f"ASK: one page with exactly {many} rows: there can be more pages, given in a header that Power Query does not show. Ask if the API has more, and write in the address "
                              "the part that changes from page to page, such as page={1+1} or offset={0+100}")
         WEB_FOUND.update(found)
