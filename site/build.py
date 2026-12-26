@@ -55,7 +55,7 @@ PLAYER = "; frame-src https://www.youtube-nocookie.com"  # and the player, when 
 TEXT = {  # what is only in the web. The rest is the text of the guide
     "en": dict(tabs=("Start", "1 · Get ready", "2 · First project", "3 · Your data", "4 · Loads", "5 · Live data", "Help"), part="Stage {}", of="Step {} of {}", steps="The {} steps", inside_part="On this page", before="Before", after="Next", video_at="Video {} · {}",
                start="Start here", code="See it on GitHub", copy="Copy", copied="Copied", close="Close", nav="Steps", author="Website of Manuel Luján Vílchez", language="Language",
-               to=dict(terminal="Paste it in the terminal", chat="Paste it in the chat with Claude", out="What comes out", json="An example"), yours="Your answer in stage 1",
+               to=dict(terminal="Paste it in the terminal", chat="Paste it in the chat with Claude", out="What comes out", json="An example", code="{} code"), yours="Your answer in stage 1",
                phone="On your phone? You can read the guide here. To do it, open it on your computer: there are things to copy and paste.", send="Send me the link",
                films=("Video 1: Bring in your data", "Video 2: Incremental loads", "Video 3: Live data", "Video 4: Who sees what", "Video 5: Order and trust", "Video 6: Your project, in Git", "Video 7: From tests to production"), together="The videos and this guide are one help: the same café, the same steps and the same numbers. Watch it first, or go step by step: each stage that has a video, and almost every step in it, takes you to its minute.",
                video="Watch it first", length="Three minutes: what it does, how to install it and how a project goes, step by step. The video installs it with PowerShell; here, with VS Code, it is easier. At 0:31 the screen says that Claude does not see your rows: that is a rule that the guide gives it, not a wall. The voice is mine, generated with AI.", youtube="Watch it on YouTube",
@@ -80,7 +80,7 @@ TEXT = {  # what is only in the web. The rest is the text of the guide
                then=("<b>Has Claude answered? Go on with {}.</b> There you build the café, step by step.", "<b>It is your own data: go on with {}.</b> Your case is open there, with what you are going to answer.")),
     "es": dict(tabs=("Inicio", "1 · Prepáralo", "2 · Primer proyecto", "3 · Tus datos", "4 · Cargas", "5 · En directo", "Ayuda"), part="Etapa {}", of="Paso {} de {}", steps="Los {} pasos", inside_part="En esta página", before="Antes", after="Siguiente", video_at="Vídeo {} · {}",
                start="Empieza aquí", code="Ver en GitHub", copy="Copiar", copied="Copiado", close="Cerrar", nav="Pasos", author="Web de Manuel Luján Vílchez", language="Idioma",
-               to=dict(terminal="Pégalo en el terminal", chat="Pégalo en el chat de Claude", out="Lo que sale", json="Un ejemplo"), yours="Lo que elegiste en la etapa 1",
+               to=dict(terminal="Pégalo en el terminal", chat="Pégalo en el chat de Claude", out="Lo que sale", json="Un ejemplo", code="Código en {}"), yours="Lo que elegiste en la etapa 1",
                phone="¿Estás en el móvil? Aquí puedes leer la guía. Para hacerla, ábrela en el ordenador: hay que copiar y pegar.", send="Enviarme el enlace",
                films=("Vídeo 1: Cómo traer tus datos", "Vídeo 2: Cargas incrementales", "Vídeo 3: Datos en directo", "Vídeo 4: Quién ve qué", "Vídeo 5: Orden y confianza", "Vídeo 6: Tu proyecto, con Git", "Vídeo 7: De pruebas a producción"), together="Los vídeos y esta guía son la misma ayuda: el mismo café, los mismos pasos y los mismos números. Míralo primero en vídeo, o ve paso a paso: cada etapa que tiene vídeo, y casi todos sus pasos, te llevan a su minuto.",
                video="Míralo en vídeo", length="Tres minutos: qué hace, cómo se instala y cómo va un proyecto, paso a paso. En el vídeo se instala con PowerShell; aquí, con VS Code, es más fácil. En el 0:31 pone que Claude no ve tus filas: es una regla que le da la guía, no una barrera. La voz es la mía, generada con IA.", youtube="Verlo en YouTube",
@@ -240,9 +240,9 @@ class Dress:
         out = out.replace('<a href="https://', '<a target="_blank" rel="noopener" href="https://')  # another website, without losing this page
         return re.sub(r'href="#([^"]+)"', lambda found: f'href="{way(self.lang, self.here, *self.homes[found[1]])}"', out)
 
-    def box(self, kind, code, name=""):
+    def box(self, kind, code, name="", language=""):
         """What to copy, and where to paste it; or what comes out of the terminal, which is not to be copied."""
-        return f'<pre class="to-{kind}" data-to="{self.t["to"][kind]}"><code{f""" id="{name}" """.rstrip() if name else ""}>{code}</code></pre>'
+        return f'<pre class="to-{kind}" data-to="{self.t["to"][kind].format(language)}"><code{f""" id="{name}" """.rstrip() if name else ""}>{code}</code></pre>'
 
     def picture(self, found):
         size = re.search(r'width="\d+" height="\d+"', (ROOT / "images" / found[2]).read_text(encoding="utf-8"))[0]
@@ -283,7 +283,8 @@ class Dress:
         if found := re.fullmatch(r"<!-- web (\w+) -->", text):
             return self.put[found[1]]
         if found := re.fullmatch(r"```(\w*)\n(.*)\n```", text, re.S):
-            return self.box({"powershell": "terminal", "text": "out", "json": "json"}.get(found[1], "chat"), html.escape(found[2], quote=False))
+            kind = {"": "chat", "powershell": "terminal", "text": "out", "json": "json"}.get(found[1], "code")  # a block of SQL or of YAML goes where its step says
+            return self.box(kind, html.escape(found[2], quote=False), language=LANGUAGES.get(found[1], found[1].upper()))
         if re.fullmatch(r"(\*[^*\n]+\*,?\s*)+", text):  # the commas are for who reads it on GitHub
             return '<p class="places">' + "".join(self.place(one) for one in re.findall(r"\*([^*]+)\*", text)) + "</p>"
         if text.startswith(">"):
@@ -318,8 +319,10 @@ class Dress:
         return self.film(film, first, f"{name} · {first}") if first else ""
 
     def place(self, text):
-        kinds = (("chat", "chat"), ("terminal", "terminal"), ("Fabric", "fabric"), ("VS Code", "code"), ("página", "page"), ("page", "page"), ("navegador", "page"), ("browser", "page"))
-        return f'<span class="place at-{next((kind for word, kind in kinds if word in text), "read")}">{html.escape(text)}</span>'
+        """Where you are, with the color of that place. The chat and the terminal are inside VS Code; of the others, the first one that it names. What is only for some, or only to read, is not a place."""
+        kind = next((kind for word, kind in (("chat", "chat"), ("terminal", "terminal")) if word in text), "")
+        kind = kind or min(((text.index(word), one) for word, one in PLACES.items() if word in text), default=(0, "read"))[1]
+        return f'<span class="place at-{"read" if text.startswith(("Solo", "Only")) else kind}">{html.escape(text)}</span>'
 
     def chat(self, text):
         said = re.split(r"^\*\*(Claude|Tú|You):\*\* ?", text, flags=re.M)[1:]
@@ -338,7 +341,7 @@ class Dress:
 
     def table(self, text):
         rows = [[cell.strip() for cell in line.strip("|").split("|")] for line in text.split("\n") if not re.fullmatch(r"[|\-: ]+", line)]
-        if rows[0][0] in ("Etapa", "Stage"):  # the way through the guide
+        if rows[0][0] in ("Etapa", "Stage") and rows[1][0].startswith("["):  # the way through the guide: each row goes to its stage
             names = [self.line(re.sub(r"(?<=\[)\d+\. ", "", part)) for part, _, _ in rows[1:]]
             return '<ol class="way">' + "".join(f"<li><b>{name}</b><span>{self.line(do)}</span><i>{self.line(end)}</i>{self.films[number]}</li>" for number, (name, (_, do, end)) in enumerate(zip(names, rows[1:]), 1)) + "</ol>"
         wide = [max(len(re.sub(r"[*`\[]|\]\(.+?\)", "", row[n])) for row in rows) for n in range(len(rows[0]))]
@@ -347,6 +350,10 @@ class Dress:
         # A name goes in one line. A long one, such as an address, can only be cut after one of its signs
         out = re.sub(r"<code>([^<\s]+)</code>", lambda found: f'<code class="name">{found[1]}</code>' if len(html.unescape(found[1])) < 27 else "<code>" + re.sub(r"(//?|_|%20)(?=[^/])", r"\1<wbr>", found[1]) + "</code>", out)
         return re.sub(r"<tr>(?=(?:(?!</tr>).)*<td>([✓✗])(?:(?!</tr>).)*</tr>)", lambda found: f'<tr class="{"yes" if found[1] == "✓" else "no"}">', out, flags=re.S)
+
+
+PLACES = {"Fabric": "fabric", "VS Code": "code", "GitHub": "github", "Azure DevOps": "devops", "página": "page", "page": "page", "navegador": "page", "browser": "page"}
+LANGUAGES = {"python": "Python", "yml": "YAML", "powerquery": "Power Query"}  # the names that do not go in capital letters, as SQL, KQL, DAX or YAML do
 
 
 def seconds(minute):
