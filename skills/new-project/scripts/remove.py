@@ -102,6 +102,8 @@ def delete(project, yes):
         if project.plan.get("copy_of"):
             print(f"WARNING: this is PRODUCTION, what people look at every day, and not a test. The project of Tests is in {tests_of(project.folder)}, and nothing of it is deleted. Say this first of all.\n")
         print("This would delete from Fabric:", *(project.path(kind) for kind in ORDER if kind in items), sep="\n")
+        if whole := [project.path(kind) for kind in ("live_house", "destination", "lakehouse") if kind in items]:
+            print(f"These go whole, with everything inside, also what somebody put there by hand: {', '.join(whole)}")
         if borrowed:
             print(f"{', '.join(borrowed)}, inside {project.state['destination']['path']}. The rest of it is not touched")
         if connection:

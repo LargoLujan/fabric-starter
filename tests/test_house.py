@@ -98,6 +98,13 @@ def test_the_database_goes_with_its_eventhouse():
     assert remove.ORDER.index("live_stream") < remove.ORDER.index("live_house") and "live_base" not in remove.ORDER
 
 
+def test_the_list_of_what_would_be_deleted_says_that_the_eventhouse_goes_whole(tmp_path, monkeypatch, capsys):
+    project = with_house(tmp_path, monkeypatch)
+    remove.delete(project, False)
+    whole = ", ".join(project.path(kind) for kind in ("live_house", "lakehouse"))
+    assert ".Eventhouse, " in whole and f"These go whole, with everything inside, also what somebody put there by hand: {whole}\n" in capsys.readouterr().out
+
+
 def test_no_name_is_a_word_that_kql_keeps_for_itself(tmp_path, monkeypatch):
     """These stopped a query in Fabric: KQL wants them inside brackets."""
     plan = with_house(tmp_path, monkeypatch).plan

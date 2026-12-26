@@ -3,6 +3,7 @@ import json
 import pathlib
 import re
 import sys
+import types
 
 import pytest
 
@@ -381,6 +382,75 @@ def test_the_query_of_an_api_can_ask_only_for_what_is_new():
     assert query.startswith("let" + sources.SINCE_LINE)  # the bronze notebook puts the last value there
     assert '[updated_since = Text.Replace(Text.Replace("{since_date}", "{since}", since_text), "{since_date}", Text.Start(since_text, 10))]' in query
     assert 'asked = [size = "50"] & (if since = null then []' in query
+
+
+class Answer:
+    """What Power Query gives back to a notebook: a text, or the rows of a table. Its errors come as one more row: here there are none."""
+    columns, dtypes = ["id"], [("id", "bigint")]
+
+    def __init__(self, text=None, many=0):
+        self.text, self.many = text, many
+
+    def filter(self, errors):
+        return Answer()
+
+    def select(self, column):
+        return self
+
+    drop = select
+
+    def first(self):
+        return None if self.text is None else (self.text, None)
+
+    def collect(self):
+        return [(number,) for number in range(self.many)]
+
+
+def an_api(tmp_path, monkeypatch, near, many):
+    """The notebook that looks behind a connection runs here, with its own code, and finds an API with many rows in its field data. near: what the answer says of its pages.
+    Power Query is not here: each question is known by a piece of it. They stay in the list that this returns."""
+    questions, kind = [], lambda name: Answer(json.dumps({"kind": name, "inside": "", "keys": [], "rows": []}))
+    says = {"Table.FirstN(data": Answer(many=many), "rows = Table.RowCount(source)": Answer(json.dumps({"rows": many, "columns": [{"Name": "id", "Kind": "number"}]})),
+            "Lines.FromBinary(": Answer('{"data": ['), "each Record.Field(found, _) is list": Answer("data"), "Json.FromValue(List.Union(": Answer('["id"]'),
+            '"continu"': Answer(json.dumps([{"path": path, "value": value} for path, value in near])), "Text.From(List.Count(": Answer(str(many)),
+            "Table.FromRecords(found, names)": kind("table"), "Web.Contents(": kind("binary")}
+
+    def execute(name, query, connections):
+        questions.append(query)
+        return next(answer for piece, answer in says.items() if piece in query)
+
+    def run_once(workspace, code):
+        left, column = [], types.SimpleNamespace(isNotNull=lambda: None)
+        monkeypatch.setitem(sys.modules, "pyspark.sql", types.SimpleNamespace(functions=types.SimpleNamespace(col=lambda name: column)))
+        exec(code, {"notebookutils": types.SimpleNamespace(powerquery=types.SimpleNamespace(executeQuery=execute), notebook=types.SimpleNamespace(exit=left.append))})
+        return json.loads(left[0])
+    monkeypatch.setattr(connections, "run_once", run_once)
+    monkeypatch.setattr(connections.tempfile, "gettempdir", lambda: str(tmp_path))  # the answers are kept there for two hours
+    return questions
+
+
+ONE = "Pages: only one, with {0} rows. The answer says nothing of a next one: ask the person if there should be more"
+ROUND = "ASK: one page with exactly {0} rows: there can be more pages, given in a header that Power Query does not show."
+
+
+@pytest.mark.parametrize("address, near, many, by, said", [
+    ("items?size=37", [(["links", "next"], "https://a.com/api/items?size=37&page=2")], 37, "link", ["Pages: the answer has the address of the next page in links.next. All of them are read, one after another"]),
+    ("items?page={1+1}", [], 100, "counter", ["Pages: page = 1, 2, 3... until a page comes empty"]),
+    ("items?cursor={next}", [(["next_cursor"], "abc")], 100, "cursor", ["Pages: cursor takes the token that each answer gives in next_cursor, until there is none or a page comes empty"]),
+    ("items", [], 37, None, [ONE]),
+    ("items", [], 1, None, ["Pages: only one, with 1 row. The answer says nothing of a next one"]),
+    ("items", [], 100, None, [ONE, ROUND]),
+    ("items?size=37", [], 37, None, [ONE, ROUND]),
+    ("items", [(["next_page"], 2)], 100, None, ["ASK: the source gives its data in pages (next_page = 2), and this is only the first one."]),
+])
+def test_the_pages_of_an_api_and_how_many_rows_came(tmp_path, monkeypatch, address, near, many, by, said):
+    """The first page came alone, with 37 rows: data was missing, there was no error, and nobody asked."""
+    questions = an_api(tmp_path, monkeypatch, near, many)
+    found = connections.look("w", connection("Web", "https://a.com/api/"), [address])[address]
+    notes = found["facts"]["notes"]
+    assert len(notes) == len(said) and all(note.startswith(text.format(many)) for note, text in zip(notes, said)), notes
+    assert (found["web"]["pages"] or {}).get("by") == by and found["facts"]["rows"] == many
+    assert any("Text.From(List.Count(" in question for question in questions) == said[0].startswith("Pages: only one")  # one more question to the source: only if it does not speak of pages
 
 
 def test_dates_as_apis_write_them():
