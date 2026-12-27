@@ -26,7 +26,7 @@ import time
 import build
 import definitions
 import incremental
-from fabric import api, leave, or_else, several, speak, stop, time_left, together
+from fabric import api, caught, leave, or_else, several, speak, stop, time_left, together
 
 BRANCH, LIST = "refs/heads/main", "fabric/pieces.json"  # the list says which piece each folder is, and the ids that they had that day: another version needs them to go back
 SIGNED = "fabric-starter", "fabric-starter@localhost"  # who signs every version: nobody. A new computer has no name in Git, and the one of the person would go to the cloud with their email
@@ -636,8 +636,10 @@ def load_again(project, pieces):
     plan, state, only_new = project.plan, project.state, "incremental" in project.state
     layers = [layer for layer in ("bronze", "silver", "gold") if layer in {LAYERS.get(kind) for kind in pieces} or layer == "bronze" and plan["load"] == "copy" and "pipeline" in pieces]
     if not layers:
+        project.forget("back")  # it has ended. The question that comes now is only to see the numbers, and without an answer nothing is half done
         if "model" in pieces and "report" in state["items"] and {measure["name"] for measure in plan["gold"]["measures"]} <= set(state.get("totals", {})):
-            incremental.check_model(project)
+            if wrong := caught(lambda: incremental.check_model(project)):
+                print(f"NOTE: nobody could ask the model for its totals now, so they were not checked. {str(wrong).removeprefix('STOPPED: ')}")
         if "live_notebook" in pieces:
             print("NOTE: the live data that has already come stays as the other code left it.")
         return print("NEXT: nothing has to be loaded again: what makes the data has not changed. Open the report, and look at it" + (f": {project.link('report')}" if "report" in state["items"] else ", when there is one"))

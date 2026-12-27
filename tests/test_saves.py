@@ -118,7 +118,8 @@ def test_the_story_of_the_coffee(say, tmp_path, monkeypatch, capsys, lang, to):
     coffee.run(full=True)
     monday = coffee.totals()
     assert monday == [20904.51, *friday[1:]]
-    said = say(folder, "look")
+    before, said = everything(folder), say(folder, "look")
+    assert everything(folder) == before
     assert re.search(rf'SINCE version 1, "{re.escape(SAID[lang][0])}", of \d{{4}}-\d\d-\d\d \d\d:\d\d: 1 piece of 6 is different', said)
     assert re.search(r"cafe_3_gold \(Notebook\): it was changed in Fabric itself, by hand\. 1 line\n  cell \d+, line \d+\n    before: SUMS = (.*)\n    now:    SUMS = (.*)\n", said).groups() == tuple(
         re.search(r"^SUMS = (.*)$", there.items["cafe_3_gold.Notebook"]["text"].replace(TAX[lang][1], one), re.MULTILINE).group(1) for one in TAX[lang])
@@ -542,9 +543,11 @@ def test_the_live_data_came_later(say, tmp_path, monkeypatch, via):
         assert "NOTE: the live data that has already come stays as the other code left it." in say(folder, "back", "--to", "2")
 
 
-def test_only_the_model_goes_back(say, tmp_path, monkeypatch):
-    """No data has to be loaded: its numbers are looked at. And the people of its roles, which no version has."""
-    monkeypatch.setattr(fake_fabric, "kept", lambda name, files, workspace: files)
+@pytest.mark.parametrize("own", [False, True])
+def test_only_the_model_goes_back(say, tmp_path, monkeypatch, own):
+    """No data has to be loaded: its numbers are looked at. And the people of its roles, which no version has. own: Fabric gives it back in its own way, and not as it was sent."""
+    if not own:
+        monkeypatch.setattr(fake_fabric, "kept", lambda name, files, workspace: files)
     folder, there = whole(tmp_path, monkeypatch, RULES)
     say(folder, "save", "--message", "One")
     model = there.items["cafe_model.SemanticModel"]["files"]
@@ -557,6 +560,21 @@ def test_only_the_model_goes_back(say, tmp_path, monkeypatch):
     assert there.said("import") == ["cafe_model.SemanticModel"] and there.items["cafe_model.SemanticModel"]["files"][table] == right, said
     assert "NEXT: nothing has to be loaded again: what makes the data has not changed. Open the report, and look at it: https://" in said and "Match: yes" in said and "WARNING" not in said and "people" in said, said
     assert not job_of(there) and "Nothing has changed since version 3" in say(folder, "look")
+
+
+def test_the_model_is_back_and_nobody_can_ask_it(say, tmp_path, monkeypatch):
+    """The question is only to see its numbers: without an answer, going back has ended all the same, and no other guide waits for it."""
+    folder, there = whole(tmp_path, monkeypatch)
+    say(folder, "save", "--message", "One")
+    model = there.items["cafe_model.SemanticModel"]["files"]
+    table = next(path for path in model if path.startswith("definition/tables/"))
+    model[table] = model[table].replace(b"#,0.00", b"#,0", 1)
+    there.reply("executeQueries", status=403)
+    said = say(folder, "back", "--to", "1")
+    assert "Version 3, saved: back to version 1." in said and "NOTE: nobody could ask the model for its totals now, so they were not checked. Fabric answered 403." in said and "NEXT: nothing has to be loaded again" in said and "STOPPED" not in said, said
+    assert "back" not in state_of(folder) and "Nothing has changed since version 3" in say(folder, "look")
+    with incremental.one_at_a_time(build.Project(folder), "run"):  # what any other order does first
+        assert not (folder / "state.json").read_text(encoding="utf-8").count('"back"')
 
 
 def job_of(there):
