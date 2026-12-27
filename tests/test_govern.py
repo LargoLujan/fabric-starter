@@ -638,28 +638,36 @@ def test_names_with_quotes_accents_and_spaces(tmp_path, monkeypatch, capsys, hea
 
 # ---------------------------------------------------------------- what somebody writes
 
-@pytest.mark.parametrize("rules, says", [
+STRANGE = [
     ("Cocina", "rules has to be"), (7, "rules has to be"), ({"roles": 7}, "rules has to be"), ({"roles": ["Cocina"]}, "Each role needs a name"), ({"roles": [{"column": "categoria", "values": ["Comida"]}]}, "Each role needs a name"),
     ({"roles": [{"name": 7}]}, "Each role needs a name"), ({"roles": [{"name": "Cocina", "column": "categoria", "values": "Comida"}]}, "in a list"), ({"roles": [{"name": "Cocina", "column": "categoría", "values": ["Comida"]}]}, "which is not a column of gold"),
     ({"roles": [{"name": "Cocina", "column": "categoria", "values": ["Comida"], "hide": ["Beneficio"]}]}, "hides 'Beneficio'"), ({"describe": ["a"]}, "rules has to be"), ({"describe": {"items": {"lakehouse": ["a"]}}}, "has to be a text"),
-    ({"describe": {"items": {"lakehouse": "a" * 257}}}, "257 letters"), ({"describe": {"items": {"dataflow": "a"}}}, "rules.describe.items has 'dataflow', and this project has no such piece in Fabric"), ({}, "plan.json has no rules"), (None, "plan.json has no rules")])
-def test_a_plan_with_something_strange(tmp_path, monkeypatch, capsys, rules, says):
+    ({"describe": {"items": {"lakehouse": "a" * 257}}}, "257 letters"), ({"describe": {"items": {"dataflow": "a"}}}, "rules.describe.items has 'dataflow', and this project has no such piece in Fabric"), ({}, "plan.json has no rules"), (None, "plan.json has no rules")]
+
+
+def test_a_plan_with_something_strange(tmp_path, monkeypatch, capsys):
     """Whatever somebody writes by hand: it says what is wrong, and nothing is changed."""
     folder, there, model = cafe(tmp_path, monkeypatch)
+    for rules, says in STRANGE:
+        strange(folder, there, rules, says, monkeypatch, capsys)
+
+
+def strange(folder, there, rules, says, monkeypatch, capsys):
+    """All the commands with a plan like this one."""
     write_rules(folder, rules)
     before = everything(folder)
     there.calls.clear(), capsys.readouterr()
     with pytest.raises(SystemExit) as ended:
         monkeypatch.setattr(sys, "argv", ["rules.py", "plan", str(folder)])
         govern.main()
-    assert ended.value.code == 1 and re.search(f"FIX: .*{re.escape(says)}", capsys.readouterr().out)
+    assert ended.value.code == 1 and re.search(f"FIX: .*{re.escape(says)}", capsys.readouterr().out), rules
     refused(folder, "apply", monkeypatch=monkeypatch, says=f"(?s)the plan is not ready.\nFIX: .*{re.escape(says)}")
     do(folder, "look", monkeypatch=monkeypatch)
     refused(folder, "check", monkeypatch=monkeypatch, says="the model has no roles")
     refused(folder, "draft", "--hide", "Nadie: Ventas", monkeypatch=monkeypatch, says="does not say what to hide, and from which role")
     with contextlib.suppress(SystemExit):  # it can have the steps, or say that the roles of the plan are not in the model yet
         do(folder, "share", monkeypatch=monkeypatch)
-    assert everything(folder) == before and changed(there) == ([], [])
+    assert everything(folder) == before and changed(there) == ([], []), rules
     do(folder, "draft", "--describe", monkeypatch=monkeypatch)  # what was well written stays
     assert set(json.loads((folder / "plan.json").read_text(encoding="utf-8"))["rules"]["describe"]) == {"items", "table", "columns", "measures"}
     write_rules(folder, rules)
@@ -668,15 +676,18 @@ def test_a_plan_with_something_strange(tmp_path, monkeypatch, capsys, rules, say
     assert [role["name"] for role in plan["rules"]["roles"]] == ["Cocina", "Barra", "Gestoría"]
 
 
-@pytest.mark.parametrize("words, says", [
+NOT_UNDERSTOOD = [
     ([], "draft needs to know what to write"), (["--role", "Cocina"], "'Cocina' does not say what a role sees"), (["--role", "Cocina: Comida"], "'Cocina: Comida' does not say what a role sees"), (["--role", ": Categoría = Comida"], "does not say what a role sees"),
     (["--role", "Cocina: Categoría ="], "does not say what a role sees"), (["--role", "Cocina: = Comida"], "does not say what a role sees"), (["--hide", "Barra: Ventas"], "does not say what to hide, and from which role.+ The roles: none yet"),
-    (["--role", "Cocina: todo", "--hide", "Barra: Ventas"], "The roles: Cocina\\."), (["--role", "Cocina: todo", "--hide", "Cocina"], "does not say what to hide")])
-def test_what_draft_does_not_understand(tmp_path, monkeypatch, words, says):
+    (["--role", "Cocina: todo", "--hide", "Barra: Ventas"], "The roles: Cocina\\."), (["--role", "Cocina: todo", "--hide", "Cocina"], "does not say what to hide")]
+
+
+def test_what_draft_does_not_understand(tmp_path, monkeypatch):
     folder, there, model = cafe(tmp_path, monkeypatch)
     before = everything(folder)
-    refused(folder, "draft", *words, monkeypatch=monkeypatch, says=says + ".*Nothing was changed")
-    assert everything(folder) == before
+    for words, says in NOT_UNDERSTOOD:
+        refused(folder, "draft", *words, monkeypatch=monkeypatch, says=says + ".*Nothing was changed")
+        assert everything(folder) == before, words
 
 
 def test_how_a_role_can_be_written(tmp_path, monkeypatch, capsys):
@@ -735,18 +746,21 @@ def test_who_is_in_the_workspace_is_only_counted(tmp_path, monkeypatch, capsys):
 SHARED = {"connectivityType": "ShareableCloud", "id": "c1", "displayName": "somebody@company.com", "connectionDetails": {"type": "AzureDataLakeStorage", "path": "https://somewhere"}}
 
 
-@pytest.mark.parametrize("there_are, details, says", [
+CONNECTIONS = [
     ([{"connectivityType": "Automatic"}], None, "with the account of whoever looks"),
     ([SHARED], {"credentialType": "OAuth2", "singleSignOnType": "MicrosoftEntraID"}, "with the account of whoever looks"),
     ([SHARED], {"credentialType": "WorkspaceIdentity", "singleSignOnType": "None"}, "with the identity of the workspace, whoever looks"),
     ([SHARED], {"credentialType": "OAuth2", "singleSignOnType": "None"}, "with one fixed account, whoever looks"),
-    ([SHARED], 403, "Fabric does not say it"), ([{"connectivityType": "None"}], None, "Fabric does not say it"), ([], None, "Fabric does not say it"), (403, None, "Fabric does not say it"), ([{"connectivityType": "Automatic"}, SHARED], 403, "Fabric does not say it")])
-def test_whose_account_reads_the_data(tmp_path, monkeypatch, capsys, there_are, details, says):
+    ([SHARED], 403, "Fabric does not say it"), ([{"connectivityType": "None"}], None, "Fabric does not say it"), ([], None, "Fabric does not say it"), (403, None, "Fabric does not say it"), ([{"connectivityType": "Automatic"}, SHARED], 403, "Fabric does not say it")]
+
+
+def test_whose_account_reads_the_data(tmp_path, monkeypatch, capsys):
     folder, there, model = cafe(tmp_path, monkeypatch)
-    there.reply("/connections", *([None] if there_are == 403 else [{"value": there_are}]), method="GET", status=there_are if there_are == 403 else 200)
-    there.reply("connections/c1", None if details == 403 else {"id": "c1", "credentialDetails": details}, method="GET", status=403 if details == 403 else 200)
-    said = looked(folder, monkeypatch, capsys)
-    assert f"how the model reads the data: {says}" in said and ("WARNING: whoever has the report sees every row" in said) == ("only the roles keep people apart" in said)
+    for there_are, details, says in CONNECTIONS:
+        there.reply("/connections", *([None] if there_are == 403 else [{"value": there_are}]), method="GET", status=there_are if there_are == 403 else 200)
+        there.reply("connections/c1", None if details == 403 else {"id": "c1", "credentialDetails": details}, method="GET", status=403 if details == 403 else 200)
+        said = looked(folder, monkeypatch, capsys)
+        assert f"how the model reads the data: {says}" in said and ("WARNING: whoever has the report sees every row" in said) == ("only the roles keep people apart" in said), (there_are, details)
 
 
 def test_the_values_that_are_not_shown(tmp_path, monkeypatch, capsys):
