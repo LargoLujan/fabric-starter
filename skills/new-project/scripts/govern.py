@@ -26,8 +26,11 @@ from sources import all_columns, safe_name
 FEW = 12  # the most values of a column that are said. With more, a role for each one is not the way
 WHO = {"User": ("person", "people"), "Group": ("group", "groups"), "EntireTenant": ("whole organization", "whole organizations")}  # and any other one is an app
 EVERYTHING, NOTHING = ("all", "everything", "todo", "todos"), ("none", "nothing", "nada")  # what can be said of a role instead of a column, and of what it hides
-PERSONAL = re.compile(r"(^|_)(e_?mail|mail|correo|phone|telefono|movil|mobile|address|direccion|domicilio|name|nombre|surname|apellido|birth\w*|nacimiento|dni|nif|nie|ssn|passport|pasaporte|iban|salary|salario|sueldo|"
+PERSONAL = re.compile(r"(^|_)(e_?mail|mail|correo|phone|telefono|movil|mobile|address|direccion|domicilio|surname|apellido|birth\w*|nacimiento|dni|nif|nie|ssn|passport|pasaporte|iban|salary|salario|sueldo|"
                       r"nomina|person|persona|people|user|usuario|contact|contacto|customer|client|cliente|member|socio|student|alumno|patient|paciente|employee|empleado|seller|vendedor|agent|agente|manager|responsable|owner)e?s?(_|$)")
+A_NAME = re.compile(r"(^|_)(name|nombre)s?(_|$)")  # of somebody, unless it is the one of a thing: products.name, or store_name
+OF_A_THING = re.compile(r"(^|_)(product|producto|item|articulo|categor(y|ie|ia)|store|shop|tienda|brand|marca|compan(y|ie)|empresa|cit(y|ie)|ciudad|countr(y|ie)|pais|region|provinc(e|ia)|department|departamento|course|curso|"
+                        r"project|proyecto|file|fichero)e?s?(_|$)")
 READS = {"who": "with the account of whoever looks (single sign-on, SSO). Without a permission on the files, the report shows them no data",
          "card": "with the identity of the workspace, whoever looks: only the roles keep people apart", "fixed": "with one fixed account, whoever looks: only the roles keep people apart",
          None: "Fabric does not say it. It is in the settings of the model: Gateway and cloud connections, Maps to"}
@@ -219,6 +222,17 @@ def piece(project, kind):
     return project.name(kind) + (f" ({project.type(kind)})" if kind in ("live_house", "live_base") else "")
 
 
+def table_of(plan, column):
+    """The table that brings a column of gold. The month is of none: it comes from the date."""
+    gold = plan["gold"]
+    return next((name for name in [gold["main"], *(join["table"] for join in gold["joins"])] if column in plan["tables"][name]["columns"]), None)
+
+
+def personal(table, column):
+    """If a column looks like it says who somebody is. Only by its name: nobody has looked at its rows."""
+    return bool(PERSONAL.search(column) or A_NAME.search(column) and not OF_A_THING.search(f"{table}_{column}"))
+
+
 def in_words(names, words):
     names = list(names)
     return f"{', '.join(names[:-1])} {words['and']} {names[-1]}" if len(names) > 1 else "".join(names)
@@ -318,8 +332,8 @@ def look(folder):
         print("WARNING: whoever has the report sees every row, whatever other permissions they have")
     print("\nHOW THE ROWS CAN BE SHARED OUT")
     print("\n".join(f"- by {definitions.label(plan, column)}: {found}" for column, found in zip(groups, values)))
-    personal = [f"{table}.{column}" for table, spec in plan["tables"].items() for column in spec["columns"] if PERSONAL.search(column)]
-    print("\nCOLUMNS THAT LOOK PERSONAL, only by their names: " + (f"{', '.join(personal)}. In gold, and so in the report: {', '.join(column for column in groups if PERSONAL.search(column)) or 'none'}" if personal else "none"))
+    theirs = [f"{table}.{column}" for table, spec in plan["tables"].items() for column in spec["columns"] if personal(table, column)]
+    print("\nCOLUMNS THAT LOOK PERSONAL, only by their names: " + (f"{', '.join(theirs)}. In gold, and so in the report: {', '.join(column for column in groups if personal(table_of(plan, column), column)) or 'none'}" if theirs else "none"))
     missing, about = collections.defaultdict(list), said(state)
     for part, name in things(project, WORDS["en"]):
         if not (there.get(name, "") if part == "items" else about.get((part, name))):
@@ -370,13 +384,14 @@ def values_of(project, column):
     plan = project.plan
     if definitions.groups_of(plan)[column] == "date":
         return "dates, written as YYYY-MM-DD"
-    if PERSONAL.search(column):
+    if personal(table_of(plan, column), column):
         return "its values are not shown, because by its name it looks personal"
     name = definitions.dax_column(plan, column)
     found = caught(lambda: rows(project, f"EVALUATE TOPN({FEW + 1}, DISTINCT({name}), {name}, ASC)"))
     if isinstance(found, SystemExit):
         return f"its values are not known now. {why(found)}"
-    return ", ".join(sorted(str(value) for one in found for value in one.values() if value is not None)) if len(found) <= FEW else f"it has more than {FEW} values"
+    values = sorted(str(value) for one in found for value in one.values() if value is not None)
+    return "its values are not shown, because there are email addresses in them" if any("@" in value for value in values) else ", ".join(values) if len(found) <= FEW else f"it has more than {FEW} values"
 
 
 # ---------------------------------------------------------------- the plan
@@ -450,7 +465,7 @@ def first_words(project):
     for kind in project.state["items"]:
         found["items", kind] = words["items"][kind].format(**facts) if kind in words["items"] else definitions.TEXTS[plan["language"]][kind.removesuffix("_notebook")][1]
     for column in definitions.groups_of(plan):
-        table = next((name for name in [gold["main"], *(join["table"] for join in gold["joins"])] if column in plan["tables"][name]["columns"]), None)  # the month is of none: it comes from the date
+        table = table_of(plan, column)
         day = next((one for one in gold["by"] if definitions.gold_columns(plan)[one] == "date"), "")
         found["columns", column] = words["comes"].format(column=all_columns(plan)[column].get("original", column), table=table) if table else words["month of"].format(column=definitions.label(plan, day))
     for one in gold["measures"]:
@@ -617,7 +632,7 @@ def describe(project, replace=False):
         if ("items", kind) in changed:
             in_time()
             answer = caught(lambda: api("fabric", project.item(kind), {"description": text}, method="patch"))
-            if isinstance(answer, SystemExit) or (answer.get("description") or "") != text:
+            if isinstance(answer, SystemExit) or ((answer or {}).get("description") or "") != text:
                 failed.setdefault(why(answer) if isinstance(answer, SystemExit) else "Fabric did not keep it.", []).append(piece(project, kind))
                 continue
             done.append(text)

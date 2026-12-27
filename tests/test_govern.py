@@ -346,10 +346,11 @@ def with_rules(tmp_path, monkeypatch, rules=WANTED, **more):
     return folder, there, model
 
 
-def test_two_windows_at_once(tmp_path, monkeypatch, capsys):
+@pytest.mark.parametrize("rules", ["all of them", "only of the pieces"])
+def test_two_windows_at_once(tmp_path, monkeypatch, rules):
     folder, there, model = cafe(tmp_path, monkeypatch)
-    write_rules(folder, WANTED)
-    (folder / "loading.lock").write_text(f"{govern.build.os.getpid()} apply\n", encoding="utf-8")
+    write_rules(folder, WANTED if rules == "all of them" else {"describe": {"items": {"report": "Las ventas"}}})  # with the second, the model is not written
+    (folder / "loading.lock").write_text(f"{build.os.getpid()} apply\n", encoding="utf-8")
     before = everything(folder)
     refused(folder, "apply", monkeypatch=monkeypatch, says="another apply of this project started at .+ and has not finished. Nothing was done")
     assert everything(folder) == before and changed(there) == ([], [])
@@ -740,14 +741,21 @@ def test_the_values_that_are_not_shown(tmp_path, monkeypatch, capsys):
     said = looked(folder, monkeypatch, capsys)
     assert "- by Vendedor: its values are not shown, because by its name it looks personal\n- by Calle: it has more than 12 values\n" in said and "Persona 1" not in said
     assert "COLUMNS THAT LOOK PERSONAL, only by their names: ventas.vendedor. In gold, and so in the report: vendedor" in said
+    there.reply("/executeQueries", {"results": [{"tables": [{"rows": [{"[x]": "Una calle"}, {"[x]": "somebody@company.com"}]}]}]})
+    assert "- by Calle: its values are not shown, because there are email addresses in them\n" in looked(folder, monkeypatch, capsys)
     there.reply("/executeQueries", {"errorCode": "x", "message": "it is asleep"}, status=400)
     assert "- by Calle: its values are not known now. Fabric answered 400." in looked(folder, monkeypatch, capsys)
 
 
-@pytest.mark.parametrize("column, personal", [(name, True) for name in ("email", "e_mail", "correo_cliente", "telefono", "telefonos", "nombre", "apellidos", "first_name", "customer_id", "vendedor", "vendedores", "fecha_nacimiento", "dni", "birthdate", "employee")]
-                         + [(name, False) for name in ("producto", "categoria", "fecha", "mes", "id_venta", "unidades", "precio", "tienda", "nombramiento", "mailing", "product", "category", "status", "region")])
+@pytest.mark.parametrize("column, personal", [(name, True) for name in ("email", "e_mail", "correo_cliente", "telefono", "telefonos", "nombre", "apellidos", "first_name", "customer_id", "vendedor", "vendedores", "fecha_nacimiento", "dni", "birthdate", "employee", "nombre_responsable")]
+                         + [(name, False) for name in ("producto", "categoria", "fecha", "mes", "id_venta", "unidades", "precio", "tienda", "nombramiento", "mailing", "product", "category", "status", "region", "nombre_producto", "store_name", "city_name", "company_name")])
 def test_a_name_that_looks_personal(column, personal):
-    assert bool(govern.PERSONAL.search(column)) == personal
+    assert govern.personal("ventas", column) == personal
+
+
+def test_the_name_of_a_thing_is_not_personal():
+    """In the table of the products, or in the one of the customers: the same word is not the same."""
+    assert [table for table in ("products", "productos", "tiendas", "categories", "companies", "customers", "clientes", "datos") if govern.personal(table, "name") and govern.personal(table, "nombre")] == ["customers", "clientes", "datos"]
 
 
 # ---------------------------------------------------------------- each role, asked
