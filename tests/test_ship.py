@@ -2,6 +2,7 @@
 import copy
 import json
 import os
+import pathlib
 import re
 import shutil
 import sys
@@ -13,6 +14,7 @@ import build
 import care
 import definitions
 import fabric
+import fake_fabric
 import incremental
 import live
 import ship
@@ -41,7 +43,7 @@ class Shop:
         self.place, self.monkeypatch, self.capsys, self.story = tmp_path, monkeypatch, capsys, STORY[lang] | names
         self.folder, self.copy = (tmp_path / self.story[name] for name in ("project", "folder"))
         self.there = FakeFabric(monkeypatch, self.story["tests"], str(uuid.uuid4()))
-        self.there.answer = lambda code: [None, None]  # a warehouse that was already there does not have the table yet, nor its schema
+        self.there.answer = lambda code: {"rows": dict.fromkeys(json.loads((self.folder / "plan.json").read_text(encoding="utf-8"))["tables"])} if "RowCount" in code else [None, None]  # a source that does not say its rows, and a warehouse without the table yet
         self.other = self.there.also(self.story["production"])
         for name in mine:
             self.there.make(name)
@@ -667,8 +669,13 @@ def test_who_sees_what_and_what_each_thing_is(tmp_path, monkeypatch, capsys):
 
 
 class Tables(Coffee):
-    """The same coffee, when its data are not in files of this computer: they are in tables of Fabric, or behind a connection. source: a file with what each table has now."""
-    source = {}
+    """The same coffee, when its data are not in files of this computer: they are in tables of Fabric, or behind a connection. source: a file with what each table has now. of: the one of each workspace."""
+    source, of = {}, {}
+
+    def __init__(self, folder, area):
+        super().__init__(folder, area)
+        self.of[area] = self
+        area.rows |= {f"dbo/{name}": rows_in({name: file}) for name, file in self.source.items()}
 
     def make_bronze(self, plan, state, new, full):
         found = {}
@@ -679,9 +686,8 @@ class Tables(Coffee):
         return found
 
 
-@pytest.mark.parametrize("days", [0, 1])
-@pytest.mark.parametrize("source", ["fabric", "connection"])
-def test_data_that_do_not_come_from_files(tmp_path, monkeypatch, capsys, source, days):
+@pytest.mark.parametrize("source, load, days", [("fabric", "notebook", 0), ("fabric", "notebook", 1), ("connection", "notebook", 0), ("connection", "notebook", 1), ("connection", "copyjob", 0)])
+def test_data_that_do_not_come_from_files(tmp_path, monkeypatch, capsys, source, load, days):
     """Production reads the same source. If it is a table that is in the workspace of Tests, only what brings the data looks at it, and it is said."""
     def change(plan):
         plan["source"] = source
@@ -690,10 +696,34 @@ def test_data_that_do_not_come_from_files(tmp_path, monkeypatch, capsys, source,
             spec |= {"from": f"Pruebas/origen/dbo/{name}"} if source == "fabric" else {"from": f"dbo.{name}", "query": f'let Source = Sql.Database("s", "d") in Source{{[Schema="dbo",Item="{name}"]}}[Data]'}
         if source == "connection":
             plan["connection"] = {"id": str(uuid.uuid4()), "name": "Tienda"}
-    monkeypatch.setattr(FakeFabric, "rows", {}, raising=False)
+        if load == "copyjob":
+            plan |= {"load": load, "second_connection": {"id": str(uuid.uuid4()), "name": "Copias"}}
+            plan["names"]["copy_job"] = plan["names"].pop("bronze_notebook") + "_copia"
+            for name, spec in plan["tables"].items():
+                spec["opens"] = {"kind": "SqlServer", "database": "d", "schema": "dbo", "table": name}
+    api, does, columns = FakeFabric.api, FakeFabric.does, ["id_venta", "fecha", "id_producto", "unidades", "precio", "producto", "categoria"]
+
+    def runs_of(area, audience, path):
+        """The runs of a Copy job are only seen in their list, and there they end."""
+        answer = api(area, audience, path)
+        if path.endswith("/instances") and [name for name, item in area.items.items() if name.endswith(".CopyJob") and item["id"] in path]:
+            for one in answer["value"]:
+                one["status"] = "Completed"
+            Tables.of[area].catch_up()
+        return answer
+    monkeypatch.setattr(FakeFabric, "api", runs_of)
+    monkeypatch.setattr(FakeFabric, "does", lambda area, *words: (0, json.dumps({"result": {"data": [{"name": one} for one in columns]}})) if words[:2] == ("table", "schema") else does(area, *words))
+    monkeypatch.setitem(fake_fabric.FILES, "CopyJob", "copyjob-content.json")
     shop = Shop(tmp_path, monkeypatch, capsys, days=days, change=change, mine=["origen.Lakehouse"], coffee=Tables)
     plan, said = shop.to_production()
     assert {"fabric": "| Los datos | entran otra vez, de las mismas tablas de Fabric |", "connection": "| Los datos | entran otra vez, por la misma conexión |"}[source] in plan and "fichero" not in plan
     assert ("WARNING: Production reads the source from its beginning. ASK if the source still has all the old rows of: ventas, productos." in plan) == bool(days)
     assert ("NOTE: the data come from a table that is in the workspace of Tests." in said) == (source == "fabric") and "No piece of Production reads the data of Tests." in said
     assert "New data comes with its schedule, or with its pipeline: there is nothing to upload." in said and shop.production.totals() == shop.tests.totals() == DAY_1
+    rows = pathlib.Path(Tables.source["ventas"]).read_text(encoding="utf-8-sig").splitlines()
+    (tmp_path / "less.csv").write_text("\n".join(rows[:-50]), encoding="utf-8")
+    Tables.source["ventas"] = str(tmp_path / "less.csv")  # the source does not keep all its rows any more, and only Production has loaded it again
+    shop.production.run(full=True)
+    said = shop.do("compare")
+    assert "NOTE: each workspace reads the source when it loads. If something changed there between the two loads, the totals are not the same, and that is not a failure. To compare them, load both now" in said
+    assert "Ventas: 18751.9 in Tests, " in said and "Ventas: 18751.9 in Tests, 18751.9" not in said and "NO, something is wrong" not in said and "No hay nada que llevar" in shop.do("plan")
