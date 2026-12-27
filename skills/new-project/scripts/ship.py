@@ -50,14 +50,14 @@ PLAN = {
            "all": ("There is one piece: {1}.", "There are {0} pieces: {1}."), "files": ("This file comes in: {1}.", "These files come in: {1}."), "new": ("One piece is created: {1}.", "{0} pieces are created: {1}."),
            "change": ("One piece changes: {1}.", "{0} pieces change: {1}."), "stay": ("The other piece stays as it is.", "The other {0} pieces stay as they are."), "nothing": "Production is already like Tests. There is nothing to take there.",
            "hand": "What you changed by hand in Tests travels too: {1}.", "roles": "What each role lets people see travels inside the model: {1}. The people of each role do not.", "live": "The live data stays in Tests for now: its pieces do not travel.",
-           "totals": "New totals: {1}.", "sums": "These totals are worked out in another way: {1}.", "without": "These totals go away: {1}.", "again": "Everything is loaded again there, because what brings the data has changed."},
+           "totals": "New totals: {1}.", "sums": "These totals are worked out in another way: {1}.", "without": "These totals go away: {1}.", "again": "Everything is loaded again there, because the way of loading has changed."},
     "es": {"folder": "producción", "and": "y", "numbers": "Cero Una Dos Tres Cuatro Cinco Seis Siete Ocho Nueve Diez Once", "title": "DE PRUEBAS A PRODUCCIÓN: {project}", "head": "| Qué | En {workspace} |",
            "pieces": ("Las piezas", "se crean, con el mismo nombre"), "data": "Los datos", "file": "entran otra vez, de tus ficheros", "web": "entran otra vez, de la misma dirección",
            "connection": "entran otra vez, por la misma conexión", "fabric": "entran otra vez, de las mismas tablas de Fabric", "you": ("Quién lo ve, y el horario", "los pones tú, allí"),
            "all": ("Hay una pieza: {1}.", "Las piezas son {0}: {1}."), "files": ("Entra este fichero: {1}.", "Entran estos ficheros: {1}."), "new": ("Se crea una pieza: {1}.", "Se crean {0} piezas: {1}."),
            "change": ("Cambia una pieza: {1}.", "Cambian {0} piezas: {1}."), "stay": ("La otra pieza se queda como está.", "Las otras {0} piezas se quedan como están."), "nothing": "Producción ya está como Pruebas. No hay nada que llevar.",
            "hand": "También viaja lo que cambiaste a mano en Pruebas: {1}.", "roles": "Lo que deja ver cada rol viaja dentro del modelo: {1}. Las personas de cada rol, no.", "live": "Los datos en directo se quedan en Pruebas, de momento: sus piezas no viajan.",
-           "totals": "Totales nuevos: {1}.", "sums": "Estos totales se calculan de otra manera: {1}.", "without": "Estos totales se van: {1}.", "again": "Allí se carga todo otra vez, porque ha cambiado lo que trae los datos."},
+           "totals": "Totales nuevos: {1}.", "sums": "Estos totales se calculan de otra manera: {1}.", "without": "Estos totales se van: {1}.", "again": "Allí se carga todo otra vez, porque ha cambiado la forma de cargar."},
 }
 CREATE = "They create it in Fabric (https://app.fabric.microsoft.com): Workspaces, New workspace, its name and, in Advanced, the same capacity as the one of Tests. Then, Apply. It stays empty: deploy makes what goes inside."
 
@@ -279,11 +279,12 @@ def plan(folder):
     text, whole = PLAN[now["language"] if now["language"] in PLAN else "en"], [kind for kind in PIECES if kind in now["names"] or kind == "care_notebook" and "care" in now]
     was, sums = ({one["name"]: one.get("sum", "count") for one in some["gold"]["measures"]} for some in (trip.before, now))
     if new:
-        lines = {"all": called(whole, now), "roles": list(roles_of(now)), "live": [1] * ("live" in tests.state)}
+        lines = {"all": called(whole, now), "roles": list(roles_of(now)), "live": [""] * ("live" in tests.state)}
     else:
         lines = {"new": called([kind for kind in trip.changes if trip.changes[kind]], now), "change": called([kind for kind in trip.changes if not trip.changes[kind]], now), "stay": [""] * (len(whole) - len(trip.changes)) * bool(trip.changes),
-                 "totals": [name for name in sums if name not in was], "sums": [name for name in sums if was.get(name, sums[name]) != sums[name]], "without": [name for name in was if name not in sums], "again": [1] * (trip.loads_again() and not trip.first)}
-    lines["files"] = [name for names in (loaded(tests) or {}).values() for name in names.values()] if new or trip.first or trip.data else []
+                 "totals": [name for name in sums if name not in was], "sums": [name for name in sums if was.get(name, sums[name]) != sums[name]], "without": [name for name in was if name not in sums], "again": [""] * (trip.loads_again() and not trip.first)}
+    if now["source"] == "file" and (new or trip.first or trip.data):
+        lines["files"] = [name for names in loaded(tests).values() for name in names.values()] if trip.incremental else [name_of(spec["from"]) for spec in now["tables"].values()]
     lines["hand"] = called([kind for kind in trip.given if kind in trip.changes], now)
     print("\n" + text["title"].format(**now) + "\n")
     if new:
@@ -320,11 +321,13 @@ def print_notes(trip, new):
         print(f"WARNING: Production {'reads the source from its beginning' if new else 'loads everything again, and the rows that the source does not keep any more are lost there'}. ASK if the source still has all the old rows of: {', '.join(plan['tables'])}.")
     if dated := versions(tests) if new or trip.first else []:
         print(f"WARNING: {', '.join(dated)} keeps every version of its rows, with the date when each one arrived. In Production, all of them arrive today: what is seen by those dates is not the same as in Tests.")
-    if not new and (more := apart(tests, project)[1]) and not trip.first and not trip.data:
+    if (new or trip.data) and not trip.incremental and plan["source"] == "file" and not loaded(tests):
+        print("NOTE: the files that there are now on this computer are not the ones that Tests loaded. Production loads the ones of now. To look at them before: in Tests, its steps again, from bronze.")
+    if "incremental" in state and not trip.first and (more := apart(loaded(tests), loaded(project))):
         print(f"NOTE: Tests has loaded files that Production has not: {', '.join(more)}. The files do not travel any more: each workspace has its own. To have them in Production too, load them there, with the new-data guide.")
-    for one, what in ((tests, "Tests"), (project, "Production")):
-        for kind, times in schedules(one):
-            print(f"NOTE: {what} loads by itself: {one.name(kind)}, {times}." + (" A schedule does not travel. It goes in Production, and then the one of Tests is taken away: with the two, the work is done twice." if one is tests else ""))
+    for one, what, then in ((tests, "Tests", "A schedule does not travel: it is set in Production, and then the one of Tests is taken away. With the two, Fabric does the same work twice"), (project, "Production", "Choose another moment to take the change")):
+        if there := schedules(one):
+            print(f"NOTE: this runs by itself in {what}: {there}. {then}.")
     if not new and trip.changes:
         print("NOTE: a version of Tests, saved before with /fabric-starter:save-versions, is the way back. And it is better to do it when nobody is looking at the report of Production: until deploy ends, its numbers can be missing.")
 
@@ -335,8 +338,8 @@ def roles_of(plan):
 
 
 def schedules(project):
-    """The schedules of a workspace, each one with its piece and in words."""
-    return [(kind, care.said(one)) for kind in ("pipeline", "care_notebook") if kind in project.state["items"] for one in care.schedules(project, kind)[1]]
+    """What runs by itself in a workspace, and when, in words. Nothing if there is no schedule."""
+    return "; ".join(f"{project.name(kind)}, {care.said(one)}" for kind in ("pipeline", "care_notebook") if kind in project.state["items"] for one in care.schedules(project, kind)[1])
 
 
 def look(folder):
@@ -344,10 +347,10 @@ def look(folder):
     tests, project = pair(folder)
     for name, one in (("TESTS", tests), ("PRODUCTION", project)):
         if one:
-            totals = asked(one) if "model" in one.state["done"] else {}
+            totals, alone = asked(one) if "model" in one.state["done"] else {}, schedules(one)
             print("\n".join([f"{name}: the workspace {one.plan['workspace']}. Its folder: {one.folder}", f"  built: {', '.join(one.state['done']) or 'nothing yet'}" + (f". The last deploy ended at {moment(one.state['deployed'])}" if "deployed" in one.state else ""),
                              *([f"  its model did not say its totals: {totals}"] if isinstance(totals, SystemExit) else [f"  {total}: {round(value or 0, 2)}" for total, value in totals.items()]),
-                             *[f"  it loads by itself: {one.name(kind)}, {times}" for kind, times in schedules(one)]]) + "\n")
+                             *([f"  it runs by itself: {alone}"] if alone else [])]) + "\n")
     if not project:
         return print(f"PRODUCTION: there is none yet. ASK which workspace it goes to. {CREATE}\nNext: draft, with its name")
     trip = Trip(tests, project)
@@ -456,7 +459,7 @@ def describe(project):
 
 def print_next(tests, project):
     """What goes after the first deploy, in its order. Almost all of it can only be done by the person."""
-    there = "; ".join(f"{tests.name(kind)}, {times}" for kind, times in schedules(tests))
+    there = schedules(tests)
     print("\nNEXT, one thing at a time and in this order. Until the first one is done, nobody else sees the report of Production:\n"
           "  1. Who sees it: the five steps of share, with the data-rules guide (/fabric-starter:data-rules) and the folder of Production. The identity of the workspace of Tests is of no use there: each workspace has its own.\n"
           "  2. The badge and the contact, if they put them in Tests: they do not travel.\n"
@@ -511,27 +514,28 @@ def asked(project):
     return answer if isinstance(answer, SystemExit) else {name: answer["results"][0]["tables"][0]["rows"][0][f"[m{number}]"] for number, name in enumerate(names)}
 
 
+def name_of(origin):
+    """The name of a file of the person, without its folder and, if it is an Excel one, without its sheet."""
+    return pathlib.Path(origin.partition("#")[0]).name
+
+
 def loaded(project):
     """The files that a workspace has loaded, {table: {the mark of each one: its name}}. None if the data do not come from files, or if nobody knows which ones."""
     plan, state = project.plan, project.state
-    name_of = lambda name, file=None: pathlib.Path(file or plan["tables"][name]["from"].partition("#")[0]).name
     if plan["source"] != "file":
         return None
     if "batches" in state:
-        return {name: {batch["sha"]: name_of(name, batch.get("from")) for batch in state["batches"].get(name, []) if batch.get("loaded")} for name in plan["tables"]}
+        return {name: {batch["sha"]: name_of(batch.get("from") or spec["from"]) for batch in state["batches"].get(name, []) if batch.get("loaded")} for name, spec in plan["tables"].items()}
     marks = state.get("files")
     if not marks:  # Tests, with the steps of always, does not write it down. They are the files of now if they add up to what it has
         with contextlib.suppress(SourceError):
             marks = all(build.equal(total, state.get("totals", {}).get(name)) for name, total in sources.totals(plan).items()) and files_of(plan)
-    return {name: {mark: name_of(name)} for name, mark in marks.items()} if marks else None
+    return {name: {mark: name_of(plan["tables"][name]["from"])} for name, mark in marks.items()} if marks else None
 
 
-def apart(tests, project):
-    """The names of the files that Production has loaded and Tests has not, and the other way round. None if nobody knows."""
-    there, here = loaded(tests), loaded(project)
-    if there is None or here is None:
-        return None, None
-    return tuple([there.get(table, {}).get(mark) or name for table, marks in mine.items() for mark, name in marks.items() if mark not in its.get(table, {})] for mine, its in ((here, there), (there, here)))
+def apart(one, other):
+    """The names of the files that a workspace has loaded and the other one has not. Nothing if nobody knows it."""
+    return [name for table, marks in one.items() for mark, name in marks.items() if mark not in other.get(table, {})] if one and other else []
 
 
 def versions(project):
@@ -549,16 +553,16 @@ def same_totals(tests, project):
             step = tests.following()[0] if name == "Tests" else None
             print(f"The model of {name} did not say its totals, so nobody knows if they are the same. " + (f"Tests is in the middle of a change: its step {step} is missing. Finish it, and do compare again." if step else f"Do compare again in a minute.\n{answer}"))
             return False
-    reasons, good = [], True
-    for one, other, names in zip(("Production", "Tests"), ("Tests", "Production"), apart(tests, project)):
-        if names:
+    plan, state, reasons, good, files = project.plan, project.state, [], True, {"Tests": loaded(tests), "Production": loaded(project)}
+    for one, other in (("Production", "Tests"), ("Tests", "Production")):
+        if names := apart(files[one], files[other]):
             what, them = ("one file", "that file") if len(names) == 1 else (f"{len(names)} files", "those files")
             reasons.append(f"{one} has {what} more: {', '.join(names)}. The totals are not the same, and that is right. To compare them, load {them} in {other} too")
-    if project.plan["source"] != "file":
+    if plan["source"] != "file":
         reasons.append("NOTE: each workspace reads the source when it loads. If something changed there between the two loads, the totals are not the same, and that is not a failure. To compare them, load both now")
-    elif loaded(tests) is None:
-        reasons.append("NOTE: Tests has not loaded the files that there are now on this computer, and Production has. To compare them, do the steps of Tests again, from bronze")
-    if any(build.made_of(tests.plan, step) != build.made_of(project.plan, step) for step in ("silver", "gold")):
+    elif not files["Tests"]:
+        reasons.append("NOTE: Tests has not loaded the files that there are now on this computer. To compare the two, do its steps again, from bronze, and then deploy")
+    if any(build.made_of(tests.plan, step) != build.made_of(plan, step) for step in ("silver", "gold")):
         reasons.append("NOTE: Tests has changed after the last deploy, and Production has not. The plan says what would go there")
     if dated := versions(project):
         reasons.append(f"NOTE: {', '.join(dated)} keeps every version of its rows, with the date when each one arrived, and in Production those dates are others. If it is because of that, it is not a failure")
@@ -576,7 +580,7 @@ def same_totals(tests, project):
             print("With the same files, they have to be the same. If somebody changed something in Tests after the last deploy, look says what. If not, deploy looks at everything again")
         return good
     print("\n".join(reasons))
-    own = incremental.expected(project) if "incremental" in project.state else sources.totals(project.plan) if files_of(project.plan) == project.state.get("files") else None
+    own = incremental.expected(project) if "incremental" in state else sources.totals(plan) if plan["source"] == "file" and files_of(plan) == state.get("files") else None
     for name, total in (own or {}).items():
         build.compare(f"{name}, in Production", {"its report": here[name], "its own files, worked out here without Fabric": total})
         good &= build.equal(here[name], total)

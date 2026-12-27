@@ -1,12 +1,13 @@
 """From Tests to Production, without Fabric: the story of the coffee as the guide and the video tell it, and everything that can go wrong on the way. The numbers come out of the files."""
 import json
-import re
+import shutil
 import sys
 import uuid
 
 import pytest
 
 import build
+import care
 import definitions
 import incremental
 import ship
@@ -15,53 +16,102 @@ from conftest import begin
 from fake_fabric import FakeFabric
 from test_apply_run import load
 from test_production import each_one_with_its_ids, everything
-from test_steps import state_of, step
+from test_steps import step
 
 STORY = {
-    "es": {"project": "Ventas café", "tests": "Pruebas", "production": "Producción", "folder": "Ventas café - producción", "piece": "ventas_cafe", "tax": "Ventas con IVA", "totals": ("Ventas", "Unidades", "Líneas de venta"), "days": ("ventas_dia_2.csv", "ventas_dia_3.csv")},
-    "en": {"project": "Coffee sales", "tests": "Tests", "production": "Production", "folder": "Coffee sales - production", "piece": "coffee_sales", "tax": "Sales with tax", "totals": ("Sales", "Units", "Sales lines"), "days": ("sales_day_2.csv", "sales_day_3.csv")},
+    "es": {"project": "Ventas café", "tests": "Pruebas", "production": "Producción", "folder": "Ventas café - producción", "piece": "ventas_cafe", "tax": "Ventas con IVA", "totals": ("Ventas", "Unidades", "Líneas de venta"), "day_3": "ventas_dia_3.csv"},
+    "en": {"project": "Coffee sales", "tests": "Tests", "production": "Production", "folder": "Coffee sales - production", "piece": "coffee_sales", "tax": "Sales with tax", "totals": ("Sales", "Units", "Sales lines"), "day_3": "sales_day_3.csv"},
 }
+DAY_1, DAY_2, DAY_3 = [18751.9, 8806, 364], [19004.1, 8932, 370], [19092.1, 8976, 374]
 
 
-def in_tests(tmp_path, monkeypatch, lang="es", to="lakehouse", way="notebook", days=2, change=lambda plan: None):
-    """The project of the story in Tests. days: 0, only the steps of always. 1, it loads only what is new. 2, the file of the second day has arrived too. change: what the person wants in another way."""
-    story = STORY[lang]
-    folder, there = tmp_path / story["project"], FakeFabric(monkeypatch, story["tests"], str(uuid.uuid4()))
-    monkeypatch.setattr(build.shutil, "which", lambda name: name)
-    monkeypatch.setattr(sys, "argv", ["build.py", "draft", str(folder), "--project", story["project"], "--workspace", story["tests"], "--from", "example", "--lang", lang, "--to", to, "--load", way])
-    build.main()
-    plan = build.Project(folder).plan
-    change(plan)
-    definitions.write(folder / "plan.json", plan)
-    coffee = Coffee(folder, there)
-    for name in build.STEPS:
-        step(folder, name, monkeypatch=monkeypatch)
-    if days:
-        incremental.draft(folder, None, [])
-        incremental.apply(folder)
-        load(folder, monkeypatch=monkeypatch)
-    if days == 2:
-        incremental.arrive(folder, None, None, True)
-        load(folder, monkeypatch=monkeypatch)
-    return folder, there, coffee
+class Shop:
+    """The coffee in its two workspaces, and the orders of this guide as Claude writes them. folder, there and tests: the project, its workspace and its numbers. copy, other and production: the same, in
+    Production. days: 0, only the steps of always; 1, it loads only what is new; 2, the file of the second day has arrived too. change: what the person wants in another way, in the plan."""
 
+    def __init__(self, tmp_path, monkeypatch, capsys, lang="es", to="lakehouse", way="notebook", days=2, change=lambda plan: None, **names):
+        self.place, self.monkeypatch, self.capsys, self.story = tmp_path, monkeypatch, capsys, STORY[lang] | names
+        self.folder, self.copy = (tmp_path / self.story[name] for name in ("project", "folder"))
+        self.there = FakeFabric(monkeypatch, self.story["tests"], str(uuid.uuid4()))
+        self.other = self.there.also(self.story["production"])
+        monkeypatch.setattr(build.shutil, "which", lambda name: name)
+        monkeypatch.setattr(sys, "argv", ["build.py", "draft", str(self.folder), "--project", self.story["project"], "--workspace", self.story["tests"], "--from", "example", "--lang", lang, "--to", to, "--load", way])
+        build.main()
+        self.write(change)
+        self.tests, self.production = Coffee(self.folder, self.there), Coffee(self.copy, self.other)
+        self.steps(*build.STEPS)
+        if days:
+            incremental.draft(self.folder, None, [])
+            incremental.apply(self.folder)
+            self.load()
+        if days == 2:
+            self.arrives(self.folder, 2)
 
-def do(command, folder, *more, monkeypatch, capsys, code=0):
-    """An order of the guide as Claude writes it, with all its time. What it prints and, if it stops, what it says."""
-    capsys.readouterr()
-    begin(monkeypatch)
-    monkeypatch.setattr(sys, "argv", ["production.py", command, str(folder), *more])
-    try:
-        ship.main("look", "draft", "plan", "compare", "deploy")
-        ended = 0
-    except SystemExit as ending:
-        ended = ending.code
-    said = capsys.readouterr().out
-    if isinstance(ended, str):
-        assert code == "stops", f"{said}\n{ended}"
-        return said + ended
-    assert code != "stops" and int(ended or 0) == code, said
-    return said
+    def write(self, change):
+        """What the person changes in the plan of Tests."""
+        plan = json.loads((self.folder / "plan.json").read_text(encoding="utf-8"))
+        change(plan)
+        definitions.write(self.folder / "plan.json", plan)
+
+    def steps(self, *names):
+        for name in names:
+            step(self.folder, name, monkeypatch=self.monkeypatch)
+
+    def load(self, folder=None, *more):
+        load(folder or self.folder, *more, monkeypatch=self.monkeypatch)
+
+    def arrives(self, folder, day):
+        """The file of a day of the example, in one of the two workspaces, and its load."""
+        incremental.arrive(folder, None, None, day)
+        self.load(folder)
+
+    def tax(self, name=None):
+        """Another total, in Tests, with its three steps."""
+        self.write(lambda plan: plan["gold"]["measures"].append({"name": name or self.story["tax"], "sum": f"{plan['gold']['measures'][0]['sum']} * 1.1"}))
+        self.steps("gold", "model", "report")
+
+    def do(self, command, *more, folder=None, code=0):
+        """What an order prints and, if it stops, what it says then. code: how it ends, and "stops" if it says why. The ones that say that they change nothing, change nothing: neither in Fabric nor
+        in the folders. Only draft writes, and it is the plan of Production."""
+        areas, before = (self.there, self.other), everything(self.place)
+        orders = [len(area.orders) for area in areas]
+        self.capsys.readouterr()
+        begin(self.monkeypatch)
+        self.monkeypatch.setattr(sys, "argv", ["production.py", command, str(folder or self.folder), *more])
+        try:
+            ship.main("deploy") if command == "deploy" else ship.main("look", "draft", "plan", "compare")
+            ended = 0
+        except SystemExit as ending:
+            ended = ending.code
+        said = self.capsys.readouterr().out
+        if command != "deploy":
+            after = everything(self.place)
+            assert orders == [len(area.orders) for area in areas] and {file for file in {**before, **after} if before.get(file) != after.get(file)} <= ({f"{self.copy.name}/plan.json"} if command == "draft" else set()), command
+        assert code == ("stops" if isinstance(ended, str) else int(ended or 0)), f"{said}\n{ended}"
+        return said + (ended if isinstance(ended, str) else "")
+
+    def to_production(self, *more):
+        """The first trip."""
+        self.do("draft", "--production", self.story["production"], *more)
+        return self.trip()
+
+    def trip(self, *more):
+        """A plan, its yes and its deploy. The pieces that the plan names are the ones that are written, and no other one. What the two of them say."""
+        plan, now = self.do("plan"), self.state(name="plan")
+        named = {kind for kind in [*now["names"], "care_notebook"] for line in lines(plan) if line.startswith(("- Las piezas", "- Se crea", "- Cambia")) and ship.called([kind], now)[0] in line}
+        self.other.orders.clear()
+        said = self.do("deploy", *more)
+        project = build.Project(self.copy)
+        assert {f"{project.name(kind)}.{project.type(kind)}" for kind in named & set(project.state["items"]) if project.type(kind) in build.FILES} == set(self.other.said("import")) and named <= set(project.state["items"]), f"{plan}\n{self.other.orders}"
+        each_one_with_its_ids(self.folder, self.copy, self.there, self.other)
+        return plan, said
+
+    def state(self, folder=None, name="state"):
+        return json.loads(((folder or self.copy) / f"{name}.json").read_text(encoding="utf-8"))
+
+    def pieces(self, area=None):
+        """What each piece of a workspace has inside, byte by byte."""
+        return {name: item["sent"] for name, item in (area or self.other).items.items() if "sent" in item}
 
 
 def lines(said):
@@ -71,45 +121,146 @@ def lines(said):
 @pytest.mark.parametrize("lang", ["es", "en"])
 def test_the_story_of_the_coffee(tmp_path, monkeypatch, capsys, lang):
     """Step by step, as the guide and the video tell it, with its words and its numbers."""
-    story, about = STORY[lang], {"monkeypatch": monkeypatch, "capsys": capsys}
-    folder, there, tests = in_tests(tmp_path, monkeypatch, lang)
-    other, copy = there.also(story["production"]), tmp_path / story["folder"]
-    said = do("look", folder, **about)
-    assert "PRODUCTION: there is none yet. ASK which workspace it goes to." in said and "19004.1" in said
-    do("draft", folder, "--production", story["production"], **about)
-    said = lines(do("plan", folder, **about))
-    assert said[2:6] == {"es": ["| Qué | En Producción |", "|---|---|", "| Las piezas | se crean, con el mismo nombre |", "| Los datos | entran otra vez, de tus ficheros |"],
-                         "en": ["| What | In Production |", "|---|---|", "| The pieces | are created, with the same names |", "| The data | comes in again, from your files |"]}[lang]
-    assert said[6:8] == {"es": ["| Quién lo ve, y el horario | los pones tú, allí |", "- Las piezas son siete: el lakehouse, el cuaderno de bronze, el cuaderno de silver, el cuaderno de gold, el modelo, el informe y el pipeline."],
-                         "en": ["| Access, and the schedule | you set them up there |", "- There are seven pieces: the lakehouse, the bronze notebook, the silver notebook, the gold notebook, the model, the report and the pipeline."]}[lang]
-    production = Coffee(copy, other)
-    said = do("deploy", folder, **about)
-    assert production.totals() == tests.totals() == [19004.1, 8932, 370]
+    shop = Shop(tmp_path, monkeypatch, capsys, lang)
+    story, tests, production, other = shop.story, shop.tests, shop.production, shop.other
+    said = shop.do("plan", code="stops")
+    assert "there is no copy in Production" in said and "ASK which workspace it goes to" in said and "Workspaces, New workspace, its name and, in Advanced, the same capacity as the one of Tests. Then, Apply" in said
+    assert "PRODUCTION: there is none yet. ASK which workspace it goes to." in shop.do("look")
+    shop.do("draft", "--production", story["production"])
+    said = lines(shop.do("plan"))
+    assert said[2:8] == {"es": ["| Qué | En Producción |", "|---|---|", "| Las piezas | se crean, con el mismo nombre |", "| Los datos | entran otra vez, de tus ficheros |", "| Quién lo ve, y el horario | los pones tú, allí |",
+                                "- Las piezas son siete: el lakehouse, el cuaderno de bronze, el cuaderno de silver, el cuaderno de gold, el modelo, el informe y el pipeline."],
+                         "en": ["| What | In Production |", "|---|---|", "| The pieces | are created, with the same names |", "| The data | comes in again, from your files |", "| Access, and the schedule | you set them up there |",
+                                "- There are seven pieces: the lakehouse, the bronze notebook, the silver notebook, the gold notebook, the model, the report and the pipeline."]}[lang]
+    said = shop.do("deploy")
+    assert production.totals() == tests.totals() == DAY_2 and sorted(other.items) == sorted(shop.there.items) and len(other.items) == 7
     assert "No piece of Production reads the data of Tests." in said and "Match: NO" not in said
-    assert [f"{name}: {number} in Tests, {number} in Production. Match: yes" for name, number in zip(story["totals"], (19004.1, 8932, 370))] == lines(said)[lines(said).index("THE TOTALS, as each report shows them now") + 1:][:3]
-    each_one_with_its_ids(folder, copy, there, other)
+    assert [f"{name}: {number} in Tests, {number} in Production. Match: yes" for name, number in zip(story["totals"], DAY_2)] == lines(said)[lines(said).index("THE TOTALS, as each report shows them now") + 1:][:3]
+    assert [line[:3] for line in lines(said.partition("\nNEXT")[2])[1:]] == ["1. ", "2. ", "3. ", "4. ", "5. "] and "five steps of share" in said
+    each_one_with_its_ids(shop.folder, shop.copy, shop.there, other)
 
-    plan = json.loads((folder / "plan.json").read_text(encoding="utf-8"))  # another total, in Tests
-    plan["gold"]["measures"].append({"name": story["tax"], "sum": f"{plan['gold']['measures'][0]['sum']} * 1.1"})
-    definitions.write(folder / "plan.json", plan)
-    for name in ("gold", "model", "report"):
-        step(folder, name, monkeypatch=monkeypatch)
-    assert tests.totals() == [19004.1, 8932, 370, 20904.51] and production.totals() == [19004.1, 8932, 370]
-    said = lines(do("plan", folder, **about))
-    assert said[2:4] == {"es": ["- Cambian tres piezas: el cuaderno de gold, el modelo y el informe.", "- Las otras cuatro piezas se quedan como están."],
-                         "en": ["- Three pieces change: the gold notebook, the model and the report.", "- The other four pieces stay as they are."]}[lang]
+    shop.tax()  # another total, in Tests
+    assert tests.totals() == [*DAY_2, 20904.51] and production.totals() == DAY_2
+    said = lines(shop.do("plan"))
+    assert said[2:5] == {"es": ["- Cambian tres piezas: el cuaderno de gold, el modelo y el informe.", "- Las otras cuatro piezas se quedan como están.", "- Totales nuevos: Ventas con IVA."],
+                         "en": ["- Three pieces change: the gold notebook, the model and the report.", "- The other four pieces stay as they are.", "- New totals: Sales with tax."]}[lang]
+    assert f"{story['tax']}: only in Tests. It goes to Production with the next deploy" in shop.do("compare")
     other.orders.clear()
-    do("deploy", folder, **about)
-    assert other.said("import") == [f"{story['piece']}_3_gold.Notebook", f"{story['piece']}_model.SemanticModel", f"{story['piece']}_report.Report"]
-    assert production.totals() == tests.totals() == [19004.1, 8932, 370, 20904.51]
-    each_one_with_its_ids(folder, copy, there, other)
+    said = shop.do("deploy")
+    assert other.said("import") == [f"{story['piece']}_3_gold.Notebook", f"{story['piece']}_model.SemanticModel", f"{story['piece']}_report.Report"] and "\nNEXT" not in said
+    assert production.totals() == tests.totals() == [*DAY_2, 20904.51]
+    each_one_with_its_ids(shop.folder, shop.copy, shop.there, other)
 
-    incremental.arrive(copy, None, None, 3)  # the third day, only in Production
-    load(copy, monkeypatch=monkeypatch)
-    assert production.totals() == [19092.1, 8976, 374, 21001.31] and tests.totals() == [19004.1, 8932, 370, 20904.51]
-    said = do("compare", copy, **about)
-    assert f"Production has one file more: {story['days'][1]}. The totals are not the same, and that is right. To compare them, load that file in Tests too" in said and "Match: NO" not in said
-    incremental.arrive(folder, None, None, 3)
-    load(folder, monkeypatch=monkeypatch)
-    said = do("compare", folder, **about)
-    assert production.totals() == tests.totals() == [19092.1, 8976, 374, 21001.31] and "one file more" not in said and said.count("Match: yes") == 6 + 4
+    shop.arrives(shop.copy, 3)  # the third day, only in Production
+    assert production.totals() == [*DAY_3, 21001.31] and tests.totals() == [*DAY_2, 20904.51]
+    said = shop.do("compare", folder=shop.copy)
+    assert f"\nProduction has one file more: {story['day_3']}. The totals are not the same, and that is right. To compare them, load that file in Tests too\n" in said and "Match: NO" not in said
+    assert {"es": "Producción ya está como Pruebas. No hay nada que llevar.", "en": "Production is already like Tests. There is nothing to take there."}[lang] in shop.do("plan")
+    shop.arrives(shop.folder, 3)
+    said = shop.do("compare")
+    assert production.totals() == tests.totals() == [*DAY_3, 21001.31] and "one file more" not in said and said.count("Match: yes") == 6 + 4
+
+
+def test_a_change_that_goes_and_comes_back(tmp_path, monkeypatch, capsys):
+    """If it goes wrong: Tests goes back to its version of before, it loads everything again, and it is taken again. Production ends as at the beginning."""
+    shop = Shop(tmp_path, monkeypatch, capsys)
+    shop.to_production()
+    shop.arrives(shop.copy, 3)
+    before, plan = shop.pieces(), (shop.folder / "plan.json").read_text(encoding="utf-8")
+    shop.write(lambda plan: plan["gold"]["measures"][0].update(sum=f"{plan['gold']['measures'][0]['sum']} * 1.1"))  # the tax, inside of the sales
+    shop.steps("gold", "model", "report")
+    said, _ = shop.trip()
+    assert "- Cambia una pieza: el cuaderno de gold." in said and "- Estos totales se calculan de otra manera: Ventas." in said
+    assert shop.production.totals() == [21001.31, *DAY_3[1:]] and shop.pieces() != before
+    (shop.folder / "plan.json").write_text(plan, encoding="utf-8")
+    assert "FIX: Tests is not finished: its step gold is missing" in shop.do("plan", code=1)
+    assert "nothing was changed" in shop.do("deploy", code="stops") and shop.production.totals() == [21001.31, *DAY_3[1:]]
+    shop.steps("gold", "model", "report")
+    shop.load(None, "--full")
+    shop.trip()
+    assert shop.pieces() == before and shop.production.totals() == DAY_3 and shop.tests.totals() == DAY_2
+    assert "No hay nada que llevar" in shop.do("plan")
+
+
+def test_a_project_with_only_its_first_steps(tmp_path, monkeypatch, capsys):
+    """Without loading only what is new, the files are the ones of the person: Production loads them again when they are others."""
+    mine = tmp_path / "my files"
+    mine.mkdir()
+    shop = Shop(tmp_path, monkeypatch, capsys, days=0, change=lambda plan: [spec.update({"from": str(shutil.copy(spec["from"], mine))}) for spec in plan["tables"].values()])
+    plan, said = shop.to_production()
+    assert "- Entran estos ficheros: ventas.csv y productos.csv." in plan and "A new version of a file comes with deploy: first it is loaded in Tests" in said
+    assert shop.production.totals() == shop.tests.totals() == DAY_1 and "No hay nada que llevar" in shop.do("plan")
+
+    with (mine / "ventas.csv").open("a", encoding="utf-8") as sales:  # another version of the file: four boxes more, at 10
+        sales.write("366;01/12/2026;1;4;10\n")
+    more = [18791.9, 8810, 365]
+    shop.steps("bronze", "silver", "gold")
+    plan, _ = shop.trip()
+    assert "- Entran estos ficheros: ventas.csv y productos.csv." in plan and "NOTE: the files" not in plan and "Cambia" not in plan
+    assert shop.production.totals() == shop.tests.totals() == more
+    assert shop.do("compare").count("Match: yes") == 6 + 3 and "No hay nada que llevar" in shop.do("plan")
+
+    with (mine / "ventas.csv").open("a", encoding="utf-8") as sales:  # and one that Tests has not loaded
+        sales.write("367;01/12/2026;1;1;10\n")
+    plan, said = shop.trip()
+    assert "NOTE: the files that there are now on this computer are not the ones that Tests loaded. Production loads the ones of now." in plan
+    assert shop.production.totals() == [18801.9, 8811, 366] and shop.tests.totals() == more and "NOTE: Tests has not loaded the files that there are now on this computer." in said and "Match: NO" not in said
+
+
+def test_what_tests_learned_after_the_first_trip(tmp_path, monkeypatch, capsys):
+    """Production was built with the steps of always, and then Tests begins to load only what is new. It travels, with the files that arrived there and with their load."""
+    shop = Shop(tmp_path, monkeypatch, capsys, days=0)
+    shop.to_production()
+    incremental.draft(shop.folder, None, [])
+    assert "NOTE: this is written in the plan of Tests, and nobody has said yes to it there, so it does not travel: loading only what is new (new-data)." in shop.do("plan") and "No hay nada que llevar" in shop.do("plan")
+    incremental.apply(shop.folder)
+    said = shop.do("plan", code=1)
+    assert "FIX: Tests is in the middle of a load" in said, said
+    shop.load()
+    shop.arrives(shop.folder, 2)
+    plan, said = shop.trip()
+    assert "- Cambian cuatro piezas: el cuaderno de bronze, el cuaderno de silver, el cuaderno de gold y el pipeline." in plan and "- Entran estos ficheros: ventas.csv, ventas_dia_2.csv y productos.csv." in plan, plan
+    assert shop.production.totals() == shop.tests.totals() == DAY_2 and "\nNEXT" not in said
+    assert "No hay nada que llevar" in shop.do("plan")
+
+
+def test_another_way_of_loading_travels_with_a_whole_load(tmp_path, monkeypatch, capsys):
+    """Tests changes how it loads what is new. Production gets the same, and it loads everything again: its own files, and not the ones of Tests."""
+    shop = Shop(tmp_path, monkeypatch, capsys)
+    shop.to_production()
+    shop.arrives(shop.copy, 3)
+    incremental.draft(shop.folder, "merge", [])
+    incremental.apply(shop.folder)
+    shop.load()
+    plan, said = shop.trip()
+    assert "- Allí se carga todo otra vez, porque ha cambiado la forma de cargar." in plan and "Entran" not in plan and "NOTE: Tests has loaded files" not in plan
+    assert shop.production.totals() == DAY_3 and shop.tests.totals() == DAY_2 and "Production has one file more: ventas_dia_3.csv." in said
+
+
+def cared(*areas):
+    """What the notebook that looks after the tables says, in each workspace."""
+    facts = {"files": 2, "small": 2, "bytes": 1000, "disk_files": 2, "disk_bytes": 1000, "vorder": 0, "marked": 0, "optimize": None, "vacuum": None}
+    for area in areas:
+        area.leaves["care"] = {name: {"before": facts, "after": facts, "rows_before": 4, "rows_after": 4, "did": ["vacuum"], "deleted": 0} for name in
+                               ("bronze/ventas", "bronze/productos", "silver/ventas", "silver/productos", "gold/ventas_resumen", "bronze/ventas_directo", "silver/ventas_directo", "gold/ventas_directo_resumen")}
+
+
+def test_the_care_of_the_tables_travels_and_the_schedules_do_not(tmp_path, monkeypatch, capsys):
+    shop = Shop(tmp_path, monkeypatch, capsys)
+    cared(shop.there, shop.other)
+    care.draft(shop.folder, 7, False)
+    care.apply(shop.folder)
+    monkeypatch.setattr(care, "time_zone", lambda: "Romance Standard Time")
+    for what in ("load --every day --at 02:00", "care --every week --at 04:00"):
+        monkeypatch.setattr(sys, "argv", ["table_care.py", "schedule", str(shop.folder), "--what", *what.split()])
+        care.main()
+    plan, said = shop.to_production()
+    assert "- Las piezas son ocho: " in plan and "el pipeline y el cuaderno que cuida las tablas." in plan
+    assert "NOTE: this runs by itself in Tests: ventas_cafe_pipeline, every day at 02:00 (Romance Standard Time)" in plan and "; ventas_cafe_8_cuidado, every Sunday at 04:00" in plan and "by itself in Production" not in plan
+    assert "WHAT CHANGED" in said and "And the one of Tests is taken away: ventas_cafe_pipeline, every day at 02:00" in said
+    assert not any(item.get("schedules") for item in shop.other.items.values()) and shop.production.totals() == DAY_2
+    assert "No hay nada que llevar" in shop.do("plan")
+    care.draft(shop.folder, 14, False)
+    care.apply(shop.folder)
+    plan, _ = shop.trip()
+    assert "- Cambia una pieza: el cuaderno que cuida las tablas." in plan and "- Las otras siete piezas se quedan como están." in plan and shop.state()["care"]["keep"] == 14
