@@ -165,10 +165,11 @@ def as_it_is_now(folder, there, monkeypatch, story):
     shutil.rmtree(on_disk)
 
 
-def every_cut(folder, there, how, command, monkeypatch, capsys, story=("NotStarted", "InProgress", "Completed")):
-    """A command cut in each one of its questions, and then the same command, whole. After each time, what the second one said, and where the first was cut."""
+def every_cut(folder, there, how, command, monkeypatch, capsys, story=("NotStarted", "InProgress", "Completed"), jump=1):
+    """A command cut in each one of its questions, and then the same command, whole. After each time, what the second one said, and where the first was cut.
+    jump: only one of so many questions, for a command that asks a lot of them."""
     with as_it_is_now(folder, there, monkeypatch, story) as back:
-        for when in itertools.count(1):
+        for when in itertools.count(1, jump):
             back()
             cutter = Cutter(there, folder, when, how)
             monkeypatch.setattr(fabric, "run_now", cutter)
@@ -188,10 +189,10 @@ def every_cut(folder, there, how, command, monkeypatch, capsys, story=("NotStart
     assert when > 3
 
 
-def every_end(folder, there, command, monkeypatch, capsys, story=("NotStarted", "InProgress", "Completed")):
+def every_end(folder, there, command, monkeypatch, capsys, story=("NotStarted", "InProgress", "Completed"), jump=1):
     """A command whose time is over in each one of the moments when it looks at the clock, and then the same one, with time. What each of them said."""
     with as_it_is_now(folder, there, monkeypatch, story) as back:
-        for when in itertools.count(1):
+        for when in itertools.count(1, jump):
             back()
             looked = itertools.count(1)
             for script in (fabric, build):

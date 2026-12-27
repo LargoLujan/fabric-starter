@@ -1,5 +1,8 @@
 """From Tests to Production, without Fabric: the story of the coffee as the guide and the video tell it, and everything that can go wrong on the way. The numbers come out of the files."""
+import copy
 import json
+import os
+import re
 import shutil
 import sys
 import uuid
@@ -17,13 +20,14 @@ from conftest import begin
 from fake_fabric import FakeFabric
 from test_apply_run import load
 from test_production import each_one_with_its_ids, everything
-from test_steps import deletes, step
+from test_steps import deletes, every_cut, every_end, step
 
 STORY = {
     "es": {"project": "Ventas café", "tests": "Pruebas", "production": "Producción", "folder": "Ventas café - producción", "piece": "ventas_cafe", "tax": "Ventas con IVA", "totals": ("Ventas", "Unidades", "Líneas de venta"), "day_3": "ventas_dia_3.csv"},
     "en": {"project": "Coffee sales", "tests": "Tests", "production": "Production", "folder": "Coffee sales - production", "piece": "coffee_sales", "tax": "Sales with tax", "totals": ("Sales", "Units", "Sales lines"), "day_3": "sales_day_3.csv"},
 }
 DAY_1, DAY_2, DAY_3 = [18751.9, 8806, 364], [19004.1, 8932, 370], [19092.1, 8976, 374]
+JUMP = int(os.environ.get("JUMP", 31))  # deploy asks Fabric almost two hundred things: it is cut in one of so many. With JUMP=1, in all of them, which takes about an hour
 
 
 class Shop:
@@ -453,3 +457,45 @@ def test_a_piece_that_somebody_deleted_in_tests(tmp_path, monkeypatch, capsys, p
     del shop.there.items[f"ventas_cafe_{piece}"]
     before = shop.pieces()
     assert f"FIX: Tests is not finished: its step {step} is missing" in shop.do("plan", code=1) and "nothing was changed" in shop.do("deploy", code="stops") and shop.pieces() == before and not shop.other.orders[-1:] == ["import"]
+
+
+def deploys(shop):
+    """deploy, for the tests that cut it. From the folder of Production, because they leave others beside it. When they put Fabric back as it was, the numbers of Production go back with it."""
+    before = copy.deepcopy({name: value for name, value in vars(shop.production).items() if name not in ("folder", "area")})
+
+    def command():
+        if not shop.other.orders:
+            vars(shop.production).update(copy.deepcopy(before))
+        begin(shop.monkeypatch)
+        shop.monkeypatch.setattr(sys, "argv", ["deploy.py", "deploy", str(shop.copy)])
+        ship.main("deploy")
+    return command
+
+
+def as_it_ends(shop):
+    """What there is in Production, without the ids and the hours, which are others each time: its pieces, its files, its totals, and what state.json says that is done and loaded."""
+    project = build.Project(shop.copy)
+    state = project.state
+    assert not {"deploying", "running", "creating", "creating_since", "writing", "loading", "first_load", "applying", "bringing", "caring", "old"} & {name for name in state if state[name] not in ([], {})}, state
+    return ({name: ship.without_ids({path: content for path, content in files.items()}, project.ids()) for name, files in shop.pieces().items()}, sorted(shop.other.items), sorted(re.sub(r"__\d+T\d+_", " ", file) for file in shop.other.files),
+            shop.production.totals(), state["done"], state["from_tests"], [[batch["sha"], batch["loaded"]] for batches in state.get("batches", {}).values() for batch in batches])
+
+
+@pytest.mark.parametrize("trip", ["the first one", "the first one, of a project that loads everything each time", "another total"])
+@pytest.mark.parametrize("how", ["before", "after", "late", "halfway", "without time"])
+def test_deploy_cut_at_any_moment_goes_on(tmp_path, monkeypatch, capsys, trip, how):
+    """The computer is switched off, there is no network, or the time of the command is over: the same order ends what there was to do, once."""
+    shop = Shop(tmp_path, monkeypatch, capsys, days=0 if "everything" in trip else 2)
+    shop.do("draft", "--production", "Producción")
+    if trip == "another total":
+        shop.trip()
+        shop.tax()
+    everything_else, command = {name: content for name, content in everything(tmp_path).items() if not name.startswith(shop.copy.name)}, deploys(shop)
+    ends = every_end(shop.copy, shop.other, command, monkeypatch, capsys, jump=JUMP) if how == "without time" else ((None, *one) for one in every_cut(shop.copy, shop.other, how, command, monkeypatch, capsys, jump=JUMP))
+    found = []
+    for first, said, where in ends:
+        found.append(as_it_ends(shop))
+        assert found[-1] == found[0] and "NO, something is wrong" not in said and "No piece of Production reads the data of Tests." in said, where
+        assert not first or "NEXT: do deploy again. It goes on from where it was, and does nothing twice." in first and "do this step again" not in first, where
+        assert not shop.there.orders and not [file for file, content in everything_else.items() if (tmp_path / file).read_bytes() != content], where  # Tests stays as it was
+    assert found[0][3] == {"another total": [*DAY_2, 20904.51], "the first one": DAY_2}.get(trip, DAY_1) and found[0][4] == build.STEPS
