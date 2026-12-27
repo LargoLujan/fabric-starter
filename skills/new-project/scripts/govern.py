@@ -210,8 +210,13 @@ def said(owner):
 def things(project, words):
     """Everything that can have a description, in its order, and how to call it: {("measures", "Ventas"): "Ventas, el total"}."""
     plan = project.plan
-    return {**{("items", kind): project.name(kind) for kind in build.KINDS if kind in project.state["items"]}, **{("measures", one["name"]): words["total"].format(name=one["name"]) for one in plan["gold"]["measures"]},
+    return {**{("items", kind): piece(project, kind) for kind in build.KINDS if kind in project.state["items"]}, **{("measures", one["name"]): words["total"].format(name=one["name"]) for one in plan["gold"]["measures"]},
             ("table", ""): words["table"].format(name=plan["gold"]["table"]), **{("columns", column): words["column"].format(name=definitions.label(plan, column)) for column in definitions.groups_of(plan)}}
+
+
+def piece(project, kind):
+    """How to call a piece. An Eventhouse and the database that is born with it have the same name."""
+    return project.name(kind) + (f" ({project.type(kind)})" if kind in ("live_house", "live_base") else "")
 
 
 def in_words(names, words):
@@ -318,7 +323,7 @@ def look(folder):
     missing, about = collections.defaultdict(list), said(state)
     for part, name in things(project, WORDS["en"]):
         if not (there.get(name, "") if part == "items" else about.get((part, name))):
-            missing[part].append({"items": project.name, "columns": functools.partial(definitions.label, plan)}.get(part, str)(name or plan["gold"]["table"]))
+            missing[part].append({"items": functools.partial(piece, project), "columns": functools.partial(definitions.label, plan)}.get(part, str)(name or plan["gold"]["table"]))
     print("\nWITHOUT A DESCRIPTION: " + ("; ".join(f"{called} {', '.join(missing[part])}" for part, called in (("items", "the pieces"), ("measures", "the totals"), ("table", "the table"), ("columns", "the columns")) if missing[part]) or "none, everything has one"))
     if waiting := project.rules_wait():
         print(f"\nNOTE: {waiting}")
@@ -505,7 +510,7 @@ def print_plan(project):
         lines = [words["public"], *([words["rest"]] if len(shown) < len(texts) else []), *lines]
     if taken := [names.get(what, what[1]) for what, text in changed.items() if not text]:
         lines.append(words["taken"].format(names=", ".join(taken)))
-    if theirs := [project.name(kind) for kind in theirs if ("items", kind) in texts]:
+    if theirs := [piece(project, kind) for kind in theirs if ("items", kind) in texts]:
         lines.append(words["theirs"].format(names=", ".join(theirs)))
     if lines:
         print("\n" + "\n".join(f"- {line}" for line in lines))
@@ -613,12 +618,12 @@ def describe(project, replace=False):
             in_time()
             answer = caught(lambda: api("fabric", project.item(kind), {"description": text}, method="patch"))
             if isinstance(answer, SystemExit) or (answer.get("description") or "") != text:
-                failed.setdefault(why(answer) if isinstance(answer, SystemExit) else "Fabric did not keep it.", []).append(project.name(kind))
+                failed.setdefault(why(answer) if isinstance(answer, SystemExit) else "Fabric did not keep it.", []).append(piece(project, kind))
                 continue
             done += 1
-            print(f"  {project.name(kind)}: {'its description is in Fabric' if text else 'without a description'}", flush=True)
+            print(f"  {piece(project, kind)}: {'its description is in Fabric' if text else 'without a description'}", flush=True)
         elif text and kind not in there:
-            gone.append(project.name(kind))
+            gone.append(piece(project, kind))
             continue
         elif kind in theirs and text:
             continue
@@ -626,7 +631,7 @@ def describe(project, replace=False):
             write_down(project, kind, text)
     if gone:
         print(f"WARNING: not in Fabric any more, because somebody deleted it: {', '.join(gone)}. The guide that made it can make it again. Then, apply")
-    if theirs := [project.name(kind) for kind in theirs if ("items", kind) in wanted]:
+    if theirs := [piece(project, kind) for kind in theirs if ("items", kind) in wanted]:
         print(f"NOTE: not touched, because somebody wrote another description in Fabric: {', '.join(theirs)}. If the person prefers the one of the plan: apply with --replace")
     if failed:
         stop("could not write the description of " + "\n".join(f"{', '.join(names)}. {problem}" for problem, names in failed.items()) + "\nThe other ones are written. Do apply again: it goes on with the ones that are missing.")

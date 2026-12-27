@@ -1,5 +1,6 @@
 """Who sees what, and what each thing is, as the person asks for it: the commands of data-rules on the coffee. The numbers are the ones of its files, and the model that answers is the one that was
 uploaded, with the names of its columns, its totals and its roles: a role that looks for a column that is not there is seen here, as in the real one."""
+import functools
 import json
 import re
 import sys
@@ -9,14 +10,18 @@ import uuid
 import pytest
 
 import build
+import care
 import definitions
 import fabric
 import govern
-import incremental
+import test_steps
 from coffee import Coffee
 from conftest import begin
+from fake_fabric import FakeFabric
 from test_coffee import until_the_second_day
-from test_rules import filter_of, table_of
+from test_incremental import example
+from test_live_steps import with_live
+from test_sources import draft
 from test_steps import every_cut, every_end, new_project, state_of, step
 
 QUOTED = r"'((?:[^']|'')+)'"
@@ -38,7 +43,8 @@ class Model:
         sys.modules["sempy"].fabric = sys.modules["sempy.fabric"]
 
     def files(self):
-        return {path: content.decode("utf-8") for path, content in next(item["sent"] for name, item in self.there.items.items() if name.endswith(".SemanticModel")).items()}
+        found = {name.rpartition(".")[2]: item for name, item in self.there.items.items()}["SemanticModel"]  # without it, a KeyError: this Fabric answers a 404
+        return {path: content.decode("utf-8") for path, content in found["sent"].items()}
 
     def roles(self):
         """{name: (its filter, the columns that it cannot see)}."""
@@ -320,3 +326,287 @@ def test_a_check_that_is_cut_leaves_nothing_behind(tmp_path, monkeypatch, capsys
         assert said.count("Match: yes") == 3 and "Match: NO" not in said, where
         late = {f"w.Workspace/{name}" for name in set(there.items) - pieces}  # a temporary notebook whose order arrived after everything: it is written down, and the next command deletes it
         assert late <= {fabric.read_note(note)[0] for note in fabric.OPEN.glob("*.txt")} and (how == "late" or not late), where
+
+
+def refused(folder, command, *more, monkeypatch, says):
+    """A command that stops, and what it says. Nothing private is in it."""
+    with pytest.raises(SystemExit) as ended:
+        do(folder, command, *more, monkeypatch=monkeypatch)
+    assert re.search(says, str(ended.value)) and "company.com" not in str(ended.value), ended.value
+    return str(ended.value)
+
+
+def with_rules(tmp_path, monkeypatch, rules=WANTED, **more):
+    """The coffee with its rules already in Fabric."""
+    folder, there, model = cafe(tmp_path, monkeypatch, **more)
+    write_rules(folder, rules)
+    do(folder, "apply", monkeypatch=monkeypatch)
+    there.orders.clear(), there.calls.clear()
+    return folder, there, model
+
+
+def test_two_windows_at_once(tmp_path, monkeypatch, capsys):
+    folder, there, model = cafe(tmp_path, monkeypatch)
+    write_rules(folder, WANTED)
+    (folder / "loading.lock").write_text(f"{govern.build.os.getpid()} apply\n", encoding="utf-8")
+    before = everything(folder)
+    refused(folder, "apply", monkeypatch=monkeypatch, says="another apply of this project started at .+ and has not finished. Nothing was done")
+    assert everything(folder) == before and changed(there) == ([], [])
+
+
+def in_fabric_now(there, path, old, new):
+    """Somebody changes a file of the model in Fabric."""
+    item = next(item for name, item in there.items.items() if name.endswith(".SemanticModel"))
+    for files in ("sent", "files"):  # the same model: what it answers, and how Fabric gives it
+        before = item[files].get(path, b"").decode("utf-8")
+        after = before.replace(old, new) if old else new
+        assert after != before
+        item[files] = {**item[files], path: after.encode("utf-8")}
+
+
+def test_a_model_that_somebody_changed_in_fabric(tmp_path, monkeypatch, capsys):
+    folder, there, model = with_rules(tmp_path, monkeypatch)
+    in_fabric_now(there, "definition/roles/cocina.tmdl", '"Comida"', '"Bebida"')
+    before = everything(folder)
+    capsys.readouterr()
+    do(folder, "look", monkeypatch=monkeypatch)
+    assert "WARNING: somebody changed the model in Fabric after this guide wrote it" in capsys.readouterr().out
+    do(folder, "plan", monkeypatch=monkeypatch)
+    said = capsys.readouterr().out
+    assert "WARNING: somebody changed the model in Fabric" in said and "ASK: can that change go?" in said and "already like this" not in said
+    said = refused(folder, "check", monkeypatch=monkeypatch, says="some role does not see what it has to. Do not share the report yet. Somebody changed the model in Fabric")
+    assert re.search(r"Cocina: Ventas [\d.,]+, and it has to be [\d.,]+, .+ Match: NO, something is wrong", capsys.readouterr().out)
+    do(folder, "apply", monkeypatch=monkeypatch)  # the same plan: the change of that person stays, and it is said
+    assert "WARNING: somebody changed cafe_model in Fabric" in capsys.readouterr().out and everything(folder) == before and changed(there) == ([], [])
+    write_rules(folder, {**WANTED, "roles": WANTED["roles"][:2]})  # another plan: it is not lost without a yes either
+    refused(folder, "apply", monkeypatch=monkeypatch, says="cafe_model was changed in Fabric, after this guide wrote it. Nothing was changed now")
+    assert changed(there) == ([], []) and model.roles()["Cocina"][0].endswith('"Bebida"')
+    write_rules(folder, WANTED)
+    do(folder, "apply", "--replace", monkeypatch=monkeypatch)
+    assert "A copy of how it was is in" in capsys.readouterr().out and changed(there) == (["cafe_model.SemanticModel"], []) and list((folder / "copies").iterdir())
+    as_it_was_asked(folder, there, model)
+    do(folder, "check", monkeypatch=monkeypatch)
+    assert capsys.readouterr().out.count("Match: yes") == 3
+    there.orders.clear()
+    do(folder, "apply", "--replace", monkeypatch=monkeypatch)  # there is nothing to write over
+    assert changed(there) == ([], [])
+
+
+def test_a_role_that_somebody_took_away_or_made_in_fabric(tmp_path, monkeypatch, capsys):
+    folder, there, model = with_rules(tmp_path, monkeypatch)
+    item = there.items["cafe_model.SemanticModel"]
+    in_fabric_now(there, "definition/roles/d'arte.tmdl", None, "role 'D''arte y más'\n\tmodelPermission: read\n\n\tmember 'somebody@company.com' = auto\n")
+    for files in ("sent", "files"):
+        del item[files]["definition/roles/barra.tmdl"]
+    capsys.readouterr()
+    do(folder, "look", monkeypatch=monkeypatch)
+    said = capsys.readouterr().out
+    assert "- the role D'arte y más: somebody made it in Fabric, and not this guide\n" in said and "WARNING: Barra: this guide put it, and it is not in the model any more" in said and "the role Barra" not in said and "company.com" not in said
+    refused(folder, "check", monkeypatch=monkeypatch, says="some role does not see what it has to")
+    said = capsys.readouterr().out
+    assert "Barra: it could not be asked." in said and "company.com" not in said and "(an email address) cannot use it" in said and said.count("Match: yes") == 2
+
+
+def test_a_description_that_somebody_wrote_in_fabric(tmp_path, monkeypatch, capsys):
+    folder, there, model = cafe(tmp_path, monkeypatch)
+    there.items["cafe_report.Report"]["description"] = "El de siempre"
+    write_rules(folder, WANTED)
+    capsys.readouterr()
+    do(folder, "plan", monkeypatch=monkeypatch)
+    said = capsys.readouterr().out
+    assert "- Ya tienen otra descripción, escrita en Fabric: cafe_report. Esa se queda. Si prefieres la nueva, dilo." in said and "| cafe_report |" not in said
+    there.calls.clear()
+    do(folder, "apply", monkeypatch=monkeypatch)
+    assert "NOTE: not touched, because somebody wrote another description in Fabric: cafe_report." in capsys.readouterr().out
+    assert changed(there)[1] == ["cafe_data", "cafe_model"] and there.items["cafe_report.Report"]["description"] == "El de siempre" and "report" not in state_of(folder)["rules"]["describe"]["items"]
+    there.orders.clear(), there.calls.clear()
+    do(folder, "apply", "--replace", monkeypatch=monkeypatch)
+    assert changed(there) == ([], ["cafe_report"])  # the model is as it was left: it is not written again for this
+    as_it_was_asked(folder, there, model)
+    there.items["cafe_data.Lakehouse"]["description"] = "Otra cosa"  # and one that this guide had written
+    write_rules(folder, {**WANTED, "describe": {**DESCRIBED, "items": {"model": "Los totales del café"}}})
+    there.calls.clear(), capsys.readouterr()
+    do(folder, "plan", monkeypatch=monkeypatch)
+    said = capsys.readouterr().out
+    assert "- Se quedan sin descripción: cafe_report." in said and "| cafe_model | Los totales del café |" in said and "cafe_data" not in said
+    do(folder, "apply", monkeypatch=monkeypatch)
+    assert {name: item.get("description") for name, item in there.items.items() if item.get("description")} == {"cafe_data.Lakehouse": "Otra cosa", "cafe_model.SemanticModel": "Los totales del café"}
+    assert state_of(folder)["rules"]["describe"]["items"] == {"model": "Los totales del café"}
+
+
+def test_a_piece_that_somebody_deleted(tmp_path, monkeypatch, capsys):
+    folder, there, model = cafe(tmp_path, monkeypatch)
+    write_rules(folder, WANTED)
+    del there.items["cafe_data.Lakehouse"]
+    capsys.readouterr()
+    govern.describe(build.Project(folder))
+    said = capsys.readouterr().out
+    assert "WARNING: not in Fabric any more, because somebody deleted it: cafe_data." in said and changed(there)[1] == ["cafe_model", "cafe_report"] and set(state_of(folder)["rules"]["describe"]["items"]) == {"model", "report"}
+    write_rules(folder, None)
+    there.calls.clear()
+    govern.describe(build.Project(folder))  # and nobody wants its description any more
+    assert "WARNING" not in capsys.readouterr().out and sorted(changed(there)[1]) == ["cafe_model", "cafe_report"] and "rules" not in state_of(folder)
+
+
+def test_a_model_that_somebody_deleted(tmp_path, monkeypatch, capsys):
+    folder, there, model = with_rules(tmp_path, monkeypatch)
+    del there.items["cafe_model.SemanticModel"]
+    refused(folder, "look", monkeypatch=monkeypatch, says="the model is not in Fabric any more: somebody deleted it. Do the steps model and report of the new-project guide again")
+    capsys.readouterr()
+    do(folder, "plan", monkeypatch=monkeypatch)
+    said = capsys.readouterr().out
+    assert "NOTE: the model is not in Fabric any more" in said and "already like this" not in said and "| Cocina | Categoría = Comida | ? |" in said
+    refused(folder, "check", monkeypatch=monkeypatch, says="the model did not say its numbers.+Nothing was changed. Fabric answered 404")
+    do(folder, "apply", monkeypatch=monkeypatch)
+    said = capsys.readouterr().out
+    assert "The report still looks for the old one: do the step report of the new-project guide again" in said and changed(there) == (["cafe_model.SemanticModel"], ["cafe_model"])
+    as_it_was_asked(folder, there, model)
+    step(folder, "report", monkeypatch=monkeypatch)
+    do(folder, "check", monkeypatch=monkeypatch)
+    assert capsys.readouterr().out.count("Match: yes") == 3
+
+
+@pytest.mark.parametrize("how", ["before", "after", "late"])
+def test_a_model_that_somebody_deleted_and_an_apply_that_is_cut(tmp_path, monkeypatch, capsys, how):
+    """The most delicate moment: there is no model, and state.json has to say that it is being made."""
+    folder, there, model = with_rules(tmp_path, monkeypatch, {"roles": WANTED["roles"], "describe": {"items": {"model": "Los totales"}}})
+    del there.items["cafe_model.SemanticModel"]
+    for said, where in every_cut(folder, there, how, lambda: do(folder, "apply", monkeypatch=monkeypatch), monkeypatch, capsys):
+        assert set(model.roles()) == {"Cocina", "Barra", "Gestoría"} and there.items["cafe_model.SemanticModel"]["description"] == "Los totales" and state_of(folder)["items"]["model"] == there.items["cafe_model.SemanticModel"]["id"], where
+
+
+def test_without_permission_the_others_are_written(tmp_path, monkeypatch, capsys):
+    folder, there, model = cafe(tmp_path, monkeypatch)
+    write_rules(folder, WANTED)
+    there.reply(there.items["cafe_model.SemanticModel"]["id"], {"errorCode": "InsufficientPrivileges", "message": "somebody@company.com cannot do it"}, method="PATCH", status=403, times=1)
+    said = refused(folder, "apply", monkeypatch=monkeypatch, says="could not write the description of cafe_model. Fabric answered 403. Your account does not have permission for this")
+    assert "The other ones are written. Do apply again" in said and state_of(folder)["rules"]["describe"]["items"] == {"lakehouse": "Las tablas del café", "report": "El informe"}
+    there.orders.clear(), there.calls.clear()
+    do(folder, "apply", monkeypatch=monkeypatch)
+    assert changed(there) == ([], ["cafe_model"])  # only the one that was missing
+    as_it_was_asked(folder, there, model)
+
+
+def test_too_many_questions(tmp_path, monkeypatch, capsys):
+    folder, there, model = cafe(tmp_path, monkeypatch)
+    write_rules(folder, WANTED)
+    there.reply(there.items["cafe_data.Lakehouse"]["id"], method="PATCH", status=429, headers={"Retry-After": "7"}, times=2)
+    do(folder, "apply", monkeypatch=monkeypatch)
+    assert capsys.readouterr().out.count("Fabric is getting too many questions. It asks to wait 7 s, and then this goes on") == 2
+    as_it_was_asked(folder, there, model)
+
+
+def test_a_description_that_fabric_does_not_keep(tmp_path, monkeypatch):
+    folder, there, model = cafe(tmp_path, monkeypatch)
+    write_rules(folder, WANTED)
+    there.reply(there.items["cafe_report.Report"]["id"], {"id": "x", "displayName": "cafe_report"}, method="PATCH")
+    refused(folder, "apply", monkeypatch=monkeypatch, says="could not write the description of cafe_report. Fabric did not keep it")
+    assert "report" not in state_of(folder)["rules"]["describe"]["items"]
+
+
+# ---------------------------------------------------------------- every kind of project
+
+def of_kind(kind, tmp_path, monkeypatch):
+    """A project of each guide, with everything of it in Fabric."""
+    if kind.startswith("live"):
+        monkeypatch.setattr(test_steps, "FakeFabric", functools.partial(FakeFabric, number=str(uuid.uuid4())))
+        folder, there = with_live(tmp_path, monkeypatch, kind.partition(" ")[2], "apply")
+        coffee = Coffee(folder, there)
+        for name in ("model", "report"):
+            step(folder, name, monkeypatch=monkeypatch)
+        return with_a_model(folder, there, coffee, monkeypatch)
+    if kind == "with new loads":
+        return with_a_model(*until_the_second_day(tmp_path, monkeypatch), monkeypatch)
+    if kind == "an existing warehouse":
+        plan, there = example(tmp_path, monkeypatch, to="De otros.Warehouse"), FakeFabric(monkeypatch)
+        del plan["incremental"]
+        definitions.write(tmp_path / "cafe" / "plan.json", plan)
+        there.make("De otros.Warehouse")
+        folder, there.number = tmp_path / "cafe", str(uuid.uuid4())
+        coffee = Coffee(folder, there)
+        monkeypatch.setattr(build.shutil, "which", lambda name: name)
+        for name in build.STEPS:
+            step(folder, name, monkeypatch=monkeypatch)
+        return with_a_model(folder, there, coffee, monkeypatch)
+    folder, there, model = cafe(tmp_path, monkeypatch, to={"a warehouse": "warehouse", "a database": "sqldatabase"}.get(kind, "lakehouse"))
+    if kind == "with care and a schedule":
+        care.draft(folder, 7, False)
+        facts = {"files": 2, "small": 2, "bytes": 1000, "disk_files": 2, "disk_bytes": 1000, "vorder": 0, "marked": 0, "optimize": None, "vacuum": None}
+        there.leaves["care"] = {name: {"before": facts, "after": facts, "rows_before": 4, "rows_after": 4, "did": [], "deleted": 0} for name in build.Project(folder).plan["care"]["tables"]}
+        care.apply(folder)
+        monkeypatch.setattr(sys, "argv", ["care.py", "schedule", str(folder), "--what", "load", "--every", "day", "--at", "03:30", "--zone", "Romance Standard Time"])
+        care.main()
+    return folder, there, model
+
+
+@pytest.mark.parametrize("kind", ["the first guide", "with new loads", "with care and a schedule", "a warehouse", "a database", "an existing warehouse", "live files", "live eventstream", "live eventhouse"])
+def test_only_the_pieces_of_the_project_and_all_of_them(tmp_path, monkeypatch, capsys, kind):
+    folder, there, model = of_kind(kind, tmp_path, monkeypatch)
+    there.make("De otra persona.Notebook")  # in the same workspace
+    ours = {name for name, item in there.items.items() if item["id"] in state_of(folder)["items"].values()}
+    there.calls.clear(), there.orders.clear(), capsys.readouterr()
+    do(folder, "draft", "--describe", monkeypatch=monkeypatch)
+    assert ("the load has a schedule" in capsys.readouterr().out) == (kind == "with care and a schedule")
+    do(folder, "draft", "--role", *ROLES["es"], monkeypatch=monkeypatch)
+    said = capsys.readouterr().out
+    shown_there = set(re.findall(r"^\| ([^|]+?) \| [^|]+ \|$", said.partition("| Pieza | Descripción |")[2], re.M)) - {"---"}
+    assert sorted(f"{name} ({kind})" if kind in ("Eventhouse", "KQLDatabase") else name for name, _, kind in (name.rpartition(".") for name in ours)) == sorted(name for name in shown_there if ", " not in name)
+    do(folder, "apply", monkeypatch=monkeypatch)
+    uploaded, described = changed(there)
+    assert uploaded == ["cafe_model.SemanticModel"] and sorted(described) == sorted(name.rpartition(".")[0] for name in ours)
+    assert {name for name, item in there.items.items() if item.get("description")} == ours and all(0 < len(there.items[name]["description"]) <= 256 for name in ours)
+    capsys.readouterr()
+    do(folder, "check", monkeypatch=monkeypatch)
+    assert capsys.readouterr().out.count("Match: yes") == 3
+    do(folder, "share", monkeypatch=monkeypatch)
+    said = capsys.readouterr().out
+    if kind in ("a warehouse", "a database", "an existing warehouse"):
+        place = state_of(folder)["destination"]
+        assert "no es un lakehouse, y ahí no hay roles de OneLake" in said and f"está en {place['name']}, " in said and place["id"] in said and "Contributor" in said and "Manage OneLake security" not in said
+    else:
+        assert f"en el lakehouse, cafe_data: https://app.fabric.microsoft.com/groups/{there.number}/lakehouses/{state_of(folder)['items']['lakehouse']}\n" in said and "Contributor" not in said and "solo la tabla gold.ventas_resumen." in said
+
+
+def test_every_piece_has_its_first_words(tmp_path, monkeypatch):
+    for lang in ("es", "en"):
+        folder, there, model = cafe(tmp_path / lang, monkeypatch, lang=lang)
+        project = build.Project(folder)
+        project.plan["project"] = "Un nombre muy largo " * 5
+        project.state["items"] = dict.fromkeys(build.KINDS, "x")
+        found = govern.first_words(project)["items"]
+        assert set(found) == set(build.KINDS) and all(20 < len(text) <= 256 and "{" not in text for text in found.values())
+    assert set(govern.WORDS["es"]) == set(govern.WORDS["en"]) and set(govern.SHARE["es"]) == set(govern.SHARE["en"])
+
+
+HEADERS = ('Tienda "norte"', "Año 'nuevo' [día] º", "D'arte")
+
+
+@pytest.mark.parametrize("header", HEADERS)
+def test_names_with_quotes_accents_and_spaces(tmp_path, monkeypatch, capsys, header):
+    """The name of a column is the one of the file of the person, and so are its values, with whatever they have."""
+    file = tmp_path / "ventas.csv"
+    quoted = header.replace('"', '""')
+    file.write_text(f'id;fecha;"{quoted}";importe\n1;01/02/2026;Pan de "ayer";5\n2;02/02/2026;Café d\'hiver;7\n3;03/02/2026;Pan de "ayer";1,5\n'.replace('Pan de "ayer"', '"Pan de ""ayer"""'), encoding="utf-8")
+    plan, there = draft(tmp_path, monkeypatch, [str(file)], "--lang", "es", "--total", "Lo d'arte=importe"), FakeFabric(monkeypatch)
+    folder, there.number = tmp_path / "p", str(uuid.uuid4())
+    coffee = Coffee(folder, there)
+    monkeypatch.setattr(build.shutil, "which", lambda name: name)
+    for name in build.STEPS:
+        step(folder, name, monkeypatch=monkeypatch)
+    folder, there, model = with_a_model(folder, there, coffee, monkeypatch)
+    label = next(definitions.label(plan, column) for column in plan["gold"]["by"] if column != "fecha")
+    capsys.readouterr()
+    do(folder, "look", monkeypatch=monkeypatch)
+    assert f"- by {label}: Café d'hiver, Pan de \"ayer\"\n" in capsys.readouterr().out
+    do(folder, "draft", "--role", f"L'équipe del pan: {label.upper()} = Pan de \"ayer\"", f"Los del café: {label} = Café d'hiver / Té", "Dirección: todo", "--hide", "los del cafe: lo d'arte", monkeypatch=monkeypatch)
+    said = capsys.readouterr().out
+    assert "FIX" not in said and f"- Ninguna fila tiene {label} = Té. ¿Está escrito como en los datos?\n" in said and "| L'équipe del pan |" in said and "| 6,5 |" in said and "| oculto |" in said and "| 13,5 |" in said
+    do(folder, "apply", monkeypatch=monkeypatch)
+    assert set(model.roles()) == {"L'équipe del pan", "Los del café", "Dirección"} and "The model has its roles: L'équipe del pan, Los del café, Dirección" in capsys.readouterr().out
+    do(folder, "check", monkeypatch=monkeypatch)
+    said = capsys.readouterr().out
+    assert said.count("Match: yes") == 3 and "Lo d'arte hidden, as it has to be" in said and "L'équipe del pan and Los del café add up to the total" in said
+    piece = there.items["p_model.SemanticModel"]
+    piece["files"] = dict(piece["sent"])  # this Fabric forgets the quotes, and the real one writes them when a name needs them
+    do(folder, "look", monkeypatch=monkeypatch)
+    assert f"- the role L'équipe del pan: {label} = Pan de \"ayer\"\n" in capsys.readouterr().out
