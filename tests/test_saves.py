@@ -600,6 +600,114 @@ def test_the_copy_in_production(say, tmp_path, monkeypatch):
     assert COPY in say(copy, "back", "--to", "1") and everything(copy) == before and not other.orders
 
 
+def test_the_data_came_from_another_file(say, tmp_path, monkeypatch):
+    """The plan of that day says which file it was, and the next bronze would bring that one: they are told."""
+    folder, there = whole(tmp_path, monkeypatch)
+    say(folder, "save", "--message", "One")
+    plan = json.loads((folder / "plan.json").read_text(encoding="utf-8"))
+    sales = plan["tables"]["ventas"]["from"]
+    plan["tables"]["ventas"]["from"] = str(shutil.copy(sales, tmp_path / "febrero.csv"))
+    definitions.write(folder / "plan.json", plan)
+    assert "The plan is different too: its tables: where they come from, their columns and their keys" in say(folder, "look")
+    said = say(folder, "back", "--to", "1")
+    assert "NOTE: the plan of version 1 takes the data of ventas from another place than a moment ago, such as an older file." in said and build.Project(folder).plan["tables"]["ventas"]["from"] == sales and "febrero" not in said
+
+
+# ---------------------------------------------------------------- the Git of the person
+
+def test_a_repository_of_the_person_is_not_touched(say, tmp_path, monkeypatch):
+    folder, there, _ = ready(tmp_path, monkeypatch)
+    gitted(folder, "init", "--quiet", "--initial-branch=main")
+    (folder / "notes.txt").write_text("mine", encoding="utf-8")
+    gitted(folder, "add", "notes.txt")
+    gitted(folder, "-c", "user.name=Ana", "-c", "user.email=ana@example.com", "commit", "--quiet", "-m", "Mine")
+    before = everything(folder)
+    for order in (("look",), ("save", "--message", "One"), ("history",), ("show", "--version", "1"), ("back", "--to", "1"), ("upload", "--to", ADDRESS)):
+        said = say(folder, *order)
+        assert "already has a repository of Git, and this guide did not make it. It was not touched." in said and "ana@" not in said
+    assert everything(folder) == before
+
+
+def test_a_repository_above_is_not_touched(say, tmp_path, monkeypatch):
+    """The folder with all their things can be a repository."""
+    folder, there, _ = ready(tmp_path, monkeypatch)
+    above = tmp_path / "things"
+    above.mkdir()
+    gitted(above, "init", "--quiet", "--initial-branch=main")
+    folder, before = folder.rename(above / "cafe"), everything(above / ".git")
+    say(folder, "save", "--message", "One")
+    assert "Version 1 is already saved" in say(folder, "save", "--message", "One") and names(folder) == ["One"] and everything(above / ".git") == before
+
+
+def test_the_git_of_this_computer_has_other_customs(say, git, tmp_path, monkeypatch):
+    """The name and the email of the person, a signature, hooks, other ends of line, another first branch: nothing of it is for these versions."""
+    folder, there, _ = ready(tmp_path, monkeypatch)
+    hooks = git / "hooks"
+    hooks.mkdir()
+    for name in ("pre-commit", "commit-msg", "post-commit", "reference-transaction", "post-index-change", "pre-push"):
+        (hooks / name).write_text("#!/bin/sh\necho ran >> ran.txt\nexit 1\n", encoding="utf-8", newline="\n")
+    template = git / "template"
+    (template / "hooks").mkdir(parents=True)
+    (git / "git settings").write_text(f'[user]\n\tname = Ana Café\n\temail = ana@example.com\n[commit]\n\tgpgSign = true\n[gpg]\n\tprogram = false\n[core]\n\thooksPath = "{hooks.as_posix()}"\n\tautocrlf = true\n\teol = crlf\n\tpager = false\n'
+                                      f'[init]\n\tdefaultBranch = trunk\n\ttemplateDir = "{template.as_posix()}"\n[log]\n\tshowSignature = true\n\tdate = relative\n[color]\n\tui = always\n[i18n]\n\tcommitEncoding = ISO-8859-1\n\tlogOutputEncoding = ISO-8859-1\n', encoding="utf-8")
+    assert "Version 1, saved" in say(folder, "save", "--message", "Así, con ñ y €")
+    changed(there)
+    assert "Version 3, saved" in say(folder, "back", "--to", "1") and names(folder)[0] == "Así, con ñ y €" and "Así, con ñ y €" in say(folder, "history")
+    said = subprocess.run([shutil.which("git"), "-C", str(folder), "cat-file", "-p", "HEAD~2"], capture_output=True, check=True).stdout.decode("utf-8")
+    assert "Ana" not in said and "gpgsig" not in said and said.count("fabric-starter <fabric-starter@localhost>") == 2 and said.endswith("\n\nAsí, con ñ y €")
+    assert subprocess.run([shutil.which("git"), "-C", str(folder), "cat-file", "blob", "HEAD:plan.json"], capture_output=True, check=True).stdout == (folder / "plan.json").read_bytes()
+    assert not list(git.rglob("ran.txt")) and not (folder / ".git" / "hooks").exists()
+
+
+def test_without_git_on_this_computer(say, tmp_path, monkeypatch):
+    folder, there, _ = ready(tmp_path, monkeypatch)
+    before = everything(folder)
+    monkeypatch.setattr(saves.shutil, "which", lambda name: None if name == "git" else name)
+    for order in (("look",), ("save", "--message", "One")):
+        assert "STOPPED: Git is not on this computer, or this window does not know it yet. Nothing was done. In the terminal of VS Code, run: winget install Git.Git (on a Mac: xcode-select --install). Then close VS Code, open it again, and do this again." in say(folder, *order)
+    assert "STOPPED: this project has no versions yet." in say(folder, "history") and everything(folder) == before and not there.orders
+
+
+def test_they_work_in_another_branch(say, tmp_path, monkeypatch):
+    """The versions go on in theirs, and what the person has there is not touched."""
+    folder, there, _ = ready(tmp_path, monkeypatch)
+    say(folder, "save", "--message", "One")
+    gitted(folder, "switch", "--quiet", "--create", "mine")
+    (folder / "plan.json").write_bytes((folder / "plan.json").read_bytes() + b"\n")
+    gitted(folder, "add", "plan.json")
+    changed(there)
+    assert "Version 2, saved" in say(folder, "save", "--message", "Two")
+    assert names(folder) == ["One", "Two"] and gitted(folder, "status", "--porcelain") == "M  plan.json\n" and gitted(folder, "log", "--format=%s", "mine").split() == ["One"]
+
+
+def test_after_the_project_is_removed(say, cloud, tmp_path, monkeypatch):
+    """What was in Fabric is not there any more, and its versions still are: they can be seen, and uploaded."""
+    folder, there, _ = ready(tmp_path, monkeypatch)
+    say(folder, "save", "--message", "One")
+    changed(there)
+    say(folder, "save", "--message", "Two")
+    deletes(folder, monkeypatch, "--yes")
+    assert not there.items and not (folder / "state.json").exists() and not (folder / "fabric").exists()
+    gone = "STOPPED: nothing of this project is in Fabric: it was removed, or this folder is only a copy of its versions, without the list of what is in Fabric (state.json)."
+    for order in (("look",), ("save", "--message", "Three"), ("back", "--to", "1")):
+        assert gone in (said := say(folder, *order)) and "Its versions are here: history and show go on." in said
+    assert "2 · " in say(folder, "history") and TAX["es"][1] in say(folder, "show", "--version", "2") and "Uploaded: 2 versions." in say(folder, "upload", "--to", ADDRESS) and names(folder) == ["One", "Two"]
+
+
+def test_a_workspace_that_is_joined_to_git_in_fabric(say, tmp_path, monkeypatch):
+    folder, there, _ = ready(tmp_path, monkeypatch)
+    place = {"organizationName": "org", "projectName": "Datos", "gitProviderType": "AzureDevOps", "repositoryName": "cafe-fabric", "branchName": "main", "directoryName": "/"}
+    note = "NOTE: this workspace is joined to Git in Fabric itself too: AzureDevOps, repository cafe-fabric, branch main."
+    for answer, seen in (({"gitConnectionState": "ConnectedAndInitialized", "gitProviderDetails": place}, True), ({"gitConnectionState": "Connected", "gitProviderDetails": place}, True), ({"gitConnectionState": "NotConnected", "gitProviderDetails": None}, False)):
+        there.reply("/git/connection", answer)
+        assert (note in say(folder, "look")) == seen
+    there.reply("/git/connection", status=403)
+    assert "STOPPED" not in (said := say(folder, "look")) and note not in said
+    say(folder, "save", "--message", "One")
+    there.reply("/git/connection", {"gitConnectionState": "ConnectedAndInitialized", "gitProviderDetails": place})
+    assert note in say(folder, "look")
+
+
 # ---------------------------------------------------------------- a copy in the cloud
 
 @pytest.fixture
