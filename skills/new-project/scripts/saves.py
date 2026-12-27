@@ -612,14 +612,15 @@ def finish(project, there, last, now, seen, by_hand, closed):
     after = {"ids": project.ids(), "plan": (project.folder / "plan.json").read_bytes(), "pending": there["pending"], "applied": applied(state), "pieces": {kind: piece_of(project, kind, again[kind]) if kind in again else now["pieces"][kind] for kind in kinds}}
     last, _ = kept(project, after, MESSAGES[project.plan["language"]][1].format(number), last)
     wrong = [kind for kind in different(there, after) if kind in before and kind in kinds and kind not in closed]
+    good = ", ".join(project.name(kind) for kind in going["pieces"] if kind not in wrong)
     print(f"Version {last['number']}, saved: back to version {number}.\n")
-    print("DONE: " + (f"in Fabric, as in version {number}, and read again there: {', '.join(project.name(kind) for kind in going['pieces'] if kind not in wrong)}" if going["pieces"] else "the plan. No piece was different") + ". No piece was deleted.")
+    print("DONE: " + (f"in Fabric, as in version {number}, and read again there: {good}" if good else f"the code of version {number} is written in Fabric" if going["pieces"] else "the plan. No piece was different") + ". No piece was deleted.")
     for kinds, text in (
             (wrong, "WARNING: Fabric does not give this back as it was sent, so it is not the same as that day. Look at it there"),
             ([kind for kind in closed if kind in different(there, now)], f"NOTE: this was not touched, and it is not as in version {number}: Fabric does not let this guide read it, so nobody knows what would be lost"),
             ([kind for kind in now["pieces"] if kind not in before], f"NOTE: newer than version {number}, and still there as it was"),
             (going["gone"], "NOTE: somebody had deleted this in Fabric, and it is made again. What a version does not have is not back: its permissions and, if it had one, its schedule"),
-            (by_hand, f"NOTE: in version {number}, a person had changed this by hand, and it is back with that change")):
+            ([kind for kind in by_hand if kind in going["pieces"]], f"NOTE: in version {number}, a person had changed this by hand, and it is back with that change")):
         if kinds:
             print(f"{text}: " + ", ".join(f"{project.name(kind)} ({project.link(kind)})" for kind in kinds))
     if moved := [name for name, spec in project.plan["tables"].items() if name in tables and tables[name]["from"] != spec["from"]]:

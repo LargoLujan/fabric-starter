@@ -577,6 +577,28 @@ def test_the_model_is_back_and_nobody_can_ask_it(say, tmp_path, monkeypatch):
         assert not (folder / "state.json").read_text(encoding="utf-8").count('"back"')
 
 
+def test_what_a_person_had_changed_that_day(say, tmp_path, monkeypatch):
+    """It is back with that change, and it is said, but only of what is written now. And if Fabric keeps a piece in its own way, it is not the same as that day: that is said too."""
+    folder, there, _ = ready(tmp_path, monkeypatch)
+
+    def by_hand(old, new):
+        there.items["cafe_2_silver.Notebook"]["text"] = there.items["cafe_2_silver.Notebook"]["text"].replace(old, new, 1)
+
+    by_hand("\nimport json", "\nimport json, time")
+    say(folder, "save", "--message", "One")
+    by_hand("\nimport json, time", "\nimport json, math")
+    said = say(folder, "back", "--to", "1")
+    assert "\nimport json, time" in there.items["cafe_2_silver.Notebook"]["text"] and "read again there: cafe_2_silver. No piece was deleted.\nNOTE: in version 1, a person had changed this by hand, and it is back with that change: cafe_2_silver (https://" in said, said
+
+    report, own = there.items["cafe_report.Report"]["files"], fake_fabric.kept
+    page = next(path for path in report if path.endswith("/page.json"))
+    report[page] = report[page].replace(b'"displayName": "', b'"displayName": "New ', 1)
+    monkeypatch.setattr(fake_fabric, "kept", lambda name, files, workspace: own(name, files, workspace) | ({page: files[page].replace(b'"displayName": "', b'"displayName": "Its ', 1)} if name.endswith(".Report") else {}))
+    said = say(folder, "back", "--to", "1")
+    assert "DONE: the code of version 1 is written in Fabric. No piece was deleted.\nWARNING: Fabric does not give this back as it was sent, so it is not the same as that day. Look at it there: cafe_report (https://" in said, said
+    assert "it is back with that change" not in said and "back" not in state_of(folder)
+
+
 def job_of(there):
     return [order for order in there.orders if order[0] == "job"]
 
