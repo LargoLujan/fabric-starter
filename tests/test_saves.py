@@ -5,6 +5,7 @@ import functools
 import json
 import pathlib
 import re
+import runpy
 import shutil
 import subprocess
 import sys
@@ -80,11 +81,12 @@ def gitted(folder, *words):
 
 
 def changed(there, lang="es", first=False):
-    """Somebody puts the tax in the sales, in Fabric itself. first: in a project of the first guide, whose gold is written in another way."""
+    """Somebody puts the tax in the sales, in Fabric itself, or takes it out again. first: in a project of the first guide, whose gold is written in another way."""
     right, wrong = [f'F.sum(F.expr({json.dumps(json.loads(one)[1])})).alias("{json.loads(one)[0]}")' for one in TAX[lang]] if first else TAX[lang]
-    gold = there.items["cafe_3_gold.Notebook"]
-    assert gold["text"].count(f"    {right},\n" if first else right) == 1
-    gold["text"] = gold["text"].replace(f"    {right},\n" if first else right, f"    {wrong},\n" if first else wrong)
+    gold, right, wrong = there.items["cafe_3_gold.Notebook"], *[f"    {one},\n" if first else one for one in (right, wrong)]
+    right, wrong = (right, wrong) if right in gold["text"] else (wrong, right)
+    assert gold["text"].count(right) == 1
+    gold["text"] = gold["text"].replace(right, wrong)
 
 
 def names(folder):
@@ -795,6 +797,137 @@ def test_when_the_repository_does_not_answer(say, git, tmp_path, monkeypatch, wr
     before = everything(folder)
     found = say(folder, "upload", "--to", ADDRESS)
     assert said in found and not re.search("S3creta|ana:|@", found) and len(asked) == (1 if public is None else 2) and everything(folder) == before
+
+
+def test_nobody_signs_in(say, cloud, tmp_path, monkeypatch):
+    """The window waits for the person, and this command has to end before that: it is not an error, and nothing is lost."""
+    folder, *_ = saved(tmp_path, monkeypatch, say)
+    real = subprocess.Popen
+
+    class Waits:
+        def __init__(self, args, **more):
+            self.real = None if "ls-remote" in args or "push" in args else real(args, **more)
+
+        def __getattr__(self, name):
+            return getattr(self.real, name)
+
+        def communicate(self, given, timeout=None):
+            if self.real:
+                return self.real.communicate(given, timeout)
+            assert timeout > 400
+            raise subprocess.TimeoutExpired("git", timeout)
+    before = everything(folder)
+    monkeypatch.setattr(saves.subprocess, "Popen", Waits)
+    said = say(folder, "upload", "--to", ADDRESS)
+    assert "NOT FINISHED YET" in said and "NEXT: when they have signed in, do the same again." in said and "STOPPED" not in said and said.endswith("0") and everything(folder) == before
+    monkeypatch.setattr(saves.subprocess, "Popen", real)
+    assert "Uploaded: 1 version." in say(folder, "upload", "--to", ADDRESS)
+
+
+def test_a_repository_that_has_something(say, cloud, tmp_path, monkeypatch):
+    """A README, or another project. It is not mixed, and it is never written over."""
+    folder, *_ = saved(tmp_path, monkeypatch, say)
+    other = tmp_path / "other"
+    other.mkdir()
+    gitted(other, "init", "--quiet", "--initial-branch=main")
+    (other / "README.md").write_text("# ventas-cafe", encoding="utf-8")
+    gitted(other, "add", ".")
+    gitted(other, "-c", "user.name=Ana", "-c", "user.email=ana@example.com", "commit", "--quiet", "-m", "Initial commit")
+    for branch in ("main", "another"):
+        gitted(other, "push", "--quiet", cloud.as_uri(), f"HEAD:refs/heads/{branch}")
+        there = gitted(cloud, "for-each-ref")
+        said = say(folder, "upload", "--to", ADDRESS)
+        assert f"STOPPED: {ADDRESS} is not empty, and it has something that is not in these versions" in said and "They make another repository, empty, without README" in said and "ana" not in said
+        assert gitted(cloud, "for-each-ref") == there and not saves.home(folder)
+        gitted(cloud, "update-ref", "-d", f"refs/heads/{branch}")
+    assert "Uploaded: 1 version." in say(folder, "upload", "--to", ADDRESS)
+    clone = tmp_path / "clone"
+    gitted(tmp_path, "clone", "--quiet", cloud.as_uri(), str(clone))
+    (clone / "README.md").write_text("# ventas-cafe", encoding="utf-8")
+    gitted(clone, "add", "-f", "README.md")
+    gitted(clone, "-c", "user.name=Ana", "-c", "user.email=ana@example.com", "commit", "--quiet", "-m", "Written in the page of GitHub")
+    gitted(clone, "push", "--quiet")
+    there = gitted(cloud, "for-each-ref")
+    assert "is not empty, and it has something that is not in these versions" in say(folder, "upload") and gitted(cloud, "for-each-ref") == there
+
+
+@pytest.mark.parametrize("what, says", [
+    (("-c", "user.name=Ana", "-c", "user.email=ana@example.com", "commit", "--quiet", "-m", "Mine"), "FIX: some version was saved with another program, and it is signed with the name and the email address of a person"),
+    (("commit", "--quiet", "-m", "La clave: password=Caf3-Solo-1"), "FIX: the name of a version has a password or a key"),
+    (("commit", "--quiet", "-m", "Mine"), "FIX: plan.json, line 2: it looks like a password or a key\nFIX: some version has files that this guide does not save: notas de ana.txt")])
+def test_what_another_program_saved_does_not_go_to_the_cloud(say, cloud, tmp_path, monkeypatch, what, says):
+    folder, *_ = saved(tmp_path, monkeypatch, say)
+    good = (folder / "plan.json").read_bytes()
+    if "FIX: plan" in says:
+        (folder / "plan.json").write_bytes(good.replace(b"{\n", b'{\n  "password": "Caf3-Solo-1",\n', 1))
+        (folder / "notas de ana.txt").write_text("hola", encoding="utf-8")
+        gitted(folder, "add", "-f", "plan.json", "notas de ana.txt")
+    else:
+        (folder / "plan.json").write_bytes(good + b"\n")
+        gitted(folder, "add", "plan.json")
+    gitted(folder, *what)
+    (folder / "plan.json").write_bytes(good)
+    say(folder, "save", "--message", "The last one is clean")
+    said = say(folder, "upload", "--to", ADDRESS)
+    assert "STOPPED: nothing was uploaded: there is something that cannot go to the cloud. It is not shown here.\n" in said and all(line in said for line in says.split("\n")) and not re.search("Caf3|ana@|Ana", said), said
+    assert "To begin again, they take the folder .git out of the folder of the project, keep it in another place, and save a new first version." in said and not gitted(cloud, "for-each-ref") and not saves.home(folder)
+
+
+def test_an_upload_that_was_cut(say, cloud, tmp_path, monkeypatch):
+    folder, there, _ = saved(tmp_path, monkeypatch, say)
+    real, asked = saves.git, []
+    say(folder, "upload", "--to", ADDRESS)
+    monkeypatch.setattr(saves, "git", lambda *words, **more: asked.append(words[1:]) or real(*words, **more))
+    changed(there)
+    say(folder, "save", "--message", "Two")
+    asked.clear()
+    say(folder, "upload")
+    for when in range([order[0] for order in asked].index("push"), len(asked)):  # until then, nothing is written there
+        monkeypatch.setattr(saves, "git", real)
+        changed(there)
+        say(folder, "save", "--message", f"Another, {when}")
+        left = iter(range(when))
+
+        def cut(*words, **more):
+            if next(left, None) is None:
+                raise Cut
+            return real(*words, **more)
+        monkeypatch.setattr(saves, "git", cut)
+        with pytest.raises(Cut):
+            say(folder, "upload")
+        monkeypatch.setattr(saves, "git", real)
+        assert "Match: yes" in say(folder, "upload") and gitted(cloud, "rev-parse", "main") == gitted(folder, "rev-parse", "main") and "ASK" not in say(folder, "history")
+
+
+def test_another_repository(say, cloud, tmp_path, monkeypatch):
+    folder, *_ = saved(tmp_path, monkeypatch, say)
+    say(folder, "upload", "--to", ADDRESS)
+    second = cloud.with_name("second.git")
+    gitted(tmp_path, "init", "--quiet", "--bare", "--initial-branch=main", str(second))
+    with (tmp_path / "git settings").open("a", encoding="utf-8") as settings:
+        settings.write(f'[url "{second.as_uri()}"]\n\tinsteadOf = {ADDRESS}-2\n')
+    real = saves.git
+    monkeypatch.setattr(saves, "git", lambda *words, **more: (1, b"", "fatal: the remote end hung up unexpectedly") if "push" in words else real(*words, **more))
+    assert "STOPPED: the versions could not be uploaded. The ones of this computer are as they were. Do this again." in say(folder, "upload", "--to", f"{ADDRESS}-2")
+    monkeypatch.setattr(saves, "git", real)
+    assert f"ASK: 1 version is not in their repository yet, {ADDRESS}-2." in say(folder, "history")
+    assert "Uploaded: 1 version." in say(folder, "upload") and gitted(second, "log", "--format=%s", "main").strip() == SAID["es"][0] and "ASK" not in say(folder, "history")
+
+
+@pytest.mark.parametrize("launcher", ORDERS)
+def test_each_launcher_only_knows_its_orders(tmp_path, monkeypatch, launcher):
+    """Claude Code asks before it runs restore.py and upload.py, so nothing of theirs can be done with versions.py."""
+    given = []
+    monkeypatch.setattr(saves, "main", lambda *allowed: given.append(allowed))
+    monkeypatch.setattr(fabric, "speak", lambda: given.append("speak"))
+    runpy.run_path(str(ROOT / "skills" / "save-versions" / "scripts" / launcher), run_name="__main__")
+    monkeypatch.undo()
+    assert given == ["speak", ORDERS[launcher]]
+    for order in [order for orders in ORDERS.values() for order in orders if order not in ORDERS[launcher]]:
+        monkeypatch.setattr(sys, "argv", [launcher, order, str(tmp_path)])
+        with pytest.raises(SystemExit) as ending:
+            saves.main(*ORDERS[launcher])
+        assert ending.value.code == 2
 
 
 # ---------------------------------------------------------------- what cannot be in a version

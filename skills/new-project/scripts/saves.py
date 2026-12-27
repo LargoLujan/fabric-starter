@@ -761,6 +761,8 @@ def upload(folder, to):
         if last != known and (problems := not_ours(where, new)):
             stop("nothing was uploaded: there is something that cannot go to the cloud. It is not shown here.\n" + "\n".join(f"FIX: {problem}" for problem in problems[:20])
                  + "\nWhat is in a version stays in it for ever. ASK what they want: to leave the versions only on this computer, or to begin again. To begin again, they take the folder .git out of the folder of the project, keep it in another place, and save a new first version.")
+        if home(where) != address:
+            git(where, "update-ref", "-d", THERE)  # what is known is of another repository
         for name, value in (("remote.origin.url", address), ("remote.origin.fetch", "+refs/heads/*:refs/remotes/origin/*"), ("branch.main.remote", "origin"), ("branch.main.merge", BRANCH)):
             git(where, "config", name, value)
         print(signed, flush=True)
