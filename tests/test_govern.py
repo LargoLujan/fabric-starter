@@ -76,7 +76,7 @@ class Model:
         if found := re.fullmatch(r"\[([^\]]+)\]", dax):
             column = self.coffee.known()[found.group(1)]
             if column in closed:
-                raise ValueError(f"The value for '{found.group(1)}' cannot be determined. somebody@company.com cannot see it")
+                raise ValueError(f"The value for '{found.group(1)}' cannot be determined. somebody@example.com cannot see it")
             return round(sum(row[column] for row in rows), 2) if rows else None
         if found := re.fullmatch(rf"(?:DISTINCTCOUNT|COUNTROWS\(DISTINCT)\({QUOTED}\[((?:[^\]]|\]\])+)\]\)+", dax):
             return len({one[self.column(found.group(2), closed)] for one in rows})
@@ -111,7 +111,7 @@ class Model:
         if self.refused:
             raise RuntimeError(self.refused)
         if role not in self.roles():
-            raise ValueError(f"The role '{role}' does not exist, or somebody@company.com cannot use it")
+            raise ValueError(f"The role '{role}' does not exist, or somebody@example.com cannot use it")
         values = list(self.answers(dax_string, role).values())
         return types.SimpleNamespace(iloc=[types.SimpleNamespace(tolist=lambda: values)])
 
@@ -133,7 +133,7 @@ def do(folder, command, *more, monkeypatch):
             raise
 
 
-PRIVATE = [{"id": str(uuid.uuid4()), "role": role, "principal": {"id": str(uuid.uuid4()), "type": kind, "displayName": name, "userDetails": {"userPrincipalName": "somebody@company.com"}}}
+PRIVATE = [{"id": str(uuid.uuid4()), "role": role, "principal": {"id": str(uuid.uuid4()), "type": kind, "displayName": name, "userDetails": {"userPrincipalName": "somebody@example.com"}}}
            for role, kind, name in (("Admin", "User", "Somebody Real"), ("Viewer", "User", "Another Person"), ("Viewer", "User", "One More"), ("Viewer", "Group", "The Kitchen Team"), ("Contributor", "ServicePrincipal", "An App"))]
 
 
@@ -276,7 +276,7 @@ def test_the_whole_story(tmp_path, monkeypatch, capsys, lang):
     with pytest.raises(SystemExit, match="the model has no roles, so there is nothing to check"):
         do(folder, "check", monkeypatch=monkeypatch)
     assert re.search(rf"^3\. .+{'No hay roles' if lang == 'es' else 'There are no roles'}", says("share"), re.M)
-    assert not re.search("Somebody|company.com|@", everything_said) and there.items.keys() == pieces
+    assert not re.search("Somebody|example.com|@", everything_said) and there.items.keys() == pieces
 
 
 # ---------------------------------------------------------------- what goes wrong
@@ -349,7 +349,7 @@ def refused(folder, command, *more, monkeypatch, says):
     """A command that stops, and what it says. Nothing private is in it."""
     with pytest.raises(SystemExit) as ended:
         do(folder, command, *more, monkeypatch=monkeypatch)
-    assert re.search(says, str(ended.value)) and "company.com" not in str(ended.value), ended.value
+    assert re.search(says, str(ended.value)) and "example.com" not in str(ended.value), ended.value
     return str(ended.value)
 
 
@@ -414,16 +414,16 @@ def test_a_model_that_somebody_changed_in_fabric(tmp_path, monkeypatch, capsys):
 def test_a_role_that_somebody_took_away_or_made_in_fabric(tmp_path, monkeypatch, capsys):
     folder, there, model = with_rules(tmp_path, monkeypatch)
     item = there.items["cafe_model.SemanticModel"]
-    in_fabric_now(there, "definition/roles/d'arte.tmdl", None, "role 'D''arte y más'\n\tmodelPermission: read\n\n\tmember 'somebody@company.com' = auto\n")
+    in_fabric_now(there, "definition/roles/d'arte.tmdl", None, "role 'D''arte y más'\n\tmodelPermission: read\n\n\tmember 'somebody@example.com' = auto\n")
     for files in ("sent", "files"):
         del item[files]["definition/roles/barra.tmdl"]
     capsys.readouterr()
     do(folder, "look", monkeypatch=monkeypatch)
     said = capsys.readouterr().out
-    assert "- the role D'arte y más: somebody made it in Fabric, and not this guide\n" in said and "WARNING: Barra: this guide put it, and it is not in the model any more" in said and "the role Barra" not in said and "company.com" not in said
+    assert "- the role D'arte y más: somebody made it in Fabric, and not this guide\n" in said and "WARNING: Barra: this guide put it, and it is not in the model any more" in said and "the role Barra" not in said and "example.com" not in said
     refused(folder, "check", monkeypatch=monkeypatch, says="some role does not see what it has to")
     said = capsys.readouterr().out
-    assert "Barra: it could not be asked." in said and "company.com" not in said and "(an email address) cannot use it" in said and said.count("Match: yes") == 2
+    assert "Barra: it could not be asked." in said and "example.com" not in said and "(an email address) cannot use it" in said and said.count("Match: yes") == 2
 
 
 def test_a_description_that_somebody_wrote_in_fabric(tmp_path, monkeypatch, capsys):
@@ -501,7 +501,7 @@ def test_a_model_that_somebody_deleted_and_an_apply_that_is_cut(tmp_path, monkey
 def test_without_permission_the_others_are_written(tmp_path, monkeypatch, capsys):
     folder, there, model = cafe(tmp_path, monkeypatch)
     write_rules(folder, WANTED)
-    there.reply(there.items["cafe_model.SemanticModel"]["id"], {"errorCode": "InsufficientPrivileges", "message": "somebody@company.com cannot do it"}, method="PATCH", status=403, times=1)
+    there.reply(there.items["cafe_model.SemanticModel"]["id"], {"errorCode": "InsufficientPrivileges", "message": "somebody@example.com cannot do it"}, method="PATCH", status=403, times=1)
     said = refused(folder, "apply", monkeypatch=monkeypatch, says="could not write the description of cafe_model. Fabric answered 403. Your account does not have permission for this")
     assert "The other ones are written. Do apply again" in said and state_of(folder)["rules"]["describe"]["items"] == {"lakehouse": "Las tablas del café", "report": "El informe"}
     there.orders.clear(), there.calls.clear()
@@ -743,7 +743,7 @@ def test_who_is_in_the_workspace_is_only_counted(tmp_path, monkeypatch, capsys):
     assert "WHO IS IN THE WORKSPACE\nnot known: only a Member or an Admin of the workspace can see it\n" in looked(folder, monkeypatch, capsys)
 
 
-SHARED = {"connectivityType": "ShareableCloud", "id": "c1", "displayName": "somebody@company.com", "connectionDetails": {"type": "AzureDataLakeStorage", "path": "https://somewhere"}}
+SHARED = {"connectivityType": "ShareableCloud", "id": "c1", "displayName": "somebody@example.com", "connectionDetails": {"type": "AzureDataLakeStorage", "path": "https://somewhere"}}
 
 
 CONNECTIONS = [
@@ -777,7 +777,7 @@ def test_the_values_that_are_not_shown(tmp_path, monkeypatch, capsys):
     said = looked(folder, monkeypatch, capsys)
     assert "- by Vendedor: its values are not shown, because by its name it looks personal\n- by Calle: it has more than 12 values\n" in said and "Persona 1" not in said
     assert "COLUMNS THAT LOOK PERSONAL, only by their names: ventas.vendedor. In gold, and so in the report: vendedor" in said
-    there.reply("/executeQueries", {"results": [{"tables": [{"rows": [{"[x]": "Una calle"}, {"[x]": "somebody@company.com"}]}]}]})
+    there.reply("/executeQueries", {"results": [{"tables": [{"rows": [{"[x]": "Una calle"}, {"[x]": "somebody@example.com"}]}]}]})
     assert "- by Calle: its values are not shown, because there are email addresses in them\n" in looked(folder, monkeypatch, capsys)
     there.reply("/executeQueries", {"errorCode": "x", "message": "it is asleep"}, status=400)
     assert "- by Calle: its values are not known now. Fabric answered 400." in looked(folder, monkeypatch, capsys)
@@ -801,7 +801,7 @@ def test_a_name_that_looks_personal(name, personal):
 
 def test_a_check_that_nobody_could_do(tmp_path, monkeypatch, capsys):
     folder, there, model = with_rules(tmp_path, monkeypatch)
-    model.refused, pieces = "XMLA endpoint is disabled for somebody@company.com", set(there.items)
+    model.refused, pieces = "XMLA endpoint is disabled for somebody@example.com", set(there.items)
     capsys.readouterr()
     said = refused(folder, "check", monkeypatch=monkeypatch, says="nobody has checked the filter yet. RuntimeError: XMLA endpoint is disabled for \\(an email address\\)")
     assert "Test as role. It is here: https://app.fabric.microsoft.com/groups/" in said and set(there.items) == pieces and "Match: yes" not in capsys.readouterr().out
