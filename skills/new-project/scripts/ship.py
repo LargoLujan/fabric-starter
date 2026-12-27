@@ -9,20 +9,23 @@ Two totals can be the same while Production reads the data of Tests. So compare 
 Commands: look, draft, plan and compare, which change nothing in Fabric (production.py), and deploy (deploy.py).
 """
 import argparse
+import contextlib
 import functools
 import hashlib
 import json
 import pathlib
+import re
 import sys
 import tempfile
 import time
+import urllib.parse
 
 import build
 import care
 import definitions
 import incremental
 import sources
-from fabric import api, in_time, show, speak, stop, together
+from fabric import api, caught, in_time, show, speak, stop, time_left, together
 from sources import SourceError
 
 FOLDER = {"en": "production", "es": "producción"}
@@ -34,6 +37,8 @@ PIECES = {  # as a person calls them, and in the order in which they are named
     "gold_notebook": {"en": "the gold notebook", "es": "el cuaderno de gold"}, "model": {"en": "the model", "es": "el modelo"}, "report": {"en": "the report", "es": "el informe"},
     "pipeline": {"en": "the pipeline", "es": "el pipeline"}, "care_notebook": {"en": "the notebook that looks after the tables", "es": "el cuaderno que cuida las tablas"},
 }
+OWN = {"model": ("workspace", "place"), "report": ("model",), "pipeline": ("bronze_notebook", "copy_job", "dataflow", "silver_notebook", "gold_notebook"), "gold_notebook": ("address",)}  # what each piece has inside, to find the others
+SAID = {"model": "it reads the gold table of Production", "report": "it reads the model of Production", "pipeline": "it starts the notebooks of Production"}
 OF_LOADS = ("bronze_notebook", "silver_notebook", "gold_notebook", "pipeline")  # in a project that loads only what is new, the new-data guide writes them
 
 
@@ -190,7 +195,11 @@ def deploy(folder, replace):
             steps(trip, "gold", "model", "report")
         if "care_notebook" in trip.changes or "caring" in state:
             care.apply(project.folder)
-        state["by_hand"] = sorted(trip.given)
+        in_time(60)
+        build.refresh(f"groups/{state['workspace_id']}/datasets/{state['items']['model']}", lambda: time_left() < 45)  # so that the report shows what was loaded now
+        if not is_right(tests, project):
+            stop("Production is not as it has to be yet. Look at the lines above with NO, something is wrong.")
+        state |= {"by_hand": sorted(trip.given), "deployed": time.time()}
         project.save()
 
 
@@ -234,6 +243,119 @@ def loads(trip):
     project.save()
 
 
+# ---------------------------------------------------------------- if Production is right
+
+def compare(folder):
+    """Production next to Tests, whenever they want to know it. It changes nothing."""
+    tests, project = both(folder)
+    if not {"model", "report"} <= set(project.state["done"]):
+        stop(f"Production is not built yet, so there is nothing to compare. Nothing was changed. Do first plan and, with their yes, deploy. Its folder is {project.folder}")
+    return is_right(tests, project)
+
+
+def is_right(tests, project):
+    """If each piece of Production looks at what is of Production, and if its totals are the ones that they have to be."""
+    own = reads_its_own(tests, project)
+    return same_totals(tests, project) and own
+
+
+def reads_its_own(tests, project):
+    """What each piece of Production has inside now, in Fabric: the ids of its own workspace, and none of the one of Tests. With the same files the totals are the same, also when Production
+    reads the data of Tests: only this tells one thing from the other."""
+    kinds = [kind for kind in PIECES if kind in project.state["items"] and project.type(kind) in build.FILES]
+    print("Looking at what each piece of Production has inside. It takes about half a minute...", flush=True)
+    every, *found = together(lambda: caught(lambda: api("fabric", f"workspaces/{tests.state['workspace_id']}/items")["value"]), *[functools.partial(project.in_fabric, kind) for kind in kinds])
+    theirs, mine, area = tests.ids(), project.ids(), tests.state["workspace"]
+    marks = {number.lower(): what.removesuffix("_notebook") for what, number in theirs.items()} | {host: "the address of its data" for host in re.findall(r"//([^:;/]+)", theirs.get("address", "").lower())}
+    marks |= {one["id"].lower(): one["displayName"] for one in ([] if isinstance(every, SystemExit) else every) if one["id"].lower() not in marks}  # also what the person made there by hand
+    marks |= {mark: "its name" for name in (area.lower(), urllib.parse.quote(area).lower()) for mark in (f"//{name}@onelake", f"onelake.dfs.fabric.microsoft.com/{name}/", f"{name}.workspace/")}
+    origin, right, unread = json.dumps(project.state.get("sources", {})).lower(), True, []
+    print("\nWHERE PRODUCTION READS FROM, piece by piece")
+    for kind, now in zip(kinds, found):
+        text = b"".join(now[1].values()).decode("utf-8", "ignore").lower() if now else ""
+        wrong = sorted({what for mark, what in marks.items() if mark in text and not (mark in origin and kind in ("bronze_notebook", "copy_job", "dataflow", "pipeline"))})
+        needs = [what in mine and mine[what].lower() in text for what in OWN.get(kind, ()) if what in mine]
+        if not now:
+            unread.append(project.name(kind))
+            print(f"  {project.name(kind)}: Fabric did not let this guide read it, so nobody knows. It is here: {project.link(kind)}")
+        elif wrong or needs and not (any(needs) if kind == "pipeline" else all(needs)):
+            right = False
+            print(f"  {project.name(kind)}: " + (f"it has inside {', '.join(wrong)}, of the workspace of Tests" if wrong else f"it does not look at {SAID.get(kind, 'its own data')}") + f". Match: NO, something is wrong. It is here: {project.link(kind)}")
+        else:
+            print(f"  {project.name(kind)}: {SAID.get(kind, 'it finds its lakehouse by its name, in its own workspace')}, and nothing of Tests. Match: yes")
+    if any(mark in origin for mark in marks):
+        print("  NOTE: the data come from a table that is in the workspace of Tests. That is where they are born, and not something that this project made. But if Tests is deleted one day, Production stops loading.")
+    print("No piece of Production reads the data of Tests." if right and not unread else f"{', '.join(unread)} could not be read. Do compare again in a minute." if right else "Production is not right: do deploy again. If it stops because somebody changed a piece there, it says what to do.")
+    return right and not unread
+
+
+def asked(project):
+    """The totals that the model of a project says now, which are the ones of its report. An error instead, if it does not answer."""
+    names = [measure["name"] for measure in project.plan["gold"]["measures"]]
+    query = "EVALUATE ROW(" + ", ".join(f'"m{number}", [{name}]' for number, name in enumerate(names)) + ")"
+    answer = caught(lambda: api("powerbi", f"groups/{project.state['workspace_id']}/datasets/{project.state['items'].get('model')}/executeQueries", {"queries": [{"query": query}]}))
+    return answer if isinstance(answer, SystemExit) else {name: answer["results"][0]["tables"][0]["rows"][0][f"[m{number}]"] for number, name in enumerate(names)}
+
+
+def loaded(project):
+    """The files that a workspace has loaded, {table: {the mark of each one: its name}}. None if the data do not come from files, or if nobody wrote it down."""
+    plan, state = project.plan, project.state
+    if plan["source"] != "file":
+        return None
+    if "incremental" in state:
+        return {name: {batch["sha"]: pathlib.Path(batch.get("from") or plan["tables"][name]["from"]).name for batch in state.get("batches", {}).get(name, []) if batch.get("loaded")} for name in plan["tables"]}
+    marks = state.get("brought", {}).get("files")
+    if not marks and state.get("totals"):  # Tests, with the steps of always. They are the ones of now if they add up to what it has
+        with contextlib.suppress(SourceError):
+            if all(build.equal(total, state["totals"].get(name)) for name, total in sources.totals(plan).items()):
+                marks = brings(plan)["files"]
+    return marks and {name: {mark: pathlib.Path(plan["tables"][name]["from"]).name} for name, mark in marks.items()}
+
+
+def same_totals(tests, project):
+    """Total by total. With the same files they have to be the same. If one of the two has a file that the other one has not, they are not, and that is right: it says which one."""
+    print("\nTHE TOTALS, as each report shows them now", flush=True)
+    there, here = together(functools.partial(asked, tests), functools.partial(asked, project))
+    if wrong := next(((name, one) for name, one in (("Tests", there), ("Production", here)) if isinstance(one, SystemExit)), None):
+        left = tests.following()[0] if wrong[0] == "Tests" else None
+        print(f"The model of {wrong[0]} did not answer, so the totals could not be compared. " + (f"Tests is in the middle of a change: its step {left} is missing. Finish it, and do compare again." if left else f"Do compare again in a minute.\n{wrong[1]}"))
+        return False
+    files = [loaded(one) for one in (tests, project)]
+    more, known = [], None not in files
+    for (one, those), (other, these) in ((("Production", files[1]), ("Tests", files[0])), (("Tests", files[0]), ("Production", files[1]))) if known else ():
+        names = [files[0].get(table, {}).get(mark, name) for table, marks in those.items() for mark, name in marks.items() if mark not in these.get(table, {})]
+        if names:
+            more.append(one)
+            print(f"{one} has {'one file' if len(names) == 1 else f'{len(names)} files'} more: {', '.join(names)}. The totals are not the same, and that is right. To compare them, load {'that file' if len(names) == 1 else 'those files'} in {other} too")
+    right = True
+    for name in [name for name in there if name in here]:
+        same = build.equal(there[name], here[name])
+        if same or known and not more and not versions(project):
+            build.compare(name, {"Tests": there[name], "Production": here[name]})
+            right &= same
+        else:
+            print(f"{name}: {round(there[name] or 0, 2)} in Tests, {round(here[name] or 0, 2)} in Production")
+            more = more or ["nobody knows"]
+    for name in there.keys() ^ here.keys():
+        print(f"{name}: only in {'Tests. It goes to Production with the next deploy' if name in there else 'Production. The next deploy takes it away, because it is not in Tests any more'}")
+    outside = incremental.expected(project) if more and "incremental" in project.state else None
+    for name in [name for name in outside or {} if name in here]:
+        same = build.equal(outside[name], here[name])
+        build.compare(f"{name}, in Production", {"its report": here[name], "its own files, worked out here without Fabric": outside[name]})
+        right &= same
+    if more == ["nobody knows"]:
+        print("NOTE: " + (f"{', '.join(versions(project))} keeps every version of its rows, with the date when each one was loaded, and in Production those dates are others. So the totals can be other ones, and that is not a failure." if known
+                          else "Tests has not loaded the files that there are now on this computer. Do its step bronze again, and the ones that come after it, and compare again: then they have to be the same." if project.plan["source"] == "file"
+                          else "each workspace reads its source when it loads. If something changed there between the two loads, the totals are not the same, and that is not a failure. Load both now, and compare again: then they have to be the same."))
+    return right
+
+
+def versions(project):
+    """The tables that keep every version of their rows, if they have more than one: the date of each version is the one of its load."""
+    plan = project.plan
+    return [name for name, choice in plan.get("incremental", {}).get("tables", {}).items() if choice["silver"] == "history" and (plan["source"] != "file" or len(project.state.get("batches", {}).get(name, [])) > 1)]
+
+
 def main(*commands):
     """commands: the ones that a launcher has. deploy is only in its own, which is not one of the commands that Claude has allowed."""
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -249,6 +371,8 @@ def main(*commands):
     try:
         if args.command == "draft":
             draft(args.folder, args.production, args.to)
+        elif args.command == "compare":
+            sys.exit(not compare(args.folder))
         elif args.command == "deploy":
             deploy(args.folder, args.replace)
     except SourceError as error:

@@ -31,4 +31,7 @@ def test_the_coffee_goes_to_production(tmp_path, monkeypatch, capsys, lang):
     do("deploy", folder, monkeypatch=monkeypatch)
     assert production.totals() == tests.totals()
     each_one_with_its_ids(folder, copy, there, other)
-    print(capsys.readouterr().out[-9000:])
+    capsys.readouterr()
+    with pytest.raises(SystemExit) as ending:
+        do("compare", copy, monkeypatch=monkeypatch)
+    assert not ending.value.code and "Match: NO" not in capsys.readouterr().out
