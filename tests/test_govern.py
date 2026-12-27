@@ -21,6 +21,7 @@ from fake_fabric import FakeFabric
 from test_coffee import until_the_second_day
 from test_incremental import example
 from test_live_steps import with_live
+from test_production import deploy
 from test_sources import draft
 from test_steps import every_cut, every_end, new_project, state_of, step
 
@@ -611,3 +612,230 @@ def test_names_with_quotes_accents_and_spaces(tmp_path, monkeypatch, capsys, hea
     piece["files"] = dict(piece["sent"])  # this Fabric forgets the quotes, and the real one writes them when a name needs them
     do(folder, "look", monkeypatch=monkeypatch)
     assert f"- the role L'équipe del pan: {label} = Pan de \"ayer\"\n" in capsys.readouterr().out
+
+
+# ---------------------------------------------------------------- what somebody writes
+
+@pytest.mark.parametrize("rules, says", [
+    ("Cocina", "rules has to be"), (7, "rules has to be"), ({"roles": 7}, "rules has to be"), ({"roles": ["Cocina"]}, "Each role needs a name"), ({"roles": [{"column": "categoria", "values": ["Comida"]}]}, "Each role needs a name"),
+    ({"roles": [{"name": 7}]}, "Each role needs a name"), ({"roles": [{"name": "Cocina", "column": "categoria", "values": "Comida"}]}, "in a list"), ({"roles": [{"name": "Cocina", "column": "categoría", "values": ["Comida"]}]}, "which is not a column of gold"),
+    ({"roles": [{"name": "Cocina", "column": "categoria", "values": ["Comida"], "hide": ["Beneficio"]}]}, "hides 'Beneficio'"), ({"describe": ["a"]}, "rules has to be"), ({"describe": {"items": {"lakehouse": ["a"]}}}, "has to be a text"),
+    ({"describe": {"items": {"lakehouse": "a" * 257}}}, "257 letters"), ({"describe": {"items": {"dataflow": "a"}}}, "rules.describe.items has 'dataflow', and this project has no such piece in Fabric"), ({}, "plan.json has no rules"), (None, "plan.json has no rules")])
+def test_a_plan_with_something_strange(tmp_path, monkeypatch, capsys, rules, says):
+    """Whatever somebody writes by hand: it says what is wrong, and nothing is changed."""
+    folder, there, model = cafe(tmp_path, monkeypatch)
+    write_rules(folder, rules)
+    before = everything(folder)
+    there.calls.clear(), capsys.readouterr()
+    with pytest.raises(SystemExit) as ended:
+        monkeypatch.setattr(sys, "argv", ["rules.py", "plan", str(folder)])
+        govern.main()
+    assert ended.value.code == 1 and re.search(f"FIX: .*{re.escape(says)}", capsys.readouterr().out)
+    refused(folder, "apply", monkeypatch=monkeypatch, says=f"(?s)the plan is not ready.\nFIX: .*{re.escape(says)}")
+    do(folder, "look", monkeypatch=monkeypatch)
+    refused(folder, "check", monkeypatch=monkeypatch, says="the model has no roles")
+    assert everything(folder) == before and changed(there) == ([], [])
+    do(folder, "draft", "--role", *ROLES["es"], monkeypatch=monkeypatch)  # and it can be written again on top of that
+    plan = json.loads((folder / "plan.json").read_text(encoding="utf-8"))
+    assert [role["name"] for role in plan["rules"]["roles"]] == ["Cocina", "Barra", "Gestoría"]
+
+
+@pytest.mark.parametrize("words, says", [
+    ([], "draft needs to know what to write"), (["--role", "Cocina"], "'Cocina' does not say what a role sees"), (["--role", "Cocina: Comida"], "'Cocina: Comida' does not say what a role sees"), (["--role", ": Categoría = Comida"], "does not say what a role sees"),
+    (["--role", "Cocina: Categoría ="], "does not say what a role sees"), (["--role", "Cocina: = Comida"], "does not say what a role sees"), (["--hide", "Barra: Ventas"], "does not say what to hide, and from which role.+ The roles: none yet"),
+    (["--role", "Cocina: todo", "--hide", "Barra: Ventas"], "The roles: Cocina\\."), (["--role", "Cocina: todo", "--hide", "Cocina"], "does not say what to hide")])
+def test_what_draft_does_not_understand(tmp_path, monkeypatch, words, says):
+    folder, there, model = cafe(tmp_path, monkeypatch)
+    before = everything(folder)
+    refused(folder, "draft", *words, monkeypatch=monkeypatch, says=says + ".*Nothing was changed")
+    assert everything(folder) == before
+
+
+def test_how_a_role_can_be_written(tmp_path, monkeypatch, capsys):
+    folder, there, model = cafe(tmp_path, monkeypatch)
+
+    def roles():
+        return json.loads((folder / "plan.json").read_text(encoding="utf-8"))["rules"]["roles"]
+    do(folder, "draft", "--role", "Barra:CATEGORIA=bebida", "Dos productos: producto = Té / Café", "Mes: mes = 2026-11", "Día: Fecha = 2026-11-30", "Jefa: Everything", "--hide", "BARRA: lineas de venta / Producto", monkeypatch=monkeypatch)
+    said = capsys.readouterr().out
+    assert roles() == [{"name": "Barra", "column": "categoria", "values": ["bebida"], "hide": ["Líneas de venta", "producto"]}, {"name": "Dos productos", "column": "producto", "values": ["Té", "Café"], "hide": []},
+                       {"name": "Mes", "column": "mes", "values": ["2026-11"], "hide": []}, {"name": "Día", "column": "fecha", "values": ["2026-11-30"], "hide": []}, {"name": "Jefa", "column": None, "values": [], "hide": []}]
+    coffee = model.coffee
+    assert f"| Barra | Categoría = bebida, sin Líneas de venta y Producto | {shown(coffee.total('Ventas', categoria=['Bebida']), 'es')} |" in said  # the capitals of a value do not matter
+    assert f"| Dos productos | Producto = Té / Café | {shown(coffee.total('Ventas', producto=['Té', 'Café']), 'es')} |" in said and "- Hay filas que están en más de un rol. Si es lo que quieres, está bien." in said and "Ventas por producto" in said
+    do(folder, "draft", "--role", "Barra: Categoría = Bebida", "Jefa: todo", monkeypatch=monkeypatch)  # the same role again: what it does not see is not opened without saying it
+    said = capsys.readouterr().out
+    rest = coffee.total("Ventas") - coffee.total("Ventas", categoria=["Bebida"])
+    assert roles()[0]["hide"] == ["Líneas de venta", "producto"] and re.search(rf"- Se queda algo fuera: ningún rol con filtro ve {re.escape(shown(rest, 'es'))} de Ventas, en \d+ filas de la tabla\.", said)
+    do(folder, "draft", "--hide", "Barra: none", monkeypatch=monkeypatch)
+    assert roles()[0]["hide"] == [] and len(roles()) == 2
+    do(folder, "draft", "--no-roles", monkeypatch=monkeypatch)
+    assert "There are no roles and no descriptions now, in the plan or in Fabric." in capsys.readouterr().out and "rules" not in json.loads((folder / "plan.json").read_text(encoding="utf-8"))
+
+
+def test_a_first_description_does_not_write_over_the_ones_of_the_person(tmp_path, monkeypatch):
+    folder, there, model = cafe(tmp_path, monkeypatch)
+    write_rules(folder, WANTED)
+    do(folder, "draft", "--describe", monkeypatch=monkeypatch)
+    rules = json.loads((folder / "plan.json").read_text(encoding="utf-8"))["rules"]
+    assert rules["roles"] == WANTED["roles"] and rules["describe"]["table"] == DESCRIBED["table"] and rules["describe"]["measures"]["Ventas"] == "Lo vendido" and rules["describe"]["measures"]["Unidades"] == "La suma de unidades, de ventas."
+    assert {kind: rules["describe"]["items"][kind] for kind in DESCRIBED["items"]} == DESCRIBED["items"] and set(rules["describe"]["items"]) == set(state_of(folder)["items"])
+
+
+# ---------------------------------------------------------------- what it looks at
+
+def looked(folder, monkeypatch, capsys):
+    capsys.readouterr()
+    do(folder, "look", monkeypatch=monkeypatch)
+    said = capsys.readouterr().out
+    assert not re.search("Somebody|Another Person|One More|Kitchen Team|An App|@", said)
+    return said
+
+
+def test_who_is_in_the_workspace_is_only_counted(tmp_path, monkeypatch, capsys):
+    folder, there, model = cafe(tmp_path, monkeypatch)
+    there.reply("/roleAssignments", {"value": PRIVATE}, method="GET")
+    said = looked(folder, monkeypatch, capsys)
+    assert "- Admin: 1 person\n- Contributor: 1 app\n- Viewer: 2 people, 1 group\nWARNING: a Viewer can read every table through SQL" in said and "nobody else" not in said
+    there.reply("/roleAssignments", {"value": PRIVATE[-1:]}, method="GET")
+    said = looked(folder, monkeypatch, capsys)
+    assert "- Contributor: 1 app\n" in said and "WARNING" not in said and "nobody else" not in said
+    there.reply("/roleAssignments", method="GET", status=403)
+    assert "WHO IS IN THE WORKSPACE\nnot known: only a Member or an Admin of the workspace can see it\n" in looked(folder, monkeypatch, capsys)
+
+
+SHARED = {"connectivityType": "ShareableCloud", "id": "c1", "displayName": "somebody@company.com", "connectionDetails": {"type": "AzureDataLakeStorage", "path": "https://somewhere"}}
+
+
+@pytest.mark.parametrize("there_are, details, says", [
+    ([{"connectivityType": "Automatic"}], None, "with the account of whoever looks"),
+    ([SHARED], {"credentialType": "OAuth2", "singleSignOnType": "MicrosoftEntraID"}, "with the account of whoever looks"),
+    ([SHARED], {"credentialType": "WorkspaceIdentity", "singleSignOnType": "None"}, "with the identity of the workspace, whoever looks"),
+    ([SHARED], {"credentialType": "OAuth2", "singleSignOnType": "None"}, "with one fixed account, whoever looks"),
+    ([SHARED], 403, "Fabric does not say it"), ([{"connectivityType": "None"}], None, "Fabric does not say it"), ([], None, "Fabric does not say it"), (403, None, "Fabric does not say it"), ([{"connectivityType": "Automatic"}, SHARED], 403, "Fabric does not say it")])
+def test_whose_account_reads_the_data(tmp_path, monkeypatch, capsys, there_are, details, says):
+    folder, there, model = cafe(tmp_path, monkeypatch)
+    there.reply("/connections", *([None] if there_are == 403 else [{"value": there_are}]), method="GET", status=there_are if there_are == 403 else 200)
+    there.reply("connections/c1", None if details == 403 else {"id": "c1", "credentialDetails": details}, method="GET", status=403 if details == 403 else 200)
+    said = looked(folder, monkeypatch, capsys)
+    assert f"how the model reads the data: {says}" in said and ("WARNING: whoever has the report sees every row" in said) == ("only the roles keep people apart" in said)
+
+
+def test_the_values_that_are_not_shown(tmp_path, monkeypatch, capsys):
+    """A column whose name says that it is of people, and one with too many values."""
+    file = tmp_path / "ventas.csv"
+    file.write_text("id;fecha;Vendedor;Calle;importe\n" + "".join(f"{number};{1 + number % 28:02}/02/2026;Persona {number % 3};Calle {number % 14};5\n" for number in range(40)), encoding="utf-8")
+    plan, there = draft(tmp_path, monkeypatch, [str(file)], "--lang", "es", "--total", "Total=importe", "--by", "fecha", "vendedor", "calle"), FakeFabric(monkeypatch)
+    folder, there.number = tmp_path / "p", str(uuid.uuid4())
+    coffee = Coffee(folder, there)
+    monkeypatch.setattr(build.shutil, "which", lambda name: name)
+    for name in build.STEPS:
+        step(folder, name, monkeypatch=monkeypatch)
+    folder, there, model = with_a_model(folder, there, coffee, monkeypatch)
+    said = looked(folder, monkeypatch, capsys)
+    assert "- by Vendedor: its values are not shown, because by its name it looks personal\n- by Calle: it has more than 12 values\n" in said and "Persona 1" not in said
+    assert "COLUMNS THAT LOOK PERSONAL, only by their names: ventas.vendedor. In gold, and so in the report: vendedor" in said
+    there.reply("/executeQueries", {"errorCode": "x", "message": "it is asleep"}, status=400)
+    assert "- by Calle: its values are not known now. Fabric answered 400." in looked(folder, monkeypatch, capsys)
+
+
+@pytest.mark.parametrize("column, personal", [(name, True) for name in ("email", "e_mail", "correo_cliente", "telefono", "telefonos", "nombre", "apellidos", "first_name", "customer_id", "vendedor", "vendedores", "fecha_nacimiento", "dni", "birthdate", "employee")]
+                         + [(name, False) for name in ("producto", "categoria", "fecha", "mes", "id_venta", "unidades", "precio", "tienda", "nombramiento", "mailing", "product", "category", "status", "region")])
+def test_a_name_that_looks_personal(column, personal):
+    assert bool(govern.PERSONAL.search(column)) == personal
+
+
+# ---------------------------------------------------------------- each role, asked
+
+def test_a_check_that_nobody_could_do(tmp_path, monkeypatch, capsys):
+    folder, there, model = with_rules(tmp_path, monkeypatch)
+    model.refused, pieces = "XMLA endpoint is disabled for somebody@company.com", set(there.items)
+    capsys.readouterr()
+    said = refused(folder, "check", monkeypatch=monkeypatch, says="nobody has checked the filter yet. RuntimeError: XMLA endpoint is disabled for \\(an email address\\)")
+    assert "Test as role. It is here: https://app.fabric.microsoft.com/groups/" in said and set(there.items) == pieces and "Match: yes" not in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("change, says", [
+    (lambda answers: [answers[0], answers[1][:-1], *answers[2:]], "Barra: .+ Match: NO, something is wrong"),  # fewer numbers than it was asked for
+    (lambda answers: [*answers[:2], [5.0], *answers[3:]], "Barra: .+ Ventas has to be hidden, and it is not. Match: NO, something is wrong"),
+    (lambda answers: [[answers[0][0] + 1, *answers[0][1:]], *answers[1:]], "Cocina: .+ Match: NO, something is wrong"),  # the same totals, with another row
+    (lambda answers: ["TimeoutError: too long", *answers[1:]], "Cocina: it could not be asked. TimeoutError: too long. Match: NO, something is wrong")])
+def test_a_role_that_does_not_see_what_it_has_to(tmp_path, monkeypatch, capsys, change, says):
+    folder, there, model = with_rules(tmp_path, monkeypatch)
+    there.answer = lambda code: change(model.as_role(code))
+    capsys.readouterr()
+    refused(folder, "check", monkeypatch=monkeypatch, says="some role does not see what it has to. Do not share the report yet. Do check again, in case the data was loading at the same time")
+    said = capsys.readouterr().out
+    assert re.search(says, said) and said.count("Match: yes") == 2 and "next step" not in said
+
+
+def test_a_value_that_is_not_there_yet(tmp_path, monkeypatch, capsys):
+    """Tomorrow it can come: it is said, and it is not a failure. What the model answers of no rows is empty, and that is a zero."""
+    folder, there, model = cafe(tmp_path, monkeypatch)
+    do(folder, "draft", "--role", "Postres: Categoría = Postre", "Todo: all", monkeypatch=monkeypatch)
+    said = capsys.readouterr().out
+    assert "- Ninguna fila tiene Categoría = Postre. ¿Está escrito como en los datos?" in said and "| Postres | Categoría = Postre | 0 |" in said and "FIX" not in said
+    do(folder, "apply", monkeypatch=monkeypatch)
+    do(folder, "check", monkeypatch=monkeypatch)
+    said = capsys.readouterr().out
+    assert "Postres: Ventas 0, Unidades 0, Líneas de venta 0. Match: yes" in said
+
+
+def test_another_apply_is_another_question(tmp_path, monkeypatch, capsys):
+    """A check that ended before its notebook, a change of the roles, and the same check: the answer to the first one is about the model of before."""
+    folder, there, model = with_rules(tmp_path, monkeypatch)
+    there.story = ["InProgress"]
+    monkeypatch.setattr(fabric, "time_left", lambda: 0)
+    with pytest.raises(SystemExit) as ended:
+        do(folder, "check", monkeypatch=monkeypatch)
+    assert ended.value.code == 0 and len(there.asked) == 1 and "NOT FINISHED YET" in capsys.readouterr().out
+    monkeypatch.setattr(fabric, "time_left", lambda: 500)
+    monkeypatch.setattr(fabric, "alive", lambda process: False)
+    there.story = ["Completed"]
+    write_rules(folder, {**WANTED, "roles": [WANTED["roles"][0] | {"values": ["Bebida"]}, *WANTED["roles"][1:]]})
+    do(folder, "apply", monkeypatch=monkeypatch)
+    do(folder, "check", monkeypatch=monkeypatch)
+    assert len(there.asked) == 2 and capsys.readouterr().out.count("Match: yes") >= 3
+    assert there.asked[0] != there.asked[1]
+
+
+# ---------------------------------------------------------------- Production
+
+def test_in_production_it_looks_checks_and_says_the_steps(tmp_path, monkeypatch, capsys):
+    folder, there, model = with_rules(tmp_path, monkeypatch)
+    other, copy = there.also("p"), tmp_path / "cafe - p"
+    definitions.write(copy / "plan.json", build.Project(folder).plan | {"workspace": "p", "copy_of": "../cafe"})
+    production = Coffee(copy, other)
+    in_production = Model(production, monkeypatch)
+    deploy(folder, copy, more=govern.describe)
+    assert set(in_production.roles()) == {"Cocina", "Barra", "Gestoría"} and state_of(copy)["rules"] == state_of(folder)["rules"]
+    assert {name for name, item in other.items.items() if item.get("description")} == {"cafe_data.Lakehouse", "cafe_model.SemanticModel", "cafe_report.Report"}
+    before = everything(copy)
+    there.calls.clear(), other.orders.clear()
+    for command, more in (("draft", ["--no-roles"]), ("draft", ["--describe"]), ("plan", []), ("apply", []), ("apply", ["--replace"])):
+        refused(copy, command, *more, monkeypatch=monkeypatch, says="This is the copy in Production. Change it in Tests, and bring it here with deploy")
+    with pytest.raises(SystemExit, match="This is the copy in Production"):
+        govern.describe(build.Project(copy))
+    assert everything(copy) == before and not other.orders and changed(there) == ([], [])
+    monkeypatch.setattr(fabric, "OPEN", tmp_path / "open there")
+    there.reply("/roleAssignments", {"value": PRIVATE[:1]}, method="GET")
+    said = looked(copy, monkeypatch, capsys)
+    assert "in the workspace p. Language: es. This is the copy in Production: its roles change in Tests, and come with deploy" in said and "- the role Barra: Categoría = Bebida, without Ventas" in said and other.number in said and "ASK" not in said
+    do(copy, "check", monkeypatch=monkeypatch)
+    assert capsys.readouterr().out.count("Match: yes") == 3
+    do(copy, "share", monkeypatch=monkeypatch)
+    said = capsys.readouterr().out
+    assert "escribe p, el nombre de la tarjeta" in said and other.number in said and there.number not in said
+
+
+def test_the_links_wait_for_what_is_missing(tmp_path, monkeypatch):
+    folder, there, model = cafe(tmp_path, monkeypatch)
+    write_rules(folder, WANTED)
+    refused(folder, "share", monkeypatch=monkeypatch, says="the roles of the plan are not in the model yet. Show them with plan, and put them with apply after their yes. Nothing was changed")
+    write_rules(folder, None)
+    state = state_of(folder)
+    definitions.write(folder / "state.json", state | {"items": {kind: number for kind, number in state["items"].items() if kind != "report"}})
+    refused(folder, "share", monkeypatch=monkeypatch, says="this project has no report in Fabric yet")
+    definitions.write(folder / "state.json", state | {"done": [name for name in state["done"] if name not in ("model", "report")]})
+    for command, *more in (["look"], ["draft", "--describe"], ["plan"], ["apply"], ["check"], ["share"]):
+        refused(folder, command, *more, monkeypatch=monkeypatch, says="this project has no semantic model yet, and that is where the roles go")
