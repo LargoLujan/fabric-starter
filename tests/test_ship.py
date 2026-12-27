@@ -33,7 +33,7 @@ STORY = {
     "en": {"project": "Coffee sales", "tests": "Tests", "production": "Production", "folder": "Coffee sales - production", "piece": "coffee_sales", "tax": "Sales with tax", "totals": ("Sales", "Units", "Sales lines"), "day_3": "sales_day_3.csv"},
 }
 DAY_1, DAY_2, DAY_3 = [18751.9, 8806, 364], [19004.1, 8932, 370], [19092.1, 8976, 374]
-STILL_SHARED = " was written again. If Production is shared already, look that it still reads the data with the identity of its workspace"
+STILL_SHARED = " was written again. If Production is shared already, look that it still reads with the identity of its workspace"
 JUMP = int(os.environ.get("JUMP", 46))  # deploy asks Fabric almost two hundred things: it is cut in one of so many. With JUMP=1, in all of them, which takes more than an hour
 
 

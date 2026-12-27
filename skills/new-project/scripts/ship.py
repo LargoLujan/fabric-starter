@@ -455,8 +455,8 @@ def steps(trip, given, *names):
                 given[kind] = trip.given[kind]
             build.step(project, name)
             if name == "model" and "deployed" in state:  # nobody says if Fabric keeps the connection of a model that is written again
-                print(f"NOTE: {project.name(kind)} was written again. If Production is shared already, look that it still reads the data with the identity of its workspace: if not, the others see none. "
-                      "The data-rules guide (/fabric-starter:data-rules), with the folder of Production, says how it reads them now.", flush=True)
+                print(f"NOTE: {project.name(kind)} was written again. If Production is shared already, look that it still reads with the identity of its workspace: if not, the others see no data. "
+                      "The data-rules guide (/fabric-starter:data-rules), with the folder of Production, says how it reads now.", flush=True)
             if name == "bronze":
                 state["files"] = files_of(project.plan)
             trip.wrote(*[kind] * mine)
