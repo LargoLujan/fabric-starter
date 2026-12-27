@@ -344,6 +344,9 @@ def test_the_place_that_they_say_for_production(tmp_path, monkeypatch, capsys, t
     plan, _ = shop.to_production("--to", to)
     assert "- Las piezas son siete: el lakehouse, el cuaderno de bronze, " in plan and "warehouse" not in plan
     assert "Theirs.Warehouse" not in shop.other.items and shop.production.totals() == DAY_2 and "No hay nada que llevar" in shop.do("plan")
+    shop.there.items[GOLD]["text"] += "\n# mine\n"
+    said = shop.do("plan", code=0 if to == "Theirs.Warehouse" else 1)
+    assert ("FIX: ventas_cafe_3_gold was changed by hand in Tests, and it only works with the place of the result that there is there" in said) == (to != "Theirs.Warehouse")
 
 
 @pytest.mark.parametrize("days, change", [(0, None), (2, None), (2, "merge")])

@@ -258,6 +258,8 @@ class Trip:
             found.append(f"Tests is not finished: its step {tests.state['running']['step'] if 'running' in tests.state else again[0]} is missing, or it was done before the last change. "
                          f"Do it first, with the new-project guide (/fabric-starter:new-project) and the folder of Tests, {tests.folder}, and look at its report.")
         for kind, files in self.given.items():
+            if kind in ("gold_notebook", "model") and tests.plan["destination"] != plan["destination"]:
+                found.append(f"{tests.name(kind)} was changed by hand in Tests, and it only works with the place of the result that there is there: in Production it is another one. ASK them if that change can go. If it can, its step in Tests, with --replace, writes it again without it. If not, Production needs a place of the same kind and with the same name.")
             if what := of_tests(kind, without_ids(files, tests.ids()), self.signs, tests):
                 found.append(f"{tests.name(kind)} was changed by hand in Tests, and it looks at something of that workspace that does not travel: {', '.join(what)}. Production would read it from Tests. ASK them what it is for, and to take it out of there: {tests.link(kind)}")
         if "lakehouse" in self.gone and "lakehouse" in state["items"]:
@@ -456,7 +458,7 @@ def loads(trip, given):
     """What the new-data guide has in Tests: its notebooks and its pipeline, the files that arrived there after the first ones, and their load. The files, only the first time: from then on,
     each workspace has its own."""
     tests, project, state = trip.tests, trip.project, trip.project.state
-    given |= {kind: now[1] for kind, (now, _) in trip.there.items() if now and (kind in ("silver_notebook", "gold_notebook") or kind in OF_LOADS and kind in trip.given)}  # the silver of Tests has inside the totals of the day when it was written
+    given |= {kind: now[1] for kind, (now, _) in trip.there.items() if now and (kind == "silver_notebook" or kind in OF_LOADS and kind in trip.given)}  # the silver of Tests has inside the totals of the day when it was written
     waits = lambda: "first_load" in state or "bringing" in state and any(not batch["loaded"] for batches in state.get("batches", {}).values() for batch in batches)
     if "loading" in state:  # an earlier command left it in Fabric
         incremental.load(project, False)
