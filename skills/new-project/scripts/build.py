@@ -1878,7 +1878,7 @@ def step(project, name):
         if "incremental" in state and name in ("bronze", "silver"):
             incremental.step(project, name)  # it says what to do instead
         print(LOOKING, flush=True)
-        project.data = read_here(project.plan) if name == "bronze" else {}
+        project.data, project.going = read_here(project.plan) if name == "bronze" else {}, None  # what an earlier step of this same command waited for is not of this one
         project.begin()
         if "incremental" in state and name == "pipeline":  # it looks at all its pieces itself
             there = project.is_ours("lakehouse")

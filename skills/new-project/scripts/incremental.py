@@ -783,7 +783,7 @@ def report(project, checks, full):
         else:
             print("  Overwrite from all of bronze would leave the same as merge, but going through every row again.")
     project.save()
-    if "model" in state["done"]:
+    if "model" in state["done"] and not project.of_another_plan("model"):  # if not, it does not know the totals of now: its step goes after this
         check_model(project)
     if nothing:
         print("\nNOTHING CHANGED: this load found nothing new, and nothing was written again.")

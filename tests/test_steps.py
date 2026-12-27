@@ -128,7 +128,7 @@ class Cutter:
             if self.how == "halfway" and words[0] == "cp" and "/Files/" in words[2]:
                 self.there.put(words[2].partition("/Files/")[2], b"")
             if self.how == "late" and words[0] in ("mkdir", "import", "job", "mv"):
-                kept = shutil.copytree(words[words.index("-i") + 1], self.folder.parent / "on its way", dirs_exist_ok=True) if "-i" in words else None
+                kept = shutil.copytree(words[words.index("-i") + 1], self.folder.parent / "on its way" / str(self.when), dirs_exist_ok=True) if "-i" in words else None
                 self.late = [str(kept) if kept and word == words[words.index("-i") + 1] else word for word in words] if kept else list(words)
             keep_as_it_is(self.folder, self.folder.parent / "as it was")  # what is on the disk when it is cut: nothing of what comes after is written
             raise Cut
@@ -165,10 +165,11 @@ def as_it_is_now(folder, there, monkeypatch, story):
     shutil.rmtree(on_disk)
 
 
-def every_cut(folder, there, how, command, monkeypatch, capsys, story=("NotStarted", "InProgress", "Completed")):
-    """A command cut in each one of its questions, and then the same command, whole. After each time, what the second one said, and where the first was cut."""
+def every_cut(folder, there, how, command, monkeypatch, capsys, story=("NotStarted", "InProgress", "Completed"), jump=1):
+    """A command cut in each one of its questions, and then the same command, whole. After each time, what the second one said, and where the first was cut.
+    jump: only one of so many questions, for a command that asks a lot of them."""
     with as_it_is_now(folder, there, monkeypatch, story) as back:
-        for when in itertools.count(1):
+        for when in itertools.count(1, jump):
             back()
             cutter = Cutter(there, folder, when, how)
             monkeypatch.setattr(fabric, "run_now", cutter)
@@ -188,10 +189,10 @@ def every_cut(folder, there, how, command, monkeypatch, capsys, story=("NotStart
     assert when > 3
 
 
-def every_end(folder, there, command, monkeypatch, capsys, story=("NotStarted", "InProgress", "Completed")):
+def every_end(folder, there, command, monkeypatch, capsys, story=("NotStarted", "InProgress", "Completed"), jump=1):
     """A command whose time is over in each one of the moments when it looks at the clock, and then the same one, with time. What each of them said."""
     with as_it_is_now(folder, there, monkeypatch, story) as back:
-        for when in itertools.count(1):
+        for when in itertools.count(1, jump):
             back()
             looked = itertools.count(1)
             for script in (fabric, build):

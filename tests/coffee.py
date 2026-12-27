@@ -63,9 +63,9 @@ class Coffee:
 
     def known(self):
         """The totals that the model has in Fabric now, name -> column of gold."""
-        files = next(item["sent"] for name, item in self.area.items.items() if name.endswith(".SemanticModel"))
+        files = {name.rpartition(".")[2]: item.get("sent") for name, item in self.area.items.items()}["SemanticModel"]  # if somebody deleted it, Fabric answers 404
         text = next(content for path, content in files.items() if path.startswith("definition/tables/")).decode("utf-8")
-        return {name.replace("''", "'"): column for name, column in re.findall(r"^\tmeasure '(.+)' = SUM\('.+'\[(.+)\]\)$", text, re.MULTILINE)}
+        return {name.replace("''", "'"): column for name, column in re.findall(r"^\tmeasure '?(.+?)'? = SUM\('?.+?'?\[(.+)\]\)$", text, re.MULTILINE)}  # without the quotes, it is as the pretend Fabric gives it back
 
     def answers(self, query):
         """The question that the guide asks the model: one row, with its totals and how many days there are."""
@@ -110,6 +110,9 @@ class Coffee:
             found[name] = {"rows_read": read, "empty_removed": 0, "values_not_readable": {}, **came}
             if new:
                 found[name] |= {"first": first, "rewritten": first, "mode": "overwrite" if first else "merge", "rows_before": len(before), "rows_after": len(rows), "gone": 0, "same_key_other_values_in_one_batch": 0}
+                if plan["load"] == "copy":  # bronze has no notebook, and it is silver that says which files the copy brought
+                    brought = [file for file in self.files[name] if file.startswith(f"{name}__")]
+                    found[name] |= {"files_copied": [file for file in brought if file in fresh], "in_bronze": brought}
                 self.read[name] = list(self.files[name])
             self.changed |= first or bool(came.get("inserted") or came.get("updated"))
             self.silver[name] = rows
