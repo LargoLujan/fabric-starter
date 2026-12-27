@@ -26,9 +26,10 @@ from sources import all_columns, safe_name
 FEW = 12  # the most values of a column that are said. With more, a role for each one is not the way
 WHO = {"User": ("person", "people"), "Group": ("group", "groups"), "EntireTenant": ("whole organization", "whole organizations")}  # and any other one is an app
 EVERYTHING, NOTHING = ("all", "everything", "todo", "todos"), ("none", "nothing", "nada")  # what can be said of a role instead of a column, and of what it hides
-PERSONAL = re.compile(r"(^|_)(e_?mail|mail|correo|phone|telefono|movil|mobile|address|direccion|domicilio|surname|apellido|birth\w*|nacimiento|dni|nif|nie|ssn|passport|pasaporte|iban|salary|salario|sueldo|"
-                      r"nomina|person|persona|people|user|usuario|contact|contacto|customer|client|cliente|member|socio|student|alumno|patient|paciente|guest|huesped|employee|empleado|seller|vendedor|agent|agente|manager|"
-                      r"encargado|responsable|owner|teacher|profesor|docente|tutor|author|autor|driver|conductor|doctor|medico)e?s?(_|$)")
+PERSONAL = re.compile(r"(^|_)(e_?mail|mail|correo|phone|telefono|movil|mobile|address|direccion|domicilio|(user|first|last|full)name|surname|apellido|birth\w*|nacimiento|dni|nif|nie|ssn|passport|pasaporte|iban|"
+                      r"salary|salario|sueldo|nomina|person|people|user|usuari[oa]|contact|contacto|customer|client|member|soci[oa]|student|alumn[oa]|patient|paciente|guest|huesped|employee|emplead[oa]|staff|worker|trabajador|"
+                      r"seller|vendedor|waiter|waitress|camarer[oa]|barista|cashier|cajer[oa]|agent|manager|supervisor|jef[ea]|encargad[oa]|responsable|owner|teacher|profesor|docente|tutor|author|autor|driver|conductor|doctor|"
+                      r"medic[oa])[ae]?s?(_|$)")
 THING = r"(product|producto|item|articulo|categor(y|ie|ia)|store|shop|tienda|brand|marca|compan(y|ie)|empresa|cit(y|ie)|ciudad|countr(y|ie)|pais|region|provinc(e|ia)|department|departamento|course|curso|project|proyecto)e?s?"
 A_NAME, OF_A_THING = re.compile(r"(^|_)(name|nombre)s?(_|$)"), re.compile(rf"(\w+_)?{THING}\.(name|nombre)|\w*\.({THING}_name|nombre_(de_|del_|de_la_)?{THING})")  # table.column: products.name, or sales.store_name
 READS = {"who": "with the account of whoever looks (single sign-on, SSO). Without a permission on the files, the report shows them no data",

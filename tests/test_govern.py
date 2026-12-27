@@ -783,9 +783,10 @@ def test_the_values_that_are_not_shown(tmp_path, monkeypatch, capsys):
     assert "- by Calle: its values are not known now. Fabric answered 400." in looked(folder, monkeypatch, capsys)
 
 
-PEOPLE = """email e_mail correo_cliente telefono telefonos nombre apellidos first_name customer_id vendedor vendedores fecha_nacimiento dni birthdate employee nombre_responsable teacher products.manager_name
+PEOPLE = """email e_mail correo_cliente telefono telefonos nombre apellidos first_name customer_id vendedor vendedores fecha_nacimiento dni birthdate employee nombre_responsable teacher username firstname email_address clientes
+            persona camarero camareras barista waiters waitresses cashier vendedora empleadas doctores jefe_de_zona staff products.manager_name
             courses.teacher_name courses.course_teacher_name tiendas.nombre_encargado productos.nombre_proveedor stores.department_head_name customers.name clientes.nombre course_teachers.name customer_products.name datos.nombre"""
-THINGS = """producto categoria fecha mes id_venta unidades precio tienda nombramiento mailing product category status region nombre_producto nombre_de_la_tienda store_name city_name company_name
+THINGS = """producto categoria fecha mes id_venta unidades precio tienda nombramiento mailing product category status region zona_comercial medio_de_pago caja mesa turno nombre_producto nombre_de_la_tienda store_name city_name company_name
             products.name productos.nombre dim_product.name tiendas.nombre categories.name companies.name"""
 
 
