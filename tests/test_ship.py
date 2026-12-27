@@ -303,6 +303,11 @@ def test_the_care_of_the_tables_travels_and_the_schedules_do_not(tmp_path, monke
     care.apply(shop.folder)
     plan, _ = shop.trip()
     assert "- Cambia una pieza: el cuaderno que cuida las tablas." in plan and "- Las otras siete piezas se quedan como están." in plan and shop.state()["care"]["keep"] == 14
+    monkeypatch.setattr(sys, "argv", ["table_care.py", "schedule", str(shop.copy), "--what", "load", "--every", "day", "--at", "03:00"])
+    care.main()
+    assert "by itself in Production" not in shop.do("plan") and "it runs by itself: ventas_cafe_pipeline, every day at 03:00" in shop.do("look")
+    shop.tax()
+    assert "NOTE: this runs by itself in Production: ventas_cafe_pipeline, every day at 03:00 (Romance Standard Time)" in shop.do("plan")
 
 
 def test_the_live_data_stays_in_tests(tmp_path, monkeypatch, capsys):

@@ -356,7 +356,8 @@ def print_notes(trip, new):
         print("NOTE: the files that there are now on this computer are not the ones that Tests loaded. Production loads the ones of now. To look at them before: in Tests, its steps again, from bronze.")
     if "incremental" in state and not trip.first and (more := apart(loaded(tests), loaded(project))):
         print(f"NOTE: Tests has loaded files that Production has not: {', '.join(more)}. The files do not travel any more: each workspace has its own. To have them in Production too, load them there, with the new-data guide.")
-    for one, what, then in ((tests, "Tests", "A schedule does not travel: it is set in Production, and then the one of Tests is taken away. With the two, Fabric does the same work twice"), (project, "Production", "Choose another moment to take the change")):
+    for one, what, then in ((tests, "Tests", "A schedule does not travel: it is set in Production, and then the one of Tests is taken away. With the two, Fabric does the same work twice"),
+                            *[(project, "Production", "Choose another moment to take the change")] * bool(trip.changes)):
         if there := schedules(one):
             print(f"NOTE: this runs by itself in {what}: {there}. {then}.")
     if not new and trip.changes:
