@@ -23,11 +23,11 @@ from coffee import LAYERS, Coffee
 from conftest import begin
 from fake_fabric import FakeFabric
 from test_apply_run import load
-from test_care import with_care  # noqa: F401
 from test_coffee import until_the_second_day
-from test_live_steps import with_live
-from test_production import another_total, deploy, everything
+from test_live_steps import do, with_live
+from test_production import COPY, another_total, deploy, everything, two
 from test_rules import COFFEE as RULES
+from test_rules import put, with_rules
 from test_same_as_before import whole
 from test_steps import Cut, Cutter, as_it_is_now, deletes, new_project, state_of, step
 
@@ -420,12 +420,33 @@ def test_a_plan_with_something_odd(say, tmp_path, monkeypatch):
         (folder / "plan.json").write_bytes(content)
         before = everything(folder)
         assert why in say(folder, "save", "--message", "Two") and everything(folder) == before and names(folder) == ["One"]
-    bad = subprocess.run([shutil.which("git"), "-C", str(folder), "-c", "user.name=fabric-starter", "-c", "user.email=fabric-starter@localhost", "commit", "--quiet", "-am", "With another program"], capture_output=True)
-    assert not bad.returncode
+    gitted(folder, "commit", "--quiet", "-am", "With VS Code")
+    (folder / "plan.json").write_bytes(b"{")
+    gitted(folder, "commit", "--quiet", "-am", "With VS Code too")
     (folder / "plan.json").write_bytes(good)
-    say(folder, "save", "--message", "Three")
+    assert "Version 4, saved" in say(folder, "save", "--message", "Four") and "3 · " in say(folder, "history") and "The plan is different too: " in say(folder, "show", "--version", "3")
     before = everything(folder)
-    assert "STOPPED: the plan of version 2 is not a good one, so nothing was changed.\nFIX: " in say(folder, "back", "--to", "2") and everything(folder) == before and not there.said("import")
+    assert "STOPPED: the plan of version 2 is not a good one, so nothing was changed.\nFIX: " in say(folder, "back", "--to", "2") and "STOPPED: version 3 is not a whole one: another program saved it" in say(folder, "back", "--to", "3")
+    assert everything(folder) == before and not there.said("import")
+
+
+def test_what_the_other_guides_had_not_put_yet(say, tmp_path, monkeypatch):
+    """The plan can have something that waits for their yes. A version of then is not one of after: its model has no roles, and going back to it would let everybody see everything."""
+    monkeypatch.setattr(fake_fabric, "kept", lambda name, files, workspace: files)
+    folder, there = whole(tmp_path, monkeypatch)
+    with_rules(folder, RULES)
+    assert "NOTE: the plan has something that is not in Fabric yet (model)." in say(folder, "save", "--message", "The rules wait")
+    changed(there, first=True)
+    assert "Version 3, saved: back to version 1." in say(folder, "back", "--to", "1") and "rules" not in state_of(folder)
+    step(folder, "pipeline", monkeypatch=monkeypatch)
+    assert build.Project(folder).rules_wait() and build.Project(folder).out_of_date() == ["model"]
+    put(folder)
+    assert not build.Project(folder).rules_wait() and "Version 4, saved" in say(folder, "save", "--message", "With the rules")
+    changed(there, first=True)
+    there.orders.clear()
+    for number in (1, 3):
+        assert f"STOPPED: since version {number}, more than the code has changed: who sees what, and what each thing is (/fabric-starter:data-rules)." in (said := say(folder, "back", "--to", str(number))) and "They can go back to: 4." in said
+    assert not there.said("import") and "saved: back to version 4." in say(folder, "back", "--to", "4") and there.said("import") == ["cafe_3_gold.Notebook"] and state_of(folder)["rules"]
 
 
 def test_the_plan_goes_back_too(say, tmp_path, monkeypatch):
@@ -443,6 +464,140 @@ def test_the_plan_goes_back_too(say, tmp_path, monkeypatch):
     assert (folder / "plan.json").read_bytes() == first and build.Project(folder).out_of_date() == [] and names(folder) == ["One", "Two", "Vuelve a la versión 1"] and not there.said("import")
     say(folder, "back", "--to", "2")
     assert (folder / "plan.json").read_bytes() == second and build.Project(folder).out_of_date() == ["gold", "model", "report"] and not there.said("import")
+
+
+def of_the_care(folder, there):
+    """The notebook of the care, which came after the first version, and the schedule of the night."""
+    care.draft(folder, 7, False)
+    facts = {"files": 2, "small": 2, "bytes": 1000, "disk_files": 2, "disk_bytes": 1000, "vorder": 0, "marked": 0, "optimize": None, "vacuum": None}
+    there.leaves = there.leaves | {"care": {name: {"before": facts, "after": facts, "rows_before": 4, "rows_after": 4, "did": ["vacuum"], "deleted": 0} for name in build.Project(folder).plan["care"]["tables"]}}
+    care.apply(folder)
+    there.items["cafe_pipeline.DataPipeline"]["schedules"] = {"S": {"id": "S", "enabled": True}}
+
+
+def test_the_care_of_the_tables_came_later(say, tmp_path, monkeypatch, capsys):
+    """It stays, with its plan and its schedule: going back is about the code of that day."""
+    folder, there, _ = ready(tmp_path, monkeypatch)
+    say(folder, "save", "--message", "One")
+    first = json.loads((folder / "plan.json").read_text(encoding="utf-8"))
+    of_the_care(folder, there)
+    notebook = next(name for name in there.items if name.startswith("cafe_") and name.split(".")[0] not in SIX and name.endswith(".Notebook"))
+    changed(there)
+    there.orders.clear()
+    there.running("cafe_pipeline.DataPipeline")
+    before = everything(folder)
+    assert "STOPPED: cafe_pipeline is running now in Fabric, and a piece cannot change in the middle of it. Nothing was changed. Wait for it to end" in say(folder, "back", "--to", "1") and everything(folder) == before
+    there.runs[there.items["cafe_pipeline.DataPipeline"]["id"]][0]["status"] = "Completed"
+    there.running(notebook)  # nothing of this waits for the care
+    said = say(folder, "back", "--to", "1")
+    plan = json.loads((folder / "plan.json").read_text(encoding="utf-8"))
+    assert "Version 3, saved: back to version 1." in said and there.said("import") == ["cafe_3_gold.Notebook"] and there.items["cafe_pipeline.DataPipeline"]["schedules"], said
+    assert plan == first | {"care": state_of(folder)["care"]} and re.search(rf"NOTE: newer than version 1, and still there as it was: {notebook.split('.')[0]} \(https", said)
+    assert not care.validate(build.Project(folder)) and "Nothing has changed since version 3" in say(folder, "look")
+    there.items[notebook]["text"] = there.items[notebook]["text"].replace("# META {", "# META  {", 1).replace("\nimport ", "\nimport time, ", 1)
+    there.orders.clear()
+    before = everything(folder)
+    said = say(folder, "back", "--to", "3")  # now it is the one that changes, and it is running
+    assert f"STOPPED: {notebook.split('.')[0]} is running now in Fabric" in said and everything(folder) == before and not there.said("import"), said
+
+
+@pytest.mark.parametrize("via", ["files", "eventstream", "eventhouse"])
+def test_the_live_data_came_later(say, tmp_path, monkeypatch, via):
+    folder, there = with_live(tmp_path, monkeypatch, via)
+    plan = (folder / "plan.json").read_bytes()
+    definitions.write(folder / "plan.json", {part: content for part, content in json.loads(plan).items() if part != "live"})
+    say(folder, "save", "--message", "One")
+    (folder / "plan.json").write_bytes(plan)
+    do(folder, "apply", monkeypatch=monkeypatch)
+    said = say(folder, "save", "--message", "Two")
+    assert "Version 2, saved" in said and ("NOTE: Fabric does not give these to be read, so they go as this guide wrote them: " in said) == (via != "files"), said
+    right = {name: item["id"] for name, item in there.items.items()}
+    for number in (1, 2):
+        changed(there, first=True)
+        there.orders.clear()
+        said = say(folder, "back", "--to", str(number))
+        assert f"saved: back to version {number}." in said and there.said("import") == ["cafe_3_gold.Notebook"] and "WARNING" not in said and "NOTE: this was not touched" not in said, said
+        assert ("NOTE: newer than version 1, and still there as it was" in said) == (number == 1) and (folder / "plan.json").read_bytes() == plan and {name: item["id"] for name, item in there.items.items()} == right
+        assert "live" in state_of(folder) and "Nothing has changed since version" in say(folder, "look")
+    do(folder, "run", monkeypatch=monkeypatch)
+    before = everything(folder)
+    if via != "eventhouse":  # its own notebook, while it is on
+        notebook = "cafe_4_directo.Notebook"
+        there.items[notebook]["text"] = there.items[notebook]["text"].replace("\nimport json", "\nimport json, time", 1)
+        there.running(notebook)
+        assert "STOPPED: cafe_4_directo is running now in Fabric" in say(folder, "back", "--to", "2") and everything(folder) == before
+        there.runs[there.items[notebook]["id"]][0]["status"] = "Cancelled"
+        assert "NOTE: the live data that has already come stays as the other code left it." in say(folder, "back", "--to", "2")
+
+
+def test_only_the_model_goes_back(say, tmp_path, monkeypatch):
+    """No data has to be loaded: its numbers are looked at. And the people of its roles, which no version has."""
+    monkeypatch.setattr(fake_fabric, "kept", lambda name, files, workspace: files)
+    folder, there = whole(tmp_path, monkeypatch, RULES)
+    say(folder, "save", "--message", "One")
+    model = there.items["cafe_model.SemanticModel"]["files"]
+    table = next(path for path in model if path.startswith("definition/tables/"))
+    right = model[table]
+    model[table] = right.replace(b"#,0.00", b"#,0", 1)
+    assert model[table] != right and re.search(r"cafe_model \(SemanticModel\): it was changed in Fabric itself, by hand\. 1 line\n  definition/tables/\S+, line \d+\n    before: .*#,0\.00\n    now: .*#,0\n", say(folder, "look"))
+    there.orders.clear()
+    said = say(folder, "back", "--to", "1")
+    assert there.said("import") == ["cafe_model.SemanticModel"] and there.items["cafe_model.SemanticModel"]["files"][table] == right, said
+    assert "NEXT: nothing has to be loaded again: what makes the data has not changed. Open the report, and look at it: https://" in said and "Match: yes" in said and "WARNING" not in said and "people" in said, said
+    assert not job_of(there) and "Nothing has changed since version 3" in say(folder, "look")
+
+
+def job_of(there):
+    return [order for order in there.orders if order[0] == "job"]
+
+
+@pytest.mark.parametrize("source", ["web", "connection", "fabric"])
+@pytest.mark.parametrize("new", [True, False])
+@pytest.mark.parametrize("piece", ["silver", "gold"])
+def test_where_the_old_rows_can_be_lost(say, tmp_path, monkeypatch, capsys, source, new, piece):
+    """A database, an API or a list does not keep everything for ever: before loading everything again, that is asked."""
+    if new:
+        folder, there, coffee = ready(tmp_path, monkeypatch)
+    else:
+        folder, there = whole(tmp_path, monkeypatch)
+        coffee = Coffee(folder, there)
+    definitions.write(folder / "plan.json", json.loads((folder / "plan.json").read_text(encoding="utf-8")) | {"source": source, "connection": {"id": "C", "name": "Tienda"}})
+    for guide in (build, incremental):
+        monkeypatch.setattr(guide, "validate", lambda plan: [])  # the rest of the plan is of files
+    say(folder, "save", "--message", "One")
+    right, before = coffee.totals(), state_of(folder)
+    name = f"cafe_{'23'[piece == 'gold']}_{piece}.Notebook"
+    if piece == "gold":
+        changed(there, first=not new)
+        coffee.run(full=new)
+    else:
+        there.items[name]["text"] = there.items[name]["text"].replace("\nimport json", "\nimport json, time", 1)
+    there.orders.clear()
+    said, state = say(folder, "back", "--to", "1"), state_of(folder)
+    assert there.said("import") == [name] and f"WARNING: ventas, productos: they come from {dict(web='a web address, or an API', connection='the connection Tienda', fabric='another table of Fabric')[source]}. Loading everything again only brings what is still there today" in said, said
+    if piece == "gold":
+        assert "It is not needed: only gold is back" in said and "NEXT: ASK if they want to do it now: the step gold, of the new-project guide" in said and state["old"] == ["gold"] and "first_load" not in state
+        build.status(build.Project(folder))
+        assert "next step: gold, again: " in capsys.readouterr().out
+        step(folder, "gold", monkeypatch=monkeypatch)
+        assert coffee.totals() == right and "NO, something is wrong" not in capsys.readouterr().out and build.Project(folder).out_of_date() == []
+    elif new:
+        assert "NEXT: ASK if that place keeps all its old rows. If it does: a full load: run --full" in said and "If it does not, or they do not know it, no full load" in said and state == before | {name: state[name] for name in ("in_fabric", "uploaded", "written", "made")}
+    else:
+        assert "NEXT: ASK if they want to do it now: everything again: the step pipeline" in said and state["old"] == ["silver", "gold"]
+
+
+def test_the_copy_in_production(say, tmp_path, monkeypatch):
+    """Its versions can be saved. To go back, it is done in Tests, and deploy brings it."""
+    folder, copy, there, other = two(tmp_path, monkeypatch)
+    deploy(folder, copy)
+    assert "Version 1, saved: 6 pieces and the plan." in say(copy, "save", "--message", "One")
+    changed(other, first=True)
+    said = say(copy, "look")
+    assert "1 piece of 6 is different" in said and "ASK: do they want to save it as a new version (save)? This is the copy in Production: to go back, they do it in Tests, and deploy brings it here." in said
+    before = everything(copy)
+    other.orders.clear()
+    assert COPY in say(copy, "back", "--to", "1") and everything(copy) == before and not other.orders
 
 
 # ---------------------------------------------------------------- a copy in the cloud
