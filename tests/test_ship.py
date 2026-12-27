@@ -12,6 +12,7 @@ import pytest
 import build
 import care
 import definitions
+import fabric
 import incremental
 import live
 import ship
@@ -80,8 +81,8 @@ class Shop:
         self.steps("gold", "model", "report")
 
     def do(self, command, *more, folder=None, code=0):
-        """What an order prints and, if it stops, what it says then. code: how it ends, and "stops" if it says why. The ones that say that they change nothing, change nothing: neither in Fabric nor
-        in the folders. Only draft writes, and it is the plan of Production."""
+        """What an order prints and, if it stops, what it says then. code: how it ends, "stops" if it says why, and None if it is the same. The ones that say that they change nothing, change
+        nothing: neither in Fabric nor in the folders. Only draft writes, and it is the plan of Production."""
         areas, before = (self.there, self.other), everything(self.place)
         orders = [len(area.orders) for area in areas]
         self.capsys.readouterr()
@@ -95,8 +96,8 @@ class Shop:
         said = self.capsys.readouterr().out
         if command != "deploy":
             after = everything(self.place)
-            assert orders == [len(area.orders) for area in areas] and {file for file in {**before, **after} if before.get(file) != after.get(file)} <= ({f"{self.copy.name}/plan.json"} if command == "draft" else set()), command
-        assert code == ("stops" if isinstance(ended, str) else int(ended or 0)), f"{said}\n{ended}"
+            assert orders == [len(area.orders) for area in areas] and {file for file in {**before, **after} if before.get(file) != after.get(file)} <= ({f"{self.copy.name}/{name}.json" for name in ("plan", "state")} if command == "draft" else set()), command
+        assert code in ("stops" if isinstance(ended, str) else int(ended or 0), None), f"{said}\n{ended}"
         return said + (ended if isinstance(ended, str) else "")
 
     def to_production(self, *more):
@@ -499,3 +500,103 @@ def test_deploy_cut_at_any_moment_goes_on(tmp_path, monkeypatch, capsys, trip, h
         assert not first or "NEXT: do deploy again. It goes on from where it was, and does nothing twice." in first and "do this step again" not in first, where
         assert not shop.there.orders and not [file for file, content in everything_else.items() if (tmp_path / file).read_bytes() != content], where  # Tests stays as it was
     assert found[0][3] == {"another total": [*DAY_2, 20904.51], "the first one": DAY_2}.get(trip, DAY_1) and found[0][4] == build.STEPS
+
+
+def test_names_as_people_write_them(tmp_path, monkeypatch, capsys):
+    """With accents, quotes, commas and spaces: the project, its folder, the two workspaces and a total."""
+    shop = Shop(tmp_path, monkeypatch, capsys, project="Ventas d'Anna & Cía", folder="Ventas d'Anna & Cía - producción", tests="Pruebas (d'Anna)", production="Producción d'Anna, año 2")
+    plan, _ = shop.to_production()
+    assert "DE PRUEBAS A PRODUCCIÓN: Ventas d'Anna & Cía" in plan and "| Qué | En Producción d'Anna, año 2 |" in plan
+    shop.tax("Ventas con 'IVA', al 10 %")
+    plan, said = shop.trip()
+    assert "- Totales nuevos: Ventas con 'IVA', al 10 %." in plan and "Ventas con 'IVA', al 10 %: 20904.51 in Tests, 20904.51 in Production. Match: yes" in said
+    assert shop.production.totals() == shop.tests.totals() == [*DAY_2, 20904.51] and "No hay nada que llevar" in shop.do("plan")
+
+
+@pytest.mark.parametrize("where", ["Tests", "Production"])
+def test_two_windows(tmp_path, monkeypatch, capsys, where):
+    """Another command of one of the two projects is running on this computer: nothing is touched, and it says what to do."""
+    shop = Shop(tmp_path, monkeypatch, capsys, days=0)
+    shop.to_production()
+    shop.tax()
+    lock, before = (shop.folder if where == "Tests" else shop.copy) / "loading.lock", shop.pieces()
+    lock.write_text(f"{os.getpid()} load\n", encoding="utf-8")
+    shop.other.orders.clear()
+    said = shop.do("deploy", code="stops")
+    assert "another load of this project started at" in said and "Nothing was done. Wait for it to end and look at its numbers." in said and not shop.other.orders and shop.pieces() == before
+    assert [file for file in tmp_path.glob("*/loading.lock")] == [lock] and "deploying" not in shop.state()  # the one of the other window stays, and there is no other
+    assert "Cambian tres piezas" in shop.do("plan")  # it only looks
+    lock.unlink()
+    shop.trip()
+    assert not list(tmp_path.glob("*/loading.lock")) and shop.production.totals() == [*DAY_1, 20627.09]
+
+
+def test_what_draft_does_not_take(tmp_path, monkeypatch, capsys):
+    """Each one says what happens, that nothing was changed, and the only thing to do. The plan of Production is not written until the workspace is a good one."""
+    shop = Shop(tmp_path, monkeypatch, capsys, days=0)
+
+    def draft(*more, folder=None, code="stops"):
+        said = shop.do("draft", "--production", *more, folder=folder, code=code)
+        assert code != "stops" or "Nothing was changed" in said and not shop.copy.exists(), said
+        return said
+    empty = tmp_path / "another"
+    definitions.write(empty / "plan.json", shop.state(shop.folder, "plan") | {"project": "another"})
+    assert "nothing of this project is in Fabric yet" in draft("Producción", folder=empty)
+    shutil.rmtree(empty)
+    assert "Pruebas is the workspace of Tests" in draft("Pruebas") and "pruebas is the workspace of Tests" in draft("pruebas") and "is the workspace of Tests" in draft(f"https://app.fabric.microsoft.com/groups/{shop.there.number}/list")
+    said = draft("Otra")
+    assert "The workspace 'Otra' does not exist or you cannot open it" in said and "Production cannot go to Otra yet: the lines with MISSING say why." in said and "Workspaces, New workspace, its name and, in Advanced, the same capacity" in said
+    shop.other.make("ventas_cafe_data.Lakehouse")
+    shop.other.make("ventas_cafe_report.Report")
+    assert "Producción already has pieces with the names of this project: ventas_cafe_data.Lakehouse, ventas_cafe_report.Report." in draft("Producción")
+    shop.other.items.clear()
+    shop.copy.mkdir()
+    (shop.copy / "notas.txt").write_text("de otra cosa", encoding="utf-8")
+    assert "already exists, and it is not the copy of this project" in shop.do("draft", "--production", "Producción", code="stops") and [file.name for file in shop.copy.iterdir()] == ["notas.txt"]
+    shutil.rmtree(shop.copy)
+    shop.other.make("de otro.Report")
+    said = draft(f"https://app.fabric.microsoft.com/groups/{shop.other.number}/list?experience=fabric", code=0)
+    assert "NOTE: Producción is not empty: it has 1 piece(s) that are not of this project. Nobody touches them." in said and shop.state(name="plan")["workspace"] == "Producción"
+    shop.trip()
+    assert shop.other.items["de otro.Report"].get("sent") is None
+    said = shop.do("draft", "--production", "Producción", code="stops")
+    assert "already has its copy in Production" in said and "To take a change there: plan, and then deploy." in said
+
+
+def test_another_workspace_when_nothing_could_be_made(tmp_path, monkeypatch, capsys):
+    """The person cannot make anything in that one: draft again, with another name, and nothing is left of the first one."""
+    shop = Shop(tmp_path, monkeypatch, capsys, days=0)
+    now, good = fabric.run_now, shop.there.also("La buena")
+    shop.do("draft", "--production", "Producción")
+    monkeypatch.setattr(fabric, "run_now", lambda *words: (1, "[Forbidden] The caller does not have sufficient permissions") if words[0] == "mkdir" else now(*words))
+    said = shop.do("deploy", code="stops")
+    assert "could not create Producción.Workspace/ventas_cafe_data.Lakehouse" in said and "do deploy again" in said and not shop.other.items and shop.state()["workspace"] == "Producción"
+    assert "NOTE: the last deploy did not finish. The same order goes on from where it was: if they already said yes to it, it needs no other one." in shop.do("plan")
+    monkeypatch.setattr(fabric, "run_now", now)
+    shop.do("draft", "--production", "La buena")
+    assert not (shop.copy / "state.json").exists() and shop.state(name="plan")["workspace"] == "La buena"
+    shop.other = good
+    shop.production = Coffee(shop.copy, good)
+    plan, _ = shop.trip()
+    assert "| Qué | En La buena |" in plan and "did not finish" not in plan and shop.production.totals() == DAY_1
+
+
+@pytest.mark.parametrize("status", [403, 429])
+@pytest.mark.parametrize("where, method, what", [("{tests}/items/{gold}/getDefinition", None, "Fabric did not let this guide read ventas_cafe_3_gold"), ("{tests}/items", "GET", None), ("{production}/items/{report}/getDefinition", None, "Fabric did not let this guide read ventas_cafe_report"),
+                                                 ("{tests}/datasets", "POST", "The model of Tests did not say its totals, so nobody knows if they are the same."), ("{production}/datasets", "POST", None)])
+def test_fabric_says_no(tmp_path, monkeypatch, capsys, status, where, method, what):
+    """There is no permission, or there are too many questions. The order says it, nothing is lost, and the same one goes on when Fabric answers."""
+    shop = Shop(tmp_path, monkeypatch, capsys, days=0)
+    shop.to_production()
+    shop.tax()
+    ids = {"tests": shop.there.number, "production": shop.other.number, "gold": shop.there.items[GOLD]["id"], "report": shop.other.items[REPORT]["id"]}
+    before = shop.pieces()
+    shop.there.reply(where.format(**ids), status=status, method=method)
+    said = shop.do("deploy", code="stops")
+    assert (what or f"Fabric answered {status}. " + {403: "Your account does not have permission for this", 429: "It is getting too many questions from this account. Wait a few minutes"}[status]) in said and "do deploy again" in said, said
+    halfway = "datasets" in where  # the pieces are there, and only their totals are missing
+    assert halfway or shop.pieces() == before and ("Nothing was changed" in said or not what)
+    assert ("deploying" in shop.state()) == halfway == ("NOTE: the last deploy did not finish" in shop.do("plan", code=None))
+    shop.there.replies.clear()
+    shop.do("deploy")
+    assert shop.production.totals() == [*DAY_1, 20627.09] and "No hay nada que llevar" in shop.do("plan") and "deploying" not in shop.state()

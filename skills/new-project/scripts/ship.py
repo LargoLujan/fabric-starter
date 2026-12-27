@@ -276,7 +276,7 @@ def called(kinds, plan):
 def words(text, name, things):
     """A line of the plan about some things, with how many they are and their names. Some lines are other ones when it is only one."""
     line, number = text[name] if isinstance(text[name], str) else text[name][len(things) != 1], text["numbers"].split()[min(len(things), 11)]
-    return line.format(number if line.startswith("{0}") else number.lower(), f" {text['and']} ".join(", ".join(things).rsplit(", ", 1)))
+    return line.format(number if line.startswith("{0}") else number.lower(), f" {text['and']} ".join([", ".join(things[:-1])] * (len(things) > 1) + things[-1:]))
 
 
 def plan(folder, replace):
@@ -363,7 +363,7 @@ def look(folder):
         if one:
             totals, alone = asked(one) if "model" in one.state["done"] else {}, schedules(one)
             print("\n".join([f"{name}: the workspace {one.plan['workspace']}. Its folder: {one.folder}", f"  built: {', '.join(one.state['done']) or 'nothing yet'}" + (f". The last deploy ended at {moment(one.state['deployed'])}" if "deployed" in one.state else ""),
-                             *([f"  its model did not say its totals: {totals}"] if isinstance(totals, SystemExit) else [f"  {total}: {round(value or 0, 2)}" for total, value in totals.items()]),
+                             *([f"  its model did not say its totals. {str(totals).removeprefix('STOPPED: ').splitlines()[0]}"] if isinstance(totals, SystemExit) else [f"  {total}: {round(value or 0, 2)}" for total, value in totals.items()]),
                              *([f"  it runs by itself: {alone}"] if alone else [])]) + "\n")
     if not project:
         return print(f"PRODUCTION: there is none yet. ASK which workspace it goes to. {CREATE}\nNext: draft, with its name")
@@ -403,7 +403,7 @@ def deploy(folder, replace):
         in_time(90)
         incremental.check_model(project)  # the report shows what has been loaded now
         if not is_right(tests, project):
-            stop("Production is built, and it is not right yet: look at the lines above that say so.")
+            stop("Production is built, but this guide cannot say yet that it is right: the lines above say why.")
         first = "deployed" not in state
         state["deployed"] = time.time()
         project.save()
@@ -563,7 +563,8 @@ def same_totals(tests, project):
     for name, answer in (("Tests", there), ("Production", here)):
         if isinstance(answer, SystemExit):
             step = tests.following()[0] if name == "Tests" else None
-            print(f"The model of {name} did not say its totals, so nobody knows if they are the same. " + (f"Tests is in the middle of a change: its step {step} is missing. Finish it, and do compare again." if step else f"Do compare again in a minute.\n{answer}"))
+            print(f"The model of {name} did not say its totals, so nobody knows if they are the same. " + (f"Tests is in the middle of a change: its step {step} is missing. Finish it, and do this again." if step
+                                                                                                           else f"Do this again in a minute. {str(answer).removeprefix('STOPPED: ').splitlines()[0]}"))
             return False
     plan, state, reasons, good, files = project.plan, project.state, [], True, {"Tests": loaded(tests), "Production": loaded(project)}
     for one, other in (("Production", "Tests"), ("Tests", "Production")):
