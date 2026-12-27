@@ -16,12 +16,13 @@ import fabric
 import incremental
 import live
 import ship
-from coffee import Coffee
+from coffee import Coffee, rows_in
 from conftest import begin
 from fake_fabric import FakeFabric
 from test_apply_run import load
 from test_production import each_one_with_its_ids, everything
-from test_steps import deletes, every_cut, every_end, step
+from test_rules import put
+from test_steps import Cut, deletes, every_cut, every_end, step
 
 STORY = {
     "es": {"project": "Ventas café", "tests": "Pruebas", "production": "Producción", "folder": "Ventas café - producción", "piece": "ventas_cafe", "tax": "Ventas con IVA", "totals": ("Ventas", "Unidades", "Líneas de venta"), "day_3": "ventas_dia_3.csv"},
@@ -34,9 +35,9 @@ JUMP = int(os.environ.get("JUMP", 31))  # deploy asks Fabric almost two hundred 
 class Shop:
     """The coffee in its two workspaces, and the orders of this guide as Claude writes them. folder, there and tests: the project, its workspace and its numbers. copy, other and production: the same, in
     Production. days: 0, only the steps of always; 1, it loads only what is new; 2, the file of the second day has arrived too. change: what the person wants in another way, in the plan. mine: what
-    was already in the workspace of Tests."""
+    was already in the workspace of Tests. coffee: who does the work of the notebooks."""
 
-    def __init__(self, tmp_path, monkeypatch, capsys, lang="es", to="lakehouse", way="notebook", days=2, change=lambda plan: None, mine=(), **names):
+    def __init__(self, tmp_path, monkeypatch, capsys, lang="es", to="lakehouse", way="notebook", days=2, change=lambda plan: None, mine=(), coffee=Coffee, **names):
         self.place, self.monkeypatch, self.capsys, self.story = tmp_path, monkeypatch, capsys, STORY[lang] | names
         self.folder, self.copy = (tmp_path / self.story[name] for name in ("project", "folder"))
         self.there = FakeFabric(monkeypatch, self.story["tests"], str(uuid.uuid4()))
@@ -48,7 +49,7 @@ class Shop:
         monkeypatch.setattr(sys, "argv", ["build.py", "draft", str(self.folder), "--project", self.story["project"], "--workspace", self.story["tests"], "--from", "example", "--lang", lang, "--to", to, "--load", way])
         build.main()
         self.write(change)
-        self.tests, self.production = Coffee(self.folder, self.there), Coffee(self.copy, self.other)
+        self.tests, self.production = coffee(self.folder, self.there), coffee(self.copy, self.other)
         self.steps(*build.STEPS)
         if days:
             incremental.draft(self.folder, None, [])
@@ -79,6 +80,14 @@ class Shop:
         """Another total, in Tests, with its three steps."""
         self.write(lambda plan: plan["gold"]["measures"].append({"name": name or self.story["tax"], "sum": f"{plan['gold']['measures'][0]['sum']} * 1.1"}))
         self.steps("gold", "model", "report")
+
+    def described(self, items):
+        """What the data-rules guide leaves in Tests when it has put these descriptions in Fabric, and no other ones."""
+        project = build.Project(self.folder)
+        for one in (project.plan, project.state):
+            one.setdefault("rules", {}).setdefault("describe", {})["items"] = items
+        definitions.write(self.folder / "plan.json", project.plan)
+        project.save()
 
     def do(self, command, *more, folder=None, code=0):
         """What an order prints and, if it stops, what it says then. code: how it ends, "stops" if it says why, and None if it is the same. The ones that say that they change nothing, change
@@ -113,9 +122,9 @@ class Shop:
         said = self.do("deploy", *more)
         project, written = build.Project(self.copy), {name for name in self.other.said("import") if not name.startswith("fabric_starter_look_")}
         assert {f"{project.name(kind)}.{project.type(kind)}" for kind in named & set(project.state["items"]) if project.type(kind) in build.FILES} == written and named <= set(project.state["items"]), f"{plan}\n{self.other.orders}"
-        for one, area in ((build.Project(self.folder), self.other), (project, self.there)):  # and no piece of a workspace has inside an id of the other one
+        for one, area in ((build.Project(self.folder), self.other), (project, self.there)):  # and no piece of a workspace has inside an id of the other one, but the table where the data are born
             inside = b"".join(content for files in self.pieces(area).values() for content in files.values()).decode("utf-8")
-            assert not [what for what, number in one.ids().items() if number in inside]
+            assert not [what for what, number in one.ids().items() if number in inside and number not in json.dumps(project.state["sources"])]
         return plan, said
 
     def state(self, folder=None, name="state"):
@@ -502,6 +511,28 @@ def test_deploy_cut_at_any_moment_goes_on(tmp_path, monkeypatch, capsys, trip, h
     assert found[0][3] == {"another total": [*DAY_2, 20904.51], "the first one": DAY_2}.get(trip, DAY_1) and found[0][4] == build.STEPS
 
 
+@pytest.mark.parametrize("order, what", [("import", "ventas_cafe_1_bronze.Notebook"), ("job", "ventas_cafe_1_bronze.Notebook"), ("import", "ventas_cafe_report.Report")])
+def test_an_answer_that_is_lost(tmp_path, monkeypatch, capsys, order, what):
+    """The order arrived, and nobody saw its answer. The plan does not take that piece for the one of somebody else, deploy keeps it, and what was running is only waited for."""
+    shop, now = Shop(tmp_path, monkeypatch, capsys, days=0), fabric.run_now
+    shop.do("draft", "--production", "Producción")
+
+    def lost(*words):
+        answer = now(*words)
+        if words[0] == order and what in " ".join(words[1:3]):
+            raise Cut
+        return answer
+    monkeypatch.setattr(fabric, "run_now", lost)
+    with pytest.raises(Cut):
+        shop.do("deploy")
+    monkeypatch.setattr(fabric, "run_now", now)
+    made, plan = shop.other.items[what]["id"], shop.do("plan")
+    assert "NOTE: the last deploy did not finish. The same order goes on from where it was" in plan and "Se crean" in plan and "FIX" not in plan and "ASK" not in plan
+    said = shop.do("deploy")
+    assert shop.other.items[what]["id"] == made and shop.other.said(order).count(what) == {"import": 2, "job": 1}[order] and shop.production.totals() == DAY_1  # it is written again on the same one, and it is run once
+    assert "NEXT, one thing at a time" in said and "NO, something is wrong" not in said and "Match: NO" not in said
+
+
 def test_names_as_people_write_them(tmp_path, monkeypatch, capsys):
     """With accents, quotes, commas and spaces: the project, its folder, the two workspaces and a total."""
     shop = Shop(tmp_path, monkeypatch, capsys, project="Ventas d'Anna & Cía", folder="Ventas d'Anna & Cía - producción", tests="Pruebas (d'Anna)", production="Producción d'Anna, año 2")
@@ -600,3 +631,69 @@ def test_fabric_says_no(tmp_path, monkeypatch, capsys, status, where, method, wh
     shop.there.replies.clear()
     shop.do("deploy")
     assert shop.production.totals() == [*DAY_1, 20627.09] and "No hay nada que llevar" in shop.do("plan") and "deploying" not in shop.state()
+
+
+def test_who_sees_what_and_what_each_thing_is(tmp_path, monkeypatch, capsys):
+    """The roles go inside the model, and a change in them is said before the yes. The descriptions of the pieces go apart, and the ones that somebody wrote in Production stay."""
+    kitchen, counter = {"name": "Cocina", "column": "categoria", "values": ["Comida"]}, {"name": "Barra", "column": "categoria", "values": ["Bebida"], "hide": ["Ventas"]}
+    shop = Shop(tmp_path, monkeypatch, capsys, change=lambda plan: plan.update(rules={"roles": [kitchen]}))
+    shop.described({"report": "Las ventas de cada día", "model": "Los totales del café"})
+    plan, said = shop.to_production()
+    model, note = shop.other.items["ventas_cafe_model.SemanticModel"], "NOTE: ventas_cafe_model has roles, and it was"
+    assert "- Lo que deja ver cada rol viaja dentro del modelo: Cocina. Las personas de cada rol, no." in plan and "WARNING" not in plan and note not in said
+    assert "definition/roles/cocina.tmdl" in model["sent"] and model["description"] == "Los totales del café" and shop.other.items[REPORT]["description"] == "Las ventas de cada día"
+    assert "No hay nada que llevar" in shop.do("plan") and shop.state()["rules"] == shop.state(shop.folder)["rules"] == shop.state(name="plan")["rules"]
+    shop.write(lambda plan: plan["rules"].update(roles=[kitchen | {"values": ["Comida", "Postre"]}, counter]))
+    said = shop.do("plan")
+    assert "NOTE: this is written in the plan of Tests, and nobody has said yes to it there, so it does not travel: who sees what, or what each thing is (data-rules)." in said and "No hay nada que llevar" in said
+    put(shop.folder)
+    plan, said = shop.trip()
+    assert "WARNING: what the role Cocina lets people see changes in Production too. Before: only categoria = Comida. After: only categoria = Comida, Postre." in plan and "- Cambia una pieza: el modelo." in plan
+    assert "WARNING: what the role Barra lets people see changes in Production too. Before: there was no such role. After: only categoria = Bebida, without Ventas." in plan and note in said
+    shop.other.items[REPORT]["description"] = "La de ellos"
+    shop.described({"report": "Las ventas, por día", "model": "Los totales del café"})
+    plan, said = shop.trip()
+    assert "- Esta pieza tiene otra descripción: el informe." in plan and "NOTE: ventas_cafe_report has another description, which somebody wrote in Production. It stays." in said
+    assert shop.other.items[REPORT]["description"] == "La de ellos" and "Tests has changes that Production has not: the report" in shop.do("look")
+    shop.do("deploy", "--replace")
+    assert shop.other.items[REPORT]["description"] == "Las ventas, por día" and "No hay nada que llevar" in shop.do("plan")
+    shop.described({"model": "Los totales del café"})
+    shop.trip()
+    assert shop.other.items[REPORT]["description"] == ""
+    shop.write(lambda plan: plan["rules"].update(roles=[]))
+    put(shop.folder)
+    plan, _ = shop.trip()
+    assert "After: there are no roles, and whoever can open the report sees everything." in plan
+
+
+class Tables(Coffee):
+    """The same coffee, when its data are not in files of this computer: they are in tables of Fabric, or behind a connection. source: a file with what each table has now."""
+    source = {}
+
+    def make_bronze(self, plan, state, new, full):
+        found = {}
+        for name in plan["tables"]:
+            before, self.files[name] = rows_in(self.files.get(name, {})), {self.source[name]: self.source[name]}
+            rows = self.area.rows[f"{plan['layers']['bronze']}/{name}"] = rows_in(self.files[name])
+            found[name] = {"mode": "overwrite", "new": "all", "rows_before": before, "rows_added": rows, "rows_after": rows} if new else {"rows": rows} | ({"in_the_source": rows} if plan["source"] == "connection" else {})
+        return found
+
+
+@pytest.mark.parametrize("days", [0, 1])
+@pytest.mark.parametrize("source", ["fabric", "connection"])
+def test_data_that_do_not_come_from_files(tmp_path, monkeypatch, capsys, source, days):
+    """Production reads the same source. If it is a table that is in the workspace of Tests, only what brings the data looks at it, and it is said."""
+    def change(plan):
+        plan["source"] = source
+        for name, spec in plan["tables"].items():
+            Tables.source[name] = spec["from"]
+            spec |= {"from": f"Pruebas/origen/dbo/{name}"} if source == "fabric" else {"from": f"dbo.{name}", "query": f'let Source = Sql.Database("s", "d") in Source{{[Schema="dbo",Item="{name}"]}}[Data]'}
+        if source == "connection":
+            plan["connection"] = {"id": str(uuid.uuid4()), "name": "Tienda"}
+    monkeypatch.setattr(FakeFabric, "rows", {}, raising=False)
+    shop = Shop(tmp_path, monkeypatch, capsys, days=days, change=change, mine=["origen.Lakehouse"], coffee=Tables)
+    plan, said = shop.to_production()
+    assert {"fabric": "| Los datos | entran otra vez, de las mismas tablas de Fabric |", "connection": "| Los datos | entran otra vez, por la misma conexión |"}[source] in plan and "fichero" not in plan
+    assert ("WARNING: Production reads the source from its beginning. ASK if the source still has all the old rows of: ventas, productos." in plan) == bool(days)
+    assert ("NOTE: the data come from a table that is in the workspace of Tests." in said) == (source == "fabric") and "No piece of Production reads the data of Tests." in said
+    assert "New data comes with its schedule, or with its pipeline: there is nothing to upload." in said and shop.production.totals() == shop.tests.totals() == DAY_1

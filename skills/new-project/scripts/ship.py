@@ -48,14 +48,14 @@ PLAN = {
            "pieces": ("The pieces", "are created, with the same names"), "data": "The data", "file": "comes in again, from your files", "web": "comes in again, from the same address",
            "connection": "comes in again, through the same connection", "fabric": "comes in again, from the same tables of Fabric", "you": ("Access, and the schedule", "you set them up there"),
            "all": ("There is one piece: {1}.", "There are {0} pieces: {1}."), "files": ("This file comes in: {1}.", "These files come in: {1}."), "new": ("One piece is created: {1}.", "{0} pieces are created: {1}."),
-           "change": ("One piece changes: {1}.", "{0} pieces change: {1}."), "stay": ("The other piece stays as it is.", "The other {0} pieces stay as they are."), "nothing": "Production is already like Tests. There is nothing to take there.",
+           "change": ("One piece changes: {1}.", "{0} pieces change: {1}."), "about": ("This piece gets another description: {1}.", "These pieces get another description: {1}."), "stay": ("The other piece stays as it is.", "The other {0} pieces stay as they are."), "nothing": "Production is already like Tests. There is nothing to take there.",
            "hand": "What you changed by hand in Tests travels too: {1}.", "roles": "What each role lets people see travels inside the model: {1}. The people of each role do not.", "live": "The live data stays in Tests for now: its pieces do not travel.",
            "totals": "New totals: {1}.", "sums": "These totals are worked out in another way: {1}.", "without": "These totals go away: {1}.", "again": "Everything is loaded again there, because the way of loading has changed."},
     "es": {"folder": "producción", "and": "y", "numbers": "Cero Una Dos Tres Cuatro Cinco Seis Siete Ocho Nueve Diez Once", "title": "DE PRUEBAS A PRODUCCIÓN: {project}", "head": "| Qué | En {workspace} |",
            "pieces": ("Las piezas", "se crean, con el mismo nombre"), "data": "Los datos", "file": "entran otra vez, de tus ficheros", "web": "entran otra vez, de la misma dirección",
            "connection": "entran otra vez, por la misma conexión", "fabric": "entran otra vez, de las mismas tablas de Fabric", "you": ("Quién lo ve, y el horario", "los pones tú, allí"),
            "all": ("Hay una pieza: {1}.", "Las piezas son {0}: {1}."), "files": ("Entra este fichero: {1}.", "Entran estos ficheros: {1}."), "new": ("Se crea una pieza: {1}.", "Se crean {0} piezas: {1}."),
-           "change": ("Cambia una pieza: {1}.", "Cambian {0} piezas: {1}."), "stay": ("La otra pieza se queda como está.", "Las otras {0} piezas se quedan como están."), "nothing": "Producción ya está como Pruebas. No hay nada que llevar.",
+           "change": ("Cambia una pieza: {1}.", "Cambian {0} piezas: {1}."), "about": ("Esta pieza tiene otra descripción: {1}.", "Estas piezas tienen otra descripción: {1}."), "stay": ("La otra pieza se queda como está.", "Las otras {0} piezas se quedan como están."), "nothing": "Producción ya está como Pruebas. No hay nada que llevar.",
            "hand": "También viaja lo que cambiaste a mano en Pruebas: {1}.", "roles": "Lo que deja ver cada rol viaja dentro del modelo: {1}. Las personas de cada rol, no.", "live": "Los datos en directo se quedan en Pruebas, de momento: sus piezas no viajan.",
            "totals": "Totales nuevos: {1}.", "sums": "Estos totales se calculan de otra manera: {1}.", "without": "Estos totales se van: {1}.", "again": "Allí se carga todo otra vez, porque ha cambiado la forma de cargar."},
 }
@@ -170,6 +170,11 @@ def of_tests(kind, files, signs, project):
     return sorted({what for written, what in signs.items() if written in text and written not in origin})
 
 
+def texts_of(plan):
+    """What each piece is, in words: {kind: its description}, as the data-rules guide puts it in Fabric. The ones of the model travel inside it."""
+    return {kind: text for kind, text in ((plan.get("rules") or {}).get("describe") or {}).get("items", {}).items() if kind in PIECES}
+
+
 def finds_its_own(kind, files, project):
     """If a piece of Production has inside the ids of Production that it needs to find the others."""
     text, needs = b"".join(files.values()).decode("utf-8", "ignore").lower(), [number.lower() for what, number in project.ids().items() if what in FINDS.get(kind, ())]
@@ -179,7 +184,8 @@ def finds_its_own(kind, files, project):
 class Trip:
     """What there is in the two workspaces, and what has to go from one to the other. It only asks: nothing changes in Fabric, nor in the folders.
     given: the pieces that the person changed by hand in Tests, with their files. changes: the ones that deploy writes in Production, {kind: if it is new}. first: Tests loads only what is new,
-    and Production does not yet, or it is still bringing the files of Tests. data: Production has not loaded the files of now. waiting: what Tests has only written in its plan.
+    and Production does not yet, or it is still bringing the files of Tests. data: Production has not loaded the files of now. texts: the descriptions that are others now. waiting: what Tests
+    has only written in its plan.
     replace: if they said yes to writing over what somebody changed in Production."""
 
     def __init__(self, tests, project, replace=False):
@@ -190,11 +196,13 @@ class Trip:
             state |= {"workspace": project.plan["workspace"], "names": project.plan["names"]}
         kinds = [kind for kind in PIECES if kind in project.plan["names"] or kind in state["items"]]
         print("Looking at the pieces of the two workspaces. It takes about one minute...", flush=True)
-        there, self.seen, self.signs = together(lambda: tests.look_at([kind for kind in PIECES if kind in tests.state["items"]]), lambda: project.look_at(kinds), lambda: signs_of(tests, project))
-        self.there, ids = there, tests.ids()
+        there, seen, self.signs = together(lambda: tests.look_at([kind for kind in PIECES if kind in tests.state["items"]]), lambda: project.look_at([kind for kind in kinds if kind != state.get("creating")]),
+                                           lambda: signs_of(tests, project))
+        self.there, self.seen, ids = there, dict.fromkeys(kinds, (None, False)) | seen, tests.ids()  # one that was being made when a deploy was cut: only the next deploy knows if it arrived
         self.given = {kind: now[1] for kind, (now, _) in there.items() if now and (tests.changed_by_hand(kind, now) or tests.sent(kind) != tests.state["written"].get(kind))}
         self.marks = {kind: now and build.meaning(without_ids(now[1], ids), tests.type(kind)) for kind, (now, _) in there.items()}
-        self.incremental = "incremental" in project.plan
+        self.incremental, wanted, had = "incremental" in project.plan, texts_of(project.plan), texts_of(state)
+        self.texts = {kind: wanted.get(kind, "") for kind in {**had, **wanted} if wanted.get(kind, "") != had.get(kind, "")}
         self.first = self.incremental and ("incremental" not in state or "bringing" in state)
         self.data = "incremental" not in state and (files := files_of(project.plan)) != state.get("files") and None not in (files or {}).values()
         self.gone = [kind for kind in kinds if not self.seen[kind][1]]
@@ -288,7 +296,7 @@ def plan(folder, replace):
     if new:
         lines = {"all": called(whole, now), "roles": list(roles_of(now))}
     else:
-        lines = {"new": called([kind for kind in trip.changes if trip.changes[kind]], now), "change": called([kind for kind in trip.changes if not trip.changes[kind]], now), "stay": [""] * (len(whole) - len(trip.changes)) * bool(trip.changes),
+        lines = {"new": called([kind for kind in trip.changes if trip.changes[kind]], now), "change": called([kind for kind in trip.changes if not trip.changes[kind]], now), "about": called(trip.texts, now), "stay": [""] * (len(whole) - len(trip.changes)) * bool(trip.changes),
                  "totals": [name for name in sums if name not in was], "sums": [name for name in sums if was.get(name, sums[name]) != sums[name]], "without": [name for name in was if name not in sums], "again": [""] * (trip.loads_again() and not trip.first)}
     if now["source"] == "file" and (new or trip.first or trip.data):
         lines["files"] = [name for names in loaded(tests).values() for name in names.values()] if trip.incremental else [name_of(spec["from"]) for spec in now["tables"].values()]
@@ -370,7 +378,7 @@ def look(folder):
     trip = Trip(tests, project)
     if problems := trip.wrong():
         return print("\n".join(f"FIX: {problem}" for problem in problems))
-    changes = called(trip.changes, project.plan | {"language": "en"})
+    changes = called({**trip.changes, **trip.texts}, project.plan | {"language": "en"})
     print("Tests has changes that Production has not: " + ", ".join(changes) if changes else "The files are not the ones that Production has" if trip.data else "Each piece of Production is like the one of Tests")
     show(next_step="plan. It says what goes to Production" if changes or trip.data else "nothing. To look at Production piece by piece, and total by total: compare")
 
@@ -381,6 +389,7 @@ def deploy(folder, replace):
     """Production gets what there is in Tests. It is the same order the first time, the others and after a cut: it looks at what there is, and does only what is missing."""
     tests, project = both(folder)
     with incremental.one_at_a_time(tests, "deploy"), build.deploying(project, replace) as given:
+        project.recover()
         trip, state = Trip(tests, project, replace), project.state
         if problems := trip.wrong():
             stop("the plan is not ready, and nothing was changed.\n" + "\n".join(f"FIX: {problem}" for problem in problems))
@@ -399,7 +408,7 @@ def deploy(folder, replace):
             given |= {kind: files for kind, files in trip.given.items() if kind == "care_notebook"}
             care.apply(project.folder)
             trip.wrote("care_notebook")
-        describe(project)
+        describe(trip)
         in_time(90)
         incremental.check_model(project)  # the report shows what has been loaded now
         if not is_right(tests, project):
@@ -458,15 +467,19 @@ def loads(trip, given):
         project.save()
 
 
-def describe(project):
-    """What each piece is, in words, as the data-rules guide put it in Tests. What goes inside the model is already there, and this is the rest."""
-    texts, state = project.plan.get("rules", {}).get("describe", {}).get("items", {}), project.state
-    for kind in [kind for kind in texts if kind in state["items"]]:
-        there = state.setdefault("rules", {}).setdefault("describe", {}).setdefault("items", {})
-        if there.get(kind) != texts[kind]:
-            api("fabric", project.item(kind), {"description": texts[kind]}, method="patch")
-            there[kind] = texts[kind]
-            project.save()
+def describe(trip):
+    """The descriptions of the pieces, which are not in their files. One that somebody wrote in Production stays."""
+    project, state = trip.project, trip.project.state
+    there = {one["id"]: one.get("description") or "" for one in connections.pages(f"workspaces/{state['workspace_id']}/items")} if trip.texts else {}
+    for kind, text in trip.texts.items():
+        now, mine = there.get(state["items"].get(kind), text), state.setdefault("rules", {}).setdefault("describe", {}).setdefault("items", {})
+        if now not in (text, mine.get(kind, "")) and not project.replace:
+            print(f"NOTE: {project.name(kind)} has another description, which somebody wrote in Production. It stays. To have the one of Tests: deploy with --replace. It is here: {project.link(kind)}")
+            continue
+        if now != text:
+            api("fabric", project.item(kind), {"description": text}, method="patch")
+        mine[kind] = text
+        project.save()
 
 
 def print_next(tests, project):
