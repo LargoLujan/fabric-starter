@@ -313,10 +313,10 @@ def plan(folder, replace):
     print("\n" + text["title"].format(**now) + "\n")
     if new:
         print(text["head"].format(**now) + "\n|---|---|\n" + "\n".join(f"| {one} | {other} |" for one, other in (text["pieces"], (text["data"], text[now["source"]]), text["you"])) + "\n")
-    said = [words(text, name, things) for name, things in lines.items() if things]
-    print("\n".join(f"- {line}" for line in (said or [text["nothing"]]) + [text["live"]] * ("live" in tests.state)) + "\n")
+    said, problems = [words(text, name, things) for name, things in lines.items() if things], trip.wrong()
+    print("\n".join(f"- {line}" for line in (said or [text["nothing"]] * (not problems)) + [text["live"]] * ("live" in tests.state)) + "\n")
     print_notes(trip, new)
-    if problems := trip.wrong():
+    if problems:
         print("\n".join(f"FIX: {problem}" for problem in problems))
     elif said:
         print("The plan is ready. Nothing has been changed yet.\nNext: copy to the person the table and the lines above word for word, tell them what the notes say, and ask if you do it.")
@@ -333,9 +333,12 @@ def print_notes(trip, new):
     for kind in trip.there:
         if tests.touched(kind) and build.mark(tests.files(kind)) != tests.sent(kind):
             print(f"NOTE: the files of {tests.name(kind)} on this computer have a change that is not in Fabric yet, so it does not travel. Its step puts it there, in Tests: {tests.files(kind)}")
-    for kind, (now, _) in trip.there.items():
-        if not now and tests.type(kind) in build.FILES:
+    for kind, (now, mine) in trip.there.items():
+        if mine and not now and tests.type(kind) in build.FILES:
             print(f"NOTE: Fabric did not let this guide read {tests.name(kind)} in Tests. Production gets the one that the plan says: if somebody changed it by hand, that does not travel.")
+    for kind, (now, _) in trip.seen.items():
+        if now and (what := of_tests(kind, now[1], trip.signs, project)):
+            print(f"WARNING: {project.name(kind)}, in Production, has something of Tests inside: {', '.join(what)}. This deploy writes it again, with what is of Production.")
     for kind in trip.by_hand:
         print(f"{'NOTE' if project.replace or kind not in trip.changes else 'ASK'}: {project.name(kind)} was changed in Production after the last deploy. "
               + ("This one does not write it, so it stays like that, and not like the one of Tests. To have it like the one of Tests: plan and deploy with --replace." if kind not in trip.changes else "It is written again, as in Tests. A copy of how it is now is saved first." if project.replace

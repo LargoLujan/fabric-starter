@@ -468,7 +468,8 @@ def test_a_report_of_production_with_the_model_of_tests(tmp_path, monkeypatch, c
     said = shop.do("compare", code=1)
     assert "ventas_cafe_report: it has something of Tests inside: ventas_cafe_model. Match: NO, something is wrong" in said and "Do deploy again: it writes the pieces that are not right." in said and said.count("Match: yes") == 5 + 3
     plan, said = shop.trip()
-    assert "- Cambia una pieza: el informe." in plan and "No piece of Production reads the data of Tests." in said
+    assert "- Cambia una pieza: el informe." in plan and "WARNING: ventas_cafe_report, in Production, has something of Tests inside: ventas_cafe_model. This deploy writes it again" in plan
+    assert "No piece of Production reads the data of Tests." in said and "WARNING" not in shop.do("plan")
 
 
 @pytest.mark.parametrize("piece, more, created, changed", [("report.Report", [], "el informe", None), ("model.SemanticModel", ["report.Report"], "el modelo", "el informe"), ("3_gold.Notebook", ["pipeline.DataPipeline"], "el cuaderno de gold", "el pipeline"),
@@ -503,8 +504,9 @@ def test_a_piece_that_somebody_deleted_in_tests(tmp_path, monkeypatch, capsys, p
     shop = Shop(tmp_path, monkeypatch, capsys)
     shop.to_production()
     del shop.there.items[f"ventas_cafe_{piece}"]
-    before = shop.pieces()
-    assert f"FIX: Tests is not finished: its step {step} is missing" in shop.do("plan", code=1) and "nothing was changed" in shop.do("deploy", code="stops") and shop.pieces() == before and not shop.other.orders[-1:] == ["import"]
+    before, said = shop.pieces(), shop.do("plan", code=1)
+    assert f"FIX: Tests is not finished: its step {step} is missing" in said and "No hay nada que llevar" not in said and "Fabric did not let this guide read" not in said
+    assert "nothing was changed" in shop.do("deploy", code="stops") and shop.pieces() == before and not shop.other.orders[-1:] == ["import"]
 
 
 def deploys(shop):
