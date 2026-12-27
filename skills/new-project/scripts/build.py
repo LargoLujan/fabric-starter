@@ -1804,6 +1804,11 @@ def unfinished(state):
         return "the first load is missing. The notebooks are ready, but nothing has been loaded with them yet. Do run: " + ("it loads everything again, because the notebooks have changed" if first["full"] else "it makes the first load, which is complete")
 
 
+def go_back(going):
+    """How to end a back that was cut. going: what it wrote down in state.json."""
+    return f"back --to {going['to']}, with the save-versions guide (/fabric-starter:save-versions): it goes on from where it was"
+
+
 def print_later(project):
     """What the person asked for at the beginning, and another guide of this plugin adds."""
     done = {"new-data": "incremental" in project.state and not {"first_load", "applying"} & set(project.state), "live": "live" in project.state, "schedule": {"day": "pipeline", "min": "live_notebook"}.get(needs_in(project.plan)["fresh"]) in project.state.get("schedules", {}) or needs_in(project.plan)["fresh"] == "min" and "live_base" in project.state["items"], "care": "care_notebook" in project.state["items"]}
@@ -1822,7 +1827,7 @@ def print_grow(project):
 
 
 def status(project):
-    state, left, going = project.state, unfinished(project.state), project.state.get("running")
+    state, left, going, cut = project.state, unfinished(project.state), project.state.get("running"), project.state.get("back")
     following, why = project.following()
     waiting, copy = project.rules_wait(), project.plan.get("copy_of")
     deploy = copy and ("the last deploy did not finish. Do deploy again: it goes on from where it was" if "deploying" in state
@@ -1830,17 +1835,18 @@ def status(project):
                        else "it is not as its plan.json says. Show them what deploy would do, with plan, and wait for their yes" if following or waiting or "applying" in state else None)
     live = {"live_applying", "live_before", "live_remake", "live_running"} & set(state) or any(one.get("left") for one in state.get("live_files", []))
     show(project=project.plan["project"], language=project.plan["language"], workspace=project.plan["workspace"], **({"copy in Production of": tests_of(project.folder)} if copy else {}), steps_done=", ".join(state["done"]) or "none",
-         next_step=f"with the to-production guide (/fabric-starter:to-production): {deploy}" if deploy
+         next_step=f"going back to version {cut['to']} did not finish: some pieces are as that day, and others are not. Do {go_back(cut)}" if cut
+         else f"with the to-production guide (/fabric-starter:to-production): {deploy}" if deploy
          else f"with the new-data guide (/fabric-starter:new-data): {left}" if left
          else f"{going['step']}. It started at {moment(going['started'])}, and its numbers have not been seen yet. Do it again: it goes on from where it was, and does nothing twice" if going
          else "with the live-data guide (/fabric-starter:live-data): the last thing that was done with the live data did not finish. Nothing is lost: its status says how to go on" if live
          else f"with the data-rules guide (/fabric-starter:data-rules): {waiting}" if waiting and following in ("model", None)
          else f"{following}. Nothing of it is in Fabric: show them the plan again, with plan, and wait for their yes" if "workspace_id" not in state
          else f"{following}, {why}" if why else following or "none, the project is built")
-    if following and not why and not left and not going and not live and not copy and "workspace_id" in state:  # in a new conversation, nobody has told it yet
+    if following and not why and not left and not going and not live and not copy and not cut and "workspace_id" in state:  # in a new conversation, nobody has told it yet
         route.print_piece(needs_in(project.plan), following, project.plan["language"])
     print_later(project)
-    if not (following or left or going or live or waiting or copy):
+    if not (following or left or going or live or waiting or copy or cut):
         print_grow(project)
     for kind in state["items"]:
         print(f"{project.name(kind)} ({project.type(kind)}): {project.link(kind)}")

@@ -540,6 +540,8 @@ def one_at_a_time(project, what):
             now = json.loads(state.read_text(encoding="utf-8"))
             project.state.clear()
             project.state.update(now)
+        if (going := project.state.get("back")) and what not in ("back", "upload", "remove"):  # some pieces are as another day, and others are not
+            stop(f"going back to version {going['to']} was cut before it ended. Nothing was done now. Do first {build.go_back(going)}")
         yield other
     finally:
         del TAKEN[place]

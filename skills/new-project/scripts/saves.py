@@ -37,6 +37,7 @@ IN_FOLDER = {  # two files that Git needs in the folder of the project
 MESSAGES = {"en": ("How it was before going back to version {}", "Back to version {}"), "es": ("Como estaba antes de volver a la versión {}", "Vuelve a la versión {}")}
 PARTS = {"gold": "its totals, and how they are grouped", "tables": "its tables: where they come from, their columns and their keys", "rules": "who sees what, and what each thing is", "incremental": "how only what is new is loaded",
          "live": "the live data", "care": "the care of the tables", "needs": "what they asked for at the beginning", "destination": "where gold is", "names": "the names of the pieces", "load": "how the data is brought"}
+LATER = ("live_notebook", "care_notebook")  # they run by themselves, and no load needs them
 LAYERS = {"bronze_notebook": "bronze", "copy_job": "bronze", "dataflow": "bronze", "silver_notebook": "silver", "gold_notebook": "gold"}  # the pieces that make the data, and what each one makes
 SHOWN, WIDE = 20, 160  # the lines of a piece that are shown, and the letters of a line: of a longer one, only around what is different
 
@@ -64,7 +65,10 @@ def git(folder, *order, given=b"", outside=False, **around):
 
 def read(folder, names):
     """Several files of the versions, asked at once: "version:path". Each one as it was saved, or None if it is not there."""
-    said, found, at = git(folder, "cat-file", "--batch", given="".join(f"{name}\n" for name in names).encode("utf-8"))[1], [], 0
+    code, said, wrong = git(folder, "cat-file", "--batch", given="".join(f"{name}\n" for name in names).encode("utf-8"))
+    if code:
+        stop(f"Git cannot read the versions of this project, in {folder}. Nothing was changed.\n{wrong[-600:]}")
+    found, at = [], 0
     for _ in names:
         end = said.index(b"\n", at)
         size = said[at:end].rsplit(b" ", 1)[1]
@@ -123,7 +127,7 @@ def commit(folder, now, message):
         if not (folder / name).exists():
             (folder / name).write_bytes(content)
     listed = {"about": "Which piece each folder is, and the ids that everything had in Fabric that day. The save-versions guide needs this file to go back to this version.", "ids": now["ids"], "pending": now["pending"],
-              "pieces": {kind: {"folder": piece["folder"], "by_hand": bool(piece["by_hand"]), "files": sorted(piece["files"])} for kind, piece in now["pieces"].items()}}
+              "pieces": {kind: {"folder": piece["folder"], "by_hand": piece["by_hand"], "files": sorted(piece["files"])} for kind, piece in now["pieces"].items()}}
     files = {**IN_FOLDER, "plan.json": now["plan"], LIST: json.dumps(listed, indent=2, ensure_ascii=False).encode("utf-8") + b"\n", **folders}
     order = f"commit {BRANCH}\ncommitter {SIGNED[0]} <{SIGNED[1]}> {int(time.time())} {datetime.datetime.now().astimezone():%z}\n".encode() + data(message.encode("utf-8")) + (b"" if first else f"from {BRANCH}^0\n".encode()) + b"deleteall\n"
     for path, content in files.items():
@@ -151,13 +155,16 @@ def settle(folder):
 
 # ---------------------------------------------------------------- what cannot be in a version
 
-NAMES = r"(?:password|passwd|pwd|contrase(?:ñ|n)a|secret|clave[_-]?(?:api|secreta|acceso)|api[_-]?key|access[_-]?key|account[_-]?key|shared[_-]?key|subscription[_-]?key|(?:access|auth|refresh|bearer|api)?[_-]?token)"
+NAMES = r"(?:password|passwd|pwd|contrase[ñn]a|secret|clave[_-]?(?:api|secreta|acceso)|(?:api|access|account|shared|subscription)[_-]?key|token)"
+VALUE = r"""[rbfu]?(["'])(?!\s*\1)[^"'{}<>]{3,}\1"""  # a text that is written there. With braces it is only the place of one
 LEAKS = [(what, re.compile(pattern, re.IGNORECASE if any_case else 0)) for what, any_case, pattern in (
     ("a private key", False, r"-----BEGIN [A-Z ]*PRIVATE KEY"),
     ("a key", False, r"\b(?:AKIA|ASIA)[0-9A-Z]{16}\b|\bgh[pousr]_\w{20,}|\bgithub_pat_\w{20,}|\bglpat-[\w-]{20,}|\bxox[abprs]-[\w-]{10,}|\bsk-[\w-]{20,}|\bsk_(?:live|test)_\w{16,}|\bAIza[\w-]{30,}|\beyJ[\w-]{10,}\.eyJ[\w-]{10,}"
                      r"|[\w~.-]{3}\dQ~[\w~.-]{30,}|\w{76}AZDO\w{4}|(?<![A-Za-z0-9+/=])[A-Za-z0-9+/]{86}=="),
-    ("a password or a key", True, rf"""["']?\b[\w.-]*{NAMES}\d*["']?\s*[:=,]\s*[rbfu]?(["'])(?!\s*\1)[^"'{{}}<>]{{3,}}\1"""),  # password = "...", "password": "..." and .option("password", "...")
-    ("a password or a key", True, rf"""[;?&"'][\w. -]*(?:{NAMES}|sharedaccesskey|\bsig)=[^;&"'\s{{}}<>]{{4,}}|[?&](?:key|code)=[^;&"'\s{{}}<>]{{16,}}"""),  # the ones of a connection and of an address
+    ("a password or a key", True, rf"""{NAMES}\d*["']?\s*[:=]\s*{VALUE}"""),  # password = "..." and "password": "..."
+    ("a password or a key", True, rf"""\b(?:option|set\w*|put|add)\(\s*["'][\w. -]{{0,40}}{NAMES}["']\s*,\s*{VALUE}"""),  # .option("password", "...")
+    ("a password or a key", True, r"""\bclave\w*\s*=\s*["'](?=[^"']*\d)(?=[^"']*[a-z])[^"'\s{}<>]{6,}["']"""),  # in Spanish it is a password too, and the key of a table: that one has no numbers
+    ("a password or a key", True, rf"""[;?&"'][\w. -]{{0,40}}(?:{NAMES}|\bsig)=[^;&"'\s{{}}<>]{{4,}}|[?&](?:key|code)=[^;&"'\s{{}}<>]{{16,}}"""),  # the ones of a connection and of an address
     ("a password or a key", False, r"""://[^/\s:@"'{}]+:[^/\s@"'{}]+@|\bBearer [\w.~+/=-]{16,}|["']Basic [A-Za-z0-9+/]{8,}={0,2}["']"""),
     ("an email address", False, r"(?<![\w.%+/@-])[\w.%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}\b"))]
 
@@ -226,22 +233,24 @@ def pieces_of(project):
 
 def as_it_is(project, *more):
     """How the project is now, as a version has it, how look_at saw its pieces, and the answers to more questions, asked at the same time."""
-    kinds, state = pieces_of(project), project.state
+    kinds = pieces_of(project)
     print(f"Looking at the {several(len(kinds), 'piece')} that {'is' if len(kinds) == 1 else 'are'} in Fabric now. It takes about half a minute...", flush=True)
     project.replace = True  # what cannot be read is said here, in other words
     seen, *answers = together(lambda: project.look_at(kinds), *more)
-    project.replace, now = False, {"ids": project.ids(), "plan": build.plain({"": (project.folder / "plan.json").read_bytes()})[""], "pending": [step for step in build.STEPS if project.of_another_plan(step)], "pieces": {}, "not_read": []}
-    for kind, (found, mine) in seen.items():
-        if not mine:
-            continue
-        if not found and project.type(kind) in build.FILES and state.get("in_fabric", {}).get(kind):
-            stop(f"Fabric did not let this guide read {project.name(kind)} now, and a version without it would not be complete. Nothing was saved, and nothing was changed. Do this again in a minute. It is here: {project.link(kind)}")
-        if not found:  # an Eventstream, a KQL database, or a notebook with a sensitivity label
-            now["not_read"].append(kind)
-        by_hand = "in Fabric" if found and project.would_lose(kind, found) in ("bring", "ask") else "by hand" if found and project.sent(kind) != state["written"].get(kind) else ""
-        files = found[1] if found else build.files_of(project.files(kind)) if project.files(kind).exists() else {}
-        now["pieces"][kind] = {"folder": f"{project.name(kind)}.{project.type(kind)}", "files": files, "by_hand": by_hand}
+    project.replace = False
+    now = {"ids": project.ids(), "plan": (project.folder / "plan.json").read_bytes(), "pending": [step for step in build.STEPS if project.of_another_plan(step)],
+           "pieces": {kind: piece_of(project, kind, found) for kind, (found, mine) in seen.items() if mine}, "not_read": [kind for kind, (found, mine) in seen.items() if mine and not found]}
+    if lost := next((kind for kind in now["not_read"] if project.type(kind) in build.FILES and project.state.get("in_fabric", {}).get(kind)), None):  # it could be read until now
+        stop(f"Fabric did not let this guide read {project.name(lost)} now, and without it a version is not complete. Nothing was saved, and nothing was changed. Do this again in a minute. It is here: {project.link(lost)}")
     return now, seen, *answers
+
+
+def piece_of(project, kind, found):
+    """A piece as a version has it: its folder, its files and who wrote it. found: how it is in Fabric, as in_fabric gives it. An Eventstream, a KQL database, or a notebook with a sensitivity
+    label cannot be read, and they go as this guide wrote them."""
+    lost = found and project.would_lose(kind, found)
+    by_hand = "in Fabric" if lost in ("bring", "ask") else "unknown" if lost else "here" if found and project.sent(kind) != project.state["written"].get(kind) else ""
+    return {"folder": f"{project.name(kind)}.{project.type(kind)}", "files": found[1] if found else build.files_of(project.files(kind)) if project.files(kind).exists() else {}, "by_hand": by_hand}
 
 
 def name_of(piece):
@@ -328,7 +337,7 @@ def print_changes(before, now):
         if how != "changed":
             print(f"\n{name} ({type}): " + ("new: it was not there before" if how == "new" else "it is not in Fabric any more: somebody deleted it"))
             continue
-        who = {"in Fabric": "it was changed in Fabric itself, by hand", "": "this guide wrote it again"}.get(piece["by_hand"], "it was changed by hand")
+        who = {"in Fabric": "it was changed in Fabric itself, by hand", "here": "it was changed by hand", "": "this guide wrote it again"}.get(piece["by_hand"], "it is not known who changed it")
         old, new = with_ids(before["pieces"][kind]["files"], before["ids"], now["ids"]), piece["files"]
         if type in ("DataPipeline", "Report", "CopyJob"):
             print(f"\n{name} ({type}): {who}\n" + "\n".join(f"  {short(place)}" for place in in_places(type, old, new)[:SHOWN]))
@@ -369,11 +378,12 @@ def look(folder):
     project = project_of(folder)
     every, names = versions(project.folder), [project.name(kind) for kind in pieces_of(project)]
     if going := project.state.get("back"):
-        return print(f"NOT FINISHED YET: going back to version {going['to']} was cut before it ended. Some pieces are as they were that day, and others are not. Nothing is lost.\nNEXT: back --to {going['to']}. It goes on from where it was.")
+        return print(f"NOT FINISHED YET: going back to version {going['to']} was cut before it ended. Some pieces are as that day, and others are not. Nothing is lost.\nNEXT: {build.go_back(going)}. It needs no new yes")
     if not every:
         git(project.folder, "--version")  # if it is not on this computer, it is said now
         print(f"This project has no versions yet. The first one would have the code of its {several(len(names), 'piece')}, as Fabric has it now, and the plan: what was agreed at the beginning.\n{', '.join(names)}")
         print(f"It is saved here, in the folder of the project, on this computer. Nothing changes in Fabric. Not in it: {NOT_IN_IT}.")
+        print(joined_to_git(project), end="")
         return print("ASK: what name do they want for it? One that they will understand in some months, such as: everything works, with the main total")
     now, _, joined = as_it_is(project, lambda: joined_to_git(project))
     last, = opened(project.folder, every[-1])
@@ -381,18 +391,21 @@ def look(folder):
     if not changed and not plan:
         print(f"\nNothing has changed since {called(last)}: the {several(len(names), 'piece')} and the plan are the same.")
     else:
-        print(f"\nSINCE {called(last)}: " + " and ".join(([f"{several(len(changed), 'piece')} of {len({*last['pieces'], *now['pieces']})}"] if changed else []) + (["the plan"] if plan else [])) + (" are" if len(changed) + bool(plan) > 1 else " is") + " different")
+        what = ([f"{several(len(changed), 'piece')} of {len({*last['pieces'], *now['pieces']})}"] if changed else []) + (["the plan"] if plan else [])
+        print(f"\nSINCE {called(last)}: {' and '.join(what)} {'is' if len(changed) + bool(plan) == 1 else 'are'} different")
         print_changes(last, now)
         if same := [name_of(piece) for kind, piece in now["pieces"].items() if kind not in changed]:
             print(f"\nThe same as in version {last['number']}: {', '.join(same)}")
         if hands := [kind for kind in changed if now["pieces"].get(kind, {}).get("by_hand") == "in Fabric"]:
-            print("Who did it is not known here. Fabric says it, in the piece itself: a notebook has the button History. " + "  ".join(f"{project.name(kind)}: {project.link(kind)}" for kind in hands))
+            print("Who did it is not known here. " + ("Fabric says it, in the notebook itself, in the button History. " if any(project.type(kind) == "Notebook" for kind in hands) else "The people who can change the workspace know it. ")
+                  + "  ".join(f"{project.name(kind)}: {project.link(kind)}" for kind in hands))
     unread(project, now)
     print(f"Not compared, because a version does not have it: {NOT_IN_IT}.")
-    if joined:
-        print(joined)
-    if changed or plan:
-        print(f"ASK: do they want to save it as a new version (save), or to go back to version {last['number']} (back)?")
+    print(joined, end="")
+    if problem := half_done(project.state):
+        print(f"NEXT: {problem} Until then, no version can be saved.")
+    elif changed or plan:
+        print("ASK: do they want to save it as a new version (save)" + (f", or to go back to version {last['number']} (back)?" if not project.plan.get("copy_of") else "? This is the copy in Production: to go back, they do it in Tests, and deploy brings it here."))
 
 
 def unread(project, now):
@@ -410,7 +423,7 @@ def joined_to_git(project):
     if not str(found.get("gitConnectionState")).startswith("Connected") or not place.get("repositoryName"):
         return ""
     return (f"NOTE: this workspace is joined to Git in Fabric itself too: {place.get('gitProviderType')}, repository {place['repositoryName']}, branch {place.get('branchName')}. "
-            "That is another way, with its own button in Fabric, and these versions do not touch it. Never use that repository for these ones: they would get in the way of each other.")
+            "That is another way, with its own button in Fabric, and these versions do not touch it. Never use that repository for these ones: they would get in the way of each other.\n")
 
 
 def save(folder, message):
@@ -476,7 +489,7 @@ def show(folder, number):
     one = the_one(every, number)
     before = every[number - 2] if number > 1 else None
     opened(project.folder, *[each for each in (before, one) if each])
-    print(f"{called(one).capitalize()}\nIn Git: {one['id']}")
+    print(f"V{called(one)[1:]}\nIn Git: {one['id']}")
     if not before:
         return print(f"It is the first one: {', '.join(name_of(piece) for piece in one['pieces'].values())}, and the plan.")
     print(f"What it changed, from version {number - 1}:")
@@ -487,28 +500,23 @@ def show(folder, number):
 # ---------------------------------------------------------------- going back
 
 def other_way(project, plan):
-    """What that day was not as it is now, and going back cannot change: each thing has its own order. A part of the plan that did not exist that day is not one of them."""
-    state = project.state
-    applied = {"rules": rules_of(state), **{part: state.get(part) for part in ("incremental", "live", "care")}}
-    found = [f"{PARTS[part]} (/fabric-starter:{guide})" for part, guide in (("incremental", "new-data"), ("rules", "data-rules")) if (rules_of(plan) if part == "rules" else plan.get(part)) != applied[part]]
-    found += [f"{PARTS[part]} (/fabric-starter:{guide})" for part, guide in (("live", "live-data"), ("care", "table-care")) if part in plan and plan[part] != applied[part]]
-    if any(plan["names"].get(kind, name) != name for kind, name in state["names"].items() if kind in state["items"]) or plan["layers"] != state["layers"]:
-        found.append("the names of the pieces, or of the layers")
-    if plan["workspace"] != state["workspace"] or plan["destination"] != state["goes_to"]:
-        found.append("the workspace, or where gold is")
-    if any(plan.get(part) != project.plan.get(part) for part in ("source", "load", "connection")):
-        found.append("how the data is brought")
-    return found
+    """What that day was not as it is now, and going back cannot change: each thing has its own order. The live data and the care are not one of them if they did not exist that day: they stay."""
+    state, now = project.state, project.plan
+    different = {"incremental": plan.get("incremental") != state.get("incremental"), "rules": rules_of(plan) != rules_of(state), **{part: part in plan and plan[part] != state.get(part) for part in ("live", "care")},
+                 "names": plan["layers"] != state["layers"] or any(plan["names"].get(kind) != state["names"].get(kind) for kind in state["items"]),
+                 "destination": plan["workspace"] != state["workspace"] or plan["destination"] != state["goes_to"], "load": any(plan.get(part) != now.get(part) for part in ("source", "load", "connection"))}
+    guides = {"incremental": "new-data", "rules": "data-rules", "live": "live-data", "care": "table-care"}
+    return [PARTS[part] + (f" (/fabric-starter:{guides[part]})" if part in guides else "") for part, other in different.items() if other]
 
 
 def rules_of(plan):
     """The rules of a plan, or the ones that are applied: what goes inside the model, and what each piece is."""
-    rules = plan.get("rules") if isinstance(plan.get("rules"), dict) else {}
-    return definitions.rules_in_model(plan), {name: about for name, about in ((rules.get("describe") or {}).get("items") or {}).items() if about}
+    about = ((plan.get("rules") or {}).get("describe") or {}).get("items") or {}
+    return definitions.rules_in_model(plan), {name: text for name, text in about.items() if text}
 
 
 def back(folder, number):
-    """Each part is written down in the state before it is done: the same back, again, goes on from there. The version of before is saved first, so nothing is lost."""
+    """What there is now is saved first, so nothing is lost. And what this order is doing is written down before it is done: the same one, again, goes on from there."""
     project = project_of(folder)
     project.stop_if_production()
     state, where = project.state, project.folder
@@ -521,98 +529,108 @@ def back(folder, number):
             stop(f"{problem} Nothing was changed.")
         plan = json.loads(there["plan"])
         if others := other_way(project, plan):
-            good = [str(one["number"]) for one in opened(where, *every) if not other_way(project, json.loads(one["plan"])) and one["number"] != number]
-            stop(f"since version {number}, more than the code has changed: {'; '.join(others)}. Going back cannot change that: it has its own order. Nothing was changed." + (f" They can go back to: {', '.join(good)}." if good else ""))
+            good = [str(one["number"]) for one in opened(where, *every) if one["number"] != number and not other_way(project, json.loads(one["plan"]))]
+            stop(f"since version {number}, more than the code has changed: {'; '.join(others)}. Going back does not change that: each thing has its own order. Nothing was changed." + (f" They can go back to: {', '.join(good)}." if good else ""))
         if problems := build.validate(plan):
             stop(f"the plan of version {number} is not a good one, so nothing was changed.\n" + "\n".join(f"FIX: {one}" for one in problems))
         project.begin()
         now, seen, running = as_it_is(project, lambda: running_now(project))
-        if running:
+        pieces = {kind: piece for kind, piece in there["pieces"].items() if kind in (going or {"pieces": state["items"]})["pieces"] or kind in state["items"]}
+        closed = [kind for kind in pieces if kind in now["not_read"] or project.type(kind) not in build.FILES]  # nobody can read them, so nobody knows what would be lost
+        changed = going["pieces"] if going else [kind for kind, how in different(there, now).items() if how != "new" and kind in pieces and kind not in closed]
+        if running and (running not in LATER or running in changed):
             stop(f"{project.name(running)} is running now in Fabric, and a piece cannot change in the middle of it. Nothing was changed. Wait for it to end, some minutes, and do this again. It is here: {project.link(running)}")
-        pieces = {kind: piece for kind, piece in there["pieces"].items() if kind not in now["not_read"] and piece["folder"].rsplit(".", 1)[1] in build.FILES}
         if not going:
-            changed = [kind for kind, how in different(there, now).items() if how != "new" and kind in pieces]
             if not changed and not parts(there, now):
                 return print(f"\nIt is already as in version {number}: nothing was changed, and nothing was saved.")
             check(project, now)
-            before, new = kept(project, now, MESSAGES.get(project.plan["language"], MESSAGES["en"])[0].format(number))
+            before, new = kept(project, now, MESSAGES[project.plan["language"]][0].format(number))
             print(f"\n{f'Version {before}, saved: how it is now, before going back' if new else f'How it is now is already saved: it is version {before}'}.", flush=True)
             going = state["back"] = {"to": number, "before": before, "pieces": changed}
             project.save()
-        plan |= {part: project.plan[part] for part in ("live", "care", "second_connection") if part in project.plan and part not in plan}  # they came after that day, and they stay
-        write_plan(project, there["plan"] if plan == json.loads(there["plan"]) else json.dumps(plan, indent=2, ensure_ascii=False).encode("utf-8"))
+        write_plan(project, there["plan"], {part: project.plan[part] for part in ("live", "care", "second_connection") if part in project.plan and part not in plan})
         print(f"Putting the code of version {number} back in Fabric. Only what is different is written. It takes about half a minute for each piece...", flush=True)
-        by_hand = [kind for kind in pieces if pieces[kind]["by_hand"]]
-        project.upload_as_is({kind: piece["files"] for kind, piece in pieces.items()}, there["ids"], by_hand, seen)
+        by_hand = [kind for kind in pieces if kind not in closed and pieces[kind]["by_hand"] in ("in Fabric", "here")]
+        project.upload_as_is({kind: piece["files"] for kind, piece in pieces.items() if kind not in closed}, there["ids"], by_hand, seen)
         for step in there["pending"]:  # that day, the plan already had something that was not in Fabric
             state["made"][step] = "not in Fabric yet"
-        finish(project, there, going, now, by_hand)
+        finish(project, there, going, now, seen, by_hand, closed)
 
 
-def write_plan(project, content):
-    """Put a plan in the place of the one of now, whole or not at all, and work with it from here on."""
+def write_plan(project, content, later):
+    """Put the plan of another day in the place of the one of now, whole or not at all, and work with it from here on. later: the parts that came after that day, which stay."""
     new = project.folder / "plan.json.new"
-    new.write_bytes(content)
+    if later:
+        definitions.write(new, json.loads(content) | later)
+    else:
+        new.write_bytes(content)
     new.replace(project.folder / "plan.json")
     project.plan = build.Project(project.folder).plan
     project.begin()
 
 
 def running_now(project):
-    """A piece that is running now in Fabric, of any of them: what it reads cannot change in the middle."""
-    others = [kind for kind in ("live_notebook", "care_notebook") if kind in project.state["items"]]
-    runs = together(*[functools.partial(project.runs_there, kind) for kind in others])
-    return incremental.busy(project) or next((kind for kind, found in zip(others, runs) if any(one["status"] in build.WAITING for one in found[:5])), None)
+    """A piece that is running now in Fabric: what it reads cannot change in the middle. The ones of the load go first."""
+    others = [kind for kind in LATER if kind in project.state["items"]]
+    load, *runs = together(lambda: incremental.busy(project), *[functools.partial(project.runs_there, kind) for kind in others])
+    return load or next((kind for kind, found in zip(others, runs) if any(one["status"] in build.WAITING for one in found[:5])), None)
 
 
-def finish(project, there, going, now, by_hand):
-    """After the pieces are uploaded: read them again, save the version, and say what is missing for the report to be as that day."""
-    state, number, pieces = project.state, going["to"], [kind for kind in going["pieces"] if kind in project.state["items"]]
-    again = dict(zip(pieces, together(*[functools.partial(project.in_fabric, kind) for kind in pieces])))
-    after = {"ids": project.ids(), "plan": (project.folder / "plan.json").read_bytes(), "pending": there["pending"], "pieces": {
-        kind: {"folder": f"{project.name(kind)}.{project.type(kind)}", "files": again[kind][1] if again.get(kind) else build.files_of(project.files(kind)) if kind in again else piece["files"], "by_hand": kind in by_hand if kind in there["pieces"] else piece["by_hand"]}
-        for kind, piece in {**there["pieces"], **now["pieces"]}.items() if kind in state["items"]}}
-    last, _ = kept(project, after, MESSAGES.get(project.plan["language"], MESSAGES["en"])[1].format(number))
-    wrong = [kind for kind in different(there, after) if kind in again]
-    print(f"Version {last}, saved: back to version {number}.")
-    print("\nDONE" + (f": in Fabric, as in version {number}, and read again there: " + ", ".join(project.name(kind) for kind in pieces if kind not in wrong) if pieces else ": the plan. No piece was different") + ". No piece was deleted.")
-    if wrong:
-        print("WARNING: Fabric does not give this back as it was sent. Look at it there: " + ", ".join(f"{project.name(kind)}: {project.link(kind)}" for kind in wrong))
-    if newer := [project.name(kind) for kind in now["pieces"] if kind not in there["pieces"]]:
-        print(f"Newer than version {number}, and still there as it was: {', '.join(newer)}")
-    if by_hand:
-        print(f"NOTE: in version {number}, a person had changed this by hand, and it is back with that change: {', '.join(project.name(kind) for kind in by_hand)}")
+def finish(project, there, going, now, seen, by_hand, closed):
+    """After the pieces are uploaded: read again the ones that were written, save the version, and say what is missing for the report to be as that day."""
+    state, number, before = project.state, going["to"], there["pieces"]
+    kinds = [kind for kind in now["pieces"] | dict.fromkeys(going["pieces"]) if kind in state["items"]]
+    written = [kind for kind in kinds if kind in before and kind not in closed and (not (seen.get(kind) or [None])[0] or state.get("in_fabric", {}).get(kind) != seen[kind][0][0])]
+    again = dict(zip(written, together(*[functools.partial(project.in_fabric, kind) for kind in written])))
+    if lost := next((kind for kind, found in again.items() if not found), None):
+        stop(f"{project.name(lost)} is written, and Fabric did not let this guide read it again to check it. Do this again in a minute: it goes on from where it was. It is here: {project.link(lost)}")
+    after = {"ids": project.ids(), "plan": (project.folder / "plan.json").read_bytes(), "pending": there["pending"], "pieces": {kind: piece_of(project, kind, again[kind]) if kind in again else now["pieces"][kind] for kind in kinds}}
+    last, _ = kept(project, after, MESSAGES[project.plan["language"]][1].format(number))
+    wrong = [kind for kind in different(there, after) if kind in before and kind in kinds and kind not in closed]
+    print(f"Version {last}, saved: back to version {number}.\n")
+    print("DONE: " + (f"in Fabric, as in version {number}, and read again there: {', '.join(project.name(kind) for kind in going['pieces'] if kind not in wrong)}" if going["pieces"] else "the plan. No piece was different") + ". No piece was deleted.")
+    for kinds, text in (
+            (wrong, "WARNING: Fabric does not give this back as it was sent, so it is not the same as that day. Look at it there"),
+            ([kind for kind in closed if kind in different(there, now)], f"NOTE: this was not touched, and it is not as in version {number}: Fabric does not let this guide read it, so nobody knows what would be lost"),
+            ([kind for kind in now["pieces"] if kind not in before], f"NOTE: newer than version {number}, and still there as it was"),
+            ([kind for kind in going["pieces"] if not (seen.get(kind) or [None, True])[1]], "NOTE: somebody had deleted this in Fabric, and it is made again. What a version does not have is not back: its permissions and, if it had one, its schedule"),
+            (by_hand, f"NOTE: in version {number}, a person had changed this by hand, and it is back with that change")):
+        if kinds:
+            print(f"{text}: " + ", ".join(f"{project.name(kind)} ({project.link(kind)})" for kind in kinds))
     print(f"How it was a moment ago is not lost: it is version {going['before']}.")
-    load_again(project, pieces)
+    load_again(project, going["pieces"])
     project.forget("back")
 
 
 def load_again(project, pieces):
-    """The code is back, and the data is not: how to make it again. It is written down in the state too, so another day status says it."""
-    plan, state = project.plan, project.state
-    made = {LAYERS[kind] for kind in pieces if kind in LAYERS} | ({"bronze"} if plan["load"] == "copy" and "pipeline" in pieces else set())
-    if not made:
-        if "model" in pieces:
+    """The code is back, and the data is not: what makes it again. It is written down in the state too, so that another day status says it."""
+    plan, state, only_new = project.plan, project.state, "incremental" in project.state
+    layers = [layer for layer in ("bronze", "silver", "gold") if layer in {LAYERS.get(kind) for kind in pieces} or layer == "bronze" and plan["load"] == "copy" and "pipeline" in pieces]
+    if not layers:
+        if "model" in pieces and "report" in state["items"] and {measure["name"] for measure in plan["gold"]["measures"]} <= set(state.get("totals", {})):
             incremental.check_model(project)
-        return print("NEXT: nothing has to be loaded again: the data is made by other pieces, and they have not changed. Open the report, and look at it: " + (project.link("report") if "report" in state["items"] else project.link("lakehouse")))
+        if "live_notebook" in pieces:
+            print("NOTE: the live data that has already come stays as the other code left it.")
+        return print("NEXT: nothing has to be loaded again: what makes the data has not changed. Open the report, and look at it" + (f": {project.link('report')}" if "report" in state["items"] else ", when there is one"))
     print("The data has not changed: it is not in a version. Until it is loaded again, the report shows the numbers of the other code.")
-    kept_there = plan["source"] == "file"  # every file that was loaded is still in the lakehouse
-    if not kept_there:
-        kind = {"web": "a web address or an API", "fabric": "another table of Fabric"}.get(plan["source"]) or f"a connection of type {plan['connection']['type']}, such as a database or a list"
-        print(f"WARNING: {', '.join(plan['tables'])}: from {kind}. A full load only brings what is still there today. If the old rows are not there any more, a full load loses them here too.")
-        if made != {"gold"}:
-            return print(f"ASK before any load: do those places still keep all their old rows? If they do: a full load ({full(state)}). If they do not, or they do not know it: no full load. The rows that are already in silver stay as they are, and only the new ones come with the code of version {state['back']['to']}.")
-        state["old"] = [step for step in build.STEPS if step in {*state.get("old", []), "gold"}]
-        return print("It is not needed: only gold is back, and gold is made from silver, without reading those places.\nNEXT: ASK if they want to do it now: the step gold of the new-project guide. It writes gold again, whole.")
-    if "incremental" in state:
-        state["first_load"] = {"full": True, "started": False}  # as after an apply that changes the notebooks: no other load would touch what is already there
+    whole = "a full load: run --full, of the new-data guide (/fabric-starter:new-data)" if only_new else f"everything again: the step {'pipeline' if 'pipeline' in state['done'] else layers[0]}, of the new-project guide (/fabric-starter:new-project)"
+    if plan["source"] != "file":  # with files, every one that was loaded is still in the lakehouse
+        place = {"web": "a web address, or an API", "fabric": "another table of Fabric"}.get(plan["source"]) or f"a connection of type {plan['connection']['type']}"
+        print(f"WARNING: {', '.join(plan['tables'])}: {'they come' if len(plan['tables']) > 1 else 'it comes'} from {place}. Loading everything again only brings what is still there today: if the old rows are not there any more, they are lost here too.")
+        if layers == ["gold"]:
+            state["old"] = [step for step in build.STEPS if step in {*state.get("old", []), "gold"}]
+            return print("It is not needed: only gold is back, and gold is made from silver, without reading that place.\nNEXT: ASK if they want to do it now: the step gold, of the new-project guide (/fabric-starter:new-project). It writes gold again, whole.")
+        if only_new:
+            return print(f"NEXT: ASK if that place keeps all its old rows. If it does: {whole}. If it does not, or they do not know it, no full load: the rows that are already here stay as the other code left them, and only the new ones come with this one.")
+    if only_new:
+        state.pop("loading", None)  # the last load, if nobody saw its numbers, is not the one of this code
+        if state.get("first_load", {"started": True})["started"]:  # if not, the first one is still missing, and it is complete
+            state["first_load"] = {"full": True, "started": False}  # as after an apply that writes the notebooks again: a normal load does not touch what is already there
+        if "bronze" in layers:
+            print("NOTE: the files that bronze already has are not read again. If the change was about what bronze brings, give those files again, with arrive.")
     else:
-        state["old"] = [step for step in build.STEPS if step in {*state.get("old", []), *(("silver", "gold") if "pipeline" in state["done"] else ("bronze", "silver", "gold")[("bronze", "silver", "gold").index(min(made)):])}]
-    print(f"NEXT: ASK if they want to do it now: a full load ({full(state)}). A normal load looks for new rows and, if there are none, it leaves gold as it is.")
-
-
-def full(state):
-    return "run --full, with the new-data guide (/fabric-starter:new-data)" if "incremental" in state else f"the step {'pipeline' if 'pipeline' in state['done'] else 'that status says, and the ones after it'}, with the new-project guide (/fabric-starter:new-project)"
+        state["old"] = [step for step in build.STEPS if step in state["done"] and (step in state.get("old", []) or step in (("silver", "gold") if "pipeline" in state["done"] else build.STEPS[build.STEPS.index(layers[0]):3]) or step == "model" in pieces)]
+    print(f"NEXT: ASK if they want to do it now: {whole}." + (" A normal load looks for new rows and, if there are none, it leaves gold as it is." if only_new else ""))
 
 
 # ---------------------------------------------------------------- a copy in the cloud
