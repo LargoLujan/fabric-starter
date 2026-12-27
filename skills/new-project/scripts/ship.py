@@ -250,7 +250,9 @@ class Trip:
         old = [step for step in tests.out_of_date() if not (step == "report" and "report" in self.given)]  # they left it as they had it, instead of writing it again
         made = {step: {build.item_of(plan, step), {"bronze": "lakehouse", "gold": "destination"}.get(step)} for step in build.STEPS}
         again = [step for step in build.STEPS if step not in tests.state["done"] or step in old or any(not mine for kind, (_, mine) in self.there.items() if kind in made[step])]
-        if left := build.unfinished(tests.state):
+        if "back" in tests.state:
+            found.append(f"Tests is going back to an earlier version, and that did not end. Do it again, with the save-versions guide (/fabric-starter:save-versions) and the folder of Tests, {tests.folder}.")
+        elif left := build.unfinished(tests.state):
             found.append(f"Tests is in the middle of a load. With the new-data guide (/fabric-starter:new-data) and the folder of Tests: {left}.")
         elif again or "running" in tests.state:
             found.append(f"Tests is not finished: its step {tests.state['running']['step'] if 'running' in tests.state else again[0]} is missing, or it was done before the last change. "

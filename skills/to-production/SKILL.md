@@ -74,7 +74,7 @@ Say "This is the plan. Nothing has changed yet" («Este es el plan. Todavía no 
 
 With their yes, `deploy "<project folder>"`. It does what the plan says, step by step, and ends by comparing the two workspaces. The first time it does all the steps, so it needs several commands: NOT FINISHED YET is what is expected there.
 
-This command is not one of the allowed ones, on purpose. In automatic mode Claude Code may not ask for permission: their yes to the plan is what counts. `--replace` is only for when the plan asks about a piece that somebody changed in Production, and they have said that the change can go. A copy of it is saved first, in the folder of Production.
+This command is not one of the allowed ones, on purpose. In automatic mode Claude Code may not ask for permission: their yes to the plan is what counts. `--replace` is only for when the plan speaks of a piece that somebody changed in Production, and they have said that the change can go: `plan` with it first, and then `deploy` with it. A copy of that piece is saved in the folder of Production.
 
 At the end, say it in this order: which pieces were made or changed, that none of Production reads the data of Tests, the totals of the two, and the link of the report. The first time, the script also says what comes next, in five points. Say the first one and offer it. The others go one at a time, as each one is done: until the first one is, only they can see Production.
 

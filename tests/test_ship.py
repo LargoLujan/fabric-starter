@@ -1,9 +1,11 @@
 """From Tests to Production, without Fabric: the story of the coffee as the guide and the video tell it, and everything that can go wrong on the way. The numbers come out of the files."""
 import copy
+import inspect
 import json
 import os
 import pathlib
 import re
+import runpy
 import shutil
 import sys
 import uuid
@@ -24,7 +26,7 @@ from fake_fabric import FakeFabric
 from test_apply_run import load
 from test_production import each_one_with_its_ids, everything
 from test_rules import put
-from test_steps import Cut, deletes, every_cut, every_end, step
+from test_steps import ROOT, Cut, deletes, every_cut, every_end, step
 
 STORY = {
     "es": {"project": "Ventas café", "tests": "Pruebas", "production": "Producción", "folder": "Ventas café - producción", "piece": "ventas_cafe", "tax": "Ventas con IVA", "totals": ("Ventas", "Unidades", "Líneas de venta"), "day_3": "ventas_dia_3.csv"},
@@ -796,3 +798,58 @@ def test_another_way_of_loading_and_another_total_at_once(tmp_path, monkeypatch,
     plan, said = shop.trip()
     assert "- Allí se carga todo otra vez, porque ha cambiado la forma de cargar." in plan and "- Totales nuevos: Ventas con IVA." in plan
     assert shop.production.totals() == [*DAY_2, 20904.51] and "NO, something is wrong" not in said and "first_load" not in shop.state()
+
+
+def test_tests_has_not_finished_going_back(tmp_path, monkeypatch, capsys):
+    """Its pieces are half of one day and half of another. After it, its data are missing, until a whole load."""
+    shop = Shop(tmp_path, monkeypatch, capsys)
+    shop.to_production()
+    state = shop.state(shop.folder)
+    definitions.write(shop.folder / "state.json", state | {"back": {"to": 1}})
+    assert "FIX: Tests is going back to an earlier version, and that did not end. Do it again, with the save-versions guide" in shop.do("plan", code=1) and "nothing was changed" in shop.do("deploy", code="stops")
+    definitions.write(shop.folder / "state.json", state | {"first_load": {"full": True, "started": False}})
+    said = shop.do("plan", code=1)
+    assert "FIX: Tests is in the middle of a load. With the new-data guide (/fabric-starter:new-data) and the folder of Tests: " in said and "nothing has been loaded with them yet. Do run" in said
+    shop.load(None, "--full")
+    assert "No hay nada que llevar" in shop.do("plan")
+
+
+# ---------------------------------------------------------------- what Claude reads
+
+GUIDE, ORDERS = ROOT / "skills" / "to-production", {"production.py": ("look", "draft", "plan", "compare"), "deploy.py": ("deploy",)}
+
+
+@pytest.mark.parametrize("launcher", ORDERS)
+def test_each_launcher_only_knows_its_orders(tmp_path, monkeypatch, launcher):
+    """Claude Code asks before it runs deploy.py, so nothing of it can be done with production.py."""
+    given = []
+    monkeypatch.setattr(ship, "main", lambda *orders: given.append(orders))
+    monkeypatch.setattr(fabric, "speak", lambda: given.append("speak"))
+    runpy.run_path(str(GUIDE / "scripts" / launcher), run_name="__main__")
+    monkeypatch.undo()
+    assert given == ["speak", ORDERS[launcher]] and len(ORDERS) == len(list((GUIDE / "scripts").glob("*.py")))
+    for order in {*ORDERS["production.py"], *ORDERS["deploy.py"]} - {*ORDERS[launcher]}:
+        monkeypatch.setattr(sys, "argv", [launcher, order, str(tmp_path)])
+        with pytest.raises(SystemExit) as ending:
+            ship.main(*ORDERS[launcher])
+        assert ending.value.code == 2
+
+
+def test_the_guide_says_what_there_is(monkeypatch, capsys):
+    """Only what changes nothing in Fabric is allowed. Its orders, its options and the other guides exist, it waits for a slow order with the words of all the guides, and what it says is what the plan says."""
+    text = (GUIDE / "SKILL.md").read_text(encoding="utf-8")
+    assert re.search("^allowed-tools: (.*)$", text, re.M).group(1) == ", ".join(f'{tool}(python "${{CLAUDE_SKILL_DIR}}/scripts/production.py" *)' for tool in ("Bash", "PowerShell"))
+    waits = r"Fabric is slow: always set the timeout.*?Never change the permission settings\."
+    assert re.search(waits, text).group() == re.search(waits, (ROOT / "skills" / "table-care" / "SKILL.md").read_text(encoding="utf-8")).group() and len(re.search("^description: (.*)$", text, re.M).group(1)) <= 1024
+    options = {}
+    for order in [order for orders in ORDERS.values() for order in orders]:
+        monkeypatch.setattr(sys, "argv", ["ship.py", order, "--help"])
+        with pytest.raises(SystemExit):
+            ship.main(order)
+        options[order] = set(re.findall("--[a-z]+", capsys.readouterr().out)) - {"--help"}
+    written = re.findall(r'`([a-z]+) "<project folder>"([^`]*)`', text)
+    assert {order for order, _ in written} == {*options} and all(set(re.findall("--[a-z]+", more)) <= options[order] for order, more in written)
+    assert set().union(*options.values()) <= set(re.findall("--[a-z]+", text)) and "--example" in text
+    assert set(re.findall(r"/fabric-starter:([\w-]+)", text)) <= {"new-project", "new-data", "live-data", "table-care", "data-rules", "save-versions", "to-production"}
+    assert all((GUIDE / other).resolve().is_file() for other in re.findall(r'\$\{CLAUDE_SKILL_DIR\}/(\S+?\.py)"', text))
+    assert "This is the copy in Production. Change it in Tests, and bring it here" in text and "This is the copy in Production. Change it in Tests, and bring it here" in inspect.getsource(build.Project.stop_if_production)
