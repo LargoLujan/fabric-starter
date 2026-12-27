@@ -104,7 +104,7 @@ def draft(folder, workspace, to):
         plan["names"]["destination"] = tests.plan["names"].get("destination") or f"{sources.safe_name(plan['project'])}_{'warehouse' if plan['destination']['type'] == 'Warehouse' else 'database'}"
     place = project.folder if project else here.with_name(f"{here.name} - {PLAN[plan['language'] if plan['language'] in PLAN else 'en']['folder']}")
     if place.exists() and not project:
-        stop(f"{place} already exists, and it is not the copy of this project. Nothing was changed. ASK them what it is, and to give it another name.")
+        stop(f"{place} already exists, and it has no plan.json that says that it is the copy of this project. Nothing was changed. ASK them what it is. If somebody wrote in its plan.json, undo that change by hand. If it is another thing, they give it another name.")
     if name.lower() == plan["workspace"].lower() or (number := build.check(name)) == tests.state["workspace_id"]:
         stop(f"{name} is the workspace of Tests. Nothing was changed. Production needs another one. ASK for its name. {CREATE}")
     if not number:
@@ -192,6 +192,8 @@ class Trip:
         self.tests, self.project, self.before = tests, project, project.plan
         tests.replace = project.replace = replace
         self.waiting, state = aim(tests, project), project.state
+        if not state["items"] and project.plan["workspace"].lower() == tests.plan["workspace"].lower():
+            stop(f"Production has the workspace of Tests in its plan.json, and it needs another one. Nothing was changed. ASK for its name. {CREATE} Then, draft with it.")
         if not state["items"]:  # nothing of it is in Fabric. These are the names that it is going to have, to ask if somebody uses them
             state |= {"workspace": project.plan["workspace"], "names": project.plan["names"]}
         kinds = [kind for kind in PIECES if kind in project.plan["names"] or kind in state["items"]]
@@ -256,10 +258,10 @@ class Trip:
         for kind, files in self.given.items():
             if what := of_tests(kind, without_ids(files, tests.ids()), self.signs, tests):
                 found.append(f"{tests.name(kind)} was changed by hand in Tests, and it looks at something of that workspace that does not travel: {', '.join(what)}. Production would read it from Tests. ASK them what it is for, and to take it out of there: {tests.link(kind)}")
-        if plan["workspace"].lower() == tests.plan["workspace"].lower() or state.get("workspace_id") == tests.state.get("workspace_id"):
-            found.append(f"Production has the workspace of Tests in its plan.json, and it needs another one. ASK for its name. {CREATE}")
         if "lakehouse" in self.gone and "lakehouse" in state["items"]:
             found.append(f"{project.name('lakehouse')} is not in Production any more: somebody deleted it, and its data with it. Delete the rest of Production with remove.py and its folder, {project.folder}. Then deploy builds it again. The files that arrived there are still in that folder, in batches.")
+        elif state["items"] and state["workspace"] != plan["workspace"]:
+            found.append(f"Production is in the workspace {state['workspace']}, and its plan.json says {plan['workspace']}. Write the first one back in {project.folder / 'plan.json'}. To have it in another one: delete Production first, with remove.py and its folder.")
         elif state["items"]:
             now = {"names": {kind: name for kind, name in plan["names"].items() if kind in state["items"]}, "layers": plan["layers"], "goes_to": plan["destination"], "way of loading": "incremental" in plan or "incremental" not in state}
             was = {"names": {kind: name for kind, name in state["names"].items() if kind in state["items"]}, "layers": state["layers"], "goes_to": state["goes_to"], "way of loading": True}
@@ -297,7 +299,9 @@ def plan(folder, replace):
         lines = {"all": called(whole, now), "roles": list(roles_of(now))}
     else:
         lines = {"new": called([kind for kind in trip.changes if trip.changes[kind]], now), "change": called([kind for kind in trip.changes if not trip.changes[kind]], now), "about": called(trip.texts, now), "stay": [""] * (len(whole) - len(trip.changes)) * bool(trip.changes),
-                 "totals": [name for name in sums if name not in was], "sums": [name for name in sums if was.get(name, sums[name]) != sums[name]], "without": [name for name in was if name not in sums], "again": [""] * (trip.loads_again() and not trip.first)}
+                 "again": [""] * (trip.loads_again() and not trip.first)}
+        if "gold_notebook" in trip.changes:
+            lines |= {"totals": [name for name in sums if name not in was], "sums": [name for name in sums if was.get(name, sums[name]) != sums[name]], "without": [name for name in was if name not in sums]}
     if now["source"] == "file" and (new or trip.first or trip.data):
         lines["files"] = [name for names in loaded(tests).values() for name in names.values()] if trip.incremental else [name_of(spec["from"]) for spec in now["tables"].values()]
     lines["hand"] = called([kind for kind in trip.given if kind in trip.changes], now)

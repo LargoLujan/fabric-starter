@@ -585,7 +585,7 @@ def test_what_draft_does_not_take(tmp_path, monkeypatch, capsys):
     shop.other.items.clear()
     shop.copy.mkdir()
     (shop.copy / "notas.txt").write_text("de otra cosa", encoding="utf-8")
-    assert "already exists, and it is not the copy of this project" in shop.do("draft", "--production", "Producción", code="stops") and [file.name for file in shop.copy.iterdir()] == ["notas.txt"]
+    assert "already exists, and it has no plan.json that says that it is the copy of this project" in shop.do("draft", "--production", "Producción", code="stops") and [file.name for file in shop.copy.iterdir()] == ["notas.txt"]
     shutil.rmtree(shop.copy)
     shop.other.make("de otro.Report")
     said = draft(f"https://app.fabric.microsoft.com/groups/{shop.other.number}/list?experience=fabric", code=0)
@@ -727,3 +727,41 @@ def test_data_that_do_not_come_from_files(tmp_path, monkeypatch, capsys, source,
     said = shop.do("compare")
     assert "NOTE: each workspace reads the source when it loads. If something changed there between the two loads, the totals are not the same, and that is not a failure. To compare them, load both now" in said
     assert "Ventas: 18751.9 in Tests, " in said and "Ventas: 18751.9 in Tests, 18751.9" not in said and "NO, something is wrong" not in said and "No hay nada que llevar" in shop.do("plan")
+
+
+def test_a_plan_that_somebody_wrote_by_hand(tmp_path, monkeypatch, capsys):
+    """Something odd in one of the two plan.json: it says which one, and nothing is changed until it is right."""
+    shop = Shop(tmp_path, monkeypatch, capsys, days=0)
+
+    def wrong(change, *what, folder=None, text=None, stops=False):
+        """What it says with this change. Then, the plan is as it was again."""
+        file = (folder or shop.copy) / "plan.json"
+        before, plan, pieces = file.read_bytes(), json.loads(file.read_text(encoding="utf-8")), shop.pieces()
+        change(plan)
+        file.write_text(text or json.dumps(plan), encoding="utf-8")
+        for order in ("plan", "deploy"):
+            said = shop.do(order, code="stops" if stops or order == "deploy" else 1)
+            assert all(one in said for one in what) and "The plan is ready" not in said and shop.pieces() == pieces, said
+        file.write_bytes(before)
+    shop.do("draft", "--production", "Producción")
+    wrong(lambda plan: plan.update(workspace="Pruebas"), "Production has the workspace of Tests in its plan.json, and it needs another one. Nothing was changed. ASK for its name.", stops=True)
+    for _ in range(2):
+        wrong(dict, "plan.json is not well written", text="{", stops=True, folder=shop.folder)
+        wrong(lambda plan: plan.pop("names"), "plan.json is not a plan of this guide: it has no names", stops=True)
+        wrong(lambda plan: plan["gold"].update(by=["cosa"]), "FIX: Tests is not finished: its step gold is missing, or it was done before the last change.", folder=shop.folder)
+        wrong(lambda plan: plan.update(language="fr"), "FIX: Tests is not finished: its step gold is missing, or it was done before the last change.", "FIX: language has to be en or es.", folder=shop.folder)
+        shop.trip()
+    wrong(lambda plan: plan.update(workspace="Otra"), "FIX: Production is in the workspace Producción, and its plan.json says Otra. Write the first one back in")
+    wrong(lambda plan: plan["destination"].update(type="Warehouse"), "FIX: Production was built with another place of the result. To take the change there, delete Production with remove.py and its folder")
+    wrong(lambda plan: plan["layers"].update(gold="oro"), "FIX: Production was built with another layers.", folder=shop.folder)
+    changed = shop.state(name="plan")
+    changed["gold"]["measures"].pop()
+    definitions.write(shop.copy / "plan.json", changed)  # what Production is comes from Tests, and never from here
+    plan, _ = shop.trip()
+    assert "No hay nada que llevar" in plan and shop.production.totals() == DAY_1 and len(shop.state(name="plan")["gold"]["measures"]) == 3
+    (shop.copy / "plan.json").write_text("{", encoding="utf-8")
+    assert "there is no copy in Production of" in shop.do("plan", code="stops") and "If somebody wrote in its plan.json, undo that change by hand." in shop.do("draft", "--production", "Producción", code="stops")
+    definitions.write(shop.copy / "plan.json", changed)
+    shop.folder.rename(tmp_path / "Otro nombre")
+    said = shop.do("plan", folder=shop.copy, code="stops")
+    assert "is the copy in Production of a project that is not in" in said and "Put the two folders side by side again, with the names that they had." in said
