@@ -517,12 +517,13 @@ def of_kind(kind, tmp_path, monkeypatch):
         return with_a_model(folder, there, coffee, monkeypatch)
     if kind == "with new loads":
         return with_a_model(*until_the_second_day(tmp_path, monkeypatch), monkeypatch)
-    if kind == "an existing warehouse":
-        plan, there = example(tmp_path, monkeypatch, to="De otros.Warehouse"), FakeFabric(monkeypatch)
+    if kind.startswith("an existing"):
+        place = f"De otros.{kind.rpartition(' ')[2].capitalize()}"
+        plan, there = example(tmp_path, monkeypatch, to=place), FakeFabric(monkeypatch)
         del plan["incremental"]
         definitions.write(tmp_path / "cafe" / "plan.json", plan)
-        there.make("De otros.Warehouse")
-        folder, there.number = tmp_path / "cafe", str(uuid.uuid4())
+        there.make(place)
+        folder, there.number, there.answer = tmp_path / "cafe", str(uuid.uuid4()), lambda code: [None, None]  # it has no table with that name
         coffee = Coffee(folder, there)
         monkeypatch.setattr(build.shutil, "which", lambda name: name)
         for name in build.STEPS:
@@ -539,7 +540,7 @@ def of_kind(kind, tmp_path, monkeypatch):
     return folder, there, model
 
 
-@pytest.mark.parametrize("kind", ["the first guide", "with new loads", "with care and a schedule", "a warehouse", "a database", "an existing warehouse", "live files", "live eventstream", "live eventhouse"])
+@pytest.mark.parametrize("kind", ["the first guide", "with new loads", "with care and a schedule", "a warehouse", "a database", "an existing warehouse", "an existing lakehouse", "live files", "live eventstream", "live eventhouse"])
 def test_only_the_pieces_of_the_project_and_all_of_them(tmp_path, monkeypatch, capsys, kind):
     folder, there, model = of_kind(kind, tmp_path, monkeypatch)
     there.make("De otra persona.Notebook")  # in the same workspace
@@ -560,11 +561,11 @@ def test_only_the_pieces_of_the_project_and_all_of_them(tmp_path, monkeypatch, c
     assert capsys.readouterr().out.count("Match: yes") == 3
     do(folder, "share", monkeypatch=monkeypatch)
     said = capsys.readouterr().out
-    if kind in ("a warehouse", "a database", "an existing warehouse"):
-        place = state_of(folder)["destination"]
+    place = state_of(folder)["destination"]
+    if place["type"] != "Lakehouse":
         assert "no es un lakehouse, y ahí no hay roles de OneLake" in said and f"está en {place['name']}, " in said and place["id"] in said and "Contributor" in said and "Manage OneLake security" not in said
     else:
-        assert f"en el lakehouse, cafe_data: https://app.fabric.microsoft.com/groups/{there.number}/lakehouses/{state_of(folder)['items']['lakehouse']}\n" in said and "Contributor" not in said and "solo la tabla gold.ventas_resumen." in said
+        assert f"en el lakehouse, {place['name']}: https://app.fabric.microsoft.com/groups/{there.number}/lakehouses/{place['id']}\n" in said and "Contributor" not in said and "solo la tabla gold.ventas_resumen." in said
 
 
 def test_every_piece_has_its_first_words(tmp_path, monkeypatch):
