@@ -59,23 +59,21 @@ If nothing has changed and the number is another one, the code is not the reason
 
 ## 2. Save
 
-`save "<project folder>" --message "<name>"`. It reads each piece in Fabric, and what somebody changed there goes in the version. Nothing changes in Fabric. The name goes between double quotes: leave out of it any other double quote, `$` and backtick. "Changes" is not a good name, and "I add the total of each month" is: if theirs will not tell them anything in some months, propose another, once.
+`save "<project folder>" --message "<name>"` reads each piece in Fabric, with what somebody changed there, and changes nothing in Fabric. The name goes between double quotes: leave out of it any other double quote, `$` and backtick. In some months, "changes" tells them nothing, and "I add the total of each month" does: if theirs is like the first one, propose another, once.
 
-Say its number, how many pieces it has, and what is not in it: the data, the permissions, the people of each role and the schedules stay in Fabric, as they were.
+Say its number, how many pieces it has, and what is not in it: the data, the permissions, the people of each role and the schedules stay in Fabric, as they were. Git does not save by itself: a good moment is when something works, and before touching something that worries them.
 
-Git does not save by itself. A good moment is when something works, and before touching something that worries them.
-
-**It stops if it finds something that looks like a password, a key or an email address**, because Git never forgets. Say in which piece and in which line, and give the link. They take it out there, and it is saved again. If it was real, first they change it where it is used: then the one that was written opens nothing. A password goes in a connection of Fabric, and never in a notebook. There is no way around it: if an email address has to be there, such as in a step of the pipeline that sends one, say that this guide cannot save versions of that project while it is there. It is a help, and not a wall: what does not look like a password is not found.
+**It stops if something looks like a password, a key or an email address**, because Git never forgets. Say in which piece and in which line, with the link. They take it out there, and you save it again. If it was real, first they change it where it is used: the one that was written opens nothing then. There is no way around it: while an email address has to be there, such as in a step of the pipeline that sends one, this guide cannot save versions of that project. And it is a help, not a wall: what does not look like a password is not found.
 
 ## 3. Go back
 
-They have said to which version: `back "<project folder>" --to N`. If they have not, show the history and ask. If it is already as in that version, say it, and that nothing was changed. If not, do it without another question, because nothing is lost:
+`back "<project folder>" --to N`. If they have not said to which version, show the history and ask. It needs no other question, because nothing is lost:
 
 - First it saves how it is now, as one more version.
 - Then it writes in Fabric the code of version N, only in the pieces that are not the same, and reads them again there.
 - It never deletes a piece. One that came after version N stays as it was.
 
-Say it in that order, and in which version is how it was a moment ago. If the model was written again, copy its NOTE: they look in Fabric that the people are still in their roles. Then comes what nobody expects: **the report still says the same number**. It has not failed. The recipe is back, but the data was made with the other one: it has to be loaded again, and complete. The one of every night only looks for what is new. Do what the script says in NEXT:
+Say it in that order, and in which version is how it was a moment ago. If the model was written again, copy its NOTE: they look in Fabric that the people are still in their roles. Then comes what nobody expects: **the report still says the same number**. It has not failed. The recipe is back, but the data was made with the other one: it has to be loaded again, and complete. The load of every night only looks for what is new. Do what the script says in NEXT:
 
 - `python "${CLAUDE_SKILL_DIR}/../new-data/scripts/load.py" run "<project folder>" --full`, if it says run --full.
 - `python "${CLAUDE_SKILL_DIR}/../new-project/scripts/build.py" <step> "<project folder>"`, if it says a step, such as pipeline or gold.
@@ -84,24 +82,22 @@ Ask if you do it now, and **end your message there**, unless they already asked 
 
 At the end, give the totals, and compare them with the one that they expected.
 
-It stops, without touching anything, if since that version more than the code has changed: the names, where gold is, how the data is brought, how only what is new is loaded, who sees what, the live data or the care of the tables. Say which one, and that each one is changed with its own guide. If the script says to which other versions they can go back, say them.
+It stops, without touching anything, if more than the code has changed since that version: the names, where gold is, how the data is brought or how only what is new is loaded, who sees what, the live data or the care of the tables. Say which one, that it is changed with its own guide, and to which other versions they can go back, if the script says them.
 
 ## 4. A copy in the cloud
 
-A version is on this computer until they ask to upload it. `upload "<project folder>"`, without an address, changes nothing and gives the steps to make the repository in GitHub. Show them in the language of the project, with the names of the buttons in English, as they are there. It has to be **private** and **empty**. If the project is of a company, they ask first where its code can be kept. A repository of Azure DevOps is good too: its address is the one of its page. **End your message there**, with the question: what is the address?
+The versions are only on this computer until they ask to upload them. `upload "<project folder>"`, without an address, changes nothing and gives the steps to make the repository in GitHub, which has to be **private** and **empty**. Show them in the language of the project, with the names of the buttons in English, as they are there. If the project is of a company, they ask first where its code can be kept. A repository of Azure DevOps is good too. Ask for the address of its page, and **end your message there.**
 
 When they give it, say two things **before** you run the command, because it waits for them:
 
 - A window may open the first time, and they sign in there, with the account that made the repository. The password goes there, and never in the chat.
 - Which email goes in the versions: none of theirs. Each version is signed by fabric-starter, with an address that is nobody's (fabric-starter@localhost).
 
-Then `upload "<project folder>" --to "<address>"`. It looks first that nobody can read the repository without an account: if it is public, it stops, and says how to make it private. It only adds what is missing, and never writes over anything: if the repository has something of others, even a README, it stops. Next times it is `upload "<project folder>"`, without the address.
+Then `upload "<project folder>" --to "<address>"`. The next times, without the address. If anybody can read the repository without an account, it stops, and says how to make it private. It only adds what is missing, and never writes over anything: if there is something of others, even a README, it stops. If the address that they paste has a password or a key inside, it stops too, and they have to change it: it has been written in the chat.
 
 Say how many versions went up, and that they reload the page. And what it is not: a full backup. The data is not there, nor the list of what the guide created in Fabric. To go on with the project on another computer, its whole folder is needed, so they keep it in their usual backup too.
 
 From then on, the script says after each version that it is not in the cloud yet: ask if you upload it.
-
-If the address that they paste has a password or a key inside, the script stops. Say that it has been written in the chat, so they have to change it.
 
 ## What this guide does not do
 
