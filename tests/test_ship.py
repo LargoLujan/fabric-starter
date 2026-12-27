@@ -731,8 +731,10 @@ def test_who_sees_what_and_what_each_thing_is(tmp_path, monkeypatch, capsys):
     assert shop.other.items[REPORT]["description"] == ""
     shop.write(lambda plan: plan["rules"].update(roles=[]))
     put(shop.folder)
+    shop.described({"model": "Los totales del café", "report": "Las ventas"})
     plan, _ = shop.trip()
     assert "After: there are no roles, and whoever can open the report sees everything." in plan
+    assert "- Cambia una pieza: el modelo.\n- Esta pieza tiene otra descripción: el informe.\n- Las otras cinco piezas se quedan como están.\n" in plan
 
 
 class Tables(Coffee):

@@ -303,7 +303,7 @@ def plan(folder, replace):
     if new:
         lines = {"all": called(whole, now), "roles": list(roles_of(now))}
     else:
-        lines = {"new": called([kind for kind in trip.changes if trip.changes[kind]], now), "change": called([kind for kind in trip.changes if not trip.changes[kind]], now), "about": called(trip.texts, now), "stay": [""] * (len(whole) - len(trip.changes)) * bool(trip.changes),
+        lines = {"new": called([kind for kind in trip.changes if trip.changes[kind]], now), "change": called([kind for kind in trip.changes if not trip.changes[kind]], now), "about": called(trip.texts, now), "stay": [""] * len({*whole} - {*trip.changes, *trip.texts}) * bool(trip.changes),
                  "again": [""] * (trip.loads_again() and not trip.first)}
         if "gold_notebook" in trip.changes:
             lines |= {"totals": [name for name in sums if name not in was], "sums": [name for name in sums if was.get(name, sums[name]) != sums[name]], "without": [name for name in was if name not in sums]}
