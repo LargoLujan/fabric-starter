@@ -615,6 +615,41 @@ def test_the_data_came_from_another_file(say, tmp_path, monkeypatch):
     assert "NOTE: the plan of version 1 takes the data of ventas from another place than a moment ago, such as an older file." in said and build.Project(folder).plan["tables"]["ventas"]["from"] == sales and "febrero" not in said
 
 
+def test_the_data_is_the_one_of_today(say, tmp_path, monkeypatch, capsys):
+    """Another file arrived after the version. Going back is only for the code: the sales of that file are still there after the full load."""
+    folder, there, coffee = ready(tmp_path, monkeypatch)
+    say(folder, "save", "--message", "One")
+    friday = coffee.totals()
+    incremental.arrive(folder, None, None, 3)
+    load(folder, monkeypatch=monkeypatch)
+    right = coffee.totals()
+    changed(there)
+    coffee.run(full=True)
+    assert right[0] > friday[0] and coffee.totals()[0] == round(right[0] * 1.1, 2)
+    assert "Version 3, saved: back to version 1." in say(folder, "back", "--to", "1")
+    load(folder, monkeypatch=monkeypatch)  # also if somebody forgets --full: it is written down that this one has to be complete
+    assert coffee.totals() == right and "This load brings everything again, because the notebooks have changed" in (said := capsys.readouterr().out) and "NO, something is wrong" not in said
+    build.status(build.Project(folder))
+    assert "next step: none, the project is built" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("lang, to, load", [("en", "lakehouse", "copy"), ("es", "warehouse", "copy"), ("en", "sqldatabase", "notebook")])
+def test_pieces_with_other_names(say, tmp_path, monkeypatch, lang, to, load):
+    """With accents, spaces and parts of a sentence. And nothing of what the guide writes, in any way of bringing the data, looks like a password."""
+    folder, there = new_project(tmp_path, monkeypatch, lang=lang, to=to, load=load)
+    plan = json.loads((folder / "plan.json").read_text(encoding="utf-8"))
+    plan["names"] |= {"silver_notebook": "Año 2026 - limpieza de Ana", "gold_notebook": "cafe_3_oro_señor"}
+    definitions.write(folder / "plan.json", plan)
+    for name in build.STEPS[:4]:
+        step(folder, name, monkeypatch=monkeypatch)
+    assert "Version 1, saved" in say(folder, "save", "--message", "One")
+    right = there.items["Año 2026 - limpieza de Ana.Notebook"]["text"]
+    there.items["Año 2026 - limpieza de Ana.Notebook"]["text"] = right.replace("\nimport json", "\nimport json, time", 1)
+    assert "Año 2026 - limpieza de Ana (Notebook): it was changed in Fabric itself, by hand. 1 line" in say(folder, "look")
+    assert "read again there: Año 2026 - limpieza de Ana. No piece was deleted." in say(folder, "back", "--to", "1") and there.items["Año 2026 - limpieza de Ana.Notebook"]["text"] == right
+    assert "fabric/Año 2026 - limpieza de Ana.Notebook/notebook-content.py" in gitted(folder, "-c", "core.quotePath=false", "ls-files")
+
+
 # ---------------------------------------------------------------- the Git of the person
 
 def test_a_repository_of_the_person_is_not_touched(say, tmp_path, monkeypatch):
