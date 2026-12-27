@@ -1,0 +1,703 @@
+"""Who sees what in a project made with new-project, and what each thing is: roles inside its model, and descriptions in the model and in its pieces.
+
+  govern.py look FOLDER      who is in the workspace, what the report lets them see, and what has no description yet (changes nothing)
+  govern.py draft FOLDER --role "Kitchen: Category = Food" "Counter: Category = Drinks" "Accounting: all" [--hide "Counter: Sales"]
+                             write the roles in plan.json, in its part "rules": all of them, each time. Several values: "Category = Food / Drinks". --no-roles: none
+  govern.py draft FOLDER --describe   write there a first description of each thing that has none
+  govern.py plan FOLDER      check that part, and show what it will do and what each role would see (changes nothing)
+  govern.py apply FOLDER     put the roles and the descriptions in Fabric. --replace: also over what somebody changed there
+  govern.py check FOLDER     ask the model as if it were each role, and compare (changes nothing)
+  govern.py share FOLDER     the five steps in Fabric that only the person can do, with their links (changes nothing)
+"""
+import argparse
+import collections
+import functools
+import json
+import re
+import sys
+
+import build
+import connections
+import definitions
+import incremental
+from fabric import api, caught, in_time, or_else, part_of, run_once, several, show, speak, stop, together
+from sources import all_columns, safe_name
+
+FEW = 12  # the most values of a column that are said. With more, a role for each one is not the way
+WHO = {"User": ("person", "people"), "Group": ("group", "groups"), "EntireTenant": ("whole organization", "whole organizations")}  # and any other one is an app
+EVERYTHING, NOTHING = ("all", "everything", "todo", "todos"), ("none", "nothing", "nada")  # what can be said of a role instead of a column, and of what it hides
+PERSONAL = re.compile(r"(^|_)(e_?mail|mail|correo|phone|telefono|movil|mobile|address|direccion|domicilio|surname|apellidos?|(first|last|full)_name|nombre_completo|birth\w*|nacimiento|dni|nif|nie|ssn|"
+                      r"passport|pasaporte|iban|salary|salario|sueldo|nomina|customer|client|cliente|employee|empleado|patient|paciente)s?(_|$)")
+READS = {"who": "with the account of whoever looks (single sign-on, SSO). Without a permission on the files, the report shows them no data",
+         "card": "with the identity of the workspace, whoever looks: only the roles keep people apart", "fixed": "with one fixed account, whoever looks: only the roles keep people apart",
+         None: "Fabric does not say it. It is in the settings of the model: Gateway and cloud connections, Maps to"}
+WORDS = {
+    "en": {"roles": "WHO SEES WHAT: {project}", "head": "| Role | What they see | {total} |", "all": "Everything", "without": "without", "hidden": "hidden", "none": "| Not in any role | Nothing | — |", "and": "and", "row": "row", "rows": "rows",
+           "whole": "{roles} add up to the total: nothing is left out.", "left": "No role with a filter sees {rows}: {number} of {total}.", "twice": "Some rows are in more than one role. If that is what you want, it is fine.",
+           "strange": "No row has {column} = {value}. Is it written as it is in the data?",
+           "breaks": "{role} will not see {hidden}. In the report, this will give them an error: {charts}. The best thing is to make them another report, without it.", "card": "the totals at the top", "chart": "a chart without a title",
+           "leaves": "{roles} goes away: whoever is only there will stop seeing data.",
+           "nobody": "Whoever is not in a role should see nothing: leave nobody out. And each person, in only one role.",
+           "keys": "Whoever has the Admin, Member or Contributor key of the workspace sees everything: the roles do not filter them.",
+           "put": "With your yes, the roles go inside the model, {model}, and they are tested. They start empty: you put the people in them, in Fabric.",
+           "again": "The model is uploaded again. After that, look in Fabric that each person is still in their role.", "stay": "The roles stay as they are: {roles}.",
+           "goodbye": "TAKING THE ROLES AWAY: {project}\n\nWithout roles, whoever can open the report, and sees its data, sees **every** row. The order matters, and the first two steps are yours, in Fabric:\n\n"
+                      "1. **First, the card.** In your workspace, {area}, the three dots of the model, {model}: **Settings** > **Gateway and cloud connections** > **Maps to**. Choose the option that was there before, and click **Apply**. Then, in the same three dots, **Refresh now**.{card}\n"
+                      "2. **Then, stop sharing the report.** The three dots of {report}: **Manage permissions**. Take the people out of **Direct access**, and delete the links in **Links**.\n"
+                      "3. **And only then, the roles.** That is done here, with your yes.",
+           "card is out": " It is done already: the model reads the data with the account of whoever looks.", "card is in": " It is still to do: the model reads the data with the card.",
+           "texts": "WHAT EACH THING IS: {project}\n\n| Piece | Description |\n|---|---|", "total": "{name}, the total", "table": "{name}, the table", "column": "{name}, the column",
+           "public": "A description can be read by people who cannot open the data: no names of people, and nothing sensitive.", "rest": "The other ones stay as they are.",
+           "theirs": "Already with another description, written in Fabric: {names}. That one stays. If you prefer the new one, say so.", "taken": "Without a description from now on: {names}.",
+           "items": {"lakehouse": "The tables of {project}, layer by layer: {layers}.", "destination": "The result of {project}: the table {table}, which the report reads.", "copy_job": "Brings the data of {project} as it is.", "dataflow": "Brings the data of {project} as it is.",
+                     "pipeline": "Does the whole load of {project}, step by step.", "model": "The totals of {project} for the reports: {totals}. By {groups}.", "report": "{project}: {totals}, by {groups}.", "live_stream": "Receives the live data of {project}.",
+                     "live_house": "Keeps the live data of {project}.", "live_base": "The tables with the live data of {project}.", "live_queries": "Questions about the live data of {project}, already written."},
+           "one row": "One row for each {groups}, with its totals.", "comes": "It comes from {column}, in {table}.", "month of": "The month of {column}.", "sum": "{what}, added up, from {table}.", "count": "How many rows there are in {table}."},
+    "es": {"roles": "QUIÉN VE QUÉ: {project}", "head": "| Rol | Qué ve | {total} |", "all": "Todo", "without": "sin", "hidden": "oculto", "none": "| Sin ningún rol | Nada | — |", "and": "y", "row": "fila", "rows": "filas",
+           "whole": "{roles} suman el total: no se queda nada fuera.", "left": "Ningún rol con filtro ve {rows}: {number} de {total}.", "twice": "Hay filas que están en más de un rol. Si es lo que quieres, está bien.",
+           "strange": "Ninguna fila tiene {column} = {value}. ¿Está escrito como en los datos?",
+           "breaks": "{role} no verá {hidden}. En el informe, esto le dará un error: {charts}. Lo mejor es hacerle otro informe, sin eso.", "card": "los totales de arriba", "chart": "un gráfico sin título",
+           "leaves": "Se quita {roles}: quien esté solo ahí dejará de ver datos.",
+           "nobody": "Quien no esté en ningún rol no debería ver nada: que no se quede nadie fuera. Y cada persona, en un solo rol.",
+           "keys": "Quien tiene la llave de Admin, de Member o de Contributor del área lo ve todo: los roles no le filtran.",
+           "put": "Con tu sí, los roles van dentro del modelo, {model}, y se prueban. Nacen vacíos: a las personas las pones tú, en Fabric.",
+           "again": "El modelo se vuelve a subir. Después, mira en Fabric que cada persona siga en su rol.", "stay": "Los roles se quedan como están: {roles}.",
+           "goodbye": "QUITAR LOS ROLES: {project}\n\nSin roles, quien pueda abrir el informe, y vea sus datos, ve **todas** las filas. El orden importa, y los dos primeros pasos son tuyos, en Fabric:\n\n"
+                      "1. **Primero, la tarjeta.** En tu área, {area}, los tres puntos del modelo, {model}: **Settings** > **Gateway and cloud connections** > **Maps to**. Elige la opción que había antes, y pulsa **Apply**. Después, en esos mismos tres puntos, **Refresh now**.{card}\n"
+                      "2. **Luego, deja de compartir el informe.** Los tres puntos de {report}: **Manage permissions**. Quita a las personas en **Direct access**, y borra los enlaces en **Links**.\n"
+                      "3. **Y solo entonces, los roles.** Eso se hace aquí, con tu sí.",
+           "card is out": " Ya está: el modelo lee los datos con la cuenta de quien mira.", "card is in": " Falta por hacer: el modelo lee los datos con la tarjeta.",
+           "texts": "QUÉ ES CADA COSA: {project}\n\n| Pieza | Descripción |\n|---|---|", "total": "{name}, el total", "table": "{name}, la tabla", "column": "{name}, la columna",
+           "public": "Una descripción la puede leer gente que no puede abrir los datos: sin nombres de personas, ni nada delicado.", "rest": "Las demás se quedan como están.",
+           "theirs": "Ya tienen otra descripción, escrita en Fabric: {names}. Esa se queda. Si prefieres la nueva, dilo.", "taken": "Se quedan sin descripción: {names}.",
+           "items": {"lakehouse": "Las tablas de {project}, por capas: {layers}.", "destination": "El resultado de {project}: la tabla {table}, que es la que lee el informe.", "copy_job": "Trae los datos de {project} tal como están.", "dataflow": "Trae los datos de {project} tal como están.",
+                     "pipeline": "Hace toda la carga de {project}, paso a paso.", "model": "Los totales de {project} para los informes: {totals}. Por {groups}.", "report": "{project}: {totals}, por {groups}.", "live_stream": "Recibe los datos en directo de {project}.",
+                     "live_house": "Guarda los datos en directo de {project}.", "live_base": "Las tablas con los datos en directo de {project}.", "live_queries": "Preguntas ya escritas sobre los datos en directo de {project}."},
+           "one row": "Una fila por cada {groups}, con sus totales.", "comes": "Viene de {column}, en {table}.", "month of": "El mes de {column}.", "sum": "La suma de {what}, de {table}.", "count": "Cuántas filas hay en {table}."},
+}
+SHARE = {  # the names of the buttons in Fabric, and how Fabric in Spanish calls the ones that are known
+    "en": {"start": """THE FIVE STEPS, IN FABRIC: {project}
+
+In this order. Only you can do them, on the Fabric website.
+
+1. **Create the card of the workspace.** In Fabric, workspace identity: the model will read the data with it, no matter who is looking. Only an Admin of the workspace can create it.
+   - Open your workspace: {area}
+   - **Workspace settings** > **Workspace identity** > **+ Workspace identity**.
+   - It gets the same name as the workspace: {workspace}. Do not delete it: it cannot be recovered, and the report would stop working.
+""", "lakehouse": """
+2. **Say what it can read.** It is born without any permission. There are two parts, in the lakehouse, {place}: {place_link}
+   - **Share**: type {workspace}, the name of the card. Check none of the boxes, and click **Grant**.
+   - **Manage OneLake security** > **New**: name it {door}, choose **Read** and, in **Selected data**, only the table {table}. Add the card, {workspace}, and click **Create**.
+""", "other": """
+2. **Say what it can read.** It is born without any permission. The result is in {place}, which is not a lakehouse, and there are no OneLake roles there: {place_link}
+   - **Share**: type {workspace}, the name of the card. Check only the box of reading all the data with Apache Spark, and click **Grant**.
+   - If Share does not accept the card: in your workspace, **Manage access**, give the card, and only the card, the Contributor key.
+""", "roles": """
+3. **Put each person in their role.** In your workspace, the three dots of the model, {model}: **Security**.
+   - Choose the role, type the group or the email, and click **Add**. The roles: {roles}.
+   - A security group is best. Microsoft 365 groups do not work here.
+   - Leave nobody without a role, and put each person in only one.
+""", "no roles": """
+3. **There are no roles.** Whoever has the report will see every row. If that is not what you want, stop here, and say who has to see what.
+""", "end": """
+4. **Make the model use the card.** Only its owner can: whoever built it. In the three dots of the model, {model}: **Settings** > **Gateway and cloud connections**.
+   - In **Maps to**, choose **Create a connection**. Give it a name and, as the way to sign in, choose **Workspace identity**.
+   - Leave the SSO box **unchecked**. If you check it, the others will still see no data.
+   - Create the connection. Back in the settings, see that **Maps to** has the new one, and click **Apply**. It is normal if it shows as Offline, or if a message says that it is only for other pieces.
+   - Refresh the model, in its three dots: **Refresh now**. And open the report. An error, or no data? Wait five minutes, and refresh again.
+
+5. **Share the report.** Always the last one: {report}
+   - **Share**, and choose **Specific people**: type the group or the emails. Not the whole organization.
+   - Clear the box that lets them share it again, which comes checked. Leave the one for building content unchecked.
+   - Is it a group without an email address? Nothing will arrive: copy the link in that same window, and pass it on yourself. Do they have email? Send it.
+   - No key to the workspace. If you already gave them one, take it back in **Manage access**.
+   - Had you shared it before? In the three dots of the report, **Manage permissions** > **Links**, delete the old links.
+   - Sharing takes a paid license, such as Pro, or a trial. If your capacity is smaller than F64, whoever looks at the report needs one too.
+
+**Check it**
+   - The filter: in **Security**, the three dots of each role > **Test as role**.
+   - And for real: ask somebody of each role to open the report with their own account, and to tell you which total they see. Yours is no good: it sees everything.""", "door": "ReportReader"},
+    "es": {"start": """LOS CINCO PASOS, EN FABRIC: {project}
+
+En este orden. Solo puedes darlos tú, en la web de Fabric.
+
+1. **Crea la tarjeta del área.** En Fabric, workspace identity (identidad del área): el modelo leerá los datos con ella, mire quien mire. Solo puede crearla un Admin del área.
+   - Abre tu área: {area}
+   - **Workspace settings** > **Workspace identity** > **+ Workspace identity**.
+   - Se llama igual que el área: {workspace}. No la borres: no se recupera, y el informe dejaría de funcionar.
+""", "lakehouse": """
+2. **Dile qué puede leer.** Nace sin ningún permiso. Son dos cosas, en el lakehouse, {place}: {place_link}
+   - **Share** (Compartir): escribe {workspace}, el nombre de la tarjeta. No marques ninguna casilla, y pulsa **Grant**.
+   - **Manage OneLake security** > **New**: ponle de nombre {door}, elige **Read** y, en **Selected data**, solo la tabla {table}. Añade la tarjeta, {workspace}, y pulsa **Create**.
+""", "other": """
+2. **Dile qué puede leer.** Nace sin ningún permiso. El resultado está en {place}, que no es un lakehouse, y ahí no hay roles de OneLake: {place_link}
+   - **Share** (Compartir): escribe {workspace}, el nombre de la tarjeta. Marca solo la casilla de leer todos los datos con Apache Spark, y pulsa **Grant**.
+   - Si Share no acepta la tarjeta: en tu área, **Manage access** (Administrar acceso), dale a ella, y solo a ella, la llave de Contributor.
+""", "roles": """
+3. **Pon a cada persona en su rol.** En tu área, los tres puntos del modelo, {model}: **Security** (Seguridad).
+   - Elige el rol, escribe el grupo o el correo, y pulsa **Add** (Agregar). Los roles: {roles}.
+   - Lo mejor es un grupo de seguridad. Los de Microsoft 365 aquí no valen.
+   - Que no se quede nadie sin rol, y cada persona en uno solo.
+""", "no roles": """
+3. **No hay roles.** Quien tenga el informe verá todas las filas. Si no es lo que quieres, para aquí, y di quién tiene que ver qué.
+""", "end": """
+4. **Haz que el modelo use la tarjeta.** Solo puede su dueño: quien lo montó. En los tres puntos del modelo, {model}: **Settings** > **Gateway and cloud connections**.
+   - En **Maps to**, elige **Create a connection**. Ponle un nombre y, donde pregunta cómo entrar, elige **Workspace identity**.
+   - Deja **sin marcar** la casilla de SSO. Si la marcas, los demás seguirán sin ver datos.
+   - Crea la conexión. De vuelta en la configuración, mira que en **Maps to** salga la nueva, y pulsa **Apply**. Es normal que salga como Offline, o con un aviso de que solo vale para otras piezas.
+   - Actualiza el modelo, en sus tres puntos: **Refresh now**. Y abre el informe. ¿Da un error, o no ves datos? Espera cinco minutos, y actualiza otra vez.
+
+5. **Comparte el informe.** Siempre el último: {report}
+   - **Share** (Compartir), y elige personas concretas (**Specific people**): escribe el grupo o los correos. Toda la organización, no.
+   - Quita la casilla de volver a compartir, que viene marcada. La de crear contenido, déjala sin marcar.
+   - ¿Es un grupo sin correo? No le llegaría nada: copia el enlace en esa misma ventana, y pásaselo tú. ¿Tienen correo? Envíalo.
+   - Ninguna llave del área. Si ya se la diste, quítasela en **Manage access** (Administrar acceso).
+   - ¿Ya lo habías compartido? En los tres puntos del informe, **Manage permissions** > **Links**, borra los enlaces viejos.
+   - Para compartir hace falta una licencia de pago, como Pro, o la de prueba. Si tu capacidad es menor de F64, quien lo mira también la necesita.
+
+**Compruébalo**
+   - El filtro: en **Security** (Seguridad), los tres puntos de cada rol > **Test as role** (Probar como rol).
+   - Y de verdad: pide a alguien de cada rol que abra el informe con su cuenta, y te diga qué total ve. Con la tuya no vale: lo ve todo.""", "door": "LecturaInforme"},
+}
+CHECK = '''
+import json
+import uuid
+
+import sempy.fabric as semantic
+
+
+def ask(role, query):
+    """What the model answers to somebody of this role: numbers, or why it does not answer."""
+    try:
+        row = semantic.evaluate_dax(uuid.UUID(MODEL), query, workspace=uuid.UUID(WORKSPACE), role=role).iloc[0].tolist()
+        return [None if value is None or value != value else float(value) for value in row]
+    except Exception as error:  # said in the answer: of a notebook that fails, Fabric only says that it failed
+        return f"{type(error).__name__}: {str(error)[:400]}"
+
+
+notebookutils.notebook.exit(json.dumps([ask(*one) for one in json.loads(QUESTIONS)]))'''
+
+
+# ---------------------------------------------------------------- what there is
+
+def project_of(folder, asks=True):
+    """The project, which needs its model: that is where the roles go. asks: if the model is going to be asked something, so it has to be there now."""
+    project = incremental.project_of(folder)
+    if "model" not in project.state["done"]:
+        stop("this project has no semantic model yet, and that is where the roles go. Build it with the new-project guide, until its report. Nothing was changed.")
+    if asks and "model" not in project.state["items"]:
+        stop("the last command was cut while it was making the model again. Do apply again: it goes on from where it was.")
+    return project
+
+
+def roles_in(owner):
+    """The roles that are wanted (the plan), or the ones that there are (state.json)."""
+    return definitions.rules_in_model(owner).get("roles", [])
+
+
+def said(owner):
+    """What each thing is, {(part, name): text}, in the plan or in state.json. The parts: items, measures, table and columns."""
+    about = (owner.get("rules") or {}).get("describe") or {}
+    found = {("table", ""): about.get("table"), **{(part, name): text for part in ("items", "measures", "columns") for name, text in (about.get(part) or {}).items()}}
+    return {what: text for what, text in found.items() if text}
+
+
+def things(project, words):
+    """Everything that can have a description, in its order, and how to call it: {("measures", "Ventas"): "Ventas, el total"}."""
+    plan = project.plan
+    return {**{("items", kind): project.name(kind) for kind in build.KINDS if kind in project.state["items"]}, **{("measures", one["name"]): words["total"].format(name=one["name"]) for one in plan["gold"]["measures"]},
+            ("table", ""): words["table"].format(name=plan["gold"]["table"]), **{("columns", column): words["column"].format(name=definitions.label(plan, column)) for column in definitions.groups_of(plan)}}
+
+
+def in_words(names, words):
+    names = list(names)
+    return f"{', '.join(names[:-1])} {words['and']} {names[-1]}" if len(names) > 1 else "".join(names)
+
+
+def number(value, language):
+    """A number as the report shows it, with two decimals at most: 19.004,1 in Spanish, and 19,004.1 in English."""
+    text = f"{round(value or 0, 2) or 0:,.2f}".rstrip("0").rstrip(".")
+    return text.translate(str.maketrans(",.", ".,")) if language == "es" else text
+
+
+def why(error):
+    """What went wrong, in one line. The address of a person can be in it, and it is not said."""
+    return re.sub(r"[^\s'\"]+@[^\s'\"]+", "(an email address)", " ".join(str(error).removeprefix("STOPPED: ").split()))[:500]
+
+
+def rows(project, query):
+    """What the model answers. It is asked with the account of the person, and the roles do not filter whoever can write in the workspace."""
+    answer = api("powerbi", f"groups/{project.state['workspace_id']}/datasets/{project.state['items']['model']}/executeQueries", {"queries": [{"query": query}]})
+    return answer["results"][0]["tables"][0]["rows"]
+
+
+def numbers(project, roles):
+    """What each role would see, asked to the model without its roles: {("role", name): {total: number}}, and how many rows, in "". With ("all",), which is everything, ("out",), what no role
+    with a filter sees, and ("value", column, value), what there is of each value."""
+    plan = project.plan
+    facts = {"": f"COUNTROWS({definitions.quote(plan['gold']['table'])})", **{one["name"]: f"[{one['name']}]" for one in plan["gold"]["measures"]}}
+    filters = {role["name"]: definitions.dax_filter(plan, role["column"], role["values"]) for role in roles if role["column"]}
+    wanted = {("all",): None, **{("role", role["name"]): filters.get(role["name"]) for role in roles}, **({("out",): f"NOT ({' || '.join(f'({one})' for one in filters.values())})"} if filters else {}),
+              **{("value", role["column"], value): definitions.dax_filter(plan, role["column"], [value]) for role in roles for value in role["values"]}}
+    asked = [(who, name, f"CALCULATE({fact}, {condition})" if condition else fact) for who, condition in wanted.items() for name, fact in facts.items()]
+    row, found = rows(project, "EVALUATE ROW(" + ", ".join(f'"c{place}", {dax}' for place, (_, _, dax) in enumerate(asked)) + ")")[0], {who: {} for who in wanted}
+    for place, (who, name, _) in enumerate(asked):
+        found[who][name] = row.get(f"[c{place}]") or 0  # an empty one does not come in the answer
+    return found
+
+
+def shared_out(project, roles, found, words):
+    """If the roles with a filter, all together, have each row once: what a person checks by adding up."""
+    filtered, language, total = [role["name"] for role in roles if role["column"]], project.plan["language"], project.plan["gold"]["measures"][0]["name"]
+    if not filtered:
+        return []
+    out = found["out",]
+    twice = sum(found["role", name][""] for name in filtered) + out[""] > found["all",][""]
+    return ([words["left"].format(rows=f"{number(out[''], language)} {words['row' if out[''] == 1 else 'rows']}", number=number(out[total], language), total=total)] if out[""] else []) + ([words["twice"]] if twice else []) \
+        + ([words["whole"].format(roles=in_words(filtered, words))] if len(filtered) > 1 and not out[""] and not twice else [])
+
+
+def sees(plan, role, words):
+    """What somebody of a role sees: Categoría = Comida, sin Ventas."""
+    what = f"{definitions.label(plan, role['column'])} = {' / '.join(map(str, role['values']))}" if role["column"] else words["all"]
+    return what + (f", {words['without']} {in_words(hidden_by(plan, role), words)}" if role["hide"] else "")
+
+
+def hidden_by(plan, role):
+    """The names, for the person, of what a role hides."""
+    return [definitions.label(plan, name) if name in definitions.groups_of(plan) else name for name in role["hide"]]
+
+
+def descriptions_there(project):
+    """The description that each piece has in Fabric now, {kind: text}. A piece that is not there any more is not here."""
+    there = {one["id"]: one.get("description") or "" for one in connections.pages(f"workspaces/{project.state['workspace_id']}/items")}
+    return {kind: there[number] for kind, number in project.state["items"].items() if number in there}
+
+
+def reads_with(project):
+    """Whose account the model reads the data with: who (whoever looks), card (the identity of the workspace), fixed (another one), or None if Fabric does not say it."""
+    def of(one):
+        if one["connectivityType"] == "Automatic":
+            return "who"
+        found = (or_else(lambda: api("fabric", f"connections/{one['id']}"), {}) if one.get("id") else {}).get("credentialDetails") or {}
+        return None if "singleSignOnType" not in found else "who" if found["singleSignOnType"] != "None" else "card" if found.get("credentialType") == "WorkspaceIdentity" else "fixed"
+    kinds = {of(one) for one in or_else(lambda: connections.pages(f"{project.item('model')}/connections"), [])}
+    return kinds.pop() if len(kinds) == 1 else None
+
+
+# ---------------------------------------------------------------- look
+
+def look(folder):
+    project = project_of(folder)
+    plan, state = project.plan, project.state
+    groups = definitions.groups_of(plan)
+    keys, how, there, now, *values = together(lambda: caught(lambda: connections.pages(f"workspaces/{state['workspace_id']}/roleAssignments")), lambda: reads_with(project), lambda: descriptions_there(project),
+                                              lambda: project.in_fabric("model"), *[functools.partial(values_of, project, column) for column in groups])
+    print(f"Project {plan['project']}, in the workspace {state['workspace']}. Language: {plan['language']}" + (". This is the copy in Production: its roles change in Tests, and come with deploy" if plan.get("copy_of") else ""))
+    print("\nWHO IS IN THE WORKSPACE")
+    print_keys(keys)
+    print(f"who they are, in the button Manage access: {page_of(project)}")
+    print("\nWHAT THE REPORT LETS THEM SEE")
+    there_are = print_roles_there(project, now)
+    print(f"how the model reads the data: {READS[how]}")
+    if how in ("card", "fixed") and not there_are:
+        print("WARNING: whoever has the report sees every row, whatever other permissions they have")
+    print("\nHOW THE ROWS CAN BE SHARED OUT")
+    print("\n".join(f"- by {definitions.label(plan, column)}: {found}" for column, found in zip(groups, values)))
+    personal = [f"{table}.{column}" for table, spec in plan["tables"].items() for column in spec["columns"] if PERSONAL.search(column)]
+    print("\nCOLUMNS THAT LOOK PERSONAL, only by their names: " + (f"{', '.join(personal)}. In gold, and so in the report: {', '.join(column for column in groups if PERSONAL.search(column)) or 'none'}" if personal else "none"))
+    names, about = things(project, WORDS["en"]), said(state)
+    missing = [name for what, name in names.items() if not (there.get(what[1], "") if what[0] == "items" else about.get(what))]
+    print("\nWITHOUT A DESCRIPTION: " + (", ".join(missing) or "none, everything has one"))
+    if waiting := project.rules_wait():
+        print(f"\nNOTE: {waiting}")
+    elif not there_are and not plan.get("copy_of"):
+        print("\nASK: who is going to look at the report, and what does each one have to see?")
+
+
+def page_of(project):
+    return f"https://app.fabric.microsoft.com/groups/{project.state['workspace_id']}/list"
+
+
+def print_keys(found):
+    """How many people, groups and apps have each key of the workspace. Only how many: who they are is not said here."""
+    if isinstance(found, SystemExit):
+        return print("not known: " + ("only a Member or an Admin of the workspace can see it" if "answered 403" in str(found) else why(found)))
+    count = collections.Counter((one["role"], WHO.get(one["principal"]["type"], ("app", "apps"))) for one in found)
+    for key in ("Admin", "Member", "Contributor", "Viewer"):
+        if have := [several(count[role, who], *who) for role, who in count if role == key]:
+            print(f"- {key}: {', '.join(have)}")
+    if len(found) == 1:
+        print("nobody else is in it")
+    if any(role == "Viewer" and who != ("app", "apps") for role, who in count):
+        print("WARNING: a Viewer can read every table through SQL, bronze too, and open the notebooks. Whoever only looks at the report needs the report shared with them, and no key")
+
+
+def print_roles_there(project, now):
+    """The roles that the model has in Fabric, and if they are the ones that this guide put. now: how the model is there, or None if it could not be read."""
+    mine = {role["name"]: role for role in roles_in(project.state)}
+    text = "\n".join(content.decode("utf-8", "replace") for path, content in now[1].items() if path.startswith("definition/roles/")) if now else ""
+    there = [quoted.replace("''", "'") or plain for quoted, plain in re.findall(r"^role (?:'((?:[^']|'')+)'|(.+?))\s*$", text, re.MULTILINE)] if now else list(mine)
+    for name in there:
+        print(f"- the role {name}: " + (sees(project.plan, mine[name], WORDS["en"]) if name in mine else "somebody made it in Fabric, and not this guide"))
+    if not there:
+        print("- it has no roles: whoever sees its data sees every row")
+    if gone := [name for name in mine if name not in there]:
+        print(f"WARNING: {', '.join(gone)}: this guide put it, and it is not in the model any more. To put it back: apply with --replace")
+    elif mine and now and project.would_lose("model", now) == "ask":
+        print("WARNING: somebody changed the model in Fabric after this guide wrote it. What its roles let them see now, check says it")
+    return there
+
+
+def values_of(project, column):
+    """The values of a column of gold, if they are few and they do not say who somebody is."""
+    plan = project.plan
+    if definitions.groups_of(plan)[column] == "date":
+        return "dates, written as YYYY-MM-DD"
+    if PERSONAL.search(column):
+        return "its values are not shown, because by its name it looks personal"
+    name = definitions.dax_column(plan, column)
+    found = caught(lambda: rows(project, f"EVALUATE TOPN({FEW + 1}, DISTINCT({name}), {name}, ASC)"))
+    if isinstance(found, SystemExit):
+        return f"its values are not known now. {why(found)}"
+    return ", ".join(sorted(str(value) for one in found for value in one.values() if value is not None)) if len(found) <= FEW else f"it has more than {FEW} values"
+
+
+# ---------------------------------------------------------------- the plan
+
+def draft(folder, roles=None, hide=None, no_roles=False, describe=False):
+    project = project_of(folder)
+    project.stop_if_production()
+    plan = project.plan
+    if not (roles or hide or no_roles or describe):
+        stop('draft needs to know what to write: --role "Kitchen: Category = Food" "Accounting: all", --hide "Counter: Sales", --no-roles or --describe. Nothing was changed.')
+    rules = dict(plan.get("rules") or {})
+    known = {safe_name(role["name"]): role for role in roles_in(plan)}
+    if no_roles:
+        rules.pop("roles", None)
+    if roles:
+        rules["roles"] = [read_role(plan, text, known) for text in roles]
+        known = {safe_name(role["name"]): role for role in rules["roles"]}
+    for text in hide or []:
+        name, _, what = text.partition(":")
+        if safe_name(name) not in known or not what.strip():
+            stop(f"'{text}' does not say what to hide, and from which role. Write it like this: --hide \"Counter: Sales / Units\", or \"Counter: none\". The roles: {', '.join(role['name'] for role in known.values()) or 'none yet'}. Nothing was changed.")
+        known[safe_name(name)]["hide"] = [] if what.strip().casefold() in NOTHING else [called(plan, one) for one in parts_of(what)]
+        rules["roles"] = list(known.values())
+    if describe:
+        rules["describe"] = first_words(project)
+    plan["rules"] = rules
+    if not rules:
+        del plan["rules"]
+    definitions.write(project.folder / "plan.json", plan)
+    show(plan_written_in=project.folder / "plan.json")
+    if describe:
+        print("NOTE: these are only first words, taken from the plan. Before you show them, make each one better in plan.json, in rules.describe: what it is, where it comes from, and how often it changes"
+              + (" (the load has a schedule)" if "pipeline" in project.state.get("schedules", {}) else " (the load has no schedule: it runs when somebody starts it)") + ". 256 letters at most for a piece. No names of people, and nothing sensitive. Then, plan")
+    if rules or project.state.get("rules"):
+        print_plan(project)
+
+
+def parts_of(text):
+    return [one.strip() for one in re.split(r"\s/\s", text) if one.strip()]
+
+
+def called(plan, name):
+    """A column or a total of gold, as the plan calls it: people say it with accents and capitals, or without them. What is not there stays as it is, and the plan says it."""
+    known = {**{safe_name(definitions.label(plan, column)): column for column in definitions.groups_of(plan)}, **{column: column for column in definitions.groups_of(plan)}, **{safe_name(one["name"]): one["name"] for one in plan["gold"]["measures"]}}
+    return known.get(safe_name(name), name.strip())
+
+
+def read_role(plan, text, before):
+    """A role, written as "Kitchen: Category = Food / Drinks", or "Accounting: all". One that was there keeps what it hides: nothing is opened without saying it."""
+    name, _, what = (part.strip() for part in text.partition(":"))
+    column, equal, values = (part.strip() for part in what.partition("="))
+    if not name or not (equal and column and values or what.casefold() in EVERYTHING):
+        stop(f"'{text}' does not say what a role sees. Write it like this: \"Kitchen: Category = Food\", \"Kitchen: Category = Food / Drinks\" for several values, or \"Accounting: all\". Nothing was changed.")
+    return {"name": name, "column": called(plan, column) if equal else None, "values": parts_of(values), "hide": before.get(safe_name(name), {}).get("hide", [])}
+
+
+def first_words(project):
+    """A description of each thing that has none, from what the plan says. Whoever knows what the data are makes them better."""
+    plan = project.plan
+    gold, words, layers = plan["gold"], WORDS[plan["language"]], plan["layers"]
+    groups = in_words([definitions.label(plan, column) for column in gold["by"]], words)
+    facts = {"project": plan["project"], "groups": groups, "totals": in_words([one["name"] for one in gold["measures"]], words), "table": f"{layers['gold']}.{gold['table']}",
+             "layers": in_words([name for layer, name in layers.items() if layer != "gold" or plan["destination"]["type"] == "Lakehouse" and not plan["destination"]["existing"]], words)}
+    found = {("table", ""): words["one row"].format(**facts)}
+    for kind in project.state["items"]:
+        found["items", kind] = words["items"][kind].format(**facts) if kind in words["items"] else definitions.TEXTS[plan["language"]][kind.removesuffix("_notebook")][1]
+    for column in definitions.groups_of(plan):
+        table = next((name for name in [gold["main"], *(join["table"] for join in gold["joins"])] if column in plan["tables"][name]["columns"]), None)  # the month is of none: it comes from the date
+        day = next((one for one in gold["by"] if definitions.gold_columns(plan)[one] == "date"), "")
+        found["columns", column] = words["comes"].format(column=all_columns(plan)[column].get("original", column), table=table) if table else words["month of"].format(column=definitions.label(plan, day))
+    for one in gold["measures"]:
+        found["measures", one["name"]] = words["count" if "count" in one else "sum"].format(what=one.get("sum"), table=gold["main"])
+    describe = {"items": {}, "table": "", "columns": {}, "measures": {}}
+    for (part, name), text in {**{what: text[:256] for what, text in found.items()}, **said(plan)}.items():
+        if part == "table":
+            describe[part] = text
+        else:
+            describe[part][name] = text
+    return describe
+
+
+def wrong(project):
+    """What has to be corrected in the rules before showing them."""
+    if not project.plan.get("rules") and not project.state.get("rules"):
+        return ["plan.json has no rules: its part with who sees what, and what each thing is. Run draft first."]
+    return build.validate(project.plan) or [f"rules.describe.items has {kind}, and this project has no such piece in Fabric. Take it out." for part, kind in said(project.plan) if part == "items" and kind not in project.state["items"]]
+
+
+def news(project, there, replace=False):
+    """What changes in the descriptions, {(part, name): text}, with nothing in it for one that goes away, and the pieces that have another one, which somebody wrote in Fabric: it stays, unless they
+    said yes to writing over it. there: the ones that Fabric has now. A piece that is not there any more has no news."""
+    wanted, mine, changed, theirs = said(project.plan), said(project.state), {}, []
+    for part, name in {**wanted, **mine}:
+        now, before, text = there.get(name) if part == "items" else mine.get((part, name), ""), mine.get((part, name), ""), wanted.get((part, name), "")
+        if now is None or now == text:
+            continue
+        if part == "items" and now and now != before and not replace:
+            theirs.append(name)
+        else:
+            changed[part, name] = text
+    return changed, theirs
+
+
+def print_plan(project):
+    """What apply will do, for the person to read it before their yes."""
+    if problems := wrong(project):
+        print("\n" + "\n".join(f"FIX: {problem}" for problem in problems))
+        return False
+    plan, state = project.plan, project.state
+    words, wanted, had, (changed, theirs) = WORDS[plan["language"]], roles_in(plan), roles_in(state), news(project, descriptions_there(project))
+    names, texts, nothing, lines = things(project, words), said(plan), wanted == had and not changed, []
+    if wanted and (wanted != had or nothing):
+        print_roles(project, wanted, had, words)
+    elif wanted != had:
+        how = reads_with(project)
+        print("\n" + words["goodbye"].format(project=plan["project"], area=page_of(project), model=project.name("model"), report=project.name("report") if "report" in state["items"] else "", card=words["card is out"] if how == "who" else words["card is in"] if how else ""))
+    elif had:
+        lines.append(words["stay"].format(roles=in_words([role["name"] for role in had], words)))
+    if shown := {what: text for what, text in (texts if nothing else changed).items() if text}:
+        print("\n" + words["texts"].format(project=plan["project"]))
+        print("\n".join(f"| {cell(name)} | {cell(shown[what])} |" for what, name in names.items() if what in shown))
+        lines = [words["public"], *([words["rest"]] if len(shown) < len(texts) else []), *lines]
+    if taken := [names.get(what, what[1]) for what, text in changed.items() if not text]:
+        lines.append(words["taken"].format(names=", ".join(taken)))
+    if theirs := [project.name(kind) for kind in theirs if ("items", kind) in texts]:
+        lines.append(words["theirs"].format(names=", ".join(theirs)))
+    if had and wanted and definitions.rules_in_model(plan) != definitions.rules_in_model(state):
+        lines.append(words["again"])
+    if lines:
+        print("\n" + "\n".join(f"- {line}" for line in lines))
+    if had and not wanted:
+        print("\nWARNING: without roles, whoever can open the report, and sees its data, sees every row. ASK if they have done the first two steps: apply only after they say so")
+    print("\nIt is already like this in Fabric: there is nothing to apply." if nothing else "\nThe plan is ready. Nothing has been changed yet.\nNext: copy to the person the table and the lines above word for word, and ask if it is right.")
+    return True
+
+
+def cell(text):
+    return " ".join(str(text).split()).replace("|", "\\|")
+
+
+def print_roles(project, roles, had, words):
+    """The table of the roles, with the total that each one would see now, and what the person has to know before their yes."""
+    plan, total, found, lines = project.plan, project.plan["gold"]["measures"][0]["name"], caught(lambda: numbers(project, roles)), []
+    known = not isinstance(found, SystemExit)
+    print("\n" + words["roles"].format(project=plan["project"]) + "\n\n" + words["head"].format(total=cell(total)) + "\n|---|---|---|")
+    for role in roles:
+        print(f"| {cell(role['name'])} | {cell(sees(plan, role, words))} | {words['hidden'] if total in role['hide'] else number(found['role', role['name']][total], plan['language']) if known else '?'} |")
+    print(words["none"])
+    if known:
+        lines += [words["strange"].format(column=definitions.label(plan, column), value=value) for (_, column, value), seen in ((what, seen) for what, seen in found.items() if what[0] == "value") if not seen[""]]
+        lines += shared_out(project, roles, found, words)
+    if hiding := [role for role in roles if role["hide"]]:
+        charts = charts_of(project, words)
+        for role in hiding:
+            if broken := [title for title, uses in charts if uses & {*role["hide"], *hidden_by(plan, role), *(definitions.to_hide(plan, name) for name in role["hide"])}]:
+                lines.append(words["breaks"].format(role=role["name"], hidden=in_words(hidden_by(plan, role), words), charts=", ".join(broken)))
+    if gone := [role["name"] for role in had if role["name"] not in [other["name"] for other in roles]]:
+        lines.append(words["leaves"].format(roles=in_words(gone, words)))
+    lines += [words["nobody"], words["keys"], *([] if had else [words["put"].format(model=project.name("model"))])]
+    print("\n" + "\n".join(f"- {line}" for line in lines))
+    if not known:
+        print(f"\nNOTE: the model did not answer now, and that is why its numbers are missing. {why(found)}")
+
+
+def charts_of(project, words):
+    """The charts of the report, as it is in Fabric or, if it cannot be read, on this computer: the title of each one, and the names of the columns and of the totals that it uses."""
+    if "report" not in project.state["items"]:
+        return []
+    now, found = project.in_fabric("report"), []
+    for path, content in sorted((now[1] if now else build.files_of(project.files("report"))).items()):
+        if path.endswith("/visual.json"):
+            chart = json.loads(content)
+            title = re.search(r'"title": \[\{"properties": \{.*?"text": \{"expr": \{"Literal": \{"Value": ("(?:[^"\\]|\\.)*")', json.dumps(chart))
+            found.append((json.loads(title.group(1)).strip("'").replace("''", "'") if title else words["card" if chart.get("name") == "totals" else "chart"], used_in(chart)))
+    return found
+
+
+def used_in(part):
+    """The names of the columns and of the totals that a part of a report uses."""
+    if isinstance(part, dict):
+        return ({part["Property"]} if isinstance(part.get("Property"), str) else set()).union(*map(used_in, part.values()))
+    return set().union(*map(used_in, part)) if isinstance(part, list) else set()
+
+
+# ---------------------------------------------------------------- in Fabric
+
+def apply(folder, replace=False):
+    project = project_of(folder, asks=False)
+    project.stop_if_production()
+    with incremental.one_at_a_time(project, "apply"):
+        if problems := wrong(project):
+            stop("the plan is not ready.\n" + "\n".join(f"FIX: {problem}" for problem in problems))
+        project.begin()
+        project.replace, had, was = replace, roles_in(project.state), project.state["items"].get("model")
+        if definitions.rules_in_model(project.plan) or definitions.rules_in_model(project.state):
+            waits = replace or project.rules_wait() or (project.state.get("running") or {}).get("step") == "model" or not was
+            now = None if waits else project.in_fabric("model")
+            if not now:  # there is something to write in it, or somebody deleted it
+                with part_of("apply"):
+                    build.step(project, "model")
+            elif project.would_lose("model", now) == "ask":
+                print(f"WARNING: somebody changed {project.name('model')} in Fabric, after this guide wrote it. It was not touched, and its roles may not be the ones of the plan. To have it as the plan says: apply with --replace, which saves first a copy of how it is")
+            else:
+                print(f"{project.name('model')} already has its part of the plan")
+        if was and project.state["items"]["model"] != was:
+            print("NOTE: the model was not in Fabric any more, and it was made again. The report still looks for the old one: do the step report of the new-project guide again. Its roles start empty, and it does not use the card yet: steps 3 and 4 of share")
+        describe(project, replace)
+    if roles := roles_in(project.state):
+        print(f"The model has its roles: {', '.join(role['name'] for role in roles)}." + ("" if had else " There is nobody in them yet: that is one of the steps of share"))
+        show(next_step="check. It asks the model as if it were each role, and it needs no other yes")
+    elif had:
+        print("WARNING: the model has no roles now. Whoever can open the report, and sees its data, sees every row")
+
+
+def describe(project, replace=False):
+    """Put in Fabric what each piece is, one by one, and write down each one when Fabric has it: if this is cut, the next time it goes on with the others. deploy can use it too, for the pieces of Production."""
+    project.stop_if_production()
+    wanted, mine, there, gone, failed, done = said(project.plan), said(project.state), descriptions_there(project), [], {}, 0
+    changed, theirs = news(project, there, replace)
+    for kind in [name for part, name in {**wanted, **mine} if part == "items"]:
+        text = wanted.get(("items", kind), "")
+        if ("items", kind) in changed:
+            in_time()
+            answer = caught(lambda: api("fabric", project.item(kind), {"description": text}, method="patch"))
+            if isinstance(answer, SystemExit) or (answer.get("description") or "") != text:
+                failed.setdefault(why(answer) if isinstance(answer, SystemExit) else "Fabric did not keep it.", []).append(project.name(kind))
+                continue
+            done += 1
+            print(f"  {project.name(kind)}: {'its description is in Fabric' if text else 'without a description'}", flush=True)
+        elif kind in project.state["items"] and kind not in there:
+            gone.append(project.name(kind))
+            continue
+        elif kind in theirs and text:
+            continue
+        if mine.get(("items", kind), "") != text:
+            write_down(project, kind, text)
+    if gone:
+        print(f"WARNING: not in Fabric any more, because somebody deleted it: {', '.join(gone)}. The guide that made it makes it again. Then, apply")
+    if theirs := [project.name(kind) for kind in theirs if ("items", kind) in wanted]:
+        print(f"NOTE: not touched, because somebody wrote another description in Fabric: {', '.join(theirs)}. If the person prefers the one of the plan: apply with --replace")
+    if failed:
+        stop("could not write the description of " + "\n".join(f"{', '.join(names)}. {problem}" for problem, names in failed.items()) + "\nThe other ones are written. Do apply again: it goes on with the ones that are missing.")
+    if wanted or done:
+        print(f"Descriptions: {several(done, 'piece')} written now. " + ("Everything of the plan is in Fabric" if not theirs and not gone else "The rest of the plan is in Fabric"))
+
+
+def write_down(project, kind, text):
+    """What a piece is, now that Fabric has it. Without empty parts: status looks at them to know what the project has."""
+    rules = project.state.pop("rules", None) or {}
+    items = {**((rules.get("describe") or {}).get("items") or {}), kind: text}
+    about = {**(rules.get("describe") or {}), "items": {name: one for name, one in items.items() if one}}
+    rules = {**rules, "describe": {part: one for part, one in about.items() if one}}
+    if rules := {part: one for part, one in rules.items() if one}:
+        project.state["rules"] = rules
+    project.save()
+
+
+def check(folder):
+    """Ask the model as if it were each role, in a temporary notebook, and compare with what the plan said."""
+    project = project_of(folder)
+    plan, roles, language = project.plan, roles_in(project.state), project.plan["language"]
+    if not roles:
+        stop("the model has no roles, so there is nothing to check. Nothing was changed.")
+    if waiting := project.rules_wait():
+        print(f"NOTE: {waiting}. This checks the ones that the model has now")
+    found = caught(lambda: numbers(project, roles))
+    if isinstance(found, SystemExit):
+        stop(f"the model did not say its numbers, so there is nothing to compare with. Nothing was changed. {why(found)}")
+    columns, questions = definitions.totals_of(plan), []
+    for role in roles:
+        hidden = list(dict.fromkeys(definitions.to_hide(plan, name) for name in role["hide"]))
+        visible = [measure["name"] for column, measure in columns.items() if column not in hidden]
+        questions.append((role["name"], visible, "EVALUATE ROW(" + ", ".join([f'"rows", COUNTROWS({definitions.quote(plan["gold"]["table"])})', *(f'"m{place}", [{name}]' for place, name in enumerate(visible))]) + ")"))
+        questions += [(role["name"], None, f'EVALUATE ROW("hidden", {f"[{columns[column]["name"]}]" if column in columns else f"COUNTROWS(DISTINCT({definitions.dax_column(plan, column)}))"})') for column in hidden]
+    print(f"A temporary notebook asks {project.name('model')} as if it were each role. It takes about two minutes...", flush=True)
+    code = f"MODEL, WORKSPACE = {json.dumps(project.state['items']['model'])}, {json.dumps(project.state['workspace_id'])}\nQUESTIONS = {json.dumps(json.dumps([[role, query] for role, _, query in questions]))}\n{CHECK}"
+    answers = run_once(project.state["workspace"], code)
+    first = [answer for (_, visible, _), answer in zip(questions, answers) if visible is not None]
+    if all(isinstance(answer, str) for answer in first):
+        stop(f"the model could not be asked as if it were a role, so nobody has checked the filter yet. {why(first[0])}\nIt can be that the capacity does not let anybody ask it from outside (its XMLA endpoint), which only its administrator changes. "
+             f"To check it by hand: in the workspace, the three dots of {project.name('model')}, Security, the three dots of each role, Test as role. It is here: {page_of(project)}")
+    right = True
+    for role in roles:
+        (visible, answer), *closed = [(visible, answer) for (name, visible, _), answer in zip(questions, answers) if name == role["name"]]
+        if isinstance(answer, str):
+            right = print(f"{role['name']}: it could not be asked. {why(answer)}. Match: NO, something is wrong")
+            continue
+        expected = [found["role", role["name"]][name] for name in ["", *visible]]
+        same, shut = all(build.equal(one, other) for one, other in zip(answer, expected)), all(isinstance(one, str) for _, one in closed)
+        right = right and same and shut
+        print(f"{role['name']}: " + ", ".join(f"{name} {number(one, language)}" + ("" if build.equal(one, other) else f", and it has to be {number(other, language)}") for name, one, other in zip(["rows", *visible], answer, expected))
+              + (f". Hidden{', as it has to be' if shut else ' in the plan, and it can see it'}: {', '.join(hidden_by(plan, role))}" if closed else "") + f". Match: {'yes' if same and shut else 'NO, something is wrong'}")
+    print("\n".join(shared_out(project, roles, found, WORDS["en"])))
+    if not right:
+        stop("some role does not see what it has to. Do not share the report yet. Do apply with --replace, which writes the model again, and then check. If the data was loading at the same time, only check again.")
+    print("This checks the filter. That each person can open the report is another matter: the steps of share")
+    show(next_step="share. It gives the five steps that only they can do, with their links")
+
+
+def share(folder):
+    """The steps that nobody can do from here, in their order: the people go in their roles before the model begins to show its data to everybody."""
+    project = project_of(folder)
+    plan, state, words = project.plan, project.state, SHARE[project.plan["language"]]
+    if roles_in(plan) != roles_in(state):
+        stop("the roles of the plan are not in the model yet. Show them with plan, and put them with apply after their yes. Nothing was changed.")
+    if "report" not in state["items"]:
+        stop("this project has no report in Fabric yet. Do the step report of the new-project guide first. Nothing was changed.")
+    roles, lakehouse = roles_in(state), state["destination"]["type"] == "Lakehouse"
+    facts = {"project": plan["project"], "area": page_of(project), "workspace": state["workspace"], "place": state["destination"]["name"], "place_link": project.link("lakehouse" if lakehouse and state["destination"]["ours"] else "destination"),
+             "table": f"{plan['layers']['gold']}.{plan['gold']['table']}", "door": words["door"], "model": project.name("model"), "report": project.link("report"), "roles": ", ".join(role["name"] for role in roles)}
+    print("\n" + "".join(words[part] for part in ("start", "lakehouse" if lakehouse else "other", "roles" if roles else "no roles", "end")).format(**facts))
+    print("\nNothing was changed. Next: copy the steps to the person word for word. This guide cannot see if they are done: look says how the model reads the data now")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    commands = parser.add_subparsers(dest="command", required=True)
+    for name in ("look", "draft", "plan", "apply", "check", "share"):
+        commands.add_parser(name).add_argument("folder")
+    commands.choices["draft"].add_argument("--role", nargs="+")
+    commands.choices["draft"].add_argument("--hide", nargs="+")
+    commands.choices["draft"].add_argument("--no-roles", action="store_true")
+    commands.choices["draft"].add_argument("--describe", action="store_true")
+    commands.choices["apply"].add_argument("--replace", action="store_true")
+    args = parser.parse_args()
+    if args.command == "draft":
+        draft(args.folder, args.role, args.hide, args.no_roles, args.describe)
+    elif args.command == "plan":
+        project = project_of(args.folder)
+        project.stop_if_production()
+        sys.exit(not print_plan(project))
+    elif args.command == "apply":
+        apply(args.folder, args.replace)
+    else:
+        {"look": look, "check": check, "share": share}[args.command](args.folder)
+
+
+if __name__ == "__main__":
+    speak()
+    main()
