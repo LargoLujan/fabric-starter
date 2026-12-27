@@ -157,7 +157,7 @@ def signs_of(tests, project):
     name of the workspace, and the addresses of its data. In lower case. What the two workspaces share says nothing."""
     number, name = tests.state["workspace_id"], tests.state["workspace"].lower()
     every, about = together(lambda: connections.pages(f"workspaces/{number}/items"), lambda: caught(lambda: fab("get", tests.path("lakehouse"), "-q", "properties")))
-    signs = {one["id"].lower(): one["displayName"] for one in every} | {number.lower(): what.removesuffix("_notebook") for what, number in tests.ids().items() if what != "address"}
+    signs = {written.lower(): what.replace("_", " ") for what, written in tests.ids().items() if what != "address"} | {one["id"].lower(): one["displayName"] for one in every}
     signs |= {written: "the name of its workspace" for one in (name, urllib.parse.quote(name)) for written in (f"//{one}@onelake", f"fabric.microsoft.com/{one}/")}
     signs |= {host.lower(): "the address of its data" for host in re.findall(r'"connectionString": ?"([^"]+)"', str(about)) + re.findall("//([^:;/]+)", tests.ids().get("address", ""))}
     own = json.dumps(project.ids()).lower()
@@ -238,7 +238,8 @@ class Trip:
         """What has to be put right before, and the one thing to do. Production gets what is finished in Tests, which is what the person has looked at."""
         tests, project, plan, state, found = self.tests, self.project, self.project.plan, self.project.state, []
         old = [step for step in tests.out_of_date() if not (step == "report" and "report" in self.given)]  # they left it as they had it, instead of writing it again
-        again = [step for step in build.STEPS if step not in tests.state["done"] or step in old or not self.there.get(build.item_of(plan, step), (None, True))[1]]
+        made = {step: {build.item_of(plan, step), {"bronze": "lakehouse", "gold": "destination"}.get(step)} for step in build.STEPS}
+        again = [step for step in build.STEPS if step not in tests.state["done"] or step in old or any(not mine for kind, (_, mine) in self.there.items() if kind in made[step])]
         if left := build.unfinished(tests.state):
             found.append(f"Tests is in the middle of a load. With the new-data guide (/fabric-starter:new-data) and the folder of Tests: {left}.")
         elif again or "running" in tests.state:
@@ -249,7 +250,9 @@ class Trip:
                 found.append(f"{tests.name(kind)} was changed by hand in Tests, and it looks at something of that workspace that does not travel: {', '.join(what)}. Production would read it from Tests. ASK them what it is for, and to take it out of there: {tests.link(kind)}")
         if plan["workspace"].lower() == tests.plan["workspace"].lower() or state.get("workspace_id") == tests.state.get("workspace_id"):
             found.append(f"Production has the workspace of Tests in its plan.json, and it needs another one. ASK for its name. {CREATE}")
-        if state["items"]:
+        if "lakehouse" in self.gone and "lakehouse" in state["items"]:
+            found.append(f"{project.name('lakehouse')} is not in Production any more: somebody deleted it, and its data with it. Delete the rest of Production with remove.py and its folder, {project.folder}. Then deploy builds it again. The files that arrived there are still in that folder, in batches.")
+        elif state["items"]:
             now = {"names": {kind: name for kind, name in plan["names"].items() if kind in state["items"]}, "layers": plan["layers"], "goes_to": plan["destination"], "way of loading": "incremental" in plan or "incremental" not in state}
             was = {"names": {kind: name for kind, name in state["names"].items() if kind in state["items"]}, "layers": state["layers"], "goes_to": state["goes_to"], "way of loading": True}
             if other := [what.replace("goes_to", "place of the result") for what in now if now[what] != was[what]]:
@@ -346,8 +349,11 @@ def roles_of(plan):
 
 
 def schedules(project):
-    """What runs by itself in a workspace, and when, in words. Nothing if there is no schedule."""
-    return "; ".join(f"{project.name(kind)}, {care.said(one)}" for kind in ("pipeline", "care_notebook") if kind in project.state["items"] for one in care.schedules(project, kind)[1])
+    """What runs by itself in a workspace, and when, in words. Nothing if there is no schedule, or if its piece was deleted there."""
+    found = {kind: caught(lambda kind=kind: care.schedules(project, kind)[1]) for kind in ("pipeline", "care_notebook") if kind in project.state["items"]}
+    if problem := next((one for one in found.values() if isinstance(one, SystemExit) and "Fabric answered 404" not in str(one)), None):
+        raise problem
+    return "; ".join(f"{project.name(kind)}, {care.said(one)}" for kind, there in found.items() if not isinstance(there, SystemExit) for one in there)
 
 
 def look(folder):

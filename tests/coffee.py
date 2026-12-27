@@ -63,7 +63,7 @@ class Coffee:
 
     def known(self):
         """The totals that the model has in Fabric now, name -> column of gold."""
-        files = next(item["sent"] for name, item in self.area.items.items() if name.endswith(".SemanticModel"))
+        files = {name.rpartition(".")[2]: item.get("sent") for name, item in self.area.items.items()}["SemanticModel"]  # if somebody deleted it, Fabric answers 404
         text = next(content for path, content in files.items() if path.startswith("definition/tables/")).decode("utf-8")
         return {name.replace("''", "'"): column for name, column in re.findall(r"^\tmeasure '(.+)' = SUM\('.+'\[(.+)\]\)$", text, re.MULTILINE)}
 

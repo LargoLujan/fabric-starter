@@ -17,7 +17,7 @@ from conftest import begin
 from fake_fabric import FakeFabric
 from test_apply_run import load
 from test_production import each_one_with_its_ids, everything
-from test_steps import step
+from test_steps import deletes, step
 
 STORY = {
     "es": {"project": "Ventas café", "tests": "Pruebas", "production": "Producción", "folder": "Ventas café - producción", "piece": "ventas_cafe", "tax": "Ventas con IVA", "totals": ("Ventas", "Unidades", "Líneas de venta"), "day_3": "ventas_dia_3.csv"},
@@ -343,3 +343,113 @@ def test_a_project_that_brings_its_data_with_a_copy(tmp_path, monkeypatch, capsy
         incremental.apply(shop.folder)
         shop.load()
         assert "- Allí se carga todo otra vez" in shop.trip()[0] and shop.production.totals() == shop.tests.totals() == [*DAY_2, 20904.51]
+
+
+GOLD, REPORT, PAGE = "ventas_cafe_3_gold.Notebook", "ventas_cafe_report.Report", "definition/pages/main/page.json"
+
+
+def test_what_they_changed_by_hand_in_tests_travels(tmp_path, monkeypatch, capsys):
+    """The notebook of gold and the report, as they left them in Fabric: the first time, later, and when they put them back as they were."""
+    shop = Shop(tmp_path, monkeypatch, capsys)
+    gold, report = shop.there.items[GOLD], shop.there.items[REPORT]
+    before = gold["text"]
+    assert '["total_ventas", "(`unidades` * `precio`)"]' in before
+    gold["text"] = before.replace('["total_ventas", "(`unidades` * `precio`)"]', '["total_ventas", "(`unidades` * `precio`) * 2"]') + "\n# mine\n"
+    shop.tests.run(full=True)
+    plan, _ = shop.to_production()
+    assert "- También viaja lo que cambiaste a mano en Pruebas: el cuaderno de gold." in plan and "# mine" in shop.other.items[GOLD]["text"]
+    assert shop.production.totals() == shop.tests.totals() == [38008.2, 8932, 370] and "No hay nada que llevar" in shop.do("plan")
+    report["files"][PAGE] = json.dumps({"displayName": "Mi página"}).encode("utf-8")
+    plan, _ = shop.trip()
+    assert "- Cambia una pieza: el informe." in plan and "- También viaja lo que cambiaste a mano en Pruebas: el informe." in plan
+    assert json.loads(shop.other.items[REPORT]["sent"][PAGE]) == {"displayName": "Mi página"}
+    gold["text"] = before
+    shop.tests.run(full=True)
+    plan, _ = shop.trip()
+    assert "- Cambia una pieza: el cuaderno de gold." in plan and shop.production.totals() == shop.tests.totals() == DAY_2 and "# mine" not in shop.other.items[GOLD]["text"]
+    assert "No hay nada que llevar" in shop.do("plan")
+
+
+@pytest.mark.parametrize("text, what", [("spark.read.load('abfss://Pruebas@onelake.dfs.fabric.microsoft.com/otro.Lakehouse/Tables/dbo/a')", "the name of its workspace"),
+                                        ("spark.read.load('https://onelake.dfs.fabric.microsoft.com/{workspace}/{lakehouse}')", None), ("notebookutils.notebook.run('{mine}')", "mine")])
+def test_a_change_by_hand_that_looks_at_tests(tmp_path, monkeypatch, capsys, text, what):
+    """The ids of the project are changed on the way. Anything else of that workspace would have Production reading there: nothing travels until they take it out."""
+    shop = Shop(tmp_path, monkeypatch, capsys, days=0, mine=["mine.Notebook"])
+    ids = build.Project(shop.folder).ids()
+    shop.there.items[GOLD]["text"] += "\n" + text.format(workspace=ids["workspace"], lakehouse=ids["lakehouse"], mine=shop.there.items["mine.Notebook"]["id"])
+    if not what:
+        shop.to_production()
+        return
+    shop.do("draft", "--production", "Producción")
+    said = shop.do("plan", code=1)
+    assert f"FIX: ventas_cafe_3_gold was changed by hand in Tests, and it looks at something of that workspace that does not travel: {what}. Production would read it from Tests." in said and "The plan is ready" not in said
+    assert "nothing was changed" in shop.do("deploy", code="stops") and not shop.other.orders and "items" not in shop.state(name="plan")
+
+
+def test_what_somebody_changed_in_production(tmp_path, monkeypatch, capsys):
+    """It is never lost without saying it. What the trip does not write stays as they left it."""
+    shop = Shop(tmp_path, monkeypatch, capsys)
+    shop.to_production()
+    shop.other.items[REPORT]["files"][PAGE] = json.dumps({"displayName": "La de ellos"}).encode("utf-8")
+    said = shop.do("plan")
+    assert "No hay nada que llevar" in said and "NOTE: ventas_cafe_report was changed in Production after the last deploy. This one does not write it, so it stays like that" in said
+    shop.tax()
+    said = shop.do("plan")
+    assert "ASK: ventas_cafe_report was changed in Production after the last deploy. This one writes it again." in said
+    shop.other.orders.clear()
+    said = shop.do("deploy", code="stops")
+    assert "ventas_cafe_report was changed in Production, after deploy put it there. Nothing was changed now. ASK what they want." in said and not shop.other.orders
+    assert "NOTE: ventas_cafe_report was changed in Production after the last deploy. It is written again, as in Tests. A copy of how it is now is saved first." in shop.do("plan", "--replace")
+    shop.do("deploy", "--replace")
+    kept = [content for path, content in everything(shop.copy).items() if path.startswith("copies/") and path.endswith(PAGE)]
+    assert len(kept) == 1 and json.loads(kept[0]) == {"displayName": "La de ellos"} and shop.production.totals() == [*DAY_2, 20904.51]
+    assert json.loads(shop.other.items[REPORT]["sent"][PAGE]) == json.loads(shop.there.items[REPORT]["sent"][PAGE]) and "No hay nada que llevar" in shop.do("plan")
+
+
+def test_a_report_of_production_with_the_model_of_tests(tmp_path, monkeypatch, capsys):
+    """The totals are the same, because the files are. Only what each piece has inside says it."""
+    shop = Shop(tmp_path, monkeypatch, capsys)
+    shop.to_production()
+    ids = {area: item["id"].encode("utf-8") for area in (shop.there, shop.other) for name, item in area.items.items() if name.endswith(".SemanticModel")}
+    files = shop.other.items[REPORT]["files"]
+    files["definition.pbir"] = files["definition.pbir"].replace(ids[shop.other], ids[shop.there])
+    said = shop.do("compare", code=1)
+    assert "ventas_cafe_report: it has something of Tests inside: ventas_cafe_model. Match: NO, something is wrong" in said and "Do deploy again: it writes the pieces that are not right." in said and said.count("Match: yes") == 5 + 3
+    plan, said = shop.trip()
+    assert "- Cambia una pieza: el informe." in plan and "No piece of Production reads the data of Tests." in said
+
+
+@pytest.mark.parametrize("piece, more, created, changed", [("report.Report", [], "el informe", None), ("model.SemanticModel", ["report.Report"], "el modelo", "el informe"), ("3_gold.Notebook", ["pipeline.DataPipeline"], "el cuaderno de gold", "el pipeline"),
+                                                           ("1_bronze.Notebook", ["pipeline.DataPipeline"], "el cuaderno de bronze", "el pipeline"), ("pipeline.DataPipeline", [], "el pipeline", None)])
+def test_a_piece_that_somebody_deleted_in_production(tmp_path, monkeypatch, capsys, piece, more, created, changed):
+    """It is made again, and so are the ones that had its number inside."""
+    shop = Shop(tmp_path, monkeypatch, capsys)
+    shop.to_production()
+    shop.arrives(shop.copy, 3)
+    del shop.other.items[f"ventas_cafe_{piece}"]
+    assert "Do deploy again" in shop.do("compare", code=1)
+    plan, _ = shop.trip()
+    assert f"- Se crea una pieza: {created}." in plan and (f"- Cambia una pieza: {changed}." in plan) == bool(changed), plan
+    assert shop.other.said("import").count(f"ventas_cafe_{piece}") == 1 and shop.production.totals() == DAY_3 and "No hay nada que llevar" in shop.do("plan")
+
+
+def test_without_its_lakehouse_production_begins_again(tmp_path, monkeypatch, capsys):
+    shop = Shop(tmp_path, monkeypatch, capsys)
+    shop.to_production()
+    del shop.other.items["ventas_cafe_data.Lakehouse"]
+    said = shop.do("plan", code=1)
+    assert "FIX: ventas_cafe_data is not in Production any more: somebody deleted it, and its data with it. Delete the rest of Production with remove.py" in said
+    assert "nothing was changed" in shop.do("deploy", code="stops")
+    deletes(shop.copy, monkeypatch, "--yes")
+    assert not shop.other.items and not (shop.copy / "state.json").exists() and len(shop.there.items) == 7
+    shop.trip()
+    assert shop.production.totals() == DAY_2
+
+
+@pytest.mark.parametrize("piece, step", [("data.Lakehouse", "bronze"), ("3_gold.Notebook", "gold"), ("model.SemanticModel", "model")])
+def test_a_piece_that_somebody_deleted_in_tests(tmp_path, monkeypatch, capsys, piece, step):
+    shop = Shop(tmp_path, monkeypatch, capsys)
+    shop.to_production()
+    del shop.there.items[f"ventas_cafe_{piece}"]
+    before = shop.pieces()
+    assert f"FIX: Tests is not finished: its step {step} is missing" in shop.do("plan", code=1) and "nothing was changed" in shop.do("deploy", code="stops") and shop.pieces() == before and not shop.other.orders[-1:] == ["import"]
