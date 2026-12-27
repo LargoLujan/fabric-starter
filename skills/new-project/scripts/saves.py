@@ -297,7 +297,7 @@ def parts(before, now):
 
 def short(line, start=0):
     """A line, or only its part from a place, if it is long. Never one with something that cannot be shown."""
-    line = line.rstrip()
+    line = line.rstrip().expandtabs(4)
     if leaks(line):
         return "(not shown: it looks like it has a password, a key or an email address)"
     return f"{'...' * bool(start)}{line[start:start + WIDE]}{'...' * (len(line) > start + WIDE)}" if len(line) > WIDE else line
@@ -560,7 +560,7 @@ def back(folder, number):
             check(project, now)
             last, new = kept(project, now, MESSAGES[project.plan["language"]][0].format(number), last)
             print("\n" + (f"Version {last['number']}, saved: how it is now, before going back." if new else f"How it is now is already saved: it is version {last['number']}."), flush=True)
-            going = state["back"] = {"to": number, "before": last["number"], "pieces": changed, "rules": state.get("rules", {})}
+            going = state["back"] = {"to": number, "before": last["number"], "pieces": changed, "gone": [kind for kind in changed if not seen[kind][1]], "rules": state.get("rules", {})}
             project.save()
         write_plan(project, there["plan"], {part: project.plan[part] for part in ("live", "care", "second_connection") if part in project.plan and (part not in plan or part in applied(state) and part not in there["applied"])})
         print(f"Putting the code of version {number} back in Fabric. Only what is different is written. It takes about half a minute for each piece...", flush=True)
@@ -609,12 +609,14 @@ def finish(project, there, last, now, seen, by_hand, closed):
             (wrong, "WARNING: Fabric does not give this back as it was sent, so it is not the same as that day. Look at it there"),
             ([kind for kind in closed if kind in different(there, now)], f"NOTE: this was not touched, and it is not as in version {number}: Fabric does not let this guide read it, so nobody knows what would be lost"),
             ([kind for kind in now["pieces"] if kind not in before], f"NOTE: newer than version {number}, and still there as it was"),
-            ([kind for kind in going["pieces"] if not (seen.get(kind) or [None, True])[1]], "NOTE: somebody had deleted this in Fabric, and it is made again. What a version does not have is not back: its permissions and, if it had one, its schedule"),
+            (going["gone"], "NOTE: somebody had deleted this in Fabric, and it is made again. What a version does not have is not back: its permissions and, if it had one, its schedule"),
             (by_hand, f"NOTE: in version {number}, a person had changed this by hand, and it is back with that change")):
         if kinds:
             print(f"{text}: " + ", ".join(f"{project.name(kind)} ({project.link(kind)})" for kind in kinds))
     if moved := [name for name, spec in project.plan["tables"].items() if name in tables and tables[name]["from"] != spec["from"]]:
         print(f"NOTE: the plan of version {number} takes the data of {', '.join(moved)} from another place than a moment ago, such as an older file. Look at it with them before the step bronze.")
+    for kind in going["gone"]:
+        state.get("schedules", {}).pop(kind, None)  # the one that this guide made went with it
     print(f"How it was a moment ago is not lost: it is version {going['before']}.")
     load_again(project, going["pieces"])
     project.forget("back")

@@ -262,7 +262,6 @@ def test_what_waits_for_a_back_that_was_cut(say, tmp_path, monkeypatch, capsys):
     build.status(build.Project(folder))
     said = capsys.readouterr().out
     assert f"next step: going back to version 1 did not finish: some pieces are as that day, and others are not. Do {goes}\n" in said and "What can come" not in said
-    monkeypatch.undo()
 
 
 def test_two_windows(say, tmp_path, monkeypatch):
@@ -281,19 +280,27 @@ def test_two_windows(say, tmp_path, monkeypatch):
 
 # ---------------------------------------------------------------- going back in other projects
 
-@pytest.mark.parametrize("gone, again", [("cafe_3_gold.Notebook", ["cafe_3_gold.Notebook", "cafe_pipeline.DataPipeline"]), ("cafe_model.SemanticModel", ["cafe_model.SemanticModel", "cafe_report.Report"])])
+@pytest.mark.parametrize("gone, again", [("cafe_3_gold.Notebook", ["cafe_3_gold.Notebook", "cafe_pipeline.DataPipeline"]), ("cafe_model.SemanticModel", ["cafe_model.SemanticModel", "cafe_report.Report"]), ("cafe_pipeline.DataPipeline", ["cafe_pipeline.DataPipeline"])])
 def test_a_piece_that_somebody_deleted(say, tmp_path, monkeypatch, gone, again):
-    """It is made again, with another id, and so are the pieces that have it inside."""
+    """It is made again, with another id, and so are the pieces that have it inside. What did not come back with it is said, also if the order is cut before it ends."""
     monkeypatch.setattr(fake_fabric, "kept", lambda name, files, workspace: files)
-    folder, there, _ = ready(tmp_path, monkeypatch)
+    folder, there, _ = until_the_second_day(tmp_path, monkeypatch)  # not the copy: its model is as the other kept leaves it, and the coffee cannot read that one when it is uploaded
+    definitions.write(folder / "state.json", state_of(folder) | {"schedules": {"pipeline": "S"}})
     say(folder, "save", "--message", "One")
+    there.orders.clear()
     old = there.items.pop(gone)["id"]
     said, name = say(folder, "look"), gone.split(".")[0]
     assert "1 piece of 6 is different" in said and f"{name} ({gone.split('.')[1]}): it is not in Fabric any more: somebody deleted it" in said
+    with monkeypatch.context() as patch:
+        patch.setattr(saves, "finish", lambda *words: (_ for _ in ()).throw(Cut()))
+        with pytest.raises(Cut):
+            say(folder, "back", "--to", "1")
+    (folder / "loading.lock").unlink(missing_ok=True)
     said = say(folder, "back", "--to", "1")
+    assert ("pipeline" in state_of(folder)["schedules"]) == (gone != "cafe_pipeline.DataPipeline")
     assert there.said("import") == again and f"NOTE: somebody had deleted this in Fabric, and it is made again. What a version does not have is not back: its permissions and, if it had one, its schedule: {name} (" in said, said
     new = there.items[gone]["id"]
-    assert new != old and not [name for name, item in there.items.items() if old in json.dumps({path: content.decode("utf-8") for path, content in item.get("sent", {}).items()})] and new in str(there.items[again[1]]["sent"]).replace("\\", "")
+    assert new != old and not [name for name, item in there.items.items() if old in json.dumps({path: content.decode("utf-8") for path, content in item.get("sent", {}).items()})] and all(new in str(there.items[name]["sent"]).replace("\\", "") for name in again[1:])
     assert "Nothing has changed since version 3" in say(folder, "look") and "It is already as in version 1" in say(folder, "back", "--to", "1") and names(folder) == ["One", *SAID["es"][1:]]
     assert build.Project(folder).out_of_date() == [] and there.said("import") == again
 
