@@ -27,6 +27,7 @@ What they ask for says where to start, also when it comes in the same line as th
 
 - Nothing else, or "who can see what?": in 1.
 - What each one sees, already decided ("the kitchen, only the food"): `look`, only to know the columns and their values, and then 2. Do not ask again who is going to look at it.
+- "Which pieces have no description?": `look`, and answer only that, with its last lines. Then offer to write them, as in 5.
 - "Write a description of each piece": in 5. Do not ask who sees what.
 - "Give me the links to share it": in 4. "Take the roles away": in 6.
 - "I shared it, and they see no data": it is normal until step 4 of `share`. The model reads the data with the account of whoever looks, and that account has no permission on the files. Explain it, and go to 1.
