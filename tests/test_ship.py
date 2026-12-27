@@ -33,6 +33,7 @@ STORY = {
     "en": {"project": "Coffee sales", "tests": "Tests", "production": "Production", "folder": "Coffee sales - production", "piece": "coffee_sales", "tax": "Sales with tax", "totals": ("Sales", "Units", "Sales lines"), "day_3": "sales_day_3.csv"},
 }
 DAY_1, DAY_2, DAY_3 = [18751.9, 8806, 364], [19004.1, 8932, 370], [19092.1, 8976, 374]
+STILL_SHARED = " was written again. If Production is shared already, look that it still reads the data with the identity of its workspace"
 JUMP = int(os.environ.get("JUMP", 46))  # deploy asks Fabric almost two hundred things: it is cut in one of so many. With JUMP=1, in all of them, which takes more than an hour
 
 
@@ -161,7 +162,7 @@ def test_the_story_of_the_coffee(tmp_path, monkeypatch, capsys, lang):
     assert production.totals() == tests.totals() == DAY_2 and sorted(other.items) == sorted(shop.there.items) and len(other.items) == 7
     assert "No piece of Production reads the data of Tests." in said and "Match: NO" not in said
     assert [f"{name}: {number} in Tests, {number} in Production. Match: yes" for name, number in zip(story["totals"], DAY_2)] == lines(said)[lines(said).index("THE TOTALS, as each report shows them now") + 1:][:3]
-    assert [line[:3] for line in lines(said.partition("\nNEXT")[2])[1:]] == ["1. ", "2. ", "3. ", "4. ", "5. "] and "five steps of share" in said
+    assert [line[:3] for line in lines(said.partition("\nNEXT")[2])[1:]] == ["1. ", "2. ", "3. ", "4. ", "5. "] and "five steps of share" in said and STILL_SHARED not in said
     each_one_with_its_ids(shop.folder, shop.copy, shop.there, other)
 
     shop.tax()  # another total, in Tests
@@ -172,7 +173,7 @@ def test_the_story_of_the_coffee(tmp_path, monkeypatch, capsys, lang):
     assert f"{story['tax']}: only in Tests. It goes to Production with the next deploy" in shop.do("compare")
     other.orders.clear()
     said = shop.do("deploy")
-    assert other.said("import") == [f"{story['piece']}_3_gold.Notebook", f"{story['piece']}_model.SemanticModel", f"{story['piece']}_report.Report"] and "\nNEXT" not in said
+    assert other.said("import") == [f"{story['piece']}_3_gold.Notebook", f"{story['piece']}_model.SemanticModel", f"{story['piece']}_report.Report"] and "\nNEXT" not in said and STILL_SHARED in said
     assert production.totals() == tests.totals() == [*DAY_2, 20904.51]
     each_one_with_its_ids(shop.folder, shop.copy, shop.there, other)
 
@@ -402,8 +403,8 @@ def test_what_they_changed_by_hand_in_tests_travels(tmp_path, monkeypatch, capsy
     assert "- También viaja lo que cambiaste a mano en Pruebas: el cuaderno de gold." in plan and "# mine" in shop.other.items[GOLD]["text"]
     assert shop.production.totals() == shop.tests.totals() == [38008.2, 8932, 370] and "No hay nada que llevar" in shop.do("plan")
     report["files"][PAGE] = json.dumps({"displayName": "Mi página"}).encode("utf-8")
-    plan, _ = shop.trip()
-    assert "- Cambia una pieza: el informe." in plan and "- También viaja lo que cambiaste a mano en Pruebas: el informe." in plan
+    plan, said = shop.trip()
+    assert "- Cambia una pieza: el informe." in plan and "- También viaja lo que cambiaste a mano en Pruebas: el informe." in plan and STILL_SHARED not in said  # the model is the same one
     assert json.loads(shop.other.items[REPORT]["sent"][PAGE]) == {"displayName": "Mi página"}
     gold["text"] = before
     shop.tests.run(full=True)
