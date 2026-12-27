@@ -13,9 +13,17 @@
       setTimeout(() => b.textContent = copy, 1600);
     };
   }
-  const nav = document.querySelector('.bar nav'), tabs = [...nav.querySelectorAll('a')], line = document.querySelector('.progress span');
-  const centre = () => { const tab = nav.querySelector('[aria-current]'); if (tab) nav.scrollLeft = tab.offsetLeft - nav.offsetLeft - 40; };
-  centre();
+  const line = document.querySelector('.progress span'), navs = [...document.querySelectorAll('.stages')], home = document.querySelector('.apart');
+
+  // The list of the stages opens by itself. It closes with Escape and when they choose one. On a wide window it is over the page, and it closes too when they go on
+  const lists = navs.map(one => one.querySelector('.all')), away = () => { for (const one of lists) one.open = false; };
+  const over = () => getComputedStyle(lists[0].lastElementChild).position === 'absolute';  // on a narrow one it is part of the page, which would jump
+  for (const one of lists) {
+    one.onkeydown = event => { if (event.key === 'Escape' && one.open) { away(); one.firstElementChild.focus(); } };
+    one.addEventListener('focusout', event => { if (event.relatedTarget && !one.contains(event.relatedTarget) && over()) away(); });
+  }
+  addEventListener('click', event => { if (event.target.closest('.blocks a') || !event.target.closest('.all') && over()) away(); });
+  addEventListener('hashchange', away);
 
   // The page of a part: the step that is being read, in the list and, on a phone, in a line at the top
   const list = document.querySelector('.list'), stages = [...document.querySelectorAll('.stage')];
@@ -118,9 +126,11 @@
     let now = 1;
     const mark = () => {
       const n = part.getBoundingClientRect().top < innerHeight * .4 ? 1 : 0;
-      if (tabs[n].hasAttribute('aria-current')) return;
-      for (const a of tabs) a.removeAttribute('aria-current');
-      tabs[n].setAttribute('aria-current', 'true'); centre();
+      if (!navs[n].hidden) return;
+      const here = navs[1 - n].contains(document.activeElement);
+      navs.forEach((one, i) => one.hidden = i !== n); away();
+      if (n) home.removeAttribute('aria-current'); else home.setAttribute('aria-current', 'page');
+      if (here) lists[n].firstElementChild.focus({ preventScroll: true });
     };
     const show = (n, move) => {
       now = n; steps.forEach((one, i) => one.hidden = i !== n - 1);

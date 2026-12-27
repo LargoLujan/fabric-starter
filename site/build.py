@@ -21,24 +21,43 @@ OUT = ROOT / "site/public"
 REPO = "https://github.com/LargoLujan/fabric-starter"
 AUTHOR = "https://manuellujanvilchez.onrender.com/"
 WEB = AUTHOR + "fabric-starter/"  # where site/public is published
-FOLDERS = {  # where each part is: the cover, the parts from 1 to 5, and the help. Part 1 is the wizard, and it is in the cover
-    "en": ("", "", "first-project/", "your-data/", "loads/", "live-data/", "help/"),
-    "es": ("es/", "es/", "es/primer-proyecto/", "es/tus-datos/", "es/cargas/", "es/en-directo/", "es/ayuda/"),
-}
+# The stages of the guide, in order: the folder of each one in each language, and the video that it goes with. To add a stage:
+#   1. Its text, in guide/en.md and in guide/es.md: "## 10. Its name", after the last stage and before the help, and its row in the table of the way, at the beginning.
+#   2. Its line here, at the end, and the title of its video in "films", in the two languages of TEXT.
+#   3. In tests/test_site.py, its number in WAITING, until its video is out. And then: python images/draw.py && python site/build.py
+# Everything else comes out of the guide and of this list: the menu, the pages, the links, the colors, and the numbers of the tests.
+# A line can be here before its text: the web has only the stages that the guide has today
+STAGES = (
+    dict(en="", es="", film=1, block=dict(en="Build it", es="Montarlo")),  # the wizard, which is in the cover. A block begins here
+    dict(en="first-project/", es="primer-proyecto/", film=1),
+    dict(en="your-data/", es="tus-datos/", film=1),
+    dict(en="loads/", es="cargas/", film=2),
+    dict(en="live-data/", es="en-directo/", film=3),
+    dict(en="who-sees-what/", es="quien-ve-que/", film=4, block=dict(en="Look after it", es="Cuidarlo")),
+    dict(en="order/", es="orden/", film=5),
+    dict(en="versions/", es="versiones/", film=6),
+    dict(en="production/", es="produccion/", film=7),
+)
+HOME, HELP = {"en": "", "es": "es/"}, {"en": "help/", "es": "ayuda/"}
+COUNT = {lang: len(re.findall(r"^## \d+\. ", (ROOT / f"guide/{lang}.md").read_text(encoding="utf-8"), re.M)) for lang in HOME}
+if len(set(COUNT.values())) > 1 or COUNT["en"] > len(STAGES):
+    raise SystemExit(f"guide/en.md has {COUNT['en']} stages, guide/es.md has {COUNT['es']}, and STAGES, in site/build.py, has a line for {len(STAGES)}. The two languages need the same ones, and each stage needs its line.")
+NOW = STAGES[:COUNT["en"]]  # the ones that the guide has today
+FOLDERS = {lang: (HOME[lang], *(HOME[lang] + one[lang] for one in NOW), HOME[lang] + HELP[lang]) for lang in HOME}  # where each page is: the cover, the stages, and the help, which goes last
 # The videos of the series, when they are public: number -> address. The guide says the minute of each step in a comment: <!-- video 1 3:51 -->
 VIDEOS = {"en": {}, "es": {}}
-FILMS = {1: (1, 2, 3), 2: (4,), 3: (5,)}  # the parts of the guide that each video goes with
+FILMS = {film: tuple(number for number, one in enumerate(NOW, 1) if one["film"] == film) for film in sorted({one["film"] for one in NOW})}  # the stages that each video goes with
 # The short video lives next to the published site, in videos/, so that cloning this repository stays small
 YOUTUBE = {"en": "https://youtu.be/ljSnYqM11Oo", "es": "https://youtu.be/d8v23h_BSXk"}
 # Only its own files: no inline scripts or styles, no other servers
 POLICY = "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; media-src 'self'; base-uri 'none'; form-action 'none'"
 PLAYER = "; frame-src https://www.youtube-nocookie.com"  # and the player, when there are videos: guide.js opens it when somebody asks for a minute
 TEXT = {  # what is only in the web. The rest is the text of the guide
-    "en": dict(tabs=("Start", "1 · Get ready", "2 · First project", "3 · Your data", "4 · Loads", "5 · Live data", "Help"), part="Stage {}", of="Step {} of {}", steps="The {} steps", inside_part="On this page", before="Before", after="Next", video_at="Video {} · {}",
+    "en": dict(home="Start", menu="Stages", stage_of="Stage {} of {}", all="All {} stages", see="All", here="You are here", part="Stage {}", of="Step {} of {}", steps="The {} steps", inside_part="On this page", before="Before", after="Next", video_at="Video {} · {}",
                start="Start here", code="See it on GitHub", copy="Copy", copied="Copied", close="Close", nav="Steps", author="Website of Manuel Luján Vílchez", language="Language",
-               to=dict(terminal="Paste it in the terminal", chat="Paste it in the chat with Claude", out="What comes out", json="An example"), yours="Your answer in stage 1",
+               to=dict(terminal="Paste it in the terminal", chat="Paste it in the chat with Claude", out="What comes out", json="An example", code="{} code"), yours="Your answer in stage 1",
                phone="On your phone? You can read the guide here. To do it, open it on your computer: there are things to copy and paste.", send="Send me the link",
-               films=("Video 1: Bring in your data", "Video 2: Incremental loads", "Video 3: Live data"), together="The videos and this guide are one help: the same café, the same steps and the same numbers. Watch it first, or go step by step: each stage, and almost every step, takes you to its minute.",
+               films=("Video 1: Bring in your data", "Video 2: Incremental loads", "Video 3: Live data", "Video 4: Who sees what", "Video 5: Order and trust", "Video 6: Your project, in Git", "Video 7: From tests to production"), together="The videos and this guide are one help: the same café, the same steps and the same numbers. Watch it first, or go step by step: each stage that has a video, and almost every step in it, takes you to its minute.",
                video="Watch it first", length="Three minutes: what it does, how to install it and how a project goes, step by step. The video installs it with PowerShell; here, with VS Code, it is easier. At 0:31 the screen says that Claude does not see your rows: that is a rule that the guide gives it, not a wall. The voice is mine, generated with AI.", youtube="Watch it on YouTube",
                foot="Made by", rights="MIT license, except the pixel art and the pixel font. Not affiliated with Microsoft or Anthropic.",
                still="Without JavaScript this page does not change with your answers: it shows everything to install, and the simplest project.",
@@ -59,11 +78,11 @@ TEXT = {  # what is only in the web. The rest is the text of the guide
                answered="With the café, these four are already answered. Have a look at them, and go on.", command="It has your answers. Copy it, paste it in the chat and press <b>Enter</b>:",
                check="<strong>What to check:</strong> Claude answers. It checks whether anything is missing, and asks only this:", map="The map of your project", map_how="This is what you are going to build. Click a piece to see what it is for, how it works and what you get from it. If something is not right, go back and change your answer.",
                then=("<b>Has Claude answered? Go on with {}.</b> There you build the café, step by step.", "<b>It is your own data: go on with {}.</b> Your case is open there, with what you are going to answer.")),
-    "es": dict(tabs=("Inicio", "1 · Prepáralo", "2 · Primer proyecto", "3 · Tus datos", "4 · Cargas", "5 · En directo", "Ayuda"), part="Etapa {}", of="Paso {} de {}", steps="Los {} pasos", inside_part="En esta página", before="Antes", after="Siguiente", video_at="Vídeo {} · {}",
+    "es": dict(home="Inicio", menu="Etapas", stage_of="Etapa {} de {}", all="Las {} etapas", see="Todas", here="Estás aquí", part="Etapa {}", of="Paso {} de {}", steps="Los {} pasos", inside_part="En esta página", before="Antes", after="Siguiente", video_at="Vídeo {} · {}",
                start="Empieza aquí", code="Ver en GitHub", copy="Copiar", copied="Copiado", close="Cerrar", nav="Pasos", author="Web de Manuel Luján Vílchez", language="Idioma",
-               to=dict(terminal="Pégalo en el terminal", chat="Pégalo en el chat de Claude", out="Lo que sale", json="Un ejemplo"), yours="Lo que elegiste en la etapa 1",
+               to=dict(terminal="Pégalo en el terminal", chat="Pégalo en el chat de Claude", out="Lo que sale", json="Un ejemplo", code="Código en {}"), yours="Lo que elegiste en la etapa 1",
                phone="¿Estás en el móvil? Aquí puedes leer la guía. Para hacerla, ábrela en el ordenador: hay que copiar y pegar.", send="Enviarme el enlace",
-               films=("Vídeo 1: Cómo traer tus datos", "Vídeo 2: Cargas incrementales", "Vídeo 3: Datos en directo"), together="Los vídeos y esta guía son la misma ayuda: el mismo café, los mismos pasos y los mismos números. Míralo primero en vídeo, o ve paso a paso: cada etapa, y casi todos los pasos, te llevan a su minuto.",
+               films=("Vídeo 1: Cómo traer tus datos", "Vídeo 2: Cargas incrementales", "Vídeo 3: Datos en directo", "Vídeo 4: Quién ve qué", "Vídeo 5: Orden y confianza", "Vídeo 6: Tu proyecto, con Git", "Vídeo 7: De pruebas a producción"), together="Los vídeos y esta guía son la misma ayuda: el mismo café, los mismos pasos y los mismos números. Míralo primero en vídeo, o ve paso a paso: cada etapa que tiene vídeo, y casi todos sus pasos, te llevan a su minuto.",
                video="Míralo en vídeo", length="Tres minutos: qué hace, cómo se instala y cómo va un proyecto, paso a paso. En el vídeo se instala con PowerShell; aquí, con VS Code, es más fácil. En el 0:31 pone que Claude no ve tus filas: es una regla que le da la guía, no una barrera. La voz es la mía, generada con IA.", youtube="Verlo en YouTube",
                foot="Hecho por", rights="Licencia MIT, salvo el pixel art y la letra pixel. Sin relación con Microsoft ni Anthropic.",
                still="Sin JavaScript esta página no cambia con tus respuestas: enseña todo lo que hay que instalar y el proyecto más sencillo.",
@@ -91,11 +110,15 @@ COMMANDS = {  # what installs each thing: the ones of the guide. What can ask so
 }
 # In one line, because winget can ask to accept its terms the first time. Claude Code too: on a clean Windows, its own installer does not add its folder to the PATH, and claude is not found
 WINGET = {"claude": "Anthropic.ClaudeCode", "git": "Git.Git", "python": "Python.Python.3.12"}
-MOVED = {  # what the page had before in one place, and where it is now: a link that somebody has kept still works
-    "en": {"a-connection": (3, 2), "four-ways-to-bring-the-data": (3, 5), "where-the-result-goes": (3, 6), "data-in-several-places": (3, 3), "the-plan": (2, 4), "bronze-silver-and-gold": (2, 5), "model-report-and-pipeline": (2, 8), "load-only-what-is-new": (4, 4),
-           "look-after-the-tables-and-schedule-it": (4, 13), "data-that-keeps-arriving": (5, 1), "when-something-fails": (6, 1), "change-it-or-delete-it": (6, 6), "what-has-been-tested": (6, 7), "more": (6, 1)},
-    "es": {"una-conexión": (3, 2), "cuatro-maneras-de-traer-los-datos": (3, 5), "dónde-va-el-resultado": (3, 6), "datos-en-varios-sitios": (3, 3), "el-plan": (2, 4), "bronze-silver-y-gold": (2, 5), "modelo-informe-y-pipeline": (2, 8), "carga-solo-lo-nuevo": (4, 4),
-           "cuida-las-tablas-y-prográmalo": (4, 13), "datos-que-no-paran-de-llegar": (5, 1), "si-algo-falla": (6, 1), "cámbialo-o-bórralo": (6, 6), "qué-se-ha-probado": (6, 7), "more": (6, 1)},
+MOVED = {  # what the page had before in one place, and the step where it is now, by its name: a link that somebody has kept still works
+    "en": {"a-connection": "Create the connection, if you need one", "four-ways-to-bring-the-data": "Choose how to bring it in", "where-the-result-goes": "Say where the result goes", "data-in-several-places": "Join several places",
+           "the-plan": "Read the plan, and say yes", "bronze-silver-and-gold": "Bronze: the data comes in", "model-report-and-pipeline": "The model: each total, with its name", "load-only-what-is-new": "Ask it to load only what is new",
+           "look-after-the-tables-and-schedule-it": "Look after the tables", "data-that-keeps-arriving": "Do you really need it?", "when-something-fails": "If something fails", "change-it-or-delete-it": "Change it, or delete it",
+           "what-has-been-tested": "What has been tested", "more": "If something fails"},
+    "es": {"una-conexión": "Crea la conexión, si te hace falta", "cuatro-maneras-de-traer-los-datos": "Elige cómo se traen", "dónde-va-el-resultado": "Di dónde se queda el resultado", "datos-en-varios-sitios": "Junta varios sitios",
+           "el-plan": "Lee el plan, y di que sí", "bronze-silver-y-gold": "Bronze: entran los datos", "modelo-informe-y-pipeline": "El modelo: cada total, con su nombre", "carga-solo-lo-nuevo": "Pídele que cargue solo lo nuevo",
+           "cuida-las-tablas-y-prográmalo": "Cuida las tablas", "datos-que-no-paran-de-llegar": "¿De verdad lo necesitas?", "si-algo-falla": "Si algo falla", "cámbialo-o-bórralo": "Cámbialo, o bórralo",
+           "qué-se-ha-probado": "Qué se ha probado", "more": "Si algo falla"},
 }
 UPDATE = "claude plugin marketplace update fabric-starter\nclaude plugin update fabric-starter@fabric-starter"  # for who has the guide already
 
@@ -217,9 +240,9 @@ class Dress:
         out = out.replace('<a href="https://', '<a target="_blank" rel="noopener" href="https://')  # another website, without losing this page
         return re.sub(r'href="#([^"]+)"', lambda found: f'href="{way(self.lang, self.here, *self.homes[found[1]])}"', out)
 
-    def box(self, kind, code, name=""):
+    def box(self, kind, code, name="", language=""):
         """What to copy, and where to paste it; or what comes out of the terminal, which is not to be copied."""
-        return f'<pre class="to-{kind}" data-to="{self.t["to"][kind]}"><code{f""" id="{name}" """.rstrip() if name else ""}>{code}</code></pre>'
+        return f'<pre class="to-{kind}" data-to="{self.t["to"][kind].format(language)}"><code{f""" id="{name}" """.rstrip() if name else ""}>{code}</code></pre>'
 
     def picture(self, found):
         size = re.search(r'width="\d+" height="\d+"', (ROOT / "images" / found[2]).read_text(encoding="utf-8"))[0]
@@ -255,12 +278,13 @@ class Dress:
 
     def block(self, text):
         text = text.strip("\n")
-        if found := re.fullmatch(r"<!-- video (\d) ([\d:]+) -->", text):
+        if found := re.fullmatch(r"<!-- video (\d+) ([\d:]+) -->", text):
             return self.film(*found.groups())
         if found := re.fullmatch(r"<!-- web (\w+) -->", text):
             return self.put[found[1]]
         if found := re.fullmatch(r"```(\w*)\n(.*)\n```", text, re.S):
-            return self.box({"powershell": "terminal", "text": "out", "json": "json"}.get(found[1], "chat"), html.escape(found[2], quote=False))
+            kind = {"": "chat", "powershell": "terminal", "text": "out", "json": "json"}.get(found[1], "code")  # a block of SQL or of YAML goes where its step says
+            return self.box(kind, html.escape(found[2], quote=False), language=LANGUAGES.get(found[1], found[1].upper()))
         if re.fullmatch(r"(\*[^*\n]+\*,?\s*)+", text):  # the commas are for who reads it on GitHub
             return '<p class="places">' + "".join(self.place(one) for one in re.findall(r"\*([^*]+)\*", text)) + "</p>"
         if text.startswith(">"):
@@ -284,17 +308,21 @@ class Dress:
         return f'<p class="film"><a target="_blank" rel="noopener" href="{address}?t={seconds(minute)}">{name or self.t["video_at"].format(number, minute)}</a></p>' if address else ""
 
     def whole(self, part, text):
-        """The video of a part. If it goes with other parts too, from the first minute of this one."""
-        minutes = re.findall(r"<!-- video (\d) ([\d:]+) -->", text)
-        if not minutes:
-            return ""  # the help has no video
-        number, minute = min(minutes, key=lambda one: seconds(one[1]))
-        name, alone = self.t["films"][int(number) - 1], FILMS[int(number)] == (part,)
-        return self.film(number, "0:00" if alone else minute, name if alone else f"{name} · {minute}")
+        """The video of a stage. If it goes with other stages too, from the first minute of this one."""
+        film = NOW[part - 1]["film"] if part <= len(NOW) else None  # the help has no video
+        if not film:
+            return ""
+        name = self.t["films"][film - 1]
+        if FILMS[film] == (part,):
+            return self.film(film, "0:00", name)
+        first = min(re.findall(rf"<!-- video {film} ([\d:]+) -->", text), key=seconds, default="")
+        return self.film(film, first, f"{name} · {first}") if first else ""
 
     def place(self, text):
-        kinds = (("chat", "chat"), ("terminal", "terminal"), ("Fabric", "fabric"), ("VS Code", "code"), ("página", "page"), ("page", "page"), ("navegador", "page"), ("browser", "page"))
-        return f'<span class="place at-{next((kind for word, kind in kinds if word in text), "read")}">{html.escape(text)}</span>'
+        """Where you are, with the color of that place. The chat and the terminal are inside VS Code; of the others, the first one that it names. What is only for some, or only to read, is not a place."""
+        kind = next((kind for word, kind in (("chat", "chat"), ("terminal", "terminal")) if word in text), "")
+        kind = kind or min(((text.index(word), one) for word, one in PLACES.items() if word in text), default=(0, "read"))[1]
+        return f'<span class="place at-{"read" if text.startswith(("Solo", "Only")) else kind}">{html.escape(text)}</span>'
 
     def chat(self, text):
         said = re.split(r"^\*\*(Claude|Tú|You):\*\* ?", text, flags=re.M)[1:]
@@ -308,20 +336,25 @@ class Dress:
         out = []
         for line in text.split("\n"):
             word, says, like = re.fullmatch(r"- \*\*([^*]+)\.\*\* (.+) \*([^*]+)\*", line).groups()
-            out.append(f'<li class="{anchor(word)}">{sign(SIGNS[anchor(word)], 4) if anchor(word) in SIGNS else ""}<div><b>{html.escape(word)}</b><span>{self.line(says)}</span><i>{self.line(like)}</i></div></li>')
+            out.append(f'<li class="{anchor(word)}">{sign(drawn(word), 4) if drawn(word) else ""}<div><b>{html.escape(word)}</b><span>{self.line(says)}</span><i>{self.line(like)}</i></div></li>')
         return f'<ul class="words">{"".join(out)}</ul>'
 
     def table(self, text):
         rows = [[cell.strip() for cell in line.strip("|").split("|")] for line in text.split("\n") if not re.fullmatch(r"[|\-: ]+", line)]
-        if rows[0][0] in ("Etapa", "Stage"):  # the way through the guide
+        if rows[0][0] in ("Etapa", "Stage") and rows[1][0].startswith("["):  # the way through the guide: each row goes to its stage
             names = [self.line(re.sub(r"(?<=\[)\d+\. ", "", part)) for part, _, _ in rows[1:]]
-            return '<ol class="way">' + "".join(f"<li><b>{name}</b><span>{self.line(do)}</span><i>{self.line(end)}</i>{self.films[number]}</li>" for number, (name, (_, do, end)) in enumerate(zip(names, rows[1:]), 1)) + "</ol>"
+            row = [f"<b>{name}</b><p><span>{self.line(do)}</span> <i>{self.line(end)}</i></p>{self.films[number]}" for number, (name, (_, do, end)) in enumerate(zip(names, rows[1:]), 1)]
+            return "".join((f"<h2>{name}</h2>" if name else "") + '<ol class="way">' + "".join(f'<li data-n="{number}">{one}</li>' for number, one in some) + "</ol>" for name, some in blocks(self.lang, row))
         wide = [max(len(re.sub(r"[*`\[]|\]\(.+?\)", "", row[n])) for row in rows) for n in range(len(rows[0]))]
         kind = "small" if max(wide) < 27 and sum(wide) < 62 else "stack two" if len(wide) == 2 else "stack"  # on a phone, a long one is a list
         out = self.html(text).replace("<table>", f'<table class="{kind}">')
         # A name goes in one line. A long one, such as an address, can only be cut after one of its signs
         out = re.sub(r"<code>([^<\s]+)</code>", lambda found: f'<code class="name">{found[1]}</code>' if len(html.unescape(found[1])) < 27 else "<code>" + re.sub(r"(//?|_|%20)(?=[^/])", r"\1<wbr>", found[1]) + "</code>", out)
         return re.sub(r"<tr>(?=(?:(?!</tr>).)*<td>([✓✗])(?:(?!</tr>).)*</tr>)", lambda found: f'<tr class="{"yes" if found[1] == "✓" else "no"}">', out, flags=re.S)
+
+
+PLACES = {"Fabric": "fabric", "VS Code": "code", "GitHub": "github", "Azure DevOps": "devops", "página": "page", "page": "page", "navegador": "page", "browser": "page", "aplicación": "code", "application": "code"}
+LANGUAGES = {"python": "Python", "yml": "YAML", "powerquery": "Power Query"}  # the names that do not go in capital letters, as SQL, KQL, DAX or YAML do
 
 
 def seconds(minute):
@@ -336,7 +369,25 @@ SIGNS = {  # the small drawing of each new word, in the two languages
     "optimize": "boxes", "vacuum": "bin", "v-order": "shirt", "cuando-quieras": "mailbox", "whenever-you-want": "mailbox", "cada-día-o-cada-pocas-horas": "paper", "every-day-or-every-few-hours": "paper", "cada-pocos-minutos": "bus", "every-few-minutes": "bus", "en-vivo": "tv", "live": "tv",
     "evento": "ticket", "event": "ticket", "streaming": "belt", "microlote": "bus", "micro-batch": "bus", "spark": "bolt", "eventstream": "bell", "eventhouse": "score",
     "política-de-actualización": "drop", "update-policy": "drop", "vista-materializada": "less-twice", "materialized-view": "less-twice", "función": "formula", "function": "formula",
+    # who sees what
+    "permiso": "key", "permission": "key", "rol": "mailboxes", "rol-del-modelo": "mailboxes", "role": "mailboxes", "model-role": "mailboxes", "role-in-the-model": "mailboxes", "grupo": "people", "grupo-de-seguridad": "people", "group": "people", "security-group": "people",
+    "identidad-del-área": "card", "workspace-identity": "card", "tarjeta": "card", "card": "card", "inicio-de-sesión-único": "key", "single-sign-on": "key", "aplicación": "robot", "application": "robot", "entidad-de-servicio": "robot", "service-principal": "robot",
+    "seguridad-por-filas": "rows", "seguridad-de-filas": "rows", "rls": "rows", "row-level-security": "rows", "seguridad-por-columnas": "columns", "ols": "columns", "object-level-security": "columns", "column-level-security": "columns", "seguridad-de-onelake": "doorman", "onelake-security": "doorman",
+    # order and trust
+    "aprobación": "stamp", "sello": "stamp", "endorsement": "stamp", "badge": "stamp", "promocionado": "star", "promoted": "star", "certificado": "stamp", "certified": "stamp", "datos-maestros": "diary", "master-data": "diary", "contacto": "phone", "contact": "phone",
+    "etiqueta-de-confidencialidad": "notice", "sensitivity-label": "notice", "linaje": "lineage", "lineage": "lineage", "análisis-de-impacto": "impact", "impact-analysis": "impact", "catálogo": "catalog", "catálogo-de-onelake": "catalog", "catalog": "catalog", "onelake-catalog": "catalog", "papelera": "bin", "recycle-bin": "bin",
+    # versions
+    "git": "disk", "versión": "version", "version": "version", "commit": "version", "historial": "history", "history": "history", "repositorio": "archive", "repository": "archive", "github": "safe", "token": "key", "rama": "branch", "branch": "branch", "pull-request": "merge", "conflicto": "clash", "conflict": "clash",
+    # tests and production
+    "pruebas": "pan", "tests": "pan", "producción": "hat", "production": "hat", "entorno": "kitchens", "environment": "kitchens", "cicd": "kitchens", "canalización-de-implementación": "lift", "deployment-pipeline": "lift", "regla-de-implementación": "ticket", "deployment-rule": "ticket",
+    "biblioteca-de-variables": "jars", "variable-library": "jars", "conjunto-de-valores": "list", "value-set": "list", "receta": "recipe", "recipe": "recipe", "plato": "plate", "dish": "plate",
 }
+
+
+def drawn(word):
+    """The name of the drawing of a word, or nothing. "Version (commit)" and "A version" have the one of "Version"."""
+    short = re.sub(r" \(.+\)", "", word)
+    return next((SIGNS[anchor(one)] for one in (word, short, re.sub(r"^(?:an?|the|el|la|los|las|una?) ", "", short, flags=re.I)) if anchor(one) in SIGNS), "")
 
 
 def sign(name, size):
@@ -345,11 +396,44 @@ def sign(name, size):
     return f'<svg class="sign" viewBox="0 0 {len(rows[0])} {len(rows)}" width="{size * len(rows[0])}" height="{size * len(rows)}" aria-hidden="true">{draw.sign(name, 0, 0, 1, "currentColor")}</svg>'
 
 
-def shell(lang, here, title, first, content, scripts=()):
-    """What every page has: the head, the bar with the parts, and the foot."""
+def blocks(lang, rows):
+    """The stages in their blocks: the name of each block and its rows, with their numbers. With only one block, it has no name."""
+    out = []
+    for number, (stage, row) in enumerate(zip(NOW, rows), 1):
+        if "block" in stage:
+            out.append((stage["block"][lang], []))
+        out[-1][1].append((number, row))
+    return out if len(out) > 1 else [("", out[0][1])]
+
+
+def menu(lang, here, parts, at):
+    """The stages, seen from one of them: the one before and the one after, with their names, and between them where you are, which opens to show them all.
+    It is the same on a phone, it has room for more stages, and it works without JavaScript: guide.js only closes it."""
+    t, many = TEXT[lang], len(NOW)
+    names = [name.split(". ", 1)[1] for name, _, _ in parts[:many]]
+    to = [way(lang, here, number, "step-1" if number == 1 else "") for number in range(1, many + 1)]
+    inside = 1 <= at <= many
+
+    def near(side, number):
+        return f'<a class="{side}" rel="{"prev" if side == "before" else "next"}" href="{to[number - 1]}"><small>{t[side]}</small> <span>{number}. {html.escape(names[number - 1])}</span></a>' if number in ((at - 1, at + 1) if inside else (at + 1,)) and 1 <= number <= many else ""
+
+    def kind(number):
+        return ' class="on"' if number == at else ' class="done"' if inside and number < at else ""
+
+    track = "".join("<span>" + "".join(f"<i{kind(number)}></i>" for number, _ in rows) + "</span>" for _, rows in blocks(lang, names))
+    lists = "".join((f'<div><p>{name}</p>' if name else "<div>") + "<ol>" + "".join(
+        f"""<li><a href="{to[number - 1]}"{(' aria-current="page"' if here else ' aria-current="true"') if number == at else ""}><b>{number}</b> <span>{html.escape(row)}</span>{f" <em>{t['here']}</em>" if number == at else ""}</a></li>""" for number, row in rows) + "</ol></div>"
+        for name, rows in blocks(lang, names))
+    small, big = (t["stage_of"].format(at, many), html.escape(names[at - 1])) if inside else (parts[-1][0] if at else t["home"], t["all"].format(many))
+    return f"""<nav class="stages" aria-label="{t["menu"]}"{" hidden" if at != here else ""}>{near("before", at - 1)}<details class="all"><summary><span><small>{small}</small><span class="track" aria-hidden="true">{track}</span></span> <span><b>{big}</b>{f' <i>{t["see"]}</i>' if inside else ""}</span></summary><div class="blocks">{lists}</div></details>{near("after", at + 1)}</nav>"""
+
+
+def shell(lang, here, parts, title, first, content, scripts=()):
+    """What every page has: the head, the bar with the stages, and the foot."""
     t, up, address = TEXT[lang], "../" * FOLDERS[lang][here].count("/"), WEB + FOLDERS[lang][here]
     now = ("", ' aria-current="page"')
-    tabs = "".join(f'<a href="{way(lang, here, number, "step-1" if number == 1 else "")}"{now[number == here]}>{name}</a>' for number, name in enumerate(t["tabs"]))
+    apart = "".join(f'<a class="apart" href="{way(lang, here, number)}"{now[number == here]}>{name}</a>' for number, name in ((0, t["home"]), (len(parts), parts[-1][0])))  # the start and the help
+    stages = "".join(menu(lang, here, parts, at) for at in ((here,) if here else (0, 1)))  # the cover has two: guide.js shows the second one in its part 1
     languages = "".join(f'<a lang="{code}" href="{"#top" if code == lang else up + FOLDERS[code][here] + "index.html"}"{now[code == lang]}>{code.upper()}</a>' for code in ("es", "en"))
     return f'''<!DOCTYPE html>
 <html lang="{lang}">
@@ -377,7 +461,7 @@ def shell(lang, here, title, first, content, scripts=()):
 <body id="top" data-copy="{t["copy"]}" data-copied="{t["copied"]}" data-close="{t["close"]}">
 <div class="progress" aria-hidden="true"><span></span></div>
 <header class="bar"><a class="brand" href="{AUTHOR}" aria-label="{t["author"]}"><img src="{up}art/icon.png" alt="" width="28" height="28">MLV</a>
-<nav aria-label="{t["nav"]}">{tabs}</nav>
+{apart}{stages}
 <div class="lang" role="group" aria-label="{t["language"]}">{languages}</div></header>
 {content}
 <footer class="band"><p>{t["foot"]} <a href="{AUTHOR}">Manuel Luján Vílchez</a>. <a href="{REPO}">{t["code"]}</a>. {t["rights"]}</p></footer>
@@ -400,11 +484,14 @@ def cover(lang):
     first, more = intro.split("\n\n", 1)
     more = dress(more)
     report = dress.html(re.search(r"!\[.+?\]\(.+?/report-.+?\)", "\n".join(text for _, text in parts[1][2]))[0]).removeprefix("<p>").removesuffix("</p>")
-    moved = {old: way(lang, 0, number, anchor(parts[number - 1][2][step - 1][0])) for old, (number, step) in MOVED[lang].items()}
+    named = {step.split(". ", 1)[-1]: dress.homes[anchor(step)] for _, _, steps in reversed(parts) for step, _ in reversed(steps)}  # if two have the same name, the first one
+    if lost := [name for name in MOVED[lang].values() if name not in named]:
+        raise SystemExit(f"guide/{lang}.md: old links go to a step that has another name now. Change it in MOVED, in site/build.py: {', '.join(lost)}")
+    moved = {old: way(lang, 0, *named[name]) for old, name in MOVED[lang].items()}
     media = f"{up}../videos/fabric-starter-{lang}"
     video = "" if VIDEOS[lang] else f'''<div class="band video"><div class="row"><div><h2><span>{t["video"]}</span></h2><p>{t["length"]}</p><p><a href="{YOUTUBE[lang]}">{t["youtube"]}</a></p></div>
 <video controls playsinline preload="none" width="1920" height="1080" poster="{up}art/video-{lang}.webp"><source src="{media}.mp4" type="video/mp4"><track kind="captions" srclang="{lang}" label="{"English" if lang == "en" else "Español"}" src="{media}.vtt"></video></div></div>'''
-    return shell(lang, 0, title, plain(first), f'''<div class="band hero"><canvas id="scene" width="480" height="270" aria-hidden="true"></canvas><div class="row">
+    return shell(lang, 0, parts, title, plain(first), f'''<div class="band hero"><canvas id="scene" width="480" height="270" aria-hidden="true"></canvas><div class="row">
 <div><h1>{html.escape(title)}</h1><p class="intro">{dress.line(first)}</p>
 <p class="go"><a class="main" href="#start">{t["start"]}</a></p>
 <div class="desk" aria-hidden="true"><img src="{up}art/desk.webp" alt=""></div></div>
@@ -432,9 +519,9 @@ def page(lang, number):
     body = "".join(f'<section class="stage" id="{anchor(one)}">{f"""<p class="count">{t["of"].format(n, count)}</p>""" if n else ""}<h2 tabindex="-1">{html.escape(said)}</h2>{dress(text).replace("<h4", "<h3").replace("</h4>", "</h3>")}</section>' for (one, text), (n, said) in zip(steps, of))
     if twice := [one for one in re.findall(r' id="([^"]+)"', body) if body.count(f' id="{one}"') > 1]:
         raise SystemExit(f"{lang}, part {number}: two headings have the same address, {', '.join(sorted(set(twice)))}. Change one.")
-    beside = [(way(lang, number, other, "step-1" if other == 1 else ""), t[side], t["part"].format(other) if other < 6 else "", parts[other - 1][0].split(". ", 1)[-1]) for side, other in (("before", number - 1), ("after", number + 1)) if 1 <= other <= len(parts)]
+    beside = [(way(lang, number, other, "step-1" if other == 1 else ""), t[side], t["part"].format(other) if other < len(parts) else "", parts[other - 1][0].split(". ", 1)[-1]) for side, other in (("before", number - 1), ("after", number + 1)) if 1 <= other <= len(parts)]
     go = "".join(f'<a class="{"main" if side == t["after"] else "back"}" href="{address}"><small>{side}{": " + part if part else ""}</small>{html.escape(other)}</a>' for address, side, part, other in beside)
-    return shell(lang, number, f"{short} · {title}", plain(first), f'''<div class="band top"><div class="wide text">{f"""<p class="count">{t["part"].format(number)}</p>""" if number < 6 else ""}<h1>{html.escape(short)}</h1><p class="intro">{dress.line(first)}</p>{dress.films[number]}{more}</div></div>
+    return shell(lang, number, parts, f"{short} · {title}", plain(first), f'''<div class="band top"><div class="wide text">{f"""<p class="count">{t["part"].format(number)}</p>""" if number < len(parts) else ""}<h1>{html.escape(short)}</h1><p class="intro">{dress.line(first)}</p>{dress.films[number]}{more}</div></div>
 <main class="band"><div class="guide"><nav class="list" id="list"><h2>{t["steps"].format(count) if count else t["inside_part"]}</h2><ol>{names}</ol></nav>
 <div class="text">{body}<p class="go beside">{go}</p></div></div></main>''')
 

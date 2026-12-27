@@ -7,7 +7,7 @@ from xml.sax.saxutils import escape
 
 HERE = pathlib.Path(__file__).parent
 INK, MUTED, LINE, NIGHT, PANEL = "#e9eef8", "#b8c3dc", "#4a5f96", "#0b1020", "#141c33"
-GREEN, YELLOW, BLUE = "#3ddc97", "#ffcc4d", "#7cb8ff"
+GREEN, YELLOW, BLUE, ROSE = "#3ddc97", "#ffcc4d", "#7cb8ff", "#ff8fa3"
 STYLE = ('<style>text{font:600 19px "Segoe UI",system-ui,sans-serif;fill:#e9eef8}'
          '.big{font-size:26px;font-weight:700}.small{font-size:16px;fill:#b8c3dc}.on{fill:#1b1300}.dark{fill:#06281a}</style>')
 
@@ -50,6 +50,31 @@ TEXT = {
                         (4, "form", (("Authentication method", "Basic"), ("Password", "* * * * * * * *"))), (5, "main", "Create")]),
             "email": ("Fabric", "The email that tells you about a failure, in three steps. One: Schedule, at the top of the pipeline. Two: Failure notifications, with who gets the email. Three: Save.",
                       [(1, "sign", "clock", "Schedule", "at the top of the pipeline, in Home"), (2, "form", (("Failure notifications", "you, and someone else"),)), (3, "main", "Save")]),
+            # Stages 6 to 9. A name with a capital letter is in the portal, or in its documentation. The rest, in small letters, says what the thing is for:
+            # the boxes of "share" and of SSO, the fields of a role of OneLake, and how a connection signs in. Look at them in Fabric before they are called by a name.
+            "identity": ("Fabric", "The card of your workspace, in three steps. One: Workspace settings, inside your workspace. Two: Workspace identity. Three: the button with a plus sign, + Workspace identity. The card has the same name as your workspace.",
+                         [(1, "sign", "gear", "Workspace settings", "inside your workspace"), (2, "sign", "card", "Workspace identity"), (3, "main", "+ Workspace identity"), (0, "end", "Its name is Tests", "the card is called the same as your workspace")]),
+            "access": ("Fabric", "What the card can read, in six steps. One: Share, in your lakehouse. Two: the name of the card, with no box checked. Three: Grant. Four: Manage OneLake security, and New. Five: a name for the role, Read and Selected data with one table, gold.sales_summary, and the card. Six: Create.",
+                       [(1, "menu", "Your lakehouse", "Share"), (2, "form", (("the name of the card", "Tests"),)), (0, "empty", (("No box checked", "leave them all empty"),)), (3, "main", "Grant"), (4, "menu", "Manage OneLake security", "New"),
+                        (5, "form", (("a name for the role, with no spaces", "ReportReader"), ("Read, Selected data and Add data", "gold.sales_summary"), ("who has the role: the card", "Tests"))), (6, "main", "Create")]),
+            "role": ("Fabric", "Each person in their role, in three steps. One: the three dots of the model, and Security. Two: the role, such as Kitchen. Three: the group, and Add. Then, the same with each role.",
+                     [(1, "dots", "The model", "Security"), (2, "chips", ("Kitchen", "Counter", "Accounting"), 0), (3, "card", "people", "Kitchen team", "a group, or an email", "Add"), (0, "end", "The same with each role", "so that nobody is left without one")]),
+            "model": ("Fabric", "The model uses the card, in eight steps. One: the three dots of the model, and Settings. Two: Gateway and cloud connections. Three: Maps to, and Create a connection. Four: a name, and Workspace identity as the way to sign in. Five: the box of single sign-on, SSO, unchecked. Six: Create. Seven: in Maps to, the new connection. Eight: Apply.",
+                      [(1, "dots", "The model", "Settings"), (2, "sign", "door", "Gateway and cloud connections"), (3, "menu", "Maps to", "Create a connection"), (4, "form", (("a name, the one that you like", "Tests card"), ("how it signs in", "Workspace identity"))),
+                       (5, "empty", (("SSO", "leave it unchecked"),)), (6, "main", "Create"), (7, "menu", "Maps to", "Tests card"), (8, "main", "Apply")]),
+            "share": ("Fabric", "Sharing the report, in five steps. One: Share, in the report. Two: specific people, and not the whole organization. Three: the box to share it again, Reshare, comes checked: clear it. The one to build content, Build, comes unchecked: leave it. Four: Apply. Five: send it, or copy the link.",
+                      [(1, "menu", "The report", "Share"), (2, "form", (("specific people, not the whole organization", "Kitchen team"),)), (3, "empty", (("Sharing it again (Reshare)", "it comes checked: clear it"), ("Building content (Build)", "it comes unchecked: leave it"))),
+                       (4, "main", "Apply"), (5, "sign", "send", "Send it, or copy the link", "a group without an email gets nothing")]),
+            "badge": ("Fabric", "The badge of the model, in four steps. One: the three dots of the model, and Settings. Two: Endorsement. Three: Promoted, which you can add yourself. Certified and Master data depend on an administrator. Four: Apply. Then, the same in the report.",
+                      [(1, "dots", "The model", "Settings"), (2, "sign", "stamp", "Endorsement"), (3, "pick", (("Promoted", "you can add this one yourself"), ("Certified", "it depends on an administrator"), ("Master data", "it depends on an administrator")), 0), (4, "main", "Apply"), (0, "end", "Then, the same in the report")]),
+            "repository": ("GitHub", "A new repository on GitHub, in six steps. One: the plus sign, at the top right, and New repository. Two: its name, coffee-sales. Three: Private, and not Public. Four: no README, and nothing else, because it has to start empty. Five: Create repository. Six: copy the address of the page.",
+                           [(1, "sign", "plus", "The plus sign, at the top right", "New repository"), (2, "form", (("its name", "coffee-sales"),)), (3, "pick", (("Public", "anyone can read it"), ("Private", "you, and the people that you invite")), 1),
+                            (4, "empty", (("No README, and nothing else", "it has to start empty"),)), (5, "main", "Create repository"), (6, "form", (("the address of the page: copy it", "github.com/your-user/coffee-sales"),))]),
+            "git": ("Fabric", "Your workspace and its repository, in eight steps. One: Workspace settings. Two: Git integration. Three: GitHub, and Add account. Four: a name, your token and the address of the repository. Five: Connect. Six: the branch, main, and the folder, workspace. Seven: Connect and sync. Eight: as the folder is new, Create and sync.",
+                    [(1, "sign", "gear", "Workspace settings", "inside your workspace"), (2, "sign", "disk", "Git integration"), (3, "menu", "GitHub", "Add account"), (4, "form", (("Display name", "coffee-sales"), ("Personal access token", "* * * * * * * *"), ("Repository URL", "the address of your repository"))),
+                     (5, "main", "Connect"), (6, "form", (("Branch", "main"), ("Folder", "workspace"))), (7, "main", "Connect and sync"), (8, "menu", "A new folder", "Create and sync")]),
+            "workspace": ("Fabric", "A workspace for Production, in four steps. One: Workspaces, on the left, and New workspace. Two: its name, Production. Three: Advanced, with the same capacity as Tests. Four: Apply. Leave it empty: Claude puts the pieces in it.",
+                          [(1, "sign", "boxes", "Workspaces", "on the left"), (0, "press", "New workspace"), (2, "form", (("its name", "Production"),)), (3, "form", (("Advanced", "the same capacity as Tests"),)), (4, "main", "Apply"), (0, "end", "Leave it empty", "Claude puts the pieces in it")]),
         },
         "chat_label": "A conversation: Claude asks where the data is, shows the plan with every name, builds bronze, shows that 371 rows came in and 371 arrived, and waits for a yes before silver.",
         "chat": [("claude", ["Where is the data?"]),
@@ -97,6 +122,30 @@ TEXT = {
                         (4, "form", (("Método de autenticación", "Básica"), ("Contraseña", "* * * * * * * *"))), (5, "main", "Crear")]),
             "email": ("Fabric", "El correo que te avisa de un fallo, en tres pasos. Uno: Programación, arriba en el pipeline. Dos: Notificaciones de error, con quién recibe el correo. Tres: Guardar.",
                       [(1, "sign", "clock", "Programación", "arriba en el pipeline, en Inicio"), (2, "form", (("Notificaciones de error", "tú, y alguien más"),)), (3, "main", "Guardar")]),
+            # Las etapas 6 a 9. Cada botón, con su nombre en inglés, y debajo el español si la documentación lo da
+            "identity": ("Fabric", "La tarjeta de tu área, en tres pasos. Uno: Configuración del área de trabajo, dentro de tu área. Dos: Workspace identity. Tres: el botón con un más, + Workspace identity. La tarjeta se llama igual que tu área.",
+                         [(1, "sign", "gear", "Workspace settings", "(Configuración del área de trabajo)", "dentro de tu área"), (2, "sign", "card", "Workspace identity"), (3, "main", "+ Workspace identity"), (0, "end", "Se llama Pruebas", "la tarjeta se llama igual que tu área")]),
+            "access": ("Fabric", "Lo que puede leer la tarjeta, en seis pasos. Uno: Compartir, en tu lakehouse. Dos: el nombre de la tarjeta, sin marcar ninguna casilla. Tres: Grant. Cuatro: Manage OneLake security, y New. Cinco: un nombre para el rol, Read y Selected data con una sola tabla, gold.ventas_resumen, y la tarjeta. Seis: Create.",
+                       [(1, "menu", "Tu lakehouse", ("Share", "Compartir")), (2, "form", (("el nombre de la tarjeta", "Pruebas"),)), (0, "empty", (("Ninguna casilla", "déjalas todas sin marcar"),)), (3, "main", "Grant"), (4, "menu", "Manage OneLake security", "New"),
+                        (5, "form", (("un nombre para el rol, sin espacios", "LecturaInforme"), ("Read, Selected data y Add data", "gold.ventas_resumen"), ("quién tiene el rol: la tarjeta", "Pruebas"))), (6, "main", "Create")]),
+            "role": ("Fabric", "Cada persona en su rol, en tres pasos. Uno: los tres puntos del modelo, y Seguridad. Dos: el rol, como Cocina. Tres: el grupo, y Agregar. Después, lo mismo con cada rol.",
+                     [(1, "dots", "El modelo", ("Security", "Seguridad")), (2, "chips", ("Cocina", "Barra", "Gestoría"), 0), (3, "card", "people", "Equipo de cocina", "un grupo, o un correo", ("Add", "Agregar")), (0, "end", "Lo mismo con cada rol", "que no se quede nadie sin el suyo")]),
+            "model": ("Fabric", "El modelo usa la tarjeta, en ocho pasos. Uno: los tres puntos del modelo, y Configuración. Dos: Gateway and cloud connections. Tres: Maps to, y Create a connection. Cuatro: un nombre, y Workspace identity como forma de entrar. Cinco: la casilla del inicio de sesión único, SSO, sin marcar. Seis: Crear. Siete: en Maps to, la conexión nueva. Ocho: Aplicar.",
+                      [(1, "dots", "El modelo", ("Settings", "Configuración")), (2, "sign", "door", "Gateway and cloud connections"), (3, "menu", "Maps to", "Create a connection"), (4, "form", (("un nombre, el que quieras", "Tarjeta de Pruebas"), ("cómo entra", "Workspace identity"))),
+                       (5, "empty", (("SSO", "déjala sin marcar"),)), (6, "main", ("Create", "Crear")), (7, "menu", "Maps to", "Tarjeta de Pruebas"), (8, "main", ("Apply", "Aplicar"))]),
+            "share": ("Fabric", "Compartir el informe, en cinco pasos. Uno: Compartir, en el informe. Dos: personas concretas, y no toda la organización. Tres: la casilla de volver a compartirlo, Reshare, viene marcada: quítala. La de crear contenido, Build, viene sin marcar: déjala así. Cuatro: Aplicar. Cinco: envíalo, o copia el enlace.",
+                      [(1, "menu", "El informe", ("Share", "Compartir")), (2, "form", (("personas concretas, no toda la organización", "Equipo de cocina"),)), (3, "empty", (("Volver a compartirlo (Reshare)", "viene marcada: quítala"), ("Crear contenido (Build)", "viene sin marcar: déjala así"))),
+                       (4, "main", ("Apply", "Aplicar")), (5, "sign", "send", "Envíalo, o copia el enlace", "a un grupo sin correo no le llega nada")]),
+            "badge": ("Fabric", "El sello del modelo, en cuatro pasos. Uno: los tres puntos del modelo, y Configuración. Dos: Aprobación. Tres: Promocionado, que lo puedes poner tú. Certificado y Datos maestros dependen de un administrador. Cuatro: Aplicar. Después, lo mismo en el informe.",
+                      [(1, "dots", "El modelo", ("Settings", "Configuración")), (2, "sign", "stamp", "Endorsement", "(Aprobación)"), (3, "pick", (("Promoted (Promocionado)", "este lo puedes poner tú"), ("Certified (Certificado)", "depende de un administrador"), ("Master data (Datos maestros)", "depende de un administrador")), 0), (4, "main", ("Apply", "Aplicar")), (0, "end", "Después, lo mismo en el informe")]),
+            "repository": ("GitHub", "Un repositorio nuevo en GitHub, en seis pasos. Uno: el más, arriba a la derecha, y New repository. Dos: su nombre, ventas-cafe. Tres: Private, y no Public. Cuatro: sin README ni nada más, porque tiene que nacer vacío. Cinco: Create repository. Seis: copia la dirección de la página.",
+                           [(1, "sign", "plus", "El más, arriba a la derecha", "New repository"), (2, "form", (("su nombre", "ventas-cafe"),)), (3, "pick", (("Public", "cualquiera puede leerlo"), ("Private", "tú, y las personas que invites")), 1),
+                            (4, "empty", (("Sin README, ni nada más", "tiene que nacer vacío"),)), (5, "main", "Create repository"), (6, "form", (("la dirección de la página: cópiala", "github.com/tu-usuario/ventas-cafe"),))]),
+            "git": ("Fabric", "Tu área y su repositorio, en ocho pasos. Uno: Configuración del área de trabajo. Dos: Integración de Git. Tres: GitHub, y Agregar cuenta. Cuatro: un nombre, tu token y la dirección del repositorio. Cinco: Connect. Seis: la rama, main, y la carpeta, workspace. Siete: Conectar y sincronizar. Ocho: como la carpeta es nueva, Create and sync.",
+                    [(1, "sign", "gear", "Workspace settings", "(Configuración del área de trabajo)"), (2, "sign", "disk", "Git integration", "(Integración de Git)"), (3, "menu", "GitHub", ("Add account", "Agregar cuenta")), (4, "form", (("Display name (Nombre para mostrar)", "ventas-cafe"), ("Personal access token (Token de acceso personal)", "* * * * * * * *"), ("Repository URL (URL del repositorio)", "la dirección de tu repositorio"))),
+                     (5, "main", "Connect"), (6, "form", (("Branch (Rama)", "main"), ("Folder (Carpeta)", "workspace"))), (7, "main", ("Connect and sync", "Conectar y sincronizar")), (8, "menu", "Carpeta nueva", "Create and sync")]),
+            "workspace": ("Fabric", "Un área para Producción, en cuatro pasos. Uno: Áreas de trabajo, a la izquierda, y Nueva área de trabajo. Dos: su nombre, Producción. Tres: Avanzado, con la misma capacidad que Pruebas. Cuatro: Aplicar. Déjala vacía: las piezas las pone Claude.",
+                          [(1, "sign", "boxes", "Workspaces", "(Áreas de trabajo), a la izquierda"), (0, "press", ("New workspace", "Nueva área de trabajo")), (2, "form", (("su nombre", "Producción"),)), (3, "form", (("Advanced (Avanzado)", "la misma capacidad que Pruebas"),)), (4, "main", ("Apply", "Aplicar")), (0, "end", "Déjala vacía", "las piezas las pone Claude")]),
         },
         "chat_label": "Una conversación: Claude pregunta dónde están los datos, enseña el plan con cada nombre, monta bronze, enseña que entraron 371 filas y llegaron 371, y espera un sí antes de silver.",
         "chat": [("claude", ["¿Dónde están los datos?"]),
@@ -118,6 +167,36 @@ SIGNS = {  # the small signs, one square for each #. First, the ones of the new 
     "pot": ["..#...#...#.", ".#...#...#..", "............", "############", ".##########.", "############", "############", ".##########.", "..########.."],
     "code": ["..#...#..", ".#.....#.", "#.......#", ".#.....#.", "..#...#.."],
     "star": ["#..#..#", ".#.#.#.", "..###..", "#######", "..###..", ".#.#.#.", "#..#..#"],
+    # who sees what: the mailboxes of a building, the card of an employee, some rows and not others, a column that is not there, the doorman, a group
+    "mailboxes": ["###########", "#....#....#", "#.##.#.##.#", "#....#....#", "###########", "#....######", "#.##.##..##", "#....######", "###########"],
+    "card": ["....##....", "....##....", "##########", "#........#", "#...##...#", "#...##...#", "#..####..#", "#..####..#", "#........#", "#.######.#", "##########"],
+    "rows": ["###########", "#.........#", "#.#######.#", "#.........#", "#.#.#.#.#.#", "#.........#", "#.#######.#", "#.........#", "###########"],
+    "columns": ["###########", "#.........#", "#.##.#.##.#", "#.##...##.#", "#.##.#.##.#", "#.##...##.#", "#.##.#.##.#", "#.........#", "###########"],
+    "doorman": ["..#####..", ".#######.", "..#...#..", "..#...#..", "...###...", ".........", ".#######.", "####.####", "#########", "####.####"],
+    "people": [".###...###.", ".###...###.", ".###...###.", "...........", ".###...###.", "#####.#####", "#####.#####", "#####.#####"],
+    "robot": [".....#.....", ".#########.", ".#.......#.", ".#.##.##.#.", "##.##.##.##", "##.......##", ".#.#####.#.", ".#.......#.", ".#########."],
+    # order and trust: a stamp, a notice and not a lock, where each thing comes from, who it reaches, and a list to look things up in
+    "stamp": ["...####...", "..######..", "..######..", "...####...", "....##....", "...####...", ".########.", "##########", "..........", "##########"],
+    "notice": [".....##.....", "...##..##...", ".##......##.", "############", "#..........#", "#.########.#", "#..........#", "#.#####....#", "#..........#", "############"],
+    "lineage": ["###........", "#######....", "###...#....", "......#.###", "......#####", "......#.###", "###...#....", "#######....", "###........"],
+    "impact": ["........###", "....#######", "....#...###", "###.#......", "#####......", "###.#......", "....#...###", "....#######", "........###"],
+    "catalog": ["#########...", "............", "####..###...", ".....#...#..", "###..#...#..", ".....#...#..", "####..####..", "..........#.", "#######....#"],
+    # versions: a saved game, one of them, all of them in order, the box where they are, a safe that is not at home, a draft, and the draft that joins the good one
+    "disk": ["#########.", "#.#...#.##", "#.#...#..#", "#.#####..#", "#........#", "#.######.#", "#.#....#.#", "#.#....#.#", "#.#....#.#", "##########"],
+    "version": ["...#####...", "...#...#...", "####...####", "...#...#...", "...#####..."],
+    "history": ["###.......", "###.######", "###.......", ".#........", "###.......", "###.######", "###.......", ".#........", "###.......", "###.######", "###......."],
+    "archive": ["##########", "##########", ".#......#.", ".#.####.#.", ".#......#.", ".#......#.", ".#......#.", ".########."],
+    "safe": ["##########", "#........#", "#..####..#", "#.#....#.#", "#.#.##.#.#", "#.#....#.#", "#..####..#", "#........#", "##########", ".##....##."],
+    "branch": ["###....###", "#.#....#.#", "###....###", ".#......#.", ".#......#.", ".#.....##.", ".#######..", ".#........", "###.......", "#.#.......", "###......."],
+    "merge": ["###...#....", "#.#..##....", "###.#####..", ".#...##..#.", ".#....#..#.", ".#.......#.", ".#.......#.", ".#.......#.", "###.....###", "#.#.....#.#", "###.....###"],
+    "clash": ["..#.....#..", "..##...##..", "#####.#####", "..##...##..", "..#.....#.."],
+    # tests and production: a pan to try a recipe, the hat of the cook who serves, the two kitchens, the lift between them, and the ingredients of each one
+    "pan": ["..#...#.....", ".#...#......", "............", "############", "########....", ".######.....", "..####......"],
+    "hat": ["...######...", ".###....###.", "#..........#", "#..........#", "##..#..#..##", ".#..#..#..#.", ".#..#..#..#.", ".##########.", ".#........#.", ".##########."],
+    "kitchens": ["####....####", "#..#....#..#", "#..#.#..#..#", "#..#.##.#..#", "#..#.#..#..#", "#..#....#..#", "####....####"],
+    "lift": ["########....", "#..##..#..#.", "#..##..#.###", "#.####.#..#.", "#.#..#.#..#.", "#.#..#.#..#.", "#.####.#..#.", "#......#..#.", "#......#....", "########...."],
+    "jars": [".###...###.", "...........", "#####.#####", "#...#.#...#", "#...#.#####", "#...#.#####", "#####.#####", "#####.#####", "#####.#####"],
+    # and the ones of the windows
     "files": ["..#####", "..#...#", "###...#", "#.#...#", "#.#####", "#...#..", "#####.."],
     "search": [".###...", "#...#..", "#...#..", "#...#..", ".####..", "....##.", ".....##"],
     "squares": ["###.###", "###.###", "###.###", ".......", "###.###", "###.###", "###.###"],
@@ -151,6 +230,7 @@ SIGNS = {  # the small signs, one square for each #. First, the ones of the new 
     "bin": ["...####...", "##########", "..........", ".########.", ".#.#..#.#.", ".#.#..#.#.", ".#.#..#.#.", ".#.#..#.#.", ".########."],
     "shirt": [".##....##.", "####..####", "##########", "##.####.##", "...####...", "...####...", "...####..."],
     "less": [".....", ".....", "#####"], "more": ["#####", "#...#", "#...#", "#...#", "#####"], "close": ["#...#", ".#.#.", "..#..", ".#.#.", "#...#"],
+    "plus": ["...###...", "...###...", "...###...", "#########", "#########", "#########", "...###...", "...###...", "...###..."],
 }
 
 
@@ -312,17 +392,24 @@ def vscode(t):
 
 
 def screen(t, name):
-    """What to click in a window, with a number for each thing. It is a drawing, with the words of that window, and not a picture of it."""
+    """What to click in a window, with a number for each thing. It is a drawing, with the words of that window, and not a picture of it.
+    A button is its name, or a pair: its name in English, and the one in the other language, which goes below. The portal can be in either."""
     title, label, rows = t["screens"][name]
     box = lambda x, y, w, h, fill: f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="{fill}"/>'
-    wide = lambda words: 14 * len(words) + 44
-    colour, x, y, parts = (GREEN if title == "Fabric" else BLUE), 88, 88, []
+    names = lambda words: (words[0], f"({words[1]})") if isinstance(words, tuple) else (words,)
+    wide = lambda words: max(14 * len(names(words)[0]), 12 * len(names(words)[-1])) + 44
+    high = lambda words: 22 + 30 * len(names(words))
+    colour, icon = {"Fabric": (GREEN, ""), "VS Code": (BLUE, "code"), "GitHub": (ROSE, "archive")}[title]
+    x, y, parts = 88, 88, []
 
     def button(x, y, words, main):
-        return frame(x, y, wide(words), 52, YELLOW if main else LINE, YELLOW if main else PANEL) + text(x + 22, y + 35, words, "strong on" if main else "strong")
+        first, *second = names(words)
+        return (frame(x, y, wide(words), high(words), YELLOW if main else LINE, YELLOW if main else PANEL) + text(x + 22, y + 35, first, "strong on" if main else "strong")
+                + "".join(text(x + 22, y + 64, one, "on" if main else "soft") for one in second))
 
     for number, kind, *words in rows:
-        parts.append(box(26, y + 5, 42, 42, GREEN) + text(47, y + 37, str(number), "number dark").replace("<text", '<text text-anchor="middle"'))
+        if number:
+            parts.append(box(26, y + 5, 42, 42, GREEN) + text(47, y + 37, str(number), "number dark").replace("<text", '<text text-anchor="middle"'))
         if kind == "sign":
             parts += [sign(words[0], x, y + 6, 4, colour), text(x + 54, y + 24, words[1], "strong")] + [text(x + 54, y + 54 + 28 * n, line, "soft") for n, line in enumerate(words[2:])]
             y += 60 + 28 * len(words[2:])
@@ -330,11 +417,17 @@ def screen(t, name):
             parts += [frame(x, y, 528, 54, LINE, NIGHT), sign(words[0], x + 18, y + 15, 4, MUTED), text(x + 60, y + 36, words[1])]
             y += 78
         elif kind == "card":
-            parts += [frame(x, y, 528, 94, YELLOW), sign(words[0], x + 22, y + 26, 6, YELLOW), text(x + 86, y + 42, words[1], "strong"), text(x + 86, y + 72, words[2], "soft"), button(x + 510 - wide(words[3]), y + 21, words[3], True)]
+            size = 6 if len(SIGNS[words[0]][0]) < 10 else 4
+            parts += [frame(x, y, 528, 94, YELLOW), sign(words[0], x + 22, y + 26, size, YELLOW), text(x + 86, y + 42, words[1], "strong"), text(x + 86, y + 72, words[2], "soft"), button(x + 510 - wide(words[3]), y + 47 - high(words[3]) // 2, words[3], True)]
             y += 118
-        elif kind == "menu":
-            parts += [text(x, y + 35, words[0], "strong"), arrow_right(x + 14 * len(words[0]) + 14, y + 26, 22), button(x + 14 * len(words[0]) + 66, y, words[1], False)]
-            y += 78
+        elif kind in ("menu", "dots"):  # something, the three dots that it has, and what they open
+            at = x + 14 * len(words[0]) + 14
+            parts.append(text(x, y + 35, words[0], "strong"))
+            if kind == "dots":
+                parts += [frame(at, y, 52, 52, LINE)] + [box(at + 13 + 10 * n, y + 23, 6, 6, INK) for n in range(3)]
+                at += 60
+            parts += [arrow_right(at, y + 26, 22), button(at + 52, y, words[1], False)]
+            y += 26 + high(words[1])
         elif kind == "new":
             parts += [button(x, y, words[0], False), sign("folder", x + 20, y + 76, 5, YELLOW), text(x + 70, y + 98, words[1], "strong")]
             y += 132
@@ -350,12 +443,33 @@ def screen(t, name):
                 parts += [text(x, y + 22, name_, "soft"), frame(x, y + 34, 528, 50, LINE, NIGHT), text(x + 20, y + 67, value)]
                 y += 98
             y += 10
-        else:
-            parts.append(button(x, y, words[0], True))
+        elif kind == "chips":  # the names of several things, with the one of the example marked
+            at = x
+            for n, one in enumerate(words[0]):
+                parts.append(button(at, y, one, n == words[1]))
+                at += wide(one) + 12
             y += 78
+        elif kind == "pick":  # one of several: which one, and why
+            for n, (one, why) in enumerate(words[0]):
+                good = n == words[1]
+                parts += [frame(x, y, 528, 84, YELLOW if good else LINE, "#2a2410" if good else NIGHT), frame(x + 18, y + 26, 32, 32, YELLOW if good else MUTED, NIGHT), text(x + 68, y + 38, one, "strong"), text(x + 68, y + 67, why, "soft")]
+                parts += [box(x + 28, y + 36, 12, 12, YELLOW)] if good else []
+                y += 94
+            y += 16
+        elif kind == "empty":  # boxes that stay without a check
+            for one, why in words[0]:
+                parts += [box(x, y + 9, 34, 34, MUTED), box(x + 4, y + 13, 26, 26, NIGHT), text(x + 54, y + 24, one, "strong"), text(x + 54, y + 54, why, "soft")]
+                y += 78
+            y += 10
+        elif kind == "end":  # how it is when it has gone well
+            parts += [tick(33, y + 14), text(x, y + 34, words[0], "strong")] + [text(x, y + 64, line, "soft") for line in words[1:]]
+            y += 58 + 28 * len(words[1:])
+        else:
+            parts.append(button(x, y, words[0], kind == "main"))
+            y += 26 + high(words[0])
     y += 2
     style = '<style>text{font-size:25px}.strong{font-weight:700}.number{font-size:32px;font-weight:700}.soft{font-size:22px;fill:#b8c3dc}</style>'
-    top = frame(4, 4, 632, y - 8, LINE, NIGHT) + box(12, 7, 616, 50, PANEL) + box(7, 12, 626, 45, PANEL) + box(7, 57, 626, 3, LINE) + (sign("code", 24, 22, 4, BLUE) if title == "VS Code" else box(28, 20, 24, 24, GREEN)) + text(76, 41, title, "strong")
+    top = frame(4, 4, 632, y - 8, LINE, NIGHT) + box(12, 7, 616, 50, PANEL) + box(7, 12, 626, 45, PANEL) + box(7, 57, 626, 3, LINE) + (sign(icon, 24, 22 if icon == "code" else 16, 4, colour) if icon else box(28, 20, 24, 24, colour)) + text(76, 41, title, "strong")
     return svg(640, y, label, style + top + "".join(parts))
 
 
