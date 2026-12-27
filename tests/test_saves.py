@@ -26,6 +26,8 @@ from test_care import with_care  # noqa: F401
 from test_coffee import until_the_second_day
 from test_live_steps import with_live
 from test_production import deploy, everything
+from test_rules import COFFEE as RULES
+from test_same_as_before import whole
 from test_steps import Cut, Cutter, as_it_is_now, deletes, state_of, step
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -76,11 +78,12 @@ def gitted(folder, *words):
     return subprocess.run([shutil.which("git"), "-C", str(folder), *words], capture_output=True, check=True).stdout.decode("utf-8")
 
 
-def changed(there, lang="es", name="cafe_3_gold.Notebook"):
-    """Somebody puts the tax in the sales, in Fabric itself."""
-    right, wrong = TAX[lang]
-    assert there.items[name]["text"].count(right) == 1
-    there.items[name]["text"] = there.items[name]["text"].replace(right, wrong)
+def changed(there, lang="es", first=False):
+    """Somebody puts the tax in the sales, in Fabric itself. first: in a project of the first guide, whose gold is written in another way."""
+    right, wrong = [f'F.sum(F.expr({json.dumps(json.loads(one)[1])})).alias("{json.loads(one)[0]}")' for one in TAX[lang]] if first else TAX[lang]
+    gold = there.items["cafe_3_gold.Notebook"]
+    assert gold["text"].count(f"    {right},\n" if first else right) == 1
+    gold["text"] = gold["text"].replace(f"    {right},\n" if first else right, f"    {wrong},\n" if first else wrong)
 
 
 def names(folder):
@@ -360,3 +363,58 @@ def test_when_the_repository_does_not_answer(say, git, tmp_path, monkeypatch, wr
     before = everything(folder)
     found = say(folder, "upload", "--to", ADDRESS)
     assert said in found and not re.search("S3creta|ana:|@", found) and len(asked) == (1 if public is None else 2) and everything(folder) == before
+
+
+# ---------------------------------------------------------------- what cannot be in a version
+
+LEAKED = ['password = "Caf3-Solo!"', 'df.option("password", "Caf3-Solo!")', '{"password": "Caf3-Solo!"}', "contraseña = 'Caf3-Solo!'", 'clave = "Caf3Solo2026"', 'api_key="Caf3-Solo!"', 'url = "Server=s;Database=d;User Id=u;Password=Caf3-Solo!;"',
+          'dbutils.fs.mount("x", extra_configs={"fs.azure.account.key.x": "' + "Caf3" * 21 + 'So=="})', 'link = "https://cuenta.blob.core.windows.net/c?sv=2024&sig=Caf3Solo%2B"', 'headers = {"Authorization": "Bearer Caf3Solo.Caf3Solo.Caf3"}',
+          'token = "ghp_Caf3SoloCaf3SoloCaf3SoloCaf3SoloCaf3"', 'x = "AKIACAF3SOLOCAF3SOLO"', 'address = "https://ana:Caf3-Solo!@example.com/cafe"', "-----BEGIN RSA PRIVATE KEY-----", 'secret_id = "Caf8Q~Caf3SoloCaf3SoloCaf3SoloCaf3Solo_"',
+          "# usuario ana, contraseña: Caf3-Solo!", "PWD=Caf3-Solo!;", 'to = "ana.cafe@example.com"', "# preguntar a ana@example.co.uk", 'client_secret="Caf3-Solo!"', 'w = "https://api.example.com/v1?api_key=Caf3Solo99"']
+CLEAN = ["password = config.password2", "password = get_password2()", "password = password", 'password = notebookutils.credentials.getSecret("https://cafe.vault.azure.net/", "sql-password")', 'key = "id_producto"', 'clave = "id_producto"', '"key": ["id_venta"],', 'token = notebookutils.credentials.getToken("pbi")', 'df.option("accessToken", token)',
+         'abfss://11111111-2222-3333-4444-555555555555@onelake.dfs.fabric.microsoft.com/a', 'base = f"abfss://{workspace}@onelake.dfs.fabric.microsoft.com/{lakehouse}"', '"password": ""', 'Password={password};', '@pytest.fixture', 'F.col("a") @ b', "tokens = 3", "SELECT 'a@b'",
+         '{"name": "pageToken", "field": ["nextPageToken"], "start": "*"}', "Contraseña: la escribe la persona en Fabric", '"value": {"value": "@utcnow()", "type": "Expression"}', "\\tformatString: #,0.00"]
+
+
+@pytest.mark.parametrize("line", LEAKED)
+def test_what_is_never_saved(line):
+    assert saves.leaks(line) and saves.short(line) == "(not shown: it looks like it has a password, a key or an email address)"
+
+
+@pytest.mark.parametrize("line", CLEAN)
+def test_what_is_not_a_password(line):
+    assert not saves.leaks(line)
+
+
+def test_it_stops_before_saving_a_password(say, tmp_path, monkeypatch):
+    folder, there, _ = ready(tmp_path, monkeypatch)
+    before, gold = everything(folder), there.items["cafe_3_gold.Notebook"]
+    good = gold["text"]
+    gold["text"] = good.replace("\nSUMS = ", '\nclave_api = "Caf3-Solo-1"\n# ana@example.com\nSUMS = ')
+    said = say(folder, "save", "--message", "One")
+    assert "STOPPED: nothing was saved, and nothing was changed." in said and re.search(r"FIX: cafe_3_gold, cell 6, line \d+: it looks like a password or a key\nFIX: cafe_3_gold, cell 6, line \d+: it looks like an email address\n", said)
+    assert not re.search("Caf3|ana|example", said) and f"cafe_3_gold is here: https://app.fabric.microsoft.com/groups/{there.number}/synapsenotebooks/" in said and everything(folder) == before
+    gold["text"] = good
+    assert "STOPPED" in (said := say(folder, "save", "--message", "la clave es password=Caf3-Solo-1 y ya")) and "FIX: the name of the version: it has" in said and "Caf3" not in said and not (folder / ".git").exists()
+    plan = json.loads((folder / "plan.json").read_text(encoding="utf-8"))
+    definitions.write(folder / "plan.json", plan | {"notes": "ana@example.com"})  # by hand
+    said = say(folder, "save", "--message", "One")
+    assert re.search(r"FIX: plan\.json, line \d+: it looks like an email address", said) and "ana" not in said and not (folder / ".git").exists()
+    definitions.write(folder / "plan.json", plan)
+    say(folder, "save", "--message", "One")
+    gold["text"] = good.replace("\nSUMS = ", '\nclave_api = "Caf3-Solo-1"\nSUMS = ')
+    said = say(folder, "look")  # and it does not show it either
+    assert "now:    (not shown: it looks like it has a password, a key or an email address)" in said and "Caf3" not in said
+    assert "nothing was saved, and nothing was changed" in (said := say(folder, "back", "--to", "1")) and "Caf3" not in said and names(folder) == ["One"] and not there.said("import")
+
+
+def test_the_people_of_a_role_are_not_saved(say, tmp_path, monkeypatch):
+    """They are put in Fabric, and they are not a change of the model."""
+    folder, there = whole(tmp_path, monkeypatch, RULES)
+    say(folder, "save", "--message", "One")
+    role = next(path for path in there.items["cafe_model.SemanticModel"]["files"] if path.startswith("definition/roles/"))
+    there.items["cafe_model.SemanticModel"]["files"][role] += b"\n\tmember ana@example.com\n\n\tmember '11111111-2222-3333-4444-555555555555'\n\t\tidentityProvider: AzureAD\n"
+    assert "Nothing has changed since version 1" in say(folder, "look")
+    changed(there, first=True)
+    assert "Version 2, saved" in say(folder, "save", "--message", "Two")
+    assert "ana" not in gitted(folder, "log", "-p", "--format=%an").replace("fabric-starter", "") and "member" not in gitted(folder, "show", f"HEAD:fabric/cafe_model.SemanticModel/{role}")

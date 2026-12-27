@@ -155,6 +155,7 @@ LEAKS = [(what, re.compile(pattern, re.IGNORECASE if any_case else 0)) for what,
     ("a password or a key", True, rf"""{NAMES}\d*["']?\s*[:=]\s*{VALUE}"""),  # password = "..." and "password": "..."
     ("a password or a key", True, rf"""\b(?:option|set\w*|put|add)\(\s*["'][\w. -]{{0,40}}{NAMES}["']\s*,\s*{VALUE}"""),  # .option("password", "...")
     ("a password or a key", True, r"""\bclave\w*\s*=\s*["'](?=[^"']*\d)(?=[^"']*[a-z])[^"'\s{}<>]{6,}["']"""),  # in Spanish it is a password too, and the key of a table: that one has no numbers
+    ("a password or a key", True, r"""(?:password|passwd|pwd|contrase[ñn]a)\s*[:=]\s*(?=\S*\d)(?=\S*[a-z])[^\s"'(){}\[\].]{6,}(?=[\s,;"']|$)"""),  # in a comment, or in a text: password: ...
     ("a password or a key", True, rf"""[;?&"'][\w. -]{{0,40}}(?:{NAMES}|\bsig)=[^;&"'\s{{}}<>]{{4,}}|[?&](?:key|code)=[^;&"'\s{{}}<>]{{16,}}"""),  # the ones of a connection and of an address
     ("a password or a key", False, r"""://[^/\s:@"'{}]+:[^/\s@"'{}]+@|\bBearer [\w.~+/=-]{16,}|["']Basic [A-Za-z0-9+/]{8,}={0,2}["']"""),
     ("an email address", False, r"(?<![\w.%+/@-])[\w.%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}\b"))]
