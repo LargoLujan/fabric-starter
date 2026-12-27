@@ -27,6 +27,7 @@ What they ask for says where to start, also when it comes in the same line as th
 
 - Nothing else, or "who can see what?": in 1.
 - What each one sees, already decided ("the kitchen, only the food"): `look`, only to know the columns and their values, and then 2. Do not ask again who is going to look at it.
+- "The counter should not see the sales": in 2, with `--hide`.
 - "Which pieces have no description?": `look`, and answer only that, with its last lines. Then offer to write them, as in 5.
 - "Write a description of each piece": in 5. Do not ask who sees what.
 - "Give me the links to share it": in 4. "Take the roles away": in 6.
@@ -64,7 +65,7 @@ Show the plan **word for word as the script prints it**, the table and the lines
 
 ## 3. Apply
 
-With their yes, `apply "<project folder>"`. Then, without another yes, `check "<project folder>"`: a temporary notebook asks the model as if it were each role, and it is deleted at the end. Say the number of each role, and that together they are the total. Then say that now it is their turn, and go to 4 in the same message.
+With their yes, `apply "<project folder>"`. Then, without another yes, `check "<project folder>"`: a temporary notebook asks the model as if it were each role, and it is deleted at the end. Say the number of each role, and what it says of their sum. Then say that now it is their turn, and go to 4 in the same message.
 
 - `check` proves the filter. It does not prove that a person can open the report: that is 4.
 - If a role does not see what it has to, do not go on to 4. Say it, and do what the script says.
