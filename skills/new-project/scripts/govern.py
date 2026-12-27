@@ -582,12 +582,12 @@ def apply(folder, replace=False):
         if problems := wrong(project):
             stop("the plan is not ready.\n" + "\n".join(f"FIX: {problem}" for problem in problems))
         project.begin()
-        project.replace, had, was = replace, roles_in(project.state), project.state["items"].get("model")
+        project.replace, had, was, wrote = replace, roles_in(project.state), project.state["items"].get("model"), False
         cut = (project.state.get("running") or {}).get("step") == "model"  # the last apply wrote the model, and did not see its totals
         if definitions.rules_in_model(project.plan) or definitions.rules_in_model(project.state):
             now = None if cut or not was or project.rules_wait() else project.in_fabric("model")
             touched = project.would_lose("model", now) == "ask"
-            if not now or touched and replace:  # there is something to write in it, or somebody deleted it
+            if wrote := not now or touched and replace:  # there is something to write in it, or somebody deleted it
                 with part_of("apply"):
                     build.step(project, "model")
                 if "report" in project.state["items"] and (report := project.in_fabric("report")) and not project.reads_its_model("report", report):
@@ -599,7 +599,7 @@ def apply(folder, replace=False):
                 print(f"{project.name('model')} already has its part of the plan")
         describe(project, replace)
     roles = roles_in(project.state)
-    if roles and (roles != had or cut):
+    if roles and (roles != had or cut or wrote and (replace or project.state["items"]["model"] != was)):  # with other words in it, and the same roles, there is nothing new to ask
         print(f"The model has its roles: {', '.join(role['name'] for role in roles)}")
         show(next_step="check. It asks the model as if it were each role, and it needs no other yes")
     elif had and not roles:

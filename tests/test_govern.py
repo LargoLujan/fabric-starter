@@ -23,7 +23,7 @@ from test_incremental import example
 from test_live_steps import with_live
 from test_production import deploy
 from test_sources import draft
-from test_steps import every_cut, every_end, new_project, state_of, step
+from test_steps import ROOT, every_cut, every_end, new_project, state_of, step
 
 QUOTED = r"'((?:[^']|'')+)'"
 
@@ -384,13 +384,14 @@ def test_a_model_that_somebody_changed_in_fabric(tmp_path, monkeypatch, capsys):
     assert changed(there) == ([], []) and model.roles()["Cocina"][0].endswith('"Bebida"')
     write_rules(folder, WANTED)
     do(folder, "apply", "--replace", monkeypatch=monkeypatch)
-    assert "A copy of how it was is in" in capsys.readouterr().out and changed(there) == (["cafe_model.SemanticModel"], []) and list((folder / "copies").iterdir())
+    said = capsys.readouterr().out
+    assert "A copy of how it was is in" in said and "next step: check" in said and changed(there) == (["cafe_model.SemanticModel"], []) and list((folder / "copies").iterdir())
     as_it_was_asked(folder, there, model)
     do(folder, "check", monkeypatch=monkeypatch)
     assert capsys.readouterr().out.count("Match: yes") == 3
     there.orders.clear()
     do(folder, "apply", "--replace", monkeypatch=monkeypatch)  # there is nothing to write over
-    assert changed(there) == ([], [])
+    assert changed(there) == ([], []) and "next step" not in capsys.readouterr().out
 
 
 def test_a_role_that_somebody_took_away_or_made_in_fabric(tmp_path, monkeypatch, capsys):
@@ -460,7 +461,7 @@ def test_a_model_that_somebody_deleted(tmp_path, monkeypatch, capsys):
     refused(folder, "check", monkeypatch=monkeypatch, says="the model did not say its numbers.+Nothing was changed. Fabric answered 404")
     do(folder, "apply", monkeypatch=monkeypatch)
     said = capsys.readouterr().out
-    assert "The report still looks for the old one: do the step report of the new-project guide again" in said and changed(there) == (["cafe_model.SemanticModel"], ["cafe_model"])
+    assert "The report still looks for the old one: do the step report of the new-project guide again" in said and "next step: check" in said and changed(there) == (["cafe_model.SemanticModel"], ["cafe_model"])
     as_it_was_asked(folder, there, model)
     step(folder, "report", monkeypatch=monkeypatch)
     do(folder, "check", monkeypatch=monkeypatch)
@@ -839,3 +840,62 @@ def test_the_links_wait_for_what_is_missing(tmp_path, monkeypatch):
     definitions.write(folder / "state.json", state | {"done": [name for name in state["done"] if name not in ("model", "report")]})
     for command, *more in (["look"], ["draft", "--describe"], ["plan"], ["apply"], ["check"], ["share"]):
         refused(folder, command, *more, monkeypatch=monkeypatch, says="this project has no semantic model yet, and that is where the roles go")
+
+
+# ---------------------------------------------------------------- the guide that Claude reads
+
+GUIDE = ROOT / "skills" / "data-rules" / "SKILL.md"
+
+
+def test_the_guide_says_the_same_of_the_time_as_the_others():
+    """The four guides say it with the same words (test_steps.py looks at them), and this one too."""
+    def of(guide):
+        return next(line for line in guide.read_text(encoding="utf-8").splitlines() if line.startswith("Run it exactly like that"))
+    assert of(GUIDE) == of(GUIDE.parents[1] / "table-care" / "SKILL.md")
+
+
+def test_the_guide_only_says_what_the_script_does(tmp_path, monkeypatch, capsys):
+    """Each command and each option that it writes exists, and none is missing."""
+    guide = GUIDE.read_text(encoding="utf-8")
+    monkeypatch.setattr(sys, "argv", ["rules.py", "--help"])
+    with pytest.raises(SystemExit):
+        govern.main()
+    commands = set(re.search(r"\{([a-z,]+)\}", capsys.readouterr().out).group(1).split(","))
+    options = {}
+    for command in commands:
+        monkeypatch.setattr(sys, "argv", ["rules.py", command, "--help"])
+        with pytest.raises(SystemExit):
+            govern.main()
+        options[command] = set(re.findall(r"--[a-z-]+", capsys.readouterr().out)) - {"--help"}
+    written = re.findall(r'(?:`|rules\.py )([a-z]+) "<project folder>"([^`\n]*)', guide)
+    assert {command for command, _ in written} == commands
+    assert all(set(re.findall(r"--[a-z-]+", more)) <= options[command] for command, more in written)
+    assert set().union(*options.values()) <= set(re.findall(r"--[a-z-]+", guide))
+    launcher = GUIDE.parent / "scripts" / "rules.py"
+    assert launcher.is_file() and re.findall(r"^name: (.+)$", guide, re.M) == ["data-rules"]
+    assert re.search(r"^allowed-tools: (.+)$", guide, re.M).group(1) == ", ".join(f'{tool}(python "${{CLAUDE_SKILL_DIR}}/scripts/rules.py" *)' for tool in ("Bash", "PowerShell"))
+
+
+@pytest.mark.parametrize("lang", ["es", "en"])
+def test_the_examples_of_the_guide_work(tmp_path, monkeypatch, capsys, lang):
+    """What it writes as an example is what the coffee has: whoever copies it gets a plan that is ready."""
+    folder, there, model = cafe(tmp_path, monkeypatch, lang="en")
+    line = next(line for line in GUIDE.read_text(encoding="utf-8").splitlines() if line.startswith("rules.py draft") and "--role" in line)
+    role, hide = (re.findall(r'"([^"]+)"', part) for part in line.partition("--role")[2].split("[--hide"))
+    do(folder, "draft", "--role", *role, *(["--hide", *hide] if lang == "es" else []), monkeypatch=monkeypatch)
+    assert "The plan is ready." in capsys.readouterr().out and list(build.Project(folder).plan["rules"]["roles"][1]["hide"]) == (["Sales"] if lang == "es" else [])
+
+
+def test_status_knows_what_the_project_has(tmp_path, monkeypatch, capsys):
+    """The guide of always says what can come next: who sees what, and what each thing is, are said as done when Fabric has them, and not before."""
+    folder, there, model = cafe(tmp_path, monkeypatch)
+
+    def done():
+        capsys.readouterr()
+        step(folder, "status", monkeypatch=monkeypatch)
+        return re.findall(r"^from here, done: ([^.]+)\.", capsys.readouterr().out, re.M)
+    assert done() == []
+    for rules, there_are in (({"roles": WANTED["roles"]}, ["Quién ve qué"]), (WANTED, ["Quién ve qué", "Orden y confianza"]), ({"describe": {"items": {"model": "Los totales"}}}, ["Orden y confianza"]), (None, [])):
+        write_rules(folder, rules)
+        do(folder, "apply", monkeypatch=monkeypatch)
+        assert done() == there_are and ("rules" in state_of(folder)) == bool(rules)
