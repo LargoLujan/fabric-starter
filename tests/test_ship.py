@@ -380,7 +380,7 @@ def test_a_project_that_brings_its_data_with_a_copy(tmp_path, monkeypatch, capsy
         assert "- Allí se carga todo otra vez" in shop.trip()[0] and shop.production.totals() == shop.tests.totals() == [*DAY_2, 20904.51]
 
 
-GOLD, REPORT, PAGE = "ventas_cafe_3_gold.Notebook", "ventas_cafe_report.Report", "definition/pages/main/page.json"
+GOLD, MODEL, REPORT, PAGE = "ventas_cafe_3_gold.Notebook", "ventas_cafe_model.SemanticModel", "ventas_cafe_report.Report", "definition/pages/main/page.json"
 
 
 def test_what_they_changed_by_hand_in_tests_travels(tmp_path, monkeypatch, capsys):
@@ -402,6 +402,23 @@ def test_what_they_changed_by_hand_in_tests_travels(tmp_path, monkeypatch, capsy
     shop.tests.run(full=True)
     plan, _ = shop.trip()
     assert "- Cambia una pieza: el cuaderno de gold." in plan and shop.production.totals() == shop.tests.totals() == DAY_2 and "# mine" not in shop.other.items[GOLD]["text"]
+    assert "No hay nada que llevar" in shop.do("plan")
+
+
+def test_a_model_that_they_changed_by_hand_in_tests(tmp_path, monkeypatch, capsys):
+    """Another measure, which is not in the plan, and the people of a role. The measure travels, and with it the model looks at Production. The people do not."""
+    shop = Shop(tmp_path, monkeypatch, capsys)
+    shop.to_production()
+    files = shop.there.items[MODEL]["files"]
+    table = next(path for path in files if path.startswith("definition/tables/"))
+    files[table] = files[table].replace(b"\n\tmeasure Ventas = ", b"\n\tmeasure Ticket medio = DIVIDE([Ventas], [Unidades])\n\n\tmeasure Ventas = ", 1)
+    files["definition/roles/barra.tmdl"] = b"role Barra\n\tmodelPermission: read\n\n\tmember 'ana@example.com' = user\n"
+    assert b"Ticket medio" in files[table]
+    plan, said = shop.trip()
+    assert "- Cambia una pieza: el modelo." in plan and "- También viaja lo que cambiaste a mano en Pruebas: el modelo." in plan
+    sent = b"".join(shop.other.items[MODEL]["sent"].values())
+    assert b"Ticket medio" in sent and b"role Barra" in sent and b"ana@example.com" not in sent and shop.other.number.encode() in sent and shop.there.number.encode() not in sent
+    assert "ventas_cafe_model: it reads the gold table of Production. It has nothing of Tests inside. Match: yes" in said and "ana@" not in plan + said and shop.production.totals() == DAY_2
     assert "No hay nada que llevar" in shop.do("plan")
 
 

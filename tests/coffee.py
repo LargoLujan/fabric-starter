@@ -65,7 +65,7 @@ class Coffee:
         """The totals that the model has in Fabric now, name -> column of gold."""
         files = {name.rpartition(".")[2]: item.get("sent") for name, item in self.area.items.items()}["SemanticModel"]  # if somebody deleted it, Fabric answers 404
         text = next(content for path, content in files.items() if path.startswith("definition/tables/")).decode("utf-8")
-        return {name.replace("''", "'"): column for name, column in re.findall(r"^\tmeasure '(.+)' = SUM\('.+'\[(.+)\]\)$", text, re.MULTILINE)}
+        return {name.replace("''", "'"): column for name, column in re.findall(r"^\tmeasure '?(.+?)'? = SUM\('?.+?'?\[(.+)\]\)$", text, re.MULTILINE)}  # without the quotes, it is as the pretend Fabric gives it back
 
     def answers(self, query):
         """The question that the guide asks the model: one row, with its totals and how many days there are."""
