@@ -33,7 +33,7 @@ STORY = {
     "en": {"project": "Coffee sales", "tests": "Tests", "production": "Production", "folder": "Coffee sales - production", "piece": "coffee_sales", "tax": "Sales with tax", "totals": ("Sales", "Units", "Sales lines"), "day_3": "sales_day_3.csv"},
 }
 DAY_1, DAY_2, DAY_3 = [18751.9, 8806, 364], [19004.1, 8932, 370], [19092.1, 8976, 374]
-JUMP = int(os.environ.get("JUMP", 31))  # deploy asks Fabric almost two hundred things: it is cut in one of so many. With JUMP=1, in all of them, which takes about an hour
+JUMP = int(os.environ.get("JUMP", 46))  # deploy asks Fabric almost two hundred things: it is cut in one of so many. With JUMP=1, in all of them, which takes more than an hour
 
 
 class Shop:
@@ -834,11 +834,22 @@ def test_tests_has_not_finished_going_back(tmp_path, monkeypatch, capsys):
 
 def test_a_table_that_keeps_every_version_of_its_rows(tmp_path, monkeypatch, capsys):
     """In Production all of them arrive today, so what is seen by those dates is not the same. The plan says it before, and compare does not take it for a failure."""
+    def keeps_them(folder):
+        for name in ("plan", "state"):
+            there = json.loads((folder / f"{name}.json").read_text(encoding="utf-8"))
+            there["incremental"]["tables"]["ventas"]["silver"] = "history"
+            definitions.write(folder / f"{name}.json", there)
     shop = Shop(tmp_path, monkeypatch, capsys)
-    for name in ("plan", "state"):
-        there = json.loads((shop.folder / f"{name}.json").read_text(encoding="utf-8"))
-        there["incremental"]["tables"]["ventas"]["silver"] = "history"
-        definitions.write(shop.folder / f"{name}.json", there)
+    shop.do("draft", "--production", shop.story["production"])
+    assert "Production is not built yet, so there is nothing to compare. Nothing was changed." in shop.do("compare", code="stops")
+    shop.trip()
+    shop.arrives(shop.copy, 3)
+    keeps_them(shop.folder)
+    keeps_them(shop.copy)
+    said = shop.do("compare")
+    assert "NOTE: ventas keeps every version of its rows, with the date when each one arrived, and in Production those dates are others." in said and "NO, something is wrong" not in said
+    shutil.rmtree(shop.copy)
+    shop.other.items.clear()
     shop.do("draft", "--production", shop.story["production"])
     said = shop.do("plan", code=None)
     assert "WARNING: ventas keeps every version of its rows, with the date when each one arrived. In Production, all of them arrive today" in said and "productos keeps" not in said

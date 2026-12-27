@@ -128,7 +128,7 @@ class Cutter:
             if self.how == "halfway" and words[0] == "cp" and "/Files/" in words[2]:
                 self.there.put(words[2].partition("/Files/")[2], b"")
             if self.how == "late" and words[0] in ("mkdir", "import", "job", "mv"):
-                kept = shutil.copytree(words[words.index("-i") + 1], self.folder.parent / "on its way", dirs_exist_ok=True) if "-i" in words else None
+                kept = shutil.copytree(words[words.index("-i") + 1], self.folder.parent / "on its way" / str(self.when), dirs_exist_ok=True) if "-i" in words else None
                 self.late = [str(kept) if kept and word == words[words.index("-i") + 1] else word for word in words] if kept else list(words)
             keep_as_it_is(self.folder, self.folder.parent / "as it was")  # what is on the disk when it is cut: nothing of what comes after is written
             raise Cut
