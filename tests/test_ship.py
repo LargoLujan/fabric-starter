@@ -184,6 +184,8 @@ def test_the_story_of_the_coffee(tmp_path, monkeypatch, capsys, lang):
     shop.arrives(shop.folder, 3)
     said = shop.do("compare")
     assert production.totals() == tests.totals() == [*DAY_3, 21001.31] and "one file more" not in said and said.count("Match: yes") == 6 + 4
+    shop.load(shop.copy, "--full")  # everything again there, from the beginning
+    assert production.totals() == [*DAY_3, 21001.31] and shop.do("compare").count("Match: yes") == 6 + 4
 
 
 def test_a_change_that_goes_and_comes_back(tmp_path, monkeypatch, capsys):
