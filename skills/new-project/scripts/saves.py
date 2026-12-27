@@ -740,7 +740,7 @@ def upload(folder, to):
     signed = f"Each version is signed by {SIGNED[0]}, {SIGNED[1]}, which is nobody: their name and their email are not in it."
     if not (to or home(where)):
         print(f"{several(len(every), 'version')} of this project {'is' if len(every) == 1 else 'are'} only on this computer. To have them in GitHub too, the person makes there an empty and private repository. It is free, and it is done once:")
-        print("1. Open https://github.com and sign in. Without an account: button Sign up\n2. At the top on the right: + > New repository. It is also here: https://github.com/new\n3. Repository name: a short one, such as the one of the project\n"
+        print("1. Open https://github.com and sign in. Without an account: button Sign up, and they confirm their email\n2. At the top on the right: + > New repository. It is also here: https://github.com/new\n3. Repository name: a short one, such as the one of the project\n"
               "4. Private. This matters: in the versions people can read how their tables are called, where they come from and, if they come from files, the name of their user on this computer\n"
               "5. Nothing else: without README, without .gitignore and without license\n6. Create repository, and copy the address of the page")
         print(f"What goes there: the code of each version, and the plan. Not the data, and not state.json, the list of what is in Fabric: it is not a full backup. {signed}")
@@ -769,14 +769,17 @@ def upload(folder, to):
         if last != known:
             code, _, wrong = git(where, "push", "--quiet", "--no-follow-tags", address, f"{BRANCH}:{BRANCH}", outside=True, GIT_TERMINAL_PROMPT="0")
             if code:
-                stop(f"the versions could not be uploaded. The ones of this computer are as they were. Do this again.\n{shown(wrong)}")
+                stop("the account that signed in can see that repository, and it cannot write in it. Nothing was uploaded. The one who made the repository gives it permission to write (in its page, Settings > Collaborators), or they sign in with the account that made it."
+                     if re.search(REFUSED, wrong) else f"the versions could not be uploaded. The ones of this computer are as they were. Do this again.\n{shown(wrong)}")
             if there_now(where, address).get(BRANCH) != known:
                 stop(f"{address} does not have the last version after uploading it. The ones of this computer are as they were. Do this again.")
         git(where, "update-ref", THERE, known)
         count = int(git(where, "rev-list", "--count", "--first-parent", *new)[1] or 0)
         print(f"\n{'Uploaded: ' + several(count, 'version') if count else 'All the versions were already there'}. The last one there is version {len(every)}, \"{every[-1]['message']}\", the same as on this computer. Match: yes")
-        print("It is not a full backup: it does not have the data, nor the list of what is in Fabric. To go on with this project on another computer, its whole folder is needed: they keep it in their usual backup too.")
-        print(f"NEXT: they open the page, and look at it: {address}. From now on, this guide says it after each version that is saved and not uploaded.")
+        if not last:
+            print("It is not a full backup: it does not have the data, nor the list of what is in Fabric. To go on with this project on another computer, its whole folder is needed: they keep it in their usual backup too.\n"
+                  "Saving a version does not upload it. From now on, this guide says it after each one that is only on this computer.")
+        print(f"NEXT: they open the page again, and look at it: {address}")
 
 
 def main(*allowed):

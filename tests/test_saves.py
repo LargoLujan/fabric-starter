@@ -907,8 +907,10 @@ def test_another_repository(say, cloud, tmp_path, monkeypatch):
     with (tmp_path / "git settings").open("a", encoding="utf-8") as settings:
         settings.write(f'[url "{second.as_uri()}"]\n\tinsteadOf = {ADDRESS}-2\n')
     real = saves.git
-    monkeypatch.setattr(saves, "git", lambda *words, **more: (1, b"", "fatal: the remote end hung up unexpectedly") if "push" in words else real(*words, **more))
-    assert "STOPPED: the versions could not be uploaded. The ones of this computer are as they were. Do this again." in say(folder, "upload", "--to", f"{ADDRESS}-2")
+    for wrong, says in (("remote: Permission to tu-usuario/ventas-cafe-2.git denied to ana-cafe.\nfatal: unable to access 'https://github.com/': The requested URL returned error: 403", "the account that signed in can see that repository, and it cannot write in it. Nothing was uploaded."),
+                        ("fatal: the remote end hung up unexpectedly", "the versions could not be uploaded. The ones of this computer are as they were. Do this again.")):
+        monkeypatch.setattr(saves, "git", lambda *words, **more: (1, b"", wrong) if "push" in words else real(*words, **more))
+        assert f"STOPPED: {says}" in (said := say(folder, "upload", "--to", f"{ADDRESS}-2")) and "ana-cafe" not in said
     monkeypatch.setattr(saves, "git", real)
     assert f"ASK: 1 version is not in their repository yet, {ADDRESS}-2." in say(folder, "history")
     assert "Uploaded: 1 version." in say(folder, "upload") and gitted(second, "log", "--format=%s", "main").strip() == SAID["es"][0] and "ASK" not in say(folder, "history")
