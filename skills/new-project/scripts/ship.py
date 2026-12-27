@@ -402,6 +402,7 @@ def deploy(folder, replace):
         if "report" in trip.changes and trip.seen["report"][0] and not project.reads_its_model("report", trip.seen["report"][0]):
             state.get("in_fabric", {}).pop("report", None)  # somebody gave it another model, and that is not seen in its files. Without this mark it is written again, and a copy is kept
         project.save()
+        totals_now(project)
         whole = build.STEPS if project.plan["load"] != "notebook" or not trip.incremental else build.STEPS[:-1]  # then the pipeline is only made once, by the new-data guide: it takes some minutes less
         if "incremental" not in state:
             steps(trip, given, *whole)
@@ -425,6 +426,14 @@ def deploy(folder, replace):
         print_next(tests, project)
 
 
+def totals_now(project):
+    """The totals of the gold table of Production, as its last run left them: a schedule can have loaded after the last time that this computer looked, and the model is compared with them."""
+    state = project.state
+    if "gold" in state["done"] and not {"running", "loading"} & set(state) and not isinstance(found := caught(lambda: project.numbers("gold")), SystemExit):
+        columns = {measure["name"]: definitions.measure_column(project.plan, measure) for measure in project.plan["gold"]["measures"]}
+        state["totals"] = {name: found["totals_in_gold"][column] for name, column in columns.items() if column in found["totals_in_gold"]}
+
+
 def steps(trip, given, *names):
     """The steps of these that Production needs: its piece is another one in Tests, or what it is made with has changed, or an earlier deploy left it in the middle."""
     project, state = trip.project, trip.project.state
@@ -445,7 +454,7 @@ def loads(trip, given):
     """What the new-data guide has in Tests: its notebooks and its pipeline, the files that arrived there after the first ones, and their load. The files, only the first time: from then on,
     each workspace has its own."""
     tests, project, state = trip.tests, trip.project, trip.project.state
-    given |= {kind: files for kind, files in trip.given.items() if kind in OF_LOADS}
+    given |= {kind: now[1] for kind, (now, _) in trip.there.items() if now and (kind in ("silver_notebook", "gold_notebook") or kind in OF_LOADS and kind in trip.given)}  # the silver of Tests has inside the totals of the day when it was written
     waits = lambda: "first_load" in state or "bringing" in state and any(not batch["loaded"] for batches in state.get("batches", {}).values() for batch in batches)
     if "loading" in state:  # an earlier command left it in Fabric
         incremental.load(project, False)
@@ -562,6 +571,11 @@ def loaded(project):
     return {name: {mark: name_of(plan["tables"][name]["from"])} for name, mark in marks.items()} if marks else None
 
 
+def waiting(project):
+    """The files that arrived in a workspace and that nobody has seen loaded from here. If it loads by itself, they can be in its totals already."""
+    return [name_of(batch.get("from") or project.plan["tables"][name]["from"]) for name, batches in project.state.get("batches", {}).items() for batch in batches if not batch.get("loaded") and not batch.get("left")]
+
+
 def apart(one, other):
     """The names of the files that a workspace has loaded and the other one has not. Nothing if nobody knows it."""
     return [name for table, marks in one.items() for mark, name in marks.items() if mark not in other.get(table, {})] if one and other else []
@@ -588,6 +602,9 @@ def same_totals(tests, project):
         if names := apart(files[one], files[other]):
             what, them = ("one file", "that file") if len(names) == 1 else (f"{len(names)} files", "those files")
             reasons.append(f"{one} has {what} more: {', '.join(names)}. The totals are not the same, and that is right. To compare them, load {them} in {other} too")
+    for name, one in (("Tests", tests), ("Production", project)):
+        if arrived := waiting(one):
+            reasons.append(f"NOTE: {', '.join(arrived)} arrived in {name}, and this computer has not seen its load. If {name} loads by itself, it can be in its totals already. To know it: run, with the new-data guide (/fabric-starter:new-data) and its folder")
     if plan["source"] != "file":
         reasons.append("NOTE: each workspace reads the source when it loads. If something changed there between the two loads, the totals are not the same, and that is not a failure. To compare them, load both now")
     elif not files["Tests"]:
@@ -610,7 +627,7 @@ def same_totals(tests, project):
             print("With the same files, they have to be the same. If somebody changed something in Tests after the last deploy, look says what. If not, deploy looks at everything again")
         return good
     print("\n".join(reasons))
-    own = incremental.expected(project) if "incremental" in state else sources.totals(plan) if plan["source"] == "file" and files_of(plan) == state.get("files") else None
+    own = None if waiting(project) else incremental.expected(project) if "incremental" in state else sources.totals(plan) if plan["source"] == "file" and files_of(plan) == state.get("files") else None
     for name, total in (own or {}).items():
         build.compare(f"{name}, in Production", {"its report": here[name], "its own files, worked out here without Fabric": total})
         good &= build.equal(here[name], total)

@@ -765,3 +765,34 @@ def test_a_plan_that_somebody_wrote_by_hand(tmp_path, monkeypatch, capsys):
     shop.folder.rename(tmp_path / "Otro nombre")
     said = shop.do("plan", folder=shop.copy, code="stops")
     assert "is the copy in Production of a project that is not in" in said and "Put the two folders side by side again, with the names that they had." in said
+
+
+def test_production_loads_by_itself(tmp_path, monkeypatch, capsys):
+    """Its schedule loads what arrived, and this computer has not seen it. Nobody says that something is wrong, and nobody waits for the numbers of before."""
+    shop = Shop(tmp_path, monkeypatch, capsys)
+    shop.to_production()
+    incremental.arrive(shop.copy, None, None, 3)
+    shop.production.run()
+    shop.other.checks |= {f"{layer}.json": json.dumps(facts) for layer, facts in shop.production.facts.items()}  # each notebook leaves its numbers in the lakehouse, whoever runs it
+    said = shop.do("compare")
+    assert "Ventas: 19004.1 in Tests, 19092.1 in Production" in said and "NO, something is wrong" not in said
+    assert "NOTE: ventas_dia_3.csv arrived in Production, and this computer has not seen its load. If Production loads by itself, it can be in its totals already." in said
+    shop.there.items[REPORT]["files"][PAGE] = json.dumps({"displayName": "Mi página"}).encode("utf-8")
+    _, said = shop.trip()
+    assert "Ventas: 19092.1 in the model, 19092.1 in gold. Match: yes" in said and "it does not have the new totals yet" not in said and "NO, something is wrong" not in said
+    shop.load(shop.copy)
+    said = shop.do("compare")
+    assert "Production has one file more: ventas_dia_3.csv. The totals are not the same, and that is right." in said and "has not seen its load" not in said and "Ventas, in Production: 19092.1 in its report, 19092.1 in its own files" in said
+
+
+def test_another_way_of_loading_and_another_total_at_once(tmp_path, monkeypatch, capsys):
+    """The load of the new notebooks comes before the model has the new total: nobody asks it for one that it does not know yet."""
+    shop = Shop(tmp_path, monkeypatch, capsys)
+    shop.to_production()
+    incremental.draft(shop.folder, "merge", [])
+    incremental.apply(shop.folder)
+    shop.load()
+    shop.tax()
+    plan, said = shop.trip()
+    assert "- Allí se carga todo otra vez, porque ha cambiado la forma de cargar." in plan and "- Totales nuevos: Ventas con IVA." in plan
+    assert shop.production.totals() == [*DAY_2, 20904.51] and "NO, something is wrong" not in said and "first_load" not in shop.state()
