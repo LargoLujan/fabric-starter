@@ -1,5 +1,7 @@
 """Versions of a project: save one, see what changed, go back to it, and upload them. The Git is the real one, in the folder of each test, and Fabric lives in memory. The data are the ones of
 the coffee, whose numbers come out of its files: a piece that did not go back, or a load that nobody did, is seen in them."""
+import copy
+import functools
 import json
 import pathlib
 import re
@@ -16,13 +18,15 @@ import fabric
 import incremental
 import live
 import saves
+from coffee import LAYERS, Coffee
 from conftest import begin
+from fake_fabric import FakeFabric
 from test_apply_run import load
 from test_care import with_care  # noqa: F401
 from test_coffee import until_the_second_day
 from test_live_steps import with_live
 from test_production import deploy, everything
-from test_steps import Cut, deletes, every_cut, state_of, step
+from test_steps import Cut, Cutter, as_it_is_now, deletes, state_of, step
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 ORDERS = {"versions.py": ("look", "save", "history", "show"), "restore.py": ("back",), "upload.py": ("upload",)}
@@ -31,6 +35,7 @@ SAID = {"es": ("Todo funciona: 19.004,1", "Como estaba antes de volver a la vers
 TAX = {"es": ('["total_ventas", "(`unidades` * `precio`)"]', '["total_ventas", "(`unidades` * `precio` * 1.10)"]'),  # the change of the video: somebody puts it in gold, in Fabric itself
        "en": ('["total_sales", "(`units` * `price`)"]', '["total_sales", "(`units` * `price` * 1.10)"]')}
 ADDRESS = "https://github.com/tu-usuario/ventas-cafe"
+IS_PUBLIC = saves.is_public  # the tests that upload do not ask: the folder that plays the part of GitHub can be read by anybody
 SIX = ["cafe_1_bronze", "cafe_2_silver", "cafe_3_gold", "cafe_model", "cafe_report", "cafe_pipeline"]
 
 
@@ -47,6 +52,23 @@ def say(git, monkeypatch, capsys):
             return capsys.readouterr().out + str(ending)
         return capsys.readouterr().out
     return run
+
+
+READY = {}
+
+
+def ready(tmp_path, monkeypatch, **more):
+    """The coffee on its second day, as until_the_second_day leaves it. It is made once, and each test has its own copy: its folder, what there is in its Fabric, and its numbers."""
+    if not (made := READY.get(key := str(more))):
+        made = READY[key] = until_the_second_day(tmp_path / "ready", monkeypatch, **more)
+    before, there, coffee, folder = made[1], FakeFabric(monkeypatch), object.__new__(Coffee), shutil.copytree(made[0], tmp_path / "cafe")
+    text = (folder / "state.json").read_text(encoding="utf-8")
+    (folder / "state.json").write_text(text.replace(json.dumps(str(made[0]))[1:-1], json.dumps(str(folder))[1:-1]), encoding="utf-8")  # the copies of the files that arrived
+    vars(there).update(copy.deepcopy({name: value for name, value in vars(before).items() if name not in ("areas", "wait", "leaves", "model")}))
+    vars(coffee).update({name: value if name == "area" else copy.deepcopy(value) for name, value in vars(made[2]).items()} | {"folder": folder, "area": there})
+    there.leaves, there.model = {layer: functools.partial(coffee.left, layer) for layer in LAYERS}, coffee.answers
+    there.orders.clear()
+    return folder, there, coffee
 
 
 def gitted(folder, *words):
@@ -124,7 +146,7 @@ def test_the_story_of_the_coffee(say, tmp_path, monkeypatch, capsys, lang, to):
 
 def test_what_there_is_in_a_version(say, tmp_path, monkeypatch, capsys):
     """The page of GitHub, as in the video: each thing with the name of the version that changed it for the last time."""
-    folder, there, coffee = until_the_second_day(tmp_path, monkeypatch)
+    folder, there, coffee = ready(tmp_path, monkeypatch)
     say(folder, "save", "--message", SAID["es"][0])
     changed(there)
     say(folder, "back", "--to", "1")
@@ -140,7 +162,7 @@ def test_what_there_is_in_a_version(say, tmp_path, monkeypatch, capsys):
 # ---------------------------------------------------------------- in the middle, twice, and with somebody else
 
 def test_the_same_order_again_does_nothing_twice(say, tmp_path, monkeypatch):
-    folder, there, _ = until_the_second_day(tmp_path, monkeypatch)
+    folder, there, _ = ready(tmp_path, monkeypatch)
     say(folder, "save", "--message", "One")
     assert 'Version 1 is already saved: "One". Nothing has changed since then.' in say(folder, "save", "--message", "One")
     assert re.search(r'Nothing has changed since version 1, "One", of .*, so there is nothing to save\.', say(folder, "save", "--message", "Another name"))
@@ -160,69 +182,67 @@ def rmtree(place, *more, real=shutil.rmtree, **others):
 
 
 @pytest.mark.parametrize("how", ["before", "after", "late"])
-def test_cut_at_any_moment_the_same_back_goes_on(say, tmp_path, monkeypatch, capsys, how):
-    folder, there, _ = until_the_second_day(tmp_path, monkeypatch)
+def test_cut_at_any_moment_the_same_back_goes_on(say, tmp_path, monkeypatch, how):
+    """The computer is switched off, or the network goes: before Fabric gets a question, after its answer was lost, and with an order that arrives late."""
+    folder, there, _ = ready(tmp_path, monkeypatch)
     say(folder, "save", "--message", "One")
-    right = there.items["cafe_3_gold.Notebook"]["text"]
+    right, asked = there.items["cafe_3_gold.Notebook"]["text"], []
     changed(there)
     monkeypatch.setattr(shutil, "rmtree", rmtree)
+    with as_it_is_now(folder, there, monkeypatch, ["Completed"]) as again:
+        monkeypatch.setattr(fabric, "run_now", lambda *words: asked.append(words[0]) or there.run_now(*words))
+        say(folder, "back", "--to", "1")
+        for when in (1, *range(asked.index("import"), len(asked) + 1)):  # until then it only looks: a cut there leaves nothing
+            again()
+            cutter = Cutter(there, folder, when, how)
+            monkeypatch.setattr(fabric, "run_now", cutter)
+            with pytest.raises(Cut):
+                say(folder, "back", "--to", "1")
+            shutil.rmtree(folder)
+            (tmp_path / "as it was").rename(folder)
+            monkeypatch.setattr(fabric, "run_now", cutter.next_command)
+            said, state = say(folder, "back", "--to", "1"), state_of(folder)
+            where = f"cut {how} its question {when} of {len(asked)}: {said}"
+            assert names(folder) == ["One", *SAID["es"][1:]] and "Version 3, saved: back to version 1." in said and "STOPPED" not in said and not (folder / "loading.lock").exists(), where
+            assert there.items["cafe_3_gold.Notebook"]["text"] == right and state["first_load"] == {"full": True, "started": False} and set(there.said("import")) == {"cafe_3_gold.Notebook"}, where
+            assert build.Project(folder).out_of_date() == [] and not {"back", "writing", "creating"} & set(state), where
 
-    def back():
-        begin(monkeypatch)
-        monkeypatch.setattr(sys, "argv", ["restore.py", "back", str(folder), "--to", "1"])
-        saves.main("back")
-    for said, where in every_cut(folder, there, how, back, monkeypatch, capsys):
-        state = state_of(folder)
-        assert names(folder) == ["One", *SAID["es"][1:]] and "Version 3, saved: back to version 1." in said and "back" not in state, where
-        assert there.items["cafe_3_gold.Notebook"]["text"] == right and state["first_load"] == {"full": True, "started": False} and set(there.said("import")) <= {"cafe_3_gold.Notebook"}, where
-        assert build.Project(folder).out_of_date() == [] and not {"writing", "creating"} & set(state), where
 
-
-def test_cut_between_two_orders_of_git(say, tmp_path, monkeypatch, capsys):
-    """The computer is switched off while it writes the version: it is there whole, or there is nothing, and the same order ends the work."""
-    folder, there, _ = until_the_second_day(tmp_path, monkeypatch)
+@pytest.mark.parametrize("order, count", [(("save", "--message", "One"), 1), (("back", "--to", "1"), 3)])
+def test_cut_between_two_orders_of_git(say, tmp_path, monkeypatch, order, count):
+    """A version is there whole, or it is not there. And the same order, again, does not save it twice."""
+    folder, there, _ = ready(tmp_path, monkeypatch)
+    if count == 3:
+        say(folder, "save", "--message", "One")
+        changed(there)
     monkeypatch.setattr(shutil, "rmtree", rmtree)
-    real, at_the_start, twice = saves.git, tmp_path / "at the start", 0
-    for command, count in (("save", 1), ("back", 3)):
-        if command == "back":
-            changed(there)
-        wrong = there.items["cafe_3_gold.Notebook"]["text"]
-        shutil.copytree(folder, at_the_start)
-        for when in range(1, 200):
-            asked = []
+    real, asked, twice = saves.git, [], 0
+    with as_it_is_now(folder, there, monkeypatch, ["Completed"]) as again:
+        monkeypatch.setattr(saves, "git", lambda *words, **more: asked.append(words[1]) or real(*words, **more))
+        say(folder, *order)
+        for when in [when for when, what in enumerate(asked) if what in ("init", "symbolic-ref", "config", "fast-import", "read-tree", "update-index")]:  # just before each one of the orders that write something
+            again()
+            left = iter(range(when))
 
             def cut(*words, **more):
-                asked.append(words)
-                if len(asked) >= when:
+                if next(left, None) is None:
                     raise Cut
                 return real(*words, **more)
             monkeypatch.setattr(saves, "git", cut)
-            order = ("save", "--message", "One") if command == "save" else ("back", "--to", "1")
-            try:
+            with pytest.raises(Cut):
                 say(folder, *order)
-                break
-            except Cut:
-                pass
             monkeypatch.setattr(saves, "git", real)
-            (folder / "loading.lock").unlink(missing_ok=True)  # the process is not there any more
             said = say(folder, *order)
-            assert len(names(folder)) == count and "STOPPED" not in said and not gitted(folder, "status", "--porcelain"), f"cut at its order {when}, {asked[-1]}: {said}"
-            twice += "already" in said
-            shutil.rmtree(folder)
-            shutil.copytree(at_the_start, folder)
-            there.items["cafe_3_gold.Notebook"]["text"] = wrong
-        assert when > 5
-        monkeypatch.setattr(saves, "git", real)
-        shutil.rmtree(at_the_start)
+            assert len(names(folder)) == count and "STOPPED" not in said and not gitted(folder, "status", "--porcelain"), f"cut before {asked[when:when + 1]}: {said}"
+            twice += "already" in said.replace("already as it has to be", "")
     assert twice  # in some of them, the version was already there
 
 
 def test_what_waits_for_a_back_that_was_cut(say, tmp_path, monkeypatch, capsys):
-    folder, there, _ = until_the_second_day(tmp_path, monkeypatch)
+    folder, there, _ = ready(tmp_path, monkeypatch)
     say(folder, "save", "--message", "One")
     changed(there)
     say(folder, "save", "--message", "Two")
-    changed(there, name="cafe_3_gold.Notebook") if False else None
     monkeypatch.setattr(build.Project, "upload_as_is", lambda *words: (_ for _ in ()).throw(Cut()))
     with pytest.raises(Cut):
         say(folder, "back", "--to", "1")
@@ -240,7 +260,7 @@ def test_what_waits_for_a_back_that_was_cut(say, tmp_path, monkeypatch, capsys):
 
 
 def test_two_windows(say, tmp_path, monkeypatch):
-    folder, there, _ = until_the_second_day(tmp_path, monkeypatch)
+    folder, there, _ = ready(tmp_path, monkeypatch)
     say(folder, "save", "--message", "One")
     changed(there)
     monkeypatch.setattr(incremental, "alive", lambda process: True)
@@ -251,3 +271,92 @@ def test_two_windows(say, tmp_path, monkeypatch):
             assert f"STOPPED: another {other} of this project started at" in say(folder, *order)
         (folder / "loading.lock").unlink()
     assert everything(folder) == before and len(names(folder)) == 1
+
+
+# ---------------------------------------------------------------- a copy in the cloud
+
+@pytest.fixture
+def cloud(git, monkeypatch):
+    """The repository that the person makes in GitHub: here, a folder with no files. Nobody can see it without an account."""
+    there = git / "github" / "ventas-cafe.git"
+    subprocess.run([shutil.which("git"), "-C", str(git), "init", "--quiet", "--bare", "--initial-branch=main", str(there)], check=True)
+    (git / "git settings").write_text(f'[url "{there.as_uri()}"]\n\tinsteadOf = {ADDRESS}\n', encoding="utf-8")
+    monkeypatch.setattr(saves, "is_public", lambda folder, address: False)
+    return there
+
+
+def saved(tmp_path, monkeypatch, say):
+    """The coffee with one version."""
+    folder, there, coffee = ready(tmp_path, monkeypatch)
+    assert "Version 1, saved" in say(folder, "save", "--message", SAID["es"][0])
+    return folder, there, coffee
+
+
+def test_the_versions_go_to_the_cloud(say, cloud, tmp_path, monkeypatch):
+    folder, there, _ = saved(tmp_path, monkeypatch, say)
+    before = everything(folder)
+    said = say(folder, "upload")  # without an address, it says what the person does first
+    assert "1 version of this project is only on this computer" in said and "4. Private. This matters" in said and "they ask first where its code can be kept" in said
+    assert "Each version is signed by fabric-starter, fabric-starter@localhost, which is nobody: their name and their email are not in it." in said and said.rstrip().endswith("ASK: what is the address of the repository?")
+    assert everything(folder) == before
+    changed(there)
+    say(folder, "back", "--to", "1")
+    there.calls.clear()
+    said = say(folder, "upload", "--to", f"{ADDRESS}")
+    assert said.index("Each version is signed by fabric-starter") < said.index("Uploaded: 3 versions.") and 'The last one there is version 3, "Vuelve a la versión 1", the same as on this computer. Match: yes' in said
+    assert "It is not a full backup" in said and "its whole folder is needed" in said and not there.calls  # Fabric has nothing to do with it
+    assert gitted(cloud, "log", "--reverse", "--format=%s", "main").splitlines() == list(SAID["es"]) and gitted(cloud, "ls-tree", "--name-only", "main").splitlines() == [".gitattributes", ".gitignore", "fabric", "plan.json"]
+    assert gitted(folder, "status", "--short", "--branch").strip() == "## main...origin/main"  # and VS Code knows it too
+    assert "All the versions were already there. The last one there is version 3" in say(folder, "upload") and "ASK" not in say(folder, "history")  # from now on, without the address
+
+    changed(there)
+    said = say(folder, "save", "--message", "Con el IVA")
+    assert "Version 4, saved" in said and said.rstrip().endswith(f"ASK: 1 version is not in their repository yet, {ADDRESS}. Do they want to upload it now?")
+    assert "ASK: 1 version is not in their repository yet" in say(folder, "history")
+    assert "Uploaded: 1 version." in say(folder, "upload") and gitted(cloud, "log", "--format=%s", "-1", "main").strip() == "Con el IVA" and "ASK" not in say(folder, "history")
+
+
+@pytest.mark.parametrize("given, address", [
+    (ADDRESS, ADDRESS), (f" <{ADDRESS}/> ", ADDRESS), (f"{ADDRESS}.git", ADDRESS), (f"{ADDRESS}/tree/main/fabric?tab=readme#top", ADDRESS), ("github.com/tu-usuario/ventas-cafe", ADDRESS), ("git@github.com:tu-usuario/ventas-cafe.git", ADDRESS),
+    ("https://www.github.com/tu-usuario/ventas-cafe", ADDRESS), ("https://org@dev.azure.com/org/Mi%20proyecto/_git/cafe", "https://dev.azure.com/org/Mi%20proyecto/_git/cafe"), ("https://gitlab.example.com/a/b/c.git", "https://gitlab.example.com/a/b/c.git")])
+def test_the_address_that_they_copy(given, address):
+    assert saves.address_of(given) == address
+
+
+@pytest.mark.parametrize("given, why", [
+    ("https://ana:S3creta@github.com/ana/cafe", "has a user, a password or a key inside"), ("https://ghp_abcdefghijklmnopqrstuvwxyz0123456789@github.com/ana/cafe", "has a user, a password or a key inside"),
+    ("https://github.com/ana/cafe?token=abcdef123456", "has a user, a password or a key inside"), ("https://github.com/ana", "the address of a person"), ("http://github.com/ana/cafe", "it begins with https://"),
+    ("mi repositorio", "it begins with https://"), ("file:///c:/cafe", "it begins with https://"), ("C:\\cafe", "it begins with https://"), ("", "it begins with https://")])
+def test_what_is_not_the_address_of_a_repository(say, cloud, tmp_path, monkeypatch, given, why):
+    with pytest.raises(SystemExit, match=re.escape(why)) as ending:
+        saves.address_of(given)
+    assert not re.search("S3creta|ghp_|abcdef", str(ending.value))
+
+
+def test_a_public_repository_is_not_for_this(say, cloud, tmp_path, monkeypatch):
+    """Here anybody can read the folder that plays its part, as with a public one: the question is the real one."""
+    folder, *_ = saved(tmp_path, monkeypatch, say)
+    monkeypatch.setattr(saves, "is_public", IS_PUBLIC)
+    assert f"STOPPED: {ADDRESS} is public: anybody can read it. Nothing was uploaded. They make it private: in its page, Settings > General > Danger Zone" in say(folder, "upload", "--to", ADDRESS)
+    assert not gitted(cloud, "for-each-ref") and not saves.home(folder)
+
+
+@pytest.mark.parametrize("wrong, public, said", [
+    ("fatal: could not read Username for 'https://github.com': terminal prompts disabled", False, "STOPPED: nobody has signed in: the window was closed"),
+    ("remote: Repository not found.\nfatal: repository 'https://github.com/tu-usuario/ventas-cafe/' not found", False, "STOPPED: that repository does not exist, or the account that signed in cannot use it."),
+    ("fatal: unable to access 'https://ana:S3creta@github.com/tu-usuario/ventas-cafe/': The requested URL returned error: 403", False, "STOPPED: that repository does not exist, or the account that signed in cannot use it."),
+    ("fatal: unable to access 'https://ana:S3creta@github.com/tu-usuario/ventas-cafe/': Could not resolve host: github.com", None, "STOPPED: nobody could tell if the repository is private, so nothing was uploaded."),
+    ("fatal: unable to access 'https://ana:S3creta@github.com/tu-usuario/ventas-cafe/': SSL certificate problem: self-signed certificate in certificate chain", None, "STOPPED: nobody could tell if the repository is private")])
+def test_when_the_repository_does_not_answer(say, git, tmp_path, monkeypatch, wrong, public, said):
+    folder, *_ = saved(tmp_path, monkeypatch, say)
+    real, asked = saves.git, []
+
+    def answers(where, *order, **more):
+        if not more.get("outside"):
+            return real(where, *order, **more)
+        asked.append(order[-2:])
+        return 128, b"", wrong
+    monkeypatch.setattr(saves, "git", answers)
+    before = everything(folder)
+    found = say(folder, "upload", "--to", ADDRESS)
+    assert said in found and not re.search("S3creta|ana:|@", found) and len(asked) == (1 if public is None else 2) and everything(folder) == before

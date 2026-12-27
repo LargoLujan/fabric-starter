@@ -25,7 +25,7 @@ import time
 import build
 import definitions
 import incremental
-from fabric import api, if_it_ends, leave, or_else, several, speak, stop, time_left, together
+from fabric import api, leave, or_else, several, speak, stop, time_left, together
 
 BRANCH, LIST = "refs/heads/main", "fabric/pieces.json"  # the list says which piece each folder is, and the ids that they had that day: another version needs them to go back
 SIGNED = "fabric-starter", "fabric-starter@localhost"  # who signs every version: nobody. A new computer has no name in Git, and the one of the person would go to the cloud with their email
@@ -119,20 +119,25 @@ def commit(folder, now, message, first):
             (folder / name).write_bytes(content)
     listed = {"about": "Which piece each folder is, and the ids that everything had in Fabric that day. The save-versions guide needs this file to go back to this version.", "ids": now["ids"], "pending": now["pending"],
               "pieces": {kind: {"folder": piece["folder"], "by_hand": piece["by_hand"], "files": sorted(piece["files"])} for kind, piece in now["pieces"].items()}}
-    pieces = {LIST: json.dumps(listed, indent=2, ensure_ascii=False).encode("utf-8") + b"\n", **{f"fabric/{piece['folder']}/{path}": content for piece in now["pieces"].values() for path, content in piece["files"].items()}}
+    files = {**IN_FOLDER, "plan.json": now["plan"], LIST: json.dumps(listed, indent=2, ensure_ascii=False).encode("utf-8") + b"\n",
+             **{f"fabric/{piece['folder']}/{path}": content for piece in now["pieces"].values() for path, content in piece["files"].items()}}
     order = f"commit {BRANCH}\ncommitter {SIGNED[0]} <{SIGNED[1]}> {int(time.time())} {datetime.datetime.now().astimezone():%z}\n".encode() + data(message.encode("utf-8")) + (b"" if first else f"from {BRANCH}^0\n".encode()) + b"deleteall\n"
-    for path, content in {**IN_FOLDER, "plan.json": now["plan"], **pieces}.items():
+    for path, content in files.items():
         order += b"M 100644 inline %s\n" % json.dumps(path, ensure_ascii=False).encode("utf-8") + data(content)
     code, _, wrong = git(folder, "fast-import", "--quiet", "--done", given=order + b"done\n")
     if code:
         stop(f"Git could not save the version. Nothing was changed.\n{wrong[-600:]}")
-    # For any other program that looks at the folder with Git, such as VS Code, there is nothing left to save, and nothing to undo: the files of fabric that there are here are the ones of this
-    # guide, and Fabric can give them written in another way
-    new = folder / ".git" / "index.new"
+    settle(folder, now)
+
+
+def settle(folder, last):
+    """For any other program that looks at the folder with Git, such as VS Code, there is nothing left to save, and nothing to undo: the files of fabric that there are here are the ones of this
+    guide, and Fabric can give them written in another way. last: the last version."""
+    new, paths = folder / ".git" / "index.new", [LIST, *[f"fabric/{piece['folder']}/{path}" for piece in last["pieces"].values() for path in piece["files"]]]
     for old in (new, new.with_name("index.new.lock")):  # of a command that was cut
         old.unlink(missing_ok=True)
     git(folder, "read-tree", BRANCH, GIT_INDEX_FILE=str(new.resolve()))
-    git(folder, "update-index", "-z", "--skip-worktree", "--stdin", given="".join(f"{path}\0" for path in pieces).encode("utf-8"), GIT_INDEX_FILE=str(new.resolve()))
+    git(folder, "update-index", "-z", "--skip-worktree", "--stdin", given="".join(f"{path}\0" for path in paths).encode("utf-8"), GIT_INDEX_FILE=str(new.resolve()))
     try:
         new.replace(folder / ".git" / "index")
     except OSError:  # another program is reading it: the next version does it. No version needs it
@@ -349,18 +354,16 @@ def called(one):
     return f"version {one['number']}, \"{one['message']}\", of {datetime.datetime.fromtimestamp(one['when']):%Y-%m-%d %H:%M}"
 
 
-def kept(project, now, message):
-    """Save how it is now, if it is not what the last version has. It returns the number of the version that has it, if it is new, and the one that was the last: None if it is the first."""
-    every = versions(project.folder)
-    last = opened(project.folder, every[-1])[0] if every else None
-    if last:
-        changed = different(last, now)
-        if not changed and not parts(last, now):
-            return last["number"], False, last
-        if last["ids"] == now["ids"]:  # what is the same stays as it was written: Fabric can give it in another order, and that would look like a change
-            now = now | {"pieces": {kind: piece if kind in changed else piece | {"files": last["pieces"][kind]["files"]} for kind, piece in now["pieces"].items()}}
+def kept(project, now, message, last):
+    """Save how it is now, if it is not what the last version has. It returns the version that has it, and if it is new. last: the one until now, opened. None if there is none."""
+    changed = different(last, now) if last else {}
+    if last and not changed and not parts(last, now):
+        settle(project.folder, last)  # a command that was cut just after saving it did not do it
+        return last, False
+    if last and last["ids"] == now["ids"]:  # what is the same stays as it was written: Fabric can give it in another order, and that would look like a change
+        now = now | {"pieces": {kind: piece if kind in changed else piece | {"files": last["pieces"][kind]["files"]} for kind, piece in now["pieces"].items()}}
     commit(project.folder, now, message, not last)
-    return len(every) + 1, True, last
+    return now | {"number": last["number"] + 1 if last else 1, "message": message, "when": time.time()}, True
 
 
 # ---------------------------------------------------------------- the orders
@@ -430,13 +433,15 @@ def save(folder, message):
         project.begin()
         now, seen = as_it_is(project)
         check(project, now, message)
-        number, new, last = kept(project, now, message)
+        every = versions(project.folder)
+        last = opened(project.folder, every[-1])[0] if every else None
+        one, new = kept(project, now, message, last)
         for kind, (found, mine) in seen.items():  # what somebody changed in Fabric is the good one from now on: the next steps respect it
             if mine and found:
                 project.changed_in_fabric(kind, found)
         if not new:
-            return print(f"\nNothing has changed since {called(last)}, so there is nothing to save." if last["message"] != message else f"\nVersion {number} is already saved: \"{message}\". Nothing has changed since then.")
-        print(f"\nVersion {number}, saved: {several(len(now['pieces']), 'piece')} and the plan. \"{message}\"")
+            return print(f"\nNothing has changed since {called(last)}, so there is nothing to save." if last["message"] != message else f"\nVersion {one['number']} is already saved: \"{message}\". Nothing has changed since then.")
+        print(f"\nVersion {one['number']}, saved: {several(len(now['pieces']), 'piece')} and the plan. \"{message}\"")
         if last:
             print(f"What it changes: {what_changed(last, now)}")
         else:
@@ -509,7 +514,7 @@ def back(folder, number):
     state, where = project.state, project.folder
     with incremental.one_at_a_time(project, "back"):
         every = versions(where)
-        there, going = opened(where, the_one(every, number))[0], state.get("back")
+        (there, last), going = opened(where, the_one(every, number), every[-1]), state.get("back")
         if going and going["to"] != number:
             stop(f"going back to version {going['to']} was cut before it ended. Nothing was done now. Do first back --to {going['to']}: it goes on from where it was. Then, back --to {number}.")
         if problem := half_done(state):
@@ -531,9 +536,9 @@ def back(folder, number):
             if not changed and not parts(there, now):
                 return print(f"\nIt is already as in version {number}: nothing was changed, and nothing was saved.")
             check(project, now)
-            before, new, _ = kept(project, now, MESSAGES[project.plan["language"]][0].format(number))
-            print(f"\n{f'Version {before}, saved: how it is now, before going back' if new else f'How it is now is already saved: it is version {before}'}.", flush=True)
-            going = state["back"] = {"to": number, "before": before, "pieces": changed}
+            last, new = kept(project, now, MESSAGES[project.plan["language"]][0].format(number), last)
+            print("\n" + (f"Version {last['number']}, saved: how it is now, before going back." if new else f"How it is now is already saved: it is version {last['number']}."), flush=True)
+            going = state["back"] = {"to": number, "before": last["number"], "pieces": changed}
             project.save()
         write_plan(project, there["plan"], {part: project.plan[part] for part in ("live", "care", "second_connection") if part in project.plan and part not in plan})
         print(f"Putting the code of version {number} back in Fabric. Only what is different is written. It takes about half a minute for each piece...", flush=True)
@@ -541,7 +546,7 @@ def back(folder, number):
         project.upload_as_is({kind: piece["files"] for kind, piece in pieces.items() if kind not in closed}, there["ids"], by_hand, seen)
         for step in there["pending"]:  # that day, the plan already had something that was not in Fabric
             state["made"][step] = "not in Fabric yet"
-        finish(project, there, going, now, seen, by_hand, closed)
+        finish(project, there, last, now, seen, by_hand, closed)
 
 
 def write_plan(project, content, later):
@@ -563,18 +568,18 @@ def running_now(project):
     return load or next((kind for kind, found in zip(others, runs) if any(one["status"] in build.WAITING for one in found[:5])), None)
 
 
-def finish(project, there, going, now, seen, by_hand, closed):
+def finish(project, there, last, now, seen, by_hand, closed):
     """After the pieces are uploaded: read again the ones that were written, save the version, and say what is missing for the report to be as that day."""
-    state, number, before = project.state, going["to"], there["pieces"]
+    state, going, number, before = project.state, project.state["back"], there["number"], there["pieces"]
     kinds = [kind for kind in now["pieces"] | dict.fromkeys(going["pieces"]) if kind in state["items"]]
     written = [kind for kind in kinds if kind in before and kind not in closed and (not (seen.get(kind) or [None])[0] or state.get("in_fabric", {}).get(kind) != seen[kind][0][0])]
     again = dict(zip(written, together(*[functools.partial(project.in_fabric, kind) for kind in written])))
     if lost := next((kind for kind, found in again.items() if not found), None):
         stop(f"{project.name(lost)} is written, and Fabric did not let this guide read it again to check it. Do this again in a minute: it goes on from where it was. It is here: {project.link(lost)}")
     after = {"ids": project.ids(), "plan": (project.folder / "plan.json").read_bytes(), "pending": there["pending"], "pieces": {kind: piece_of(project, kind, again[kind]) if kind in again else now["pieces"][kind] for kind in kinds}}
-    last, *_ = kept(project, after, MESSAGES[project.plan["language"]][1].format(number))
+    last, _ = kept(project, after, MESSAGES[project.plan["language"]][1].format(number), last)
     wrong = [kind for kind in different(there, after) if kind in before and kind in kinds and kind not in closed]
-    print(f"Version {last}, saved: back to version {number}.\n")
+    print(f"Version {last['number']}, saved: back to version {number}.\n")
     print("DONE: " + (f"in Fabric, as in version {number}, and read again there: {', '.join(project.name(kind) for kind in going['pieces'] if kind not in wrong)}" if going["pieces"] else "the plan. No piece was different") + ". No piece was deleted.")
     for kinds, text in (
             (wrong, "WARNING: Fabric does not give this back as it was sent, so it is not the same as that day. Look at it there"),
@@ -631,21 +636,17 @@ def home(folder):
     return git(folder, "config", "--get", "remote.origin.url")[1].decode("utf-8", "replace").strip()
 
 
-def missing(folder):
-    """How many versions are not in their repository yet."""
-    known = not git(folder, "rev-parse", "--verify", "--quiet", THERE)[0]
-    return int(git(folder, "rev-list", "--count", "--first-parent", BRANCH, *([f"^{THERE}"] if known else []))[1] or 0)
-
-
 def remind(folder):
     """After each version, if the others are in the cloud too."""
-    if (where := home(folder)) and (some := missing(folder)):
-        print(f"ASK: {several(some, 'version')} {'is' if some == 1 else 'are'} not in their repository yet, {shown(where)}. Do they want to upload {'it' if some == 1 else 'them'} now?")
+    if where := home(folder):
+        known = not git(folder, "rev-parse", "--verify", "--quiet", THERE)[0]
+        if missing := int(git(folder, "rev-list", "--count", "--first-parent", BRANCH, *([f"^{THERE}"] if known else []))[1] or 0):
+            print(f"ASK: {several(missing, 'version')} {'is' if missing == 1 else 'are'} not in their repository yet, {shown(where)}. Do they want to upload {'it' if missing == 1 else 'them'} now?")
 
 
-def shown(address):
-    """An address without what somebody could have written before its @."""
-    return re.sub(r"//[^/@]*@", "//", address)
+def shown(text):
+    """What Git says, without what somebody could have written before the @ of an address, and without any other line that cannot be shown."""
+    return "\n".join(line for line in re.sub(r"//[^/@\s]*@", "//", text[-1200:]).splitlines() if not leaks(line))
 
 
 def address_of(text):
@@ -655,15 +656,15 @@ def address_of(text):
     before, _, rest = text.partition("://")[2].partition("/")
     name, _, server = before.rpartition("@")
     if leaks(text) not in (None, "an email address") or name and not (server == "dev.azure.com" and rest.startswith(f"{name}/")):  # Azure DevOps writes the name of the organization there
-        stop("that address has a user, a password or a key inside. It is not shown here, and nothing was done. Give only the address of the page of the repository. The password goes in the window that opens, and never in the chat. "
-             "If it was a real password or a key, change it: it has been written in this chat.")
-    if not text.startswith("https://") or "." not in server:
-        stop("that is not the address of a repository: it begins with https://. Open the page of the repository in the browser, and copy its address from there.")
+        stop("that address has a user, a password or a key inside. It is not shown here, and nothing was done. Only the address of the page of the repository is needed. The password goes in the window that opens, and never in the chat. "
+             "If it was a real password or a key, they change it: it has been written in this chat.")
+    if not text.startswith("https://") or "." not in server or not rest:
+        stop("that is not the address of a repository: it begins with https://. They open the page of the repository in the browser, and copy its address from there. Nothing was done.")
     path = re.split(r"[?#]", rest)[0].strip("/")
     if server.lower() in ("github.com", "www.github.com"):
         server, path = "github.com", "/".join(path.split("/")[:2]).removesuffix(".git")
         if "/" not in path:
-            stop("that is the address of a person or of an organization in GitHub, and not of a repository. Open the page of the repository in the browser, and copy its address: https://github.com/their-user/the-repository")
+            stop("that is the address of a person or of an organization in GitHub, and not the one of a repository. They open the page of the repository in the browser, and copy its address, which is like this: https://github.com/their-user/the-repository. Nothing was done.")
     return f"https://{server}/{path}"
 
 
@@ -671,7 +672,7 @@ def is_public(folder, address):
     """If anybody can read a repository: it is asked without any account, as somebody from outside. It stops if nobody can tell."""
     code, _, wrong = git(folder, "-c", "credential.helper=", "-c", "http.extraHeader=", "ls-remote", address, outside=True, GIT_ASKPASS="", GIT_TERMINAL_PROMPT="0", GCM_INTERACTIVE="never")
     if code and not re.search(REFUSED, wrong):
-        stop(f"nobody could tell if the repository is private, so nothing was uploaded. Look at the connection, and do this again.\n{shown(wrong[-600:])}")
+        stop(f"nobody could tell if the repository is private, so nothing was uploaded. Look at the connection, and do this again.\n{shown(wrong)}")
     return not code
 
 
@@ -681,27 +682,27 @@ def there_now(folder, address):
     if not code:
         return {name: one for one, name in (line.split("\t") for line in said.decode("utf-8", "replace").splitlines())}
     if re.search(r"could not read|terminal prompts disabled", wrong):
-        stop("nobody has signed in: the window was closed, or this computer has no program that opens it. Nothing was uploaded. Do this again, and sign in there. If no window opens: on Windows, install Git again (winget install Git.Git), "
-             "which brings it. On a Mac or on Linux, install Git Credential Manager.")
+        stop("nobody has signed in: the window was closed, or this computer has no program that opens it. Nothing was uploaded. Do this again, and they sign in there. If no window opens: on Windows, they install Git again "
+             "(winget install Git.Git), which brings it. On a Mac or on Linux, they install Git Credential Manager.")
     if re.search(REFUSED, wrong):
-        stop("that repository does not exist, or the account that signed in cannot use it. Nothing was uploaded. Look at two things: that the address is the one of the page of the repository, and that the account of the window is the one that made it.")
-    stop(f"the repository did not answer. Nothing was uploaded. Look at the connection, and do this again.\n{shown(wrong[-600:])}")
+        stop("that repository does not exist, or the account that signed in cannot use it. Nothing was uploaded. Two things to look at: that the address is the one of the page of the repository, and that the account of the window is the one that made it.")
+    stop(f"the repository did not answer. Nothing was uploaded. Look at the connection, and do this again.\n{shown(wrong)}")
 
 
 def not_ours(folder, new):
     """What cannot go to the cloud in the versions that are not there yet: somebody could have saved one with another program. One sentence for each thing, without its value."""
-    found = []
-    people = {line for line in git(folder, "log", "--format=%an%x00%ae%n%cn%x00%ce", *new)[1].decode("utf-8", "replace").splitlines() if line != "\0".join(SIGNED)}
-    if people:
-        found.append("some version was saved with another program, such as VS Code, and it is signed with the name and the email address that Git has on this computer")
-    objects = [line.split(" ", 1) for line in git(folder, "rev-list", "--objects", "--in-commit-order", *new)[1].decode("utf-8", "replace").splitlines()]
-    files = [(one[0], one[1]) for one in objects if len(one) == 2 and one[1] not in ("", "fabric") and not re.fullmatch(r"fabric/.*", one[1]) or len(one) == 2 and re.fullmatch(r"fabric/[^/]+/.+\.\w+|fabric/pieces\.json", one[1])]
-    others = sorted({path for _, path in files if path not in (*IN_FOLDER, "plan.json") and not path.startswith("fabric/")})
-    if others:
-        found.append(f"some version has files that are not of this guide: {', '.join(others[:5])}")
+    def lines(*order):
+        return git(folder, *order, *new)[1].decode("utf-8", "replace").splitlines()
+
+    found = [f"the name of a version has {what}" for name in lines("log", "--format=%B") if (what := leaks(name))]
+    if set(lines("log", "--format=%an%x00%ae%n%cn%x00%ce")) != {"\0".join(SIGNED)}:
+        found.append("some version was saved with another program, and it is signed with the name and the email address of a person")
+    files = [one.split(" ", 1) for one in lines("rev-list", "--objects") if not one.endswith(" ") and " " in one]  # also the folders, which have nothing to read
+    if others := sorted({path for _, path in files if path not in (*IN_FOLDER, "plan.json") and path.partition("/")[0] != "fabric"}):
+        found.append(f"some version has files that this guide does not save: {', '.join(others[:5])}")
     for (_, path), content in zip(files, read(folder, [number for number, _ in files])):
         found += [f"{path}, {place or 'a line that is not seen in Fabric'}: it looks like {what}" for place, line in lines_of(path, content or b"") if (what := leaks(line))]
-    return list(dict.fromkeys(found + [f"the name of a version has {what}" for name in git(folder, "log", "--format=%B", *new)[1].decode("utf-8", "replace").splitlines() if (what := leaks(name))]))
+    return list(dict.fromkeys(found))
 
 
 def upload(folder, to):
@@ -710,48 +711,44 @@ def upload(folder, to):
     where, every = project.folder, versions(project.folder)
     if not every:
         stop("this project has no versions yet, so there is nothing to upload. Save the first one (save).")
-    signed = f"Each version is signed by {SIGNED[0]}, {SIGNED[1]}, which is nobody: their name and their email are not in it"
-    address = address_of(to) if to else home(where)
-    if not address:
+    signed = f"Each version is signed by {SIGNED[0]}, {SIGNED[1]}, which is nobody: their name and their email are not in it."
+    if not (to or home(where)):
         print(f"{several(len(every), 'version')} of this project {'is' if len(every) == 1 else 'are'} only on this computer. To have them in GitHub too, the person makes there an empty and private repository. It is free, and it is done once:")
         print("1. Open https://github.com and sign in. Without an account: button Sign up\n2. At the top on the right: + > New repository. It is also here: https://github.com/new\n3. Repository name: a short one, such as the one of the project\n"
               "4. Private. This matters: in the versions people can read how their tables are called, where they come from and, if they come from files, the name of their user on this computer\n"
               "5. Nothing else: without README, without .gitignore and without license\n6. Create repository, and copy the address of the page")
-        print(f"What goes there: the code of each version, and the plan. Not the data, and not state.json, the list of what is in Fabric: it is not a full backup. {signed}.")
+        print(f"What goes there: the code of each version, and the plan. Not the data, and not state.json, the list of what is in Fabric: it is not a full backup. {signed}")
         print("If the project is of a company: they ask first where its code can be kept. Another repository is good too, such as one of Azure DevOps.")
         return print("ASK: what is the address of the repository?")
-    if not where.joinpath("state.json").exists() and not pieces_of(project):
-        print("NOTE: this project has nothing in Fabric now. Its versions go as they are.")
+    address = address_of(to or home(where))
     with incremental.one_at_a_time(project, "upload"):
-        known = git(where, "rev-parse", "--verify", "--quiet", BRANCH)[1].decode().strip()
-        print(f"Looking at {shown(address)}...", flush=True)
+        print(f"Looking at {address}...", flush=True)
         if is_public(where, address):
-            stop(f"{shown(address)} is public: anybody can read it. Nothing was uploaded. Make it private: in its page, Settings > General > Danger Zone, at the bottom > Change repository visibility > Change to private. Then do this again.")
+            stop(f"{address} is public: anybody can read it. Nothing was uploaded. They make it private: in its page, Settings > General > Danger Zone, at the bottom > Change visibility > Change to private. Then, do this again.")
         print("It is not public. If a window opens, the person signs in there, with the account that made the repository. The password goes there, and never in the chat.", flush=True)
-        there = there_now(where, address)
+        known, there = git(where, "rev-parse", BRANCH)[1].decode().strip(), there_now(where, address)
         last = there.get(BRANCH)
         if there and (not last or git(where, "merge-base", "--is-ancestor", last, BRANCH)[0]):
-            stop(f"{shown(address)} is not empty, and what it has is not of this project. Nothing was uploaded, and nothing was changed there. Make another repository, empty: without README, without .gitignore and without license. "
-                 "If they uploaded these versions from another computer, go on with the project in that one.")
+            stop(f"{address} is not empty, and it has something that is not in these versions: another project, a README, or what somebody wrote there. Nothing was uploaded, and nothing was changed there. "
+                 "They make another repository, empty, without README, without .gitignore and without license. Then, do this again with its address.")
         new = [BRANCH, *([f"^{last}"] if last else [])]
-        if problems := not_ours(where, new):
+        if last != known and (problems := not_ours(where, new)):
             stop("nothing was uploaded: there is something that cannot go to the cloud. It is not shown here.\n" + "\n".join(f"FIX: {problem}" for problem in problems[:20])
-                 + "\nWhat is in a version stays in it for ever. ASK what they want: to leave the versions only on this computer, or to begin again. To begin again: keep a copy of the folder .git of the project in another place, delete it, and save a new first version.")
+                 + "\nWhat is in a version stays in it for ever. ASK what they want: to leave the versions only on this computer, or to begin again. To begin again, they take the folder .git out of the folder of the project, keep it in another place, and save a new first version.")
         for name, value in (("remote.origin.url", address), ("remote.origin.fetch", "+refs/heads/*:refs/remotes/origin/*"), ("branch.main.remote", "origin"), ("branch.main.merge", BRANCH)):
             git(where, "config", name, value)
+        print(signed, flush=True)
         if last != known:
-            if_it_ends("NEXT: the same command again. It sends only what is missing.")
-            code, _, wrong = git(where, "push", "--quiet", address, f"{BRANCH}:{BRANCH}", outside=True, GIT_TERMINAL_PROMPT="0")
+            code, _, wrong = git(where, "push", "--quiet", "--no-follow-tags", address, f"{BRANCH}:{BRANCH}", outside=True, GIT_TERMINAL_PROMPT="0")
             if code:
-                stop(f"the versions could not be uploaded. The ones of this computer are as they were. Do this again.\n{shown(wrong[-600:])}")
-        if there_now(where, address).get(BRANCH) != known:
-            stop(f"{shown(address)} does not have the last version after uploading it. The ones of this computer are as they were. Do this again.")
+                stop(f"the versions could not be uploaded. The ones of this computer are as they were. Do this again.\n{shown(wrong)}")
+            if there_now(where, address).get(BRANCH) != known:
+                stop(f"{address} does not have the last version after uploading it. The ones of this computer are as they were. Do this again.")
         git(where, "update-ref", THERE, known)
         count = int(git(where, "rev-list", "--count", "--first-parent", *new)[1] or 0)
-        print(f"\n{'Uploaded: ' + several(count, 'version') if count else 'All the versions were already there'}. The last one is version {len(every)}, \"{every[-1]['message']}\". Match: yes, {shown(address)} has the same as this computer.")
-        print(f"{signed}.")
-        print("It is not a full backup: it does not have the data, nor the list of what is in Fabric. To go on with this project on another computer, its whole folder is needed: have it in their usual backup too.")
-        print(f"NEXT: open the page, and look at it: {shown(address)}. From now on, after each version that is saved, this guide says that it is not uploaded yet.")
+        print(f"\n{'Uploaded: ' + several(count, 'version') if count else 'All the versions were already there'}. The last one there is version {len(every)}, \"{every[-1]['message']}\", the same as on this computer. Match: yes")
+        print("It is not a full backup: it does not have the data, nor the list of what is in Fabric. To go on with this project on another computer, its whole folder is needed: they keep it in their usual backup too.")
+        print(f"NEXT: they open the page, and look at it: {address}. From now on, this guide says it after each version that is saved and not uploaded.")
 
 
 def main(*allowed):
