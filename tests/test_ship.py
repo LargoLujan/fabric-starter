@@ -326,3 +326,20 @@ def test_the_place_that_they_say_for_production(tmp_path, monkeypatch, capsys, t
     plan, _ = shop.to_production("--to", to)
     assert "- Las piezas son siete: el lakehouse, el cuaderno de bronze, " in plan and "warehouse" not in plan
     assert "Theirs.Warehouse" not in shop.other.items and shop.production.totals() == DAY_2 and "No hay nada que llevar" in shop.do("plan")
+
+
+@pytest.mark.parametrize("days, change", [(0, None), (2, None), (2, "merge")])
+def test_a_project_that_brings_its_data_with_a_copy(tmp_path, monkeypatch, capsys, days, change):
+    """Without a notebook for bronze: the pipeline has the copy inside, with the number of its lakehouse."""
+    shop = Shop(tmp_path, monkeypatch, capsys, way="copy", days=days)
+    plan, _ = shop.to_production()
+    assert "- Las piezas son seis: el lakehouse, el cuaderno de silver, el cuaderno de gold, el modelo, el informe y el pipeline." in plan
+    assert shop.production.totals() == shop.tests.totals() == (DAY_2 if days else DAY_1) and "No hay nada que llevar" in shop.do("plan")
+    shop.tax()
+    plan, _ = shop.trip()
+    assert "- Cambian tres piezas: el cuaderno de gold, el modelo y el informe." in plan and shop.production.totals() == shop.tests.totals()
+    if change:
+        incremental.draft(shop.folder, change, [])
+        incremental.apply(shop.folder)
+        shop.load()
+        assert "- Allí se carga todo otra vez" in shop.trip()[0] and shop.production.totals() == shop.tests.totals() == [*DAY_2, 20904.51]

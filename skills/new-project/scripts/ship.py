@@ -179,10 +179,12 @@ def finds_its_own(kind, files, project):
 class Trip:
     """What there is in the two workspaces, and what has to go from one to the other. It only asks: nothing changes in Fabric, nor in the folders.
     given: the pieces that the person changed by hand in Tests, with their files. changes: the ones that deploy writes in Production, {kind: if it is new}. first: Tests loads only what is new,
-    and Production does not yet, or it is still bringing the files of Tests. data: Production has not loaded the files of now. waiting: what Tests has only written in its plan."""
+    and Production does not yet, or it is still bringing the files of Tests. data: Production has not loaded the files of now. waiting: what Tests has only written in its plan.
+    replace: if they said yes to writing over what somebody changed in Production."""
 
-    def __init__(self, tests, project):
+    def __init__(self, tests, project, replace=False):
         self.tests, self.project, self.before = tests, project, project.plan
+        tests.replace = project.replace = replace
         self.waiting, state = aim(tests, project), project.state
         if not state["items"]:  # nothing of it is in Fabric. These are the names that it is going to have, to ask if somebody uses them
             state |= {"workspace": project.plan["workspace"], "names": project.plan["names"]}
@@ -205,6 +207,8 @@ class Trip:
         if "destination" in self.gone:
             self.changes.setdefault("gold_notebook", False)
         self.by_hand = [kind for kind, (now, mine) in self.seen.items() if mine and project.changed_by_hand(kind, now)]  # and this one, in Production
+        for kind in self.by_hand if replace else ():
+            self.changes.setdefault(kind, False)
 
     def is_another(self, kind):
         """If a piece of Production is not the one that Tests has now, or if it does not look at what is of Production."""
@@ -272,10 +276,10 @@ def words(text, name, things):
     return line.format(number if line.startswith("{0}") else number.lower(), f" {text['and']} ".join(", ".join(things).rsplit(", ", 1)))
 
 
-def plan(folder):
+def plan(folder, replace):
     """What there would be in Production after the next deploy. It changes nothing."""
     tests, project = both(folder)
-    trip, now, new = Trip(tests, project), project.plan, not project.state["items"]
+    trip, now, new = Trip(tests, project, replace), project.plan, not project.state["items"]
     text, whole = PLAN[now["language"] if now["language"] in PLAN else "en"], [kind for kind in PIECES if kind in now["names"] or kind == "care_notebook" and "care" in now]
     was, sums = ({one["name"]: one.get("sum", "count") for one in some["gold"]["measures"]} for some in (trip.before, now))
     if new:
@@ -309,9 +313,13 @@ def print_notes(trip, new):
     for kind in trip.there:
         if tests.touched(kind) and build.mark(tests.files(kind)) != tests.sent(kind):
             print(f"NOTE: the files of {tests.name(kind)} on this computer have a change that is not in Fabric yet, so it does not travel. Its step puts it there, in Tests: {tests.files(kind)}")
+    for kind, (now, _) in trip.there.items():
+        if not now and tests.type(kind) in build.FILES:
+            print(f"NOTE: Fabric did not let this guide read {tests.name(kind)} in Tests. Production gets the one that the plan says: if somebody changed it by hand, that does not travel.")
     for kind in trip.by_hand:
-        print((f"ASK: {project.name(kind)} was changed in Production after the last deploy, and this one writes it again. To keep that change, it has to be made in Tests too. If it can go: deploy with --replace, which saves first a copy of how it is now."
-               if kind in trip.changes else f"NOTE: {project.name(kind)} was changed in Production after the last deploy. This one does not write it, so it stays like that, and not like the one of Tests.") + f" It is here: {project.link(kind)}")
+        print(f"{'NOTE' if project.replace or kind not in trip.changes else 'ASK'}: {project.name(kind)} was changed in Production after the last deploy. "
+              + ("This one does not write it, so it stays like that, and not like the one of Tests. To have it like the one of Tests: plan and deploy with --replace." if kind not in trip.changes else "It is written again, as in Tests. A copy of how it is now is saved first." if project.replace
+                 else "This one writes it again. To keep that change, it has to be made in Tests too. Then, or if it can go: deploy with --replace, which saves first a copy of how it is now.") + f" It is here: {project.link(kind)}")
     before, after = roles_of(state), roles_of(plan)
     for name in {**before, **after} if not new else ():
         if before.get(name) != after.get(name):
@@ -367,11 +375,9 @@ def deploy(folder, replace):
     """Production gets what there is in Tests. It is the same order the first time, the others and after a cut: it looks at what there is, and does only what is missing."""
     tests, project = both(folder)
     with incremental.one_at_a_time(tests, "deploy"), build.deploying(project, replace) as given:
-        trip, state = Trip(tests, project), project.state
+        trip, state = Trip(tests, project, replace), project.state
         if problems := trip.wrong():
             stop("the plan is not ready, and nothing was changed.\n" + "\n".join(f"FIX: {problem}" for problem in problems))
-        if replace:
-            trip.changes |= {kind: False for kind in trip.by_hand if kind not in trip.changes}
         project.ask_first({kind: trip.seen[kind] for kind in trip.changes if kind in trip.seen})
         definitions.write(project.folder / "plan.json", project.plan)
         if "report" in trip.changes and trip.seen["report"][0] and not project.reads_its_model("report", trip.seen["report"][0]):
@@ -596,8 +602,8 @@ def main(*commands):
     if "draft" in commands:
         parsers.choices["draft"].add_argument("--production", required=True)
         parsers.choices["draft"].add_argument("--to")
-    if "deploy" in commands:
-        parsers.choices["deploy"].add_argument("--replace", action="store_true")
+    for name in {"plan", "deploy"} & set(commands):
+        parsers.choices[name].add_argument("--replace", action="store_true")
     args = parser.parse_args()
     try:
         if args.command == "draft":
@@ -607,7 +613,7 @@ def main(*commands):
         elif args.command == "look":
             look(args.folder)
         else:
-            sys.exit(not {"plan": plan, "compare": compare}[args.command](args.folder))
+            sys.exit(not (plan(args.folder, args.replace) if args.command == "plan" else compare(args.folder)))
     except SourceError as error:
         stop(str(error))
 
