@@ -249,6 +249,20 @@ def test_what_tests_learned_after_the_first_trip(tmp_path, monkeypatch, capsys):
     assert "No hay nada que llevar" in shop.do("plan")
 
 
+def test_a_file_that_changed_after_tests_loaded_it(tmp_path, monkeypatch, capsys):
+    """In a project that loads only what is new, the first file of Tests is the one that it loaded, which it keeps, and not the one that the person has there now."""
+    mine = tmp_path / "my files"
+    mine.mkdir()
+    shop = Shop(tmp_path, monkeypatch, capsys, change=lambda plan: [spec.update({"from": str(shutil.copy(spec["from"], mine))}) for spec in plan["tables"].values()])
+    with (mine / "ventas.csv").open("a", encoding="utf-8") as sales:
+        sales.write("366;01/12/2026;1;4;10\n")
+    plan, _ = shop.to_production()
+    assert "- Entran estos ficheros: ventas.csv, ventas_dia_2.csv y productos.csv." in plan and shop.production.totals() == shop.tests.totals() == DAY_2
+    assert "No hay nada que llevar" in shop.do("plan") and shop.do("compare").count("Match: yes") == 6 + 3
+    (mine / "ventas.csv").unlink()
+    assert "No hay nada que llevar" in shop.do("plan")
+
+
 def test_another_way_of_loading_travels_with_a_whole_load(tmp_path, monkeypatch, capsys):
     """Tests changes how it loads what is new. Production gets the same, and it loads everything again: its own files, and not the ones of Tests."""
     shop = Shop(tmp_path, monkeypatch, capsys)
@@ -815,6 +829,18 @@ def test_tests_has_not_finished_going_back(tmp_path, monkeypatch, capsys):
     assert "FIX: Tests is in the middle of a load. With the new-data guide (/fabric-starter:new-data) and the folder of Tests: " in said and "nothing has been loaded with them yet. Do run" in said
     shop.load(None, "--full")
     assert "No hay nada que llevar" in shop.do("plan")
+
+
+def test_a_table_that_keeps_every_version_of_its_rows(tmp_path, monkeypatch, capsys):
+    """In Production all of them arrive today, so what is seen by those dates is not the same. The plan says it before, and compare does not take it for a failure."""
+    shop = Shop(tmp_path, monkeypatch, capsys)
+    for name in ("plan", "state"):
+        there = json.loads((shop.folder / f"{name}.json").read_text(encoding="utf-8"))
+        there["incremental"]["tables"]["ventas"]["silver"] = "history"
+        definitions.write(shop.folder / f"{name}.json", there)
+    shop.do("draft", "--production", shop.story["production"])
+    said = shop.do("plan", code=None)
+    assert "WARNING: ventas keeps every version of its rows, with the date when each one arrived. In Production, all of them arrive today" in said and "productos keeps" not in said
 
 
 # ---------------------------------------------------------------- what Claude reads
