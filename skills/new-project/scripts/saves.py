@@ -77,25 +77,17 @@ def read(folder, names):
     return found
 
 
-def begun(folder):
-    """If the project has versions. It stops if its folder has a repository that this guide did not make: that one is of the person."""
-    if not (folder / ".git").exists():
-        return False
-    code, refs, _ = git(folder, "for-each-ref", "--count=1")
-    if code or not refs:  # Git was put here, and nothing was saved with it: also a first version that was cut
-        return False
-    if read(folder, [f"{BRANCH}:{LIST}"]) == [None]:
-        stop(f"{folder} already has a repository of Git, and this guide did not make it. It was not touched. Its versions go on with Git, as until now. To have versions of this guide too: copy the project, without its folder .git, to another folder.")
-    return True
-
-
 def versions(folder):
-    """The versions of a project, from the first one, each with its number. Nothing if there are none."""
-    if not begun(folder):
+    """The versions of a project, from the first one, each with its number. Nothing if there are none. It stops if its folder has a repository that this guide did not make: that one is of the person."""
+    if not (folder / ".git").exists():
         return []
-    records = git(folder, "log", "--first-parent", "--reverse", "--format=%H%x00%ct%x00%ae%x00%ce%x00%B%x01", BRANCH)[1].decode("utf-8", "replace").split("\x01")[:-1]
-    found = [record.strip("\n").split("\0") for record in records]
-    return [{"number": number, "id": one, "when": int(when), "emails": {author, committer}, "message": " ".join(message.split())} for number, (one, when, author, committer, message) in enumerate(found, 1)]
+    code, said, _ = git(folder, "log", "--first-parent", "--reverse", "--format=%H%x00%ct%x00%B%x01", BRANCH)
+    if code and not git(folder, "for-each-ref", "--count=1")[1]:  # Git was put here, and nothing was saved with it: also a first version that was cut
+        return []
+    if code or read(folder, [f"{BRANCH}:{LIST}"]) == [None]:
+        stop(f"{folder} already has a repository of Git, and this guide did not make it. It was not touched. Its versions go on with Git, as until now. To have versions of this guide too: copy the project, without its folder .git, to another folder.")
+    found = [record.strip("\n").split("\0") for record in said.decode("utf-8", "replace").split("\x01")[:-1]]
+    return [{"number": number, "id": one, "when": int(when), "message": " ".join(message.split())} for number, (one, when, message) in enumerate(found, 1)]
 
 
 def opened(folder, *some):
@@ -112,12 +104,11 @@ def opened(folder, *some):
     return some
 
 
-def commit(folder, now, message):
-    """Save a version, in one order of Git: it is there whole, or there is nothing. now: the plan, the pieces and the ids, as opened gives them."""
+def commit(folder, now, message, first):
+    """Save a version, in one order of Git: it is there whole, or there is nothing. now: the plan, the pieces and the ids, as opened gives them. first: if there is no other one."""
     def data(content):
         return b"data %d\n%s\n" % (len(content), content)
 
-    first, folders = not begun(folder), {f"fabric/{piece['folder']}/{path}": content for piece in now["pieces"].values() for path, content in piece["files"].items()}
     if first:
         for order in (("init", "--quiet", "--template="), ("symbolic-ref", "HEAD", BRANCH), ("config", "user.name", SIGNED[0]), ("config", "user.email", SIGNED[1])):  # also for a version that the person saves with another program
             code, _, wrong = git(folder, *order)
@@ -128,25 +119,20 @@ def commit(folder, now, message):
             (folder / name).write_bytes(content)
     listed = {"about": "Which piece each folder is, and the ids that everything had in Fabric that day. The save-versions guide needs this file to go back to this version.", "ids": now["ids"], "pending": now["pending"],
               "pieces": {kind: {"folder": piece["folder"], "by_hand": piece["by_hand"], "files": sorted(piece["files"])} for kind, piece in now["pieces"].items()}}
-    files = {**IN_FOLDER, "plan.json": now["plan"], LIST: json.dumps(listed, indent=2, ensure_ascii=False).encode("utf-8") + b"\n", **folders}
+    pieces = {LIST: json.dumps(listed, indent=2, ensure_ascii=False).encode("utf-8") + b"\n", **{f"fabric/{piece['folder']}/{path}": content for piece in now["pieces"].values() for path, content in piece["files"].items()}}
     order = f"commit {BRANCH}\ncommitter {SIGNED[0]} <{SIGNED[1]}> {int(time.time())} {datetime.datetime.now().astimezone():%z}\n".encode() + data(message.encode("utf-8")) + (b"" if first else f"from {BRANCH}^0\n".encode()) + b"deleteall\n"
-    for path, content in files.items():
+    for path, content in {**IN_FOLDER, "plan.json": now["plan"], **pieces}.items():
         order += b"M 100644 inline %s\n" % json.dumps(path, ensure_ascii=False).encode("utf-8") + data(content)
     code, _, wrong = git(folder, "fast-import", "--quiet", "--done", given=order + b"done\n")
     if code:
         stop(f"Git could not save the version. Nothing was changed.\n{wrong[-600:]}")
-    settle(folder)
-
-
-def settle(folder):
-    """For any other program that looks at the folder with Git, such as VS Code, there is nothing left to save, and nothing to undo: here, the files of fabric are the ones of this guide, and
-    they can be written in another way than the ones that Fabric gave."""
+    # For any other program that looks at the folder with Git, such as VS Code, there is nothing left to save, and nothing to undo: the files of fabric that there are here are the ones of this
+    # guide, and Fabric can give them written in another way
     new = folder / ".git" / "index.new"
     for old in (new, new.with_name("index.new.lock")):  # of a command that was cut
         old.unlink(missing_ok=True)
     git(folder, "read-tree", BRANCH, GIT_INDEX_FILE=str(new.resolve()))
-    names = [name for name in git(folder, "ls-tree", "-r", "-z", "--name-only", BRANCH)[1].split(b"\0") if name.startswith(b"fabric/")]
-    git(folder, "update-index", "-z", "--skip-worktree", "--stdin", given=b"".join(name + b"\0" for name in names), GIT_INDEX_FILE=str(new.resolve()))
+    git(folder, "update-index", "-z", "--skip-worktree", "--stdin", given="".join(f"{path}\0" for path in pieces).encode("utf-8"), GIT_INDEX_FILE=str(new.resolve()))
     try:
         new.replace(folder / ".git" / "index")
     except OSError:  # another program is reading it: the next version does it. No version needs it
@@ -354,22 +340,27 @@ def print_changes(before, now):
     return pieces, plan
 
 
+def what_changed(before, now):
+    """The names of what is different between two versions."""
+    return ", ".join([name_of((now if kind in now["pieces"] else before)["pieces"][kind]) for kind in different(before, now)] + ["the plan"] * bool(parts(before, now))) or "nothing"
+
+
 def called(one):
     return f"version {one['number']}, \"{one['message']}\", of {datetime.datetime.fromtimestamp(one['when']):%Y-%m-%d %H:%M}"
 
 
 def kept(project, now, message):
-    """Save how it is now, if it is not what the last version has. It returns the number of the version that has it, and if it is new."""
+    """Save how it is now, if it is not what the last version has. It returns the number of the version that has it, if it is new, and the one that was the last: None if it is the first."""
     every = versions(project.folder)
-    if every:
-        last, = opened(project.folder, every[-1])
+    last = opened(project.folder, every[-1])[0] if every else None
+    if last:
         changed = different(last, now)
         if not changed and not parts(last, now):
-            return last["number"], False
+            return last["number"], False, last
         if last["ids"] == now["ids"]:  # what is the same stays as it was written: Fabric can give it in another order, and that would look like a change
             now = now | {"pieces": {kind: piece if kind in changed else piece | {"files": last["pieces"][kind]["files"]} for kind, piece in now["pieces"].items()}}
-    commit(project.folder, now, message)
-    return len(every) + 1, True
+    commit(project.folder, now, message, not last)
+    return len(every) + 1, True, last
 
 
 # ---------------------------------------------------------------- the orders
@@ -439,18 +430,15 @@ def save(folder, message):
         project.begin()
         now, seen = as_it_is(project)
         check(project, now, message)
-        before = versions(project.folder)
-        number, new = kept(project, now, message)
+        number, new, last = kept(project, now, message)
         for kind, (found, mine) in seen.items():  # what somebody changed in Fabric is the good one from now on: the next steps respect it
             if mine and found:
                 project.changed_in_fabric(kind, found)
-        every = opened(project.folder, *versions(project.folder)[-2:])
         if not new:
-            return print(f"\nNothing has changed since {called(every[-1])}, so there is nothing to save." if every[-1]["message"] != message else f"\nVersion {number} is already saved: \"{message}\". Nothing has changed since then.")
+            return print(f"\nNothing has changed since {called(last)}, so there is nothing to save." if last["message"] != message else f"\nVersion {number} is already saved: \"{message}\". Nothing has changed since then.")
         print(f"\nVersion {number}, saved: {several(len(now['pieces']), 'piece')} and the plan. \"{message}\"")
-        if before:
-            changed, plan = different(every[0], every[1]), parts(every[0], every[1])
-            print("What it changes: " + (", ".join([name_of((every[1] if kind in every[1]["pieces"] else every[0])["pieces"][kind]) for kind in changed] + (["the plan"] if plan else []))))
+        if last:
+            print(f"What it changes: {what_changed(last, now)}")
         else:
             print(f"It is in {project.folder}, which is now a repository of Git. Nothing has changed in Fabric. It is signed by {SIGNED[0]}, {SIGNED[1]}, which is nobody: their name and their email are not in it.")
         if now["pending"]:
@@ -473,8 +461,7 @@ def history(folder):
     opened(project.folder, *every)
     print(f"THE VERSIONS OF {project.plan['project']}")
     for before, one in zip([None, *every], every):
-        changed = [name_of((one if kind in one["pieces"] else before)["pieces"][kind]) for kind in different(before, one)] + (["the plan"] if parts(before, one) else []) if before else []
-        print(f"{one['number']} · {datetime.datetime.fromtimestamp(one['when']):%Y-%m-%d %H:%M} · {one['message']}\n    " + (f"changed: {', '.join(changed) or 'nothing'}" if before else f"the first one: {several(len(one['pieces']), 'piece')} and the plan"))
+        print(f"{one['number']} · {datetime.datetime.fromtimestamp(one['when']):%Y-%m-%d %H:%M} · {one['message']}\n    " + (f"changed: {what_changed(before, one)}" if before else f"the first one: {several(len(one['pieces']), 'piece')} and the plan"))
     print(f"\nThe one of now is the last one. Not in any of them: {NOT_IN_IT}.")
     remind(project.folder)
 
@@ -544,7 +531,7 @@ def back(folder, number):
             if not changed and not parts(there, now):
                 return print(f"\nIt is already as in version {number}: nothing was changed, and nothing was saved.")
             check(project, now)
-            before, new = kept(project, now, MESSAGES[project.plan["language"]][0].format(number))
+            before, new, _ = kept(project, now, MESSAGES[project.plan["language"]][0].format(number))
             print(f"\n{f'Version {before}, saved: how it is now, before going back' if new else f'How it is now is already saved: it is version {before}'}.", flush=True)
             going = state["back"] = {"to": number, "before": before, "pieces": changed}
             project.save()
@@ -585,7 +572,7 @@ def finish(project, there, going, now, seen, by_hand, closed):
     if lost := next((kind for kind, found in again.items() if not found), None):
         stop(f"{project.name(lost)} is written, and Fabric did not let this guide read it again to check it. Do this again in a minute: it goes on from where it was. It is here: {project.link(lost)}")
     after = {"ids": project.ids(), "plan": (project.folder / "plan.json").read_bytes(), "pending": there["pending"], "pieces": {kind: piece_of(project, kind, again[kind]) if kind in again else now["pieces"][kind] for kind in kinds}}
-    last, _ = kept(project, after, MESSAGES[project.plan["language"]][1].format(number))
+    last, *_ = kept(project, after, MESSAGES[project.plan["language"]][1].format(number))
     wrong = [kind for kind in different(there, after) if kind in before and kind in kinds and kind not in closed]
     print(f"Version {last}, saved: back to version {number}.\n")
     print("DONE: " + (f"in Fabric, as in version {number}, and read again there: {', '.join(project.name(kind) for kind in going['pieces'] if kind not in wrong)}" if going["pieces"] else "the plan. No piece was different") + ". No piece was deleted.")

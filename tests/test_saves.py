@@ -135,3 +135,119 @@ def test_what_there_is_in_a_version(say, tmp_path, monkeypatch, capsys):
     assert gitted(folder, "show", "HEAD~2:fabric/cafe_3_gold.Notebook/notebook-content.py") == there.items["cafe_3_gold.Notebook"]["text"]  # as Fabric has it
     assert not gitted(folder, "status", "--porcelain") and gitted(folder, "branch", "--show-current").strip() == "main"  # in VS Code there is nothing left to do
     assert set(gitted(folder, "log", "--format=%an|%ae|%cn|%ce").split()) == {"fabric-starter|fabric-starter@localhost|fabric-starter|fabric-starter@localhost"}
+
+
+# ---------------------------------------------------------------- in the middle, twice, and with somebody else
+
+def test_the_same_order_again_does_nothing_twice(say, tmp_path, monkeypatch):
+    folder, there, _ = until_the_second_day(tmp_path, monkeypatch)
+    say(folder, "save", "--message", "One")
+    assert 'Version 1 is already saved: "One". Nothing has changed since then.' in say(folder, "save", "--message", "One")
+    assert re.search(r'Nothing has changed since version 1, "One", of .*, so there is nothing to save\.', say(folder, "save", "--message", "Another name"))
+    assert "It is already as in version 1: nothing was changed, and nothing was saved." in say(folder, "back", "--to", "1") and names(folder) == ["One"]
+    changed(there)
+    say(folder, "back", "--to", "1")
+    there.orders.clear()
+    before = everything(folder)
+    assert "It is already as in version 1" in say(folder, "back", "--to", "1") and everything(folder) == before and not there.orders and len(names(folder)) == 3
+
+
+def rmtree(place, *more, real=shutil.rmtree, **others):
+    """What Git writes can only be read, and Windows does not delete it like that."""
+    for file in pathlib.Path(place).glob(".git/objects/**/*"):
+        file.chmod(0o700)
+    real(place, *more, **others)
+
+
+@pytest.mark.parametrize("how", ["before", "after", "late"])
+def test_cut_at_any_moment_the_same_back_goes_on(say, tmp_path, monkeypatch, capsys, how):
+    folder, there, _ = until_the_second_day(tmp_path, monkeypatch)
+    say(folder, "save", "--message", "One")
+    right = there.items["cafe_3_gold.Notebook"]["text"]
+    changed(there)
+    monkeypatch.setattr(shutil, "rmtree", rmtree)
+
+    def back():
+        begin(monkeypatch)
+        monkeypatch.setattr(sys, "argv", ["restore.py", "back", str(folder), "--to", "1"])
+        saves.main("back")
+    for said, where in every_cut(folder, there, how, back, monkeypatch, capsys):
+        state = state_of(folder)
+        assert names(folder) == ["One", *SAID["es"][1:]] and "Version 3, saved: back to version 1." in said and "back" not in state, where
+        assert there.items["cafe_3_gold.Notebook"]["text"] == right and state["first_load"] == {"full": True, "started": False} and set(there.said("import")) <= {"cafe_3_gold.Notebook"}, where
+        assert build.Project(folder).out_of_date() == [] and not {"writing", "creating"} & set(state), where
+
+
+def test_cut_between_two_orders_of_git(say, tmp_path, monkeypatch, capsys):
+    """The computer is switched off while it writes the version: it is there whole, or there is nothing, and the same order ends the work."""
+    folder, there, _ = until_the_second_day(tmp_path, monkeypatch)
+    monkeypatch.setattr(shutil, "rmtree", rmtree)
+    real, at_the_start, twice = saves.git, tmp_path / "at the start", 0
+    for command, count in (("save", 1), ("back", 3)):
+        if command == "back":
+            changed(there)
+        wrong = there.items["cafe_3_gold.Notebook"]["text"]
+        shutil.copytree(folder, at_the_start)
+        for when in range(1, 200):
+            asked = []
+
+            def cut(*words, **more):
+                asked.append(words)
+                if len(asked) >= when:
+                    raise Cut
+                return real(*words, **more)
+            monkeypatch.setattr(saves, "git", cut)
+            order = ("save", "--message", "One") if command == "save" else ("back", "--to", "1")
+            try:
+                say(folder, *order)
+                break
+            except Cut:
+                pass
+            monkeypatch.setattr(saves, "git", real)
+            (folder / "loading.lock").unlink(missing_ok=True)  # the process is not there any more
+            said = say(folder, *order)
+            assert len(names(folder)) == count and "STOPPED" not in said and not gitted(folder, "status", "--porcelain"), f"cut at its order {when}, {asked[-1]}: {said}"
+            twice += "already" in said
+            shutil.rmtree(folder)
+            shutil.copytree(at_the_start, folder)
+            there.items["cafe_3_gold.Notebook"]["text"] = wrong
+        assert when > 5
+        monkeypatch.setattr(saves, "git", real)
+        shutil.rmtree(at_the_start)
+    assert twice  # in some of them, the version was already there
+
+
+def test_what_waits_for_a_back_that_was_cut(say, tmp_path, monkeypatch, capsys):
+    folder, there, _ = until_the_second_day(tmp_path, monkeypatch)
+    say(folder, "save", "--message", "One")
+    changed(there)
+    say(folder, "save", "--message", "Two")
+    changed(there, name="cafe_3_gold.Notebook") if False else None
+    monkeypatch.setattr(build.Project, "upload_as_is", lambda *words: (_ for _ in ()).throw(Cut()))
+    with pytest.raises(Cut):
+        say(folder, "back", "--to", "1")
+    (folder / "loading.lock").unlink(missing_ok=True)
+    goes = "back --to 1, with the save-versions guide (/fabric-starter:save-versions): it goes on from where it was"
+    for order in (lambda: step(folder, "gold", monkeypatch=monkeypatch), lambda: load(folder, monkeypatch=monkeypatch), lambda: incremental.arrive(folder, None, None, 3), lambda: incremental.apply(folder)):
+        with pytest.raises(SystemExit, match=re.escape(f"STOPPED: going back to version 1 was cut before it ended. Nothing was done now. Do first {goes}")):
+            order()
+    assert f"Do first {goes}" in say(folder, "save", "--message", "Three") and "Do first back --to 1: it goes on from where it was. Then, back --to 2." in say(folder, "back", "--to", "2")
+    assert f"NEXT: {goes}. It needs no new yes" in say(folder, "look")
+    build.status(build.Project(folder))
+    said = capsys.readouterr().out
+    assert f"next step: going back to version 1 did not finish: some pieces are as that day, and others are not. Do {goes}\n" in said and "What can come" not in said
+    monkeypatch.undo()
+
+
+def test_two_windows(say, tmp_path, monkeypatch):
+    folder, there, _ = until_the_second_day(tmp_path, monkeypatch)
+    say(folder, "save", "--message", "One")
+    changed(there)
+    monkeypatch.setattr(incremental, "alive", lambda process: True)
+    before = everything(folder)
+    for other in ("save", "back", "load", "apply"):
+        (folder / "loading.lock").write_text(f"1 {other}\n", encoding="utf-8")
+        for order in (("save", "--message", "Two"), ("back", "--to", "1"), ("upload", "--to", ADDRESS)):
+            assert f"STOPPED: another {other} of this project started at" in say(folder, *order)
+        (folder / "loading.lock").unlink()
+    assert everything(folder) == before and len(names(folder)) == 1
