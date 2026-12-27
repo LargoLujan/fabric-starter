@@ -15,6 +15,7 @@ import build
 import care
 import definitions
 import fabric
+import fake_fabric
 import incremental
 import live
 import saves
@@ -25,10 +26,10 @@ from test_apply_run import load
 from test_care import with_care  # noqa: F401
 from test_coffee import until_the_second_day
 from test_live_steps import with_live
-from test_production import deploy, everything
+from test_production import another_total, deploy, everything
 from test_rules import COFFEE as RULES
 from test_same_as_before import whole
-from test_steps import Cut, Cutter, as_it_is_now, deletes, state_of, step
+from test_steps import Cut, Cutter, as_it_is_now, deletes, new_project, state_of, step
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 ORDERS = {"versions.py": ("look", "save", "history", "show"), "restore.py": ("back",), "upload.py": ("upload",)}
@@ -274,6 +275,174 @@ def test_two_windows(say, tmp_path, monkeypatch):
             assert f"STOPPED: another {other} of this project started at" in say(folder, *order)
         (folder / "loading.lock").unlink()
     assert everything(folder) == before and len(names(folder)) == 1
+
+
+# ---------------------------------------------------------------- going back in other projects
+
+@pytest.mark.parametrize("gone, again", [("cafe_3_gold.Notebook", ["cafe_3_gold.Notebook", "cafe_pipeline.DataPipeline"]), ("cafe_model.SemanticModel", ["cafe_model.SemanticModel", "cafe_report.Report"])])
+def test_a_piece_that_somebody_deleted(say, tmp_path, monkeypatch, gone, again):
+    """It is made again, with another id, and so are the pieces that have it inside."""
+    monkeypatch.setattr(fake_fabric, "kept", lambda name, files, workspace: files)
+    folder, there, _ = ready(tmp_path, monkeypatch)
+    say(folder, "save", "--message", "One")
+    old = there.items.pop(gone)["id"]
+    said, name = say(folder, "look"), gone.split(".")[0]
+    assert "1 piece of 6 is different" in said and f"{name} ({gone.split('.')[1]}): it is not in Fabric any more: somebody deleted it" in said
+    said = say(folder, "back", "--to", "1")
+    assert there.said("import") == again and f"NOTE: somebody had deleted this in Fabric, and it is made again. What a version does not have is not back: its permissions and, if it had one, its schedule: {name} (" in said, said
+    new = there.items[gone]["id"]
+    assert new != old and not [name for name, item in there.items.items() if old in json.dumps({path: content.decode("utf-8") for path, content in item.get("sent", {}).items()})] and new in str(there.items[again[1]]["sent"]).replace("\\", "")
+    assert "Nothing has changed since version 3" in say(folder, "look") and "It is already as in version 1" in say(folder, "back", "--to", "1") and names(folder) == ["One", *SAID["es"][1:]]
+    assert build.Project(folder).out_of_date() == [] and there.said("import") == again
+
+
+def test_when_fabric_does_not_let_read_or_write(say, tmp_path, monkeypatch):
+    folder, there, _ = ready(tmp_path, monkeypatch)
+    say(folder, "save", "--message", "One")
+    changed(there)
+    before, good = everything(folder), there.items["cafe_3_gold.Notebook"]["text"]
+    there.reply(f"{there.items['cafe_2_silver.Notebook']['id']}/getDefinition", status=403)
+    for order in (("look",), ("save", "--message", "Two"), ("back", "--to", "1")):
+        assert "STOPPED: Fabric did not let this guide read cafe_2_silver now, and without it a version is not complete. Nothing was saved, and nothing was changed. Do this again in a minute." in say(folder, *order)
+    assert everything(folder) == before and not there.said("import")
+    there.replies.clear()
+    there.reply("/getDefinition", status=429, headers={"Retry-After": "1"}, times=3)  # too many questions: it waits, and asks again
+    there.failing["cafe_3_gold.Notebook"] = "[Forbidden] The caller is not authenticated to access this resource"
+    said = say(folder, "back", "--to", "1")
+    assert "STOPPED: " in said and "[Forbidden]" in said and "Version 3" not in said and there.items["cafe_3_gold.Notebook"]["text"] == good
+    assert "NOT FINISHED YET: going back to version 1 was cut before it ended." in say(folder, "look")
+    assert "Version 3, saved: back to version 1." in say(folder, "back", "--to", "1") and names(folder) == ["One", *SAID["es"][1:]] and "back" not in state_of(folder)
+
+
+@pytest.mark.parametrize("name", ["Así quedó: «el café» de Ana, 100 %", 'With "quotes", $HOME, %PATH%, `ls` and \\', "In two\nlines\r\n and \t tabs", "-m --amend #1 ☕", "x" * 400])
+def test_any_name_and_any_folder(say, tmp_path, monkeypatch, name):
+    folder, there, _ = ready(tmp_path, monkeypatch)
+    folder = folder.rename(tmp_path / "Año 2026 - café d'Ana & Cía (2)")
+    seen = " ".join(name.split())
+    assert f'Version 1, saved: 6 pieces and the plan. "{seen}"' in say(folder, "save", "--message", name) and names(folder) == [seen]
+    changed(there)
+    assert "Version 3, saved: back to version 1." in say(folder, "back", "--to", "1") and seen in say(folder, "history") and gitted(folder, "log", "--format=%B%x01", "--reverse").split("\x01")[0].strip() == seen
+    assert not gitted(folder, "status", "--porcelain")
+
+
+def test_a_project_of_the_first_guide(say, tmp_path, monkeypatch, capsys):
+    """It loads everything each time: after going back, the step of the pipeline does it."""
+    folder, there = whole(tmp_path, monkeypatch)
+    coffee = Coffee(folder, there)
+    assert coffee.totals() == [18751.9, 8806, 364]
+    say(folder, "save", "--message", "One")
+    changed(there, first=True)
+    coffee.run()
+    assert coffee.totals() == [20627.09, 8806, 364] and "cafe_3_gold (Notebook): it was changed in Fabric itself, by hand. 1 line" in say(folder, "look")
+    said = say(folder, "back", "--to", "1")
+    assert "NEXT: ASK if they want to do it now: everything again: the step pipeline, of the new-project guide (/fabric-starter:new-project)." in said and "WARNING" not in said and coffee.totals() == [20627.09, 8806, 364]
+    build.status(build.Project(folder))
+    assert "next step: pipeline, again: it makes silver and gold with what bronze has now" in capsys.readouterr().out
+    step(folder, "pipeline", monkeypatch=monkeypatch)
+    assert coffee.totals() == [18751.9, 8806, 364] and "NO, something is wrong" not in capsys.readouterr().out and build.Project(folder).out_of_date() == []
+
+
+def test_only_some_steps(say, tmp_path, monkeypatch):
+    """A version can be saved from the first piece. And a piece that came after a version stays: going back never deletes one."""
+    folder, there = new_project(tmp_path, monkeypatch)
+    said = say(folder, "look")
+    assert "STOPPED: nothing of this project is in Fabric yet, so there is nothing to save. Build it first, with the new-project guide (/fabric-starter:new-project)." in said and not (folder / ".git").exists()
+    for name in ("bronze", "silver"):
+        step(folder, name, monkeypatch=monkeypatch)
+    assert "Version 1, saved: 2 pieces and the plan." in say(folder, "save", "--message", "One")
+    for name in ("gold", "model"):
+        step(folder, name, monkeypatch=monkeypatch)
+    said = say(folder, "look")
+    assert "2 pieces of 4 are different" in said and "cafe_3_gold (Notebook): new: it was not there before" in said and "cafe_model (SemanticModel): new: it was not there before" in said
+    right = there.items["cafe_2_silver.Notebook"]["text"]
+    there.items["cafe_2_silver.Notebook"]["text"] = right.replace("\nimport json", "\nimport json, time", 1)
+    there.orders.clear()
+    said = say(folder, "back", "--to", "1")
+    assert there.said("import") == ["cafe_2_silver.Notebook"] and there.items["cafe_2_silver.Notebook"]["text"] == right and re.search(r"NOTE: newer than version 1, and still there as it was: cafe_3_gold \(\S+\), cafe_model \(\S+\)\n", said)
+    assert "everything again: the step silver, of the new-project guide" in said and "cafe_3_gold.Notebook" in there.items and len(saves.opened(folder, saves.versions(folder)[-1])[0]["pieces"]) == 4
+
+
+def another_way(folder, there, part):
+    """What each guide leaves, in the plan and in the state, after it has changed something: here only what tells one way from the other."""
+    plan, state = json.loads((folder / "plan.json").read_text(encoding="utf-8")), state_of(folder)
+    sales = next(iter(plan["tables"]))
+    if part == "incremental":
+        for one in (plan, state):
+            one["incremental"]["tables"][sales]["silver"] = "append"
+    elif part == "live":
+        plan["live"] = state["live"] = {"table": "ventas_directo"}
+    elif part == "care":
+        plan["care"] = state["care"] = {"keep": 7}
+    elif part == "rules":
+        plan["rules"] = state["rules"] = RULES
+    elif part == "names":
+        plan["names"]["gold_notebook"] = state["names"]["gold_notebook"] = "cafe_3_oro"
+        there.items["cafe_3_oro.Notebook"] = there.items.pop("cafe_3_gold.Notebook")
+    elif part == "destination":
+        plan["destination"], state["goes_to"] = "warehouse", "warehouse"
+    else:
+        plan["load"] = "copy"
+    definitions.write(folder / "plan.json", plan)
+    definitions.write(folder / "state.json", state)
+
+
+@pytest.mark.parametrize("part, says, first", [
+    ("incremental", "how only what is new is loaded (/fabric-starter:new-data)", False), ("rules", "who sees what, and what each thing is (/fabric-starter:data-rules)", False), ("live", "the live data (/fabric-starter:live-data)", True),
+    ("care", "the care of the tables (/fabric-starter:table-care)", True), ("names", "the names of the pieces", False), ("destination", "where gold is", False), ("load", "how the data is brought", False)])
+def test_going_back_does_not_undo_what_has_its_own_order(say, tmp_path, monkeypatch, part, says, first):
+    """first: a version of when it was there in another way. If it was not there yet, it stays, and going back is not a problem."""
+    folder, there, _ = ready(tmp_path, monkeypatch)
+    if first:
+        another_way(folder, there, part)
+    monkeypatch.setattr(build, "validate", lambda plan: [])  # what is written by hand here is not a whole plan
+    say(folder, "save", "--message", "One")
+    if first:
+        plan, state = json.loads((folder / "plan.json").read_text(encoding="utf-8")), state_of(folder)
+        plan[part] = state[part] = {"another": "one"}
+        definitions.write(folder / "plan.json", plan)
+        definitions.write(folder / "state.json", state)
+    else:
+        another_way(folder, there, part)
+    say(folder, "save", "--message", "Two")
+    changed(there) if part != "names" else None
+    before = everything(folder)
+    said = say(folder, "back", "--to", "1")
+    assert f"STOPPED: since version 1, more than the code has changed: {says}. Going back does not change that: each thing has its own order. Nothing was changed. They can go back to: 2." in said, said
+    assert everything(folder) == before and not there.said("import")
+
+
+def test_a_plan_with_something_odd(say, tmp_path, monkeypatch):
+    """Written by hand, here or in a version."""
+    folder, there, _ = ready(tmp_path, monkeypatch)
+    say(folder, "save", "--message", "One")
+    good = (folder / "plan.json").read_bytes()
+    for content, why in ((good[:-40], "STOPPED: "), (good.replace(b'"sum"', b'"suma"', 1), "STOPPED: the plan is not ready, so nothing was saved.\nFIX: ")):
+        (folder / "plan.json").write_bytes(content)
+        before = everything(folder)
+        assert why in say(folder, "save", "--message", "Two") and everything(folder) == before and names(folder) == ["One"]
+    bad = subprocess.run([shutil.which("git"), "-C", str(folder), "-c", "user.name=fabric-starter", "-c", "user.email=fabric-starter@localhost", "commit", "--quiet", "-am", "With another program"], capture_output=True)
+    assert not bad.returncode
+    (folder / "plan.json").write_bytes(good)
+    say(folder, "save", "--message", "Three")
+    before = everything(folder)
+    assert "STOPPED: the plan of version 2 is not a good one, so nothing was changed.\nFIX: " in say(folder, "back", "--to", "2") and everything(folder) == before and not there.said("import")
+
+
+def test_the_plan_goes_back_too(say, tmp_path, monkeypatch):
+    """A total that was in the plan and not yet in Fabric: it is in the version like that, and it is missing again after going back to it."""
+    folder, there, _ = ready(tmp_path, monkeypatch)
+    say(folder, "save", "--message", "One")
+    first = (folder / "plan.json").read_bytes()
+    another_total(folder)
+    second = (folder / "plan.json").read_bytes()
+    assert build.Project(folder).out_of_date() == ["gold", "model", "report"]
+    said = say(folder, "save", "--message", "Two")
+    assert "Version 2, saved: 6 pieces and the plan." in said and "What it changes: the plan" in said and "NOTE: the plan has something that is not in Fabric yet (gold, model, report). The version has both as they are now." in said
+    said = say(folder, "back", "--to", "1")
+    assert "How it is now is already saved: it is version 2." in said and "DONE: the plan. No piece was different. No piece was deleted." in said and "NEXT: nothing has to be loaded again" in said
+    assert (folder / "plan.json").read_bytes() == first and build.Project(folder).out_of_date() == [] and names(folder) == ["One", "Two", "Vuelve a la versión 1"] and not there.said("import")
+    say(folder, "back", "--to", "2")
+    assert (folder / "plan.json").read_bytes() == second and build.Project(folder).out_of_date() == ["gold", "model", "report"] and not there.said("import")
 
 
 # ---------------------------------------------------------------- a copy in the cloud
