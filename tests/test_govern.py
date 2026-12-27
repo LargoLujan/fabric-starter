@@ -13,9 +13,11 @@ import definitions
 import fabric
 import govern
 import incremental
+from coffee import Coffee
 from conftest import begin
 from test_coffee import until_the_second_day
-from test_steps import state_of
+from test_rules import filter_of, table_of
+from test_steps import new_project, state_of, step
 
 QUOTED = r"'((?:[^']|'')+)'"
 
@@ -59,6 +61,8 @@ class Model:
 
     def value(self, dax, rows, closed=()):
         """What a part of a question is worth, on some rows. closed: the columns that whoever asks cannot see."""
+        if dax.endswith(" + 0"):
+            return self.value(dax.removesuffix(" + 0"), rows, closed) or 0
         if found := re.fullmatch(r"CALCULATE\((COUNTROWS\('.+?'\)|\[[^\]]+\]), (.+)\)", dax):
             return self.value(found.group(1), self.only(rows, found.group(2), closed), closed)
         if found := re.fullmatch(r"\[([^\]]+)\]", dax):
@@ -90,7 +94,7 @@ class Model:
         if found := re.fullmatch(rf"EVALUATE TOPN\((\d+), DISTINCT\({QUOTED}\[(.+?)\]\), {QUOTED}\[\3\], ASC\)", query):
             name = self.column(found.group(3), closed)
             return [{f"{found.group(2)}[{name}]": value} for value in sorted({row[name] for row in rows})[:int(found.group(1))]]
-        parts = re.split(r'(?:^|, )"(c\d+|m\d+|days|rows|hidden)", ', re.fullmatch(r"EVALUATE ROW\((.+)\)", query).group(1))[1:]
+        parts = re.split(r'(?:^|, )"(\w+)", ', re.fullmatch(r"EVALUATE ROW\((.+)\)", query).group(1))[1:]
         found = {f"[{name}]": self.value(dax, rows, closed) for name, dax in zip(parts[::2], parts[1::2])}
         return found if role else {name: value for name, value in found.items() if value is not None}  # an empty one does not come in the answer of the API
 
@@ -119,3 +123,149 @@ def do(folder, command, *more, monkeypatch):
     except SystemExit as ended:
         if ended.code:
             raise
+
+
+PRIVATE = [{"id": str(uuid.uuid4()), "role": role, "principal": {"id": str(uuid.uuid4()), "type": kind, "displayName": name, "userDetails": {"userPrincipalName": "somebody@company.com"}}}
+           for role, kind, name in (("Admin", "User", "Somebody Real"), ("Viewer", "User", "Another Person"), ("Viewer", "User", "One More"), ("Viewer", "Group", "The Kitchen Team"), ("Contributor", "ServicePrincipal", "An App"))]
+
+
+def with_a_model(folder, there, coffee, monkeypatch):
+    """The model that answers, and what Fabric says of who is in the workspace: the person, and nobody else."""
+    there.reply("/roleAssignments", {"value": PRIVATE[:1]}, method="GET")
+    there.reply("/connections", {"value": [{"connectivityType": "Automatic", "connectionDetails": {"type": "AzureDataLakeStorage", "path": "https://somewhere"}}]}, method="GET")
+    there.orders.clear()
+    return folder, there, Model(coffee, monkeypatch)
+
+
+def cafe(tmp_path, monkeypatch, **more):
+    """The project of who only did the first guide: its data is all loaded each time."""
+    folder, there = new_project(tmp_path, monkeypatch, **more)
+    there.number, coffee = str(uuid.uuid4()), Coffee(folder, there)
+    for name in build.STEPS:
+        step(folder, name, monkeypatch=monkeypatch)
+    return with_a_model(folder, there, coffee, monkeypatch)
+
+
+def everything(folder):
+    """What there is in the folder of the project, byte by byte."""
+    return {file.relative_to(folder).as_posix(): file.read_bytes() for file in folder.rglob("*") if file.is_file()}
+
+
+def changed(there, wrote=("PATCH",)):
+    """What was written in Fabric: the pieces that were uploaded, and the ones whose description was changed. The temporary notebooks are not of the project."""
+    names = {item["id"]: name.rpartition(".")[0] for name, item in there.items.items()}
+    return [name for kind, name, *_ in there.orders if kind in ("import", "rm") and "fabric_starter_look_" not in name], [names.get(path.split("/")[3]) for method, path, _ in there.calls if method in wrote]
+
+
+def shown(value, lang):
+    """A number as the report shows it."""
+    text = f"{value:,.1f}".removesuffix(".0")
+    return text.translate(str.maketrans(",.", ".,")) if lang == "es" else text
+
+
+KITCHEN, COUNTER, ACCOUNTING = {"es": "Cocina", "en": "Kitchen"}, {"es": "Barra", "en": "Counter"}, {"es": "Gestoría", "en": "Accounting"}
+ROLES = {"es": ("Cocina: Categoría = Comida", "Barra: Categoría = Bebida", "Gestoría: todo"), "en": ("Kitchen: Category = Food", "Counter: Category = Drinks", "Accounting: all")}
+
+
+@pytest.mark.parametrize("lang", ["es", "en"])
+def test_the_whole_story(tmp_path, monkeypatch, capsys, lang):
+    """What the videos show, from the first question to the way back. No number is written here: each one is the one of the files of the coffee."""
+    folder, there, coffee = until_the_second_day(tmp_path, monkeypatch, lang=lang)
+    folder, there, model = with_a_model(folder, there, coffee, monkeypatch)
+    column, category = {"es": ("categoria", "Categoría"), "en": ("category", "Category")}[lang]
+    food, drinks = {"es": ("Comida", "Bebida"), "en": ("Food", "Drinks")}[lang]
+    sales, units, lines = coffee.known()
+    seen = {who: [shown(coffee.total(name, **only), lang) for name in (sales, units, lines)] for who, only in {KITCHEN[lang]: {column: [food]}, COUNTER[lang]: {column: [drinks]}, ACCOUNTING[lang]: {}}.items()}
+    everything_said = ""
+
+    def says(command, *more):
+        nonlocal everything_said
+        capsys.readouterr()
+        there.orders.clear()
+        there.calls.clear()
+        do(folder, command, *more, monkeypatch=monkeypatch)
+        everything_said += (said := capsys.readouterr().out)
+        return said
+
+    # it looks, and it asks
+    before = everything(folder)
+    said = says("look")
+    assert "- Admin: 1 person\nnobody else is in it\n" in said and "- it has no roles: whoever sees its data sees every row\nhow the model reads the data: with the account of whoever looks" in said
+    assert f"- by {category}: {', '.join(sorted((food, drinks)))}\n" in said and said.rstrip().endswith("ASK: who is going to look at the report, and what does each one have to see?")
+    assert "COLUMNS THAT LOOK PERSONAL, only by their names: none\n" in said and f"the totals {sales}, {units}, {lines}; the table" in said
+
+    # who sees what, and nothing has changed
+    said, words = says("draft", "--role", *ROLES[lang]), govern.WORDS[lang]
+    table = [f"| {KITCHEN[lang]} | {category} = {food} | {seen[KITCHEN[lang]][0]} |", f"| {COUNTER[lang]} | {category} = {drinks} | {seen[COUNTER[lang]][0]} |", f"| {ACCOUNTING[lang]} | {words['all']} | {seen[ACCOUNTING[lang]][0]} |", words["none"]]
+    assert "\n".join([words["head"].format(total=sales), "|---|---|---|", *table]) in said and "The plan is ready. Nothing has been changed yet." in said
+    assert "- " + words["whole"].format(roles=f"{KITCHEN[lang]} {words['and']} {COUNTER[lang]}") in said and f"- {words['nobody']}\n- {words['keys']}\n" in said
+    assert {name for name, content in everything(folder).items() if before.get(name) != content} == {"plan.json"} and changed(there) == ([], [])
+    before = everything(folder)
+    assert says("plan") == said.partition("plan.json\n")[2] and everything(folder) == before
+
+    # with their yes, inside the model
+    said = says("apply")
+    assert changed(there) == (["cafe_model.SemanticModel"], []) and said.count("Match: yes") == 3 and "NOTE" not in said and "next step: check" in said
+    assert {name: condition for name, (condition, closed) in model.roles().items()} == {KITCHEN[lang]: f"'{coffee.written('plan')['gold']['table']}'[{category}] = \"{food}\"", COUNTER[lang]: f"'{coffee.written('plan')['gold']['table']}'[{category}] = \"{drinks}\"", ACCOUNTING[lang]: None}
+    pieces = set(there.items)
+
+    # and the model is asked as if it were each role
+    said = says("check")
+    for role, numbers in seen.items():
+        assert f"{role}: {sales} {numbers[0]}, {units} {numbers[1]}, {lines} {numbers[2]}. Match: yes\n" in said
+    assert f"{KITCHEN[lang]} and {COUNTER[lang]} add up to the total: nothing is left out." in said and "next step: share" in said and set(there.items) == pieces and changed(there) == ([], [])
+
+    # what only the person can do, in its order
+    before = everything(folder)
+    said = says("share")
+    steps = re.findall(r"^(\d)\. \*\*(.+?)\*\*", said, re.M)
+    assert [number for number, _ in steps] == list("12345") and [("rol" in name.lower(), "tarjeta" in name or "card" in name) for _, name in steps] == [(False, True), (False, False), (True, False), (False, True), (False, False)]
+    assert all(re.search(rf"^{number}\. .+{words}", said, re.M) for number, words in ((2, "lakehouses/"), (3, "Security"), (4, "Gateway and cloud connections"), (5, "reports/")))
+    assert f"{', '.join(seen)}." in said and everything(folder) == before and not there.calls and not there.orders
+
+    # somebody does not have to see a total
+    said = says("draft", "--hide", f"{COUNTER[lang]}: {sales.lower()}")
+    assert f"| {COUNTER[lang]} | {category} = {drinks}, {words['without']} {sales} | {words['hidden']} |" in said and f"- {words['again']}\n" in said
+    broken = next(line for line in said.splitlines() if line.startswith(f"- {words['breaks'].format(role=COUNTER[lang], hidden=sales, charts='#').partition('#')[0]}"))
+    assert words["card"] in broken and broken.count(f"{sales} ") >= 3
+    assert "NOTE: cafe_model has roles, and it was written again. Look in Fabric that the people are still in theirs" in says("apply")
+    assert f"{COUNTER[lang]}: {units} {seen[COUNTER[lang]][1]}, {lines} {seen[COUNTER[lang]][2]}, {sales} hidden, as it has to be. Match: yes" in says("check")
+
+    # what each thing is: Claude makes the first words better, and the person changes one
+    said = says("draft", "--describe")
+    assert "These are only first words" in said and "Nothing has been changed in Fabric" in said and changed(there) == ([], [])
+    plan = coffee.written("plan")
+    describe = plan["rules"]["describe"]
+    assert set(describe["items"]) == set(state_of(folder)["items"]) and set(describe["columns"]) == set(definitions.groups_of(plan)) and list(describe["measures"]) == [sales, units, lines] and describe["table"]
+    describe["measures"][sales] = {"es": "Lo vendido, sin IVA", "en": "What was sold, before tax"}[lang]
+    definitions.write(folder / "plan.json", plan)
+    said = says("plan")
+    assert f"| {words['total'].format(name=sales)} | {describe['measures'][sales]} |\n" in said and f"- {words['public']}\n- {words['stay'].format(roles=govern.in_words(seen, words))}\n- {words['again']}\n" in said and changed(there) == ([], [])
+    said = says("apply")
+    uploaded, described = changed(there)
+    assert uploaded == ["cafe_model.SemanticModel"] and sorted(described) == sorted(name.rpartition(".")[0] for name in there.items) and f"{len(described)} descriptions written in Fabric" in said
+    assert {name: item["description"] for name, item in there.items.items()} == {f"{state_of(folder)['names'][kind]}.{build.KINDS[kind]}": about for kind, about in describe["items"].items()}
+    assert f"\n\t/// {describe['measures'][sales]}\n\tmeasure '{sales}' = " in next(text for path, text in model.files().items() if path.startswith("definition/tables/"))
+    assert state_of(folder)["rules"] == {**definitions.rules_in_model(plan), "describe": describe} and len(model.roles()) == 3
+    said = says("look")
+    assert f"- the role {COUNTER[lang]}: {category} = {drinks}, without {sales}\n" in said and "WITHOUT A DESCRIPTION: none, everything has one" in said and "ASK" not in said
+    assert "It is already like this in Fabric: there is nothing to apply." in says("plan")
+
+    # once more: there is nothing left to do
+    before = everything(folder)
+    said = says("apply")
+    assert said == "cafe_model already has its part of the plan\nThe pieces already have their descriptions\n" and changed(there) == ([], []) and everything(folder) == before
+    build.status(build.Project(folder))
+    said = capsys.readouterr().out
+    assert "next step: none, the project is built" in said
+
+    # and without roles again: first the card, then the report, and only then this
+    said = says("draft", "--no-roles")
+    assert [said.index(word) for word in ("Maps to", "Refresh now", "Direct access", "Links", "WARNING: without roles", "ASK: have they done the first two steps")] == sorted(said.index(word) for word in ("Maps to", "Refresh now", "Direct access", "Links", "WARNING: without roles", "ASK: have they done the first two steps"))
+    assert words["card is out"].strip() in said and changed(there) == ([], [])
+    said = says("apply")
+    assert "WARNING: the model has no roles now" in said and not model.roles() and "roles" not in state_of(folder)["rules"] and state_of(folder)["rules"]["describe"] == describe and changed(there) == (["cafe_model.SemanticModel"], [])
+    with pytest.raises(SystemExit, match="the model has no roles, so there is nothing to check"):
+        do(folder, "check", monkeypatch=monkeypatch)
+    assert re.search(rf"^3\. .+{'No hay roles' if lang == 'es' else 'There are no roles'}", says("share"), re.M)
+    assert not re.search("Somebody|company.com|@", everything_said) and there.items.keys() == pieces
