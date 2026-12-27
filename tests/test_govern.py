@@ -1,5 +1,6 @@
 """Who sees what, and what each thing is, as the person asks for it: the commands of data-rules on the coffee. The numbers are the ones of its files, and the model that answers is the one that was
 uploaded, with the names of its columns, its totals and its roles: a role that looks for a column that is not there is seen here, as in the real one."""
+import contextlib
 import functools
 import json
 import re
@@ -315,6 +316,21 @@ def test_without_time_apply_ends_by_itself_and_the_same_one_goes_on(tmp_path, mo
     for first, said, where in every_end(folder, there, lambda: do(folder, "apply", monkeypatch=monkeypatch), monkeypatch, capsys):
         as_it_was_asked(folder, there, model)
         assert "NEXT: do apply again. It goes on from where it was, and does nothing twice." in first or "NEXT: do the same again. It " in first, where
+
+
+def test_with_time_for_one_description_each_time(tmp_path, monkeypatch, capsys):
+    """A project can have many pieces, and each one is a question to Fabric: it does not wait for the last one to look at the clock."""
+    folder, there, model = cafe(tmp_path, monkeypatch)
+    write_rules(folder, {"describe": {"items": DESCRIBED["items"]}})
+    monkeypatch.setattr(fabric, "time_left", lambda: -1 if changed(there)[1] else 500)
+    done = []
+    for left in range(len(DESCRIBED["items"]), 0, -1):
+        there.calls.clear(), capsys.readouterr()
+        with contextlib.suppress(SystemExit) if left > 1 else contextlib.nullcontext():
+            do(folder, "apply", monkeypatch=monkeypatch)
+        done += changed(there)[1]
+        assert len(changed(there)[1]) == 1 and ("NOT FINISHED YET" in capsys.readouterr().out) == (left > 1)
+    assert sorted(done) == ["cafe_data", "cafe_model", "cafe_report"] and state_of(folder)["rules"]["describe"]["items"] == DESCRIBED["items"]
 
 
 @pytest.mark.parametrize("how", ["before", "after", "late"])
@@ -640,7 +656,13 @@ def test_a_plan_with_something_strange(tmp_path, monkeypatch, capsys, rules, say
     refused(folder, "apply", monkeypatch=monkeypatch, says=f"(?s)the plan is not ready.\nFIX: .*{re.escape(says)}")
     do(folder, "look", monkeypatch=monkeypatch)
     refused(folder, "check", monkeypatch=monkeypatch, says="the model has no roles")
+    refused(folder, "draft", "--hide", "Nadie: Ventas", monkeypatch=monkeypatch, says="does not say what to hide, and from which role")
+    with contextlib.suppress(SystemExit):  # it can have the steps, or say that the roles of the plan are not in the model yet
+        do(folder, "share", monkeypatch=monkeypatch)
     assert everything(folder) == before and changed(there) == ([], [])
+    do(folder, "draft", "--describe", monkeypatch=monkeypatch)  # what was well written stays
+    assert set(json.loads((folder / "plan.json").read_text(encoding="utf-8"))["rules"]["describe"]) == {"items", "table", "columns", "measures"}
+    write_rules(folder, rules)
     do(folder, "draft", "--role", *ROLES["es"], monkeypatch=monkeypatch)  # and it can be written again on top of that
     plan = json.loads((folder / "plan.json").read_text(encoding="utf-8"))
     assert [role["name"] for role in plan["rules"]["roles"]] == ["Cocina", "Barra", "Gestoría"]
@@ -747,15 +769,17 @@ def test_the_values_that_are_not_shown(tmp_path, monkeypatch, capsys):
     assert "- by Calle: its values are not known now. Fabric answered 400." in looked(folder, monkeypatch, capsys)
 
 
-@pytest.mark.parametrize("column, personal", [(name, True) for name in ("email", "e_mail", "correo_cliente", "telefono", "telefonos", "nombre", "apellidos", "first_name", "customer_id", "vendedor", "vendedores", "fecha_nacimiento", "dni", "birthdate", "employee", "nombre_responsable")]
-                         + [(name, False) for name in ("producto", "categoria", "fecha", "mes", "id_venta", "unidades", "precio", "tienda", "nombramiento", "mailing", "product", "category", "status", "region", "nombre_producto", "store_name", "city_name", "company_name")])
-def test_a_name_that_looks_personal(column, personal):
-    assert govern.personal("ventas", column) == personal
+PEOPLE = """email e_mail correo_cliente telefono telefonos nombre apellidos first_name customer_id vendedor vendedores fecha_nacimiento dni birthdate employee nombre_responsable teacher products.manager_name
+            courses.teacher_name courses.course_teacher_name tiendas.nombre_encargado productos.nombre_proveedor stores.department_head_name customers.name clientes.nombre course_teachers.name customer_products.name datos.nombre"""
+THINGS = """producto categoria fecha mes id_venta unidades precio tienda nombramiento mailing product category status region nombre_producto nombre_de_la_tienda store_name city_name company_name
+            products.name productos.nombre dim_product.name tiendas.nombre categories.name companies.name"""
 
 
-def test_the_name_of_a_thing_is_not_personal():
-    """In the table of the products, or in the one of the customers: the same word is not the same."""
-    assert [table for table in ("products", "productos", "tiendas", "categories", "companies", "customers", "clientes", "datos") if govern.personal(table, "name") and govern.personal(table, "nombre")] == ["customers", "clientes", "datos"]
+@pytest.mark.parametrize("name, personal", [(name, True) for name in PEOPLE.split()] + [(name, False) for name in THINGS.split()])
+def test_a_name_that_looks_personal(name, personal):
+    """The name of a product is not the one of a person. In doubt, it is of a person, and its values are not shown."""
+    table, _, column = name.rpartition(".")
+    assert govern.personal(table or "ventas", column) == personal
 
 
 # ---------------------------------------------------------------- each role, asked

@@ -27,10 +27,10 @@ FEW = 12  # the most values of a column that are said. With more, a role for eac
 WHO = {"User": ("person", "people"), "Group": ("group", "groups"), "EntireTenant": ("whole organization", "whole organizations")}  # and any other one is an app
 EVERYTHING, NOTHING = ("all", "everything", "todo", "todos"), ("none", "nothing", "nada")  # what can be said of a role instead of a column, and of what it hides
 PERSONAL = re.compile(r"(^|_)(e_?mail|mail|correo|phone|telefono|movil|mobile|address|direccion|domicilio|surname|apellido|birth\w*|nacimiento|dni|nif|nie|ssn|passport|pasaporte|iban|salary|salario|sueldo|"
-                      r"nomina|person|persona|people|user|usuario|contact|contacto|customer|client|cliente|member|socio|student|alumno|patient|paciente|employee|empleado|seller|vendedor|agent|agente|manager|responsable|owner)e?s?(_|$)")
-A_NAME = re.compile(r"(^|_)(name|nombre)s?(_|$)")  # of somebody, unless it is the one of a thing: products.name, or store_name
-OF_A_THING = re.compile(r"(^|_)(product|producto|item|articulo|categor(y|ie|ia)|store|shop|tienda|brand|marca|compan(y|ie)|empresa|cit(y|ie)|ciudad|countr(y|ie)|pais|region|provinc(e|ia)|department|departamento|course|curso|"
-                        r"project|proyecto|file|fichero)e?s?(_|$)")
+                      r"nomina|person|persona|people|user|usuario|contact|contacto|customer|client|cliente|member|socio|student|alumno|patient|paciente|guest|huesped|employee|empleado|seller|vendedor|agent|agente|manager|"
+                      r"encargado|responsable|owner|teacher|profesor|docente|tutor|author|autor|driver|conductor|doctor|medico)e?s?(_|$)")
+THING = r"(product|producto|item|articulo|categor(y|ie|ia)|store|shop|tienda|brand|marca|compan(y|ie)|empresa|cit(y|ie)|ciudad|countr(y|ie)|pais|region|provinc(e|ia)|department|departamento|course|curso|project|proyecto)e?s?"
+A_NAME, OF_A_THING = re.compile(r"(^|_)(name|nombre)s?(_|$)"), re.compile(rf"(\w+_)?{THING}\.(name|nombre)|\w*\.({THING}_name|nombre_(de_|del_|de_la_)?{THING})")  # table.column: products.name, or sales.store_name
 READS = {"who": "with the account of whoever looks (single sign-on, SSO). Without a permission on the files, the report shows them no data",
          "card": "with the identity of the workspace, whoever looks: only the roles keep people apart", "fixed": "with one fixed account, whoever looks: only the roles keep people apart",
          None: "Fabric does not say it. It is in the settings of the model: Gateway and cloud connections, Maps to"}
@@ -225,12 +225,12 @@ def piece(project, kind):
 def table_of(plan, column):
     """The table that brings a column of gold. The month is of none: it comes from the date."""
     gold = plan["gold"]
-    return next((name for name in [gold["main"], *(join["table"] for join in gold["joins"])] if column in plan["tables"][name]["columns"]), None)
+    return next((name for name in [gold["main"], *(join["table"] for join in gold["joins"])] if column in plan["tables"][name]["columns"]), "")
 
 
 def personal(table, column):
-    """If a column looks like it says who somebody is. Only by its name: nobody has looked at its rows."""
-    return bool(PERSONAL.search(column) or A_NAME.search(column) and not OF_A_THING.search(f"{table}_{column}"))
+    """If a column looks like it says who somebody is. Only by its name: nobody has looked at its rows. A name is of somebody, unless it is clearly the one of a thing."""
+    return bool(PERSONAL.search(column) or A_NAME.search(column) and (PERSONAL.search(table) or not OF_A_THING.fullmatch(f"{table}.{column}")))
 
 
 def in_words(names, words):
