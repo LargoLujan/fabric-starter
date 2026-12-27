@@ -144,7 +144,7 @@ def test_the_story_of_the_coffee(say, tmp_path, monkeypatch, capsys, lang, to):
 
     said = say(folder, "history")
     assert re.fullmatch(r"THE VERSIONS OF Cafe\n1 · [\d: -]{16} · (.*)\n    the first one: 6 pieces and the plan\n2 · [\d: -]{16} · (.*)\n    changed: cafe_3_gold\n3 · [\d: -]{16} · (.*)\n    changed: cafe_3_gold\n\n"
-                        r"The one of now is the last one\. Not in any of them: the data, .*\n", said).groups() == SAID[lang]
+                        r"If something has changed in Fabric since the last one, look says it\. Not in any of them: the data, .*\n", said).groups() == SAID[lang]
     said = say(folder, "show", "--version", "2")  # the change of the tax is not lost
     assert SAID[lang][1] in said and TAX[lang][0] in said and TAX[lang][1] in said and re.search(r"\nIn Git: [0-9a-f]{40}\n", said)
     assert "Nothing has changed since version 3" in say(folder, "look") and coffee.totals() == friday
@@ -983,3 +983,28 @@ def test_the_people_of_a_role_are_not_saved(say, tmp_path, monkeypatch):
     changed(there, first=True)
     assert "Version 2, saved" in say(folder, "save", "--message", "Two")
     assert "ana" not in gitted(folder, "log", "-p", "--format=%an").replace("fabric-starter", "") and "member" not in gitted(folder, "show", f"HEAD:fabric/cafe_model.SemanticModel/{role}")
+
+
+# ---------------------------------------------------------------- what Claude reads
+
+def skill(name="save-versions"):
+    return (ROOT / "skills" / name / "SKILL.md").read_text(encoding="utf-8")
+
+
+def test_the_skill_only_allows_what_changes_nothing_in_fabric():
+    """And it says how to wait for a slow command with the same words as the other guides."""
+    allowed = re.search(r"^allowed-tools: (.*)$", skill(), re.MULTILINE).group(1)
+    assert allowed == ", ".join(f'{tool}(python "${{CLAUDE_SKILL_DIR}}/scripts/versions.py" *)' for tool in ("Bash", "PowerShell"))
+    waiting = r"Fabric is slow: always set the timeout.*?Never change the permission settings\."
+    assert {re.search(waiting, skill(name)).group(0) for name in ("save-versions", "table-care", "new-data", "live-data")} == {re.search(waiting, skill()).group(0)}
+    assert len(re.search(r"^description: (.*)$", skill(), re.MULTILINE).group(1)) <= 1024
+
+
+def test_each_command_of_the_skill_exists(capsys):
+    """The ones of these scripts, with their options, and the ones of the other guides that repeat the load."""
+    text = skill()
+    for launcher, orders in ORDERS.items():
+        assert (ROOT / "skills" / "save-versions" / "scripts" / launcher).exists() and f"/scripts/{launcher}" in text and all(f"`{order} " in text or f"|{order}" in text or f"{order}|" in text for order in orders)
+    for other in re.findall(r'\$\{CLAUDE_SKILL_DIR\}/\.\./(\S+?\.py)"', text):
+        assert (ROOT / "skills" / other).exists()
+    assert {what for what in re.findall(r"/fabric-starter:([\w-]+)", text)} <= {"new-project", "new-data", "live-data", "table-care", "data-rules", "to-production", "save-versions"}

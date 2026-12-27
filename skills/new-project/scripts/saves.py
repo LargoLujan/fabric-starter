@@ -482,7 +482,7 @@ def history(folder):
     print(f"THE VERSIONS OF {project.plan['project']}")
     for before, one in zip([None, *every], every):
         print(f"{one['number']} · {datetime.datetime.fromtimestamp(one['when']):%Y-%m-%d %H:%M} · {one['message']}\n    " + (f"changed: {what_changed(before, one)}" if before else f"the first one: {several(len(one['pieces']), 'piece')} and the plan"))
-    print(f"\nThe one of now is the last one. Not in any of them: {NOT_IN_IT}.")
+    print(f"\nIf something has changed in Fabric since the last one, look says it. Not in any of them: {NOT_IN_IT}.")
     remind(project.folder)
 
 
