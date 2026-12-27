@@ -413,6 +413,26 @@ def test_what_they_changed_by_hand_in_tests_travels(tmp_path, monkeypatch, capsy
     assert "No hay nada que llevar" in shop.do("plan")
 
 
+def test_a_total_that_they_work_out_in_another_way_by_hand(tmp_path, monkeypatch, capsys):
+    """Production has one file more, as from its first day on. What its files add up to does not say if that total is right, and it is not a failure. The other ones are looked at as always."""
+    shop = Shop(tmp_path, monkeypatch, capsys)
+    shop.to_production()
+    shop.arrives(shop.copy, 3)
+    twice = lambda text: text.replace('["total_ventas", "(`unidades` * `precio`)"]', '["total_ventas", "(`unidades` * `precio`) * 2"]')
+    there, before = shop.other.items[GOLD], shop.other.items[GOLD]["text"]
+    for text, said, code in ((twice(before), "38184.2 in its report, 19092.1 in its own files, worked out here without Fabric. Match: NO, something is wrong", 1), (before, "19092.1 in its report, 19092.1 in its own files", 0)):
+        there["text"] = text  # only in Production: Tests says what its files add up to, so that is a failure
+        shop.production.run(full=True)
+        assert f"Ventas, in Production: {said}" in shop.do("compare", code=code)
+    shop.there.items[GOLD]["text"] = twice(shop.there.items[GOLD]["text"])
+    shop.tests.run(full=True)
+    assert shop.tests.totals() == [38008.2, 8932, 370] and "Ventas, in Production: 19092.1 in its report, 19092.1 in its own files" in shop.do("compare")  # it has not travelled yet
+    _, said = shop.trip()
+    assert shop.production.totals() == [38184.2, 8976, 374] and "Ventas: 38008.2 in Tests, 38184.2 in Production\n" in said
+    assert "NOTE: Ventas: the report of Tests does not say what its own files add up to either. If somebody changed by hand how it is worked out, that is why" in said and "Unidades, in Production: 8976 in its report, 8976 in its own files" in said
+    assert "No hay nada que llevar" in shop.do("plan") and "NOTE: Ventas: the report of Tests" in shop.do("compare")
+
+
 def test_a_model_that_they_changed_by_hand_in_tests(tmp_path, monkeypatch, capsys):
     """Another measure, which is not in the plan, and the people of a role. The measure travels, and with it the model looks at Production. The people do not."""
     shop = Shop(tmp_path, monkeypatch, capsys)
@@ -849,9 +869,10 @@ def test_tests_has_not_finished_going_back(tmp_path, monkeypatch, capsys):
     """Its pieces are half of one day and half of another. After it, its data are missing, until a whole load."""
     shop = Shop(tmp_path, monkeypatch, capsys)
     shop.to_production()
-    state = shop.state(shop.folder)
+    state, before = shop.state(shop.folder), shop.pieces()
     definitions.write(shop.folder / "state.json", state | {"back": {"to": 1}})
-    assert "FIX: Tests is going back to an earlier version, and that did not end. Do it again, with the save-versions guide" in shop.do("plan", code=1) and "nothing was changed" in shop.do("deploy", code="stops")
+    assert "FIX: Tests is going back to an earlier version, and that did not end. Do it again, with the save-versions guide" in shop.do("plan", code=1)
+    assert "with the save-versions guide" in shop.do("deploy", code="stops") and shop.pieces() == before
     definitions.write(shop.folder / "state.json", state | {"first_load": {"full": True, "started": False}})
     said = shop.do("plan", code=1)
     assert "FIX: Tests is in the middle of a load. With the new-data guide (/fabric-starter:new-data) and the folder of Tests: " in said and "nothing has been loaded with them yet. Do run" in said

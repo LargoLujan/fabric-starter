@@ -640,10 +640,14 @@ def same_totals(tests, project):
         return good
     print("\n".join(reasons))
     own = None if waiting(project) else incremental.expected(project) if "incremental" in state else sources.totals(plan) if plan["source"] == "file" and files_of(plan) == state.get("files") else None
-    for name, total in (own or {}).items():
-        build.compare(f"{name}, in Production", {"its report": here[name], "its own files, worked out here without Fabric": total})
-        good &= build.equal(here[name], total)
-    return good
+    wrong = [name for name, total in (own or {}).items() if not build.equal(here[name], total)]
+    born = incremental.expected(tests) if wrong and "incremental" in tests.plan else None  # the same question, in Tests
+    by_hand = [name for name in wrong if name in (born or {}) and name in there and not build.equal(there[name], born[name])]
+    for name in [name for name in own or {} if name not in by_hand]:
+        build.compare(f"{name}, in Production", {"its report": here[name], "its own files, worked out here without Fabric": own[name]})
+    if by_hand:
+        print(f"NOTE: {', '.join(by_hand)}: the report of Tests does not say what its own files add up to either. If somebody changed by hand how it is worked out, that is why, and this guide cannot know what it has to be in Production")
+    return good and wrong == by_hand
 
 
 def main(*commands):
