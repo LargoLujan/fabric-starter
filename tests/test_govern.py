@@ -17,7 +17,7 @@ from coffee import Coffee
 from conftest import begin
 from test_coffee import until_the_second_day
 from test_rules import filter_of, table_of
-from test_steps import new_project, state_of, step
+from test_steps import every_cut, every_end, new_project, state_of, step
 
 QUOTED = r"'((?:[^']|'')+)'"
 
@@ -115,13 +115,13 @@ class Model:
 
 
 def do(folder, command, *more, monkeypatch):
-    """A command of data-rules, as Claude runs it. What it says that it went well with."""
+    """A command of data-rules, as Claude runs it."""
     begin(monkeypatch, fabric.PATIENCE)
     monkeypatch.setattr(sys, "argv", ["rules.py", command, str(folder), *more])
     try:
         govern.main()
     except SystemExit as ended:
-        if ended.code:
+        if ended.code or command != "plan":  # plan always ends saying if there is something to correct
             raise
 
 
@@ -269,3 +269,54 @@ def test_the_whole_story(tmp_path, monkeypatch, capsys, lang):
         do(folder, "check", monkeypatch=monkeypatch)
     assert re.search(rf"^3\. .+{'No hay roles' if lang == 'es' else 'There are no roles'}", says("share"), re.M)
     assert not re.search("Somebody|company.com|@", everything_said) and there.items.keys() == pieces
+
+
+# ---------------------------------------------------------------- what goes wrong
+
+DESCRIBED = {"items": {"lakehouse": "Las tablas del café", "model": "Los totales", "report": "El informe"}, "table": "Lo que se vende cada día", "columns": {}, "measures": {"Ventas": "Lo vendido"}}
+WANTED = {"roles": [{"name": "Cocina", "column": "categoria", "values": ["Comida"], "hide": []}, {"name": "Barra", "column": "categoria", "values": ["Bebida"], "hide": ["Ventas"]}, {"name": "Gestoría", "column": None, "values": [], "hide": []}],
+          "describe": DESCRIBED}
+
+
+def write_rules(folder, rules):
+    plan = json.loads((folder / "plan.json").read_text(encoding="utf-8")) | {"rules": rules}
+    definitions.write(folder / "plan.json", {part: about for part, about in plan.items() if about is not None})
+
+
+def as_it_was_asked(folder, there, model, rules=WANTED):
+    """Everything of the plan is in Fabric, and written down."""
+    state = state_of(folder)
+    assert state["rules"] == {**definitions.rules_in_model({"rules": rules}), "describe": {part: about for part, about in rules["describe"].items() if about}}
+    assert set(model.roles()) == {role["name"] for role in rules["roles"]} and not {"running", "creating", "writing"} & set(state) and not (folder / "loading.lock").exists()
+    assert {name: item["description"] for name, item in there.items.items() if item.get("description")} == {"cafe_data.Lakehouse": "Las tablas del café", "cafe_model.SemanticModel": "Los totales", "cafe_report.Report": "El informe"}
+
+
+@pytest.mark.parametrize("how", ["before", "after", "late"])
+def test_cut_at_any_moment_the_same_apply_ends_the_work(tmp_path, monkeypatch, capsys, how):
+    folder, there, model = cafe(tmp_path, monkeypatch)
+    write_rules(folder, WANTED)
+    for said, where in every_cut(folder, there, how, lambda: do(folder, "apply", monkeypatch=monkeypatch), monkeypatch, capsys):
+        as_it_was_asked(folder, there, model)
+        there.orders.clear(), there.calls.clear()
+        do(folder, "apply", monkeypatch=monkeypatch)
+        assert changed(there) == ([], []), where  # there was nothing left to do
+
+
+def test_without_time_apply_ends_by_itself_and_the_same_one_goes_on(tmp_path, monkeypatch, capsys):
+    folder, there, model = cafe(tmp_path, monkeypatch)
+    write_rules(folder, WANTED)
+    for first, said, where in every_end(folder, there, lambda: do(folder, "apply", monkeypatch=monkeypatch), monkeypatch, capsys):
+        as_it_was_asked(folder, there, model)
+        assert "NEXT: do apply again. It goes on from where it was, and does nothing twice." in first or "NEXT: do the same again. It " in first, where
+
+
+@pytest.mark.parametrize("how", ["before", "after", "late"])
+def test_a_check_that_is_cut_leaves_nothing_behind(tmp_path, monkeypatch, capsys, how):
+    folder, there, model = cafe(tmp_path, monkeypatch)
+    write_rules(folder, WANTED)
+    do(folder, "apply", monkeypatch=monkeypatch)
+    pieces = set(there.items)
+    for said, where in every_cut(folder, there, how, lambda: do(folder, "check", monkeypatch=monkeypatch), monkeypatch, capsys):
+        assert said.count("Match: yes") == 3 and "Match: NO" not in said, where
+        late = {f"w.Workspace/{name}" for name in set(there.items) - pieces}  # a temporary notebook whose order arrived after everything: it is written down, and the next command deletes it
+        assert late <= {fabric.read_note(note)[0] for note in fabric.OPEN.glob("*.txt")} and (how == "late" or not late), where
