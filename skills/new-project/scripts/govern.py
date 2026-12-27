@@ -610,7 +610,7 @@ def describe(project, replace=False):
     """Put in Fabric what each piece is, one by one, and write down each one when Fabric has it: if this is cut, the next time it goes on with the others.
     In the copy in Production only deploy can do it, as everything there: inside build.deploying."""
     project.stop_if_production()
-    wanted, mine, there, gone, failed, done = said(project.plan), said(project.state), descriptions_there(project), [], {}, 0
+    wanted, mine, there, gone, failed, done = said(project.plan), said(project.state), descriptions_there(project), [], {}, []
     changed, theirs = news(project, there, replace)
     for kind in [name for part, name in {**wanted, **mine} if part == "items"]:
         text = wanted.get(("items", kind), "")
@@ -620,7 +620,7 @@ def describe(project, replace=False):
             if isinstance(answer, SystemExit) or (answer.get("description") or "") != text:
                 failed.setdefault(why(answer) if isinstance(answer, SystemExit) else "Fabric did not keep it.", []).append(piece(project, kind))
                 continue
-            done += 1
+            done.append(text)
             print(f"  {piece(project, kind)}: {'its description is in Fabric' if text else 'without a description'}", flush=True)
         elif text and kind not in there:
             gone.append(piece(project, kind))
@@ -635,8 +635,10 @@ def describe(project, replace=False):
         print(f"NOTE: not touched, because somebody wrote another description in Fabric: {', '.join(theirs)}. If the person prefers the one of the plan: apply with --replace")
     if failed:
         stop("could not write the description of " + "\n".join(f"{', '.join(names)}. {problem}" for problem, names in failed.items()) + "\nThe other ones are written. Do apply again: it goes on with the ones that are missing.")
-    if done or wanted and not theirs and not gone:
-        print(f"{several(done, 'description')} written in Fabric" if done else "The pieces already have their descriptions")
+    if written := [text for text in done if text]:
+        print(f"{several(len(written), 'description')} written in Fabric")
+    elif wanted and not (done or theirs or gone):
+        print("The pieces already have their descriptions")
 
 
 def write_down(project, kind, text):

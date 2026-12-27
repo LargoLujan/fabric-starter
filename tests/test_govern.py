@@ -434,6 +434,10 @@ def test_a_description_that_somebody_wrote_in_fabric(tmp_path, monkeypatch, caps
     do(folder, "apply", monkeypatch=monkeypatch)
     assert {name: item.get("description") for name, item in there.items.items() if item.get("description")} == {"cafe_data.Lakehouse": "Otra cosa", "cafe_model.SemanticModel": "Los totales del café"}
     assert state_of(folder)["rules"]["describe"]["items"] == {"model": "Los totales del café"}
+    write_rules(folder, None)
+    capsys.readouterr()
+    do(folder, "apply", monkeypatch=monkeypatch)
+    assert "  cafe_model: without a description\n" in (said := capsys.readouterr().out) and "written in Fabric" not in said and "rules" not in state_of(folder)
 
 
 def test_a_piece_that_somebody_deleted(tmp_path, monkeypatch, capsys):

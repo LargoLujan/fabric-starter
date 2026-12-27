@@ -36,7 +36,7 @@ What they ask for says where to start, also when it comes in the same line as th
 
 You need the folder of their project: the one that the new-project guide created (it has `plan.json`: that is for you, not for them). If they did not say which one, ask for it: its name is enough. Do not look for one on the computer, do not take the current folder as the project, and do not take one from an earlier conversation. If they have no project yet, say that this guide works on one built at least until its semantic model, and offer the new-project guide (`/fabric-starter:new-project`): the café example is enough to try both.
 
-`look "<project folder>"`. Say it in three or four lines: how many come into the workspace, what the report lets them see now, and by which columns the rows can be shared out, with their values. A date or a month is seldom what they want: leave them for the end, if they ask. Every WARNING is said. What looks personal does so only by its name: say it like that. Then its question, and only that one: who is going to look at the report, and what does each one have to see?
+`look "<project folder>"`. Say it in three or four lines: how many come into the workspace, what the report lets them see now, and by which columns the rows can be shared out, with their values. A date or a month is seldom what they want: leave them for the end, if they ask. Every WARNING is said. What looks personal does so only by its name: say it like that. Then its question, and only that one: who is going to look at the report, and what does each one have to see? If there are roles already, say what each one sees, and ask what they want to change.
 
 The words, the first time:
 
@@ -101,7 +101,7 @@ Without roles, whoever can open the report, and sees its data, sees every row. T
 
 ## What this guide does not do
 
-It does not give a permission to anybody, share a lakehouse, or write the roles of OneLake, the permissions of a warehouse, endorsements, sensitivity labels or domains. If they ask, explain it, and they do it in Fabric.
+It does not give a permission to anybody, share a lakehouse, or write the roles of OneLake, the permissions of a warehouse, endorsements, sensitivity labels, domains or contacts. If they ask, explain it, and they do it in Fabric.
 
 With gold in a warehouse or in a SQL database there are no roles of OneLake: `share` gives the second step in another way.
 
