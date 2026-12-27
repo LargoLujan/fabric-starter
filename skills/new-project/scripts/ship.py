@@ -60,6 +60,7 @@ PLAN = {
            "totals": "Totales nuevos: {1}.", "sums": "Estos totales se calculan de otra manera: {1}.", "without": "Estos totales se van: {1}.", "again": "Allí se carga todo otra vez, porque ha cambiado la forma de cargar."},
 }
 CREATE = "They create it in Fabric (https://app.fabric.microsoft.com): Workspaces, New workspace, its name and, in Advanced, the same capacity as the one of Tests. Then, Apply. It stays empty: deploy makes what goes inside."
+ALONE = "nothing of Tests is in Fabric any more. Nothing was changed, and Production stays as it is. To take a change there, build Tests again first, with the new-project guide (/fabric-starter:new-project) and its folder, {folder}: its plan is still in it."
 
 
 # ---------------------------------------------------------------- the two folders
@@ -79,6 +80,8 @@ def both(folder):
     tests, project = pair(folder)
     if not project:
         stop(f"there is no copy in Production of {tests.folder} yet. Nothing was changed. ASK which workspace it goes to. {CREATE} Then, draft with its name.")
+    if "workspace_id" not in tests.state:
+        stop(ALONE.format(folder=tests.folder))
     return tests, project
 
 
@@ -268,10 +271,12 @@ class Trip:
         elif state["items"] and state["workspace"] != plan["workspace"]:
             found.append(f"Production is in the workspace {state['workspace']}, and its plan.json says {plan['workspace']}. Write the first one back in {project.folder / 'plan.json'}. To have it in another one: delete Production first, with remove.py and its folder.")
         elif state["items"]:
-            now = {"names": {kind: name for kind, name in plan["names"].items() if kind in state["items"]}, "layers": plan["layers"], "goes_to": plan["destination"], "way of loading": "incremental" in plan or "incremental" not in state}
-            was = {"names": {kind: name for kind, name in state["names"].items() if kind in state["items"]}, "layers": state["layers"], "goes_to": state["goes_to"], "way of loading": True}
-            if other := [what.replace("goes_to", "place of the result") for what in now if now[what] != was[what]]:
-                found.append(f"Production was built with another {' and another '.join(other)}. To take the change there, delete Production with remove.py and its folder, {project.folder}. Then deploy builds it again.")
+            names = [{kind: name for kind, name in one["names"].items() if kind in state["items"]} for one in (plan, state)]
+            was = {"other names": names[0] != names[1], "other layers": plan["layers"] != state["layers"], "another place of the result": plan["destination"] != state["goes_to"]}
+            if any(was.values()):
+                found.append(f"Production was built with {' and '.join(what for what in was if was[what])}. To take the change there, delete Production with remove.py and its folder, {project.folder}. Then deploy builds it again.")
+            if "incremental" in state and "incremental" not in plan:
+                found.append(f"Production loads only what is new, and Tests does not yet. Do the same in Tests first, with the new-data guide (/fabric-starter:new-data) and its folder, {tests.folder}.")
         if self.first or "bronze" not in state["done"]:
             files = [spec["from"] for spec in plan["tables"].values()] if plan["source"] == "file" and "bronze" not in state["done"] else []
             files += [str(tests.folder / "batches" / batch["file"]) for batches in tests.state.get("batches", {}).values() for batch in batches[1:] if batch["loaded"]] if self.first else []
@@ -388,6 +393,8 @@ def look(folder):
                              *([f"  it runs by itself: {alone}"] if alone else [])]) + "\n")
     if not project:
         return print(f"PRODUCTION: there is none yet. ASK which workspace it goes to. {CREATE}\nNext: draft, with its name")
+    if "workspace_id" not in tests.state:
+        return print("NOTE: " + ALONE.format(folder=tests.folder))
     trip = Trip(tests, project)
     if problems := trip.wrong():
         return print("\n".join(f"FIX: {problem}" for problem in problems))
@@ -483,6 +490,8 @@ def loads(trip, given):
                 incremental.load(project, False)
             in_time(60)
             incremental.arrive(project.folder, name, str(tests.folder / "batches" / batch["file"]), None)
+            state["batches"][name][-1]["from"] = batch.get("from")  # the name that the person knows
+            project.save()
     if "pipeline" not in state["done"]:
         build.step(project, "pipeline")  # it ends with the load
         trip.wrote("pipeline")

@@ -19,6 +19,7 @@ import fabric
 import fake_fabric
 import incremental
 import live
+import remove
 import ship
 from coffee import Coffee, rows_in
 from conftest import begin
@@ -514,6 +515,30 @@ def test_a_piece_that_somebody_deleted_in_production(tmp_path, monkeypatch, caps
     assert shop.other.said("import").count(f"ventas_cafe_{piece}") == 1 and shop.production.totals() == DAY_3 and "No hay nada que llevar" in shop.do("plan")
 
 
+def test_production_without_tests(tmp_path, monkeypatch, capsys):
+    """Tests is deleted with the guide once Production is there. Production goes on, and each order says what there is. With Tests built again, the trips go on too."""
+    shop = Shop(tmp_path, monkeypatch, capsys)
+    shop.to_production()
+    monkeypatch.setattr(sys, "argv", ["remove.py", str(shop.folder), "--yes"])
+    begin(monkeypatch)
+    remove.main()
+    assert not shop.there.items and len(shop.other.items) == 7
+    for command, folder in ((command, folder) for command in ("plan", "compare", "deploy") for folder in (shop.folder, shop.copy)):
+        said = shop.do(command, folder=folder, code="stops")
+        assert "STOPPED: nothing of Tests is in Fabric any more. Nothing was changed, and Production stays as it is." in said
+    said = shop.do("look", folder=shop.copy)
+    assert "NOTE: nothing of Tests is in Fabric any more." in said and "Ventas: 19004.1" in said.partition("PRODUCTION: ")[2]
+    shop.arrives(shop.copy, 3)
+    assert shop.production.totals() == DAY_3
+    shop.tests = Coffee(shop.folder, shop.there)
+    shop.steps(*build.STEPS)
+    said = shop.do("plan", code=1)
+    assert "FIX: Production loads only what is new, and Tests does not yet. Do the same in Tests first, with the new-data guide" in said and "remove.py" not in said  # nobody has to delete Production for this
+    incremental.apply(shop.folder)
+    shop.load()
+    assert "No hay nada que llevar" in shop.do("plan") and "Production has 2 files more: ventas_dia_2.csv, ventas_dia_3.csv." in shop.do("compare")
+
+
 def test_without_its_lakehouse_production_begins_again(tmp_path, monkeypatch, capsys):
     shop = Shop(tmp_path, monkeypatch, capsys)
     shop.to_production()
@@ -822,7 +847,7 @@ def test_a_plan_that_somebody_wrote_by_hand(tmp_path, monkeypatch, capsys):
         shop.trip()
     wrong(lambda plan: plan.update(workspace="Otra"), "FIX: Production is in the workspace Producción, and its plan.json says Otra. Write the first one back in")
     wrong(lambda plan: plan["destination"].update(type="Warehouse"), "FIX: Production was built with another place of the result. To take the change there, delete Production with remove.py and its folder")
-    wrong(lambda plan: plan["layers"].update(gold="oro"), "FIX: Production was built with another layers.", folder=shop.folder)
+    wrong(lambda plan: plan["layers"].update(gold="oro"), "FIX: Production was built with other layers. To take the change there, delete Production with remove.py and its folder", folder=shop.folder)
     changed = shop.state(name="plan")
     changed["gold"]["measures"].pop()
     definitions.write(shop.copy / "plan.json", changed)  # what Production is comes from Tests, and never from here
