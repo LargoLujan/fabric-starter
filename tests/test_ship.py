@@ -10,6 +10,7 @@ import build
 import care
 import definitions
 import incremental
+import live
 import ship
 from coffee import Coffee
 from conftest import begin
@@ -27,13 +28,17 @@ DAY_1, DAY_2, DAY_3 = [18751.9, 8806, 364], [19004.1, 8932, 370], [19092.1, 8976
 
 class Shop:
     """The coffee in its two workspaces, and the orders of this guide as Claude writes them. folder, there and tests: the project, its workspace and its numbers. copy, other and production: the same, in
-    Production. days: 0, only the steps of always; 1, it loads only what is new; 2, the file of the second day has arrived too. change: what the person wants in another way, in the plan."""
+    Production. days: 0, only the steps of always; 1, it loads only what is new; 2, the file of the second day has arrived too. change: what the person wants in another way, in the plan. mine: what
+    was already in the workspace of Tests."""
 
-    def __init__(self, tmp_path, monkeypatch, capsys, lang="es", to="lakehouse", way="notebook", days=2, change=lambda plan: None, **names):
+    def __init__(self, tmp_path, monkeypatch, capsys, lang="es", to="lakehouse", way="notebook", days=2, change=lambda plan: None, mine=(), **names):
         self.place, self.monkeypatch, self.capsys, self.story = tmp_path, monkeypatch, capsys, STORY[lang] | names
         self.folder, self.copy = (tmp_path / self.story[name] for name in ("project", "folder"))
         self.there = FakeFabric(monkeypatch, self.story["tests"], str(uuid.uuid4()))
+        self.there.answer = lambda code: [None, None]  # a warehouse that was already there does not have the table yet, nor its schema
         self.other = self.there.also(self.story["production"])
+        for name in mine:
+            self.there.make(name)
         monkeypatch.setattr(build.shutil, "which", lambda name: name)
         monkeypatch.setattr(sys, "argv", ["build.py", "draft", str(self.folder), "--project", self.story["project"], "--workspace", self.story["tests"], "--from", "example", "--lang", lang, "--to", to, "--load", way])
         build.main()
@@ -101,9 +106,11 @@ class Shop:
         named = {kind for kind in [*now["names"], "care_notebook"] for line in lines(plan) if line.startswith(("- Las piezas", "- Se crea", "- Cambia")) and ship.called([kind], now)[0] in line}
         self.other.orders.clear()
         said = self.do("deploy", *more)
-        project = build.Project(self.copy)
-        assert {f"{project.name(kind)}.{project.type(kind)}" for kind in named & set(project.state["items"]) if project.type(kind) in build.FILES} == set(self.other.said("import")) and named <= set(project.state["items"]), f"{plan}\n{self.other.orders}"
-        each_one_with_its_ids(self.folder, self.copy, self.there, self.other)
+        project, written = build.Project(self.copy), {name for name in self.other.said("import") if not name.startswith("fabric_starter_look_")}
+        assert {f"{project.name(kind)}.{project.type(kind)}" for kind in named & set(project.state["items"]) if project.type(kind) in build.FILES} == written and named <= set(project.state["items"]), f"{plan}\n{self.other.orders}"
+        for one, area in ((build.Project(self.folder), self.other), (project, self.there)):  # and no piece of a workspace has inside an id of the other one
+            inside = b"".join(content for files in self.pieces(area).values() for content in files.values()).decode("utf-8")
+            assert not [what for what, number in one.ids().items() if number in inside]
         return plan, said
 
     def state(self, folder=None, name="state"):
@@ -264,3 +271,58 @@ def test_the_care_of_the_tables_travels_and_the_schedules_do_not(tmp_path, monke
     care.apply(shop.folder)
     plan, _ = shop.trip()
     assert "- Cambia una pieza: el cuaderno que cuida las tablas." in plan and "- Las otras siete piezas se quedan como están." in plan and shop.state()["care"]["keep"] == 14
+
+
+def test_the_live_data_stays_in_tests(tmp_path, monkeypatch, capsys):
+    shop = Shop(tmp_path, monkeypatch, capsys)
+    project = build.Project(shop.folder)
+    origin = live.example_of(project)
+    about = live.propose(project.plan, origin, live.sources.look(origin)) | {"via": "files"}
+    about["join"] = live.join_of(project.plan, about)
+    project.plan["live"] = project.state["live"] = about
+    project.state["items"]["live_notebook"] = shop.there.make(f"{about['notebook']}.Notebook")
+    definitions.write(shop.folder / "plan.json", project.plan)
+    project.save()
+    cared(shop.there, shop.other)
+    care.draft(shop.folder, 7, False)
+    care.apply(shop.folder)
+    assert {f"{layer}/{name}" for layer, name in (("bronze", about["table"]), ("silver", about["table"]), ("gold", about["gold"]))} < set(shop.state(shop.folder)["care"]["tables"])
+    plan, said = shop.to_production()
+    assert "- Los datos en directo se quedan en Pruebas, de momento: sus piezas no viajan." in plan and "- Las piezas son ocho: " in plan
+    assert "live" not in shop.state(name="plan") and "live_notebook" not in shop.state()["items"] and not [name for name in shop.state()["care"]["tables"] if about["table"] in name or about["gold"] in name]
+    assert shop.production.totals() == DAY_2 and "No hay nada que llevar" in shop.do("plan")
+    assert "- Los datos en directo se quedan en Pruebas" in shop.do("plan")
+
+
+@pytest.mark.parametrize("to, kind, name", [("warehouse", "Warehouse", "ventas_cafe_warehouse"), ("sqldatabase", "SQLDatabase", "ventas_cafe_database")])
+def test_the_result_goes_to_a_place_of_production(tmp_path, monkeypatch, capsys, to, kind, name):
+    """The one that this guide made in Tests has its own in Production, with the same name."""
+    shop = Shop(tmp_path, monkeypatch, capsys, to=to)
+    plan, _ = shop.to_production()
+    assert "- Las piezas son ocho: el lakehouse, " + {"warehouse": "el warehouse", "sqldatabase": "la base de datos SQL"}[to] in plan
+    assert f"{name}.{kind}" in shop.other.items and shop.other.items[f"{name}.{kind}"]["id"] != shop.there.items[f"{name}.{kind}"]["id"]
+    assert shop.production.totals() == shop.tests.totals() == DAY_2 and "No hay nada que llevar" in shop.do("plan")
+    shop.tax()
+    plan, _ = shop.trip()
+    assert "- Cambian tres piezas: el cuaderno de gold, el modelo y el informe." in plan and shop.production.totals() == [*DAY_2, 20904.51]
+
+
+def test_a_warehouse_that_was_already_there_is_not_for_the_two(tmp_path, monkeypatch, capsys):
+    """Both workspaces would write to the same place. Nothing is built until they say where the one of Production goes."""
+    shop = Shop(tmp_path, monkeypatch, capsys, to="DW.Warehouse", mine=["DW.Warehouse"])
+    said = shop.do("draft", "--production", "Producción", code="stops")
+    assert "in Tests, the result goes to DW, which was already there. Both workspaces would write to the same place. Nothing was changed. ASK where the one of Production goes" in said and not shop.copy.exists()
+    assert "DW.Warehouse is not in Producción. Nothing was changed." in shop.do("draft", "--production", "Producción", "--to", "DW.Warehouse", code="stops") and not shop.copy.exists()
+    plan, _ = shop.to_production("--to", "warehouse")
+    assert "el warehouse" in plan and sorted(set(shop.other.items) - set(shop.there.items)) == ["ventas_cafe_warehouse.Warehouse"] and "DW.Warehouse" not in shop.other.items
+    assert shop.production.totals() == shop.tests.totals() == DAY_2 and "No hay nada que llevar" in shop.do("plan")
+
+
+@pytest.mark.parametrize("to", ["DW.Warehouse", "Mine.Lakehouse", "lakehouse"])
+def test_the_place_that_they_say_for_production(tmp_path, monkeypatch, capsys, to):
+    shop = Shop(tmp_path, monkeypatch, capsys, to="Theirs.Warehouse", mine=["Theirs.Warehouse"])
+    if "." in to:
+        shop.other.make(to)
+    plan, _ = shop.to_production("--to", to)
+    assert "- Las piezas son siete: el lakehouse, el cuaderno de bronze, " in plan and "warehouse" not in plan
+    assert "Theirs.Warehouse" not in shop.other.items and shop.production.totals() == DAY_2 and "No hay nada que llevar" in shop.do("plan")

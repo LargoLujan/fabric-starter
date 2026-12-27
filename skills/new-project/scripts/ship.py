@@ -279,7 +279,7 @@ def plan(folder):
     text, whole = PLAN[now["language"] if now["language"] in PLAN else "en"], [kind for kind in PIECES if kind in now["names"] or kind == "care_notebook" and "care" in now]
     was, sums = ({one["name"]: one.get("sum", "count") for one in some["gold"]["measures"]} for some in (trip.before, now))
     if new:
-        lines = {"all": called(whole, now), "roles": list(roles_of(now)), "live": [""] * ("live" in tests.state)}
+        lines = {"all": called(whole, now), "roles": list(roles_of(now))}
     else:
         lines = {"new": called([kind for kind in trip.changes if trip.changes[kind]], now), "change": called([kind for kind in trip.changes if not trip.changes[kind]], now), "stay": [""] * (len(whole) - len(trip.changes)) * bool(trip.changes),
                  "totals": [name for name in sums if name not in was], "sums": [name for name in sums if was.get(name, sums[name]) != sums[name]], "without": [name for name in was if name not in sums], "again": [""] * (trip.loads_again() and not trip.first)}
@@ -290,7 +290,7 @@ def plan(folder):
     if new:
         print(text["head"].format(**now) + "\n|---|---|\n" + "\n".join(f"| {one} | {other} |" for one, other in (text["pieces"], (text["data"], text[now["source"]]), text["you"])) + "\n")
     said = [words(text, name, things) for name, things in lines.items() if things]
-    print("\n".join(f"- {line}" for line in said or [text["nothing"]]) + "\n")
+    print("\n".join(f"- {line}" for line in (said or [text["nothing"]]) + [text["live"]] * ("live" in tests.state)) + "\n")
     print_notes(trip, new)
     if problems := trip.wrong():
         print("\n".join(f"FIX: {problem}" for problem in problems))
