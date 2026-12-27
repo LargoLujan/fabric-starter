@@ -10,7 +10,7 @@ Git keeps saved games of a project. Each one is a version: the code of every pie
 
 It is the recipe, and not the dish: **the data is not in a version**. So after going back, the data has to be loaded again.
 
-Everything goes through three scripts. Do not create, change or delete anything in Fabric in any other way, and do not offer it, not even when they ask: no `fab`, no `git`, no `gh` and no other tool. What the project did not create is not yours to touch.
+Everything goes through three scripts, and the ones of the other guides that are written below. Do not create, change or delete anything in Fabric, in the versions or in GitHub in any other way, and do not offer it, not even when they ask: no `fab`, no `git`, no `gh` and no other tool. What the project did not create is not yours to touch.
 
 ```
 python "${CLAUDE_SKILL_DIR}/scripts/versions.py" <look|save|history|show> "<project folder>"
@@ -55,7 +55,7 @@ You need the folder of their project: the one that the new-project guide created
 3. Who did it is not known here. If they ask, or if nobody expected the change: Fabric says it in the notebook itself, in the button **History**. Give them the link that the script prints. And no blame: perhaps that change was needed, and it is only in the wrong place.
 4. The two ways, as a question: do you save this change, or do you go back to version N? **End your message there.**
 
-If nothing has changed and the number is another one, the code is not the reason: it is the data. Say it. The new-data guide (`/fabric-starter:new-data`) says what the last loads brought, and the table-care guide (`/fabric-starter:table-care`) which ones failed.
+If nothing has changed and the number is another one, the code is not the reason: it is the data. Say it. With a NOTE that the data was not made with this code yet, that is why: they went back, and nobody has loaded it since then. Ask if you load it now, as in 3. If there is no NOTE, the new-data guide (`/fabric-starter:new-data`) says what the last loads brought, and the table-care guide (`/fabric-starter:table-care`) which ones failed.
 
 ## 2. Save
 
@@ -69,7 +69,7 @@ Git does not save by itself. A good moment is when something works, and before t
 
 ## 3. Go back
 
-They have said to which version: `back "<project folder>" --to N`. If they have not, show the history and ask. Do it without another question, because nothing is lost:
+They have said to which version: `back "<project folder>" --to N`. If they have not, show the history and ask. If it is already as in that version, say it, and that nothing was changed. If not, do it without another question, because nothing is lost:
 
 - First it saves how it is now, as one more version.
 - Then it writes in Fabric the code of version N, only in the pieces that are not the same, and reads them again there.

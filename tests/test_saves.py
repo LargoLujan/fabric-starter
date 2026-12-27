@@ -135,6 +135,8 @@ def test_the_story_of_the_coffee(say, tmp_path, monkeypatch, capsys, lang, to):
     assert coffee.totals() == monday
     build.status(build.Project(folder))
     assert "next step: with the new-data guide (/fabric-starter:new-data): the first load is missing. The notebooks are ready" in capsys.readouterr().out
+    said = say(folder, "look")  # another day, in a new conversation: the report says the other number, and no piece has changed
+    assert "Nothing has changed since version 3" in said and "NOTE: the data was not made with this code yet, so the report can show other numbers. ASK if they want to do it now, with the new-data guide (/fabric-starter:new-data): the first load" in said
 
     load(folder, "--full", monkeypatch=monkeypatch)
     said = capsys.readouterr().out
@@ -147,7 +149,7 @@ def test_the_story_of_the_coffee(say, tmp_path, monkeypatch, capsys, lang, to):
                         r"If something has changed in Fabric since the last one, look says it\. Not in any of them: the data, .*\n", said).groups() == SAID[lang]
     said = say(folder, "show", "--version", "2")  # the change of the tax is not lost
     assert SAID[lang][1] in said and TAX[lang][0] in said and TAX[lang][1] in said and re.search(r"\nIn Git: [0-9a-f]{40}\n", said)
-    assert "Nothing has changed since version 3" in say(folder, "look") and coffee.totals() == friday
+    assert "Nothing has changed since version 3" in (said := say(folder, "look")) and "NOTE" not in said and coffee.totals() == friday
 
 
 def test_what_there_is_in_a_version(say, tmp_path, monkeypatch, capsys):
@@ -347,6 +349,7 @@ def test_a_project_of_the_first_guide(say, tmp_path, monkeypatch, capsys):
     assert "NEXT: ASK if they want to do it now: everything again: the step pipeline, of the new-project guide (/fabric-starter:new-project)." in said and "WARNING" not in said and coffee.totals() == [20627.09, 8806, 364]
     build.status(build.Project(folder))
     assert "next step: pipeline, again: it makes silver and gold with what bronze has now" in capsys.readouterr().out
+    assert "with the new-project guide (/fabric-starter:new-project): the step pipeline, again: it makes silver and gold with what bronze has now" in say(folder, "look")
     step(folder, "pipeline", monkeypatch=monkeypatch)
     assert coffee.totals() == [18751.9, 8806, 364] and "NO, something is wrong" not in capsys.readouterr().out and build.Project(folder).out_of_date() == []
 

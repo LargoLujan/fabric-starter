@@ -411,6 +411,7 @@ def look(folder):
     unread(project, now)
     print(f"Not compared, because a version does not have it: {NOT_IN_IT}.")
     print(joined, end="")
+    not_loaded(project)
     if problem := half_done(project.state):
         print(f"NEXT: {problem} Until then, no version can be saved.")
     elif changed or plan:
@@ -420,6 +421,14 @@ def look(folder):
 def unread(project, now):
     if now["not_read"]:
         print(f"NOTE: Fabric does not give these to be read, so they go as this guide wrote them: {', '.join(project.name(kind) for kind in now['not_read'])}. If somebody changed one of them in Fabric, it is not seen here.")
+
+
+def not_loaded(project):
+    """If the data that there is was made with the code of before: they went back another day, for example, and nobody loaded it again."""
+    left, (step, why) = build.unfinished(project.state), project.following()
+    if (left or why) and not project.plan.get("copy_of"):
+        print("NOTE: the data was not made with this code yet, so the report can show other numbers. ASK if they want to do it now, with the "
+              + (f"new-data guide (/fabric-starter:new-data): {left}" if left else f"new-project guide (/fabric-starter:new-project): the step {step}, {why}"))
 
 
 def joined_to_git(project):
