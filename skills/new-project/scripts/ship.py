@@ -111,7 +111,8 @@ def draft(folder, workspace, to):
         stop(f"Production cannot go to {name} yet: the lines with MISSING say why. Nothing was changed. {CREATE}")
     there, kept = build.inside(f"{name}.Workspace"), plan["destination"]["existing"]
     if taken := [one for kind, called in plan["names"].items() if (one := f"{called}.{build.KINDS[kind] or plan['destination']['type']}") in there]:
-        stop(f"{name} already has pieces with the names of this project: {', '.join(taken)}. Nothing was changed, and nobody touched them. Production needs a workspace without them. ASK for another one. {CREATE}")
+        stop(f"{name} already has pieces with the names of this project: {', '.join(taken)}. Nothing was changed, and nobody touched them. If they are the ones of its copy in Production, somebody moved one of the two folders, or gave it another name: "
+             f"put them side by side again, with the names that they had. If not, Production needs a workspace without them. ASK for another one. {CREATE}")
     if kept and f"{kept}.{plan['destination']['type']}" not in there:
         stop(f"{kept}.{plan['destination']['type']} is not in {name}. Nothing was changed. The place of the result has to be in the workspace of Production. ASK for its name, or let deploy make a new one: --to warehouse, or --to sqldatabase.")
     if there and not kept:
@@ -422,12 +423,12 @@ def deploy(folder, replace):
         incremental.check_model(project)  # the report shows what has been loaded now
         if not is_right(tests, project):
             stop("Production is built, but this guide cannot say yet that it is right: the lines above say why.")
-        first = "deployed" not in state
+        then = "" if "deployed" in state else what_next(tests, project)  # before it is written down: if this is cut, the next deploy says it
         state["deployed"] = time.time()
         project.save()
     show(open_it=project.link("report"))
-    if first:
-        print_next(tests, project)
+    if then:
+        print(then)
 
 
 def totals_now(project):
@@ -499,16 +500,16 @@ def describe(trip):
         project.save()
 
 
-def print_next(tests, project):
+def what_next(tests, project):
     """What goes after the first deploy, in its order. Almost all of it can only be done by the person."""
     there = schedules(tests)
-    print("\nNEXT, one thing at a time and in this order. Until the first one is done, nobody else sees the report of Production:\n"
-          "  1. Who sees it: the five steps of share, with the data-rules guide (/fabric-starter:data-rules) and the folder of Production. The identity of the workspace of Tests is of no use there: each workspace has its own.\n"
-          "  2. The badge and the contact, if they put them in Tests: they do not travel.\n"
-          "  3. The schedule of Production, with the table-care guide (/fabric-starter:table-care) and its folder" + (f". And the one of Tests is taken away: {there}" if there else "") + ". With it, the email that says that a load failed: it is set pipeline by pipeline.\n"
-          "  4. " + ("From today, each new file is loaded in Production, with the new-data guide (/fabric-starter:new-data) and its folder." if "batches" in project.state
-                      else "A new version of a file comes with deploy: first it is loaded in Tests, and looked at." if project.plan["source"] == "file" else "New data comes with its schedule, or with its pipeline: there is nothing to upload.") + "\n"
-          f"  5. The new link: {project.link('report')}. Somebody opens it with their own account, and only then they stop sharing the one of Tests.")
+    return ("\nNEXT, one thing at a time and in this order. Until the first one is done, nobody else sees the report of Production:\n"
+            "  1. Who sees it: the five steps of share, with the data-rules guide (/fabric-starter:data-rules) and the folder of Production. The identity of the workspace of Tests is of no use there: each workspace has its own.\n"
+            "  2. The badge and the contact, if they put them in Tests: they do not travel.\n"
+            "  3. The schedule of Production, with the table-care guide (/fabric-starter:table-care) and its folder" + (f". And the one of Tests is taken away: {there}" if there else "") + ". With it, the email that says that a load failed: it is set pipeline by pipeline.\n"
+            "  4. " + ("From today, each new file is loaded in Production, with the new-data guide (/fabric-starter:new-data) and its folder." if "batches" in project.state
+                        else "A new version of a file comes with deploy: first it is loaded in Tests, and looked at." if project.plan["source"] == "file" else "New data comes with its schedule, or with its pipeline: there is nothing to upload.") + "\n"
+            f"  5. The new link: {project.link('report')}. Somebody opens it with their own account, and only then they stop sharing the one of Tests.")
 
 
 # ---------------------------------------------------------------- if Production is right

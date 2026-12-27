@@ -528,6 +528,7 @@ def test_deploy_cut_at_any_moment_goes_on(tmp_path, monkeypatch, capsys, trip, h
         found.append(as_it_ends(shop))
         assert found[-1] == found[0] and "NO, something is wrong" not in said and "No piece of Production reads the data of Tests." in said, where
         assert not first or "NEXT: do deploy again. It goes on from where it was, and does nothing twice." in first and "do this step again" not in first, where
+        assert ("\nNEXT, one thing at a time and in this order." in said) == (trip != "another total"), where
         assert not shop.there.orders and not [file for file, content in everything_else.items() if (tmp_path / file).read_bytes() != content], where  # Tests stays as it was
     assert found[0][3] == {"another total": [*DAY_2, 20904.51], "the first one": DAY_2}.get(trip, DAY_1) and found[0][4] == build.STEPS
 
@@ -600,7 +601,7 @@ def test_what_draft_does_not_take(tmp_path, monkeypatch, capsys):
     assert "The workspace 'Otra' does not exist or you cannot open it" in said and "Production cannot go to Otra yet: the lines with MISSING say why." in said and "Workspaces, New workspace, its name and, in Advanced, the same capacity" in said
     shop.other.make("ventas_cafe_data.Lakehouse")
     shop.other.make("ventas_cafe_report.Report")
-    assert "Producción already has pieces with the names of this project: ventas_cafe_data.Lakehouse, ventas_cafe_report.Report." in draft("Producción")
+    assert "Producción already has pieces with the names of this project: ventas_cafe_data.Lakehouse, ventas_cafe_report.Report." in (said := draft("Producción")) and "put them side by side again, with the names that they had" in said
     shop.other.items.clear()
     shop.copy.mkdir()
     (shop.copy / "notas.txt").write_text("de otra cosa", encoding="utf-8")
