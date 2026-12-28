@@ -48,7 +48,8 @@ HIDDEN = "(not shown: it looks like it has a password, a key or an email address
 
 SETTINGS = [word for setting in (f"user.name={SIGNED[0]}", f"user.email={SIGNED[1]}", "core.hooksPath=/dev/null", "core.longPaths=true", "core.quotePath=false", "core.protectNTFS=false", "core.fsmonitor=false",
                                  "i18n.logOutputEncoding=UTF-8", "push.gpgSign=false") for word in ("-c", setting)]
-OF_ANOTHER = ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_COMMON_DIR", "GIT_OBJECT_DIRECTORY", "GIT_ALTERNATE_OBJECT_DIRECTORIES", "GIT_NAMESPACE", "GIT_PREFIX")  # what a program that uses Git leaves around
+OF_ANOTHER = ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_COMMON_DIR", "GIT_OBJECT_DIRECTORY", "GIT_ALTERNATE_OBJECT_DIRECTORIES", "GIT_NAMESPACE", "GIT_PREFIX",
+              "GCM_INTERACTIVE")  # what a program that uses Git leaves around. The last one, the PowerShell of Claude Code: with it, the window to sign in never opens
 
 
 def git(folder, *order, given=b"", outside=False, **around):

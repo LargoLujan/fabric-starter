@@ -983,6 +983,20 @@ def test_when_the_repository_does_not_answer(say, git, tmp_path, monkeypatch, wr
     assert ("git credential-manager github login" in found) == ("does not exist" in said)  # with one account already in this computer, no window opens
 
 
+def test_the_window_can_open(say, cloud, tmp_path, monkeypatch):
+    """On Windows, the PowerShell of Claude Code tells the program that signs in to GitHub that it can never open its window. This order says that it opens, and waits for the person."""
+    folder, *_ = saved(tmp_path, monkeypatch, say)
+    real, told = subprocess.Popen, []
+
+    def starts(args, **more):
+        if "ls-remote" in args or "push" in args:
+            told.append(more["env"].get("GCM_INTERACTIVE"))
+        return real(args, **more)
+    monkeypatch.setenv("GCM_INTERACTIVE", "never")
+    monkeypatch.setattr(saves.subprocess, "Popen", starts)
+    assert "Match: yes" in say(folder, "upload", "--to", ADDRESS) and told == [None] * 3
+
+
 def test_nobody_signs_in(say, cloud, tmp_path, monkeypatch):
     """The window waits for the person, and this command has to end before that: it is not an error, and nothing is lost."""
     folder, *_ = saved(tmp_path, monkeypatch, say)
