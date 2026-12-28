@@ -162,21 +162,23 @@ def settle(folder, last):
 
 NAMES = r"(?:password|passwd|pwd|contrase[ñn]a|secret|clave[_-]?(?:api|secreta|acceso)|(?:api|access|account|shared|subscription)[_-]?key|token)"
 VALUE = r"""[rbfu]?(["'])(?!\s*\1)[^"'{}<>]{3,}\1"""  # a text that is written there. With braces it is only the place of one
+INSIDE = r"""\{\s*(?:"type"\s*:\s*"\w+"\s*,\s*)?"(?:value|defaultValue)"\s*:\s*(?!"@)"""  # what a parameter of a pipeline has before its value. With @, it is taken from another place
 LEAKS = [(what, re.compile(pattern, re.IGNORECASE if any_case else 0)) for what, any_case, pattern in (
     ("a private key", False, r"-----BEGIN [A-Z ]*PRIVATE KEY"),
     ("a key", False, r"\b(?:AKIA|ASIA)[0-9A-Z]{16}\b|\bgh[pousr]_\w{20,}|\bgithub_pat_\w{20,}|\bglpat-[\w-]{20,}|\bxox[abprs]-[\w-]{10,}|\bsk-[\w-]{20,}|\bsk_(?:live|test)_\w{16,}|\bAIza[\w-]{30,}|\beyJ[\w-]{10,}\.eyJ[\w-]{10,}"
                      r"|[\w~.-]{3}\dQ~[\w~.-]{30,}|\w{76}AZDO\w{4}|(?<![A-Za-z0-9+/=])[A-Za-z0-9+/]{86}=="),
-    ("a password or a key", True, rf"""{NAMES}\d*["']?\s*[:=]\s*{VALUE}"""),  # password = "..." and "password": "..."
+    ("a password or a key", True, rf"""{NAMES}\d*["']?\s*[:=]\s*(?:{INSIDE})?{VALUE}"""),  # password = "..." and "password": "..."
     ("a password or a key", True, rf"""\b(?:option|set\w*|put|add)\(\s*["'][\w. -]{{0,40}}{NAMES}["']\s*,\s*{VALUE}"""),  # .option("password", "...")
     ("a password or a key", True, r"""\bclave\w*\s*=\s*["'](?=[^"']*\d)(?=[^"']*[a-z])[^"'\s{}<>]{6,}["']"""),  # in Spanish it is a password too, and the key of a table: that one has no numbers
     ("a password or a key", True, r"""(?:password|passwd|pwd|contrase[ñn]a)\s*[:=]\s*(?=\S*\d)(?=\S*[a-z])[^\s"'(){}\[\].]{6,}(?=[\s,;"']|$)"""),  # in a comment, or in a text: password: ...
     ("a password or a key", True, rf"""[;?&"'][\w. -]{{0,40}}(?:{NAMES}|\bsig)=[^;&"'\s{{}}<>]{{4,}}|[?&](?:key|code)=[^;&"'\s{{}}<>]{{16,}}"""),  # the ones of a connection and of an address
     ("a password or a key", False, r"""://[^/\s:@"'{}]+:[^/\s@"'{}]+@|\bBearer [\w.~+/=-]{16,}|["']Basic [A-Za-z0-9+/]{8,}={0,2}["']"""),
-    ("an email address", False, r"(?<![\w.%+/@-])[\w.%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}\b"))]
+    ("an email address", False, r"(?<![\w.%+/@-])[\w.%+-]+(?:@|%40)[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}\b"))]
 
 
 def leaks(text):
     """What a line has that cannot be in a version, or be shown. Nothing if it is clean."""
+    text = re.sub(r'\\+"', '"', text)  # a JSON inside another one, such as what a step of the pipeline sends
     return next((what for what, pattern in LEAKS if pattern.search(text)), None)
 
 
@@ -202,6 +204,14 @@ def lines_of(name, content):
     return list(zip(cells(text), text.split("\n"))) if name.endswith("notebook-content.py") else [(f"line {number}", line) for number, line in enumerate(text.split("\n"), 1)]
 
 
+def leaks_in(name, content):
+    """What a file has that cannot be in a version: the number of each line, its place and what it looks like. In a JSON, the value of a parameter is in the lines below its name."""
+    lines = lines_of(name, content)
+    for number, (place, line) in enumerate(lines, 1):
+        if what := leaks(line + "".join(below for _, below in lines[number:number + 2] if name.endswith(".json") and line.endswith("{"))):
+            yield number, place, what
+
+
 def check(project, now, message=""):
     """Stop if something that would be saved looks like a password, a key or an email address: Git never forgets. It says where, and never what."""
     found = [f"the name of the version: it has {what}. Give it another name"] if (what := leaks(message)) else []
@@ -209,12 +219,11 @@ def check(project, now, message=""):
     links = {}
     for kind, (piece, files) in places.items():
         for path, content in files.items():
-            for number, (place, line) in enumerate(lines_of(path, content), 1):
-                if what := leaks(line):
-                    where = [piece, *([] if path.endswith(("notebook-content.py", piece)) else [path]), place or f"line {number} of its file"]
-                    found.append(f"{', '.join(where)}: it looks like {what}")
-                    if kind in project.state["items"]:
-                        links[piece] = project.link(kind)
+            for number, place, what in leaks_in(path, content):
+                where = [piece, *([] if path.endswith(("notebook-content.py", piece)) else [path]), place or f"line {number} of its file"]
+                found.append(f"{', '.join(where)}: it looks like {what}")
+                if kind in project.state["items"]:
+                    links[piece] = project.link(kind)
     if found:
         stop("nothing was saved, and nothing was changed. There is something that cannot be in a version, because Git never forgets it. It is not shown here.\n" + "\n".join(f"FIX: {one}" for one in found[:20])
              + (f"\nAnd {len(found) - 20} more." if len(found) > 20 else "") + "".join(f"\n{piece} is here: {link}" for piece, link in links.items())
@@ -753,7 +762,7 @@ def not_ours(folder, new):
     if others := sorted({path for _, path in files if path not in (*IN_FOLDER, "plan.json") and path.partition("/")[0] != "fabric"}):
         found.append(f"some version has files that this guide does not save: {', '.join(map(short, others[:5]))}")
     for (_, path), content in zip(files, read(folder, [number for number, _ in files])):
-        found += [f"{path}, {place or 'a line that is not seen in Fabric'}: it looks like {what}" for place, line in lines_of(path, content or b"") if (what := leaks(line))]
+        found += [f"{path}, {place or 'a line that is not seen in Fabric'}: it looks like {what}" for _, place, what in leaks_in(path, content or b"")]
     return list(dict.fromkeys(found))
 
 

@@ -1100,10 +1100,11 @@ def test_each_launcher_only_knows_its_orders(tmp_path, monkeypatch, launcher):
 LEAKED = ['password = "Caf3-Solo!"', 'df.option("password", "Caf3-Solo!")', '{"password": "Caf3-Solo!"}', "contraseña = 'Caf3-Solo!'", 'clave = "Caf3Solo2026"', 'api_key="Caf3-Solo!"', 'url = "Server=s;Database=d;User Id=u;Password=Caf3-Solo!;"',
           'dbutils.fs.mount("x", extra_configs={"fs.azure.account.key.x": "' + "Caf3" * 21 + 'So=="})', 'link = "https://cuenta.blob.core.windows.net/c?sv=2024&sig=Caf3Solo%2B"', 'headers = {"Authorization": "Bearer Caf3Solo.Caf3Solo.Caf3"}',
           'token = "ghp_Caf3SoloCaf3SoloCaf3SoloCaf3SoloCaf3"', 'x = "AKIACAF3SOLOCAF3SOLO"', 'address = "https://ana:Caf3-Solo!@example.com/cafe"', "-----BEGIN RSA PRIVATE KEY-----", 'secret_id = "Caf8Q~Caf3SoloCaf3SoloCaf3SoloCaf3Solo_"',
-          "# usuario ana, contraseña: Caf3-Solo!", "PWD=Caf3-Solo!;", 'to = "ana.cafe@example.com"', "# preguntar a ana@example.co.uk", 'client_secret="Caf3-Solo!"', 'w = "https://api.example.com/v1?api_key=Caf3Solo99"']
+          "# usuario ana, contraseña: Caf3-Solo!", "PWD=Caf3-Solo!;", 'to = "ana.cafe@example.com"', "# preguntar a ana@example.co.uk", 'client_secret="Caf3-Solo!"', 'w = "https://api.example.com/v1?api_key=Caf3Solo99"',
+          r'"body": "{\"client_secret\": \"Caf3-Solo!\"}"', '"from": "https://api.example.com/v1/orders?user=ana%40example.com"', '"api_key": {"type": "string", "defaultValue": "Caf3-Solo!"}']
 CLEAN = ["password = config.password2", "password = get_password2()", "password = password", 'password = notebookutils.credentials.getSecret("https://cafe.vault.azure.net/", "sql-password")', 'key = "id_producto"', 'clave = "id_producto"', '"key": ["id_venta"],', 'token = notebookutils.credentials.getToken("pbi")', 'df.option("accessToken", token)',
          'abfss://11111111-2222-3333-4444-555555555555@onelake.dfs.fabric.microsoft.com/a', 'base = f"abfss://{workspace}@onelake.dfs.fabric.microsoft.com/{lakehouse}"', '"password": ""', 'Password={password};', '@pytest.fixture', 'F.col("a") @ b', "tokens = 3", "SELECT 'a@b'",
-         '{"name": "pageToken", "field": ["nextPageToken"], "start": "*"}', "Contraseña: la escribe la persona en Fabric", '"value": {"value": "@utcnow()", "type": "Expression"}', "\\tformatString: #,0.00"]
+         '{"name": "pageToken", "field": ["nextPageToken"], "start": "*"}', "Contraseña: la escribe la persona en Fabric", '"value": {"value": "@utcnow()", "type": "Expression"}', "\\tformatString: #,0.00", '"clave_api": {"value": "@pipeline().parameters.clave_api", "type": "Expression"}']
 
 
 @pytest.mark.parametrize("line", LEAKED)
@@ -1136,6 +1137,20 @@ def test_it_stops_before_saving_a_password(say, tmp_path, monkeypatch):
     said = say(folder, "look")  # and it does not show it either
     assert "now:    (not shown: it looks like it has a password, a key or an email address)" in said and "Caf3" not in said
     assert "nothing was saved, and nothing was changed" in (said := say(folder, "back", "--to", "1")) and "Caf3" not in said and names(folder) == ["One"] and not there.said("import")
+
+
+def test_the_value_of_a_step_is_below_its_name(say, tmp_path, monkeypatch):
+    """Fabric writes a pipeline with each thing in its own line. What a step takes from another place is not a password."""
+    folder, there, _ = ready(tmp_path, monkeypatch)
+    pipeline = there.items["cafe_pipeline.DataPipeline"]
+    found = json.loads(pipeline["text"])
+    given = found["properties"]["activities"][0]["typeProperties"]["parameters"] = {"api_key": {"value": "Caf3-Solo-1", "type": "string"}}
+    pipeline["text"] = json.dumps(found, indent=2)
+    said = say(folder, "save", "--message", "One")
+    assert re.search(r"FIX: cafe_pipeline, pipeline-content\.json, line \d+: it looks like a password or a key\n", said) and "Caf3" not in said and not (folder / ".git").exists(), said
+    given["api_key"] = {"value": "@pipeline().parameters.api_key", "type": "Expression"}
+    pipeline["text"] = json.dumps(found, indent=2)
+    assert "Version 1, saved" in say(folder, "save", "--message", "One")
 
 
 def test_the_people_of_a_role_are_not_saved(say, tmp_path, monkeypatch):
