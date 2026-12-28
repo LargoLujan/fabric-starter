@@ -1,6 +1,7 @@
 """Small faults of the code that all the guides share, found by reading it. Each test is the one that failed before its fix."""
 import json
 import pathlib
+import re
 import uuid
 
 import pytest
@@ -8,12 +9,14 @@ import pytest
 import build
 import connections
 import definitions
+import govern
 import incremental
 import sources
 from coffee import Coffee
 from fake_fabric import FakeFabric
 from test_apply_run import built, load
 from test_coffee import until_the_second_day
+from test_govern import cafe, do
 from test_ship import DAY_1, DAY_2, GOLD, Shop, Tables
 from test_steps import ROOT, every_cut, new_project, state_of, step
 
@@ -463,3 +466,21 @@ def test_a_model_that_has_no_rows_yet(tmp_path, monkeypatch, capsys):
     for order, wait in ((lambda: step(folder, "model", monkeypatch=monkeypatch), "that the model reads is not ready yet. Waiting..."), (lambda: load(folder, "--full", monkeypatch=monkeypatch), "it does not have the new totals yet. Asking again in 30 seconds...")):
         said = said_by(capsys, order)
         assert wait in said and "Ventas: 19004.1 in the model, 19004.1 in gold. Match: yes" in said and "empty in" not in said, said
+
+
+def test_two_roles_written_in_another_alphabet(tmp_path, monkeypatch, capsys):
+    """Kitchen and Bar in Russian. Their names in Fabric keep only the letters of a to z, and without any they were taken as the same role."""
+    folder, there, model = cafe(tmp_path, monkeypatch)
+    say = lambda *words: said_by(capsys, lambda: do(folder, *words, monkeypatch=monkeypatch))
+    said = say("draft", "--role", "Кухня: Categoría = Comida", "Бар: Categoría = Bebida", "--hide", "бар: Ventas")
+    assert "| Кухня | Categoría = Comida | " in said and "| Бар | Categoría = Bebida, sin Ventas | " in said and "The plan is ready. Nothing has been changed yet." in said, said
+    say("apply")
+    assert {name: condition.rpartition(" = ")[2] for name, (condition, closed) in model.roles().items()} == {"Кухня": '"Comida"', "Бар": '"Bebida"'}  # each one in its own file
+    said = say("check")
+    assert re.search("^Кухня: Ventas .+ Match: yes$", said, re.M) and re.search("^Бар: Unidades .+, Ventas hidden, as it has to be. Match: yes$", said, re.M), said
+    say("draft", "--role", "КУХНЯ: todo", "Бар: Categoría = Comida")  # what the bar does not see goes on hidden, and only for the bar
+    plan = json.loads((folder / "plan.json").read_text(encoding="utf-8"))
+    assert [(role["name"], role["hide"]) for role in plan["rules"]["roles"]] == [("КУХНЯ", []), ("Бар", ["Ventas"])]
+    assert "Two roles have the same name, or almost: 'Кухня' and 'КУХНЯ'." in say("draft", "--role", "Кухня: todo", "КУХНЯ: todo")
+    plan["gold"]["measures"][0]["name"] = "Выручка"
+    assert [govern.called(plan, name) for name in ("выручка", "Магазин", "CATEGORIA")] == ["Выручка", "Магазин", "categoria"]

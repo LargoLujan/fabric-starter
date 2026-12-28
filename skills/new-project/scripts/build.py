@@ -48,7 +48,7 @@ import definitions
 import route
 import sources
 from fabric import BUSY, api, caught, count_rows, definition, fab, goes_on, in_time, is_a_part, moment, or_else, part_of, run, run_once, several, show, speak, start, stop, time_left, together, wait_for
-from sources import SourceError, safe_name
+from sources import SourceError, alike, safe_name
 
 EXAMPLE = pathlib.Path(__file__).resolve().parents[1] / "example"
 EXAMPLES = {
@@ -492,8 +492,8 @@ def wrong_rules(plan):
         if not need(isinstance(name, str) and name.strip(), "Each role needs a name: the one of the people who are in it, such as Kitchen."):
             continue
         need(re.fullmatch(r"[^,\r\n\t]{1,100}", name) and name == name.strip(), f"'{name}' cannot be the name of a role: it has to be in one line, without commas or a space at its ends, and with 100 letters at most.")
-        need(safe_name(name) not in names, f"Two roles have the same name, or almost: '{names.get(safe_name(name))}' and '{name}'.")
-        names[safe_name(name)] = name
+        need(alike(name) not in names, f"Two roles have the same name, or almost: '{names.get(alike(name))}' and '{name}'.")
+        names[alike(name)] = name
         column, values, hidden = role.get("column"), role.get("values") or [], role.get("hide") or []
         if not need(isinstance(values, list) and isinstance(hidden, list), f"The role '{name}' needs its values, and what it hides, in a list: [\"...\"]."):
             continue

@@ -88,6 +88,12 @@ def safe_name(text):
     return f"c_{text}" if not text or text[0].isdigit() else f"{text}_" if keyword.iskeyword(text) else text
 
 
+def alike(name):
+    """The same text for two names that a person takes as one, with accents and capitals or without them: safe_name, and then the letters that it leaves out, such as the ones of another alphabet."""
+    letters = unicodedata.normalize("NFKD", name.casefold())
+    return safe_name(name) + "".join(one for one in letters if not one.isascii() and not "\u0300" <= one <= "\u036f" and unicodedata.category(one)[0] in "LMN")
+
+
 def files_of(origin):
     """The files of an origin: one, or all the ones that match a name with * (ventas_*.csv), in the order of their names."""
     path, _, sheet = (origin, "", "") if pathlib.Path(origin).is_file() else origin.partition("#")

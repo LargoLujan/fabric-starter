@@ -21,7 +21,7 @@ import connections
 import definitions
 import incremental
 from fabric import api, caught, in_time, or_else, part_of, run_once, several, show, speak, stop, together
-from sources import all_columns, safe_name
+from sources import alike, all_columns
 
 FEW = 12  # the most values of a column that are said. With more, a role for each one is not the way
 WHO = {"User": ("person", "people"), "Group": ("group", "groups"), "EntireTenant": ("whole organization", "whole organizations")}  # and any other one is an app
@@ -411,9 +411,9 @@ def draft(folder, roles=None, hide=None, no_roles=False, describe=False):
     known = by_name(rules)
     for text in hide or []:
         name, _, what = text.partition(":")
-        if safe_name(name) not in known or not what.strip():
+        if alike(name) not in known or not what.strip():
             stop(f"'{text}' does not say what to hide, and from which role. Write it like this: --hide \"Counter: Sales / Units\", or \"Counter: none\". The roles: {', '.join(role['name'] for role in known.values()) or 'none yet'}. Nothing was changed.")
-        known[safe_name(name)]["hide"] = [] if what.strip().casefold() in NOTHING else [called(plan, one) for one in parts_of(what)]
+        known[alike(name)]["hide"] = [] if what.strip().casefold() in NOTHING else [called(plan, one) for one in parts_of(what)]
     if describe:
         rules["describe"] = first_words(project)
     plan["rules"] = rules
@@ -433,7 +433,7 @@ def draft(folder, roles=None, hide=None, no_roles=False, describe=False):
 def by_name(rules):
     """The roles that are written, {name: role}. One without a name is not here, and the plan says it."""
     roles = rules.get("roles")
-    return {safe_name(role["name"]): role for role in (roles if isinstance(roles, list) else []) if isinstance(role, dict) and isinstance(role.get("name"), str)}
+    return {alike(role["name"]): role for role in (roles if isinstance(roles, list) else []) if isinstance(role, dict) and isinstance(role.get("name"), str)}
 
 
 def parts_of(text):
@@ -442,8 +442,8 @@ def parts_of(text):
 
 def called(plan, name):
     """A column or a total of gold, as the plan calls it: people say it with accents and capitals, or without them. What is not there stays as it is, and the plan says it."""
-    known = {**{safe_name(definitions.label(plan, column)): column for column in definitions.groups_of(plan)}, **{column: column for column in definitions.groups_of(plan)}, **{safe_name(one["name"]): one["name"] for one in plan["gold"]["measures"]}}
-    return known.get(safe_name(name), name.strip())
+    known = {**{alike(definitions.label(plan, column)): column for column in definitions.groups_of(plan)}, **{column: column for column in definitions.groups_of(plan)}, **{alike(one["name"]): one["name"] for one in plan["gold"]["measures"]}}
+    return known.get(alike(name), name.strip())
 
 
 def read_role(plan, text, before):
@@ -452,7 +452,7 @@ def read_role(plan, text, before):
     column, equal, values = (part.strip() for part in what.partition("="))
     if not name or not (equal and column and values or what.casefold() in EVERYTHING):
         stop(f"'{text}' does not say what a role sees. Write it like this: \"Kitchen: Category = Food\", \"Kitchen: Category = Food / Drinks\" for several values, or \"Accounting: all\". Nothing was changed.")
-    return {"name": name, "column": called(plan, column) if equal else None, "values": parts_of(values), "hide": before.get(safe_name(name), {}).get("hide") or []}
+    return {"name": name, "column": called(plan, column) if equal else None, "values": parts_of(values), "hide": before.get(alike(name), {}).get("hide") or []}
 
 
 def first_words(project):
