@@ -169,9 +169,14 @@ def signs_of(tests, project):
     return {written: what for written, what in signs.items() if written not in own}
 
 
+def origin_of(project):
+    """Where the data come from, in lower case: the tables of Fabric are in its state, and what is asked through a connection is in its plan."""
+    return json.dumps([project.state.get("sources", {}), project.plan["tables"]]).lower()
+
+
 def of_tests(kind, files, signs, project):
     """What a piece has inside of the workspace of Tests. The table of Fabric that the data come from can be there: that is where they are born, and what brings them looks at it."""
-    text, origin = b"".join(files.values()).decode("utf-8", "ignore").lower(), json.dumps(project.state.get("sources", {})).lower() if kind in BRING else ""
+    text, origin = b"".join(files.values()).decode("utf-8", "ignore").lower(), origin_of(project) if kind in BRING else ""
     return sorted({what for written, what in signs.items() if written in text and written not in origin})
 
 
@@ -568,7 +573,7 @@ def reads_its_own(tests, project):
         good = False
         print(f"  {project.name(kind)}: " + ("Fabric did not let this guide read it, so nobody knows" if not now else f"it has something of Tests inside: {', '.join(wrong)}. Match: NO, something is wrong" if wrong
                                             else f"nothing in it says that {looks_at}. Match: NO, something is wrong") + f". It is here: {project.link(kind)}")
-    if any(written in json.dumps(project.state.get("sources", {})).lower() for written in signs):
+    if any(written in origin_of(project) for written in signs):
         print("  NOTE: the data come from a table that is in the workspace of Tests. They are born there, and this project did not make it. But if one day Tests is deleted, Production stops loading.")
     print("No piece of Production reads the data of Tests." if good else "Do deploy again: it writes the pieces that are not right. If there is one that it could not read, do compare again in a minute.")
     return good

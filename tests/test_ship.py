@@ -130,7 +130,7 @@ class Shop:
         assert {f"{project.name(kind)}.{project.type(kind)}" for kind in named & set(project.state["items"]) if project.type(kind) in build.FILES} == written and named <= set(project.state["items"]), f"{plan}\n{self.other.orders}"
         for one, area in ((build.Project(self.folder), self.other), (project, self.there)):  # and no piece of a workspace has inside an id of the other one, but the table where the data are born
             inside = b"".join(content for files in self.pieces(area).values() for content in files.values()).decode("utf-8")
-            assert not [what for what, number in one.ids().items() if number in inside and number not in json.dumps(project.state["sources"])]
+            assert not [what for what, number in one.ids().items() if number in inside and number not in json.dumps([project.state["sources"], project.plan["tables"]])]
         return plan, said
 
     def state(self, folder=None, name="state"):
@@ -826,14 +826,16 @@ class Tables(Coffee):
         return found
 
 
-@pytest.mark.parametrize("source, load, days", [("fabric", "notebook", 0), ("fabric", "notebook", 1), ("connection", "notebook", 0), ("connection", "notebook", 1), ("connection", "copyjob", 0)])
-def test_data_that_do_not_come_from_files(tmp_path, monkeypatch, capsys, source, load, days):
-    """Production reads the same source. If it is a table that is in the workspace of Tests, only what brings the data looks at it, and it is said."""
+@pytest.mark.parametrize("source, load, days, ours", [("fabric", "notebook", 0, True), ("fabric", "notebook", 1, True), ("connection", "notebook", 0, False), ("connection", "notebook", 0, True), ("connection", "notebook", 1, False),
+                                                      ("connection", "copyjob", 0, False)])
+def test_data_that_do_not_come_from_files(tmp_path, monkeypatch, capsys, source, load, days, ours):
+    """Production reads the same source. If it is a table that is in the workspace of Tests, also through a connection to its lakehouse, only what brings the data looks at it, and it is said."""
     def change(plan):
         plan["source"] = source
+        door = f'Lakehouse.Contents([HierarchicalNavigation = true]){{[Id = "{fabric.run_now.__self__.number}"]}}[Data]{{[Id = "l"]}}[Data]' if ours else 'Sql.Database("s", "d")'
         for name, spec in plan["tables"].items():
             Tables.source[name] = spec["from"]
-            spec |= {"from": f"Pruebas/origen/dbo/{name}"} if source == "fabric" else {"from": f"dbo.{name}", "query": f'let Source = Sql.Database("s", "d") in Source{{[Schema="dbo",Item="{name}"]}}[Data]'}
+            spec |= {"from": f"Pruebas/origen/dbo/{name}"} if source == "fabric" else {"from": f"dbo.{name}", "query": f'let Source = {door} in Source{{[Schema="dbo",Item="{name}"]}}[Data]'}
         if source == "connection":
             plan["connection"] = {"id": str(uuid.uuid4()), "name": "Tienda"}
         if load == "copyjob":
@@ -858,7 +860,7 @@ def test_data_that_do_not_come_from_files(tmp_path, monkeypatch, capsys, source,
     plan, said = shop.to_production()
     assert {"fabric": "| Los datos | entran otra vez, de las mismas tablas de Fabric |", "connection": "| Los datos | entran otra vez, por la misma conexión |"}[source] in plan and "fichero" not in plan
     assert ("WARNING: Production reads the source from its beginning. ASK if the source still has all the old rows of: ventas, productos." in plan) == bool(days)
-    assert ("NOTE: the data come from a table that is in the workspace of Tests." in said) == (source == "fabric") and "No piece of Production reads the data of Tests." in said
+    assert ("NOTE: the data come from a table that is in the workspace of Tests." in said) == ours and "No piece of Production reads the data of Tests." in said
     assert "New data comes with its schedule, or with its pipeline: there is nothing to upload." in said and shop.production.totals() == shop.tests.totals() == DAY_1
     rows = pathlib.Path(Tables.source["ventas"]).read_text(encoding="utf-8-sig").splitlines()
     (tmp_path / "less.csv").write_text("\n".join(rows[:-50]), encoding="utf-8")
