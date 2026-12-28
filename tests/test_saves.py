@@ -623,6 +623,18 @@ def test_the_model_is_back_and_nobody_can_ask_it(say, tmp_path, monkeypatch):
         assert not (folder / "state.json").read_text(encoding="utf-8").count('"back"')
 
 
+def test_the_model_is_back_and_there_is_no_time_to_ask_it(say, tmp_path, monkeypatch):
+    """This project loads everything each time, so it has no run: the person only has to look at the report."""
+    folder, there = whole(tmp_path, monkeypatch)
+    say(folder, "save", "--message", "One")
+    model = there.items["cafe_model.SemanticModel"]["files"]
+    table = next(path for path in model if path.startswith("definition/tables/"))
+    model[table] = model[table].replace(b"#,0.00", b"#,0", 1)
+    monkeypatch.setattr(incremental, "time_left", lambda: 0)
+    said = say(folder, "back", "--to", "1")
+    assert "NOTE: there was no time to wait for the model in this command. Look at the report in a few minutes\nNEXT: nothing has to be loaded again: what makes the data has not changed." in said and "Do run" not in said, said
+
+
 def test_what_a_person_had_changed_that_day(say, tmp_path, monkeypatch):
     """It is back with that change, and it is said, but only of what is written now. And if Fabric keeps a piece in its own way, it is not the same as that day: that is said too."""
     folder, there, _ = ready(tmp_path, monkeypatch)
