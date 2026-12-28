@@ -940,6 +940,13 @@ def test_in_production_it_looks_checks_and_says_the_steps(tmp_path, monkeypatch,
     do(copy, "share", monkeypatch=monkeypatch)
     said = capsys.readouterr().out
     assert "escribe p, el nombre de la tarjeta" in said and other.number in said and there.number not in said
+    for files in ("sent", "files"):  # what somebody changes there is only put right by deploy, and that is what it says
+        del other.items["cafe_model.SemanticModel"][files]["definition/roles/barra.tmdl"]
+    again = "deploy, with the to-production guide (/fabric-starter:to-production), with --replace"
+    assert f"Barra: this guide put it, and it is not in the model any more. To put it back: {again}\n" in looked(copy, monkeypatch, capsys)
+    refused(copy, "check", monkeypatch=monkeypatch, says=f"ASK if that change can go. Only then: {re.escape(again)}, and check")
+    del other.items["cafe_model.SemanticModel"]
+    refused(copy, "look", monkeypatch=monkeypatch, says=re.escape("somebody deleted it. Do deploy, of the to-production guide (/fabric-starter:to-production), again. Its roles come back empty"))
 
 
 def test_the_links_wait_for_what_is_missing(tmp_path, monkeypatch):

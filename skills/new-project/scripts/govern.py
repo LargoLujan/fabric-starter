@@ -327,7 +327,8 @@ def look(folder):
     print(f"who they are, in the button Manage access: {page_of(project)}")
     print("\nWHAT THE REPORT LETS THEM SEE")
     if "model" not in there:
-        stop("the model is not in Fabric any more: somebody deleted it. Do the steps model and report of the new-project guide again. Its roles come back empty, and without the card. Nothing was changed.")
+        stop(f"the model is not in Fabric any more: somebody deleted it. Do {'deploy, of the to-production guide (/fabric-starter:to-production),' if plan.get('copy_of') else 'the steps model and report of the new-project guide'} again. "
+             "Its roles come back empty, and without the card. Nothing was changed.")
     there_are = print_roles_there(project, now)
     print(f"how the model reads the data: {READS[how]}")
     if how in ("card", "fixed") and not there_are:
@@ -345,6 +346,11 @@ def look(folder):
         print(f"\nNOTE: {waiting}")
     elif not there_are and not plan.get("copy_of"):
         print("\nASK: who is going to look at the report, and what does each one have to see?")
+
+
+def write_again(project):
+    """The command that writes the model over what somebody changed in it. In the copy in Production, only deploy can."""
+    return ("deploy, with the to-production guide (/fabric-starter:to-production)," if project.plan.get("copy_of") else "apply") + " with --replace"
 
 
 def page_of(project):
@@ -375,7 +381,7 @@ def print_roles_there(project, now):
     if not there:
         print("- it has no roles: whoever sees its data sees every row")
     if gone := [name for name in mine if name not in there]:
-        print(f"WARNING: {', '.join(gone)}: this guide put it, and it is not in the model any more. To put it back: apply with --replace")
+        print(f"WARNING: {', '.join(gone)}: this guide put it, and it is not in the model any more. To put it back: {write_again(project)}")
     elif mine and now and project.would_lose("model", now) == "ask":
         print("WARNING: somebody changed the model in Fabric after this guide wrote it. What its roles let them see now, check says it")
     return there
@@ -708,7 +714,7 @@ def check(folder):
     answers = dict(zip(questions, run_once(project.state["workspace"], code)))
     by_hand = f"by hand: in the workspace, the three dots of {project.name('model')}, Security, the three dots of each role, Test as role. It is here: {page_of(project)}"
     if all(isinstance(answers[role["name"], ""], str) for role in roles):
-        stop(f"the model could not be asked as if it were a role, so nobody has checked the filter yet. {why(answers[roles[0]['name'], ''])}\nIt can be that this account is not an Admin of the workspace: only they can ask like that. "
+        stop(f"the model could not be asked as if it were a role, so nobody has checked the filter yet. {why(answers[roles[0]['name'], ''])}\nIt can be that this account is not an Admin of the workspace: anybody else can only ask like the roles that they are in. "
              "Or that the capacity does not let anybody ask it from outside (its XMLA endpoint), which only its administrator changes. Or that the workspace has an old runtime of Spark. "
              f"To check it {by_hand}")
     matches = set()
@@ -732,7 +738,7 @@ def check(folder):
     if matches != {"yes"}:
         sure, touched = "NO, something is wrong" in matches, project.would_lose("model", project.in_fabric("model")) == "ask"
         stop(("some role does not see what it has to" if sure else "the model did not answer everything, so nobody knows yet if each role sees what it has to") + ". Do not share the report yet. "
-             + ("Somebody changed the model in Fabric, after this guide wrote it. ASK if that change can go. Only then: apply with --replace, and check." if touched
+             + (f"Somebody changed the model in Fabric, after this guide wrote it. ASK if that change can go. Only then: {write_again(project)}, and check." if touched
                 else "Do check again, in case the data was loading at the same time. If it says the same, nobody should use the report until it is right." if sure else f"Do check again. If it says the same, check it {by_hand}"))
     for line in shared_out(project, roles, found, WORDS["en"]):
         print(line)
