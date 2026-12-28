@@ -2004,6 +2004,8 @@ Just one thing: if you are going to split it, always do step 10 after step 7. Fi
 
 ### 1. Update the guide, and open a new chat
 
+<!-- video 4 1:08 -->
+
 *Only if you already had the guide*
 
 The command for today is new: `/fabric-starter:data-rules`. Did you install the guide today? You already have it: go to [step 2](#2-four-doors-to-the-same-data).
@@ -2040,6 +2042,8 @@ The chat that you had open does not know the new command. Open another one:
 
 ### 2. Four doors to the same data
 
+<!-- video 4 1:35 -->
+
 <!-- group The ways in -->
 
 *Only to read*
@@ -2056,6 +2060,8 @@ Each door has a doorman, and each doorman has a separate list. They do not talk 
 **Be careful:** the report and the model go together. If you share the report, you also give its model, all of it, even if the page shows only a part.
 
 ### 3. Who is at the door, and how far in they get
+
+<!-- video 4 2:26 -->
 
 *Only to read*
 
@@ -2079,6 +2085,8 @@ You also decide how far in each one gets. From more to less:
 The rule for the whole stage: give as little as you can. If something is missing, people ask for it. If there is too much, nobody notices.
 
 ### 4. The four keys to the workspace
+
+<!-- video 4 3:28 -->
 
 <!-- group The keys to the workspace -->
 
@@ -2107,6 +2115,8 @@ That is why the workspace is for people who work on the project, and for nobody 
 
 ### 5. Share one piece, not the workspace
 
+<!-- video 4 4:18 -->
+
 *Only to read*
 
 To share is to give a single piece, without a key to the workspace. Today you will do it twice, in [step 10](#10-the-five-steps-in-fabric): with the lakehouse, and with the report. Always with the same button, **Share**.
@@ -2126,6 +2136,8 @@ Now and then, go over both lists: the one for the workspace, in **Manage access*
 **Be careful:** when you take a permission away, the door can take up to two hours to close.
 
 ### 6. Tell Claude who looks at the report
+
+<!-- video 4 5:41 -->
 
 <!-- group Each person, their own rows -->
 
@@ -2156,6 +2168,8 @@ Answer like this, in your own words: who looks, and what they get. Name them all
 > **And with your data?** Split it by a column of your gold table: the store, the region, the department. For example: “The downtown store, its own part. The harbor store, its own part. Management, everything”. Is that column not in gold? Claude tells you which ones there are, and you can ask it to add it.
 
 ### 7. Read the plan of the roles, and say yes
+
+<!-- video 4 6:39 -->
 
 *You are in: VS Code · the chat with Claude*
 
@@ -2201,6 +2215,8 @@ Do not close the chat: you need the links in [step 10](#10-the-five-steps-in-fab
 
 ### 8. Your account is no good for testing
 
+<!-- video 4 7:48 -->
+
 *Only to read*
 
 Open the report yourself. You see everything, as before. Is it broken? No. The roles in the model do not filter anyone with the Admin, Member or Contributor key. And you are an Admin.
@@ -2215,6 +2231,8 @@ It is like testing a lock with the master key: it always opens, so it tells you 
 > **What if you have fifty stores?** Nobody wants to look after fifty roles. A team makes just one, with a table that says what each person gets. The filter checks who is signed in, with the function `USERPRINCIPALNAME()`, and finds their row. It is called a **dynamic rule**. The guide makes the fixed kind: one role for each group.
 
 ### 9. Why the others see no data
+
+<!-- video 4 8:54 -->
 
 <!-- group Making sure they really see it -->
 
@@ -2241,6 +2259,8 @@ There are two fixes:
 
 ### 10. The five steps in Fabric
 
+<!-- video 4 10:24 -->
+
 Now it is your turn, on the Fabric website: Claude cannot do these steps for you. There are five. Do them in this order. Only skip one if the step itself tells you to:
 
 Create the card → Say what it can read → Each person, in their role → The model uses the card → Share the report
@@ -2252,6 +2272,8 @@ Claude gives you three links: to your workspace, to the lakehouse and to the rep
 > **Is there a column that somebody should not see?** Close it off first, in [step 12](#12-close-off-a-column). If not, they see it as soon as you share the report with them.
 
 #### 1. Create the card of the workspace
+
+<!-- video 4 10:43 -->
 
 *You are in: Fabric*
 
@@ -2276,6 +2298,8 @@ Only an admin of the workspace can create it. If you created the workspace, that
 > **Does State say Failed?** It did not work. Wait an hour, and delete it: nothing uses it yet. Then wait five minutes, and create it again.
 
 #### 2. Say what it can read
+
+<!-- video 4 11:16 -->
 
 *You are in: Fabric*
 
@@ -2309,6 +2333,8 @@ It is not a role like the kitchen one. It is the doorman's list for the files. Y
 
 #### 3. Put each person in their role
 
+<!-- video 4 12:10 -->
+
 *You are in: Fabric*
 
 The roles are empty: you are the one who puts the people in. Did you make no roles, or is there nobody to put in them? Skip this one, and go on with [Make the model use the card](#4-make-the-model-use-the-card).
@@ -2329,6 +2355,8 @@ Each time Claude uploads the model again, stop by here: check that the three rol
 > **Did you put somebody in the wrong role?** Click the **X** next to their name, and put them in the right one.
 
 #### 4. Make the model use the card
+
+<!-- video 4 12:57 -->
 
 *You are in: Fabric*
 
@@ -2362,6 +2390,8 @@ Now go back to your workspace and refresh the model: in its three dots, click **
 
 #### 5. Share the report
 
+<!-- video 4 14:38 -->
+
 *You are in: Fabric*
 
 Did you make roles, and have nobody to share it with? Skip to [step 11](#11-check-it-with-another-person): you do the first test yourself.
@@ -2387,6 +2417,8 @@ And no key to the workspace. Did you already give them one? Take it back in your
 > **Can you not share it?** Check two things. Your key to the workspace: it has to be the Admin or the Member one. And your Power BI license: it takes a paid one, such as Power BI Pro, or [the free trial of Power BI](#2-create-your-workspace), which is not the one of Fabric. Capacities come in sizes: if yours is smaller than F64, whoever looks at the report needs that license too. The capacity of the free trial of Fabric can be F4 or F64.
 
 ### 11. Check it with another person
+
+<!-- video 4 15:47 -->
 
 *You are in: Fabric*
 
@@ -2430,6 +2462,8 @@ That is all most people need. The next three steps are only for some. Not your c
 
 ### 12. Close off a column
 
+<!-- video 4 16:38 -->
+
 <!-- group Columns, tables and files -->
 
 *Only if there is a column that somebody should not see*
@@ -2450,6 +2484,8 @@ Look at who needs it:
 The roles have to be in place first: that is [step 7](#7-read-the-plan-of-the-roles-and-say-yes).
 
 #### 1. Ask Claude to close it off
+
+<!-- video 4 17:03 -->
 
 *You are in: VS Code · the chat with Claude*
 
@@ -2511,6 +2547,8 @@ Did you come here before step 10? Now is the time: go to [the five steps](#10-th
 
 ### 13. Share only some tables
 
+<!-- video 4 17:27 -->
+
 *Only for whoever shares the tables, and not just the report*
 
 *You are in: Fabric*
@@ -2547,6 +2585,8 @@ Or is there a column that they should not see? In the same three dots, **Column 
 > **What if one day they should not get in any more?** In **Manage OneLake security**, open their role. In **Members in role**, click the three dots next to their name, and **Remove from role**. Then, in the three dots of the lakehouse, open **Manage permissions**, and take their access away too.
 
 ### 14. In a warehouse, permissions with SQL
+
+<!-- video 4 18:28 -->
 
 *Only if your gold table is in a warehouse*
 
@@ -2630,6 +2670,8 @@ The kitchen can read the whole table. The counter, only the columns in parenthes
 > **Does the editor underline the second GRANT in red?** That is normal. Click **Run**: it works all the same.
 
 #### 4. And to each one, their rows
+
+<!-- video 4 18:52 -->
 
 *You are in: Fabric*
 
@@ -2758,6 +2800,8 @@ After that, look at two more things. Your report, which has to open the same as 
 
 ### 15. What closes each door, and your case
 
+<!-- video 4 19:36 -->
+
 <!-- group To finish -->
 
 *Only to read*
@@ -2789,6 +2833,8 @@ And now, what do you give to each person? Find your case:
 
 ### 16. Five mistakes that are easy to avoid
 
+<!-- video 4 20:30 -->
+
 *Only to read*
 
 | The mistake | How to avoid it |
@@ -2800,6 +2846,8 @@ And now, what do you give to each person? Find your case:
 | Giving permissions one person at a time | [A security group](#3-who-is-at-the-door-and-how-far-in-they-get). The day someone leaves, nobody remembers to take them away |
 
 ### 17. Undo it, in the right order
+
+<!-- video 4 20:50 -->
 
 *Only if you want to stop sharing it*
 
@@ -2863,6 +2911,8 @@ Are you done, and was it only a test? Write: “delete everything”. The guide 
 
 ### 18. The permissions cheat sheet
 
+<!-- video 4 20:50 -->
+
 *Only to read*
 
 One command works for all of it, `/fabric-starter:data-rules`. Did you forget it? Say it in your own words: it understands you too.
@@ -2911,6 +2961,8 @@ There are six questions. Is it your first time? Go in order: what you add in ste
 
 ### 1. What is up to you, and what is not
 
+<!-- video 5 1:29 -->
+
 *Only to read*
 
 In Fabric, not everything is up to you. If a button is missing, most likely someone else runs that part, or it costs extra. You are not doing anything wrong. There are three kinds of things:
@@ -2933,6 +2985,8 @@ The steps that are not for everyone say so under the title: they start with “O
 
 ### 2. A name that people understand
 
+<!-- video 5 2:05 -->
+
 <!-- group Which one is right? -->
 
 *Only to read*
@@ -2952,6 +3006,8 @@ The other two are an example, and you will not find them in your workspace. Some
 **Be careful:** do not change the names that the guide gave. It uses them to find its pieces. Did you change one? Claude stops, and tells you the name that it had: put it back in Fabric.
 
 ### 3. Give each piece a description
+
+<!-- video 5 2:48 -->
 
 *You are in: VS Code · the chat with Claude*
 
@@ -3013,6 +3069,8 @@ It takes a couple of minutes: it uploads the model again, and checks that the to
 
 ### 4. Say who to ask
 
+<!-- video 5 4:12 -->
+
 *You are in: Fabric*
 
 If someone has a question, who do they write to? That is the **contact**, and you set it yourself. First, on the report:
@@ -3037,6 +3095,8 @@ The messages from [step 13](#13-before-you-change-something-look-at-the-impact) 
 
 ### 5. The three badges
 
+<!-- video 5 4:46 -->
+
 *Only to read*
 
 Now, the badge: a mark that says, this is the right one. Fabric calls it **Endorsement**. And there are three:
@@ -3054,6 +3114,8 @@ Now, the badge: a mark that says, this is the right one. Fabric calls it **Endor
 **Be careful:** none of them checks the numbers, or gives permission to get in. A badge is only as good as the person behind it.
 
 ### 6. Add the badge
+
+<!-- video 5 5:23 -->
 
 *You are in: Fabric*
 
@@ -3082,6 +3144,8 @@ First question, answered: the right one is the one with the badge.
 
 ### 7. A sign, not a lock
 
+<!-- video 5 6:26 -->
+
 <!-- group Can it leave the company? -->
 
 *Only to read*
@@ -3107,6 +3171,8 @@ No labels at your company? Write it in the description. Ask Claude, as in [step 
 Second question, answered: before you send anything, look at the label. No label? Look at the description. And if it says nothing, ask the contact.
 
 ### 8. Add the label
+
+<!-- video 5 7:35 -->
 
 *Only if your company uses sensitivity labels*
 
@@ -3138,6 +3204,8 @@ Does your company put one on everything new? In my test, what Claude created cam
 > **Did the piece already have another label?** Ask before you change it. Some companies add a lock to the label, and someone could be left out.
 
 ### 9. Look for it in the catalog
+
+<!-- video 5 8:52 -->
 
 <!-- group Where is it? -->
 
@@ -3171,6 +3239,8 @@ Do the same before you create a new report. If there is one already, you save yo
 
 ### 10. See what is missing
 
+<!-- video 5 9:43 -->
+
 *You are in: Fabric*
 
 The catalog has another tab that looks at what is yours: it tells you what is missing, and how to fix it. It is like the librarian's check: which books have no card.
@@ -3189,6 +3259,8 @@ When you open it, it creates a report and a model in your personal workspace, **
 > **And the third tab?** It is **Secure**. It shows who has a key to your workspaces: it is [stage 6](#6-who-sees-what), on one screen.
 
 ### 11. Four ways to keep things in order
+
+<!-- video 5 10:26 -->
 
 *Only to read*
 
@@ -3212,6 +3284,8 @@ None of them hides anything: they bring order, not permissions. And do not mix u
 Third question, answered: it is in the catalog, as long as someone described it well.
 
 ### 12. Follow the drawing: lineage
+
+<!-- video 5 11:21 -->
 
 <!-- group What breaks if I change this? -->
 
@@ -3241,6 +3315,8 @@ With the three reports from the beginning, this is how the mystery is solved:
 That total is the one from the first day: nobody has updated that file since. The sum is not wrong: it is old. And it was called final. Does yours show 18,751.9 too? That is fine: you only have the first day.
 
 ### 13. Before you change something, look at the impact
+
+<!-- video 5 12:13 -->
 
 *You are in: Fabric*
 
@@ -3273,6 +3349,8 @@ Fourth question, answered: whatever is on the impact list. So let people know fi
 
 ### 14. Your question, and where to look
 
+<!-- video 5 13:48 -->
+
 <!-- group Who touched it? -->
 
 *Only to read*
@@ -3299,6 +3377,8 @@ When you have to ask someone, give them three things: the day, the time and the 
 
 ### 15. See if it went well: Monitor
 
+<!-- video 5 14:24 -->
+
 *You are in: Fabric*
 
 Always start here. There is nothing to turn on, and it does not cost extra.
@@ -3320,6 +3400,8 @@ You can also ask Claude, in the chat: “has the load of Coffee sales failed?”
 > **Do you want warnings about other things, such as a load that takes too long?** For that, Fabric has another piece, **Activator**. It costs extra, and it needs workspace monitoring turned on, the one in the next step. For the café, the email is enough.
 
 ### 16. The cameras are off by default
+
+<!-- video 5 14:56 -->
 
 *Only to read*
 
@@ -3345,6 +3427,8 @@ For the café, Monitor is plenty. Is your data sensitive? Decide now, with your 
 Fifth question, answered: you can find out who touched it, if something was writing it down.
 
 ### 17. What comes back, and what does not
+
+<!-- video 5 15:51 -->
 
 <!-- group Can I delete the rest? -->
 
@@ -3384,6 +3468,8 @@ The recycle bin is in preview: Microsoft says it plans to add more pieces. So tr
 
 ### 18. Retire a report, and delete it later
 
+<!-- video 5 16:28 -->
+
 *Only if you have a report that you no longer need*
 
 *You are in: Fabric*
@@ -3408,6 +3494,8 @@ Sixth question, answered: yes, you can delete it, but retire it first.
 
 ### 19. Take over the piece of someone who is gone
 
+<!-- video 5 17:11 -->
+
 *Only if the owner of a piece is gone*
 
 *You are in: Fabric*
@@ -3431,6 +3519,8 @@ With some pieces, something changes:
 
 ### 20. The workspace settings
 
+<!-- video 5 17:47 -->
+
 *You are in: Fabric*
 
 One last stop: the workspace settings. They are like the electrical panel at home: you hardly ever touch it, but you should know where it is. Only an Admin of the workspace can change them.
@@ -3452,6 +3542,8 @@ One last stop: the workspace settings. They are like the electrical panel at hom
 
 ### 21. The routine, in five steps
 
+<!-- video 5 18:43 -->
+
 <!-- group Make it presentable -->
 
 *You are in: Fabric*
@@ -3470,6 +3562,8 @@ Where do you start? It is five steps, and in a few minutes the café is presenta
 
 ### 22. Three mistakes that are easy to avoid
 
+<!-- video 5 19:27 -->
+
 *Only to read*
 
 | The mistake | How to avoid it |
@@ -3479,6 +3573,8 @@ Where do you start? It is five steps, and in a few minutes the café is presenta
 | Changing a column without checking who uses it | [Impact first](#13-before-you-change-something-look-at-the-impact) |
 
 ### 23. The cheat sheet
+
+<!-- video 5 19:50 -->
 
 *Only to read*
 
@@ -3535,6 +3631,8 @@ You do not need all the steps. It depends on who you work with:
 
 ### 1. Saved games
 
+<!-- video 6 1:35 -->
+
 <!-- group Understand Git -->
 
 *Only to read*
@@ -3553,6 +3651,8 @@ On the buttons of Fabric and GitHub, a version is called a **commit**. It is the
 
 ### 2. The recipe, not the dish
 
+<!-- video 6 2:26 -->
+
 *Only to read*
 
 This is the most important thing in the stage. In a game, a save keeps everything. Here, it does not: Git saves the recipe, and not the dish.
@@ -3568,6 +3668,8 @@ Two things come out of this. Keep them in mind, because you will need them later
 2. **Going back does not touch your data.** The recipe comes back. For the dish to change, you have to cook it again, and that is [step 8](#8-run-the-full-load-again).
 
 ### 3. Check that you have Git
+
+<!-- video 6 2:55 -->
 
 <!-- group Save and go back -->
 
@@ -3595,6 +3697,8 @@ git --version
 > Close VS Code completely, and open it again. If you do not, it cannot find what you have just installed. Then do this step again. Do you have a Mac? Your line is `xcode-select --install`.
 
 ### 4. Save the first version
+
+<!-- video 6 3:32 -->
 
 *You are in: VS Code · the chat with Claude*
 
@@ -3629,6 +3733,8 @@ You have your first saved game. Claude read each piece, as it is now in Fabric, 
 > **Does it say that it has seen a password, a key or an email address?** It has not saved anything, and it tells you in which notebook it is, in which cell and in which line. Take it out of there, and ask again. Was the password a real one? First, change it where it is used. Is it an email address that has to be there, as in a pipeline that sends messages? Then you cannot save versions of that project. And do not count on it completely: it can miss one. The safest thing is never to write them in a notebook.
 
 ### 5. Change one line, to try it
+
+<!-- video 6 4:55 -->
 
 *Only if you want to live it in your project*
 
@@ -3671,6 +3777,8 @@ The full load takes about four minutes. When it ends, Claude tells you that some
 
 ### 6. Ask what has changed
 
+<!-- video 6 5:18 -->
+
 Monday comes, and Sales says 20,904.51. The units are the same, so it is the calculation that changed. Without versions, you have to open the pieces one by one, and remember how they were. With versions, you ask.
 
 #### 1. Say it just like that
@@ -3691,6 +3799,8 @@ Do not answer yet. That is [step 7](#7-go-back-to-version-1).
 
 #### 2. Look at who did it
 
+<!-- video 6 5:40 -->
+
 *You are in: Fabric*
 
 Claude does not know that: your versions do not show it. You look for it in the notebook itself:
@@ -3705,6 +3815,8 @@ And ask nicely. Maybe the change was needed, and it was only in the wrong place.
 **What to check:** if you did step 5, your change is on the list, with its time. Is it not there? Fabric writes them down every five minutes: wait a little.
 
 ### 7. Go back to version 1
+
+<!-- video 6 6:00 -->
 
 *You are in: VS Code · the chat with Claude*
 
@@ -3732,6 +3844,8 @@ Look at the order. First, it saves what is there now: if you change your mind, t
 
 ### 8. Run the full load again
 
+<!-- video 6 6:16 -->
+
 *You are in: VS Code · the chat with Claude*
 
 Why is the report still the same? The recipe is back. But the dish on the table was cooked with the other one, the one with the tax. You have to cook it again, and that means running the load again.
@@ -3753,6 +3867,8 @@ Remember the rule: **after going back, run the full load.**
 > **Did you leave it halfway?** It is fine. Ask it “what has changed?”, and Claude reminds you that the load is missing.
 
 ### 9. Look at the history
+
+<!-- video 6 6:56 -->
 
 *You are in: VS Code · the chat with Claude*
 
@@ -3778,6 +3894,8 @@ There is one loose end: your versions are on your computer. If it breaks, they g
 
 ### 10. Create your repository on GitHub
 
+<!-- video 6 8:05 -->
+
 <!-- group A copy in the cloud -->
 
 GitHub is a website that stores repositories. For you, it is a safe outside your home: if your computer breaks, you open the page from another one, and the code of each version is there.
@@ -3797,6 +3915,8 @@ Do you have one already? Go to [github.com](https://github.com), sign in, and go
 **A tip:** protect it with two-factor authentication, which is your password plus a code from your phone. You turn it on in your photo, at the top right: **Settings**, and **Password and authentication**.
 
 #### 2. Create the repository
+
+<!-- video 6 8:38 -->
 
 *You are in: GitHub*
 
@@ -3822,6 +3942,8 @@ It is your folder's twin, on the web. It has to be private, and it has to start 
 Some things should not go there, even if it is private: passwords, keys, and files with personal data. Git does not forget: you delete a file, and it is still in the older versions. Did a password get in? Change it wherever it is used: that way, the one that was saved no longer opens anything.
 
 ### 11. Upload your versions
+
+<!-- video 6 9:09 -->
 
 Saving is not uploading. When you save, the version stays on your computer. To upload it, you have to ask, and it takes a few seconds.
 
@@ -3874,6 +3996,8 @@ From now on, each time you save a version, Claude reminds you that it is not upl
 
 ### 12. Fabric and Git, for teams
 
+<!-- video 6 10:21 -->
+
 <!-- group As a team, from Fabric -->
 
 *Only for teams*
@@ -3910,6 +4034,8 @@ Who is the Fabric administrator in your company? It is usually somebody in IT. S
 
 ### 13. Connect your workspace to a repository
 
+<!-- video 6 10:53 -->
+
 *Only for teams*
 
 > **I have not been able to test steps 13 to 15.** They come from the documentation of Microsoft and GitHub. Does something not come out as it does here? [Tell me](https://github.com/LargoLujan/fabric-starter/issues).
@@ -3919,6 +4045,8 @@ One person does it, once. The others only make their token, and add their accoun
 With GitHub, each person needs an account. Do you not have one? Create it as in [step 10](#1-create-your-account). And the others have to be able to work in the workspace. Can they not get in yet? Give them the Contributor key, as in [stage 6](#4-the-four-keys-to-the-workspace): with it, they will see all the data.
 
 #### 1. Create the team's repository
+
+<!-- video 6 11:27 -->
 
 *You are in: GitHub*
 
@@ -3934,6 +4062,8 @@ Create it in a GitHub **organization**: it is a shared account, and it is free. 
 > **Does it ask you about SHA-1 or SHA-256?** Leave SHA-1. Fabric does not support the other one.
 
 #### 2. Create your token
+
+<!-- video 6 11:56 -->
 
 *You are in: GitHub*
 
@@ -3954,6 +4084,8 @@ Create it in a GitHub **organization**: it is a shared account, and it is free. 
 > **Was the repository already in somebody's account?** Everyone else needs an invitation to the repository, and another kind of key: in **Tokens (classic)**, one with the `repo` box.
 
 #### 3. Connect your workspace
+
+<!-- video 6 12:27 -->
 
 *You are in: Fabric*
 
@@ -3979,6 +4111,8 @@ The folder is empty, so Fabric copies the pieces of your workspace into it. Noth
 > **Has somebody else connected it already?** Do not connect it again. Make your token, and in **Source control**, in **Accounts**, add your account.
 
 ### 14. Save, bring and undo
+
+<!-- video 6 13:03 -->
 
 *Only for teams*
 
@@ -4010,6 +4144,8 @@ It brings everything, and that includes what they deleted. Until you do it, **Co
 
 #### 3. Undo, with care
 
+<!-- video 6 13:38 -->
+
 *You are in: Fabric*
 
 In **Changes** there is another button: **Undo**. It does not go back to an old version. It only removes what has changed since the last time that your workspace and Git were the same, and that includes someone else's changes.
@@ -4026,6 +4162,8 @@ In **Changes** there is another button: **Undo**. It does not go back to an old 
 > **Did you delete a lakehouse by mistake?** Do not start with **Undo**: it brings it back empty. In your workspace, at the top right, open **Recycle bin**. Choose the lakehouse, and click **Restore**: it comes back with its data. Had you shared it? Share it again. Do not leave it for later: by default, it is only three days. It is explained in [stage 7](#17-what-comes-back-and-what-does-not).
 
 #### 4. If you both changed the same piece
+
+<!-- video 6 14:20 -->
 
 *You are in: Fabric*
 
@@ -4044,6 +4182,8 @@ How do you avoid it? Keep your changes small, save often, and bring in everyone 
 
 ### 15. A workspace for each person
 
+<!-- video 6 15:03 -->
+
 *Only for teams*
 
 Think of a document that everyone already uses. You do not try out ideas on it: you make a separate draft. And before it becomes the final copy, somebody reads it. In Git, that has two names:
@@ -4054,6 +4194,8 @@ Think of a document that everyone already uses. You do not try out ideas on it: 
 A Fabric workspace looks at one branch only. If two people work in the same one, they overwrite each other. That is why **each person has their own branch and their own workspace**. There are six points, and the order matters: there are two traps on the way.
 
 #### 1. Create your branch and your workspace
+
+<!-- video 6 15:35 -->
 
 *You are in: Fabric*
 
@@ -4072,6 +4214,8 @@ The pieces arrive, but not the data. You will have to load the data there too. B
 > **Does it not let you?** You need permission to create workspaces, and a capacity for yours. Ask your Fabric administrator.
 
 #### 2. Look at where each notebook writes
+
+<!-- video 6 16:03 -->
 
 *You are in: Fabric*
 
@@ -4126,6 +4270,8 @@ Now, in Fabric, in your new workspace:
 
 #### 4. Look at where the model reads
 
+<!-- video 6 16:48 -->
+
 *You are in: Fabric*
 
 There is one more trap, and it is about reading. The model has the address of its data written inside, and that address travels with it. So your new report may keep reading everyone's data. There is no error here either: you see numbers, and they look right.
@@ -4172,6 +4318,8 @@ Did you change a notebook? Open the pipeline again, and click **Run**. Does it a
 
 #### 6. Merge your change
 
+<!-- video 6 17:23 -->
+
 *You are in: Fabric*, *You are in: GitHub*
 
 Your workspace was for testing. Is the change right? Take it to everyone's project:
@@ -4195,6 +4343,8 @@ Your workspace was for testing. Is the change right? Take it to everyone's proje
 > **Can you make a review compulsory?** In a private repository, with the free account, no. It is an agreement among you.
 
 ### 16. The other files
+
+<!-- video 6 18:00 -->
 
 <!-- group To finish -->
 
@@ -4251,6 +4401,8 @@ And you will come across three more names:
 
 ### 17. Your case, and the six mistakes
 
+<!-- video 6 19:34 -->
+
 *Only to read*
 
 If you got lost among so many ways, find your case:
@@ -4275,6 +4427,8 @@ And these are the six common mistakes:
 | Running the load in your new workspace without checking where it writes | You may change everyone's data. Look first at which lakehouse it is |
 
 ### 18. The cheat sheet
+
+<!-- video 6 20:41 -->
 
 *Only to read*
 
@@ -4313,6 +4467,8 @@ You do not need all the steps. It depends on who you work with:
 
 ### 1. What travels, and what does not
 
+<!-- video 7 2:12 -->
+
 <!-- group Two kitchens -->
 
 *Only to read*
@@ -4339,6 +4495,8 @@ And what goes from one to the other? The recipe, not the dish:
 
 ### 2. How many workspaces do you need?
 
+<!-- video 7 2:48 -->
+
 *Only to read*
 
 | Your case | How many |
@@ -4354,6 +4512,8 @@ In the café there are two, and that is what Claude builds. Do you need three? L
 **Be careful:** if they share the power, Production feels a very big test too. Leave it for when nobody is looking at the report.
 
 ### 3. Create the Production workspace
+
+<!-- video 7 3:33 -->
 
 <!-- group Build Production with Claude -->
 
@@ -4379,6 +4539,8 @@ Do not put anything in it. Claude puts the pieces there.
 > **Are you on the free trial?** It is perfect for learning. But it lasts 60 days, and Microsoft says that it is not meant for production. Before people depend on this report, ask in your company for a paid capacity.
 
 ### 4. Ask for the plan
+
+<!-- video 7 3:59 -->
 
 *You are in: VS Code · the chat with Claude*
 
@@ -4432,6 +4594,8 @@ Do not answer yet. Read it slowly.
 
 ### 5. Say yes, and wait
 
+<!-- video 7 4:32 -->
+
 *You are in: VS Code · the chat with Claude*
 
 > **You:** Yes
@@ -4451,6 +4615,8 @@ Meanwhile, look at the files in VS Code. Next to the folder of your project ther
 > **Did it stop halfway, or did you close the window?** Open the chat, and write “take it to production”. It goes on from where it was, and does nothing twice.
 
 ### 6. Two matching totals are not enough
+
+<!-- video 7 5:02 -->
 
 *You are in: VS Code · the chat with Claude*
 
@@ -4484,6 +4650,8 @@ In doubt some other day? Write “compare Tests and Production”. Claude looks 
 > **Does it say that something is wrong, and the totals match?** It has found just what it was looking for: a piece of Production that reads something of Tests, like the report of the example. It tells you which one, and suggests taking it there again. Say yes, and it checks once more.
 
 ### 7. Open it to everyone else
+
+<!-- video 7 6:03 -->
 
 Production already works, but only you can see it. In this step you open it to everyone else, and you add its badge and its contact. The next one has the schedule, each day's file, and closing the link to Tests.
 
@@ -4526,6 +4694,8 @@ On each page, look at the top to see that you are in the **Production** workspac
 Did you add in Tests [the badge](#6-add-the-badge) and [the contact](#4-say-who-to-ask) from stage 7? They have not traveled. Add them in Production now, with the same steps. And in Tests, take the badge off the model and the report, in the same place where you added it: there is only one good one.
 
 ### 8. Get it running every night
+
+<!-- video 7 6:41 -->
 
 People can see it now. It still has to fill up by itself, and nobody should go on looking at the old one.
 
@@ -4589,6 +4759,8 @@ People already have the link to Production: you sent it in step 7, when you shar
 
 ### 9. Make the change in Tests
 
+<!-- video 7 7:18 -->
+
 <!-- group A change that travels -->
 
 *You are in: VS Code · the chat with Claude*
@@ -4609,6 +4781,8 @@ Look: it is a new total, next to the others. Sales stays as it is. If you put th
 
 ### 10. Look at it before anyone else
 
+<!-- video 7 7:44 -->
+
 *You are in: Fabric*
 
 Open the report of **Tests**. Nobody else has seen the change yet, so this is the moment to find the mistakes. Ask yourself three questions:
@@ -4624,6 +4798,8 @@ Is there something you do not like? Ask Claude, and look at it again. As many ti
 > **Do you already have four totals, and you add another one?** It is worked out in the same way, and it is in the model. But the report of this guide only shows the first four. Tell Claude which ones you want to see.
 
 ### 11. Save a version, and take it there
+
+<!-- video 7 8:01 -->
 
 *You are in: VS Code · the chat with Claude*
 
@@ -4665,6 +4841,8 @@ This time it is shorter: only what has changed travels. These three pieces take 
 
 ### 12. Today's file arrives
 
+<!-- video 7 8:37 -->
+
 *You are in: VS Code · the chat with Claude*
 
 Now, a day like any other. The café brings the file of the third day, with four sales. It goes to Production, and only there:
@@ -4698,6 +4876,8 @@ This is the test that leaves no doubt: each workspace has its own data. What if 
 
 ### 13. From today, you change it in Tests
 
+<!-- video 7 9:13 -->
+
 *You are in: VS Code · the chat with Claude*
 
 The rule is short: you change it in Tests, you look at it in Tests, and you take it to Production. Claude follows it too:
@@ -4720,6 +4900,8 @@ In Production you only do four things:
 **This is what you need if you work alone.** Are you not in a team? Go to [step 21](#21-go-back-to-the-last-good-version), which is for the day when something goes wrong. What comes next are other ways to take the changes, for teams.
 
 ### 14. With buttons: the deployment pipeline
+
+<!-- video 7 9:52 -->
 
 <!-- group The tool in Fabric -->
 
@@ -4764,6 +4946,8 @@ It is [stage 2](#2-your-first-project) again, and it takes the same time. Say ye
 
 #### 3. Create the deployment pipeline
 
+<!-- video 7 10:21 -->
+
 *You are in: Fabric*
 
 1. On the left, click **Workspaces**. At the very bottom, click **Deployment pipelines**.
@@ -4777,6 +4961,8 @@ It is [stage 2](#2-your-first-project) again, and it takes the same time. Say ye
 > **Is your workspace not in the list?** It has to meet three conditions: you are its admin, it has a Fabric capacity, and it is not in another deployment pipeline already.
 
 #### 4. Compare, and send it up
+
+<!-- video 7 10:44 -->
 
 *You are in: Fabric*
 
@@ -4828,6 +5014,8 @@ And what does go up? The pieces, and a surprise or two:
 
 ### 15. The trap: look at where the model reads from
 
+<!-- video 7 11:32 -->
+
 *Only for teams*
 
 Some models do not keep the data: they read it straight from the lakehouse. They are called **Direct Lake**, and the café's model is one of them. They have the address of their lakehouse written inside, and when they go up, they arrive with the old one. You are going to see it, and to fix it.
@@ -4865,6 +5053,8 @@ Then upload them to `Practice 2`:
 **What to check:** the lakehouse of `Practice 2` has tables now. Its report should say 18,901.9. But open it: it still says 18,751.9. It is reading from the kitchen next door.
 
 #### 3. Put the address in a parameter
+
+<!-- video 7 12:10 -->
 
 *You are in: Fabric*
 
@@ -4935,6 +5125,8 @@ The rule stays there for the next trips. But after each one, always do two thing
 
 ### 16. The variable library
 
+<!-- video 7 13:22 -->
+
 <!-- group What changes in each place -->
 
 *Only for teams*
@@ -4988,6 +5180,8 @@ sales = spark.read.csv(f"Files/{settings.input_folder}/sales.csv", header=True)
 
 #### 3. Send it up, and activate its set
 
+<!-- video 7 13:52 -->
+
 *You are in: Fabric*
 
 1. In your deployment pipeline, click **Production**. Select the two new pieces, `Settings` and `try_settings`, and send them up.
@@ -5002,6 +5196,8 @@ sales = spark.read.csv(f"Files/{settings.input_folder}/sales.csv", header=True)
 > **Is the notebook started by a program, and not by a person?** For now, that way it cannot read the library. Keep it in mind for the steps that come next.
 
 ### 17. Publish from Git, with fabric-cicd
+
+<!-- video 7 14:53 -->
 
 <!-- group Let it publish by itself -->
 
@@ -5133,6 +5329,8 @@ The line that says `workflow_dispatch` makes it start only when someone presses 
 
 ### 18. Give the program its own account
 
+<!-- video 7 15:55 -->
+
 *Only for teams*
 
 That computer has to sign in to Fabric. But it is not a person: it cannot check a code on a phone. It signs in with the account of an application, which you already saw in [stage 6](#15-what-closes-each-door-and-your-case). It is called a **service principal**, and it only gets in where you give it permission.
@@ -5256,6 +5454,8 @@ Does it read its own? Then fill it. It is the same thing that you did in [stage 
 
 ### 20. Before you publish, have someone look at it
 
+<!-- video 7 16:29 -->
+
 *Only for teams*
 
 Publishing is easy. The hard part is knowing if you should. Before every trip, three things are needed: a person who says yes, who has really looked at it, and who knows what is going to be deleted.
@@ -5304,6 +5504,8 @@ It can also start by itself, with every change that arrives in `main`. But then 
 
 #### 2. Look at this, before you say yes
 
+<!-- video 7 16:59 -->
+
 *Only to read*
 
 | Look at… | How |
@@ -5318,6 +5520,8 @@ It can also start by itself, with every change that arrives in `main`. But then 
 > It is in Fabric, on the page of the model, in the menu **Model health**. It opens a notebook that is already written. Click **Run all**, and at the end you get the list.
 
 #### 3. Look at what is going to be deleted
+
+<!-- video 7 17:21 -->
 
 *Only to read*
 
@@ -5338,6 +5542,8 @@ unpublish:
 And before you publish, look for anything in Production that is not in your folder. If a report or a model is deleted like that, for now do not count on the recycle bin.
 
 ### 21. Go back to the last good version
+
+<!-- video 7 18:02 -->
 
 <!-- group If it goes wrong -->
 
@@ -5378,6 +5584,8 @@ Claude shows you the plan, as always: which pieces change, and which ones stay. 
 > **Did someone delete a piece in Production?** Write “take it to production”. Claude sees that it is missing, and creates it again. Was it the report? It is a new one, with another link: share it again, and give it the badge and the contact again. Was it the model? Its report was deleted with it. Claude creates both: do [step 7](#7-open-it-to-everyone-else) again. Was it the lakehouse? Look first in the [recycle bin](#17-what-comes-back-and-what-does-not): if it is there, it comes back with its data, but you have to share it again. Was it the pipeline? Look first in the recycle bin too: if it is there, it comes back with its schedule and its email. The new one has neither: set them again, as in [step 8](#8-get-it-running-every-night).
 
 ### 22. If it is a table, fix it in the table
+
+<!-- video 7 18:32 -->
 
 *Only if the data in Production is wrong*
 
@@ -5420,6 +5628,8 @@ RESTORE TABLE gold.sales_summary TO VERSION AS OF 12;
 
 ### 23. Which one is yours?
 
+<!-- video 7 19:16 -->
+
 <!-- group To finish -->
 
 *Only to read*
@@ -5436,6 +5646,8 @@ There are several ways to take the changes there, and all of them are good. Find
 Start with the simplest one that works for you. You can move on to the next one when you need it.
 
 ### 24. Five very common mistakes
+
+<!-- video 7 19:45 -->
 
 *Only to read*
 
@@ -5500,6 +5712,8 @@ Did you do steps 17 to 20? There are two things left:
 
 ### 26. The cheat sheet
 
+<!-- video 7 20:10 -->
+
 *Only to read*
 
 | You want to… | Say it in your own words | Or with the command |
@@ -5515,6 +5729,8 @@ Did you do steps 17 to 20? There are two things left:
 You do not need these exact words. Say it your own way: it understands you too.
 
 ### 27. What you have now
+
+<!-- video 7 20:37 -->
 
 *Only to read*
 

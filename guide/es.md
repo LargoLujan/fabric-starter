@@ -2006,6 +2006,8 @@ Solo una cosa: si vas a repartirlo, el paso 10 va siempre después del 7. Primer
 
 ### 1. Actualiza la guía, y abre un chat nuevo
 
+<!-- video 4 1:03 -->
+
 *Solo si ya tenías la guía*
 
 El comando de hoy es nuevo: `/fabric-starter:data-rules`. ¿Has instalado la guía hoy? Ya lo tienes: ve al [paso 2](#2-cuatro-puertas-a-los-mismos-datos).
@@ -2042,6 +2044,8 @@ El chat que tenías abierto no conoce el comando nuevo. Abre otro:
 
 ### 2. Cuatro puertas a los mismos datos
 
+<!-- video 4 1:29 -->
+
 <!-- group Por dónde se entra -->
 
 *Solo para leer*
@@ -2058,6 +2062,8 @@ Cada puerta tiene su portero, y cada portero, su propia lista. Entre ellos no ha
 **Cuidado:** el informe y el modelo van juntos. Si compartes el informe, das también su modelo, entero, aunque en la página se vea solo una parte.
 
 ### 3. Quién llama, y hasta dónde pasa
+
+<!-- video 4 2:16 -->
 
 *Solo para leer*
 
@@ -2081,6 +2087,8 @@ Tú decides también hasta dónde pasa cada uno. De más a menos:
 La regla de toda la etapa: da lo mínimo. Si falta algo, te lo piden. Si sobra, no se entera nadie.
 
 ### 4. Las cuatro llaves del área
+
+<!-- video 4 3:08 -->
 
 <!-- group Las llaves del área -->
 
@@ -2109,6 +2117,8 @@ Por eso, al área entra quien trabaja en el proyecto, y nadie más. Con quien so
 
 ### 5. Comparte una pieza, no el área
 
+<!-- video 4 3:57 -->
+
 *Solo para leer*
 
 Compartir es dar una sola pieza, sin llave del área. Hoy lo harás dos veces, en el [paso 10](#10-los-cinco-pasos-en-fabric): con el lakehouse, y con el informe. Siempre con el mismo botón, **Share** (Compartir).
@@ -2128,6 +2138,8 @@ De vez en cuando, repasa las dos listas: la del área, en **Manage access** (Adm
 **Cuidado:** cuando quitas un permiso, la puerta puede tardar hasta dos horas en cerrarse.
 
 ### 6. Dile a Claude quién mira el informe
+
+<!-- video 4 5:11 -->
 
 <!-- group Cada persona, sus filas -->
 
@@ -2158,6 +2170,8 @@ Contesta así, con tus palabras: quién mira, y qué le toca. Nómbralos a todos
 > **¿Y con tus datos?** Reparte por una columna de tu tabla de gold: la tienda, la región, el departamento. Por ejemplo: «La tienda del centro, lo suyo. La del puerto, lo suyo. Dirección, todo». ¿Esa columna no está en gold? Claude te dice cuáles hay, y puedes pedirle que la añada.
 
 ### 7. Lee el plan de los roles, y di que sí
+
+<!-- video 4 6:03 -->
 
 *Estás en: VS Code · el chat de Claude*
 
@@ -2203,6 +2217,8 @@ No cierres el chat: los enlaces te hacen falta en el [paso 10](#10-los-cinco-pas
 
 ### 8. Tu cuenta no vale para probar
 
+<!-- video 4 7:03 -->
+
 *Solo para leer*
 
 Abre tú el informe. Lo ves todo, como antes. ¿Se ha roto? No. Los roles del modelo no filtran a quien tiene la llave de Admin, de Member o de Contributor. Y tú eres Admin.
@@ -2217,6 +2233,8 @@ Es como probar una cerradura con la llave maestra: abre siempre, y no te dice na
 > **¿Y si tienes cincuenta tiendas?** Nadie quiere cuidar cincuenta roles. Un equipo hace uno solo, con una tabla que dice qué le toca a cada persona. El filtro mira quién ha entrado, con la función `USERPRINCIPALNAME()`, y busca su fila. Se llama **regla dinámica**. La guía hace la fija: un rol para cada grupo.
 
 ### 9. Por qué los demás no ven datos
+
+<!-- video 4 7:58 -->
 
 <!-- group Que lo vean de verdad -->
 
@@ -2243,6 +2261,8 @@ Hay dos arreglos:
 
 ### 10. Los cinco pasos en Fabric
 
+<!-- video 4 9:20 -->
+
 Ahora te toca a ti, en la web de Fabric: estos pasos no los puede dar Claude. Son cinco. Hazlos en este orden. Solo te saltas uno si el propio paso te lo dice:
 
 Crea la tarjeta → Di qué puede leer → Cada persona, en su rol → El modelo usa la tarjeta → Comparte el informe
@@ -2254,6 +2274,8 @@ Claude te da tres enlaces: el de tu área, el del lakehouse y el del informe. El
 > **¿Alguien no debe ver una columna?** Ciérrala antes, en el [paso 12](#12-cierra-una-columna). Si no, la ve en cuanto le compartas el informe.
 
 #### 1. Crea la tarjeta del área
+
+<!-- video 4 9:41 -->
 
 *Estás en: Fabric*
 
@@ -2278,6 +2300,8 @@ Solo puede crearla quien administra el área. Si el área la creaste tú, eres t
 > **¿En State pone Failed?** No ha salido bien. Espera una hora, y bórrala: todavía no la usa nadie. Después, espera cinco minutos, y créala otra vez.
 
 #### 2. Dile qué puede leer
+
+<!-- video 4 10:12 -->
 
 *Estás en: Fabric*
 
@@ -2311,6 +2335,8 @@ No es un rol como el de la cocina. Es la lista del portero de los ficheros. Hace
 
 #### 3. Pon a cada persona en su rol
 
+<!-- video 4 11:01 -->
+
 *Estás en: Fabric*
 
 Los roles están vacíos: las personas las pones tú. ¿No has hecho roles, o no tienes a nadie? Sáltate este, y sigue en [Haz que el modelo use la tarjeta](#4-haz-que-el-modelo-use-la-tarjeta).
@@ -2331,6 +2357,8 @@ Cada vez que Claude suba el modelo de nuevo, pasa por aquí: que sigan los tres 
 > **¿Has puesto a alguien donde no era?** Pulsa la **X** que sale al lado de su nombre, y ponlo en su rol.
 
 #### 4. Haz que el modelo use la tarjeta
+
+<!-- video 4 11:46 -->
 
 *Estás en: Fabric*
 
@@ -2364,6 +2392,8 @@ Ahora, vuelve a tu área y actualiza el modelo: en sus tres puntos, pulsa **Refr
 
 #### 5. Comparte el informe
 
+<!-- video 4 13:22 -->
+
 *Estás en: Fabric*
 
 ¿Has hecho roles, y no tienes con quién compartirlo? Salta al [paso 11](#11-compruébalo-con-otra-persona): la primera prueba la haces tú.
@@ -2389,6 +2419,8 @@ Y ninguna llave del área. ¿Ya se la habías dado? Quítasela en tu área, en *
 > **¿No te deja compartirlo?** Mira dos cosas. Tu llave del área: tiene que ser la de Admin o la de Member. Y tu licencia de Power BI: hace falta una de pago, como Power BI Pro, o [la prueba gratuita de Power BI](#2-crea-tu-área-de-trabajo), que no es la de Fabric. Las capacidades van por tamaños: si la tuya es menor de F64, quien mira el informe también necesita esa licencia. La capacidad de la prueba gratuita de Fabric puede ser F4 o F64.
 
 ### 11. Compruébalo con otra persona
+
+<!-- video 4 14:31 -->
 
 *Estás en: Fabric*
 
@@ -2432,6 +2464,8 @@ Hasta aquí, lo que le sirve a todo el mundo. Los tres pasos que vienen son solo
 
 ### 12. Cierra una columna
 
+<!-- video 4 15:16 -->
+
 <!-- group Columnas, tablas y ficheros -->
 
 *Solo si alguien no debe ver una columna*
@@ -2452,6 +2486,8 @@ Mira quién la necesita:
 Antes, los roles tienen que estar puestos: es el [paso 7](#7-lee-el-plan-de-los-roles-y-di-que-sí).
 
 #### 1. Pídele a Claude que la cierre
+
+<!-- video 4 15:36 -->
 
 *Estás en: VS Code · el chat de Claude*
 
@@ -2513,6 +2549,8 @@ Con la barra compartes la copia, y no el otro informe. Se hace igual, en [Compar
 
 ### 13. Da solo unas tablas
 
+<!-- video 4 15:59 -->
+
 *Solo para quien comparte las tablas, y no solo el informe*
 
 *Estás en: Fabric*
@@ -2549,6 +2587,8 @@ SELECT * FROM gold.ventas_resumen WHERE categoria = 'Comida'
 > **¿Y si un día ya no tiene que entrar?** En **Manage OneLake security**, abre su rol. En **Members in role** (Miembros en el rol), pulsa los tres puntos que salen al lado de su nombre, y **Remove from role**. Después, en los tres puntos del lakehouse, abre **Manage permissions**, y quítale también el acceso.
 
 ### 14. En un warehouse, los permisos con SQL
+
+<!-- video 4 16:55 -->
 
 *Solo si tu gold está en un warehouse*
 
@@ -2632,6 +2672,8 @@ La cocina puede leer la tabla entera. La barra, solo las columnas que van entre 
 > **¿El editor te subraya en rojo el segundo GRANT?** Es normal. Pulsa **Run** (Ejecutar): funciona igual.
 
 #### 4. Y a cada uno, sus filas
+
+<!-- video 4 17:17 -->
 
 *Estás en: Fabric*
 
@@ -2760,6 +2802,8 @@ Después, mira dos cosas más. Tu informe, que tiene que abrirse como siempre. Y
 
 ### 15. Qué cierra cada puerta, y cuál es tu caso
 
+<!-- video 4 17:55 -->
+
 <!-- group Para acabar -->
 
 *Solo para leer*
@@ -2791,6 +2835,8 @@ Y ahora, ¿qué le das a cada persona? Busca tu caso:
 
 ### 16. Cinco errores fáciles de evitar
 
+<!-- video 4 18:46 -->
+
 *Solo para leer*
 
 | El error | Cómo se evita |
@@ -2802,6 +2848,8 @@ Y ahora, ¿qué le das a cada persona? Busca tu caso:
 | Dar los permisos persona a persona | [Un grupo de seguridad](#3-quién-llama-y-hasta-dónde-pasa). El día que alguien se va, nadie se acuerda de quitárselos |
 
 ### 17. Deshazlo, en su orden
+
+<!-- video 4 19:04 -->
 
 *Solo si quieres dejar de compartirlo*
 
@@ -2865,6 +2913,8 @@ Vuelves a dejar el modelo como estaba antes del paso 10:
 
 ### 18. La chuleta de los permisos
 
+<!-- video 4 19:04 -->
+
 *Solo para leer*
 
 Para todo vale el mismo comando, `/fabric-starter:data-rules`. ¿No te acuerdas de él? Díselo con tus palabras: también te entiende.
@@ -2913,6 +2963,8 @@ Son seis preguntas. ¿Es tu primera vez? Ve en orden: lo que pones en los pasos 
 
 ### 1. Qué depende de ti, y qué no
 
+<!-- video 5 1:16 -->
+
 *Solo para leer*
 
 En Fabric, no todo depende de ti. Si un botón no te sale, lo normal es que lo lleve otra persona, o que se pague aparte. No es que lo estés haciendo mal. Hay tres clases de cosas:
@@ -2935,6 +2987,8 @@ Los pasos que no son para todo el mundo lo dicen debajo del título: empiezan po
 
 ### 2. Un nombre que se entienda
 
+<!-- video 5 1:50 -->
+
 <!-- group ¿Cuál es el bueno? -->
 
 *Solo para leer*
@@ -2954,6 +3008,8 @@ Los otros dos son un ejemplo, y no los vas a encontrar en tu área. Los hizo alg
 **Cuidado:** no cambies los nombres que puso la guía. Los usa para encontrar sus piezas. ¿Has cambiado uno? Claude se para, y te dice qué nombre tenía: devuélveselo en Fabric.
 
 ### 3. Ponle una descripción a cada pieza
+
+<!-- video 5 2:26 -->
 
 *Estás en: VS Code · el chat de Claude*
 
@@ -3015,6 +3071,8 @@ Tarda un par de minutos: vuelve a subir el modelo, y comprueba que los totales s
 
 ### 4. Pon a quién preguntar
 
+<!-- video 5 3:41 -->
+
 *Estás en: Fabric*
 
 Si alguien tiene una duda, ¿a quién le escribe? Eso es el **contacto**, y lo pones tú. Primero, en el informe:
@@ -3039,6 +3097,8 @@ A esa lista llegan los avisos del [paso 13](#13-antes-de-cambiar-algo-mira-el-im
 
 ### 5. Los tres sellos
 
+<!-- video 5 4:10 -->
+
 *Solo para leer*
 
 Falta el sello, una marca que dice: este es el bueno. Fabric lo llama **Endorsement** (Aprobación). Y hay tres:
@@ -3056,6 +3116,8 @@ Falta el sello, una marca que dice: este es el bueno. Fabric lo llama **Endorsem
 **Cuidado:** ninguno comprueba los números, ni da permiso para entrar. El sello vale lo que vale quien lo pone.
 
 ### 6. Pon el sello
+
+<!-- video 5 4:43 -->
 
 *Estás en: Fabric*
 
@@ -3084,6 +3146,8 @@ Primera pregunta, contestada: el bueno es el que lleva el sello.
 
 ### 7. Un cartel, no un candado
 
+<!-- video 5 5:40 -->
+
 <!-- group ¿Se puede mandar fuera? -->
 
 *Solo para leer*
@@ -3109,6 +3173,8 @@ Donde sí se nota es al salir: la etiqueta se va con el fichero. Y si lleva cifr
 Segunda pregunta, contestada: antes de mandar nada, mira la etiqueta. Si no hay, la descripción. Y si no pone nada, pregunta al contacto.
 
 ### 8. Pon la etiqueta
+
+<!-- video 5 6:40 -->
 
 *Solo si tu empresa usa etiquetas de confidencialidad*
 
@@ -3140,6 +3206,8 @@ Cada informe nuevo que hagas con ese modelo nace con su misma etiqueta. Los que 
 > **¿La pieza ya tenía otra etiqueta?** Pregunta antes de cambiarla. Algunas empresas le añaden un candado a la etiqueta, y alguien se puede quedar fuera.
 
 ### 9. Búscalo en el catálogo
+
+<!-- video 5 7:51 -->
 
 <!-- group ¿Dónde está? -->
 
@@ -3173,6 +3241,8 @@ Haz lo mismo antes de crear un informe nuevo. Si ya hay uno, te ahorras un «Ven
 
 ### 10. Mira qué te falta
 
+<!-- video 5 8:36 -->
+
 *Estás en: Fabric*
 
 El catálogo tiene otra pestaña que repasa lo tuyo: te dice qué falta, y cómo se arregla. Es como el repaso de la bibliotecaria: qué libros no tienen ficha.
@@ -3191,6 +3261,8 @@ Al abrirla, crea un informe y un modelo en tu área personal, **My workspace** (
 > **¿Y la tercera pestaña?** Es **Secure** (Seguro). Enseña quién tiene llave de tus áreas: es la [etapa 6](#6-quién-ve-qué), en una pantalla.
 
 ### 11. Cuatro maneras de ordenar
+
+<!-- video 5 9:18 -->
 
 *Solo para leer*
 
@@ -3214,6 +3286,8 @@ Ninguna esconde nada: son orden, no permisos. Y no confundas un tag con la etiqu
 Tercera pregunta, contestada: está en el catálogo, si alguien lo dejó bien escrito.
 
 ### 12. Sigue el dibujo: el linaje
+
+<!-- video 5 10:08 -->
 
 <!-- group ¿A quién rompo si cambio esto? -->
 
@@ -3243,6 +3317,8 @@ Con los tres informes del principio, así se resuelve el misterio:
 Ese total es el del primer día: nadie ha vuelto a tocar ese Excel. No está mal sumado: está viejo. Y se llamaba final. ¿El tuyo da también 18.751,9? Está bien: es que solo tienes el primer día.
 
 ### 13. Antes de cambiar algo, mira el impacto
+
+<!-- video 5 10:55 -->
 
 *Estás en: Fabric*
 
@@ -3275,6 +3351,8 @@ Cuarta pregunta, contestada: a quien salga en el impacto. Avísale antes.
 
 ### 14. Tu pregunta, y dónde se mira
 
+<!-- video 5 12:20 -->
+
 <!-- group ¿Quién lo ha tocado? -->
 
 *Solo para leer*
@@ -3301,6 +3379,8 @@ Cuando tengas que preguntar, da tres datos: el día, la hora y el nombre de la p
 
 ### 15. Mira si ha ido bien: Monitor
 
+<!-- video 5 12:52 -->
+
 *Estás en: Fabric*
 
 Empieza siempre por aquí. No hay que encender nada, y no se paga aparte.
@@ -3322,6 +3402,8 @@ También se lo puedes preguntar a Claude, en el chat: «¿ha fallado la carga de
 > **¿Quieres avisos de otras cosas, como que tarda demasiado?** Para eso Fabric tiene otra pieza, **Activator**. Se paga aparte, y necesita encendida la supervisión del área, la del paso siguiente. Para el café, con el correo te basta.
 
 ### 16. Las cámaras vienen apagadas
+
+<!-- video 5 13:24 -->
 
 *Solo para leer*
 
@@ -3347,6 +3429,8 @@ Para el café, con Monitor te sobra. ¿Tus datos son delicados? Decídelo ya, co
 Quinta pregunta, contestada: sabrás quién lo tocó, si algo lo estaba apuntando.
 
 ### 17. Lo que vuelve, y lo que no
+
+<!-- video 5 14:18 -->
 
 <!-- group ¿Puedo borrar lo que sobra? -->
 
@@ -3386,6 +3470,8 @@ La papelera está en vista previa: Microsoft dice que añadirá más piezas. Por
 
 ### 18. Retira un informe, y después bórralo
 
+<!-- video 5 14:52 -->
+
 *Solo si tienes un informe que sobra*
 
 *Estás en: Fabric*
@@ -3410,6 +3496,8 @@ Sexta pregunta, contestada: se puede borrar, pero primero se retira.
 
 ### 19. Quédate con la pieza de quien ya no está
 
+<!-- video 5 15:32 -->
+
 *Solo si el dueño de una pieza se ha ido*
 
 *Estás en: Fabric*
@@ -3433,6 +3521,8 @@ En algunas piezas cambia algo:
 
 ### 20. Los mandos del área
 
+<!-- video 5 16:05 -->
+
 *Estás en: Fabric*
 
 Una última parada: la configuración del área. Es como el cuadro de la luz de casa: casi no se toca, pero hay que saber dónde está. Solo la cambia un Admin del área.
@@ -3454,6 +3544,8 @@ Una última parada: la configuración del área. Es como el cuadro de la luz de 
 
 ### 21. La rutina, en cinco pasos
 
+<!-- video 5 16:52 -->
+
 <!-- group Déjalo presentable -->
 
 *Estás en: Fabric*
@@ -3472,6 +3564,8 @@ Una última parada: la configuración del área. Es como el cuadro de la luz de 
 
 ### 22. Tres errores fáciles de evitar
 
+<!-- video 5 17:33 -->
+
 *Solo para leer*
 
 | El error | Cómo se evita |
@@ -3481,6 +3575,8 @@ Una última parada: la configuración del área. Es como el cuadro de la luz de 
 | Cambiar una columna sin mirar quién la usa | [Primero, el impacto](#13-antes-de-cambiar-algo-mira-el-impacto) |
 
 ### 23. La chuleta
+
+<!-- video 5 17:53 -->
 
 *Solo para leer*
 
@@ -3537,6 +3633,8 @@ No te hacen falta todos los pasos. Depende de con quién trabajas:
 
 ### 1. Partidas guardadas
 
+<!-- video 6 1:29 -->
+
 <!-- group Entender Git -->
 
 *Solo para leer*
@@ -3555,6 +3653,8 @@ En los botones de Fabric y de GitHub, a una versión la llaman **commit**. Es lo
 
 ### 2. La receta, no el plato
 
+<!-- video 6 2:13 -->
+
 *Solo para leer*
 
 Esto es lo más importante de la etapa. En un juego, la partida lo guarda todo. Aquí, no: Git guarda la receta, y no el plato.
@@ -3570,6 +3670,8 @@ De ahí salen dos cosas. Guárdatelas, que luego hacen falta:
 2. **Volver atrás no toca tus datos.** Vuelve la receta. Para que cambie el plato hay que cocinarlo otra vez, y eso es el [paso 8](#8-repite-la-carga-completa).
 
 ### 3. Mira que tienes Git
+
+<!-- video 6 2:39 -->
 
 <!-- group Guardar y volver -->
 
@@ -3597,6 +3699,8 @@ git --version
 > Cierra VS Code del todo, y ábrelo otra vez. Si no, no encuentra lo que acabas de instalar. Después, repite este paso. ¿Tienes un Mac? Tu línea es `xcode-select --install`.
 
 ### 4. Guarda la primera versión
+
+<!-- video 6 3:14 -->
 
 *Estás en: VS Code · el chat de Claude*
 
@@ -3631,6 +3735,8 @@ Ya tienes tu primera partida guardada. Claude ha leído cada pieza, como está a
 > **¿Dice que ha visto una contraseña, una clave o un correo?** No ha guardado nada, y te dice en qué cuaderno está, en qué celda y en qué línea. Quítalo de allí, y pídeselo otra vez. ¿La contraseña era de verdad? Primero cámbiala donde se usa. ¿Es un correo que tiene que estar ahí, como en un pipeline que manda avisos? Entonces, con ese proyecto no puedes guardar versiones. Y no te fíes del todo: puede no verla. Lo seguro es no escribirlas nunca en un cuaderno.
 
 ### 5. Cambia una línea, para probar
+
+<!-- video 6 4:30 -->
 
 *Solo si quieres vivirlo en tu proyecto*
 
@@ -3673,6 +3779,8 @@ La carga completa tarda unos cuatro minutos. Al acabar, Claude te avisa de que a
 
 ### 6. Pregunta qué ha cambiado
 
+<!-- video 6 4:52 -->
+
 Llega el lunes, y Ventas dice 20.904,51. Las unidades son las mismas, así que ha cambiado el cálculo. Sin versiones, toca abrir las piezas una a una, y acordarse de cómo estaban. Con versiones, se pregunta.
 
 #### 1. Díselo tal cual
@@ -3693,6 +3801,8 @@ Todavía no le contestes. Eso es el [paso 7](#7-vuelve-a-la-versión-1).
 
 #### 2. Mira quién ha sido
 
+<!-- video 6 5:13 -->
+
 *Estás en: Fabric*
 
 Eso, Claude no lo sabe: en tus versiones no se ve. Se mira en el propio cuaderno:
@@ -3707,6 +3817,8 @@ Y pregunta con calma. A lo mejor ese cambio hacía falta, y solo estaba en el si
 **Qué comprobar:** si hiciste el paso 5, en la lista está tu cambio, con su hora. ¿No sale? Fabric los apunta cada cinco minutos: espera un poco.
 
 ### 7. Vuelve a la versión 1
+
+<!-- video 6 5:34 -->
 
 *Estás en: VS Code · el chat de Claude*
 
@@ -3734,6 +3846,8 @@ Fíjate en el orden. Primero guarda lo que hay ahora: si te arrepientes, el camb
 
 ### 8. Repite la carga completa
 
+<!-- video 6 5:50 -->
+
 *Estás en: VS Code · el chat de Claude*
 
 ¿Por qué el informe sigue igual? Ha vuelto la receta. Pero el plato que está en la mesa se cocinó con la otra, la del IVA. Hay que cocinarlo otra vez, y eso es repetir la carga.
@@ -3755,6 +3869,8 @@ Quédate con la regla: **después de volver, la carga completa.**
 > **¿Lo dejaste a medias?** No pasa nada. Pregúntale «¿qué ha cambiado?», y Claude te recuerda que falta la carga.
 
 ### 9. Mira el historial
+
+<!-- video 6 6:27 -->
 
 *Estás en: VS Code · el chat de Claude*
 
@@ -3780,6 +3896,8 @@ Queda un cabo suelto: tus versiones están en tu ordenador. Si se rompe, se van 
 
 ### 10. Crea tu repositorio en GitHub
 
+<!-- video 6 7:35 -->
+
 <!-- group Una copia en la nube -->
 
 GitHub es una página web que guarda repositorios. Para ti, una caja fuerte fuera de casa: si tu ordenador se rompe, abres la página desde otro, y ahí está el código de cada versión.
@@ -3799,6 +3917,8 @@ GitHub es una página web que guarda repositorios. Para ti, una caja fuerte fuer
 **Un consejo:** protégela con el doble factor, que es la contraseña más un código de tu móvil. Se enciende en tu foto, arriba a la derecha: **Settings**, y **Password and authentication**.
 
 #### 2. Crea el repositorio
+
+<!-- video 6 8:03 -->
 
 *Estás en: GitHub*
 
@@ -3824,6 +3944,8 @@ Es el gemelo de tu carpeta, en la web. Tiene que ser privado, y nacer vacío:
 Hay cosas que no se suben ni en privado: contraseñas, claves, y ficheros con datos de personas. Git no olvida: borras un fichero, y sigue en las versiones de antes. ¿Se te ha escapado una contraseña? Cámbiala donde se usa: así, la que quedó guardada ya no abre nada.
 
 ### 11. Sube tus versiones
+
+<!-- video 6 8:37 -->
 
 Guardar no es subir. Cuando guardas, la versión se queda en tu ordenador. Subirla lo pides tú, y tarda unos segundos.
 
@@ -3876,6 +3998,8 @@ Desde hoy, cada vez que guardes una versión, Claude te recuerda que falta subir
 
 ### 12. Fabric y Git, para equipos
 
+<!-- video 6 9:44 -->
+
 <!-- group En equipo, desde Fabric -->
 
 *Solo para equipos*
@@ -3912,6 +4036,8 @@ Antes de empezar, hacen falta tres cosas:
 
 ### 13. Une tu área con un repositorio
 
+<!-- video 6 10:10 -->
+
 *Solo para equipos*
 
 > **Los pasos 13 a 15 no los he podido probar.** Salen de la documentación de Microsoft y de GitHub. ¿Algo no sale como aquí? [Cuéntamelo](https://github.com/LargoLujan/fabric-starter/issues).
@@ -3921,6 +4047,8 @@ Lo hace una persona, una vez. Los demás solo hacen su token, y ponen su cuenta.
 Con GitHub, cada persona necesita su cuenta. ¿No la tienes? Créala como en el [paso 10](#1-crea-tu-cuenta). Y los demás tienen que poder trabajar en el área. ¿Aún no entran? Dales la llave de Contributor, como en la [etapa 6](#4-las-cuatro-llaves-del-área): con ella verán todos los datos.
 
 #### 1. Crea el repositorio del equipo
+
+<!-- video 6 10:41 -->
 
 *Estás en: GitHub*
 
@@ -3936,6 +4064,8 @@ Créalo en una **organización** de GitHub: es una cuenta compartida, y es grati
 > **¿Te pregunta por SHA-1 o SHA-256?** Deja SHA-1. Fabric no admite el otro.
 
 #### 2. Crea tu token
+
+<!-- video 6 11:07 -->
 
 *Estás en: GitHub*
 
@@ -3956,6 +4086,8 @@ Créalo en una **organización** de GitHub: es una cuenta compartida, y es grati
 > **¿El repositorio ya estaba en la cuenta de alguien?** Quien no sea esa persona necesita una invitación al repositorio, y otra clase de llave: en **Tokens (classic)**, una con la casilla `repo`.
 
 #### 3. Conecta tu área
+
+<!-- video 6 11:37 -->
 
 *Estás en: Fabric*
 
@@ -3981,6 +4113,8 @@ La carpeta está vacía, así que Fabric copia ahí las piezas de tu área. En t
 > **¿Otra persona ya la ha conectado?** No la conectes tú otra vez. Haz tu token, y en **Source control** (Control de código fuente), en **Accounts**, pon tu cuenta.
 
 ### 14. Guarda, trae y deshaz
+
+<!-- video 6 12:16 -->
 
 *Solo para equipos*
 
@@ -4012,6 +4146,8 @@ Lo trae todo, también lo que hayan borrado. Hasta que no lo hagas, **Commit** s
 
 #### 3. Deshaz, con cuidado
 
+<!-- video 6 12:53 -->
+
 *Estás en: Fabric*
 
 En **Changes** (Cambios) hay otro botón: **Undo** (Deshacer). No vuelve a una versión antigua. Solo quita lo que ha cambiado desde la última vez que tu área y Git fueron iguales, también si lo cambió otra persona.
@@ -4028,6 +4164,8 @@ En **Changes** (Cambios) hay otro botón: **Undo** (Deshacer). No vuelve a una v
 > **¿Has borrado un lakehouse sin querer?** No empieces por **Undo**: lo trae vacío. En tu área, arriba a la derecha, abre **Recycle bin** (Papelera de reciclaje). Elige el lakehouse, y pulsa **Restore** (Restaurar): vuelve con sus datos. ¿Lo habías compartido? Compártelo otra vez. No lo dejes para luego: de fábrica, son solo tres días. Está contado en la [etapa 7](#17-lo-que-vuelve-y-lo-que-no).
 
 #### 4. Si habéis tocado la misma pieza
+
+<!-- video 6 13:30 -->
 
 *Estás en: Fabric*
 
@@ -4046,6 +4184,8 @@ Antes de elegir, habla con la otra persona, y copia tu código en otro sitio, po
 
 ### 15. Un área para cada persona
 
+<!-- video 6 14:09 -->
+
 *Solo para equipos*
 
 Piensa en un documento que ya usa todo el mundo. No pruebas ideas encima: haces un borrador aparte. Y antes de pasarlo a limpio, alguien lo lee. En Git, eso tiene dos nombres:
@@ -4056,6 +4196,8 @@ Piensa en un documento que ya usa todo el mundo. No pruebas ideas encima: haces 
 Un área de Fabric mira a una sola rama. Si dos personas tocan la misma, se pisan. Por eso, **una rama y un área para cada persona**. Son seis puntos, y el orden importa: en medio hay dos trampas.
 
 #### 1. Crea tu rama y tu área
+
+<!-- video 6 14:37 -->
 
 *Estás en: Fabric*
 
@@ -4074,6 +4216,8 @@ Llegan las piezas, y no los datos. Tendrás que cargarlos allí también. Pero n
 > **¿No te deja?** Hace falta permiso para crear áreas de trabajo, y una capacidad para la tuya. Pídeselo a quien administra Fabric.
 
 #### 2. Mira dónde escribe cada cuaderno
+
+<!-- video 6 15:03 -->
 
 *Estás en: Fabric*
 
@@ -4128,6 +4272,8 @@ Ahora, en Fabric, en tu área nueva:
 
 #### 4. Mira de dónde lee el modelo
 
+<!-- video 6 15:44 -->
+
 *Estás en: Fabric*
 
 Queda otra trampa, y está al leer. El modelo lleva escrita la dirección de sus datos, y esa dirección viaja con él. Así que tu informe nuevo puede seguir leyendo los datos de todos. Tampoco sale ningún error: ves números, y parecen buenos.
@@ -4174,6 +4320,8 @@ Tu área ya está lista, y lee tus datos. Haz ahora tu cambio, aquí y a mano: e
 
 #### 6. Junta tu cambio
 
+<!-- video 6 16:14 -->
+
 *Estás en: Fabric*, *Estás en: GitHub*
 
 Tu área era para probar. ¿El cambio está bien? Pásalo al proyecto de todos:
@@ -4197,6 +4345,8 @@ Tu área era para probar. ¿El cambio está bien? Pásalo al proyecto de todos:
 > **¿Se puede obligar a que alguien lo lea?** En un repositorio privado, con la cuenta gratuita, no. Es un acuerdo entre vosotros.
 
 ### 16. Los otros ficheros
+
+<!-- video 6 16:46 -->
 
 <!-- group Para acabar -->
 
@@ -4253,6 +4403,8 @@ Y te van a salir tres nombres más:
 
 ### 17. Tu caso, y los seis errores
 
+<!-- video 6 18:12 -->
+
 *Solo para leer*
 
 Si te has perdido entre tantas maneras, busca tu caso:
@@ -4277,6 +4429,8 @@ Y estos son los seis errores típicos:
 | Cargar en tu área nueva sin mirar dónde escribe | Puedes cambiar los datos de todos. Mira antes en qué lakehouse |
 
 ### 18. La chuleta
+
+<!-- video 6 19:12 -->
 
 *Solo para leer*
 
@@ -4315,6 +4469,8 @@ No te hacen falta todos los pasos. Depende de con quién trabajas:
 
 ### 1. Qué viaja, y qué no
 
+<!-- video 7 1:56 -->
+
 <!-- group Dos cocinas -->
 
 *Solo para leer*
@@ -4341,6 +4497,8 @@ Un restaurante tiene dos cocinas. Tú vas a tener lo mismo:
 
 ### 2. ¿Cuántas áreas te hacen falta?
 
+<!-- video 7 2:30 -->
+
 *Solo para leer*
 
 | Tu caso | Cuántas |
@@ -4356,6 +4514,8 @@ En el café son dos, y es lo que monta Claude. ¿Te hacen falta tres? Mira el [p
 **Cuidado:** si comparten la potencia, una prueba muy grande la nota también Producción. Déjala para cuando nadie esté mirando el informe.
 
 ### 3. Crea el área de Producción
+
+<!-- video 7 3:11 -->
 
 <!-- group Monta Producción con Claude -->
 
@@ -4381,6 +4541,8 @@ No metas nada dentro. Las piezas las pone Claude.
 > **¿Usas la prueba gratuita?** Para aprender, es perfecta. Pero dura 60 días, y Microsoft dice que no es para producción. Antes de que la gente dependa de este informe, pregunta en tu empresa por una capacidad de pago.
 
 ### 4. Pide el plan
+
+<!-- video 7 3:36 -->
 
 *Estás en: VS Code · el chat de Claude*
 
@@ -4434,6 +4596,8 @@ Todavía no le contestes. Léelo despacio.
 
 ### 5. Di que sí, y espera
 
+<!-- video 7 4:06 -->
+
 *Estás en: VS Code · el chat de Claude*
 
 > **Tú:** Sí
@@ -4453,6 +4617,8 @@ Mientras, mira los ficheros de VS Code. Al lado de la carpeta de tu proyecto hay
 > **¿Se ha cortado, o has cerrado la ventana?** Abre el chat, y escribe «llévalo a producción». Sigue por donde iba, y no hace nada dos veces.
 
 ### 6. Dos totales iguales no bastan
+
+<!-- video 7 4:33 -->
 
 *Estás en: VS Code · el chat de Claude*
 
@@ -4486,6 +4652,8 @@ Cada área y cada lakehouse tienen un código que no se repite: su **identificad
 > **¿Dice que hay un fallo, y los totales cuadran?** Ha encontrado justo lo que buscaba: una pieza de Producción que lee algo de Pruebas, como el informe del ejemplo. Te dice cuál es, y te propone llevarla otra vez. Dile que sí, y lo vuelve a mirar.
 
 ### 7. Ábrela a los demás
+
+<!-- video 7 5:27 -->
 
 Producción ya funciona, pero solo la ves tú. En este paso se la abres a los demás, y pones su sello y su contacto. En el siguiente van el horario, el fichero de cada día, y cerrar el enlace de Pruebas.
 
@@ -4528,6 +4696,8 @@ Mira arriba, en cada página, que estás en el área **Producción**. Dalos en e
 ¿Pusiste en Pruebas [el sello](#6-pon-el-sello) y [el contacto](#4-pon-a-quién-preguntar) de la etapa 7? No han viajado. Ponlos ahora en Producción, con los mismos pasos. Y en Pruebas, quita el sello del modelo y del informe, en el mismo sitio donde lo pusiste: el bueno es uno solo.
 
 ### 8. Ponla en marcha cada noche
+
+<!-- video 7 6:01 -->
 
 Ya la ve la gente. Falta que se llene sola, y que nadie siga mirando la de antes.
 
@@ -4591,6 +4761,8 @@ La gente ya tiene el enlace de Producción: se lo mandaste en el paso 7, al comp
 
 ### 9. Haz el cambio en Pruebas
 
+<!-- video 7 6:36 -->
+
 <!-- group Un cambio que viaja -->
 
 *Estás en: VS Code · el chat de Claude*
@@ -4611,6 +4783,8 @@ Fíjate: es un total nuevo, al lado. Ventas no se toca. Si metes el IVA dentro d
 
 ### 10. Míralo antes que nadie
 
+<!-- video 7 6:58 -->
+
 *Estás en: Fabric*
 
 Abre el informe de **Pruebas**. El cambio todavía no lo ha visto nadie más, así que este es el momento de encontrar los fallos. Hazte tres preguntas:
@@ -4626,6 +4800,8 @@ Abre el informe de **Pruebas**. El cambio todavía no lo ha visto nadie más, as
 > **¿Ya tienes cuatro totales, y añades otro?** Se calcula igual, y está en el modelo. Pero el informe de esta guía solo enseña los cuatro primeros. Dile a Claude cuáles quieres ver.
 
 ### 11. Guarda una versión, y llévalo
+
+<!-- video 7 7:15 -->
 
 *Estás en: VS Code · el chat de Claude*
 
@@ -4667,6 +4843,8 @@ Esta vez es más corto: solo viaja lo que ha cambiado. Estas tres piezas tardan 
 
 ### 12. Llega el fichero de hoy
 
+<!-- video 7 7:48 -->
+
 *Estás en: VS Code · el chat de Claude*
 
 Ahora, un día cualquiera. El café trae el fichero del tercer día, con cuatro ventas. Va a Producción, y solo allí:
@@ -4700,6 +4878,8 @@ Esta es la prueba de verdad: cada área tiene sus datos. ¿Y si ahora las compar
 
 ### 13. Desde hoy, se cambia en Pruebas
 
+<!-- video 7 8:21 -->
+
 *Estás en: VS Code · el chat de Claude*
 
 La regla es corta: se cambia en Pruebas, se mira en Pruebas, y se lleva a Producción. Claude también la sigue:
@@ -4722,6 +4902,8 @@ En Producción solo se hacen cuatro cosas:
 **Esto es lo que necesitas a solas.** ¿No trabajas en equipo? Salta al [paso 21](#21-vuelve-a-la-última-versión-buena), que es para el día que algo sale mal. Lo que sigue son otras maneras de llevar los cambios, para equipos.
 
 ### 14. Con botones: la canalización de implementación
+
+<!-- video 7 8:57 -->
 
 <!-- group La herramienta de Fabric -->
 
@@ -4766,6 +4948,8 @@ Es la [etapa 2](#2-tu-primer-proyecto) otra vez, y tarda lo mismo. Di que sí al
 
 #### 3. Crea la canalización
 
+<!-- video 7 9:24 -->
+
 *Estás en: Fabric*
 
 1. A la izquierda, pulsa **Workspaces** (Áreas de trabajo). Abajo del todo, pulsa **Deployment pipelines** (Canalizaciones de implementación).
@@ -4779,6 +4963,8 @@ Es la [etapa 2](#2-tu-primer-proyecto) otra vez, y tarda lo mismo. Di que sí al
 > **¿Tu área no sale en la lista?** Tiene que cumplir tres cosas: que tú seas su administrador, que tenga capacidad de Fabric, y que no esté ya en otra canalización.
 
 #### 4. Compara, y sube
+
+<!-- video 7 9:44 -->
 
 *Estás en: Fabric*
 
@@ -4830,6 +5016,8 @@ Estas son las etiquetas:
 
 ### 15. La trampa: mira de dónde lee el modelo
 
+<!-- video 7 10:29 -->
+
 *Solo para equipos*
 
 Hay modelos que no guardan los datos: los leen directamente del lakehouse. Se llaman **Direct Lake**, y el del café es de esos. Llevan escrita la dirección de su lakehouse, y al subir llegan con la de antes. Vas a verlo, y a arreglarlo.
@@ -4867,6 +5055,8 @@ Después, súbelos a `Práctica 2`:
 **Qué comprobar:** el lakehouse de `Práctica 2` ya tiene tablas. Su informe tendría que decir 18.901,9. Pero ábrelo: sigue en 18.751,9. Está leyendo la cocina de al lado.
 
 #### 3. Pon la dirección en un parámetro
+
+<!-- video 7 11:03 -->
 
 *Estás en: Fabric*
 
@@ -4937,6 +5127,8 @@ La regla se queda puesta para los próximos viajes. Pero después de cada uno, h
 
 ### 16. La biblioteca de variables
 
+<!-- video 7 12:12 -->
+
 <!-- group Lo que cambia en cada sitio -->
 
 *Solo para equipos*
@@ -4990,6 +5182,8 @@ ventas = spark.read.csv(f"Files/{ajustes.carpeta_entrada}/ventas.csv", header=Tr
 
 #### 3. Súbela, y activa su conjunto
 
+<!-- video 7 12:41 -->
+
 *Estás en: Fabric*
 
 1. En tu canalización, pulsa **Production**. Marca las dos piezas nuevas, `Ajustes` y `prueba_ajustes`, y súbelas.
@@ -5004,6 +5198,8 @@ ventas = spark.read.csv(f"Files/{ajustes.carpeta_entrada}/ventas.csv", header=Tr
 > **¿El cuaderno lo lanza un programa, y no una persona?** Hoy, así no puede leer la biblioteca. Tenlo en cuenta para los pasos que siguen.
 
 ### 17. Publica desde Git, con fabric-cicd
+
+<!-- video 7 13:33 -->
 
 <!-- group Que se publique solo -->
 
@@ -5135,6 +5331,8 @@ La línea que dice `workflow_dispatch` hace que solo se ponga en marcha si algui
 
 ### 18. Dale su cuenta al programa
 
+<!-- video 7 14:27 -->
+
 *Solo para equipos*
 
 Ese ordenador tiene que entrar en Fabric. Pero no es una persona: no puede mirar un código en el móvil. Entra con la cuenta de una aplicación, que ya viste en la [etapa 6](#15-qué-cierra-cada-puerta-y-cuál-es-tu-caso). Se llama **entidad de servicio**, en inglés, service principal, y solo entra donde le des permiso.
@@ -5258,6 +5456,8 @@ El lakehouse ha llegado vacío, y ahora eso te ayuda. En `Práctica 3`, en los t
 
 ### 20. Antes de publicar, que alguien lo mire
 
+<!-- video 7 15:01 -->
+
 *Solo para equipos*
 
 Publicar es fácil. Lo difícil es saber si se debe. Antes de cada viaje hacen falta tres cosas: que una persona diga que sí, que lo haya mirado de verdad, y que sepa qué se va a borrar.
@@ -5306,6 +5506,8 @@ También puede salir solo, con cada cambio que llega a `main`. Pero entonces hac
 
 #### 2. Mira esto, antes de decir que sí
 
+<!-- video 7 15:27 -->
+
 *Solo para leer*
 
 | Mira… | Cómo |
@@ -5320,6 +5522,8 @@ También puede salir solo, con cada cambio que llega a `main`. Pero entonces hac
 > Está en Fabric, en la página del modelo, en el menú **Model health**. Abre un cuaderno que ya viene escrito. Pulsa **Run all** (Ejecutar todo), y al final sale la lista.
 
 #### 3. Mira qué se va a borrar
+
+<!-- video 7 15:47 -->
 
 *Solo para leer*
 
@@ -5340,6 +5544,8 @@ unpublish:
 Y antes de publicar, mira qué hay en Producción que no esté en tu carpeta. Si un informe o un modelo se borra así, hoy no cuentes con la papelera.
 
 ### 21. Vuelve a la última versión buena
+
+<!-- video 7 16:23 -->
 
 <!-- group Si sale mal -->
 
@@ -5380,6 +5586,8 @@ Claude te enseña el plan, como siempre: qué piezas cambian, y cuáles se queda
 > **¿Alguien ha borrado una pieza de Producción?** Escribe «llévalo a producción». Claude ve que falta, y la crea otra vez. ¿Era el informe? Es uno nuevo, con otro enlace: compártelo de nuevo, y ponle otra vez el sello y el contacto. ¿Era el modelo? Su informe se borró con él. Claude crea los dos: haz otra vez el [paso 7](#7-ábrela-a-los-demás). ¿Era el lakehouse? Mira antes en la [papelera](#17-lo-que-vuelve-y-lo-que-no): si está, vuelve con sus datos, pero hay que compartirlo otra vez. ¿Era el pipeline? Mira antes también en la papelera: si está, vuelve con su horario y su correo. El nuevo viene sin ellos: ponlos otra vez, como en el [paso 8](#8-ponla-en-marcha-cada-noche).
 
 ### 22. Si es una tabla, se arregla en la tabla
+
+<!-- video 7 16:49 -->
 
 *Solo si los datos de Producción están mal*
 
@@ -5422,6 +5630,8 @@ RESTORE TABLE gold.ventas_resumen TO VERSION AS OF 12;
 
 ### 23. ¿Cuál es el tuyo?
 
+<!-- video 7 17:29 -->
+
 <!-- group Para acabar -->
 
 *Solo para leer*
@@ -5438,6 +5648,8 @@ Hay varias maneras de llevar los cambios, y todas son buenas. Busca tu caso:
 Empieza por el más sencillo que te sirva. Cuando haga falta, pasas al siguiente.
 
 ### 24. Cinco errores muy comunes
+
+<!-- video 7 17:56 -->
 
 *Solo para leer*
 
@@ -5502,6 +5714,8 @@ Claude solo borra lo que creó él. Lo demás lo pusiste tú, a mano. De esta li
 
 ### 26. La chuleta
 
+<!-- video 7 18:14 -->
+
 *Solo para leer*
 
 | Quieres… | Dilo con tus palabras | O con el comando |
@@ -5517,6 +5731,8 @@ Claude solo borra lo que creó él. Lo demás lo pusiste tú, a mano. De esta li
 No hacen falta estas palabras exactas. Díselo como te salga: también te entiende.
 
 ### 27. Lo que ya tienes
+
+<!-- video 7 18:40 -->
 
 *Solo para leer*
 

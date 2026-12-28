@@ -44,8 +44,11 @@ if len(set(COUNT.values())) > 1 or COUNT["en"] > len(STAGES):
     raise SystemExit(f"guide/en.md has {COUNT['en']} stages, guide/es.md has {COUNT['es']}, and STAGES, in site/build.py, has a line for {len(STAGES)}. The two languages need the same ones, and each stage needs its line.")
 NOW = STAGES[:COUNT["en"]]  # the ones that the guide has today
 FOLDERS = {lang: (HOME[lang], *(HOME[lang] + one[lang] for one in NOW), HOME[lang] + HELP[lang]) for lang in HOME}  # where each page is: the cover, the stages, and the help, which goes last
-# The videos of the series, when they are public: number -> address. The guide says the minute of each step in a comment: <!-- video 1 3:51 -->
-VIDEOS = {"en": {}, "es": {}}
+# The videos of the series: number -> address. The guide says the minute of each step in a comment: <!-- video 1 3:51 -->
+VIDEOS = {
+    "en": {1: "https://youtu.be/k3c4uNpxWFg", 2: "https://youtu.be/6sCfvu-WR7k", 3: "https://youtu.be/8IdkXjDB0Ds", 4: "https://youtu.be/XMCdH09HnAo", 5: "https://youtu.be/FWjctUZVnQU", 6: "https://youtu.be/CMmEOdys81k", 7: "https://youtu.be/s5fvK2m5Pwo"},
+    "es": {1: "https://youtu.be/x4gi58krsJ4", 2: "https://youtu.be/uAcHx5YyWNI", 3: "https://youtu.be/5ll2aIn2Sas", 4: "https://youtu.be/fFWPeS8fVl0", 5: "https://youtu.be/fF-dkbiGs1c", 6: "https://youtu.be/GGBsFArMCNs", 7: "https://youtu.be/sZO6-mMAlzI"},
+}
 FILMS = {film: tuple(number for number, one in enumerate(NOW, 1) if one["film"] == film) for film in sorted({one["film"] for one in NOW})}  # the stages that each video goes with
 # The short video lives next to the published site, in videos/, so that cloning this repository stays small
 YOUTUBE = {"en": "https://youtu.be/ljSnYqM11Oo", "es": "https://youtu.be/d8v23h_BSXk"}
