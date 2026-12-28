@@ -29,7 +29,7 @@ EVERYTHING, NOTHING = ("all", "everything", "todo", "todos"), ("none", "nothing"
 PERSONAL = re.compile(r"(^|_)(e_?mail|mail|correo|phone|telefono|movil|mobile|address|direccion|domicilio|(user|first|last|full)name|surname|apellido|birth\w*|nacimiento|dni|nif|nie|ssn|passport|pasaporte|iban|"
                       r"salary|salario|sueldo|nomina|person|people|user|usuari[oa]|contact|contacto|customer|client|member|soci[oa]|student|alumn[oa]|patient|paciente|guest|huesped|employee|emplead[oa]|staff|worker|trabajador|"
                       r"seller|vendedor|waiter|waitress|camarer[oa]|barista|cashier|cajer[oa]|agent|manager|supervisor|jef[ea]|encargad[oa]|responsable|owner|teacher|profesor|docente|tutor|author|autor|driver|conductor|doctor|"
-                      r"medic[oa])[ae]?s?(_|$)")
+                      r"medic[oa]|salesm[ae]n|buyer|comprador|repartidor|operari[oa]|asesor|propietari[oa]|titular|gerente|director|coordinador|cociner[oa]|(created|sold|served|made)_by|(cread|vendid|servid|hech|atendid)[oa]_por)[ae]?s?(_|$)")
 THING = r"(product|producto|item|articulo|categor(y|ie|ia)|store|shop|tienda|brand|marca|compan(y|ie)|empresa|cit(y|ie)|ciudad|countr(y|ie)|pais|region|provinc(e|ia)|department|departamento|course|curso|project|proyecto)e?s?"
 A_NAME, OF_A_THING = re.compile(r"(^|_)(name|nombre)s?(_|$)"), re.compile(rf"(\w+_)?{THING}\.(name|nombre)|\w*\.({THING}_name|nombre_(de_|del_|de_la_)?{THING})")  # table.column: products.name, or sales.store_name
 READS = {"who": "with the account of whoever looks (single sign-on, SSO). Without a permission on the files, the report shows them no data",

@@ -792,10 +792,11 @@ def test_the_values_that_are_not_shown(tmp_path, monkeypatch, capsys):
 
 
 PEOPLE = """email e_mail correo_cliente telefono telefonos nombre apellidos first_name customer_id vendedor vendedores fecha_nacimiento dni birthdate employee nombre_responsable teacher username firstname email_address clientes
+            salesman buyer repartidor operaria asesores propietario titular gerente directora coordinador cocineros created_by atendido_por vendida_por
             persona camarero camareras barista waiters waitresses cashier vendedora empleadas doctores jefe_de_zona staff products.manager_name
             courses.teacher_name courses.course_teacher_name tiendas.nombre_encargado productos.nombre_proveedor stores.department_head_name customers.name clientes.nombre course_teachers.name customer_products.name datos.nombre"""
 THINGS = """producto categoria fecha mes id_venta unidades precio tienda nombramiento mailing product category status region zona_comercial medio_de_pago caja mesa turno nombre_producto nombre_de_la_tienda store_name city_name company_name
-            products.name productos.nombre dim_product.name tiendas.nombre categories.name companies.name"""
+            asesoria titulo vendidos directo operacion precio_por_unidad products.name productos.nombre dim_product.name tiendas.nombre categories.name companies.name"""
 
 
 @pytest.mark.parametrize("name, personal", [(name, True) for name in PEOPLE.split()] + [(name, False) for name in THINGS.split()])
