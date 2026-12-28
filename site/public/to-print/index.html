@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; media-src 'self'; base-uri 'none'; form-action 'none'; frame-src https://www.youtube-nocookie.com">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A report to print · Microsoft Fabric from scratch, step by step</title>
+<meta name="description" content="The accountant of the café does not want a link: they want a sheet of paper. At the end of this stage you have it, with your totals, the name of your project at the top and the page number at the bottom. You save it as a PDF, you print it or you send it by email, and it comes out the same each time.">
+<meta name="author" content="Manuel Luján Vílchez">
+<link rel="canonical" href="https://manuellujanvilchez.onrender.com/fabric-starter/to-print/">
+<link rel="alternate" hreflang="en" href="https://manuellujanvilchez.onrender.com/fabric-starter/to-print/">
+<link rel="alternate" hreflang="es" href="https://manuellujanvilchez.onrender.com/fabric-starter/es/para-imprimir/">
+<meta name="theme-color" content="#0b1020">
+<meta property="og:title" content="A report to print · Microsoft Fabric from scratch, step by step">
+<meta property="og:description" content="The accountant of the café does not want a link: they want a sheet of paper. At the end of this stage you have it, with your totals, the name of your project at the top and the page number at the bottom. You save it as a PDF, you print it or you send it by email, and it comes out the same each time.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://manuellujanvilchez.onrender.com/fabric-starter/to-print/">
+<meta property="og:image" content="https://manuellujanvilchez.onrender.com/fabric-starter/art/cover-en.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../art/icon.png" type="image/png">
+<link rel="preload" href="../fonts/pixel.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="../style.css?v=f1357421">
+</head>
+<body id="top" data-copy="Copy" data-copied="Copied" data-close="Close">
+<div class="progress" aria-hidden="true"><span></span></div>
+<header class="bar"><a class="brand" href="https://manuellujanvilchez.onrender.com/" aria-label="Website of Manuel Luján Vílchez"><img src="../art/icon.png" alt="" width="28" height="28">MLV</a>
+<a class="apart" href="../index.html">Start</a><a class="apart" href="../help/index.html">Help</a><nav class="stages" aria-label="Stages"><a class="before" rel="prev" href="../better-model/index.html"><small>Before</small> <span>11. A model that answers more</span></a><details class="all"><summary><span><small>Stage 12 of 13</small><span class="track" aria-hidden="true"><span><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i></span><span><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i></span><span><i class="done"></i><i class="done"></i><i class="on"></i><i></i></span></span></span> <span><b>A report to print</b> <i>All</i></span></summary><div class="blocks"><div><p>Build it</p><ol><li><a href="../index.html#step-1"><b>1</b> <span>Get everything ready</span></a></li><li><a href="../first-project/index.html"><b>2</b> <span>Your first project</span></a></li><li><a href="../your-data/index.html"><b>3</b> <span>With your own data</span></a></li><li><a href="../loads/index.html"><b>4</b> <span>Loads that run by themselves</span></a></li><li><a href="../live-data/index.html"><b>5</b> <span>Live data</span></a></li></ol></div><div><p>Look after it</p><ol><li><a href="../who-sees-what/index.html"><b>6</b> <span>Who sees what</span></a></li><li><a href="../order/index.html"><b>7</b> <span>Order and trust</span></a></li><li><a href="../versions/index.html"><b>8</b> <span>Your versions, with Git</span></a></li><li><a href="../production/index.html"><b>9</b> <span>From tests to production</span></a></li></ol></div><div><p>Make it better</p><ol><li><a href="../style/index.html"><b>10</b> <span>A report in your style</span></a></li><li><a href="../better-model/index.html"><b>11</b> <span>A model that answers more</span></a></li><li><a href="#top" aria-current="page"><b>12</b> <span>A report to print</span> <em>You are here</em></a></li><li><a href="../one-rule/index.html"><b>13</b> <span>One rule for everybody</span></a></li></ol></div></div></details><a class="after" rel="next" href="../one-rule/index.html"><small>Next</small> <span>13. One rule for everybody</span></a></nav>
+<div class="lang" role="group" aria-label="Language"><a lang="es" href="../es/para-imprimir/index.html">ES</a><a lang="en" href="#top" aria-current="page">EN</a></div></header>
+<div class="band top"><div class="wide text"><p class="count">Stage 12</p><h1>A report to print</h1><p class="intro">The accountant of the café does not want a link: they want a sheet of paper. At the end of this stage you have it, with your totals, the name of your project at the top and the page number at the bottom. You save it as a PDF, you print it or you send it by email, and it comes out the same each time.</p><ol class="flow"><li class="you-ask-for-the-sheet">You ask for the sheet</li><li class="you-read-the-plan">You read the plan</li><li class="you-say-yes">You say yes</li><li class="you-print-it">You print it</li></ol><p><strong>Not tried in Fabric yet.</strong> It works on my computer, with a pretend Fabric, and the file of the sheet follows the rules that Microsoft publishes. What is missing is to open it there. Does something not come out as it does here? <a target="_blank" rel="noopener" href="https://github.com/LargoLujan/fabric-starter/issues">Tell me</a>.</p><blockquote>
+<p><strong>The first thing that I am going to try.</strong> Your model reads your tables without copying them: it is called Direct Lake. A page of Microsoft says that these reports can read a model like that, and the same page, a little before, only names two other kinds. Until I try it, I cannot promise it.</p>
+</blockquote><p><strong>Before you begin,</strong> you need a project built with the guide, at least until its model. Here we go on with the café. Does it say 19,004.1? Perfect. Does it say 18,751.9? That is the total of the first day, and it is fine too.</p><p>The command of this stage is new: <code>/fabric-starter:print-report</code>. You type <code>/</code> in the chat, and it is not there? Your guide is old: <a href="../who-sees-what/index.html#1-update-the-guide-and-open-a-new-chat">update it</a>.</p><table class="stack two">
+<thead>
+<tr>
+<th>What you want</th>
+<th>Your steps</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A sheet with everything</td>
+<td>From 1 to 6</td>
+</tr>
+<tr>
+<td>The one of a month, or of a category</td>
+<td>The same ones. You choose it in <a href="#5-choose-what-comes-out-on-it">step 5</a></td>
+</tr>
+<tr>
+<td>To have it arrive by itself, every Monday</td>
+<td>Also <a href="#9-have-it-arrive-by-email">step 9</a>. Read its warning first</td>
+</tr>
+</tbody>
+</table></div></div>
+<main class="band"><div class="guide"><nav class="list" id="list"><h2>The 11 steps</h2><ol><li><a href="#1-the-screen-and-the-sheet"><b>1</b><span>The screen and the sheet</span></a></li><li><a href="#2-ask-for-your-sheet"><b>2</b><span>Ask for your sheet</span></a></li><li><a href="#3-read-the-plan-and-say-yes"><b>3</b><span>Read the plan, and say yes</span></a></li><li><a href="#4-open-it-and-look-at-the-last-line"><b>4</b><span>Open it, and look at the last line</span></a></li><li><a href="#5-choose-what-comes-out-on-it"><b>5</b><span>Choose what comes out on it</span></a></li><li><a href="#6-save-it-as-a-pdf-and-print-it"><b>6</b><span>Save it as a PDF, and print it</span></a></li><li><a href="#7-ask-for-the-link-ready-to-use"><b>7</b><span>Ask for the link, ready to use</span></a></li><li><a href="#8-change-it-as-you-like"><b>8</b><span>Change it as you like</span></a></li><li><a href="#9-have-it-arrive-by-email"><b>9</b><span>Have it arrive by email</span></a></li><li><a href="#10-when-something-changes"><b>10</b><span>When something changes</span></a></li><li><a href="#11-the-cheat-sheet-of-the-sheet"><b>11</b><span>The cheat sheet of the sheet</span></a></li></ol></nav>
+<div class="text"><section class="stage" id="1-the-screen-and-the-sheet"><p class="count">Step 1 of 11</p><h2 tabindex="-1">The screen and the sheet</h2><p class="places"><span class="place at-read">Only to read</span></p><p>Your report is made for looking at on a screen. If you print it, a photo comes out: what did not fit is not there. Paper needs another piece.</p><table class="stack">
+<thead>
+<tr>
+<th></th>
+<th>Your report</th>
+<th>The sheet</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>It is for</td>
+<td>Looking at it, clicking on it, asking it more things</td>
+<td>Printing it, signing it, sending it, keeping it</td>
+</tr>
+<tr>
+<td>A long table</td>
+<td>It shows what fits, and you move through it</td>
+<td>All the rows come out, on as many sheets as it takes</td>
+</tr>
+<tr>
+<td>Each time</td>
+<td>As each person has left it</td>
+<td>The same, with the dates that you ask for</td>
+</tr>
+</tbody>
+</table><p>Both read the same model. That is why they say the same numbers. This is the one of the café:</p><p><img src="../art/paper-en.svg" alt="The sheet of the café, for paper. At the top, the name of the project, what it has and its dates. Below, a table with the sales, the units and the sales lines of each product, in two parts: Drinks, 8,154.90, and Food, 10,849.20. At the end, the total of everything: 19,004.10. At the bottom, the day when it was made and the page number." width="639" height="844" loading="lazy"></p><p>Three words that you are going to see:</p><ul class="words"><li class="paginated-report"><svg class="sign" viewBox="0 0 11 11" width="44" height="44" aria-hidden="true"><path d="M3 0h7v1h-7zM3 1h1v1h-1zM9 1h2v1h-2zM3 2h1v1h-1zM5 2h3v1h-3zM10 2h1v1h-1zM1 3h3v1h-3zM10 3h1v1h-1zM1 4h1v1h-1zM3 4h1v1h-1zM5 4h4v1h-4zM10 4h1v1h-1zM1 5h1v1h-1zM3 5h1v1h-1zM10 5h1v1h-1zM1 6h1v1h-1zM3 6h1v1h-1zM5 6h4v1h-4zM10 6h1v1h-1zM1 7h1v1h-1zM3 7h1v1h-1zM10 7h1v1h-1zM1 8h1v1h-1zM3 8h8v1h-8zM1 9h1v1h-1zM8 9h1v1h-1zM1 10h8v1h-8z" fill="currentColor"/></svg><div><b>Paginated report</b><span>A report made for paper: its table goes on in the next sheet, with its titles again.</span><i>Like an invoice of several pages.</i></div></li><li class="parameter"><svg class="sign" viewBox="0 0 12 9" width="48" height="36" aria-hidden="true"><path d="M5 0h2v1h-2zM3 1h6v1h-6zM2 2h8v1h-8zM1 3h10v1h-10zM1 4h10v1h-10zM0 6h12v1h-12zM5 7h2v1h-2zM4 8h4v1h-4z" fill="currentColor"/></svg><div><b>Parameter</b><span>What the sheet asks you before it opens, such as the dates.</span><i>Like a waiter: first the question, and then the plate.</i></div></li><li class="subscription"><svg class="sign" viewBox="0 0 9 8" width="36" height="32" aria-hidden="true"><path d="M1 0h7v1h-7zM0 1h1v1h-1zM8 1h1v1h-1zM0 2h1v1h-1zM2 2h5v1h-5zM8 2h1v1h-1zM0 3h1v1h-1zM8 3h1v1h-1zM0 4h9v1h-9zM4 5h1v1h-1zM4 6h1v1h-1zM4 7h1v1h-1z" fill="currentColor"/></svg><div><b>Subscription</b><span>An order to have it arrive by email by itself, each day or each week.</span><i>Like the newspaper in the mailbox.</i></div></li></ul></section><section class="stage" id="2-ask-for-your-sheet"><p class="count">Step 2 of 11</p><h2 tabindex="-1">Ask for your sheet</h2><p class="places"><span class="place at-chat">You are in: VS Code · the chat with Claude</span></p><p>Had you closed the window? <a href="../first-project/index.html#when-you-come-back-another-day">Go back to your folder and your chat</a>. Then, paste this command.</p><pre class="to-chat" data-to="Paste it in the chat with Claude"><code>/fabric-starter:print-report</code></pre><div class="talk"><p class="tab"><svg class="sign" viewBox="0 0 7 7" width="14" height="14" aria-hidden="true"><path d="M0 0h1v1h-1zM3 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM3 1h1v1h-1zM5 1h1v1h-1zM2 2h3v1h-3zM0 3h7v1h-7zM2 4h3v1h-3zM1 5h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM3 6h1v1h-1zM6 6h1v1h-1z" fill="currentColor"/></svg>Claude Code</p><div class="claude"><p class="who">Claude</p><p>Which project is it? The name of its folder is enough.</p></div><div class="you"><p class="who">You</p><p>Coffee sales</p></div></div><p>It does not ask you anything else. It looks at what your model has, and it proposes a whole sheet: it is easier to change something that you can see.</p></section><section class="stage" id="3-read-the-plan-and-say-yes"><p class="count">Step 3 of 11</p><h2 tabindex="-1">Read the plan, and say yes</h2><p class="places"><span class="place at-chat">You are in: VS Code · the chat with Claude</span></p><p>This is the one of the café. Nothing has been made yet:</p><table class="stack two">
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>On each sheet</td>
+<td>The name of the project, the dates that were chosen, the day when it was made and the page number</td>
+</tr>
+<tr>
+<td>A part for each</td>
+<td>Category, with its total</td>
+</tr>
+<tr>
+<td>A row for each</td>
+<td>Product</td>
+</tr>
+<tr>
+<td>What is added up</td>
+<td>Sales, Units and Sales lines. At the end, the total of everything</td>
+</tr>
+<tr>
+<td>Before it opens, it asks</td>
+<td>From, To and Category. If nobody touches anything, everything comes out</td>
+</tr>
+<tr>
+<td>The sheet</td>
+<td>Letter, the size of the United States, upright</td>
+</tr>
+</tbody>
+</table><div class="talk"><p class="tab"><svg class="sign" viewBox="0 0 7 7" width="14" height="14" aria-hidden="true"><path d="M0 0h1v1h-1zM3 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM3 1h1v1h-1zM5 1h1v1h-1zM2 2h3v1h-3zM0 3h7v1h-7zM2 4h3v1h-3zM1 5h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM3 6h1v1h-1zM6 6h1v1h-1z" fill="currentColor"/></svg>Claude Code</p><div class="claude"><p class="who">Claude</p><p>With your yes, one piece is made in Tests: <code>coffee_sales_to_print</code>. Nothing of what you have changes. Is it right like this?</p></div><div class="you"><p class="who">You</p><p>Yes</p></div><div class="claude"><p class="who">Claude</p><p>Done. I have added up the sheet, and it says the same as your model: 19,004.1 in Sales, 8,932 in Units and 370 in Sales lines. Here is its link.</p></div></div><p>You want something else? Do not say yes: tell it, as in <a href="#8-change-it-as-you-like">step 8</a>. Claude shows you the plan again.</p><details class="help"><summary>Does Claude say that it could not take the sheet out to add it up?</summary><p>Some companies do not allow it. Nothing is wrong: it gives you the totals that have to come out, and you look at them in the next step.</p></details></section><section class="stage" id="4-open-it-and-look-at-the-last-line"><p class="count">Step 4 of 11</p><h2 tabindex="-1">Open it, and look at the last line</h2><p class="places"><span class="place at-fabric">You are in: Fabric</span></p><p>Open the link that Claude gives you, or go into your workspace, <strong>Tests</strong>, and click <code>coffee_sales_to_print</code>. At the top are the questions, already answered so that everything comes out. Below, your sheet.</p><p class="check"><strong>What to check:</strong> the last line says Total, and 19,004.10. It is the number of your report. On paper, money always has two decimals.</p><details class="help"><summary>Does it come out blank?</summary><p>Click <strong>View report</strong>, at the top. Sometimes it waits for you to click it.</p></details><details class="help"><summary>Does it have several pages?</summary><p>At the top there are two arrows to go from one to another. The total of everything is on the last one.</p></details></section><section class="stage" id="5-choose-what-comes-out-on-it"><p class="count">Step 5 of 11</p><h2 tabindex="-1">Choose what comes out on it</h2><p class="places"><span class="place at-fabric">You are in: Fabric</span></p><p>The accountant wants November, and only the drinks. Those are the questions at the top:</p><p><img src="../art/print-en.svg" alt="The questions of the sheet, and its PDF, in four steps. One: Parameters, at the top. Two: from November 1 to November 30, and only Drinks. Three: View report. Four: Export, and PDF. The total at the bottom says 2,895.30." width="640" height="724" loading="lazy"></p><ol>
+<li>If you do not see the questions, click <strong>Parameters</strong>.</li>
+<li>In <strong>From</strong>, put November 1. In <strong>To</strong>, November 30. In <strong>Category</strong>, leave only Drinks checked.</li>
+<li>Click <strong>View report</strong>.</li>
+</ol><p class="check"><strong>What to check:</strong> now the total is 2,895.30: the coffee, 1,957.50, and the tea, 937.80. At the top it has the dates, and “Category: Drinks”. The sheet always says what it has: like that, nobody takes it for the one of everything.</p></section><section class="stage" id="6-save-it-as-a-pdf-and-print-it"><p class="count">Step 6 of 11</p><h2 tabindex="-1">Save it as a PDF, and print it</h2><p class="places"><span class="place at-fabric">You are in: Fabric</span></p><ol>
+<li>At the top, click <strong>Export</strong>, and choose <strong>PDF</strong>. It is step 4 of the drawing above.</li>
+<li>It is downloaded to your computer. Open it, and print it like any other: hold the <strong>Ctrl</strong> key, and press <strong>P</strong>.</li>
+</ol><p>Excel and Word are in that same list. With Excel, the accountant can go on adding up.</p><p class="check"><strong>What to check:</strong> the PDF says the same as the screen. At the bottom, on the left, is the day when you made it. On the right, the page number.</p></section><section class="stage" id="7-ask-for-the-link-ready-to-use"><p class="count">Step 7 of 11</p><h2 tabindex="-1">Ask for the link, ready to use</h2><p class="places"><span class="place at-chat">You are in: VS Code · the chat with Claude</span></p><p>And if you have to choose the same thing each month? Do not choose it: ask Claude for it.</p><div class="talk"><p class="tab"><svg class="sign" viewBox="0 0 7 7" width="14" height="14" aria-hidden="true"><path d="M0 0h1v1h-1zM3 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM3 1h1v1h-1zM5 1h1v1h-1zM2 2h3v1h-3zM0 3h7v1h-7zM2 4h3v1h-3zM1 5h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM3 6h1v1h-1zM6 6h1v1h-1z" fill="currentColor"/></svg>Claude Code</p><div class="you"><p class="who">You</p><p>Give me the PDF of November, only the drinks</p></div><div class="claude"><p class="who">Claude</p><p>Here is the link. When you open it, the PDF is downloaded, with November and only the drinks. It gives permission to nobody: whoever opens it has to be able to see the sheet.</p></div></div><p>Keep it, and open it whenever you want: it has what you chose inside, and the data of that day.</p><blockquote>
+<p><strong>Be careful with names.</strong> What you choose can be read in the link. If it is the name of a person, whoever has the link sees it. Claude warns you.</p>
+</blockquote></section><section class="stage" id="8-change-it-as-you-like"><p class="count">Step 8 of 11</p><h2 tabindex="-1">Change it as you like</h2><p class="places"><span class="place at-chat">You are in: VS Code · the chat with Claude</span></p><p>Say it in your own words:</p><table class="stack two">
+<thead>
+<tr>
+<th>If you want…</th>
+<th>Say…</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A month in each row</td>
+<td>“A row for each month”</td>
+</tr>
+<tr>
+<td>Only one table, without parts</td>
+<td>“Do not separate it by category”</td>
+</tr>
+<tr>
+<td>Room for more totals</td>
+<td>“Put it on its side”</td>
+</tr>
+<tr>
+<td>Only one total</td>
+<td>“Only the sales”</td>
+</tr>
+<tr>
+<td>To be asked something else</td>
+<td>“Ask about the product too”</td>
+</tr>
+<tr>
+<td>The paper of Europe</td>
+<td>“In A4”</td>
+</tr>
+</tbody>
+</table><p>Claude shows you the plan, and waits for your yes. It is the same piece, with the same link. Your usual report does not change.</p><p>Have you put a style on your report, in <a href="../style/index.html">stage 10</a>? The sheet has the same colors, on white. Like that, it does not spend ink on the background.</p></section><section class="stage" id="9-have-it-arrive-by-email"><p class="count">Step 9 of 11</p><h2 tabindex="-1">Have it arrive by email</h2><p class="places"><span class="place at-fabric">You are in: Fabric</span></p><p>You do this one yourself, because Fabric does not let Claude do it. First, a warning:</p><blockquote>
+<p><strong>Look at who makes it.</strong> The email has what <strong>the person who creates the subscription</strong> can see, and not what each person may see. If you shared your report in <a href="../who-sees-what/index.html">stage 6</a>, and you see everything, the kitchen gets everything too. In that case, do not do it like this.</p>
+</blockquote><ol>
+<li>Open the sheet and, at the top, click <strong>Subscribe</strong>.</li>
+<li>Click <strong>Create a subscription</strong>, and give it a name.</li>
+<li>Write who gets it. Choose <strong>PDF</strong>.</li>
+<li>In <strong>Repeat</strong>, choose how often, and the time.</li>
+<li>Click <strong>Save</strong>. To try it, <strong>Run now</strong>.</li>
+</ol><p class="check"><strong>What to check:</strong> the email arrives with the PDF, and its total is the one of the sheet.</p><details class="help"><summary>Do you want it to send always the month before?</summary><p>This sheet cannot do it yet: in a subscription, the dates that you choose stay fixed. If you choose none, it sends everything.</p></details></section><section class="stage" id="10-when-something-changes"><p class="count">Step 10 of 11</p><h2 tabindex="-1">When something changes</h2><p class="places"><span class="place at-read">Only to read</span></p><table class="stack two">
+<thead>
+<tr>
+<th>What changes</th>
+<th>What you do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>New data arrives</td>
+<td>Nothing. The sheet asks for it each time that it is opened</td>
+</tr>
+<tr>
+<td>You add a total, or a column</td>
+<td>First, your project, as always. Then, Claude tells you that the sheet is from before, and writes it again with your yes</td>
+</tr>
+<tr>
+<td>Somebody changes it in Fabric</td>
+<td>Claude stops, and asks you. It does not write over it without your yes</td>
+</tr>
+<tr>
+<td>You have Production, from <a href="../production/index.html">stage 9</a></td>
+<td>The sheet stays in Tests. Taking it there is what comes next</td>
+</tr>
+</tbody>
+</table><p>Do you want another design, with your logo or with another shape? It is made with <strong>Power BI Report Builder</strong>, a free program of Microsoft for Windows. The guide does not use it.</p></section><section class="stage" id="11-the-cheat-sheet-of-the-sheet"><p class="count">Step 11 of 11</p><h2 tabindex="-1">The cheat sheet of the sheet</h2><p class="places"><span class="place at-read">Only to read</span></p><table class="stack two">
+<thead>
+<tr>
+<th>I want…</th>
+<th>What I do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A sheet with my totals</td>
+<td><code>/<wbr>fabric-starter:print-report</code></td>
+</tr>
+<tr>
+<td>The one of a month</td>
+<td>“Give me the PDF of November”</td>
+</tr>
+<tr>
+<td>The one of a category</td>
+<td>“Only the drinks”</td>
+</tr>
+<tr>
+<td>To change it</td>
+<td>“Put it on its side”, “a row for each month”</td>
+</tr>
+<tr>
+<td>To know if it adds up right</td>
+<td>“Does the sheet say the same as my model?”</td>
+</tr>
+<tr>
+<td>To have it arrive by itself</td>
+<td>In Fabric, <strong>Subscribe</strong></td>
+</tr>
+</tbody>
+</table><p>Keep two sentences:</p><ul>
+<li>The screen is for asking, and the sheet, for keeping the answer.</li>
+<li>The email has what the person who sends it can see.</li>
+</ul></section><p class="go beside"><a class="back" href="../better-model/index.html"><small>Before: Stage 11</small>A model that answers more</a><a class="main" href="../one-rule/index.html"><small>Next: Stage 13</small>One rule for everybody</a></p></div></div></main>
+<footer class="band"><p>Made by <a href="https://manuellujanvilchez.onrender.com/">Manuel Luján Vílchez</a>. <a href="https://github.com/LargoLujan/fabric-starter">See it on GitHub</a>. MIT license, except the pixel art and the pixel font. Not affiliated with Microsoft or Anthropic.</p></footer>
+<script src="../guide.js?v=80ab39f9"></script>
+</body>
+</html>

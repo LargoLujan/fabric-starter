@@ -8,11 +8,11 @@ De tus datos a un informe de Power BI que se actualiza solo. Tú dices qué quie
 
 **Qué necesitas:** un ordenador con Windows, una cuenta de Fabric (la prueba es gratuita, y dura 60 días) y un plan de pago de Claude. Los programas son gratuitos. Todo se consigue en la etapa 1. Para compartir el informe, en la etapa 6, hace falta también una licencia de Power BI: de pago, o [su prueba gratuita](#2-crea-tu-área-de-trabajo).
 
-Son diez etapas, y van en orden. En las cinco primeras lo montas. En la 2, un ejemplo: las ventas de un café. En la 3 haces lo mismo con tus datos: con un Excel los pasos son iguales, y con una base de datos hay uno más, la conexión. En la 4 y la 5 vuelves al café, para que se cargue solo y para verlo en directo.
+Son trece etapas, y van en orden. En las cinco primeras lo montas. En la 2, un ejemplo: las ventas de un café. En la 3 haces lo mismo con tus datos: con un Excel los pasos son iguales, y con una base de datos hay uno más, la conexión. En la 4 y la 5 vuelves al café, para que se cargue solo y para verlo en directo.
 
 En las cuatro siguientes lo cuidas, cuando ya lo miran otras personas: quién ve qué, cuál es el bueno, cómo volver atrás, y cómo cambiar algo sin que nadie se lo encuentre a medias.
 
-En la última lo mejoras: le pones tus colores al informe. Es nueva, y todavía está sin probar en Fabric.
+Y en las cuatro últimas lo mejoras: le pones tus colores al informe, haces que conteste más preguntas, sacas uno para imprimir y haces una sola regla para todos. Son nuevas, y todavía están sin probar en Fabric.
 
 <!-- web films -->
 <!-- / -->
@@ -29,6 +29,9 @@ En la última lo mejoras: le pones tus colores al informe. Es nueva, y todavía 
 | [8. Tus versiones, con Git](#8-tus-versiones-con-git) | Guardas cómo está tu proyecto, y ves qué ha cambiado | Puedes volver a lo que funcionaba |
 | [9. De pruebas a producción](#9-de-pruebas-a-producción) | Tienes un área para probar y otra para la gente, y llevas los cambios de una a otra | Cambias el informe sin que nadie se lo encuentre a medias |
 | [10. Un informe con tu estilo](#10-un-informe-con-tu-estilo) | Eliges uno de doce estilos, o los colores de tu marca | Un informe que se ve tuyo, con los mismos números |
+| [11. Un modelo que contesta más](#11-un-modelo-que-contesta-más) | Preguntas si vendes más que el mes pasado, y qué parte es de cada cosa | Un segundo modelo, y un informe con varias páginas que lo contesta |
+| [12. Un informe para imprimir](#12-un-informe-para-imprimir) | Pides una hoja con tus totales, y eliges las fechas | Un PDF que sale igual cada vez |
+| [13. Una sola regla para todos](#13-una-sola-regla-para-todos) | Escribes una lista con lo que ve cada persona | Un solo rol, y dar o quitar acceso es cambiar la lista |
 
 En cada paso verás qué haces, qué contesta Claude y qué tiene que salir. Y arriba, una etiqueta que te dice dónde estás:
 
@@ -276,7 +279,7 @@ claude plugin list
 
 <!-- video 1 3:16 -->
 
-> **¿Qué acabas de instalar?** Ocho comandos, que se escriben en el chat de Claude. Cuatro son para montarlo. `new-project` monta el proyecto: es el del paso 5. `new-data` hace que cargue solo lo nuevo, y `table-care` le pone horario y cuida las tablas: los dos son de la [etapa 4](#4-cargas-que-se-hacen-solas). Y `live-data`, de la [etapa 5](#5-datos-en-directo), es para datos que no paran de llegar. Tres son para cuidarlo después: `data-rules`, `save-versions` y `to-production`, de las etapas 6 a 9. Y `report-style` es para mejorarlo: le pone tus colores al informe, en la etapa 10. No hace falta que te los aprendas: escribe `/` en el chat, y Claude te los enseña.
+> **¿Qué acabas de instalar?** Diez comandos, que se escriben en el chat de Claude. Cuatro son para montarlo. `new-project` monta el proyecto: es el del paso 5. `new-data` hace que cargue solo lo nuevo, y `table-care` le pone horario y cuida las tablas: los dos son de la [etapa 4](#4-cargas-que-se-hacen-solas). Y `live-data`, de la [etapa 5](#5-datos-en-directo), es para datos que no paran de llegar. Tres son para cuidarlo después: `data-rules`, `save-versions` y `to-production`, de las etapas 6 a 9. Y los demás son para mejorarlo: `report-style`, `better-model` y `print-report`, de las etapas 10 a 13. No hace falta que te los aprendas: escribe `/` en el chat, y Claude te los enseña.
 
 #### 7. Elige un plan de Claude
 
@@ -661,7 +664,7 @@ En Fabric tienes un lakehouse, tres cuadernos, un modelo, un informe y un pipeli
 | Enseñárselo a alguien | Con **Share** (Compartir) no basta: el informe lee los datos con la cuenta de quien mira, y esa persona puede verlo vacío. Cómo darle acceso está en la [etapa 6](#6-quién-ve-qué). Hasta entonces, enséñaselo tú en tu pantalla |
 | Cambiar algo | Dile, por ejemplo: «añade un total con las ventas de cada mes» |
 | Entender una pieza | Dile: «explícame qué hace el cuaderno de silver» |
-| Borrarlo todo | Si vas a hacer las etapas 4 a 10, espera: siguen con este café. Si no, dile: «bórralo todo». La guía le pide a Claude que antes te enseñe la lista, y que espere a tu sí. Se va lo que creó, con [todo lo que haya dentro](#cámbialo-o-bórralo) |
+| Borrarlo todo | Si vas a hacer las etapas 4 a 13, espera: siguen con este café. Si no, dile: «bórralo todo». La guía le pide a Claude que antes te enseñe la lista, y que espere a tu sí. Se va lo que creó, con [todo lo que haya dentro](#cámbialo-o-bórralo) |
 
 #### Cuando vuelvas otro día
 
@@ -2233,7 +2236,7 @@ Es como probar una cerradura con la llave maestra: abre siempre, y no te dice na
 3. Que no se quede nadie sin rol. Lo normal es que no vea nada, pero no te fíes. Por eso la gestoría tiene el suyo, aunque lo vea todo: es un rol sin filtro.
 4. Cada persona, en un solo rol. Si está en dos, ve la suma de los dos.
 
-> **¿Y si tienes cincuenta tiendas?** Nadie quiere cuidar cincuenta roles. Un equipo hace uno solo, con una tabla que dice qué le toca a cada persona. El filtro mira quién ha entrado, con la función `USERPRINCIPALNAME()`, y busca su fila. Se llama **regla dinámica**. La guía hace la fija: un rol para cada grupo.
+> **¿Y si tienes cincuenta tiendas?** Nadie quiere cuidar cincuenta roles. Un equipo hace uno solo, con una tabla que dice qué le toca a cada persona. El filtro mira quién ha entrado, con la función `USERPRINCIPALNAME()`, y busca su fila. Se llama **regla dinámica**, y es la [etapa 13](#13-una-sola-regla-para-todos). Aquí hacemos la fija: un rol para cada grupo.
 
 ### 9. Por qué los demás no ven datos
 
@@ -5984,6 +5987,742 @@ Quédate con dos frases:
 - Cambia la ropa, y no el número.
 - No te fíes solo del ojo: mídelo.
 
+## 11. Un modelo que contesta más
+
+Tu informe dice cuánto has vendido. No dice si es mucho. ¿Es más que el mes pasado? ¿Cuánto llevas este año? ¿Qué parte es del café? Al acabar esta etapa tienes otro informe, con varias páginas, que lo contesta. El de siempre se queda como está.
+
+Haces una pregunta → Lees el plan → Dices que sí → Abres el informe nuevo
+
+**Todavía sin probar en Fabric.** Funciona en mi ordenador, con un Fabric de mentira, y allí sus cuentas salen bien. Falta verlas en el de verdad. ¿Algo no sale como aquí? [Cuéntamelo](https://github.com/LargoLujan/fabric-starter/issues).
+
+**Antes de empezar,** necesitas un proyecto montado con la guía, por lo menos hasta su modelo. Sus totales tienen que llevar una fecha, y gold tiene que estar en un lakehouse, que es lo que propone la guía. ¿No es tu caso? Claude lo ve al mirar, te lo dice, y no crea nada. Aquí seguimos con el café. ¿Dice 19.004,1? Perfecto. ¿Dice 18.751,9? Es el total del primer día: también vale, y algún número te saldrá distinto.
+
+El comando de esta etapa es nuevo: `/fabric-starter:better-model`. ¿Escribes `/` en el chat, y no sale? Tu guía es antigua: [actualízala](#1-actualiza-la-guía-y-abre-un-chat-nuevo).
+
+| Lo que quieres | Tus pasos |
+|---|---|
+| Solo saber cuánto, como hasta ahora | Ninguno. Quédate con tu informe de siempre |
+| Comparar un mes con otro, o ver qué parte es de cada cosa | Del 1 al 6 |
+| Entender cómo calcula, o presentarte al DP-600 | Además, el [paso 7](#7-mira-cómo-lo-calcula) |
+| Que lo vean otros | Además, el [paso 8](#8-si-lo-van-a-ver-otros) |
+
+### 1. Por qué hace falta otro modelo
+
+*Solo para leer*
+
+Tu modelo de siempre lee una sola tabla, y le llega ya sumada: una fila por día, producto y categoría. Para decir cuánto, es la mejor: pequeña y rápida.
+
+Para comparar, hace falta otra forma. Las ventas van en el centro. Alrededor va aquello por lo que las miras: los productos y los días.
+
+![Las tres tablas del modelo. Arriba, Ventas, con una fila por cada venta: 370. Se une a otras dos. Productos, con 4 filas, por el id del producto. Y Calendario, con 365 filas, por la fecha. En cada línea hay un asterisco en el lado de Ventas, y un 1 en el otro.](../images/star-es.svg)
+
+Por esa forma se llama **modelo en estrella**. Con dos puntas lo parece poco. Con clientes, tiendas y empleados, lo parece más.
+
+El asterisco quiere decir «muchas», y el 1, «una»: un producto sale en muchas ventas, y cada venta es de un solo producto.
+
+Cinco palabras que vas a ver:
+
+- **Tabla de hechos.** Una fila por cada cosa que pasó: una venta, con su día y sus totales. *Como los tiques de la caja, uno detrás de otro.*
+- **Dimensión.** Una fila por cada cosa por la que miras: un producto, con su nombre y su categoría. *Como la etiqueta de un producto: se escribe una vez, y no en cada tique.*
+- **Relación.** La línea que une dos tablas, por algo que está en las dos. *Como el número del guardarropa: con él, cada abrigo encuentra a su dueño.*
+- **Medida.** Un total con nombre. Se calcula cuando alguien mira, con lo que está mirando. *Como la tecla del total de la caja: suma lo que hay delante.*
+- **Calendario.** Una fila por cada día, también los que no vendiste. *Como el de la pared: los días están, aunque no haya nada apuntado.*
+
+### 2. Haz la pregunta
+
+*Estás en: VS Code · el chat de Claude*
+
+¿Habías cerrado la ventana? [Vuelve a tu carpeta y a tu chat](#cuando-vuelvas-otro-día). Después, pega este comando. Quiere decir «un modelo mejor».
+
+```
+/fabric-starter:better-model
+```
+
+> **Claude:** ¿De qué proyecto? Con el nombre de su carpeta me basta.
+>
+> **Tú:** Ventas café
+>
+> **Claude:** Esto es lo que contesta hoy tu modelo, y lo que contestaría con la estrella. ¿Qué quieres saber?
+
+| Pregunta | Hoy | Con la estrella |
+|---|---|---|
+| ¿Cuánto suma Ventas, por día, por mes, por Producto o por Categoría? | sí | sí |
+| ¿Cuánto fue el mes anterior? Si el último mes va a medias, cuenta solo los mismos días | no | sí |
+| ¿Cuánto ha subido o bajado desde el mes anterior, en %? | no | sí |
+| ¿Cuánto llevamos desde el 1 de enero? | no | sí |
+| ¿Cuánto sale al día, de media, en los últimos 7 días? Los días sin datos no cuentan | no | sí |
+| ¿Qué parte del total es de cada Producto o Categoría? | no | sí |
+| ¿En qué puesto va cada Producto o Categoría, de más a menos? | no | sí |
+| ¿Y contra el mismo mes del año pasado? | no | todavía no |
+
+**Qué comprobar:** lo que quieres saber dice «no» en la columna **Hoy**. ¿Ya dice «sí»? Entonces no te hace falta otro modelo, y puedes dejarlo aquí.
+
+### 3. Lee el plan, y di que sí
+
+*Estás en: VS Code · el chat de Claude*
+
+> **Tú:** Quiero saber si vendo más que el mes pasado, y qué parte es de cada producto
+
+Claude te enseña un plan, y todavía no ha hecho nada. Trae las tablas del dibujo, lo que se crea y las cuentas nuevas. Propone seis. ¿Con una te basta? Díselo: «solo el mes anterior».
+
+| Total nuevo | Qué contesta |
+|---|---|
+| Ventas, mes anterior | ¿Cuánto fue el mes anterior? Si el último mes va a medias, cuenta solo los mismos días |
+| Ventas, cambio | ¿Cuánto ha subido o bajado desde el mes anterior, en %? |
+| Ventas, en el año | ¿Cuánto llevamos desde el 1 de enero? |
+| Ventas, media de 7 días | ¿Cuánto sale al día, de media, en los últimos 7 días? Los días sin datos no cuentan |
+| Ventas, parte del total | ¿Qué parte del total es de cada Producto o Categoría? |
+| Ventas, puesto | ¿En qué puesto va cada Producto o Categoría, de más a menos? |
+
+> **Claude:** Con tu sí, se crean tres piezas en Pruebas: un cuaderno que hace las tablas, un modelo y su informe. Tu modelo de siempre, su informe y sus roles se quedan como están. ¿Está bien así?
+>
+> **Tú:** Sí
+
+Tarda unos minutos, y mientras te va dando los números. Son estos:
+
+| Qué mira | Qué tiene que salir |
+|---|---|
+| Las filas de cada tabla | 370 ventas, 4 productos y 365 días |
+| Los totales, contra tus datos limpios | 19.004,1 en Ventas, 8.932 en Unidades y 370 en Líneas de venta |
+| Los totales, contra tu modelo de siempre | Los mismos tres |
+
+**Qué comprobar:** cada total cuadra dos veces. Si uno no cuadra, Claude se para antes de hacer el informe, y te dice cuál.
+
+> **¿Dice que hay ventas que no encuentran su producto?** No se pierden. Van a una fila aparte, que se llama «(sin dato)», y el total no cambia.
+
+### 4. Abre el informe nuevo
+
+*Estás en: Fabric*
+
+Abre el enlace que te da Claude, o entra en tu área, **Pruebas**, y pulsa `ventas_cafe_informe_estrella`. Esta es su primera página, con el estilo Tierra de la [etapa 10](#10-un-informe-con-tu-estilo). Si no elegiste ninguno, sale con los colores de Power BI.
+
+![La primera página del informe nuevo, con cuatro números. Uno, una tarjeta para cada total: Ventas, 263,20 en el último mes, y 244,30 un mes antes. Dos, las barras de los productos: el cruasán va el primero. Tres, las barras de las categorías: la comida va la primera. Cuatro, los botones que llevan a las otras páginas.](../images/summary-es.svg)
+
+**Qué comprobar:** en la primera tarjeta pone 263,20. Debajo, «Un mes antes: 244,30 (+7,7 %)». Y el cruasán va el primero de los productos.
+
+> **¿El último mes solo tiene un día?** Es así: el café llega hasta el 1 de diciembre. Por eso se compara con el 1 de noviembre, y no con noviembre entero. Si no, parecería que vendes un 96 % menos.
+
+### 5. Pregúntale con el ratón
+
+*Estás en: Fabric*
+
+Este informe no es una foto. Contesta a lo que señalas y a lo que pulsas:
+
+1. Pon el ratón sobre la barra del cruasán, sin pulsar. Sale una ventana pequeña: cómo le ha ido, mes a mes.
+2. Pulsa la barra de **Comida**. Lo demás cambia, y habla solo de la comida. Púlsala otra vez, y vuelve todo.
+3. Pulsa la barra del cruasán. Arriba a la derecha aparece un botón, **Ver su ficha**. Púlsalo: es su página, solo con lo suyo. Para salir, **Volver**.
+4. Pulsa **Detalle**. Allí están los números, uno a uno. Arriba eliges el mes y la categoría.
+
+**Qué comprobar:** en **Detalle**, el cruasán de noviembre dice 2.217,60. El total de esa tabla es el de siempre, 19.004,10.
+
+> **¿No aparece el botón de la ficha?** Antes hay que elegir una barra de **Ventas por producto**. Las categorías no tienen ficha.
+
+### 6. Comprueba las cuentas
+
+*Estás en: VS Code · el chat de Claude*
+
+Un porcentaje bonito no prueba nada. Pídele que te lo demuestre:
+
+> **Tú:** ¿De verdad vendí más en noviembre?
+>
+> **Claude:** Sí: 6.836,4 en noviembre, y 6.384,7 en octubre. Es un 7,07 % más. He hecho las mismas cuentas aparte, sin este modelo, y dan lo mismo en todos los meses.
+
+| Año y mes | Ventas | mes anterior | cambio | en el año | media de 7 días |
+|---|---|---|---|---|---|
+| 2026-09 | 5.519,8 | — | — | 5.519,8 | 191,26 |
+| 2026-10 | 6.384,7 | 5.519,8 | 15,67 % | 11.904,5 | 212,16 |
+| 2026-11 | 6.836,4 | 6.384,7 | 7,07 % | 18.740,9 | 236,83 |
+| 2026-12 | 263,2 | 244,3 | 7,74 % | 19.004,1 | 240,67 |
+
+**Qué comprobar:** Claude dice que todo cuadra. Hay cosas que parecen raras, y están bien:
+
+| Lo que ves | Por qué es así |
+|---|---|
+| Septiembre no tiene mes anterior | El café empieza en septiembre. Antes no hay nada con qué comparar |
+| Diciembre sube un 7,74 % con un solo día | Se compara un día con un día: el 1 de diciembre con el 1 de noviembre |
+| «En el año» acaba en 19.004,1, el total de todo | Todas tus ventas son de 2026. En enero empieza otra vez de cero |
+| Si miras un año entero, el mes anterior sale vacío | Un año no tiene mes anterior |
+
+### 7. Mira cómo lo calcula
+
+*Solo si te gusta saber cómo funciona, o te presentas al DP-600*
+
+#### 1. Mira la estrella
+
+*Estás en: Fabric*
+
+1. En tu área, busca `ventas_cafe_modelo_estrella`. Pulsa sus tres puntos, y elige **Open semantic model** (Abrir modelo semántico).
+2. Ahí están las tres tablas y sus líneas, como en el dibujo del paso 1. Se abre solo para mirar: no puedes estropear nada.
+
+#### 2. Hazle tú una pregunta
+
+*Estás en: Fabric*
+
+1. Vuelve a tu área, pulsa otra vez los tres puntos, y elige **Write DAX queries** (Escribir consultas DAX).
+2. Borra lo que haya, pega lo de aquí abajo, y pulsa **Run** (Ejecutar).
+
+```dax
+EVALUATE
+SUMMARIZECOLUMNS(
+    'Calendario'[Año y mes],
+    "Este mes", [Ventas],
+    "El anterior", [Ventas, mes anterior]
+)
+ORDER BY 'Calendario'[Año y mes]
+```
+
+**Qué comprobar:** salen cuatro meses, con los números del paso 6.
+
+Ese idioma se llama **DAX**, y es el de las cuentas de Power BI. Esa pregunta se lee así: «para cada mes, dame las ventas y las del mes anterior».
+
+#### 3. Lee una de las cuentas
+
+*Solo para leer*
+
+Cada total del modelo es una frase en DAX. Así está escrito «Ventas, mes anterior»:
+
+```dax
+VAR __last = CALCULATE(MAX('Ventas'[Fecha]), REMOVEFILTERS())
+VAR __known =
+    FILTER(
+        VALUES('Calendario'[Fecha]),
+        NOT ISBLANK('Calendario'[Fecha])
+            && 'Calendario'[Fecha] <= __last
+    )
+RETURN
+    IF(
+        HASONEVALUE('Calendario'[Año y mes]),
+        CALCULATE([Ventas], DATEADD(__known, -1, MONTH))
+    )
+```
+
+| El trozo | Qué hace |
+|---|---|
+| `VAR` y `RETURN` | Guarda un resultado con un nombre, y al final dice qué devuelve. Lo que se guarda se llama variable |
+| `MAX`, con `REMOVEFILTERS` | Busca el último día con ventas, sin hacer caso de lo que hayas elegido |
+| `FILTER` | Quita los días que todavía no han llegado |
+| `DATEADD` | Va un mes atrás, con los mismos días |
+| `CALCULATE` | Hace otra vez la cuenta, ahora con esos días |
+| `HASONEVALUE` | Solo contesta si hay un mes elegido. Si hay varios, lo deja vacío |
+
+#### 4. De dónde lee los datos
+
+*Solo para leer*
+
+Un modelo puede leer de tres maneras. Las dos tuyas, el de siempre y este, usan la primera:
+
+| Manera | Qué hace | Se parece a |
+|---|---|---|
+| Direct Lake | Lee tus tablas donde están, sin copiarlas | Cocinar con lo que hay en la nevera |
+| Import (Importar) | Hace una copia, y hay que ponerla al día | Hacer la compra de la semana |
+| DirectQuery | Pregunta al origen cada vez que alguien mira | Bajar a la tienda por cada cosa |
+
+### 8. Si lo van a ver otros
+
+*Solo si has hecho la etapa 6*
+
+Es otro modelo, y los permisos del de siempre no valen para él. Mira tres cosas:
+
+1. **Los roles.** Nacen hechos, iguales que en el de siempre: lo que alguien no ve allí, aquí tampoco.
+2. **Las personas.** Esos roles nacen vacíos. Pon a cada una en el suyo: en tu área, los tres puntos de `ventas_cafe_modelo_estrella`, y **Security** (Seguridad).
+3. **La llave de los datos.** Repite los pasos con los que repartiste tu informe, en la [etapa 6](#6-quién-ve-qué), ahora con este. La tarjeta tiene que poder leer también las tres tablas nuevas: `gold.fact_ventas`, `gold.dim_productos` y `gold.dim_calendario`.
+
+**Qué comprobar:** lo mismo que en la etapa 6. Míralo como si fueras otra persona, antes de repartirlo.
+
+> **¿Cambias un rol más adelante?** Después, vuelve a este comando y dile: «pon la estrella al día». Hasta entonces, este modelo sigue con la regla de antes, y Claude te avisa si lo miras.
+
+### 9. Que elija quien mira
+
+*Solo si haces tus propios informes*
+
+Hay dos cosas más que no salen en el plan. Hay que pedirlas, porque cada una es una cosa más que aprender:
+
+| Si quieres… | Dile… | Cómo se llama |
+|---|---|---|
+| Que quien mira elija por qué va un gráfico: producto, categoría o mes | «Que se pueda elegir por qué se mira» | Parámetro de campo (*field parameter*) |
+| Ver cualquier total como estaba el mes anterior, sin hacer uno para cada uno | «Que cualquier total se pueda ver como el mes anterior» | Grupo de cálculo (*calculation group*) |
+
+Van en el modelo, para los informes que hagas tú. El de esta etapa no los usa.
+
+### 10. Cuando cambia algo
+
+*Solo para leer*
+
+| Qué cambia | Qué haces |
+|---|---|
+| Llegan datos nuevos, y tienes pipeline | Nada. Desde ahora, el pipeline hace también estas tablas, al final de cada carga |
+| Llegan datos nuevos, y no tienes pipeline | «Actualiza la estrella» |
+| Añades un total, o una columna | Primero, tu proyecto, como siempre. Después, «pon la estrella al día» |
+| Alguien cambia algo de ella en Fabric | Claude se para, y te pregunta. No escribe encima sin tu sí |
+| Tienes Producción, de la [etapa 9](#9-de-pruebas-a-producción) | La estrella se queda en Pruebas, por ahora |
+
+¿Quieres comparar con el mismo mes del año pasado? Esta guía todavía no hace esa cuenta. Y harían falta los datos de los dos años.
+
+### 11. La chuleta del modelo
+
+*Solo para leer*
+
+| Quiero… | Qué hago |
+|---|---|
+| Saber qué contesta hoy mi modelo | `/fabric-starter:better-model` |
+| Comparar con el mes pasado | «¿Vendo más que el mes pasado?» |
+| Ver qué parte es de cada cosa | «¿Qué parte es de cada producto?» |
+| Saber si las cuentas están bien | «Comprueba la estrella» |
+| Ponerla al día | «Actualiza la estrella» |
+
+Quédate con dos frases:
+
+- En el centro, lo que pasó. Alrededor, aquello por lo que lo miras.
+- Un porcentaje no vale nada hasta que lo compruebas aparte.
+
+## 12. Un informe para imprimir
+
+La gestoría del café no quiere un enlace: quiere una hoja. Al acabar esta etapa la tienes, con tus totales, el nombre de tu proyecto arriba y el número de página abajo. La guardas en PDF, la imprimes o la mandas por correo, y cada vez sale igual.
+
+Pides la hoja → Lees el plan → Dices que sí → La imprimes
+
+**Todavía sin probar en Fabric.** Funciona en mi ordenador, con un Fabric de mentira, y el fichero de la hoja cumple las reglas que publica Microsoft. Falta abrirla allí. ¿Algo no sale como aquí? [Cuéntamelo](https://github.com/LargoLujan/fabric-starter/issues).
+
+> **Lo primero que voy a probar.** Tu modelo lee tus tablas sin copiarlas: se llama Direct Lake. Una página de Microsoft dice que estos informes pueden leer un modelo así, y la misma página, un poco antes, solo nombra otros dos. Hasta que lo pruebe, no te lo puedo asegurar.
+
+**Antes de empezar,** necesitas un proyecto montado con la guía, por lo menos hasta su modelo. Aquí seguimos con el café. ¿Dice 19.004,1? Perfecto. ¿Dice 18.751,9? Es el total del primer día, y también vale.
+
+El comando de esta etapa es nuevo: `/fabric-starter:print-report`. ¿Escribes `/` en el chat, y no sale? Tu guía es antigua: [actualízala](#1-actualiza-la-guía-y-abre-un-chat-nuevo).
+
+| Lo que quieres | Tus pasos |
+|---|---|
+| Una hoja con todo | Del 1 al 6 |
+| La de un mes, o la de una categoría | Los mismos. Se elige en el [paso 5](#5-elige-qué-sale-en-ella) |
+| Que llegue sola, cada lunes | Además, el [paso 9](#9-que-llegue-sola-al-correo). Lee antes su aviso |
+
+### 1. La pantalla y la hoja
+
+*Solo para leer*
+
+Tu informe está hecho para mirarlo en una pantalla. Si lo imprimes, sale una foto: lo que no cabía, no está. Para el papel hace falta otra pieza.
+
+| | Tu informe | La hoja |
+|---|---|---|
+| Es para | Mirarlo, pulsar en él, preguntarle más cosas | Imprimirla, firmarla, mandarla, guardarla |
+| Una tabla larga | Enseña lo que cabe, y te mueves por ella | Salen todas las filas, en las hojas que hagan falta |
+| Cada vez | Como lo ha dejado cada uno | Igual, con las fechas que pides |
+
+Las dos leen del mismo modelo. Por eso dicen los mismos números. Así sale la del café:
+
+![La hoja del café, para el papel. Arriba, el nombre del proyecto, lo que lleva y sus fechas. Debajo, una tabla con las ventas, las unidades y las líneas de venta de cada producto, en dos partes: Bebida, 8.154,90, y Comida, 10.849,20. Al final, el total de todo: 19.004,10. Abajo, el día en que se hizo y el número de página.](../images/paper-es.svg)
+
+Tres palabras que vas a ver:
+
+- **Informe paginado.** Un informe hecho para el papel: su tabla sigue en la hoja siguiente, con sus títulos otra vez. *Como una factura de varias páginas.*
+- **Parámetro.** Lo que la hoja te pregunta antes de abrirse, como las fechas. *Como el camarero: pregunta, y luego sirve.*
+- **Suscripción.** Un encargo para que llegue sola al correo, cada día o cada semana. *Como el periódico en el buzón.*
+
+### 2. Pide tu hoja
+
+*Estás en: VS Code · el chat de Claude*
+
+¿Habías cerrado la ventana? [Vuelve a tu carpeta y a tu chat](#cuando-vuelvas-otro-día). Después, pega este comando. Quiere decir «informe para imprimir».
+
+```
+/fabric-starter:print-report
+```
+
+> **Claude:** ¿De qué proyecto? Con el nombre de su carpeta me basta.
+>
+> **Tú:** Ventas café
+
+No te hace más preguntas. Mira qué tiene tu modelo, y te propone una hoja entera: es más fácil cambiar algo que ya ves.
+
+### 3. Lee el plan, y di que sí
+
+*Estás en: VS Code · el chat de Claude*
+
+Esta es la del café. Todavía no ha hecho nada:
+
+| | |
+|---|---|
+| En cada hoja | El nombre del proyecto, las fechas que se eligieron, el día en que se hizo y el número de página |
+| Una parte para cada | Categoría, con su total |
+| Una fila para cada | Producto |
+| Lo que se suma | Ventas, Unidades y Líneas de venta. Al final, el total de todo |
+| Antes de abrirse, pregunta | Desde, Hasta y Categoría. Si nadie toca nada, sale todo |
+| La hoja | A4, en vertical |
+
+> **Claude:** Con tu sí, se crea una pieza en Pruebas: `ventas_cafe_para_imprimir`. Nada de lo que tienes cambia. ¿Está bien así?
+>
+> **Tú:** Sí
+>
+> **Claude:** Hecho. He sumado la hoja, y da lo mismo que tu modelo: 19.004,1 en Ventas, 8.932 en Unidades y 370 en Líneas de venta. Aquí tienes su enlace.
+
+¿Quieres otra cosa? No digas que sí: díselo, como en el [paso 8](#8-cámbiala-a-tu-gusto). Claude te enseña el plan otra vez.
+
+> **¿Claude dice que no ha podido sacar la hoja para sumarla?** Hay empresas que no lo dejan. No pasa nada: te da los totales que tienen que salir, y los miras tú en el paso siguiente.
+
+### 4. Ábrela, y mira la última línea
+
+*Estás en: Fabric*
+
+Abre el enlace que te da Claude, o entra en tu área, **Pruebas**, y pulsa `ventas_cafe_para_imprimir`. Arriba salen las preguntas, ya contestadas para que salga todo. Debajo, tu hoja.
+
+**Qué comprobar:** en la última línea pone Total, y 19.004,10. Es el número de tu informe. En el papel, el dinero lleva siempre dos decimales.
+
+> **¿Sale en blanco?** Pulsa **View report** (Ver informe), arriba. A veces espera a que lo pulses.
+
+> **¿Tiene varias páginas?** Arriba hay dos flechas para pasar de una a otra. El total de todo está en la última.
+
+### 5. Elige qué sale en ella
+
+*Estás en: Fabric*
+
+La gestoría quiere noviembre, y solo la bebida. Esas son las preguntas de arriba:
+
+![Las preguntas de la hoja, y su PDF, en cuatro pasos. Uno: Parámetros, arriba. Dos: del 1 al 30 de noviembre, y solo Bebida. Tres: Ver informe. Cuatro: Exportar, y PDF. El total de abajo dice 2.895,30.](../images/print-es.svg)
+
+1. Si no ves las preguntas, pulsa **Parameters** (Parámetros).
+2. En **Desde**, pon el 1 de noviembre. En **Hasta**, el 30. En **Categoría**, deja marcada solo Bebida.
+3. Pulsa **View report** (Ver informe).
+
+**Qué comprobar:** ahora el total es 2.895,30: el café, 1.957,50, y el té, 937,80. Arriba pone las fechas, y «Categoría: Bebida». La hoja dice siempre qué lleva: así nadie la confunde con la de todo.
+
+### 6. Guárdala en PDF, e imprímela
+
+*Estás en: Fabric*
+
+1. Arriba, pulsa **Export** (Exportar), y elige **PDF**. Es el paso 4 del dibujo de antes.
+2. Se descarga en tu ordenador. Ábrelo, e imprímelo como cualquier otro: con la tecla **Ctrl** pulsada, la **P**.
+
+En esa misma lista están Excel y Word. Con Excel, la gestoría puede seguir sumando.
+
+**Qué comprobar:** el PDF dice lo mismo que la pantalla. Abajo, a la izquierda, está el día en que lo hiciste. A la derecha, el número de página.
+
+### 7. Pide el enlace ya preparado
+
+*Estás en: VS Code · el chat de Claude*
+
+¿Y si cada mes tienes que elegir lo mismo? No lo elijas: pídeselo a Claude.
+
+> **Tú:** Dame el PDF de noviembre, solo la bebida
+>
+> **Claude:** Aquí tienes el enlace. Al abrirlo se descarga el PDF, con noviembre y solo la bebida. No da permiso a nadie: quien lo abra tiene que poder ver la hoja.
+
+Guárdalo, y ábrelo cuando quieras: lleva dentro lo que elegiste, y los datos de ese día.
+
+> **Cuidado con los nombres.** Lo que eliges se lee en el enlace. Si es el nombre de una persona, lo ve quien tenga el enlace. Claude te avisa.
+
+### 8. Cámbiala a tu gusto
+
+*Estás en: VS Code · el chat de Claude*
+
+Díselo con tus palabras:
+
+| Si quieres… | Dile… |
+|---|---|
+| Un mes en cada fila | «Una fila para cada mes» |
+| Una sola tabla, sin partes | «Sin separar por categoría» |
+| Que quepan más totales | «Ponla apaisada» |
+| Solo un total | «Solo las ventas» |
+| Que pregunte otra cosa | «Que pregunte también por el producto» |
+| El papel de Estados Unidos | «En tamaño carta» |
+
+Claude te enseña el plan, y espera a tu sí. Es la misma pieza, con el mismo enlace. Tu informe de siempre no cambia.
+
+¿Le has puesto un estilo a tu informe, en la [etapa 10](#10-un-informe-con-tu-estilo)? La hoja lleva los mismos colores, sobre blanco. Así no gasta tinta en el fondo.
+
+### 9. Que llegue sola al correo
+
+*Estás en: Fabric*
+
+Esto lo haces tú, porque Fabric no deja que lo haga Claude. Antes, un aviso:
+
+> **Mira quién la hace.** En el correo va lo que ve **quien crea la suscripción**, y no lo que puede ver cada persona. Si repartiste tu informe en la [etapa 6](#6-quién-ve-qué), y tú lo ves todo, a la cocina también le llega todo. En ese caso, no lo hagas así.
+
+1. Abre la hoja y, arriba, pulsa **Subscribe** (Suscribirse).
+2. Pulsa **Create a subscription** (Crear una suscripción), y ponle un nombre.
+3. Escribe a quién le llega. Elige **PDF**.
+4. En **Repeat** (Repetir), elige cada cuánto, y la hora.
+5. Pulsa **Save** (Guardar). Para probar, **Run now** (Ejecutar ahora).
+
+**Qué comprobar:** el correo llega con el PDF, y su total es el de la hoja.
+
+> **¿Quieres que mande siempre el mes pasado?** Esta hoja todavía no sabe hacerlo: en una suscripción, las fechas que eliges se quedan fijas. Si no eliges ninguna, manda todo.
+
+### 10. Cuando cambia algo
+
+*Solo para leer*
+
+| Qué cambia | Qué haces |
+|---|---|
+| Llegan datos nuevos | Nada. La hoja los pide cada vez que se abre |
+| Añades un total, o una columna | Primero, tu proyecto, como siempre. Después, Claude te avisa de que la hoja es de antes, y la vuelve a escribir con tu sí |
+| Alguien la cambia en Fabric | Claude se para, y te pregunta. No escribe encima sin tu sí |
+| Tienes Producción, de la [etapa 9](#9-de-pruebas-a-producción) | La hoja se queda en Pruebas. Llevarla es lo siguiente |
+
+¿Quieres otro dibujo, con tu logo o con otra forma? Se hace con **Power BI Report Builder** (Generador de informes), un programa gratuito de Microsoft para Windows. La guía no lo usa.
+
+### 11. La chuleta de la hoja
+
+*Solo para leer*
+
+| Quiero… | Qué hago |
+|---|---|
+| Una hoja con mis totales | `/fabric-starter:print-report` |
+| La de un mes | «Dame el PDF de noviembre» |
+| La de una categoría | «Solo la bebida» |
+| Cambiarla | «Ponla apaisada», «una fila para cada mes» |
+| Saber si está bien sumada | «¿La hoja dice lo mismo que mi modelo?» |
+| Que llegue sola | En Fabric, **Subscribe** (Suscribirse) |
+
+Quédate con dos frases:
+
+- La pantalla es para preguntar, y la hoja, para guardar la respuesta.
+- En el correo va lo que ve quien lo manda.
+
+## 13. Una sola regla para todos
+
+En la [etapa 6](#6-quién-ve-qué) hiciste tres roles: la cocina, la barra y la gestoría. Con tres va bien. Con cincuenta tiendas, y gente que entra y sale cada semana, no hay quien lo cuide. Al acabar esta etapa hay un solo rol, y una lista en un fichero tuyo que dice qué ve cada persona. Cambia alguien, y solo cambias la lista.
+
+Escribes la lista → Lees el plan → Dices que sí → Cambias la lista cuando quieras
+
+**Todavía sin probar en Fabric.** Funciona en mi ordenador, con un Fabric de mentira, y allí cada persona ve lo que dice la lista. Aquí hay que fiarse poco: si lo usas, no te saltes el [paso 7](#7-compruébalo-antes-de-repartirlo). ¿Algo no sale como aquí? [Cuéntamelo](https://github.com/LargoLujan/fabric-starter/issues).
+
+**Antes de empezar,** necesitas un proyecto montado con la guía, por lo menos hasta su modelo. Aquí seguimos con el café. ¿Ya hiciste los roles de la etapa 6? No los quites tú: se van solos cuando llega la lista. Es una cosa o la otra.
+
+El comando es el de la etapa 6: `/fabric-starter:data-rules`. Lo nuevo está en lo que le pides.
+
+| Lo que quieres | Tus pasos |
+|---|---|
+| Sois pocos, y casi nunca cambia nadie | Ninguno. Quédate con los roles de la etapa 6 |
+| Sois muchos, o cambiáis a menudo | Del 1 al 7 |
+| Ya tienes la lista, y entra o sale alguien | El [6](#6-entra-alguien-y-otra-persona-se-va) |
+| Saber si tu informe está bien cerrado, con lista o sin ella | El [8](#8-pregunta-si-está-cerrado-de-verdad) |
+| Que no se lleven los datos a Excel | El [9](#9-decide-si-se-pueden-llevar-los-datos) |
+
+### 1. Un rol para cada grupo, o una lista
+
+*Solo para leer*
+
+Un rol de la etapa 6 lleva dentro su filtro: «Cocina, solo la comida». Para cada grupo nuevo, otro rol.
+
+Con una lista, el rol es siempre el mismo. Su regla no dice «comida» ni «bebida». Dice: «mira quién ha entrado, y búscalo en la lista».
+
+| | Un rol para cada grupo | Una lista |
+|---|---|---|
+| Va bien con | Pocos grupos, que no cambian | Muchas personas, o cambios cada semana |
+| Entra alguien nuevo | Lo pones en su rol, en Fabric | Lo pones en la lista, y en el grupo de todos |
+| Un grupo nuevo | Otro rol, y subir el modelo otra vez | Una fila más. El modelo no se toca |
+| Lo que hay que cuidar | Que nadie esté en dos roles | La lista: quien la cambia, cambia lo que se ve |
+
+- **Regla dinámica.** La misma regla para todos, que busca en una lista lo que le toca a cada persona. En el examen se llama *dynamic row-level security*. *Como el portero con la lista de invitados: la puerta es una, y él mira tu nombre.*
+- **Lista de personas.** Un fichero tuyo con dos columnas: la cuenta de cada persona, y lo que ve. *Como esa lista: quien no está, no entra.*
+
+### 2. Escribe la lista
+
+*Estás en: Excel*
+
+Una fila para cada persona y cada cosa que ve. La primera fila es para los títulos, y los pones tú:
+
+| Cuenta | Qué ve |
+|---|---|
+| ana@example.com | Comida |
+| luis@example.com | Comida |
+| marta@example.com | Bebida |
+| pablo@example.com | Comida |
+| pablo@example.com | Bebida |
+| carla@example.com | * |
+
+1. **Cuenta** es el correo con el que esa persona entra en Microsoft. A veces no es el que usa para escribir: pregúntalo.
+2. **Qué ve** va escrito como en tus datos. Las mayúsculas dan igual.
+3. ¿Ve dos cosas? Dos filas, como Pablo. ¿Lo ve todo? Un asterisco, como Carla.
+4. Guárdala en tu ordenador, fuera de la carpeta del proyecto: lleva correos. Vale un Excel o un CSV.
+
+**Qué comprobar:** no hay más columnas que esas dos. Quien no esté en la lista no va a ver nada.
+
+> **¿La va a leer Claude?** No. La lee el programa de la guía, y a Claude solo le dice cuántas personas hay, y cuántas ven cada cosa. Los correos no salen en el chat, ni en tu proyecto, ni en tus versiones de la [etapa 8](#8-tus-versiones-con-git).
+
+### 3. Pídeselo a Claude
+
+*Estás en: VS Code · el chat de Claude*
+
+¿Habías cerrado la ventana? [Vuelve a tu carpeta y a tu chat](#cuando-vuelvas-otro-día). Después, pega este comando, el de la etapa 6.
+
+```
+/fabric-starter:data-rules
+```
+
+> **Claude:** ¿De qué proyecto? Con el nombre de su carpeta me basta.
+>
+> **Tú:** Ventas café. Somos muchos: quiero una lista de personas, y no un rol para cada grupo
+>
+> **Claude:** ¿Por qué se reparte? Puede ser por Producto o por Categoría.
+>
+> **Tú:** Por categoría
+>
+> **Claude:** ¿Dónde está tu lista?
+>
+> **Tú:** C:\Listas\personas.xlsx
+
+### 4. Lee el plan, y di que sí
+
+*Estás en: VS Code · el chat de Claude*
+
+Claude te enseña quién va a ver qué, sin un solo nombre. Todavía no ha hecho nada:
+
+| Qué ve | Personas | Ventas |
+|---|---|---|
+| Categoría = Bebida | 2 | 8.154,9 |
+| Categoría = Comida | 3 | 10.849,2 |
+| Todo | 1 | 19.004,1 |
+| Quien no está en la lista | — | Nada |
+
+Cinco personas, y la tabla suma seis: Pablo está dos veces, porque ve dos cosas.
+
+Debajo salen unas líneas. Fíjate en estas tres:
+
+| La línea | Qué quiere decir |
+|---|---|
+| «Se quita Cocina, Barra y Gestoría» | Los roles de la etapa 6 se van. Quien estaba en ellos no ve nada hasta que lo pongas en el nuevo |
+| «La lista se guarda en una tabla» | Se queda en tu lakehouse, y oculta en el informe. Quien tenga una llave del área puede leerla, y cambiarla |
+| «Esto está en la lista, y no en los datos» | Solo sale si algo está mal escrito, como «Comidas». Corrígelo en tu fichero, y pídelo otra vez |
+
+> **Tú:** Sí
+>
+> **Claude:** Hecho: 5 personas en la lista. Tu modelo tiene un solo rol, «Cada cual lo suyo». Lo he preguntado como alguien de ese rol que no está en la lista: ve 0. Ahora te toca a ti, en Fabric.
+
+**Qué comprobar:** el número de personas es el tuyo. Y el total del modelo sigue siendo 19.004,1: la lista no cambia los datos.
+
+### 5. Tus dos cosas en Fabric
+
+*Estás en: Fabric*
+
+La lista ya dice qué ve cada persona. Falta que Fabric las deje pasar. ¿Repartiste el informe en la etapa 6? Solo cambian dos de sus [cinco pasos](#10-los-cinco-pasos-en-fabric):
+
+1. **La tarjeta también tiene que leer la lista.** En tu lakehouse, `ventas_cafe_data`, abre **Manage OneLake security** (Administrar la seguridad de OneLake), y el rol que hiciste para ella, `LecturaInforme`. En **Selected data** (Datos seleccionados), marca también la tabla de la lista: `gold.ventas_resumen_permisos`.
+2. **Todos en el mismo rol.** En los tres puntos de `ventas_cafe_model`, abre **Security** (Seguridad). Elige **Cada cual lo suyo**, y pon a todas las personas. Lo mejor es un grupo de seguridad con todas dentro.
+
+¿No lo has repartido todavía? Haz los cinco. Pídeselos a Claude: «dame los pasos para compartirlo».
+
+**Qué comprobar:** el informe se abre, y a ti te sale 19.004,1. Si todos los gráficos dan error, falta el primero de estos dos.
+
+> **¿Claude se ha parado antes de tocar el modelo?** Lo hace si tu modelo ya usa la tarjeta: primero guarda la lista, y espera a que hagas el primero de estos dos. Dile «ya está», y sigue. Si no esperara, el informe se quedaría sin datos para todos.
+
+### 6. Entra alguien, y otra persona se va
+
+*Estás en: VS Code · el chat de Claude*
+
+Esto es lo que ganas. Luis se va, y entra Nora, en la barra. Cambia las filas en tu fichero, guárdalo, y díselo:
+
+> **Tú:** He cambiado la lista
+>
+> **Claude:** Desde la última vez, personas que entran: 1. Que ya no están: 1. Que ven otra cosa: 0. ¿Está bien así?
+>
+> **Tú:** Sí
+
+Tarda un minuto o dos. El modelo no se toca, y nadie pierde su sitio. A Luis se le acaba en cuanto termina: quien no está en la lista no ve nada.
+
+Y en Fabric, o en tu grupo, saca a Luis y mete a Nora. Hacen falta las dos cosas:
+
+| | Está en el rol | No está en el rol |
+|---|---|---|
+| **Está en la lista** | Ve lo suyo | No ve nada |
+| **No está en la lista** | No ve nada | No ve nada |
+
+**Qué comprobar:** los tres números que dice Claude son los tuyos. ¿Entran más de los que has puesto? No digas que sí, y mira el fichero.
+
+### 7. Compruébalo antes de repartirlo
+
+*Estás en: VS Code · el chat de Claude*
+
+> **Tú:** ¿Funciona la lista?
+>
+> **Claude:** He preguntado al modelo como si fuera cada persona de la lista: 5 de 5 ven lo que dice. Tu cuenta no está en ella, y con ese rol ve 0: está bien.
+
+A veces Fabric no deja preguntar en nombre de otra persona. Entonces Claude te lo dice, y solo ha probado la regla.
+
+**Qué comprobar:** falta lo de siempre. Pide a una persona de cada clase que abra el informe con su cuenta, y te diga qué total ve: 10.849,2 la comida, y 8.154,9 la bebida. Hasta entonces, no está probado.
+
+> **¿Alguien ve más de lo que dice la lista?** Casi siempre tiene una llave del área: Admin, Member o Contributor. A quien la tiene no le filtra ningún rol.
+
+### 8. Pregunta si está cerrado de verdad
+
+*Estás en: VS Code · el chat de Claude*
+
+Esto vale también con los roles de la etapa 6. Un informe puede tener buenos roles, y una puerta abierta al lado:
+
+> **Tú:** ¿Está cerrado de verdad?
+
+Claude contesta con once preguntas. Las seis primeras las mira él en Fabric, y dice **Sí** o **No**. Las otras cinco no se pueden mirar desde fuera, y te dice dónde están:
+
+| La pregunta | Quién lo mira |
+|---|---|
+| ¿Solo tú tienes una llave del área? | Claude |
+| ¿Nadie entra como Viewer? | Claude |
+| ¿El modelo lee con una cuenta suya, la tarjeta? | Claude |
+| ¿Hay roles? | Claude |
+| ¿Está cerrado llevarse los datos a Excel? | Claude |
+| ¿Es el único informe de ese modelo? | Claude |
+| ¿Está cada persona en el rol, y solo en uno? | Tú, en Fabric |
+| ¿Nadie tiene más permisos que mirar? | Tú, en Fabric |
+| ¿No sale ningún correo con todo? | Tú, en Fabric |
+| ¿No está en Internet? | Tú, en Fabric |
+| ¿No ha quedado el nombre de alguien en un filtro? | Tú, en Fabric |
+
+**Qué comprobar:** empieza por cada **No**. Un «no lo sé» no es un sí: míralo.
+
+### 9. Decide si se pueden llevar los datos
+
+*Estás en: VS Code · el chat de Claude*
+
+En los tres puntos de un gráfico hay un **Export data** (Exportar datos): lo que se ve acaba en un Excel. Si nadie elige, también las filas de debajo. Tú decides:
+
+| Si quieres… | Dile… |
+|---|---|
+| Que nadie se lleve nada | «Que no se pueda exportar» |
+| Que se lleven solo lo que se ve en cada gráfico | «Que solo exporten lo que se ve» |
+| Que se lleven también las filas de debajo | «Que puedan exportarlo todo» |
+
+**Qué comprobar:** con «que no se pueda», esa opción ya no deja sacar nada. No es un candado: quien ve un número lo puede copiar, o hacerle una foto. Lo que ve cada persona lo cierran los roles.
+
+### 10. Volver a los roles
+
+*Solo si la lista no te convence*
+
+*Estás en: VS Code · el chat de Claude*
+
+> **Tú:** Quiero volver a los roles de antes: la cocina, la barra y la gestoría
+
+Claude te enseña el plan, y con tu sí vuelven los tres. La tabla con la lista se borra, porque guarda correos. Después, pon a cada persona en su rol, como en la [etapa 6](#3-pon-a-cada-persona-en-su-rol).
+
+### 11. Lo que la lista todavía no hace
+
+*Solo para leer*
+
+| Esto | Qué pasa |
+|---|---|
+| Llevarla a Producción, la [etapa 9](#9-de-pruebas-a-producción) | Todavía no viaja. Claude se para, y te lo dice. Con los roles de la etapa 6, sí |
+| Repartir por dos columnas a la vez | No: la lista mira una sola |
+| Cerrar una columna a alguien | No con la lista. Eso se hace con roles, en la [etapa 6](#12-cierra-una-columna) |
+| El segundo modelo, el de la [etapa 11](#11-un-modelo-que-contesta-más) | No la usa. Si ya lo tienes, se queda con los roles de antes: deja de compartirlo. Claude te avisa. Si no lo tienes, no lo monta mientras haya una lista |
+| Leer la lista de una web, o de SharePoint | No: tiene que estar en tu ordenador |
+
+La hoja de la [etapa 12](#12-un-informe-para-imprimir) sí la sigue: lee de tu modelo de siempre.
+
+### 12. La chuleta de la lista
+
+*Solo para leer*
+
+| Quiero… | Qué hago |
+|---|---|
+| Pasar de los roles a una lista | `/fabric-starter:data-rules`, y «quiero una lista de personas» |
+| Dar o quitar acceso | Cambio el fichero, y «he cambiado la lista». Y el grupo, en Fabric |
+| Saber si funciona | «¿Funciona la lista?» |
+| Saber si hay otra puerta abierta | «¿Está cerrado de verdad?» |
+| Que no se lleven los datos | «Que no se pueda exportar» |
+
+Quédate con dos frases:
+
+- Los roles no cambian. Cambia la lista.
+- Quien no está en la lista no ve nada. Quien tiene una llave del área lo ve todo.
+
 ## Ayuda
 
 Busca aquí lo que necesites. No hace falta leerla entera.
@@ -6109,7 +6848,7 @@ O busca tu caso: [al instalar](#al-instalar), [al montar o cargar](#al-montar-o-
 
 ### Qué decirle a Claude
 
-Escribe `/` en el chat, y te enseña los ocho comandos de la guía:
+Escribe `/` en el chat, y te enseña los diez comandos de la guía:
 
 | Comando | Para qué |
 |---|---|
@@ -6121,6 +6860,8 @@ Escribe `/` en el chat, y te enseña los ocho comandos de la guía:
 | `/fabric-starter:save-versions` | Guardar versiones, ver qué ha cambiado y volver atrás |
 | `/fabric-starter:to-production` | Montar Producción, y llevar allí cada cambio |
 | `/fabric-starter:report-style` | Ponerle tus colores al informe |
+| `/fabric-starter:better-model` | Comparar un mes con el anterior, y ver qué parte es de cada cosa |
+| `/fabric-starter:print-report` | Tener una hoja para imprimir, o un PDF |
 
 No hace falta que te los aprendas. Con tus palabras también te entiende:
 
@@ -6213,6 +6954,40 @@ No hace falta que te los aprendas. Con tus palabras también te entiende:
 | El mismo estilo en otro informe | «dame el tema en un fichero» |
 | Dejarlo como al principio | «quítale el estilo» |
 
+#### El modelo que contesta más
+
+| Quieres… | Escribe |
+|---|---|
+| Saber qué contesta hoy tu modelo | «¿qué me puede contestar mi modelo?» |
+| Comparar con el mes pasado | «¿vendo más que el mes pasado?» |
+| Ver qué parte es de cada cosa | «¿qué parte es de cada producto?» |
+| Solo una de las cuentas nuevas | «solo el mes anterior» |
+| Saber si las cuentas están bien | «comprueba la estrella» |
+| Ponerla al día, sin pipeline | «actualiza la estrella» |
+| Que elija quien mira | «que se pueda elegir por qué se mira» |
+
+#### El informe para imprimir
+
+| Quieres… | Escribe |
+|---|---|
+| Una hoja con tus totales | «quiero una hoja para imprimir» |
+| El PDF de un mes | «dame el PDF de noviembre, solo la bebida» |
+| Otra forma | «ponla apaisada», «una fila para cada mes» o «sin separar por categoría» |
+| Que quepa otro total, o que pregunte otra cosa | «añade las unidades», y «que pregunte también por el producto» |
+| Saber si está bien sumada | «¿la hoja dice lo mismo que mi modelo?» |
+| Volver a escribirla | «he cambiado mi proyecto: pon la hoja al día» |
+
+#### Una sola regla para todos
+
+| Quieres… | Escribe |
+|---|---|
+| Pasar de los roles a una lista | «quiero una lista de personas», con `/fabric-starter:data-rules` |
+| Dar o quitar acceso | «he cambiado la lista» |
+| Saber si la lista funciona | «¿funciona la lista?» |
+| Saber si hay otra puerta abierta | «¿está cerrado de verdad?» |
+| Que no se lleven los datos a Excel | «que no se pueda exportar» |
+| Volver a un rol para cada grupo | «quiero volver a los roles» |
+
 ### Las palabras
 
 Por orden alfabético. Las que tienen enlace están contadas con un ejemplo.
@@ -6224,6 +6999,7 @@ Por orden alfabético. Las que tienen enlace están contadas con un ejemplo.
 | [Área de trabajo](#1-mira-qué-tienes) | La carpeta de Fabric donde está tu proyecto |
 | [Biblioteca de variables (variable library)](#16-la-biblioteca-de-variables) | Una pieza del área, con los valores que cambian en cada sitio. Los de un sitio son un conjunto de valores (value set) |
 | [Bronze, silver y gold](#2-las-tres-capas-bronze-silver-y-gold) | Las tres capas: lo que llega, lo limpio y lo sumado. También se llama arquitectura medallion |
+| [Calendario del modelo](#1-por-qué-hace-falta-otro-modelo) | Una tabla con una fila por cada día. Con ella, el modelo sabe cuál es el mes anterior |
 | [Canalización de implementación (deployment pipeline)](#14-con-botones-la-canalización-de-implementación) | Lleva las piezas de un área a otra, con botones. Como un montacargas entre dos cocinas: cada parada es una fase (stage), y subir algo es implementarlo (deploy). No es el pipeline que mueve los datos |
 | Capacidad | La potencia de cálculo que tienes en Fabric. Como la potencia de la luz |
 | [Carga completa](#1-cuatro-maneras-de-escribir-en-una-tabla) | Traerlo todo cada vez. Como fotocopiar el libro entero |
@@ -6242,6 +7018,7 @@ Por orden alfabético. Las que tienen enlace están contadas con un ejemplo.
 | CSV | Una tabla escrita como texto. Se abre con Excel |
 | [Cuaderno (notebook)](#1-cuatro-palabras-que-vas-a-ver) | Una página con código, que se ejecuta de arriba abajo |
 | [Dataflow Gen2](#5-elige-cómo-se-traen) | El Power Query de Excel, dentro de Fabric |
+| [DAX](#2-hazle-tú-una-pregunta) | El idioma de las cuentas de Power BI |
 | [Dimensión](#2-quieres-recordar-cómo-era-antes) | Una tabla que describe cosas: productos, clientes, tiendas |
 | [Direct Lake](#16-los-otros-ficheros) | El modelo lee tus tablas de Fabric, sin copiarlas |
 | [Dominio, tag y flujo de tareas](#11-cuatro-maneras-de-ordenar) | Tres maneras de ordenar. Un grupo de áreas, como una planta de unos grandes almacenes. Una palabra para filtrar, como cocina. Y un dibujo que haces tú, con los pasos de tu proyecto |
@@ -6258,8 +7035,11 @@ Por orden alfabético. Las que tienen enlace están contadas con un ejemplo.
 | [GitHub Actions](#17-publica-desde-git-con-fabric-cicd) | Ejecuta órdenes en un ordenador de GitHub. Con un [entorno (environment)](#20-antes-de-publicar-que-alguien-lo-mire), nada pasa hasta que alguien dice que sí. En Azure DevOps se llama Azure Pipelines |
 | [Gobernanza](#7-orden-y-confianza) | Cuidar los datos: quién puede ver cada uno, de dónde viene y cuál es el bueno |
 | [GRANT, DENY y máscara](#14-en-un-warehouse-los-permisos-con-sql) | Los permisos de un warehouse, con SQL. GRANT da, y DENY niega. La máscara tapa un dato sin quitarlo: como el ticket, que solo enseña los últimos números de tu tarjeta del banco |
+| [Grupo de cálculo](#9-que-elija-quien-mira) | Una cuenta que sirve para todos los totales, como «el mes anterior». Se escribe una vez |
 | [Grupo de seguridad](#3-quién-llama-y-hasta-dónde-pasa) | Una lista de personas. Cambias la lista, y en Fabric no tocas nada |
 | [Identificador](#6-dos-totales-iguales-no-bastan) | El código de un área o de una pieza, que no se repite. Como la dirección de un sobre |
+| [Import y DirectQuery](#4-de-dónde-lee-los-datos) | Las otras dos maneras de leer de un modelo: con una copia, o preguntando cada vez |
+| [Informe paginado (paginated report)](#1-la-pantalla-y-la-hoja) | Un informe hecho para el papel. Su tabla sigue en la hoja siguiente, con sus títulos otra vez |
 | [Inicio de sesión único (SSO)](#9-por-qué-los-demás-no-ven-datos) | El modelo lee los datos con la cuenta de quien está mirando |
 | Inquilino (tenant) | El espacio de tu empresa en Microsoft. Si trabajas para dos, tienes dos |
 | [JSON](#2-envía-cada-venta-en-json) | Una manera de escribir datos: cada nombre, con su valor |
@@ -6269,13 +7049,17 @@ Por orden alfabético. Las que tienen enlace están contadas con un ejemplo.
 | [Linaje](#12-sigue-el-dibujo-el-linaje) y [análisis de impacto](#13-antes-de-cambiar-algo-mira-el-impacto) | Un dibujo que une cada pieza con la que le da los datos. Y la lista de lo que cuelga de una, para mirarla antes de cambiarla |
 | [Llave del área](#4-las-cuatro-llaves-del-área) | Admin, Member, Contributor o Viewer. Vale para todo lo que hay dentro del área. Fabric lo llama rol |
 | [Marca de agua (watermark)](#9-una-venta-llega-tarde) | Hasta dónde se ha leído. En directo, una hora: lo que pasó antes ya no se espera |
+| [Medida](#1-por-qué-hace-falta-otro-modelo) | Un total con nombre, que se calcula cuando alguien mira |
 | [Métricas de uso](#18-retira-un-informe-y-después-bórralo) | Cuántas veces se ha abierto un informe, en los últimos 30 días |
 | [Microlote](#2-tres-palabras-que-vas-a-ver) | Recoger de una vez lo que ha llegado. Como el autobús |
+| [Modelo en estrella](#1-por-qué-hace-falta-otro-modelo) | Lo que pasó, en el centro. Alrededor, aquello por lo que lo miras |
 | [Modelo semántico](#1-cuatro-palabras-que-vas-a-ver) | Tus fórmulas, cada una con su nombre. Si lo usan muchos informes, es un [modelo compartido](#16-los-otros-ficheros) |
 | [Monitor (Supervisión)](#15-mira-si-ha-ido-bien-monitor) | La página de Fabric donde ves qué se ha ejecutado, y cómo acabó |
 | [OData](#ninguno-quiero-practicar-con-una-conexión) | Una manera estándar de pedir tablas por la web |
 | [OneLake y su catálogo](#9-búscalo-en-el-catálogo) | El disco de Fabric, donde están los datos. Su catálogo te dice qué hay, y dónde. Como el de una biblioteca |
 | [Papelera del área (recycle bin)](#17-lo-que-vuelve-y-lo-que-no) | Guarda unos días algunas de las piezas que borras. Un informe, no: la ventana de borrar te lo dice |
+| [Parámetro de campo](#9-que-elija-quien-mira) | Deja que quien mira elija por qué va un gráfico |
+| [Parámetro de un informe](#5-elige-qué-sale-en-ella) | Lo que una hoja pregunta antes de abrirse, como las fechas |
 | [Parámetro y regla de implementación (deployment rule)](#15-la-trampa-mira-de-dónde-lee-el-modelo) | Un hueco con nombre, que se rellena aparte. Y la nota que dice con qué se rellena al llegar a Producción |
 | Parquet | Un fichero que guarda una tabla en poco sitio. No se abre con Excel |
 | [PBIP, PBIT y PBIDS](#16-los-otros-ficheros) | Tres ficheros de Power BI Desktop. El proyecto, abierto en ficheros de texto: es el bueno para Git. La plantilla: el informe montado, sin datos. Y la dirección de los datos, sin la llave |
@@ -6287,9 +7071,11 @@ Por orden alfabético. Las que tienen enlace están contadas con un ejemplo.
 | [Puerta de enlace (gateway)](#3-pregunta-si-hace-falta-una-puerta-de-enlace) | El programa que deja pasar los datos de tu empresa hasta Fabric |
 | Python | El idioma en que está escrita la guía. Solo hay que instalarlo |
 | [Rama (branch) y pull request](#15-un-área-para-cada-persona) | Una copia aparte, para probar sin tocar la buena. Y pedir que la miren, antes de juntarla. Como dar a leer un borrador |
+| [Regla dinámica (dynamic RLS)](#1-un-rol-para-cada-grupo-o-una-lista) | La misma regla para todos: mira quién ha entrado, y busca en una lista lo que le toca. Como el portero con la lista de invitados |
+| [Relación](#1-por-qué-hace-falta-otro-modelo) | La línea que une dos tablas de un modelo, por algo que está en las dos |
 | [Repositorio](#1-partidas-guardadas) | La carpeta de tu proyecto, con todas sus versiones dentro. Su hoja de presentación se llama README |
 | [RESTORE](#22-si-es-una-tabla-se-arregla-en-la-tabla) | La orden que deja una tabla como estaba otro día |
-| [Rol del modelo, o seguridad por filas (RLS)](#6-dile-a-claude-quién-mira-el-informe) | Un nombre y un filtro: «Cocina, solo la comida». Cada persona ve solo sus filas. Como los buzones de un portal. ¿Son muchas? Entonces, un solo rol con una [regla dinámica](#8-tu-cuenta-no-vale-para-probar), que mira en una tabla qué le toca a cada una |
+| [Rol del modelo, o seguridad por filas (RLS)](#6-dile-a-claude-quién-mira-el-informe) | Un nombre y un filtro: «Cocina, solo la comida». Cada persona ve solo sus filas. Como los buzones de un portal. ¿Son muchas? Entonces, un solo rol con una [regla dinámica](#13-una-sola-regla-para-todos), que mira en una tabla qué le toca a cada una |
 | [SCD tipo 2](#2-quieres-recordar-cómo-era-antes) | Guardar el historial: lo de ahora, y lo de antes con sus fechas |
 | [Seguridad de OneLake](#13-da-solo-unas-tablas) | Qué tablas y qué carpetas puede leer cada persona, por la puerta de los ficheros |
 | [Seguridad por objetos (OLS)](#12-cierra-una-columna) | Le cierra una columna a un rol. Para él, es como si no existiera |
@@ -6297,6 +7083,8 @@ Por orden alfabético. Las que tienen enlace están contadas con un ejemplo.
 | [Spark](#3-los-tres-caminos) | El motor de los cuadernos |
 | [SQL](#6-di-dónde-se-queda-el-resultado) | El idioma para preguntar a las tablas |
 | [Streaming](#2-tres-palabras-que-vas-a-ver) | Tratar los eventos según llegan. Como una cinta que no para |
+| [Suscripción](#9-que-llegue-sola-al-correo) | Un encargo para que un informe llegue solo al correo. Lleva lo que ve quien la crea |
+| [Tabla de hechos](#1-por-qué-hace-falta-otro-modelo) | Una fila por cada cosa que pasó, como una venta. Está en el centro de la estrella |
 | [Tarjeta (workspace identity)](#9-por-qué-los-demás-no-ven-datos) | La cuenta de tu área, que no es de ninguna persona. Con ella, el modelo lee los datos para los demás. Como la del camarero que va al almacén por ti |
 | [Tema](#1-qué-cambia-y-qué-no) | El fichero donde Power BI guarda los colores y la letra de un informe. Como un uniforme |
 | Terminal | La ventana donde se pegan órdenes. Aquí, solo para instalar |
@@ -6368,7 +7156,7 @@ Con cada origen, los totales eran iguales en silver, en gold y en el modelo. Las
 
 **Sin probar todavía:**
 
-- La etapa 10, entera. He comprobado los ficheros en mi ordenador, con un Fabric de mentira. Falta abrirlos en el de verdad
+- Las etapas 10 a 13, enteras. He comprobado los ficheros en mi ordenador, con un Fabric de mentira. Falta abrirlos en el de verdad
 - Que otra persona abra tu informe con su cuenta (etapas 6 y 9). Lo he mirado con la mía, y con **Test as role** (Probar como rol)
 - Poner una etiqueta de confidencialidad, y quedarse con la pieza de quien ya no está (etapa 7)
 - Crear la cuenta y el repositorio en GitHub, entrar allí por primera vez, el trabajo en equipo con Git, y los otros ficheros del paso 16 (etapa 8)
@@ -6397,8 +7185,10 @@ Son dos exámenes de Microsoft sobre Fabric: el DP-700, para quien mueve y prepa
 | 7 | Etiquetas de confidencialidad, aprobación (*endorsement*), catálogo de OneLake, análisis de impacto, registros de auditoría y ajustes del área | Sí | Sí |
 | 8 | Control de versiones, proyectos de base de datos, ficheros `.pbip`, `.pbit` y `.pbids`, modelos compartidos, Direct Lake y el punto de conexión XMLA | Sí | Sí |
 | 9 | Canalizaciones de implementación | Sí | Sí |
+| 11 | Un esquema en estrella, relaciones, DAX con variables, grupos de cálculo, parámetros de campo, y elegir el modo de almacenamiento | Solo la estrella | Sí |
+| 13 | Seguridad dinámica por filas en un modelo, y quién puede exportar los datos | | Sí |
 
-**Lo que piden y aquí no está:** duplicar una base de datos en Fabric (*mirroring*) y los accesos directos de OneLake (*shortcuts*), lanzar algo cuando pasa algo (disparadores por eventos), las alertas de Activator, y afinar a fondo un warehouse o Spark. Del DP-600, casi todo lo del modelo: escribir DAX, relaciones, grupos de cálculo, modelos compuestos y su actualización incremental.
+**Lo que piden y aquí no está:** duplicar una base de datos en Fabric (*mirroring*) y los accesos directos de OneLake (*shortcuts*), lanzar algo cuando pasa algo (disparadores por eventos), las alertas de Activator, y afinar a fondo un warehouse o Spark. Del DP-600, los modelos compuestos, las tablas puente, la actualización incremental de un modelo y buscar por qué va lento.
 
 La lista entera y al día es la de Microsoft: [DP-700](https://learn.microsoft.com/es-es/credentials/certifications/resources/study-guides/dp-700) y [DP-600](https://learn.microsoft.com/es-es/credentials/certifications/resources/study-guides/dp-600). Miré la versión del 19 de octubre de 2026.
 
@@ -6406,6 +7196,6 @@ La lista entera y al día es la de Microsoft: [DP-700](https://learn.microsoft.c
 
 Esto es lo siguiente, y ya lo estoy preparando:
 
-- **Un modelo que contesta más.** Comparar un mes con el anterior, y ver el total del año.
-- **Informes para imprimir.** Se llaman paginados.
 - **Las aplicaciones de Fabric.** Para repartir varios informes juntos.
+- **Lo nuevo, en Producción.** La estrella, la hoja y la lista de personas, que ahora se quedan en Pruebas.
+- **Más del DP-600.** Unir dos modelos, y buscar por qué uno va lento.

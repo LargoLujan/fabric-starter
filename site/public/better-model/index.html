@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; media-src 'self'; base-uri 'none'; form-action 'none'; frame-src https://www.youtube-nocookie.com">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A model that answers more · Microsoft Fabric from scratch, step by step</title>
+<meta name="description" content="Your report says how much you have sold. It does not say if that is a lot. Is it more than last month? How much is it this year? What part of it is coffee? At the end of this stage you have another report, with several pages, that answers it. The one of always stays as it is.">
+<meta name="author" content="Manuel Luján Vílchez">
+<link rel="canonical" href="https://manuellujanvilchez.onrender.com/fabric-starter/better-model/">
+<link rel="alternate" hreflang="en" href="https://manuellujanvilchez.onrender.com/fabric-starter/better-model/">
+<link rel="alternate" hreflang="es" href="https://manuellujanvilchez.onrender.com/fabric-starter/es/modelo/">
+<meta name="theme-color" content="#0b1020">
+<meta property="og:title" content="A model that answers more · Microsoft Fabric from scratch, step by step">
+<meta property="og:description" content="Your report says how much you have sold. It does not say if that is a lot. Is it more than last month? How much is it this year? What part of it is coffee? At the end of this stage you have another report, with several pages, that answers it. The one of always stays as it is.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://manuellujanvilchez.onrender.com/fabric-starter/better-model/">
+<meta property="og:image" content="https://manuellujanvilchez.onrender.com/fabric-starter/art/cover-en.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../art/icon.png" type="image/png">
+<link rel="preload" href="../fonts/pixel.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="../style.css?v=f1357421">
+</head>
+<body id="top" data-copy="Copy" data-copied="Copied" data-close="Close">
+<div class="progress" aria-hidden="true"><span></span></div>
+<header class="bar"><a class="brand" href="https://manuellujanvilchez.onrender.com/" aria-label="Website of Manuel Luján Vílchez"><img src="../art/icon.png" alt="" width="28" height="28">MLV</a>
+<a class="apart" href="../index.html">Start</a><a class="apart" href="../help/index.html">Help</a><nav class="stages" aria-label="Stages"><a class="before" rel="prev" href="../style/index.html"><small>Before</small> <span>10. A report in your style</span></a><details class="all"><summary><span><small>Stage 11 of 13</small><span class="track" aria-hidden="true"><span><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i></span><span><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i></span><span><i class="done"></i><i class="on"></i><i></i><i></i></span></span></span> <span><b>A model that answers more</b> <i>All</i></span></summary><div class="blocks"><div><p>Build it</p><ol><li><a href="../index.html#step-1"><b>1</b> <span>Get everything ready</span></a></li><li><a href="../first-project/index.html"><b>2</b> <span>Your first project</span></a></li><li><a href="../your-data/index.html"><b>3</b> <span>With your own data</span></a></li><li><a href="../loads/index.html"><b>4</b> <span>Loads that run by themselves</span></a></li><li><a href="../live-data/index.html"><b>5</b> <span>Live data</span></a></li></ol></div><div><p>Look after it</p><ol><li><a href="../who-sees-what/index.html"><b>6</b> <span>Who sees what</span></a></li><li><a href="../order/index.html"><b>7</b> <span>Order and trust</span></a></li><li><a href="../versions/index.html"><b>8</b> <span>Your versions, with Git</span></a></li><li><a href="../production/index.html"><b>9</b> <span>From tests to production</span></a></li></ol></div><div><p>Make it better</p><ol><li><a href="../style/index.html"><b>10</b> <span>A report in your style</span></a></li><li><a href="#top" aria-current="page"><b>11</b> <span>A model that answers more</span> <em>You are here</em></a></li><li><a href="../to-print/index.html"><b>12</b> <span>A report to print</span></a></li><li><a href="../one-rule/index.html"><b>13</b> <span>One rule for everybody</span></a></li></ol></div></div></details><a class="after" rel="next" href="../to-print/index.html"><small>Next</small> <span>12. A report to print</span></a></nav>
+<div class="lang" role="group" aria-label="Language"><a lang="es" href="../es/modelo/index.html">ES</a><a lang="en" href="#top" aria-current="page">EN</a></div></header>
+<div class="band top"><div class="wide text"><p class="count">Stage 11</p><h1>A model that answers more</h1><p class="intro">Your report says how much you have sold. It does not say if that is a lot. Is it more than last month? How much is it this year? What part of it is coffee? At the end of this stage you have another report, with several pages, that answers it. The one of always stays as it is.</p><ol class="flow"><li class="you-ask-a-question">You ask a question</li><li class="you-read-the-plan">You read the plan</li><li class="you-say-yes">You say yes</li><li class="you-open-the-new-report">You open the new report</li></ol><p><strong>Not tried in Fabric yet.</strong> It works on my computer, with a pretend Fabric, and there its numbers come out right. What is missing is to see them in the real one. Does something not come out as it does here? <a target="_blank" rel="noopener" href="https://github.com/LargoLujan/fabric-starter/issues">Tell me</a>.</p><p><strong>Before you begin,</strong> you need a project built with the guide, at least until its model. Its totals have to have a date, and gold has to be in a lakehouse, which is what the guide proposes. Is that not your case? Claude sees it when it looks, tells you, and creates nothing. Here we go on with the café. Does it say 19,004.1? Perfect. Does it say 18,751.9? That is the total of the first day: it is fine too, and some of your numbers will be different.</p><p>The command of this stage is new: <code>/fabric-starter:better-model</code>. You type <code>/</code> in the chat, and it is not there? Your guide is old: <a href="../who-sees-what/index.html#1-update-the-guide-and-open-a-new-chat">update it</a>.</p><table class="stack two">
+<thead>
+<tr>
+<th>What you want</th>
+<th>Your steps</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Only to know how much, as until now</td>
+<td>None. Stay with your report of always</td>
+</tr>
+<tr>
+<td>To compare one month with another, or to see what part each thing is</td>
+<td>From 1 to 6</td>
+</tr>
+<tr>
+<td>To understand how it works things out, or to take the DP-600</td>
+<td>Also <a href="#7-see-how-it-works-it-out">step 7</a></td>
+</tr>
+<tr>
+<td>Others to see it</td>
+<td>Also <a href="#8-if-others-are-going-to-see-it">step 8</a></td>
+</tr>
+</tbody>
+</table></div></div>
+<main class="band"><div class="guide"><nav class="list" id="list"><h2>The 11 steps</h2><ol><li><a href="#1-why-another-model-is-needed"><b>1</b><span>Why another model is needed</span></a></li><li><a href="#2-ask-the-question"><b>2</b><span>Ask the question</span></a></li><li><a href="#3-read-the-plan-and-say-yes"><b>3</b><span>Read the plan, and say yes</span></a></li><li><a href="#4-open-the-new-report"><b>4</b><span>Open the new report</span></a></li><li><a href="#5-ask-it-with-the-mouse"><b>5</b><span>Ask it with the mouse</span></a></li><li><a href="#6-check-the-numbers"><b>6</b><span>Check the numbers</span></a></li><li><a href="#7-see-how-it-works-it-out"><b>7</b><span>See how it works it out</span></a></li><li><a href="#8-if-others-are-going-to-see-it"><b>8</b><span>If others are going to see it</span></a></li><li><a href="#9-let-whoever-looks-choose"><b>9</b><span>Let whoever looks choose</span></a></li><li><a href="#10-when-something-changes"><b>10</b><span>When something changes</span></a></li><li><a href="#11-the-cheat-sheet-of-the-model"><b>11</b><span>The cheat sheet of the model</span></a></li></ol></nav>
+<div class="text"><section class="stage" id="1-why-another-model-is-needed"><p class="count">Step 1 of 11</p><h2 tabindex="-1">Why another model is needed</h2><p class="places"><span class="place at-read">Only to read</span></p><p>Your model of always reads just one table, and that table is already added up: one row for each day, product and category. To say how much, it is the best one: small and fast.</p><p>To compare, it takes another shape. The sales go in the center. Around them goes what you look at them by: the products and the days.</p><p><img src="../art/star-en.svg" alt="The three tables of the model. At the top, Sales, with one row for each sale: 370. It is joined to two more. Products, with 4 rows, by the product id. And Calendar, with 365 rows, by the date. In each line there is an asterisk on the side of Sales, and a 1 on the other side." width="639" height="517" loading="lazy"></p><p>Because of that shape, it is called a <strong>star schema</strong>. With two points, it hardly looks like one. With customers, stores and employees, it looks more like it.</p><p>The asterisk means “many”, and the 1 means “one”: one product is in many sales, and each sale is of only one product.</p><p>Five words that you are going to see:</p><ul class="words"><li class="fact-table"><svg class="sign" viewBox="0 0 8 10" width="32" height="40" aria-hidden="true"><path d="M0 0h8v1h-8zM0 1h1v1h-1zM7 1h1v1h-1zM0 2h1v1h-1zM2 2h4v1h-4zM7 2h1v1h-1zM0 3h1v1h-1zM7 3h1v1h-1zM0 4h1v1h-1zM2 4h4v1h-4zM7 4h1v1h-1zM0 5h1v1h-1zM7 5h1v1h-1zM0 6h1v1h-1zM2 6h2v1h-2zM7 6h1v1h-1zM0 7h1v1h-1zM7 7h1v1h-1zM0 8h1v1h-1zM2 8h1v1h-1zM5 8h1v1h-1zM7 8h1v1h-1zM0 9h2v1h-2zM3 9h2v1h-2zM6 9h2v1h-2z" fill="currentColor"/></svg><div><b>Fact table</b><span>One row for each thing that happened: a sale, with its day and its totals.</span><i>Like the receipts of the till, one after another.</i></div></li><li class="dimension"><svg class="sign" viewBox="0 0 12 11" width="48" height="44" aria-hidden="true"><path d="M6 0h6v1h-6zM5 1h1v1h-1zM11 1h1v1h-1zM4 2h1v1h-1zM8 2h2v1h-2zM11 2h1v1h-1zM3 3h1v1h-1zM8 3h2v1h-2zM11 3h1v1h-1zM2 4h1v1h-1zM11 4h1v1h-1zM1 5h1v1h-1zM10 5h1v1h-1zM0 6h1v1h-1zM9 6h1v1h-1zM1 7h1v1h-1zM8 7h1v1h-1zM2 8h1v1h-1zM7 8h1v1h-1zM3 9h1v1h-1zM6 9h1v1h-1zM4 10h2v1h-2z" fill="currentColor"/></svg><div><b>Dimension</b><span>One row for each thing that you look by: a product, with its name and its category.</span><i>Like the label of a product: it is written once, and not on every receipt.</i></div></li><li class="relationship"><svg class="sign" viewBox="0 0 12 9" width="48" height="36" aria-hidden="true"><path d="M5 0h2v1h-2zM4 1h1v1h-1zM7 1h1v1h-1zM7 2h1v1h-1zM6 3h1v1h-1zM5 4h2v1h-2zM4 5h1v1h-1zM7 5h1v1h-1zM2 6h2v1h-2zM8 6h2v1h-2zM1 7h1v1h-1zM10 7h1v1h-1zM0 8h12v1h-12z" fill="currentColor"/></svg><div><b>Relationship</b><span>The line that joins two tables, by something that is in both.</span><i>Like the number of the cloakroom: with it, each coat finds its owner.</i></div></li><li class="measure"><svg class="sign" viewBox="0 0 12 11" width="48" height="44" aria-hidden="true"><path d="M2 0h6v1h-6zM2 1h1v1h-1zM7 1h1v1h-1zM2 2h6v1h-6zM4 3h2v1h-2zM1 4h10v1h-10zM1 5h1v1h-1zM3 5h2v1h-2zM6 5h2v1h-2zM9 5h2v1h-2zM1 6h10v1h-10zM1 7h1v1h-1zM3 7h2v1h-2zM6 7h2v1h-2zM9 7h2v1h-2zM1 8h10v1h-10zM0 9h12v1h-12zM0 10h12v1h-12z" fill="currentColor"/></svg><div><b>Measure</b><span>A total with a name. It is worked out when somebody looks, with what they are looking at.</span><i>Like the total key of the till: it adds up what is in front of it.</i></div></li><li class="calendar"><svg class="sign" viewBox="0 0 12 10" width="48" height="40" aria-hidden="true"><path d="M2 0h1v1h-1zM9 0h1v1h-1zM0 1h12v1h-12zM0 2h12v1h-12zM0 3h1v1h-1zM11 3h1v1h-1zM0 4h1v1h-1zM2 4h2v1h-2zM5 4h2v1h-2zM8 4h2v1h-2zM11 4h1v1h-1zM0 5h1v1h-1zM11 5h1v1h-1zM0 6h1v1h-1zM2 6h2v1h-2zM5 6h2v1h-2zM8 6h2v1h-2zM11 6h1v1h-1zM0 7h1v1h-1zM11 7h1v1h-1zM0 8h1v1h-1zM2 8h2v1h-2zM5 8h2v1h-2zM11 8h1v1h-1zM0 9h12v1h-12z" fill="currentColor"/></svg><div><b>Calendar</b><span>One row for each day, also the ones when you sold nothing.</span><i>Like the one on the wall: the days are there, even if nothing is written on them.</i></div></li></ul></section><section class="stage" id="2-ask-the-question"><p class="count">Step 2 of 11</p><h2 tabindex="-1">Ask the question</h2><p class="places"><span class="place at-chat">You are in: VS Code · the chat with Claude</span></p><p>Had you closed the window? <a href="../first-project/index.html#when-you-come-back-another-day">Go back to your folder and your chat</a>. Then, paste this command.</p><pre class="to-chat" data-to="Paste it in the chat with Claude"><code>/fabric-starter:better-model</code></pre><div class="talk"><p class="tab"><svg class="sign" viewBox="0 0 7 7" width="14" height="14" aria-hidden="true"><path d="M0 0h1v1h-1zM3 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM3 1h1v1h-1zM5 1h1v1h-1zM2 2h3v1h-3zM0 3h7v1h-7zM2 4h3v1h-3zM1 5h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM3 6h1v1h-1zM6 6h1v1h-1z" fill="currentColor"/></svg>Claude Code</p><div class="claude"><p class="who">Claude</p><p>Which project? The name of its folder is enough.</p></div><div class="you"><p class="who">You</p><p>Coffee sales</p></div><div class="claude"><p class="who">Claude</p><p>This is what your model answers today, and what it would answer with the star. What do you want to know?</p></div></div><table class="stack">
+<thead>
+<tr>
+<th>Question</th>
+<th>Today</th>
+<th>With the star</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>How much is Sales, by day, by month, by Product or by Category?</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>How much was it the month before? If the last month is halfway, it counts only the same days</td>
+<td>no</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>How much has it gone up or down since the month before, in %?</td>
+<td>no</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>How much since January 1?</td>
+<td>no</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>How much each day, on average, in the last 7 days? The days without data do not count</td>
+<td>no</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>What part of the total is each Product or Category?</td>
+<td>no</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>In which position is each Product or Category, from the most to the least?</td>
+<td>no</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>How does it compare with the same month of last year?</td>
+<td>no</td>
+<td>not yet</td>
+</tr>
+</tbody>
+</table><p class="check"><strong>What to check:</strong> what you want to know says “no” in the column <strong>Today</strong>. Does it already say “yes”? Then you do not need another model, and you can leave it here.</p></section><section class="stage" id="3-read-the-plan-and-say-yes"><p class="count">Step 3 of 11</p><h2 tabindex="-1">Read the plan, and say yes</h2><p class="places"><span class="place at-chat">You are in: VS Code · the chat with Claude</span></p><div class="talk"><p class="tab"><svg class="sign" viewBox="0 0 7 7" width="14" height="14" aria-hidden="true"><path d="M0 0h1v1h-1zM3 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM3 1h1v1h-1zM5 1h1v1h-1zM2 2h3v1h-3zM0 3h7v1h-7zM2 4h3v1h-3zM1 5h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM3 6h1v1h-1zM6 6h1v1h-1z" fill="currentColor"/></svg>Claude Code</p><div class="you"><p class="who">You</p><p>I want to know if I sell more than last month, and what part each product is</p></div></div><p>Claude shows you a plan, and it has not done anything yet. It has the tables of the drawing, what is created and the new totals. It proposes six. Is one enough for you? Say it: “only the previous month”.</p><table class="stack two">
+<thead>
+<tr>
+<th>New total</th>
+<th>What it answers</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sales, previous month</td>
+<td>How much was it the month before? If the last month is halfway, it counts only the same days</td>
+</tr>
+<tr>
+<td>Sales, change</td>
+<td>How much has it gone up or down since the month before, in %?</td>
+</tr>
+<tr>
+<td>Sales, in the year</td>
+<td>How much since January 1?</td>
+</tr>
+<tr>
+<td>Sales, 7-day average</td>
+<td>How much each day, on average, in the last 7 days? The days without data do not count</td>
+</tr>
+<tr>
+<td>Sales, share of the total</td>
+<td>What part of the total is each Product or Category?</td>
+</tr>
+<tr>
+<td>Sales, position</td>
+<td>In which position is each Product or Category, from the most to the least?</td>
+</tr>
+</tbody>
+</table><div class="talk"><p class="tab"><svg class="sign" viewBox="0 0 7 7" width="14" height="14" aria-hidden="true"><path d="M0 0h1v1h-1zM3 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM3 1h1v1h-1zM5 1h1v1h-1zM2 2h3v1h-3zM0 3h7v1h-7zM2 4h3v1h-3zM1 5h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM3 6h1v1h-1zM6 6h1v1h-1z" fill="currentColor"/></svg>Claude Code</p><div class="claude"><p class="who">Claude</p><p>With your yes, three pieces are created in Tests: a notebook that makes the tables, a model and its report. Your model of always, its report and its roles stay as they are. Is this OK?</p></div><div class="you"><p class="who">You</p><p>Yes</p></div></div><p>It takes a few minutes, and meanwhile it gives you the numbers. They are these:</p><table class="stack two">
+<thead>
+<tr>
+<th>What it looks at</th>
+<th>What has to come out</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The rows of each table</td>
+<td>370 sales, 4 products and 365 days</td>
+</tr>
+<tr>
+<td>The totals, against your clean data</td>
+<td>19,004.1 in Sales, 8,932 in Units and 370 in Sales lines</td>
+</tr>
+<tr>
+<td>The totals, against your model of always</td>
+<td>The same three</td>
+</tr>
+</tbody>
+</table><p class="check"><strong>What to check:</strong> each total matches twice. If one does not match, Claude stops before it makes the report, and tells you which one.</p><details class="help"><summary>Does it say that there are sales that do not find their product?</summary><p>They are not lost. They go to a row of their own, which is called “(none)”, and the total does not change.</p></details></section><section class="stage" id="4-open-the-new-report"><p class="count">Step 4 of 11</p><h2 tabindex="-1">Open the new report</h2><p class="places"><span class="place at-fabric">You are in: Fabric</span></p><p>Open the link that Claude gives you, or go to your workspace, <strong>Tests</strong>, and click <code>coffee_sales_star_report</code>. This is its first page, with the style Earth of <a href="../style/index.html">stage 10</a>. If you did not choose one, it comes out with the colors of Power BI.</p><p><img src="../art/summary-en.svg" alt="The first page of the new report, with four numbers. One, a card for each total: Sales, 263.20 in the latest month, and 244.30 one month before. Two, the bars of the products: the croissant is first. Three, the bars of the categories: food is first. Four, the buttons that go to the other pages." width="639" height="886" loading="lazy"></p><p class="check"><strong>What to check:</strong> the first card says 263.20. Below it, “One month before: 244.30 (+7.7 %)”. And the croissant is the first of the products.</p><details class="help"><summary>Does the latest month have only one day?</summary><p>That is right: the café goes until December 1. That is why it is compared with November 1, and not with the whole of November. If not, it would look as if you were selling 96 % less.</p></details></section><section class="stage" id="5-ask-it-with-the-mouse"><p class="count">Step 5 of 11</p><h2 tabindex="-1">Ask it with the mouse</h2><p class="places"><span class="place at-fabric">You are in: Fabric</span></p><p>This report is not a photo. It answers what you point at and what you click:</p><ol>
+<li>Put the mouse on the bar of the croissant, without clicking. A small window comes out: how it has gone, month by month.</li>
+<li>Click the bar of <strong>Food</strong>. The rest changes, and is only about food. Click it again, and everything comes back.</li>
+<li>Click the bar of the croissant. At the top right a button appears, <strong>See its profile</strong>. Click it: it is the page of the croissant, only with what is its own. To leave it, <strong>Back</strong>.</li>
+<li>Click <strong>Detail</strong>. The numbers are there, one by one. At the top you choose the month and the category.</li>
+</ol><p class="check"><strong>What to check:</strong> in <strong>Detail</strong>, the croissant of November says 2,217.60. The total of that table is the one of always, 19,004.10.</p><details class="help"><summary>Does the button of the profile not appear?</summary><p>First you have to choose a bar of <strong>Sales by product</strong>. The categories have no profile.</p></details></section><section class="stage" id="6-check-the-numbers"><p class="count">Step 6 of 11</p><h2 tabindex="-1">Check the numbers</h2><p class="places"><span class="place at-chat">You are in: VS Code · the chat with Claude</span></p><p>A nice percentage proves nothing. Ask Claude to prove it:</p><div class="talk"><p class="tab"><svg class="sign" viewBox="0 0 7 7" width="14" height="14" aria-hidden="true"><path d="M0 0h1v1h-1zM3 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM3 1h1v1h-1zM5 1h1v1h-1zM2 2h3v1h-3zM0 3h7v1h-7zM2 4h3v1h-3zM1 5h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM3 6h1v1h-1zM6 6h1v1h-1z" fill="currentColor"/></svg>Claude Code</p><div class="you"><p class="who">You</p><p>Did I really sell more in November?</p></div><div class="claude"><p class="who">Claude</p><p>Yes: 6,836.4 in November, and 6,384.7 in October. That is 7.07 % more. I have done the same sums apart, without this model, and they come out the same in every month.</p></div></div><table class="stack">
+<thead>
+<tr>
+<th>Year and month</th>
+<th>Sales</th>
+<th>previous month</th>
+<th>change</th>
+<th>in the year</th>
+<th>7-day average</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2026-09</td>
+<td>5,519.8</td>
+<td>—</td>
+<td>—</td>
+<td>5,519.8</td>
+<td>191.26</td>
+</tr>
+<tr>
+<td>2026-10</td>
+<td>6,384.7</td>
+<td>5,519.8</td>
+<td>15.67 %</td>
+<td>11,904.5</td>
+<td>212.16</td>
+</tr>
+<tr>
+<td>2026-11</td>
+<td>6,836.4</td>
+<td>6,384.7</td>
+<td>7.07 %</td>
+<td>18,740.9</td>
+<td>236.83</td>
+</tr>
+<tr>
+<td>2026-12</td>
+<td>263.2</td>
+<td>244.3</td>
+<td>7.74 %</td>
+<td>19,004.1</td>
+<td>240.67</td>
+</tr>
+</tbody>
+</table><p class="check"><strong>What to check:</strong> Claude says that everything matches. Some things look strange, and are right:</p><table class="stack two">
+<thead>
+<tr>
+<th>What you see</th>
+<th>Why it is like that</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>September has no previous month</td>
+<td>The café starts in September. Before it there is nothing to compare with</td>
+</tr>
+<tr>
+<td>December goes up 7.74 % with only one day</td>
+<td>A day is compared with a day: December 1 with November 1</td>
+</tr>
+<tr>
+<td>“In the year” ends at 19,004.1, the total of everything</td>
+<td>All your sales are from 2026. In January it starts from zero again</td>
+</tr>
+<tr>
+<td>If you look at a whole year, the previous month is empty</td>
+<td>A year has no previous month</td>
+</tr>
+</tbody>
+</table></section><section class="stage" id="7-see-how-it-works-it-out"><p class="count">Step 7 of 11</p><h2 tabindex="-1">See how it works it out</h2><p class="places"><span class="place at-read">Only if you like to know how things work, or you are taking the DP-600</span></p><ol class="open"><li id="1-look-at-the-star"><h3>Look at the star</h3><p class="places"><span class="place at-fabric">You are in: Fabric</span></p><ol>
+<li>In your workspace, look for <code>coffee_sales_star_model</code>. Click its three dots, and choose <strong>Open semantic model</strong>.</li>
+<li>There are the three tables and their lines, as in the drawing of step 1. It opens only for looking: you cannot break anything.</li>
+</ol></li><li id="2-ask-it-a-question-yourself"><h3>Ask it a question yourself</h3><p class="places"><span class="place at-fabric">You are in: Fabric</span></p><ol>
+<li>Go back to your workspace, click the three dots again, and choose <strong>Write DAX queries</strong>.</li>
+<li>Delete what is there, paste what is below, and click <strong>Run</strong>.</li>
+</ol><pre class="to-code" data-to="DAX code"><code>EVALUATE
+SUMMARIZECOLUMNS(
+    'Calendar'[Year and month],
+    "This month", [Sales],
+    "The one before", [Sales, previous month]
+)
+ORDER BY 'Calendar'[Year and month]</code></pre><p class="check"><strong>What to check:</strong> four months come out, with the numbers of step 6.</p><p>That language is called <strong>DAX</strong>, and it is the one that Power BI does its sums with. That question is read like this: “for each month, give me the sales and the ones of the previous month”.</p></li><li id="3-read-one-of-the-totals"><h3>Read one of the totals</h3><p class="places"><span class="place at-read">Only to read</span></p><p>Each total of the model is a sentence in DAX. This is how “Sales, previous month” is written:</p><pre class="to-code" data-to="DAX code"><code>VAR __last = CALCULATE(MAX('Sales'[Date]), REMOVEFILTERS())
+VAR __known =
+    FILTER(
+        VALUES('Calendar'[Date]),
+        NOT ISBLANK('Calendar'[Date])
+            &amp;&amp; 'Calendar'[Date] &lt;= __last
+    )
+RETURN
+    IF(
+        HASONEVALUE('Calendar'[Year and month]),
+        CALCULATE([Sales], DATEADD(__known, -1, MONTH))
+    )</code></pre><table class="stack two">
+<thead>
+<tr>
+<th>The piece</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code class="name">VAR</code> and <code class="name">RETURN</code></td>
+<td>It keeps a result with a name, and at the end it says what it gives back. What is kept is called a variable</td>
+</tr>
+<tr>
+<td><code class="name">MAX</code>, with <code class="name">REMOVEFILTERS</code></td>
+<td>It looks for the last day with sales, whatever you have chosen</td>
+</tr>
+<tr>
+<td><code class="name">FILTER</code></td>
+<td>It takes away the days that have not come yet</td>
+</tr>
+<tr>
+<td><code class="name">DATEADD</code></td>
+<td>It goes one month back, with the same days</td>
+</tr>
+<tr>
+<td><code class="name">CALCULATE</code></td>
+<td>It does the sum again, now with those days</td>
+</tr>
+<tr>
+<td><code class="name">HASONEVALUE</code></td>
+<td>It only answers if one month is chosen. If there are several, it leaves it empty</td>
+</tr>
+</tbody>
+</table></li><li id="4-where-it-reads-the-data-from"><h3>Where it reads the data from</h3><p class="places"><span class="place at-read">Only to read</span></p><p>A model can read in three ways. Your two models, the one of always and this one, use the first way:</p><table class="stack">
+<thead>
+<tr>
+<th>Way</th>
+<th>What it does</th>
+<th>It is like</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Direct Lake</td>
+<td>It reads your tables where they are, without copying them</td>
+<td>Cooking with what is in the fridge</td>
+</tr>
+<tr>
+<td>Import</td>
+<td>It makes a copy, and the copy has to be brought up to date</td>
+<td>Doing the shopping for the week</td>
+</tr>
+<tr>
+<td>DirectQuery</td>
+<td>It asks the source each time that somebody looks</td>
+<td>Going down to the store for each thing</td>
+</tr>
+</tbody>
+</table></li></ol></section><section class="stage" id="8-if-others-are-going-to-see-it"><p class="count">Step 8 of 11</p><h2 tabindex="-1">If others are going to see it</h2><p class="places"><span class="place at-read">Only if you have done stage 6</span></p><p>It is another model, and the permissions of the one of always do not work for it. Look at three things:</p><ol>
+<li><strong>The roles.</strong> They are born ready, the same as in the one of always: what somebody does not see there, they do not see here either.</li>
+<li><strong>The people.</strong> Those roles are born empty. Put each person in theirs: in your workspace, the three dots of <code>coffee_sales_star_model</code>, and <strong>Security</strong>.</li>
+<li><strong>The key to the data.</strong> Do again the steps that you shared your report with, in <a href="../who-sees-what/index.html">stage 6</a>, now with this one. The card has to be able to read the three new tables too: <code>gold.fact_sales</code>, <code>gold.dim_products</code> and <code>gold.dim_calendar</code>.</li>
+</ol><p class="check"><strong>What to check:</strong> the same as in stage 6. Look at it as if you were another person, before you share it.</p><details class="help"><summary>Do you change a role later on?</summary><p>After that, come back to this command and say: “bring the star up to date”. Until then, this model goes on with the rule of before, and Claude tells you if you look at it.</p></details></section><section class="stage" id="9-let-whoever-looks-choose"><p class="count">Step 9 of 11</p><h2 tabindex="-1">Let whoever looks choose</h2><p class="places"><span class="place at-read">Only if you make your own reports</span></p><p>There are two more things that are not in the plan. They have to be asked for, because each one is one more thing to learn:</p><table class="stack">
+<thead>
+<tr>
+<th>If you want…</th>
+<th>Say…</th>
+<th>What it is called</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Whoever looks to choose what a chart goes by: product, category or month</td>
+<td>“Let them choose what it goes by”</td>
+<td><em>Field parameter</em></td>
+</tr>
+<tr>
+<td>To see any total as it was the previous month, without making one for each</td>
+<td>“Let any total be seen as it was the previous month”</td>
+<td><em>Calculation group</em></td>
+</tr>
+</tbody>
+</table><p>They go in the model, for the reports that you make. The one of this stage does not use them.</p></section><section class="stage" id="10-when-something-changes"><p class="count">Step 10 of 11</p><h2 tabindex="-1">When something changes</h2><p class="places"><span class="place at-read">Only to read</span></p><table class="stack two">
+<thead>
+<tr>
+<th>What changes</th>
+<th>What you do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>New data arrives, and you have a pipeline</td>
+<td>Nothing. From now on, the pipeline makes these tables too, at the end of each load</td>
+</tr>
+<tr>
+<td>New data arrives, and you have no pipeline</td>
+<td>“Load the star again”</td>
+</tr>
+<tr>
+<td>You add a total, or a column</td>
+<td>First, your project, as always. Then, “bring the star up to date”</td>
+</tr>
+<tr>
+<td>Somebody changes something of it in Fabric</td>
+<td>Claude stops, and asks you. It does not write over it without your yes</td>
+</tr>
+<tr>
+<td>You have Production, from <a href="../production/index.html">stage 9</a></td>
+<td>The star stays in Tests, for now</td>
+</tr>
+</tbody>
+</table><p>Do you want to compare with the same month of last year? This guide does not work that out yet. And it would take the data of both years.</p></section><section class="stage" id="11-the-cheat-sheet-of-the-model"><p class="count">Step 11 of 11</p><h2 tabindex="-1">The cheat sheet of the model</h2><p class="places"><span class="place at-read">Only to read</span></p><table class="stack two">
+<thead>
+<tr>
+<th>I want to…</th>
+<th>What I do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Know what my model answers today</td>
+<td><code>/<wbr>fabric-starter:better-model</code></td>
+</tr>
+<tr>
+<td>Compare with last month</td>
+<td>“Do I sell more than last month?”</td>
+</tr>
+<tr>
+<td>See what part each thing is</td>
+<td>“What part is each product?”</td>
+</tr>
+<tr>
+<td>Know if the numbers are right</td>
+<td>“Check the star”</td>
+</tr>
+<tr>
+<td>Bring it up to date</td>
+<td>“Load the star again”</td>
+</tr>
+</tbody>
+</table><p>Keep two sentences:</p><ul>
+<li>In the center, what happened. Around it, what you look at it by.</li>
+<li>A percentage is worth nothing until you check it apart.</li>
+</ul></section><p class="go beside"><a class="back" href="../style/index.html"><small>Before: Stage 10</small>A report in your style</a><a class="main" href="../to-print/index.html"><small>Next: Stage 12</small>A report to print</a></p></div></div></main>
+<footer class="band"><p>Made by <a href="https://manuellujanvilchez.onrender.com/">Manuel Luján Vílchez</a>. <a href="https://github.com/LargoLujan/fabric-starter">See it on GitHub</a>. MIT license, except the pixel art and the pixel font. Not affiliated with Microsoft or Anthropic.</p></footer>
+<script src="../guide.js?v=80ab39f9"></script>
+</body>
+</html>

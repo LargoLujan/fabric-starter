@@ -8,11 +8,11 @@ From your data to a Power BI report that updates by itself. You say what you wan
 
 **What you need:** a computer with Windows, a Fabric account (the trial is free, and lasts 60 days) and a paid Claude plan. The programs are free. You get everything in stage 1. To share the report, in stage 6, you also need a Power BI license: a paid one, or [its free trial](#2-create-your-workspace).
 
-There are ten stages, and they go in order. In the first five, you build it. In stage 2, an example: the sales of a café. In stage 3 you do the same with your own data: with an Excel file the steps are the same, and with a database there is one more, the connection. In stages 4 and 5 you go back to the café, to make it load by itself and to see it live.
+There are thirteen stages, and they go in order. In the first five, you build it. In stage 2, an example: the sales of a café. In stage 3 you do the same with your own data: with an Excel file the steps are the same, and with a database there is one more, the connection. In stages 4 and 5 you go back to the café, to make it load by itself and to see it live.
 
 In the next four, you look after it, once other people look at it: who sees what, which one is right, how to go back, and how to change something without anyone finding it half done.
 
-In the last one, you make it better: you put your colors on the report. It is new, and it has not been tried in Fabric yet.
+And in the last four, you make it better: you put your colors on the report, you have it answer more questions, you get one to print and you make one rule for everybody. They are new, and they have not been tried in Fabric yet.
 
 <!-- web films -->
 <!-- / -->
@@ -29,6 +29,9 @@ In the last one, you make it better: you put your colors on the report. It is ne
 | [8. Your versions, with Git](#8-your-versions-with-git) | You save how your project is, and see what has changed | You can go back to what worked |
 | [9. From tests to production](#9-from-tests-to-production) | You have one workspace to try things out and another one for people, and you take the changes from one to the other | You change the report without anyone finding it half done |
 | [10. A report in your style](#10-a-report-in-your-style) | You choose one of twelve styles, or the colors of your brand | A report that looks like yours, with the same numbers |
+| [11. A model that answers more](#11-a-model-that-answers-more) | You ask if you sell more than last month, and what part each thing is | A second model, and a report with several pages that answers it |
+| [12. A report to print](#12-a-report-to-print) | You ask for a sheet with your totals, and choose the dates | A PDF that comes out the same each time |
+| [13. One rule for everybody](#13-one-rule-for-everybody) | You write a list with what each person sees | Only one role, and giving or taking access is changing the list |
 
 At each step you see what you do, what Claude answers and what you should get. And at the top, a label that tells you where you are:
 
@@ -274,7 +277,7 @@ claude plugin list
 
 <!-- video 1 3:34 -->
 
-> **What have you just installed?** Eight commands, which you type in the chat with Claude. Four are for building it. `new-project` builds the project: it is the one in step 5. `new-data` makes it load only what is new, and `table-care` puts it on a schedule and looks after the tables: both are in [stage 4](#4-loads-that-run-by-themselves). And `live-data`, in [stage 5](#5-live-data), is for data that never stops arriving. Three are for looking after it later: `data-rules`, `save-versions` and `to-production`, in stages 6 to 9. And `report-style` is for making it better: it puts your colors on the report, in stage 10. You do not have to learn them: type `/` in the chat, and Claude shows them to you.
+> **What have you just installed?** Ten commands, which you type in the chat with Claude. Four are for building it. `new-project` builds the project: it is the one in step 5. `new-data` makes it load only what is new, and `table-care` puts it on a schedule and looks after the tables: both are in [stage 4](#4-loads-that-run-by-themselves). And `live-data`, in [stage 5](#5-live-data), is for data that never stops arriving. Three are for looking after it later: `data-rules`, `save-versions` and `to-production`, in stages 6 to 9. And the rest are for making it better: `report-style`, `better-model` and `print-report`, in stages 10 to 13. You do not have to learn them: type `/` in the chat, and Claude shows them to you.
 
 #### 7. Choose a Claude plan
 
@@ -659,7 +662,7 @@ In Fabric you have a lakehouse, three notebooks, a model, a report and a pipelin
 | Show it to somebody | **Share** is not enough: the report reads the data with the account of whoever looks at it, and that person may see it empty. How to give them access is in [stage 6](#6-who-sees-what). Until then, show it on your own screen |
 | Change something | Say, for example: “add a total with the sales of each month” |
 | Understand a piece | Say: “explain what the silver notebook does” |
-| Delete it all | If you are going to do stages 4 to 10, wait: they go on with this café. If not, say: “delete everything”. The guide asks Claude to show you the list first, and to wait for your yes. What it created goes, with [everything inside](#change-it-or-delete-it) |
+| Delete it all | If you are going to do stages 4 to 13, wait: they go on with this café. If not, say: “delete everything”. The guide asks Claude to show you the list first, and to wait for your yes. What it created goes, with [everything inside](#change-it-or-delete-it) |
 
 #### When you come back another day
 
@@ -2231,7 +2234,7 @@ It is like testing a lock with the master key: it always opens, so it tells you 
 3. Leave nobody without a role. Normally they see nothing, but do not count on it. That is why the accountants have one, even though they see everything: it is a role without a filter.
 4. Each person, in only one role. If someone is in two, they see both parts.
 
-> **What if you have fifty stores?** Nobody wants to look after fifty roles. A team makes just one, with a table that says what each person gets. The filter checks who is signed in, with the function `USERPRINCIPALNAME()`, and finds their row. It is called a **dynamic rule**. The guide makes the fixed kind: one role for each group.
+> **What if you have fifty stores?** Nobody wants to look after fifty roles. A team makes just one, with a table that says what each person gets. The filter checks who is signed in, with the function `USERPRINCIPALNAME()`, and finds their row. It is called a **dynamic rule**, and it is [stage 13](#13-one-rule-for-everybody). Here we make the fixed kind: one role for each group.
 
 ### 9. Why the others see no data
 
@@ -5982,6 +5985,742 @@ Keep two sentences:
 - The clothes change, and not the number.
 - Do not trust only your eyes: measure it.
 
+## 11. A model that answers more
+
+Your report says how much you have sold. It does not say if that is a lot. Is it more than last month? How much is it this year? What part of it is coffee? At the end of this stage you have another report, with several pages, that answers it. The one of always stays as it is.
+
+You ask a question → You read the plan → You say yes → You open the new report
+
+**Not tried in Fabric yet.** It works on my computer, with a pretend Fabric, and there its numbers come out right. What is missing is to see them in the real one. Does something not come out as it does here? [Tell me](https://github.com/LargoLujan/fabric-starter/issues).
+
+**Before you begin,** you need a project built with the guide, at least until its model. Its totals have to have a date, and gold has to be in a lakehouse, which is what the guide proposes. Is that not your case? Claude sees it when it looks, tells you, and creates nothing. Here we go on with the café. Does it say 19,004.1? Perfect. Does it say 18,751.9? That is the total of the first day: it is fine too, and some of your numbers will be different.
+
+The command of this stage is new: `/fabric-starter:better-model`. You type `/` in the chat, and it is not there? Your guide is old: [update it](#1-update-the-guide-and-open-a-new-chat).
+
+| What you want | Your steps |
+|---|---|
+| Only to know how much, as until now | None. Stay with your report of always |
+| To compare one month with another, or to see what part each thing is | From 1 to 6 |
+| To understand how it works things out, or to take the DP-600 | Also [step 7](#7-see-how-it-works-it-out) |
+| Others to see it | Also [step 8](#8-if-others-are-going-to-see-it) |
+
+### 1. Why another model is needed
+
+*Only to read*
+
+Your model of always reads just one table, and that table is already added up: one row for each day, product and category. To say how much, it is the best one: small and fast.
+
+To compare, it takes another shape. The sales go in the center. Around them goes what you look at them by: the products and the days.
+
+![The three tables of the model. At the top, Sales, with one row for each sale: 370. It is joined to two more. Products, with 4 rows, by the product id. And Calendar, with 365 rows, by the date. In each line there is an asterisk on the side of Sales, and a 1 on the other side.](../images/star-en.svg)
+
+Because of that shape, it is called a **star schema**. With two points, it hardly looks like one. With customers, stores and employees, it looks more like it.
+
+The asterisk means “many”, and the 1 means “one”: one product is in many sales, and each sale is of only one product.
+
+Five words that you are going to see:
+
+- **Fact table.** One row for each thing that happened: a sale, with its day and its totals. *Like the receipts of the till, one after another.*
+- **Dimension.** One row for each thing that you look by: a product, with its name and its category. *Like the label of a product: it is written once, and not on every receipt.*
+- **Relationship.** The line that joins two tables, by something that is in both. *Like the number of the cloakroom: with it, each coat finds its owner.*
+- **Measure.** A total with a name. It is worked out when somebody looks, with what they are looking at. *Like the total key of the till: it adds up what is in front of it.*
+- **Calendar.** One row for each day, also the ones when you sold nothing. *Like the one on the wall: the days are there, even if nothing is written on them.*
+
+### 2. Ask the question
+
+*You are in: VS Code · the chat with Claude*
+
+Had you closed the window? [Go back to your folder and your chat](#when-you-come-back-another-day). Then, paste this command.
+
+```
+/fabric-starter:better-model
+```
+
+> **Claude:** Which project? The name of its folder is enough.
+>
+> **You:** Coffee sales
+>
+> **Claude:** This is what your model answers today, and what it would answer with the star. What do you want to know?
+
+| Question | Today | With the star |
+|---|---|---|
+| How much is Sales, by day, by month, by Product or by Category? | yes | yes |
+| How much was it the month before? If the last month is halfway, it counts only the same days | no | yes |
+| How much has it gone up or down since the month before, in %? | no | yes |
+| How much since January 1? | no | yes |
+| How much each day, on average, in the last 7 days? The days without data do not count | no | yes |
+| What part of the total is each Product or Category? | no | yes |
+| In which position is each Product or Category, from the most to the least? | no | yes |
+| How does it compare with the same month of last year? | no | not yet |
+
+**What to check:** what you want to know says “no” in the column **Today**. Does it already say “yes”? Then you do not need another model, and you can leave it here.
+
+### 3. Read the plan, and say yes
+
+*You are in: VS Code · the chat with Claude*
+
+> **You:** I want to know if I sell more than last month, and what part each product is
+
+Claude shows you a plan, and it has not done anything yet. It has the tables of the drawing, what is created and the new totals. It proposes six. Is one enough for you? Say it: “only the previous month”.
+
+| New total | What it answers |
+|---|---|
+| Sales, previous month | How much was it the month before? If the last month is halfway, it counts only the same days |
+| Sales, change | How much has it gone up or down since the month before, in %? |
+| Sales, in the year | How much since January 1? |
+| Sales, 7-day average | How much each day, on average, in the last 7 days? The days without data do not count |
+| Sales, share of the total | What part of the total is each Product or Category? |
+| Sales, position | In which position is each Product or Category, from the most to the least? |
+
+> **Claude:** With your yes, three pieces are created in Tests: a notebook that makes the tables, a model and its report. Your model of always, its report and its roles stay as they are. Is this OK?
+>
+> **You:** Yes
+
+It takes a few minutes, and meanwhile it gives you the numbers. They are these:
+
+| What it looks at | What has to come out |
+|---|---|
+| The rows of each table | 370 sales, 4 products and 365 days |
+| The totals, against your clean data | 19,004.1 in Sales, 8,932 in Units and 370 in Sales lines |
+| The totals, against your model of always | The same three |
+
+**What to check:** each total matches twice. If one does not match, Claude stops before it makes the report, and tells you which one.
+
+> **Does it say that there are sales that do not find their product?** They are not lost. They go to a row of their own, which is called “(none)”, and the total does not change.
+
+### 4. Open the new report
+
+*You are in: Fabric*
+
+Open the link that Claude gives you, or go to your workspace, **Tests**, and click `coffee_sales_star_report`. This is its first page, with the style Earth of [stage 10](#10-a-report-in-your-style). If you did not choose one, it comes out with the colors of Power BI.
+
+![The first page of the new report, with four numbers. One, a card for each total: Sales, 263.20 in the latest month, and 244.30 one month before. Two, the bars of the products: the croissant is first. Three, the bars of the categories: food is first. Four, the buttons that go to the other pages.](../images/summary-en.svg)
+
+**What to check:** the first card says 263.20. Below it, “One month before: 244.30 (+7.7 %)”. And the croissant is the first of the products.
+
+> **Does the latest month have only one day?** That is right: the café goes until December 1. That is why it is compared with November 1, and not with the whole of November. If not, it would look as if you were selling 96 % less.
+
+### 5. Ask it with the mouse
+
+*You are in: Fabric*
+
+This report is not a photo. It answers what you point at and what you click:
+
+1. Put the mouse on the bar of the croissant, without clicking. A small window comes out: how it has gone, month by month.
+2. Click the bar of **Food**. The rest changes, and is only about food. Click it again, and everything comes back.
+3. Click the bar of the croissant. At the top right a button appears, **See its profile**. Click it: it is the page of the croissant, only with what is its own. To leave it, **Back**.
+4. Click **Detail**. The numbers are there, one by one. At the top you choose the month and the category.
+
+**What to check:** in **Detail**, the croissant of November says 2,217.60. The total of that table is the one of always, 19,004.10.
+
+> **Does the button of the profile not appear?** First you have to choose a bar of **Sales by product**. The categories have no profile.
+
+### 6. Check the numbers
+
+*You are in: VS Code · the chat with Claude*
+
+A nice percentage proves nothing. Ask Claude to prove it:
+
+> **You:** Did I really sell more in November?
+>
+> **Claude:** Yes: 6,836.4 in November, and 6,384.7 in October. That is 7.07 % more. I have done the same sums apart, without this model, and they come out the same in every month.
+
+| Year and month | Sales | previous month | change | in the year | 7-day average |
+|---|---|---|---|---|---|
+| 2026-09 | 5,519.8 | — | — | 5,519.8 | 191.26 |
+| 2026-10 | 6,384.7 | 5,519.8 | 15.67 % | 11,904.5 | 212.16 |
+| 2026-11 | 6,836.4 | 6,384.7 | 7.07 % | 18,740.9 | 236.83 |
+| 2026-12 | 263.2 | 244.3 | 7.74 % | 19,004.1 | 240.67 |
+
+**What to check:** Claude says that everything matches. Some things look strange, and are right:
+
+| What you see | Why it is like that |
+|---|---|
+| September has no previous month | The café starts in September. Before it there is nothing to compare with |
+| December goes up 7.74 % with only one day | A day is compared with a day: December 1 with November 1 |
+| “In the year” ends at 19,004.1, the total of everything | All your sales are from 2026. In January it starts from zero again |
+| If you look at a whole year, the previous month is empty | A year has no previous month |
+
+### 7. See how it works it out
+
+*Only if you like to know how things work, or you are taking the DP-600*
+
+#### 1. Look at the star
+
+*You are in: Fabric*
+
+1. In your workspace, look for `coffee_sales_star_model`. Click its three dots, and choose **Open semantic model**.
+2. There are the three tables and their lines, as in the drawing of step 1. It opens only for looking: you cannot break anything.
+
+#### 2. Ask it a question yourself
+
+*You are in: Fabric*
+
+1. Go back to your workspace, click the three dots again, and choose **Write DAX queries**.
+2. Delete what is there, paste what is below, and click **Run**.
+
+```dax
+EVALUATE
+SUMMARIZECOLUMNS(
+    'Calendar'[Year and month],
+    "This month", [Sales],
+    "The one before", [Sales, previous month]
+)
+ORDER BY 'Calendar'[Year and month]
+```
+
+**What to check:** four months come out, with the numbers of step 6.
+
+That language is called **DAX**, and it is the one that Power BI does its sums with. That question is read like this: “for each month, give me the sales and the ones of the previous month”.
+
+#### 3. Read one of the totals
+
+*Only to read*
+
+Each total of the model is a sentence in DAX. This is how “Sales, previous month” is written:
+
+```dax
+VAR __last = CALCULATE(MAX('Sales'[Date]), REMOVEFILTERS())
+VAR __known =
+    FILTER(
+        VALUES('Calendar'[Date]),
+        NOT ISBLANK('Calendar'[Date])
+            && 'Calendar'[Date] <= __last
+    )
+RETURN
+    IF(
+        HASONEVALUE('Calendar'[Year and month]),
+        CALCULATE([Sales], DATEADD(__known, -1, MONTH))
+    )
+```
+
+| The piece | What it does |
+|---|---|
+| `VAR` and `RETURN` | It keeps a result with a name, and at the end it says what it gives back. What is kept is called a variable |
+| `MAX`, with `REMOVEFILTERS` | It looks for the last day with sales, whatever you have chosen |
+| `FILTER` | It takes away the days that have not come yet |
+| `DATEADD` | It goes one month back, with the same days |
+| `CALCULATE` | It does the sum again, now with those days |
+| `HASONEVALUE` | It only answers if one month is chosen. If there are several, it leaves it empty |
+
+#### 4. Where it reads the data from
+
+*Only to read*
+
+A model can read in three ways. Your two models, the one of always and this one, use the first way:
+
+| Way | What it does | It is like |
+|---|---|---|
+| Direct Lake | It reads your tables where they are, without copying them | Cooking with what is in the fridge |
+| Import | It makes a copy, and the copy has to be brought up to date | Doing the shopping for the week |
+| DirectQuery | It asks the source each time that somebody looks | Going down to the store for each thing |
+
+### 8. If others are going to see it
+
+*Only if you have done stage 6*
+
+It is another model, and the permissions of the one of always do not work for it. Look at three things:
+
+1. **The roles.** They are born ready, the same as in the one of always: what somebody does not see there, they do not see here either.
+2. **The people.** Those roles are born empty. Put each person in theirs: in your workspace, the three dots of `coffee_sales_star_model`, and **Security**.
+3. **The key to the data.** Do again the steps that you shared your report with, in [stage 6](#6-who-sees-what), now with this one. The card has to be able to read the three new tables too: `gold.fact_sales`, `gold.dim_products` and `gold.dim_calendar`.
+
+**What to check:** the same as in stage 6. Look at it as if you were another person, before you share it.
+
+> **Do you change a role later on?** After that, come back to this command and say: “bring the star up to date”. Until then, this model goes on with the rule of before, and Claude tells you if you look at it.
+
+### 9. Let whoever looks choose
+
+*Only if you make your own reports*
+
+There are two more things that are not in the plan. They have to be asked for, because each one is one more thing to learn:
+
+| If you want… | Say… | What it is called |
+|---|---|---|
+| Whoever looks to choose what a chart goes by: product, category or month | “Let them choose what it goes by” | *Field parameter* |
+| To see any total as it was the previous month, without making one for each | “Let any total be seen as it was the previous month” | *Calculation group* |
+
+They go in the model, for the reports that you make. The one of this stage does not use them.
+
+### 10. When something changes
+
+*Only to read*
+
+| What changes | What you do |
+|---|---|
+| New data arrives, and you have a pipeline | Nothing. From now on, the pipeline makes these tables too, at the end of each load |
+| New data arrives, and you have no pipeline | “Load the star again” |
+| You add a total, or a column | First, your project, as always. Then, “bring the star up to date” |
+| Somebody changes something of it in Fabric | Claude stops, and asks you. It does not write over it without your yes |
+| You have Production, from [stage 9](#9-from-tests-to-production) | The star stays in Tests, for now |
+
+Do you want to compare with the same month of last year? This guide does not work that out yet. And it would take the data of both years.
+
+### 11. The cheat sheet of the model
+
+*Only to read*
+
+| I want to… | What I do |
+|---|---|
+| Know what my model answers today | `/fabric-starter:better-model` |
+| Compare with last month | “Do I sell more than last month?” |
+| See what part each thing is | “What part is each product?” |
+| Know if the numbers are right | “Check the star” |
+| Bring it up to date | “Load the star again” |
+
+Keep two sentences:
+
+- In the center, what happened. Around it, what you look at it by.
+- A percentage is worth nothing until you check it apart.
+
+## 12. A report to print
+
+The accountant of the café does not want a link: they want a sheet of paper. At the end of this stage you have it, with your totals, the name of your project at the top and the page number at the bottom. You save it as a PDF, you print it or you send it by email, and it comes out the same each time.
+
+You ask for the sheet → You read the plan → You say yes → You print it
+
+**Not tried in Fabric yet.** It works on my computer, with a pretend Fabric, and the file of the sheet follows the rules that Microsoft publishes. What is missing is to open it there. Does something not come out as it does here? [Tell me](https://github.com/LargoLujan/fabric-starter/issues).
+
+> **The first thing that I am going to try.** Your model reads your tables without copying them: it is called Direct Lake. A page of Microsoft says that these reports can read a model like that, and the same page, a little before, only names two other kinds. Until I try it, I cannot promise it.
+
+**Before you begin,** you need a project built with the guide, at least until its model. Here we go on with the café. Does it say 19,004.1? Perfect. Does it say 18,751.9? That is the total of the first day, and it is fine too.
+
+The command of this stage is new: `/fabric-starter:print-report`. You type `/` in the chat, and it is not there? Your guide is old: [update it](#1-update-the-guide-and-open-a-new-chat).
+
+| What you want | Your steps |
+|---|---|
+| A sheet with everything | From 1 to 6 |
+| The one of a month, or of a category | The same ones. You choose it in [step 5](#5-choose-what-comes-out-on-it) |
+| To have it arrive by itself, every Monday | Also [step 9](#9-have-it-arrive-by-email). Read its warning first |
+
+### 1. The screen and the sheet
+
+*Only to read*
+
+Your report is made for looking at on a screen. If you print it, a photo comes out: what did not fit is not there. Paper needs another piece.
+
+| | Your report | The sheet |
+|---|---|---|
+| It is for | Looking at it, clicking on it, asking it more things | Printing it, signing it, sending it, keeping it |
+| A long table | It shows what fits, and you move through it | All the rows come out, on as many sheets as it takes |
+| Each time | As each person has left it | The same, with the dates that you ask for |
+
+Both read the same model. That is why they say the same numbers. This is the one of the café:
+
+![The sheet of the café, for paper. At the top, the name of the project, what it has and its dates. Below, a table with the sales, the units and the sales lines of each product, in two parts: Drinks, 8,154.90, and Food, 10,849.20. At the end, the total of everything: 19,004.10. At the bottom, the day when it was made and the page number.](../images/paper-en.svg)
+
+Three words that you are going to see:
+
+- **Paginated report.** A report made for paper: its table goes on in the next sheet, with its titles again. *Like an invoice of several pages.*
+- **Parameter.** What the sheet asks you before it opens, such as the dates. *Like a waiter: first the question, and then the plate.*
+- **Subscription.** An order to have it arrive by email by itself, each day or each week. *Like the newspaper in the mailbox.*
+
+### 2. Ask for your sheet
+
+*You are in: VS Code · the chat with Claude*
+
+Had you closed the window? [Go back to your folder and your chat](#when-you-come-back-another-day). Then, paste this command.
+
+```
+/fabric-starter:print-report
+```
+
+> **Claude:** Which project is it? The name of its folder is enough.
+>
+> **You:** Coffee sales
+
+It does not ask you anything else. It looks at what your model has, and it proposes a whole sheet: it is easier to change something that you can see.
+
+### 3. Read the plan, and say yes
+
+*You are in: VS Code · the chat with Claude*
+
+This is the one of the café. Nothing has been made yet:
+
+| | |
+|---|---|
+| On each sheet | The name of the project, the dates that were chosen, the day when it was made and the page number |
+| A part for each | Category, with its total |
+| A row for each | Product |
+| What is added up | Sales, Units and Sales lines. At the end, the total of everything |
+| Before it opens, it asks | From, To and Category. If nobody touches anything, everything comes out |
+| The sheet | Letter, the size of the United States, upright |
+
+> **Claude:** With your yes, one piece is made in Tests: `coffee_sales_to_print`. Nothing of what you have changes. Is it right like this?
+>
+> **You:** Yes
+>
+> **Claude:** Done. I have added up the sheet, and it says the same as your model: 19,004.1 in Sales, 8,932 in Units and 370 in Sales lines. Here is its link.
+
+You want something else? Do not say yes: tell it, as in [step 8](#8-change-it-as-you-like). Claude shows you the plan again.
+
+> **Does Claude say that it could not take the sheet out to add it up?** Some companies do not allow it. Nothing is wrong: it gives you the totals that have to come out, and you look at them in the next step.
+
+### 4. Open it, and look at the last line
+
+*You are in: Fabric*
+
+Open the link that Claude gives you, or go into your workspace, **Tests**, and click `coffee_sales_to_print`. At the top are the questions, already answered so that everything comes out. Below, your sheet.
+
+**What to check:** the last line says Total, and 19,004.10. It is the number of your report. On paper, money always has two decimals.
+
+> **Does it come out blank?** Click **View report**, at the top. Sometimes it waits for you to click it.
+
+> **Does it have several pages?** At the top there are two arrows to go from one to another. The total of everything is on the last one.
+
+### 5. Choose what comes out on it
+
+*You are in: Fabric*
+
+The accountant wants November, and only the drinks. Those are the questions at the top:
+
+![The questions of the sheet, and its PDF, in four steps. One: Parameters, at the top. Two: from November 1 to November 30, and only Drinks. Three: View report. Four: Export, and PDF. The total at the bottom says 2,895.30.](../images/print-en.svg)
+
+1. If you do not see the questions, click **Parameters**.
+2. In **From**, put November 1. In **To**, November 30. In **Category**, leave only Drinks checked.
+3. Click **View report**.
+
+**What to check:** now the total is 2,895.30: the coffee, 1,957.50, and the tea, 937.80. At the top it has the dates, and “Category: Drinks”. The sheet always says what it has: like that, nobody takes it for the one of everything.
+
+### 6. Save it as a PDF, and print it
+
+*You are in: Fabric*
+
+1. At the top, click **Export**, and choose **PDF**. It is step 4 of the drawing above.
+2. It is downloaded to your computer. Open it, and print it like any other: hold the **Ctrl** key, and press **P**.
+
+Excel and Word are in that same list. With Excel, the accountant can go on adding up.
+
+**What to check:** the PDF says the same as the screen. At the bottom, on the left, is the day when you made it. On the right, the page number.
+
+### 7. Ask for the link, ready to use
+
+*You are in: VS Code · the chat with Claude*
+
+And if you have to choose the same thing each month? Do not choose it: ask Claude for it.
+
+> **You:** Give me the PDF of November, only the drinks
+>
+> **Claude:** Here is the link. When you open it, the PDF is downloaded, with November and only the drinks. It gives permission to nobody: whoever opens it has to be able to see the sheet.
+
+Keep it, and open it whenever you want: it has what you chose inside, and the data of that day.
+
+> **Be careful with names.** What you choose can be read in the link. If it is the name of a person, whoever has the link sees it. Claude warns you.
+
+### 8. Change it as you like
+
+*You are in: VS Code · the chat with Claude*
+
+Say it in your own words:
+
+| If you want… | Say… |
+|---|---|
+| A month in each row | “A row for each month” |
+| Only one table, without parts | “Do not separate it by category” |
+| Room for more totals | “Put it on its side” |
+| Only one total | “Only the sales” |
+| To be asked something else | “Ask about the product too” |
+| The paper of Europe | “In A4” |
+
+Claude shows you the plan, and waits for your yes. It is the same piece, with the same link. Your usual report does not change.
+
+Have you put a style on your report, in [stage 10](#10-a-report-in-your-style)? The sheet has the same colors, on white. Like that, it does not spend ink on the background.
+
+### 9. Have it arrive by email
+
+*You are in: Fabric*
+
+You do this one yourself, because Fabric does not let Claude do it. First, a warning:
+
+> **Look at who makes it.** The email has what **the person who creates the subscription** can see, and not what each person may see. If you shared your report in [stage 6](#6-who-sees-what), and you see everything, the kitchen gets everything too. In that case, do not do it like this.
+
+1. Open the sheet and, at the top, click **Subscribe**.
+2. Click **Create a subscription**, and give it a name.
+3. Write who gets it. Choose **PDF**.
+4. In **Repeat**, choose how often, and the time.
+5. Click **Save**. To try it, **Run now**.
+
+**What to check:** the email arrives with the PDF, and its total is the one of the sheet.
+
+> **Do you want it to send always the month before?** This sheet cannot do it yet: in a subscription, the dates that you choose stay fixed. If you choose none, it sends everything.
+
+### 10. When something changes
+
+*Only to read*
+
+| What changes | What you do |
+|---|---|
+| New data arrives | Nothing. The sheet asks for it each time that it is opened |
+| You add a total, or a column | First, your project, as always. Then, Claude tells you that the sheet is from before, and writes it again with your yes |
+| Somebody changes it in Fabric | Claude stops, and asks you. It does not write over it without your yes |
+| You have Production, from [stage 9](#9-from-tests-to-production) | The sheet stays in Tests. Taking it there is what comes next |
+
+Do you want another design, with your logo or with another shape? It is made with **Power BI Report Builder**, a free program of Microsoft for Windows. The guide does not use it.
+
+### 11. The cheat sheet of the sheet
+
+*Only to read*
+
+| I want… | What I do |
+|---|---|
+| A sheet with my totals | `/fabric-starter:print-report` |
+| The one of a month | “Give me the PDF of November” |
+| The one of a category | “Only the drinks” |
+| To change it | “Put it on its side”, “a row for each month” |
+| To know if it adds up right | “Does the sheet say the same as my model?” |
+| To have it arrive by itself | In Fabric, **Subscribe** |
+
+Keep two sentences:
+
+- The screen is for asking, and the sheet, for keeping the answer.
+- The email has what the person who sends it can see.
+
+## 13. One rule for everybody
+
+In [stage 6](#6-who-sees-what) you made three roles: the kitchen, the counter and the accountant. With three, it is fine. With fifty stores, and people who come and go each week, nobody can look after that. At the end of this stage there is only one role, and a list in a file of yours that says what each person sees. Somebody changes, and you only change the list.
+
+You write the list → You read the plan → You say yes → You change the list when you want
+
+**Not tried in Fabric yet.** It works on my computer, with a pretend Fabric, and there each person sees what the list says. This is no place for trust: if you use it, do not skip [step 7](#7-check-it-before-you-share-it). Does something not come out as it does here? [Tell me](https://github.com/LargoLujan/fabric-starter/issues).
+
+**Before you begin,** you need a project built with the guide, at least until its model. Here we go on with the café. Did you make the roles of stage 6? Do not take them out yourself: they leave when the list arrives. It is one thing or the other.
+
+The command is the one of stage 6: `/fabric-starter:data-rules`. What is new is what you ask for.
+
+| What you want | Your steps |
+|---|---|
+| You are few, and almost nobody ever changes | None. Stay with the roles of stage 6 |
+| You are many, or people change often | From 1 to 7 |
+| You have the list already, and somebody comes in or leaves | [Step 6](#6-somebody-comes-in-and-another-person-leaves) |
+| To know if your report is really closed, with a list or without it | [Step 8](#8-ask-if-it-is-really-closed) |
+| Nobody to take the data to Excel | [Step 9](#9-decide-if-the-data-can-be-taken-away) |
+
+### 1. A role for each group, or a list
+
+*Only to read*
+
+A role of stage 6 has its filter inside: “Kitchen, only the food”. For each new group, another role.
+
+With a list, the role is always the same one. Its rule does not say “food” or “drinks”. It says: “see who has come in, and look for them in the list”.
+
+| | A role for each group | A list |
+|---|---|---|
+| It is good for | A few groups, which do not change | Many people, or changes each week |
+| Somebody new comes in | You put them in their role, in Fabric | You put them in the list, and in the group with everybody |
+| A new group | Another role, and the model is uploaded again | One more row. The model is not touched |
+| What has to be looked after | That nobody is in two roles | The list: whoever changes it, changes what is seen |
+
+- **Dynamic rule.** The same rule for everybody, which looks in a list for what each person can see. In the exam it is called *dynamic row-level security*. *Like the person at the door with the guest list: there is one door, and they look for your name.*
+- **List of people.** A file of yours with two columns: the account of each person, and what they see. *Like that guest list: whoever is not on it does not come in.*
+
+### 2. Write the list
+
+*You are in: Excel*
+
+One row for each person and each thing that they see. The first row is for the titles, and you choose them:
+
+| Account | What they see |
+|---|---|
+| ana@example.com | Food |
+| luis@example.com | Food |
+| marta@example.com | Drinks |
+| pablo@example.com | Food |
+| pablo@example.com | Drinks |
+| carla@example.com | * |
+
+1. **Account** is the email that the person signs in to Microsoft with. Sometimes it is not the one they write from: ask them.
+2. **What they see** is written as in your data. Capital letters do not matter.
+3. Do they see two things? Two rows, as Pablo has. Do they see everything? An asterisk, as Carla has.
+4. Save it on your computer, outside the folder of the project: it has emails. An Excel or a CSV is fine.
+
+**What to check:** there are no more columns than those two. Whoever is not in the list is not going to see anything.
+
+> **Is Claude going to read it?** No. The program of the guide reads it, and it only tells Claude how many people there are, and how many see each thing. The emails are not in the chat, or in your project, or in your versions of [stage 8](#8-your-versions-with-git).
+
+### 3. Ask Claude for it
+
+*You are in: VS Code · the chat with Claude*
+
+Had you closed the window? [Go back to your folder and your chat](#when-you-come-back-another-day). Then, paste this command, the one of stage 6.
+
+```
+/fabric-starter:data-rules
+```
+
+> **Claude:** Which project? The name of its folder is enough.
+>
+> **You:** Coffee sales. We are many: I want a list of people, and not a role for each group
+>
+> **Claude:** What is it shared out by? It can be by Product or by Category.
+>
+> **You:** By category
+>
+> **Claude:** Where is your list?
+>
+> **You:** C:\Lists\people.xlsx
+
+### 4. Read the plan, and say yes
+
+*You are in: VS Code · the chat with Claude*
+
+Claude shows you who is going to see what, without a single name. It has not done anything yet:
+
+| What they see | People | Sales |
+|---|---|---|
+| Category = Drinks | 2 | 8,154.9 |
+| Category = Food | 3 | 10,849.2 |
+| Everything | 1 | 19,004.1 |
+| Whoever is not in the list | — | Nothing |
+
+Five people, and the table adds up to six: Pablo is there twice, because he sees two things.
+
+Below it there are some lines. Look at these three:
+
+| The line | What it means |
+|---|---|
+| “Kitchen, Counter and Accountant go away” | The roles of stage 6 leave. Whoever was in them sees nothing until you put them in the new one |
+| “The list is saved in a table” | It stays in your lakehouse, and hidden in the report. Whoever has a key of the workspace can read it, and change it |
+| “This is in the list, and not in the data” | It only comes out if something is written wrong, such as “Foods”. Correct it in your file, and ask again |
+
+> **You:** Yes
+>
+> **Claude:** Done: 5 people in the list. Your model has only one role, “To each their own”. I have asked it as somebody of that role who is not in the list: they see 0. Now it is your turn, in Fabric.
+
+**What to check:** the number of people is yours. And the total of the model is still 19,004.1: the list does not change the data.
+
+### 5. Your two things in Fabric
+
+*You are in: Fabric*
+
+The list already says what each person sees. What is missing is for Fabric to let them through. Did you share the report in stage 6? Only two of its [five steps](#10-the-five-steps-in-fabric) change:
+
+1. **The card has to read the list too.** In your lakehouse, `coffee_sales_data`, open **Manage OneLake security**, and the role that you made for it, `ReportReader`. In **Selected data**, check the table of the list too: `gold.sales_summary_access`.
+2. **Everybody in the same role.** In the three dots of `coffee_sales_model`, open **Security**. Choose **To each their own**, and put all the people in it. The best thing is a security group with all of them inside.
+
+Have you not shared it yet? Do the five of them. Ask Claude for them: “give me the steps to share it”.
+
+**What to check:** the report opens, and you see 19,004.1. If all the charts give an error, the first of these two is missing.
+
+> **Did Claude stop before touching the model?** It does that if your model already uses the card: first it saves the list, and waits for you to do the first of these two. Tell it “done”, and it goes on. If it did not wait, the report would have no data for anybody.
+
+### 6. Somebody comes in, and another person leaves
+
+*You are in: VS Code · the chat with Claude*
+
+This is what you win. Luis leaves, and Nora comes in, at the counter. Change the rows in your file, save it, and say so:
+
+> **You:** I have changed the list
+>
+> **Claude:** Since the last time, people who come in: 1. Who are not in it any more: 1. Who see another thing: 0. Is this OK?
+>
+> **You:** Yes
+
+It takes a minute or two. The model is not touched, and nobody loses their place. For Luis it is over as soon as it ends: whoever is not in the list sees nothing.
+
+And in Fabric, or in your group, take Luis out and put Nora in. It takes both things:
+
+| | In the role | Not in the role |
+|---|---|---|
+| **In the list** | They see what is theirs | They see nothing |
+| **Not in the list** | They see nothing | They see nothing |
+
+**What to check:** the three numbers that Claude says are yours. Do more people come in than the ones you put? Do not say yes, and look at the file.
+
+### 7. Check it before you share it
+
+*You are in: VS Code · the chat with Claude*
+
+> **You:** Does the list work?
+>
+> **Claude:** I have asked the model as if I were each person of the list: 5 of 5 see what it says. Your account is not in it, and with that role it sees 0: that is right.
+
+Sometimes Fabric does not let anybody ask in the name of another person. Then Claude tells you, and it has only tested the rule.
+
+**What to check:** the usual thing is missing. Ask one person of each kind to open the report with their own account, and to tell you which total they see: 10,849.2 for the food, and 8,154.9 for the drinks. Until then, it is not proved.
+
+> **Does somebody see more than the list says?** Almost always, they have a key of the workspace: Admin, Member or Contributor. No role filters whoever has one.
+
+### 8. Ask if it is really closed
+
+*You are in: VS Code · the chat with Claude*
+
+This works with the roles of stage 6 too. A report can have good roles, and an open door beside them:
+
+> **You:** Is it really closed?
+
+Claude answers with eleven questions. It looks at the first six in Fabric, and says **Yes** or **No**. The other five cannot be seen from outside, and it tells you where they are:
+
+| The question | Who looks |
+|---|---|
+| Only you have a key of the workspace? | Claude |
+| Nobody comes in as Viewer? | Claude |
+| Does the model read with an account of its own, the card? | Claude |
+| Are there roles? | Claude |
+| Is it closed to take the data to Excel? | Claude |
+| Is this the only report of that model? | Claude |
+| Is each person in the role, and only in one? | You, in Fabric |
+| Does nobody have more permissions than looking? | You, in Fabric |
+| Do no emails go out with everything? | You, in Fabric |
+| Is it not on the Internet? | You, in Fabric |
+| Is there no name left in a filter? | You, in Fabric |
+
+**What to check:** begin with each **No**. An “I do not know” is not a yes: look at it.
+
+### 9. Decide if the data can be taken away
+
+*You are in: VS Code · the chat with Claude*
+
+In the three dots of a chart there is an **Export data**: what is seen ends up in an Excel. If nobody chooses, the rows below it too. You decide:
+
+| If you want… | Say… |
+|---|---|
+| Nobody to take anything | “Do not let them export” |
+| Them to take only what is seen in each chart | “Let them export only what they see” |
+| Them to take the rows below it too | “Let them export everything” |
+
+**What to check:** with “do not let them export”, that option does not take anything out any more. It is not a lock: whoever sees a number can copy it, or take a photo of it. What each person sees is closed by the roles.
+
+### 10. Go back to the roles
+
+*Only if the list does not convince you*
+
+*You are in: VS Code · the chat with Claude*
+
+> **You:** I want to go back to the roles of before: the kitchen, the counter and the accountant
+
+Claude shows you the plan, and with your yes the three of them come back. The table with the list is deleted, because it keeps emails. Then, put each person in their role, as in [stage 6](#3-put-each-person-in-their-role).
+
+### 11. What the list does not do yet
+
+*Only to read*
+
+| This | What happens |
+|---|---|
+| Take it to Production, [stage 9](#9-from-tests-to-production) | It does not travel yet. Claude stops, and tells you. With the roles of stage 6, it does |
+| Share out by two columns at once | No: the list looks at only one |
+| Close a column to somebody | Not with the list. That is done with roles, in [stage 6](#12-close-off-a-column) |
+| The second model, the one of [stage 11](#11-a-model-that-answers-more) | It does not use it. If you already have it, it stays with the roles of before: stop sharing it. Claude tells you. If you do not have it, Claude does not build it while there is a list |
+| Read the list from a website, or from SharePoint | No: it has to be on your computer |
+
+The sheet of [stage 12](#12-a-report-to-print) does follow it: it reads your model of always.
+
+### 12. The cheat sheet of the list
+
+*Only to read*
+
+| I want to… | What I do |
+|---|---|
+| Go from the roles to a list | `/fabric-starter:data-rules`, and “I want a list of people” |
+| Give or take access | I change the file, and “I have changed the list”. And the group, in Fabric |
+| Know if it works | “Does the list work?” |
+| Know if there is another door open | “Is it really closed?” |
+| Not let them take the data | “Do not let them export” |
+
+Keep two sentences:
+
+- The roles do not change. The list changes.
+- Whoever is not in the list sees nothing. Whoever has a key of the workspace sees everything.
+
 ## Help
 
 Look here for what you need. You do not have to read all of it.
@@ -6107,7 +6846,7 @@ Still not working? [Tell me](https://github.com/LargoLujan/fabric-starter/issues
 
 ### What to say to Claude
 
-Type `/` in the chat, and it shows you the eight commands of the guide:
+Type `/` in the chat, and it shows you the ten commands of the guide:
 
 | Command | What it is for |
 |---|---|
@@ -6119,6 +6858,8 @@ Type `/` in the chat, and it shows you the eight commands of the guide:
 | `/fabric-starter:save-versions` | Saving versions, seeing what has changed and going back |
 | `/fabric-starter:to-production` | Building Production, and taking each change there |
 | `/fabric-starter:report-style` | Putting your colors on the report |
+| `/fabric-starter:better-model` | Comparing one month with the one before, and seeing what part each thing is |
+| `/fabric-starter:print-report` | Having a sheet to print, or a PDF |
 
 You do not have to learn them. It understands your own words too:
 
@@ -6211,6 +6952,40 @@ You do not have to learn them. It understands your own words too:
 | Have the same style in another report | “give me the theme in a file” |
 | Leave it as it was at the beginning | “take the style off” |
 
+#### The model that answers more
+
+| You want to… | Write |
+|---|---|
+| Know what your model answers today | “what can my model answer?” |
+| Compare with last month | “do I sell more than last month?” |
+| See what part each thing is | “what part is each product?” |
+| Have only one of the new totals | “only the previous month” |
+| Know if the numbers are right | “check the star” |
+| Bring it up to date, without a pipeline | “load the star again” |
+| Let whoever looks choose | “let them choose what it goes by” |
+
+#### The report to print
+
+| You want to… | Write |
+|---|---|
+| Have a sheet with your totals | “I want a sheet to print” |
+| Get the PDF of a month | “give me the PDF of November, only the drinks” |
+| Give it another shape | “put it on its side”, “a row for each month” or “do not separate it by category” |
+| Add another total, or another question | “add the units”, and “ask about the product too” |
+| Know if it adds up right | “does the sheet say the same as my model?” |
+| Write it again | “I have changed my project: bring the sheet up to date” |
+
+#### One rule for everybody
+
+| You want to… | Write |
+|---|---|
+| Go from the roles to a list | “I want a list of people”, with `/fabric-starter:data-rules` |
+| Give or take access | “I have changed the list” |
+| Know if the list works | “does the list work?” |
+| Know if there is another door open | “is it really closed?” |
+| Not let them take the data to Excel | “do not let them export” |
+| Go back to a role for each group | “I want to go back to the roles” |
+
 ### The words
 
 In alphabetical order. The ones with a link are explained with an example.
@@ -6222,6 +6997,8 @@ In alphabetical order. The ones with a link are explained with an example.
 | [Best Practice Analyzer](#20-before-you-publish-have-someone-look-at-it) | It looks for bad habits in your model. Like a spell checker |
 | [Branch and pull request](#15-a-workspace-for-each-person) | A separate copy, to try things without touching the good one. And asking someone to look at it, before you merge it. Like asking somebody to read a draft |
 | [Bronze, silver and gold](#2-the-three-layers-bronze-silver-and-gold) | The three layers: what arrives, the same but clean, and the answer added up. Also called the medallion architecture |
+| [Calculation group](#9-let-whoever-looks-choose) | A sum that works for all the totals, such as “the previous month”. It is written once |
+| [Calendar of the model](#1-why-another-model-is-needed) | A table with one row for each day. With it, the model knows which month is the previous one |
 | Capacity | The computing power that you have in Fabric. Like the power in your home |
 | [Card (workspace identity)](#9-why-the-others-see-no-data) | The account of your workspace, which does not belong to any person. With it, the model reads the data for everyone else. Like the one that the waiter uses to go to the storeroom for you |
 | [Checkpoint](#7-send-more-sales-and-catch-up) | The bookmark of the notebook, in the live data |
@@ -6236,16 +7013,20 @@ In alphabetical order. The ones with a link are explained with an example.
 | CSV | A table saved as text. You can open it with Excel |
 | [Database project (`.sqlproj`)](#16-the-other-files) | The blueprint of a database: which tables there are, and what they look like |
 | [Dataflow Gen2](#5-choose-how-to-bring-it-in) | The Power Query of Excel, inside Fabric |
+| [DAX](#2-ask-it-a-question-yourself) | The language that Power BI does its sums with |
 | [Deployment pipeline](#14-with-buttons-the-deployment-pipeline) | It takes the pieces from one workspace to another, with buttons. Like a service elevator between two kitchens: each stop is a stage, and to send something up is to deploy it. It is not the pipeline that moves the data |
 | [Dimension](#2-do-you-want-to-remember-how-it-was) | A table that describes things: products, customers, stores |
 | [Direct Lake](#16-the-other-files) | The model reads your tables in Fabric, without copying them |
 | [Domain, tag and task flow](#11-four-ways-to-keep-things-in-order) | Three ways to keep things in order. A group of workspaces, like a floor of a department store. A word to filter by, such as kitchen. And a drawing that you make yourself, with the steps of your project |
+| [Dynamic rule (dynamic RLS)](#1-a-role-for-each-group-or-a-list) | The same rule for everybody: it sees who has come in, and looks in a list for what they can see. Like the person at the door with the guest list |
 | [Event](#2-three-words-you-will-see) | Something that happened, with its time. Like a receipt |
 | [Eventhouse](#3-the-three-ways-in) | A database made for events, which answers quickly |
 | [Eventstream](#3-the-three-ways-in) | The front door for the events. It receives them one by one |
 | Fabric CLI | The program of the terminal that talks to Fabric. You write it `fab` |
 | [fabric-cicd](#17-publish-from-git-with-fabric-cicd) | A program that publishes in Fabric whatever is in a Git folder |
+| [Fact table](#1-why-another-model-is-needed) | One row for each thing that happened, such as a sale. It is in the center of the star |
 | [Federation (OIDC)](#19-publish-and-look-at-where-it-reads-from) | Two programs recognize each other, with no password |
+| [Field parameter](#9-let-whoever-looks-choose) | It lets whoever looks choose what a chart goes by |
 | [Full load](#1-four-ways-to-write-to-a-table) | Bringing everything in each time. Like photocopying the whole book |
 | [Gateway](#3-ask-if-you-need-a-gateway) | The program that lets the data of your company through to Fabric |
 | [Git](#1-saved-games) | The program that keeps your versions, on your computer. Claude Code uses it to download this guide, too |
@@ -6254,6 +7035,7 @@ In alphabetical order. The ones with a link are explained with an example.
 | [Governance](#7-order-and-trust) | Looking after the data: who can see it, where it comes from and which one is right |
 | [GRANT, DENY and masking](#14-in-a-warehouse-permissions-with-sql) | The permissions of a warehouse, with SQL. GRANT gives, and DENY refuses. Masking covers a value without taking it away: like a store receipt, which only shows the last digits of your bank card |
 | [ID](#6-two-matching-totals-are-not-enough) | The code of a workspace or of a piece, which never repeats. Like the address on an envelope |
+| [Import and DirectQuery](#4-where-it-reads-the-data-from) | The other two ways that a model reads: with a copy, or asking each time |
 | [Incremental load](#1-four-ways-to-write-to-a-table) | Bringing only what is new. Like photocopying the new page |
 | Item | What Fabric calls a piece: a notebook, a model, a report |
 | [JSON](#2-send-each-sale-as-json) | A way of writing data: each name, with its value |
@@ -6263,6 +7045,7 @@ In alphabetical order. The ones with a link are explained with an example.
 | [KQL](#12-look-at-the-queries-of-the-eventhouse) | The language for asking an Eventhouse questions |
 | [Lakehouse](#1-four-words-you-will-see) | Where your files and your tables are kept. Like your fridge |
 | [Lineage](#12-follow-the-drawing-lineage) and [impact analysis](#13-before-you-change-something-look-at-the-impact) | A drawing that connects each piece to the one that gives it the data. And the list of what depends on one, to look at before you change it |
+| [Measure](#1-why-another-model-is-needed) | A total with a name, worked out when somebody looks |
 | [Micro-batch](#2-three-words-you-will-see) | Taking together what has arrived. Like the bus |
 | [Monitor](#15-see-if-it-went-well-monitor) | The page of Fabric where you see what ran, and how it ended |
 | [Notebook](#1-four-words-you-will-see) | A page of code that runs from top to bottom |
@@ -6270,7 +7053,9 @@ In alphabetical order. The ones with a link are explained with an example.
 | [OData](#none-of-these-i-want-to-practice-with-a-connection) | A standard way of asking for tables over the web |
 | [OneLake and its catalog](#9-look-for-it-in-the-catalog) | The drive of Fabric, where the data is stored. Its catalog tells you what there is, and where. Like the one in a library |
 | [OneLake security](#13-share-only-some-tables) | Which tables and folders each person can read, through the door of the files |
+| [Paginated report](#1-the-screen-and-the-sheet) | A report made for paper. Its table goes on in the next sheet, with its titles again |
 | [Parameter and deployment rule](#15-the-trap-look-at-where-the-model-reads-from) | A blank with a name, which is filled in separately. And the note that says what to fill it in with when it gets to Production |
+| [Parameter of a report](#5-choose-what-comes-out-on-it) | What a sheet asks before it opens, such as the dates |
 | Parquet | A file that keeps a table in very little space. You cannot open it with Excel |
 | [PBIP, PBIT and PBIDS](#16-the-other-files) | Three Power BI Desktop files. The project, opened up into text files: it is the right one for Git. The template: a report that is already built, with no data. And the address of the data, without the key |
 | [Pipeline](#1-four-words-you-will-see) | The list of steps, with a single button |
@@ -6279,9 +7064,10 @@ In alphabetical order. The ones with a link are explained with an example.
 | Preview | Something that Microsoft is still testing. It can change |
 | Python | The language that the guide is written in. You only have to install it |
 | [Recycle bin](#17-what-comes-back-and-what-does-not) | It keeps some of the pieces that you delete, for a few days. Not a report: the delete window tells you |
+| [Relationship](#1-why-another-model-is-needed) | The line that joins two tables of a model, by something that is in both |
 | [Repository](#1-saved-games) | Your project folder, with all its versions inside. Its cover page is called README |
 | [RESTORE](#22-if-it-is-a-table-fix-it-in-the-table) | The command that leaves a table as it was some other day |
-| [Role in the model, or row-level security (RLS)](#6-tell-claude-who-looks-at-the-report) | A name and a filter: “Kitchen, only the food rows”. Each person sees only their own rows. Like the mailboxes in an apartment building. Are there many people? Then, a single role with a [dynamic rule](#8-your-account-is-no-good-for-testing), which looks in a table for what each one gets |
+| [Role in the model, or row-level security (RLS)](#6-tell-claude-who-looks-at-the-report) | A name and a filter: “Kitchen, only the food rows”. Each person sees only their own rows. Like the mailboxes in an apartment building. Are there many people? Then, a single role with a [dynamic rule](#13-one-rule-for-everybody), which looks in a table for what each one gets |
 | [SCD type 2](#2-do-you-want-to-remember-how-it-was) | Keeping the history: what is true now, and what was true before, with its dates |
 | [Security group](#3-who-is-at-the-door-and-how-far-in-they-get) | A list of people. You change the list, and you touch nothing in Fabric |
 | [Semantic model](#1-four-words-you-will-see) | Your formulas, each one with its name. If many reports use it, it is a [shared model](#16-the-other-files) |
@@ -6290,7 +7076,9 @@ In alphabetical order. The ones with a link are explained with an example.
 | [Single sign-on (SSO)](#9-why-the-others-see-no-data) | The model reads the data with the account of whoever is looking |
 | [Spark](#3-the-three-ways-in) | The engine of the notebooks |
 | [SQL](#6-say-where-the-result-goes) | The language for asking tables questions |
+| [Star schema](#1-why-another-model-is-needed) | What happened, in the center. Around it, what you look at it by |
 | [Streaming](#2-three-words-you-will-see) | Working on the events as they arrive. Like a conveyor belt that never stops |
+| [Subscription](#9-have-it-arrive-by-email) | An order to have a report arrive by email by itself. It has what the person who creates it can see |
 | Tenant | Your company's space in Microsoft. If you work for two, you have two |
 | Terminal | The window where you paste commands. Here, only to install |
 | [Tests and Production](#1-what-travels-and-what-does-not) | Your two workspaces. In one, you change things, and look at them before anyone else. The other is the one that people use: only what you have already checked gets there |
@@ -6366,7 +7154,7 @@ With each source, the totals were the same in silver, in gold and in the model. 
 
 **Not tested yet:**
 
-- Stage 10, all of it. I have checked the files on my computer, with a pretend Fabric. What is missing is to open them in the real one
+- Stages 10 to 13, all of them. I have checked the files on my computer, with a pretend Fabric. What is missing is to open them in the real one
 - Another person opening your report with their own account (stages 6 and 9). I have looked at it with mine, and with **Test as role**
 - Adding a sensitivity label, and taking over the piece of someone who is gone (stage 7)
 - Creating the account and the repository on GitHub, signing in there for the first time, working as a team with Git, and the other files of step 16 (stage 8)
@@ -6395,8 +7183,10 @@ They are two Microsoft exams about Fabric: DP-700, for the person who moves and 
 | 7 | Sensitivity labels, endorsement, the OneLake catalog, impact analysis, audit logs, and workspace settings | Yes | Yes |
 | 8 | Version control, database projects, `.pbip`, `.pbit`, and `.pbids` files, shared models, Direct Lake, and the XMLA endpoint | Yes | Yes |
 | 9 | Deployment pipelines | Yes | Yes |
+| 11 | A star schema, relationships, DAX with variables, calculation groups, field parameters, and choosing a storage mode | Only the star | Yes |
+| 13 | Dynamic row-level security in a model, and who can export the data | | Yes |
 
-**What they ask for and is not here:** copying a whole database into Fabric (mirroring) and OneLake shortcuts, starting something when something else happens (event-based triggers), Activator alerts, and tuning a warehouse or Spark in depth. From DP-600, almost everything about the model: writing DAX, relationships, calculation groups, composite models, and their incremental refresh.
+**What they ask for and is not here:** copying a whole database into Fabric (mirroring) and OneLake shortcuts, starting something when something else happens (event-based triggers), Activator alerts, and tuning a warehouse or Spark in depth. From DP-600, composite models, bridge tables, the incremental refresh of a model, and finding out why it is slow.
 
 The whole list, always up to date, is Microsoft's: [DP-700](https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/dp-700) and [DP-600](https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/dp-600). I checked the version of October 19, 2026.
 
@@ -6404,6 +7194,6 @@ The whole list, always up to date, is Microsoft's: [DP-700](https://learn.micros
 
 This is what comes next, and I am already working on it:
 
-- **A model that answers more.** Comparing a month with the one before, and seeing the total of the year.
-- **Reports to print.** They are called paginated reports.
 - **Fabric apps.** To share several reports together.
+- **What is new, in Production.** The star, the sheet and the list of people, which now stay in Tests.
+- **More of DP-600.** Joining two models, and finding out why one is slow.

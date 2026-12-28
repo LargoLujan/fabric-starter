@@ -8,6 +8,10 @@ from xml.sax.saxutils import escape
 
 HERE = pathlib.Path(__file__).parent
 sys.path.insert(0, str(HERE.parent / "skills/new-project/scripts"))
+import paper  # noqa: E402
+import pages as several  # noqa: E402  the words of the report with several pages
+import rdl  # noqa: E402  the words and the colors of the report to print are the ones of its file
+import sources  # noqa: E402
 import style as looks  # noqa: E402  the report in each style is drawn here as the guide draws it for each person
 INK, MUTED, LINE, NIGHT, PANEL = "#e9eef8", "#b8c3dc", "#4a5f96", "#0b1020", "#141c33"
 GREEN, YELLOW, BLUE, ROSE = "#3ddc97", "#ffcc4d", "#7cb8ff", "#ff8fa3"
@@ -43,6 +47,11 @@ TEXT = {
         "styles_label": "The report of the café in the twelve styles of the guide, two in each row: Corporate blue, Navy and gold, Forest green, Burgundy, Graphite and orange, Turquoise, Violet, Earth, One color, High contrast, Night and Clean. All of them have the same numbers: Sales, 19,004.1. Night is the only dark one, and Clean is white, with the colors of Microsoft.",
         "colors": [("Main color", "the band at the top, the line and the bars", [(580, 21), (450, 255)]), ("Accent color", "a thin line: it points at what matters", [(166, 62)]), ("Background and letter", "light or dark, with one of eight letters", [(580, 330)])],
         "colors_label": "The report of the café in the style Earth, with three numbers. One, the main color, brown: the band at the top, the line and the bars. Two, the accent color, orange: a thin line next to each total. Three, the background and the letter.",
+        "star": (("ticket", "Sales", "{} rows: one for each sale", ("Product id", "Date"), "and its three totals"), ("label", "Products", "{} rows: one for each", ("Product id",), "product and category"), ("calendar", "Calendar", "{} rows: one a day", ("Date",), "month and year")),
+        "star_label": "The three tables of the model. At the top, Sales, with one row for each sale: 370. It is joined to two more. Products, with 4 rows, by the product id. And Calendar, with 365 rows, by the date. In each line there is an asterisk on the side of Sales, and a 1 on the other side.",
+        "summary": [("The latest month", "beside the same days of the month before", [(177, 93)]), ("Point at a bar", "and see how it has gone, month by month", [(277, 547)]), ("Choose a category", "and everything else follows it", [(578, 547)]), ("Go to another page", "the detail, and the profile of each product", [(345, 25)])],
+        "summary_label": "The first page of the new report, with four numbers. One, a card for each total: Sales, 263.20 in the latest month, and 244.30 one month before. Two, the bars of the products: the croissant is first. Three, the bars of the categories: food is first. Four, the buttons that go to the other pages.",
+        "paper_label": "The sheet of the café, for paper. At the top, the name of the project, what it has and its dates. Below, a table with the sales, the units and the sales lines of each product, in two parts: Drinks, 8,154.90, and Food, 10,849.20. At the end, the total of everything: 19,004.10. At the bottom, the day when it was made and the page number.",
         "report": (("Sales", "Units", "Sales lines"), ("Sales by day", "By product", "By category")),
         "report_label": "The report of the café. At the top, three numbers: Sales, 18,751.9; Units, 8,806; Sales lines, 364. Below, a line with the sales of each day. And two bar charts: by product, with the croissant first, and by category, with food first.",
         "screens": {  # what to click in a window, in order: its title, what it says for who cannot see it, and its rows
@@ -82,6 +91,8 @@ TEXT = {
                      (5, "main", "Connect"), (6, "form", (("Branch", "main"), ("Folder", "workspace"))), (7, "main", "Connect and sync"), (8, "menu", "A new folder", "Create and sync")]),
             "workspace": ("Fabric", "A workspace for Production, in four steps. One: Workspaces, on the left, and New workspace. Two: its name, Production. Three: Advanced, with the same capacity as Tests. Four: Apply. Leave it empty: Claude puts the pieces in it.",
                           [(1, "sign", "boxes", "Workspaces", "on the left"), (0, "press", "New workspace"), (2, "form", (("its name", "Production"),)), (3, "form", (("Advanced", "the same capacity as Tests"),)), (4, "main", "Apply"), (0, "end", "Leave it empty", "Claude puts the pieces in it")]),
+            "print": ("Fabric", "The questions of the sheet, and its PDF, in four steps. One: Parameters, at the top. Two: from November 1 to November 30, and only Drinks. Three: View report. Four: Export, and PDF. The total at the bottom says 2,895.30.",
+                      [(1, "sign", "list", "Parameters", "at the top"), (2, "form", (("From", "11/1/2026"), ("To", "11/30/2026"), ("Category", "Drinks"))), (3, "main", "View report"), (4, "menu", "Export", "PDF"), (0, "end", "The total at the bottom", "2,895.30: November, only the drinks")]),
         },
         "chat_label": "A conversation: Claude asks where the data is, shows the plan with every name, builds bronze, shows that 371 rows came in and 371 arrived, and waits for a yes before silver.",
         "chat": [("claude", ["Where is the data?"]),
@@ -119,6 +130,11 @@ TEXT = {
         "styles_label": "El informe del café en los doce estilos de la guía, dos en cada fila: Azul corporativo, Marino y dorado, Verde bosque, Burdeos, Grafito y naranja, Turquesa, Violeta, Tierra, Un solo color, Alto contraste, Noche y Limpio. Todos llevan los mismos números: Ventas, 19.004,1. Noche es el único oscuro, y Limpio es blanco, con los colores de Microsoft.",
         "colors": [("Color principal", "la banda de arriba, la línea y las barras", [(580, 21), (450, 255)]), ("Color de acento", "una raya fina: señala lo importante", [(166, 62)]), ("Fondo y letra", "claro u oscuro, con una de ocho letras", [(580, 330)])],
         "colors_label": "El informe del café con el estilo Tierra, y tres números. Uno, el color principal, marrón: la banda de arriba, la línea y las barras. Dos, el color de acento, naranja: una raya fina al lado de cada total. Tres, el fondo y la letra.",
+        "star": (("ticket", "Ventas", "{} filas: una por cada venta", ("Id producto", "Fecha"), "y sus tres totales"), ("label", "Productos", "{} filas: una por cada", ("Id producto",), "producto y categoría"), ("calendar", "Calendario", "{} filas: una por día", ("Fecha",), "mes y año")),
+        "star_label": "Las tres tablas del modelo. Arriba, Ventas, con una fila por cada venta: 370. Se une a otras dos. Productos, con 4 filas, por el id del producto. Y Calendario, con 365 filas, por la fecha. En cada línea hay un asterisco en el lado de Ventas, y un 1 en el otro.",
+        "summary": [("El último mes", "al lado de los mismos días del mes de antes", [(177, 93)]), ("Señala una barra", "y verás cómo le ha ido, mes a mes", [(277, 547)]), ("Elige una categoría", "y todo lo demás la sigue", [(578, 547)]), ("Ve a otra página", "el detalle, y la ficha de cada producto", [(345, 25)])],
+        "summary_label": "La primera página del informe nuevo, con cuatro números. Uno, una tarjeta para cada total: Ventas, 263,20 en el último mes, y 244,30 un mes antes. Dos, las barras de los productos: el cruasán va el primero. Tres, las barras de las categorías: la comida va la primera. Cuatro, los botones que llevan a las otras páginas.",
+        "paper_label": "La hoja del café, para el papel. Arriba, el nombre del proyecto, lo que lleva y sus fechas. Debajo, una tabla con las ventas, las unidades y las líneas de venta de cada producto, en dos partes: Bebida, 8.154,90, y Comida, 10.849,20. Al final, el total de todo: 19.004,10. Abajo, el día en que se hizo y el número de página.",
         "report": (("Ventas", "Unidades", "Líneas de venta"), ("Ventas por día", "Por producto", "Por categoría")),
         "report_label": "El informe del café. Arriba, tres números: Ventas, 18.751,9; Unidades, 8.806; Líneas de venta, 364. Debajo, una línea con las ventas de cada día. Y dos gráficos de barras: por producto, con el cruasán el primero, y por categoría, con la comida la primera.",
         "screens": {
@@ -158,6 +174,9 @@ TEXT = {
                      (5, "main", "Connect"), (6, "form", (("Branch (Rama)", "main"), ("Folder (Carpeta)", "workspace"))), (7, "main", ("Connect and sync", "Conectar y sincronizar")), (8, "menu", "Carpeta nueva", "Create and sync")]),
             "workspace": ("Fabric", "Un área para Producción, en cuatro pasos. Uno: Áreas de trabajo, a la izquierda, y Nueva área de trabajo. Dos: su nombre, Producción. Tres: Avanzado, con la misma capacidad que Pruebas. Cuatro: Aplicar. Déjala vacía: las piezas las pone Claude.",
                           [(1, "sign", "boxes", "Workspaces", "(Áreas de trabajo), a la izquierda"), (0, "press", ("New workspace", "Nueva área de trabajo")), (2, "form", (("su nombre", "Producción"),)), (3, "form", (("Advanced (Avanzado)", "la misma capacidad que Pruebas"),)), (4, "main", ("Apply", "Aplicar")), (0, "end", "Déjala vacía", "las piezas las pone Claude")]),
+            "print": ("Fabric", "Las preguntas de la hoja, y su PDF, en cuatro pasos. Uno: Parámetros, arriba. Dos: del 1 al 30 de noviembre, y solo Bebida. Tres: Ver informe. Cuatro: Exportar, y PDF. El total de abajo dice 2.895,30.",
+                      [(1, "sign", "list", "Parameters", "(Parámetros), arriba"), (2, "form", (("Desde", "01/11/2026"), ("Hasta", "30/11/2026"), ("Categoría", "Bebida"))), (3, "main", ("View report", "Ver informe")), (4, "menu", ("Export", "Exportar"), "PDF"),
+                       (0, "end", "El total de abajo", "2.895,30: noviembre, solo la bebida")]),
         },
         "chat_label": "Una conversación: Claude pregunta dónde están los datos, enseña el plan con cada nombre, monta bronze, enseña que entraron 371 filas y llegaron 371, y espera un sí antes de silver.",
         "chat": [("claude", ["¿Dónde están los datos?"]),
@@ -233,6 +252,12 @@ SIGNS = {  # the small signs, one square for each #. First, the ones of the new 
     "phone": [".######.", ".#....#.", ".#.##.#.", ".#....#.", ".#.##.#.", ".#....#.", ".#.##.#.", ".#....#.", ".######.", ".##..##.", ".######."],
     "house": ["....##....", "...####...", "..######..", ".########.", "##########", ".#......#.", ".#.##...#.", ".#.##.#.#.", ".#.##...#.", ".########."],
     "ticket": ["########", "#......#", "#.####.#", "#......#", "#.####.#", "#......#", "#.##...#", "#......#", "#.#..#.#", "##.##.##"],
+    "label": ["......######", ".....#.....#", "....#...##.#", "...#....##.#", "..#........#", ".#........#.", "#........#..", ".#......#...", "..#....#....", "...#..#.....", "....##......"],
+    "hanger": [".....##.....", "....#..#....", ".......#....", "......#.....", ".....##.....", "....#..#....", "..##....##..", ".#........#.", "############"],
+    "till": ["..######....", "..#....#....", "..######....", "....##......", ".##########.", ".#.##.##.##.", ".##########.", ".#.##.##.##.", ".##########.", "############", "############"],
+    "calendar": ["..#......#..", "############", "############", "#..........#", "#.##.##.##.#", "#..........#", "#.##.##.##.#", "#..........#", "#.##.##....#", "############"],
+    "tray": [".....##.....", "...######...", "..########..", ".##########.", ".##########.", "............", "############", ".....##.....", "....####...."],
+    "pages": ["...#######.", "...#.....##", "...#.###..#", ".###......#", ".#.#.####.#", ".#.#......#", ".#.#.####.#", ".#.#......#", ".#.########", ".#......#..", ".########.."],
     "belt": ["..###..###..", "..#.#..#.#..", "..###..###..", "############", "#.#.#.#.#.##", "############", "..##....##.."],
     "bus": [".##########.", "#..........#", "#.##.##.##.#", "#.##.##.##.#", "#..........#", "############", "############", "..##....##.."],
     "mailbox": [".#######.", "#.......#", "#.#####.#", "#.......#", "#########", "....#....", "....#....", "....#...."],
@@ -578,6 +603,150 @@ def colors(t, lang):
     return svg(639, y + 2, t["colors_label"], "".join(parts), NAMES)
 
 
+def sold(lang):
+    """Each sale of the example, once and corrected, as the guide has them after its second day: [(day, product, category, [sales, units, 1])]."""
+    words, folder = looks.COFFEE[lang], HERE.parent / "skills/new-project/example" / lang
+    date, code, units, price, product, category = words["columns"]
+    files, products = [str(folder / file) for file in words["sales"]], str(folder / words["products"])
+    names = {row[code]: row for row in sources.clean(products, {"key": [code], "required": [], "columns": sources.look(products)["columns"]})}
+    rows = sources.clean(files, {"key": sources.look(files[0])["key"], "required": [units], "columns": sources.look(files[0])["columns"]})
+    return [(row[date], names[row[code]][product], names[row[code]][category], [row[units] * row[price], row[units], 1]) for row in rows]
+
+
+def added(rows, which):
+    """The three totals of the sales for each value of something: {"Coffee": [sales, units, lines]}."""
+    found = {}
+    for row in rows:
+        one = found.setdefault(which(row), [0, 0, 0])
+        one[:] = [before + more for before, more in zip(one, row[3])]
+    return found
+
+
+def said(value, decimals, lang):
+    """A number, as it is written in each language."""
+    return f"{value:,.{decimals}f}".translate(str.maketrans(",.", ".,") if lang == "es" else {})
+
+
+def letters(x, y, words, size, color, font, bold=False, end=False):
+    """A text of the report, with the letter and the color of its style."""
+    return f'<text x="{x:g}" y="{y:g}" style="font:{700 if bold else 400} {size}px \'{font}\',system-ui,sans-serif;fill:{color}"{" text-anchor=" + chr(34) + "end" + chr(34) if end else ""}>{escape(words)}</text>'
+
+
+def sheet(t, lang):
+    """The report to print of the example, on its sheet. The letter is bigger than on paper, so that it is read on a phone: that is why the sheet is cut before its end."""
+    words, colors, spanish = rdl.WORDS[lang], paper.colors({"language": lang, "style": "earth"}), lang == "es"
+    rows, names, by = sold(lang), t["report"][0], looks.COFFEE[lang]["by"]
+    groups = {group: dict(sorted(added([row for row in rows if row[2] == group], lambda row: row[1]).items())) for group in sorted({row[2] for row in rows})}
+    day = lambda one: f"{one:%d/%m/%Y}" if spanish else f"{one.month}/{one.day}/{one.year}"
+    ends, parts, y = (355, 475, 598), [], 74  # where the numbers of each column end
+
+    def put(x, words, color, size=22, bold=False, end=False):
+        parts.append(letters(x, y, words, size, color, colors["font"], bold, end))
+
+    def line(name, values, bold=False, color=None):
+        put(41, name, color or colors["text"], bold=bold)
+        for x, value, decimals in zip(ends, values, (2, 0, 0)):
+            put(x, said(value, decimals, lang), colors["text"], bold=bold, end=True)
+    put(41, looks.COFFEE[lang]["title"], colors["ink"], 36, True)
+    y += 40
+    put(41, words["by"].format(columns=f"{by[2].capitalize()} {words['and']} {by[1].capitalize()}") + ".", colors["soft"], 21)
+    y += 30
+    put(41, f"{words['period'][0]}{day(min(row[0] for row in rows))}{words['period'][1]}{day(max(row[0] for row in rows))}", colors["soft"], 21)
+    parts.append(f'<rect x="41" y="{y + 14}" width="557" height="3" fill="{colors["accent"]}"/>')
+    y += 52
+    put(41, f"{by[2].capitalize()}: {words['all']}", colors["text"], 21)
+    parts.append(f'<rect x="33" y="{y + 18}" width="573" height="70" fill="{colors["low"]}"/>')
+    y += 46
+    put(41, by[1].capitalize(), colors["ink"], 21, True)
+    for x, name in zip(ends, names):
+        start = y
+        for piece in (name.split(" ", 1) if len(name) > 10 else [name]):
+            put(x, piece, colors["ink"], 21, True, True)
+            y += 28
+        y = start
+    y += 40
+    whole = [0, 0, 0]
+    for group, products in groups.items():
+        y += 42
+        put(41, group, colors["ink"], 25, True)
+        parts.append(f'<rect x="33" y="{y + 12}" width="573" height="2" fill="{colors["accent"]}"/>')
+        y += 4
+        for name, values in products.items():
+            y += 38
+            line(name, values)
+            parts.append(f'<rect x="33" y="{y + 12}" width="573" height="1" fill="{colors["line"]}"/>')
+        part = [sum(column) for column in zip(*products.values())]
+        whole = [one + other for one, other in zip(whole, part)]
+        y += 40
+        line(f"{words['total']} {group}", part, True)
+        y += 8
+    parts.append(f'<rect x="33" y="{y + 16}" width="573" height="50" fill="{colors["low"]}"/>')
+    y += 49
+    line(words["total"], whole, True, colors["ink"])
+    y += 46
+    cut = "".join(f"L{626 - 24.52 * n - 12.26:.1f} {y + 16} L{626 - 24.52 * (n + 1):.1f} {y}" for n in range(25))
+    top = f'<path d="M13 13H626V{y}{cut}Z" fill="{colors["card"]}"/>'
+    y += 26
+    back = "".join(f"L{13 + 24.52 * n + 12.26:.1f} {y + 16} L{13 + 24.52 * (n + 1):.1f} {y}" for n in range(25))
+    bottom = f'<path d="M13 {y}{back}V{y + 88}H13Z" fill="{colors["card"]}"/>'
+    y += 58
+    put(41, f"{words['made']}{'29/12/2026' if spanish else '12/29/2026'}", colors["soft"], 20)
+    put(598, f"{words['page']}1{words['of']}1", colors["soft"], 20, end=True)
+    return svg(639, y + 43, t["paper_label"], top + bottom + "".join(parts))
+
+
+def star(t, lang):
+    """The three tables of the model in a star, with what each one has and what joins them. The numbers of rows come from the files of the example."""
+    rows = sold(lang)
+    many = (len(rows), len({row[1] for row in rows}), sum(366 if year % 4 == 0 else 365 for year in {row[0].year for row in rows}))  # the calendar has whole years
+    places = ((139, 13, 361), (13, 330, 298), (328, 330, 298))
+    parts = ['<style>.head{font-size:28px;font-weight:700}.what{font-size:23px}.soft{font-size:21px;fill:#b8c3dc}.mark{font-size:26px;font-weight:700}</style>']
+    for x, turn in ((162, 230), (477, 409)):  # from the bottom of the facts to the top of each of the others
+        parts += [f'<path d="M{turn} 230V280H{x}V332" fill="none" stroke="{MUTED}" stroke-width="4"/>']
+        parts += [frame(at - 19, y - 19, 38, 38, LINE) + text(at, y + (14 if mark == "*" else 9), mark, "mark").replace("<text", '<text text-anchor="middle"') for at, y, mark in ((turn, 254, "*"), (x, 306, "1"))]
+    for (x, y, width), (drawing, name, about, key, others), count, color in zip(places, t["star"], many, (YELLOW, GREEN, BLUE)):
+        parts += [frame(x, y, width, 212 if color == YELLOW else 174, color), sign(drawing, x + 20, y + 20, 4, color), text(x + 80, y + 43, name, "head"), text(x + 20, y + 84, about.format(count), "soft")]
+        for n, one in enumerate((*key, others)):
+            parts += [sign("key", x + 20, y + 106 + 33 * n, 2.5, color) if n < len(key) else "", text(x + (60 if n < len(key) else 20), y + 120 + 33 * n, one, "what" if n < len(key) else "soft")]
+    return svg(639, 517, t["star_label"], "".join(parts))
+
+
+def summary(t, lang):
+    """The first page of the report of the model in a star, in the style of the café of stage 10, and what to do in it, with a number for each thing."""
+    look, rows, words = looks.make("earth"), sold(lang), several.WORDS[lang]
+    font, last = look["font"], max(row[0] for row in rows)
+    before = last.replace(month=last.month - 1)
+    put = lambda x, y, words, size, color="text", bold=False, end=False: letters(x, y, words, size, look[color], font, bold, end)
+    box = lambda x, y, w, h, fill, more="": f'<rect x="{x:g}" y="{y:g}" width="{w:g}" height="{h:g}" fill="{fill}"{more}/>'
+    white = lambda x, y, w, h: box(x, y, w, h, look["card"], f' stroke="{look["line"]}" stroke-width="2" rx="7"')
+    names, titles = looks.COFFEE[lang]["totals"], looks.COFFEE[lang]["by"]
+    parts = [box(13, 13, 613, 583, look["page"]), box(13, 13, 370, 58, look["brand"]), put(30, 51, looks.COFFEE[lang]["title"], 28, "on_brand", True), box(13, 71, 613, 6, look["accent"])]
+    for x, width, name, here in ((396, 112, words["summary"], True), (516, 100, words["detail"], False)):
+        parts += [box(x, 24, width, 37, look["ink"] if here else look["page"], f' stroke="{look["ink"]}" stroke-width="2" rx="7"'), put(x + width / 2, 49, name, 19, "page" if here else "ink").replace("<text", '<text text-anchor="middle"')]
+    now, then = added([row for row in rows if row[0] == last], lambda row: 0)[0], added([row for row in rows if row[0] == before], lambda row: 0)[0]
+    for n, (name, value, old) in enumerate(zip(names, now, then)):
+        x, change = 23 + 200 * n, (value - old) / old * 100
+        parts += [white(x, 88, 193, 126), put(x + 13, 114, name, 19, bold=True), put(x + 13, 151, said(value, 0 if n else 2, lang), 32, "good" if change >= 0 else "bad"), put(x + 13, 178, f"{words['before']}:", 17, "soft"),
+                  put(x + 13, 201, f"{said(old, 0 if n else 2, lang)} ({'+' if change > 0 else ''}{said(change, 1, lang)} %)", 17, "soft")]
+    days = [value[0] for _, value in sorted(added(rows, lambda row: row[0]).items())]
+    points = "".join(f"{'L' if n else 'M'}{40 + 560 * n / (len(days) - 1):.1f} {338 - 74 * day / max(days):.1f}" for n, day in enumerate(days))
+    parts += [white(23, 224, 593, 128), put(36, 250, words["day"].format(total=names[0]), 19, bold=True), box(40, 338, 560, 2, look["line"]), f'<path d="{points}" fill="none" stroke="{look["data"][0]}" stroke-width="3" stroke-linejoin="round"/>']
+    for x, title, which in ((23, titles[1], 1), (324, titles[2], 2)):
+        found = sorted(((name, value[0]) for name, value in added(rows, lambda row: row[which]).items()), key=lambda one: -one[1])
+        step = 176 / len(found)
+        parts += [white(x, 362, 292, 224), put(x + 13, 388, words["group"].format(total=names[0], group=title), 19, bold=True)]
+        for n, (name, value) in enumerate(found):
+            y = 398 + step * n
+            parts += [put(x + 13, y + step / 2 + 7, name, 18, "soft"), box(x + 104, y + step * 0.14, 86 * value / found[0][1], step * 0.72, look["data"][0]), put(x + 110 + 86 * value / found[0][1], y + step / 2 + 7, said(value, 1, lang), 18)]
+    y = 612
+    for number, (name, what, places) in enumerate(t["summary"], 1):
+        for a, b in [*places, (13, y)]:
+            parts += [box(a, b, 34, 34, GREEN, f' stroke="{NIGHT}" stroke-width="3"'), text(a + 17, b + 26, str(number), "number").replace("<text", '<text text-anchor="middle"')]
+        parts += [text(62, y + 18, name, "name"), text(62, y + 46, what, "soft")]
+        y += 68
+    return svg(639, y + 2, t["summary_label"], "".join(parts), NAMES)
+
+
 def cover(t):
     """The picture for social networks and for the card on the author's website, with the night scene of his website.
     It is turned into site/public/art/cover-<lang>.png by hand, with a browser: see site/README.md."""
@@ -603,7 +772,7 @@ if __name__ == "__main__":
     for lang, words in TEXT.items():
         for name, draw in (("flow", flow), ("connection", connection), ("live", live), ("window", window), ("vscode", vscode), ("conversation", conversation), ("cover", cover)):
             (HERE / f"{name}-{lang}.svg").write_text(draw(words), encoding="utf-8", newline="\n")
-        for name, draw in (("report", report), ("styles", styles), ("colors", colors)):
+        for name, draw in (("report", report), ("styles", styles), ("colors", colors), ("star", star), ("summary", summary), ("paper", sheet)):
             (HERE / f"{name}-{lang}.svg").write_text(draw(words, lang), encoding="utf-8", newline="\n")
         for name in words["screens"]:
             (HERE / f"{name}-{lang}.svg").write_text(screen(words, name), encoding="utf-8", newline="\n")

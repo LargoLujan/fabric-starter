@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; media-src 'self'; base-uri 'none'; form-action 'none'; frame-src https://www.youtube-nocookie.com">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Una sola regla para todos · Microsoft Fabric desde cero, paso a paso</title>
+<meta name="description" content="En la etapa 6 hiciste tres roles: la cocina, la barra y la gestoría. Con tres va bien. Con cincuenta tiendas, y gente que entra y sale cada semana, no hay quien lo cuide. Al acabar esta etapa hay un solo rol, y una lista en un fichero tuyo que dice qué ve cada persona. Cambia alguien, y solo cambias la lista.">
+<meta name="author" content="Manuel Luján Vílchez">
+<link rel="canonical" href="https://manuellujanvilchez.onrender.com/fabric-starter/es/una-sola-regla/">
+<link rel="alternate" hreflang="en" href="https://manuellujanvilchez.onrender.com/fabric-starter/one-rule/">
+<link rel="alternate" hreflang="es" href="https://manuellujanvilchez.onrender.com/fabric-starter/es/una-sola-regla/">
+<meta name="theme-color" content="#0b1020">
+<meta property="og:title" content="Una sola regla para todos · Microsoft Fabric desde cero, paso a paso">
+<meta property="og:description" content="En la etapa 6 hiciste tres roles: la cocina, la barra y la gestoría. Con tres va bien. Con cincuenta tiendas, y gente que entra y sale cada semana, no hay quien lo cuide. Al acabar esta etapa hay un solo rol, y una lista en un fichero tuyo que dice qué ve cada persona. Cambia alguien, y solo cambias la lista.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://manuellujanvilchez.onrender.com/fabric-starter/es/una-sola-regla/">
+<meta property="og:image" content="https://manuellujanvilchez.onrender.com/fabric-starter/art/cover-es.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../../art/icon.png" type="image/png">
+<link rel="preload" href="../../fonts/pixel.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="../../style.css?v=f1357421">
+</head>
+<body id="top" data-copy="Copiar" data-copied="Copiado" data-close="Cerrar">
+<div class="progress" aria-hidden="true"><span></span></div>
+<header class="bar"><a class="brand" href="https://manuellujanvilchez.onrender.com/" aria-label="Web de Manuel Luján Vílchez"><img src="../../art/icon.png" alt="" width="28" height="28">MLV</a>
+<a class="apart" href="../../es/index.html">Inicio</a><a class="apart" href="../../es/ayuda/index.html">Ayuda</a><nav class="stages" aria-label="Etapas"><a class="before" rel="prev" href="../../es/para-imprimir/index.html"><small>Antes</small> <span>12. Un informe para imprimir</span></a><details class="all"><summary><span><small>Etapa 13 de 13</small><span class="track" aria-hidden="true"><span><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i></span><span><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i></span><span><i class="done"></i><i class="done"></i><i class="done"></i><i class="on"></i></span></span></span> <span><b>Una sola regla para todos</b> <i>Todas</i></span></summary><div class="blocks"><div><p>Montarlo</p><ol><li><a href="../../es/index.html#step-1"><b>1</b> <span>Prepáralo todo</span></a></li><li><a href="../../es/primer-proyecto/index.html"><b>2</b> <span>Tu primer proyecto</span></a></li><li><a href="../../es/tus-datos/index.html"><b>3</b> <span>Con tus datos</span></a></li><li><a href="../../es/cargas/index.html"><b>4</b> <span>Cargas que se hacen solas</span></a></li><li><a href="../../es/en-directo/index.html"><b>5</b> <span>Datos en directo</span></a></li></ol></div><div><p>Cuidarlo</p><ol><li><a href="../../es/quien-ve-que/index.html"><b>6</b> <span>Quién ve qué</span></a></li><li><a href="../../es/orden/index.html"><b>7</b> <span>Orden y confianza</span></a></li><li><a href="../../es/versiones/index.html"><b>8</b> <span>Tus versiones, con Git</span></a></li><li><a href="../../es/produccion/index.html"><b>9</b> <span>De pruebas a producción</span></a></li></ol></div><div><p>Mejorarlo</p><ol><li><a href="../../es/estilo/index.html"><b>10</b> <span>Un informe con tu estilo</span></a></li><li><a href="../../es/modelo/index.html"><b>11</b> <span>Un modelo que contesta más</span></a></li><li><a href="../../es/para-imprimir/index.html"><b>12</b> <span>Un informe para imprimir</span></a></li><li><a href="#top" aria-current="page"><b>13</b> <span>Una sola regla para todos</span> <em>Estás aquí</em></a></li></ol></div></div></details></nav>
+<div class="lang" role="group" aria-label="Idioma"><a lang="es" href="#top" aria-current="page">ES</a><a lang="en" href="../../one-rule/index.html">EN</a></div></header>
+<div class="band top"><div class="wide text"><p class="count">Etapa 13</p><h1>Una sola regla para todos</h1><p class="intro">En la <a href="../../es/quien-ve-que/index.html">etapa 6</a> hiciste tres roles: la cocina, la barra y la gestoría. Con tres va bien. Con cincuenta tiendas, y gente que entra y sale cada semana, no hay quien lo cuide. Al acabar esta etapa hay un solo rol, y una lista en un fichero tuyo que dice qué ve cada persona. Cambia alguien, y solo cambias la lista.</p><ol class="flow"><li class="escribes-la-lista">Escribes la lista</li><li class="lees-el-plan">Lees el plan</li><li class="dices-que-sí">Dices que sí</li><li class="cambias-la-lista-cuando-quieras">Cambias la lista cuando quieras</li></ol><p><strong>Todavía sin probar en Fabric.</strong> Funciona en mi ordenador, con un Fabric de mentira, y allí cada persona ve lo que dice la lista. Aquí hay que fiarse poco: si lo usas, no te saltes el <a href="#7-compruébalo-antes-de-repartirlo">paso 7</a>. ¿Algo no sale como aquí? <a target="_blank" rel="noopener" href="https://github.com/LargoLujan/fabric-starter/issues">Cuéntamelo</a>.</p><p><strong>Antes de empezar,</strong> necesitas un proyecto montado con la guía, por lo menos hasta su modelo. Aquí seguimos con el café. ¿Ya hiciste los roles de la etapa 6? No los quites tú: se van solos cuando llega la lista. Es una cosa o la otra.</p><p>El comando es el de la etapa 6: <code>/fabric-starter:data-rules</code>. Lo nuevo está en lo que le pides.</p><table class="stack two">
+<thead>
+<tr>
+<th>Lo que quieres</th>
+<th>Tus pasos</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sois pocos, y casi nunca cambia nadie</td>
+<td>Ninguno. Quédate con los roles de la etapa 6</td>
+</tr>
+<tr>
+<td>Sois muchos, o cambiáis a menudo</td>
+<td>Del 1 al 7</td>
+</tr>
+<tr>
+<td>Ya tienes la lista, y entra o sale alguien</td>
+<td>El <a href="#6-entra-alguien-y-otra-persona-se-va">6</a></td>
+</tr>
+<tr>
+<td>Saber si tu informe está bien cerrado, con lista o sin ella</td>
+<td>El <a href="#8-pregunta-si-está-cerrado-de-verdad">8</a></td>
+</tr>
+<tr>
+<td>Que no se lleven los datos a Excel</td>
+<td>El <a href="#9-decide-si-se-pueden-llevar-los-datos">9</a></td>
+</tr>
+</tbody>
+</table></div></div>
+<main class="band"><div class="guide"><nav class="list" id="list"><h2>Los 12 pasos</h2><ol><li><a href="#1-un-rol-para-cada-grupo-o-una-lista"><b>1</b><span>Un rol para cada grupo, o una lista</span></a></li><li><a href="#2-escribe-la-lista"><b>2</b><span>Escribe la lista</span></a></li><li><a href="#3-pídeselo-a-claude"><b>3</b><span>Pídeselo a Claude</span></a></li><li><a href="#4-lee-el-plan-y-di-que-sí"><b>4</b><span>Lee el plan, y di que sí</span></a></li><li><a href="#5-tus-dos-cosas-en-fabric"><b>5</b><span>Tus dos cosas en Fabric</span></a></li><li><a href="#6-entra-alguien-y-otra-persona-se-va"><b>6</b><span>Entra alguien, y otra persona se va</span></a></li><li><a href="#7-compruébalo-antes-de-repartirlo"><b>7</b><span>Compruébalo antes de repartirlo</span></a></li><li><a href="#8-pregunta-si-está-cerrado-de-verdad"><b>8</b><span>Pregunta si está cerrado de verdad</span></a></li><li><a href="#9-decide-si-se-pueden-llevar-los-datos"><b>9</b><span>Decide si se pueden llevar los datos</span></a></li><li><a href="#10-volver-a-los-roles"><b>10</b><span>Volver a los roles</span></a></li><li><a href="#11-lo-que-la-lista-todavía-no-hace"><b>11</b><span>Lo que la lista todavía no hace</span></a></li><li><a href="#12-la-chuleta-de-la-lista"><b>12</b><span>La chuleta de la lista</span></a></li></ol></nav>
+<div class="text"><section class="stage" id="1-un-rol-para-cada-grupo-o-una-lista"><p class="count">Paso 1 de 12</p><h2 tabindex="-1">Un rol para cada grupo, o una lista</h2><p class="places"><span class="place at-read">Solo para leer</span></p><p>Un rol de la etapa 6 lleva dentro su filtro: «Cocina, solo la comida». Para cada grupo nuevo, otro rol.</p><p>Con una lista, el rol es siempre el mismo. Su regla no dice «comida» ni «bebida». Dice: «mira quién ha entrado, y búscalo en la lista».</p><table class="stack">
+<thead>
+<tr>
+<th></th>
+<th>Un rol para cada grupo</th>
+<th>Una lista</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Va bien con</td>
+<td>Pocos grupos, que no cambian</td>
+<td>Muchas personas, o cambios cada semana</td>
+</tr>
+<tr>
+<td>Entra alguien nuevo</td>
+<td>Lo pones en su rol, en Fabric</td>
+<td>Lo pones en la lista, y en el grupo de todos</td>
+</tr>
+<tr>
+<td>Un grupo nuevo</td>
+<td>Otro rol, y subir el modelo otra vez</td>
+<td>Una fila más. El modelo no se toca</td>
+</tr>
+<tr>
+<td>Lo que hay que cuidar</td>
+<td>Que nadie esté en dos roles</td>
+<td>La lista: quien la cambia, cambia lo que se ve</td>
+</tr>
+</tbody>
+</table><ul class="words"><li class="regla-dinámica"><svg class="sign" viewBox="0 0 9 10" width="36" height="40" aria-hidden="true"><path d="M2 0h5v1h-5zM1 1h7v1h-7zM2 2h1v1h-1zM6 2h1v1h-1zM2 3h1v1h-1zM6 3h1v1h-1zM3 4h3v1h-3zM1 6h7v1h-7zM0 7h4v1h-4zM5 7h4v1h-4zM0 8h9v1h-9zM0 9h4v1h-4zM5 9h4v1h-4z" fill="currentColor"/></svg><div><b>Regla dinámica</b><span>La misma regla para todos, que busca en una lista lo que le toca a cada persona. En el examen se llama <em>dynamic row-level security</em>.</span><i>Como el portero con la lista de invitados: la puerta es una, y él mira tu nombre.</i></div></li><li class="lista-de-personas"><svg class="sign" viewBox="0 0 10 11" width="40" height="44" aria-hidden="true"><path d="M0 0h3v1h-3zM0 1h3v1h-3zM4 1h6v1h-6zM0 2h3v1h-3zM0 4h3v1h-3zM0 5h3v1h-3zM4 5h6v1h-6zM0 6h3v1h-3zM0 8h3v1h-3zM0 9h3v1h-3zM4 9h6v1h-6zM0 10h3v1h-3z" fill="currentColor"/></svg><div><b>Lista de personas</b><span>Un fichero tuyo con dos columnas: la cuenta de cada persona, y lo que ve.</span><i>Como esa lista: quien no está, no entra.</i></div></li></ul></section><section class="stage" id="2-escribe-la-lista"><p class="count">Paso 2 de 12</p><h2 tabindex="-1">Escribe la lista</h2><p class="places"><span class="place at-code">Estás en: Excel</span></p><p>Una fila para cada persona y cada cosa que ve. La primera fila es para los títulos, y los pones tú:</p><table class="small">
+<thead>
+<tr>
+<th>Cuenta</th>
+<th>Qué ve</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ana@example.com</td>
+<td>Comida</td>
+</tr>
+<tr>
+<td>luis@example.com</td>
+<td>Comida</td>
+</tr>
+<tr>
+<td>marta@example.com</td>
+<td>Bebida</td>
+</tr>
+<tr>
+<td>pablo@example.com</td>
+<td>Comida</td>
+</tr>
+<tr>
+<td>pablo@example.com</td>
+<td>Bebida</td>
+</tr>
+<tr>
+<td>carla@example.com</td>
+<td>*</td>
+</tr>
+</tbody>
+</table><ol>
+<li><strong>Cuenta</strong> es el correo con el que esa persona entra en Microsoft. A veces no es el que usa para escribir: pregúntalo.</li>
+<li><strong>Qué ve</strong> va escrito como en tus datos. Las mayúsculas dan igual.</li>
+<li>¿Ve dos cosas? Dos filas, como Pablo. ¿Lo ve todo? Un asterisco, como Carla.</li>
+<li>Guárdala en tu ordenador, fuera de la carpeta del proyecto: lleva correos. Vale un Excel o un CSV.</li>
+</ol><p class="check"><strong>Qué comprobar:</strong> no hay más columnas que esas dos. Quien no esté en la lista no va a ver nada.</p><details class="help"><summary>¿La va a leer Claude?</summary><p>No. La lee el programa de la guía, y a Claude solo le dice cuántas personas hay, y cuántas ven cada cosa. Los correos no salen en el chat, ni en tu proyecto, ni en tus versiones de la <a href="../../es/versiones/index.html">etapa 8</a>.</p></details></section><section class="stage" id="3-pídeselo-a-claude"><p class="count">Paso 3 de 12</p><h2 tabindex="-1">Pídeselo a Claude</h2><p class="places"><span class="place at-chat">Estás en: VS Code · el chat de Claude</span></p><p>¿Habías cerrado la ventana? <a href="../../es/primer-proyecto/index.html#cuando-vuelvas-otro-día">Vuelve a tu carpeta y a tu chat</a>. Después, pega este comando, el de la etapa 6.</p><pre class="to-chat" data-to="Pégalo en el chat de Claude"><code>/fabric-starter:data-rules</code></pre><div class="talk"><p class="tab"><svg class="sign" viewBox="0 0 7 7" width="14" height="14" aria-hidden="true"><path d="M0 0h1v1h-1zM3 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM3 1h1v1h-1zM5 1h1v1h-1zM2 2h3v1h-3zM0 3h7v1h-7zM2 4h3v1h-3zM1 5h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM3 6h1v1h-1zM6 6h1v1h-1z" fill="currentColor"/></svg>Claude Code</p><div class="claude"><p class="who">Claude</p><p>¿De qué proyecto? Con el nombre de su carpeta me basta.</p></div><div class="you"><p class="who">Tú</p><p>Ventas café. Somos muchos: quiero una lista de personas, y no un rol para cada grupo</p></div><div class="claude"><p class="who">Claude</p><p>¿Por qué se reparte? Puede ser por Producto o por Categoría.</p></div><div class="you"><p class="who">Tú</p><p>Por categoría</p></div><div class="claude"><p class="who">Claude</p><p>¿Dónde está tu lista?</p></div><div class="you"><p class="who">Tú</p><p>C:\Listas\personas.xlsx</p></div></div></section><section class="stage" id="4-lee-el-plan-y-di-que-sí"><p class="count">Paso 4 de 12</p><h2 tabindex="-1">Lee el plan, y di que sí</h2><p class="places"><span class="place at-chat">Estás en: VS Code · el chat de Claude</span></p><p>Claude te enseña quién va a ver qué, sin un solo nombre. Todavía no ha hecho nada:</p><table class="small">
+<thead>
+<tr>
+<th>Qué ve</th>
+<th>Personas</th>
+<th>Ventas</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Categoría = Bebida</td>
+<td>2</td>
+<td>8.154,9</td>
+</tr>
+<tr>
+<td>Categoría = Comida</td>
+<td>3</td>
+<td>10.849,2</td>
+</tr>
+<tr>
+<td>Todo</td>
+<td>1</td>
+<td>19.004,1</td>
+</tr>
+<tr>
+<td>Quien no está en la lista</td>
+<td>—</td>
+<td>Nada</td>
+</tr>
+</tbody>
+</table><p>Cinco personas, y la tabla suma seis: Pablo está dos veces, porque ve dos cosas.</p><p>Debajo salen unas líneas. Fíjate en estas tres:</p><table class="stack two">
+<thead>
+<tr>
+<th>La línea</th>
+<th>Qué quiere decir</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>«Se quita Cocina, Barra y Gestoría»</td>
+<td>Los roles de la etapa 6 se van. Quien estaba en ellos no ve nada hasta que lo pongas en el nuevo</td>
+</tr>
+<tr>
+<td>«La lista se guarda en una tabla»</td>
+<td>Se queda en tu lakehouse, y oculta en el informe. Quien tenga una llave del área puede leerla, y cambiarla</td>
+</tr>
+<tr>
+<td>«Esto está en la lista, y no en los datos»</td>
+<td>Solo sale si algo está mal escrito, como «Comidas». Corrígelo en tu fichero, y pídelo otra vez</td>
+</tr>
+</tbody>
+</table><div class="talk"><p class="tab"><svg class="sign" viewBox="0 0 7 7" width="14" height="14" aria-hidden="true"><path d="M0 0h1v1h-1zM3 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM3 1h1v1h-1zM5 1h1v1h-1zM2 2h3v1h-3zM0 3h7v1h-7zM2 4h3v1h-3zM1 5h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM3 6h1v1h-1zM6 6h1v1h-1z" fill="currentColor"/></svg>Claude Code</p><div class="you"><p class="who">Tú</p><p>Sí</p></div><div class="claude"><p class="who">Claude</p><p>Hecho: 5 personas en la lista. Tu modelo tiene un solo rol, «Cada cual lo suyo». Lo he preguntado como alguien de ese rol que no está en la lista: ve 0. Ahora te toca a ti, en Fabric.</p></div></div><p class="check"><strong>Qué comprobar:</strong> el número de personas es el tuyo. Y el total del modelo sigue siendo 19.004,1: la lista no cambia los datos.</p></section><section class="stage" id="5-tus-dos-cosas-en-fabric"><p class="count">Paso 5 de 12</p><h2 tabindex="-1">Tus dos cosas en Fabric</h2><p class="places"><span class="place at-fabric">Estás en: Fabric</span></p><p>La lista ya dice qué ve cada persona. Falta que Fabric las deje pasar. ¿Repartiste el informe en la etapa 6? Solo cambian dos de sus <a href="../../es/quien-ve-que/index.html#10-los-cinco-pasos-en-fabric">cinco pasos</a>:</p><ol>
+<li><strong>La tarjeta también tiene que leer la lista.</strong> En tu lakehouse, <code>ventas_cafe_data</code>, abre <strong>Manage OneLake security</strong> (Administrar la seguridad de OneLake), y el rol que hiciste para ella, <code>LecturaInforme</code>. En <strong>Selected data</strong> (Datos seleccionados), marca también la tabla de la lista: <code>gold.ventas_resumen_permisos</code>.</li>
+<li><strong>Todos en el mismo rol.</strong> En los tres puntos de <code>ventas_cafe_model</code>, abre <strong>Security</strong> (Seguridad). Elige <strong>Cada cual lo suyo</strong>, y pon a todas las personas. Lo mejor es un grupo de seguridad con todas dentro.</li>
+</ol><p>¿No lo has repartido todavía? Haz los cinco. Pídeselos a Claude: «dame los pasos para compartirlo».</p><p class="check"><strong>Qué comprobar:</strong> el informe se abre, y a ti te sale 19.004,1. Si todos los gráficos dan error, falta el primero de estos dos.</p><details class="help"><summary>¿Claude se ha parado antes de tocar el modelo?</summary><p>Lo hace si tu modelo ya usa la tarjeta: primero guarda la lista, y espera a que hagas el primero de estos dos. Dile «ya está», y sigue. Si no esperara, el informe se quedaría sin datos para todos.</p></details></section><section class="stage" id="6-entra-alguien-y-otra-persona-se-va"><p class="count">Paso 6 de 12</p><h2 tabindex="-1">Entra alguien, y otra persona se va</h2><p class="places"><span class="place at-chat">Estás en: VS Code · el chat de Claude</span></p><p>Esto es lo que ganas. Luis se va, y entra Nora, en la barra. Cambia las filas en tu fichero, guárdalo, y díselo:</p><div class="talk"><p class="tab"><svg class="sign" viewBox="0 0 7 7" width="14" height="14" aria-hidden="true"><path d="M0 0h1v1h-1zM3 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM3 1h1v1h-1zM5 1h1v1h-1zM2 2h3v1h-3zM0 3h7v1h-7zM2 4h3v1h-3zM1 5h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM3 6h1v1h-1zM6 6h1v1h-1z" fill="currentColor"/></svg>Claude Code</p><div class="you"><p class="who">Tú</p><p>He cambiado la lista</p></div><div class="claude"><p class="who">Claude</p><p>Desde la última vez, personas que entran: 1. Que ya no están: 1. Que ven otra cosa: 0. ¿Está bien así?</p></div><div class="you"><p class="who">Tú</p><p>Sí</p></div></div><p>Tarda un minuto o dos. El modelo no se toca, y nadie pierde su sitio. A Luis se le acaba en cuanto termina: quien no está en la lista no ve nada.</p><p>Y en Fabric, o en tu grupo, saca a Luis y mete a Nora. Hacen falta las dos cosas:</p><table class="small">
+<thead>
+<tr>
+<th></th>
+<th>Está en el rol</th>
+<th>No está en el rol</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Está en la lista</strong></td>
+<td>Ve lo suyo</td>
+<td>No ve nada</td>
+</tr>
+<tr>
+<td><strong>No está en la lista</strong></td>
+<td>No ve nada</td>
+<td>No ve nada</td>
+</tr>
+</tbody>
+</table><p class="check"><strong>Qué comprobar:</strong> los tres números que dice Claude son los tuyos. ¿Entran más de los que has puesto? No digas que sí, y mira el fichero.</p></section><section class="stage" id="7-compruébalo-antes-de-repartirlo"><p class="count">Paso 7 de 12</p><h2 tabindex="-1">Compruébalo antes de repartirlo</h2><p class="places"><span class="place at-chat">Estás en: VS Code · el chat de Claude</span></p><div class="talk"><p class="tab"><svg class="sign" viewBox="0 0 7 7" width="14" height="14" aria-hidden="true"><path d="M0 0h1v1h-1zM3 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM3 1h1v1h-1zM5 1h1v1h-1zM2 2h3v1h-3zM0 3h7v1h-7zM2 4h3v1h-3zM1 5h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM3 6h1v1h-1zM6 6h1v1h-1z" fill="currentColor"/></svg>Claude Code</p><div class="you"><p class="who">Tú</p><p>¿Funciona la lista?</p></div><div class="claude"><p class="who">Claude</p><p>He preguntado al modelo como si fuera cada persona de la lista: 5 de 5 ven lo que dice. Tu cuenta no está en ella, y con ese rol ve 0: está bien.</p></div></div><p>A veces Fabric no deja preguntar en nombre de otra persona. Entonces Claude te lo dice, y solo ha probado la regla.</p><p class="check"><strong>Qué comprobar:</strong> falta lo de siempre. Pide a una persona de cada clase que abra el informe con su cuenta, y te diga qué total ve: 10.849,2 la comida, y 8.154,9 la bebida. Hasta entonces, no está probado.</p><details class="help"><summary>¿Alguien ve más de lo que dice la lista?</summary><p>Casi siempre tiene una llave del área: Admin, Member o Contributor. A quien la tiene no le filtra ningún rol.</p></details></section><section class="stage" id="8-pregunta-si-está-cerrado-de-verdad"><p class="count">Paso 8 de 12</p><h2 tabindex="-1">Pregunta si está cerrado de verdad</h2><p class="places"><span class="place at-chat">Estás en: VS Code · el chat de Claude</span></p><p>Esto vale también con los roles de la etapa 6. Un informe puede tener buenos roles, y una puerta abierta al lado:</p><div class="talk"><p class="tab"><svg class="sign" viewBox="0 0 7 7" width="14" height="14" aria-hidden="true"><path d="M0 0h1v1h-1zM3 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM3 1h1v1h-1zM5 1h1v1h-1zM2 2h3v1h-3zM0 3h7v1h-7zM2 4h3v1h-3zM1 5h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM3 6h1v1h-1zM6 6h1v1h-1z" fill="currentColor"/></svg>Claude Code</p><div class="you"><p class="who">Tú</p><p>¿Está cerrado de verdad?</p></div></div><p>Claude contesta con once preguntas. Las seis primeras las mira él en Fabric, y dice <strong>Sí</strong> o <strong>No</strong>. Las otras cinco no se pueden mirar desde fuera, y te dice dónde están:</p><table class="stack two">
+<thead>
+<tr>
+<th>La pregunta</th>
+<th>Quién lo mira</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>¿Solo tú tienes una llave del área?</td>
+<td>Claude</td>
+</tr>
+<tr>
+<td>¿Nadie entra como Viewer?</td>
+<td>Claude</td>
+</tr>
+<tr>
+<td>¿El modelo lee con una cuenta suya, la tarjeta?</td>
+<td>Claude</td>
+</tr>
+<tr>
+<td>¿Hay roles?</td>
+<td>Claude</td>
+</tr>
+<tr>
+<td>¿Está cerrado llevarse los datos a Excel?</td>
+<td>Claude</td>
+</tr>
+<tr>
+<td>¿Es el único informe de ese modelo?</td>
+<td>Claude</td>
+</tr>
+<tr>
+<td>¿Está cada persona en el rol, y solo en uno?</td>
+<td>Tú, en Fabric</td>
+</tr>
+<tr>
+<td>¿Nadie tiene más permisos que mirar?</td>
+<td>Tú, en Fabric</td>
+</tr>
+<tr>
+<td>¿No sale ningún correo con todo?</td>
+<td>Tú, en Fabric</td>
+</tr>
+<tr>
+<td>¿No está en Internet?</td>
+<td>Tú, en Fabric</td>
+</tr>
+<tr>
+<td>¿No ha quedado el nombre de alguien en un filtro?</td>
+<td>Tú, en Fabric</td>
+</tr>
+</tbody>
+</table><p class="check"><strong>Qué comprobar:</strong> empieza por cada <strong>No</strong>. Un «no lo sé» no es un sí: míralo.</p></section><section class="stage" id="9-decide-si-se-pueden-llevar-los-datos"><p class="count">Paso 9 de 12</p><h2 tabindex="-1">Decide si se pueden llevar los datos</h2><p class="places"><span class="place at-chat">Estás en: VS Code · el chat de Claude</span></p><p>En los tres puntos de un gráfico hay un <strong>Export data</strong> (Exportar datos): lo que se ve acaba en un Excel. Si nadie elige, también las filas de debajo. Tú decides:</p><table class="stack two">
+<thead>
+<tr>
+<th>Si quieres…</th>
+<th>Dile…</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Que nadie se lleve nada</td>
+<td>«Que no se pueda exportar»</td>
+</tr>
+<tr>
+<td>Que se lleven solo lo que se ve en cada gráfico</td>
+<td>«Que solo exporten lo que se ve»</td>
+</tr>
+<tr>
+<td>Que se lleven también las filas de debajo</td>
+<td>«Que puedan exportarlo todo»</td>
+</tr>
+</tbody>
+</table><p class="check"><strong>Qué comprobar:</strong> con «que no se pueda», esa opción ya no deja sacar nada. No es un candado: quien ve un número lo puede copiar, o hacerle una foto. Lo que ve cada persona lo cierran los roles.</p></section><section class="stage" id="10-volver-a-los-roles"><p class="count">Paso 10 de 12</p><h2 tabindex="-1">Volver a los roles</h2><p class="places"><span class="place at-read">Solo si la lista no te convence</span></p><p class="places"><span class="place at-chat">Estás en: VS Code · el chat de Claude</span></p><div class="talk"><p class="tab"><svg class="sign" viewBox="0 0 7 7" width="14" height="14" aria-hidden="true"><path d="M0 0h1v1h-1zM3 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM3 1h1v1h-1zM5 1h1v1h-1zM2 2h3v1h-3zM0 3h7v1h-7zM2 4h3v1h-3zM1 5h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM3 6h1v1h-1zM6 6h1v1h-1z" fill="currentColor"/></svg>Claude Code</p><div class="you"><p class="who">Tú</p><p>Quiero volver a los roles de antes: la cocina, la barra y la gestoría</p></div></div><p>Claude te enseña el plan, y con tu sí vuelven los tres. La tabla con la lista se borra, porque guarda correos. Después, pon a cada persona en su rol, como en la <a href="../../es/quien-ve-que/index.html#3-pon-a-cada-persona-en-su-rol">etapa 6</a>.</p></section><section class="stage" id="11-lo-que-la-lista-todavía-no-hace"><p class="count">Paso 11 de 12</p><h2 tabindex="-1">Lo que la lista todavía no hace</h2><p class="places"><span class="place at-read">Solo para leer</span></p><table class="stack two">
+<thead>
+<tr>
+<th>Esto</th>
+<th>Qué pasa</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Llevarla a Producción, la <a href="../../es/produccion/index.html">etapa 9</a></td>
+<td>Todavía no viaja. Claude se para, y te lo dice. Con los roles de la etapa 6, sí</td>
+</tr>
+<tr>
+<td>Repartir por dos columnas a la vez</td>
+<td>No: la lista mira una sola</td>
+</tr>
+<tr>
+<td>Cerrar una columna a alguien</td>
+<td>No con la lista. Eso se hace con roles, en la <a href="../../es/quien-ve-que/index.html#12-cierra-una-columna">etapa 6</a></td>
+</tr>
+<tr>
+<td>El segundo modelo, el de la <a href="../../es/modelo/index.html">etapa 11</a></td>
+<td>No la usa. Si ya lo tienes, se queda con los roles de antes: deja de compartirlo. Claude te avisa. Si no lo tienes, no lo monta mientras haya una lista</td>
+</tr>
+<tr>
+<td>Leer la lista de una web, o de SharePoint</td>
+<td>No: tiene que estar en tu ordenador</td>
+</tr>
+</tbody>
+</table><p>La hoja de la <a href="../../es/para-imprimir/index.html">etapa 12</a> sí la sigue: lee de tu modelo de siempre.</p></section><section class="stage" id="12-la-chuleta-de-la-lista"><p class="count">Paso 12 de 12</p><h2 tabindex="-1">La chuleta de la lista</h2><p class="places"><span class="place at-read">Solo para leer</span></p><table class="stack two">
+<thead>
+<tr>
+<th>Quiero…</th>
+<th>Qué hago</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pasar de los roles a una lista</td>
+<td><code class="name">/fabric-starter:data-rules</code>, y «quiero una lista de personas»</td>
+</tr>
+<tr>
+<td>Dar o quitar acceso</td>
+<td>Cambio el fichero, y «he cambiado la lista». Y el grupo, en Fabric</td>
+</tr>
+<tr>
+<td>Saber si funciona</td>
+<td>«¿Funciona la lista?»</td>
+</tr>
+<tr>
+<td>Saber si hay otra puerta abierta</td>
+<td>«¿Está cerrado de verdad?»</td>
+</tr>
+<tr>
+<td>Que no se lleven los datos</td>
+<td>«Que no se pueda exportar»</td>
+</tr>
+</tbody>
+</table><p>Quédate con dos frases:</p><ul>
+<li>Los roles no cambian. Cambia la lista.</li>
+<li>Quien no está en la lista no ve nada. Quien tiene una llave del área lo ve todo.</li>
+</ul></section><p class="go beside"><a class="back" href="../../es/para-imprimir/index.html"><small>Antes: Etapa 12</small>Un informe para imprimir</a><a class="main" href="../../es/ayuda/index.html"><small>Siguiente</small>Ayuda</a></p></div></div></main>
+<footer class="band"><p>Hecho por <a href="https://manuellujanvilchez.onrender.com/">Manuel Luján Vílchez</a>. <a href="https://github.com/LargoLujan/fabric-starter">Ver en GitHub</a>. Licencia MIT, salvo el pixel art y la letra pixel. Sin relación con Microsoft ni Anthropic.</p></footer>
+<script src="../../guide.js?v=80ab39f9"></script>
+</body>
+</html>

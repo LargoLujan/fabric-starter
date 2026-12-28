@@ -64,7 +64,7 @@ TEXT = {  # what is only in the web. The rest is the text of the guide
                start="Start here", code="See it on GitHub", copy="Copy", copied="Copied", close="Close", nav="Steps", author="Website of Manuel Luján Vílchez", language="Language",
                to=dict(terminal="Paste it in the terminal", chat="Paste it in the chat with Claude", out="What comes out", json="An example", code="{} code"), yours="Your answer in stage 1",
                phone="On your phone? You can read the guide here. To do it, open it on your computer: there are things to copy and paste.", send="Send me the link",
-               films=("Video 1: Bring in your data", "Video 2: Incremental loads", "Video 3: Live data", "Video 4: Who sees what", "Video 5: Order and trust", "Video 6: Your project, in Git", "Video 7: From tests to production", "Video 8: Your report, in your style", "Video 9: A better model", "Video 10: A report to print", "Video 11: One rule for everybody"), together="The videos and this guide are one help: the same café, the same steps and the same numbers. Watch it first, or go step by step: each stage that has a video, and almost every step in it, takes you to its minute.",
+               films=("Video 1: Bring in your data", "Video 2: Incremental loads", "Video 3: Live data", "Video 4: Who sees what", "Video 5: Order and trust", "Video 6: Your project, in Git", "Video 7: From tests to production", "Video 8: Your report, in your style", "Video 9: A model that answers more", "Video 10: A report to print", "Video 11: One rule for everybody"), together="The videos and this guide are one help: the same café, the same steps and the same numbers. Watch it first, or go step by step: each stage that has a video, and almost every step in it, takes you to its minute.",
                video="Watch it first", length="Three minutes: what it does, how to install it and how a project goes, step by step. The video installs it with PowerShell; here, with VS Code, it is easier. At 0:31 the screen says that Claude does not see your rows: that is a rule that the guide gives it, not a wall. The voice is mine, generated with AI.", youtube="Watch it on YouTube",
                foot="Made by", rights="MIT license, except the pixel art and the pixel font. Not affiliated with Microsoft or Anthropic.",
                still="Without JavaScript this page does not change with your answers: it shows everything to install, and the simplest project.",
@@ -89,7 +89,7 @@ TEXT = {  # what is only in the web. The rest is the text of the guide
                start="Empieza aquí", code="Ver en GitHub", copy="Copiar", copied="Copiado", close="Cerrar", nav="Pasos", author="Web de Manuel Luján Vílchez", language="Idioma",
                to=dict(terminal="Pégalo en el terminal", chat="Pégalo en el chat de Claude", out="Lo que sale", json="Un ejemplo", code="Código en {}"), yours="Lo que elegiste en la etapa 1",
                phone="¿Estás en el móvil? Aquí puedes leer la guía. Para hacerla, ábrela en el ordenador: hay que copiar y pegar.", send="Enviarme el enlace",
-               films=("Vídeo 1: Cómo traer tus datos", "Vídeo 2: Cargas incrementales", "Vídeo 3: Datos en directo", "Vídeo 4: Quién ve qué", "Vídeo 5: Orden y confianza", "Vídeo 6: Tu proyecto, con Git", "Vídeo 7: De pruebas a producción", "Vídeo 8: Tu informe, con tu estilo", "Vídeo 9: Un modelo mejor", "Vídeo 10: Un informe para imprimir", "Vídeo 11: Una sola regla para todos"), together="Los vídeos y esta guía son la misma ayuda: el mismo café, los mismos pasos y los mismos números. Míralo primero en vídeo, o ve paso a paso: cada etapa que tiene vídeo, y casi todos sus pasos, te llevan a su minuto.",
+               films=("Vídeo 1: Cómo traer tus datos", "Vídeo 2: Cargas incrementales", "Vídeo 3: Datos en directo", "Vídeo 4: Quién ve qué", "Vídeo 5: Orden y confianza", "Vídeo 6: Tu proyecto, con Git", "Vídeo 7: De pruebas a producción", "Vídeo 8: Tu informe, con tu estilo", "Vídeo 9: Un modelo que contesta más", "Vídeo 10: Un informe para imprimir", "Vídeo 11: Una sola regla para todos"), together="Los vídeos y esta guía son la misma ayuda: el mismo café, los mismos pasos y los mismos números. Míralo primero en vídeo, o ve paso a paso: cada etapa que tiene vídeo, y casi todos sus pasos, te llevan a su minuto.",
                video="Míralo en vídeo", length="Tres minutos: qué hace, cómo se instala y cómo va un proyecto, paso a paso. En el vídeo se instala con PowerShell; aquí, con VS Code, es más fácil. En el 0:31 pone que Claude no ve tus filas: es una regla que le da la guía, no una barrera. La voz es la mía, generada con IA.", youtube="Verlo en YouTube",
                foot="Hecho por", rights="Licencia MIT, salvo el pixel art y la letra pixel. Sin relación con Microsoft ni Anthropic.",
                still="Sin JavaScript esta página no cambia con tus respuestas: enseña todo lo que hay que instalar y el proyecto más sencillo.",
@@ -360,7 +360,7 @@ class Dress:
         return re.sub(r"<tr>(?=(?:(?!</tr>).)*<td>([✓✗])(?:(?!</tr>).)*</tr>)", lambda found: f'<tr class="{"yes" if found[1] == "✓" else "no"}">', out, flags=re.S)
 
 
-PLACES = {"Fabric": "fabric", "VS Code": "code", "GitHub": "github", "Azure DevOps": "devops", "página": "page", "page": "page", "navegador": "page", "browser": "page", "aplicación": "code", "application": "code", "Power BI Desktop": "code"}
+PLACES = {"Fabric": "fabric", "VS Code": "code", "GitHub": "github", "Azure DevOps": "devops", "página": "page", "page": "page", "navegador": "page", "browser": "page", "aplicación": "code", "application": "code", "Power BI Desktop": "code", "Excel": "code"}
 LANGUAGES = {"python": "Python", "yml": "YAML", "powerquery": "Power Query"}  # the names that do not go in capital letters, as SQL, KQL, DAX or YAML do
 
 
@@ -390,6 +390,11 @@ SIGNS = {  # the small drawing of each new word, in the two languages
     "biblioteca-de-variables": "jars", "variable-library": "jars", "conjunto-de-valores": "list", "value-set": "list", "receta": "recipe", "recipe": "recipe", "plato": "plate", "dish": "plate",
     # the style of the report
     "tema": "shirt", "theme": "shirt", "código-de-color": "paint", "color-code": "paint", "contraste": "contrast", "contrast": "contrast",
+    # the model in a star, and the report to print
+    "tabla-de-hechos": "ticket", "fact-table": "ticket", "dimensión": "label", "dimension": "label", "relación": "hanger", "relationship": "hanger", "medida": "till", "measure": "till", "calendario": "calendar", "calendar": "calendar",
+    "informe-paginado": "pages", "paginated-report": "pages", "parámetro": "tray", "parameter": "tray", "suscripción": "mailbox", "subscription": "mailbox",
+    # one rule for everybody
+    "regla-dinámica": "doorman", "dynamic-rule": "doorman", "lista-de-personas": "list", "list-of-people": "list",
 }
 
 

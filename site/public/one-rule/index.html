@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; media-src 'self'; base-uri 'none'; form-action 'none'; frame-src https://www.youtube-nocookie.com">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One rule for everybody · Microsoft Fabric from scratch, step by step</title>
+<meta name="description" content="In stage 6 you made three roles: the kitchen, the counter and the accountant. With three, it is fine. With fifty stores, and people who come and go each week, nobody can look after that. At the end of this stage there is only one role, and a list in a file of yours that says what each person sees. Somebody changes, and you only change the list.">
+<meta name="author" content="Manuel Luján Vílchez">
+<link rel="canonical" href="https://manuellujanvilchez.onrender.com/fabric-starter/one-rule/">
+<link rel="alternate" hreflang="en" href="https://manuellujanvilchez.onrender.com/fabric-starter/one-rule/">
+<link rel="alternate" hreflang="es" href="https://manuellujanvilchez.onrender.com/fabric-starter/es/una-sola-regla/">
+<meta name="theme-color" content="#0b1020">
+<meta property="og:title" content="One rule for everybody · Microsoft Fabric from scratch, step by step">
+<meta property="og:description" content="In stage 6 you made three roles: the kitchen, the counter and the accountant. With three, it is fine. With fifty stores, and people who come and go each week, nobody can look after that. At the end of this stage there is only one role, and a list in a file of yours that says what each person sees. Somebody changes, and you only change the list.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://manuellujanvilchez.onrender.com/fabric-starter/one-rule/">
+<meta property="og:image" content="https://manuellujanvilchez.onrender.com/fabric-starter/art/cover-en.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../art/icon.png" type="image/png">
+<link rel="preload" href="../fonts/pixel.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="../style.css?v=f1357421">
+</head>
+<body id="top" data-copy="Copy" data-copied="Copied" data-close="Close">
+<div class="progress" aria-hidden="true"><span></span></div>
+<header class="bar"><a class="brand" href="https://manuellujanvilchez.onrender.com/" aria-label="Website of Manuel Luján Vílchez"><img src="../art/icon.png" alt="" width="28" height="28">MLV</a>
+<a class="apart" href="../index.html">Start</a><a class="apart" href="../help/index.html">Help</a><nav class="stages" aria-label="Stages"><a class="before" rel="prev" href="../to-print/index.html"><small>Before</small> <span>12. A report to print</span></a><details class="all"><summary><span><small>Stage 13 of 13</small><span class="track" aria-hidden="true"><span><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i></span><span><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i></span><span><i class="done"></i><i class="done"></i><i class="done"></i><i class="on"></i></span></span></span> <span><b>One rule for everybody</b> <i>All</i></span></summary><div class="blocks"><div><p>Build it</p><ol><li><a href="../index.html#step-1"><b>1</b> <span>Get everything ready</span></a></li><li><a href="../first-project/index.html"><b>2</b> <span>Your first project</span></a></li><li><a href="../your-data/index.html"><b>3</b> <span>With your own data</span></a></li><li><a href="../loads/index.html"><b>4</b> <span>Loads that run by themselves</span></a></li><li><a href="../live-data/index.html"><b>5</b> <span>Live data</span></a></li></ol></div><div><p>Look after it</p><ol><li><a href="../who-sees-what/index.html"><b>6</b> <span>Who sees what</span></a></li><li><a href="../order/index.html"><b>7</b> <span>Order and trust</span></a></li><li><a href="../versions/index.html"><b>8</b> <span>Your versions, with Git</span></a></li><li><a href="../production/index.html"><b>9</b> <span>From tests to production</span></a></li></ol></div><div><p>Make it better</p><ol><li><a href="../style/index.html"><b>10</b> <span>A report in your style</span></a></li><li><a href="../better-model/index.html"><b>11</b> <span>A model that answers more</span></a></li><li><a href="../to-print/index.html"><b>12</b> <span>A report to print</span></a></li><li><a href="#top" aria-current="page"><b>13</b> <span>One rule for everybody</span> <em>You are here</em></a></li></ol></div></div></details></nav>
+<div class="lang" role="group" aria-label="Language"><a lang="es" href="../es/una-sola-regla/index.html">ES</a><a lang="en" href="#top" aria-current="page">EN</a></div></header>
+<div class="band top"><div class="wide text"><p class="count">Stage 13</p><h1>One rule for everybody</h1><p class="intro">In <a href="../who-sees-what/index.html">stage 6</a> you made three roles: the kitchen, the counter and the accountant. With three, it is fine. With fifty stores, and people who come and go each week, nobody can look after that. At the end of this stage there is only one role, and a list in a file of yours that says what each person sees. Somebody changes, and you only change the list.</p><ol class="flow"><li class="you-write-the-list">You write the list</li><li class="you-read-the-plan">You read the plan</li><li class="you-say-yes">You say yes</li><li class="you-change-the-list-when-you-want">You change the list when you want</li></ol><p><strong>Not tried in Fabric yet.</strong> It works on my computer, with a pretend Fabric, and there each person sees what the list says. This is no place for trust: if you use it, do not skip <a href="#7-check-it-before-you-share-it">step 7</a>. Does something not come out as it does here? <a target="_blank" rel="noopener" href="https://github.com/LargoLujan/fabric-starter/issues">Tell me</a>.</p><p><strong>Before you begin,</strong> you need a project built with the guide, at least until its model. Here we go on with the café. Did you make the roles of stage 6? Do not take them out yourself: they leave when the list arrives. It is one thing or the other.</p><p>The command is the one of stage 6: <code>/fabric-starter:data-rules</code>. What is new is what you ask for.</p><table class="stack two">
+<thead>
+<tr>
+<th>What you want</th>
+<th>Your steps</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>You are few, and almost nobody ever changes</td>
+<td>None. Stay with the roles of stage 6</td>
+</tr>
+<tr>
+<td>You are many, or people change often</td>
+<td>From 1 to 7</td>
+</tr>
+<tr>
+<td>You have the list already, and somebody comes in or leaves</td>
+<td><a href="#6-somebody-comes-in-and-another-person-leaves">Step 6</a></td>
+</tr>
+<tr>
+<td>To know if your report is really closed, with a list or without it</td>
+<td><a href="#8-ask-if-it-is-really-closed">Step 8</a></td>
+</tr>
+<tr>
+<td>Nobody to take the data to Excel</td>
+<td><a href="#9-decide-if-the-data-can-be-taken-away">Step 9</a></td>
+</tr>
+</tbody>
+</table></div></div>
+<main class="band"><div class="guide"><nav class="list" id="list"><h2>The 12 steps</h2><ol><li><a href="#1-a-role-for-each-group-or-a-list"><b>1</b><span>A role for each group, or a list</span></a></li><li><a href="#2-write-the-list"><b>2</b><span>Write the list</span></a></li><li><a href="#3-ask-claude-for-it"><b>3</b><span>Ask Claude for it</span></a></li><li><a href="#4-read-the-plan-and-say-yes"><b>4</b><span>Read the plan, and say yes</span></a></li><li><a href="#5-your-two-things-in-fabric"><b>5</b><span>Your two things in Fabric</span></a></li><li><a href="#6-somebody-comes-in-and-another-person-leaves"><b>6</b><span>Somebody comes in, and another person leaves</span></a></li><li><a href="#7-check-it-before-you-share-it"><b>7</b><span>Check it before you share it</span></a></li><li><a href="#8-ask-if-it-is-really-closed"><b>8</b><span>Ask if it is really closed</span></a></li><li><a href="#9-decide-if-the-data-can-be-taken-away"><b>9</b><span>Decide if the data can be taken away</span></a></li><li><a href="#10-go-back-to-the-roles"><b>10</b><span>Go back to the roles</span></a></li><li><a href="#11-what-the-list-does-not-do-yet"><b>11</b><span>What the list does not do yet</span></a></li><li><a href="#12-the-cheat-sheet-of-the-list"><b>12</b><span>The cheat sheet of the list</span></a></li></ol></nav>
+<div class="text"><section class="stage" id="1-a-role-for-each-group-or-a-list"><p class="count">Step 1 of 12</p><h2 tabindex="-1">A role for each group, or a list</h2><p class="places"><span class="place at-read">Only to read</span></p><p>A role of stage 6 has its filter inside: “Kitchen, only the food”. For each new group, another role.</p><p>With a list, the role is always the same one. Its rule does not say “food” or “drinks”. It says: “see who has come in, and look for them in the list”.</p><table class="stack">
+<thead>
+<tr>
+<th></th>
+<th>A role for each group</th>
+<th>A list</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>It is good for</td>
+<td>A few groups, which do not change</td>
+<td>Many people, or changes each week</td>
+</tr>
+<tr>
+<td>Somebody new comes in</td>
+<td>You put them in their role, in Fabric</td>
+<td>You put them in the list, and in the group with everybody</td>
+</tr>
+<tr>
+<td>A new group</td>
+<td>Another role, and the model is uploaded again</td>
+<td>One more row. The model is not touched</td>
+</tr>
+<tr>
+<td>What has to be looked after</td>
+<td>That nobody is in two roles</td>
+<td>The list: whoever changes it, changes what is seen</td>
+</tr>
+</tbody>
+</table><ul class="words"><li class="dynamic-rule"><svg class="sign" viewBox="0 0 9 10" width="36" height="40" aria-hidden="true"><path d="M2 0h5v1h-5zM1 1h7v1h-7zM2 2h1v1h-1zM6 2h1v1h-1zM2 3h1v1h-1zM6 3h1v1h-1zM3 4h3v1h-3zM1 6h7v1h-7zM0 7h4v1h-4zM5 7h4v1h-4zM0 8h9v1h-9zM0 9h4v1h-4zM5 9h4v1h-4z" fill="currentColor"/></svg><div><b>Dynamic rule</b><span>The same rule for everybody, which looks in a list for what each person can see. In the exam it is called <em>dynamic row-level security</em>.</span><i>Like the person at the door with the guest list: there is one door, and they look for your name.</i></div></li><li class="list-of-people"><svg class="sign" viewBox="0 0 10 11" width="40" height="44" aria-hidden="true"><path d="M0 0h3v1h-3zM0 1h3v1h-3zM4 1h6v1h-6zM0 2h3v1h-3zM0 4h3v1h-3zM0 5h3v1h-3zM4 5h6v1h-6zM0 6h3v1h-3zM0 8h3v1h-3zM0 9h3v1h-3zM4 9h6v1h-6zM0 10h3v1h-3z" fill="currentColor"/></svg><div><b>List of people</b><span>A file of yours with two columns: the account of each person, and what they see.</span><i>Like that guest list: whoever is not on it does not come in.</i></div></li></ul></section><section class="stage" id="2-write-the-list"><p class="count">Step 2 of 12</p><h2 tabindex="-1">Write the list</h2><p class="places"><span class="place at-code">You are in: Excel</span></p><p>One row for each person and each thing that they see. The first row is for the titles, and you choose them:</p><table class="small">
+<thead>
+<tr>
+<th>Account</th>
+<th>What they see</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ana@example.com</td>
+<td>Food</td>
+</tr>
+<tr>
+<td>luis@example.com</td>
+<td>Food</td>
+</tr>
+<tr>
+<td>marta@example.com</td>
+<td>Drinks</td>
+</tr>
+<tr>
+<td>pablo@example.com</td>
+<td>Food</td>
+</tr>
+<tr>
+<td>pablo@example.com</td>
+<td>Drinks</td>
+</tr>
+<tr>
+<td>carla@example.com</td>
+<td>*</td>
+</tr>
+</tbody>
+</table><ol>
+<li><strong>Account</strong> is the email that the person signs in to Microsoft with. Sometimes it is not the one they write from: ask them.</li>
+<li><strong>What they see</strong> is written as in your data. Capital letters do not matter.</li>
+<li>Do they see two things? Two rows, as Pablo has. Do they see everything? An asterisk, as Carla has.</li>
+<li>Save it on your computer, outside the folder of the project: it has emails. An Excel or a CSV is fine.</li>
+</ol><p class="check"><strong>What to check:</strong> there are no more columns than those two. Whoever is not in the list is not going to see anything.</p><details class="help"><summary>Is Claude going to read it?</summary><p>No. The program of the guide reads it, and it only tells Claude how many people there are, and how many see each thing. The emails are not in the chat, or in your project, or in your versions of <a href="../versions/index.html">stage 8</a>.</p></details></section><section class="stage" id="3-ask-claude-for-it"><p class="count">Step 3 of 12</p><h2 tabindex="-1">Ask Claude for it</h2><p class="places"><span class="place at-chat">You are in: VS Code · the chat with Claude</span></p><p>Had you closed the window? <a href="../first-project/index.html#when-you-come-back-another-day">Go back to your folder and your chat</a>. Then, paste this command, the one of stage 6.</p><pre class="to-chat" data-to="Paste it in the chat with Claude"><code>/fabric-starter:data-rules</code></pre><div class="talk"><p class="tab"><svg class="sign" viewBox="0 0 7 7" width="14" height="14" aria-hidden="true"><path d="M0 0h1v1h-1zM3 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM3 1h1v1h-1zM5 1h1v1h-1zM2 2h3v1h-3zM0 3h7v1h-7zM2 4h3v1h-3zM1 5h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM3 6h1v1h-1zM6 6h1v1h-1z" fill="currentColor"/></svg>Claude Code</p><div class="claude"><p class="who">Claude</p><p>Which project? The name of its folder is enough.</p></div><div class="you"><p class="who">You</p><p>Coffee sales. We are many: I want a list of people, and not a role for each group</p></div><div class="claude"><p class="who">Claude</p><p>What is it shared out by? It can be by Product or by Category.</p></div><div class="you"><p class="who">You</p><p>By category</p></div><div class="claude"><p class="who">Claude</p><p>Where is your list?</p></div><div class="you"><p class="who">You</p><p>C:\Lists\people.xlsx</p></div></div></section><section class="stage" id="4-read-the-plan-and-say-yes"><p class="count">Step 4 of 12</p><h2 tabindex="-1">Read the plan, and say yes</h2><p class="places"><span class="place at-chat">You are in: VS Code · the chat with Claude</span></p><p>Claude shows you who is going to see what, without a single name. It has not done anything yet:</p><table class="small">
+<thead>
+<tr>
+<th>What they see</th>
+<th>People</th>
+<th>Sales</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Category = Drinks</td>
+<td>2</td>
+<td>8,154.9</td>
+</tr>
+<tr>
+<td>Category = Food</td>
+<td>3</td>
+<td>10,849.2</td>
+</tr>
+<tr>
+<td>Everything</td>
+<td>1</td>
+<td>19,004.1</td>
+</tr>
+<tr>
+<td>Whoever is not in the list</td>
+<td>—</td>
+<td>Nothing</td>
+</tr>
+</tbody>
+</table><p>Five people, and the table adds up to six: Pablo is there twice, because he sees two things.</p><p>Below it there are some lines. Look at these three:</p><table class="stack two">
+<thead>
+<tr>
+<th>The line</th>
+<th>What it means</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>“Kitchen, Counter and Accountant go away”</td>
+<td>The roles of stage 6 leave. Whoever was in them sees nothing until you put them in the new one</td>
+</tr>
+<tr>
+<td>“The list is saved in a table”</td>
+<td>It stays in your lakehouse, and hidden in the report. Whoever has a key of the workspace can read it, and change it</td>
+</tr>
+<tr>
+<td>“This is in the list, and not in the data”</td>
+<td>It only comes out if something is written wrong, such as “Foods”. Correct it in your file, and ask again</td>
+</tr>
+</tbody>
+</table><div class="talk"><p class="tab"><svg class="sign" viewBox="0 0 7 7" width="14" height="14" aria-hidden="true"><path d="M0 0h1v1h-1zM3 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM3 1h1v1h-1zM5 1h1v1h-1zM2 2h3v1h-3zM0 3h7v1h-7zM2 4h3v1h-3zM1 5h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM3 6h1v1h-1zM6 6h1v1h-1z" fill="currentColor"/></svg>Claude Code</p><div class="you"><p class="who">You</p><p>Yes</p></div><div class="claude"><p class="who">Claude</p><p>Done: 5 people in the list. Your model has only one role, “To each their own”. I have asked it as somebody of that role who is not in the list: they see 0. Now it is your turn, in Fabric.</p></div></div><p class="check"><strong>What to check:</strong> the number of people is yours. And the total of the model is still 19,004.1: the list does not change the data.</p></section><section class="stage" id="5-your-two-things-in-fabric"><p class="count">Step 5 of 12</p><h2 tabindex="-1">Your two things in Fabric</h2><p class="places"><span class="place at-fabric">You are in: Fabric</span></p><p>The list already says what each person sees. What is missing is for Fabric to let them through. Did you share the report in stage 6? Only two of its <a href="../who-sees-what/index.html#10-the-five-steps-in-fabric">five steps</a> change:</p><ol>
+<li><strong>The card has to read the list too.</strong> In your lakehouse, <code>coffee_sales_data</code>, open <strong>Manage OneLake security</strong>, and the role that you made for it, <code>ReportReader</code>. In <strong>Selected data</strong>, check the table of the list too: <code>gold.sales_summary_access</code>.</li>
+<li><strong>Everybody in the same role.</strong> In the three dots of <code>coffee_sales_model</code>, open <strong>Security</strong>. Choose <strong>To each their own</strong>, and put all the people in it. The best thing is a security group with all of them inside.</li>
+</ol><p>Have you not shared it yet? Do the five of them. Ask Claude for them: “give me the steps to share it”.</p><p class="check"><strong>What to check:</strong> the report opens, and you see 19,004.1. If all the charts give an error, the first of these two is missing.</p><details class="help"><summary>Did Claude stop before touching the model?</summary><p>It does that if your model already uses the card: first it saves the list, and waits for you to do the first of these two. Tell it “done”, and it goes on. If it did not wait, the report would have no data for anybody.</p></details></section><section class="stage" id="6-somebody-comes-in-and-another-person-leaves"><p class="count">Step 6 of 12</p><h2 tabindex="-1">Somebody comes in, and another person leaves</h2><p class="places"><span class="place at-chat">You are in: VS Code · the chat with Claude</span></p><p>This is what you win. Luis leaves, and Nora comes in, at the counter. Change the rows in your file, save it, and say so:</p><div class="talk"><p class="tab"><svg class="sign" viewBox="0 0 7 7" width="14" height="14" aria-hidden="true"><path d="M0 0h1v1h-1zM3 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM3 1h1v1h-1zM5 1h1v1h-1zM2 2h3v1h-3zM0 3h7v1h-7zM2 4h3v1h-3zM1 5h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM3 6h1v1h-1zM6 6h1v1h-1z" fill="currentColor"/></svg>Claude Code</p><div class="you"><p class="who">You</p><p>I have changed the list</p></div><div class="claude"><p class="who">Claude</p><p>Since the last time, people who come in: 1. Who are not in it any more: 1. Who see another thing: 0. Is this OK?</p></div><div class="you"><p class="who">You</p><p>Yes</p></div></div><p>It takes a minute or two. The model is not touched, and nobody loses their place. For Luis it is over as soon as it ends: whoever is not in the list sees nothing.</p><p>And in Fabric, or in your group, take Luis out and put Nora in. It takes both things:</p><table class="small">
+<thead>
+<tr>
+<th></th>
+<th>In the role</th>
+<th>Not in the role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>In the list</strong></td>
+<td>They see what is theirs</td>
+<td>They see nothing</td>
+</tr>
+<tr>
+<td><strong>Not in the list</strong></td>
+<td>They see nothing</td>
+<td>They see nothing</td>
+</tr>
+</tbody>
+</table><p class="check"><strong>What to check:</strong> the three numbers that Claude says are yours. Do more people come in than the ones you put? Do not say yes, and look at the file.</p></section><section class="stage" id="7-check-it-before-you-share-it"><p class="count">Step 7 of 12</p><h2 tabindex="-1">Check it before you share it</h2><p class="places"><span class="place at-chat">You are in: VS Code · the chat with Claude</span></p><div class="talk"><p class="tab"><svg class="sign" viewBox="0 0 7 7" width="14" height="14" aria-hidden="true"><path d="M0 0h1v1h-1zM3 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM3 1h1v1h-1zM5 1h1v1h-1zM2 2h3v1h-3zM0 3h7v1h-7zM2 4h3v1h-3zM1 5h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM3 6h1v1h-1zM6 6h1v1h-1z" fill="currentColor"/></svg>Claude Code</p><div class="you"><p class="who">You</p><p>Does the list work?</p></div><div class="claude"><p class="who">Claude</p><p>I have asked the model as if I were each person of the list: 5 of 5 see what it says. Your account is not in it, and with that role it sees 0: that is right.</p></div></div><p>Sometimes Fabric does not let anybody ask in the name of another person. Then Claude tells you, and it has only tested the rule.</p><p class="check"><strong>What to check:</strong> the usual thing is missing. Ask one person of each kind to open the report with their own account, and to tell you which total they see: 10,849.2 for the food, and 8,154.9 for the drinks. Until then, it is not proved.</p><details class="help"><summary>Does somebody see more than the list says?</summary><p>Almost always, they have a key of the workspace: Admin, Member or Contributor. No role filters whoever has one.</p></details></section><section class="stage" id="8-ask-if-it-is-really-closed"><p class="count">Step 8 of 12</p><h2 tabindex="-1">Ask if it is really closed</h2><p class="places"><span class="place at-chat">You are in: VS Code · the chat with Claude</span></p><p>This works with the roles of stage 6 too. A report can have good roles, and an open door beside them:</p><div class="talk"><p class="tab"><svg class="sign" viewBox="0 0 7 7" width="14" height="14" aria-hidden="true"><path d="M0 0h1v1h-1zM3 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM3 1h1v1h-1zM5 1h1v1h-1zM2 2h3v1h-3zM0 3h7v1h-7zM2 4h3v1h-3zM1 5h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM3 6h1v1h-1zM6 6h1v1h-1z" fill="currentColor"/></svg>Claude Code</p><div class="you"><p class="who">You</p><p>Is it really closed?</p></div></div><p>Claude answers with eleven questions. It looks at the first six in Fabric, and says <strong>Yes</strong> or <strong>No</strong>. The other five cannot be seen from outside, and it tells you where they are:</p><table class="stack two">
+<thead>
+<tr>
+<th>The question</th>
+<th>Who looks</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Only you have a key of the workspace?</td>
+<td>Claude</td>
+</tr>
+<tr>
+<td>Nobody comes in as Viewer?</td>
+<td>Claude</td>
+</tr>
+<tr>
+<td>Does the model read with an account of its own, the card?</td>
+<td>Claude</td>
+</tr>
+<tr>
+<td>Are there roles?</td>
+<td>Claude</td>
+</tr>
+<tr>
+<td>Is it closed to take the data to Excel?</td>
+<td>Claude</td>
+</tr>
+<tr>
+<td>Is this the only report of that model?</td>
+<td>Claude</td>
+</tr>
+<tr>
+<td>Is each person in the role, and only in one?</td>
+<td>You, in Fabric</td>
+</tr>
+<tr>
+<td>Does nobody have more permissions than looking?</td>
+<td>You, in Fabric</td>
+</tr>
+<tr>
+<td>Do no emails go out with everything?</td>
+<td>You, in Fabric</td>
+</tr>
+<tr>
+<td>Is it not on the Internet?</td>
+<td>You, in Fabric</td>
+</tr>
+<tr>
+<td>Is there no name left in a filter?</td>
+<td>You, in Fabric</td>
+</tr>
+</tbody>
+</table><p class="check"><strong>What to check:</strong> begin with each <strong>No</strong>. An “I do not know” is not a yes: look at it.</p></section><section class="stage" id="9-decide-if-the-data-can-be-taken-away"><p class="count">Step 9 of 12</p><h2 tabindex="-1">Decide if the data can be taken away</h2><p class="places"><span class="place at-chat">You are in: VS Code · the chat with Claude</span></p><p>In the three dots of a chart there is an <strong>Export data</strong>: what is seen ends up in an Excel. If nobody chooses, the rows below it too. You decide:</p><table class="stack two">
+<thead>
+<tr>
+<th>If you want…</th>
+<th>Say…</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Nobody to take anything</td>
+<td>“Do not let them export”</td>
+</tr>
+<tr>
+<td>Them to take only what is seen in each chart</td>
+<td>“Let them export only what they see”</td>
+</tr>
+<tr>
+<td>Them to take the rows below it too</td>
+<td>“Let them export everything”</td>
+</tr>
+</tbody>
+</table><p class="check"><strong>What to check:</strong> with “do not let them export”, that option does not take anything out any more. It is not a lock: whoever sees a number can copy it, or take a photo of it. What each person sees is closed by the roles.</p></section><section class="stage" id="10-go-back-to-the-roles"><p class="count">Step 10 of 12</p><h2 tabindex="-1">Go back to the roles</h2><p class="places"><span class="place at-read">Only if the list does not convince you</span></p><p class="places"><span class="place at-chat">You are in: VS Code · the chat with Claude</span></p><div class="talk"><p class="tab"><svg class="sign" viewBox="0 0 7 7" width="14" height="14" aria-hidden="true"><path d="M0 0h1v1h-1zM3 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM3 1h1v1h-1zM5 1h1v1h-1zM2 2h3v1h-3zM0 3h7v1h-7zM2 4h3v1h-3zM1 5h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM3 6h1v1h-1zM6 6h1v1h-1z" fill="currentColor"/></svg>Claude Code</p><div class="you"><p class="who">You</p><p>I want to go back to the roles of before: the kitchen, the counter and the accountant</p></div></div><p>Claude shows you the plan, and with your yes the three of them come back. The table with the list is deleted, because it keeps emails. Then, put each person in their role, as in <a href="../who-sees-what/index.html#3-put-each-person-in-their-role">stage 6</a>.</p></section><section class="stage" id="11-what-the-list-does-not-do-yet"><p class="count">Step 11 of 12</p><h2 tabindex="-1">What the list does not do yet</h2><p class="places"><span class="place at-read">Only to read</span></p><table class="stack two">
+<thead>
+<tr>
+<th>This</th>
+<th>What happens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Take it to Production, <a href="../production/index.html">stage 9</a></td>
+<td>It does not travel yet. Claude stops, and tells you. With the roles of stage 6, it does</td>
+</tr>
+<tr>
+<td>Share out by two columns at once</td>
+<td>No: the list looks at only one</td>
+</tr>
+<tr>
+<td>Close a column to somebody</td>
+<td>Not with the list. That is done with roles, in <a href="../who-sees-what/index.html#12-close-off-a-column">stage 6</a></td>
+</tr>
+<tr>
+<td>The second model, the one of <a href="../better-model/index.html">stage 11</a></td>
+<td>It does not use it. If you already have it, it stays with the roles of before: stop sharing it. Claude tells you. If you do not have it, Claude does not build it while there is a list</td>
+</tr>
+<tr>
+<td>Read the list from a website, or from SharePoint</td>
+<td>No: it has to be on your computer</td>
+</tr>
+</tbody>
+</table><p>The sheet of <a href="../to-print/index.html">stage 12</a> does follow it: it reads your model of always.</p></section><section class="stage" id="12-the-cheat-sheet-of-the-list"><p class="count">Step 12 of 12</p><h2 tabindex="-1">The cheat sheet of the list</h2><p class="places"><span class="place at-read">Only to read</span></p><table class="stack two">
+<thead>
+<tr>
+<th>I want to…</th>
+<th>What I do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Go from the roles to a list</td>
+<td><code class="name">/fabric-starter:data-rules</code>, and “I want a list of people”</td>
+</tr>
+<tr>
+<td>Give or take access</td>
+<td>I change the file, and “I have changed the list”. And the group, in Fabric</td>
+</tr>
+<tr>
+<td>Know if it works</td>
+<td>“Does the list work?”</td>
+</tr>
+<tr>
+<td>Know if there is another door open</td>
+<td>“Is it really closed?”</td>
+</tr>
+<tr>
+<td>Not let them take the data</td>
+<td>“Do not let them export”</td>
+</tr>
+</tbody>
+</table><p>Keep two sentences:</p><ul>
+<li>The roles do not change. The list changes.</li>
+<li>Whoever is not in the list sees nothing. Whoever has a key of the workspace sees everything.</li>
+</ul></section><p class="go beside"><a class="back" href="../to-print/index.html"><small>Before: Stage 12</small>A report to print</a><a class="main" href="../help/index.html"><small>Next</small>Help</a></p></div></div></main>
+<footer class="band"><p>Made by <a href="https://manuellujanvilchez.onrender.com/">Manuel Luján Vílchez</a>. <a href="https://github.com/LargoLujan/fabric-starter">See it on GitHub</a>. MIT license, except the pixel art and the pixel font. Not affiliated with Microsoft or Anthropic.</p></footer>
+<script src="../guide.js?v=80ab39f9"></script>
+</body>
+</html>
