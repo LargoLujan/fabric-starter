@@ -80,12 +80,13 @@ def read(folder, names):
 
 def versions(folder):
     """The versions of a project, from the first one, each with its number. Nothing if there are none. It stops if its folder has a repository that this guide did not make: that one is of the person."""
-    if not (folder / ".git").exists():
+    if not (place := folder / ".git").exists() or place.is_dir() and not (place / "HEAD").exists():  # the second one, of a first version that was cut
         return []
+    listed = read(folder, [f"{BRANCH}:{LIST}"])  # if Git cannot do anything here, such as with a mistake in its settings, it stops
     code, said, _ = git(folder, "log", "--first-parent", "--reverse", "--format=%H%x00%ct%x00%B%x01", BRANCH)
-    if code and not git(folder, "for-each-ref", "--count=1")[1]:  # Git was put here, and nothing was saved with it: also a first version that was cut
+    if code and not git(folder, "for-each-ref", "--count=1")[1]:  # Git was put here, and nothing was saved with it
         return []
-    if code or read(folder, [f"{BRANCH}:{LIST}"]) == [None]:
+    if code or listed == [None]:
         stop(f"{folder} already has a repository of Git, and this guide did not make it. It was not touched. Its versions go on with Git, as until now. To have versions of this guide too: copy the project, without its folder .git, to another folder.")
     found = [record.strip("\n").split("\0") for record in said.decode("utf-8", "replace").split("\x01")[:-1]]
     return [{"number": number, "id": one, "when": int(when), "message": " ".join(message.split())} for number, (one, when, message) in enumerate(found, 1)]

@@ -775,6 +775,22 @@ def test_the_git_of_this_computer_has_other_customs(say, git, tmp_path, monkeypa
     assert not list(git.rglob("ran.txt")) and not (folder / ".git" / "hooks").exists()
 
 
+def test_a_mistake_in_the_settings_of_git(say, git, tmp_path, monkeypatch):
+    """Git does nothing then. That is not the same as a project without versions."""
+    folder, there, _ = ready(tmp_path, monkeypatch)
+    say(folder, "save", "--message", "One")
+    before = everything(folder)
+    (git / "git settings").write_text("[user\n", encoding="utf-8")
+    for order in (("look",), ("save", "--message", "Two"), ("history",), ("show", "--version", "1"), ("back", "--to", "1"), ("upload", "--to", ADDRESS)):
+        said = say(folder, *order)
+        assert "STOPPED: Git cannot read the versions of this project" in said and "bad config line 1" in said and "no versions yet" not in said, said
+    assert everything(folder) == before
+    (git / "git settings").write_text("", encoding="utf-8")
+    (folder / ".git").rename(tmp_path / "before")
+    (folder / ".git").mkdir()  # the first version was cut just when Git began
+    assert "Version 1, saved" in say(folder, "save", "--message", "One")
+
+
 def test_without_git_on_this_computer(say, tmp_path, monkeypatch):
     folder, there, _ = ready(tmp_path, monkeypatch)
     before = everything(folder)
