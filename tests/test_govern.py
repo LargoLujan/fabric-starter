@@ -22,7 +22,7 @@ from fake_fabric import FakeFabric
 from test_coffee import until_the_second_day
 from test_incremental import example
 from test_live_steps import with_live
-from test_production import deploy
+from test_production import another_total, deploy
 from test_sources import draft
 from test_steps import ROOT, every_cut, every_end, new_project, state_of, step
 
@@ -495,6 +495,20 @@ def test_a_model_that_somebody_deleted(tmp_path, monkeypatch, capsys):
     step(folder, "report", monkeypatch=monkeypatch)
     do(folder, "check", monkeypatch=monkeypatch)
     assert capsys.readouterr().out.count("Match: yes") == 3
+
+
+def test_check_in_the_middle_of_a_change(tmp_path, monkeypatch, capsys):
+    """Another total came to the plan. Until its steps are done, the model does not know it, and only Fabric said so, with its own words."""
+    folder, there, model = with_rules(tmp_path, monkeypatch)
+    another_total(folder)
+    there.reply("executeQueries", {"error": {"message": "Failed to resolve name 'Ventas con IVA'."}}, status=400)
+    for name in ("gold", "model"):
+        refused(folder, "check", monkeypatch=monkeypatch, says=f"^STOPPED: the model did not say its numbers, so there is nothing to compare with. Nothing was changed. This project is in the middle of a change: its step {name} is missing. Finish it, and do this again.$")
+        if name == "model":
+            there.replies.pop(0)
+        step(folder, name, monkeypatch=monkeypatch)
+    there.reply("executeQueries", status=403)  # this has nothing to do with the step report, which is still missing
+    refused(folder, "check", monkeypatch=monkeypatch, says="the model did not say its numbers, so there is nothing to compare with. Nothing was changed. Fabric answered 403")
 
 
 @pytest.mark.parametrize("how", ["before", "after", "late"])
