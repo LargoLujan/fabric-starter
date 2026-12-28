@@ -1,0 +1,68 @@
+{
+  "styles": [
+    {
+      "id": "corporate-blue", "colors": ["#1F5FA8", "#E07B26"], "mode": "light", "font": "Segoe UI",
+      "en": {"name": "Corporate blue", "for": "Almost everybody: offices, services, public bodies. If you do not know which one, this one"},
+      "es": {"name": "Azul corporativo", "for": "Casi todo el mundo: oficinas, servicios, administración. Si no sabes cuál, este"}
+    },
+    {
+      "id": "navy-gold", "colors": ["#14284B", "#B8862B"], "mode": "light", "font": "Cambria",
+      "en": {"name": "Navy and gold", "for": "Finance, law and boards: serious, like a printed annual report"},
+      "es": {"name": "Marino y dorado", "for": "Finanzas, abogados y dirección: serio, como una memoria anual impresa"}
+    },
+    {
+      "id": "forest-green", "colors": ["#1E5B3A", "#C98A1B"], "mode": "light", "font": "Calibri",
+      "en": {"name": "Forest green", "for": "Farming, food, nature and sustainability"},
+      "es": {"name": "Verde bosque", "for": "Campo, alimentación, naturaleza y sostenibilidad"}
+    },
+    {
+      "id": "burgundy", "colors": ["#7A1F35", "#2F7F86"], "mode": "light", "font": "Cambria",
+      "en": {"name": "Burgundy", "for": "Wine, hotels, culture and universities"},
+      "es": {"name": "Burdeos", "for": "Vino, hoteles, cultura y universidades"}
+    },
+    {
+      "id": "graphite-orange", "colors": ["#33383F", "#E8621A"], "mode": "light", "font": "Segoe UI",
+      "en": {"name": "Graphite and orange", "for": "Industry, building work, logistics and workshops"},
+      "es": {"name": "Grafito y naranja", "for": "Industria, obras, logística y talleres"}
+    },
+    {
+      "id": "turquoise", "colors": ["#00808A", "#E2574C"], "mode": "light", "font": "Trebuchet MS",
+      "en": {"name": "Turquoise", "for": "Health, sport, travel and care for people"},
+      "es": {"name": "Turquesa", "for": "Salud, deporte, viajes y cuidado de personas"}
+    },
+    {
+      "id": "violet", "colors": ["#5B3FA6", "#D9488B"], "mode": "light", "font": "Segoe UI",
+      "en": {"name": "Violet", "for": "Education, marketing, design and new companies"},
+      "es": {"name": "Violeta", "for": "Educación, marketing, diseño y empresas nuevas"}
+    },
+    {
+      "id": "earth", "colors": ["#6B4226", "#C77B30"], "mode": "light", "font": "Trebuchet MS",
+      "en": {"name": "Earth", "for": "Cafés, bakeries, crafts and small shops: warm, like coffee"},
+      "es": {"name": "Tierra", "for": "Cafeterías, panaderías, artesanía y tiendas pequeñas: cálido, como el café"}
+    },
+    {
+      "id": "one-color", "colors": ["#2B4C6F"], "mode": "light", "font": "Arial", "range": "one",
+      "en": {"name": "One color", "for": "Reports that are printed in black and white: each color is also lighter or darker than the next one"},
+      "es": {"name": "Un solo color", "for": "Informes que se imprimen en blanco y negro: cada color es también más claro o más oscuro que el de al lado"}
+    },
+    {
+      "id": "high-contrast", "colors": ["#00327D", "#A33B00"], "mode": "light", "font": "Verdana", "contrast": "high",
+      "en": {"name": "High contrast", "for": "People who see little, old projectors and rooms with a lot of light"},
+      "es": {"name": "Alto contraste", "for": "Personas que ven poco, proyectores viejos y salas con mucha luz"}
+    },
+    {
+      "id": "night", "colors": ["#4C9BE8", "#F2A541"], "mode": "dark", "font": "Segoe UI",
+      "en": {"name": "Night", "for": "Screens on a wall and rooms with little light. It is not for printing"},
+      "es": {"name": "Noche", "for": "Pantallas en la pared y salas con poca luz. No es para imprimir"}
+    },
+    {
+      "id": "clean", "colors": ["#118DFF", "#12239E"], "mode": "light", "font": "Segoe UI",
+      "power_bi": {
+        "brand": "#FFFFFF", "on_brand": "#252423", "accent": "#118DFF", "ink": "#252423", "page": "#FFFFFF", "card": "#FFFFFF", "text": "#252423", "soft": "#605E5C", "line": "#E1DFDD",
+        "data": ["#118DFF", "#12239E", "#E66C37", "#6B007B", "#E044A7", "#744EC2", "#D9B300", "#D64550"], "good": "#1AAB40", "bad": "#D64554", "neutral": "#D9B300", "low": "#DEEFFF", "middle": "#D9B300", "high": "#118DFF"
+      },
+      "en": {"name": "Clean", "for": "Whoever wants Power BI as it comes: white, with the colors of Microsoft. The report has no theme of its own"},
+      "es": {"name": "Limpio", "for": "Quien quiere Power BI tal como viene: blanco y con los colores de Microsoft. El informe no lleva tema propio"}
+    }
+  ]
+}

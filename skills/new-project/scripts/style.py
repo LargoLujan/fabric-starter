@@ -1,0 +1,283 @@
+"""The style of the report: its colors and its letter, from a name of the gallery or from the colors of the person.
+
+The gallery is in styles.json, in English and in Spanish. From one or two colors, all the others are worked out here, and always the same ones: the eight
+of the charts, the letter, the lines, good and bad, and the scale from low to high. Nobody chooses them by eye: checks measures them, with numbers.
+"""
+import functools
+import json
+import math
+import pathlib
+import re
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+GALLERY = {style["id"]: style for style in json.loads((ROOT / "styles.json").read_text(encoding="utf-8"))["styles"]}
+LETTER, MARKS, HIGH = 4.5, 3, {"letter": 7, "marks": 4.5}  # how much a letter, and a bar or a line, has to stand out from what is behind it (WCAG 2, AA). HIGH: in the style of high contrast
+NEIGHBORS, BLIND, GOOD_BAD = 15, 8, 15  # how different two colors that touch have to look, for most people and for the ones who do not tell some colors apart
+SPARE = 1.03  # everything is worked out a little above what is asked, so that no rounding leaves it below
+
+# From the three lights of a screen to a space where the same distance looks the same difference (OKLab, Björn Ottosson, 2020), and back
+TO_CONES = ((0.4122214708, 0.5363325363, 0.0514459929), (0.2119034982, 0.6806995451, 0.1073969566), (0.0883024619, 0.2817188376, 0.6299787005))
+TO_LAB = ((0.2104542553, 0.7936177850, -0.0040720468), (1.9779984951, -2.4285922050, 0.4505937099), (0.0259040371, 0.7827717662, -0.8086757660))
+FROM_LAB = ((1, 0.3963377774, 0.2158037573), (1, -0.1055613458, -0.0638541728), (1, -0.0894841775, -1.2914855480))
+FROM_CONES = ((4.0767416621, -3.3077115913, 0.2309699292), (-1.2684380046, 2.6097574011, -0.3413193965), (-0.0041960863, -0.7034186147, 1.7076147010))
+# How a screen is seen with each kind of color blindness, at its strongest (Machado, Oliveira and Fernandes, 2009)
+EYES = {"protanopia": ((0.152286, 1.052583, -0.204868), (0.114503, 0.786281, 0.099216), (-0.003882, -0.048116, 1.051998)),
+        "deuteranopia": ((0.367322, 0.860646, -0.227968), (0.280085, 0.672501, 0.047413), (-0.011820, 0.042940, 0.968881)),
+        "tritanopia": ((1.255528, -0.076749, -0.178779), (-0.078411, 0.930809, 0.147602), (0.004733, 0.691367, 0.303900))}
+# Good, bad and neither: blue green and brick red, one lighter than the other, so that nobody has to tell a red from a green. They do not change with the color of the person
+GOOD_BAD_LIGHT, GOOD_BAD_DARK, GOOD_BAD_HIGH = ((0.53, 0.12, 212), (0.43, 0.19, 36), (0.52, 0, 0)), ((0.82, 0.12, 195), (0.66, 0.19, 38), (0.75, 0, 0)), ((0.42, 0.13, 245), (0.38, 0.17, 36), (0.42, 0, 0))
+# The hues that the charts can have besides the ones of the person, with the strength that looks well in each one
+WHEEL = ((250, 0.13), (55, 0.14), (190, 0.10), (80, 0.13), (300, 0.13), (150, 0.12), (20, 0.14), (350, 0.14), (225, 0.11))
+
+
+CHECKS = {
+    "letter": {"en": "The letter is read well", "es": "La letra se lee bien"},
+    "marks": {"en": "Bars and lines stand out from the background", "es": "Las barras y las líneas destacan del fondo"},
+    "neighbors": {"en": "Two colors side by side are told apart", "es": "Dos colores juntos se distinguen"},
+    "blind": {"en": "They are told apart with color blindness too", "es": "También los distingue quien tiene daltonismo"},
+    "good_bad": {"en": "Good and bad do not depend on red and green", "es": "Lo bueno y lo malo no dependen del rojo y el verde"},
+}
+
+
+def times(matrix, values):
+    return [sum(weight * value for weight, value in zip(row, values)) for row in matrix]
+
+
+@functools.lru_cache(maxsize=None)
+def lights(color):
+    """The red, the green and the blue light of a color, each one from 0 to 1."""
+    values = [int(color[place:place + 2], 16) / 255 for place in (1, 3, 5)]
+    return tuple(value / 12.92 if value <= 0.04045 else ((value + 0.055) / 1.055) ** 2.4 for value in values)
+
+
+@functools.lru_cache(maxsize=None)
+def lab(color, eyes=None):
+    """A color by how it looks: its lightness, and two numbers that are its hue. eyes: as somebody with that color blindness sees it."""
+    seen = [min(1, max(0, light)) for light in times(EYES[eyes], lights(color))] if eyes else lights(color)
+    return tuple(times(TO_LAB, [cone ** (1 / 3) for cone in times(TO_CONES, seen)]))
+
+
+def apart(one, other, eyes=None):
+    """How different two colors look, from 0, the same one, to 100, black and white."""
+    return 100 * math.dist(lab(one, eyes), lab(other, eyes))
+
+
+def contrast(one, other):
+    """How much a color stands out from the one behind it, from 1 to 21, as the rules of the web measure it (WCAG 2)."""
+    dark, light = sorted(sum(weight * light for weight, light in zip((0.2126, 0.7152, 0.0722), lights(color))) for color in (one, other))
+    return (light + 0.05) / (dark + 0.05)
+
+
+def parts(color):
+    """The lightness, the strength and the hue of a color (OKLCH): so one of them can change and the other two stay."""
+    light, a, b = lab(color)
+    return light, math.hypot(a, b), math.degrees(math.atan2(b, a)) % 360
+
+
+def mixed(light, strength, hue):
+    """The color with that lightness, strength and hue. If a screen cannot show it, with all the strength that it can: the lightness and the hue stay."""
+    def seen(strength):
+        turn = math.radians(hue)
+        return times(FROM_CONES, [cone ** 3 for cone in times(FROM_LAB, (light, strength * math.cos(turn), strength * math.sin(turn)))])
+
+    def fits(strength):
+        return all(-0.0005 <= one <= 1.0005 for one in seen(strength))
+    if not fits(strength):
+        least, most = 0, strength
+        for _ in range(16):
+            middle = (least + most) / 2
+            least, most = (middle, most) if fits(middle) else (least, middle)
+        strength = least
+    values = [min(1, max(0, one)) for one in seen(strength)]
+    return "#" + "".join(f"{round(255 * (12.92 * one if one <= 0.0031308 else 1.055 * one ** (1 / 2.4) - 0.055)):02X}" for one in values)
+
+
+def moved(color, steps):
+    """The same color some steps lighter, or darker if they are below 0. A yellow that gets darker looks like mud: it goes a little towards orange, as gold does."""
+    light, strength, hue = parts(color)
+    if steps < 0 and 75 < hue < 112:
+        hue = max(75, hue + steps)
+    return mixed(min(1, max(0, light + steps / 100)), strength, hue)
+
+
+def readable(color, papers, least, dark):
+    """The color itself or, if it does not stand out enough from what is behind it, its nearest step that does: a darker one on a light page, a lighter one on a dark page."""
+    steps, found = 0, color
+    while min(contrast(found, paper) for paper in papers) < least and steps < 100:
+        steps += 1
+        found = moved(color, steps if dark else -steps)
+    return found
+
+
+def hexadecimal(text):
+    """A color as #RRGGBB, however the person wrote it: with # or without it, in capitals or not, with three digits or with six."""
+    digits = str(text).strip().lstrip("#")
+    if not re.fullmatch(r"[0-9A-Fa-f]{3}|[0-9A-Fa-f]{6}", digits):
+        raise ValueError(f"'{text}' is not a color. Write its code, such as #1F5FA8: # and six digits, from 0 to 9 and from A to F.")
+    return "#" + ("".join(digit * 2 for digit in digits) if len(digits) == 3 else digits).upper()
+
+
+def called(text):
+    """The style of the gallery with that name, in any of the two languages. None if there is none."""
+    word = str(text).strip().lower()
+    return next((style for style in GALLERY.values() if word in (style["id"], style["en"]["name"].lower(), style["es"]["name"].lower())), None)
+
+
+def asked(wanted):
+    """What the plan says about the style, always with the same parts: a name of the gallery, a color or some of them, or a dictionary with name, colors, mode and font."""
+    said = dict(wanted) if isinstance(wanted, dict) else {"colors": list(wanted)} if isinstance(wanted, (list, tuple)) else {"colors": [wanted]} if str(wanted).startswith("#") else {"name": wanted}
+    base = called(said["name"]) if said.get("name") else None
+    if said.get("name") and not base and not said.get("colors"):
+        raise ValueError(f"There is no style called '{said['name']}'. They are: {', '.join(GALLERY)}. Or give from one to four colors, such as #1F5FA8.")
+    own = list(dict.fromkeys(hexadecimal(color) for color in said.get("colors") or []))  # the same color twice is one color
+    if not base and not own or len(own) > 4:
+        raise ValueError("A style needs a name of the gallery, or from one to four colors.")
+    if said.get("mode", "light") not in ("light", "dark"):
+        raise ValueError(f"The mode of a style is light or dark, and not '{said['mode']}'.")
+    about = {**(base or {"mode": "light", "font": "Segoe UI"}), **{part: said[part] for part in ("mode", "font", "range", "contrast") if said.get(part)}}
+    if own or base and about["mode"] != base["mode"]:
+        about.pop("power_bi", None)  # the one of Power BI is as it comes, or it is another one
+    return about | {"id": base["id"] if base and not own else "own", "colors": own or about["colors"], "own": own}
+
+
+def paper(hue, tint, dark, high):
+    """The page, the cards, the letter and the lines: greys with a drop of the color of the person."""
+    if dark:
+        steps = {"page": (0.12, 0), "card": (0.16, 0), "text": (1, 0), "soft": (0.9, 0), "line": (0.62, 0)} if high else {"page": (0.175, 0.014), "card": (0.225, 0.018), "text": (0.95, 0.008), "soft": (0.78, 0.018), "line": (0.36, 0.022)}
+    else:
+        steps = {"page": (1, 0), "card": (1, 0), "text": (0, 0), "soft": (0.3, 0), "line": (0.55, 0)} if high else {"page": (0.972, 0.006), "card": (1, 0), "text": (0.26, 0.025), "soft": (0.47, 0.025), "line": (0.895, 0.012)}
+    return {name: mixed(light, strength * tint, hue) for name, (light, strength) in steps.items()}
+
+
+def told_apart(one, other):
+    """If two colors can be side by side: 1 is just enough, with the eyes for which it is worst."""
+    return min(apart(one, other) / NEIGHBORS, *(apart(one, other, eyes) / BLIND for eyes in EYES))
+
+
+def limit(papers, least, dark, strength=0, hue=0):
+    """The lightest step of a color that still stands out on a light page, or the darkest one on a dark page."""
+    return parts(readable(mixed(0.3 if dark else 0.9, strength, hue), papers, least, dark))[0]
+
+
+def ramp(first, papers, least, dark):
+    """Eight steps of one color. Side by side there is always a light one and a dark one, so they are told apart also on paper, in black and white."""
+    first = readable(first, papers, least, dark)
+    light, strength, hue = parts(first)
+    edge = limit(papers, least, dark, strength, hue)
+    lowest, highest = (edge, max(0.96, min(1, edge + 0.42))) if dark else (max(0, min(0.2, light, edge - 0.42)), edge)  # with less room than this, two of the eight would look alike
+    steps = [lowest + (highest - lowest) * number / 7 for number in range(8)]
+    found = [readable(mixed(step, strength * (0.7 if step > 0.75 else 1), hue), papers, least, dark) for step in steps]
+
+    def order(done):
+        if len(done) == 8:
+            return done
+        return next((all_of_them for number in range(8) if number not in done and abs(number - done[-1]) >= 3 and (all_of_them := order([*done, number]))), None)
+    ordered = [found[number] for number in order([min(range(8), key=lambda number: abs(steps[number] - light))])]
+    return [first if told_apart(first, ordered[1]) >= SPARE else ordered[0], *ordered[1:]]
+
+
+def eight(colors, papers, least, dark):
+    """The eight colors of the charts, in the order in which they are used, and what each color of the person became. First theirs, as they are or in a step that is seen well.
+    Then the ones of the wheel that look most different from the ones before. A dark one and a light one take turns: it is what tells them apart with any eyes, and on paper."""
+    found, became = [], []
+    for color in colors:
+        mark = readable(color, papers, least, dark)
+        if found:
+            near = (moved(mark, steps * side) for steps in range(60) for side in (1, -1))
+            mark = next((one for one in near if min(contrast(one, paper) for paper in papers) >= least and told_apart(one, found[-1]) >= SPARE and all(apart(one, other) >= 5 for other in found)), None)
+        became.append(mark)
+        found += [mark] if mark else []
+    edge, vigor = limit(papers, least, dark), min(1, max(0.62, parts(colors[0])[1] / 0.13))  # a grey or a quiet color of the person asks for quiet colors beside it
+    tiers = (edge + 0.03, edge + 0.22) if dark else (edge - 0.02, edge - 0.23)
+    while len(found) < 8:
+        before = parts(found[-1])
+        tier = max(tiers, key=lambda light: abs(light - before[0]))
+        options = [readable(mixed(tier + more, strength * vigor, hue), papers, least, dark) for more in (0, 0.04, -0.04) for hue, strength in WHEEL]
+        options = [one for one in options if told_apart(one, found[-1]) >= SPARE]
+        if not options:
+            return ramp(colors[0], papers, least, dark), became
+        found.append(max(options, key=lambda one: (min(18, *(apart(one, other) for other in found)), min(50, turn(parts(one)[2], before[2])), min(apart(one, other) for other in found))))
+    return found, became
+
+
+def turn(one, other):
+    """How far two hues are from each other, from 0 to 180 degrees."""
+    return min(abs(one - other), 360 - abs(one - other))
+
+
+def strongest(text, strength, hue, least, dark):
+    """The strongest step of a color on which the letter can still be read: the end of the scale from low to high, which goes behind the numbers of a table."""
+    light = 0.8 if dark else 0.2
+    while contrast(text, found := mixed(light, min(strength, 0.14), hue)) < least and 0 < light < 1:
+        light += -0.01 if dark else 0.01
+    return found
+
+
+def make(wanted):
+    """The whole style, from what the plan says: see asked. The color of the person is the one of the band and of what is big. For the letter and the thin lines there is another
+    one, ink, which is the same or its nearest step that is read well. Nothing here is by chance: the same colors give always the same style."""
+    about = asked(wanted)
+    about_it = {"id": about["id"], "mode": about["mode"], "font": about["font"], "contrast": about.get("contrast", "normal")}
+    if "power_bi" in about:
+        return {**about_it, **about["power_bi"], "theme": False, "notes": {"en": [], "es": []}}
+    dark, high, colors = about["mode"] == "dark", about.get("contrast") == "high", about["colors"]
+    letter, marks = least(about_it)
+    first = brand = colors[0]
+    if max(contrast(brand, "#FFFFFF"), contrast(brand, "#000000")) < letter:  # it only happens in high contrast: in a grey of the middle neither white nor black are read well enough
+        brand = min((moved(first, steps * side) for steps in range(60) for side in (1, -1)), key=lambda one: (max(contrast(one, "#FFFFFF"), contrast(one, "#000000")) < letter * SPARE, apart(one, first)))
+    _, strength, hue = parts(brand)
+    style = paper(hue, min(1, strength / 0.04), dark, high)
+    papers = (style["card"], style["page"])
+    one_color = about.get("range") == "one"
+    data, became = (ramp(brand, papers, marks * SPARE, dark), []) if one_color else eight(colors, papers, marks * SPARE, dark)
+    top, base = strongest(style["text"], strength, hue, letter * SPARE, dark), parts(style["card"])[0]
+    style |= {"brand": brand, "on_brand": "#FFFFFF" if contrast(brand, "#FFFFFF") >= letter else max("#000000", "#FFFFFF", key=lambda one: contrast(brand, one)),
+              "accent": max(data, key=lambda one: lab(one)[0]) if one_color else became[1] if became[1:] and became[1] else data[1],
+              "ink": readable(brand, papers, letter * SPARE, dark), "data": data,
+              **{name: readable(mixed(*color), papers, letter * SPARE, dark) for name, color in zip(("good", "bad", "neutral"), GOOD_BAD_DARK if dark else GOOD_BAD_HIGH if high else GOOD_BAD_LIGHT)},
+              "low": mixed(base + 0.05 if dark else 0.965, min(strength, 0.025), hue), "middle": mixed((parts(top)[0] + base + (0.05 if dark else -0.035)) / 2, min(strength, 0.1) * 0.7, parts(top)[2]), "high": top}
+    return {**about_it, **style, "theme": True, "notes": remarks(about["own"], became, style, dark)}
+
+
+def remarks(own, became, style, dark):
+    """What a person has to know about their colors: one sentence for each one that could not go everywhere as it is. In English and in Spanish."""
+    said = {"en": [], "es": []}
+    for number, (color, mark) in enumerate(zip(own, became or [style["data"][0]] * len(own))):
+        more = {"en": "lighter", "es": "más claro"} if dark else {"en": "darker", "es": "más oscuro"}
+        if number == 0 and color != style["brand"]:
+            said["en"].append(f"{color} goes as {style['brand']} in the band, so that its title is read well.")
+            said["es"].append(f"{color} va como {style['brand']} en la banda, para que su título se lea bien.")
+        elif number == 0 and mark != color:
+            said["en"].append(f"{color} goes as it is in the band. In the charts it goes as {mark}, and in the letter and the thin lines as {style['ink']}: the same color, {more['en']}, so that it is seen well.")
+            said["es"].append(f"{color} va tal cual en la banda. En los gráficos va como {mark}, y en la letra y las líneas finas, como {style['ink']}: el mismo color, {more['es']}, para que se vea bien.")
+        elif number == 0 and style["ink"] != color:
+            said["en"].append(f"{color} goes as it is in the band and in the charts. In the letter and the thin lines it goes as {style['ink']}: the same color, {more['en']}, so that it is read well.")
+            said["es"].append(f"{color} va tal cual en la banda y en los gráficos. En la letra y las líneas finas va como {style['ink']}: el mismo color, {more['es']}, para que se lea bien.")
+        elif number and not mark:
+            said["en"].append(f"{color} does not go in the charts: it would be taken for the ones before it.")
+            said["es"].append(f"{color} no va en los gráficos: se confundiría con los anteriores.")
+        elif number and mark != color:
+            said["en"].append(f"{color} goes as {mark} in the charts, so that it is seen well and is not taken for the one before it.")
+            said["es"].append(f"{color} va como {mark} en los gráficos, para que se vea bien y no se confunda con el anterior.")
+    return said
+
+
+def least(style):
+    """How much the letter, and the bars and the lines, have to stand out in a style."""
+    return (HIGH["letter"], HIGH["marks"]) if style["contrast"] == "high" else (LETTER, MARKS)
+
+
+def checks(style):
+    """What makes a style be read well, with numbers: how much there is in its worst case, how much is asked for, and between which two colors. The letter and the marks are measured
+    in times (4.5 to 1), and the difference between two colors from 0 to 100."""
+    letter, marks = least(style)
+    papers, neighbors = ("card", "page"), list(zip(style["data"], style["data"][1:]))
+    behind = [("on_brand", "brand"), *((name, back) for name in ("text", "soft", "ink") for back in papers), *(("text", back) for back in ("low", "middle", "high"))]
+    measured = {
+        "letter": (letter, [(contrast(style[name], style[back]), style[name], style[back]) for name, back in behind]),
+        "marks": (marks, [(contrast(color, style[back]), color, style[back]) for color in (*style["data"], style["good"], style["bad"], style["neutral"]) for back in papers]),
+        "neighbors": (NEIGHBORS, [(apart(*pair), *pair) for pair in neighbors]),
+        "blind": (BLIND, [(apart(*pair, eyes), *pair) for pair in neighbors for eyes in EYES]),
+        "good_bad": (GOOD_BAD, [(apart(style["good"], style["bad"], eyes), style["good"], style["bad"]) for eyes in (None, *EYES)]),
+    }
+    return [{"id": name, **CHECKS[name], "value": round(min(cases)[0], 2), "least": asked_for, "ok": min(cases)[0] >= asked_for, "where": list(min(cases)[1:])} for name, (asked_for, cases) in measured.items()]
