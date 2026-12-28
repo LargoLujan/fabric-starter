@@ -306,10 +306,10 @@ def apply(folder, replace=False):
     project = project_of(folder)
     project.stop_if_production()
     with incremental.one_at_a_time(project, "apply"):
+        project.begin()  # a command that was cut can have left the paper made, and then its name does not change any more
         if problems := wrong(project):
             stop("the plan is not ready.\n" + "\n".join(f"FIX: {problem}" for problem in problems))
         goes_first(project)
-        project.begin()
         project.replace, paper, text = replace, project.plan["paper"], written(project, project.plan["paper"])
         right(project, text)
         if "paper" not in project.state["items"]:
@@ -333,7 +333,7 @@ def upload(project, writer, seen):
         wrote = caught(lambda: project.publish_all({"paper": writer}, seen))
         if not isinstance(wrote, SystemExit):
             return wrote
-        if not wait or "failed to import" not in str(wrote):
+        if not wait or "failed to import" not in str(wrote).lower():
             raise wrote
         print("Fabric could not take the file now. It happens sometimes with these reports. Once more...", flush=True)
         in_time(wait)

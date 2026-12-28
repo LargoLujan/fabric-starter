@@ -51,7 +51,7 @@ def file_of(plan, **chosen):
 
 
 def inside(text, path):
-    return ET.fromstring(text).findall("/".join(step if step in (".", "") else MAIN + step for step in path.split("/")))
+    return ET.fromstring(text).findall("/".join(name if name in (".", "") else MAIN + name for name in path.split("/")))
 
 
 def values(text, path):
@@ -474,3 +474,299 @@ def test_what_comes_out_with_what_somebody_chooses(tmp_path, monkeypatch, capsys
         assert rows and round(sum(row["PaperTotal1"] for row in rows), 2) == round(sum(row["total_ventas"] for row in expected), 2)
         assert [(row["PaperSection"], row["PaperRow"]) for row in rows] == sorted({(row["Categoría"], row["Producto"]) for row in expected})
     assert not there.orders and "The link gives no permission" in said
+
+
+def test_the_last_day_goes_whole_and_the_months_go_in_their_order(tmp_path, monkeypatch, capsys):
+    """Also if the dates had an hour: until the 30th is until its last sale."""
+    folder, there, model = with_paper(tmp_path, monkeypatch, "--rows", "mes", "--group", "none", "--ask", "fecha")
+    assert [row["PaperRow"] for row in model.drawn()] == ["2026-09", "2026-10", "2026-11"]
+    whole = model.drawn(EndDate="2026-09-30")
+    model.coffee.gold = [row | {"fecha": row["fecha"].replace(hour=23, minute=30)} for row in model.coffee.gold]
+    assert model.drawn(EndDate="2026-09-30") == whole and [row["PaperRow"] for row in whole] == ["2026-09"]
+
+
+def test_open_stops_before_giving_a_link_that_would_come_out_empty(tmp_path, monkeypatch, capsys):
+    folder, there, model = with_paper(tmp_path, monkeypatch)
+    for more, says in [
+        (("--from", "10/09/2026"), "'10/09/2026' is not a date. Write it as YYYY-MM-DD"),
+        (("--from", "2026-10-01", "--to", "2026-09-01"), "2026-10-01 comes after 2026-09-01"),
+        (("--only", "Categoría = Postres / Bebida"), "Categoría has no Postres. It has: Bebida, Comida"),
+        (("--only", "Categoría"), "does not say what to choose. Write it like this"),
+        (("--only", "Producto = Café"), "the paper does not ask about 'Producto'. The paper asks: --from, --to, --only \"Categoría = ...\""),
+    ]:
+        refused(folder, "open", *more, monkeypatch=monkeypatch, says=re.escape(says) if "(" not in says else says)
+    monkeypatch.setattr(paper, "LONGEST", 150)
+    refused(folder, "open", "--from", "2026-09-01", "--to", "2026-09-30", monkeypatch=monkeypatch, says="the link has \\d+ letters, and the longest one that opens has 150")
+    assert not there.orders
+
+
+def test_a_link_says_nothing_about_people_without_a_warning(tmp_path, monkeypatch, capsys):
+    """What is chosen is written in the link. And the names of people are not said here, even if one is not well written."""
+    folder, there, model = with_paper(tmp_path, monkeypatch, "--ask", "producto")
+    monkeypatch.setattr(govern, "personal", lambda table, column: column == "producto")
+    capsys.readouterr()
+    do(folder, "plan", monkeypatch=monkeypatch)
+    assert "- Producto parece el nombre de alguien. Si eliges uno en un enlace, ese nombre queda escrito en el enlace.\n" in capsys.readouterr().out
+    do(folder, "open", "--only", "Producto = CRUASAN", monkeypatch=monkeypatch)
+    said = capsys.readouterr().out
+    assert "WARNING: Producto looks like who somebody is" in said and "?rp:producto=Cruas%C3%A1n\n" in said, "with its accent and its capital, as it is in the data"
+    assert "Bocadillo" not in refused(folder, "open", "--only", "Producto = Pepe", monkeypatch=monkeypatch, says="Producto has no Pepe. Its values are not said here")
+
+
+# ---------------------------------------------------------------- again, by hand, and cut in the middle
+
+def test_the_same_apply_does_nothing_twice(tmp_path, monkeypatch, capsys):
+    folder, there, model = with_paper(tmp_path, monkeypatch)
+    capsys.readouterr()
+    do(folder, "plan", monkeypatch=monkeypatch)
+    assert "- cafe_para_imprimir ya está en Fabric, como lo ves aquí. No hay nada que cambiar.\n" in capsys.readouterr().out
+    do(folder, "apply", monkeypatch=monkeypatch)
+    assert "already in Fabric as the plan says: cafe_para_imprimir" in capsys.readouterr().out and not there.orders
+
+
+@pytest.mark.parametrize("how", ["before", "after", "late"])
+def test_an_apply_that_was_cut_goes_on_with_the_same_one(tmp_path, monkeypatch, capsys, how):
+    """In every moment: before its order arrives, after it and before its answer, and with one that arrives late. There is one paper at the end, it is ours, and it is the one of the plan."""
+    folder, there, model = cafe(tmp_path, monkeypatch)
+    do(folder, "draft", monkeypatch=monkeypatch)
+    for said, where in every_cut(folder, there, how, lambda: do(folder, "apply", monkeypatch=monkeypatch), monkeypatch, capsys):
+        state = state_of(folder)
+        assert state["items"]["paper"] == there.items["cafe_para_imprimir.PaginatedReport"]["id"] and not {"creating", "creating_since", "writing"} & set(state), where
+        assert len([name for name in there.items if name.endswith(".PaginatedReport")]) == 1 and model.file() == paper.written(build.Project(folder), state["paper"]), where
+        assert not paper.waits(build.Project(folder)) and "changed by hand" not in said and "Using your changes" not in said, where
+
+
+def test_an_apply_without_time_goes_on_later(tmp_path, monkeypatch, capsys):
+    folder, there, model = cafe(tmp_path, monkeypatch)
+    do(folder, "draft", monkeypatch=monkeypatch)
+    there.reply("/items", {"message": "Rdl Report Workload failed to import the report"}, method="POST", status=400, times=1)
+    replies = list(there.replies)
+    for number, (first, said, where) in enumerate(every_end(folder, there, lambda: do(folder, "apply", monkeypatch=monkeypatch), monkeypatch, capsys), 1):
+        assert model.file() == paper.written(build.Project(folder), state_of(folder)["paper"]), where
+        there.replies[:] = [one | {"times": 1} if one["where"] == "/items" else one for one in replies]
+    assert number
+
+
+def test_a_name_that_changes_after_a_cut(tmp_path, monkeypatch, capsys):
+    """The paper was made, and the command was cut before it knew. Its name cannot change any more."""
+    folder, there, model = cafe(tmp_path, monkeypatch)
+    do(folder, "draft", monkeypatch=monkeypatch)
+    state = state_of(folder)
+    there.make("cafe_para_imprimir.PaginatedReport")
+    definitions.write(folder / "state.json", state | {"paper": json.loads((folder / "plan.json").read_text(encoding="utf-8"))["paper"], "creating": "paper", "creating_since": 0})
+    do(folder, "draft", "--name", "Hoja del café", monkeypatch=monkeypatch)
+    with pytest.raises(SystemExit) as ended:
+        do(folder, "apply", monkeypatch=monkeypatch)
+    assert "FIX: paper.name cannot change once it is in Fabric: it is cafe_para_imprimir." in str(ended.value) and len([name for name in there.items if name.endswith(".PaginatedReport")]) == 1
+
+
+def test_fabric_that_cannot_import_it_now(tmp_path, monkeypatch, capsys):
+    """It happens the first time, and with the same file it works a moment later. If it goes on like that, it says so and does not try for ever."""
+    folder, there, model = cafe(tmp_path, monkeypatch)
+    do(folder, "draft", monkeypatch=monkeypatch)
+    there.reply("/items", {"message": "Rdl Report Workload failed to import the report"}, method="POST", status=400)
+    with pytest.raises(SystemExit) as ended:
+        do(folder, "apply", monkeypatch=monkeypatch)
+    assert "failed to import the report" in str(ended.value) and capsys.readouterr().out.count("Once more...") == 2 and "paper" not in state_of(folder)["items"]
+    there.replies[0]["times"] = 2
+    do(folder, "apply", monkeypatch=monkeypatch)
+    assert capsys.readouterr().out.count("Once more...") == 2 and rdl.wrong(model.file(), state_of(folder)["items"]["model"]) == []
+
+
+def test_what_somebody_changed_by_hand_is_what_goes(tmp_path, monkeypatch, capsys):
+    folder, there, model = with_paper(tmp_path, monkeypatch)
+    file = folder / "fabric" / "cafe_para_imprimir.PaginatedReport" / "cafe_para_imprimir.rdl"
+    good = file.read_text(encoding="utf-8")
+    file.write_text(good.replace("<Value>Cafe</Value>", "<Value>El café de la esquina</Value>"), encoding="utf-8")
+    capsys.readouterr()
+    do(folder, "look", monkeypatch=monkeypatch)
+    said = capsys.readouterr().out
+    assert "NOTE: its file was changed by hand" in said and said.count("NOTE") == 1
+    do(folder, "apply", monkeypatch=monkeypatch)
+    assert "Using your changes in" in capsys.readouterr().out and "El café de la esquina" in model.file()
+    do(folder, "check", monkeypatch=monkeypatch)
+    assert capsys.readouterr().out.count("Match: yes") == 3
+    file.write_text(good.replace("<PageWidth>21cm", "<PageWidth>20cm"), encoding="utf-8")
+    refused(folder, "apply", monkeypatch=monkeypatch, says="the file of the paper is not right, and it was not uploaded: .*a blank page would come out behind each one")
+    file.write_text(good + "\n", encoding="utf-8")
+    other = file.with_name("otro.rdl")
+    other.write_text(good, encoding="utf-8")
+    refused(folder, "apply", monkeypatch=monkeypatch, says="there has to be only one file, cafe_para_imprimir.rdl, and there is: .*otro.rdl")
+    other.unlink()
+    do(folder, "draft", "--rows", "mes", monkeypatch=monkeypatch)
+    refused(folder, "apply", monkeypatch=monkeypatch, says="was changed by hand, .* and what changed in the plan is not in it. Nothing was changed. ASK what they want")
+    assert "El café de la esquina" in model.file(), "nothing of that has gone up"
+
+
+def test_what_somebody_changed_in_fabric_is_not_lost(tmp_path, monkeypatch, capsys):
+    folder, there, model = with_paper(tmp_path, monkeypatch)
+    ours, sent = model.file(), there.items["cafe_para_imprimir.PaginatedReport"]["sent"]
+    theirs = ours.replace("<Value>Cafe</Value>", "<Value>Changed in Fabric</Value>")
+    sent["cafe_para_imprimir.rdl"] = theirs.encode("utf-8")
+    capsys.readouterr()
+    do(folder, "look", monkeypatch=monkeypatch)
+    assert "NOTE: somebody changed it in Fabric, after this guide wrote it. That change stays, unless apply --replace writes it again\n" in capsys.readouterr().out
+    refused(folder, "apply", monkeypatch=monkeypatch, says="cafe_para_imprimir was changed in Fabric, after this guide wrote it. Nothing was changed now")
+    assert model.file() == theirs
+    do(folder, "apply", "--replace", monkeypatch=monkeypatch)
+    [copy] = (folder / "copies").rglob("*.rdl")
+    assert model.file() == ours and copy.read_text(encoding="utf-8") == theirs
+
+
+def test_a_paper_that_somebody_deleted(tmp_path, monkeypatch, capsys):
+    folder, there, model = with_paper(tmp_path, monkeypatch)
+    was = there.items.pop("cafe_para_imprimir.PaginatedReport")["id"]
+    capsys.readouterr()
+    do(folder, "look", monkeypatch=monkeypatch)
+    said = capsys.readouterr().out
+    assert "NOTE: somebody deleted it in Fabric. If they want it again: plan, and apply after their yes\n" in said and "next step: plan" in said
+    do(folder, "apply", monkeypatch=monkeypatch)
+    assert state_of(folder)["items"]["paper"] == there.items["cafe_para_imprimir.PaginatedReport"]["id"] != was
+
+
+def test_a_plan_that_changed_after_the_paper(tmp_path, monkeypatch, capsys):
+    """The paper of before goes on working, and everything that looks at it says that it is the one of before. After another apply, nobody says it."""
+    folder, there, model = with_paper(tmp_path, monkeypatch)
+    plan = json.loads((folder / "plan.json").read_text(encoding="utf-8"))
+    definitions.write(folder / "plan.json", plan | {"project": "Café Luna"})
+    note = "NOTE: the paper in Fabric is from before the last changes of plan.json. Show it with plan, and write it again with apply after their yes"
+    capsys.readouterr()
+    for command in ("look", "open", "check"):
+        do(folder, command, monkeypatch=monkeypatch)
+        assert note in capsys.readouterr().out, command
+    there.orders.clear()
+    do(folder, "plan", monkeypatch=monkeypatch)
+    assert "- Con tu sí, cafe_para_imprimir se vuelve a escribir. No cambia nada más.\n" in capsys.readouterr().out
+    do(folder, "apply", monkeypatch=monkeypatch)
+    assert "<Value>Café Luna</Value>" in model.file() and there.orders == [("definition", "cafe_para_imprimir.PaginatedReport")]
+    capsys.readouterr()
+    for command in ("look", "open", "check"):
+        do(folder, command, monkeypatch=monkeypatch)
+        assert "NOTE" not in capsys.readouterr().out, command
+    definitions.write(folder / "plan.json", plan | {"gold": plan["gold"] | {"measures": plan["gold"]["measures"][1:]}})  # and one that does not go with the paper any more
+    for command in ("open", "check"):
+        refused(folder, command, monkeypatch=monkeypatch, says="the part paper of the plan does not go with them. Do plan: it says what to put right. Nothing was changed")
+    capsys.readouterr()
+    with pytest.raises(SystemExit) as ended:
+        do(folder, "apply", monkeypatch=monkeypatch)
+    assert "FIX: paper.totals has 'Ventas', which is not a total of the plan now. They are: Unidades, Líneas de venta." in str(ended.value)
+
+
+# ---------------------------------------------------------------- if it adds up
+
+def test_a_company_that_does_not_let_reports_out(tmp_path, monkeypatch, capsys):
+    """A 403 is not a failure of the paper: it says what the paper has to say at the end, and it is the person who looks."""
+    folder, there, model = with_paper(tmp_path, monkeypatch)
+    model.refuses = 403, {"error": {"code": "PowerBINotAuthorizedException", "message": "somebody@example.com cannot do it"}}
+    capsys.readouterr()
+    do(folder, "check", monkeypatch=monkeypatch)
+    said = capsys.readouterr().out
+    assert said.count("in what the paper asks for. Match: yes") == 3 and "it answered 403: this account, or this company, cannot take reports out like this" in said and "example.com" not in said
+    assert "ASK the person to open it, without choosing anything, and to look at its last line, Total. It has to say: Ventas 18.751,9, Unidades 8.806, Líneas de venta 364\n" in said and f"open it: {build.Project(folder).link('paper')}\n" in said
+
+
+def test_a_notebook_that_fails_is_not_a_paper_that_fails(tmp_path, monkeypatch, capsys):
+    folder, there, model = with_paper(tmp_path, monkeypatch)
+    monkeypatch.setattr(paper, "run_once", lambda workspace, code: fabric.stop("the notebook that looks at the source could not start.\nsomebody@example.com has no capacity"))
+    capsys.readouterr()
+    do(folder, "check", monkeypatch=monkeypatch)
+    said = capsys.readouterr().out
+    assert "Fabric did not let this guide take the paper out to add it up (the notebook that looks at the source could not start. (an email address) has no capacity)" in said and "It has to say: Ventas 18.751,9" in said
+
+
+def test_a_paper_that_does_not_add_up_is_said(tmp_path, monkeypatch, capsys):
+    """On the sheet, or already in what it asks for. A row without a total is one that nobody would see in the paper."""
+    folder, there, model = with_paper(tmp_path, monkeypatch)
+    model.spoils = lambda rows: rows[1:]
+    capsys.readouterr()
+    refused(folder, "check", monkeypatch=monkeypatch, says="the paper does not add up to the same as the model. Nobody should print it yet")
+    said = capsys.readouterr().out
+    assert "- Ventas: 18.751,9 in the model, and " in said and said.count("on the paper. Match: NO, something is wrong") == 3
+    model.spoils = lambda rows: []
+    do(folder, "check", monkeypatch=monkeypatch)
+    said = capsys.readouterr().out
+    assert "in what came out there were no rows with those names" in said and "Match: NO" not in said, "it opened empty, or its names changed: a person has to look"
+    file = folder / "fabric" / "cafe_para_imprimir.PaginatedReport" / "cafe_para_imprimir.rdl"
+    text = file.read_text(encoding="utf-8")
+    file.write_text(text.replace("[Ventas], ", "[Unidades], "), encoding="utf-8")
+    model.refuses = 403, {}
+    refused(folder, "check", monkeypatch=monkeypatch, says="does not add up")
+    assert "- Ventas: 18.751,9 in the model, and 8.806 in what the paper asks for. Match: NO" in capsys.readouterr().out
+    there.reply("executeQueries", status=429)
+    refused(folder, "check", monkeypatch=monkeypatch, says="the model did not say its totals, so there is nothing to compare with")
+
+
+# ---------------------------------------------------------------- what stops
+
+EVERY = ("look", "draft", "plan", "apply", "open", "check")
+
+
+def test_without_a_model_there_is_no_paper(tmp_path, monkeypatch):
+    folder, there = new_project(tmp_path, monkeypatch)
+    for name in ("bronze", "silver", "gold"):
+        step(folder, name, monkeypatch=monkeypatch)
+    there.orders.clear()
+    for command in EVERY:
+        refused(folder, command, monkeypatch=monkeypatch, says="this project has no semantic model yet, and that is what the paper reads")
+    assert not there.orders and "paper" not in build.Project(folder).plan
+
+
+def test_without_a_paper_there_is_nothing_to_open(tmp_path, monkeypatch):
+    folder, there, model = cafe(tmp_path, monkeypatch)
+    for command in ("open", "check"):
+        refused(folder, command, monkeypatch=monkeypatch, says="this project has no report to print in Fabric yet. Do draft and plan")
+    refused(folder, "apply", monkeypatch=monkeypatch, says="FIX: plan.json has no part paper. Run draft first.")
+
+
+def test_the_copy_in_production_does_not_have_its_own(tmp_path, monkeypatch):
+    folder, there, model = cafe(tmp_path, monkeypatch)
+    do(folder, "draft", monkeypatch=monkeypatch)
+    definitions.write(folder / "plan.json", build.Project(folder).plan | {"copy_of": "../pruebas"})
+    before = everything(folder)
+    for command in ("draft", "apply"):
+        refused(folder, command, monkeypatch=monkeypatch, says="This is the copy in Production. Change it in Tests")
+    assert everything(folder) == before and not there.orders
+
+
+def test_the_step_that_is_missing_goes_first(tmp_path, monkeypatch):
+    """The paper asks the model of Fabric, and not the one of the plan."""
+    folder, there, model = cafe(tmp_path, monkeypatch)
+    do(folder, "draft", monkeypatch=monkeypatch)
+    plan = build.Project(folder).plan
+    changes = {"gold": plan | {"gold": plan["gold"] | {"measures": [*plan["gold"]["measures"], {"name": "Más unidades", "sum": "unidades"}]}}, "silver": plan | {"tables": plan["tables"] | {"ventas": plan["tables"]["ventas"] | {"key": ["id_venta", "fecha"]}}}}
+    for first, changed in changes.items():
+        definitions.write(folder / "plan.json", changed)
+        refused(folder, "apply", monkeypatch=monkeypatch, says=f"the step '{first}' goes first, with the new-project guide")
+    definitions.write(folder / "plan.json", plan)
+    definitions.write(folder / "state.json", state_of(folder) | {"applying": True})
+    refused(folder, "apply", monkeypatch=monkeypatch, says="the new-data guide \\(/fabric-starter:new-data\\) goes first")
+    assert not there.orders
+
+
+def test_a_name_that_is_taken(tmp_path, monkeypatch):
+    """By another piece of the project, and by somebody else in the workspace."""
+    folder, there, model = cafe(tmp_path, monkeypatch)
+    for name in ("cafe_report", "CAFE_MODEL", "hoja/1", " hoja", ""):
+        do(folder, "draft", "--name", name, monkeypatch=monkeypatch)
+        refused(folder, "apply", monkeypatch=monkeypatch, says="FIX: paper.name needs a name that the project does not have yet")
+    do(folder, "draft", "--name", "Hoja de caja", monkeypatch=monkeypatch)
+    there.make("Hoja de caja.PaginatedReport")
+    refused(folder, "apply", monkeypatch=monkeypatch, says="Hoja de caja")
+    assert not there.orders and "paper" not in state_of(folder)["items"]
+
+
+@pytest.mark.parametrize("field, value, says", [
+    ("group", "tienda", "paper.group has 'tienda', which is not a column of gold now. They are: fecha, producto, categoria, mes."), ("group", "fecha", "paper.group cannot be fecha: there would be a part for each day"),
+    ("group", "producto", "paper.group and paper.rows are the same column"), ("rows", "tienda", "paper.rows has 'tienda'"), ("rows", "", "paper.rows needs a column"),
+    ("totals", [], "paper.totals is empty"), ("totals", ["Ventas", "Ventas"], "paper.totals has the same total twice"), ("totals", ["Beneficio"], "paper.totals has 'Beneficio', which is not a total of the plan now"),
+    ("ask", ["tienda"], "paper.ask has 'tienda'"), ("ask", ["categoria", "categoria"], "paper.ask has the same column twice"),
+    ("size", "a3", "paper needs these parts, as draft writes them"), ("landscape", "yes", "paper needs these parts"), ("totals", "Ventas", "paper needs these parts"), ("other", 1, "paper needs these parts"), (None, "x", "plan.json has no part paper"),
+])
+def test_what_somebody_wrote_in_the_plan_is_looked_at(tmp_path, monkeypatch, capsys, field, value, says):
+    plan = coffee_plan(tmp_path, monkeypatch)
+    project = build.Project(tmp_path / "cafe")
+    project.plan["paper"] = paper.propose(plan, {}) | {field: value} if field else value
+    capsys.readouterr()
+    assert not paper.print_plan(project)
+    said = capsys.readouterr().out
+    assert f"FIX: {says}" in said and "The plan is ready" not in said and "|---|" not in said
