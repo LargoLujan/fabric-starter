@@ -1072,6 +1072,21 @@ def test_the_people_of_a_role_are_not_saved(say, tmp_path, monkeypatch):
     assert "ana" not in gitted(folder, "log", "-p", "--format=%an").replace("fabric-starter", "") and "member" not in gitted(folder, "show", f"HEAD:fabric/cafe_model.SemanticModel/{role}")
 
 
+def test_a_schedule_is_not_in_a_version(say, tmp_path, monkeypatch):
+    """Fabric can give it with the pipeline, in a file of its own. If it went back with the code, the load would run again at the hours of that day."""
+    folder, there, _ = ready(tmp_path, monkeypatch)
+    pipeline = there.items["cafe_pipeline.DataPipeline"]
+    good = pipeline["text"]
+
+    def now(text, hour):
+        pipeline["files"] = {".platform": b"{}\n", "pipeline-content.json": text.encode("utf-8"), ".schedules": json.dumps({"schedules": [{"enabled": True, "jobType": "Execute", "configuration": {"type": "Daily", "times": [hour]}}]}).encode("utf-8")}
+    now(good, "06:00")
+    say(folder, "save", "--message", "One")
+    now(good.replace('"concurrency": 1', '"concurrency": 2'), "21:00")
+    assert "cafe_pipeline, written" in say(folder, "back", "--to", "1")
+    assert sorted(pipeline["sent"]) == [".platform", "pipeline-content.json"] and "schedules" not in gitted(folder, "log", "--name-only", "--format=%s")
+
+
 # ---------------------------------------------------------------- what Claude reads
 
 def skill(name="save-versions"):

@@ -256,10 +256,11 @@ def applied(state):
 
 def piece_of(project, kind, found):
     """A piece as a version has it: its folder, its files and who wrote it. found: how it is in Fabric, as in_fabric gives it. An Eventstream, a KQL database, or a notebook with a sensitivity
-    label cannot be read, and they go as this guide wrote them."""
+    label cannot be read, and they go as this guide wrote them. Fabric can give a schedule with the code, and it stays out: going back would put the one of that day."""
     lost = found and project.would_lose(kind, found)
     by_hand = "in Fabric" if lost in ("bring", "ask") else "unknown" if lost else "here" if found and project.sent(kind) != project.state["written"].get(kind) else ""
-    return {"folder": f"{project.name(kind)}.{project.type(kind)}", "files": found[1] if found else build.files_of(project.files(kind)) if project.files(kind).exists() else {}, "by_hand": by_hand}
+    files = found[1] if found else build.files_of(project.files(kind)) if project.files(kind).exists() else {}
+    return {"folder": f"{project.name(kind)}.{project.type(kind)}", "files": {path: content for path, content in files.items() if path != ".schedules"}, "by_hand": by_hand}
 
 
 def name_of(piece):
