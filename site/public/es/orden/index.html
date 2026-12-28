@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; media-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orden y confianza · Microsoft Fabric desde cero, paso a paso</title>
+<meta name="description" content="Buscas ventas en Fabric, y salen tres informes: Ventas, Ventas (2) y Ventas final. Los tres son del café, y dan dos totales distintos. ¿Cuál es el bueno? ¿De dónde sale? ¿Y a quién le preguntas? Al acabar esta etapa, tu informe lo dice él solo, y nadie tiene que adivinarlo.">
+<meta name="author" content="Manuel Luján Vílchez">
+<link rel="canonical" href="https://manuellujanvilchez.onrender.com/fabric-starter/es/orden/">
+<link rel="alternate" hreflang="en" href="https://manuellujanvilchez.onrender.com/fabric-starter/order/">
+<link rel="alternate" hreflang="es" href="https://manuellujanvilchez.onrender.com/fabric-starter/es/orden/">
+<meta name="theme-color" content="#0b1020">
+<meta property="og:title" content="Orden y confianza · Microsoft Fabric desde cero, paso a paso">
+<meta property="og:description" content="Buscas ventas en Fabric, y salen tres informes: Ventas, Ventas (2) y Ventas final. Los tres son del café, y dan dos totales distintos. ¿Cuál es el bueno? ¿De dónde sale? ¿Y a quién le preguntas? Al acabar esta etapa, tu informe lo dice él solo, y nadie tiene que adivinarlo.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://manuellujanvilchez.onrender.com/fabric-starter/es/orden/">
+<meta property="og:image" content="https://manuellujanvilchez.onrender.com/fabric-starter/art/cover-es.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../../art/icon.png" type="image/png">
+<link rel="preload" href="../../fonts/pixel.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="../../style.css?v=b0e12a5d">
+</head>
+<body id="top" data-copy="Copiar" data-copied="Copiado" data-close="Cerrar">
+<div class="progress" aria-hidden="true"><span></span></div>
+<header class="bar"><a class="brand" href="https://manuellujanvilchez.onrender.com/" aria-label="Web de Manuel Luján Vílchez"><img src="../../art/icon.png" alt="" width="28" height="28">MLV</a>
+<a class="apart" href="../../es/index.html">Inicio</a><a class="apart" href="../../es/ayuda/index.html">Ayuda</a><nav class="stages" aria-label="Etapas"><a class="before" rel="prev" href="../../es/quien-ve-que/index.html"><small>Antes</small> <span>6. Quién ve qué</span></a><details class="all"><summary><span><small>Etapa 7 de 9</small><span class="track" aria-hidden="true"><span><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i></span><span><i class="done"></i><i class="on"></i><i></i><i></i></span></span></span> <span><b>Orden y confianza</b> <i>Todas</i></span></summary><div class="blocks"><div><p>Montarlo</p><ol><li><a href="../../es/index.html#step-1"><b>1</b> <span>Prepáralo todo</span></a></li><li><a href="../../es/primer-proyecto/index.html"><b>2</b> <span>Tu primer proyecto</span></a></li><li><a href="../../es/tus-datos/index.html"><b>3</b> <span>Con tus datos</span></a></li><li><a href="../../es/cargas/index.html"><b>4</b> <span>Cargas que se hacen solas</span></a></li><li><a href="../../es/en-directo/index.html"><b>5</b> <span>Datos en directo</span></a></li></ol></div><div><p>Cuidarlo</p><ol><li><a href="../../es/quien-ve-que/index.html"><b>6</b> <span>Quién ve qué</span></a></li><li><a href="#top" aria-current="page"><b>7</b> <span>Orden y confianza</span> <em>Estás aquí</em></a></li><li><a href="../../es/versiones/index.html"><b>8</b> <span>Tus versiones, con Git</span></a></li><li><a href="../../es/produccion/index.html"><b>9</b> <span>De pruebas a producción</span></a></li></ol></div></div></details><a class="after" rel="next" href="../../es/versiones/index.html"><small>Siguiente</small> <span>8. Tus versiones, con Git</span></a></nav>
+<div class="lang" role="group" aria-label="Idioma"><a lang="es" href="#top" aria-current="page">ES</a><a lang="en" href="../../order/index.html">EN</a></div></header>
+<div class="band top"><div class="wide text"><p class="count">Etapa 7</p><h1>Orden y confianza</h1><p class="intro">Buscas ventas en Fabric, y salen tres informes: Ventas, Ventas (2) y Ventas final. Los tres son del café, y dan dos totales distintos. ¿Cuál es el bueno? ¿De dónde sale? ¿Y a quién le preguntas? Al acabar esta etapa, tu informe lo dice él solo, y nadie tiene que adivinarlo.</p><ol class="flow"><li class="dices-qué-es-cada-pieza">Dices qué es cada pieza</li><li class="marcas-la-buena">Marcas la buena</li><li class="cualquiera-la-encuentra">Cualquiera la encuentra</li></ol><p><strong>Esta etapa todavía no está probada en Fabric.</strong> Los pasos salen de la documentación de Microsoft, y lo que hace Claude solo ha pasado pruebas en mi ordenador. ¿Algo no sale como aquí? <a target="_blank" rel="noopener" href="https://github.com/LargoLujan/fabric-starter/issues">Cuéntamelo</a>.</p><p><strong>Antes de empezar,</strong> necesitas el café montado, el de la <a href="../../es/primer-proyecto/index.html">etapa 2</a>. ¿Tu informe dice 19.004,1? Perfecto. ¿Dice 18.751,9? Es el total del primer día, y también vale. Un recordatorio: el lakehouse guarda tus tablas, el modelo tiene los totales, y el informe los enseña. A cada uno lo llamo pieza. Fabric los llama elementos.</p><p>Hoy te basta con un comando, <code>/fabric-starter:data-rules</code>. Lo demás lo haces tú, en la web de Fabric. ¿Escribes <code>/</code> en el chat, y ese comando no sale? Tu guía es antigua: <a href="../../es/quien-ve-que/index.html#1-actualiza-la-guía-y-abre-un-chat-nuevo">actualízala</a>.</p><p>Son seis preguntas. Ve a la que quieras:</p><table class="stack two">
+<thead>
+<tr>
+<th>Tu pregunta</th>
+<th>Dónde se contesta</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>¿Cuál es el bueno?</td>
+<td><a href="#2-un-nombre-que-se-entienda">Pasos 2 a 6</a></td>
+</tr>
+<tr>
+<td>¿Se puede mandar fuera?</td>
+<td><a href="#7-un-cartel-no-un-candado">Pasos 7 y 8</a></td>
+</tr>
+<tr>
+<td>¿Dónde está?</td>
+<td><a href="#9-búscalo-en-el-catálogo">Pasos 9 a 11</a></td>
+</tr>
+<tr>
+<td>¿A quién rompo si cambio esto?</td>
+<td><a href="#12-sigue-el-dibujo-el-linaje">Pasos 12 y 13</a></td>
+</tr>
+<tr>
+<td>¿Quién lo ha tocado?</td>
+<td><a href="#14-tu-pregunta-y-dónde-se-mira">Pasos 14 a 16</a></td>
+</tr>
+<tr>
+<td>¿Puedo borrar lo que sobra?</td>
+<td><a href="#17-lo-que-vuelve-y-lo-que-no">Pasos 17 a 20</a></td>
+</tr>
+</tbody>
+</table><details class="help"><summary>¿Quieres hacer solo lo imprescindible?</summary><p>Son cinco cosas, y no hay que pedirle nada a nadie. Están juntas en <a href="#21-la-rutina-en-cinco-pasos">la rutina</a>.</p></details></div></div>
+<main class="band"><div class="guide"><nav class="list" id="list"><h2>Los 23 pasos</h2><ol><li><a href="#1-qué-depende-de-ti-y-qué-no"><b>1</b><span>Qué depende de ti, y qué no</span></a></li><li class="group">¿Cuál es el bueno?</li><li><a href="#2-un-nombre-que-se-entienda"><b>2</b><span>Un nombre que se entienda</span></a></li><li><a href="#3-ponle-una-descripción-a-cada-pieza"><b>3</b><span>Ponle una descripción a cada pieza</span></a></li><li><a href="#4-pon-a-quién-preguntar"><b>4</b><span>Pon a quién preguntar</span></a></li><li><a href="#5-los-tres-sellos"><b>5</b><span>Los tres sellos</span></a></li><li><a href="#6-pon-el-sello"><b>6</b><span>Pon el sello</span></a></li><li class="group">¿Se puede mandar fuera?</li><li><a href="#7-un-cartel-no-un-candado"><b>7</b><span>Un cartel, no un candado</span></a></li><li><a href="#8-pon-la-etiqueta"><b>8</b><span>Pon la etiqueta</span></a></li><li class="group">¿Dónde está?</li><li><a href="#9-búscalo-en-el-catálogo"><b>9</b><span>Búscalo en el catálogo</span></a></li><li><a href="#10-mira-qué-te-falta"><b>10</b><span>Mira qué te falta</span></a></li><li><a href="#11-cuatro-maneras-de-ordenar"><b>11</b><span>Cuatro maneras de ordenar</span></a></li><li class="group">¿A quién rompo si cambio esto?</li><li><a href="#12-sigue-el-dibujo-el-linaje"><b>12</b><span>Sigue el dibujo: el linaje</span></a></li><li><a href="#13-antes-de-cambiar-algo-mira-el-impacto"><b>13</b><span>Antes de cambiar algo, mira el impacto</span></a></li><li class="group">¿Quién lo ha tocado?</li><li><a href="#14-tu-pregunta-y-dónde-se-mira"><b>14</b><span>Tu pregunta, y dónde se mira</span></a></li><li><a href="#15-mira-si-ha-ido-bien-monitor"><b>15</b><span>Mira si ha ido bien: Monitor</span></a></li><li><a href="#16-las-cámaras-vienen-apagadas"><b>16</b><span>Las cámaras vienen apagadas</span></a></li><li class="group">¿Puedo borrar lo que sobra?</li><li><a href="#17-lo-que-vuelve-y-lo-que-no"><b>17</b><span>Lo que vuelve, y lo que no</span></a></li><li><a href="#18-retira-un-informe-y-después-bórralo"><b>18</b><span>Retira un informe, y después bórralo</span></a></li><li><a href="#19-quédate-con-la-pieza-de-quien-ya-no-está"><b>19</b><span>Quédate con la pieza de quien ya no está</span></a></li><li><a href="#20-los-mandos-del-área"><b>20</b><span>Los mandos del área</span></a></li><li class="group">Déjalo presentable</li><li><a href="#21-la-rutina-en-cinco-pasos"><b>21</b><span>La rutina, en cinco pasos</span></a></li><li><a href="#22-tres-errores-fáciles-de-evitar"><b>22</b><span>Tres errores fáciles de evitar</span></a></li><li><a href="#23-la-chuleta"><b>23</b><span>La chuleta</span></a></li></ol></nav>
+<div class="text"><section class="stage" id="1-qué-depende-de-ti-y-qué-no"><p class="count">Paso 1 de 23</p><h2 tabindex="-1">Qué depende de ti, y qué no</h2><p class="places"><span class="place at-read">Solo para leer</span></p><p>En Fabric, no todo depende de ti. Si un botón no te sale, lo normal es que lo lleve otra persona, o que se pague aparte. No es que lo estés haciendo mal. Hay tres clases de cosas:</p><table class="stack two">
+<thead>
+<tr>
+<th>Quién</th>
+<th>Por ejemplo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Lo pones tú.</strong> Hoy, y sin pagar nada más</td>
+<td>Casi todo lo de esta etapa: los nombres, las descripciones, el contacto, el sello y la papelera</td>
+</tr>
+<tr>
+<td><strong>Se lo pides a un administrador</strong></td>
+<td>Lo que vale para toda la empresa, como las etiquetas o los otros dos sellos</td>
+</tr>
+<tr>
+<td><strong>Se paga aparte</strong></td>
+<td>La licencia para poner etiquetas, y los registros que lo apuntan todo</td>
+</tr>
+</tbody>
+</table><p>Administradores hay tres, y cada uno lleva una cosa:</p><ul>
+<li><strong>El del área de trabajo.</strong> Lleva la carpeta de tu proyecto. Si creaste tú el área, eres tú.</li>
+<li><strong>El de la capacidad.</strong> Lleva la potencia de Fabric. Es quien la compró, o quien empezó la prueba gratuita.</li>
+<li><strong>El de Fabric.</strong> Lo lleva para toda la organización. Aquí, cuando diga «un administrador», casi siempre es este.</li>
+</ul><p>¿La organización es tuya? Entonces, lo de la segunda fila también lo pones tú.</p><p>Los pasos que no son para todo el mundo lo dicen debajo del título: empiezan por «Solo si». ¿No es tu caso? Sáltatelos. Y la lista entera, con quién pone cada cosa, está en <a href="#23-la-chuleta">la chuleta</a>.</p></section><section class="stage" id="2-un-nombre-que-se-entienda"><p class="count">Paso 2 de 23</p><h2 tabindex="-1">Un nombre que se entienda</h2><p class="places"><span class="place at-read">Solo para leer</span></p><p>El bueno se distingue por cuatro cosas: su nombre, su descripción, su contacto y su sello. El nombre es lo primero que se lee. Mira los tres informes del principio:</p><table class="stack two">
+<thead>
+<tr>
+<th>El nombre</th>
+<th>Lo que le falta</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ventas</td>
+<td>No dice de qué ventas</td>
+</tr>
+<tr>
+<td>Ventas (2)</td>
+<td>No dice en qué cambia</td>
+</tr>
+<tr>
+<td>Ventas final</td>
+<td>Deja de ser verdad en cuanto alguien hace otro</td>
+</tr>
+</tbody>
+</table><p>En tu Fabric solo está el primero, y con un nombre mejor, el que le puso la guía: <code>ventas_cafe_report</code>. Dice de qué proyecto es, <code>ventas_cafe</code>, y qué pieza es, <code>report</code>. Es como un táper con el nombre en la tapa: sabes lo que hay sin abrirlo.</p><p>Los otros dos son un ejemplo, y no los vas a encontrar en tu área. Los hizo alguien a mano. Cuando hagas algo a mano, ponle un nombre así desde el primer día. Por ejemplo, <code>ventas_cafe_prueba_colores</code>.</p><p><strong>Cuidado:</strong> no cambies los nombres que puso la guía. Los usa para encontrar sus piezas.</p></section><section class="stage" id="3-ponle-una-descripción-a-cada-pieza"><p class="count">Paso 3 de 23</p><h2 tabindex="-1">Ponle una descripción a cada pieza</h2><p class="places"><span class="place at-chat">Estás en: VS Code · el chat de Claude</span></p><p>Debajo del nombre va la descripción: una o dos frases que se leen sin abrir la pieza. El buscador de Fabric también mira ahí. Una buena contesta a tres cosas:</p><table class="stack two">
+<thead>
+<tr>
+<th>Lo que tiene que decir</th>
+<th>En tu informe</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qué es</td>
+<td>Ventas del café, por día y por producto</td>
+</tr>
+<tr>
+<td>De dónde sale</td>
+<td>Sale de la tabla gold</td>
+</tr>
+<tr>
+<td>Cada cuánto cambia</td>
+<td>Se carga cada noche</td>
+</tr>
+</tbody>
+</table><p>La de Ventas final está vacía. Por eso nadie sabe por qué da otro total.</p><p>No hace falta que las escribas tú. ¿Habías cerrado la ventana? <a href="../../es/primer-proyecto/index.html#cuando-vuelvas-otro-día">Vuelve a tu carpeta y a tu chat</a>. Después, pega esto en el chat. Si Claude no te pregunta con qué proyecto, díselo tú: «con Ventas café».</p><pre class="to-chat" data-to="Pégalo en el chat de Claude"><code>/fabric-starter:data-rules Ponle una descripción a cada pieza</code></pre><p>Claude escribe una para cada pieza, y otra para cada total, y te las enseña. Las tuyas serán parecidas a estas:</p><table class="stack two">
+<thead>
+<tr>
+<th>Pieza</th>
+<th>Descripción</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code class="name">ventas_cafe_data</code></td>
+<td>Las tablas del café, por capas: bronze, silver y gold.</td>
+</tr>
+<tr>
+<td><code class="name">ventas_cafe_1_bronze</code></td>
+<td>Trae los ficheros de ventas y de productos tal como llegan. Solo los nuevos.</td>
+</tr>
+<tr>
+<td><code class="name">ventas_cafe_2_silver</code></td>
+<td>Limpia las ventas y los productos: sin repetidos, y cada columna con su tipo.</td>
+</tr>
+<tr>
+<td><code class="name">ventas_cafe_3_gold</code></td>
+<td>Junta las ventas con sus productos, y calcula los totales de cada día.</td>
+</tr>
+<tr>
+<td><code class="name">ventas_cafe_pipeline</code></td>
+<td>La carga entera, en orden: bronze, silver, gold y el modelo.</td>
+</tr>
+<tr>
+<td><code class="name">ventas_cafe_model</code></td>
+<td>Los totales del café para los informes: ventas, unidades y líneas de venta.</td>
+</tr>
+<tr>
+<td><code class="name">ventas_cafe_report</code></td>
+<td>Ventas del café, por día y por producto.</td>
+</tr>
+<tr>
+<td>Ventas, el total</td>
+<td>Lo vendido</td>
+</tr>
+<tr>
+<td>Unidades, el total</td>
+<td>Cuántas unidades se han vendido.</td>
+</tr>
+<tr>
+<td>Líneas de venta, el total</td>
+<td>Cuántas líneas hay en los tiques.</td>
+</tr>
+<tr>
+<td><code class="name">ventas_resumen</code>, la tabla</td>
+<td>Una fila por cada día y producto, con sus totales.</td>
+</tr>
+</tbody>
+</table><p>¿Te salen más? Es normal: también llevan la suya las cuatro columnas de la tabla, y las piezas de las etapas 4 y 5.</p><p>Léelas. Claude sabe cómo está montado tu proyecto. Lo que solo sabes tú, díselo: por ejemplo, que las ventas van sin IVA.</p><div class="talk"><p class="tab"><svg class="sign" viewBox="0 0 7 7" width="14" height="14" aria-hidden="true"><path d="M0 0h1v1h-1zM3 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM3 1h1v1h-1zM5 1h1v1h-1zM2 2h3v1h-3zM0 3h7v1h-7zM2 4h3v1h-3zM1 5h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM3 6h1v1h-1zM6 6h1v1h-1z" fill="currentColor"/></svg>Claude Code</p><div class="claude"><p class="who">Claude</p><p>He escrito una para cada pieza, y otra para cada total. Léelas: todavía no ha cambiado nada. ¿Están bien?</p></div><div class="you"><p class="who">Tú</p><p>En Ventas, añade: sin IVA</p></div><div class="claude"><p class="who">Claude</p><p>Cambiada: «Lo vendido, sin IVA». ¿Las pongo?</p></div><div class="you"><p class="who">Tú</p><p>Sí</p></div><div class="claude"><p class="who">Claude</p><p>Puestas. Ya salen en el catálogo y en el modelo.</p></div></div><p>Tarda un par de minutos: vuelve a subir el modelo, y comprueba que los totales siguen iguales.</p><p>En la de tu informe, ¿falta de dónde sale, o cada cuánto cambia? Pídeselo igual: «en el informe, añade de dónde sale y cada cuánto se carga». ¿No le pusiste un <a href="../../es/cargas/index.html#10-ponle-un-horario">horario</a>? Entonces no es cada noche, y Claude lo sabe.</p><p><strong>Cuidado:</strong> ahí no pongas nombres de personas, ni nada delicado. Una descripción la puede leer gente que no puede abrir los datos.</p><p class="check"><strong>Qué comprobar:</strong> pregúntale en el mismo chat «¿qué piezas no tienen descripción?». Tiene que contestar que no falta ninguna. En Fabric las lees en el <a href="#9-búscalo-en-el-catálogo">paso 9</a>.</p><details class="help"><summary>¿Repartiste el informe en la etapa 6?</summary><p>Claude ha vuelto a subir el modelo: mira en Fabric que cada persona siga en su rol. En tu área, pulsa los tres puntos de <code>ventas_cafe_model</code>, y <strong>Security</strong> (Seguridad).</p></details></section><section class="stage" id="4-pon-a-quién-preguntar"><p class="count">Paso 4 de 23</p><h2 tabindex="-1">Pon a quién preguntar</h2><p class="places"><span class="place at-fabric">Estás en: Fabric</span></p><p>Si alguien tiene una duda, ¿a quién le escribe? Eso es el <strong>contacto</strong>, y lo pones tú. Primero, en el informe:</p><ol>
+<li>Abre <a target="_blank" rel="noopener" href="https://app.fabric.microsoft.com">app.fabric.microsoft.com</a>. A la izquierda, pulsa <strong>Workspaces</strong> (Áreas de trabajo), y entra en la tuya, <code>Pruebas</code>.</li>
+<li>En la lista, pon el ratón encima de <code>ventas_cafe_report</code>. Pulsa sus tres puntos, <strong>More options (...)</strong>, y elige <strong>Settings</strong> (Configuración).</li>
+<li>Busca <strong>Contact</strong>, y escribe a quién hay que preguntar. Pon solo uno: una persona o, mejor, un grupo, por si alguien se va.</li>
+<li>Pulsa <strong>Save</strong> (Guardar).</li>
+</ol><p>En el modelo no lo busques: el contacto es cosa de los informes.</p><p class="check"><strong>Qué comprobar:</strong> abre el informe, y pulsa su nombre en la barra de arriba. Ahí sale el contacto. Si lo pulsas, se abre un correo para escribirle.</p><p>Ahora, el área de trabajo, que tiene su propia lista. Solo la cambia un Admin del área. Si la creaste tú, lo eres:</p><ol>
+<li>A la izquierda, pulsa otra vez <strong>Workspaces</strong> (Áreas de trabajo). Al lado de <code>Pruebas</code>, pulsa los tres puntos, y <strong>Workspace settings</strong> (Configuración del área de trabajo). También vale la rueda de arriba, dentro del área.</li>
+<li>Busca <strong>Contact list</strong> (Lista de contactos). Si creaste tú el área, ya estás en ella. Añade a quien tenga que enterarse de los cambios, y guarda.</li>
+</ol><p>A esa lista llegan los avisos del <a href="#13-antes-de-cambiar-algo-mira-el-impacto">paso 13</a>.</p><details class="help"><summary>¿El contacto es lo mismo que el dueño?</summary><p>No. El dueño, <strong>Owner</strong>, es quien creó la pieza. A veces es otra persona, y a veces ya no está. Si nadie pone un contacto, sale quien creó el informe.</p></details></section><section class="stage" id="5-los-tres-sellos"><p class="count">Paso 5 de 23</p><h2 tabindex="-1">Los tres sellos</h2><p class="places"><span class="place at-read">Solo para leer</span></p><p>Falta el sello, una marca que dice: este es el bueno. Fabric lo llama <strong>Endorsement</strong> (Aprobación). Y hay tres:</p><ul class="words"><li class="promocionado"><svg class="sign" viewBox="0 0 7 7" width="28" height="28" aria-hidden="true"><path d="M0 0h1v1h-1zM3 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM3 1h1v1h-1zM5 1h1v1h-1zM2 2h3v1h-3zM0 3h7v1h-7zM2 4h3v1h-3zM1 5h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM3 6h1v1h-1zM6 6h1v1h-1z" fill="currentColor"/></svg><div><b>Promocionado</b><span>Lo pones tú, para recomendar algo tuyo. En inglés, Promoted.</span><i>Como el tendero que te dice: llévate este.</i></div></li><li class="certificado"><svg class="sign" viewBox="0 0 10 10" width="40" height="40" aria-hidden="true"><path d="M3 0h4v1h-4zM2 1h6v1h-6zM2 2h6v1h-6zM3 3h4v1h-4zM4 4h2v1h-2zM3 5h4v1h-4zM1 6h8v1h-8zM0 7h10v1h-10zM0 9h10v1h-10z" fill="currentColor"/></svg><div><b>Certificado</b><span>Solo lo ponen las personas que elige el administrador. En inglés, Certified.</span><i>Como el sello del inspector.</i></div></li><li class="datos-maestros"><svg class="sign" viewBox="0 0 10 9" width="40" height="36" aria-hidden="true"><path d="M0 0h10v1h-10zM0 1h2v1h-2zM9 1h1v1h-1zM0 2h2v1h-2zM3 2h5v1h-5zM9 2h1v1h-1zM0 3h2v1h-2zM9 3h1v1h-1zM0 4h2v1h-2zM3 4h5v1h-5zM9 4h1v1h-1zM0 5h2v1h-2zM9 5h1v1h-1zM0 6h2v1h-2zM3 6h3v1h-3zM9 6h1v1h-1zM0 7h2v1h-2zM9 7h1v1h-1zM0 8h10v1h-10z" fill="currentColor"/></svg><div><b>Datos maestros</b><span>Dice cuál manda, si hay varios. También depende del administrador. En inglés, Master data.</span><i>Como el libro oficial de precios: si hay dos precios, manda el del libro.</i></div></li></ul><table class="stack">
+<thead>
+<tr>
+<th>Sello</th>
+<th>Qué hace falta para ponerlo</th>
+<th>Dónde se pone</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Promocionado</td>
+<td>Poder editar la pieza. Nada más</td>
+<td>En casi todo lo que puedas editar</td>
+</tr>
+<tr>
+<td>Certificado</td>
+<td>Que el administrador lo encienda y te elija a ti, y poder editar la pieza</td>
+<td>En casi todo lo que puedas editar</td>
+</tr>
+<tr>
+<td>Datos maestros</td>
+<td>Lo mismo que para Certificado</td>
+<td>En lo que tiene datos, como un modelo o un lakehouse. En un informe, no</td>
+</tr>
+</tbody>
+</table><p><strong>Cuidado:</strong> ninguno comprueba los números, ni da permiso para entrar. El sello vale lo que vale quien lo pone.</p></section><section class="stage" id="6-pon-el-sello"><p class="count">Paso 6 de 23</p><h2 tabindex="-1">Pon el sello</h2><p class="places"><span class="place at-fabric">Estás en: Fabric</span></p><p>Antes, una comprobación: que el informe diga lo mismo que tu tabla gold. Abre el informe, y mira el total de arriba. Después, pregúntale a Claude en el chat: «¿cuánto suma mi tabla gold?». En el mío, 19.004,1 en los dos sitios. ¿Coinciden? Entonces, pon el sello.</p><p><img src="../../art/badge-es.svg" alt="El sello del modelo, en cuatro pasos. Uno: los tres puntos del modelo, y Configuración. Dos: Aprobación. Tres: Promocionado, que lo puedes poner tú. Certificado y Datos maestros dependen de un administrador. Cuatro: Aplicar. Después, lo mismo en el informe." width="640" height="750" loading="lazy"></p><ol>
+<li>Entra en tu área de trabajo. Pulsa los tres puntos del modelo, <code>ventas_cafe_model</code>, y elige <strong>Settings</strong> (Configuración).</li>
+<li>Busca <strong>Endorsement</strong> (Aprobación), y ábrelo. En el modelo se puede llamar <strong>Endorsement and discovery</strong>.</li>
+<li>Elige <strong>Promoted</strong> (Promocionado).</li>
+<li>Pulsa <strong>Apply</strong> (Aplicar).</li>
+<li>Haz lo mismo con el informe, <code>ventas_cafe_report</code>.</li>
+</ol><p class="check"><strong>Qué comprobar:</strong> vuelve a abrir la configuración del modelo. <strong>Promoted</strong> (Promocionado) sigue elegido. En el <a href="#9-búscalo-en-el-catálogo">paso 9</a> verás el sello al lado de los dos.</p><p>Esto no lo hace Claude. El sello lo pones tú, porque eres tú quien da la cara.</p><details class="help"><summary>¿Certified te sale en gris?</summary><p>Es que no tienes autorización. Al lado hay un enlace, <strong>How do I get content certified</strong>, para saber cómo pedirla. Si no te dice nada, pregunta al administrador. Para el café, con Promoted te basta.</p></details><details class="help"><summary>¿Sale una casilla, Make discoverable?</summary><p>Sirve para que encuentre el modelo también quien no tiene permiso, y lo pueda pedir. Para el café no hace falta: déjala sin marcar.</p></details><p>Primera pregunta, contestada: el bueno es el que lleva el sello.</p></section><section class="stage" id="7-un-cartel-no-un-candado"><p class="count">Paso 7 de 23</p><h2 tabindex="-1">Un cartel, no un candado</h2><p class="places"><span class="place at-read">Solo para leer</span></p><p>La gestoría te pide las ventas en un Excel. ¿Se lo puedes mandar, o es algo de puertas adentro? Lo dice su etiqueta, si la tiene:</p><ul class="words"><li class="etiqueta-de-confidencialidad"><svg class="sign" viewBox="0 0 12 10" width="48" height="40" aria-hidden="true"><path d="M5 0h2v1h-2zM3 1h2v1h-2zM7 1h2v1h-2zM1 2h2v1h-2zM9 2h2v1h-2zM0 3h12v1h-12zM0 4h1v1h-1zM11 4h1v1h-1zM0 5h1v1h-1zM2 5h8v1h-8zM11 5h1v1h-1zM0 6h1v1h-1zM11 6h1v1h-1zM0 7h1v1h-1zM2 7h5v1h-5zM11 7h1v1h-1zM0 8h1v1h-1zM11 8h1v1h-1zM0 9h12v1h-12z" fill="currentColor"/></svg><div><b>Etiqueta de confidencialidad</b><span>Dice lo delicada que es una pieza: pública, general, confidencial. En inglés, sensitivity label.</span><i>Como escribir «Privado» en la tapa de una carpeta: avisa a quien la coge, pero la carpeta se abre igual.</i></div></li></ul><p>Dentro de Fabric, por sí sola, no le quita la entrada a nadie. De eso se encargan los permisos, los de la <a href="../../es/quien-ve-que/index.html">etapa 6</a>. Es un cartel, no un candado.</p><p>Donde sí se nota es al salir: la etiqueta se va con el fichero. Y si lleva cifrado, que es como ir escrito en clave, solo lo abre quien tenga permiso. ¿La gestoría no lo tiene? No podrá abrirlo.</p><table class="stack two">
+<thead>
+<tr>
+<th>Lo que sacas de Fabric</th>
+<th>¿Se va con su etiqueta?</th>
+</tr>
+</thead>
+<tbody>
+<tr class="yes">
+<td>Un Excel, con los datos de un gráfico</td>
+<td>✓ Sí</td>
+</tr>
+<tr class="yes">
+<td>Un PDF</td>
+<td>✓ Sí</td>
+</tr>
+<tr class="yes">
+<td>El fichero de Power BI Desktop (<code class="name">.pbix</code>)</td>
+<td>✓ Sí</td>
+</tr>
+<tr class="yes">
+<td>Un PowerPoint, si lo exportas como imagen</td>
+<td>✓ Sí</td>
+</tr>
+<tr class="no">
+<td>Un CSV o un TXT</td>
+<td>✗ No. Sale sin etiqueta ni cifrado, y lo abre cualquiera</td>
+</tr>
+</tbody>
+</table><p>¿Tu empresa no usa etiquetas? Escríbelo en la descripción. Pídeselo a Claude, como en el <a href="#3-ponle-una-descripción-a-cada-pieza">paso 3</a>: «en el informe, añade: se puede mandar a la gestoría», o «solo para dentro».</p><p>Segunda pregunta, contestada: antes de mandar nada, mira la etiqueta. Si no hay, la descripción. Y si no pone nada, pregunta al contacto.</p></section><section class="stage" id="8-pon-la-etiqueta"><p class="count">Paso 8 de 23</p><h2 tabindex="-1">Pon la etiqueta</h2><p class="places"><span class="place at-read">Solo si tu empresa usa etiquetas de confidencialidad</span></p><p class="places"><span class="place at-fabric">Estás en: Fabric</span></p><p>Antes de buscar el botón, mira si tienes las cuatro cosas que hacen falta. Casi ninguna depende de ti:</p><table class="stack two">
+<thead>
+<tr>
+<th>Qué hace falta</th>
+<th>Quién lo pone</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Una licencia de Purview, la herramienta de Microsoft que protege los datos de una empresa</td>
+<td>Tu empresa. Se paga aparte. Algunos planes de Microsoft 365 ya la traen</td>
+</tr>
+<tr>
+<td>Las etiquetas, creadas y publicadas para ti</td>
+<td>Alguien de seguridad</td>
+</tr>
+<tr>
+<td>Un ajuste encendido: <strong>Allow users to apply sensitivity labels for content</strong></td>
+<td>El administrador de Fabric</td>
+</tr>
+<tr>
+<td>Power BI Pro o Premium por usuario, y permiso para editar la pieza</td>
+<td>Tú</td>
+</tr>
+</tbody>
+</table><p>¿No te sale, o te sale en gris? Es normal: falta alguna de las cuatro. Pregunta a informática: «¿usamos etiquetas de confidencialidad en Fabric, y las puedo poner yo?». Y sigue con la guía: para lo demás no las necesitas.</p><p>¿Las tienes todas? Empieza por el modelo:</p><ol>
+<li>En tu área de trabajo, pulsa los tres puntos de <code>ventas_cafe_model</code>, y elige <strong>Settings</strong> (Configuración).</li>
+<li>Busca el apartado de confidencialidad, y elige la etiqueta. Si hay un botón para guardar, púlsalo.</li>
+<li>Haz lo mismo con el informe. También se puede con el informe abierto: pulsa la etiqueta que sale arriba, en la cabecera.</li>
+</ol><p>Cada informe nuevo que hagas con ese modelo nace con su misma etiqueta. Los que ya tenías, míralos uno a uno.</p><p class="check"><strong>Qué comprobar:</strong> abre el informe. Su etiqueta sale arriba, en la cabecera.</p><p><strong>Cuidado:</strong> ¿tu empresa le pone una a todo lo nuevo? Lo que crea Claude puede salir sin ella. Míralo, y pónsela tú.</p><details class="help"><summary>¿La pieza ya tenía otra etiqueta?</summary><p>Pregunta antes de cambiarla. Algunas empresas le añaden un candado a la etiqueta, y alguien se puede quedar fuera.</p></details></section><section class="stage" id="9-búscalo-en-el-catálogo"><p class="count">Paso 9 de 23</p><h2 tabindex="-1">Búscalo en el catálogo</h2><p class="places"><span class="place at-fabric">Estás en: Fabric</span></p><p>Quien lleva la cocina quiere ver el informe, y no sabe en qué área está. OneLake es el disco de Fabric, donde están los datos. Y tiene un catálogo:</p><ul class="words"><li class="catálogo-de-onelake"><svg class="sign" viewBox="0 0 12 9" width="48" height="36" aria-hidden="true"><path d="M0 0h9v1h-9zM0 2h4v1h-4zM6 2h3v1h-3zM5 3h1v1h-1zM9 3h1v1h-1zM0 4h3v1h-3zM5 4h1v1h-1zM9 4h1v1h-1zM5 5h1v1h-1zM9 5h1v1h-1zM0 6h4v1h-4zM6 6h4v1h-4zM10 7h1v1h-1zM0 8h7v1h-7zM11 8h1v1h-1z" fill="currentColor"/></svg><div><b>Catálogo de OneLake</b><span>Te dice qué hay, y dónde. En inglés, OneLake catalog.</span><i>Como el de una biblioteca: una ficha por cada libro.</i></div></li></ul><p>Búscalo tú:</p><ol>
+<li>En la barra de la izquierda, pulsa <strong>OneLake</strong>. Se abre <strong>OneLake catalog</strong> (Catálogo de OneLake), en la pestaña <strong>Explore</strong> (Explorar).</li>
+<li>En la lista, busca <code>ventas_cafe_report</code>. ¿Tienes muchas piezas? Escribe <code>ventas</code> en la caja de buscar.</li>
+<li>Mira al lado de cada nombre: ahí salen su dueño (<strong>Owner</strong>), su área (<strong>Location</strong>) y su sello (<strong>Endorsement</strong>).</li>
+<li>Pulsa el nombre del informe. Se abre su ficha: ahí lees la descripción, y a quién preguntar.</li>
+</ol><p class="check"><strong>Qué comprobar:</strong> la ficha tiene la descripción del paso 3, y el sello del paso 6. Mira también la del modelo, <code>ventas_cafe_model</code>.</p><p>Haz lo mismo antes de crear un informe nuevo. Si ya hay uno, te ahorras un «Ventas (2)».</p><details class="help"><summary>¿No te sale el informe?</summary><p>Mira los filtros. A la izquierda, elige todas las áreas, <strong>All workspaces</strong>. Encima de la lista se elige el tipo de pieza: los informes van aparte de los datos. ¿Sigue sin salir? Puede que no tengas permiso: el catálogo no da llaves.</p></details><details class="help"><summary>¿Y la caja de buscar de arriba del todo?</summary><p>También vale, y está en todas las páginas de Fabric. Busca en los nombres y en las descripciones. Por eso importa escribirlas bien.</p></details><details class="help"><summary>¿Y los datos que no paran de llegar?</summary><p>Tienen su propia lista, el centro de tiempo real (en inglés, Real-Time hub). Está en la barra de la izquierda, en <strong>Real-Time</strong>. En el café, solo verás algo tuyo si montaste las ventas en directo con un Eventstream, en la <a href="../../es/en-directo/index.html#3-los-tres-caminos">etapa 5</a>. Si no, no saldrá nada, y está bien.</p></details></section><section class="stage" id="10-mira-qué-te-falta"><p class="count">Paso 10 de 23</p><h2 tabindex="-1">Mira qué te falta</h2><p class="places"><span class="place at-fabric">Estás en: Fabric</span></p><p>El catálogo tiene otra pestaña que repasa lo tuyo: te dice qué falta, y cómo se arregla. Es como el repaso de la bibliotecaria: qué libros no tienen ficha.</p><p>Al abrirla, crea un informe y un modelo en tu área personal, <strong>My workspace</strong>. Los usa la propia pestaña: déjalos como están.</p><ol>
+<li>En el catálogo, pulsa la pestaña <strong>Govern</strong> (Gobernar). La primera vez tarda un poco.</li>
+<li>¿Llevas tú Fabric en tu empresa? Elige <strong>My data estate</strong> (Mi patrimonio de datos): es lo tuyo. Si no lo llevas, no tienes que elegir nada.</li>
+<li>Busca <strong>Recommended actions</strong> (Acciones recomendadas). Cada tarjeta es algo que falta, como una descripción o un sello.</li>
+<li>Pulsa una tarjeta. Te dice por qué importa, cómo se arregla y qué piezas son.</li>
+</ol><p class="check"><strong>Qué comprobar:</strong> ninguna pieza del café sale sin descripción. ¿Sale alguna que ya has arreglado? Pulsa <strong>Refresh</strong>.</p><details class="help"><summary>¿No te sale Govern?</summary><p>Llega por regiones: puede que a la tuya, todavía no. No la necesitas para seguir.</p></details><details class="help"><summary>¿Y la tercera pestaña?</summary><p>Es <strong>Secure</strong> (Proteger). Enseña quién tiene llave de tus áreas: es la <a href="../../es/quien-ve-que/index.html">etapa 6</a>, en una pantalla.</p></details></section><section class="stage" id="11-cuatro-maneras-de-ordenar"><p class="count">Paso 11 de 23</p><h2 tabindex="-1">Cuatro maneras de ordenar</h2><p class="places"><span class="place at-read">Solo para leer</span></p><p>Con tres informes te arreglas. Con trescientos, hay que ordenar. Y hay cuatro maneras:</p><table class="stack">
+<thead>
+<tr>
+<th>Manera</th>
+<th>Para qué</th>
+<th>Quién</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Carpetas</td>
+<td>Ordenar tu área por dentro. Van muy bien para lo que haces a mano</td>
+<td>Tú</td>
+</tr>
+<tr>
+<td>Flujo de tareas</td>
+<td>Un dibujo con los pasos de tu proyecto. Lo haces tú: sus flechas no son los datos</td>
+<td>Tú</td>
+</tr>
+<tr>
+<td>Dominios</td>
+<td>Juntar áreas enteras. Son como las plantas de unos grandes almacenes</td>
+<td>Los crea un administrador</td>
+</tr>
+<tr>
+<td>Tags</td>
+<td>Palabras para filtrar, como cocina o ventas</td>
+<td>Un administrador hace la lista, y tú eliges cuáles pones</td>
+</tr>
+</tbody>
+</table><p>Ninguna esconde nada: son orden, no permisos. Y no confundas un tag con la etiqueta de confidencialidad, aunque Fabric llame «etiquetas» a los dos.</p><details class="help"><summary>¿Cómo se hace una carpeta?</summary><p>En tu área, pulsa <strong>New folder</strong> (Nueva carpeta), y ponle un nombre. Para meter algo, pulsa sus tres puntos, y <strong>Move to</strong> (Mover a). Las piezas de la guía, déjalas donde están.</p></details><details class="help"><summary>¿Cómo se hace un flujo de tareas?</summary><p>Está en tu área, encima de la lista. Elige uno ya hecho, <strong>Select a predesigned task flow</strong>, o empieza el tuyo con <strong>Add a task</strong>. ¿Te estorba? Las flechas de al lado lo esconden.</p></details><details class="help"><summary>¿Cómo se pone un tag?</summary><p>En los tres puntos de la pieza, <strong>Settings</strong> (Configuración), <strong>Tags</strong> (Etiquetas) y <strong>Select tags to apply</strong> (Seleccionar etiquetas para aplicar). ¿No hay ninguno para elegir? El administrador todavía no ha hecho la lista.</p></details><p>Tercera pregunta, contestada: está en el catálogo, si alguien lo dejó bien escrito.</p></section><section class="stage" id="12-sigue-el-dibujo-el-linaje"><p class="count">Paso 12 de 23</p><h2 tabindex="-1">Sigue el dibujo: el linaje</h2><p class="places"><span class="place at-fabric">Estás en: Fabric</span></p><p>Queda un misterio. ¿Por qué Ventas final da otro total? Para eso está el linaje:</p><ul class="words"><li class="linaje"><svg class="sign" viewBox="0 0 11 9" width="44" height="36" aria-hidden="true"><path d="M0 0h3v1h-3zM0 1h7v1h-7zM0 2h3v1h-3zM6 2h1v1h-1zM6 3h1v1h-1zM8 3h3v1h-3zM6 4h5v1h-5zM6 5h1v1h-1zM8 5h3v1h-3zM0 6h3v1h-3zM6 6h1v1h-1zM0 7h7v1h-7zM0 8h3v1h-3z" fill="currentColor"/></svg><div><b>Linaje</b><span>Un dibujo que une cada pieza con la que le da los datos. En inglés, Lineage.</span><i>Como seguir un plato hacia atrás, hasta saber de dónde viene cada ingrediente.</i></div></li></ul><p>No hay que encender nada:</p><ol>
+<li>Entra en tu área de trabajo.</li>
+<li>Arriba, el área se puede ver de dos maneras: en lista o en linaje. Pulsa <strong>Lineage</strong> (Linaje).</li>
+<li>Busca la tarjeta de <code>ventas_cafe_report</code>, y sigue las líneas hacia atrás.</li>
+<li>¿Hay muchas tarjetas? Pulsa la flecha de abajo a la derecha de la del informe. Se ilumina su camino, y lo demás se apaga.</li>
+</ol><p class="check"><strong>Qué comprobar:</strong> el informe sale del modelo, <code>ventas_cafe_model</code>. Y el modelo, de tu lakehouse, <code>ventas_cafe_data</code>.</p><p>Con los tres informes del principio, así se resuelve el misterio:</p><table class="stack">
+<thead>
+<tr>
+<th>Informe</th>
+<th>De dónde sale</th>
+<th>Su total</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>El bueno, <code class="name">ventas_cafe_report</code></td>
+<td>Del modelo de la guía, que lee tu lakehouse</td>
+<td>19.004,1</td>
+</tr>
+<tr>
+<td>Ventas (2)</td>
+<td>Del mismo modelo. Es una copia, y nada más</td>
+<td>19.004,1</td>
+</tr>
+<tr>
+<td>Ventas final</td>
+<td>De otro modelo, que lee un Excel que guardó alguien</td>
+<td>18.751,9</td>
+</tr>
+</tbody>
+</table><p>Ese total es el del primer día: nadie ha vuelto a tocar ese Excel. No está mal sumado: está viejo. Y se llamaba final. ¿El tuyo da también 18.751,9? Está bien: es que solo tienes el primer día.</p></section><section class="stage" id="13-antes-de-cambiar-algo-mira-el-impacto"><p class="count">Paso 13 de 23</p><h2 tabindex="-1">Antes de cambiar algo, mira el impacto</h2><p class="places"><span class="place at-fabric">Estás en: Fabric</span></p><p>Ahora, hacia delante. En la tabla gold, quieres que la columna categoría pase a llamarse tipo. ¿A quién le afecta?</p><ul class="words"><li class="análisis-de-impacto"><svg class="sign" viewBox="0 0 11 9" width="44" height="36" aria-hidden="true"><path d="M8 0h3v1h-3zM4 1h7v1h-7zM4 2h1v1h-1zM8 2h3v1h-3zM0 3h3v1h-3zM4 3h1v1h-1zM0 4h5v1h-5zM0 5h3v1h-3zM4 5h1v1h-1zM4 6h1v1h-1zM8 6h3v1h-3zM4 7h7v1h-7zM8 8h3v1h-3z" fill="currentColor"/></svg><div><b>Análisis de impacto</b><span>La lista de lo que cuelga de una pieza. En inglés, Impact analysis.</span><i>Como preguntar qué platos llevan un ingrediente, antes de cambiarlo.</i></div></li></ul><p>Mirar no cambia nada. Pruébalo con el café:</p><ol>
+<li>En el linaje, busca la tarjeta de tu lakehouse, <code>ventas_cafe_data</code>.</li>
+<li>Pulsa su botón de <strong>Impact analysis</strong> (Análisis de impacto).</li>
+<li>Elige <strong>All downstream items</strong> (Todos los elementos de nivel inferior). La otra pestaña, <strong>Child items</strong> (Elementos secundarios), solo enseña lo primero que cuelga.</li>
+</ol><p class="check"><strong>Qué comprobar:</strong> salen el modelo, <code>ventas_cafe_model</code>, y su informe, <code>ventas_cafe_report</code>. Eso es lo que habría que revisar.</p><p>Desde ahí mismo se puede avisar por correo, con <strong>Notify contacts</strong> (Notificar contactos). Escribes el mensaje, y pulsas <strong>Send</strong>.</p><p><strong>Cuidado:</strong> es un correo de verdad. Llega con tu nombre a las listas de contactos de todas las áreas que salen, las del <a href="#4-pon-a-quién-preguntar">paso 4</a>. Para probar, no lo mandes.</p><p>El dibujo ayuda mucho, pero no lo sabe todo:</p><ul>
+<li><strong>No dice qué columna.</strong> Va por piezas: te dice que el modelo usa tu lakehouse, y nada más.</li>
+<li><strong>El linaje no enseña quién usa lo tuyo en otras áreas.</strong> Eso solo sale en el análisis de impacto. Al revés, sí: si una pieza tuya lee de otra área, la ves en el dibujo, con el nombre de esa área en su tarjeta.</li>
+<li><strong>Lo que no puedes ver sale sin nombre.</strong> Pone <strong>Limited access</strong> (acceso limitado). Algo depende de lo tuyo, y toca preguntar.</li>
+<li><strong>Fabric no te avisa.</strong> No cuentes con ello cuando cambies una tabla: míralo tú antes.</li>
+</ul><p>Mi consejo: añade columnas nuevas, y deja las que hay.</p><p>Cuarta pregunta, contestada: a quien salga en el impacto. Avísale antes.</p></section><section class="stage" id="14-tu-pregunta-y-dónde-se-mira"><p class="count">Paso 14 de 23</p><h2 tabindex="-1">Tu pregunta, y dónde se mira</h2><p class="places"><span class="place at-read">Solo para leer</span></p><p>¿Ha fallado la carga? ¿Quién abre tu informe? ¿Quién ha compartido Ventas final? Se puede saber, pero cada cosa se mira en un sitio. Busca tu pregunta:</p><table class="stack">
+<thead>
+<tr>
+<th>Tu pregunta</th>
+<th>Dónde se mira</th>
+<th>Quién lo mira</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>¿Ha fallado algo? ¿Cuánto tardó?</td>
+<td>En <strong>Monitor</strong>, el <a href="#15-mira-si-ha-ido-bien-monitor">paso 15</a></td>
+<td>Tú</td>
+</tr>
+<tr>
+<td>¿Quién abre mi informe?</td>
+<td>En sus métricas de uso, el <a href="#18-retira-un-informe-y-después-bórralo">paso 18</a>. Guardan 30 días</td>
+<td>Tú, con Power BI Pro</td>
+</tr>
+<tr>
+<td>¿Quién ha cambiado un cuaderno?</td>
+<td>En su <strong>History</strong> (Historial), dentro del propio cuaderno</td>
+<td>Tú</td>
+</tr>
+<tr>
+<td>¿Qué línea ha cambiado?</td>
+<td>En Git, la <a href="../../es/versiones/index.html">etapa 8</a></td>
+<td>Tú</td>
+</tr>
+<tr>
+<td>¿Quién ha leído los datos?</td>
+<td>En los diagnósticos de OneLake</td>
+<td>Tú, si ya estaban encendidos</td>
+</tr>
+<tr>
+<td>¿Qué se ha preguntado por SQL?</td>
+<td>En la auditoría de SQL</td>
+<td>Tú, si ya estaba encendida</td>
+</tr>
+<tr>
+<td>¿Por qué va lento, y desde cuándo?</td>
+<td>En la supervisión del área. Guarda 30 días</td>
+<td>Tú, si ya estaba encendida</td>
+</tr>
+<tr>
+<td>¿Quién ha compartido o borrado un informe?</td>
+<td>En la auditoría de Purview. Guarda 180 días</td>
+<td>Se lo preguntas a quien la lleva</td>
+</tr>
+<tr>
+<td>¿Quién gasta la capacidad?</td>
+<td>En <strong>Fabric Capacity Metrics</strong>. Guarda 14 días</td>
+<td>Se lo preguntas a quien lleva la capacidad</td>
+</tr>
+</tbody>
+</table><p>Las tres que dicen «si ya estaba» vienen apagadas. Se encienden en el <a href="#16-las-cámaras-vienen-apagadas">paso 16</a>.</p><p>Cuando tengas que preguntar, da tres datos: el día, la hora y el nombre de la pieza. Sin ellos, no lo encuentran.</p><details class="help"><summary>¿Empezaste tú la prueba gratuita?</summary><p>Entonces, la capacidad la llevas tú, y la última fila también es tuya.</p></details></section><section class="stage" id="15-mira-si-ha-ido-bien-monitor"><p class="count">Paso 15 de 23</p><h2 tabindex="-1">Mira si ha ido bien: Monitor</h2><p class="places"><span class="place at-fabric">Estás en: Fabric</span></p><p>Empieza siempre por aquí. No hay que encender nada, y no se paga aparte.</p><ol>
+<li>En la barra de la izquierda, pulsa <strong>Monitor</strong>.</li>
+<li>Abre <strong>Job runs</strong> (Ejecuciones de trabajos). Cada línea es algo que se ha ejecutado, como el pipeline de anoche: con su hora, lo que tardó y cómo acabó.</li>
+<li>Mira cómo acabó en la columna <strong>Last run status</strong>: <strong>Succeeded</strong> es que ha ido bien, y <strong>Failed</strong>, que ha fallado.</li>
+<li>¿Una ha fallado? Púlsala. Se abre a un lado, y dentro está el motivo.</li>
+</ol><p class="check"><strong>Qué comprobar:</strong> sale <code>ventas_cafe_pipeline</code>, y pone <strong>Succeeded</strong>. ¿Hace días que no cargas nada? Entonces no saldrá hasta que cambies el filtro de tiempo.</p><details class="help"><summary>¿No ves la que buscas?</summary><p>Mira el filtro de tiempo, <strong>Time</strong>: a lo mejor solo enseña lo de hoy. Mira también el del área, <strong>Workspace</strong>. Y esa página no se pone al día sola: pulsa <strong>Reload</strong>, arriba a la derecha.</p></details><details class="help"><summary>¿Tu pantalla es distinta?</summary><p>La nueva está en vista previa: Microsoft todavía la está probando. Busca lo mismo: el nombre de la pieza, su hora y cómo acabó.</p></details><p>También se lo puedes preguntar a Claude, en el chat: «¿ha fallado la carga de Ventas café?». Te dice qué pieza ha fallado, y por qué: es el <a href="../../es/cargas/index.html#12-si-falla-pregunta-por-qué">paso 12 de la etapa 4</a>. Y para que te avise Fabric, con tu ordenador apagado, está <a href="../../es/cargas/index.html#11-pide-un-correo-si-falla">el correo</a>.</p><details class="help"><summary>¿Quieres avisos de otras cosas, como que tarda demasiado?</summary><p>Para eso Fabric tiene otra pieza, <strong>Activator</strong>. Se paga aparte, y necesita encendida la supervisión del área, la del paso siguiente. Para el café, con el correo te basta.</p></details></section><section class="stage" id="16-las-cámaras-vienen-apagadas"><p class="count">Paso 16 de 23</p><h2 tabindex="-1">Las cámaras vienen apagadas</h2><p class="places"><span class="place at-read">Solo para leer</span></p><p>Hay tres registros más, y son como las cámaras de un edificio. Las tres vienen apagadas, y una cámara no graba el pasado. Si la enciendes después del problema, lo de ayer no está.</p><table class="stack">
+<thead>
+<tr>
+<th>La cámara</th>
+<th>Qué graba</th>
+<th>Dónde se enciende</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Diagnósticos de OneLake</td>
+<td>Quién lee los datos</td>
+<td>En <strong>Workspace settings</strong> (Configuración del área de trabajo), <strong>OneLake</strong> y <strong>Add diagnostic events to a lakehouse</strong> (Agregar eventos de diagnóstico a una instancia de Lakehouse). Antes, crea un lakehouse aparte para guardarlos</td>
+</tr>
+<tr>
+<td>Auditoría de SQL</td>
+<td>Lo que se pregunta por SQL</td>
+<td>En tu warehouse, si lo tienes: <strong>Settings</strong> (Configuración) y <strong>SQL audit logs</strong></td>
+</tr>
+<tr>
+<td>Supervisión del área</td>
+<td>Lo que se ejecuta, con mucho detalle</td>
+<td>En <strong>Workspace settings</strong> (Configuración del área de trabajo) y <strong>Monitoring</strong> (Supervisión). Antes, el administrador tiene que encender tres ajustes. Está en vista previa</td>
+</tr>
+</tbody>
+</table><p>La primera no lo cuenta todo. Cuando alguien lee los datos con una herramienta de Fabric, apunta que entró, pero no qué miró: eso está en los registros de esa herramienta.</p><p>¿Las enciendes todas, por si acaso? No, por dos cosas:</p><ol>
+<li>Gastan capacidad o almacenamiento, y eso se paga.</li>
+<li>Apuntan lo que hace cada persona: quién, qué y cuándo.</li>
+</ol><p>Para el café, con Monitor te sobra. ¿Tus datos son delicados? Decídelo ya, con quien lleva la seguridad, y no cuando haya pasado algo.</p><details class="help"><summary>¿Ya ha pasado algo, y estaban apagadas?</summary><p>Te quedan Monitor y la auditoría de Purview, los de la tabla del <a href="#14-tu-pregunta-y-dónde-se-mira">paso 14</a>.</p></details><p>Quinta pregunta, contestada: sabrás quién lo tocó, si algo lo estaba apuntando.</p></section><section class="stage" id="17-lo-que-vuelve-y-lo-que-no"><p class="count">Paso 17 de 23</p><h2 tabindex="-1">Lo que vuelve, y lo que no</h2><p class="places"><span class="place at-fabric">Estás en: Fabric</span></p><p>Sobran Ventas (2) y Ventas final. ¿Los borras y ya está? Espera: mira antes qué pasa si te equivocas. Tu área tiene una papelera, pero no guarda todo.</p><table class="stack">
+<thead>
+<tr>
+<th>Qué borras</th>
+<th>Quién lo recupera</th>
+<th>¿Vuelve?</th>
+</tr>
+</thead>
+<tbody>
+<tr class="yes">
+<td>Un cuaderno, un lakehouse o un pipeline</td>
+<td>Tú</td>
+<td>✓ Durante 3 días, si nadie ha cambiado el plazo ni ha apagado la papelera</td>
+</tr>
+<tr class="no">
+<td>Un informe o un modelo</td>
+<td>Nadie</td>
+<td>✗ No cuentes con ello</td>
+</tr>
+<tr class="yes">
+<td>El área entera</td>
+<td>Solo el administrador de Fabric</td>
+<td>✓ Durante 7 días</td>
+</tr>
+<tr class="yes">
+<td>Un fichero de tu lakehouse</td>
+<td>Tú, con otro programa: Azure Storage Explorer</td>
+<td>✓ Durante 7 días</td>
+</tr>
+</tbody>
+</table><p>Pruébala antes de necesitarla, con algo que no te importe:</p><ol>
+<li>En tu área de trabajo, pulsa <strong>New item</strong> (Nuevo elemento), y elige <strong>Notebook</strong> (Cuaderno). Ponle de nombre <code>prueba_papelera</code>. Si no te lo pregunta, pulsa el nombre que trae, arriba.</li>
+<li>Vuelve a tu área. Pulsa los tres puntos de <code>prueba_papelera</code>, y <strong>Delete</strong>. Si te pide confirmarlo, di que sí.</li>
+<li>En el menú del área, pulsa <strong>Recycle bin</strong> (Papelera de reciclaje).</li>
+<li>Selecciona <code>prueba_papelera</code>, y pulsa <strong>Restore</strong>, en la barra de arriba.</li>
+</ol><p class="check"><strong>Qué comprobar:</strong> <code>prueba_papelera</code> está otra vez en la lista de tu área. Ya puedes borrarlo.</p><p><strong>Cuidado:</strong> haz la prueba con ese cuaderno, y nunca con una pieza del café. Y no pulses <strong>Delete permanently</strong> (Eliminar permanentemente): eso no tiene vuelta.</p><p>La papelera está en vista previa: Microsoft dice que añadirá más piezas. ¿Habías compartido lo que recuperas? Míralo: puede que tengas que compartirlo otra vez.</p><details class="help"><summary>¿Y si borras sin querer el informe del café?</summary><p>No vuelve, pero lo hizo la guía: pídele a Claude que lo monte otra vez. Después, repite <a href="#21-la-rutina-en-cinco-pasos">la rutina</a>. ¿Y si es el modelo? Pídele los dos, el modelo y el informe. Si lo repartiste en la <a href="../../es/quien-ve-que/index.html">etapa 6</a>, repite también sus pasos de Fabric: los roles vuelven sin nadie.</p></details></section><section class="stage" id="18-retira-un-informe-y-después-bórralo"><p class="count">Paso 18 de 23</p><h2 tabindex="-1">Retira un informe, y después bórralo</h2><p class="places"><span class="place at-read">Solo si tienes un informe que sobra</span></p><p class="places"><span class="place at-fabric">Estás en: Fabric</span></p><p>Con el café recién montado no te sobra ninguno. Vuelve aquí el día que te pase. Como un informe no vuelve, primero se retira, y después se borra:</p><ol>
+<li><strong>Mira si alguien lo abre.</strong> En tu área, pulsa los tres puntos del informe, y <strong>View usage metrics report</strong> (Ver informe de métricas de uso). La primera vez tarda un poco: cuando te avise, pulsa <strong>View usage metrics</strong>. Dice cuántas veces se ha abierto, en los últimos 30 días.</li>
+<li><strong>Pregunta a su contacto,</strong> o a su dueño.</li>
+<li><strong>Avisa en el nombre.</strong> En <strong>Settings</strong> (Configuración), donde pusiste el contacto, llámalo «NO USAR · Ventas final». En la descripción, di cuál es el bueno: «No lo uses. El bueno es ventas_cafe_report». Y guarda.</li>
+<li><strong>Espera un par de semanas.</strong></li>
+<li><strong>¿Nadie lo echa de menos? Bórralo.</strong> Pulsa sus tres puntos, y <strong>Delete</strong>. Pero solo el informe.</li>
+</ol><p class="check"><strong>Qué comprobar:</strong> el que sobraba ya no está en tu área, y el bueno se abre como siempre.</p><p><strong>Cuidado:</strong> si borras un modelo, pierdes también todos sus informes. Y el modelo de Ventas (2) es el nuestro. El de Ventas final, bórralo cuando ya no tenga ningún informe.</p><details class="help"><summary>¿No te salen las métricas, o salen vacías?</summary><p>Hacen falta Power BI Pro, o Premium por usuario, y poder editar el informe. Y el administrador las puede apagar. ¿No las tienes? Sigue con el punto 2. ¿Salen vacías? Pueden tardar en llenarse hasta un día. También crean un modelo, <strong>Usage Metrics Report</strong>: déjalo como está. Y están en vista previa: esa pantalla puede cambiar.</p></details><details class="help"><summary>¿Lo montó la guía?</summary><p>Entonces no le cambies el nombre, ni lo borres a mano. <a href="../../es/ayuda/index.html#cámbialo-o-bórralo">Díselo a Claude</a>.</p></details><p>Sexta pregunta, contestada: se puede borrar, pero primero se retira.</p></section><section class="stage" id="19-quédate-con-la-pieza-de-quien-ya-no-está"><p class="count">Paso 19 de 23</p><h2 tabindex="-1">Quédate con la pieza de quien ya no está</h2><p class="places"><span class="place at-read">Solo si el dueño de una pieza se ha ido</span></p><p class="places"><span class="place at-fabric">Estás en: Fabric</span></p><p>¿A quién preguntas por Ventas final? En el catálogo sale su dueño, y ya no trabaja en el café. Eso es un riesgo: si el dueño se va, o no entra en 90 días, sus piezas pueden dejar de funcionar. Si puedes editar una pieza, te la puedes quedar:</p><ol>
+<li>En tu área de trabajo, pulsa los tres puntos de la pieza, y <strong>Settings</strong> (Configuración).</li>
+<li>Abre <strong>About</strong> (Acerca de).</li>
+<li>Pulsa <strong>Take over</strong> (Asumir).</li>
+<li>El horario y las conexiones no vienen con ella. Repásalos, y ponlos con tu cuenta.</li>
+</ol><p class="check"><strong>Qué comprobar:</strong> sale el aviso «Successfully took over the item». Y en el catálogo, el dueño ya eres tú.</p><p>En algunas piezas cambia algo:</p><table class="stack two">
+<thead>
+<tr>
+<th>La pieza</th>
+<th>Qué cambia</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Un modelo</td>
+<td>El botón también se llama <strong>Take over</strong>, pero está en la página de sus ajustes: el engranaje de arriba, <strong>Settings</strong> (Configuración), <strong>Semantic models</strong>, y el modelo</td>
+</tr>
+<tr>
+<td>Un informe</td>
+<td>Tiene su propio botón. No es el de <strong>About</strong> (Acerca de)</td>
+</tr>
+<tr>
+<td>Un pipeline</td>
+<td>Después, haz un cambio pequeño y guárdalo. Y sus cuadernos se asumen aparte, uno a uno</td>
+</tr>
+</tbody>
+</table></section><section class="stage" id="20-los-mandos-del-área"><p class="count">Paso 20 de 23</p><h2 tabindex="-1">Los mandos del área</h2><p class="places"><span class="place at-fabric">Estás en: Fabric</span></p><p>Una última parada: la configuración del área. Es como el cuadro de la luz de casa: casi no se toca, pero hay que saber dónde está. Solo la cambia un Admin del área.</p><ol>
+<li>A la izquierda, pulsa <strong>Workspaces</strong> (Áreas de trabajo). Al lado de <code>Pruebas</code>, pulsa los tres puntos, y <strong>Workspace settings</strong> (Configuración del área de trabajo).</li>
+<li>Entra en <strong>OneLake</strong>, y mira que <strong>Enable file-level soft delete</strong> esté encendido. Es otra papelera, la de los ficheros: los guarda 7 días.</li>
+<li>Lo demás, déjalo como está. Esto es lo que hay:</li>
+</ol><table class="stack">
+<thead>
+<tr>
+<th>El mando</th>
+<th>Dónde está</th>
+<th>¿Lo toco?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Caché de accesos directos</td>
+<td>En <strong>OneLake</strong></td>
+<td>Déjala como viene. Es para datos de otra nube: en el café no hace falta</td>
+</tr>
+<tr>
+<td>Dominio</td>
+<td>En su propia pestaña</td>
+<td>Solo si tu empresa los usa. Dice en qué dominio va tu área</td>
+</tr>
+<tr>
+<td>Airflow</td>
+<td>En <strong>Data Factory</strong>, <strong>Apache Airflow Runtime Settings</strong></td>
+<td>Déjalo como viene. Encadena tareas, para quien programa en Python. Si lo enciendes, gasta</td>
+</tr>
+<tr>
+<td>Spark</td>
+<td>En <strong>Data Engineering/Science</strong> (Ingeniería/Ciencia de datos), <strong>Spark settings</strong></td>
+<td>Déjalo como viene. Es el motor de tus cuadernos</td>
+</tr>
+</tbody>
+</table><p class="check"><strong>Qué comprobar:</strong> la papelera de los ficheros está encendida. No has cambiado nada más.</p><details class="help"><summary>¿Por qué no elegir un Spark a tu gusto?</summary><p>El que viene puesto es como un taxi en la parada: casi siempre sale en 5 o 10 segundos. Uno a tu gusto tarda unos 3 minutos en llegar. Tus cuadernos ya usan el taxi.</p></details></section><section class="stage" id="21-la-rutina-en-cinco-pasos"><p class="count">Paso 21 de 23</p><h2 tabindex="-1">La rutina, en cinco pasos</h2><p class="places"><span class="place at-fabric">Estás en: Fabric</span></p><p>¿Por dónde empiezas? Son cinco pasos, y en unos minutos el café queda presentable. No hay que pedirle nada a nadie.</p><table class="stack">
+<thead>
+<tr>
+<th>Qué</th>
+<th>Dónde se pone</th>
+<th>Cómo se hace</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Las descripciones</td>
+<td>En cada pieza, con Claude</td>
+<td><a href="#3-ponle-una-descripción-a-cada-pieza">Paso 3</a></td>
+</tr>
+<tr>
+<td>El contacto</td>
+<td>En el informe y en el área</td>
+<td><a href="#4-pon-a-quién-preguntar">Paso 4</a></td>
+</tr>
+<tr>
+<td>El sello, Promocionado</td>
+<td>En el modelo y en el informe</td>
+<td><a href="#6-pon-el-sello">Paso 6</a></td>
+</tr>
+<tr>
+<td>El correo que te avisa si falla la carga</td>
+<td>En el pipeline</td>
+<td><a href="../../es/cargas/index.html#11-pide-un-correo-si-falla">Paso 11 de la etapa 4</a></td>
+</tr>
+<tr>
+<td>Un repaso, para ver qué falta</td>
+<td>En el catálogo, en <strong>Govern</strong> (Gobernar)</td>
+<td><a href="#10-mira-qué-te-falta">Paso 10</a></td>
+</tr>
+</tbody>
+</table><p class="check"><strong>Qué comprobar:</strong> busca <code>ventas</code> otra vez en el catálogo. El bueno se ve a la primera: dice qué es, de dónde sale y a quién preguntar. Y lleva su sello.</p></section><section class="stage" id="22-tres-errores-fáciles-de-evitar"><p class="count">Paso 22 de 23</p><h2 tabindex="-1">Tres errores fáciles de evitar</h2><p class="places"><span class="place at-read">Solo para leer</span></p><table class="stack two">
+<thead>
+<tr>
+<th>El error</th>
+<th>Cómo se evita</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Creer que la etiqueta de confidencialidad cierra la puerta</td>
+<td>Dentro de Fabric, la etiqueta avisa. Quien cierra son los permisos, los de la <a href="../../es/quien-ve-que/index.html">etapa 6</a></td>
+</tr>
+<tr>
+<td>Borrar un informe porque, total, está la papelera</td>
+<td>Con un informe, no cuentes con ella. <a href="#18-retira-un-informe-y-después-bórralo">Primero, retíralo</a></td>
+</tr>
+<tr>
+<td>Cambiar una columna sin mirar quién la usa</td>
+<td><a href="#13-antes-de-cambiar-algo-mira-el-impacto">Primero, el impacto</a></td>
+</tr>
+</tbody>
+</table></section><section class="stage" id="23-la-chuleta"><p class="count">Paso 23 de 23</p><h2 tabindex="-1">La chuleta</h2><p class="places"><span class="place at-read">Solo para leer</span></p><p>Lo que le pides a Claude:</p><table class="stack">
+<thead>
+<tr>
+<th>Quieres…</th>
+<th>Dilo con tus palabras</th>
+<th>O con el comando</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Saber qué piezas no tienen descripción</td>
+<td>«¿Qué piezas no tienen descripción?»</td>
+<td><code class="name">/fabric-starter:data-rules</code></td>
+</tr>
+<tr>
+<td>Que las escriba Claude</td>
+<td>«Ponle una descripción a cada pieza»</td>
+<td><code class="name">/fabric-starter:data-rules</code></td>
+</tr>
+<tr>
+<td>Saber quién puede ver qué</td>
+<td>«¿Quién puede ver qué?»</td>
+<td><code class="name">/fabric-starter:data-rules</code></td>
+</tr>
+<tr>
+<td>Saber si ha fallado la carga</td>
+<td>«¿Ha fallado la carga de Ventas café?»</td>
+<td><code class="name">/fabric-starter:table-care</code></td>
+</tr>
+</tbody>
+</table><p>El contacto, el sello, el linaje y la papelera son cosa tuya, en Fabric:</p><table class="stack two">
+<thead>
+<tr>
+<th>Tu pregunta</th>
+<th>Dónde se mira</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>¿Cuál es el bueno?</td>
+<td>En su sello, y en su descripción</td>
+</tr>
+<tr>
+<td>¿Se puede mandar fuera?</td>
+<td>En su etiqueta. Si no hay, en la descripción. Y si no pone nada, pregunta al contacto</td>
+</tr>
+<tr>
+<td>¿Dónde está?</td>
+<td>En el catálogo de OneLake</td>
+</tr>
+<tr>
+<td>¿A quién rompo si cambio esto?</td>
+<td>En el análisis de impacto</td>
+</tr>
+<tr>
+<td>¿Quién lo ha tocado?</td>
+<td>En la <a href="#14-tu-pregunta-y-dónde-se-mira">tabla del paso 14</a>. Empieza por Monitor</td>
+</tr>
+<tr>
+<td>¿Puedo borrar lo que sobra?</td>
+<td>En la <a href="#17-lo-que-vuelve-y-lo-que-no">tabla del paso 17</a>. Un informe, primero se retira</td>
+</tr>
+</tbody>
+</table><details class="help"><summary>¿Quién pone cada cosa?</summary><p>Aquí está todo junto:</p><table class="stack two">
+<thead>
+<tr>
+<th>Quién</th>
+<th>Qué cosas</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Lo pones tú.</strong> Hoy, y sin pagar nada más</td>
+<td><a href="#2-un-nombre-que-se-entienda">Los nombres</a> y <a href="#3-ponle-una-descripción-a-cada-pieza">las descripciones</a>. <a href="#4-pon-a-quién-preguntar">El contacto</a>. <a href="#6-pon-el-sello">El sello Promocionado</a>. <a href="#9-búscalo-en-el-catálogo">El catálogo</a> y <a href="#10-mira-qué-te-falta">Gobernar</a>. <a href="#11-cuatro-maneras-de-ordenar">Las carpetas y el flujo de tareas</a>. <a href="#12-sigue-el-dibujo-el-linaje">El linaje</a> y <a href="#13-antes-de-cambiar-algo-mira-el-impacto">el impacto</a>. <a href="#15-mira-si-ha-ido-bien-monitor">Monitor</a> y <a href="../../es/cargas/index.html#11-pide-un-correo-si-falla">el correo de aviso</a>. <a href="#17-lo-que-vuelve-y-lo-que-no">La papelera del área</a>. <a href="#19-quédate-con-la-pieza-de-quien-ya-no-está">Quedarte con la pieza de quien se ha ido</a></td>
+</tr>
+<tr>
+<td><strong>Se lo pides a un administrador</strong></td>
+<td><a href="#5-los-tres-sellos">Los sellos Certificado y Datos maestros</a>. <a href="#8-pon-la-etiqueta">Las etiquetas de confidencialidad</a>. <a href="#11-cuatro-maneras-de-ordenar">Los dominios y los tags</a>. <a href="#14-tu-pregunta-y-dónde-se-mira">La auditoría de Purview</a>. <a href="#17-lo-que-vuelve-y-lo-que-no">Recuperar un área entera</a></td>
+</tr>
+<tr>
+<td><strong>Se paga aparte</strong></td>
+<td><a href="#8-pon-la-etiqueta">La licencia de Purview</a>. <a href="#16-las-cámaras-vienen-apagadas">Los diagnósticos de OneLake, la auditoría de SQL y la supervisión del área</a>. <a href="#20-los-mandos-del-área">Airflow</a>, si lo enciendes</td>
+</tr>
+</tbody>
+</table></details><p>Seis preguntas, y las seis tienen respuesta. ¿Y si un lunes el informe da otro número? Buscas la línea que ha cambiado, y vuelves atrás. Eso es Git, la <a href="../../es/versiones/index.html">etapa 8</a>.</p></section><p class="go beside"><a class="back" href="../../es/quien-ve-que/index.html"><small>Antes: Etapa 6</small>Quién ve qué</a><a class="main" href="../../es/versiones/index.html"><small>Siguiente: Etapa 8</small>Tus versiones, con Git</a></p></div></div></main>
+<footer class="band"><p>Hecho por <a href="https://manuellujanvilchez.onrender.com/">Manuel Luján Vílchez</a>. <a href="https://github.com/LargoLujan/fabric-starter">Ver en GitHub</a>. Licencia MIT, salvo el pixel art y la letra pixel. Sin relación con Microsoft ni Anthropic.</p></footer>
+<script src="../../guide.js?v=80ab39f9"></script>
+</body>
+</html>

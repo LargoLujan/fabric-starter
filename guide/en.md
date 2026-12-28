@@ -8,7 +8,9 @@ From your data to a Power BI report that updates by itself. You say what you wan
 
 **What you need:** a computer with Windows, a Fabric account (the trial is free, and lasts 60 days) and a paid Claude plan. The programs are free. You get everything in stage 1.
 
-There are five stages, and they go in order. In stage 2 you build an example: the sales of a café. In stage 3 you do the same with your own data: with an Excel file the steps are the same, and with a database there is one more, the connection. In stages 4 and 5 you go back to the café, to make it load by itself and to see it live.
+There are nine stages, and they go in order. In the first five, you build it. In stage 2, an example: the sales of a café. In stage 3 you do the same with your own data: with an Excel file the steps are the same, and with a database there is one more, the connection. In stages 4 and 5 you go back to the café, to make it load by itself and to see it live.
+
+In the last four, you look after it, once other people look at it: who sees what, which one is right, how to go back, and how to change something without anyone finding it half done.
 
 <!-- web films -->
 <!-- / -->
@@ -20,10 +22,14 @@ There are five stages, and they go in order. In stage 2 you build an example: th
 | [3. With your own data](#3-with-your-own-data) | You bring in an Excel file, a database, SharePoint or an API | The same, with your own data |
 | [4. Loads that run by themselves](#4-loads-that-run-by-themselves) | What is new comes in every night, and you get an email if something fails | A report that is brought up to date every night |
 | [5. Live data](#5-live-data) | You collect the sales as they arrive | Totals that change every few minutes, or live |
+| [6. Who sees what](#6-who-sees-what) | You split one report among several people | Each person sees their part, and nothing else |
+| [7. Order and trust](#7-order-and-trust) | You say what each piece is, and which one is right | Nobody has to guess where a number comes from |
+| [8. Your versions, with Git](#8-your-versions-with-git) | You save how your project is, and see what has changed | You can go back to what worked |
+| [9. From tests to production](#9-from-tests-to-production) | You have one workspace to try things out and another one for people, and you take the changes from one to the other | You change the report without anyone finding it half done |
 
 At each step you see what you do, what Claude answers and what you should get. And at the top, a label that tells you where you are:
 
-*VS Code · the terminal*, *VS Code · the chat with Claude*, *Fabric*, *This page*
+*VS Code · the terminal*, *VS Code · the chat with Claude*, *Fabric*, *GitHub*, *This page*
 
 Something does not work? Go to [Help](#help).
 
@@ -263,7 +269,7 @@ claude plugin list
 
 <!-- video 1 3:34 -->
 
-> **What have you just installed?** Four commands, which you type in the chat with Claude. `new-project` builds the project: it is the one in step 5. `new-data` makes it load only what is new, and `table-care` puts it on a schedule and looks after the tables: both are in [stage 4](#4-loads-that-run-by-themselves). And `live-data`, in [stage 5](#5-live-data), is for data that never stops arriving. You do not have to learn them: type `/` in the chat, and Claude shows them to you.
+> **What have you just installed?** Seven commands, which you type in the chat with Claude. Four are for building it. `new-project` builds the project: it is the one in step 5. `new-data` makes it load only what is new, and `table-care` puts it on a schedule and looks after the tables: both are in [stage 4](#4-loads-that-run-by-themselves). And `live-data`, in [stage 5](#5-live-data), is for data that never stops arriving. The other three are for looking after it later: `data-rules`, `save-versions` and `to-production`, in stages 6 to 9. You do not have to learn them: type `/` in the chat, and Claude shows them to you.
 
 #### 7. Choose a Claude plan
 
@@ -645,10 +651,10 @@ In Fabric you have a lakehouse, three notebooks, a model, a report and a pipelin
 
 | If you want to… | Do this |
 |---|---|
-| Show it to somebody | **Share** is not enough: the report reads the data with the account of whoever looks at it, and that person may see it empty. How to give them access goes in stage 6, “Who sees what”, which I am working on: until then, show it on your own screen |
+| Show it to somebody | **Share** is not enough: the report reads the data with the account of whoever looks at it, and that person may see it empty. How to give them access is in [stage 6](#6-who-sees-what). Until then, show it on your own screen |
 | Change something | Say, for example: “add a total with the sales of each month” |
 | Understand a piece | Say: “explain what the silver notebook does” |
-| Delete it all | If you are going to do stages 4 and 5, wait: they go on with this café. If not, say: “delete everything”. The guide asks Claude to show you the list first, and to wait for your yes. What it created goes, with [everything inside](#change-it-or-delete-it) |
+| Delete it all | If you are going to do stages 4 to 9, wait: they go on with this café. If not, say: “delete everything”. The guide asks Claude to show you the list first, and to wait for your yes. What it created goes, with [everything inside](#change-it-or-delete-it) |
 
 #### When you come back another day
 
@@ -664,6 +670,7 @@ Open VS Code: your folder and your conversation come back by themselves. Do not 
 
 - Do you want to do it **with your own data**? Go on with [stage 3](#3-with-your-own-data).
 - Do you want the café to **load by itself every night**? Go to [stage 4](#4-loads-that-run-by-themselves).
+- Are **other people** going to look at it? Go to [stage 6](#6-who-sees-what).
 
 ## 3. With your own data
 
@@ -1483,7 +1490,7 @@ Do you like it as it is? Do nothing: it goes on loading every night. If you no l
 >
 > **Claude:** Stopped. The tables and the report are still there.
 
-Are you going to do [stage 5](#5-live-data)? Do not delete the café yet: you go on with it there.
+Are you going to do [stage 5](#5-live-data), or any of the next ones? Do not delete the café yet: you go on with it there.
 
 Are you done, and was it only a test? Write: “delete everything”. The guide asks Claude to show you the list of what it created, and to wait for your yes. It is a rule, not a wall: read the list before you answer. Claude deletes only its own things: it does not touch what you already had. And if you created a connection yourself, that one stays.
 
@@ -1945,6 +1952,8 @@ The checkpoint knows where it was: nothing is repeated, and nothing is lost.
 
 Want to stop using capacity? Write “stop the schedule of the live data”. With an Eventstream, pause it, and stop your application.
 
+Are you going to do [stage 6](#6-who-sees-what), or any of the next ones? Do not delete the café yet: you go on with it there.
+
 **Be careful:** the live data cannot be deleted separately. With “delete everything” the whole project goes: the report, the lakehouse and, if you have one, the Eventhouse, with everything inside them. The guide asks Claude to show you the list first, and to wait for your yes. After that, do not count on getting it back.
 
 ### 16. The cheat sheet
@@ -1964,7 +1973,3468 @@ Want to stop using capacity? Write “stop the schedule of the live data”. Wit
 
 All three ways in have been tested with the example of the café.
 
-You have made it all the way: bringing the data in, having it load by itself, and seeing it live. Coming soon, two more topics: **governance**, which is who can see each piece of data and where it comes from, and **CI/CD**, which is moving your changes from test to production without breaking anything.
+Now it is built: the data comes in, it loads by itself, and you see it live. Are other people going to look at it? Then it is time to look after it. Go on with [stage 6](#6-who-sees-what): who can see each piece of data.
+
+## 6. Who sees what
+
+You share the café's report with the kitchen, the counter and the accountants. Whoever runs the kitchen opens it, and sees no data at all. As a quick fix, you let them into your workspace. And now they can read every table, even the ones they should not see. At the end of this stage, each person sees their own part, and nothing else.
+
+You say who looks → Claude splits the rows → Five steps in Fabric → Each person sees their own part
+
+**This stage has not been tested in Fabric yet.** The steps come from Microsoft's documentation, and what Claude does has only passed tests on my computer. Does something not come out as it does here? [Tell me](https://github.com/LargoLujan/fabric-starter/issues).
+
+**Before you start,** you need the café already built, the one from [stage 2](#2-your-first-project). Does your report say 19,004.1? Those are the numbers here. Does it say 18,751.9? That is the total of the first day. It works too: the steps are the same, and only the numbers change.
+
+At the end you will need another person, with their own account: yours is no good for testing. Is there nobody to ask? You can do everything except that last test.
+
+You do not need every step. Find your case:
+
+| Your case | Your steps |
+|---|---|
+| You want each person to see their own part | From 1 to 11, in order |
+| You already know the permissions in Fabric | Go straight to [6](#6-tell-claude-who-looks-at-the-report), [7](#7-read-the-plan-of-the-roles-and-say-yes), [10](#10-the-five-steps-in-fabric) and [11](#11-check-it-with-another-person) |
+| Also, there is a column that somebody should not see | Step [12](#12-close-off-a-column), before step 10 |
+| Somebody works with the tables, not only with the report | Step [13](#13-share-only-some-tables). With gold in a warehouse, step [14](#14-in-a-warehouse-permissions-with-sql) |
+| You have already shared it, and you want to undo it | Step [17](#17-undo-it-in-the-right-order) |
+
+Just one thing: always do step 10 after step 7. First you say what each person sees, and then you share it.
+
+### 1. Update the guide, and open a new chat
+
+*Only if you already had the guide*
+
+The command for today is new: `/fabric-starter:data-rules`. Did you install the guide today? You already have it: go to [step 2](#2-four-doors-to-the-same-data).
+
+#### 1. Paste two lines in the terminal
+
+*You are in: VS Code · the terminal*
+
+1. Did you close the window? [Go back to your folder](#when-you-come-back-another-day).
+2. At the top, open the menu **Terminal → New Terminal**. It opens at the bottom.
+3. Copy these two lines, paste them in the terminal with **Ctrl+V** and press **Enter**:
+
+```powershell
+claude plugin marketplace update fabric-starter
+claude plugin update fabric-starter@fabric-starter
+```
+
+> **Does VS Code warn you that you are pasting several lines?** Click **Paste**, not **Paste as one line**.
+
+**What to check:** it has finished when a line that starts with `PS` comes out again. Does it say that you already have the latest one? That is fine too.
+
+#### 2. Open a new chat
+
+*You are in: VS Code · the chat with Claude*
+
+The chat that you had open does not know the new command. Open another one:
+
+1. Press **Ctrl+Shift+P**. A box opens at the top.
+2. Type `Open in New Tab`, and choose **Claude Code: Open in New Tab**.
+
+**What to check:** type `/` in the new chat. `data-rules` is on the list.
+
+> **Is it not on the list?** Close VS Code completely, open it, and try again with `/`. Is it still not there? Paste the two lines again.
+
+### 2. Four doors to the same data
+
+<!-- group The ways in -->
+
+*Only to read*
+
+There are four doors to the same data:
+
+1. **The report.** You open it, and look.
+2. **The model.** These are your formulas, each one with a name. People can also ask it questions from Excel.
+3. **SQL.** It is the language for asking tables questions.
+4. **The files.** On the inside, each table is a folder of files. They are in OneLake, the drive of Fabric. That is the door that notebooks use.
+
+Each door has a doorman, and each doorman has a separate list. They do not talk to each other. So closing one door does not close the others: you have to check all four.
+
+**Be careful:** the report and the model go together. If you share the report, you also give its model, all of it, even if the page shows only a part.
+
+### 3. Who is at the door, and how far in they get
+
+*Only to read*
+
+The doorman checks who you are. And you decide who goes on the list:
+
+| Who is at the door | When it suits you |
+|---|---|
+| **A person,** with their name or their email | For one or two |
+| **A group,** which is a list of people | For more. When someone joins or leaves, the list changes, and you touch nothing in Fabric |
+| **An application,** which is a program that signs in on its own | For a program, with its own account |
+
+Will there be more than two? Ask your IT team for a **security group**, the kind without an email address: that one works at every door. You can ask like this: “I need three security groups, without an email address: Kitchen team, Counter team and Accounting. In each one, these people: …”. While you wait, you can start with the emails.
+
+You also decide how far in each one gets. From more to less:
+
+1. The whole workspace. It is like giving them the whole building.
+2. A single piece, like the report. It is one room.
+3. One table.
+4. Only some rows, or some columns. It is a single drawer.
+
+The rule for the whole stage: give as little as you can. If something is missing, people ask for it. If there is too much, nobody notices.
+
+### 4. The four keys to the workspace
+
+<!-- group The keys to the workspace -->
+
+*Only to read*
+
+Your workspace is like a building with four kinds of keys. Fabric calls them roles:
+
+| The key | Read every table | Create and run pieces | Add people | Delete the workspace |
+|---|---|---|---|---|
+| **Admin.** Can do everything | Yes | Yes | Yes | Yes |
+| **Member.** Works on everything, and adds more people | Yes | Yes | Yes | No |
+| **Contributor.** Works on everything, and adds nobody | Yes | Yes | No | No |
+| **Viewer.** Only looks, and changes nothing | Yes | No | No | No |
+
+The key is for the whole building: it works for what is there today, and for what you add tomorrow.
+
+Look at the last row. Viewer looks like the perfect key for someone who only wants to see the report. It is not:
+
+- Through the SQL door, they can read every table. Bronze too, with the data just as it arrived.
+- They can open the notebooks, and read the code and the saved results.
+- And yet the café's report shows them no data. You will see why in [step 9](#9-why-the-others-see-no-data).
+
+That is why the workspace is for people who work on the project, and for nobody else. With someone who only looks, you share one piece: the report.
+
+> **Does somebody help you with the notebooks?** Give them Contributor: it is enough. Go into your workspace and click **Manage access**: it is at the top, or in the three dots at the top. Click **Add people or groups**, type their email, choose **Contributor**, and click **Add**. But remember: they will see all the data.
+
+### 5. Share one piece, not the workspace
+
+*Only to read*
+
+To share is to give a single piece, without a key to the workspace. Today you will do it twice, in [step 10](#10-the-five-steps-in-fabric): with the lakehouse, and with the report. Always with the same button, **Share**.
+
+When you share, you see a few checkboxes, and each one opens something. You will see the ones for the report there. These are the ones for a lakehouse:
+
+| If you check… | What they can do |
+|---|---|
+| None of them | They get in, but they see no data |
+| **Read all with SQL analytics endpoint** | They read every table, through the SQL door |
+| **Read all with Apache Spark** | They read everything, through the door of the files. It is what notebooks use |
+
+Permissions add up: if someone has two, the one that opens more wins. So taking one away does not always close the door. You stop sharing a piece with someone, but they still have a key to the workspace, and they still get in.
+
+Now and then, go over both lists: the one for the workspace, in **Manage access**, and the one for each piece, in its three dots, in **Manage permissions**.
+
+**Be careful:** when you take a permission away, the door can take up to two hours to close.
+
+### 6. Tell Claude who looks at the report
+
+<!-- group Each person, their own rows -->
+
+*You are in: VS Code · the chat with Claude*
+
+The three of them will look at the same report, and each one will see only their own rows. A role in the model takes care of that:
+
+- **Role in the model.** It is a name and a filter: “Kitchen, only the food rows”. *Like the mailboxes in an apartment building: one big cabinet, and each person opens their own box.*
+
+In Fabric it is called row-level security, or RLS. It filters the report and the model. Through SQL, or through the files, it filters nothing. And watch out for the name: the keys to the workspace are called roles too, but they are something else.
+
+Did you close the window? [Go back to your folder and your chat](#when-you-come-back-another-day). Then paste this command. If Claude does not ask you which project, say it yourself: “with Coffee sales”.
+
+```
+/fabric-starter:data-rules
+```
+
+First it looks at what is there, and it changes nothing. Then it tells you, and asks you:
+
+> **Claude:** I looked at who gets in and what they see. You are the only one in your workspace. The report has no rules: anyone who sees the data sees every row. And right now, if you share it, other people see no data: the model reads it with the account of whoever is looking, and theirs has no permission on the files. I can split it by category (Drinks and Food) or by product. Who is going to look at the report, and what should they see?
+>
+> **You:** The kitchen, only food. The counter, only drinks. The accountants, everything.
+
+Answer like this, in your own words: who looks, and what they get. Name them all. Also the ones who see everything, like the accountants.
+
+**What to check:** Claude answers with a table, and each role has its row.
+
+> **And with your data?** Split it by a column of your gold table: the store, the region, the department. For example: “The downtown store, its own part. The harbor store, its own part. Management, everything”. Is that column not in gold? Claude tells you which ones there are, and you can ask it to add it.
+
+### 7. Read the plan of the roles, and say yes
+
+*You are in: VS Code · the chat with Claude*
+
+> **Claude:** This is the plan. Nothing has changed yet:
+>
+> | Role | What they see | Sales |
+> |---|---|---|
+> | Kitchen | Category = Food | 10,849.2 |
+> | Counter | Category = Drinks | 8,154.9 |
+> | Accounting | Everything | 19,004.1 |
+> | Not in any role | Nothing | — |
+>
+> - Kitchen and Counter add up to the total: nothing is left out.
+> - Whoever is not in a role should see nothing: leave nobody out. And each person, in only one role.
+> - Whoever has the Admin, Member or Contributor key of the workspace sees everything: the roles do not filter them.
+> - With your yes, the roles go inside the model, coffee_sales_model, and they are tested. They start empty: you put the people in them, in Fabric.
+>
+> Shall I set it up like this?
+
+Read it slowly, and look at three things:
+
+1. Everybody is there. Whoever is not in the table has no role.
+2. Each one sees what they should, and nothing else.
+3. The sales add up. The kitchen and the counter: 10,849.2 + 8,154.9 = 19,004.1. It is the total of your report. If you do not get it, some sales are not in either one.
+
+Is something wrong? Say it in your own words, and it shows you the plan again. Is it right? Say yes:
+
+> **You:** Yes
+>
+> **Claude:** Done. I asked the model as if I were each role: Kitchen, 10,849.2. Counter, 8,154.9. Accounting, 19,004.1. Kitchen and Counter add up to the total: nothing is left out. Now it is your turn, in Fabric. There are five steps, and I give you the links.
+
+Do not close the chat: you need the links in [step 10](#10-the-five-steps-in-fabric).
+
+**What to check:** the numbers in the answer match the plan. So you know that the filter is right. Whether those people can open the report is another matter, and it comes later.
+
+> **Does your report say 18,751.9?** You have only the first day. You get 10,716.1 for the kitchen and 8,035.8 for the counter. They add up to your total.
+
+> **Does it say that no row has that value?** It is written in another way in your data. Claude tells you which values there are: choose one.
+
+> **Does it say that some sales are not seen by any role?** Something is left to split. Say who gets it. Does nobody get it? Say that too, and it stays like that.
+
+> **Does it say that it could not test the roles?** They are in place, but they still have to be tested. It usually happens if your key to the workspace is not the Admin one. You do it in Fabric, with **Test as role**: it is in [step 11](#11-check-it-with-another-person).
+
+### 8. Your account is no good for testing
+
+*Only to read*
+
+Open the report yourself. You see everything, as before. Is it broken? No. The roles in the model do not filter anyone with the Admin, Member or Contributor key. And you are an Admin.
+
+It is like testing a lock with the master key: it always opens, so it tells you nothing. Four rules come out of that:
+
+1. You do not test with your own account. You ask another person, in [step 11](#11-check-it-with-another-person).
+2. If someone has to follow the rule, do not give them any of those three keys.
+3. Leave nobody without a role. Normally they see nothing, but do not count on it. That is why the accountants have one, even though they see everything: it is a role without a filter.
+4. Each person, in only one role. If someone is in two, they see both parts.
+
+> **What if you have fifty stores?** Nobody wants to look after fifty roles. A team makes just one, with a table that says what each person gets. The filter checks who is signed in, with the function `USERPRINCIPALNAME()`, and finds their row. It is called a **dynamic rule**. The guide makes the fixed kind: one role for each group.
+
+### 9. Why the others see no data
+
+<!-- group Making sure they really see it -->
+
+*Only to read*
+
+Whoever runs the kitchen opens the report, and sees no data. This is what happens:
+
+1. The café's model does not keep a copy. It reads the files in OneLake, the fourth door.
+2. It knocks with the account of whoever is looking. That is single sign-on, or SSO.
+3. The doorman checks the list, and whoever runs the kitchen is not on it.
+
+The Viewer key does not fix it: it opens the SQL door, but not this one. So why does it work for you? Because your key, the Admin one, opens them all.
+
+There are two fixes:
+
+| The fix | What happens |
+|---|---|
+| Put each person on the list for the files | The report works, but you have opened another door to them. The roles in the model do not count there: unless you add more rules, they can read the whole table |
+| The model gets in with a card of its own, no matter who is looking | The person has the report, and the files stay closed to them. **This is the one we use** |
+
+- **Card.** It is the account of the workspace, and it does not belong to any person. Fabric creates it, and there is no password to keep. There it is called the workspace identity. *Like the one that the waiter uses to go to the storeroom for you.*
+
+**Be careful:** the card reads the data for everyone. With the card and no roles, anyone who has the report sees everything. That is why the roles come first.
+
+### 10. The five steps in Fabric
+
+The roles are ready. Now it is your turn, on the Fabric website: Claude cannot do these steps for you. There are five. Do them in this order, and do not skip any:
+
+Create the card → Say what it can read → Each person, in their role → The model uses the card → Share the report
+
+People first, and then the card in the model: that way, when the data shows up, each person already has their own part. And sharing, always the last one.
+
+Claude gives you the link to each piece, so you do not have to look for it. Did you lose them? Write “give me the links to share it” in the chat. It answers with these same five steps, and it changes nothing.
+
+> **Is there a column that somebody should not see?** Close it off first, in [step 12](#12-close-off-a-column). For that, the model is uploaded again, and this way you put the people in only once.
+
+#### 1. Create the card of the workspace
+
+*You are in: Fabric*
+
+Only an admin of the workspace can create it. If you created the workspace, that is you. If not, ask whoever did.
+
+![The card of your workspace, in three steps. One: Workspace settings, inside your workspace. Two: Workspace identity. Three: the button with a plus sign, + Workspace identity. The card has the same name as your workspace.](../images/identity-en.svg)
+
+1. Open [app.fabric.microsoft.com](https://app.fabric.microsoft.com). On the left, click **Workspaces**, and choose yours: `Tests`.
+2. At the top, click the gear: **Workspace settings**. Do you not see it? It is in the three dots at the top.
+3. A window opens, with several sections. Go to **Workspace identity**.
+4. Click the button with a plus sign: **+ Workspace identity**.
+
+**What to check:** you see the name of the card, which is the one of your workspace: `Tests`. And **State** says **Active**.
+
+**Be careful:** do not delete it. It cannot be recovered, and the report would stop working.
+
+> **Is the button grayed out?** Your key to that workspace is not the Admin one. Ask whoever has it.
+
+> **Can you not find Workspace identity?** Check which workspace you are in. In **My workspace**, which is your personal one, you cannot create it.
+
+> **Does State say Failed?** It did not work. Wait an hour, and delete it: nothing uses it yet. Then wait five minutes, and create it again.
+
+#### 2. Say what it can read
+
+*You are in: Fabric*
+
+When it is new, the card opens nothing. Not even in its own workspace. You fix that in your lakehouse, and there are two parts: that it gets in, and that it reads one table.
+
+![What the card can read, in six steps. One: Share, in your lakehouse. Two: the name of the card, with no box checked. Three: Grant. Four: Manage OneLake security, and New. Five: a name for the role, Read and Selected data with one table, gold.sales_summary, and the card. Six: Create.](../images/access-en.svg)
+
+**First, let it in:**
+
+1. In your workspace, find the lakehouse: `coffee_sales_data`. Click the three dots next to its name, and **Share**.
+2. Type the name of the card, `Tests`, and choose it when it comes up.
+3. Check none of the boxes, and click **Grant**.
+
+**Then, let it read one table:**
+
+1. Click the name of the lakehouse, to open it. At the top, click **Manage OneLake security**. Does it ask you to turn it on? Say yes. A panel opens, with a list of roles.
+2. Click **New**. For the name, type `ReportReader`, with no spaces. Check **Read**, and click **Next**.
+3. Choose **Selected data**, and click **Edit**. Open **Tables**, and inside it, `gold`. Check only `sales_summary`. Click **Add data**, and then **Next**.
+4. Type `Tests` again, and choose the card. Do you see a check mark next to it? Click it, to confirm.
+5. Click **Create**.
+
+**What to check:** `ReportReader` is on the list of roles. Open it: in **Data in role** you see your table, and no other. In **Members in role** you see the card.
+
+It is not a role like the kitchen one. It is the doorman's list for the files. What if you skip this? The report will show no data to anyone. Not even to you.
+
+> **Do you see a role that you did not make, DefaultReader?** It comes with the lakehouse. Leave it as it is.
+
+> **Does the card not come up when you type its name?** Check that **State** says **Active**. If you have just created it, wait a few minutes, and try again. Is it still not there? For Fabric, the card is an application: an administrator may have to let them in. Ask your IT team.
+
+> **Is your result in a warehouse, or in a SQL database?** There are no OneLake roles there, and it works another way. In the three dots of that piece, click **Share**, and type `Tests`. Check only the box for reading all the data with Apache Spark, and confirm. Does it not accept the card? Give the Contributor key to the card, and only to the card. You do that in your workspace, in **Manage access**.
+
+#### 3. Put each person in their role
+
+*You are in: Fabric*
+
+The roles are empty: you are the one who puts the people in.
+
+![Each person in their role, in three steps. One: the three dots of the model, and Security. Two: the role, such as Kitchen. Three: the group, and Add. Then, the same with each role.](../images/role-en.svg)
+
+1. Go back to your workspace, and find the model: `coffee_sales_model`. The model, not the report.
+2. Click its three dots, and **Security**. You see the three roles.
+3. Choose **Kitchen**, type the group or the email, and click **Add**. Is there a **Save** button too? Click it.
+4. Do the same with **Counter**, and then with **Accounting**.
+
+**What to check:** next to each role, in parentheses, you see how many are in it. None of them is at zero. Go out, come back in, and check that they are still there.
+
+Each time Claude uploads the model again, stop by here: check that the three roles are still there, with everyone in them.
+
+> **Can you not add your group?** Microsoft 365 groups do not work here. Security groups, mail-enabled groups and distribution lists do.
+
+> **Did you put somebody in the wrong role?** Click the **X** next to their name, and put them in the right one.
+
+#### 4. Make the model use the card
+
+*You are in: Fabric*
+
+Only the owner of the model can do this one: whoever built it.
+
+![The model uses the card, in eight steps. One: the three dots of the model, and Settings. Two: Gateway and cloud connections. Three: Maps to, and Create a connection. Four: a name, and Workspace identity as the way to sign in. Five: the box of single sign-on, SSO, unchecked. Six: Create. Seven: in Maps to, the new connection. Eight: Apply.](../images/model-en.svg)
+
+1. In your workspace, click the three dots of the model again, `coffee_sales_model`. This time, **Settings**.
+2. Open **Gateway and cloud connections**. There you see the connection it uses to read the data, and a menu next to it: **Maps to**.
+3. Write down what that menu says now. You will need it if one day you want to [undo it](#17-undo-it-in-the-right-order).
+4. Open the menu, and choose **Create a connection**. A window opens, and almost everything is already filled in.
+5. Give it a name: `coffee_sales_card`.
+6. Where it asks how to sign in, choose **Workspace identity**: it is your card.
+7. Find the box for SSO, and leave it **unchecked**.
+8. Click **Create**.
+9. Back in the settings, check that **Maps to** shows the new one. If it does not, choose it. And click **Apply**.
+
+**Be careful:** the box for SSO decides everything. If you check it, the model goes back to knocking with the account of each person. And once again, no data.
+
+Now refresh the model: in its three dots, click **Refresh now**. When it finishes, open the report yourself.
+
+**What to check:** you see data, and **Maps to** shows the new connection. The card works. But only that: you still know nothing about what other people see.
+
+> **Does the connection show as Offline, or with a message?** That is normal. Fabric cannot check this type. And the message that it only works for other pieces is a known issue. Keep going.
+
+> **Does the report give an error, or show no data?** Wait five minutes, and refresh again. Still the same? Go back to [Say what it can read](#2-say-what-it-can-read): the card may be missing a permission. Is everything there? Give it time: Microsoft says that a permission can take up to two hours.
+
+> **Is Workspace identity not there when you create the connection?** It is there only if your workspace already has its card. Go back to [Create the card of the workspace](#1-create-the-card-of-the-workspace).
+
+#### 5. Share the report
+
+*You are in: Fabric*
+
+![Sharing the report, in five steps. One: Share, in the report. Two: specific people, and not the whole organization. Three: the box to share it again, Reshare, comes checked: clear it. The one to build content, Build, comes unchecked: leave it. Four: Apply. Five: send it, or copy the link.](../images/share-en.svg)
+
+1. Open the report, `coffee_sales_report`. At the top, click **Share**.
+2. That window tells you who the link is for. Click it, and choose **Specific people**. Not the whole organization.
+3. Type the group, or the emails.
+4. Clear the box that lets them share it again, **Reshare**. It comes checked, and with it they could pass it on to other people.
+5. The one for building content, **Build**, comes unchecked. Leave it like that.
+6. Click **Apply**.
+7. Do they have email? Send it from there. Is it a group without an email address? Nothing would arrive: copy the link in that same window, and pass it on yourself.
+
+And no key to the workspace. Did you already give them one? Take it back in your workspace, in **Manage access**.
+
+**What to check:** go back to your workspace, and click the three dots of the report. In **Manage permissions**, open **Links**. You see your link, and it is only for the people that you chose.
+
+> **Had you already shared it before?** In that same list, delete the old links. If not, they still open it.
+
+> **Can you not share it?** Check two things. Your key to the workspace: it has to be the Admin or the Member one. And your license: it takes a paid one, such as Pro, or a trial. Capacities come in sizes: if yours is smaller than F64, whoever looks at the report needs that license too.
+
+### 11. Check it with another person
+
+*You are in: Fabric*
+
+There are two tests. You do the first one, and it only tests the filter. The second is the real one, and another person does it.
+
+**First, the filter:**
+
+1. In your workspace, click the three dots of the model, and **Security**.
+2. Next to each role there are three dots. Click the ones for **Kitchen**, and **Test as role**.
+3. The report opens, and you see it as if you were the kitchen: only food, and with the total from the plan.
+4. To leave, click **Back to Row-Level Security**. Then test **Counter** and **Accounting** in the same way.
+
+**Then, the real one.** Ask someone from each role to open the report with their account, and tell you which sales total they see:
+
+| Who opens it | Which total they see |
+|---|---|
+| Someone from the kitchen | 10,849.2 |
+| Someone from the counter | 8,154.9 |
+| One of the accountants | 19,004.1 |
+
+**What to check:** they tell you the numbers in your plan. Then you are done: each person sees their own part, and nothing else.
+
+Do they tell you something else? Find what happens to them:
+
+| What happens to them | What to look at |
+|---|---|
+| They open it, and see no data | That they are [in a role](#3-put-each-person-in-their-role). That the card [can read the table](#2-say-what-it-can-read). And that the model [uses your connection](#4-make-the-model-use-the-card), with the box for SSO unchecked |
+| They see everything, and they should not | That they are in their own role, and not in the Accounting one. And that they do not have an Admin, Member or Contributor key: you can see it in **Manage access** |
+| They cannot even open it | That you [shared it](#5-share-the-report) with those people, or with their group. And their license: it is explained in that same step |
+
+Have you just changed something? Give it a while, and let them try again.
+
+> **Did you close the sales to the counter?** Then they will not tell you a sales total, but the units that Claude told you: 5,138. And in the first test, at the top, in **Viewing**, choose the report that you made for them.
+
+> **Is there nobody to ask?** Ask your IT team for a test account. Until then, all you know is that the filter is right.
+
+> **Does Test as role open another report?** At the top, in **Viewing**, choose `coffee_sales_report`. Does it not let you test? Go on to the second test: it is the one that counts.
+
+That is all most people need. The next three steps are only for some. Not your case? Skip to [step 15](#15-what-closes-each-door-and-your-case).
+
+### 12. Close off a column
+
+<!-- group Columns, tables and files -->
+
+*Only if there is a column that somebody should not see*
+
+The counter already sees only its own rows. But what if they should not see the money, only the units?
+
+**Be careful:** hiding it does not protect it. You can take it off the page, or mark it as hidden, and it makes no difference: whoever has the report has the whole model, with that column in it.
+
+Look at who needs it:
+
+| Who needs it | How you close it off |
+|---|---|
+| Nobody | Keep it out of the gold table: ask Claude to take it out. What is not in the model does not come out through the report |
+| Some people do, and others do not | In their role. It is what you do in this step |
+
+- **OLS.** It is object-level security: it closes a column to one role, and not to the others. *For the counter, it is as if that column did not exist.*
+
+The roles have to be in place first: that is [step 7](#7-read-the-plan-of-the-roles-and-say-yes).
+
+#### 1. Ask Claude to close it off
+
+*You are in: VS Code · the chat with Claude*
+
+> **You:** The counter should not see the sales
+>
+> **Claude:** This is the plan. Nothing has changed yet:
+>
+> | Role | What they see | Sales |
+> |---|---|---|
+> | Kitchen | Category = Food | 10,849.2 |
+> | Counter | Category = Drinks, without Sales | hidden |
+> | Accounting | Everything | 19,004.1 |
+> | Not in any role | Nothing | — |
+>
+> - Counter will not see Sales. In the report, this will give them an error: Sales by category, Sales by date, Sales by product, the totals at the top. The best thing is to make them another report, without it.
+> - The model is uploaded again. After that, look in Fabric that each person is still in their role.
+>
+> Shall I set it up like this?
+>
+> **You:** Yes
+>
+> **Claude:** Done, and checked. The counter sees 5,138 units and 185 sales lines. They do not see Sales. I uploaded the model again: look in Fabric that each person is still in their role.
+
+Below the table you also get the lines from the other plan. Here you see only the two new ones.
+
+**What to check:** in the answer, the counter sees its units, and not the sales.
+
+> **Do you want to open it again?** Say it: “The counter should see the sales again”. It shows you the plan, and waits for your yes.
+
+#### 2. Check that they are still in their role
+
+*You are in: Fabric*
+
+Had you already put people in their roles? In your workspace, click the three dots of the model, and **Security**.
+
+**What to check:** the three roles are still there, with everyone in them. Is somebody missing? Put them in again.
+
+Have you not put anyone in yet? The roles are empty, and that is normal. Keep going.
+
+#### 3. Make another report for the counter
+
+*You are in: Fabric*
+
+In the usual report, almost everything has Sales in it, and it would give the counter an error. Make a copy, and change Sales to Units:
+
+1. In your workspace, click the three dots of the report, `coffee_sales_report`, and **Save a copy**.
+2. Give it a name that people understand, such as `coffee_sales_report_counter`. Leave the same workspace, and click **Save**.
+3. Open the copy. At the top, click **Edit**, which has a pencil.
+4. Click a chart. On the right, in **Visualizations**, take Sales out: it has an **X** next to it. And in **Data**, check Units.
+5. The title of the chart still says Sales. Click the paint brush, **Format visual**. In **General**, open **Title**, and change it.
+6. Do the same with the other two charts. In the numbers at the top, just take Sales out.
+7. Save the changes: **Save**, at the top.
+
+**What to check:** nothing in the copy says Sales any more. When you test the counter role, in [step 11](#11-check-it-with-another-person), choose the copy in **Viewing**: no part of it gives an error.
+
+With the counter you share the copy, and not the other report. You do it in the same way, in [Share the report](#5-share-the-report). Did they already have the other one? Let them open the new one: in the old one they get errors, but not the sales.
+
+Did you come here before step 10? Now is the time: go to [the five steps](#10-the-five-steps-in-fabric).
+
+### 13. Share only some tables
+
+*Only for whoever shares the tables, and not just the report*
+
+*You are in: Fabric*
+
+This is for someone who works with the tables in your lakehouse, for example with their own notebooks. Do not give them a key to the workspace: give them some tables.
+
+- **OneLake security.** It is the doorman's list for the files: which tables or folders, and who gets in. *You already know it: it is what you did with the card.*
+
+The buttons are the same as in [Say what it can read](#2-say-what-it-can-read):
+
+1. In your workspace, click the three dots of the lakehouse, and **Share**. Type the group or the email, check none of the boxes, and click **Grant**.
+2. Open the lakehouse, and click **Manage OneLake security**. Then, **New**.
+3. Give the role a name, with no spaces. Check **Read**, and click **Next**.
+4. Choose **Selected data**, and click **Edit**. Check the tables or the folders that they need. Click **Add data**, and **Next**.
+5. Type the group or the email, choose it, and click **Create**.
+
+Do you want to give them only some rows? Open that role. In **Data in role**, click the three dots of the table, and **Row security**. Write the rule in this form, with your table, your column and your value. Then, **Save**:
+
+```sql
+SELECT * FROM gold.sales_summary WHERE category = 'Food'
+```
+
+Or is there a column that they should not see? In the same three dots, **Column security**. Check the ones that they should not see, set them to **Hide**, and click **Save**. Both things? In the same role: in two different roles, it gives an error.
+
+**What to check:** in **Manage OneLake security**, open **All members in roles**, and click that person or that group. **Granted data** shows their tables, and no others.
+
+**Be careful:** this doorman has two traps.
+
+1. **The role that was already there, DefaultReader.** It gives all the data to anyone who has the permission to read all with Spark. Even if you make a small role for them, they still see everything. Take that permission away: it is in the three dots of the lakehouse, in **Manage permissions**.
+2. **The SQL door.** As it comes, it does not check these roles. Anyone with the Viewer key can still read everything through it.
+
+> **How does that person find it?** They do not see your workspace. They sign in to Fabric with their own account, and click **OneLake**, on the left. The catalog opens, and they look for it there by its name.
+
+> **What if one day they should not get in any more?** In **Manage OneLake security**, open their role. In **Members in role**, click the three dots next to their name, and **Remove from role**. Then, in the three dots of the lakehouse, open **Manage permissions**, and take their access away too.
+
+### 14. In a warehouse, permissions with SQL
+
+*Only if your gold table is in a warehouse*
+
+Did you choose a warehouse for the result? There are no OneLake roles there: you give the permissions with SQL. There are two words. **GRANT** gives. **DENY** refuses, and it almost always wins.
+
+The safest way is this: you share the warehouse with no boxes checked, and the person gets in, but sees nothing. With GRANT, you give them only their part. That way, whatever you forget stays closed.
+
+You are going to split it like this, for one person from the kitchen and one from the counter who query your table with SQL:
+
+| Who | Which rows they see | Which columns they see |
+|---|---|---|
+| The kitchen | Only food | All |
+| The counter | Only drinks | All, except the sales |
+| You | All | All |
+
+Is your data different? Change the table, the columns and the values to your own.
+
+**Be careful:** this only closes the SQL door. It does not protect your report, because the report gets in through the files. That is what the roles from [step 7](#7-read-the-plan-of-the-roles-and-say-yes) are for.
+
+#### 1. Open the editor, and look at your name
+
+*You are in: Fabric*
+
+1. In your workspace, open the warehouse: click its name, `coffee_sales_warehouse`.
+2. At the top, click **New SQL query**. Does a menu open? Click **New SQL query** again in there. A blank sheet opens.
+3. Copy this line, paste it into the sheet, and click **Run**:
+
+```sql
+SELECT USER_NAME();
+```
+
+**What to check:** at the bottom, **Results** shows what Fabric calls you. Normally, it is your email. Write it down exactly as it is: you need it soon.
+
+You run the other blocks in the same way: one at a time, and in their order. Before you paste one, delete the one before. Does something fail? The error is in **Messages**.
+
+#### 2. Make a role for each group
+
+*You are in: Fabric*
+
+They are SQL roles. They have nothing to do with the ones in the model, even if they have the same name:
+
+```sql
+CREATE ROLE kitchen;
+CREATE ROLE counter;
+```
+
+Now put each person in theirs. Fabric only adds someone when you give them a permission: that is why the first line gives it, and the second takes it away. With the third, they go into their role. Change what is between the brackets to their email, and leave the brackets:
+
+```sql
+GRANT SELECT ON gold.sales_summary TO [email of the kitchen];
+REVOKE SELECT ON gold.sales_summary FROM [email of the kitchen];
+ALTER ROLE kitchen ADD MEMBER [email of the kitchen];
+
+GRANT SELECT ON gold.sales_summary TO [email of the counter];
+REVOKE SELECT ON gold.sales_summary FROM [email of the counter];
+ALTER ROLE counter ADD MEMBER [email of the counter];
+```
+
+Are there more of you? Those three lines, for each person. Here you use emails, and not groups: further down, the rule for the rows looks at the email of whoever asks.
+
+**What to check:** there is no error in **Messages**.
+
+> **Does it say that it cannot find that person?** Check their email, letter by letter. It has to be the one of the account that they use to sign in to Fabric.
+
+#### 3. Give each one their table, or their columns
+
+*You are in: Fabric*
+
+```sql
+GRANT SELECT ON gold.sales_summary TO kitchen;
+
+GRANT SELECT ON gold.sales_summary (date, product, category, month, total_units, total_sales_lines) TO counter;
+```
+
+The kitchen can read the whole table. The counter, only the columns in parentheses. `total_sales` is missing, and that is why they do not see it.
+
+**What to check:** once again, no error. Does it say that it cannot find a column? Look at its name in your table, and write it the same way.
+
+#### 4. And to each one, their rows
+
+*You are in: Fabric*
+
+You need three things. A list, which says what each person gets. A function, which looks at that list. And a policy, which attaches the function to the table.
+
+First, a separate place for all of that:
+
+```sql
+CREATE SCHEMA security;
+```
+
+Then, the list. Write the emails between the quotes. Yours, exactly as you wrote it down:
+
+```sql
+CREATE TABLE security.permissions (
+    email varchar(100) NOT NULL,
+    category varchar(50) NOT NULL
+);
+
+INSERT INTO security.permissions (email, category) VALUES
+    ('your email', 'Everything'),
+    ('email of the kitchen', 'Food'),
+    ('email of the counter', 'Drinks');
+```
+
+Write the categories exactly as they are in your table, capital letters included. “Everything” is a word of ours: whoever has it sees every row.
+
+Now, the function. A row gets through if, on the list, your email has its category, or has “Everything”:
+
+```sql
+CREATE FUNCTION security.sees_category (@category AS varchar(50))
+RETURNS TABLE
+WITH SCHEMABINDING
+AS
+RETURN
+    SELECT 1 AS allowed
+    FROM security.permissions AS p
+    WHERE (p.category = @category OR p.category = 'Everything')
+        AND LOWER(p.email) = LOWER(USER_NAME());
+```
+
+**Be careful:** the policy filters everyone. You too, even if you are an Admin, and the account that runs your load. That is why you are on the list, with “Everything”. Does another person run the load? Put them on it too, the same as you. And if you suddenly see no rows, nothing has been deleted: there is an email missing from the list.
+
+And at last, the policy:
+
+```sql
+CREATE SECURITY POLICY security.by_category
+ADD FILTER PREDICATE security.sees_category(category) ON gold.sales_summary
+WITH (STATE = ON);
+```
+
+Look at it yourself first, with this query:
+
+```sql
+SELECT category, ROUND(SUM(total_sales), 2) AS sales
+FROM gold.sales_summary
+GROUP BY category;
+```
+
+**What to check:** you get two rows. Food, with 10849.2, and Drinks, with 8154.9. They are the numbers in your plan, the way that SQL writes them: with nothing between the thousands.
+
+#### 5. Share it, and check it
+
+*You are in: Fabric*
+
+The last thing, sharing:
+
+1. In your workspace, click the three dots of the warehouse, and **Share**.
+2. Type the emails, and check none of the boxes. Click **Grant access**.
+3. In those same three dots, open **Settings**, and then **SQL connection string**. Copy that address, and send it to the two people, with the name of the warehouse.
+
+With that, they get in from their own SQL program, and with their own account. For example, with SQL Server Management Studio, or with the MSSQL extension for VS Code. Ask the kitchen to run the query from before. And the counter, this one, with the units:
+
+```sql
+SELECT category, SUM(total_units) AS units
+FROM gold.sales_summary
+GROUP BY category;
+```
+
+**What to check:** each person gets this, and nothing else:
+
+| Who | Which query they run | What they get |
+|---|---|---|
+| The kitchen | The one for the sales | One row: Food, 10849.2 |
+| The counter | The one for the units | One row: Drinks, 5138 |
+| The counter | The one for the sales | An error: they cannot read that column |
+
+After that, look at two more things. Your report, which has to open the same as always. And your next load: that it finishes well, and that after it the kitchen and the counter still see their own part.
+
+> **Does any of that fail?** Do they no longer see the table? Run the two `GRANT` lines from [before](#3-give-each-one-their-table-or-their-columns) again: the load may have made it new. Does your report, or your load, give an error? It can happen: there are things that Fabric does not do with a table that has a rule for its rows. Take the policy away. But first take the two people out of their roles, or they will see every row. It is a little further down, in “How do you undo it?”.
+
+> **When do you use DENY?** When someone already gets in and sees everything: with the Viewer key, or because you checked the SQL box when you shared. Then, instead of giving, you refuse:
+>
+> ```sql
+> DENY SELECT ON gold.sales_summary TO counter;
+> ```
+>
+> It almost always wins. With one exception: if you then give them single columns, with their `GRANT`, they do see those. To take it away, `REVOKE SELECT ON gold.sales_summary FROM counter;`.
+
+> **And masking?** The data is all there, but it comes out covered. Like a store receipt, which only shows the last digits of your bank card. It keeps people from seeing it by accident. But it does not protect it: with patience, and enough questions, it can be guessed. This is how you cover the sales for the counter, instead of closing them off:
+>
+> ```sql
+> ALTER TABLE gold.sales_summary ALTER COLUMN total_sales ADD MASKED WITH (FUNCTION = 'default()');
+> GRANT UNMASK ON gold.sales_summary TO kitchen;
+> GRANT SELECT ON gold.sales_summary (total_sales) TO counter;
+> ```
+>
+> The first line covers the column. The second uncovers it for the kitchen. With the third, the counter can ask for it, and they get zeros.
+
+> **How do you undo it?** First, stop them from getting in. In the three dots of the warehouse, open **Manage permissions**, and take the two people out. Then, run this:
+>
+> ```sql
+> ALTER ROLE kitchen DROP MEMBER [email of the kitchen];
+> ALTER ROLE counter DROP MEMBER [email of the counter];
+>
+> DROP SECURITY POLICY security.by_category;
+> DROP FUNCTION security.sees_category;
+> DROP TABLE security.permissions;
+> DROP SCHEMA security;
+>
+> DROP ROLE kitchen;
+> DROP ROLE counter;
+> ```
+>
+> Did you put the mask on? You take it off with `ALTER TABLE gold.sales_summary ALTER COLUMN total_sales DROP MASKED;`.
+
+### 15. What closes each door, and your case
+
+<!-- group To finish -->
+
+*Only to read*
+
+Each permission closes its own door, and no other. It is easy to close one, and leave the next one open:
+
+| With this | You close | At this door |
+|---|---|---|
+| The roles in the model | Rows and columns | The report and the model |
+| The SQL permissions: GRANT, DENY, the policy and the mask | Tables, rows and columns | SQL, and nothing else |
+| The OneLake roles | Tables, folders, rows and columns | The files |
+
+The café report does not go through the SQL door. That is why a SQL permission closes nothing in it.
+
+And now, what do you give to each person? Find your case:
+
+| Your case | What you do |
+|---|---|
+| Do they only look at the report? | Share only the report, and let the model use its card: that is [the five steps](#10-the-five-steps-in-fabric) |
+| Each person, their own part? | On top of that, [a role in the model](#6-tell-claude-who-looks-at-the-report) |
+| Is there a column that they should not see? | Out of the gold table, or [closed off in their role](#12-close-off-a-column) |
+| Do they work with the tables? | [A OneLake role](#13-share-only-some-tables). In a warehouse, [GRANT](#14-in-a-warehouse-permissions-with-sql) |
+| Do they help you build it? | The [Contributor](#4-the-four-keys-to-the-workspace) key. With it, they see all the data |
+| Does a program need to get in? | With its own application account, and not with yours |
+
+- **Service principal.** It is the account of an application. You ask your IT team for it, and you give it permissions as you would to a person. *Like the pass of a supplier: they get in with theirs, and not with yours.*
+
+> **Are you preparing for a Microsoft exam?** What closes each door is on the DP-700, and most of it is on the DP-600 too.
+
+### 16. Five mistakes that are easy to avoid
+
+*Only to read*
+
+| The mistake | How to avoid it |
+|---|---|
+| Giving someone the Viewer key so that they see the report | [Share only the report](#5-share-the-report). With Viewer, they can also read your tables |
+| Thinking that hiding a column protects it | Out of the gold table, or [closed off in their role](#12-close-off-a-column) |
+| Testing only with your own account | [Have another person open it](#11-check-it-with-another-person). You see everything, and you never notice |
+| Leaving someone without a role | Whoever sees everything has a role too, like the accountants |
+| Giving permissions one person at a time | [A security group](#3-who-is-at-the-door-and-how-far-in-they-get). The day someone leaves, nobody remembers to take them away |
+
+### 17. Undo it, in the right order
+
+*Only if you want to stop sharing it*
+
+You do not need this to go on with the guide. But if you undo it one day, the order matters: the roles go last. If you remove them with the card in place, anyone who still has the report sees everything.
+
+#### 1. First, the card
+
+*You are in: Fabric*
+
+You put the model back as it was before step 10:
+
+1. In your workspace, click the three dots of the model, `coffee_sales_model`, and **Settings**.
+2. Open **Gateway and cloud connections**. In **Maps to**, choose the option that was there before: you wrote it down.
+3. Click **Apply**.
+4. Go back to your workspace. In the three dots of the model, click **Refresh now**.
+
+**What to check:** **Maps to** no longer shows your connection. You open the report, and you still see the data. For the others, it comes out without data again.
+
+> **Did you not write down what was there?** What it comes with is single sign-on. Look in that menu for the option that has it in its name.
+
+#### 2. Then, stop sharing the report
+
+*You are in: Fabric*
+
+1. In your workspace, click the three dots of the report, `coffee_sales_report`, and **Manage permissions**.
+2. Open **Links**, and delete the links.
+3. Open **Direct access**. Find each person or each group, and in their three dots, click **Remove access**. Do not remove yourself.
+4. Does it ask you about related content? Take that away from them too: it is the model.
+
+**What to check:** there are no links left in **Links**. And in **Direct access** there are only the people with a key to the workspace. Did you make another report for the counter? Do the same with that one.
+
+#### 3. And only then, the roles
+
+*You are in: VS Code · the chat with Claude*
+
+> **You:** Remove the roles
+>
+> **Claude:** Without roles, whoever can open the report, and sees its data, sees every row. That is why the order matters: first, the card. Then, stop sharing the report. And only then, the roles. Have you already done the first two?
+>
+> **You:** Yes, both.
+>
+> **Claude:** Done. The model has no roles now. Whoever can open the report, and sees its data, sees every row.
+
+**What to check:** in Fabric, in the three dots of the model, open **Security**. There are no roles.
+
+#### 4. And the café? Delete it only if you are done
+
+*You are in: VS Code · the chat with Claude*
+
+Are you going to do [stage 7](#7-order-and-trust)? Do not delete the café yet: you go on with it there.
+
+Are you done, and was it only a test? Write: “delete everything”. The guide asks Claude to show you the list of what it created, and to wait for your yes: read it before you answer. It does not touch what it did not create. That is why the card of the workspace and the connection stay: you made them.
+
+**Be careful:** [what is inside goes too](#change-it-or-delete-it), and do not count on getting it back. Take out anything of yours first. And did you make another report for the counter? Delete that one yourself first, in its three dots, with **Delete**: it is not on that list, and without the model it does not work.
+
+**What to check:** if you deleted it, the pieces on the list are no longer in your workspace. The workspace is still there.
+
+### 18. The permissions cheat sheet
+
+*Only to read*
+
+One command works for all of it, `/fabric-starter:data-rules`. Did you forget it? Say it in your own words: it understands you too.
+
+| You want to… | Say it like this |
+|---|---|
+| Know who can see what | “Who can see what?” |
+| Let each person see their own part | “The kitchen, only food. The counter, only drinks. The accountants, everything” |
+| Close off a column | “The counter should not see the sales” |
+| Open it again | “The counter should see the sales again” |
+| Get the five steps in Fabric | “Give me the links to share it” |
+| Remove the roles | “Remove the roles”. Before that, the first two steps in [17](#17-undo-it-in-the-right-order) |
+
+Remember three things:
+
+1. There are four doors, and you close each one separately.
+2. Does someone see no data? Look at their role, and at the card of the model.
+3. Testing with your own account is no good: ask someone else.
+
+Now you know who sees what. But what if someone looks for your report, and does not know which one is right, where its number comes from, or who to ask? Go on to [stage 7](#7-order-and-trust), with the same café.
+
+## 7. Order and trust
+
+You search for sales in Fabric, and three reports come up: Sales, Sales (2) and Sales final. All three are about the café, and they show two different totals. Which one is right? Where does it come from? And who do you ask? At the end of this stage, your report says it by itself, and nobody has to guess.
+
+You say what each piece is → You mark the right one → Anyone can find it
+
+**This stage has not been tested in Fabric yet.** The steps come from Microsoft's documentation, and what Claude does has only passed tests on my computer. Does something not come out as it does here? [Tell me](https://github.com/LargoLujan/fabric-starter/issues).
+
+**Before you start,** you need the café already built, the one from [stage 2](#2-your-first-project). Does your report say 19,004.1? Perfect. Does it say 18,751.9? That is the total of the first day, and it works too. A quick reminder: the lakehouse stores your tables, the model has the totals, and the report shows them. I call each one a piece. Fabric calls them items.
+
+Today you only need one command, `/fabric-starter:data-rules`. The rest you do yourself, on the Fabric website. If you type `/` in the chat and that command is missing, your guide is an older version: [update it](#1-update-the-guide-and-open-a-new-chat).
+
+There are six questions. Go to the one you want:
+
+| Your question | Where it is answered |
+|---|---|
+| Which one is right? | [Steps 2 to 6](#2-a-name-that-people-understand) |
+| Can it leave the company? | [Steps 7 and 8](#7-a-sign-not-a-lock) |
+| Where is it? | [Steps 9 to 11](#9-look-for-it-in-the-catalog) |
+| What breaks if I change this? | [Steps 12 and 13](#12-follow-the-drawing-lineage) |
+| Who touched it? | [Steps 14 to 16](#14-your-question-and-where-to-look) |
+| Can I delete the rest? | [Steps 17 to 20](#17-what-comes-back-and-what-does-not) |
+
+> **Do you want to do only the essentials?** There are five of them, and you do not need to ask anyone. They are all together in [the routine](#21-the-routine-in-five-steps).
+
+### 1. What is up to you, and what is not
+
+*Only to read*
+
+In Fabric, not everything is up to you. If a button is missing, most likely someone else runs that part, or it costs extra. You are not doing anything wrong. There are three kinds of things:
+
+| Who | For example |
+|---|---|
+| **You do it yourself.** Today, at no extra cost | Almost everything in this stage: the names, the descriptions, the contact, the badge and the recycle bin |
+| **You ask an administrator** | What applies to the whole company, such as the labels or the other two badges |
+| **It costs extra** | The license for the labels, and the logs that write everything down |
+
+There are three administrators, and each one runs one thing:
+
+- **The workspace administrator.** Runs the folder of your project. If you created the workspace, that is you.
+- **The capacity administrator.** Runs the computing power of Fabric. It is whoever bought it, or whoever started the free trial.
+- **The Fabric administrator.** Runs Fabric for the whole organization. Here, when I say “an administrator”, it is almost always this one.
+
+Is the organization yours? Then you do the things in the second row too.
+
+The steps that are not for everyone say so under the title: they start with “Only if”. Not your case? Skip them. And the whole list, with who does each thing, is in [the cheat sheet](#23-the-cheat-sheet).
+
+### 2. A name that people understand
+
+<!-- group Which one is right? -->
+
+*Only to read*
+
+The right one stands out in four ways: its name, its description, its contact and its badge. The name is the first thing people read. Look at the three reports from the beginning:
+
+| The name | What is missing |
+|---|---|
+| Sales | It does not say which sales |
+| Sales (2) | It does not say what is different |
+| Sales final | It stops being true as soon as someone makes another one |
+
+In your own Fabric there is only the first one, and it has a better name, the one the guide gave it: `coffee_sales_report`. It says which project it belongs to, `coffee_sales`, and which piece it is, `report`. It is like a container in the freezer with its name on the lid: you know what is inside without opening it.
+
+The other two are an example, and you will not find them in your workspace. Someone made them by hand. When you make something by hand, give it a name like that from day one. For example, `coffee_sales_color_test`.
+
+**Be careful:** do not change the names that the guide gave. It uses them to find its pieces.
+
+### 3. Give each piece a description
+
+*You are in: VS Code · the chat with Claude*
+
+Under the name goes the description: a sentence or two that you can read without opening the piece. The Fabric search looks there too. A good one answers three questions:
+
+| What it has to say | In your report |
+|---|---|
+| What it is | Café sales, by day and by product |
+| Where it comes from | It comes from the gold table |
+| How often it changes | It loads every night |
+
+The one for Sales final is empty. So nobody knows why its total is different.
+
+You do not have to write them yourself. Did you close the window? [Go back to your folder and your chat](#when-you-come-back-another-day). Then paste this in the chat. If Claude does not ask you which project, say it yourself: “with Coffee sales”.
+
+```
+/fabric-starter:data-rules Give each piece a description
+```
+
+Claude writes one for each piece, and one for each total, and shows them to you. Yours will be similar to these:
+
+| Piece | Description |
+|---|---|
+| `coffee_sales_data` | The café's tables, layer by layer: bronze, silver and gold. |
+| `coffee_sales_1_bronze` | Brings the files of sales and products as they come. Only the new ones. |
+| `coffee_sales_2_silver` | Cleans the sales and the products: no repeated rows, and each column with its type. |
+| `coffee_sales_3_gold` | Joins the sales to their products, and works out the totals of each day. |
+| `coffee_sales_pipeline` | The whole load, in order: bronze, silver, gold and the model. |
+| `coffee_sales_model` | The café's totals for the reports: sales, units and sales lines. |
+| `coffee_sales_report` | The café's sales, by day and by product. |
+| Sales, the total | What was sold |
+| Units, the total | How many units were sold. |
+| Sales lines, the total | How many lines there are in the receipts. |
+| `sales_summary`, the table | One row for each day and product, with its totals. |
+
+Are there more? That is normal: the four columns of the table have theirs too, and so do the pieces from stages 4 and 5.
+
+Read them. Claude knows how your project is built. Some things only you know, so tell it: for example, that the sales do not include tax.
+
+> **Claude:** I wrote one for each piece, and one for each total. Read them: nothing has changed yet. Are they right?
+>
+> **You:** For Sales, add: before tax
+>
+> **Claude:** Changed: “What was sold, before tax”. Shall I put them in?
+>
+> **You:** Yes
+>
+> **Claude:** Done. They show in the catalog and in the model.
+
+It takes a couple of minutes: it uploads the model again, and checks that the totals are still the same.
+
+Does the one for your report say where it comes from, and how often it changes? If not, ask for it the same way: “in the report, add where it comes from and how often it loads”. No [schedule](#10-give-it-a-schedule) yet? Then it is not every night, and Claude knows that.
+
+**Be careful:** do not put people's names there, or anything sensitive. Some people can read a description even if they cannot open the data.
+
+**What to check:** ask in the same chat “which pieces have no description?”. It has to answer that none is missing. In Fabric, you read them in [step 9](#9-look-for-it-in-the-catalog).
+
+> **Did you split the report in stage 6?** Claude has uploaded the model again: check in Fabric that everyone is still in their role. In your workspace, click the three dots of `coffee_sales_model`, and **Security**.
+
+### 4. Say who to ask
+
+*You are in: Fabric*
+
+If someone has a question, who do they write to? That is the **contact**, and you set it yourself. First, on the report:
+
+1. Open [app.fabric.microsoft.com](https://app.fabric.microsoft.com). On the left, click **Workspaces**, and open yours, `Tests`.
+2. In the list, move the mouse over `coffee_sales_report`. Click its three dots, **More options (...)**, and choose **Settings**.
+3. Look for **Contact**, and write who people should ask. Choose just one: a person or, even better, a group, in case someone leaves.
+4. Click **Save**.
+
+Do not look for it on the model: the contact is only for reports.
+
+**What to check:** open the report, and click its name in the bar at the top. The contact is there. If you click it, an email to that person opens.
+
+Now, the workspace, which has its own list. Only an Admin of the workspace can change it. If you created it, that is you:
+
+1. On the left, click **Workspaces** again. Next to `Tests`, click the three dots, and **Workspace settings**. The gear at the top, inside the workspace, works too.
+2. Look for **Contact list**. If you created the workspace, you are already on it. Add the people who need to know about the changes, and save.
+
+The messages from [step 13](#13-before-you-change-something-look-at-the-impact) go to that list.
+
+> **Is the contact the same as the owner?** No. The owner, **Owner**, is the person who created the piece. Sometimes they are two different people, and sometimes the owner no longer works there. If nobody sets a contact, the one shown is whoever created the report.
+
+### 5. The three badges
+
+*Only to read*
+
+Now, the badge: a mark that says, this is the right one. Fabric calls it **Endorsement**. And there are three:
+
+- **Promoted.** You add it yourself, to recommend something of yours. *Like the shop owner telling you: take this one.*
+- **Certified.** Only the people chosen by the administrator can add it. *Like the inspector's stamp.*
+- **Master data.** It says which one wins, if there are several. It also depends on the administrator. *Like the official price list: if there are two prices, the one on the list wins.*
+
+| Badge | What you need to add it | Where it goes |
+|---|---|---|
+| Promoted | To be able to edit the piece. Nothing else | On almost anything you can edit |
+| Certified | The administrator has to turn it on and choose you, and you have to be able to edit the piece | On almost anything you can edit |
+| Master data | The same as for Certified | On pieces that hold data, such as a model or a lakehouse. Not on a report |
+
+**Be careful:** none of them checks the numbers, or gives permission to get in. A badge is only as good as the person behind it.
+
+### 6. Add the badge
+
+*You are in: Fabric*
+
+Before that, check one thing: that the report says the same as your gold table. Open the report, and look at the total at the top. Then ask Claude in the chat: “what does my gold table add up to?”. In mine, 19,004.1 in both places. Do they match? Then add the badge.
+
+![The badge of the model, in four steps. One: the three dots of the model, and Settings. Two: Endorsement. Three: Promoted, which you can add yourself. Certified and Master data depend on an administrator. Four: Apply. Then, the same in the report.](../images/badge-en.svg)
+
+1. Go to your workspace. Click the three dots of the model, `coffee_sales_model`, and choose **Settings**.
+2. Look for **Endorsement**, and open it. On the model it may be called **Endorsement and discovery**.
+3. Choose **Promoted**.
+4. Click **Apply**.
+5. Do the same with the report, `coffee_sales_report`.
+
+**What to check:** open the settings of the model again. **Promoted** is still selected. In [step 9](#9-look-for-it-in-the-catalog) you will see the badge next to both.
+
+Claude does not do this one. You add the badge, because you are the one who answers for it.
+
+> **Is Certified grayed out?** That means you are not authorized. Next to it there is a link, **How do I get content certified**, about how to ask. If it tells you nothing, ask the administrator. For the café, Promoted is enough.
+
+> **Do you see a checkbox, Make discoverable?** It lets people without permission find the model too, and ask for it. The café does not need it: leave it unchecked.
+
+First question, answered: the right one is the one with the badge.
+
+### 7. A sign, not a lock
+
+<!-- group Can it leave the company? -->
+
+*Only to read*
+
+The accountants ask you for the sales in an Excel file. Can you send it, or is it for internal use only? Its label tells you, if it has one:
+
+- **Sensitivity label.** It says how sensitive a piece is: public, general, confidential. *Like writing “Private” on the cover of a folder: it warns whoever picks it up, but the folder still opens.*
+
+Inside Fabric, on its own, it does not keep anyone out. That is what permissions are for, the ones from [stage 6](#6-who-sees-what). It is a sign, not a lock.
+
+Where you do notice it is on the way out: the label goes with the file. And if it comes with encryption, which is like a secret code, only people with permission can open it. If the accountants do not have it, they cannot open the file.
+
+| What you take out of Fabric | Does the label go with it? |
+|---|---|
+| An Excel file, with the data of a chart | ✓ Yes |
+| A PDF | ✓ Yes |
+| The Power BI Desktop file (`.pbix`) | ✓ Yes |
+| A PowerPoint, if you export it as images | ✓ Yes |
+| A CSV or a TXT | ✗ No. It goes out with no label and no encryption, and anyone can open it |
+
+No labels at your company? Write it in the description. Ask Claude, as in [step 3](#3-give-each-piece-a-description): “in the report, add: okay to send to the accountants”, or “internal only”.
+
+Second question, answered: before you send anything, look at the label. No label? Look at the description. And if it says nothing, ask the contact.
+
+### 8. Add the label
+
+*Only if your company uses sensitivity labels*
+
+*You are in: Fabric*
+
+Before you look for the button, see if you have the four things it takes. Most of them are not up to you:
+
+| What it takes | Who does it |
+|---|---|
+| A license for Purview, the Microsoft tool that protects a company's data | Your company. It costs extra. Some Microsoft 365 plans already include it |
+| The labels, created and published for you | Someone in security |
+| A setting turned on: **Allow users to apply sensitivity labels for content** | The Fabric administrator |
+| Power BI Pro or Premium Per User, and permission to edit the piece | You |
+
+Is it missing, or grayed out? That is normal: one of the four is missing. Ask your IT team: “do we use sensitivity labels in Fabric, and can I add them?”. And go on with the guide: you do not need them for anything else.
+
+Do you have all of them? Start with the model:
+
+1. In your workspace, click the three dots of `coffee_sales_model`, and choose **Settings**.
+2. Look for the sensitivity section, and choose the label. If there is a button to save, click it.
+3. Do the same with the report. You can also do it with the report open: click the label shown at the top, in the header.
+
+Each new report that you make from that model gets the same label. Check the ones you already have, one by one.
+
+**What to check:** open the report. Its label is at the top, in the header.
+
+**Be careful:** does your company put one on everything new? What Claude creates may come without it. Check, and add it yourself.
+
+> **Did the piece already have another label?** Ask before you change it. Some companies add a lock to the label, and someone could be left out.
+
+### 9. Look for it in the catalog
+
+<!-- group Where is it? -->
+
+*You are in: Fabric*
+
+The person who runs the kitchen wants to see the report, but does not know which workspace it is in. OneLake is the drive of Fabric, where the data is stored. And it has a catalog:
+
+- **OneLake catalog.** It tells you what there is, and where. *Like the one in a library: a card for each book.*
+
+Look for it yourself:
+
+1. In the bar on the left, click **OneLake**. **OneLake catalog** opens, on the **Explore** tab.
+2. In the list, look for `coffee_sales_report`. Do you have many pieces? Type `sales` in the search box.
+3. Look next to each name: there you see its owner (**Owner**), its workspace (**Location**) and its badge (**Endorsement**).
+4. Click the name of the report. Its card opens: there you read the description, and see who to ask.
+
+**What to check:** the card has the description from step 3, and the badge from step 6. Look at the one for the model too, `coffee_sales_model`.
+
+Do the same before you create a new report. If there is one already, you save yourself a “Sales (2)”.
+
+> **Is the report not there?** Check the filters. On the left, choose **All workspaces**. Above the list you choose the type of piece: reports are separate from data. Is it still missing? You may not have permission: the catalog does not hand out keys.
+
+> **And the search box at the very top?** It works too, and it is on every page of Fabric. It searches the names and the descriptions. That is why it matters to write them well.
+
+> **What about the data that never stops arriving?** It has its own list, the Real-Time hub. It is in the bar on the left, in **Real-Time**. At the café, you will only find something of yours there if you built the live sales with an Eventstream, in [stage 5](#3-the-three-ways-in). If not, nothing will show, and that is fine.
+
+### 10. See what is missing
+
+*You are in: Fabric*
+
+The catalog has another tab that looks at what is yours: it tells you what is missing, and how to fix it. It is like the librarian's check: which books have no card.
+
+When you open it, it creates a report and a model in your personal workspace, **My workspace**. The tab uses them: leave them as they are.
+
+1. In the catalog, click the **Govern** tab. The first time, it takes a while.
+2. Do you run Fabric at your company? Choose **My data estate**: that is what is yours. If you do not run it, you do not have to choose anything.
+3. Look for **Recommended actions**. Each card is something that is missing, such as a description or a badge.
+4. Click a card. It tells you why it matters, how to fix it and which pieces they are.
+
+**What to check:** no piece of the café shows up without a description. Is there one that you have already fixed? Click **Refresh**.
+
+> **No Govern tab?** It arrives region by region: maybe not to yours yet. You do not need it to go on.
+
+> **And the third tab?** It is **Secure**. It shows who has a key to your workspaces: it is [stage 6](#6-who-sees-what), on one screen.
+
+### 11. Four ways to keep things in order
+
+*Only to read*
+
+With three reports, you can get by. With three hundred, you need some order. And there are four ways to do it:
+
+| Way | What for | Who |
+|---|---|---|
+| Folders | To order your workspace inside. They are great for what you make by hand | You |
+| Task flow | A drawing with the steps of your project. You make it yourself: its arrows are not the data | You |
+| Domains | To group whole workspaces. They are like the floors of a department store | An administrator creates them |
+| Tags | Words to filter by, such as kitchen or sales | An administrator makes the list, and you choose which ones to use |
+
+None of them hides anything: they bring order, not permissions. And do not mix up a tag with the sensitivity label: a tag is only for finding things.
+
+> **How do you make a folder?** In your workspace, click **New folder**, and give it a name. To put something in it, click its three dots, and **Move to**. Leave the pieces from the guide where they are.
+
+> **How do you make a task flow?** It is in your workspace, above the list. Choose one that is already made, **Select a predesigned task flow**, or start your own with **Add a task**. Is it in the way? The arrows next to it hide it.
+
+> **How do you add a tag?** In the three dots of the piece: **Settings**, **Tags** and **Select tags to apply**. Nothing to choose from? The administrator has not made the list yet.
+
+Third question, answered: it is in the catalog, as long as someone described it well.
+
+### 12. Follow the drawing: lineage
+
+<!-- group What breaks if I change this? -->
+
+*You are in: Fabric*
+
+There is still a mystery. Why does Sales final have a different total? That is what lineage is for:
+
+- **Lineage.** A drawing that connects each piece to the one that gives it the data. *Like tracing a dish back to where each ingredient comes from.*
+
+There is nothing to turn on:
+
+1. Go to your workspace.
+2. At the top, you can see the workspace in two ways: as a list or as lineage. Click **Lineage**.
+3. Look for the card of `coffee_sales_report`, and follow the lines back.
+4. Are there many cards? Click the arrow at the bottom right of the one for the report. Its path lights up, and the rest goes dim.
+
+**What to check:** the report comes from the model, `coffee_sales_model`. And the model, from your lakehouse, `coffee_sales_data`.
+
+With the three reports from the beginning, this is how the mystery is solved:
+
+| Report | Where it comes from | Its total |
+|---|---|---|
+| The right one, `coffee_sales_report` | From the model of the guide, which reads your lakehouse | 19,004.1 |
+| Sales (2) | From the same model. It is just a copy | 19,004.1 |
+| Sales final | From a different model, which reads an Excel file that someone saved | 18,751.9 |
+
+That total is the one from the first day: nobody has updated that file since. The sum is not wrong: it is old. And it was called final. Does yours show 18,751.9 too? That is fine: you only have the first day.
+
+### 13. Before you change something, look at the impact
+
+*You are in: Fabric*
+
+Now, the other way around. In the gold table, you want to rename a column: category becomes type. Who does that affect?
+
+- **Impact analysis.** The list of what depends on a piece. *Like asking which dishes use an ingredient, before you change it.*
+
+Looking does not change anything. Try it with the café:
+
+1. In the lineage, look for the card of your lakehouse, `coffee_sales_data`.
+2. Click its **Impact analysis** button.
+3. Choose **All downstream items**. The other tab, **Child items**, only shows the first level.
+
+**What to check:** you see the model, `coffee_sales_model`, and its report, `coffee_sales_report`. Those are the ones you would have to check.
+
+Right from there you can let people know by email, with **Notify contacts**. You write the message, and click **Send**.
+
+**Be careful:** it is a real email. It goes, with your name on it, to the contact lists of all the workspaces that show up, the ones from [step 4](#4-say-who-to-ask). If you are only trying it out, do not send it.
+
+The drawing helps a lot, but it does not know everything:
+
+- **It does not say which column.** It goes piece by piece: it tells you that the model uses your lakehouse, and nothing else.
+- **Lineage does not show who uses your pieces in other workspaces.** You only see that in the impact analysis. The other way around, it does: if one of your pieces reads from another workspace, you see it in the drawing, with the name of that workspace on its card.
+- **What you cannot see shows up without its name.** It says **Limited access**. Something there depends on yours, so ask.
+- **Fabric does not warn you.** Do not count on it when you change a table: check it yourself first.
+
+My advice: add new columns, and keep the ones you have.
+
+Fourth question, answered: whatever is on the impact list. So let people know first.
+
+### 14. Your question, and where to look
+
+<!-- group Who touched it? -->
+
+*Only to read*
+
+Did the load fail? Who opens your report? Who shared Sales final? You can find out, but each answer is in a different place. Find your question:
+
+| Your question | Where to look | Who looks |
+|---|---|---|
+| Did anything fail? How long did it take? | In **Monitor**, [step 15](#15-see-if-it-went-well-monitor) | You |
+| Who opens my report? | In its usage metrics, [step 18](#18-retire-a-report-and-delete-it-later). They keep 30 days | You, with Power BI Pro |
+| Who changed a notebook? | In its **History**, right there in the notebook | You |
+| Which line changed? | In Git, [stage 8](#8-your-versions-with-git) | You |
+| Who read the data? | In OneLake diagnostics | You, if it was already on |
+| What did people ask with SQL? | In the SQL audit logs | You, if they were already on |
+| Why is it slow, and since when? | In workspace monitoring. It keeps 30 days | You, if it was already on |
+| Who shared or deleted a report? | In the Purview audit. It keeps 180 days | You ask whoever runs it |
+| Who is using up the capacity? | In **Fabric Capacity Metrics**. It keeps 14 days | You ask whoever runs the capacity |
+
+The three that say “already on” are off by default. You turn them on in [step 16](#16-the-cameras-are-off-by-default).
+
+When you have to ask someone, give them three things: the day, the time and the name of the piece. Without them, they cannot find it.
+
+> **Did you start the free trial?** Then you run the capacity, and the last row is yours too.
+
+### 15. See if it went well: Monitor
+
+*You are in: Fabric*
+
+Always start here. There is nothing to turn on, and it does not cost extra.
+
+1. In the bar on the left, click **Monitor**.
+2. Open **Job runs**. Each line is something that ran, like last night's pipeline: with its time, how long it took and how it ended.
+3. See how it ended in the **Last run status** column: **Succeeded** means that it went well, and **Failed**, that it failed.
+4. Did one fail? Click it. It opens on one side, and the reason is inside.
+
+**What to check:** you see `coffee_sales_pipeline`, and it says **Succeeded**. Has it been days since the last load? Then it will not show up until you change the time filter.
+
+> **Is the one you want missing?** Check the time filter, **Time**: maybe it only shows today. Check the one for the workspace too, **Workspace**. And that page does not update by itself: click **Reload**, at the top right.
+
+> **Is your screen different?** The new one is in preview: Microsoft is still testing it. Look for the same things: the name of the piece, its time and how it ended.
+
+You can also ask Claude, in the chat: “has the load of Coffee sales failed?”. It tells you which piece failed, and why: it is [step 12 of stage 4](#12-if-it-fails-ask-why). And for Fabric to warn you, even with your computer off, there is [the email](#11-ask-for-an-email-if-it-fails).
+
+> **Do you want warnings about other things, such as a load that takes too long?** For that, Fabric has another piece, **Activator**. It costs extra, and it needs workspace monitoring turned on, the one in the next step. For the café, the email is enough.
+
+### 16. The cameras are off by default
+
+*Only to read*
+
+There are three more logs, and they are like the cameras in a building. All three are off by default, and a camera cannot record the past. If you turn it on after the problem, yesterday is not there.
+
+| The camera | What it records | Where you turn it on |
+|---|---|---|
+| OneLake diagnostics | Who reads the data | In **Workspace settings**, **OneLake** and **Add diagnostic events to a lakehouse**. Before that, create a separate lakehouse to store them |
+| SQL audit logs | What people ask with SQL | In your warehouse, if you have one: **Settings** and **SQL audit logs** |
+| Workspace monitoring | What runs, in great detail | In **Workspace settings** and **Monitoring**. Before that, the administrator has to turn on three settings. It is in preview |
+
+The first one does not tell you everything. When someone reads the data with a Fabric tool, it writes down that they got in, but not what they looked at: that is in the logs of that tool.
+
+Do you turn them all on, just in case? No, for two reasons:
+
+1. They use capacity or storage, and that costs money.
+2. They write down what each person does: who, what and when.
+
+For the café, Monitor is plenty. Is your data sensitive? Decide now, with your security team, and not once something has happened.
+
+> **Has something already happened, and they were off?** You still have Monitor and the Purview audit, the ones in the table of [step 14](#14-your-question-and-where-to-look).
+
+Fifth question, answered: you can find out who touched it, if something was writing it down.
+
+### 17. What comes back, and what does not
+
+<!-- group Can I delete the rest? -->
+
+*You are in: Fabric*
+
+Sales (2) and Sales final have to go. Just delete them? Wait: first, see what happens if you make a mistake. Your workspace has a recycle bin, but it does not keep everything.
+
+| What you delete | Who brings it back | Does it come back? |
+|---|---|---|
+| A notebook, a lakehouse or a pipeline | You | ✓ For 3 days, unless someone has changed that, or turned the bin off |
+| A report or a model | Nobody | ✗ Do not count on it |
+| The whole workspace | Only the Fabric administrator | ✓ For 7 days |
+| A file in your lakehouse | You, with another program: Azure Storage Explorer | ✓ For 7 days |
+
+Try it before you need it, with something you do not need:
+
+1. In your workspace, click **New item**, and choose **Notebook**. Name it `recycle_test`. If it does not ask you, click the name it comes with, at the top.
+2. Go back to your workspace. Click the three dots of `recycle_test`, and **Delete**. If it asks you to confirm, say yes.
+3. In the menu of the workspace, click **Recycle bin**.
+4. Select `recycle_test`, and click **Restore**, in the bar at the top.
+
+**What to check:** `recycle_test` is in the list of your workspace again. Now you can delete it.
+
+**Be careful:** do this test with that notebook, and never with a piece of the café. And do not click **Delete permanently**: there is no way back from that.
+
+The recycle bin is in preview: Microsoft says it plans to add more pieces. Had you shared the piece that you bring back? Check it: you may have to share it again.
+
+> **What if you delete the café's report by mistake?** It does not come back, but the guide made it: ask Claude to build it again. Then do [the routine](#21-the-routine-in-five-steps) again. What if it is the model? Ask for both, the model and the report. If you split it in [stage 6](#6-who-sees-what), do its steps in Fabric again too: the roles come back with nobody in them.
+
+### 18. Retire a report, and delete it later
+
+*Only if you have a report that you no longer need*
+
+*You are in: Fabric*
+
+With the café just built, there is nothing to retire. Come back here the day you need it. A report does not come back, so you retire it first, and delete it later:
+
+1. **See if anyone opens it.** In your workspace, click the three dots of the report, and **View usage metrics report**. The first time, it takes a while: when it tells you that they are ready, click **View usage metrics**. You see how many times it was opened, over the last 30 days.
+2. **Ask its contact,** or its owner.
+3. **Say it in the name.** In **Settings**, where you set the contact, call it “DO NOT USE · Sales final”. In the description, say which one is right: “Do not use. The right one is coffee_sales_report”. And save.
+4. **Wait a couple of weeks.**
+5. **Nobody misses it? Delete it.** Click its three dots, and **Delete**. But only the report.
+
+**What to check:** the one you did not need is gone from your workspace, and the good one opens as always.
+
+**Be careful:** if you delete a model, you lose all its reports too. And the model behind Sales (2) is ours. Delete the one behind Sales final once no report uses it.
+
+> **Are the metrics missing, or empty?** You need Power BI Pro, or Premium Per User, and to be able to edit the report. And the administrator can turn them off. You do not have them? Go on with point 2. Are they empty? They can take up to a day to fill in. They also create a model, **Usage Metrics Report**: leave it as it is. And they are in preview: that screen can change.
+
+> **Did the guide make it?** Then do not change its name, or delete it by hand. [Tell Claude](#change-it-or-delete-it).
+
+Sixth question, answered: yes, you can delete it, but retire it first.
+
+### 19. Take over the piece of someone who is gone
+
+*Only if the owner of a piece is gone*
+
+*You are in: Fabric*
+
+Who do you ask about Sales final? The catalog shows its owner, and that person no longer works at the café. That is a risk: if the owner leaves, or does not sign in for 90 days, their pieces may stop working. If you can edit a piece, you can make it yours:
+
+1. In your workspace, click the three dots of the piece, and **Settings**.
+2. Open **About**.
+3. Click **Take over**.
+4. The schedule and the connections do not come with it. Go over them, and set them up with your account.
+
+**What to check:** you see the message “Successfully took over the item”. And in the catalog, the owner is now you.
+
+With some pieces, something changes:
+
+| The piece | What changes |
+|---|---|
+| A model | The button is also called **Take over**, but it is on its settings page: the gear at the top, **Settings**, **Semantic models**, and the model |
+| A report | It has its own button. It is not the one in **About** |
+| A pipeline | Then make a small change, and save it. And its notebooks are taken over separately, one by one |
+
+### 20. The workspace settings
+
+*You are in: Fabric*
+
+One last stop: the workspace settings. They are like the electrical panel at home: you hardly ever touch it, but you should know where it is. Only an Admin of the workspace can change them.
+
+1. On the left, click **Workspaces**. Next to `Tests`, click the three dots, and **Workspace settings**.
+2. Go to **OneLake**, and check that **Enable file-level soft delete** is on. It is another recycle bin, the one for files: it keeps them for 7 days.
+3. Leave the rest as it is. This is what there is:
+
+| The setting | Where it is | Do I touch it? |
+|---|---|---|
+| Shortcut cache | In **OneLake** | Leave it alone. It is for data in another cloud: the café does not need it |
+| Domain | In its own tab | Only if your company uses them. It says which domain your workspace is in |
+| Airflow | In **Data Factory**, **Apache Airflow Runtime Settings** | Leave it alone. It chains tasks, for people who code in Python. If you turn it on, it costs money |
+| Spark | In **Data Engineering/Science**, **Spark settings** | Leave it alone. It is the engine that runs your notebooks |
+
+**What to check:** the recycle bin for files is on. You have not changed anything else.
+
+> **Why not choose a Spark of your own?** The one that comes with Fabric is like a taxi at the stand: it usually leaves in 5 to 10 seconds. One of your own takes about 3 minutes to arrive. Your notebooks already use the taxi.
+
+### 21. The routine, in five steps
+
+<!-- group Make it presentable -->
+
+*You are in: Fabric*
+
+Where do you start? It is five steps, and in a few minutes the café is presentable. You do not need to ask anyone.
+
+| What | Where it goes | How to do it |
+|---|---|---|
+| The descriptions | On each piece, with Claude | [Step 3](#3-give-each-piece-a-description) |
+| The contact | On the report and on the workspace | [Step 4](#4-say-who-to-ask) |
+| The badge, Promoted | On the model and on the report | [Step 6](#6-add-the-badge) |
+| The email that warns you if the load fails | On the pipeline | [Step 11 of stage 4](#11-ask-for-an-email-if-it-fails) |
+| A look at what is missing | In the catalog, in **Govern** | [Step 10](#10-see-what-is-missing) |
+
+**What to check:** search for `sales` in the catalog again. The right one stands out: it says what it is, where it comes from and who to ask. And it has its badge.
+
+### 22. Three mistakes that are easy to avoid
+
+*Only to read*
+
+| The mistake | How to avoid it |
+|---|---|
+| Thinking that the sensitivity label locks the door | Inside Fabric, the label warns people. Permissions lock the door, the ones from [stage 6](#6-who-sees-what) |
+| Deleting a report because, after all, there is a recycle bin | With a report, do not count on it. [Retire it first](#18-retire-a-report-and-delete-it-later) |
+| Changing a column without checking who uses it | [Impact first](#13-before-you-change-something-look-at-the-impact) |
+
+### 23. The cheat sheet
+
+*Only to read*
+
+What you ask Claude for:
+
+| You want to… | Say it in your own words | Or with the command |
+|---|---|---|
+| Know which pieces have no description | “Which pieces have no description?” | `/fabric-starter:data-rules` |
+| Have Claude write them | “Give each piece a description” | `/fabric-starter:data-rules` |
+| Know who can see what | “Who can see what?” | `/fabric-starter:data-rules` |
+| Know if the load failed | “Has the load of Coffee sales failed?” | `/fabric-starter:table-care` |
+
+The contact, the badge, the lineage and the recycle bin are yours, in Fabric:
+
+| Your question | Where to look |
+|---|---|
+| Which one is right? | In its badge, and in its description |
+| Can it leave the company? | In its label. No label? In the description. And if it says nothing, ask the contact |
+| Where is it? | In the OneLake catalog |
+| What breaks if I change this? | In the impact analysis |
+| Who touched it? | In the [table of step 14](#14-your-question-and-where-to-look). Start with Monitor |
+| Can I delete the rest? | In the [table of step 17](#17-what-comes-back-and-what-does-not). With a report, retire it first |
+
+> **Who does each thing?** Here it is, all together:
+>
+> | Who | What |
+> |---|---|
+> | **You do it yourself.** Today, at no extra cost | [Names](#2-a-name-that-people-understand) and [descriptions](#3-give-each-piece-a-description). [The contact](#4-say-who-to-ask). [The badge, Promoted](#6-add-the-badge). [The catalog](#9-look-for-it-in-the-catalog) and [Govern](#10-see-what-is-missing). [Folders and the task flow](#11-four-ways-to-keep-things-in-order). [Lineage](#12-follow-the-drawing-lineage) and [impact](#13-before-you-change-something-look-at-the-impact). [Monitor](#15-see-if-it-went-well-monitor) and [the warning email](#11-ask-for-an-email-if-it-fails). [The recycle bin of the workspace](#17-what-comes-back-and-what-does-not). [Taking over the piece of someone who is gone](#19-take-over-the-piece-of-someone-who-is-gone) |
+> | **You ask an administrator** | [The badges Certified and Master data](#5-the-three-badges). [Sensitivity labels](#8-add-the-label). [Domains and tags](#11-four-ways-to-keep-things-in-order). [The Purview audit](#14-your-question-and-where-to-look). [Restoring a whole workspace](#17-what-comes-back-and-what-does-not) |
+> | **It costs extra** | [The Purview license](#8-add-the-label). [OneLake diagnostics, the SQL audit logs and workspace monitoring](#16-the-cameras-are-off-by-default). [Airflow](#20-the-workspace-settings), if you turn it on |
+
+Six questions, and all six have an answer. And if one Monday the report shows a different number? You find the line that changed, and go back. That is Git, [stage 8](#8-your-versions-with-git).
+
+## 8. Your versions, with Git
+
+On Friday, the café report said 19,004.1. On Monday it says 20,904.5, and nothing else was sold: somebody changed something. At the end of this stage you know how to see what has changed, and how to go back to what worked. And if you want, you have a copy outside your computer.
+
+You save a version → You look at what has changed → You go back to what worked
+
+**This stage has not been tested in Fabric yet.** The steps come from Microsoft's documentation, and what Claude does has only passed tests on my computer. Does something not come out as it does here? [Tell me](https://github.com/LargoLujan/fabric-starter/issues).
+
+**Before you start,** you need a project that is already built. Here we go on with the café, as we left it in [stage 4](#4-loads-that-run-by-themselves). Have you only done [stage 2](#2-your-first-project)? That works too, with a different total: 18,751.9 instead of 19,004.1.
+
+The command of this stage is new: `/fabric-starter:save-versions`. If you type `/` in the chat and it is missing, your guide is an older version: [update it](#1-update-the-guide-and-open-a-new-chat).
+
+You do not need all the steps. It depends on who you work with:
+
+| Your case | Your steps |
+|---|---|
+| You work alone | 1 to 9. You do not need any other account |
+| You also want a copy in the cloud | [10](#10-create-your-repository-on-github) and [11](#11-upload-your-versions) as well |
+| You are a team | 1, 2 and 10. Then, from [12](#12-fabric-and-git-for-teams) to 15 |
+| You use Power BI Desktop or a warehouse, or you are preparing an exam | [16](#16-the-other-files) as well |
+
+### 1. Saved games
+
+<!-- group Understand Git -->
+
+*Only to read*
+
+You probably have a folder like this one: `budget`, `budget_2`, `budget_2_the_good_one`. With one file, you can manage. With a Fabric project it is harder: besides the lakehouse, which keeps the data, there are six pieces (three notebooks, the model, the report and the pipeline), and each one can change on its own.
+
+Think of a video game. Before the hard part, you save your game. Did it go wrong? You open that save, and you are back at that point: you do not start from scratch. **Git** is that, for the files in your project: a program that keeps your saved games. It keeps them all, because a new one does not replace the last one. And it compares them: it shows you which line changed from one to the next.
+
+Git has a lot of strange words. Three are enough:
+
+- **Repository.** Your project folder, with all its versions inside. *Like the box where you keep all your saved games.*
+- **Version (commit).** How your project was at one moment. It has its date, and a name that you give it. *Like a saved game.*
+- **History.** The list of all your versions, in order. That is where you find the one you want. *Like the “Load game” screen.*
+
+On the buttons of Fabric and GitHub, a version is called a **commit**. It is the same thing.
+
+### 2. The recipe, not the dish
+
+*Only to read*
+
+This is the most important thing in the stage. In a game, a save keeps everything. Here, it does not: Git saves the recipe, and not the dish.
+
+- **Recipe.** The code in your notebooks, the pipeline, the formulas in the model and how the report is made. This does go in the version, and so does your plan: what you agreed on with Claude at the start. *Like the sheet that says how many eggs it takes.*
+- **Dish.** Your data. The sales stay in their tables, in Fabric: they do not go in the version. *Like the omelet that is already on the table.*
+
+The permissions, the people in each role and the schedules do not go in it either. They stay in Fabric, as they were.
+
+Two things come out of this. Keep them in mind, because you will need them later:
+
+1. **It is not a backup of your data.** If your tables are deleted one day, Git does not have them.
+2. **Going back does not touch your data.** The recipe comes back. For the dish to change, you have to cook it again, and that is [step 8](#8-run-the-full-load-again).
+
+### 3. Check that you have Git
+
+<!-- group Save and go back -->
+
+*You are in: VS Code · the terminal*
+
+Git and GitHub have almost the same name, and at first we all mix them up:
+
+- **Git** is a program, and it is on your computer. Your versions stay in your project folder: no other account, and no need to ask for permission.
+- **GitHub** is a website that keeps a copy. It is optional, and it comes in [step 10](#10-create-your-repository-on-github).
+
+You installed Git with everything else, in [stage 1](#2-install-what-you-are-missing). Check that it is there. Open VS Code and, at the top, **Terminal → New Terminal**. Paste this line, and press Enter:
+
+```powershell
+git --version
+```
+
+**What to check:** you see `git version`, and a number after it. Any number is fine.
+
+> **Does it say in red that it does not know it?** Git is missing. Paste this line in the same terminal, and wait until it ends:
+>
+> ```powershell
+> winget install Git.Git
+> ```
+>
+> Close VS Code completely, and open it again. If you do not, it cannot find what you have just installed. Then do this step again. Do you have a Mac? Your line is `xcode-select --install`.
+
+### 4. Save the first version
+
+*You are in: VS Code · the chat with Claude*
+
+First, open your report in Fabric, `coffee_sales_report`, and look at the total of Sales. For the café it is 19,004.1. That number is going to be in the name of the version: that way, you will know that it was the good one.
+
+Did you close the window? [Go back to your folder and your chat](#when-you-come-back-another-day). Then paste this command. It does what its name says. If Claude does not ask you which project, say it yourself: “with Coffee sales”.
+
+```
+/fabric-starter:save-versions
+```
+
+> **Claude:** Which project? The name of its folder is enough.
+>
+> **You:** Coffee sales
+>
+> **Claude:** This project has no versions yet. I can save the first one: the code of your six pieces and your plan, here, in your folder. The data is not saved. What name should it have? Something that you will understand in a few months.
+>
+> **You:** Everything works: 19,004.1
+>
+> **Claude:** Version 1, saved: six pieces and the plan. Your folder is now a Git repository, and nothing has changed in Fabric. The data, the permissions, the people in each role and the schedules are not in the version: they stay in Fabric, as they were.
+
+You have your first saved game. Claude read each piece, as it is now in Fabric, and left a copy in your project folder, on your computer.
+
+**When do you save the next one?** Git does not save on its own: you ask for it, with a “save a version”. Do it when something works, and before you touch something that makes you nervous. If nothing has changed since the last one, Claude tells you, and does not save the same one again.
+
+**What name do you give it?** “Changes” will tell you nothing. “Added a total for each month” will.
+
+**What to check:** Claude says “Version 1, saved”, and how many pieces it has.
+
+> **Do you get more than six pieces?** It is normal. If Claude looks after your tables, or you have live data, their pieces count too.
+
+> **Does it say that it has seen a password, a key or an email address?** It has not saved anything, and it tells you in which notebook it is, in which cell and in which line. Take it out of there, and ask again. Was the password a real one? First, change it where it is used. Is it an email address that has to be there, as in a pipeline that sends messages? Then you cannot save versions of that project. And do not count on it completely: it can miss one. The safest thing is never to write them in a notebook.
+
+### 5. Change one line, to try it
+
+*Only if you want to live it in your project*
+
+Somebody is going to put the tax inside Sales, and it is going to be you. Then you fix it, in steps 6 to 8. Would you rather read it? Jump to [step 6](#6-ask-what-has-changed).
+
+**Be careful:** do it only with the café, never with a real project. And save version 1 before, because it is the one that will get you out of here.
+
+#### 1. Change the calculation
+
+*You are in: Fabric*
+
+1. Open your workspace, **Tests**, and click the notebook `coffee_sales_3_gold`.
+2. Go down to the line that starts with `SUMS`. It says how each total is worked out.
+3. In that line, find the word `price`. After the quote mark that closes it, and before the parenthesis, write `* 1.10`.
+4. Do not run it. The notebook saves itself: wait a minute, and close it.
+
+The line has to look like this:
+
+```python
+SUMS = [["total_sales", "(`units` * `price` * 1.10)"], ["total_units", "`units`"], ["total_sales_lines", "1"]]
+```
+
+> **Have you only done stage 2?** There is no line with `SUMS`. Find the one that ends in `.alias("total_sales"),` and write the same, in the same place. And where it says 20,904.5 here, you will get 20,627.1.
+
+#### 2. Load it all again
+
+*You are in: VS Code · the chat with Claude*
+
+The report does not know it yet: you changed the recipe, and not the dish. Ask Claude for it, as in [stage 4](#9-load-it-twice-without-fear):
+
+> **You:** Do it all again, from the beginning
+>
+> **Claude:** I will build silver and gold again, with all the files that bronze keeps. It takes longer than a normal load. Should I do it?
+>
+> **You:** Yes
+
+When it ends, Claude may tell you that gold does not add up to the same as silver. It is right: you changed it. Leave it like that.
+
+**What to check:** open the report, and refresh the page. Sales says 20,904.5. Units and Sales lines are the same as before: 8,932 and 370.
+
+### 6. Ask what has changed
+
+Monday comes, and Sales says 20,904.5. The units are the same, so it is the calculation that changed. Without versions, you have to open the pieces one by one, and remember how they were. With versions, you ask.
+
+#### 1. Say it just like that
+
+*You are in: VS Code · the chat with Claude*
+
+> **You:** The report says 20,904.5, and on Friday it said 19,004.1. What has changed?
+>
+> **Claude:** One piece, since version 1: `coffee_sales_3_gold`, the gold notebook. It was changed in Fabric, and it is one line. Before, units × price. Now, units × price × 1.10. It looks like somebody put the tax inside Sales. Should I save this change, or go back to version 1?
+
+Claude compares what is in Fabric today with your last version, and shows you the line. Multiplying by 1.10 adds ten percent: that is the tax.
+
+Do not answer yet. That is [step 7](#7-go-back-to-version-1).
+
+**What to check:** Claude names only one piece, the gold one, and shows you how it was and how it is. Did you skip step 5? Then it tells you that nothing has changed since version 1.
+
+> **Has nothing changed, and the number is different?** Then it is not the code: it is the data. Ask it: “what did the last load bring?”.
+
+#### 2. Look at who did it
+
+*You are in: Fabric*
+
+Claude does not know that: your versions do not show it. You look for it in the notebook itself:
+
+1. Open `coffee_sales_3_gold`. Claude gives you the link.
+2. At the top, click **History**. Fabric keeps this history, not Git: everyone's changes are saved there, every few minutes.
+3. On the list, each change has its time, and who made it. Click one, and it shows you what was different.
+4. Close the tab of the notebook: in step 7, Claude is going to write to it.
+
+And ask nicely. Maybe the change was needed, and it was only in the wrong place.
+
+**What to check:** if you did step 5, your change is on the list, with its time. Is it not there? Fabric writes them down every five minutes: wait a little.
+
+### 7. Go back to version 1
+
+*You are in: VS Code · the chat with Claude*
+
+Claude gave you a choice: save the change, or go back. Answer:
+
+> **You:** Go back to version 1
+>
+> **Claude:** Done. First I saved what is there now: it is version 2, in case you want it. Then I put the code of version 1 back in Fabric, only in gold, and that is version 3. The report still says 20,904.5, and nothing has failed: the recipe is back, but the data was made with the other one. We still have to run the load again, the full one. Should I run it?
+
+Look at the order. First, it saves what is there now: if you change your mind, the change is still there. Then it puts the code of version 1 in Fabric. Only in the piece that had changed: it does not touch the others.
+
+**What to check:** open the report, and refresh the page. It still says 20,904.5, and that is what has to happen. Before you answer Claude, read step 8.
+
+> **Is the notebook open in your browser?** Close its tab before you go back. If it stays open, Fabric asks which one you keep, the one in the tab or the one from outside. The right one is the one from outside: the one in the tab would bring the tax back.
+
+> **And if the change was right?** Then do not go back. Say: “save it”, and a name that explains it, such as “The tax, inside Sales”.
+
+> **Have you added pieces since that version?** They stay as they are. Going back does not delete any piece.
+
+> **Does it say that you cannot go back to that version?** Since then, something more than the code has changed: the names, where the result is kept, how it loads or who sees what. Claude stops before it touches anything, and tells you which ones you can go back to.
+
+> **Is it the model that came back, and do you have roles?** You do not have to load anything. But look in Fabric that each person is still in their role, as in [stage 6](#6-who-sees-what).
+
+### 8. Run the full load again
+
+*You are in: VS Code · the chat with Claude*
+
+Why is the report still the same? The recipe is back. But the dish on the table was cooked with the other one, the one with the tax. You have to cook it again, and that means running the load again.
+
+It has to be the **full** one, from the beginning. The nightly load looks for new sales: today there are none, and gold would stay as it is. Have you only done stage 2? Yours is always the full one.
+
+**Be careful:** does your data come from a database that no longer has the old rows? Do not say yes yet, and talk to Claude. The full load only brings in what is still there, and the rest is lost. If only gold came back, Claude can make it again without reading that database. With the café there is no problem: say yes.
+
+> **You:** Yes
+>
+> **Claude:** Done. Sales: 19,004.1. Like on Friday.
+
+Remember the rule: **after going back, run the full load.**
+
+**What to check:** open the report, and refresh the page. Sales says 19,004.1.
+
+> **Can I ask for everything at once?** Yes. Write: “go back to version 1, and run the full load again”. It counts as a yes to both things.
+
+> **Did you leave it halfway?** It is fine. Ask it “what has changed?”, and Claude reminds you that the load is missing.
+
+### 9. Look at the history
+
+*You are in: VS Code · the chat with Claude*
+
+> **You:** Show me the history
+>
+> **Claude:** You have three versions:
+>
+> 1. Everything works: 19,004.1
+> 2. How it was before going back to version 1
+> 3. Back to version 1
+
+Each one comes with its date, and with the pieces that it changed. Notice this: going back deleted nothing. It added one more saved game. And the tax change is not lost either: it is in version 2. If you want to look at it one day, write: “what changed in version 2?”.
+
+**What to check:** you see three versions, and the first one is yours, with the name that you gave it. Did you skip step 5? You only see that one.
+
+**And that is it: this is Git.** Remember three sentences: “save a version”, “what has changed?” and “go back to version 1”.
+
+There is one loose end: your versions are on your computer. If it breaks, they go with it.
+
+- Do you work alone, and that does not worry you? You can stop here. The sentences are in [the cheat sheet](#18-the-cheat-sheet).
+- Do you want a copy in the cloud? Go on with step 10.
+- Are you a team? Read step 10, and go to [step 12](#12-fabric-and-git-for-teams).
+
+### 10. Create your repository on GitHub
+
+<!-- group A copy in the cloud -->
+
+GitHub is a website that stores repositories. For you, it is a safe outside your home: if your computer breaks, you open the page from another one, and the code of each version is there.
+
+Is it a project for work? Ask first where you are allowed to keep its code. And if you are a team, do only point 1, and read point 3: you create your repository in [step 13](#13-connect-your-workspace-to-a-repository).
+
+#### 1. Create your account
+
+*You are in: GitHub*
+
+Do you have one already? Go to [github.com](https://github.com), sign in, and go to point 2. If not, it is free:
+
+1. Open [github.com/signup](https://github.com/signup).
+2. Write your email, a new password and a user name. That name is part of the address of your repositories.
+3. Confirm your email. You get a message with a code: write it on the page.
+
+**A tip:** protect it with two-factor authentication, which is your password plus a code from your phone. You turn it on in your photo, at the top right: **Settings**, and **Password and authentication**.
+
+#### 2. Create the repository
+
+*You are in: GitHub*
+
+It is your folder's twin, on the web. It has to be private, and it has to start empty:
+
+![A new repository on GitHub, in six steps. One: the plus sign, at the top right, and New repository. Two: its name, coffee-sales. Three: Private, and not Public. Four: no README, and nothing else, because it has to start empty. Five: Create repository. Six: copy the address of the page.](../images/repository-en.svg)
+
+1. At the top right, click the **+**, and then **New repository**.
+2. In **Repository name**, write a short name: `coffee-sales`.
+3. Choose **Private**. Anyone can read a public one.
+4. Do not add anything else: no README, no .gitignore and no license. You will fill it yourself, with your versions. Does it ask you about SHA-1 or SHA-256? Leave SHA-1, which is already selected.
+5. Click **Create repository**.
+6. Copy the address of the page. It looks like this one: `https://github.com/your-user/coffee-sales`.
+
+**Be careful:** why private, if the data is not there? Because it shows the names of your tables, and where they come from. And also your Windows user name: your plan has the path of your files, such as `C:/Users/your-user/sales.csv`.
+
+**What to check:** next to the name it says **Private**, and there are no files. The page shows you some lines for the terminal. Do not use them: Claude does that.
+
+#### 3. See what you never upload
+
+*Only to read*
+
+Some things should not go there, even if it is private: passwords, keys, and files with personal data. Git does not forget: you delete a file, and it is still in the older versions. Did a password get in? Change it wherever it is used: that way, the one that was saved no longer opens anything.
+
+### 11. Upload your versions
+
+Saving is not uploading. When you save, the version stays on your computer. To upload it, you have to ask.
+
+#### 1. Give the address to Claude
+
+*You are in: VS Code · the chat with Claude*
+
+Paste the address that you copied, your own:
+
+> **You:** Upload my versions to this address: `https://github.com/your-user/coffee-sales`
+>
+> **Claude:** On it. Two things first. The first time, a GitHub window may open, for you to sign in: your password goes there, not in the chat. And no email of yours is written in the versions: fabric-starter signs them, with an address that is nobody's.
+
+Does the window open? Sign in with your browser, with the account that you have just created, and say yes. It is Git, asking who you are. It does it once, and it remembers. Does it not open? Your computer already knew a GitHub account, and it uses that one.
+
+> **Does Claude ask you to paste a line in the terminal?** That is normal on Windows, and it only happens the first time: it cannot open that window itself. In the terminal in VS Code, paste the line it gives you, `git credential-manager github login`. The window opens: sign in, and tell Claude “done”.
+
+> **Claude:** Uploaded: 3 versions. The repository is not public. Refresh the page, and there they are. It is not a full backup: it does not have the data, or the list of what is in Fabric.
+
+> **Does it say that it is public?** It has not uploaded anything. On the page of the repository, click **Settings**. At the very bottom, in **Danger Zone**, click **Change visibility** and **Change to private**. It asks you to confirm: go on until the last button. Then ask Claude again.
+
+> **Does it say that it is not empty?** Maybe you created it with a README. Create another one with nothing in it, and give it that address.
+
+#### 2. Look at what is there
+
+*You are in: GitHub*
+
+Refresh the page of the repository. You will see this:
+
+| What you see | What it is |
+|---|---|
+| `fabric` | The folder with the code of each piece |
+| `plan.json` | Your plan: what you agreed on with Claude at the start |
+| `.gitignore` and `.gitattributes` | Two files that Git uses. Do not touch them |
+| **3 Commits** | Your history. Click it: you see your three versions, with their name and their date |
+
+Next to each thing, you see the name of the last version that changed it. That is why `fabric` says “Back to version 1”, and `plan.json`, “Everything works: 19,004.1”.
+
+From now on, each time you save a version, Claude reminds you that it is not uploaded yet: “Version 4, saved. Not uploaded yet. Should I upload it?”.
+
+**What to check:** next to the name it says **Private**, and your versions are there. There is no file with your sales.
+
+> **Can I go on with this on another computer?** Not completely. The code of each version is there, but to go on with Claude you need the whole folder of your project. Keep it in your usual backup too.
+
+**Do you work alone? Then you have it all.** Steps 12 to 15 are for teams: you can skip them safely. [Step 16](#16-the-other-files) is only if you use Power BI Desktop or a warehouse, or if you are preparing an exam.
+
+### 12. Fabric and Git, for teams
+
+<!-- group As a team, from Fabric -->
+
+*Only for teams*
+
+Fabric has its own connection to Git. It joins a whole workspace to a repository, and you save with a button, on the website. What does a team get? Nobody depends on your computer: each person saves their own changes, and brings in everyone else's.
+
+It is another way to do it, not the second part of the first one. Choose one:
+
+| | With Claude: steps 4 to 11 | With Fabric: steps 12 to 15 |
+|---|---|---|
+| Who is it for? | For one person | For a team |
+| Who does the steps? | Claude, in the chat | You, on the Fabric website |
+| What does it save? | One project | The whole workspace |
+| Where? | On your computer and, if you want, on GitHub | On GitHub or in Azure DevOps |
+| Are the schedules in it? | No | Yes |
+
+Have you done the first one already? That is fine, but do not mix them: Fabric has **its own repository**. If you use the one from step 10, they get in each other's way.
+
+Before you start, you need three things:
+
+1. **To be an admin of the workspace.** If you created it, you already are. The workspace also needs capacity, which is the power of Fabric: the one of the free trial is fine.
+2. **A setting in your organization.** For GitHub it is off by default, and your Fabric administrator turns it on.
+3. **A token.** It is a key that you make in GitHub, so that Fabric can get in. You make it in step 13.
+
+Who is the Fabric administrator in your company? It is usually somebody in IT. Send them this:
+
+> Hello. Can you turn on a setting in Fabric? It is in Tenant settings, and its name is “Users can sync workspace items with GitHub repositories”. It is to keep the code of our workspace in a private repository. The data does not go there.
+
+> **Does your company use Azure DevOps?** It is another place to keep repositories, from Microsoft. There, the setting is on by default, and there is no token: you sign in with the same account as in Fabric. The organization, the project and the repository have to exist already. In step 13, go to point 3, and choose **Azure DevOps** instead of **GitHub**.
+>
+> Does it say that the repository is in another region? You need another setting, and the administrator turns it on too: “Users can export items to Git repositories in other geographical locations”.
+
+### 13. Connect your workspace to a repository
+
+*Only for teams*
+
+One person does it, once. The others only make their token, and add their account.
+
+But they have to be able to work in the workspace. Can they not get in yet? Give them the Contributor key, as in [stage 6](#4-the-four-keys-to-the-workspace): with it, they will see all the data.
+
+#### 1. Create the team's repository
+
+*You are in: GitHub*
+
+Create it in a GitHub **organization**: it is a shared account, and it is free. In your personal account, the key that each of you makes in point 2 would not work for the others.
+
+1. Click your photo, **Settings**, **Organizations** and **New organization**. Choose the free one, and give it a name.
+2. In the organization, open **People**, and click **Invite member** to invite each person. They get an email, and they have to accept.
+3. At the top right, click the **+** and **New repository**, as in [step 10](#10-create-your-repository-on-github).
+4. In **Owner**, choose the organization. For the name, one that is different from the other: `coffee-sales-fabric`.
+5. Choose **Private**. And this time, yes, add a **README**: it is a cover page, and Fabric needs something there to connect to.
+6. Click **Create repository**, and copy the address.
+
+> **Does it ask you about SHA-1 or SHA-256?** Leave SHA-1. Fabric does not support the other one.
+
+#### 2. Create your token
+
+*You are in: GitHub*
+
+- **Token.** A key for Fabric to get into that repository, and into no other. *Like the key to one single door, with an expiry date.*
+
+1. Click your photo and **Settings**. On the left, at the very bottom, click **Developer settings**.
+2. Click **Personal access tokens**, **Fine-grained tokens** and **Generate new token**. It is a made-to-measure key: you decide what it opens.
+3. Give it a name, such as `fabric`, and choose the day when it expires. Write that day down.
+4. In **Resource owner**, choose the organization.
+5. In **Repository access**, choose **Only select repositories**, and pick that repository and no other.
+6. In the permissions, find **Contents**, and set it to **Read and write**.
+7. Click **Generate token**, and copy it. It only shows it to you this time.
+
+**Be careful:** treat it like a password. Paste it in Fabric, and nowhere else: not in the chat, and not in an email. Each person makes their own. And on the day it expires, Fabric is locked out until you add a new one.
+
+> **Does the organization belong to somebody else?** Its administrator has to approve your token. Until then, it does not open anything.
+
+> **Was the repository already in somebody's account?** Everyone else needs an invitation to the repository, and another kind of key: in **Tokens (classic)**, one with the `repo` box.
+
+#### 3. Connect your workspace
+
+*You are in: Fabric*
+
+![Your workspace and its repository, in eight steps. One: Workspace settings. Two: Git integration. Three: GitHub, and Add account. Four: a name, your token and the address of the repository. Five: Connect. Six: the branch, main, and the folder, workspace. Seven: Connect and sync. Eight: as the folder is new, Create and sync.](../images/git-en.svg)
+
+1. Open your workspace, **Tests**, and click **Workspace settings**.
+2. Click **Git integration**.
+3. Choose **GitHub**, and click **Add account**.
+4. Fill in three things: a name in **Display name**, your token in **Personal access token**, and the address in **Repository URL**.
+5. Click **Connect**, and choose your repository.
+6. In **Branch**, choose `main`, which is the main one: branches are explained in [step 15](#15-a-workspace-for-each-person). In **Folder**, write one that does not exist: `workspace`.
+7. Click **Connect and sync**.
+8. It tells you that the folder does not exist yet. Click **Create and sync**.
+
+The folder is empty, so Fabric copies the pieces of your workspace into it. Nothing changes in your workspace.
+
+**Be careful:** does it ask you which side wins, the workspace or Git? Do not go on. There was something there already, and one of the two will be lost. Click **Cancel**, and start again with another folder.
+
+**What to check:** your workspace has a new button, **Source control**. And on GitHub, inside `workspace`, your pieces are there.
+
+> **Can you not choose GitHub?** The setting in your organization is still off. It is in [step 12](#12-fabric-and-git-for-teams).
+
+> **Has somebody else connected it already?** Do not connect it again. Make your token, and in **Source control**, in **Accounts**, add your account.
+
+### 14. Save, bring and undo
+
+*Only for teams*
+
+In your workspace, the button **Source control** has a number: how many pieces are different here and in Git. Everything in this step is inside it.
+
+#### 1. Save your changes
+
+*You are in: Fabric*
+
+Saving in Fabric does not save in Git. For that:
+
+1. Click **Source control**, and open **Changes**.
+2. Select the pieces that you want to save.
+3. Write a comment. It is the name of the version: one that you all understand.
+4. Click **Commit**.
+
+You have another version, and it is on GitHub already: here, there is nothing to upload later. One thing: saving the model in Git is in preview, and Microsoft may change it.
+
+#### 2. Bring in everyone else's
+
+*You are in: Fabric*
+
+Did someone else save? Bring it into your workspace:
+
+1. In **Source control**, open **Updates**.
+2. Click **Update all**, and then **Update**.
+
+It brings everything, and that includes what they deleted. Until you do it, **Commit** is grayed out.
+
+#### 3. Undo, with care
+
+*You are in: Fabric*
+
+In **Changes** there is another button: **Undo**. It does not go back to an old version. It only removes what has changed since the last time that your workspace and Git were the same, and that includes someone else's changes.
+
+| The piece that you select | What it does with it |
+|---|---|
+| It was already in Git | ✓ It goes back to how it was |
+| It is new, and you have not saved it in Git yet | ✗ It deletes the whole piece. In Git there is no copy to go back to |
+
+**Be careful:** first, it makes you check a box that warns you: “I understand that workspace items may be deleted and can't be restored”. It means that it can delete pieces, and that you cannot get them back. When you see it, stop, and look at which piece it is.
+
+> **And going back to last month's version?** In a notebook, open **History**, choose the one from that day, and click **Restore**. For the whole workspace, there is no button. You do it in the repository, with `git revert`, and then you bring it in with **Update all**. The first time, get some help.
+
+> **Did you delete a lakehouse by mistake?** Do not start with **Undo**: it brings it back empty. In your workspace, open **Recycle bin**. Choose the lakehouse, and click **Restore**: it comes back with its data. Do not leave it for later: by default, it is only three days. It is explained in [stage 7](#17-what-comes-back-and-what-does-not).
+
+#### 4. If you both changed the same piece
+
+*You are in: Fabric*
+
+You change a piece in your workspace and, meanwhile, someone changes the same one in Git. That is a **conflict**. Fabric does not know which one is right, and when you bring in the changes it asks you, in **Resolve conflicts**. You choose the whole piece:
+
+| You choose | What happens |
+|---|---|
+| **Accept incoming changes** | The other person's comes in. Yours is lost |
+| **Keep current content** | Yours stays. When you save it, it replaces the other person's |
+
+Before you choose, talk to the other person, and copy your code somewhere else, just in case.
+
+How do you avoid it? Keep your changes small, save often, and bring in everyone else's before you start.
+
+**What to check:** after you save, or after you bring changes in, the number of **Source control** goes down. At zero, your workspace and Git are the same.
+
+### 15. A workspace for each person
+
+*Only for teams*
+
+Think of a document that everyone already uses. You do not try out ideas on it: you make a separate draft. And before it becomes the final copy, somebody reads it. In Git, that has two names:
+
+- **Branch.** A separate copy of your pieces, to try things without touching the good one. The main one, the one that counts, is usually called `main`. *Like a draft.*
+- **Pull request.** You ask someone to look at your changes, so that they can be added to the main one. You do it in GitHub, or in Azure DevOps, not in Fabric. *Like asking somebody to read your draft before the final copy.*
+
+A Fabric workspace looks at one branch only. If two people work in the same one, they overwrite each other. That is why **each person has their own branch and their own workspace**. There are five points, and the order matters: there are two traps on the way.
+
+#### 1. Create your branch and your workspace
+
+*You are in: Fabric*
+
+1. In the original workspace, save everything in Git. Your branch comes from the last version that was saved.
+2. Click **Source control**, and then **Branches** and **Branch out**.
+3. Choose a **new** workspace, and write two names: the one of the branch and the one of the workspace. For example, `try-tax` and `My tests`.
+4. Do not check **Select items individually**. That way, all the pieces come.
+5. Click **Branch out**. It takes a few minutes, and Fabric takes you to your new workspace.
+
+The pieces arrive, but not the data. You will have to load the data there too. But do not run anything yet: point 2 goes first.
+
+**Be careful:** make it a new workspace. In one that you already use, it can delete what is not in Git.
+
+> **Does it not let you?** You need permission to create workspaces, and a capacity for yours. Ask your Fabric administrator.
+
+#### 2. Look at where each notebook writes
+
+*You are in: Fabric*
+
+**Be careful:** it is the most dangerous trap in this stage. A notebook that you made by hand may keep writing to the lakehouse in the original workspace. You run it in your new workspace, just to test it, and you change everyone's data. And there is no error.
+
+Leave the notebooks of this guide as they are: they look for the lakehouse in their own workspace. With the ones that you made, do this before you run them:
+
+1. Open the notebook in your new workspace. Its lakehouse is on the left. It has the same name in both workspaces, so the name does not tell you which one it is.
+2. Remove it with the **X**. You are not deleting it: you only take it off that notebook.
+3. Click **Add lakehouse**, and look at the **Location** column. Choose the one that is in your new workspace.
+4. Pin it. That way, the notebook writes to that one.
+5. Was the notebook running? Restart its session.
+
+Is there any address in the code that starts with `abfss`? That one does not change by itself: fix it by hand.
+
+And look at the schedule too. Open the pipeline of your new workspace, and click **Schedule**. It may already be on, and it would load by itself every night. Turn it off.
+
+> **Is your gold kept in a warehouse, in a SQL database or in another lakehouse?** Then the gold notebook of the guide does have the address written in it, and it is the original one. Do not run the load in your new workspace: it would write to everyone's table.
+
+> **Do you have a Dataflow?** Its destination does not change by itself either. Open it, and look at where it writes.
+
+#### 3. Load only the first day
+
+*You are in: Fabric*
+
+There is no data in your new workspace. Upload the first day, and nothing else. It is on purpose: that way your total is different from the original one, and in point 4 you know which one you are looking at.
+
+Do not ask Claude for it: it works in the original workspace, and it would load it there. The first day is **two files**, the sales and the products. Since stage 4, the notebooks only look at the ones with a special name, so get them ready first, on your computer:
+
+1. Open the folder of your project, and inside it, the folder `batches`. It has a copy of each file that Claude has loaded.
+2. Copy `sales.csv` and `products.csv` to your desktop.
+3. Change the name of those two copies. It has to be this one, letter by letter:
+
+| File | Its new name |
+|---|---|
+| `sales.csv` | `sales__20260901T000000_000000000001.csv` |
+| `products.csv` | `products__20260901T000000_000000000001.csv` |
+
+Now, in Fabric, in your new workspace:
+
+1. Open the lakehouse, `coffee_sales_data`.
+2. On the left, in **Files**, click the three dots and **New subfolder**. Call it `landing`.
+3. Do the same in `landing`: inside it, a folder called `new`.
+4. In `new`, click the three dots, **Upload** and **Upload files**. Choose your two files, and click **Upload**.
+5. Open the pipeline, `coffee_sales_pipeline`, and click **Run**. If it asks you about `full`, set it to `true`: it is your first load, and it is the full one.
+
+**What to check:** the pipeline ends in green. Does it fail in bronze? Look at the names of the two files: after the table there are two underscores.
+
+> **Do you not have the folder `batches`?** It is only on the computer of the person who built the project, and only if they did stage 4. Ask them for the files, or download them yourself: they are in the lakehouse of the original workspace. In **Files**, open `landing` and, in the three dots of each one, click **Download**. The one of the second day is inside it, in the folder `loaded`.
+
+> **Have you only done stage 2?** The names stay as they are, and the two files go in `landing`, without the folder `new`. And as your project only has that day, your total would be the same in both workspaces. Before you upload `sales.csv`, open it, and change the units of one sale. That way, in point 4, if your report shows 18,751.9, it is reading the original data.
+
+#### 4. Look at where the model reads
+
+*You are in: Fabric*
+
+There is one more trap, and it is about reading. The model has the address of its data written inside, and that address travels with it. So your new report may keep reading everyone's data. There is no error here either: you see numbers, and they look right.
+
+Open the report in your new workspace, and look at Sales:
+
+| Sales says | What it means |
+|---|---|
+| 18,751.9 | ✓ It reads your data: there is only one day |
+| 19,004.1 | ✗ It reads the original workspace. Change the address |
+
+**What to check:** your report shows 18,751.9. Then you can upload the rest: it is the other file in `batches`, the one that already has a long name. Upload it to `new` as it is, and click **Run**.
+
+> **How do you change the address?** You do it in the model of your new workspace, with its two codes. Take your time:
+>
+> 1. Open the lakehouse of your new workspace, and look at the address in the browser. After `groups/` there is the code of the workspace, and after `lakehouses/`, the one of the lakehouse. Copy both.
+> 2. Go back to your workspace. In `coffee_sales_model`, click the three dots and **Open semantic model**.
+> 3. At the top it says **Viewing**. Change it to **Editing**: if not, it does not let you save anything.
+> 4. Open **TMDL view**: it is the model, written as a text. On the web it is in preview.
+> 5. On the right, in **Data**, open the tab **Model**, and drag **Semantic model** to the middle. You see all its code.
+> 6. Press Ctrl+F, and look for `onelake.dfs`. It is one single line, almost at the end.
+> 7. Copy that line to a separate file: you need it when you merge your change.
+> 8. Change its two codes for yours, and do not touch anything else. Click **Preview**, look at the difference, and click **Apply**.
+> 9. In **Model view**, click **Refresh**, and open the report again.
+>
+> The line is like this. First there is the code of the workspace, and then the one of the lakehouse:
+>
+> ```text
+> https://onelake.dfs.fabric.microsoft.com/WORKSPACE-CODE/LAKEHOUSE-CODE
+> ```
+
+#### 5. Merge your change
+
+*You are in: Fabric*, *You are in: GitHub*
+
+Your workspace was for testing. If the change is right, take it to everyone's project:
+
+1. The addresses that you changed were only for your workspace. Is that all you changed in a piece? Do not select it when you save. Did you change something else? Put the original address back first: if not, everyone would end up reading your data.
+2. In **Source control**, select your pieces and click **Commit**. It goes to your branch, not to `main`.
+3. On GitHub, open the repository. You see a message with your branch: click **Compare & pull request**. Is it not there? In **Pull requests**, click **New pull request**, and choose your branch.
+4. Check that **base** says `main`. Write what you changed, and click **Create pull request**.
+5. Ask someone else to read it. Once they approve it, click **Merge pull request** and **Confirm merge**: your branch is merged into `main`.
+6. In Fabric, in the **original workspace**, open **Updates**, and click **Update all**. It does not update by itself.
+7. Did you change how something is worked out? Run the [full load](#8-run-the-full-load-again) there.
+
+**Be careful:** if you have put the original address back in a notebook, do not run it again in your new workspace. It would write to everyone's data.
+
+**What to check:** your change is in the original workspace, and the total is the one that you expected.
+
+> **What do I do with my new workspace?** You can delete it now. Open it, check that it is yours and, in **Workspace settings**, in **General**, click **Remove this workspace**.
+
+> **Do you use Azure DevOps?** You do the pull request there, in **Repos** and **Pull requests**. You merge it with the button **Complete**.
+
+> **Can you make a review compulsory?** In a private repository, with the free account, no. It is an agreement among you.
+
+### 16. The other files
+
+<!-- group To finish -->
+
+*Only for people who use Power BI Desktop or a warehouse, or are preparing an exam*
+
+You do not have to learn them: just recognize them when you see them. **Power BI Desktop** is the Power BI on your computer, and its files are these four:
+
+| File | What it is |
+|---|---|
+| `.pbix` | The usual one: everything in one block, usually with the data inside. With it, Git does not show you which line changed |
+| `.pbip` | The same thing, opened up into folders and text files. It is the right one for Git |
+| `.pbit` | A template: a report that is already built, with no data. A cake pan, so you start the same way each time |
+| `.pbids` | A card with the address of the data, but not the key. Whoever opens it knows where to connect |
+
+> **How do you save a `.pbip`?** In **File → Save as**, and the type is `.pbip`. There is a folder inside, `.pbi`, with a copy of the data. Git does not upload it, but if you send the whole folder to somebody, it goes with it.
+>
+> And the café report? Its model reads the data in Fabric, without copying it: it is called **Direct Lake**. With that one, it is in **File → Export**, and there, **Power BI Project**. It is in preview. And careful: what you change in Desktop changes in Fabric right away. Do it with a test model.
+
+> **How do you make a `.pbit`?** In **File → Export → Power BI template**. It has no data, but a filter does keep its value: if you filtered by a customer, their name is inside.
+
+> **How do you make a `.pbids`?** In **File → Options and settings → Data source settings**. Choose the source, and click **Export PBIDS**. It only takes one source, and it has no password in it. Inside, it is like this:
+>
+> ```json
+> {
+>   "version": "0.1",
+>   "connections": [
+>     {
+>       "details": {
+>         "protocol": "tds",
+>         "address": { "server": "YOUR-SERVER", "database": "YOUR-DATABASE" }
+>       },
+>       "options": {},
+>       "mode": "DirectQuery"
+>     }
+>   ]
+> }
+> ```
+
+And you will come across three more names:
+
+| Name | What it is |
+|---|---|
+| Shared model | One model for many reports. That way, Sales means the same thing in all of them |
+| XMLA | The service entrance of the model. Other programs come in through it, to look at it or to change it |
+| Database project (`.sqlproj`) | The blueprint of the house: it says which tables there are, and what they look like. The rows are not in it |
+
+> **How do you share a model?** In Fabric, click the three dots of the model and **Manage permissions**, and give the other person the **Build** permission. They find it in Power BI Desktop, in **Home → Get data → Power BI semantic models**. Do not delete it later: their reports would stop working.
+
+> **How do other programs come in, with XMLA?** With the address of your workspace: `powerbi://api.powerbi.com/v1.0/myorg/Tests`. You have it in **Workspace settings**, in **Workspace Connection**. Programs such as SSMS, Tabular Editor or DAX Studio use it. The workspace needs capacity.
+
+> **Do you have a warehouse, or a SQL database?** There, the blueprint helps a lot: when you publish it, it is compared with the database, and only the differences are changed. And you do not have to write it yourself. If you connect a workspace with a warehouse to Git, as in [step 13](#13-connect-your-workspace-to-a-repository), Fabric writes it. It is in preview. The café uses a lakehouse, and it does not need one.
+
+**Are you preparing an exam?** Version control is in both, DP-700 and DP-600. The database project is in DP-700. And the files of Power BI Desktop, the shared model and XMLA are in DP-600.
+
+### 17. Your case, and the six mistakes
+
+*Only to read*
+
+If you got lost among so many ways, find your case:
+
+| Your case | Your way |
+|---|---|
+| You work alone | Versions with Claude, in your folder: [step 4](#4-save-the-first-version). And if you like, a copy on GitHub: [step 10](#10-create-your-repository-on-github) |
+| You work in a team | Fabric connected to Git, and a workspace for each person: [step 12](#12-fabric-and-git-for-teams) |
+| Your company uses Azure DevOps | The same, with Azure DevOps instead of GitHub, and no token |
+| You build your reports in Power BI Desktop | Save them as `.pbip` |
+| You have a warehouse | Fabric connected to Git: it writes the blueprint for you |
+
+And these are the six common mistakes:
+
+| The mistake | What happens, and what to do |
+|---|---|
+| Thinking that Git saves the data | It saves the code. The data comes back with the full load |
+| A public repository | Anyone can read it. Make it private, from day one |
+| A password in a notebook | Its place is the connection, in Fabric. Did you already save it in Git? Change it |
+| Clicking **Undo** on a new piece | It deletes it. Save it in Git first |
+| Two people in the same workspace and the same branch | They overwrite each other. Each one should have their own |
+| Running the load in your new workspace without checking where it writes | You may change everyone's data. Look first at which lakehouse it is |
+
+### 18. The cheat sheet
+
+*Only to read*
+
+One command works for all of it, `/fabric-starter:save-versions`. Did you forget it? Say it in your own words: it understands you too.
+
+| You want to… | Say it like this |
+|---|---|
+| Save how it is today | “Save a version”, and you give it a name |
+| Know what has changed | “What has changed since the last version?” |
+| See all your versions | “Show me the history” |
+| Go back to what worked | “Go back to version 1, and run the full load again” |
+| Have a copy somewhere else | “Upload my versions to GitHub” |
+
+Now you know how to save a version, see what has changed and go back. And remember the rule: the code comes back, but the data has to be loaded again.
+
+And the tax? It was needed, but in its own place: a new total, without touching Sales. And without breaking the report that everyone uses. That is [stage 9](#9-from-tests-to-production).
+
+## 9. From tests to production
+
+It is nine in the morning. You are changing the gold table, and just then the accountants open the report: they see the numbers half done. At the end of this stage you have two workspaces, one to try things in and one for people to use. And what you try in one, you take to the other with one sentence.
+
+You change it in Tests → You check it → You take it to Production
+
+**This stage has not been tested in Fabric yet.** The steps come from Microsoft's documentation, and what Claude does has only passed tests on my computer. Does something not come out as it does here? [Tell me](https://github.com/LargoLujan/fabric-starter/issues).
+
+**Before you start,** you need a project that is finished, with its report and its pipeline. Here we go on with the café: its report says 19,004.1 in Sales. Have you only done [stage 2](#2-your-first-project)? That works too, with another total: 18,751.9. Is your workspace not called Tests? Where it says Tests, think of yours.
+
+The command of this stage is new: `/fabric-starter:to-production`. If you type `/` in the chat and it is missing, your guide is an older version: [update it](#1-update-the-guide-and-open-a-new-chat).
+
+You do not need all the steps. It depends on who you work with:
+
+| Your case | Your steps |
+|---|---|
+| You work alone | From 1 to 13. Then, from [21](#21-go-back-to-the-last-good-version) to 27 |
+| You are a team | The same, and also from [14](#14-with-buttons-the-deployment-pipeline) to 20: other ways to take the changes, with buttons or from Git. In [23](#23-which-one-is-yours) you choose yours |
+
+### 1. What travels, and what does not
+
+<!-- group Two kitchens -->
+
+*Only to read*
+
+So far you have had one workspace, and you have done everything there: build, try and show. It is like cooking right on the customer's table. People see every mistake, and sometimes before you do.
+
+A restaurant has two kitchens. You are going to have the same:
+
+- **Tests.** The workspace where you change things, and look at them before anyone else. It is the one you already have. *Like the kitchen where recipes are tried.*
+- **Production.** The workspace that people use. Only what you have already checked gets there. *Like the kitchen that feeds the customers.*
+- **CI/CD.** Moving your changes from tests to production, without breaking anything. You are going to hear these letters a lot. *Like putting a dish on the menu once it comes out right.*
+
+And what goes from one to the other? The recipe, not the dish:
+
+| What | Does it travel? |
+|---|---|
+| The notebooks, the model, the report and the pipeline | ✓ yes |
+| What each role can see, and the descriptions | ✓ yes, they are inside the pieces |
+| The data | ✗ no: each workspace has its own lakehouse, which is its fridge, and it is filled separately |
+| The people: who opens the report, and who is in each role | ✗ no: you add them there yourself |
+| The schedule, the badge and the contact | ✗ no: you set those up there too |
+
+> **Why is the data not copied?** Because a mistake in the data of Tests would reach people. Each workspace loads its own, from the same files or through the same connection.
+
+### 2. How many workspaces do you need?
+
+*Only to read*
+
+| Your case | How many |
+|---|---|
+| Only you look at the report | One. Saving versions, as in [stage 8](#8-your-versions-with-git), is enough for you |
+| Other people look at it | Two: Tests and Production. It is the minimum that Microsoft recommends |
+| Someone has to approve it first | Three: one more in the middle, so that this person can look at it |
+
+In the café there are two, and that is what Claude builds. Do you need three? Look at [step 14](#14-with-buttons-the-deployment-pipeline): that tool already comes with three stops.
+
+**Do you pay double?** Not necessarily. Both workspaces can use the same **capacity**, which is the computing power you pay for. The storage of the data is separate, and you have to count it twice.
+
+**Be careful:** if they share the power, Production feels a very big test too. Leave it for when nobody is looking at the report.
+
+### 3. Create the Production workspace
+
+<!-- group Build Production with Claude -->
+
+*You are in: Fabric*
+
+Only you can do this step, and it takes a minute. It is the same thing you did to create Tests, in [stage 1](#2-create-your-workspace).
+
+![A workspace for Production, in four steps. One: Workspaces, on the left, and New workspace. Two: its name, Production. Three: Advanced, with the same capacity as Tests. Four: Apply. Leave it empty: Claude puts the pieces in it.](../images/workspace-en.svg)
+
+1. Open [Fabric](https://app.fabric.microsoft.com). On the left, click **Workspaces**, and then **New workspace**.
+2. Give it a name: `Production`. If somebody is using that one, add yours, such as `Production Ana`.
+3. Open **Advanced**, and choose the same as in Tests: the same type, and the same capacity. With the free trial it is **Fabric Trial**.
+4. Click **Apply**.
+
+Do not put anything in it. Claude puts the pieces there.
+
+**What to check:** click **Workspaces** again. Both are in the list, Tests and Production, and the new one is empty.
+
+> **Do you not remember which capacity Tests uses?** Open the Tests workspace and click **Workspace settings**, at the top right. It is in **Workspace type**.
+
+> **Does it not let you create it?** Ask whoever manages Fabric in your company. They can give you permission, or create it and make you its **Admin**.
+
+> **Are you on the free trial?** It is perfect for learning. But it lasts 60 days, and Microsoft says that it is not meant for production. Before people depend on this report, ask in your company for a paid capacity.
+
+### 4. Ask for the plan
+
+*You are in: VS Code · the chat with Claude*
+
+Did you close the window? [Go back to your folder and your chat](#when-you-come-back-another-day). Then paste this command. It means what it says, “to production”. If Claude does not ask you which project, say it yourself: “with Coffee sales”.
+
+```
+/fabric-starter:to-production
+```
+
+> **Claude:** Which project should I use?
+>
+> **You:** Coffee sales
+>
+> **Claude:** Which workspace do I take it to? Create it empty, and tell me its name.
+>
+> **You:** Production
+
+With that, it shows you the plan. First, a table:
+
+| What | In Production |
+|---|---|
+| The pieces | are created, with the same names |
+| The data | comes in again, from your files |
+| Access, and the schedule | you set them up there |
+
+And below, which pieces they are, and which files come in:
+
+> **Claude:** There are seven pieces: the lakehouse, the bronze notebook, the silver notebook, the gold notebook, the model, the report and the pipeline.
+>
+> These files come in: sales.csv, sales_day_2.csv and products.csv.
+>
+> This is the plan. Nothing has changed yet. Shall I build it?
+
+Do not answer yet. Read it slowly.
+
+**What to check:** the plan names the lakehouse, the three notebooks, the model, the report and the pipeline. And all your files are there.
+
+> **Is there something else in the plan?** That is normal:
+>
+> | If you also see… | It means |
+> |---|---|
+> | Eight pieces, and not seven | The eighth is the notebook that looks after the tables, the one from [stage 4](#13-look-after-the-tables) |
+> | That what each role lets people see travels inside the model | You have roles, the ones from [stage 6](#6-who-sees-what). You add the people of each role there yourself |
+> | A note that says that Tests has a schedule | It does not travel. You sort it out in [step 8](#8-get-it-running-every-night) |
+> | That the live data stays in Tests | The pieces of [stage 5](#5-live-data) do not travel for now |
+> | That the data comes in through the same connection | Your data is not in files. You do not have to do anything |
+
+> **Does your result go to a warehouse that you already had?** Claude stops, and builds nothing: both workspaces would write to the same place. It asks you where Production goes. The easiest answer is: “to a new one”.
+
+> **Does it say that Tests is missing something?** There is a step that is not finished, or that was done before the last change. Finish it in Tests first, look at its report, and come back here.
+
+### 5. Say yes, and wait
+
+*You are in: VS Code · the chat with Claude*
+
+> **You:** Yes
+>
+> **Claude:** It is going well. It takes longer than one command can, so I am going on from where I was.
+
+It is not a copy button. Claude builds each piece again, one by one, in the new workspace. That way, each one knows from the start which kitchen it belongs to.
+
+It is the longest wait of this stage: it does in a row what you did in stages 2 and 4. Leave the window open, and come back in a while.
+
+Meanwhile, look at the files in VS Code. Next to the folder of your project there is another one: `Coffee sales - production`. It is the one for Production, and Claude uses it. Do not change anything there by hand.
+
+**What to check:** Claude writes “Production is ready”. The next step is to read slowly what comes after that.
+
+> **Does it ask for permission to run a program?** It is the guide's program, the one that creates the pieces in Fabric. Click the button that starts with **Yes, allow**, or with **Yes, and don't ask again**.
+
+> **Did it stop halfway, or did you close the window?** Open the chat, and write “take it to production”. It goes on from where it was, and does nothing twice.
+
+### 6. Two matching totals are not enough
+
+*You are in: VS Code · the chat with Claude*
+
+> **Claude:** Production is ready: seven pieces, with the same names.
+>
+> First things first: **no piece of Production reads the data of Tests**. I looked at them one by one.
+>
+> And the totals are the same in both: Sales 19,004.1, Units 8,932 and Sales lines 370.
+>
+> For now, only you can see it. Shall I give you the five steps to share it?
+
+Look at the order, which also works if one day you check it without Claude. First, where each piece reads from. Then, the totals, one by one. And only then, share it. Why are the totals not enough?
+
+Imagine that the report in Production is reading the data of Tests, by mistake. The files are the same, so the total is the same too: 19,004.1 in both. There is no error, and nobody notices. Until one day you change something in Tests, and it shows up in the report that people use.
+
+Each workspace and each lakehouse have a code that never repeats: their **ID**. It is like the address on an envelope: the letter goes where the address says, whatever is inside. Claude opens each piece of Production, and looks for the address of Tests. It has to be like this:
+
+| Piece | Where it reads from |
+|---|---|
+| The three notebooks | The lakehouse of their own workspace. They find it by its name |
+| The model | The gold table of Production |
+| The report | The model of Production |
+| The pipeline | It reads nothing: it starts the notebooks of Production |
+
+In doubt some other day? Write “compare Tests and Production”. Claude looks at it again, and changes nothing.
+
+**What to check:** Claude says that no piece of Production reads the data of Tests. Then open the link to the report: Sales says 19,004.1.
+
+> **Have you only done stage 2?** Your totals are 18,751.9, 8,806 and 364. What matters is that they are the same in both.
+
+> **Does it say that something is wrong, and the totals match?** It has found just what it was looking for: a piece of Production that reads something of Tests. It suggests taking it there again. Say yes, and it checks once more.
+
+### 7. Open it to everyone else
+
+Production already works, but only you can see it. In this step you open it to everyone else, and you add its badge and its contact. The next one has the schedule, each day's file and the new link.
+
+#### 1. Ask for the links
+
+*You are in: VS Code · the chat with Claude*
+
+At the end, Claude asked if it should give you the five steps. Say yes. Is it another day? Write this:
+
+> **You:** Give me the links to share Production
+
+Claude writes five steps for you, with the name of each piece and its links. They are the same ones you did in [stage 6](#10-the-five-steps-in-fabric). Now the links go to the Production workspace.
+
+#### 2. Do the five steps, in Production
+
+*You are in: Fabric*
+
+On each page, look at the top to see that you are in the **Production** workspace. Do them in this order. Did you forget one of them? Click its name: all of it is there, with its drawing.
+
+1. **[Create the card](#1-create-the-card-of-the-workspace).** It is the identity of the workspace. The one from Tests does not work here: each workspace has its own. It has the same name as the workspace, `Production`.
+2. **[Say what it can read](#2-say-what-it-can-read).** In the lakehouse of Production, only the gold table, `gold.sales_summary`.
+3. **[Put each person in their role](#3-put-each-person-in-their-role).** The roles have traveled inside the model, but they are empty. Do you have no roles? Then whoever opens the report sees every row.
+4. **[Make the model use the card](#4-make-the-model-use-the-card).** Create another connection, such as `Production card`, also with the box for SSO unchecked. Choose it in **Maps to**, and refresh the model.
+5. **[Share the report](#5-share-the-report).** Always the last one.
+
+**Be careful:** without the card, everyone else sees the report without data. You do not notice it with your account, because you see everything.
+
+**What to check:** ask one person of each role to open the report of Production with their own account, and to tell you what they see. In the café, the kitchen gets 10,849.2 in Sales. The accountants, 19,004.1.
+
+> **Did you make another report for the counter, in stage 6?** That one does not travel: the command only takes the pieces that the guide made. [Make it again](#3-make-another-report-for-the-counter), now in Production, and share that one with the counter.
+
+#### 3. Add the badge, and say who to ask
+
+*You are in: Fabric*
+
+Did you add in Tests [the badge](#6-add-the-badge) and [the contact](#4-say-who-to-ask) from stage 7? They have not traveled. Add them in Production now, with the same steps. And in Tests, take the badge off the model and the report, in the same place where you added it: there is only one good one.
+
+### 8. Get it running every night
+
+People can see it now. It still has to fill up by itself, and nobody should go on looking at the old one.
+
+#### 1. Set the schedule there, and stop the one in Tests
+
+*You are in: VS Code · the chat with Claude*
+
+The schedule of Tests does not travel. Ask Claude for another one, with the name of the workspace:
+
+> **You:** I want Production to load by itself every night
+>
+> **Claude:** I suggest that Fabric runs the pipeline of Production every day at 03:00. Shall I schedule it?
+>
+> **You:** Yes, at 03:00
+>
+> **Claude:** Scheduled: every day at 03:00.
+
+Did Tests have a schedule, the one from [stage 4](#10-give-it-a-schedule)? Stop it. With both of them on, Fabric does the same work twice:
+
+> **You:** Stop the schedule of Tests
+>
+> **Claude:** Stopped. The tables and the report are still there.
+
+#### 2. Ask for the email, there too
+
+*You are in: Fabric*
+
+The email that tells you about a failure is set on each pipeline. The one you set in Tests does not work for this one:
+
+1. Open the **Production** workspace, and in it the pipeline, `coffee_sales_pipeline`.
+2. Click **Schedule**. It is at the top, in the **Home** tab.
+3. In **Failure notifications**, write who gets the email: you, and somebody else.
+4. Click **Save**.
+
+**What to check:** that page shows the schedule, every day at 03:00. The page of the pipeline of Tests shows none.
+
+#### 3. Upload each day's file to Production
+
+*You are in: VS Code · the chat with Claude*
+
+Is your data in files? Until today you wrote “upload today's file”. From today, say where too:
+
+> **You:** Upload today's file to Production
+
+Paste its path after that. At night it loads. Tests does not need it any more, unless you want to try something with it. And if your data comes from a connection, you do not have to do anything.
+
+#### 4. Change the link
+
+*You are in: Fabric*
+
+The report of Production is another one, so its link is another one too. Do not close the old one yet:
+
+1. Send the new link to the people who looked at the report of Tests.
+2. Wait until someone opens it with their own account, and tells you that they see the data.
+3. Only then, [stop sharing](#2-then-stop-sharing-the-report) the one of Tests. In the Tests workspace, in the three dots of the report, click **Manage permissions**, and remove the links and the people.
+
+**Be careful:** the roles in Tests, if you have them, stay there. They are inside the model. Without them in Tests, the next trip removes them in Production too, and whoever has the report sees everything.
+
+**What to check:** people open the report of Production. In Tests, only you get in now, or whoever helps you build it.
+
+### 9. Make the change in Tests
+
+<!-- group A change that travels -->
+
+*You are in: VS Code · the chat with Claude*
+
+The accountants ask for one more total: the sales with tax. Tell Claude, with the name of the workspace first, Tests:
+
+> **You:** In Tests, add a total: Sales with tax, at 10%
+>
+> **Claude:** Done, in Tests: Sales with tax, 20,904.5. Production has not changed.
+
+Claude changes three pieces: the gold notebook, the model and the report. If it asks you before each one, say yes.
+
+Look: it is a new total, next to the others. Sales stays as it is. If you put the tax inside Sales, you change a number that people already know, and nobody knows why.
+
+**What to check:** Claude says 20,904.5, and that Production has not changed.
+
+### 10. Look at it before anyone else
+
+*You are in: Fabric*
+
+Open the report of **Tests**. Nobody else has seen the change yet, so this is the moment to find the mistakes. Ask yourself three questions:
+
+1. **Is the name clear?** Anyone understands “Sales with tax”. Nobody understands “Total 2”.
+2. **Does the number make sense?** 19,004.1, plus 10%, is 20,904.5. Do the math.
+3. **Is everything else still right?** Sales, 19,004.1. Units, 8,932. Sales lines, 370.
+
+Is there something you do not like? Ask Claude, and look at it again. As many times as you want: people still see Production, as it was.
+
+**What to check:** the report of Tests has four totals. The one of Production, three.
+
+### 11. Save a version, and take it there
+
+*You are in: VS Code · the chat with Claude*
+
+Before you take it, pick your moment. Not at nine: the accountants are looking. While the change travels, the report of Production can be missing some numbers. Better when nobody is looking at it.
+
+And save a version. It is your way back, if something goes wrong:
+
+> **You:** Save a version: Sales with tax
+>
+> **Claude:** Version 4, saved: Sales with tax.
+
+If you did not do [stage 8](#8-your-versions-with-git), yours is version 1. Now, go ahead:
+
+> **You:** Take it to production
+>
+> **Claude:** This is the plan. Nothing has changed yet:
+>
+> - Three pieces change: the gold notebook, the model and the report.
+> - The other four pieces stay as they are.
+> - New totals: Sales with tax.
+>
+> Shall I take it there?
+>
+> **You:** Yes
+>
+> **Claude:** Done. I have changed three pieces, and I have not touched the other four. No piece of Production reads the data of Tests. And the four totals are the same in both: Sales with tax, 20,904.5.
+
+This time it is shorter: only what has changed travels.
+
+**What to check:** open the report of Production. It has four totals, and Sales is still 19,004.1.
+
+> **Had you already shared it?** The model has been written again, so Claude asks you if it should check that the others still see their data. Say yes. Do you have roles? Look at it yourself too: in Fabric, in the three dots of the model of Production, click **Security**. Each person still has to be in theirs.
+
+> **Did you change something by hand in Tests?** A chart in the report, for example. It travels too, and the plan says so.
+
+> **Does it say that there is nothing to take there?** Production is already like Tests. Are you sure that you made the change in Tests, and not in another project?
+
+> **Does it ask about a piece that someone changed in Production?** If you take yours, that change is lost. Do you want to keep it? Make it in Tests too. Is it fine to lose it? Say so: before it takes yours, Claude saves a copy in the folder of Production.
+
+### 12. Today's file arrives
+
+*You are in: VS Code · the chat with Claude*
+
+Now, a day like any other. The café brings the file of the third day, with four sales. It goes to Production, and only there:
+
+> **You:** Do the third day, in Production
+>
+> **Claude:** Production has added today's four sales: 19,092.1. Tests is still at 19,004.1. If Production were reading the data of Tests, its number would not have moved.
+
+This is how both of them are now:
+
+| Total | Tests | Production |
+|---|---|---|
+| Sales | 19,004.1 | 19,092.1 |
+| Units | 8,932 | 8,976 |
+| Sales lines | 370 | 374 |
+| Sales with tax | 20,904.5 | 21,001.3 |
+
+This is the test that leaves no doubt: each workspace has its own data. What if you compare them now?
+
+> **You:** Compare Tests and Production
+>
+> **Claude:** Production has one more file, `sales_day_3.csv`. The totals are not the same any more, and that is right: each workspace has its own data. The ones of Production match its own files. If you want to compare them again, load that file in Tests too.
+
+**What to check:** open both reports. The one of Production says 19,092.1, and the one of Tests is still at 19,004.1.
+
+> **And with your own data?** Write “today's file has arrived, load it in Production”, and paste its path.
+
+> **Do you want them to be the same again?** Write “do the third day, in Tests”. Both of them say 19,092.1.
+
+> **Have you only done stage 2?** Your project does not know yet how to load only what is new. Teach it in Tests, with [stage 4](#4-ask-it-to-load-only-what-is-new), and take it to Production as in step 11.
+
+### 13. From today, you change it in Tests
+
+*You are in: VS Code · the chat with Claude*
+
+The rule is short: you change it in Tests, you look at it in Tests, and you take it to Production. Claude follows it too:
+
+> **You:** In Production, change the name of a total
+>
+> **Claude:** This is the copy in Production. Change it in Tests, and bring it here. Shall I do it in Tests?
+
+**What to check:** Claude changes nothing in Production, and offers to do it in Tests. If you only wanted to see it, say no.
+
+In Production you only do four things:
+
+1. Load each day's data.
+2. Set the schedule, and its email.
+3. Share the report, and put each person in their role.
+4. See what has failed.
+
+**Be careful:** it is a rule, not a lock. In Fabric, anyone with permission can change a piece of Production by hand. So give very few keys there. Whoever only looks at the report does not need one.
+
+**This is what you need if you work alone.** Are you not in a team? Go to [step 21](#21-go-back-to-the-last-good-version), which is for the day when something goes wrong. What comes next are other ways to take the changes, for teams.
+
+### 14. With buttons: the deployment pipeline
+
+<!-- group The tool in Fabric -->
+
+*Only for teams*
+
+Fabric has its own tool to take the changes there, and it works with buttons. It suits a team that wants to see what will change before it goes up.
+
+- **Deployment pipeline.** It joins two workspaces, or more, and takes the pieces from one to another. It does not take the data. *Like a service elevator between the two kitchens: it takes the recipes up, not the dishes.*
+
+To deploy is to take something to where people use it. That is the name of the button: **Deploy**. And do not mix it up with the pipeline that you already have: that one moves the data, and this one moves the pieces.
+
+**Be careful:** do not connect the workspaces that Claude built. The elevator can put the model from Tests in Production. Both ways are good: mixing them is what causes trouble. That is why you are going to practice with two other workspaces here.
+
+And one more warning: for now, moving models with it is in preview. Microsoft can still change it.
+
+**Are you preparing for an exam?** This tool is in both of them, DP-700 and DP-600.
+
+#### 1. Create two workspaces to practice
+
+*You are in: Fabric*
+
+Do [step 3](#3-create-the-production-workspace) again, twice:
+
+1. A workspace called `Practice 1`. It plays the part of Tests.
+2. Another one called `Practice 2`. It plays the part of Production.
+
+Both of them, with the same capacity as yours. And both of them, empty.
+
+#### 2. Build another café, in the first one
+
+*You are in: VS Code · the chat with Claude*
+
+Open a new chat, and paste this line. It builds a separate project, called Practice, with the data of the example:
+
+```
+/fabric-starter:new-project lang=en project="Practice" workspace="Practice 1" from=example fresh=ask change=all who=report code=yes
+```
+
+It is [stage 2](#2-your-first-project) again, and it takes the same time. Say yes to the plan, and then to each step, up to the pipeline.
+
+**What to check:** the workspace `Practice 1` has seven pieces, and all of them start with `practice`. Its report says 18,751.9 in Sales.
+
+#### 3. Create the deployment pipeline
+
+*You are in: Fabric*
+
+1. On the left, click **Workspaces**. At the very bottom, click **Deployment pipelines**.
+2. Click **New pipeline**. Give it a name, such as `Practice elevator`, and click **Next**.
+3. Fabric suggests three stops: **Development**, **Test** and **Production**. It calls them stages. Delete the one in the middle, and click **Create**.
+4. In **Development**, where it says **Add content to this stage**, choose `Practice 1`, and click **Assign**.
+5. In **Production**, do the same with `Practice 2`.
+
+Think carefully about how many stops you want before you create it. After that, you cannot change the number.
+
+**What to check:** each stop has its workspace. The first one shows your seven pieces. The second one, none.
+
+> **Is your workspace not in the list?** It has to meet three conditions: you are its admin, it has a Fabric capacity, and it is not in another deployment pipeline already.
+
+#### 4. Compare, and send it up
+
+*You are in: Fabric*
+
+You always start from the place where things arrive:
+
+1. Click the stop **Production**. Below it there is a list with the pieces of both workspaces.
+2. Look at the label of each piece. It tells you how alike the two workspaces are.
+3. Next to the button **Deploy** it says where they come from. It has to be **Development**.
+4. Select your seven pieces, and click **Deploy**.
+5. A window shows the list of what is going up. If you want, write a note. Click **Deploy** again, and wait.
+
+These are the labels:
+
+| If it says… | It means |
+|---|---|
+| **Only in source** | It is new: it is not in Production yet |
+| **Different from source** | It is in both, and it is not the same |
+| **Same as source** | It is the same in both. There is no need to send it up |
+| **Not in source** | It is only in Production. It stays as it is |
+
+And what does go up? The pieces, and a surprise or two:
+
+| What | Does it go up? |
+|---|---|
+| The notebooks, the model, the report and the pipeline | ✓ yes |
+| The lakehouse | ✓ yes, but empty. You have to fill it there |
+| The schedule of the pipeline, and the ones of the notebooks | ✓ yes. With the guide they did not travel |
+| The passwords, the permissions, and the people of each role | ✗ no |
+| The schedule of the model, and the badge | ✗ no |
+
+So, after every trip, check the schedules: on in Production, and off in Tests.
+
+**What to check:** open the workspace `Practice 2`. The seven pieces are there, with the same names.
+
+> **Did a piece not go up?** The others go up anyway. The reason is in **Deployment history**. Is it the report? It can happen, because of its format: go on without it, because in the next step there is another way to see the number.
+
+> **Is there a new report?** Select its model too: if the model is not there, the deployment fails. The button **Select related** selects it for you.
+
+> **Is there a piece that you cannot select?** It is the SQL analytics endpoint, which goes inside the lakehouse. It is created by itself.
+
+> **Is your screen not like this?** There is a new one and an old one. You go from one to the other with a switch, at the top right.
+
+### 15. The trap: look at where the model reads from
+
+*Only for teams*
+
+Some models do not keep the data: they read it straight from the lakehouse. They are called **Direct Lake**, and the café's model is one of them. They have the address of their lakehouse written inside, and when they go up, they arrive with the old one. You are going to see it, and to fix it.
+
+#### 1. Open the new report
+
+*You are in: Fabric*
+
+1. Open the workspace `Practice 2`. In the three dots of the model, `practice_model`, click **Refresh now**.
+2. Open the report. Sales says 18,751.9. It looks as if everything went well.
+3. Now open the lakehouse, `practice_data`. It is empty.
+
+So where do those 18,751.9 come from? From `Practice 1`. There is no error, and no warning. And the number matches.
+
+You can also see it in the drawing of the lineage, the one from [stage 7](#12-follow-the-drawing-lineage). Open it in `Practice 2`. The lakehouse has the same name in both workspaces, so do not trust the name: look at which workspace it is in. If it is not `Practice 2`, its card says so.
+
+**What to check:** the report has numbers, and its lakehouse has no data. That is the trap.
+
+> **Is there no report in the second workspace?** Ask the model. In its three dots, click **Create report**, and select **Sales** in the list on the right. You get the same number. When you finish, close it without saving.
+
+#### 2. Fill the second workspace
+
+*You are in: Fabric*
+
+To know which kitchen a number comes from, the two of them have to give a different one. First, get the files ready on your computer:
+
+1. Download the two files of the example: [sales.csv](https://github.com/LargoLujan/fabric-starter/blob/main/skills/new-project/example/en/sales.csv) and [products.csv](https://github.com/LargoLujan/fabric-starter/blob/main/skills/new-project/example/en/products.csv). On each page, the button is **Download raw file**, an arrow that points down, at the top right.
+2. Open `sales.csv` with Notepad: right-click, **Open with**, and **Notepad**.
+3. The first sale is `1,2026-09-01,1,29,1.5`. Change the 29 to 129, and save. That is €150 more.
+
+Then upload them to `Practice 2`:
+
+1. Open its lakehouse, `practice_data`. On the left, in the three dots of **Files**, click **New subfolder**. Call it `landing`.
+2. In the three dots of `landing`, click **Upload** and **Upload files**. Choose the two files, and click **Upload**.
+3. Go back to the workspace, open the pipeline, `practice_pipeline`, and click **Run**. Wait until it ends.
+
+**What to check:** the lakehouse of `Practice 2` has tables now. Its report should say 18,901.9. But open it: it still says 18,751.9. It is reading from the kitchen next door.
+
+> **Does the pipeline end well, and there are no tables?** It may have run the notebooks of `Practice 1`. Open the three of `Practice 2`, in their order: bronze, silver and gold. In each one, click **Run all**.
+
+#### 3. Put the address in a parameter
+
+*You are in: Fabric*
+
+You fix the trap with a rule:
+
+- **Deployment rule.** It changes something in a piece as soon as it arrives. Here it says: when this model arrives, change its address to the one here. *Like a note on the door of Production.*
+
+But the rule does not look inside a text. It only knows how to fill in a **parameter**, which is a blank with a name. So, first, the address has to go into one.
+
+Write down the codes of `Practice 1` and of `Practice 2`. There are two for each workspace. Open its lakehouse, and look at the address in the browser: after `groups/` there is the one of the workspace, and after `lakehouses/`, the one of the lakehouse.
+
+Copy this text into Notepad, and in the last line put the two codes of `Practice 1`:
+
+```tmdl
+createOrReplace
+
+	expression OneLake =
+			let
+			    Source = AzureStorage.DataLake(OneLakeSourceUrl, [HierarchicalNavigation = true])
+			in
+			    Source
+
+	expression OneLakeSourceUrl = "https://onelake.dfs.fabric.microsoft.com/WORKSPACE-CODE/LAKEHOUSE-CODE" meta [IsParameterQuery = true, IsParameterQueryRequired = true, Type = "Text"]
+```
+
+And now, take it to the model:
+
+1. In the workspace `Practice 1`, in the three dots of `practice_model`, click **Open semantic model**.
+2. At the top it says **Viewing**. Change it to **Editing**: if not, it does not let you save anything.
+3. Open **TMDL view**. It is the model, written as a text. On the web it is in preview.
+4. Paste the text, with your two codes already in it.
+5. Click **Preview**, look at the difference, and click **Apply**.
+
+**What to check:** open the report of `Practice 1`. It still says 18,751.9. The address is the same, but now it is in a blank that can be filled in.
+
+#### 4. Add the rule, and send it up again
+
+*You are in: Fabric*
+
+You have to send the model up twice. The first trip takes the blank. The second one, with the rule already there, fills it in.
+
+1. Go back to your deployment pipeline. Click **Production**, select only `practice_model`, and send it up.
+2. In that same stop, click **Deployment rules**, and choose `practice_model`.
+3. Open **Parameter rules**, and click **Add rule**.
+4. Choose `OneLakeSourceUrl`. It shows the address that it has now, the one of `Practice 1`. Change its two codes to the ones of `Practice 2`: the one of the workspace goes first, and then the one of the lakehouse. Click **Save**.
+5. Send the model up again. Until the next trip, the rule does nothing.
+6. In `Practice 2`, in the three dots of the model, click **Refresh now**. Then open the report.
+
+**What to check:** the report of `Practice 2` says 18,901.9, and the one of `Practice 1` still says 18,751.9. Each one reads from its own kitchen now.
+
+The rule stays there for the next trips. But after each one, always do two things: refresh the model of Production, and look at where it reads from.
+
+> **Does it not let you add the rule?** Only the owner of the model can. Does it belong to someone else? [Stage 7](#19-take-over-the-piece-of-someone-who-is-gone) shows you how to take it over.
+
+> **Did it go up before, and now it fails?** Someone may have removed or changed the parameter in the first workspace. Then the rule does not work any more. Remove it, send the model up, and add it again.
+
+### 16. The variable library
+
+<!-- group What changes in each place -->
+
+*Only for teams*
+
+The recipe is the same, but sometimes one thing changes. For example, the input folder: in Tests, just a few files. In Production, the real ones. If you write it inside the notebook, you have to change it on every trip. And one day, you forget.
+
+That is what the library is for:
+
+- **Variable library.** One more piece in the workspace, with the values that change. The notebook no longer has the folder written in it: it asks, every time. *Like the same recipe, with the ingredients of each kitchen.*
+- **Value set.** The values of one place. In each workspace one is active, and only one. *Like the shopping list of each kitchen.*
+
+In the café? You do not need it. The notebooks look for the lakehouse by its name, and it has the same name in both workspaces. And there are two things that the library does not do:
+
+- It does not fix the trap from before: the model and the report do not read it.
+- It is not a place for passwords: anyone who opens the library can see the values.
+
+#### 1. Create the library
+
+*You are in: Fabric*
+
+1. In `Practice 1`, click **New item**, and choose **Variable library**.
+2. Call it `Settings`, and click **Create**. Names here have only plain English letters.
+3. Click **New variable**. For the name, `input_folder`. For the type, **String**, which is a text. For the value, the folder of Tests: `landing/tests`.
+4. Click **Add value set**, and call it `Production`. Do not choose **Set as active**: here, the value of Tests is the one that counts.
+5. In the column of `Production`, write the other folder: `landing/daily`.
+6. Click **Save**.
+
+**What to check:** there is one line, `input_folder`, with two values. One for each place.
+
+#### 2. Read it from a notebook
+
+*You are in: Fabric*
+
+In `Practice 1`, click **New item**, and choose **Notebook**. At the top left, give it a name: `try_settings`. Paste these two lines, and click **Run all**:
+
+```python
+settings = notebookutils.variableLibrary.getLibrary("Settings")
+print(settings.input_folder)
+```
+
+**What to check:** below it says `landing/tests`.
+
+In a real notebook, you use that folder like this, to read a file:
+
+```python
+sales = spark.read.csv(f"Files/{settings.input_folder}/sales.csv", header=True)
+```
+
+> **And in a pipeline?** It can read it too. At the bottom, in the tab **Library variables**, click **New**, and choose your variable. Then it is in **Add dynamic content**, in the box where you need it.
+
+#### 3. Send it up, and activate its set
+
+*You are in: Fabric*
+
+1. In your deployment pipeline, click **Production**. Select the two new pieces, `Settings` and `try_settings`, and send them up.
+2. In `Practice 2`, open `Settings`. In the three dots of `Production`, click **Set as active**, and then **Save**.
+3. Open `try_settings`, and click **Run all**.
+
+**What to check:** now it says `landing/daily`. The notebook is the same, and the folder is another one.
+
+**Be careful:** that choice does not travel. If you forget to activate it there, Production uses the value for Tests, and there is no error.
+
+> **Is the notebook started by a program, and not by a person?** For now, that way it cannot read the library. Keep it in mind for the steps that come next.
+
+### 17. Publish from Git, with fabric-cicd
+
+<!-- group Let it publish by itself -->
+
+*Only for teams*
+
+So far, someone presses a button. It can also press itself. The team's code is in a repository: a change arrives, and a computer at GitHub takes it to Fabric. It is the alarm clock that turns on the coffee maker.
+
+Do you publish alone, once a month? It is not worth it: setting it up takes longer than doing it by hand. This is for a team with programmers, and with its code in Git.
+
+That makes three names that sound alike. Each one does one thing:
+
+| It is called… | And it does this |
+|---|---|
+| Data pipeline | It moves the data, every night |
+| Deployment pipeline | It moves the pieces from one workspace to another. Someone presses a button |
+| GitHub Actions. In Azure DevOps, Azure Pipelines | It runs commands on a computer that is not yours. Here, the ones that publish |
+
+The work is done by **fabric-cicd**: an open-source program, supported by Microsoft. It reads a folder in your repository, and publishes all of its pieces to the target workspace. All of them, every time.
+
+Before you start, you need three things:
+
+1. **The team's repository**, `coffee-sales-fabric`. It is the one that Fabric filled, in [stage 8](#13-connect-your-workspace-to-a-repository). The one with your Claude versions is not meant for this.
+2. **A target workspace, empty.** Create it as in step 3, and call it `Practice 3`. The day you do it for real, it will be your Production.
+3. **A setting in your organization**, the one that lets programs into Fabric. In many companies it is already on.
+
+Do you not know if it is? Send this to your Fabric administrator:
+
+> Hello. Can you check if a setting in Fabric is on? It is in Tenant settings, and its name is “Service principals can call Fabric public APIs”. It is to publish our pieces from GitHub. The program only gets into the workspaces where we give it permission.
+
+**Be careful:** the target cannot be the Production that Claude built, or a workspace of your deployment pipeline. Each workspace, with only one way to take the changes there.
+
+#### 1. Write down three codes
+
+*You are in: Fabric*
+
+The problem of the address is back: the model has the one of Tests written inside. There is no rule here. You tell the program in a file, and for that you need the codes:
+
+1. Open the lakehouse of **Tests**, and look at the address in the browser. After `groups/` there is the code of the workspace, and after `lakehouses/`, the one of the lakehouse.
+2. Open the workspace `Practice 3`. Its own code is after `groups/`. It does not have a lakehouse yet.
+
+**What to check:** you have three codes in Notepad, and next to each one, whose it is.
+
+#### 2. Write the three files
+
+*You are in: GitHub*
+
+Open the team's repository, `coffee-sales-fabric`. You create all three in the same way:
+
+1. Click **Add file** and **Create new file**.
+2. Write the name with its folder, exactly as it is. When you type the slash, `/`, GitHub creates the folder.
+3. Paste the text in the big box.
+4. Click **Commit changes**, and again **Commit changes** in the window that opens.
+
+The first one says which address to replace with which. It is called `workspace/parameter.yml`:
+
+```yaml
+find_replace:
+  - find_value: "TESTS-WORKSPACE-CODE"
+    replace_value:
+      PROD: "$workspace.$id"
+    item_type: "SemanticModel"
+  - find_value: "TESTS-LAKEHOUSE-CODE"
+    replace_value:
+      PROD: "$items.Lakehouse.coffee_sales_data.$id"
+    item_type: "SemanticModel"
+```
+
+Put your two codes of Tests where it says `CODE`, and leave the quotes. Do not touch what starts with `$`: the program puts the codes of the target there by itself. Is your lakehouse not called `coffee_sales_data`? Write its name.
+
+The second one is the order to publish. It is called `.deploy/fabric_workspace.py`, and you paste it exactly as it is:
+
+```python
+import os
+from pathlib import Path
+
+from azure.identity import AzureCliCredential
+from fabric_cicd import FabricWorkspace, publish_all_items
+
+root = Path(os.getenv("GITHUB_WORKSPACE", ".")).resolve()
+
+production = FabricWorkspace(
+    workspace_id=os.environ["WORKSPACE_ID"],
+    environment="PROD",
+    repository_directory=str(root / "workspace"),
+    item_type_in_scope=["Lakehouse", "Notebook", "DataPipeline", "SemanticModel", "Report"],
+    token_credential=AzureCliCredential(),
+)
+
+publish_all_items(production)
+```
+
+The third one is the alarm clock: it tells the computer at GitHub what to do, and in which order. It is called `.github/workflows/publish.yml`, and you paste it exactly as it is too:
+
+```yaml
+name: Publish to Production
+
+on: workflow_dispatch
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - run: pip install fabric-cicd
+      - uses: azure/login@v3
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          allow-no-subscriptions: true
+      - run: python .deploy/fabric_workspace.py
+        env:
+          WORKSPACE_ID: ${{ vars.WORKSPACE_ID }}
+```
+
+The line that says `workflow_dispatch` makes it start only when someone presses a button. To begin with, it is better that way.
+
+**What to check:** the page of the repository has two new folders, `.deploy` and `.github`. And inside `workspace`, next to your pieces, there is `parameter.yml`.
+
+> **What is `PROD`?** The name of the place where things arrive. It has to be the same in the first file and in the second one. If not, the addresses are not replaced, and there is no error.
+
+### 18. Give the program its own account
+
+*Only for teams*
+
+That computer has to sign in to Fabric. But it is not a person: it cannot check a code on a phone. It signs in with the account of an application, which you already saw in [stage 6](#15-what-closes-each-door-and-your-case). It is called a **service principal**, and it only gets in where you give it permission.
+
+#### 1. Create the account
+
+*You are in: your browser · Microsoft Entra*
+
+Microsoft Entra is the page where your company keeps its accounts. You sign in with the same one that you use in Fabric.
+
+1. Open [Microsoft Entra](https://entra.microsoft.com). On the left, click **Entra ID**, and then **App registrations**.
+2. Click **New registration**.
+3. Give it a name, such as `publish-to-fabric`. Leave the rest as it is. Click **Register**.
+4. Its page opens. Copy two codes into Notepad: **Application (client) ID** and **Directory (tenant) ID**.
+
+**What to check:** you have both codes. The first one is the one of the program's account, and the second one, the one of your company. They are not passwords.
+
+> **Does it not let you register it?** Your company has closed it. Ask whoever manages the accounts to create it, and to make you its owner. You need that for step 19.
+
+#### 2. Give it a small key
+
+*You are in: Fabric*
+
+1. Open the workspace `Practice 3`, and click **Manage access**.
+2. Click **Add people or groups**, and write the name of the account, `publish-to-fabric`. Choose it when it comes up.
+3. In the list of roles, choose **Contributor**, and click **Add**.
+
+That key, and only in that workspace. It does not need any in Tests: it takes the pieces from Git.
+
+**What to check:** the list of who has access shows `publish-to-fabric`, and next to it, **Contributor**.
+
+#### 3. Tell GitHub who it is
+
+*You are in: GitHub*
+
+On the page of the team's repository:
+
+1. Click **Settings**, the last tab at the top. On the left, click **Secrets and variables**, and then **Actions**.
+2. Click **New repository secret**. For the name, `AZURE_CLIENT_ID`. Paste the code of the account, and click **Add secret**.
+3. Make another one like it. For the name, `AZURE_TENANT_ID`. Paste the code of your company.
+4. Open the tab **Variables**, and click **New repository variable**. For the name, `WORKSPACE_ID`. Paste the code of the workspace `Practice 3`, and click **Add variable**.
+
+**What to check:** there are two secrets and one variable, and their names are the same as here, in capital letters.
+
+> **And where does the password go?** There is none. It is better that way: nobody can lose it, or copy it. In the next step, GitHub and Microsoft learn to recognize each other. Does another tool ask you for one some day? It goes in GitHub's secrets, or in Azure Key Vault. Never in a file in the repository: the whole team can see it, and it stays in the history forever.
+
+### 19. Publish, and look at where it reads from
+
+*Only for teams*
+
+Microsoft still has to recognize your repository. For that, it needs its exact name, letter by letter. And the easiest way to see it is to run it once, knowing that it is going to fail.
+
+#### 1. Run it, so that it fails
+
+*You are in: GitHub*
+
+1. In the repository, click the tab **Actions**. On the left, click **Publish to Production**.
+2. On the right, click **Run workflow**, and again **Run workflow** in the small window.
+3. Wait a minute. There is a new line, with a red cross. That is what you are looking for.
+4. Open it, and click **publish**. Then open the step with the cross: it is the one of `azure/login`.
+5. Look for `subject claim`, and copy what comes after the dash.
+
+It is something like this:
+
+```text
+repo:my-team@123456/coffee-sales-fabric@456789:ref:refs/heads/main
+```
+
+It is the full name of who is calling: your team, your repository and the branch `main`. GitHub adds the numbers. If your repository is old, it may not have them: copy it as it is.
+
+#### 2. Introduce it to Microsoft
+
+*You are in: your browser · Microsoft Entra*
+
+1. Go back to [Microsoft Entra](https://entra.microsoft.com). In **App registrations**, open `publish-to-fabric`.
+2. On the left, click **Certificates & secrets**. Open the tab **Federated credentials**, and click **Add credential**.
+3. In **Federated credential scenario**, choose **Other issuer**.
+4. In **Issuer**, paste `https://token.actions.githubusercontent.com`.
+5. In **Subject identifier**, paste the name that you copied. On some screens, the box is called **Value**.
+6. Give it a name, such as `github-main`, and click **Add**.
+
+From now on, Microsoft trusts that repository, and only its main branch. It is called **federation**, and you will see it written as OIDC.
+
+**What to check:** **Federated credentials** shows `github-main`.
+
+> **There is also one for GitHub in the list. Why not that one?** It writes the name for you, but it may leave out the numbers. Then it is not the same, and it does not let you in.
+
+#### 3. Publish
+
+*You are in: GitHub*
+
+1. Go back to **Actions**, and click **Publish to Production**.
+2. Click **Run workflow**, and again **Run workflow**. Wait a few minutes.
+
+**What to check:** there is a green check mark. And in Fabric, in the workspace `Practice 3`, there are your pieces.
+
+The green mark means “published”. It does not mean that it is right. The most important part is still missing.
+
+> **Does it fail in `azure/login` again?** The name is not the same. Compare what comes after `subject claim` with what you pasted in Microsoft Entra. Capital letters count too.
+
+> **Does it fail in the last step?** Open it, and read the lines at the end. It is usually one of these two: the account does not have **Contributor** in that workspace, or the setting in your organization is off. Are both of them fine, and it still has no permission? Try the key **Member**.
+
+#### 4. Look at where it reads from
+
+*You are in: Fabric*
+
+The lakehouse has arrived empty, and now that helps you. In `Practice 3`, in the three dots of the model, `coffee_sales_model`, click **Refresh now**. Then open the report:
+
+| The report… | It means |
+|---|---|
+| Shows no numbers, or a message | ✓ It reads its own lakehouse, which is empty. That is what you want |
+| Says 19,004.1 | ✗ It reads the one of Tests. Check the two codes, and that `PROD` is the same in both files |
+
+Does it read its own? Then fill it. It is the same thing that you did in [stage 8](#3-load-only-the-first-day), with the files of the first day. Then refresh the model again.
+
+**What to check:** the report of `Practice 3` says 18,751.9, which is what the first day adds up to. The one of Tests still says 19,004.1.
+
+> **Does it not let you refresh the model?** The program created it, so the program is its owner. [Stage 7](#19-take-over-the-piece-of-someone-who-is-gone) shows you how to take it over.
+
+> **Does the model ask you for a connection?** The first time, you set it by hand. It is in its settings, in **Gateway and cloud connections**, the same place where you chose the card in [stage 6](#4-make-the-model-use-the-card).
+
+### 20. Before you publish, have someone look at it
+
+*Only for teams*
+
+Publishing is easy. The hard part is knowing if you should. Before every trip, three things are needed: a person who says yes, who has really looked at it, and who knows what is going to be deleted.
+
+#### 1. Have someone approve it
+
+*You are in: GitHub*
+
+Right now you have to click **Run workflow**, and whoever clicks it is the one who approves it. For many teams, that is enough.
+
+It can also start by itself, with every change that arrives in `main`. But then you need a door:
+
+- **Environment.** A door with someone who reviews. The trip waits until that person says yes. *Like the head chef, who tastes the dish before it goes out.*
+
+**Be careful:** if your repository is **private**, GitHub asks for the Enterprise plan for this. Do not make it public just for that: anyone would see your code. Without that plan, stay with the button.
+
+> **Do you have that plan, and do you want the door?** There are three changes, in this order. The first one, to create the door:
+>
+> 1. In the repository, click **Settings**. On the left, click **Environments**, and then **New environment**.
+> 2. Call it `Production`, and click **Configure environment**.
+> 3. Select **Required reviewers**, and choose who reviews. There can be up to six people: one yes is enough.
+> 4. Select **Prevent self-review**. That way, nobody approves their own changes.
+> 5. Click **Save protection rules**.
+>
+> The second one, in Microsoft Entra. With the door, the name of who is calling changes. Add another credential, as in step 19, with the same name and another ending: where it said `ref:refs/heads/main`, write `environment:Production`. What comes before that stays the same.
+>
+> And the third one, in `publish.yml`. Open it in GitHub, and click the pencil. Replace the `on:` line with these three:
+>
+> ```yaml
+> on:
+>   push:
+>     branches: [main]
+> ```
+>
+> And below `runs-on`, lined up with it, add one:
+>
+> ```yaml
+>     environment: Production
+> ```
+>
+> Save it with **Commit changes**. That file is a change in `main` too, so the first trip starts right then.
+>
+> **What to check:** in **Actions** there is a trip waiting. Whoever reviews gets the button **Review deployments**.
+
+> **Do you use Azure DevOps?** It does the same job, with Azure Pipelines, and the approvals are kept apart: whoever changes the file with the steps cannot remove them. Microsoft has a [whole tutorial](https://learn.microsoft.com/en-us/fabric/cicd/tutorial-fabric-cicd-azure-devops). **Be careful:** its example, besides publishing, deletes. Remove the line that says `unpublish_all_orphan_items`.
+
+#### 2. Look at this, before you say yes
+
+*Only to read*
+
+| Look at… | How |
+|---|---|
+| Where Production reads from. Always the first thing | In the lineage, which workspace the lakehouse is in |
+| That no rows are missing, and no sales are repeated | The rows of the table, with the ones of the file |
+| That the report says the same as the tables | The total of the report, with the one of gold |
+| Who is affected | In the impact analysis, the one from [stage 7](#13-before-you-change-something-look-at-the-impact) |
+
+> **And the model?** It has its own checker, like a spell checker: the **Best Practice Analyzer**. It looks for bad habits: a total with no format, a code that shows and nobody needs, a date saved as text. It does not know if a number is right.
+>
+> It is in Fabric, on the page of the model, in the menu **Model health**. It opens a notebook that is already written. Click **Run all**, and at the end you get the list.
+
+#### 3. Look at what is going to be deleted
+
+*Only to read*
+
+This is the trap of publishing by itself: some of these tools delete things. For example, `fab deploy`, which runs fabric-cicd from the terminal. By default, it removes from Production everything that is not in your folder: reports, models, notebooks and pipelines. It leaves the lakehouse alone.
+
+The three files of this guide do not delete anything. But if you copy others from the internet, look for these two things:
+
+| If you see… | Do this |
+|---|---|
+| `unpublish_all_orphan_items`, in a `.py` file | Remove that line |
+| A `config.yml`, and nothing that says `unpublish` | Add the two lines below |
+
+```yaml
+unpublish:
+  skip: true
+```
+
+And before you publish, look for anything in Production that is not in your folder. If a report or a model is deleted like that, for now do not count on the recycle bin.
+
+### 21. Go back to the last good version
+
+<!-- group If it goes wrong -->
+
+*You are in: VS Code · the chat with Claude*
+
+Imagine that you take another change there, a total with the average price, and it is wrong. People are already seeing it. The first thing you look for is a button to undo it, and there is none. Fabric's own tool does not have one either: its history is only a list.
+
+You fix it the same way you made it: in Tests, and then you take it there. First, go back:
+
+> **You:** In Tests, go back to the last good version, and run the full load again
+>
+> **Claude:** You have five versions. The last two are number 4, “Sales with tax”, and number 5, “Average price”. Which one do I go back to?
+>
+> **You:** Number 4
+>
+> **Claude:** Done. I put the code of version 4 in Tests, and I ran the full load again. Sales: 19,004.1. What you had a moment ago is not lost: it is version 5.
+
+**Which one is the good one?** The one from before the change that went wrong. Look: if you save a version before every trip, as in step 11, the last one is the very one that fails.
+
+Why the full load? It is explained in [stage 8](#8-run-the-full-load-again): the recipe is back, but not the dish.
+
+Now open the report of Tests, and look at it. Is it as it was before? Take it there:
+
+> **You:** Take it to production
+
+Claude shows you the plan, as always: which pieces change, and which ones stay. Read it, and say yes.
+
+**What to check:** the report of Production is right again. The totals of the two workspaces are not the same if today's file is only in Production. Nothing is wrong: it is the same as in step 12.
+
+> **And to fix it by hand in Production, which is faster?** In a hurry, it is tempting. But the mistake is still in Tests, and it can come back on the next trip.
+
+> **Do you have no version from before?** Then there is nowhere to go back to. Tell Claude what you changed, and ask it to undo it in Tests. Look at it, and take it there. And from today, save one before every trip.
+
+> **Are the pieces right, and the data is what is wrong?** Do not go back to any version. Write: “In Production, do it all again, from the beginning”. Claude runs the full load there again. **Be careful** if your data comes from a place that no longer keeps the old rows: they would be lost. Talk to Claude about it first.
+
+> **Did someone delete a piece in Production?** Write “take it to production”. Claude sees that it is missing, and creates it again. Was it the report? It is a new one, with another link, so you have to share it again. Was it the lakehouse? Look first in the [recycle bin](#17-what-comes-back-and-what-does-not): it can come back, with its data.
+
+### 22. If it is a table, fix it in the table
+
+*You are in: Fabric*
+
+You fix a piece by taking it there again. You cannot do that with a table: the data does not travel. In the café, the easiest way is to load everything again, from the beginning.
+
+And if you cannot? A lakehouse table remembers how it was. You look at its history, and you go back to the good version. There are two orders, and they go one at a time. The first one shows how it was:
+
+```sql
+DESCRIBE HISTORY gold.sales_summary;
+```
+
+And the second one goes back to the version that you tell it:
+
+```sql
+RESTORE TABLE gold.sales_summary TO VERSION AS OF 12;
+```
+
+1. Open the lakehouse that has the table, `coffee_sales_data`. Look at the top to see that it is the one of Production.
+2. Click **New SparkSQL Query**.
+3. Paste the first order, and click **Run**. You get a list. Each line is a version of the table: its number is in `version`, and its time, in `timestamp`.
+4. Find the last one from before the mistake, and write its number down.
+5. Delete the order, and paste the second one. Change the 12 to your number before you click **Run**.
+6. Go back to the workspace. In the three dots of the model, click **Refresh now**.
+
+**Be careful:** the whole table goes back to how it was then. Whatever came in later is gone. Did you go back to Wednesday? Thursday and Friday are not there any more: you have to load them again.
+
+**What to check:** open the report. The total is the one from before the mistake.
+
+> **Did the mistake come from further back, from a file or from a silver table?** Fix it there first. The next load makes gold again with whatever is in silver, and the mistake would come back.
+
+> **Does it say that it cannot go back to that version?** The cleanup, `VACUUM`, has already deleted its files. By default it keeps the ones of seven days, as you saw in [stage 4](#13-look-after-the-tables). So do not wait too long.
+
+> **Do you prefer to do it in a notebook?** In the lakehouse, click **Analyze data with**, **Notebook** and **New**. In the first line write `%%sql`, and below it, the order. When you finish, delete that notebook: it has no place in Production.
+
+### 23. Which one is yours?
+
+<!-- group To finish -->
+
+*Only to read*
+
+There are several ways to take the changes there, and all of them are good. Find your case:
+
+| Your case | With what | Who takes it there |
+|---|---|---|
+| Only you look at it | One workspace, and your saved versions: [stage 8](#8-your-versions-with-git) | Nobody: it is already there |
+| You work alone, and other people look at it | Two workspaces, with the guide and Claude: [step 3](#3-create-the-production-workspace) | Claude, with your yes |
+| You are a team, and you prefer buttons | The deployment pipeline, with its rule: [step 14](#14-with-buttons-the-deployment-pipeline) | A person, with a button |
+| You have programmers, and the code is in Git | GitHub Actions or Azure Pipelines, with fabric-cicd: [step 17](#17-publish-from-git-with-fabric-cicd) | A program, once someone approves it |
+
+Start with the simplest one that works for you. You can move on to the next one when you need it.
+
+### 24. Five very common mistakes
+
+*Only to read*
+
+They happen to all of us:
+
+| The mistake | What to do |
+|---|---|
+| Thinking that the data travels | Only the recipe travels. You load the data there: [step 12](#12-todays-file-arrives) |
+| Trusting only the totals | First, where each piece reads from: [step 6](#6-two-matching-totals-are-not-enough) |
+| Leaving the schedule on in both workspaces | Only in Production: [step 8](#8-get-it-running-every-night) |
+| Publishing without seeing what gets deleted | Deletion, turned off. And look first: [step 20](#20-before-you-publish-have-someone-look-at-it) |
+| Changing something by hand in Production | You change it in Tests, and you take it there: [step 13](#13-from-today-you-change-it-in-tests) |
+
+### 25. Delete it, if it was a test
+
+Did you build Production only to learn? Remove it like this, in parts. Leave the café in Tests: it is useful to go on practicing.
+
+#### 1. Ask Claude
+
+*You are in: VS Code · the chat with Claude*
+
+Had you shared it? First stop sharing its report, as in step 8. Then write:
+
+> **You:** Delete Production
+>
+> **Claude:** This is PRODUCTION: what people look at every day, and not a test. I am going to delete seven pieces: the report, the model, the pipeline, the three notebooks and the lakehouse, with all of its data. The workspace stays, empty. And nothing is deleted from Tests. Shall I delete it?
+
+Read the list before you say yes.
+
+Did you do step 14? Write also “delete the project Practice”.
+
+**What to check:** the Production workspace is empty. And the report of Tests still says 19,004.1.
+
+> **Did you load files of your own there, which are nowhere else?** Keep a copy first. They are in the folder `batches`, inside `Coffee sales - production`, and they are deleted with the rest.
+
+> **Are you completely done, and do you want to delete the café in Tests too?** Do it later, when Production is gone. If you shared it in stage 6, stop sharing it first, [in the right order](#17-undo-it-in-the-right-order). Then write “delete everything”, and read the list, the same as before.
+
+#### 2. Remove what you made yourself
+
+*You are in: Fabric*
+
+Claude only deletes what it created. The rest you added yourself, by hand. From this list, do only what you have, and in this order:
+
+1. **The deployment pipeline.** Open it. In each stop, at the bottom left, click the three dots and **Unassign workspace**, and then **Unassign**. It goes first: a workspace that is in a deployment pipeline cannot be deleted.
+2. **The workspaces.** They are Production, and the ones for practice. Open each one. In **Workspace settings**, in **General**, click **Remove this workspace**.
+3. **The connection of the card of Production.** It does not go with the workspace. At the top right, click the gear, and **Manage connections and gateways**. Select `Production card`, and click **Remove**.
+
+**Be careful:** a workspace goes with everything that is inside. Before you remove it, read its name twice.
+
+**What to check:** click **Workspaces**. Only the ones that you want are left.
+
+#### 3. Remove what is in GitHub, too
+
+*Only for teams*
+
+Did you do steps 17 to 20? There are two things left:
+
+1. **In GitHub**, what the program needs to get in. It is in **Settings**, **Secrets and variables** and **Actions**: delete the two secrets and the variable. And in the repository, delete the file `publish.yml`: without it, nobody can publish again.
+2. **In [Microsoft Entra](https://entra.microsoft.com)**, the program's account. In **App registrations**, open `publish-to-fabric`, and click **Delete**.
+
+**What to check:** there are no secrets and no variables left in GitHub, and `publish-to-fabric` is no longer in the list of Microsoft Entra.
+
+### 26. The cheat sheet
+
+*Only to read*
+
+| You want to… | Say it in your own words | Or with the command |
+|---|---|---|
+| Build Production, or take a change there | “Take it to production” | `/fabric-starter:to-production` |
+| Load each day's data | “Today's file has arrived. Load it in Production” | `/fabric-starter:new-data` |
+| Be sure | “Compare Tests and Production” | `/fabric-starter:to-production` |
+| Let everyone else see it | “Give me the links to share Production” | `/fabric-starter:data-rules` |
+| Have it load by itself | “I want Production to load by itself every night” | `/fabric-starter:table-care` |
+| Go back to what worked | “In Tests, go back to the last good version, and run the full load again”. Then, “take it to production” | `/fabric-starter:save-versions` |
+
+You do not need these exact words. Say it your own way: it understands you too.
+
+### 27. What you have now
+
+*Only to read*
+
+You started out cooking on the customer's table. Now you have two kitchens. Remember two sentences:
+
+- The recipe travels, not the dish.
+- Two matching totals are not enough: first, where it reads from.
+
+And with this, you have finished a whole block. Look at what you can do now:
+
+- Each person sees what is theirs, and nothing else: [stage 6](#6-who-sees-what).
+- People know which report is the good one, and who to ask: [stage 7](#7-order-and-trust).
+- You go back to what worked, when something breaks: [stage 8](#8-your-versions-with-git).
+- You try things in one place, and take them to another when they are right: this stage.
+
+What comes next is reports: Power BI, the ones you print, and apps. You can read about it in [what is coming](#what-is-coming). And if you get stuck, look at the [Help](#help).
 
 ## Help
 
@@ -1974,14 +5444,17 @@ Look here for what you need. You do not have to read all of it.
 
 First of all, ask Claude: “what happened?”. It reads the message, and tells you the reason and what you can do. If it does not know, the guide asks it to say so.
 
+Or look for your case: [when you install](#when-you-install), [when you build or load](#when-you-build-or-load), [with a connection](#with-a-connection), [when you share the report](#when-you-share-the-report), [when you put it in order](#when-you-put-it-in-order), [with your versions](#with-your-versions), [when you take it to Production](#when-you-take-it-to-production) or [in a team](#in-a-team-with-git-or-with-buttons).
+
 #### When you install
 
 | You see | What to do |
 |---|---|
 | The terminal does not know `claude`, `git` or `python` | Close VS Code completely and open it again. If nothing changes, do [step 2](#2-install-what-you-are-missing) again |
 | The terminal does not know `fab` | Paste `python -m pip install ms-fabric-cli`, and close and open VS Code |
-| `Command 'git' not found` when you install the guide | Git is missing. Paste `winget install Git.Git`, close and open VS Code, and install the guide again |
+| `Command 'git' not found`, or Claude says that Git is not there | Git is missing. Paste `winget install Git.Git` in the terminal, and close and open VS Code. Then do again what you were doing |
 | You type `/` in the chat, and the commands of the guide are not there | The guide is not installed. [Install it](#5-install-the-guide-and-sign-in-to-fabric), and then close VS Code and open it |
+| You type `/` in the chat, and `data-rules`, `save-versions` or `to-production` is not there | Your guide is not up to date. [Update it](#1-update-the-guide-and-open-a-new-chat), and open a new chat |
 | `openpyxl` or `pyarrow` is missing | It is to read an Excel or a Parquet file. Claude gives you a line: paste it in the terminal |
 
 #### When you build or load
@@ -2005,11 +5478,79 @@ First of all, ask Claude: “what happened?”. It reads the message, and tells 
 | The query stops after a few minutes | Each query has about four minutes, and three if it goes through a gateway. Choose a smaller table, or tell Claude to bring in fewer rows, such as the ones from the last year |
 | The capacity is full, or paused | Talk to whoever manages it, and try later |
 
+#### When you share the report
+
+| You see | What to do |
+|---|---|
+| Someone opens the report, and sees no data | Check three things. That they are still [in their role](#3-put-each-person-in-their-role). That the card [can read the table](#2-say-what-it-can-read). And that the model [uses your connection](#4-make-the-model-use-the-card), with the box for SSO unchecked. Is it the report of Production? Go over it there, because it has [its own card](#7-open-it-to-everyone-else) |
+| Someone could see their data, and now they cannot | Claude has written the model again: it happens when you change it, when you add descriptions and when you take it to Production. In the three dots of the model, open **Security**. Is that person not in their role any more? Add them again. And in **Settings**, check that **Maps to** still shows your connection |
+| Someone sees everything, and they should not | Check that they are in their own role, and not in another one. And in your workspace, in **Manage access**, that they do not have the Admin, Member or Contributor key |
+| Someone cannot even open it | Check that you [shared it](#5-share-the-report) with them, by their name or with their group. And their license |
+| With the card in place, you see no data either | The card is missing a permission. [Go over both](#2-say-what-it-can-read): that it gets into the lakehouse, and that it reads the table. Are they there? It can take up to two hours |
+| A chart gives an error to one role, and not to the others | It uses a column that is closed to that role. [Make them another report](#3-make-another-report-for-the-counter), without it |
+| You took a permission away from someone, and they still get in | It can take up to two hours. Still the same? They have another one: look at [both lists](#5-share-one-piece-not-the-workspace) |
+| Claude says that it could not test the roles | They are in place, but they still have to be tested. You do it in Fabric, with [Test as role](#11-check-it-with-another-person) |
+| Claude says that a role does not see what the plan said | Do not share it yet. Maybe the data was loading at the same time: ask it to check again. Did somebody change the model in Fabric? It tells you, and asks if that change can go. First, it keeps a copy |
+| In your warehouse, you suddenly see no rows | Nothing has been deleted: the [rule for the rows](#4-and-to-each-one-their-rows) filters you too. Your name is missing from the list, with “Everything” |
+
+#### When you put it in order
+
+| You see | What to do |
+|---|---|
+| A button in Fabric is missing, or grayed out | Most likely someone else runs that part, or it costs extra. See [who does each thing](#23-the-cheat-sheet) |
+| Claude does not change the description of a piece | Someone wrote it in Fabric, and that one stays. Do you prefer the one from Claude? Say so |
+| Something is not in the catalog | Is it a piece? [Check the filters](#9-look-for-it-in-the-catalog). If it is still missing, you may not have permission. Is it a description? It can take a few minutes: refresh the page. If it is still the same, ask Claude: “which pieces have no description?” |
+| There is a report or a model that you did not make | In your personal workspace, the [Govern](#10-see-what-is-missing) tab creates them. In the one of your project, the [usage metrics](#18-retire-a-report-and-delete-it-later) create `Usage Metrics Report`. Leave them as they are |
+| Your pipeline is not in Monitor | Change the time filter, **Time**, and click **Reload** |
+| You deleted a piece by mistake | A notebook, a lakehouse or a pipeline? Look in the [recycle bin](#17-what-comes-back-and-what-does-not): it is there for a few days. The report? Ask Claude to build it again. The model? Ask for both, the model and the report. If you split it in [stage 6](#6-who-sees-what), do its steps in Fabric again: the roles come back with nobody in them. Was it in Production? Write “take it to production”: Claude sees what is missing, and tells you what to do |
+| Someone cannot open an Excel file that came out of Fabric | It has a [label](#7-a-sign-not-a-lock) with encryption, and that person does not have permission. Ask whoever runs the labels at your company |
+
+#### With your versions
+
+| You see | What to do |
+|---|---|
+| It does not save, because it has seen a password, a key or an email address | It tells you the cell and the line. Take it out of there, and ask again. If it was a real one, first change it where it is used |
+| You went back to another version, and the report says the same | It is normal: the code is back, and the data is not. Write: “run the full load again” |
+| You left a notebook open in your browser when you went back, and Fabric asks which one you keep | The one from outside. The one in the tab would bring the change back. Next time, close the tab before you go back |
+| Nothing has changed, and the number is different | It is not the code: it is the data. Ask: “what did the last load bring?” |
+| It cannot go back to that version | Since then, something more than the code has changed. Claude tells you what, and which ones you can go back to |
+| It was cut off while it was going back | Nothing is lost. Write: “go on”, and it finishes what was missing |
+| It says that your folder already had a repository | You made it, or somebody did, with another program, and it does not touch it. Go on with it, or copy the project to another folder, without its `.git` folder |
+| When it uploads, it says that the repository is public, or that it is not empty | It has not uploaded anything. Is it public? On GitHub, click **Settings**. At the very bottom, click **Change visibility** and **Change to private**. Is it not empty? Create another one, with no README and nothing else, and give it that address. Then ask again |
+| When it uploads, the GitHub window does not open, or it says that you cannot get in | Did it upload? That is fine: your computer already knew your account. If not, check that the address is the one of your page. Is it? In the terminal, paste the line that Claude gives you, `git credential-manager github login`, and sign in with the account that created the repository. Then tell it “done” |
+
+#### When you take it to Production
+
+| You see | What to do |
+|---|---|
+| Claude says that Tests is missing a step | Finish it in Tests first, and look at its report. Then write: “take it to production” |
+| Claude builds nothing: both workspaces would write to the same place | Your result goes to a warehouse that you already had. Say where Production goes. The easiest: “to a new one” |
+| Someone changed a piece in Production | If you take yours, that change is lost. Do you want it? Make it in Tests too. Is it fine to lose it? Tell Claude, and first it saves a copy |
+| The totals of the two workspaces are not the same | Does one of them have a file that the other one does not? It is normal: [each workspace has its own data](#12-todays-file-arrives). If it is not that, write: “compare Tests and Production” |
+| Claude warns you that something no longer runs by itself in Production | Fabric can lose a schedule when its piece is written again. [Set it again](#8-get-it-running-every-night), and its email too |
+| Claude says that Production reads Tests through a shortcut | The guide did not make it, and Claude does not touch it. Ask whoever made it what it is for, and to remove it from the lakehouse of Production |
+
+#### In a team, with Git or with buttons
+
+| You see | What to do |
+|---|---|
+| You cannot choose GitHub | A setting in your organization is off. In [step 12](#12-fabric-and-git-for-teams) you have what to ask for, and who to ask |
+| It asks you which side wins | There was something there already. Click **Cancel**, and choose another folder |
+| **Commit** is grayed out | Someone saved before you. Click **Update all**, and try again |
+| One day it stops syncing | Your token has probably expired. [Make another one](#13-connect-your-workspace-to-a-repository), and add it in **Source control**, in **Accounts** |
+| In your new workspace, the load fails in bronze | Look at the [names of the two files](#15-a-workspace-for-each-person), and at the folder where they are |
+| A report shows the numbers of another workspace | Its model reads from there: it has the address written in it, and travels with it. In your new workspace, [change it in the model](#15-a-workspace-for-each-person). In a deployment pipeline, with [a parameter and a rule](#15-the-trap-look-at-where-the-model-reads-from). Do you publish from Git? Look at the [two files](#17-publish-from-git-with-fabric-cicd): `PROD` has to be the same in both, and the codes, the ones of Tests |
+| Your workspace is not in the list when you choose it for the deployment pipeline | Look at three things: that you are its admin, that it has a Fabric capacity, and that it is not in another deployment pipeline already |
+| You added the rule, and everything is the same | It does nothing until the next trip. Send the model up again, and refresh it |
+| A notebook in Production uses the folder of Tests | There you still have to [activate its value set](#16-the-variable-library). That choice does not travel |
+| The trip fails in `azure/login` | Microsoft does not recognize your repository. [The name](#19-publish-and-look-at-where-it-reads-from) has to be the same, letter by letter |
+| Fabric does not let you delete a workspace | It is in a deployment pipeline. Open it, and in the three dots of that stop, click **Unassign workspace** |
+
 Still not working? [Tell me](https://github.com/LargoLujan/fabric-starter/issues), with the message that you see and without any of your data.
 
 ### What to say to Claude
 
-Type `/` in the chat, and it shows you the four commands of the guide:
+Type `/` in the chat, and it shows you the seven commands of the guide:
 
 | Command | What it is for |
 |---|---|
@@ -2017,6 +5558,9 @@ Type `/` in the chat, and it shows you the four commands of the guide:
 | `/fabric-starter:new-data` | Loading only what is new |
 | `/fabric-starter:table-care` | Giving it a schedule, looking after the tables and knowing what has failed |
 | `/fabric-starter:live-data` | Seeing the data live |
+| `/fabric-starter:data-rules` | Letting each person see their part, and saying what each piece is |
+| `/fabric-starter:save-versions` | Saving versions, seeing what has changed and going back |
+| `/fabric-starter:to-production` | Building Production, and taking each change there |
 
 You do not have to learn them. It understands your own words too:
 
@@ -2061,6 +5605,40 @@ You do not have to learn them. It understands your own words too:
 | Close the way in, and open it | “pause the Eventstream”, and “resume it” |
 | Add up the ones that arrived late, too | “do the live data again, from the beginning” |
 
+#### Who sees what, and what each piece is
+
+| You want to… | Write |
+|---|---|
+| Know how it is now | “who can see what?” |
+| Let each person see their own part | “the kitchen, only food. The counter, only drinks. The accountants, everything” |
+| Close a column to a role, and open it | “the counter should not see the sales”, and “the counter should see the sales again” |
+| Get the five steps in Fabric, with their links | “give me the links to share it” |
+| Remove the roles, [in the right order](#17-undo-it-in-the-right-order) | “remove the roles” |
+| Know which pieces have no description | “which pieces have no description?” |
+| Have Claude write them | “give each piece a description” |
+
+#### Your versions
+
+| You want to… | Write |
+|---|---|
+| Save how it is today | “save a version”, and its name |
+| Know what has changed | “what has changed since the last version?” |
+| See them all | “show me the history” |
+| Go back to what worked | “go back to version 1, and run the full load again” |
+| Have a copy somewhere else | “upload my versions to GitHub” |
+
+#### Production
+
+| You want to… | Write |
+|---|---|
+| Build it, or take a change there | “take it to production” |
+| Load the data of the day | “today's file has arrived. Load it in Production”, and its path |
+| Be sure | “compare Tests and Production” |
+| Let everyone else see it | “give me the links to share Production” |
+| Have it load by itself | “I want Production to load by itself every night” |
+| Go back, if it goes wrong | “in Tests, go back to the last good version, and run the full load again”. Look at it there, and then: “take it to production” |
+| Delete it, and [nothing else](#change-it-or-delete-it) | “delete Production” |
+
 ### The words
 
 In alphabetical order. The ones with a link are explained with an example.
@@ -2068,67 +5646,110 @@ In alphabetical order. The ones with a link are explained with an example.
 | Word | What it is |
 |---|---|
 | [API](#an-api) | A service window where one program asks another for data |
+| [Badge (endorsement)](#5-the-three-badges) | A mark that says: this is the right one. Fabric calls it endorsement |
+| [Best Practice Analyzer](#20-before-you-publish-have-someone-look-at-it) | It looks for bad habits in your model. Like a spell checker |
+| [Branch and pull request](#15-a-workspace-for-each-person) | A separate copy, to try things without touching the good one. And asking someone to look at it, before you merge it. Like asking somebody to read a draft |
 | [Bronze, silver and gold](#2-the-three-layers-bronze-silver-and-gold) | The three layers: what arrives, the same but clean, and the answer added up. Also called the medallion architecture |
 | Capacity | The computing power that you have in Fabric. Like the power in your home |
+| [Card (workspace identity)](#9-why-the-others-see-no-data) | The account of your workspace, which does not belong to any person. With it, the model reads the data for everyone else. Like the one that the waiter uses to go to the storeroom for you |
 | [Checkpoint](#7-send-more-sales-and-catch-up) | The bookmark of the notebook, in the live data |
-| CI/CD | Moving your changes from test to production without breaking anything. Coming soon |
+| [CI/CD](#1-what-travels-and-what-does-not) | Moving your changes from tests to production without breaking anything |
+| [Commit and history](#1-saved-games) | A saved version, and the list of all of them, in order. Commit is the word on the buttons of Fabric and GitHub |
+| [Conflict](#14-save-bring-and-undo) | Two people changed the same piece, and you have to choose one |
 | [Connection](#2-create-the-connection-if-you-need-one) | An address and a way to sign in, saved in Fabric |
+| [Contact and owner](#4-say-who-to-ask) | Who to ask about a report, and who created the piece |
 | [Copy job](#5-choose-how-to-bring-it-in) | A list of tables that are copied just as they are |
 | CSV | A table saved as text. You can open it with Excel |
+| [Database project (`.sqlproj`)](#16-the-other-files) | The blueprint of a database: which tables there are, and what they look like |
 | [Dataflow Gen2](#5-choose-how-to-bring-it-in) | The Power Query of Excel, inside Fabric |
+| [Deployment pipeline](#14-with-buttons-the-deployment-pipeline) | It takes the pieces from one workspace to another, with buttons. Like a service elevator between two kitchens: each stop is a stage, and to send something up is to deploy it. It is not the pipeline that moves the data |
 | [Dimension](#2-do-you-want-to-remember-how-it-was) | A table that describes things: products, customers, stores |
+| [Direct Lake](#16-the-other-files) | The model reads your tables in Fabric, without copying them |
+| [Domain, tag and task flow](#11-four-ways-to-keep-things-in-order) | Three ways to keep things in order. A group of workspaces, like a floor of a department store. A word to filter by, such as kitchen. And a drawing that you make yourself, with the steps of your project |
 | [Event](#2-three-words-you-will-see) | Something that happened, with its time. Like a receipt |
 | [Eventhouse](#3-the-three-ways-in) | A database made for events, which answers quickly |
 | [Eventstream](#3-the-three-ways-in) | The front door for the events. It receives them one by one |
 | Fabric CLI | The program of the terminal that talks to Fabric. You write it `fab` |
+| [fabric-cicd](#17-publish-from-git-with-fabric-cicd) | A program that publishes in Fabric whatever is in a Git folder |
+| [Federation (OIDC)](#19-publish-and-look-at-where-it-reads-from) | Two programs recognize each other, with no password |
 | [Full load](#1-four-ways-to-write-to-a-table) | Bringing everything in each time. Like photocopying the whole book |
 | [Gateway](#3-ask-if-you-need-a-gateway) | The program that lets the data of your company through to Fabric |
-| Git | The program that Claude Code uses to download this guide |
-| Governance | Who can see each piece of data, and where it comes from. Coming soon |
+| [Git](#1-saved-games) | The program that keeps your versions, on your computer. Claude Code uses it to download this guide, too |
+| [GitHub](#10-create-your-repository-on-github) | A website that keeps a copy of your versions. Like a safe outside your home |
+| [GitHub Actions](#17-publish-from-git-with-fabric-cicd) | It runs commands on a computer at GitHub. With an [environment](#20-before-you-publish-have-someone-look-at-it), nothing goes through until someone says yes. In Azure DevOps it is called Azure Pipelines |
+| [Governance](#7-order-and-trust) | Looking after the data: who can see it, where it comes from and which one is right |
+| [GRANT, DENY and masking](#14-in-a-warehouse-permissions-with-sql) | The permissions of a warehouse, with SQL. GRANT gives, and DENY refuses. Masking covers a value without taking it away: like a store receipt, which only shows the last digits of your bank card |
+| [ID](#6-two-matching-totals-are-not-enough) | The code of a workspace or of a piece, which never repeats. Like the address on an envelope |
 | [Incremental load](#1-four-ways-to-write-to-a-table) | Bringing only what is new. Like photocopying the new page |
+| Item | What Fabric calls a piece: a notebook, a model, a report |
 | [JSON](#2-send-each-sale-as-json) | A way of writing data: each name, with its value |
 | Kafka and AMQP | Two other ways to send events to an Eventstream |
 | [Key](#1-four-ways-to-write-to-a-table) | The column that never repeats. Like the license plate of a car |
+| [Key to the workspace](#4-the-four-keys-to-the-workspace) | Admin, Member, Contributor or Viewer. It works for everything inside the workspace. Fabric calls it a role |
 | [KQL](#12-look-at-the-queries-of-the-eventhouse) | The language for asking an Eventhouse questions |
 | [Lakehouse](#1-four-words-you-will-see) | Where your files and your tables are kept. Like your fridge |
+| [Lineage](#12-follow-the-drawing-lineage) and [impact analysis](#13-before-you-change-something-look-at-the-impact) | A drawing that connects each piece to the one that gives it the data. And the list of what depends on one, to look at before you change it |
 | [Micro-batch](#2-three-words-you-will-see) | Taking together what has arrived. Like the bus |
+| [Monitor](#15-see-if-it-went-well-monitor) | The page of Fabric where you see what ran, and how it ended |
 | [Notebook](#1-four-words-you-will-see) | A page of code that runs from top to bottom |
+| [Object-level security (OLS)](#12-close-off-a-column) | It closes a column to one role. For that role, it is as if it did not exist |
 | [OData](#none-of-these-i-want-to-practice-with-a-connection) | A standard way of asking for tables over the web |
+| [OneLake and its catalog](#9-look-for-it-in-the-catalog) | The drive of Fabric, where the data is stored. Its catalog tells you what there is, and where. Like the one in a library |
+| [OneLake security](#13-share-only-some-tables) | Which tables and folders each person can read, through the door of the files |
+| [Parameter and deployment rule](#15-the-trap-look-at-where-the-model-reads-from) | A blank with a name, which is filled in separately. And the note that says what to fill it in with when it gets to Production |
 | Parquet | A file that keeps a table in very little space. You cannot open it with Excel |
+| [PBIP, PBIT and PBIDS](#16-the-other-files) | Three Power BI Desktop files. The project, opened up into text files: it is the right one for Git. The template: a report that is already built, with no data. And the address of the data, without the key |
 | [Pipeline](#1-four-words-you-will-see) | The list of steps, with a single button |
 | Power BI | The Microsoft program that makes the reports. It is inside Fabric |
 | Power Query | The Excel tool to bring in and change data with buttons |
+| Preview | Something that Microsoft is still testing. It can change |
 | Python | The language that the guide is written in. You only have to install it |
+| [Recycle bin](#17-what-comes-back-and-what-does-not) | It keeps some of the pieces that you delete, for a few days. Not a report |
+| [Repository](#1-saved-games) | Your project folder, with all its versions inside. Its cover page is called README |
+| [RESTORE](#22-if-it-is-a-table-fix-it-in-the-table) | The order that leaves a table as it was some other day |
+| [Role in the model, or row-level security (RLS)](#6-tell-claude-who-looks-at-the-report) | A name and a filter: “Kitchen, only the food rows”. Each person sees only their own rows. Like the mailboxes in an apartment building. Are there many people? Then, a single role with a [dynamic rule](#8-your-account-is-no-good-for-testing), which looks in a table for what each one gets |
 | [SCD type 2](#2-do-you-want-to-remember-how-it-was) | Keeping the history: what is true now, and what was true before, with its dates |
-| [Semantic model](#1-four-words-you-will-see) | Your formulas, each one with its name |
+| [Security group](#3-who-is-at-the-door-and-how-far-in-they-get) | A list of people. You change the list, and you touch nothing in Fabric |
+| [Semantic model](#1-four-words-you-will-see) | Your formulas, each one with its name. If many reports use it, it is a [shared model](#16-the-other-files) |
+| [Sensitivity label](#7-a-sign-not-a-lock) | It says how sensitive a piece is. It is a sign, not a lock. It comes from [Purview](#8-add-the-label), the Microsoft tool that protects a company's data, and it costs extra |
+| [Service principal](#15-what-closes-each-door-and-your-case) | The account of an application, so that it gets in with its own, and not with yours |
+| [Single sign-on (SSO)](#9-why-the-others-see-no-data) | The model reads the data with the account of whoever is looking |
 | [Spark](#3-the-three-ways-in) | The engine of the notebooks |
 | [SQL](#6-say-where-the-result-goes) | The language for asking tables questions |
 | [Streaming](#2-three-words-you-will-see) | Working on the events as they arrive. Like a conveyor belt that never stops |
 | Tenant | Your company's space in Microsoft. If you work for two, you have two |
 | Terminal | The window where you paste commands. Here, only to install |
+| [Tests and Production](#1-what-travels-and-what-does-not) | Your two workspaces. In one, you change things, and look at them before anyone else. The other is the one that people use: only what you have already checked gets there |
+| [Token](#13-connect-your-workspace-to-a-repository) | A key for a program to get into a place. You treat it like a password |
+| [Usage metrics](#18-retire-a-report-and-delete-it-later) | How many times a report was opened, over the last 30 days |
+| [Variable library](#16-the-variable-library) | A piece of the workspace, with the values that change in each place. The ones of one place are a value set |
 | [Warehouse](#6-say-where-the-result-goes) | A store of data, for people who ask questions in SQL. Like a library |
 | [Watermark](#9-a-sale-arrives-late) | How far it has read. In live data, the time before which it no longer waits for anybody |
 | [Window](#5-answer-its-questions) | A stretch of time that is added up on its own. Like counting the register every five minutes |
 | [Workspace](#1-see-what-you-have) | The folder in Fabric where your project is |
+| [XMLA](#16-the-other-files) | The service entrance of a model: other programs come in through it |
 
 ### Your data and your passwords
 
 - **Passwords are typed in Fabric,** never in the chat. Did you type one by mistake? Change it.
 - **Claude sees the names of the columns, their types, the counts and the totals.** In a file, the names are its first row. If something fails, it sees the message of the error too. The program does not show your rows, and the guide asks Claude not to read them. It is a rule, not a wall: do not open your files in VS Code or drag them to the chat.
+- **When you split the report, Claude sees something more:** the values of the columns that you can split it by, such as Food and Drinks, and how many people get into your workspace. How many, and not who.
 - **What you write in the chat, and what Claude reads, goes through Anthropic,** the company that makes it. That is why, if it is data from work, you should ask for permission first.
 - **Your files go to your lakehouse,** in your Fabric. Anyone with access to your workspace can see that data. Of the ones that you load later on, a copy also stays in the folder of your project, on your computer.
+- **Your versions have the code and the plan,** and not the data. They do not leave your computer until you ask to upload them. If you upload them, make the repository private: it shows the names of your tables, and your Windows user name too.
 - **What you write on the web page of the guide** does not leave your browser, and it is deleted when you close the tab.
 
 ### What it costs, and what it uses
 
-VS Code, Git, Python, the Fabric CLI and this guide are free. You pay for two things:
+VS Code, Git, Python, the Fabric CLI and this guide are free. You pay for two things, and for one more if you share the report:
 
 - **Claude.** A paid plan, or a Claude Console account. The Pro plan costs about 20 dollars a month, plus tax, in December 2026.
 - **Fabric.** The free trial lasts 60 days. After that, what is not from Power BI stops opening, and it is kept for 14 more days. To go on you need a paid capacity, which your company usually provides.
+- **Power BI, to share the report.** You need a paid license, such as Pro, or a trial. If your capacity is smaller than F64, whoever looks at it needs one too.
 
 **Be careful:** a new paid capacity comes with *Capacity overage* turned on. What goes over is charged at three times the price, up to a limit. You can turn it off in its settings.
 
-Each load uses capacity while it works. When it finishes, it does not. With live data, look at this:
+Each load uses capacity while it works. When it finishes, it does not. With Production there are loads in both workspaces, and the data takes up twice the space. With live data, look at this:
 
 | Piece | When it uses capacity |
 |---|---|
@@ -2138,15 +5759,17 @@ Each load uses capacity while it works. When it finishes, it does not. With live
 
 ### Change it, or delete it
 
-Your project is a folder on your computer, inside `fabric-projects`. It has `plan.json`, which is what you agreed, and `fabric`, with the files of each piece.
+Your project is a folder on your computer, inside `fabric-projects`. It has `plan.json`, which is what you agreed, and `fabric`, with the files of each piece. Your [versions](#8-your-versions-with-git) are right there. And [Production](#9-from-tests-to-production) has its own folder next to it: the one of the café is `Coffee sales - production`.
 
-**To change it,** tell Claude: another total, another way to see it or another chart. It changes the plan, and builds again only the steps that are needed.
+**To change it,** tell Claude: another total, another way to see it or another chart. It changes the plan, and builds again only the steps that are needed. Do you have Production? Change it in Tests, and take it there.
 
-**To delete it,** write “delete everything”. The guide asks Claude to show you the list first, and to wait for your yes. It deletes only the pieces that the project created: never your source, and never a table that was already there.
+**To delete it,** write “delete everything”. The guide asks Claude to show you the list first, and to wait for your yes. It deletes only the pieces that the project created: never your source, and never a table that was already there. Have you shared it? First, stop sharing it, [in the right order](#17-undo-it-in-the-right-order). Do you have Production? It goes first, and separately: “delete Production”.
 
 **What is inside goes too.** If the project created a lakehouse, a warehouse, a SQL database or an Eventhouse, it is deleted whole, including anything that you put there. First, take out what you want to keep.
 
-**Be careful:** do not delete the folder of the project yourself. It has the list of what Claude created. Without it, Claude does not recognize its pieces, and you would have to delete them yourself in Fabric, one by one.
+**What you made yourself stays.** Claude did not create the card and its connection, the workspaces or the repository on GitHub. If you no longer want them, [remove them yourself](#2-remove-what-you-made-yourself).
+
+**Be careful:** do not delete the folder of the project yourself. It has the list of what Claude created, and your versions. Without it, Claude does not recognize its pieces, and you would have to delete them yourself in Fabric, one by one.
 
 ### What has been tested
 
@@ -2164,6 +5787,7 @@ With each source, the totals were the same in silver, in gold and in the model.
 
 **Not tested yet:**
 
+- Stages 6 to 9: permissions, order, versions and Production. Their three commands pass their tests on my computer, but with a pretend Fabric
 - The sources marked that way on [that same list](#4-what-i-have-tested-and-what-i-have-not)
 - Silver with append or with overwrite, when new data arrives
 - The loads of stage 4, if your data is a table in Fabric and you bring it in with a copy in a pipeline
@@ -2175,9 +5799,27 @@ With each source, the totals were the same in silver, in gold and in the model.
 
 It works best with Sonnet or Opus. With Haiku, always start with the command `/fabric-starter:new-project`.
 
+### If you are preparing for DP-700 or DP-600
+
+They are two Microsoft exams about Fabric: DP-700, for the person who moves and prepares the data; DP-600, for the person who builds models and reports. This guide is not a course to pass them. It is a real project, and along the way you practice a good part of what they ask for:
+
+| Stage | What you practice, in the words of the exam | DP-700 | DP-600 |
+|---|---|---|---|
+| 2 | Loading with PySpark, grouping and adding up, repeated or missing data, a pipeline, a semantic model | Yes | Yes |
+| 3 | Creating a connection, choosing between a notebook, a pipeline, and a Dataflow, choosing where it is stored, joining tables | Yes | Yes |
+| 4 | Full and incremental loads, dimensions that change, schedules, emails when something fails, table care, finding out why it fails | Yes | |
+| 5 | Live data: Eventstream, Spark, KQL, windows, and data that arrives late | Yes | Only KQL |
+| 6 | Permissions of the workspace and of each piece; by rows, columns, objects, and files; data masking; OneLake security | Yes | Yes |
+| 7 | Sensitivity labels, endorsement, the OneLake catalog, impact analysis, audit logs, and workspace settings | Yes | Yes |
+| 8 | Version control, database projects, `.pbip`, `.pbit`, and `.pbids` files, shared models, Direct Lake, and the XMLA endpoint | Yes | Yes |
+| 9 | Deployment pipelines | Yes | Yes |
+
+**What they ask for and is not here:** copying a whole database into Fabric (mirroring) and OneLake shortcuts, starting something when something else happens (event-based triggers), Activator alerts, and tuning a warehouse or Spark in depth. From DP-600, almost everything about the model: writing DAX, relationships, calculation groups, composite models, and their incremental refresh.
+
+The whole list, always up to date, is Microsoft's: [DP-700](https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/dp-700) and [DP-600](https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/dp-600). I checked the version of October 19, 2026.
+
 ### What is coming
 
-Two stages are missing, and I am working on them:
+One stage is missing, and I am working on it:
 
-- **Governance.** Who can see each piece of data, and where it comes from.
-- **CI/CD.** How to move your changes from test to production without breaking anything.
+- **Reports.** Power BI in depth, paginated reports for printing, and Fabric apps.

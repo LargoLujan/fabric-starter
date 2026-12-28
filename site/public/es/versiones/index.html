@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; media-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tus versiones, con Git · Microsoft Fabric desde cero, paso a paso</title>
+<meta name="description" content="El viernes, el informe del café decía 19.004,1. El lunes dice 20.904,5, y no se ha vendido nada más: alguien ha tocado algo. Al acabar esta etapa sabes mirar qué ha cambiado, y volver a lo que funcionaba. Y si quieres, tienes una copia fuera de tu ordenador.">
+<meta name="author" content="Manuel Luján Vílchez">
+<link rel="canonical" href="https://manuellujanvilchez.onrender.com/fabric-starter/es/versiones/">
+<link rel="alternate" hreflang="en" href="https://manuellujanvilchez.onrender.com/fabric-starter/versions/">
+<link rel="alternate" hreflang="es" href="https://manuellujanvilchez.onrender.com/fabric-starter/es/versiones/">
+<meta name="theme-color" content="#0b1020">
+<meta property="og:title" content="Tus versiones, con Git · Microsoft Fabric desde cero, paso a paso">
+<meta property="og:description" content="El viernes, el informe del café decía 19.004,1. El lunes dice 20.904,5, y no se ha vendido nada más: alguien ha tocado algo. Al acabar esta etapa sabes mirar qué ha cambiado, y volver a lo que funcionaba. Y si quieres, tienes una copia fuera de tu ordenador.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://manuellujanvilchez.onrender.com/fabric-starter/es/versiones/">
+<meta property="og:image" content="https://manuellujanvilchez.onrender.com/fabric-starter/art/cover-es.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../../art/icon.png" type="image/png">
+<link rel="preload" href="../../fonts/pixel.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="../../style.css?v=b0e12a5d">
+</head>
+<body id="top" data-copy="Copiar" data-copied="Copiado" data-close="Cerrar">
+<div class="progress" aria-hidden="true"><span></span></div>
+<header class="bar"><a class="brand" href="https://manuellujanvilchez.onrender.com/" aria-label="Web de Manuel Luján Vílchez"><img src="../../art/icon.png" alt="" width="28" height="28">MLV</a>
+<a class="apart" href="../../es/index.html">Inicio</a><a class="apart" href="../../es/ayuda/index.html">Ayuda</a><nav class="stages" aria-label="Etapas"><a class="before" rel="prev" href="../../es/orden/index.html"><small>Antes</small> <span>7. Orden y confianza</span></a><details class="all"><summary><span><small>Etapa 8 de 9</small><span class="track" aria-hidden="true"><span><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i></span><span><i class="done"></i><i class="done"></i><i class="on"></i><i></i></span></span></span> <span><b>Tus versiones, con Git</b> <i>Todas</i></span></summary><div class="blocks"><div><p>Montarlo</p><ol><li><a href="../../es/index.html#step-1"><b>1</b> <span>Prepáralo todo</span></a></li><li><a href="../../es/primer-proyecto/index.html"><b>2</b> <span>Tu primer proyecto</span></a></li><li><a href="../../es/tus-datos/index.html"><b>3</b> <span>Con tus datos</span></a></li><li><a href="../../es/cargas/index.html"><b>4</b> <span>Cargas que se hacen solas</span></a></li><li><a href="../../es/en-directo/index.html"><b>5</b> <span>Datos en directo</span></a></li></ol></div><div><p>Cuidarlo</p><ol><li><a href="../../es/quien-ve-que/index.html"><b>6</b> <span>Quién ve qué</span></a></li><li><a href="../../es/orden/index.html"><b>7</b> <span>Orden y confianza</span></a></li><li><a href="#top" aria-current="page"><b>8</b> <span>Tus versiones, con Git</span> <em>Estás aquí</em></a></li><li><a href="../../es/produccion/index.html"><b>9</b> <span>De pruebas a producción</span></a></li></ol></div></div></details><a class="after" rel="next" href="../../es/produccion/index.html"><small>Siguiente</small> <span>9. De pruebas a producción</span></a></nav>
+<div class="lang" role="group" aria-label="Idioma"><a lang="es" href="#top" aria-current="page">ES</a><a lang="en" href="../../versions/index.html">EN</a></div></header>
+<div class="band top"><div class="wide text"><p class="count">Etapa 8</p><h1>Tus versiones, con Git</h1><p class="intro">El viernes, el informe del café decía 19.004,1. El lunes dice 20.904,5, y no se ha vendido nada más: alguien ha tocado algo. Al acabar esta etapa sabes mirar qué ha cambiado, y volver a lo que funcionaba. Y si quieres, tienes una copia fuera de tu ordenador.</p><ol class="flow"><li class="guardas-una-versión">Guardas una versión</li><li class="miras-qué-ha-cambiado">Miras qué ha cambiado</li><li class="vuelves-a-lo-que-funcionaba">Vuelves a lo que funcionaba</li></ol><p><strong>Esta etapa todavía no está probada en Fabric.</strong> Los pasos salen de la documentación de Microsoft, y lo que hace Claude solo ha pasado pruebas en mi ordenador. ¿Algo no sale como aquí? <a target="_blank" rel="noopener" href="https://github.com/LargoLujan/fabric-starter/issues">Cuéntamelo</a>.</p><p><strong>Antes de empezar,</strong> necesitas un proyecto ya montado. Aquí seguimos con el café, como quedó en la <a href="../../es/cargas/index.html">etapa 4</a>. ¿Solo has hecho la <a href="../../es/primer-proyecto/index.html">etapa 2</a>? También te vale, con otro total: 18.751,9 en vez de 19.004,1.</p><p>El comando de esta etapa es nuevo: <code>/fabric-starter:save-versions</code>. ¿Escribes <code>/</code> en el chat, y no sale? Tu guía es antigua: <a href="../../es/quien-ve-que/index.html#1-actualiza-la-guía-y-abre-un-chat-nuevo">actualízala</a>.</p><p>No te hacen falta todos los pasos. Depende de con quién trabajas:</p><table class="stack two">
+<thead>
+<tr>
+<th>Tu caso</th>
+<th>Tus pasos</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Trabajas a solas</td>
+<td>Del 1 al 9. No necesitas ninguna cuenta más</td>
+</tr>
+<tr>
+<td>Quieres también una copia en la nube</td>
+<td>Además, el <a href="#10-crea-tu-repositorio-en-github">10</a> y el <a href="#11-sube-tus-versiones">11</a></td>
+</tr>
+<tr>
+<td>Sois un equipo</td>
+<td>El 1, el 2 y el 10. Después, del <a href="#12-fabric-y-git-para-equipos">12</a> al 15</td>
+</tr>
+<tr>
+<td>Usas Power BI Desktop o un warehouse, o preparas un examen</td>
+<td>Además, el <a href="#16-los-otros-ficheros">16</a></td>
+</tr>
+</tbody>
+</table></div></div>
+<main class="band"><div class="guide"><nav class="list" id="list"><h2>Los 18 pasos</h2><ol><li class="group">Entender Git</li><li><a href="#1-partidas-guardadas"><b>1</b><span>Partidas guardadas</span></a></li><li><a href="#2-la-receta-no-el-plato"><b>2</b><span>La receta, no el plato</span></a></li><li class="group">Guardar y volver</li><li><a href="#3-mira-que-tienes-git"><b>3</b><span>Mira que tienes Git</span></a></li><li><a href="#4-guarda-la-primera-versión"><b>4</b><span>Guarda la primera versión</span></a></li><li><a href="#5-cambia-una-línea-para-probar"><b>5</b><span>Cambia una línea, para probar</span></a></li><li><a href="#6-pregunta-qué-ha-cambiado"><b>6</b><span>Pregunta qué ha cambiado</span></a></li><li><a href="#7-vuelve-a-la-versión-1"><b>7</b><span>Vuelve a la versión 1</span></a></li><li><a href="#8-repite-la-carga-completa"><b>8</b><span>Repite la carga completa</span></a></li><li><a href="#9-mira-el-historial"><b>9</b><span>Mira el historial</span></a></li><li class="group">Una copia en la nube</li><li><a href="#10-crea-tu-repositorio-en-github"><b>10</b><span>Crea tu repositorio en GitHub</span></a></li><li><a href="#11-sube-tus-versiones"><b>11</b><span>Sube tus versiones</span></a></li><li class="group">En equipo, desde Fabric</li><li><a href="#12-fabric-y-git-para-equipos"><b>12</b><span>Fabric y Git, para equipos</span></a></li><li><a href="#13-une-tu-área-con-un-repositorio"><b>13</b><span>Une tu área con un repositorio</span></a></li><li><a href="#14-guarda-trae-y-deshaz"><b>14</b><span>Guarda, trae y deshaz</span></a></li><li><a href="#15-un-área-para-cada-persona"><b>15</b><span>Un área para cada persona</span></a></li><li class="group">Para acabar</li><li><a href="#16-los-otros-ficheros"><b>16</b><span>Los otros ficheros</span></a></li><li><a href="#17-tu-caso-y-los-seis-errores"><b>17</b><span>Tu caso, y los seis errores</span></a></li><li><a href="#18-la-chuleta"><b>18</b><span>La chuleta</span></a></li></ol></nav>
+<div class="text"><section class="stage" id="1-partidas-guardadas"><p class="count">Paso 1 de 18</p><h2 tabindex="-1">Partidas guardadas</h2><p class="places"><span class="place at-read">Solo para leer</span></p><p>Seguro que tienes una carpeta como esta: <code>presupuesto</code>, <code>presupuesto_2</code>, <code>presupuesto_2_este_si</code>. Con un fichero te apañas. Con un proyecto de Fabric cuesta más: además del lakehouse, que guarda los datos, son seis piezas (tres cuadernos, el modelo, el informe y el pipeline), y cada una puede cambiar por su lado.</p><p>Piensa en un videojuego. Antes de la parte difícil, guardas la partida. ¿Sale mal? La recuperas, y vuelves a ese punto: no empiezas de cero. <strong>Git</strong> es eso, para los ficheros de tu proyecto: un programa que guarda partidas. Las guarda todas, porque la nueva no pisa la de antes. Y las compara: te enseña qué línea ha cambiado de una a otra.</p><p>Git tiene muchas palabras raras. Con tres te basta:</p><ul class="words"><li class="repositorio"><svg class="sign" viewBox="0 0 10 8" width="40" height="32" aria-hidden="true"><path d="M0 0h10v1h-10zM0 1h10v1h-10zM1 2h1v1h-1zM8 2h1v1h-1zM1 3h1v1h-1zM3 3h4v1h-4zM8 3h1v1h-1zM1 4h1v1h-1zM8 4h1v1h-1zM1 5h1v1h-1zM8 5h1v1h-1zM1 6h1v1h-1zM8 6h1v1h-1zM1 7h8v1h-8z" fill="currentColor"/></svg><div><b>Repositorio</b><span>La carpeta de tu proyecto, con todas sus versiones dentro.</span><i>Como la caja donde guardas todas tus partidas.</i></div></li><li class="versión-commit"><svg class="sign" viewBox="0 0 11 5" width="44" height="20" aria-hidden="true"><path d="M3 0h5v1h-5zM3 1h1v1h-1zM7 1h1v1h-1zM0 2h4v1h-4zM7 2h4v1h-4zM3 3h1v1h-1zM7 3h1v1h-1zM3 4h5v1h-5z" fill="currentColor"/></svg><div><b>Versión (commit)</b><span>Cómo estaba tu proyecto en un momento. Lleva su fecha, y un nombre que le pones tú.</span><i>Como una partida guardada.</i></div></li><li class="historial"><svg class="sign" viewBox="0 0 10 11" width="40" height="44" aria-hidden="true"><path d="M0 0h3v1h-3zM0 1h3v1h-3zM4 1h6v1h-6zM0 2h3v1h-3zM1 3h1v1h-1zM0 4h3v1h-3zM0 5h3v1h-3zM4 5h6v1h-6zM0 6h3v1h-3zM1 7h1v1h-1zM0 8h3v1h-3zM0 9h3v1h-3zM4 9h6v1h-6zM0 10h3v1h-3z" fill="currentColor"/></svg><div><b>Historial</b><span>La lista de todas tus versiones, en orden. Ahí buscas la que quieres.</span><i>Como la pantalla de «Cargar partida».</i></div></li></ul><p>En los botones de Fabric y de GitHub, a una versión la llaman <strong>commit</strong>. Es lo mismo.</p></section><section class="stage" id="2-la-receta-no-el-plato"><p class="count">Paso 2 de 18</p><h2 tabindex="-1">La receta, no el plato</h2><p class="places"><span class="place at-read">Solo para leer</span></p><p>Esto es lo más importante de la etapa. En un juego, la partida lo guarda todo. Aquí, no: Git guarda la receta, y no el plato.</p><ul class="words"><li class="receta"><svg class="sign" viewBox="0 0 10 9" width="40" height="36" aria-hidden="true"><path d="M0 0h10v1h-10zM0 1h1v1h-1zM2 1h1v1h-1zM9 1h1v1h-1zM0 2h1v1h-1zM2 2h1v1h-1zM4 2h4v1h-4zM9 2h1v1h-1zM0 3h1v1h-1zM2 3h1v1h-1zM9 3h1v1h-1zM0 4h1v1h-1zM2 4h1v1h-1zM4 4h4v1h-4zM9 4h1v1h-1zM0 5h1v1h-1zM2 5h1v1h-1zM9 5h1v1h-1zM0 6h1v1h-1zM2 6h1v1h-1zM4 6h3v1h-3zM9 6h1v1h-1zM0 7h1v1h-1zM2 7h1v1h-1zM9 7h1v1h-1zM0 8h10v1h-10z" fill="currentColor"/></svg><div><b>Receta</b><span>El código de tus cuadernos, el pipeline, las fórmulas del modelo y cómo está hecho el informe. Esto sí va en la versión, y también tu plan: lo que acordaste con Claude al empezar.</span><i>Como la hoja donde pone cuántos huevos lleva.</i></div></li><li class="plato"><svg class="sign" viewBox="0 0 12 8" width="48" height="32" aria-hidden="true"><path d="M5 0h2v1h-2zM3 1h6v1h-6zM2 2h2v1h-2zM5 2h5v1h-5zM1 3h2v1h-2zM4 3h7v1h-7zM1 4h10v1h-10zM0 6h12v1h-12zM1 7h10v1h-10z" fill="currentColor"/></svg><div><b>Plato</b><span>Tus datos. Las ventas se quedan en sus tablas, en Fabric: no van en la versión.</span><i>Como la tortilla que ya está en la mesa.</i></div></li></ul><p>Tampoco van los permisos, las personas de cada rol ni los horarios. Siguen en Fabric, como estaban.</p><p>De ahí salen dos cosas. Guárdatelas, que luego hacen falta:</p><ol>
+<li><strong>No es una copia de seguridad de tus datos.</strong> Si un día se borran tus tablas, Git no las tiene.</li>
+<li><strong>Volver atrás no toca tus datos.</strong> Vuelve la receta. Para que cambie el plato hay que cocinarlo otra vez, y eso es el <a href="#8-repite-la-carga-completa">paso 8</a>.</li>
+</ol></section><section class="stage" id="3-mira-que-tienes-git"><p class="count">Paso 3 de 18</p><h2 tabindex="-1">Mira que tienes Git</h2><p class="places"><span class="place at-terminal">Estás en: VS Code · el terminal</span></p><p>Git y GitHub se llaman casi igual, y al principio nos liamos todos:</p><ul>
+<li><strong>Git</strong> es un programa, y está en tu ordenador. Tus versiones se quedan en la carpeta de tu proyecto: sin otra cuenta, y sin pedir permiso a nadie.</li>
+<li><strong>GitHub</strong> es una página web que guarda una copia. Es optativa, y llega en el <a href="#10-crea-tu-repositorio-en-github">paso 10</a>.</li>
+</ul><p>Git se instaló con lo demás, en la <a href="../../es/index.html#step-2">etapa 1</a>. Mira que esté. Abre VS Code y, arriba, <strong>Terminal → New Terminal</strong> (Nuevo terminal). Pega esta línea, y pulsa Enter:</p><pre class="to-terminal" data-to="Pégalo en el terminal"><code>git --version</code></pre><p class="check"><strong>Qué comprobar:</strong> sale <code>git version</code>, y un número detrás. Da igual cuál.</p><details class="help"><summary>¿Sale en rojo que no lo reconoce?</summary><p>Te falta Git. Pega esta línea en el mismo terminal, y espera a que acabe:</p><pre class="to-terminal" data-to="Pégalo en el terminal"><code>winget install Git.Git</code></pre><p>Cierra VS Code del todo, y ábrelo otra vez. Si no, no encuentra lo que acabas de instalar. Después, repite este paso. ¿Tienes un Mac? Tu línea es <code>xcode-select --install</code>.</p></details></section><section class="stage" id="4-guarda-la-primera-versión"><p class="count">Paso 4 de 18</p><h2 tabindex="-1">Guarda la primera versión</h2><p class="places"><span class="place at-chat">Estás en: VS Code · el chat de Claude</span></p><p>Antes, abre tu informe en Fabric, <code>ventas_cafe_report</code>, y mira el total de Ventas. En el café es 19.004,1. Ese número va a ir en el nombre de la versión: así sabrás que era la buena.</p><p>¿Habías cerrado la ventana? <a href="../../es/primer-proyecto/index.html#cuando-vuelvas-otro-día">Vuelve a tu carpeta y a tu chat</a>. Después, pega este comando. Quiere decir «guardar versiones». Si Claude no te pregunta con qué proyecto, díselo tú: «con Ventas café».</p><pre class="to-chat" data-to="Pégalo en el chat de Claude"><code>/fabric-starter:save-versions</code></pre><div class="talk"><p class="tab"><svg class="sign" viewBox="0 0 7 7" width="14" height="14" aria-hidden="true"><path d="M0 0h1v1h-1zM3 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM3 1h1v1h-1zM5 1h1v1h-1zM2 2h3v1h-3zM0 3h7v1h-7zM2 4h3v1h-3zM1 5h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM3 6h1v1h-1zM6 6h1v1h-1z" fill="currentColor"/></svg>Claude Code</p><div class="claude"><p class="who">Claude</p><p>¿De qué proyecto? Con el nombre de su carpeta me basta.</p></div><div class="you"><p class="who">Tú</p><p>Ventas café</p></div><div class="claude"><p class="who">Claude</p><p>Este proyecto todavía no tiene versiones. Puedo guardar la primera: el código de tus seis piezas y tu plan, aquí, en tu carpeta. Los datos no se guardan. ¿Qué nombre le pongo? Algo que entiendas dentro de unos meses.</p></div><div class="you"><p class="who">Tú</p><p>Todo funciona: 19.004,1</p></div><div class="claude"><p class="who">Claude</p><p>Versión 1, guardada: seis piezas y el plan. Tu carpeta ya es un repositorio de Git, y en Fabric no ha cambiado nada. No van en la versión los datos, los permisos, las personas de cada rol ni los horarios: siguen en Fabric, como estaban.</p></div></div><p>Ya tienes tu primera partida guardada. Claude ha leído cada pieza, como está ahora en Fabric, y ha dejado una copia en la carpeta de tu proyecto, en tu ordenador.</p><p><strong>¿Cuándo guardas la siguiente?</strong> Git no guarda por su cuenta: se lo pides tú, con un «guarda una versión». Hazlo cuando algo funciona, y antes de tocar algo que te dé respeto. Si no ha cambiado nada desde la última, Claude te lo dice, y no guarda otra igual.</p><p><strong>¿Qué nombre le pones?</strong> «Cambios» no te dirá nada. «Añado el total de cada mes», sí.</p><p class="check"><strong>Qué comprobar:</strong> Claude dice «Versión 1, guardada», y cuántas piezas lleva.</p><details class="help"><summary>¿Te salen más de seis piezas?</summary><p>Es normal. Si Claude te cuida las tablas, o tienes datos en directo, sus piezas también cuentan.</p></details><details class="help"><summary>¿Dice que ha visto una contraseña, una clave o un correo?</summary><p>No ha guardado nada, y te dice en qué cuaderno está, en qué celda y en qué línea. Quítalo de allí, y pídeselo otra vez. ¿La contraseña era de verdad? Primero cámbiala donde se usa. ¿Es un correo que tiene que estar ahí, como en un pipeline que manda avisos? Entonces, con ese proyecto no puedes guardar versiones. Y no te fíes del todo: puede no verla. Lo seguro es no escribirlas nunca en un cuaderno.</p></details></section><section class="stage" id="5-cambia-una-línea-para-probar"><p class="count">Paso 5 de 18</p><h2 tabindex="-1">Cambia una línea, para probar</h2><p class="places"><span class="place at-read">Solo si quieres vivirlo en tu proyecto</span></p><p>Alguien va a meter el IVA dentro de Ventas, y vas a ser tú. Después lo arreglas, en los pasos 6 al 8. ¿Prefieres leerlo? Salta al <a href="#6-pregunta-qué-ha-cambiado">paso 6</a>.</p><p><strong>Cuidado:</strong> hazlo solo con el café, nunca con un proyecto de verdad. Y guarda antes la versión 1, que es la que te va a sacar de aquí.</p><ol class="open"><li id="1-cambia-el-cálculo"><h3>Cambia el cálculo</h3><p class="places"><span class="place at-fabric">Estás en: Fabric</span></p><ol>
+<li>Abre tu área, <strong>Pruebas</strong>, y pulsa el cuaderno <code>ventas_cafe_3_gold</code>.</li>
+<li>Baja hasta la línea que empieza por <code>SUMS</code>. Ahí está cómo se calcula cada total.</li>
+<li>En esa línea, busca la palabra <code>precio</code>. Detrás de la comilla que la cierra, y antes del paréntesis, escribe <code>* 1.10</code>. Con punto, no con coma.</li>
+<li>No lo ejecutes. El cuaderno se guarda solo: espera un minuto, y ciérralo.</li>
+</ol><p>La línea tiene que quedar así:</p><pre class="to-code" data-to="Código en Python"><code>SUMS = [["total_ventas", "(`unidades` * `precio` * 1.10)"], ["total_unidades", "`unidades`"], ["total_lineas_de_venta", "1"]]</code></pre><details class="help"><summary>¿Solo has hecho la etapa 2?</summary><p>No hay ninguna línea con <code>SUMS</code>. Busca la que acaba en <code>.alias("total_ventas"),</code> y escribe lo mismo, en el mismo sitio. Y donde aquí dice 20.904,5, a ti te saldrá 20.627,1.</p></details></li><li id="2-cárgalo-todo-otra-vez"><h3>Cárgalo todo otra vez</h3><p class="places"><span class="place at-chat">Estás en: VS Code · el chat de Claude</span></p><p>El informe todavía no lo sabe: has cambiado la receta, y no el plato. Pídeselo a Claude, como en la <a href="../../es/cargas/index.html#9-cárgalo-dos-veces-sin-miedo">etapa 4</a>:</p><div class="talk"><p class="tab"><svg class="sign" viewBox="0 0 7 7" width="14" height="14" aria-hidden="true"><path d="M0 0h1v1h-1zM3 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM3 1h1v1h-1zM5 1h1v1h-1zM2 2h3v1h-3zM0 3h7v1h-7zM2 4h3v1h-3zM1 5h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM3 6h1v1h-1zM6 6h1v1h-1z" fill="currentColor"/></svg>Claude Code</p><div class="you"><p class="who">Tú</p><p>Hazlo todo otra vez, desde el principio</p></div><div class="claude"><p class="who">Claude</p><p>Rehago silver y gold con todos los ficheros que guarda bronze. Tarda más que una carga normal. ¿Lo hago?</p></div><div class="you"><p class="who">Tú</p><p>Sí</p></div></div><p>Al acabar, Claude puede avisarte de que gold no suma lo mismo que silver. Tiene razón: lo has cambiado tú. Déjalo así.</p><p class="check"><strong>Qué comprobar:</strong> abre el informe, y recarga la página. Ventas dice 20.904,5. Unidades y Líneas de venta siguen igual: 8.932 y 370.</p></li></ol></section><section class="stage" id="6-pregunta-qué-ha-cambiado"><p class="count">Paso 6 de 18</p><h2 tabindex="-1">Pregunta qué ha cambiado</h2><p>Llega el lunes, y Ventas dice 20.904,5. Las unidades son las mismas, así que ha cambiado el cálculo. Sin versiones, toca abrir las piezas una a una, y acordarse de cómo estaban. Con versiones, se pregunta.</p><ol class="open"><li id="1-díselo-tal-cual"><h3>Díselo tal cual</h3><p class="places"><span class="place at-chat">Estás en: VS Code · el chat de Claude</span></p><div class="talk"><p class="tab"><svg class="sign" viewBox="0 0 7 7" width="14" height="14" aria-hidden="true"><path d="M0 0h1v1h-1zM3 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM3 1h1v1h-1zM5 1h1v1h-1zM2 2h3v1h-3zM0 3h7v1h-7zM2 4h3v1h-3zM1 5h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM3 6h1v1h-1zM6 6h1v1h-1z" fill="currentColor"/></svg>Claude Code</p><div class="you"><p class="who">Tú</p><p>El informe dice 20.904,5, y el viernes decía 19.004,1. ¿Qué ha cambiado?</p></div><div class="claude"><p class="who">Claude</p><p>Una pieza, desde la versión 1: <code>ventas_cafe_3_gold</code>, el cuaderno de gold. La han cambiado en Fabric, y es una línea. Antes, unidades × precio. Ahora, unidades × precio × 1,10. Parece que alguien ha metido el IVA dentro de Ventas. ¿Guardo este cambio, o vuelvo a la versión 1?</p></div></div><p>Claude compara lo que hay hoy en Fabric con tu última versión, y te enseña la línea. Multiplicar por 1,10 es sumar un diez por ciento: eso es el IVA.</p><p>Todavía no le contestes. Eso es el <a href="#7-vuelve-a-la-versión-1">paso 7</a>.</p><p class="check"><strong>Qué comprobar:</strong> Claude nombra una sola pieza, la de gold, y te enseña cómo estaba y cómo está. ¿Te saltaste el paso 5? Entonces te dice que no ha cambiado nada desde la versión 1.</p><details class="help"><summary>¿No ha cambiado nada, y el número es otro?</summary><p>Entonces no es el código: son los datos. Pregúntale: «¿qué trajo la última carga?».</p></details></li><li id="2-mira-quién-ha-sido"><h3>Mira quién ha sido</h3><p class="places"><span class="place at-fabric">Estás en: Fabric</span></p><p>Eso, Claude no lo sabe: en tus versiones no se ve. Se mira en el propio cuaderno:</p><ol>
+<li>Abre <code>ventas_cafe_3_gold</code>. Claude te da el enlace.</li>
+<li>Arriba, pulsa <strong>History</strong>. Es un historial que lleva Fabric, no Git: ahí se van guardando los cambios de todos, cada pocos minutos.</li>
+<li>En la lista, cada cambio sale con su hora y con quién lo hizo. Pulsa uno, y te enseña qué era distinto.</li>
+<li>Cierra la pestaña del cuaderno: en el paso 7, Claude va a escribir en él.</li>
+</ol><p>Y pregunta con calma. A lo mejor ese cambio hacía falta, y solo estaba en el sitio equivocado.</p><p class="check"><strong>Qué comprobar:</strong> si hiciste el paso 5, en la lista está tu cambio, con su hora. ¿No sale? Fabric los apunta cada cinco minutos: espera un poco.</p></li></ol></section><section class="stage" id="7-vuelve-a-la-versión-1"><p class="count">Paso 7 de 18</p><h2 tabindex="-1">Vuelve a la versión 1</h2><p class="places"><span class="place at-chat">Estás en: VS Code · el chat de Claude</span></p><p>Claude te ha dado a elegir: guardar el cambio, o volver. Contéstale:</p><div class="talk"><p class="tab"><svg class="sign" viewBox="0 0 7 7" width="14" height="14" aria-hidden="true"><path d="M0 0h1v1h-1zM3 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM3 1h1v1h-1zM5 1h1v1h-1zM2 2h3v1h-3zM0 3h7v1h-7zM2 4h3v1h-3zM1 5h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM3 6h1v1h-1zM6 6h1v1h-1z" fill="currentColor"/></svg>Claude Code</p><div class="you"><p class="who">Tú</p><p>Vuelve a la versión 1</p></div><div class="claude"><p class="who">Claude</p><p>Hecho. Primero he guardado lo de ahora: es la versión 2, por si lo quieres. Después he puesto en Fabric el código de la versión 1, solo en gold, y eso es la versión 3. El informe sigue diciendo 20.904,5, y no ha fallado nada: ha vuelto la receta, pero los datos se hicieron con la otra. Falta repetir la carga, la completa. ¿La lanzo?</p></div></div><p>Fíjate en el orden. Primero guarda lo que hay ahora: si te arrepientes, el cambio sigue ahí. Después lleva a Fabric el código de la versión 1. Solo en la pieza que había cambiado: las otras no las toca.</p><p class="check"><strong>Qué comprobar:</strong> abre el informe, y recarga la página. Sigue diciendo 20.904,5, y es lo que tiene que pasar. Antes de contestar a Claude, lee el paso 8.</p><details class="help"><summary>¿Tienes el cuaderno abierto en el navegador?</summary><p>Cierra su pestaña antes de volver. Si se queda abierta, Fabric te pregunta con cuál te quedas, con la de la pestaña o con la de fuera. La buena es la de fuera: la de la pestaña te devolvería el IVA.</p></details><details class="help"><summary>¿Y si el cambio estaba bien?</summary><p>Entonces no vuelvas. Dile: «guárdalo», y un nombre que lo explique, como «El IVA, dentro de Ventas».</p></details><details class="help"><summary>¿Has añadido piezas desde esa versión?</summary><p>Se quedan como están. Volver no borra ninguna pieza.</p></details><details class="help"><summary>¿Dice que a esa versión no se puede volver?</summary><p>Desde entonces ha cambiado algo más que el código: los nombres, dónde se guarda el resultado, cómo se carga o quién ve qué. Claude se para antes de tocar nada, y te dice a cuáles sí.</p></details><details class="help"><summary>¿Lo que ha vuelto es el modelo, y tienes roles?</summary><p>No hace falta cargar nada. Pero mira en Fabric que cada persona siga en su rol, como en la <a href="../../es/quien-ve-que/index.html">etapa 6</a>.</p></details></section><section class="stage" id="8-repite-la-carga-completa"><p class="count">Paso 8 de 18</p><h2 tabindex="-1">Repite la carga completa</h2><p class="places"><span class="place at-chat">Estás en: VS Code · el chat de Claude</span></p><p>¿Por qué el informe sigue igual? Ha vuelto la receta. Pero el plato que está en la mesa se cocinó con la otra, la del IVA. Hay que cocinarlo otra vez, y eso es repetir la carga.</p><p>Tiene que ser la <strong>completa</strong>, desde el principio. La de cada noche busca ventas nuevas: hoy no hay ninguna, y gold se quedaría como está. ¿Solo has hecho la etapa 2? La tuya es siempre la completa.</p><p><strong>Cuidado:</strong> ¿tus datos vienen de una base de datos que ya no guarda lo antiguo? No digas que sí todavía, y háblalo con Claude. La carga completa solo trae lo que sigue allí, y lo demás se pierde. Si solo ha vuelto gold, Claude puede rehacerlo sin leer esa base de datos. En el café no pasa nada: di que sí.</p><div class="talk"><p class="tab"><svg class="sign" viewBox="0 0 7 7" width="14" height="14" aria-hidden="true"><path d="M0 0h1v1h-1zM3 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM3 1h1v1h-1zM5 1h1v1h-1zM2 2h3v1h-3zM0 3h7v1h-7zM2 4h3v1h-3zM1 5h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM3 6h1v1h-1zM6 6h1v1h-1z" fill="currentColor"/></svg>Claude Code</p><div class="you"><p class="who">Tú</p><p>Sí</p></div><div class="claude"><p class="who">Claude</p><p>Hecho. Ventas: 19.004,1. Como el viernes.</p></div></div><p>Quédate con la regla: <strong>después de volver, la carga completa.</strong></p><p class="check"><strong>Qué comprobar:</strong> abre el informe, y recarga la página. Ventas dice 19.004,1.</p><details class="help"><summary>¿Se puede pedir todo junto?</summary><p>Sí. Escribe: «vuelve a la versión 1, y repite la carga completa». Vale como un sí a las dos cosas.</p></details><details class="help"><summary>¿Lo dejaste a medias?</summary><p>No pasa nada. Pregúntale «¿qué ha cambiado?», y Claude te recuerda que falta la carga.</p></details></section><section class="stage" id="9-mira-el-historial"><p class="count">Paso 9 de 18</p><h2 tabindex="-1">Mira el historial</h2><p class="places"><span class="place at-chat">Estás en: VS Code · el chat de Claude</span></p><div class="talk"><p class="tab"><svg class="sign" viewBox="0 0 7 7" width="14" height="14" aria-hidden="true"><path d="M0 0h1v1h-1zM3 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM3 1h1v1h-1zM5 1h1v1h-1zM2 2h3v1h-3zM0 3h7v1h-7zM2 4h3v1h-3zM1 5h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM3 6h1v1h-1zM6 6h1v1h-1z" fill="currentColor"/></svg>Claude Code</p><div class="you"><p class="who">Tú</p><p>Enséñame el historial</p></div><div class="claude"><p class="who">Claude</p><p>Tienes tres versiones:</p>
+<ol>
+<li>Todo funciona: 19.004,1</li>
+<li>Como estaba antes de volver a la versión 1</li>
+<li>Vuelve a la versión 1</li>
+</ol></div></div><p>Cada una sale con su fecha, y con las piezas que cambió. Fíjate: volver atrás no ha borrado nada. Ha añadido una partida más. Y el cambio del IVA tampoco se ha perdido: está en la 2. Si un día lo quieres mirar, escribe: «¿qué cambió en la versión 2?».</p><p class="check"><strong>Qué comprobar:</strong> salen tres versiones, y la primera es la tuya, con el nombre que le pusiste. ¿Te saltaste el paso 5? Sale solo esa.</p><p><strong>Ya está: esto es Git.</strong> Quédate con tres frases: «guarda una versión», «¿qué ha cambiado?» y «vuelve a la versión 1».</p><p>Queda un cabo suelto: tus versiones están en tu ordenador. Si se rompe, se van con él.</p><ul>
+<li>¿Trabajas a solas, y eso no te preocupa? Puedes parar aquí. Tienes las frases en <a href="#18-la-chuleta">la chuleta</a>.</li>
+<li>¿Quieres una copia en la nube? Sigue con el paso 10.</li>
+<li>¿Sois un equipo? Lee el paso 10, y ve al <a href="#12-fabric-y-git-para-equipos">paso 12</a>.</li>
+</ul></section><section class="stage" id="10-crea-tu-repositorio-en-github"><p class="count">Paso 10 de 18</p><h2 tabindex="-1">Crea tu repositorio en GitHub</h2><p>GitHub es una página web que guarda repositorios. Para ti, una caja fuerte fuera de casa: si tu ordenador se rompe, abres la página desde otro, y ahí está el código de cada versión.</p><p>¿Es un proyecto de tu empresa? Pregunta antes dónde se puede guardar su código. Y si sois un equipo, haz solo el punto 1, y lee el 3: vuestro repositorio se crea en el <a href="#13-une-tu-área-con-un-repositorio">paso 13</a>.</p><ol class="open"><li id="1-crea-tu-cuenta"><h3>Crea tu cuenta</h3><p class="places"><span class="place at-github">Estás en: GitHub</span></p><p>¿Ya tienes una? Entra en <a target="_blank" rel="noopener" href="https://github.com">github.com</a>, y ve al punto 2. Si no, es gratis:</p><ol>
+<li>Abre <a target="_blank" rel="noopener" href="https://github.com/signup">github.com/signup</a>. La página está en inglés: aquí tienes cada botón como lo vas a ver.</li>
+<li>Escribe tu correo, una contraseña nueva y un nombre de usuario. Ese nombre sale en la dirección de tus repositorios.</li>
+<li>Confirma tu correo. Te llega un mensaje con un código: escríbelo en la página.</li>
+</ol><p><strong>Un consejo:</strong> protégela con el doble factor, que es la contraseña más un código de tu móvil. Se enciende en tu foto, arriba a la derecha: <strong>Settings</strong>, y <strong>Password and authentication</strong>.</p></li><li id="2-crea-el-repositorio"><h3>Crea el repositorio</h3><p class="places"><span class="place at-github">Estás en: GitHub</span></p><p>Es el gemelo de tu carpeta, en la web. Tiene que ser privado, y nacer vacío:</p><p><img src="../../art/repository-es.svg" alt="Un repositorio nuevo en GitHub, en seis pasos. Uno: el más, arriba a la derecha, y New repository. Dos: su nombre, ventas-cafe. Tres: Private, y no Public. Cuatro: sin README ni nada más, porque tiene que nacer vacío. Cinco: Create repository. Seis: copia la dirección de la página." width="640" height="764" loading="lazy"></p><ol>
+<li>Arriba a la derecha, pulsa el <strong>+</strong>, y después <strong>New repository</strong>, que es «repositorio nuevo».</li>
+<li>En <strong>Repository name</strong>, escribe un nombre corto: <code>ventas-cafe</code>.</li>
+<li>Marca <strong>Private</strong>, que es «privado». Uno público lo puede leer cualquiera.</li>
+<li>No añadas nada más: ni README, ni .gitignore, ni licencia. Lo vas a llenar tú, con tus versiones. ¿Te pregunta por SHA-1 o SHA-256? Deja SHA-1, como viene.</li>
+<li>Pulsa <strong>Create repository</strong>.</li>
+<li>Copia la dirección de la página. Es parecida a esta: <code>https://github.com/tu-usuario/ventas-cafe</code>.</li>
+</ol><p><strong>Cuidado:</strong> ¿por qué privado, si los datos no van? Porque ahí se lee cómo se llaman tus tablas, y de dónde vienen. Y también tu nombre de usuario de Windows: tu plan lleva la ruta de tus ficheros, como <code>C:/Users/tu-usuario/ventas.csv</code>.</p><p class="check"><strong>Qué comprobar:</strong> al lado del nombre pone <strong>Private</strong>, y no hay ningún fichero. La página te enseña unas líneas para el terminal. No las uses: eso lo hace Claude.</p></li><li id="3-mira-qué-no-se-sube-nunca"><h3>Mira qué no se sube nunca</h3><p class="places"><span class="place at-read">Solo para leer</span></p><p>Hay cosas que no se suben ni en privado: contraseñas, claves, y ficheros con datos de personas. Git no olvida: borras un fichero, y sigue en las versiones de antes. ¿Se te ha escapado una contraseña? Cámbiala donde se usa: así, la que quedó guardada ya no abre nada.</p></li></ol></section><section class="stage" id="11-sube-tus-versiones"><p class="count">Paso 11 de 18</p><h2 tabindex="-1">Sube tus versiones</h2><p>Guardar no es subir. Cuando guardas, la versión se queda en tu ordenador. Subirla lo pides tú.</p><ol class="open"><li id="1-dale-la-dirección-a-claude"><h3>Dale la dirección a Claude</h3><p class="places"><span class="place at-chat">Estás en: VS Code · el chat de Claude</span></p><p>Pega la dirección que has copiado, la tuya:</p><div class="talk"><p class="tab"><svg class="sign" viewBox="0 0 7 7" width="14" height="14" aria-hidden="true"><path d="M0 0h1v1h-1zM3 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM3 1h1v1h-1zM5 1h1v1h-1zM2 2h3v1h-3zM0 3h7v1h-7zM2 4h3v1h-3zM1 5h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM3 6h1v1h-1zM6 6h1v1h-1z" fill="currentColor"/></svg>Claude Code</p><div class="you"><p class="who">Tú</p><p>Sube mis versiones a esta dirección: <code>https://github.com/tu-usuario/ventas-cafe</code></p></div><div class="claude"><p class="who">Claude</p><p>Voy. Dos cosas antes. La primera vez puede abrirse una ventana de GitHub, para que entres tú: la contraseña va ahí, no en el chat. Y en las versiones no queda escrito ningún correo tuyo: las firma fabric-starter, con una dirección que no es de nadie.</p></div></div><p>¿Se abre la ventana? Entra con tu navegador, con la cuenta que acabas de crear, y di que sí. Es Git, que pregunta quién eres. Lo hace una vez, y se acuerda. ¿No se abre? Tu ordenador ya conocía una cuenta de GitHub, y usa esa.</p><details class="help"><summary>¿Claude te pide que pegues una línea en el terminal?</summary><p>Es normal en Windows, y solo pasa la primera vez: él no puede abrir esa ventana. Pega en el terminal de VS Code la línea que te da, <code>git credential-manager github login</code>. Se abre la ventana: entra, y dile a Claude «ya está».</p></details><div class="talk"><p class="tab"><svg class="sign" viewBox="0 0 7 7" width="14" height="14" aria-hidden="true"><path d="M0 0h1v1h-1zM3 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM3 1h1v1h-1zM5 1h1v1h-1zM2 2h3v1h-3zM0 3h7v1h-7zM2 4h3v1h-3zM1 5h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM3 6h1v1h-1zM6 6h1v1h-1z" fill="currentColor"/></svg>Claude Code</p><div class="claude"><p class="who">Claude</p><p>Subidas: 3 versiones. El repositorio no es público. Recarga la página, y ahí las tienes. No es una copia de seguridad completa: no lleva los datos, ni la lista de lo que hay en Fabric.</p></div></div><details class="help"><summary>¿Dice que es público?</summary><p>No ha subido nada. En la página del repositorio, pulsa <strong>Settings</strong>. Abajo del todo, en <strong>Danger Zone</strong>, pulsa <strong>Change visibility</strong> y <strong>Change to private</strong>. Te pide que lo confirmes: sigue hasta el último botón. Después, pídeselo otra vez a Claude.</p></details><details class="help"><summary>¿Dice que no está vacío?</summary><p>Puede que lo crearas con un README. Crea otro sin nada, y dale esa dirección.</p></details></li><li id="2-mira-qué-hay-allí"><h3>Mira qué hay allí</h3><p class="places"><span class="place at-github">Estás en: GitHub</span></p><p>Recarga la página del repositorio. Verás esto:</p><table class="stack two">
+<thead>
+<tr>
+<th>Lo que ves</th>
+<th>Qué es</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code class="name">fabric</code></td>
+<td>La carpeta con el código de cada pieza</td>
+</tr>
+<tr>
+<td><code class="name">plan.json</code></td>
+<td>Tu plan: lo que acordaste con Claude al empezar</td>
+</tr>
+<tr>
+<td><code class="name">.gitignore</code> y <code class="name">.gitattributes</code></td>
+<td>Dos ficheros que usa Git. No los toques</td>
+</tr>
+<tr>
+<td><strong>3 Commits</strong></td>
+<td>Tu historial. Púlsalo: salen tus tres versiones, con su nombre y su fecha</td>
+</tr>
+</tbody>
+</table><p>Al lado de cada cosa sale el nombre de la última versión que la cambió. Por eso <code>fabric</code> dice «Vuelve a la versión 1», y <code>plan.json</code>, «Todo funciona: 19.004,1».</p><p>Desde hoy, cada vez que guardes una versión, Claude te recuerda que falta subirla: «Versión 4, guardada. Falta subirla. ¿La subo?».</p><p class="check"><strong>Qué comprobar:</strong> al lado del nombre pone <strong>Private</strong>, y están tus versiones. No hay ningún fichero con tus ventas.</p><details class="help"><summary>¿Con esto puedo seguir en otro ordenador?</summary><p>No del todo. Ahí está el código de cada versión, pero para seguir con Claude hace falta la carpeta entera de tu proyecto. Tenla también en tu copia de seguridad de siempre.</p></details><p><strong>¿Trabajas a solas? Ya lo tienes todo.</strong> Los pasos del 12 al 15 son para equipos: sáltatelos sin miedo. El <a href="#16-los-otros-ficheros">16</a>, solo si usas Power BI Desktop o un warehouse, o preparas un examen.</p></li></ol></section><section class="stage" id="12-fabric-y-git-para-equipos"><p class="count">Paso 12 de 18</p><h2 tabindex="-1">Fabric y Git, para equipos</h2><p class="places"><span class="place at-read">Solo para equipos</span></p><p>Fabric trae su propia conexión con Git. Une un área de trabajo entera con un repositorio, y se guarda con un botón, en la web. ¿Qué gana un equipo? Que nadie depende de tu ordenador: cada persona guarda sus cambios, y trae los de los demás.</p><p>Es otra manera de hacerlo, no la segunda parte de la primera. Elige una:</p><table class="stack">
+<thead>
+<tr>
+<th></th>
+<th>Con Claude: pasos 4 al 11</th>
+<th>Con Fabric: pasos 12 al 15</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>¿Para quién?</td>
+<td>Para una persona</td>
+<td>Para un equipo</td>
+</tr>
+<tr>
+<td>¿Quién da los pasos?</td>
+<td>Claude, en el chat</td>
+<td>Tú, en la web de Fabric</td>
+</tr>
+<tr>
+<td>¿Qué guarda?</td>
+<td>Un proyecto</td>
+<td>El área de trabajo entera</td>
+</tr>
+<tr>
+<td>¿Dónde?</td>
+<td>En tu ordenador y, si quieres, en GitHub</td>
+<td>En GitHub o en Azure DevOps</td>
+</tr>
+<tr>
+<td>¿Van los horarios?</td>
+<td>No</td>
+<td>Sí</td>
+</tr>
+</tbody>
+</table><p>¿Has hecho ya la primera? No pasa nada, pero no las mezcles: Fabric lleva <strong>su propio repositorio</strong>. Si usas el del paso 10, se estorban.</p><p>Antes de empezar, hacen falta tres cosas:</p><ol>
+<li><strong>Ser administrador del área.</strong> Si la creaste tú, ya lo eres. El área necesita también capacidad, que es la potencia de Fabric: la de la prueba gratuita vale.</li>
+<li><strong>Un ajuste de tu organización.</strong> Para GitHub viene apagado, y lo enciende quien administra Fabric.</li>
+<li><strong>Un token.</strong> Es una llave que haces en GitHub, para que Fabric pueda entrar. La haces en el paso 13.</li>
+</ol><p>¿Quién administra Fabric en tu empresa? Suele ser alguien de informática. Mándale esto:</p><blockquote>
+<p>Hola. ¿Puedes encender un ajuste de Fabric? Está en la configuración del inquilino (Tenant settings), y se llama «Los usuarios pueden sincronizar elementos del área de trabajo con repositorios de GitHub» («Users can sync workspace items with GitHub repositories»). Es para guardar el código de nuestra área en un repositorio privado. Los datos no van.</p>
+</blockquote><details class="help"><summary>¿Tu empresa usa Azure DevOps?</summary><p>Es otro sitio donde guardar repositorios, de Microsoft. Ahí el ajuste viene encendido, y no hay token: entras con la misma cuenta que en Fabric. La organización, el proyecto y el repositorio tienen que existir ya. En el paso 13, ve al punto 3, y elige <strong>Azure DevOps</strong> en vez de <strong>GitHub</strong>.</p><p>¿Te dice que el repositorio está en otra región? Hace falta otro ajuste, y también lo enciende quien administra: «Los usuarios pueden exportar elementos a repositorios de Git en otras ubicaciones geográficas» («Users can export items to Git repositories in other geographical locations»).</p></details></section><section class="stage" id="13-une-tu-área-con-un-repositorio"><p class="count">Paso 13 de 18</p><h2 tabindex="-1">Une tu área con un repositorio</h2><p class="places"><span class="place at-read">Solo para equipos</span></p><p>Lo hace una persona, una vez. Los demás solo hacen su token, y ponen su cuenta.</p><p>Eso sí: tienen que poder trabajar en el área. ¿Aún no entran? Dales la llave de Contributor, como en la <a href="../../es/quien-ve-que/index.html#4-las-cuatro-llaves-del-área">etapa 6</a>: con ella verán todos los datos.</p><ol class="open"><li id="1-crea-el-repositorio-del-equipo"><h3>Crea el repositorio del equipo</h3><p class="places"><span class="place at-github">Estás en: GitHub</span></p><p>Créalo en una <strong>organización</strong> de GitHub: es una cuenta compartida, y es gratis. En tu cuenta personal, a los demás no les valdría la llave que hacéis en el punto 2.</p><ol>
+<li>Pulsa tu foto, <strong>Settings</strong>, <strong>Organizations</strong> y <strong>New organization</strong>. Elige la gratuita, y ponle un nombre.</li>
+<li>En la organización, abre <strong>People</strong>, y pulsa <strong>Invite member</strong> para invitar a cada persona. Le llega un correo, y tiene que aceptar.</li>
+<li>Arriba a la derecha, pulsa el <strong>+</strong> y <strong>New repository</strong>, como en el <a href="#10-crea-tu-repositorio-en-github">paso 10</a>.</li>
+<li>En <strong>Owner</strong>, elige la organización. De nombre, uno distinto del otro: <code>ventas-cafe-fabric</code>.</li>
+<li>Marca <strong>Private</strong>. Y esta vez sí, añade un <strong>README</strong>: es una hoja de presentación, y Fabric necesita que haya algo donde conectarse.</li>
+<li>Pulsa <strong>Create repository</strong>, y copia la dirección.</li>
+</ol><details class="help"><summary>¿Te pregunta por SHA-1 o SHA-256?</summary><p>Deja SHA-1. Fabric no admite el otro.</p></details></li><li id="2-crea-tu-token"><h3>Crea tu token</h3><p class="places"><span class="place at-github">Estás en: GitHub</span></p><ul class="words"><li class="token"><svg class="sign" viewBox="0 0 12 5" width="48" height="20" aria-hidden="true"><path d="M1 0h3v1h-3zM0 1h1v1h-1zM4 1h1v1h-1zM0 2h1v1h-1zM4 2h8v1h-8zM0 3h1v1h-1zM4 3h1v1h-1zM7 3h1v1h-1zM10 3h1v1h-1zM1 4h3v1h-3zM7 4h1v1h-1zM10 4h1v1h-1z" fill="currentColor"/></svg><div><b>Token</b><span>Una llave para que Fabric entre en ese repositorio, y en ninguno más.</span><i>Como la llave de una sola puerta, y con fecha de caducidad.</i></div></li></ul><ol>
+<li>Pulsa tu foto y <strong>Settings</strong>. A la izquierda, abajo del todo, pulsa <strong>Developer settings</strong>.</li>
+<li>Pulsa <strong>Personal access tokens</strong>, <strong>Fine-grained tokens</strong> y <strong>Generate new token</strong>. Es una llave a medida: decides qué abre.</li>
+<li>Ponle un nombre, como <code>fabric</code>, y elige qué día caduca. Apunta ese día.</li>
+<li>En <strong>Resource owner</strong>, elige la organización.</li>
+<li>En <strong>Repository access</strong>, marca <strong>Only select repositories</strong>, y elige ese repositorio y ninguno más.</li>
+<li>En los permisos, busca <strong>Contents</strong>, y pon <strong>Read and write</strong>: leer y escribir.</li>
+<li>Pulsa <strong>Generate token</strong>, y cópialo. Solo te lo enseña esta vez.</li>
+</ol><p><strong>Cuidado:</strong> trátalo como una contraseña. Pégalo en Fabric, y en ningún otro sitio: ni en el chat, ni en un correo. Cada persona hace el suyo. Y el día que caduca, Fabric se queda fuera hasta que pongas otro.</p><details class="help"><summary>¿La organización es de otra persona?</summary><p>Quien la administra tiene que aprobar tu token. Hasta entonces, no abre nada.</p></details><details class="help"><summary>¿El repositorio ya estaba en la cuenta de alguien?</summary><p>Quien no sea esa persona necesita una invitación al repositorio, y otra clase de llave: en <strong>Tokens (classic)</strong>, una con la casilla <code>repo</code>.</p></details></li><li id="3-conecta-tu-área"><h3>Conecta tu área</h3><p class="places"><span class="place at-fabric">Estás en: Fabric</span></p><p><img src="../../art/git-es.svg" alt="Tu área y su repositorio, en ocho pasos. Uno: Configuración del área de trabajo. Dos: Integración de Git. Tres: GitHub, y Agregar cuenta. Cuatro: un nombre, tu token y la dirección del repositorio. Cinco: Connect. Seis: la rama, main, y la carpeta, workspace. Siete: Conectar y sincronizar. Ocho: como la carpeta es nueva, Create and sync." width="640" height="1148" loading="lazy"></p><ol>
+<li>Abre tu área, <strong>Pruebas</strong>, y pulsa <strong>Workspace settings</strong> (Configuración del área de trabajo).</li>
+<li>Pulsa <strong>Git integration</strong> (Integración de Git).</li>
+<li>Elige <strong>GitHub</strong>, y pulsa <strong>Add account</strong> (Agregar cuenta).</li>
+<li>Rellena tres cosas: un nombre en <strong>Display name</strong> (Nombre para mostrar), tu token en <strong>Personal access token</strong> (Token de acceso personal), y la dirección en <strong>Repository URL</strong> (URL del repositorio).</li>
+<li>Pulsa <strong>Connect</strong> (Conectar), y elige tu repositorio.</li>
+<li>En <strong>Branch</strong> (Rama), elige <code>main</code>, que es la principal: las ramas están contadas en el <a href="#15-un-área-para-cada-persona">paso 15</a>. En <strong>Folder</strong> (Carpeta), escribe una que no exista: <code>workspace</code>.</li>
+<li>Pulsa <strong>Connect and sync</strong> (Conectar y sincronizar).</li>
+<li>Te avisa de que esa carpeta no existe todavía. Pulsa <strong>Create and sync</strong>.</li>
+</ol><p>La carpeta está vacía, así que Fabric copia ahí las piezas de tu área. En tu área no cambia nada.</p><p><strong>Cuidado:</strong> ¿te pregunta qué lado manda, el área o Git? No sigas. Ahí ya había algo, y uno de los dos se pierde. Pulsa <strong>Cancel</strong>, y empieza otra vez con otra carpeta.</p><p class="check"><strong>Qué comprobar:</strong> en tu área hay un botón nuevo, <strong>Source control</strong> (Control de código fuente). Y en GitHub, dentro de <code>workspace</code>, están tus piezas.</p><details class="help"><summary>¿No te deja elegir GitHub?</summary><p>El ajuste de tu organización sigue apagado. Está en el <a href="#12-fabric-y-git-para-equipos">paso 12</a>.</p></details><details class="help"><summary>¿Otra persona ya la ha conectado?</summary><p>No la conectes tú otra vez. Haz tu token, y en <strong>Source control</strong> (Control de código fuente), en <strong>Accounts</strong>, pon tu cuenta.</p></details></li></ol></section><section class="stage" id="14-guarda-trae-y-deshaz"><p class="count">Paso 14 de 18</p><h2 tabindex="-1">Guarda, trae y deshaz</h2><p class="places"><span class="place at-read">Solo para equipos</span></p><p>En tu área, el botón <strong>Source control</strong> (Control de código fuente) lleva un número: cuántas piezas son distintas aquí y en Git. Dentro está todo lo de este paso.</p><ol class="open"><li id="1-guarda-lo-tuyo"><h3>Guarda lo tuyo</h3><p class="places"><span class="place at-fabric">Estás en: Fabric</span></p><p>Guardar en Fabric no guarda en Git. Para eso:</p><ol>
+<li>Pulsa <strong>Source control</strong> (Control de código fuente), y abre <strong>Changes</strong> (Cambios).</li>
+<li>Marca las piezas que quieres guardar.</li>
+<li>Escribe un comentario. Es el nombre de la versión: uno que entendáis todos.</li>
+<li>Pulsa <strong>Commit</strong> (Confirmar).</li>
+</ol><p>Ya tienes otra versión, y ya está en GitHub: aquí no hay que subirla después. Una cosa: guardar el modelo en Git está en vista previa, y Microsoft lo puede cambiar.</p></li><li id="2-trae-lo-de-los-demás"><h3>Trae lo de los demás</h3><p class="places"><span class="place at-fabric">Estás en: Fabric</span></p><p>¿Ha guardado otra persona? Tráelo a tu área:</p><ol>
+<li>En <strong>Source control</strong> (Control de código fuente), abre <strong>Updates</strong> (Actualizaciones).</li>
+<li>Pulsa <strong>Update all</strong> (Actualizar todo), y después <strong>Update</strong> (Actualizar).</li>
+</ol><p>Lo trae todo, también lo que hayan borrado. Hasta que no lo hagas, <strong>Commit</strong> sale apagado.</p></li><li id="3-deshaz-con-cuidado"><h3>Deshaz, con cuidado</h3><p class="places"><span class="place at-fabric">Estás en: Fabric</span></p><p>En <strong>Changes</strong> (Cambios) hay otro botón: <strong>Undo</strong> (Deshacer). No vuelve a una versión antigua. Solo quita lo que ha cambiado desde la última vez que tu área y Git fueron iguales, también si lo cambió otra persona.</p><table class="stack two">
+<thead>
+<tr>
+<th>La pieza que marcas</th>
+<th>Qué hace con ella</th>
+</tr>
+</thead>
+<tbody>
+<tr class="yes">
+<td>Ya estaba en Git</td>
+<td>✓ Vuelve a como estaba</td>
+</tr>
+<tr class="no">
+<td>Es nueva, y aún no la has guardado en Git</td>
+<td>✗ La borra entera. En Git no hay ninguna copia a la que volver</td>
+</tr>
+</tbody>
+</table><p><strong>Cuidado:</strong> antes te hace marcar una casilla que lo avisa: «I understand that workspace items may be deleted and can't be restored». Quiere decir que se pueden borrar piezas, y que no se recuperan. Cuando la veas, párate, y mira qué pieza es.</p><details class="help"><summary>¿Y volver a la versión de hace un mes?</summary><p>En un cuaderno, abre <strong>History</strong>, elige la de ese día, y pulsa <strong>Restore</strong>. Para el área entera no hay ningún botón. Se hace en el repositorio, con <code>git revert</code>, y después se trae con <strong>Update all</strong> (Actualizar todo). La primera vez, mejor con ayuda.</p></details><details class="help"><summary>¿Has borrado un lakehouse sin querer?</summary><p>No empieces por <strong>Undo</strong>: lo trae vacío. En tu área, abre <strong>Recycle bin</strong>, que es la papelera. Elige el lakehouse, y pulsa <strong>Restore</strong>: vuelve con sus datos. No lo dejes para luego: de fábrica, son solo tres días. Está contado en la <a href="../../es/orden/index.html#17-lo-que-vuelve-y-lo-que-no">etapa 7</a>.</p></details></li><li id="4-si-habéis-tocado-la-misma-pieza"><h3>Si habéis tocado la misma pieza</h3><p class="places"><span class="place at-fabric">Estás en: Fabric</span></p><p>Cambias una pieza en tu área y, mientras tanto, alguien cambia la misma en Git. Eso es un <strong>conflicto</strong>. Fabric no sabe cuál es la buena, y al traer los cambios te pregunta, en <strong>Resolve conflicts</strong> (Resolver conflictos). Se elige la pieza entera:</p><table class="stack two">
+<thead>
+<tr>
+<th>Eliges</th>
+<th>Qué pasa</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Accept incoming changes</strong> (Aceptar cambios entrantes)</td>
+<td>Entra lo de la otra persona. Lo tuyo se pierde</td>
+</tr>
+<tr>
+<td><strong>Keep current content</strong> (Mantener el contenido actual)</td>
+<td>Se queda lo tuyo. Al guardarlo, tapas lo de la otra persona</td>
+</tr>
+</tbody>
+</table><p>Antes de elegir, habla con la otra persona, y copia tu código en otro sitio, por si acaso.</p><p>¿Cómo se evita? Haz cambios pequeños, guarda a menudo, y trae lo de los demás antes de empezar.</p><p class="check"><strong>Qué comprobar:</strong> después de guardar, o de traer, el número de <strong>Source control</strong> baja. A cero, tu área y Git son iguales.</p></li></ol></section><section class="stage" id="15-un-área-para-cada-persona"><p class="count">Paso 15 de 18</p><h2 tabindex="-1">Un área para cada persona</h2><p class="places"><span class="place at-read">Solo para equipos</span></p><p>Piensa en un documento que ya usa todo el mundo. No pruebas ideas encima: haces un borrador aparte. Y antes de pasarlo a limpio, alguien lo lee. En Git, eso tiene dos nombres:</p><ul class="words"><li class="rama-branch"><svg class="sign" viewBox="0 0 10 11" width="40" height="44" aria-hidden="true"><path d="M0 0h3v1h-3zM7 0h3v1h-3zM0 1h1v1h-1zM2 1h1v1h-1zM7 1h1v1h-1zM9 1h1v1h-1zM0 2h3v1h-3zM7 2h3v1h-3zM1 3h1v1h-1zM8 3h1v1h-1zM1 4h1v1h-1zM8 4h1v1h-1zM1 5h1v1h-1zM7 5h2v1h-2zM1 6h7v1h-7zM1 7h1v1h-1zM0 8h3v1h-3zM0 9h1v1h-1zM2 9h1v1h-1zM0 10h3v1h-3z" fill="currentColor"/></svg><div><b>Rama (branch)</b><span>Una copia aparte de tus piezas, para probar sin tocar la buena. La principal, la que vale, suele llamarse <code>main</code>.</span><i>Como un borrador.</i></div></li><li class="pull-request"><svg class="sign" viewBox="0 0 11 11" width="44" height="44" aria-hidden="true"><path d="M0 0h3v1h-3zM6 0h1v1h-1zM0 1h1v1h-1zM2 1h1v1h-1zM5 1h2v1h-2zM0 2h3v1h-3zM4 2h5v1h-5zM1 3h1v1h-1zM5 3h2v1h-2zM9 3h1v1h-1zM1 4h1v1h-1zM6 4h1v1h-1zM9 4h1v1h-1zM1 5h1v1h-1zM9 5h1v1h-1zM1 6h1v1h-1zM9 6h1v1h-1zM1 7h1v1h-1zM9 7h1v1h-1zM0 8h3v1h-3zM8 8h3v1h-3zM0 9h1v1h-1zM2 9h1v1h-1zM8 9h1v1h-1zM10 9h1v1h-1zM0 10h3v1h-3zM8 10h3v1h-3z" fill="currentColor"/></svg><div><b>Pull request</b><span>Pides que miren tus cambios, para juntarlos con la principal. Se hace en GitHub, o en Azure DevOps, no en Fabric.</span><i>Como pedir que te lean el borrador antes de pasarlo a limpio.</i></div></li></ul><p>Un área de Fabric mira a una sola rama. Si dos personas tocan la misma, se pisan. Por eso, <strong>una rama y un área para cada persona</strong>. Son cinco puntos, y el orden importa: en medio hay dos trampas.</p><ol class="open"><li id="1-crea-tu-rama-y-tu-área"><h3>Crea tu rama y tu área</h3><p class="places"><span class="place at-fabric">Estás en: Fabric</span></p><ol>
+<li>En el área de siempre, guárdalo todo en Git. Tu rama sale de la última versión guardada.</li>
+<li>Pulsa <strong>Source control</strong> (Control de código fuente), y después <strong>Branches</strong> (Ramas) y <strong>Branch out</strong>.</li>
+<li>Elige que el área sea <strong>nueva</strong>, y pon dos nombres: el de la rama y el del área. Por ejemplo, <code>prueba-iva</code> y <code>Mis pruebas</code>.</li>
+<li>No marques <strong>Select items individually</strong>. Así vienen todas las piezas.</li>
+<li>Pulsa <strong>Branch out</strong>. Tarda unos minutos, y Fabric te lleva a tu área nueva.</li>
+</ol><p>Llegan las piezas, y no los datos. Tendrás que cargarlos allí también. Pero no lances nada todavía: antes, el punto 2.</p><p><strong>Cuidado:</strong> que sea un área nueva. En una que ya usas, puede borrar lo que no esté en Git.</p><details class="help"><summary>¿No te deja?</summary><p>Hace falta permiso para crear áreas de trabajo, y una capacidad para la tuya. Pídeselo a quien administra Fabric.</p></details></li><li id="2-mira-dónde-escribe-cada-cuaderno"><h3>Mira dónde escribe cada cuaderno</h3><p class="places"><span class="place at-fabric">Estás en: Fabric</span></p><p><strong>Cuidado:</strong> es la trampa más grave de esta etapa. Un cuaderno que hiciste tú, a mano, puede seguir escribiendo en el lakehouse del área de siempre. Lo lanzas en tu área nueva, para probar, y cambias los datos de todos. Y no sale ningún error.</p><p>Los cuadernos de esta guía, déjalos como están: buscan el lakehouse de su propia área. Con los que has hecho tú, haz esto antes de lanzarlos:</p><ol>
+<li>Abre el cuaderno en tu área nueva. A la izquierda está su lakehouse. Se llama igual en las dos áreas: por el nombre no se sabe cuál es.</li>
+<li>Quítalo con la <strong>X</strong>. No lo borras: solo lo sueltas de ese cuaderno.</li>
+<li>Pulsa <strong>Add lakehouse</strong>, y mira la columna <strong>Location</strong>. Elige el que está en tu área nueva.</li>
+<li>Ponle la chincheta. Así, el cuaderno escribe en ese.</li>
+<li>¿El cuaderno estaba en marcha? Reinicia su sesión.</li>
+</ol><p>¿Hay en el código alguna dirección que empieza por <code>abfss</code>? Esa no cambia sola: corrígela a mano.</p><p>Y mira también el horario. Abre el pipeline de tu área nueva, y pulsa <strong>Schedule</strong> (Programación). Puede llegar encendido, y cargaría solo cada noche. Apágalo.</p><details class="help"><summary>¿Tu gold se guarda en un warehouse, en una base de datos SQL o en otro lakehouse?</summary><p>Entonces el cuaderno de gold de la guía sí lleva escrita la dirección, y es la de siempre. No lances la carga en tu área nueva: escribiría en la tabla de todos.</p></details><details class="help"><summary>¿Tienes un Dataflow?</summary><p>Su destino tampoco cambia solo. Ábrelo, y mira dónde escribe.</p></details></li><li id="3-carga-solo-el-primer-día"><h3>Carga solo el primer día</h3><p class="places"><span class="place at-fabric">Estás en: Fabric</span></p><p>En tu área nueva no hay datos. Sube los del primer día, y nada más. Es a propósito: así tu total sale distinto del de siempre, y en el punto 4 sabes cuál estás viendo.</p><p>No se lo pidas a Claude: él trabaja en el área de siempre, y lo cargaría allí. El primer día son <strong>dos ficheros</strong>, las ventas y los productos. Desde la etapa 4, los cuadernos solo miran los que tienen un nombre especial, así que prepáralos antes, en tu ordenador:</p><ol>
+<li>Abre la carpeta de tu proyecto, y dentro, la carpeta <code>batches</code>. Ahí hay una copia de cada fichero que ha cargado Claude.</li>
+<li>Copia <code>ventas.csv</code> y <code>productos.csv</code> en tu escritorio.</li>
+<li>Cambia el nombre a esas dos copias. Tiene que ser este, letra por letra:</li>
+</ol><table class="stack two">
+<thead>
+<tr>
+<th>Fichero</th>
+<th>Su nombre nuevo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code class="name">ventas.csv</code></td>
+<td><code>ventas_<wbr>_<wbr>20260901T000000_<wbr>000000000001.csv</code></td>
+</tr>
+<tr>
+<td><code class="name">productos.csv</code></td>
+<td><code>productos_<wbr>_<wbr>20260901T000000_<wbr>000000000001.csv</code></td>
+</tr>
+</tbody>
+</table><p>Ahora, en Fabric, en tu área nueva:</p><ol>
+<li>Abre el lakehouse, <code>ventas_cafe_data</code>.</li>
+<li>A la izquierda, en <strong>Files</strong> (Archivos), pulsa los tres puntos y <strong>New subfolder</strong>. Llámala <code>landing</code>.</li>
+<li>Haz lo mismo en <code>landing</code>: dentro, una carpeta que se llame <code>new</code>.</li>
+<li>En <code>new</code>, pulsa los tres puntos, <strong>Upload</strong> (Cargar) y <strong>Upload files</strong> (Cargar archivos). Elige tus dos ficheros, y pulsa <strong>Upload</strong>.</li>
+<li>Abre el pipeline, <code>ventas_cafe_pipeline</code>, y pulsa <strong>Run</strong> (Ejecutar). Si te pregunta por <code>full</code>, ponlo en <code>true</code>: es tu primera carga, y es la completa.</li>
+</ol><p class="check"><strong>Qué comprobar:</strong> el pipeline acaba en verde. ¿Falla en bronze? Mira los nombres de los dos ficheros: detrás de la tabla van dos guiones bajos.</p><details class="help"><summary>¿No tienes la carpeta <code>batches</code>?</summary><p>Está solo en el ordenador de quien montó el proyecto, y solo si hizo la etapa 4. Pídele los ficheros, o bájalos tú: están en el lakehouse del área de siempre. En <strong>Files</strong>, abre <code>landing</code> y, en los tres puntos de cada uno, pulsa <strong>Download</strong> (Descargar). El del segundo día está ahí dentro, en la carpeta <code>loaded</code>.</p></details><details class="help"><summary>¿Solo has hecho la etapa 2?</summary><p>Los nombres se quedan como están, y los dos ficheros van en <code>landing</code>, sin la carpeta <code>new</code>. Y como tu proyecto solo tiene ese día, tu total saldría igual en las dos áreas. Antes de subir <code>ventas.csv</code>, ábrelo, y cambia las unidades de una venta. Así, en el punto 4, si tu informe da 18.751,9, es que lee los datos de siempre.</p></details></li><li id="4-mira-de-dónde-lee-el-modelo"><h3>Mira de dónde lee el modelo</h3><p class="places"><span class="place at-fabric">Estás en: Fabric</span></p><p>Queda otra trampa, y está al leer. El modelo lleva escrita la dirección de sus datos, y esa dirección viaja con él. Así que tu informe nuevo puede seguir leyendo los datos de todos. Tampoco sale ningún error: ves números, y parecen buenos.</p><p>Abre el informe de tu área nueva, y mira Ventas:</p><table class="stack two">
+<thead>
+<tr>
+<th>Ventas dice</th>
+<th>Qué quiere decir</th>
+</tr>
+</thead>
+<tbody>
+<tr class="yes">
+<td>18.751,9</td>
+<td>✓ Lee tus datos: solo hay un día</td>
+</tr>
+<tr class="no">
+<td>19.004,1</td>
+<td>✗ Lee los del área de siempre. Cambia la dirección</td>
+</tr>
+</tbody>
+</table><p class="check"><strong>Qué comprobar:</strong> tu informe da 18.751,9. Entonces ya puedes subir el resto: es el otro fichero de <code>batches</code>, el que ya tiene un nombre largo. Súbelo a <code>new</code> tal cual, y pulsa <strong>Run</strong> (Ejecutar).</p><details class="help"><summary>¿Cómo se cambia la dirección?</summary><p>Se hace en el modelo de tu área nueva, con sus dos códigos. Hazlo despacio:</p><ol>
+<li>Abre el lakehouse de tu área nueva, y mira la dirección del navegador. Detrás de <code>groups/</code> está el código del área, y detrás de <code>lakehouses/</code>, el del lakehouse. Copia los dos.</li>
+<li>Vuelve a tu área. En <code>ventas_cafe_model</code>, pulsa los tres puntos y <strong>Open semantic model</strong>.</li>
+<li>Arriba pone <strong>Viewing</strong>. Cámbialo a <strong>Editing</strong>: si no, no te deja guardar nada.</li>
+<li>Abre <strong>TMDL view</strong>: es el modelo, escrito como un texto. En la web está en vista previa.</li>
+<li>A la derecha, en <strong>Data</strong>, abre la pestaña <strong>Model</strong>, y arrastra <strong>Semantic model</strong> al centro. Sale todo el código.</li>
+<li>Pulsa Ctrl+F, y busca <code>onelake.dfs</code>. Es una sola línea, casi al final.</li>
+<li>Copia esa línea en un fichero aparte: la necesitas cuando juntes tu cambio.</li>
+<li>Cambia sus dos códigos por los tuyos, y no toques nada más. Pulsa <strong>Preview</strong>, mira la diferencia, y pulsa <strong>Apply</strong>.</li>
+<li>En <strong>Model view</strong>, pulsa <strong>Refresh</strong>, y abre otra vez el informe.</li>
+</ol><p>La línea es así. Primero va el código del área, y después el del lakehouse:</p><pre class="to-out" data-to="Lo que sale"><code>https://onelake.dfs.fabric.microsoft.com/CODIGO-DEL-AREA/CODIGO-DEL-LAKEHOUSE</code></pre></details></li><li id="5-junta-tu-cambio"><h3>Junta tu cambio</h3><p class="places"><span class="place at-fabric">Estás en: Fabric</span><span class="place at-github">Estás en: GitHub</span></p><p>Tu área era para probar. Si el cambio está bien, pásalo al proyecto de todos:</p><ol>
+<li>Las direcciones que cambiaste eran solo para tu área. ¿En una pieza solo has cambiado eso? No la marques al guardar. ¿Has cambiado algo más? Ponle antes la dirección de siempre: si no, todos acabarían leyendo tus datos.</li>
+<li>En <strong>Source control</strong> (Control de código fuente), marca tus piezas y pulsa <strong>Commit</strong> (Confirmar). Va a tu rama, no a <code>main</code>.</li>
+<li>En GitHub, abre el repositorio. Sale un aviso con tu rama: pulsa <strong>Compare &amp; pull request</strong>. ¿No sale? En <strong>Pull requests</strong>, pulsa <strong>New pull request</strong>, y elige tu rama.</li>
+<li>Mira que en <strong>base</strong> ponga <code>main</code>. Escribe qué has cambiado, y pulsa <strong>Create pull request</strong>.</li>
+<li>Pide a otra persona que lo lea. Cuando dé el visto bueno, pulsad <strong>Merge pull request</strong> y <strong>Confirm merge</strong>: tu rama se junta con <code>main</code>.</li>
+<li>En Fabric, en el <strong>área de siempre</strong>, abre <strong>Updates</strong> (Actualizaciones), y pulsa <strong>Update all</strong> (Actualizar todo). Sola no se actualiza.</li>
+<li>¿Ha cambiado cómo se calcula algo? Repite allí la <a href="#8-repite-la-carga-completa">carga completa</a>.</li>
+</ol><p><strong>Cuidado:</strong> si has vuelto a poner la dirección de siempre en un cuaderno, no lo lances más en tu área nueva. Escribiría en los datos de todos.</p><p class="check"><strong>Qué comprobar:</strong> en el área de siempre está tu cambio, y el total es el que esperabas.</p><details class="help"><summary>¿Qué hago con mi área nueva?</summary><p>Ya la puedes borrar. Ábrela, mira que es la tuya y, en <strong>Workspace settings</strong> (Configuración del área de trabajo), en <strong>General</strong>, pulsa <strong>Remove this workspace</strong>.</p></details><details class="help"><summary>¿Usáis Azure DevOps?</summary><p>La pull request se hace allí, en <strong>Repos</strong> y <strong>Pull requests</strong>. Se junta con el botón <strong>Complete</strong>.</p></details><details class="help"><summary>¿Se puede obligar a que alguien lo lea?</summary><p>En un repositorio privado, con la cuenta gratuita, no. Es un acuerdo entre vosotros.</p></details></li></ol></section><section class="stage" id="16-los-otros-ficheros"><p class="count">Paso 16 de 18</p><h2 tabindex="-1">Los otros ficheros</h2><p class="places"><span class="place at-read">Solo para quien usa Power BI Desktop o un warehouse, o prepara un examen</span></p><p>No hay que aprenderlos: basta con reconocerlos cuando te salgan. <strong>Power BI Desktop</strong> es el Power BI de tu ordenador, y sus ficheros son estos cuatro:</p><table class="stack two">
+<thead>
+<tr>
+<th>Fichero</th>
+<th>Qué es</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code class="name">.pbix</code></td>
+<td>El de siempre: todo en un bloque, y casi siempre con los datos dentro. Con él, Git no te enseña qué línea ha cambiado</td>
+</tr>
+<tr>
+<td><code class="name">.pbip</code></td>
+<td>Lo mismo, abierto en carpetas y ficheros de texto. Es el bueno para Git</td>
+</tr>
+<tr>
+<td><code class="name">.pbit</code></td>
+<td>Una plantilla: el informe montado, sin datos. Un molde de tarta, para empezar siempre igual</td>
+</tr>
+<tr>
+<td><code class="name">.pbids</code></td>
+<td>Una tarjeta con la dirección de los datos, pero sin la llave. Quien la abre ya sabe adónde conectarse</td>
+</tr>
+</tbody>
+</table><details class="help"><summary>¿Cómo se guarda un <code>.pbip</code>?</summary><p>En <strong>File → Save as</strong> (Archivo → Guardar como), y de tipo, <code>.pbip</code>. Dentro hay una carpeta, <code>.pbi</code>, con una copia de los datos. Git no la sube, pero si le mandas la carpeta entera a alguien, va dentro.</p><p>¿Y el informe del café? Su modelo lee los datos de Fabric, sin copiarlos: se llama <strong>Direct Lake</strong>. Con ese, es en <strong>File → Export</strong> (Archivo → Exportar), y ahí, <strong>Power BI Project</strong>. Está en vista previa. Y cuidado: lo que cambias en Desktop cambia en Fabric al momento. Hazlo con un modelo de pruebas.</p></details><details class="help"><summary>¿Cómo se hace un <code>.pbit</code>?</summary><p>En <strong>File → Export → Power BI template</strong> (Archivo → Exportar → Plantilla de Power BI). No lleva datos, pero un filtro sí guarda su valor: si filtraste por un cliente, su nombre va dentro.</p></details><details class="help"><summary>¿Cómo se hace un <code>.pbids</code>?</summary><p>En <strong>File → Options and settings → Data source settings</strong> (Archivo → Opciones y configuración → Configuración de origen de datos). Elige el origen, y pulsa <strong>Export PBIDS</strong>. Solo admite un origen, y no lleva ninguna contraseña. Por dentro es así:</p><pre class="to-json" data-to="Un ejemplo"><code>{
+  "version": "0.1",
+  "connections": [
+    {
+      "details": {
+        "protocol": "tds",
+        "address": { "server": "TU-SERVIDOR", "database": "TU-BASE-DE-DATOS" }
+      },
+      "options": {},
+      "mode": "DirectQuery"
+    }
+  ]
+}</code></pre></details><p>Y te van a salir tres nombres más:</p><table class="stack two">
+<thead>
+<tr>
+<th>Nombre</th>
+<th>Qué es</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Modelo compartido</td>
+<td>Un solo modelo para muchos informes. Así, Ventas quiere decir lo mismo en todos</td>
+</tr>
+<tr>
+<td>XMLA</td>
+<td>La puerta de servicio del modelo. Por ahí entran otros programas, a mirarlo o a cambiarlo</td>
+</tr>
+<tr>
+<td>Proyecto de base de datos (<code class="name">.sqlproj</code>)</td>
+<td>El plano de la casa: dice qué tablas hay, y cómo son. Las filas no van</td>
+</tr>
+</tbody>
+</table><details class="help"><summary>¿Cómo se comparte un modelo?</summary><p>En Fabric, pulsa los tres puntos del modelo y <strong>Manage permissions</strong> (Administrar permisos), y dale a la otra persona el permiso <strong>Build</strong>. Ella lo encuentra en Power BI Desktop, en <strong>Home → Get data → Power BI semantic models</strong>. No lo borres después: sus informes dejarían de funcionar.</p></details><details class="help"><summary>¿Cómo entran otros programas, con XMLA?</summary><p>Con la dirección de tu área: <code>powerbi://api.powerbi.com/v1.0/myorg/Pruebas</code>. La tienes en <strong>Workspace settings</strong> (Configuración del área de trabajo), en <strong>Workspace Connection</strong>. La usan programas como SSMS, Tabular Editor o DAX Studio. El área tiene que tener capacidad.</p></details><details class="help"><summary>¿Tienes un warehouse, o una base de datos SQL?</summary><p>Ahí, el plano sirve de mucho: al publicarlo, se compara con la base de datos, y se cambia solo lo distinto. Y no tienes que escribirlo tú. Si unes a Git un área con un warehouse, como en el <a href="#13-une-tu-área-con-un-repositorio">paso 13</a>, lo escribe Fabric. Está en vista previa. El café usa un lakehouse, y no lo necesita.</p></details><p><strong>¿Preparas un examen?</strong> El control de versiones entra en los dos, el DP-700 y el DP-600. El proyecto de base de datos, en el DP-700. Y los ficheros de Power BI Desktop, el modelo compartido y XMLA, en el DP-600.</p></section><section class="stage" id="17-tu-caso-y-los-seis-errores"><p class="count">Paso 17 de 18</p><h2 tabindex="-1">Tu caso, y los seis errores</h2><p class="places"><span class="place at-read">Solo para leer</span></p><p>Si te has perdido entre tantas maneras, busca tu caso:</p><table class="stack two">
+<thead>
+<tr>
+<th>Tu caso</th>
+<th>Tu camino</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Trabajas a solas</td>
+<td>Versiones con Claude, en tu carpeta: <a href="#4-guarda-la-primera-versión">paso 4</a>. Y si quieres, una copia en GitHub: <a href="#10-crea-tu-repositorio-en-github">paso 10</a></td>
+</tr>
+<tr>
+<td>Trabajas en equipo</td>
+<td>Fabric unido a Git, y un área para cada persona: <a href="#12-fabric-y-git-para-equipos">paso 12</a></td>
+</tr>
+<tr>
+<td>Tu empresa usa Azure DevOps</td>
+<td>Lo mismo, con Azure DevOps en vez de GitHub, y sin token</td>
+</tr>
+<tr>
+<td>Haces los informes en Power BI Desktop</td>
+<td>Guárdalos como <code class="name">.pbip</code></td>
+</tr>
+<tr>
+<td>Tienes un warehouse</td>
+<td>Fabric unido a Git: el plano lo escribe él</td>
+</tr>
+</tbody>
+</table><p>Y estos son los seis errores típicos:</p><table class="stack two">
+<thead>
+<tr>
+<th>El error</th>
+<th>Qué pasa, y qué hacer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Creer que Git guarda los datos</td>
+<td>Guarda el código. Los datos vuelven con la carga completa</td>
+</tr>
+<tr>
+<td>Un repositorio público</td>
+<td>Lo puede leer cualquiera. Privado, desde el primer día</td>
+</tr>
+<tr>
+<td>Una contraseña en un cuaderno</td>
+<td>Su sitio es la conexión, en Fabric. ¿Ya la has guardado en Git? Cámbiala</td>
+</tr>
+<tr>
+<td>Pulsar <strong>Undo</strong> en una pieza nueva</td>
+<td>La borra. Antes, guárdala en Git</td>
+</tr>
+<tr>
+<td>Dos personas en la misma área y la misma rama</td>
+<td>Se pisan. Cada una, en la suya</td>
+</tr>
+<tr>
+<td>Cargar en tu área nueva sin mirar dónde escribe</td>
+<td>Puedes cambiar los datos de todos. Mira antes en qué lakehouse</td>
+</tr>
+</tbody>
+</table></section><section class="stage" id="18-la-chuleta"><p class="count">Paso 18 de 18</p><h2 tabindex="-1">La chuleta</h2><p class="places"><span class="place at-read">Solo para leer</span></p><p>Para todo vale el mismo comando, <code>/fabric-starter:save-versions</code>. ¿No te acuerdas de él? Díselo con tus palabras: también te entiende.</p><table class="stack two">
+<thead>
+<tr>
+<th>Quieres…</th>
+<th>Díselo así</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Guardar cómo está hoy</td>
+<td>«Guarda una versión», y le pones un nombre</td>
+</tr>
+<tr>
+<td>Saber qué ha cambiado</td>
+<td>«¿Qué ha cambiado desde la última versión?»</td>
+</tr>
+<tr>
+<td>Ver todas tus versiones</td>
+<td>«Enséñame el historial»</td>
+</tr>
+<tr>
+<td>Volver a lo que funcionaba</td>
+<td>«Vuelve a la versión 1, y repite la carga completa»</td>
+</tr>
+<tr>
+<td>Tener una copia fuera</td>
+<td>«Sube mis versiones a GitHub»</td>
+</tr>
+</tbody>
+</table><p>Ya sabes guardar una versión, ver qué ha cambiado y volver atrás. Y recuerda la regla: vuelve el código, pero los datos se cargan otra vez.</p><p>¿Y el IVA? Hacía falta, pero en su sitio: un total nuevo, sin tocar Ventas. Y sin romper el informe que todos miran. Eso es la <a href="../../es/produccion/index.html">etapa 9</a>.</p></section><p class="go beside"><a class="back" href="../../es/orden/index.html"><small>Antes: Etapa 7</small>Orden y confianza</a><a class="main" href="../../es/produccion/index.html"><small>Siguiente: Etapa 9</small>De pruebas a producción</a></p></div></div></main>
+<footer class="band"><p>Hecho por <a href="https://manuellujanvilchez.onrender.com/">Manuel Luján Vílchez</a>. <a href="https://github.com/LargoLujan/fabric-starter">Ver en GitHub</a>. Licencia MIT, salvo el pixel art y la letra pixel. Sin relación con Microsoft ni Anthropic.</p></footer>
+<script src="../../guide.js?v=80ab39f9"></script>
+</body>
+</html>

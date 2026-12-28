@@ -6,13 +6,17 @@ Monta un proyecto de datos pequeño en Microsoft Fabric con Claude Code, desde c
 
 Funciona con tus datos. Si no tienes, trae las ventas de un café pequeño, que son inventadas.
 
-**Empieza aquí: [la página web](https://manuellujanvilchez.onrender.com/fabric-starter/es/).** Va de principio a fin, en cinco etapas, y cada paso dice dónde estás, qué haces, qué contesta Claude y qué comprobar:
+**Empieza aquí: [la página web](https://manuellujanvilchez.onrender.com/fabric-starter/es/).** Va de principio a fin, en nueve etapas, y cada paso dice dónde estás, qué haces, qué contesta Claude y qué comprobar:
 
 1. **Prepáralo todo.** Marcas lo que ya tienes, te da los comandos para instalar lo que te falta y te escribe el que abre tu proyecto.
 2. **Tu primer proyecto**, con las ventas del café.
 3. **Con tus datos**: ficheros, una base de datos, SharePoint o una API.
 4. **Cargas que se hacen solas**: solo lo nuevo, con su horario y un correo si falla.
 5. **Datos en directo**: las ventas, mientras llegan.
+6. **Quién ve qué**: un solo informe, y cada persona ve su parte.
+7. **Orden y confianza**: cuál es el informe bueno, de dónde sale y a quién preguntar.
+8. **Tus versiones, con Git**: ver qué ha cambiado, y volver a lo que funcionaba.
+9. **De pruebas a producción**: cambiar el informe sin que nadie se lo encuentre a medias.
 
 La misma guía está [aquí en GitHub](guide/es.md).
 
@@ -150,20 +154,48 @@ Mira cada tabla y dice cuántos ficheros tiene, cuántos son pequeños y cuánto
 
 También puede hacer que Fabric ejecute esto, el pipeline o los datos en directo él solo, a la hora que digas, y contarte qué ha fallado en el proyecto, desde cuándo y por qué.
 
+## Cuidarlo: permisos, versiones y producción
+
+Cuando ya funciona, y lo miran otras personas, hay tres comandos más. Cada uno mira primero, te enseña un plan y espera a que digas que sí. **Todavía no están probados en Fabric:** han pasado sus pruebas en mi ordenador, con un Fabric de mentira.
+
+**Quién ve qué.** Un solo informe, y cada persona ve su parte. Se pega en el chat, como los otros:
+
+```
+/fabric-starter:data-rules
+```
+
+Claude pone los roles dentro del modelo, y le pregunta qué ve cada uno. Compartirlo lo haces tú en Fabric: te da los pasos, en orden y con sus enlaces. También le pone una descripción a cada pieza y a cada total.
+
+**Tus versiones.** El código de cada pieza, guardado con Git en tu ordenador. También en el chat:
+
+```
+/fabric-starter:save-versions
+```
+
+Te enseña la línea que ha cambiado, y vuelve a la versión que funcionaba. Los datos no van en Git: después de volver, se repite la carga. Si quieres, sube una copia a un repositorio privado de GitHub.
+
+**De pruebas a producción.** El mismo proyecto en otra área de trabajo, para la gente. Y también en el chat:
+
+```
+/fabric-starter:to-production
+```
+
+La primera vez monta Producción. Después lleva allí cada cambio, cuando ya lo has mirado. Compara los totales, y comprueba que ninguna pieza de Producción lea los datos de Pruebas.
+
 ## Conviene saber
 
 - Tu proyecto no se monta hasta que dices que sí al plan.
 - El programa no cambia ni borra piezas que no haya creado, y la guía se lo pide también a Claude.
-- Para borrar el proyecto, pídeselo a Claude. La guía le dice que antes te enseñe la lista, y que espere a tu sí. Cada pieza se va entera, con todo lo que haya dentro, también lo que hayas puesto tú.
+- Para borrar el proyecto, pídeselo a Claude. La guía le dice que antes te enseñe la lista, y que espere a tu sí. Cada pieza se va entera, con todo lo que haya dentro, también lo que hayas puesto tú. Producción se borra aparte, y antes.
 - En un lakehouse, un warehouse o una base de datos que ya tenías, solo añade su tabla. Si ya hay una con ese nombre, se para.
 - El programa no pide contraseñas, y la guía le dice a Claude que tampoco las pida. No crea puertas de enlace, y solo hace una programación si se la pides. Para un servidor de dentro de tu empresa, alguien tiene que haber instalado la puerta de enlace.
 - Para mirar detrás de una conexión, antes del plan, crea un cuaderno en tu área de trabajo, lo ejecuta y lo borra. Usa una parte de Fabric que todavía está en versión preliminar, y cada consulta tiene unos cuatro minutos.
 - Es para aprender y para proyectos pequeños: hasta 100 MB por cada tabla que viene de ficheros. Cada ejecución lo carga todo de nuevo, hasta que usas `/fabric-starter:new-data`.
 - El botón del pipeline lee los ficheros que ya están subidos. Si tienes uno nuevo, pídele a Claude que lo suba antes.
 - Cargar solo lo nuevo necesita, en una tabla de Fabric o detrás de una conexión, una columna que crezca cuando una fila cambia, como la fecha de su último cambio. Sin ella se lee todo cada vez, y merge sigue escribiendo solo lo que cambió.
-- Claude ve los nombres de tus columnas, sus tipos, los recuentos y los totales. Si algo falla, también el mensaje del error. El programa no enseña tus filas, y la guía le pide a Claude que no las lea: es una regla, no una barrera. No abras tus ficheros en VS Code ni los arrastres al chat. Y lo que Claude lee pasa por Anthropic: si son datos del trabajo, pide permiso antes.
+- Claude ve los nombres de tus columnas, sus tipos, los recuentos y los totales. Si algo falla, también el mensaje del error. Al repartir el informe, los valores de las columnas por las que puedes repartirlo, y cuántas personas entran en tu área de trabajo, pero no quiénes. El programa no enseña tus filas, y la guía le pide a Claude que no las lea: es una regla, no una barrera. No abras tus ficheros en VS Code ni los arrastres al chat. Y lo que Claude lee pasa por Anthropic: si son datos del trabajo, pide permiso antes.
 
-Tu proyecto es una carpeta con `plan.json`, que es lo que acordaste, y `fabric/`, los ficheros de cada pieza. Puedes cambiarlos y pedir ese paso otra vez.
+Tu proyecto es una carpeta con `plan.json`, que es lo que acordaste, y `fabric/`, los ficheros de cada pieza. Puedes cambiarlos y pedir ese paso otra vez. Tus versiones están ahí mismo, y Producción tiene su propia carpeta, al lado.
 
 ## Para ir más lejos
 
