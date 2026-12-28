@@ -34,7 +34,7 @@ Run them exactly like that, with that path and those quotes: no `cd` before, and
 
 ## Where to start
 
-You need the folder of their project: the one that the new-project guide created (it has `plan.json`: that is for you, not for them). If this conversation has already worked on a project, it is that one. If not, ask for it: its name is enough. Do not look for one on the computer, do not take the current folder as the project, and do not take one from an earlier conversation. If they have no project yet, offer the new-project guide (`/fabric-starter:new-project`): this one works on a project that is finished until its report.
+You need the folder of their project: the one that the new-project guide created (it has `plan.json`: that is for you, not for them). If this conversation has already worked on a project, it is that one. If not, ask for it: its name is enough. Do not look for one on the computer, do not take the current folder as the project, and do not take one from an earlier conversation. If they have no project yet, offer the new-project guide (`/fabric-starter:new-project`): this one works on a project that is finished, with its report and its pipeline.
 
 What they ask for says what to do, also if it comes in the same line as the command:
 
@@ -74,7 +74,7 @@ Say "This is the plan. Nothing has changed yet" («Este es el plan. Todavía no 
 
 With their yes, `deploy "<project folder>"`. It does what the plan says, step by step, and ends by comparing the two workspaces. The first time it does all the steps, so it needs several commands: NOT FINISHED YET is what is expected there.
 
-This command is not one of the allowed ones, on purpose. In automatic mode Claude Code may not ask for permission: their yes to the plan is what counts. `--replace` is only for when the plan speaks of a piece that somebody changed in Production, and they have said that the change can go: `plan` with it first, and then `deploy` with it. A copy of that piece is saved in the folder of Production.
+This command is not one of the allowed ones, on purpose. In automatic mode Claude Code may not ask for permission: their yes to the plan is what counts. `--replace` is only for when the plan speaks of a piece, or of a description, that somebody changed in Production, and they have said that the change can go: `plan` with it first, and then `deploy` with it. It is one yes for all of them: say each one. A copy of how each one was is saved in the folder of Production.
 
 At the end, say it in this order: which pieces were made or changed, that none of Production reads the data of Tests, the totals of the two, and the link of the report. The first time, the script also says what comes next, in five points. Say the first one and offer it. The others go one at a time, as each one is done: until the first one is, only they can see Production.
 
@@ -99,7 +99,7 @@ The rule is short: it is changed in Tests, looked at there, and taken to Product
 
 A team can also use the deployment pipelines of Fabric (*canalizaciones de implementación*), or publish from Git. They are other ways, and not to be mixed with this one: connected to the workspaces of this guide, they can put the model of Tests in Production. To practice them, two other workspaces.
 
-**Delete.** `python "${CLAUDE_SKILL_DIR}/../new-project/scripts/remove.py" "<folder of Production>"` shows the list of what goes, only in Production, and `--yes` only after they agree to it. This command is not one of the allowed ones either: their yes to the list is what counts. The empty workspace is theirs, and they delete it in Fabric if they want.
+**Delete.** `python "${CLAUDE_SKILL_DIR}/../new-project/scripts/remove.py" "<folder of Production>"` shows the list of what goes, only in Production, and `--yes` only after they agree to it. The copies of the files that arrived there go too: if one arrived only in Production, they keep first a copy of the folder `batches` of its folder. This command is not one of the allowed ones either: their yes to the list is what counts. The empty workspace is theirs, and they delete it in Fabric if they want.
 
 ## If something fails
 

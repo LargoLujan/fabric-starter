@@ -26,6 +26,7 @@ import build
 import care
 import connections
 import definitions
+import govern
 import incremental
 import sources
 from fabric import api, caught, fab, in_time, moment, show, speak, stop, together
@@ -159,18 +160,24 @@ def without_ids(files, ids):
 def signs_of(tests, project):
     """What gives away, inside a piece, that it looks at the workspace of Tests, {what is written in it: what that is}: the ids of the project and of everything else that there is there, the
     name of the workspace, and the addresses of its data. In lower case. What the two workspaces share says nothing."""
-    number, name = tests.state["workspace_id"], tests.state["workspace"].lower()
+    number, name = tests.state["workspace_id"], tests.state["workspace"]
     every, about = together(lambda: connections.pages(f"workspaces/{number}/items"), lambda: caught(lambda: fab("get", tests.path("lakehouse"), "-q", "properties")))
     signs = {written.lower(): what.replace("_", " ") for what, written in tests.ids().items() if what != "address"} | {one["id"].lower(): one["displayName"] for one in every}
-    signs |= {written: "the name of its workspace" for one in (name, urllib.parse.quote(name)) for written in (f"//{one}@onelake", f"fabric.microsoft.com/{one}/")}
+    signs |= {written.lower(): "the name of its workspace" for one in (name, urllib.parse.quote(name)) for written in (f"//{one}@onelake", f"fabric.microsoft.com/{one}/")}
+    signs |= {f"{area}.{place}.".lower(): "the name of its workspace" for one in every if one["type"] == "Lakehouse" for area in (name, f"`{name}`") for place in (one["displayName"], f"`{one['displayName']}`")}  # how Spark names a table of another workspace
     signs |= {host.lower(): "the address of its data" for host in re.findall(r'"connectionString": ?"([^"]+)"', str(about)) + re.findall("//([^:;/]+)", tests.ids().get("address", ""))}
     own = json.dumps(project.ids()).lower()
     return {written: what for written, what in signs.items() if written not in own}
 
 
+def origin_of(project):
+    """Where the data come from, in lower case: the tables of Fabric are in its state, and what is asked through a connection is in its plan."""
+    return json.dumps([project.state.get("sources", {}), project.plan["tables"]]).lower()
+
+
 def of_tests(kind, files, signs, project):
     """What a piece has inside of the workspace of Tests. The table of Fabric that the data come from can be there: that is where they are born, and what brings them looks at it."""
-    text, origin = b"".join(files.values()).decode("utf-8", "ignore").lower(), json.dumps(project.state.get("sources", {})).lower() if kind in BRING else ""
+    text, origin = b"".join(files.values()).decode("utf-8", "ignore").lower(), origin_of(project) if kind in BRING else ""
     return sorted({what for written, what in signs.items() if written in text and written not in origin})
 
 
@@ -204,14 +211,16 @@ class Trip:
         print("Looking at the pieces of the two workspaces. It takes about one minute...", flush=True)
         there, seen, self.signs = together(lambda: tests.look_at([kind for kind in PIECES if kind in tests.state["items"]]), lambda: project.look_at([kind for kind in kinds if kind != state.get("creating")]),
                                            lambda: signs_of(tests, project))
+        for files in [now[1] for now, _ in there.values() if now]:
+            files.pop(".schedules", None)  # Fabric keeps the schedules of a piece in its definition, and they do not travel
         self.there, self.seen, ids = there, dict.fromkeys(kinds, (None, False)) | seen, tests.ids()  # one that was being made when a deploy was cut: only the next deploy knows if it arrived
         self.given = {kind: now[1] for kind, (now, _) in there.items() if now and (tests.changed_by_hand(kind, now) or tests.sent(kind) != tests.state["written"].get(kind))}
         self.marks = {kind: now and build.meaning(without_ids(now[1], ids), tests.type(kind)) for kind, (now, _) in there.items()}
-        self.incremental, wanted, had = "incremental" in project.plan, texts_of(project.plan), texts_of(state)
+        self.gone = [kind for kind in kinds if not self.seen[kind][1]]
+        self.incremental, wanted, had = "incremental" in project.plan, texts_of(project.plan), {kind: text for kind, text in texts_of(state).items() if kind not in self.gone}  # one that is made again has none
         self.texts = {kind: wanted.get(kind, "") for kind in {**had, **wanted} if wanted.get(kind, "") != had.get(kind, "")}
         self.first = self.incremental and ("incremental" not in state or "bringing" in state)
         self.data = "incremental" not in state and (files := files_of(project.plan)) != state.get("files") and None not in (files or {}).values()
-        self.gone = [kind for kind in kinds if not self.seen[kind][1]]
         self.changes = {kind: kind in self.gone for kind in kinds if kind in self.gone or self.is_another(kind)}
         if "care" in project.plan and "care_notebook" not in kinds:
             self.changes["care_notebook"] = True
@@ -248,6 +257,14 @@ class Trip:
             self.changes.pop(kind, None)
         self.project.save()
 
+    def kept_first(self):
+        """What the person would lose if Production is deleted to build it again: deploy only brings back what Tests has."""
+        project = self.project
+        if more := [*apart(loaded(project), loaded(self.tests)), *waiting(project)]:
+            return (f" First, keep in another place a copy of {project.folder / 'batches'}, because remove.py deletes it: {', '.join(more)} arrived only in Production, and {'has' if len(more) == 1 else 'have'} to be loaded there again after deploy, "
+                    "with the new-data guide (/fabric-starter:new-data).")
+        return " First, ASK if the source still has all its old rows: the ones that it does not keep are lost with Production." if "incremental" in project.state and project.plan["source"] != "file" else ""
+
     def wrong(self):
         """What has to be put right before, and the one thing to do. Production gets what is finished in Tests, which is what the person has looked at."""
         tests, project, plan, state, found = self.tests, self.project, self.project.plan, self.project.state, []
@@ -267,14 +284,14 @@ class Trip:
             if what := of_tests(kind, without_ids(files, tests.ids()), self.signs, tests):
                 found.append(f"{tests.name(kind)} was changed by hand in Tests, and it looks at something of that workspace that does not travel: {', '.join(what)}. Production would read it from Tests. ASK them what it is for, and to take it out of there: {tests.link(kind)}")
         if "lakehouse" in self.gone and "lakehouse" in state["items"]:
-            found.append(f"{project.name('lakehouse')} is not in Production any more: somebody deleted it, and its data with it. Delete the rest of Production with remove.py and its folder, {project.folder}. Then deploy builds it again. The files that arrived there are still in that folder, in batches.")
+            found.append(f"{project.name('lakehouse')} is not in Production any more: somebody deleted it, and its data with it.{self.kept_first()} Delete the rest of Production with remove.py and its folder, {project.folder}. Then deploy builds it again.")
         elif state["items"] and state["workspace"] != plan["workspace"]:
-            found.append(f"Production is in the workspace {state['workspace']}, and its plan.json says {plan['workspace']}. Write the first one back in {project.folder / 'plan.json'}. To have it in another one: delete Production first, with remove.py and its folder.")
+            found.append(f"Production is in the workspace {state['workspace']}, and its plan.json says {plan['workspace']}. Write the first one back in {project.folder / 'plan.json'}. To have it in another one: delete Production, with remove.py and its folder.{self.kept_first()}")
         elif state["items"]:
             names = [{kind: name for kind, name in one["names"].items() if kind in state["items"]} for one in (plan, state)]
             was = {"other names": names[0] != names[1], "other layers": plan["layers"] != state["layers"], "another place of the result": plan["destination"] != state["goes_to"]}
             if any(was.values()):
-                found.append(f"Production was built with {' and '.join(what for what in was if was[what])}. To take the change there, delete Production with remove.py and its folder, {project.folder}. Then deploy builds it again.")
+                found.append(f"Production was built with {' and '.join(what for what in was if was[what])}.{self.kept_first()} To take the change there, delete Production with remove.py and its folder, {project.folder}. Then deploy builds it again.")
             if "incremental" in state and "incremental" not in plan:
                 found.append(f"Production loads only what is new, and Tests does not yet. Do the same in Tests first, with the new-data guide (/fabric-starter:new-data) and its folder, {tests.folder}.")
         if self.first or "bronze" not in state["done"]:
@@ -308,7 +325,7 @@ def plan(folder, replace):
     if new:
         lines = {"all": called(whole, now), "roles": list(roles_of(now))}
     else:
-        lines = {"new": called([kind for kind in trip.changes if trip.changes[kind]], now), "change": called([kind for kind in trip.changes if not trip.changes[kind]], now), "about": called(trip.texts, now), "stay": [""] * len({*whole} - {*trip.changes, *trip.texts}) * bool(trip.changes),
+        lines = {"new": called([kind for kind in trip.changes if trip.changes[kind]], now), "change": called([kind for kind in trip.changes if not trip.changes[kind]], now), "about": called([kind for kind in trip.texts if not trip.changes.get(kind)], now), "stay": [""] * len({*whole} - {*trip.changes, *trip.texts}) * bool(trip.changes),
                  "again": [""] * (trip.loads_again() and not trip.first)}
         if "gold_notebook" in trip.changes:
             lines |= {"totals": [name for name in sums if name not in was], "sums": [name for name in sums if was.get(name, sums[name]) != sums[name]], "without": [name for name in was if name not in sums]}
@@ -319,7 +336,8 @@ def plan(folder, replace):
     if new:
         print(text["head"].format(**now) + "\n|---|---|\n" + "\n".join(f"| {one} | {other} |" for one, other in (text["pieces"], (text["data"], text[now["source"]]), text["you"])) + "\n")
     said, problems = [words(text, name, things) for name, things in lines.items() if things], trip.wrong()
-    print("\n".join(f"- {line}" for line in (said or [text["nothing"]] * (not problems)) + [text["live"]] * ("live" in tests.state)) + "\n")
+    nothing = text["nothing"].partition(". ")[2] if trip.by_hand else text["nothing"]  # what somebody changed in Production is not like Tests, and a note says it
+    print("\n".join(f"- {line}" for line in (said or [nothing] * (not problems)) + [text["live"]] * ("live" in tests.state)) + "\n")
     print_notes(trip, new)
     if problems:
         print("\n".join(f"FIX: {problem}" for problem in problems))
@@ -348,6 +366,8 @@ def print_notes(trip, new):
         print(f"{'NOTE' if project.replace or kind not in trip.changes else 'ASK'}: {project.name(kind)} was changed in Production after the last deploy. "
               + ("This one does not write it, so it stays like that, and not like the one of Tests. To have it like the one of Tests: plan and deploy with --replace." if kind not in trip.changes else "It is written again, as in Tests. A copy of how it is now is saved first." if project.replace
                  else "This one writes it again. To keep that change, it has to be made in Tests too. Then, or if it can go: deploy with --replace, which saves first a copy of how it is now.") + f" It is here: {project.link(kind)}")
+    if trip.texts and not new:
+        their_texts(trip)
     before, after = roles_of(state), roles_of(plan)
     for name in {**before, **after} if not new else ():
         if before.get(name) != after.get(name):
@@ -389,7 +409,7 @@ def look(folder):
         if one:
             totals, alone = asked(one) if "model" in one.state["done"] else {}, schedules(one)
             print("\n".join([f"{name}: the workspace {one.plan['workspace']}. Its folder: {one.folder}", f"  built: {', '.join(one.state['done']) or 'nothing yet'}" + (f". The last deploy ended at {moment(one.state['deployed'])}" if "deployed" in one.state else ""),
-                             *([f"  its model did not say its totals. {str(totals).removeprefix('STOPPED: ').splitlines()[0]}"] if isinstance(totals, SystemExit) else [f"  {total}: {round(value or 0, 2)}" for total, value in totals.items()]),
+                             *([f"  its model did not say its totals. {str(totals).removeprefix('STOPPED: ').splitlines()[0]}"] if isinstance(totals, SystemExit) else [f"  {total}: {shown(value)}" for total, value in totals.items()]),
                              *([f"  it runs by itself: {alone}"] if alone else [])]) + "\n")
     if not project:
         return print(f"PRODUCTION: there is none yet. ASK which workspace it goes to. {CREATE}\nNext: draft, with its name")
@@ -399,7 +419,9 @@ def look(folder):
     if problems := trip.wrong():
         return print("\n".join(f"FIX: {problem}" for problem in problems))
     changes = called({**trip.changes, **trip.texts}, project.plan | {"language": "en"})
-    print("Tests has changes that Production has not: " + ", ".join(changes) if changes else "The files are not the ones that Production has" if trip.data else "Each piece of Production is like the one of Tests")
+    print("Tests has changes that Production has not: " + ", ".join(changes) if changes else "The files are not the ones that Production has" if trip.data else "Tests has no changes that Production has not" if trip.by_hand else "Each piece of Production is like the one of Tests")
+    for kind in trip.by_hand:
+        print(f"NOTE: {project.name(kind)} was changed in Production after the last deploy, so it is not like the one of Tests. plan says what happens with that change. It is here: {project.link(kind)}")
     show(next_step="plan. It says what goes to Production" if changes or trip.data else "nothing. To look at Production piece by piece, and total by total: compare")
 
 
@@ -414,9 +436,15 @@ def deploy(folder, replace):
         if problems := trip.wrong():
             stop("the plan is not ready, and nothing was changed.\n" + "\n".join(f"FIX: {problem}" for problem in problems))
         project.ask_first({kind: trip.seen[kind] for kind in trip.changes if kind in trip.seen})
+        if {"pipeline", "care_notebook"} & set(trip.changes) or trip.loads_again():  # nobody says if Fabric keeps the schedule of a piece that is written again
+            state.setdefault("alone", schedules(project))
         definitions.write(project.folder / "plan.json", project.plan)
         if "report" in trip.changes and trip.seen["report"][0] and not project.reads_its_model("report", trip.seen["report"][0]):
             state.get("in_fabric", {}).pop("report", None)  # somebody gave it another model, and that is not seen in its files. Without this mark it is written again, and a copy is kept
+        if {"model", "report"} & {*trip.gone}:
+            state.pop("deployed", None)  # another report, or another model behind it: nobody else sees it until it is shared again. What goes after the first deploy is said again
+        for kind in {*trip.gone} & {*texts_of(state)}:  # if this is cut after making it again, the next deploy sees that its description is missing
+            del state["rules"]["describe"]["items"][kind]
         project.save()
         totals_now(project)
         whole = build.STEPS if project.plan["load"] != "notebook" or not trip.incremental else build.STEPS[:-1]  # then the pipeline is only made once, by the new-data guide: it takes some minutes less
@@ -434,6 +462,10 @@ def deploy(folder, replace):
         incremental.check_model(project)  # the report shows what has been loaded now
         if not is_right(tests, project):
             stop("Production is built, but this guide cannot say yet that it is right: the lines above say why.")
+        now = schedules(project) if state.get("alone") else ""
+        if lost := [one for one in state.pop("alone", "").split("; ") if one and f"{one.partition(',')[0]}," not in now]:
+            print(f"WARNING: this ran by itself in Production before this deploy, and it does not any more: {'; '.join(lost)}. Fabric can lose a schedule when its piece is written again. "
+                  "Set it again, with the table-care guide (/fabric-starter:table-care) and the folder of Production, and the email that says that a load failed.")
         then = "" if "deployed" in state else what_next(tests, project)  # before it is written down: if this is cut, the next deploy says it
         state["deployed"] = time.time()
         project.save()
@@ -501,18 +533,29 @@ def loads(trip, given):
         project.save()
 
 
+def their_texts(trip):
+    """The description that each piece of Production has now, {kind: text}, and which of the ones that this trip changes are of somebody who wrote them there. It says them."""
+    project = trip.project
+    there, mine = govern.descriptions_there(project), texts_of(project.state)
+    theirs = [kind for kind, text in trip.texts.items() if there.get(kind, text) not in ("", text, mine.get(kind, ""))]
+    for kind in theirs:
+        print(f"NOTE: {project.name(kind)} has another description, which somebody wrote in Production. "
+              + ("The one of Tests is written over it. A copy of how it is now is saved first." if project.replace else "It stays. To have the one of Tests: plan and deploy with --replace.") + f" It is here: {project.link(kind)}")
+    return there, theirs
+
+
 def describe(trip):
-    """The descriptions of the pieces, which are not in their files. One that somebody wrote in Production stays."""
+    """The descriptions of the pieces, which are not in their files. One that somebody wrote in Production stays, unless they said yes to writing over it: then a copy is saved first."""
     project, state = trip.project, trip.project.state
-    there = {one["id"]: one.get("description") or "" for one in connections.pages(f"workspaces/{state['workspace_id']}/items")} if trip.texts else {}
+    there, theirs = their_texts(trip) if trip.texts else ({}, [])
     for kind, text in trip.texts.items():
-        now, mine = there.get(state["items"].get(kind), text), state.setdefault("rules", {}).setdefault("describe", {}).setdefault("items", {})
-        if now not in (text, mine.get(kind, "")) and not project.replace:
-            print(f"NOTE: {project.name(kind)} has another description, which somebody wrote in Production. It stays. To have the one of Tests: deploy with --replace. It is here: {project.link(kind)}")
-            continue
-        if now != text:
+        if kind in theirs:
+            if not project.replace:
+                continue
+            project.keep_copy(kind, {"description.txt": there[kind].encode("utf-8")}, f"{project.name(kind)} had another description in Production.")
+        if kind in state["items"] and there.get(kind) != text:  # Fabric can take a moment to list one that is new
             api("fabric", project.item(kind), {"description": text}, method="patch")
-        mine[kind] = text
+        state.setdefault("rules", {}).setdefault("describe", {}).setdefault("items", {})[kind] = text
         project.save()
 
 
@@ -549,7 +592,7 @@ def reads_its_own(tests, project):
     Production reads the data of Tests: only this tells one thing from the other."""
     kinds, good = [kind for kind in PIECES if kind in project.state["items"] and project.type(kind) in build.FILES], True
     print("Looking at what each piece of Production has inside. It takes about half a minute...", flush=True)
-    signs, *found = together(functools.partial(signs_of, tests, project), *[functools.partial(project.in_fabric, kind) for kind in kinds])
+    signs, shortcuts, *found = together(functools.partial(signs_of, tests, project), lambda: caught(lambda: connections.pages(f"{project.item('lakehouse')}/shortcuts")), *[functools.partial(project.in_fabric, kind) for kind in kinds])
     print("\nWHERE PRODUCTION READS FROM, piece by piece")
     for kind, now in zip(kinds, found):
         looks_at, wrong = LOOKS_AT.get(kind, "it finds its lakehouse by its name, in its own workspace"), now and of_tests(kind, now[1], signs, project)
@@ -559,18 +602,30 @@ def reads_its_own(tests, project):
         good = False
         print(f"  {project.name(kind)}: " + ("Fabric did not let this guide read it, so nobody knows" if not now else f"it has something of Tests inside: {', '.join(wrong)}. Match: NO, something is wrong" if wrong
                                             else f"nothing in it says that {looks_at}. Match: NO, something is wrong") + f". It is here: {project.link(kind)}")
-    if any(written in json.dumps(project.state.get("sources", {})).lower() for written in signs):
+    if any(written in origin_of(project) for written in signs):
         print("  NOTE: the data come from a table that is in the workspace of Tests. They are born there, and this project did not make it. But if one day Tests is deleted, Production stops loading.")
-    print("No piece of Production reads the data of Tests." if good else "Do deploy again: it writes the pieces that are not right. If there is one that it could not read, do compare again in a minute.")
-    return good
+    linked = [f"{one['path'].strip('/')}/{one['name']}" for one in shortcuts if (one["target"].get("oneLake") or {}).get("workspaceId") == tests.state["workspace_id"]] if isinstance(shortcuts, list) else []
+    if linked:
+        print(f"  {project.name('lakehouse')}: this is not in it, but in Tests, and Production reads it there through a shortcut: {', '.join(linked)}. Match: NO, something is wrong. "
+              f"This guide did not make it, and deploy does not touch it. ASK them what it is for, and to delete it there: {project.link('lakehouse')}")
+    elif isinstance(shortcuts, SystemExit):
+        print("  NOTE: Fabric did not say if the lakehouse of Production has shortcuts to the data of Tests.")
+    print("Do deploy again: it writes the pieces that are not right. If there is one that it could not read, do compare again in a minute." if not good
+          else "When that shortcut is not there, do compare again." if linked else "No piece of Production reads the data of Tests.")
+    return good and not linked
 
 
 def asked(project):
-    """The totals that the model of a project says now, which are the ones of its report. An error instead, if it does not answer."""
+    """The totals that the model of a project says now, which are the ones of its report: None for one that is empty, which does not come in its answer. An error instead, if it does not answer."""
     names = [measure["name"] for measure in project.plan["gold"]["measures"]]
     query = "EVALUATE ROW(" + ", ".join(f'"m{number}", [{name}]' for number, name in enumerate(names)) + ")"
     answer = caught(lambda: api("powerbi", f"groups/{project.state['workspace_id']}/datasets/{project.state['items'].get('model')}/executeQueries", {"queries": [{"query": query}]}))
-    return answer if isinstance(answer, SystemExit) else {name: answer["results"][0]["tables"][0]["rows"][0][f"[m{number}]"] for number, name in enumerate(names)}
+    return answer if isinstance(answer, SystemExit) else {name: answer["results"][0]["tables"][0]["rows"][0].get(f"[m{number}]") for number, name in enumerate(names)}
+
+
+def shown(total):
+    """A total, as it is said. One that has nothing to add up is empty."""
+    return "empty" if total is None else round(total, 2)
 
 
 def name_of(origin):
@@ -642,7 +697,7 @@ def same_totals(tests, project):
             build.compare(name, {"Tests": there[name], "Production": here[name]})
             good &= same[name]
         else:
-            print(f"{name}: {round(there[name] or 0, 2)} in Tests, {round(here[name] or 0, 2)} in Production")
+            print(f"{name}: {shown(there[name])} in Tests, {shown(here[name])} in Production")
     if all(same.values()) or not reasons:
         if not good:
             print("With the same files, they have to be the same. If somebody changed something in Tests after the last deploy, look says what. If not, deploy looks at everything again")
