@@ -3516,7 +3516,7 @@ On Friday, the café report said 19,004.1. On Monday it says 20,904.51, and noth
 
 You save a version → You look at what has changed → You go back to what worked
 
-**This stage has not been tested in Fabric yet.** The steps come from Microsoft's documentation, and what Claude does has only passed tests on my computer. Does something not come out as it does here? [Tell me](https://github.com/LargoLujan/fabric-starter/issues).
+**Tested in Fabric,** except for uploading to GitHub (steps 10 and 11), the part for teams (13 to 15: it needs a setting that I could not turn on) and the other files (16). Does something not come out as it does here? [Tell me](https://github.com/LargoLujan/fabric-starter/issues).
 
 **Before you start,** you need a project that is already built. Here we go on with the café, as we left it in [stage 4](#4-loads-that-run-by-themselves). Have you only done [stage 2](#2-your-first-project)? That works too, with a different total: 18,751.9 instead of 19,004.1.
 
@@ -3558,7 +3558,7 @@ This is the most important thing in the stage. In a game, a save keeps everythin
 - **Recipe.** The code in your notebooks, the pipeline, the formulas in the model and how the report is made. This does go in the version, and so does your plan: what you agreed on with Claude at the start. *Like the sheet that says how many eggs it takes.*
 - **Dish.** Your data. The sales stay in their tables, in Fabric: they do not go in the version. *Like the omelet that is already on the table.*
 
-The permissions, the people in each role and the schedules do not go in it either. They stay in Fabric, as they were.
+The permissions, the schedules and the people in each role do not go in it either. A role says who sees which rows, and it is in [stage 6](#6-who-sees-what). All of that stays in Fabric, as it was.
 
 Two things come out of this. Keep them in mind, because you will need them later:
 
@@ -3596,7 +3596,7 @@ git --version
 
 *You are in: VS Code · the chat with Claude*
 
-First, open your report in Fabric, `coffee_sales_report`, and look at the total of Sales. For the café it is 19,004.1. That number is going to be in the name of the version: that way, you will know that it was the good one.
+First, look at your report. In Fabric, open your workspace, **Tests**, and click `coffee_sales_report`. The total of Sales, for the café, is 19,004.1. That number is going to be in the name of the version: that way, you will know that it was the good one.
 
 Did you close the window? [Go back to your folder and your chat](#when-you-come-back-another-day). Then paste this command. It does what its name says. If Claude does not ask you which project, say it yourself: “with Coffee sales”.
 
@@ -3614,7 +3614,7 @@ Did you close the window? [Go back to your folder and your chat](#when-you-come-
 >
 > **Claude:** Version 1, saved: six pieces and the plan. Your folder is now a Git repository, and nothing has changed in Fabric. The data, the permissions, the people in each role and the schedules are not in the version: they stay in Fabric, as they were.
 
-You have your first saved game. Claude read each piece, as it is now in Fabric, and left a copy in your project folder, on your computer.
+You have your first saved game. Claude read each piece, as it is now in Fabric, and left a copy in your project folder, on your computer. It takes less than a minute.
 
 **When do you save the next one?** Git does not save on its own: you ask for it, with a “save a version”. Do it when something works, and before you touch something that makes you nervous. If nothing has changed since the last one, Claude tells you, and does not save the same one again.
 
@@ -3639,9 +3639,9 @@ Somebody is going to put the tax inside Sales, and it is going to be you. Then y
 *You are in: Fabric*
 
 1. Open your workspace, **Tests**, and click the notebook `coffee_sales_3_gold`.
-2. Go down to the line that starts with `SUMS`. It says how each total is worked out.
+2. The code comes in boxes, which are called cells. Go down to about the sixth one, and find the line that starts with `SUMS`. It says how each total is worked out.
 3. In that line, find the word `price`. After the quote mark that closes it, and before the parenthesis, write `* 1.10`.
-4. Do not run it. The notebook saves itself: wait a minute, and close it.
+4. Do not run it. The notebook saves itself: wait 20 seconds, check at the top that it is saved, and close it.
 
 The line has to look like this:
 
@@ -3649,7 +3649,7 @@ The line has to look like this:
 SUMS = [["total_sales", "(`units` * `price` * 1.10)"], ["total_units", "`units`"], ["total_sales_lines", "1"]]
 ```
 
-> **Have you only done stage 2?** There is no line with `SUMS`. Find the one that ends in `.alias("total_sales"),` and write the same, in the same place. And where it says 20,904.51 here, you will get 20,627.09.
+> **Have you only done stage 2?** There is no line with `SUMS`. A little further down, find the one that ends in `.alias("total_sales"),` and write the same, in the same place. And your numbers will be different: 20,627.09 where it says 20,904.51 here, and 8,806 and 364 where it says 8,932 and 370.
 
 #### 2. Load it all again
 
@@ -3663,7 +3663,7 @@ The report does not know it yet: you changed the recipe, and not the dish. Ask C
 >
 > **You:** Yes
 
-When it ends, Claude may tell you that gold does not add up to the same as silver. It is right: you changed it. Leave it like that.
+The full load takes about four minutes. When it ends, Claude tells you that somebody changed gold by hand, and that with your plan the total would be 19,004.1. It is right: it was you. Leave it like that: you fix it in step 7.
 
 **What to check:** open the report, and refresh the page. Sales says 20,904.51. Units and Sales lines are the same as before: 8,932 and 370.
 
@@ -3695,8 +3695,8 @@ Claude does not know that: your versions do not show it. You look for it in the 
 
 1. Open `coffee_sales_3_gold`. Claude gives you the link.
 2. At the top right, click **History**. Fabric keeps this history, not Git: everyone's changes are saved there, every few minutes.
-3. On the list, each change has its time, and who made it. Click one, and it shows you what was different.
-4. Close the tab of the notebook: in step 7, Claude is going to write to it.
+3. On the list, each change has its time, and who made it. Does one say that it was saved from a public API? That was Claude. Click a change, and it shows you the two versions, side by side.
+4. Only look. Above the old version there is a button, **Restore**. Do not click it: Claude does that for you, in step 7. Then close the tab of the notebook, because Claude is going to write to it.
 
 And ask nicely. Maybe the change was needed, and it was only in the wrong place.
 
@@ -3706,13 +3706,15 @@ And ask nicely. Maybe the change was needed, and it was only in the wrong place.
 
 *You are in: VS Code · the chat with Claude*
 
+Did you skip step 5? Then there is nothing to undo. Read this step and step 8, so that you know how it goes, and go on with [step 9](#9-look-at-the-history).
+
 Claude gave you a choice: save the change, or go back. Answer:
 
 > **You:** Go back to version 1
 >
 > **Claude:** Done. First I saved what is there now: it is version 2, in case you want it. Then I put the code of version 1 back in Fabric, only in gold, and that is version 3. The report still says 20,904.51, and nothing has failed: the recipe is back, but the data was made with the other one. We still have to run the load again, the full one. Should I run it?
 
-Look at the order. First, it saves what is there now: if you change your mind, the change is still there. Then it puts the code of version 1 in Fabric. Only in the piece that had changed: it does not touch the others.
+Look at the order. First, it saves what is there now: if you change your mind, the change is still there. Then it puts the code of version 1 in Fabric. Only in the piece that had changed: it does not touch the others. It takes about two minutes.
 
 **What to check:** open the report, and refresh the page. It still says 20,904.51, and that is what has to happen. Before you answer Claude, read step 8.
 
@@ -3778,7 +3780,7 @@ There is one loose end: your versions are on your computer. If it breaks, they g
 
 GitHub is a website that stores repositories. For you, it is a safe outside your home: if your computer breaks, you open the page from another one, and the code of each version is there.
 
-Is it a project for work? Ask first where you are allowed to keep its code. And if you are a team, do only point 1, and read point 3: you create your repository in [step 13](#13-connect-your-workspace-to-a-repository).
+Is it a project for work? Ask first where you are allowed to keep its code. Are you a team? Only read this step, and do not create anything. In [step 12](#12-fabric-and-git-for-teams) you check if Fabric lets you use GitHub, and you create your repository in [step 13](#13-connect-your-workspace-to-a-repository), in almost the same way.
 
 #### 1. Create your account
 
@@ -3831,9 +3833,13 @@ Paste the address that you copied, your own:
 >
 > **Claude:** On it. Two things first. The first time, a GitHub window may open, for you to sign in: your password goes there, not in the chat. And no email of yours is written in the versions: fabric-starter signs them, with an address that is nobody's.
 
-Does the window open? Sign in with your browser, with the account that you have just created, and say yes. It is Git, asking who you are. It does it once, and it remembers. Does it not open? Your computer already knew a GitHub account, and it uses that one.
+The first time, Git asks who you are. After that, it remembers. One of these three things can happen:
 
-> **Does Claude ask you to paste a line in the terminal?** That is normal on Windows, and it only happens the first time: it cannot open that window itself. In the terminal in VS Code, paste the line it gives you, `git credential-manager github login`. The window opens: sign in, and tell Claude “done”.
+| What happens | What you do |
+|---|---|
+| Claude gives you a line to paste. That is normal on Windows: it cannot open the window itself | Paste it in the terminal in VS Code: it is `git credential-manager github login`. A GitHub window opens. Sign in with the account that you have just created, and tell Claude “done” |
+| The GitHub window opens by itself | Sign in with the account that you have just created, and say yes |
+| Nothing appears, and it uploads | Nothing. Your computer already knew a GitHub account, and it uses that one |
 
 > **Claude:** Uploaded: 3 versions. The repository is not public. Refresh the page, and there they are. It is not a full backup: it does not have the data, or the list of what is in Fabric.
 
@@ -3854,7 +3860,7 @@ Refresh the page of the repository. You will see this:
 | `.gitignore` and `.gitattributes` | Two files that Git uses. Do not touch them |
 | **3 Commits** | Your history. Click it: you see your three versions, with their name and their date |
 
-Next to each thing, you see the name of the last version that changed it. That is why `fabric` says “Back to version 1”, and `plan.json`, “Everything works: 19,004.1”.
+Next to each thing, you see the name of the last version that changed it. That is why `fabric` says “Back to version 1”, and `plan.json`, “Everything works: 19,004.1”. Did you skip step 5? Then you have only one version, and both of them say “Everything works: 19,004.1”.
 
 From now on, each time you save a version, Claude reminds you that it is not uploaded yet: “Version 4, saved. Not uploaded yet. Should I upload it?”.
 
@@ -3890,6 +3896,8 @@ Before you start, you need three things:
 2. **A setting in your organization.** For GitHub it is off by default, and your Fabric administrator turns it on.
 3. **A token.** It is a key that you make in GitHub, so that Fabric can get in. You make it in step 13.
 
+**What to check:** before you prepare anything, see if the setting is on. In Fabric, open your workspace, and click **Workspace settings** and **Git integration**. Can you choose **GitHub**? Go to [step 13](#13-connect-your-workspace-to-a-repository). Is it grayed out? It is off: ask for it, and wait until somebody turns it on. Until then, do not prepare anything on GitHub: you could not use it.
+
 Who is the Fabric administrator in your company? It is usually somebody in IT. Send them this:
 
 > Hello. Can you turn on a setting in Fabric? It is in Tenant settings, and its name is “Users can sync workspace items with GitHub repositories”. It is to keep the code of our workspace in a private repository. The data does not go there.
@@ -3904,7 +3912,7 @@ Who is the Fabric administrator in your company? It is usually somebody in IT. S
 
 One person does it, once. The others only make their token, and add their account.
 
-But they have to be able to work in the workspace. Can they not get in yet? Give them the Contributor key, as in [stage 6](#4-the-four-keys-to-the-workspace): with it, they will see all the data.
+With GitHub, each person needs an account. Do you not have one? Create it as in [step 10](#1-create-your-account). And the others have to be able to work in the workspace. Can they not get in yet? Give them the Contributor key, as in [stage 6](#4-the-four-keys-to-the-workspace): with it, they will see all the data.
 
 #### 1. Create the team's repository
 
@@ -3912,9 +3920,9 @@ But they have to be able to work in the workspace. Can they not get in yet? Give
 
 Create it in a GitHub **organization**: it is a shared account, and it is free. In your personal account, the key that each of you makes in point 2 would not work for the others.
 
-1. Click your photo, **Settings**, **Organizations** and **New organization**. Choose the free one, and give it a name.
+1. On [github.com](https://github.com), click your photo, **Settings**, **Organizations** and **New organization**. Choose the free one, and give it a name.
 2. In the organization, open **People**, and click **Invite member** to invite each person. They get an email, and they have to accept.
-3. At the top right, click the **+** and **New repository**, as in [step 10](#10-create-your-repository-on-github).
+3. At the top right, click the **+** and **New repository**, as in [step 10](#2-create-the-repository).
 4. In **Owner**, choose the organization. For the name, one that is different from the other: `coffee-sales-fabric`.
 5. Choose **Private**. And this time, yes, add a **README**: it is a cover page, and Fabric needs something there to connect to.
 6. Click **Create repository**, and copy the address.
@@ -4011,7 +4019,7 @@ In **Changes** there is another button: **Undo**. It does not go back to an old 
 
 > **And going back to last month's version?** In a notebook, open **History**, choose the one from that day, and click **Restore**. For the whole workspace, there is no button. You do it in the repository, with `git revert`, and then you bring it in with **Update all**. The first time, get some help.
 
-> **Did you delete a lakehouse by mistake?** Do not start with **Undo**: it brings it back empty. In your workspace, open **Recycle bin**. Choose the lakehouse, and click **Restore**: it comes back with its data. Had you shared it? Share it again. Do not leave it for later: by default, it is only three days. It is explained in [stage 7](#17-what-comes-back-and-what-does-not).
+> **Did you delete a lakehouse by mistake?** Do not start with **Undo**: it brings it back empty. In your workspace, at the top right, open **Recycle bin**. Choose the lakehouse, and click **Restore**: it comes back with its data. Had you shared it? Share it again. Do not leave it for later: by default, it is only three days. It is explained in [stage 7](#17-what-comes-back-and-what-does-not).
 
 #### 4. If you both changed the same piece
 
@@ -4039,11 +4047,13 @@ Think of a document that everyone already uses. You do not try out ideas on it: 
 - **Branch.** A separate copy of your pieces, to try things without touching the good one. The main one, the one that counts, is usually called `main`. *Like a draft.*
 - **Pull request.** You ask someone to look at your changes, so that they can be added to the main one. You do it in GitHub, or in Azure DevOps, not in Fabric. *Like asking somebody to read your draft before the final copy.*
 
-A Fabric workspace looks at one branch only. If two people work in the same one, they overwrite each other. That is why **each person has their own branch and their own workspace**. There are five points, and the order matters: there are two traps on the way.
+A Fabric workspace looks at one branch only. If two people work in the same one, they overwrite each other. That is why **each person has their own branch and their own workspace**. There are six points, and the order matters: there are two traps on the way.
 
 #### 1. Create your branch and your workspace
 
 *You are in: Fabric*
+
+> **Was your project built with an older version of the guide?** It was, if you had to update the guide to get here. Before you start, whoever built it has to write to Claude: “build the model of Coffee sales again”. If not, in point 4 it may say “Pending changes”, and you will not be able to change the address.
 
 1. In the original workspace, save everything in Git. Your branch comes from the last version that was saved.
 2. Click **Source control**, and then **Branches** and **Branch out**.
@@ -4073,7 +4083,7 @@ Leave the notebooks of this guide as they are: they look for the lakehouse in th
 
 Is there any address in the code that starts with `abfss`? That one does not change by itself: fix it by hand.
 
-And look at the schedule too. Open the pipeline of your new workspace, and click **Schedule**. It may already be on, and it would load by itself every night. Turn it off. And then, do not save that pipeline to Git: you could turn off everyone's schedule too.
+And look at the schedule too. Open the pipeline of your new workspace, and click **Schedule**. It may already be on, and it would load by itself every night. Is it on? Turn it off with its switch, and check that it is off. And then, do not save that pipeline to Git: you could turn off everyone's schedule too.
 
 > **Is your gold kept in a warehouse, in a SQL database or in another lakehouse?** Then the gold notebook of the guide does have the address written in it, and it is the original one. Do not run the load in your new workspace: it would write to everyone's table.
 
@@ -4089,7 +4099,7 @@ Do not ask Claude for it: it works in the original workspace, and it would load 
 
 1. Open the folder of your project, and inside it, the folder `batches`. It has a copy of each file that Claude has loaded.
 2. Copy `sales.csv` and `products.csv` to your desktop.
-3. Change the name of those two copies. It has to be this one, letter by letter:
+3. Change the name of those two copies. Can you not see the `.csv` at the end on your computer? It is hidden: do not write it, or it would be there twice. The name has to be this one, letter by letter:
 
 | File | Its new name |
 |---|---|
@@ -4102,9 +4112,9 @@ Now, in Fabric, in your new workspace:
 2. On the left, in the three dots of **Files**, click **New subfolder**. Call it `landing`, and click **Create**.
 3. Do the same in `landing`: inside it, a folder called `new`.
 4. In `new`, click the three dots, **Upload** and **Upload files**. Choose your two files, and click **Upload**.
-5. Open the pipeline, `coffee_sales_pipeline`, and click **Run**. If it asks you about `full`, set it to `true`: it is your first load, and it is the full one.
+5. Open the pipeline, `coffee_sales_pipeline`, and click **Run**. Does a panel open, and ask you about `full`? Set it to `true`, because it is your first load, and click the button to accept.
 
-**What to check:** the pipeline ends in green. Does it fail in bronze? Look at the names of the two files: after the table there are two underscores.
+**What to check:** the pipeline ends in green. Does it fail in bronze? Look at the names of the two files: after the table there are two underscores, and `.csv` is there only once.
 
 > **Do you not have the folder `batches`?** It is only on the computer of the person who built the project, and only if they did stage 4. Ask them for the files, or download them yourself: they are in the lakehouse of the original workspace. In **Files**, open `landing` and, in the three dots of each one, click **Download**. The one of the second day is inside it, in the folder `loaded`.
 
@@ -4123,7 +4133,9 @@ Open the report in your new workspace, and look at Sales:
 | 18,751.9 | ✓ It reads your data: there is only one day |
 | 19,004.1 | ✗ It reads the original workspace. Change the address |
 
-**What to check:** your report shows 18,751.9. Then you can upload the rest: it is the other file in `batches`, the one that already has a long name. Upload it to `new` as it is, and click **Run**.
+**What to check:** your report shows 18,751.9.
+
+Is that what you see? Then you can upload the second day: it is the other file in `batches`, the one that already has a long name. Upload it to `new` as it is, and click **Run** in the pipeline. This time, leave `full` set to `false`, and click the button to accept. When it ends, refresh the page of the report: it has to say 19,004.1. Now that is right, because you have both days.
 
 > **How do you change the address?** You do it in the model of your new workspace, with its two codes. Take your time:
 >
@@ -4142,25 +4154,37 @@ Open the report in your new workspace, and look at Sales:
 > https://onelake.dfs.fabric.microsoft.com/WORKSPACE-CODE/LAKEHOUSE-CODE
 > ```
 
-#### 5. Merge your change
+> **Does it say “Pending changes”?** The model was probably built with an older version of the guide. Whoever built it has to [update the guide](#1-update-the-guide-and-open-a-new-chat), open a new chat, and write: “build the model of Coffee sales again”. Claude builds it in the original workspace. Then save it in Git there, and go back to point 1, with another branch and another workspace.
+
+#### 5. Make your change
+
+*You are in: Fabric*
+
+Your workspace is ready, and it reads your data. Make your change now, here and by hand: in the report, in the model or in a notebook, as in [step 5](#1-change-the-calculation). Do not ask Claude for it: it would change the original workspace.
+
+Did you change a notebook? Open the pipeline again, and click **Run**. Does it ask you about `full`? Set it to `true`, and click the button to accept: if not, the report will not know about it.
+
+**What to check:** open the report in your new workspace, and refresh the page: your change has to be there. Everyone else still has theirs, the original one.
+
+#### 6. Merge your change
 
 *You are in: Fabric*, *You are in: GitHub*
 
-Your workspace was for testing. If the change is right, take it to everyone's project:
+Your workspace was for testing. Is the change right? Take it to everyone's project:
 
-1. The addresses that you changed were only for your workspace. Is that all you changed in a piece? Do not select it when you save. Did you change something else? Put the original address back first: if not, everyone would end up reading your data.
+1. The addresses that you changed were only for your workspace, and so was turning the schedule off. Is that all you changed in a piece? Do not select it when you save. Did you change something else? Put the original address back first: if not, everyone would end up reading your data.
 2. In **Source control**, select your pieces and click **Commit**. It goes to your branch, not to `main`.
 3. On GitHub, open the repository. You see a message with your branch: click **Compare & pull request**. Is it not there? In **Pull requests**, click **New pull request**, and choose your branch.
 4. Check that **base** says `main`. Write what you changed, and click **Create pull request**.
 5. Ask someone else to read it. Once they approve it, click **Merge pull request** and **Confirm merge**: your branch is merged into `main`.
-6. In Fabric, in the **original workspace**, open **Updates**, and click **Update all**. It does not update by itself.
-7. Did you change how something is worked out? Run the [full load](#8-run-the-full-load-again) there.
+6. In Fabric, in the **original workspace**, click **Source control**, and open **Updates**. Click **Update all**, and then **Update**. It does not update by itself.
+7. Did you change how something is worked out? Run the [full load](#8-run-the-full-load-again) there: open its pipeline, and click **Run**. Does it ask you about `full`? Set it to `true`, and click the button to accept.
 
 **Be careful:** if you have put the original address back in a notebook, do not run it again in your new workspace. It would write to everyone's data.
 
 **What to check:** your change is in the original workspace, and the total is the one that you expected.
 
-> **What do I do with my new workspace?** You can delete it now. Open it, check that it is yours and, in **Workspace settings**, in **General**, click **Remove this workspace**.
+> **What do I do with my new workspace?** You can delete it now. Open it, check that it is yours and, in **Workspace settings**, in **General**, at the very bottom, click **Remove this workspace**.
 
 > **Do you use Azure DevOps?** You do the pull request there, in **Repos** and **Pull requests**. You merge it with the button **Complete**.
 
