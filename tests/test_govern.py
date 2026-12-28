@@ -962,7 +962,7 @@ def test_in_production_it_looks_checks_and_says_the_steps(tmp_path, monkeypatch,
     assert capsys.readouterr().out.count("Match: yes") == 3
     do(copy, "share", monkeypatch=monkeypatch)
     said = capsys.readouterr().out
-    assert "escribe p, el nombre de la tarjeta" in said and other.number in said and there.number not in said
+    assert "Sale p, con ese mismo número: elígela" in said and other.number in said and there.number not in said
     for files in ("sent", "files"):  # what somebody changes there is only put right by deploy, and that is what it says
         del other.items["cafe_model.SemanticModel"][files]["definition/roles/barra.tmdl"]
     again = "deploy, with the to-production guide (/fabric-starter:to-production), with --replace"

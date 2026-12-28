@@ -181,6 +181,8 @@ It lasts 60 days. You sign in with a work or school account.
 
 Anyone with access to your workspace can see the data that you upload to it. To try things out, a new one is best, like this one.
 
+> **Do you get a button that says Try free?** It is another trial, the Power BI one: you get it if your account is a free one. Click it, and that way you accept its terms. It is free, it lasts 60 days, and it does not ask for a credit card. Do you not want it any more? Click your picture, at the top right, and then **Cancel trial**.
+
 #### 3. Install the programs
 
 <!-- need claude git python -->
@@ -2108,7 +2110,7 @@ That is why the workspace is for people who work on the project, and for nobody 
 
 To share is to give a single piece, without a key to the workspace. Today you will do it twice, in [step 10](#10-the-five-steps-in-fabric): with the lakehouse, and with the report. Always with the same button, **Share**.
 
-When you share, you see a few checkboxes, and each one opens something. You will see the ones for the report there. These are the ones for a lakehouse:
+When you share, you see a few checkboxes, and each one opens something. You will see the ones for the report there. A lakehouse has three, and these two are the ones that open the data:
 
 | If you check… | What they can do |
 |---|---|
@@ -2194,7 +2196,7 @@ Do not close the chat: you need the links in [step 10](#10-the-five-steps-in-fab
 
 > **Does it say that some sales are not seen by any role?** Something is left to split. Say who gets it. Does nobody get it? Say that too, and it stays like that.
 
-> **Does it say that it could not test the roles?** They are in place, but they still have to be tested. It usually happens if your key to the workspace is not the Admin one. You do it in Fabric, with **Test as role**: it is in [step 11](#11-check-it-with-another-person).
+> **Does it say that it could not test the roles?** They are in place, but they still have to be tested. It usually happens if your key to the workspace is not the Admin one. You test them in Fabric, with **Test as role**, in [step 11](#11-check-it-with-another-person). Before step 10, it does not work.
 
 ### 8. Your account is no good for testing
 
@@ -2254,14 +2256,15 @@ Claude gives you the link to each piece, so you do not have to look for it. Did 
 
 Only an admin of the workspace can create it. If you created the workspace, that is you. If not, ask whoever did.
 
-![The card of your workspace, in three steps. One: Workspace settings, inside your workspace. Two: Workspace identity. Three: the button with a plus sign, + Workspace identity. The card has the same name as your workspace.](../images/identity-en.svg)
+![The card of your workspace, in four steps. One: Workspace settings, inside your workspace. Two: Workspace identity. Three: the button with a plus sign, + Workspace identity. Four: copy its Application ID, a long number. The card has the same name as your workspace.](../images/identity-en.svg)
 
 1. Open [app.fabric.microsoft.com](https://app.fabric.microsoft.com). On the left, click **Workspaces**, and choose yours: `Tests`.
 2. At the top, click the gear: **Workspace settings**. Do you not see it? It is in the three dots at the top.
 3. A window opens, with several sections. Go to **Workspace identity**.
 4. Click the button with a plus sign: **+ Workspace identity**.
+5. You see the details of the card. Copy its **Application ID**: a long number, with letters and dashes. You paste it in the next step.
 
-**What to check:** you see the name of the card, which is the one of your workspace: `Tests`. And **State** says **Active**.
+**What to check:** the card has the same name as your workspace, `Tests`. And **State** says **Active**.
 
 **Be careful:** do not delete it. It cannot be recovered, and the report would stop working.
 
@@ -2277,31 +2280,31 @@ Only an admin of the workspace can create it. If you created the workspace, that
 
 When it is new, the card opens nothing. Not even in its own workspace. You fix that in your lakehouse, and there are two parts: that it gets in, and that it reads one table.
 
-![What the card can read, in six steps. One: Share, in your lakehouse. Two: the name of the card, with no box checked. Three: Grant. Four: Manage OneLake security, and New. Five: a name for the role, Read and Selected data with one table, gold.sales_summary, and the card. Six: Create.](../images/access-en.svg)
+![What the card can read, in six steps. One: Share, in your lakehouse. Two: the number of the card, and not its name, with no box checked. Three: Grant. Four: Manage OneLake security, and New. Five: a name for the role, Selected data with one table, gold.sales_summary, and the number of the card again. Six: Create.](../images/access-en.svg)
 
 **First, let it in:**
 
 1. In your workspace, find the lakehouse: `coffee_sales_data`. Click the three dots next to its name, and **Share**.
-2. Type the name of the card, `Tests`, and choose it when it comes up.
-3. Check none of the boxes, and click **Grant**.
+2. Paste the number of the card, and not its name: the name brings up people. `Tests` comes up, with that same number: choose it. Never choose one that has an email under it.
+3. Check none of the boxes. The one for sending an email comes already checked: it makes no difference. Click **Grant**, and a message tells you that the permissions are granted.
 
 **Then, let it read one table:**
 
-1. Click the name of the lakehouse, to open it. At the top, click **Manage OneLake security**. Does it ask you to turn it on? Say yes. A panel opens, with a list of roles.
-2. Click **New**. For the name, type `ReportReader`, with no spaces. Check **Read**, and click **Next**.
-3. Choose **Selected data**, and click **Edit**. Open **Tables**, and inside it, `gold`. Check only `sales_summary`. Click **Add data**, and then **Next**.
-4. Type `Tests` again, and choose the card. Do you see a check mark next to it? Click it, to confirm.
+1. Click the name of the lakehouse, to open it. At the top, click **Manage OneLake security**. A panel opens, with a list of roles.
+2. Click **New**. For the name, type `ReportReader`, with no spaces. **Read** comes already checked. Click **Next**.
+3. Choose **Selected data**, and click **Edit**. Do you not see it? Move the bar at the bottom to the right. Open **Tables**, and inside it, `gold`. Check only `sales_summary`. Click **Add data**, and then **Next**.
+4. Paste the number of the card again, and choose it.
 5. Click **Create**.
 
-**What to check:** `ReportReader` is on the list of roles. Open it: in **Data in role** you see your table, and no other. In **Members in role** you see the card.
+**What to check:** `ReportReader` is on the list of roles. Open it. In **Data in role**, open `gold`: you see your table, and no other. In **Members in role** you see the card.
 
-It is not a role like the kitchen one. It is the doorman's list for the files. What if you skip this? The report will show no data to anyone. Not even to you.
+It is not a role like the kitchen one. It is the doorman's list for the files. You need both parts: if one is missing, every chart in the report will say that there is a problem with some fields. To you too.
 
 > **Do you see a role that you did not make, DefaultReader?** It comes with the lakehouse. Leave it as it is.
 
-> **Does the card not come up when you type its name?** Check that **State** says **Active**. If you have just created it, wait a few minutes, and try again. Is it still not there? For Fabric, the card is an application: an administrator may have to let them in. Ask your IT team.
+> **Does the card not come up when you paste its number?** Check that all of it is there, and that **State** says **Active**. If you have just created it, wait a few minutes, and try again. Is it still not there? For Fabric, the card is an application: an administrator may have to let them in. Ask your IT team.
 
-> **Is your result in a warehouse, or in a SQL database?** There are no OneLake roles there, and it works another way. In the three dots of that piece, click **Share**, and type `Tests`. Check only the box for reading all the data with Apache Spark, and confirm. Does it not accept the card? Give the Contributor key to the card, and only to the card. You do that in your workspace, in **Manage access**.
+> **Is your result in a warehouse, or in a SQL database?** There are no OneLake roles there, and it works another way. In the three dots of that piece, click **Share**, and paste the number of the card. Check only the box for reading all the data with Apache Spark, and confirm. Does it not accept the card? Give the Contributor key to the card, and only to the card. You do that in your workspace, in **Manage access**.
 
 #### 3. Put each person in their role
 
@@ -2309,11 +2312,11 @@ It is not a role like the kitchen one. It is the doorman's list for the files. W
 
 The roles are empty: you are the one who puts the people in.
 
-![Each person in their role, in three steps. One: the three dots of the model, and Security. Two: the role, such as Kitchen. Three: the group, and Add. Then, the same with each role.](../images/role-en.svg)
+![Each person in their role, in four steps. One: the three dots of the model, and Security. Two: the role, such as Kitchen. Three: the group, and Add. Four: Save. Then, the same with each role.](../images/role-en.svg)
 
 1. Go back to your workspace, and find the model: `coffee_sales_model`. The model, not the report.
 2. Click its three dots, and **Security**. You see the three roles.
-3. Choose **Kitchen**, type the group or the email, and click **Add**. Is there a **Save** button too? Click it.
+3. Choose **Kitchen**, type the group or the email, and click **Add**. Then, **Save**: without that, it does not stay.
 4. Do the same with **Counter**, and then with **Accounting**.
 
 **What to check:** next to each role, in parentheses, you see how many are in it. None of them is at zero. Go out, come back in, and check that they are still there.
@@ -2330,17 +2333,17 @@ Each time Claude uploads the model again, stop by here: check that the three rol
 
 Only the owner of the model can do this one: whoever built it.
 
-![The model uses the card, in eight steps. One: the three dots of the model, and Settings. Two: Gateway and cloud connections. Three: Maps to, and Create a connection. Four: a name, and Workspace identity as the way to sign in. Five: the box of single sign-on, SSO, unchecked. Six: Create. Seven: in Maps to, the new connection. Eight: Apply.](../images/model-en.svg)
+![The model uses the card, in eight steps. One: the three dots of the model, and Settings. Two: Gateway and cloud connections. Three: Maps to, and Create a connection. Four: a name, and Workspace identity as the authentication method. Five: the box of single sign-on, SSO, comes unchecked: leave it. Six: Create. Seven: in Maps to, choose the new connection. Eight: Apply.](../images/model-en.svg)
 
 1. In your workspace, click the three dots of the model again, `coffee_sales_model`. This time, **Settings**.
 2. Open **Gateway and cloud connections**. There you see the connection it uses to read the data, and a menu next to it: **Maps to**.
-3. Write down what that menu says now. You will need it if one day you want to [undo it](#17-undo-it-in-the-right-order).
-4. Open the menu, and choose **Create a connection**. A window opens, and almost everything is already filled in.
+3. Write down what that menu says now: it is the option for single sign-on. You will need it if one day you want to [undo it](#17-undo-it-in-the-right-order).
+4. Open the menu, and choose **Create a connection**. Another page opens, with a panel on the right. Almost everything is already filled in.
 5. Give it a name: `coffee_sales_card`.
-6. Where it asks how to sign in, choose **Workspace identity**: it is your card.
-7. Find the box for SSO, and leave it **unchecked**.
-8. Click **Create**.
-9. Back in the settings, check that **Maps to** shows the new one. If it does not, choose it. And click **Apply**.
+6. In **Authentication method**, choose **Workspace identity**: it is your card.
+7. The box for single sign-on, SSO, comes **unchecked**. Leave it like that.
+8. Click **Create**. Fabric takes you back to the settings of the model.
+9. The new connection is not chosen yet. Choose it yourself in **Maps to**, and click **Apply**.
 
 **Be careful:** the box for SSO decides everything. If you check it, the model goes back to knocking with the account of each person. And once again, no data.
 
@@ -2348,9 +2351,11 @@ Now refresh the model: in its three dots, click **Refresh now**. When it finishe
 
 **What to check:** you see data, and **Maps to** shows the new connection. The card works. But only that: you still know nothing about what other people see.
 
-> **Does the connection show as Offline, or with a message?** That is normal. Fabric cannot check this type. And the message that it only works for other pieces is a known issue. Keep going.
+> **Do you get Try free?** Your account is a free one, and you need the Power BI trial. It is explained in [stage 1](#2-create-your-workspace).
 
-> **Does the report give an error, or show no data?** Wait five minutes, and refresh again. Still the same? Go back to [Say what it can read](#2-say-what-it-can-read): the card may be missing a permission. Is everything there? Give it time: Microsoft says that a permission can take up to two hours.
+> **Do you get a yellow message?** That is normal. The one in the connection says that the card only works for other pieces: it is a known issue. The one in the model recommends a connection of its own, without SSO: it is the one that you are creating.
+
+> **Does every chart say that there is a problem with some fields?** The card is missing a permission. Go back to [Say what it can read](#2-say-what-it-can-read), and check that both parts are there. Are they? Wait five minutes, and refresh again. Microsoft says that a permission can take up to two hours.
 
 > **Is Workspace identity not there when you create the connection?** It is there only if your workspace already has its card. Go back to [Create the card of the workspace](#1-create-the-card-of-the-workspace).
 
@@ -2358,15 +2363,15 @@ Now refresh the model: in its three dots, click **Refresh now**. When it finishe
 
 *You are in: Fabric*
 
-![Sharing the report, in five steps. One: Share, in the report. Two: specific people, and not the whole organization. Three: the box to share it again, Reshare, comes checked: clear it. The one to build content, Build, comes unchecked: leave it. Four: Apply. Five: send it, or copy the link.](../images/share-en.svg)
+![Sharing the report, in six steps. One: Share, in the report. Two: Specific people, and not the whole organization. Three: the box to share it again comes checked: clear it. The one to build content comes unchecked: leave it. Four: Apply. Five: now, the group, or the emails. Six: Send, or Copy link.](../images/share-en.svg)
 
-1. Open the report, `coffee_sales_report`. At the top, click **Share**.
-2. That window tells you who the link is for. Click it, and choose **Specific people**. Not the whole organization.
-3. Type the group, or the emails.
-4. Clear the box that lets them share it again, **Reshare**. It comes checked, and with it they could pass it on to other people.
-5. The one for building content, **Build**, comes unchecked. Leave it like that.
-6. Click **Apply**.
-7. Do they have email? Send it from there. Is it a group without an email address? Nothing would arrive: copy the link in that same window, and pass it on yourself.
+1. Open the report, `coffee_sales_report`. At the top right, click **Share**. Does a menu open? Click **Share** again in there.
+2. The **Send link** window opens. The first row says who the link is for. Click it, and choose **Specific people**. Not the whole organization.
+3. Below it there are two boxes. The first one comes checked, and with it they could pass the report on to other people: clear it.
+4. The second one lets them build content with your data, and it comes unchecked. Leave it like that.
+5. Click **Apply**. You go back to the window from before.
+6. Now, type the group, or the emails.
+7. Do they have email? Click **Send**. Is it a group without an email address? Nothing would arrive: click **Copy link**, and pass it on yourself.
 
 And no key to the workspace. Did you already give them one? Take it back in your workspace, in **Manage access**.
 
@@ -2387,7 +2392,8 @@ There are two tests. You do the first one, and it only tests the filter. The sec
 1. In your workspace, click the three dots of the model, and **Security**.
 2. Next to each role there are three dots. Click the ones for **Kitchen**, and **Test as role**.
 3. The report opens, and you see it as if you were the kitchen: only food, and with the total from the plan.
-4. To leave, click **Back to Row-Level Security**. Then test **Counter** and **Accounting** in the same way.
+4. At the top, in **Now viewing as**, change the role: leave only **Counter** checked, and confirm. Then, only **Accounting**. If you check two, they add up.
+5. To leave, click **Back to Row-Level Security**.
 
 **Then, the real one.** Ask someone from each role to open the report with their account, and tell you which sales total they see:
 
@@ -2404,6 +2410,7 @@ Do they tell you something else? Find what happens to them:
 | What happens to them | What to look at |
 |---|---|
 | They open it, and see no data | That they are [in a role](#3-put-each-person-in-their-role). That the card [can read the table](#2-say-what-it-can-read). And that the model [uses your connection](#4-make-the-model-use-the-card), with the box for SSO unchecked |
+| They open it, and every chart says that there is a problem with some fields | The permissions of the card: [one of the two is missing](#2-say-what-it-can-read). You see the same |
 | They see everything, and they should not | That they are in their own role, and not in the Accounting one. And that they do not have an Admin, Member or Contributor key: you can see it in **Manage access** |
 | They cannot even open it | That you [shared it](#5-share-the-report) with those people, or with their group. And their license: it is explained in that same step |
 
@@ -2413,7 +2420,7 @@ Have you just changed something? Give it a while, and let them try again.
 
 > **Is there nobody to ask?** Ask your IT team for a test account. Until then, all you know is that the filter is right.
 
-> **Does Test as role open another report?** At the top, in **Viewing**, choose `coffee_sales_report`. Does it not let you test? Go on to the second test: it is the one that counts.
+> **Does Test as role not let you test?** Does it talk about single sign-on, SSO? The model does not use the card yet: [you are missing that step](#4-make-the-model-use-the-card). Does another report open? At the top, in **Viewing**, choose `coffee_sales_report`. Is the page empty? Go back to your workspace, and go in again through the three dots of the model.
 
 That is all most people need. The next three steps are only for some. Not your case? Skip to [step 15](#15-what-closes-each-door-and-your-case).
 
@@ -2486,7 +2493,7 @@ In the usual report, almost everything has Sales in it, and it would give the co
 
 1. In your workspace, click the three dots of the report, `coffee_sales_report`, and **Save a copy**.
 2. Give it a name that people understand, such as `coffee_sales_report_counter`. Leave the same workspace, and click **Save**.
-3. Open the copy. At the top, click **Edit**, which has a pencil.
+3. Open the copy. At the top right it says **Viewing**: change it to **Editing**. Is your account a free one? Doing that starts the [Power BI trial](#2-create-your-workspace) by itself, and it costs nothing.
 4. Click a chart. On the right, in **Visualizations**, take Sales out: it has an **X** next to it. And in **Data**, check Units.
 5. The title of the chart still says Sales. Click the paint brush, **Format visual**. In **General**, open **Title**, and change it.
 6. Do the same with the other two charts. In the numbers at the top, just take Sales out.
@@ -2512,7 +2519,7 @@ The buttons are the same as in [Say what it can read](#2-say-what-it-can-read):
 
 1. In your workspace, click the three dots of the lakehouse, and **Share**. Type the group or the email, check none of the boxes, and click **Grant**.
 2. Open the lakehouse, and click **Manage OneLake security**. Then, **New**.
-3. Give the role a name, with no spaces. Check **Read**, and click **Next**.
+3. Give the role a name, with no spaces. **Read** comes already checked. Click **Next**.
 4. Choose **Selected data**, and click **Edit**. Check the tables or the folders that they need. Click **Add data**, and **Next**.
 5. Type the group or the email, choose it, and click **Create**.
 
@@ -3478,7 +3485,7 @@ Six questions, and all six have an answer. And if one Monday the report shows a 
 
 ## 8. Your versions, with Git
 
-On Friday, the café report said 19,004.1. On Monday it says 20,904.5, and nothing else was sold: somebody changed something. At the end of this stage you know how to see what has changed, and how to go back to what worked. And if you want, you have a copy outside your computer.
+On Friday, the café report said 19,004.1. On Monday it says 20,904.51, and nothing else was sold: somebody changed something. At the end of this stage you know how to see what has changed, and how to go back to what worked. And if you want, you have a copy outside your computer.
 
 You save a version → You look at what has changed → You go back to what worked
 
@@ -3615,7 +3622,7 @@ The line has to look like this:
 SUMS = [["total_sales", "(`units` * `price` * 1.10)"], ["total_units", "`units`"], ["total_sales_lines", "1"]]
 ```
 
-> **Have you only done stage 2?** There is no line with `SUMS`. Find the one that ends in `.alias("total_sales"),` and write the same, in the same place. And where it says 20,904.5 here, you will get 20,627.1.
+> **Have you only done stage 2?** There is no line with `SUMS`. Find the one that ends in `.alias("total_sales"),` and write the same, in the same place. And where it says 20,904.51 here, you will get 20,627.09.
 
 #### 2. Load it all again
 
@@ -3631,17 +3638,17 @@ The report does not know it yet: you changed the recipe, and not the dish. Ask C
 
 When it ends, Claude may tell you that gold does not add up to the same as silver. It is right: you changed it. Leave it like that.
 
-**What to check:** open the report, and refresh the page. Sales says 20,904.5. Units and Sales lines are the same as before: 8,932 and 370.
+**What to check:** open the report, and refresh the page. Sales says 20,904.51. Units and Sales lines are the same as before: 8,932 and 370.
 
 ### 6. Ask what has changed
 
-Monday comes, and Sales says 20,904.5. The units are the same, so it is the calculation that changed. Without versions, you have to open the pieces one by one, and remember how they were. With versions, you ask.
+Monday comes, and Sales says 20,904.51. The units are the same, so it is the calculation that changed. Without versions, you have to open the pieces one by one, and remember how they were. With versions, you ask.
 
 #### 1. Say it just like that
 
 *You are in: VS Code · the chat with Claude*
 
-> **You:** The report says 20,904.5, and on Friday it said 19,004.1. What has changed?
+> **You:** The report says 20,904.51, and on Friday it said 19,004.1. What has changed?
 >
 > **Claude:** One piece, since version 1: `coffee_sales_3_gold`, the gold notebook. It was changed in Fabric, and it is one line. Before, units × price. Now, units × price × 1.10. It looks like somebody put the tax inside Sales. Should I save this change, or go back to version 1?
 
@@ -3676,11 +3683,11 @@ Claude gave you a choice: save the change, or go back. Answer:
 
 > **You:** Go back to version 1
 >
-> **Claude:** Done. First I saved what is there now: it is version 2, in case you want it. Then I put the code of version 1 back in Fabric, only in gold, and that is version 3. The report still says 20,904.5, and nothing has failed: the recipe is back, but the data was made with the other one. We still have to run the load again, the full one. Should I run it?
+> **Claude:** Done. First I saved what is there now: it is version 2, in case you want it. Then I put the code of version 1 back in Fabric, only in gold, and that is version 3. The report still says 20,904.51, and nothing has failed: the recipe is back, but the data was made with the other one. We still have to run the load again, the full one. Should I run it?
 
 Look at the order. First, it saves what is there now: if you change your mind, the change is still there. Then it puts the code of version 1 in Fabric. Only in the piece that had changed: it does not touch the others.
 
-**What to check:** open the report, and refresh the page. It still says 20,904.5, and that is what has to happen. Before you answer Claude, read step 8.
+**What to check:** open the report, and refresh the page. It still says 20,904.51, and that is what has to happen. Before you answer Claude, read step 8.
 
 > **Is the notebook open in your browser?** Close its tab before you go back. If it stays open, Fabric asks which one you keep, the one in the tab or the one from outside. The right one is the one from outside: the one in the tab would bring the tax back.
 
@@ -4442,10 +4449,10 @@ Claude writes five steps for you, with the name of each piece and its links. The
 
 On each page, look at the top to see that you are in the **Production** workspace. Do them in this order. Did you forget one of them? Click its name: all of it is there, with its drawing.
 
-1. **[Create the card](#1-create-the-card-of-the-workspace).** It is the identity of the workspace. The one from Tests does not work here: each workspace has its own. It has the same name as the workspace, `Production`.
-2. **[Say what it can read](#2-say-what-it-can-read).** In the lakehouse of Production, only the gold table, `gold.sales_summary`.
+1. **[Create the card](#1-create-the-card-of-the-workspace).** It is the identity of the workspace. The one from Tests does not work here: each workspace has its own. It has the same name as the workspace, `Production`, and another number. Copy it.
+2. **[Say what it can read](#2-say-what-it-can-read).** With that number, the same two parts: that it gets into the lakehouse of Production, and that it reads only the gold table, `gold.sales_summary`.
 3. **[Put each person in their role](#3-put-each-person-in-their-role).** The roles have traveled inside the model, but they are empty. Do you have no roles? Then whoever opens the report sees every row.
-4. **[Make the model use the card](#4-make-the-model-use-the-card).** Create another connection, such as `Production card`, also with the box for SSO unchecked. Choose it in **Maps to**, and refresh the model.
+4. **[Make the model use the card](#4-make-the-model-use-the-card).** Create another connection, such as `Production card`, also with the box for SSO unchecked. Choose it in **Maps to**, click **Apply**, and refresh the model.
 5. **[Share the report](#5-share-the-report).** Always the last one.
 
 **Be careful:** without the card, everyone else sees the report without data. You do not notice it with your account, because you see everything.
@@ -4531,13 +4538,13 @@ The accountants ask for one more total: the sales with tax. Tell Claude, with th
 
 > **You:** In Tests, add a total: Sales with tax, at 10%
 >
-> **Claude:** Done, in Tests: Sales with tax, 20,904.5. Production has not changed.
+> **Claude:** Done, in Tests: Sales with tax, 20,904.51. Production has not changed.
 
 Claude changes three pieces: the gold notebook, the model and the report. If it asks you before each one, say yes.
 
 Look: it is a new total, next to the others. Sales stays as it is. If you put the tax inside Sales, you change a number that people already know, and nobody knows why.
 
-**What to check:** Claude says 20,904.5, and that Production has not changed.
+**What to check:** Claude says 20,904.51, and that Production has not changed.
 
 ### 10. Look at it before anyone else
 
@@ -4546,7 +4553,7 @@ Look: it is a new total, next to the others. Sales stays as it is. If you put th
 Open the report of **Tests**. Nobody else has seen the change yet, so this is the moment to find the mistakes. Ask yourself three questions:
 
 1. **Is the name clear?** Anyone understands “Sales with tax”. Nobody understands “Total 2”.
-2. **Does the number make sense?** 19,004.1, plus 10%, is 20,904.5. Do the math.
+2. **Does the number make sense?** 19,004.1, plus 10%, is 20,904.51. Do the math.
 3. **Is everything else still right?** Sales, 19,004.1. Units, 8,932. Sales lines, 370.
 
 Is there something you do not like? Ask Claude, and look at it again. As many times as you want: people still see Production, as it was.
@@ -4579,7 +4586,7 @@ If you did not do [stage 8](#8-your-versions-with-git), yours is version 1. Now,
 >
 > **You:** Yes
 >
-> **Claude:** Done. I have changed three pieces, and I have not touched the other four. No piece of Production reads the data of Tests. And the four totals are the same in both: Sales with tax, 20,904.5.
+> **Claude:** Done. I have changed three pieces, and I have not touched the other four. No piece of Production reads the data of Tests. And the four totals are the same in both: Sales with tax, 20,904.51.
 
 This time it is shorter: only what has changed travels.
 
@@ -4610,7 +4617,7 @@ This is how both of them are now:
 | Sales | 19,004.1 | 19,092.1 |
 | Units | 8,932 | 8,976 |
 | Sales lines | 370 | 374 |
-| Sales with tax | 20,904.5 | 21,001.3 |
+| Sales with tax | 20,904.51 | 21,001.31 |
 
 This is the test that leaves no doubt: each workspace has its own data. What if you compare them now?
 
@@ -5482,14 +5489,15 @@ Or look for your case: [when you install](#when-you-install), [when you build or
 
 | You see | What to do |
 |---|---|
+| You get a button that says Try free | Your account is a free one, and you need the Power BI trial. It costs nothing, and [it is explained here](#2-create-your-workspace) |
 | Someone opens the report, and sees no data | Check three things. That they are still [in their role](#3-put-each-person-in-their-role). That the card [can read the table](#2-say-what-it-can-read). And that the model [uses your connection](#4-make-the-model-use-the-card), with the box for SSO unchecked. Is it the report of Production? Go over it there, because it has [its own card](#7-open-it-to-everyone-else) |
 | Someone could see their data, and now they cannot | Claude has written the model again: it happens when you change it, when you add descriptions and when you take it to Production. In the three dots of the model, open **Security**. Is that person not in their role any more? Add them again. And in **Settings**, check that **Maps to** still shows your connection |
 | Someone sees everything, and they should not | Check that they are in their own role, and not in another one. And in your workspace, in **Manage access**, that they do not have the Admin, Member or Contributor key |
 | Someone cannot even open it | Check that you [shared it](#5-share-the-report) with them, by their name or with their group. And their license |
-| With the card in place, you see no data either | The card is missing a permission. [Go over both](#2-say-what-it-can-read): that it gets into the lakehouse, and that it reads the table. Are they there? It can take up to two hours |
+| Every chart says that there is a problem with some fields, to you too | The card is missing a permission. [Go over both](#2-say-what-it-can-read): that it gets into the lakehouse, and that it reads the table. Are they there? It can take up to two hours |
 | A chart gives an error to one role, and not to the others | It uses a column that is closed to that role. [Make them another report](#3-make-another-report-for-the-counter), without it |
 | You took a permission away from someone, and they still get in | It can take up to two hours. Still the same? They have another one: look at [both lists](#5-share-one-piece-not-the-workspace) |
-| Claude says that it could not test the roles | They are in place, but they still have to be tested. You do it in Fabric, with [Test as role](#11-check-it-with-another-person) |
+| Claude says that it could not test the roles | They are in place, but they still have to be tested. You do it in Fabric, with [Test as role](#11-check-it-with-another-person). It only works if the model already [uses the card](#4-make-the-model-use-the-card) |
 | Claude says that a role does not see what the plan said | Do not share it yet. Maybe the data was loading at the same time: ask it to check again. Did somebody change the model in Fabric? It tells you, and asks if that change can go. First, it keeps a copy |
 | In your warehouse, you suddenly see no rows | Nothing has been deleted: the [rule for the rows](#4-and-to-each-one-their-rows) filters you too. Your name is missing from the list, with “Everything” |
 
@@ -5746,6 +5754,8 @@ VS Code, Git, Python, the Fabric CLI and this guide are free. You pay for two th
 - **Claude.** A paid plan, or a Claude Console account. The Pro plan costs about 20 dollars a month, plus tax, in December 2026.
 - **Fabric.** The free trial lasts 60 days. After that, what is not from Power BI stops opening, and it is kept for 14 more days. To go on you need a paid capacity, which your company usually provides.
 - **Power BI, to share the report.** You need a paid license, such as Pro, or a trial. If your capacity is smaller than F64, whoever looks at it needs one too.
+
+> **Did a Power BI trial start by itself?** It happens with a free account, when you edit a report. It lasts 60 days, and it does not ask for a credit card. [This is how you end it](#2-create-your-workspace).
 
 **Be careful:** a new paid capacity comes with *Capacity overage* turned on. What goes over is charged at three times the price, up to a limit. You can turn it off in its settings.
 

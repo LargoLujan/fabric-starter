@@ -46,7 +46,7 @@ WORDS = {
            "put": "With your yes, the roles go inside the model, {model}, and they are tested. They start empty: you put the people in them, in Fabric.",
            "again": "The model is uploaded again. After that, look in Fabric that each person is still in their role.", "stay": "The roles stay as they are: {roles}.",
            "goodbye": "TAKING THE ROLES AWAY: {project}\n\nWithout roles, whoever can open the report, and sees its data, sees **every** row. The order matters, and the first two steps are yours, in Fabric:\n\n"
-                      "1. **First, the card.** In your workspace, {area}, the three dots of the model, {model}: **Settings** > **Gateway and cloud connections** > **Maps to**. Choose the option that was there before, and click **Apply**. Then, in the same three dots, **Refresh now**.{card}\n"
+                      "1. **First, the card.** In your workspace, {area}, the three dots of the model, {model}: **Settings** > **Gateway and cloud connections** > **Maps to**. Choose the option that was there before, the one for single sign-on, and click **Apply**. Then, in the same three dots, **Refresh now**.{card}\n"
                       "2. **Then, stop sharing the report.** The three dots of {report}: **Manage permissions**. Take the people out of **Direct access**, and delete the links in **Links**.\n"
                       "3. **And only then, the roles.** That is done here, with your yes.",
            "card is out": " It is done already: the model reads the data with the account of whoever looks.", "card is in": " It is still to do: the model reads the data with the card.",
@@ -67,8 +67,8 @@ WORDS = {
            "put": "Con tu sí, los roles van dentro del modelo, {model}, y se prueban. Nacen vacíos: a las personas las pones tú, en Fabric.",
            "again": "El modelo se vuelve a subir. Después, mira en Fabric que cada persona siga en su rol.", "stay": "Los roles se quedan como están: {roles}.",
            "goodbye": "QUITAR LOS ROLES: {project}\n\nSin roles, quien pueda abrir el informe, y vea sus datos, ve **todas** las filas. El orden importa, y los dos primeros pasos son tuyos, en Fabric:\n\n"
-                      "1. **Primero, la tarjeta.** En tu área, {area}, los tres puntos del modelo, {model}: **Settings** > **Gateway and cloud connections** > **Maps to**. Elige la opción que había antes, y pulsa **Apply**. Después, en esos mismos tres puntos, **Refresh now**.{card}\n"
-                      "2. **Luego, deja de compartir el informe.** Los tres puntos de {report}: **Manage permissions**. Quita a las personas en **Direct access**, y borra los enlaces en **Links**.\n"
+                      "1. **Primero, la tarjeta.** En tu área, {area}, los tres puntos del modelo, {model}: **Settings** (Configuración) > **Gateway and cloud connections** (Conexiones de puerta de enlace y nube) > **Maps to** (Asignación). Elige la opción que había antes, la del inicio de sesión único, y pulsa **Apply** (Aplicar). Después, en esos mismos tres puntos, **Refresh now** (Actualizar ahora).{card}\n"
+                      "2. **Luego, deja de compartir el informe.** Los tres puntos de {report}: **Manage permissions** (Administrar permisos). Quita a las personas en **Direct access** (Acceso directo), y borra los enlaces en **Links** (Vínculos).\n"
                       "3. **Y solo entonces, los roles.** Eso se hace aquí, con tu sí.",
            "card is out": " Ya está: el modelo lee los datos con la cuenta de quien mira.", "card is in": " Falta por hacer: el modelo lee los datos con la tarjeta.",
            "texts": "QUÉ ES CADA COSA: {project}\n\n| Pieza | Descripción |\n|---|---|", "total": "{name}, el total", "table": "{name}, la tabla", "column": "{name}, la columna",
@@ -87,39 +87,42 @@ In this order. Only you can do them, on the Fabric website.
 1. **Create the card of the workspace.** In Fabric, workspace identity: the model will read the data with it, no matter who is looking. Only an Admin of the workspace can create it.
    - Open your workspace: {area}
    - **Workspace settings** > **Workspace identity** > **+ Workspace identity**.
+   - Copy its **Application ID**, a long number with letters and dashes: you need it in step 2.
    - It gets the same name as the workspace: {workspace}. Do not delete it: it cannot be recovered, and the report would stop working.
 """, "lakehouse": """
 2. **Say what it can read.** It is born without any permission. There are two parts, in the lakehouse, {place}: {place_link}
-   - **Share**: type {workspace}, the name of the card. Check none of the boxes, and click **Grant**.
-   - **Manage OneLake security** > **New**: name it {door}, choose **Read** and, in **Selected data**, only the table {table}. Add the card, {workspace}, and click **Create**.
+   - **Share**: paste the number of the card, and not its name. {workspace} comes up, with that same number: choose it. Never choose one that has an email under it: it is a person. Check none of the boxes, and click **Grant**.
+   - **Manage OneLake security** > **New**: name it {door}. **Read** comes already checked. In **Selected data**, only the table {table}. Paste the number of the card again, choose it, and click **Create**.
+   - It needs both parts. If one is missing, every chart in the report will say that there is a problem with some fields, to you too.
 """, "other": """
 2. **Say what it can read.** It is born without any permission. The result is in {place}, which is not a lakehouse, and there are no OneLake roles there: {place_link}
-   - **Share**: type {workspace}, the name of the card. Check only the box of reading all the data with Apache Spark, and click **Grant**.
+   - **Share**: paste the number of the card, and not its name. {workspace} comes up, with that same number: choose it. Check only the box of reading all the data with Apache Spark, and click **Grant**.
    - If Share does not accept the card: in your workspace, **Manage access**, give the card, and only the card, the Contributor key.
 """, "roles": """
 3. **Put each person in their role.** In your workspace, the three dots of the model, {model}: **Security**.
-   - Choose the role, type the group or the email, and click **Add** and then **Save**, if it is there. The roles: {roles}.
+   - Choose the role, type the group or the email, and click **Add** and then **Save**. The roles: {roles}.
    - A security group is best. Microsoft 365 groups do not work here.
    - Leave nobody without a role, and put each person in only one.
 """, "no roles": """
 3. **There are no roles.** Whoever has the report will see every row. If that is not what you want, stop here, and say who has to see what.
 """, "end": """
 4. **Make the model use the card.** Only its owner can: whoever built it. In the three dots of the model, {model}: **Settings** > **Gateway and cloud connections**.
-   - In **Maps to**, choose **Create a connection**. Give it a name and, as the way to sign in, choose **Workspace identity**.
-   - Leave the SSO box **unchecked**. If you check it, the others will still see no data.
-   - Create the connection. Back in the settings, see that **Maps to** has the new one, and click **Apply**. It is normal if it shows as Offline, or if a message says that it is only for other pieces.
-   - Refresh the model, in its three dots: **Refresh now**. And open the report. An error, or no data? Wait five minutes, and refresh again.
+   - Do you get a button that says **Try free**? Your account is a free one, and you need the Power BI trial. It is free, it lasts 60 days, and it does not ask for a credit card.
+   - In **Maps to**, choose **Create a connection**. Another page opens. Give it a name and, in **Authentication method**, choose **Workspace identity**. If a yellow message says that it is only for other pieces, that is normal.
+   - The SSO box comes **unchecked**: leave it like that. If you check it, the others will still see no data.
+   - Create the connection. Fabric takes you back to the settings, and the new one is not chosen yet: choose it in **Maps to**, and click **Apply**.
+   - Refresh the model, in its three dots: **Refresh now**. And open the report. An error in every chart? Check that both parts of step 2 are there. Are they? Wait five minutes, and refresh again.
 
 5. **Share the report.** Always the last one: {report}
-   - **Share**, and choose **Specific people**: type the group or the emails. Not the whole organization.
-   - Clear the box that lets them share it again, which comes checked. Leave the one for building content unchecked.
-   - Is it a group without an email address? Nothing will arrive: copy the link in that same window, and pass it on yourself. Do they have email? Send it.
+   - **Share**. Does a menu open? Click **Share** again in there. In the first row, choose **Specific people**. Not the whole organization.
+   - Clear the box that lets them share it again, which comes checked. Leave the one for building content unchecked. Click **Apply**.
+   - Now, type the group or the emails, and click **Send**. Is it a group without an email address? Nothing will arrive: click **Copy link**, and pass it on yourself.
    - No key to the workspace. If you already gave them one, take it back in **Manage access**.
    - Had you shared it before? In the three dots of the report, **Manage permissions** > **Links**, delete the old links.
    - Sharing takes a paid license, such as Pro, or a trial. If your capacity is smaller than F64, whoever looks at the report needs one too.
 
 **Check it**
-   - The filter: in **Security**, the three dots of each role > **Test as role**.
+   - The filter: in **Security**, the three dots of each role > **Test as role**. It only works once the model uses the card: that is step 4.
    - And for real: ask somebody of each role to open the report with their own account, and to tell you which total they see. Yours is no good: it sees everything.""", "door": "ReportReader"},
     "es": {"start": """LOS CINCO PASOS, EN FABRIC: {project}
 
@@ -127,40 +130,43 @@ En este orden. Solo puedes darlos tú, en la web de Fabric.
 
 1. **Crea la tarjeta del área.** En Fabric, workspace identity (identidad del área): el modelo leerá los datos con ella, mire quien mire. Solo puede crearla un Admin del área.
    - Abre tu área: {area}
-   - **Workspace settings** > **Workspace identity** > **+ Workspace identity**.
+   - **Workspace settings** (Configuración del área de trabajo) > **Workspace identity** (Identidad del área de trabajo) > **+ Workspace identity**.
+   - Copia su **Application ID** (Id. de aplicación), un número largo con letras y guiones: te hace falta en el paso 2.
    - Se llama igual que el área: {workspace}. No la borres: no se recupera, y el informe dejaría de funcionar.
 """, "lakehouse": """
 2. **Dile qué puede leer.** Nace sin ningún permiso. Son dos cosas, en el lakehouse, {place}: {place_link}
-   - **Share** (Compartir): escribe {workspace}, el nombre de la tarjeta. No marques ninguna casilla, y pulsa **Grant**.
-   - **Manage OneLake security** > **New**: ponle de nombre {door}, elige **Read** y, en **Selected data**, solo la tabla {table}. Añade la tarjeta, {workspace}, y pulsa **Create**.
+   - **Share** (Compartir): pega el número de la tarjeta, y no su nombre. Sale {workspace}, con ese mismo número: elígela. Nunca elijas una que tenga un correo debajo: es una persona. No marques ninguna casilla, y pulsa **Grant** (Conceder).
+   - **Manage OneLake security** (Administrar la seguridad de OneLake) > **New** (+ Nuevo): ponle de nombre {door}. **Read** (Leer) ya viene marcado. En **Selected data** (Datos seleccionados), solo la tabla {table}. Pega otra vez el número de la tarjeta, elígela, y pulsa **Create** (Crear).
+   - Hacen falta las dos cosas. Si falta una, todos los gráficos del informe dirán «Hubo un problema con uno o más campos», también a ti.
 """, "other": """
 2. **Dile qué puede leer.** Nace sin ningún permiso. El resultado está en {place}, que no es un lakehouse, y ahí no hay roles de OneLake: {place_link}
-   - **Share** (Compartir): escribe {workspace}, el nombre de la tarjeta. Marca solo la casilla de leer todos los datos con Apache Spark, y pulsa **Grant**.
+   - **Share** (Compartir): pega el número de la tarjeta, y no su nombre. Sale {workspace}, con ese mismo número: elígela. Marca solo la casilla de leer todos los datos con Apache Spark, y pulsa **Grant**.
    - Si Share no acepta la tarjeta: en tu área, **Manage access** (Administrar acceso), dale a ella, y solo a ella, la llave de Contributor.
 """, "roles": """
 3. **Pon a cada persona en su rol.** En tu área, los tres puntos del modelo, {model}: **Security** (Seguridad).
-   - Elige el rol, escribe el grupo o el correo, y pulsa **Add** (Agregar) y después **Save** (Guardar), si sale. Los roles: {roles}.
+   - Elige el rol, escribe el grupo o el correo, y pulsa **Add** (Agregar) y después **Save** (Guardar). Los roles: {roles}.
    - Lo mejor es un grupo de seguridad. Los de Microsoft 365 aquí no valen.
    - Que no se quede nadie sin rol, y cada persona en uno solo.
 """, "no roles": """
 3. **No hay roles.** Quien tenga el informe verá todas las filas. Si no es lo que quieres, para aquí, y di quién tiene que ver qué.
 """, "end": """
-4. **Haz que el modelo use la tarjeta.** Solo puede su dueño: quien lo montó. En los tres puntos del modelo, {model}: **Settings** > **Gateway and cloud connections**.
-   - En **Maps to**, elige **Create a connection**. Ponle un nombre y, donde pregunta cómo entrar, elige **Workspace identity**.
-   - Deja **sin marcar** la casilla de SSO. Si la marcas, los demás seguirán sin ver datos.
-   - Crea la conexión. De vuelta en la configuración, mira que en **Maps to** salga la nueva, y pulsa **Apply**. Es normal que salga como Offline, o con un aviso de que solo vale para otras piezas.
-   - Actualiza el modelo, en sus tres puntos: **Refresh now**. Y abre el informe. ¿Da un error, o no ves datos? Espera cinco minutos, y actualiza otra vez.
+4. **Haz que el modelo use la tarjeta.** Solo puede su dueño: quien lo montó. En los tres puntos del modelo, {model}: **Settings** (Configuración) > **Gateway and cloud connections** (Conexiones de puerta de enlace y nube).
+   - ¿Te sale un botón que dice **Try free** (Probar gratis)? Tu cuenta es gratuita, y hace falta la prueba de Power BI. Es gratis, dura 60 días y no pide la tarjeta del banco.
+   - En **Maps to** (Asignación), elige **Create a connection** (Crear una conexión). Se abre otra página. Ponle un nombre y, en **Authentication method** (Método de autenticación), elige **Workspace identity** (Identidad del área de trabajo). Si un aviso amarillo dice que solo vale para otras piezas, es normal.
+   - La casilla de SSO viene **sin marcar**: déjala así. Si la marcas, los demás seguirán sin ver datos.
+   - Crea la conexión. Fabric te devuelve a la configuración, y la nueva todavía no está elegida: elígela en **Maps to** (Asignación), y pulsa **Apply** (Aplicar).
+   - Actualiza el modelo, en sus tres puntos: **Refresh now** (Actualizar ahora). Y abre el informe. ¿Da un error en todos los gráficos? Mira que estén las dos cosas del paso 2. ¿Están? Espera cinco minutos, y actualiza otra vez.
 
 5. **Comparte el informe.** Siempre el último: {report}
-   - **Share** (Compartir), y elige personas concretas (**Specific people**): escribe el grupo o los correos. Toda la organización, no.
-   - Quita la casilla de volver a compartir, que viene marcada. La de crear contenido, déjala sin marcar.
-   - ¿Es un grupo sin correo? No le llegaría nada: copia el enlace en esa misma ventana, y pásaselo tú. ¿Tienen correo? Envíalo.
+   - **Share** (Compartir). ¿Se abre un menú? Pulsa ahí otra vez **Share** (Compartir). En la primera fila, elige **Specific people** (Personas específicas). Toda la organización, no.
+   - Quita la casilla de volver a compartir, que viene marcada. La de crear contenido, déjala sin marcar. Pulsa **Apply** (Aplicar).
+   - Ahora sí, escribe el grupo o los correos, y pulsa **Send** (Enviar). ¿Es un grupo sin correo? No le llegaría nada: pulsa **Copy link** (Copiar vínculo), y pásaselo tú.
    - Ninguna llave del área. Si ya se la diste, quítasela en **Manage access** (Administrar acceso).
-   - ¿Ya lo habías compartido? En los tres puntos del informe, **Manage permissions** > **Links**, borra los enlaces viejos.
+   - ¿Ya lo habías compartido? En los tres puntos del informe, **Manage permissions** (Administrar permisos) > **Links** (Vínculos), borra los enlaces viejos.
    - Para compartir hace falta una licencia de pago, como Pro, o la de prueba. Si tu capacidad es menor de F64, quien lo mira también la necesita.
 
 **Compruébalo**
-   - El filtro: en **Security** (Seguridad), los tres puntos de cada rol > **Test as role** (Probar como rol).
+   - El filtro: en **Security** (Seguridad), los tres puntos de cada rol > **Test as role** (Probar como rol). Solo funciona cuando el modelo ya usa la tarjeta: es el paso 4.
    - Y de verdad: pide a alguien de cada rol que abra el informe con su cuenta, y te diga qué total ve. Con la tuya no vale: lo ve todo.""", "door": "LecturaInforme"},
 }
 CHECK = '''
@@ -720,7 +726,7 @@ def check(folder):
     code = (f"# The model as it was written the last time: {project.sent('model')}\n"  # after another apply this is another question, and nobody takes the answer to the one of before
             f"MODEL, WORKSPACE = {json.dumps(project.state['items']['model'])}, {json.dumps(project.state['workspace_id'])}\nQUESTIONS = {json.dumps(json.dumps([[role, query] for (role, _), query in questions.items()]))}\n{CHECK}")
     answers = dict(zip(questions, run_once(project.state["workspace"], code)))
-    by_hand = f"by hand: in the workspace, the three dots of {project.name('model')}, Security, the three dots of each role, Test as role. It is here: {page_of(project)}"
+    by_hand = f"by hand, once the model uses the card (step 4 of share: before that, Fabric does not test a role): in the workspace, the three dots of {project.name('model')}, Security, the three dots of each role, Test as role. It is here: {page_of(project)}"
     if all(isinstance(answers[role["name"], ""], str) for role in roles):
         stop(f"the model could not be asked as if it were a role, so nobody has checked the filter yet. {why(answers[roles[0]['name'], ''])}\nIt can be that this account is not an Admin of the workspace: anybody else can only ask like the roles that they are in. "
              "Or that the capacity does not let anybody ask it from outside (its XMLA endpoint), which only its administrator changes. Or that the workspace has an old runtime of Spark. "
