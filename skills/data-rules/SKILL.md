@@ -1,6 +1,6 @@
 ---
 name: data-rules
-description: Use it to decide who sees what in the report of a project made with the new-project guide in Microsoft Fabric - each person only their rows, a total that some people do not see, who has a key to the workspace, sharing the report so that others see its data - and to write what each piece, column and total is. "Quién puede ver qué", "que la cocina solo vea la comida", "que la barra no vea las ventas", "dame los enlaces para compartirlo", "lo comparto y les sale sin datos", "ponle una descripción a cada pieza", "row-level security", "roles", "share the report", "add descriptions". It looks, shows a plan they approve, puts it in Fabric, and asks the model as if it were each role. Not for projects that were not made with new-project.
+description: Use it to decide who sees what in the report of a project made with the new-project guide in Microsoft Fabric - each person only their rows, a total that some people do not see, who has a key to the workspace, sharing the report so that others see its data - to write what each piece, column and total is, and to know what the gold table adds up to, read in Fabric, and if the report says the same. "Quién puede ver qué", "que la cocina solo vea la comida", "que la barra no vea las ventas", "dame los enlaces para compartirlo", "lo comparto y les sale sin datos", "ponle una descripción a cada pieza", "¿cuánto suma mi tabla gold?", "row-level security", "roles", "share the report", "add descriptions", "does my report match my gold table". It looks, shows a plan they approve, puts it in Fabric, and asks the model as if it were each role. Not for projects that were not made with new-project.
 allowed-tools: Bash(python "${CLAUDE_SKILL_DIR}/scripts/rules.py" *), PowerShell(python "${CLAUDE_SKILL_DIR}/scripts/rules.py" *)
 ---
 
@@ -28,6 +28,7 @@ What they ask for says where to start, also when it comes in the same line as th
 - Nothing else, or "who can see what?": in 1.
 - What each one sees, already decided ("the kitchen, only the food"): `look`, only to know the columns and their values, and then 2. Do not ask again who is going to look at it.
 - "The counter should not see the sales": in 2, with `--hide`. It goes in a role: if there are none yet, ask first which rows each one sees.
+- "How much does my gold table add up to?", or "does the report say the same as gold?": `look`, and answer only that, with the lines of WHAT IT ADDS UP TO: they are read in Fabric now. Not from `state.json` or from their files: that would check nothing.
 - "Which pieces have no description?": `look`, and answer only that, with its last lines. Then offer to write them, as in 5.
 - "Write a description of each piece": in 5. Do not ask who sees what.
 - "Give me the links to share it": in 4. "Take the roles away": in 6.

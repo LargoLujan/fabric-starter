@@ -317,7 +317,8 @@ def short(line, start=0):
 
 def in_lines(name, before, now):
     """What is different in a text: (the place, how it was and how it is). Without the lines that are empty, or that only Fabric reads."""
-    old, new = ([(place, line) for place, line in lines_of(name, content) if place and line.strip()] for content in (before, now))
+    its_own = rf"{build.TAGS}|\s*compatibilityLevel:" if name.endswith(".tmdl") else "(?!)"
+    old, new = ([(place, line) for place, line in lines_of(name, content) if place and line.strip() and not re.match(its_own, line)] for content in (before, now))
     found = []
     for how, a, b, c, d in difflib.SequenceMatcher(None, [line for _, line in old], [line for _, line in new], False).get_opcodes():
         for number in range(max(b - a, d - c)) if how != "equal" else ():

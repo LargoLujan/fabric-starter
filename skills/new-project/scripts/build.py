@@ -63,6 +63,7 @@ DESTINATIONS = {"lakehouse": "Lakehouse", "warehouse": "Warehouse", "sqldatabase
 LOADS = {"notebook": "bronze_notebook", "copy": None, "copyjob": "copy_job", "dataflow": "dataflow"}  # the ways of bringing the data, and the item that each one needs. A copy is part of the pipeline
 FILES = {"Notebook": ["notebook-content.py"], "DataPipeline": ["pipeline-content.json"], "CopyJob": ["copyjob-content.json"], "Dataflow": ["mashup.pq", "queryMetadata.json"], "SemanticModel": [], "Report": []}  # what is read again from Fabric, to see what somebody changed there. Empty: every file
 FABRICS = (".platform", "definition.pbir", "diagramLayout.json", "semanticModelDiagramLayout.json")  # of those, the ones that Fabric writes in its own way, or by itself: they say nothing of what a person did
+TAGS = r"[ \t]*(?:(?:sourceL|l)ineageTag:|changedProperty\b|annotation PBI_)"  # and in the files of a model, the lines that it writes by itself
 LITTER = ("desktop.ini", "Thumbs.db", ".DS_Store")  # what Windows and macOS leave in a folder that somebody opens
 JOBS = {"CopyJob": "Execute", "Dataflow": "Refresh"}  # the items that the Fabric CLI does not know how to run, and the name that their run has in the API
 WAITING = ("NotStarted", "InProgress")
@@ -696,12 +697,20 @@ def mark(target):
     return hashlib.sha256(b"".join(files_of(target).values())).hexdigest()
 
 
+def without_tags(name, content):
+    """A file of a model without what Fabric writes in it by itself, when somebody edits the model in its own page: a tag in each table, column and total, notes for that page, and a newer level,
+    which never goes down again. With one total changed there are twenty lines more, and nobody wrote them."""
+    if not name.endswith(".tmdl"):
+        return content
+    return re.sub(rb"(?m)^(\s*compatibilityLevel: )\d+", rb"\g<1>1604", re.sub(rf"(?m)^(?:[ \t]*\n)?{TAGS}.*\n?".encode("utf-8"), b"", content))
+
+
 def meaning(files, type):
     """What a piece does, here or in Fabric: a JSON is the same in any order, and so are the files. None if one of them is missing."""
     names = FILES[type] or sorted(name for name in files if name not in FABRICS)
     if any(name not in files for name in names):
         return None
-    return hashlib.sha256(b"".join(json.dumps(json.loads(files[name]), sort_keys=True).encode("utf-8") if name.endswith((".json", ".pbism")) else files[name] for name in names)).hexdigest()
+    return hashlib.sha256(b"".join(json.dumps(json.loads(files[name]), sort_keys=True).encode("utf-8") if name.endswith((".json", ".pbism")) else without_tags(name, files[name]) for name in names)).hexdigest()
 
 
 def is_it(going, run):

@@ -2,6 +2,7 @@
 the coffee, whose numbers come out of its files: a piece that did not go back, or a load that nobody did, is seen in them."""
 import copy
 import functools
+import itertools
 import json
 import pathlib
 import re
@@ -606,6 +607,50 @@ def test_only_the_model_goes_back(say, tmp_path, monkeypatch, own):
     assert there.said("import") == ["cafe_model.SemanticModel"] and there.items["cafe_model.SemanticModel"]["files"][table] == right, said
     assert "NEXT: nothing has to be loaded again: what makes the data has not changed. Open the report, and look at it: https://" in said and "Match: yes" in said and "WARNING" not in said and "people" in said, said
     assert not job_of(there) and "Nothing has changed since version 3" in say(folder, "look")
+
+
+def in_its_page(model):
+    """What Fabric writes by itself in a model when somebody edits it in its own page, as a real one came back: a tag in each table, total and column, notes for that page, and a newer level."""
+    number = itertools.count(1)
+    for path, content in model.items():
+        text = content.decode("utf-8")
+        if path == "definition/database.tmdl":
+            text = text.replace("compatibilityLevel: 1604", "compatibilityLevel: 1606")
+        elif path == "definition/model.tmdl":
+            text = text.replace("\n\nref ", '\n\nannotation PBI_ProTooling = ["DirectLakeOnOneLakeInWeb","WebModelingEdit"]\n\nref ', 1)
+        elif path == "definition/expressions.tmdl":
+            text = text.rstrip("\n") + f"\n\tlineageTag: {next(number):036x}\n" + "\n" * (len(text) - len(text.rstrip("\n")) - 1)
+        elif path.startswith("definition/roles/"):
+            text = text.rstrip("\n") + f"\n\n\tannotation PBI_Id = {next(number):032x}\n"
+        elif path.startswith("definition/tables/"):
+            text = re.sub(r"(?m)^((?:///.*\n)*table .*\n)", lambda one: f"{one[1]}\tlineageTag: {next(number):036x}\n", text, count=1)
+            text = re.sub(r"(?m)^(\t\t(?:formatString: #|dataType: ).*\n)", lambda one: f"{one[1]}\t\tlineageTag: {next(number):036x}\n", text)
+            text = re.sub(r"(?m)^(\t\tformatString: #.*\n\t\tlineageTag: .*\n)", '\\1\n\t\tchangedProperty = FormatString\n\n\t\tannotation PBI_FormatHint = {"isDecimal":true}\n', text, count=1)
+        model[path] = text.encode("utf-8")
+    return next(number) - 1
+
+
+def test_a_model_that_somebody_edited_in_its_page(say, tmp_path, monkeypatch):
+    """Only what the person changed is a change, and not the twenty lines that Fabric writes with it. And the level of the model never goes down again: that is not a piece that did not go back."""
+    folder, there = whole(tmp_path, monkeypatch, RULES)
+    say(folder, "save", "--message", "One")
+    model, own = there.items["cafe_model.SemanticModel"]["files"], fake_fabric.kept
+    assert all(build.without_tags(path, content) == content for path, content in model.items())  # what the guide writes is not one of them: the marks of the projects that there are do not change
+    right = dict(model)
+    assert in_its_page(model) > 8 and model != right
+    assert "Nothing has changed since version 1" in say(folder, "look")
+    say(folder, "save", "--message", "Two")
+    assert names(folder) == ["One"]
+
+    table = next(path for path in model if path.startswith("definition/tables/"))
+    model[table] = model[table].replace(b"#,0.00", b"#,0", 1)
+    said = say(folder, "look")
+    assert re.search(r"cafe_model \(SemanticModel\): it was changed in Fabric itself, by hand\. 1 line\n  definition/tables/\S+, line \d+\n    before: .*#,0\.00\n    now: .*#,0\n", said) and "Tag" not in said and "PBI_" not in said, said
+    monkeypatch.setattr(fake_fabric, "kept", lambda name, files, workspace: own(name, files, workspace) | (
+        {path: files[path].replace(b"1604", b"1606") for path in ["definition/database.tmdl"]} if name.endswith(".SemanticModel") else {}))
+    said = say(folder, "back", "--to", "1")
+    assert "DONE: in Fabric, as in version 1, and read again there: cafe_model. No piece was deleted." in said and "WARNING" not in said, said
+    assert b"1606" in there.items["cafe_model.SemanticModel"]["files"]["definition/database.tmdl"] and "Nothing has changed since version 3" in say(folder, "look")
 
 
 def test_the_model_is_back_and_nobody_can_ask_it(say, tmp_path, monkeypatch):

@@ -172,6 +172,7 @@ def shown(value, lang):
     return text.translate(str.maketrans(",.", ".,")) if lang == "es" else text
 
 
+ADDS_UP, SAYS = "WHAT IT ADDS UP TO", "- {}: {} in gold, and {} in the report. Match: {}"  # the part of look with the totals, as the guide calls it, and each one of its lines
 KITCHEN, COUNTER, ACCOUNTING = {"es": "Cocina", "en": "Kitchen"}, {"es": "Barra", "en": "Counter"}, {"es": "Gestoría", "en": "Accounting"}
 ROLES = {"es": ("Cocina: Categoría = Comida", "Barra: Categoría = Bebida", "Gestoría: todo"), "en": ("Kitchen: Category = Food", "Counter: Category = Drinks", "Accounting: all")}
 
@@ -202,6 +203,8 @@ def test_the_whole_story(tmp_path, monkeypatch, capsys, lang):
     assert "- Admin: 1 person\nnobody else is in it\n" in said and "- it has no roles: whoever sees its data sees every row\nhow the model reads the data: with the account of whoever looks" in said
     assert f"- by {category}: {', '.join(sorted((food, drinks)))}\n" in said and said.rstrip().endswith("ASK: who is going to look at the report, and what does each one have to see?")
     assert "COLUMNS THAT LOOK PERSONAL, only by their names: none\n" in said and f"the totals {sales}, {units}, {lines}; the table" in said
+    adds_up = f"\n\n{ADDS_UP}, read in Fabric now\n" + "\n".join(SAYS.format(name, value, value, "yes") for name, value in zip((sales, units, lines), seen[ACCOUNTING[lang]])) + "\n\nWITHOUT A DESCRIPTION: "
+    assert adds_up in said
 
     # who sees what, and nothing has changed
     said, words = says("draft", "--role", *ROLES[lang]), govern.WORDS[lang]
@@ -258,6 +261,7 @@ def test_the_whole_story(tmp_path, monkeypatch, capsys, lang):
     assert state_of(folder)["rules"] == {**definitions.rules_in_model(plan), "describe": describe} and len(model.roles()) == 3
     said = says("look")
     assert f"- the role {COUNTER[lang]}: {category} = {drinks}, without {sales}\n" in said and "WITHOUT A DESCRIPTION: none, everything has one" in said and "ASK" not in said
+    assert adds_up in said  # whoever has a key also sees the total that is hidden from a role
     assert "It is already like this in Fabric: there is nothing to apply." in says("plan")
 
     # once more: there is nothing left to do
@@ -585,7 +589,10 @@ def of_kind(kind, tmp_path, monkeypatch):
     return folder, there, model
 
 
-@pytest.mark.parametrize("kind", ["the first guide", "with new loads", "with care and a schedule", "a warehouse", "a database", "an existing warehouse", "an existing lakehouse", "live files", "live eventstream", "live eventhouse"])
+EVERY_KIND = ["the first guide", "with new loads", "with care and a schedule", "a warehouse", "a database", "an existing warehouse", "an existing lakehouse", "live files", "live eventstream", "live eventhouse"]
+
+
+@pytest.mark.parametrize("kind", EVERY_KIND)
 def test_only_the_pieces_of_the_project_and_all_of_them(tmp_path, monkeypatch, capsys, kind):
     folder, there, model = of_kind(kind, tmp_path, monkeypatch)
     there.make("De otra persona.Notebook")  # in the same workspace
@@ -805,6 +812,101 @@ def test_the_values_that_are_not_shown(tmp_path, monkeypatch, capsys):
     assert "- by Calle: its values are not known now. Fabric answered 400." in looked(folder, monkeypatch, capsys)
 
 
+COFFEE = {"Ventas": "18.751,9", "Unidades": "8.806", "Líneas de venta": "364"}  # what the files of the first day add up to
+AS_GOLD = [SAYS.format(name, value, value, "yes") for name, value in COFFEE.items()]
+
+
+def totals_of_look(folder, monkeypatch, capsys):
+    """The lines of look that say if the report is as gold. To know it, nothing is written on this computer: state.json neither."""
+    before = everything(folder)
+    said = looked(folder, monkeypatch, capsys)
+    assert everything(folder) == before
+    return said.partition(f"\n{ADDS_UP}, read in Fabric now\n")[2].partition("\n\nWITHOUT A DESCRIPTION: ")[0].splitlines()
+
+
+def gold_adds_up_to(there, **totals):
+    """The last load left other numbers in Fabric. A total that is None is not in them."""
+    facts = json.loads(there.checks["gold.json"])
+    facts["totals_in_gold"] = {name: value for name, value in (facts["totals_in_gold"] | totals).items() if value is not None}
+    there.checks["gold.json"] = json.dumps(facts)
+
+
+@pytest.mark.parametrize("kind", EVERY_KIND)
+def test_the_report_says_the_same_as_gold(tmp_path, monkeypatch, capsys, kind):
+    """The numbers of gold are in the lakehouse of the project wherever its table is, and they are the ones of the files of the coffee."""
+    folder, there, model = of_kind(kind, tmp_path, monkeypatch)
+    values = {name: shown(model.coffee.total(name), "es") for name in COFFEE}
+    assert totals_of_look(folder, monkeypatch, capsys) == [SAYS.format(name, value, value, "yes") for name, value in values.items()] and (values == COFFEE) == (kind != "with new loads")
+
+
+def test_a_report_that_is_behind_gold(tmp_path, monkeypatch, capsys):
+    """A load is running, or nobody has refreshed the model. It says it once, with what to do."""
+    folder, there, model = cafe(tmp_path, monkeypatch)
+    gold_adds_up_to(there, total_ventas=20000.5, total_unidades=9000)
+    assert totals_of_look(folder, monkeypatch, capsys) == [
+        SAYS.format("Ventas", "20.000,5", "18.751,9", "NO"), SAYS.format("Unidades", "9.000", "8.806", "NO"), AS_GOLD[2],
+        "WARNING: the report does not say the same as gold. If a load is running, wait for it to end, some minutes. If not, refresh the model, cafe_model, in its three dots: Refresh now. Then do look again. "
+        f"It is here: https://app.fabric.microsoft.com/groups/{there.number}/list"]
+
+
+def test_a_model_that_does_not_say_its_totals(tmp_path, monkeypatch, capsys):
+    """What gold adds up to is still said and, once, why the rest is not known."""
+    folder, there, model = cafe(tmp_path, monkeypatch)
+    there.reply("/executeQueries", {"errorCode": "x", "message": "somebody@example.com is asleep"}, status=400)
+    *said, reason = totals_of_look(folder, monkeypatch, capsys)
+    assert said == [SAYS.format(name, value, "not known", "not known") for name, value in COFFEE.items()]
+    assert reason.startswith("NOTE: the model did not answer now, and that is why its numbers are missing. Fabric answered 400. ") and "is asleep" in reason
+
+
+@pytest.mark.parametrize("left", [None, '{"rows_saved": 4, "totals_in_go'], ids=["nothing", "half of it"])
+def test_a_load_that_has_not_left_the_numbers_of_gold(tmp_path, monkeypatch, capsys, left):
+    """Each load takes away the ones of the last one when it begins, and its notebook writes them at the end."""
+    folder, there, model = cafe(tmp_path, monkeypatch)
+    del there.checks["gold.json"]
+    if left:
+        there.checks["gold.json"] = left
+    *said, reason = totals_of_look(folder, monkeypatch, capsys)
+    assert said == [SAYS.format(name, "not known", value, "not known") for name, value in COFFEE.items()]
+    assert reason.startswith("NOTE: the last load has not left the numbers of gold. If it is running, wait for it to end, some minutes, and do look again. If not, ") and "/fabric-starter:table-care" in reason
+
+
+def test_a_total_that_gold_or_the_model_do_not_have_yet(tmp_path, monkeypatch, capsys):
+    """The person added one to the plan. The others are still compared, and it says which step goes now."""
+    folder, there, model = cafe(tmp_path, monkeypatch)
+    there.model = model.coffee.answers  # with the totals that the model has: the plan has one more
+    another_total(folder)
+    tax, goes = functools.partial(SAYS.format, "Ventas con IVA"), "What goes now is the step {}, of the new-project guide (/fabric-starter:new-project)"
+    assert totals_of_look(folder, monkeypatch, capsys) == [*AS_GOLD, tax("not known", "not known", "not known"), "NOTE: gold is not as plan.json says: it does not have Ventas con IVA. " + goes.format("gold")]
+    before = state_of(folder)
+    step(folder, "gold", monkeypatch=monkeypatch)
+    assert totals_of_look(folder, monkeypatch, capsys) == [  # with one that it does not know in the question, the model answers none
+        *(SAYS.format(name, value, "not known", "not known") for name, value in COFFEE.items()), tax("20.627,09", "not known", "not known"),
+        "NOTE: the model did not answer now, and that is why its numbers are missing. This project is in the middle of a change. " + goes.format("model")]
+    now = state_of(folder)
+    definitions.write(folder / "state.json", now | {"totals": before["totals"]})  # the step was cut when its notebook had ended, and this computer has not seen its numbers
+    assert totals_of_look(folder, monkeypatch, capsys) == [*AS_GOLD, tax("20.627,09", "not known", "not known"), "NOTE: the model is not as plan.json says: it does not have Ventas con IVA. " + goes.format("gold")]
+    definitions.write(folder / "state.json", now)
+    step(folder, "model", monkeypatch=monkeypatch)
+    assert totals_of_look(folder, monkeypatch, capsys) == [*AS_GOLD, tax("20.627,09", "20.627,09", "yes")]
+
+
+def test_what_the_report_of_production_adds_up_to(tmp_path, monkeypatch, capsys):
+    """Its own gold and its own model, with the same words. But what is missing there only comes with deploy."""
+    folder, there, model = with_rules(tmp_path, monkeypatch)
+    other, copy = there.also("p"), tmp_path / "cafe - p"
+    definitions.write(copy / "plan.json", build.Project(folder).plan | {"workspace": "p", "copy_of": "../cafe"})
+    Model(Coffee(copy, other), monkeypatch)
+    deploy(folder, copy, more=govern.describe)
+    there.reply("/roleAssignments", {"value": PRIVATE[:1]}, method="GET")
+    gold_adds_up_to(there, total_ventas=1)  # the one of Tests is another one
+    assert totals_of_look(copy, monkeypatch, capsys) == AS_GOLD
+    gold_adds_up_to(other, total_ventas=1, total_unidades=None)
+    *said, warning, reason = totals_of_look(copy, monkeypatch, capsys)
+    assert said == [SAYS.format("Ventas", "1", "18.751,9", "NO"), SAYS.format("Unidades", "not known", "8.806", "not known"), AS_GOLD[2]]
+    assert "refresh the model, cafe_model, in its three dots: Refresh now. " in warning and warning.endswith(f"/groups/{other.number}/list")
+    assert reason == "NOTE: gold is not as plan.json says: it does not have Unidades. What goes now is deploy, with the to-production guide (/fabric-starter:to-production)"
+
+
 PEOPLE = """email e_mail correo_cliente telefono telefonos nombre apellidos first_name customer_id vendedor vendedores fecha_nacimiento dni birthdate employee nombre_responsable teacher username firstname email_address clientes
             salesman buyer repartidor operaria asesores propietario titular gerente directora coordinador cocineros created_by atendido_por vendida_por
             persona camarero camareras barista waiters waitresses cashier vendedora empleadas doctores jefe_de_zona staff products.manager_name
@@ -1013,10 +1115,18 @@ def test_the_guide_only_says_what_the_script_does(tmp_path, monkeypatch, capsys)
     written = re.findall(r'(?:`|rules\.py )([a-z]+) "<project folder>"([^`\n]*)', guide)
     assert {command for command, _ in written} == commands
     assert all(set(re.findall(r"--[a-z-]+", more)) <= options[command] for command, more in written)
-    assert set().union(*options.values()) <= set(re.findall(r"--[a-z-]+", guide))
+    assert set().union(*options.values()) <= set(re.findall(r"--[a-z-]+", guide)) and f"with the lines of {ADDS_UP}: " in guide
     launcher = GUIDE.parent / "scripts" / "rules.py"
     assert launcher.is_file() and re.findall(r"^name: (.+)$", guide, re.M) == ["data-rules"]
     assert re.search(r"^allowed-tools: (.+)$", guide, re.M).group(1) == ", ".join(f'{tool}(python "${{CLAUDE_SKILL_DIR}}/scripts/rules.py" *)' for tool in ("Bash", "PowerShell"))
+
+
+@pytest.mark.parametrize("guide, words", [("to-production", ("borra Producción", "delete Production")), ("new-project", ("borra mi proyecto", "delete my project")),
+                                          ("data-rules", ("¿cuánto suma mi tabla gold?", "does my report match my gold table"))])
+def test_a_guide_opens_with_the_words_that_people_say(guide, words):
+    """Claude chooses a guide only by its description, of 1024 letters at most. Without these words it opened none: it offered to delete the whole workspace, and it said what gold adds up to with the files of this computer."""
+    about = re.search("^description: (.*)$", (ROOT / "skills" / guide / "SKILL.md").read_text(encoding="utf-8"), re.M).group(1)
+    assert all(f'"{one}"' in about for one in words) and len(about) <= 1024
 
 
 @pytest.mark.parametrize("lang", ["es", "en"])
