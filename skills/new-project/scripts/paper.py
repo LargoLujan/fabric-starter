@@ -38,9 +38,9 @@ WORDS = {
            "makes": "With your yes, one piece is made in {area}: {name}. In Fabric, it is a paginated report. Nothing of what you have changes.", "again": "With your yes, {name} is written again. Nothing else changes.",
            "same": "{name} is in Fabric already, as you see it here. There is nothing to change.", "by hand": "Somebody changed {name} by hand, and those changes stay. What you change here does not reach it.",
            "who": "Whoever opens it reads with their own account, and sees on paper the same that your model lets them see.", "roles": "The roles of your project count here too: {roles}.",
-           "hidden": "Whoever is in {role} cannot see {hidden}, and this paper has it: it will give them an error. Take that total out of the paper, or do not share it with them.",
+           "hidden": "Whoever is in {role} cannot see {hidden}, and this paper has it: it will give them an error. Take it out of the paper, or do not share the paper with them.",
            "left": "Not in it: {left}. {room}", "wider": "On its side, there is room for {number} totals.", "full": "There is room for {number} totals at most.",
-           "personal": "{column} looks like the name of somebody. If you choose one of them in a link, that name is written in the link."},
+           "personal": "{column} seems to say who somebody is. If you choose one of them in a link, it is written in the link."},
     "es": {"title": "UN INFORME PARA IMPRIMIR: {project}", "and": "y", "head": "| | |\n|---|---|",
            "each": "| En cada hoja | El nombre del proyecto, {dates}el día en que se hizo y el número de página |", "dates": "las fechas que se eligieron, ", "group": "| Una parte para cada | {group}, con su total |",
            "rows": "| Una fila para cada | {rows} |", "day": "día ({rows})", "totals": "| Lo que se suma | {totals}. Al final, el total de todo |", "asks": "| Antes de abrirse, pregunta | {asked}. Si nadie toca nada, sale todo |", "asks nothing": "| Antes de abrirse, pregunta | Nada: sale todo |",
@@ -49,9 +49,9 @@ WORDS = {
            "makes": "Con tu sí, se crea una pieza en {area}: {name}. En Fabric es un informe paginado (paginated report). Nada de lo que tienes cambia.", "again": "Con tu sí, {name} se vuelve a escribir. No cambia nada más.",
            "same": "{name} ya está en Fabric, como lo ves aquí. No hay nada que cambiar.", "by hand": "Alguien cambió {name} a mano, y esos cambios se quedan. Lo que cambies aquí no le llega.",
            "who": "Quien lo abre lee con su propia cuenta, y ve en el papel lo mismo que le deja ver tu modelo.", "roles": "Los roles de tu proyecto valen también aquí: {roles}.",
-           "hidden": "Quien esté en {role} no puede ver {hidden}, y este papel lo lleva: le dará un error. Quita ese total del papel, o no lo compartas con esas personas.",
+           "hidden": "Quien esté en {role} no puede ver {hidden}, y este papel lo lleva: le dará un error. Quítalo del papel, o no compartas el papel con esas personas.",
            "left": "Se quedan fuera: {left}. {room}", "wider": "Con la hoja apaisada caben {number} totales.", "full": "Caben {number} totales como mucho.",
-           "personal": "{column} parece el nombre de alguien. Si eliges uno en un enlace, ese nombre queda escrito en el enlace."},
+           "personal": "{column} parece decir quién es alguien. Si eliges uno en un enlace, queda escrito en el enlace."},
 }
 
 
@@ -334,7 +334,7 @@ def apply(folder, replace=False):
         project.ask_first(seen)
         project.state["paper"] = paper
         project.save()
-        print("Writing the paper. It takes less than one minute...", flush=True)
+        print("Writing the paper, if it is not there already as the plan says. It takes less than one minute...", flush=True)
         wrote = upload(project, lambda target: definitions.write(target / f"{paper['name']}.rdl", text), seen)
     show(**{"written" if wrote else "already in Fabric as the plan says": f"{project.name('paper')}, a report to print: {rdl.said(project.plan, paper, 'what')}"}, open_it=project.link("paper"),
          next_step="check. It says if the paper adds up to the same as the model, and it needs no other yes")
@@ -400,7 +400,7 @@ def open_it(folder, first=None, last=None, only=(), pdf=False):
             stop(f"the paper does not ask about '{name.strip()}'. {asks}")
         given += [(rdl.parameter(column), value) for value in values_there(project, column, govern.parts_of(values))]
         if govern.personal(govern.table_of(plan, column), column):
-            print(f"WARNING: {definitions.label(plan, column)} looks like who somebody is, and what was chosen is written in the link. Whoever has the link can read it")
+            print(f"WARNING: {definitions.label(plan, column)} seems to say who somebody is, and what was chosen is written in the link. Whoever has the link can read it")
     asked = [f"rp:{name}={urllib.parse.quote(value, safe='')}" for name, value in given] + (["rdl:format=PDF"] if pdf else [])
     link = f"https://app.powerbi.com/groups/{project.state['workspace_id']}/rdlreports/{project.state['items']['paper']}" + (f"?{'&'.join(asked)}" if asked else "")
     if len(link) > LONGEST:
@@ -439,7 +439,7 @@ def taken():
     one = requests.get(f"{export}/file", headers=WHO, timeout=60)
     if one.status_code != 200:
         return {"answered": one.status_code, "says": one.text[:300]}
-    rows = [row for row in ET.fromstring(one.content).iter() if COLUMNS[0] in row.attrib]
+    rows = [row for row in ET.fromstring(one.content).iter() if any(column in row.attrib for column in COLUMNS)]
     return {"rows": len(rows), "sums": [sum(float(row.get(column) or 0) for row in rows) for column in COLUMNS]}
 
 
@@ -453,7 +453,7 @@ def asked_for(project):
     paper, file = project.state["paper"], file_of(project)
     text = file.read_text(encoding="utf-8-sig") if file.exists() else written(project, paper)
     question, dates = (rdl.asked_in(text, name) for name in ("Rows", "Dates"))
-    if not question or "@" in question and not dates:
+    if not question or rdl.needed(question) - ({*rdl.DATES} if dates else set()) or not all(f'"PaperTotal{number}"' in question for number, _ in enumerate(paper["totals"], 1)):
         return None
     for name, value in zip(rdl.DATES, (govern.rows(project, dates)[0].get(f"[{column}]") for column in rdl.DATES.values()) if dates else ()):
         question = question.replace(f"@{name}", definitions.dax_value("text", (value or "1900-01-01")[:10]))

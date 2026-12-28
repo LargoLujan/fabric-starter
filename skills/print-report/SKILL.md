@@ -16,7 +16,7 @@ python "${CLAUDE_SKILL_DIR}/scripts/print_report.py" <command> "<project folder>
 
 Run it exactly like that, with that path and those quotes: no `cd` before, and nothing else on the line. Fabric is slow: always set the timeout of the tool to 600000 (ten minutes), wait for the result and never run it in the background. A command that needs more time ends by itself a little before, and says NOT FINISHED YET. Nothing is wrong and nothing is lost: say it in one line, and do what its NEXT says, which is almost always the same command again, as many times as it takes. It waits for the same work, does nothing twice, and needs no new yes. A command that was cut in the middle goes on in the same way. If a permission is refused, say what you wanted to run and wait. Never change the permission settings.
 
-For you: this guide follows the documentation of Microsoft, but nobody has tried it in the real Fabric yet. The first time, say it, and look well at the sheet with them.
+**For you, Claude:** this guide is new, and nobody has opened one of its papers in the real Fabric yet. If something fails the first time, say it as it is, with what the script says, and stop there. Do not correct it in Fabric.
 
 ## How to talk
 
@@ -42,6 +42,7 @@ You need the folder of their project: the one that the new-project guide created
 |---|---|---|
 | For | Looking at it, clicking, asking it another thing | Printing it, signing it, sending it, keeping it |
 | A long table | The part that fits, and the rest by scrolling | All its rows, on as many sheets as it takes |
+| Charts | Yes | No, only the table |
 | Each time | As each person leaves it | The same sheet, with the dates that were asked for |
 
 If they only want to look at it on the phone or on the computer, it is the one that they have: say it, and do not make another piece.

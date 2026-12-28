@@ -90,7 +90,7 @@ def questions(plan, paper):
         first, last = (f"DATE(VALUE(LEFT(@{name}, 4)), VALUE(MID(@{name}, 6, 2)), VALUE(RIGHT(@{name}, 2)))" for name in DATES)
         # the last day goes whole, also if the dates had a time. And a row without a date only comes when every date is asked for: like that, the total is the one of the model
         given = (f"\tVAR PaperFrom = {first}\n\tVAR PaperTo = {last}\n"
-                 f"\tVAR PaperDays = FILTER(VALUES({date}), ({date} >= PaperFrom && {date} < PaperTo + 1) || (ISBLANK({date}) && PaperFrom <= MIN({date}) && PaperTo >= MAX({date})))\n")
+                 f"\tVAR PaperDays = FILTER(VALUES({date}), ({date} >= PaperFrom && {date} < PaperTo + 1) || (ISBLANK({date}) && PaperFrom <= MIN({date}) && MAX({date}) < PaperTo + 1))\n")
     for column, name in lists_of(plan, paper).items():
         found[name] = f'EVALUATE\n\tSELECTCOLUMNS(VALUES({dax_column(plan, column)}), "PaperValue", {as_text(plan, column)}, "PaperPlace", {dax_column(plan, column)})\nORDER BY\n\t[PaperPlace]'
     columns = fields_of(plan, paper)
@@ -255,6 +255,11 @@ def report(plan, model, paper, colors):
     return '<?xml version="1.0" encoding="utf-8"?>\n' + ET.tostring(whole, encoding="unicode") + "\n"
 
 
+def needed(question):
+    """What a question has to be given: its @names. An @ inside quotes or brackets is part of the name of something."""
+    return set(re.findall(r"@(\w+)", re.sub(r"""\[(?:[^\]]|\]\])*\]|'(?:[^']|'')*'|"(?:[^"]|"")*\"""", "", question)))
+
+
 def asked_in(text, name="Rows"):
     """A question of a file, as it is there: somebody can have changed it by hand. None if there is none with that name."""
     return next((one.findtext(f"{{{MAIN}}}Query/{{{MAIN}}}CommandText") for one in ET.fromstring(text).iter(f"{{{MAIN}}}DataSet") if one.get("Name") == name), None)
@@ -301,7 +306,7 @@ def wrong(text, model):
     for name, times in [*collections.Counter(named).items(), *collections.Counter(scopes).items(), *collections.Counter(name.lower() for name in asked).items()]:
         need(times == 1, f"{name} is the name of {times} things, and each one needs its own")
     for one in find(whole, "DataSets/DataSet"):
-        name, given, written = one.get("Name"), {inside.get("Name") for inside in find(one, "Query/QueryParameters/QueryParameter")}, set(re.findall(r"@(\w+)", value(one, "Query/CommandText")))
+        name, given, written = one.get("Name"), {inside.get("Name") for inside in find(one, "Query/QueryParameters/QueryParameter")}, needed(value(one, "Query/CommandText"))
         need(value(one, "Query/DataSourceName") in sources, f"{name} asks something that is not there")
         need(given == written, f"in {name}, what the question needs and what it is given are not the same: {', '.join(sorted(given ^ written))}")
         for wanted in set(re.findall(r"Fields!(\w+)", " ".join(texts(one)))) - sets[name]:

@@ -138,12 +138,17 @@ def test_what_the_paper_asks_the_model(tmp_path, monkeypatch):
     assert found["Dates"] == "EVALUATE\n\tROW(\"PaperFirst\", MIN('ventas_resumen'[Fecha]), \"PaperLast\", MAX('ventas_resumen'[Fecha]))"
     rows = found["Rows"]
     assert "'ventas_resumen'[Fecha] < PaperTo + 1" in rows, "the last day goes whole, also if it had a time"
-    assert "ISBLANK('ventas_resumen'[Fecha]) && PaperFrom <= MIN('ventas_resumen'[Fecha]) && PaperTo >= MAX('ventas_resumen'[Fecha])" in rows, "with every date, also what has no date"
+    assert "ISBLANK('ventas_resumen'[Fecha]) && PaperFrom <= MIN('ventas_resumen'[Fecha]) && MAX('ventas_resumen'[Fecha]) < PaperTo + 1" in rows, "with every date, also what has no date"
     assert "SUMMARIZECOLUMNS('ventas_resumen'[Categoría], 'ventas_resumen'[Producto], PaperDays, \"PaperTotal1\", [Ventas], \"PaperTotal2\", [Unidades], \"PaperTotal3\", [Líneas de venta])" in rows
     assert "IF('ventas_resumen'[Categoría] & \"\" = \"\", \"(sin dato)\", 'ventas_resumen'[Categoría] & \"\")" in rows, "an empty one has a name, or a list of values would leave it out"
     assert rows.endswith("ORDER BY\n\t[PaperPlace1], [PaperPlace2]") and "\"PaperPlace1\", 'ventas_resumen'[Categoría], \"PaperPlace2\", 'ventas_resumen'[Producto]" in rows, "a number goes in its order, and not as a text: 9 before 10"
     without = rdl.questions(plan, paper.propose(plan, {}, ask=[]))
     assert list(without) == ["Rows"] and "@" not in without["Rows"] and "FILTER" not in without["Rows"]
+
+
+def test_an_at_in_a_name_is_not_something_that_is_asked():
+    """Only @StartDate and @EndDate are given to the question. In the name of a total, of a table or of a column, or inside a text, an @ is one more letter."""
+    assert rdl.needed("""EVALUATE ROW("it's @home", [Total @noche], 'l''àrea @nova'[Lloc @[2]]], "z", @EndDate, "a ""b"" @c", LEFT(@StartDate, 4))""") == {"StartDate", "EndDate"}
 
 
 def test_what_is_asked_and_what_is_said_of_it(tmp_path, monkeypatch):
@@ -266,7 +271,7 @@ class Model(test_govern.Model):
         """The rows that the dates let through, as the question says it."""
         day = r"DATE\(VALUE\(LEFT\((\S+), 4\)\), VALUE\(MID\(\3, 6, 2\)\), VALUE\(RIGHT\(\3, 2\)\)\)".replace(r"\3", "{}")
         first, last, name = re.fullmatch(rf"\tVAR PaperFrom = {day.format(*[chr(92) + '1'] * 2)}\n\tVAR PaperTo = {day.format(*[chr(92) + '2'] * 2)}\n\tVAR PaperDays = FILTER\(VALUES\((.+?)\), "
-                                         r"\(\3 >= PaperFrom && \3 < PaperTo \+ 1\) \|\| \(ISBLANK\(\3\) && PaperFrom <= MIN\(\3\) && PaperTo >= MAX\(\3\)\)\)\n", given).groups()
+                                         r"\(\3 >= PaperFrom && \3 < PaperTo \+ 1\) \|\| \(ISBLANK\(\3\) && PaperFrom <= MIN\(\3\) && MAX\(\3\) < PaperTo \+ 1\)\)\n", given).groups()
         first, last, name = datetime.datetime.strptime(first, '"%Y-%m-%d"'), datetime.datetime.strptime(last, '"%Y-%m-%d"') + datetime.timedelta(1), named(re.fullmatch(COLUMN, name)[2])
         days = [row[name] for row in self.rows() if row[name]]
         return [row for row in rows if (first <= row[name] < last if row[name] else first <= min(days) and last > max(days))]
@@ -321,7 +326,7 @@ class Model(test_govern.Model):
                 boxes[name] = re.search(r"Fields!(\w+)\.Value", next(box.iter(f"{MAIN}Value")).text)[1]
         out = ET.Element("Report", xmlns="cafe")
         for row in self.drawn():
-            ET.SubElement(ET.SubElement(out, "ByRow_Collection"), "ByRow", {name: str(row[field]) for name, field in boxes.items()})
+            ET.SubElement(ET.SubElement(out, "ByRow_Collection"), "ByRow", {name: str(row[field]) for name, field in boxes.items() if row[field] is not None})  # what is empty is left out
         return ET.tostring(out)
 
     def notebook(self, code):
@@ -515,10 +520,10 @@ def test_a_link_says_nothing_about_people_without_a_warning(tmp_path, monkeypatc
     monkeypatch.setattr(govern, "personal", lambda table, column: column == "producto")
     capsys.readouterr()
     do(folder, "plan", monkeypatch=monkeypatch)
-    assert "- Producto parece el nombre de alguien. Si eliges uno en un enlace, ese nombre queda escrito en el enlace.\n" in capsys.readouterr().out
+    assert "- Producto parece decir quién es alguien. Si eliges uno en un enlace, queda escrito en el enlace.\n" in capsys.readouterr().out
     do(folder, "open", "--only", "Producto = CRUASAN", monkeypatch=monkeypatch)
     said = capsys.readouterr().out
-    assert "WARNING: Producto looks like who somebody is" in said and "?rp:producto=Cruas%C3%A1n\n" in said, "with its accent and its capital, as it is in the data"
+    assert "WARNING: Producto seems to say who somebody is" in said and "?rp:producto=Cruas%C3%A1n\n" in said, "with its accent and its capital, as it is in the data"
     assert "Bocadillo" not in refused(folder, "open", "--only", "Producto = Pepe", monkeypatch=monkeypatch, says="Producto has no Pepe. Its values are not said here")
 
 
@@ -714,6 +719,10 @@ def test_a_paper_that_does_not_add_up_is_said(tmp_path, monkeypatch, capsys):
     refused(folder, "check", monkeypatch=monkeypatch, says="the paper does not add up to the same as the model. Nobody should print it yet")
     said = capsys.readouterr().out
     assert "- Ventas: 18.751,9 in the model, and " in said and said.count("on the paper. Match: NO, something is wrong") == 3
+    model.spoils = lambda rows: [*rows, {"PaperSection": "Bebida", "PaperRow": "Agua", "PaperTotal1": None, "PaperTotal2": 5, "PaperTotal3": 1}]
+    refused(folder, "check", monkeypatch=monkeypatch, says="does not add up")
+    said = capsys.readouterr().out
+    assert "18.751,9 on the paper. Match: yes" in said and "8.811 on the paper. Match: NO" in said and "365 on the paper. Match: NO" in said, "a row counts also when its first total is empty"
     model.spoils = lambda rows: []
     do(folder, "check", monkeypatch=monkeypatch)
     said = capsys.readouterr().out
@@ -879,6 +888,31 @@ def test_a_role_that_does_not_see_what_the_paper_has(tmp_path, monkeypatch, caps
     do(folder, "draft", "--totals", *[one["name"] for one in build.Project(folder).plan["gold"]["measures"] if one["name"] not in hidden], monkeypatch=monkeypatch)
     said = capsys.readouterr().out
     assert "le dará un error" not in said and f"- Se quedan fuera: {govern.in_words(sorted(hidden), paper.WORDS['es'])}." in said
+
+
+def test_two_tables_joined_and_names_that_come_twice(tmp_path, monkeypatch, capsys):
+    """Three tables, two of them with a column of the same name: each one is itself, in the question, on the sheet and in the link. And a total with an @ in its name is not taken for something that the paper asks."""
+    files = {"ventas.csv": "id;producto;tienda;fecha;unidades\n" + "".join(f"{number};{number % 3 + 1};{number % 2 + 1};{number % 28 + 1:02}/{number % 2 + 1:02}/2026;{number}\n" for number in range(1, 41)),
+             "productos.csv": "id_producto;nombre\n1;Pan\n2;Café\n3;Té\n", "tiendas.csv": "id_tienda;nombre\n1;Centro\n2;Puerto de l'Est\n"}
+    for name, content in files.items():
+        (tmp_path / name).write_text(content, encoding="utf-8")
+    plan = draft(tmp_path, monkeypatch, [str(tmp_path / name) for name in files], "--lang", "es", "--total", "Unidades @hoy=unidades", "--by", "fecha", "nombre_producto", "nombre_tienda")
+    assert len(plan["gold"]["joins"]) == 2 and list(definitions.groups_of(plan)) == ["fecha", "nombre_producto", "nombre_tienda", "mes"]
+    folder, there = tmp_path / "p", FakeFabric(monkeypatch)
+    there.number, coffee = "11111111-1111-4111-8111-111111111111", test_govern.Coffee(folder, there)
+    monkeypatch.setattr(build.shutil, "which", lambda name: name)
+    for name in build.STEPS:
+        step(folder, name, monkeypatch=monkeypatch)
+    model = Model(coffee, monkeypatch)
+    capsys.readouterr()
+    do(folder, "draft", monkeypatch=monkeypatch)
+    do(folder, "apply", monkeypatch=monkeypatch)
+    do(folder, "check", monkeypatch=monkeypatch)
+    do(folder, "open", "--only", "nombre_tienda=puerto de l'est", monkeypatch=monkeypatch)
+    said = capsys.readouterr().out
+    assert "- Unidades @hoy: 820 in the model, and 820 on the paper. Match: yes\n" in said and "?rp:nombre_tienda=Puerto%20de%20l%27Est\n" in said
+    assert [(row["PaperSection"], row["PaperRow"], row["PaperTotal1"]) for row in model.drawn(nombre_tienda=["Puerto de l'Est"])] == [
+        ("Puerto de l'Est", name, sum(number for number in range(1, 41) if number % 2 and number % 3 == place)) for place, name in ((1, "Café"), (0, "Pan"), (2, "Té"))]
 
 
 @pytest.mark.parametrize("header, more, sections", [
