@@ -226,6 +226,14 @@ def test_the_colors_of_a_logo(tmp_path, ways):
     assert style.colors_in(logo(tmp_path, png(rows, ways=ways))) == ["#1F5FA8", "#E07B26"]
 
 
+@pytest.mark.parametrize("way", range(5))
+def test_each_pixel_is_the_one_that_it_was(way):
+    """A picture with a different color in almost each pixel: if one row is read badly, all the ones below it go wrong too."""
+    rows = [bytes((x * x * 7 + y * 31 + x * y * 13) % 256 for x in range(3 * 23)) for y in range(17)]
+    colors = [f"#{row[place:place + 3].hex().upper()}" for row in rows for place in range(0, len(row), 3)]
+    assert style.pixels(png(rows, ways=(way,))) == {color: colors.count(color) for color in colors}
+
+
 def test_what_is_transparent_does_not_count(tmp_path):
     red_that_is_not_seen = b"\xff\x00\x00\x00"
     assert style.colors_in(logo(tmp_path, png([red_that_is_not_seen * 30 + (BLUE + b"\xff") * 10] * 8, kind=6))) == ["#1F5FA8"]
