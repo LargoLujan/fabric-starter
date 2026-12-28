@@ -314,6 +314,36 @@ def test_the_care_of_the_tables_travels_and_the_schedules_do_not(tmp_path, monke
     assert "NOTE: this runs by itself in Production: ventas_cafe_pipeline, every day at 03:00 (Romance Standard Time)" in shop.do("plan")
 
 
+@pytest.mark.parametrize("lost, cut", [(True, False), (True, True), (False, False)])
+def test_a_schedule_of_production_that_goes_when_its_piece_is_written_again(tmp_path, monkeypatch, capsys, lost, cut):
+    """Nobody says if Fabric keeps the schedules of a piece when its definition is another one. If it does not, Production does not load any more, and nobody would see it: deploy says it, also if it was cut in between."""
+    shop = Shop(tmp_path, monkeypatch, capsys)
+    shop.to_production()
+    monkeypatch.setattr(care, "time_zone", lambda: "Romance Standard Time")
+    monkeypatch.setattr(sys, "argv", ["table_care.py", "schedule", str(shop.copy), "--what", "load", "--every", "day", "--at", "03:00"])
+    care.main()
+    shop.there.items[PIPELINE]["text"] = shop.there.items[PIPELINE]["text"].replace('"properties": {', '"properties": {"description": "mine", ', 1)
+    does, cuts = shop.other.does, [Cut] * cut
+
+    def forgets(*words):
+        answer = does(*words)
+        if words[0] == "import" and PIPELINE in words[1]:
+            if lost:
+                shop.other.items[PIPELINE]["schedules"] = {}
+            if cuts:
+                raise cuts.pop()
+        return answer
+    monkeypatch.setattr(shop.other, "does", forgets)
+    if cut:
+        with pytest.raises(Cut):
+            shop.do("deploy")
+        monkeypatch.setattr(incremental, "alive", lambda process: False)
+    said = shop.do("deploy")
+    assert b'"mine"' in shop.other.items[PIPELINE]["sent"]["pipeline-content.json"]
+    assert ("WARNING: before this deploy, this ran by itself in Production: ventas_cafe_pipeline, every day at 03:00 (Romance Standard Time)" in said) == lost
+    assert "WARNING" not in shop.do("deploy") and "alone" not in shop.state()
+
+
 def test_the_live_data_stays_in_tests(tmp_path, monkeypatch, capsys):
     shop = Shop(tmp_path, monkeypatch, capsys)
     project = build.Project(shop.folder)
