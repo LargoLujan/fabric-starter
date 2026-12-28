@@ -4716,8 +4716,8 @@ It is [stage 2](#2-your-first-project) again, and it takes the same time. Say ye
 
 1. On the left, click **Workspaces**. At the very bottom, click **Deployment pipelines**.
 2. Click **New pipeline**. Give it a name, such as `Practice elevator`, and click **Next**.
-3. Fabric suggests three stops: **Development**, **Test** and **Production**. It calls them stages. Delete the one in the middle, and click **Create and continue**.
-4. In **Development**, where it says **Add content to this stage**, choose `Practice 1`, and click **Assign**.
+3. Fabric suggests three stops: **Development**, **Test** and **Production**. It calls them stages. Delete the one in the middle, with its trash can, and click **Create and continue**.
+4. In **Development**, where it says **Add content to this stage**, choose `Practice 1`, and click **Assign**, which is a check mark ✓.
 5. In **Production**, do the same with `Practice 2`.
 
 Think carefully about how many stops you want before you create it. After that, you cannot change the number.
@@ -4736,15 +4736,17 @@ You always start from the place where things arrive:
 2. Look at the label of each piece. It tells you how alike the two workspaces are.
 3. Next to the button **Deploy** it says where they come from. It has to be **Development**.
 4. Select your seven pieces, and click **Deploy**.
-5. A window shows the list of what is going up. If you want, write a note. Click **Deploy** again, and wait.
+5. A window opens, **Deploy to this stage**, with the list of what is going up. Today, all seven are new. Another day, what you have changed is in another tab.
+6. The box about going on if something fails comes **checked**. Leave it like that: if one piece fails, the others go up.
+7. If you want, write something in **Add a note**. Click **Deploy** again, and wait: it usually takes less than a minute. At the end, a message tells you that it went well.
 
 These are the labels:
 
 | If it says… | It means |
 |---|---|
 | **Only in source** | It is new: it is not in Production yet |
-| **Different from source** | It is in both, and it is not the same |
-| **Same as source** | It is the same in both. There is no need to send it up |
+| **Different from source** | It is in both, and it is not the same. You see it when you change something in the first workspace |
+| **Same as source** | It is the same in both: that is how it stays when you send it up. There is no need to do it again |
 | **Not in source** | It is only in Production. It stays as it is |
 
 And what does go up? The pieces, and a surprise or two:
@@ -4757,15 +4759,20 @@ And what does go up? The pieces, and a surprise or two:
 | The passwords, the permissions, and the people of each role | ✗ no |
 | The schedule of the model, and the badge | ✗ no |
 
-So, after every trip, check the schedules: on in Production, and off in Tests.
+**Be careful:** the schedule of the pipeline arrives in Production just as it is in Tests. Is it off there? The one in Production turns off too, and nobody tells you: the next morning there is no new data. The day you use the deployment pipeline for real, do two things:
 
-**What to check:** open the workspace `Practice 2`. The seven pieces are there, with the same names.
+1. Set the schedule only in Production. In Tests, do not leave one there, not even turned off: delete it. That way, the one in Production stays as it was.
+2. After every trip in which the pipeline goes up, open the one in Production, click **Schedule**, and check that its schedule is still on.
 
-> **Did a piece not go up?** The others go up anyway. The reason is in **Deployment history**. Is it the report? It can happen, because of its format: go on without it, because in the next step there is another way to see the number.
+> **How do you delete a schedule?** Open the pipeline, and click **Schedule**. In that schedule, click the pencil, **Edit**. At the very bottom, click **Delete schedule**. The switch does not delete it: it only turns it off.
+
+**What to check:** the stop **Production** says that the deployment went well, with its time. And in the workspace `Practice 2` there are the seven pieces, with the same names.
+
+> **Did a piece not go up?** The reason is in **Deployment history**. The others did go up.
 
 > **Is there a new report?** Select its model too: if the model is not there, the deployment fails. The button **Select related** selects it for you.
 
-> **Is there a piece that you cannot select?** It is the SQL analytics endpoint, which goes inside the lakehouse. It is created by itself.
+> **Is there a piece that you cannot select?** It is the SQL analytics endpoint, which goes inside the lakehouse. It is created by itself. Microsoft says that you will be able to send it up from February 2027.
 
 > **Is your screen not like this?** There is a new one and an old one. You go from one to the other with a switch, at the top right.
 
@@ -4789,8 +4796,6 @@ You can also see it in the drawing of the lineage, the one from [stage 7](#12-fo
 
 **What to check:** the report has numbers, and its lakehouse has no data. That is the trap.
 
-> **Is there no report in the second workspace?** Ask the model. In its three dots, click **Create report**, and select **Sales** in the list on the right. You get the same number. When you finish, close it without saving.
-
 #### 2. Fill the second workspace
 
 *You are in: Fabric*
@@ -4803,13 +4808,11 @@ To know which kitchen a number comes from, the two of them have to give a differ
 
 Then upload them to `Practice 2`:
 
-1. Open its lakehouse, `practice_data`. On the left, in the three dots of **Files**, click **New subfolder**. Call it `landing`.
+1. Open its lakehouse, `practice_data`. On the left, in the three dots of **Files**, click **New subfolder**. Call it `landing`, and click **Create**.
 2. In the three dots of `landing`, click **Upload** and **Upload files**. Choose the two files, and click **Upload**.
-3. Go back to the workspace, open the pipeline, `practice_pipeline`, and click **Run**. Wait until it ends.
+3. Go back to the workspace, open the pipeline, `practice_pipeline`, and click **Run**. Wait until it ends. This pipeline already uses the notebooks from here, and not the ones of `Practice 1`.
 
 **What to check:** the lakehouse of `Practice 2` has tables now. Its report should say 18,901.9. But open it: it still says 18,751.9. It is reading from the kitchen next door.
-
-> **Does the pipeline end well, and there are no tables?** It may have run the notebooks of `Practice 1`. Open the three of `Practice 2`, in their order: bronze, silver and gold. In each one, click **Run all**.
 
 #### 3. Put the address in a parameter
 
@@ -4840,12 +4843,18 @@ createOrReplace
 And now, take it to the model:
 
 1. In the workspace `Practice 1`, in the three dots of `practice_model`, click **Open semantic model**.
-2. At the top it says **Viewing**. Change it to **Editing**: if not, it does not let you save anything.
-3. Open **TMDL view**. It is the model, written as a text. On the web it is in preview.
-4. Paste the text, with your two codes already in it.
-5. Click **Preview**, look at the difference, and click **Apply**.
+2. At the top right it says **Viewing**. Change it to **Editing**: if not, it does not let you save anything. A green notice appears: Fabric changes the format of the model, and starts to keep its versions. That is normal.
+3. At the bottom there are three tabs. Click the third one, **TMDL view**. It is the model, written as a text. Microsoft is still testing it. The first time, a window introduces it: click the button to try it.
+4. Delete the example that comes with it, and paste your text, with your two codes already in it. Paste it just as it is: the gaps at the start of each line count too.
+5. Click **Preview**. On the left there is the model as it was, and on the right, as it will be, with what is new in green. If there are lines that are not yours, such as `lineageTag`, Fabric adds them.
+6. Check that your two codes are right: you cannot undo what comes next. Click **Apply**, and wait for the message that says that the changes are applied.
+7. Go back to the workspace and, in the three dots of the model, click **Refresh now**.
 
 **What to check:** open the report of `Practice 1`. It still says 18,751.9. The address is the same, but now it is in a blank that can be filled in.
+
+> **Does the table show a red triangle?** That is normal after you apply the text. It goes away when you refresh the model.
+
+> **Does it say “Pending changes”?** The model was built with an older version of the guide. [Update the guide](#1-update-the-guide-and-open-a-new-chat), open a new chat, and write: “build the model of Practice again”. Then do this step again.
 
 #### 4. Add the rule, and send it up again
 
@@ -4853,16 +4862,22 @@ And now, take it to the model:
 
 You have to send the model up twice. The first trip takes the blank. The second one, with the rule already there, fills it in.
 
-1. Go back to your deployment pipeline. Click **Production**, select only `practice_model`, and send it up.
-2. In that same stop, click **Deployment rules**, and choose `practice_model`.
+1. Go back to your deployment pipeline. It is in the same place where you created it. Click **Production**, select only `practice_model`, and send it up.
+2. In the box of that same stop, click the icon of the rules, **Deployment rules**. A list opens: choose `practice_model`.
 3. Open **Parameter rules**, and click **Add rule**.
-4. Choose `OneLakeSourceUrl`. It shows the address that it has now, the one of `Practice 1`. Change its two codes to the ones of `Practice 2`: the one of the workspace goes first, and then the one of the lakehouse. Click **Save**.
-5. Send the model up again. Until the next trip, the rule does nothing.
-6. In `Practice 2`, in the three dots of the model, click **Refresh now**. Then open the report.
+4. In **From**, choose `OneLakeSourceUrl`. In **To** there is a list, with the address that it has now, the one of `Practice 1`. Open it, and choose **Other**.
+5. A box with the address appears. Change its two codes to the ones of `Practice 2`: the one of the workspace goes first, and then the one of the lakehouse.
+6. Click **Save**. To leave, close the panel twice: the first time takes you back to the list.
+7. Send the model up again. Until the next trip, the rule does nothing.
+8. In `Practice 2`, in the three dots of the model, click **Refresh now**. Then open the report.
 
 **What to check:** the report of `Practice 2` says 18,901.9, and the one of `Practice 1` still says 18,751.9. Each one reads from its own kitchen now.
 
 The rule stays there for the next trips. But after each one, always do two things: refresh the model of Production, and look at where it reads from.
+
+> **Does the model say “Different from source”, and you did not touch it?** It is because of the rule: the label changes when you save it. It goes away when you send the model up again.
+
+> **Does the report of `Practice 2` give an error?** The last point is missing: until you refresh it, the model has not read its lakehouse.
 
 > **Does it not let you add the rule?** Only the owner of the model can. Does it belong to someone else? [Stage 7](#19-take-over-the-piece-of-someone-who-is-gone) shows you how to take it over.
 
@@ -4892,10 +4907,11 @@ In the café? You do not need it. The notebooks look for the lakehouse by its na
 
 1. In `Practice 1`, click **New item**, and choose **Variable library**.
 2. Call it `Settings`, and click **Create**. Names here have only plain English letters.
-3. Click **New variable**. For the name, `input_folder`. For the type, **String**, which is a text. For the value, the folder of Tests: `landing/tests`.
-4. Click **Add value set**, and call it `Production`. Do not choose **Set as active**: here, the value of Tests is the one that counts.
-5. In the column of `Production`, write the other folder: `landing/daily`.
-6. Click **Save**.
+3. Click **New variable**. For the name, `input_folder`. For the type, **String**, which is a text.
+4. In that same line, in **Default value set**, write the folder of Tests: `landing/tests`.
+5. Click **Add value set**, and call it `Production`. Do not choose **Set as active**: here, the value of Tests is the one that counts. Click **Create**.
+6. Another column appears, `Production`, already filled in with the value of Tests. Change it to the other folder: `landing/daily`.
+7. Click **Save**.
 
 **What to check:** there is one line, `input_folder`, with two values. One for each place.
 
@@ -4903,7 +4919,7 @@ In the café? You do not need it. The notebooks look for the lakehouse by its na
 
 *You are in: Fabric*
 
-In `Practice 1`, click **New item**, and choose **Notebook**. At the top left, give it a name: `try_settings`. Paste these two lines, and click **Run all**:
+In `Practice 1`, click **New item**, and choose **Notebook**. It asks you for a name: write `try_settings`. Paste these two lines, and click **Run all**:
 
 ```python
 settings = notebookutils.variableLibrary.getLibrary("Settings")
@@ -4925,8 +4941,9 @@ sales = spark.read.csv(f"Files/{settings.input_folder}/sales.csv", header=True)
 *You are in: Fabric*
 
 1. In your deployment pipeline, click **Production**. Select the two new pieces, `Settings` and `try_settings`, and send them up.
-2. In `Practice 2`, open `Settings`. In the three dots of `Production`, click **Set as active**, and then **Save**.
-3. Open `try_settings`, and click **Run all**.
+2. In `Practice 2`, open `Settings`. In the three dots of `Production`, click **Set as active**. A window opens to confirm it: click **Set as active** again.
+3. Click **Save**.
+4. Open `try_settings`, and click **Run all**.
 
 **What to check:** now it says `landing/daily`. The notebook is the same, and the folder is another one.
 
@@ -5563,6 +5580,7 @@ Or look for your case: [when you install](#when-you-install), [when you build or
 | You added the rule, and everything is the same | It does nothing until the next trip. Send the model up again, and refresh it |
 | A notebook in Production uses the folder of Tests | There you still have to [activate its value set](#16-the-variable-library). That choice does not travel |
 | The trip fails in `azure/login` | Microsoft does not recognize your repository. [The name](#19-publish-and-look-at-where-it-reads-from) has to be the same, letter by letter |
+| Fabric does not let you create a piece, and says that only so many items can be open at the same time | You have too many tabs open inside Fabric, in the row at the top. Close one, and try again |
 | Fabric does not let you delete a workspace | It is in a deployment pipeline. Open it, and in the three dots of that stop, click **Unassign workspace** |
 
 Still not working? [Tell me](https://github.com/LargoLujan/fabric-starter/issues), with the message that you see and without any of your data.
