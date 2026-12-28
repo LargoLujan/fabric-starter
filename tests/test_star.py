@@ -135,6 +135,8 @@ class Models:
         days = {day for day, about in self.calendar.items() if not in_time or about[group] == member}
         inside = [row for row in self.star if group is None or row.get(group) == member]
         now, of = self.add(name, inside), lambda days: self.add(name, [row for row in self.star if row[self.fact["day"]] in days])
+        if in_time and member is None and one not in ("now", "share"):  # what has no date is in no month
+            return None
         if one in ("previous", "change"):
             known = {day for day in days if day <= last}
             before = of(month_back(known)) if known and group == (self.names["month"]["table"], self.names["month"]["column"]) else None
@@ -484,3 +486,71 @@ def test_dates_that_are_not_there_or_cannot_be(tmp_path, monkeypatch):
         row["fecha"] = None
     with pytest.raises(AssertionError, match="no row has a date"):
         made(plan, rows)
+
+
+# ---------------------------------------------------------------- the numbers of the new totals
+
+def star_of(tmp_path, monkeypatch, *options, day_2=True, **more):
+    """A project with its star in the plan, whose silver already has the second file of the example, and what its two models answer."""
+    folder, there = built(tmp_path, monkeypatch, more.pop("until", "report"), **more)
+    assert do(folder, "draft", *options, monkeypatch=monkeypatch)
+    project = build.Project(folder)
+    rows = cleaned(project.plan, *([str(build.EXAMPLE / project.plan["language"] / DAY_2[project.plan["language"]])] if day_2 else []))
+    spark = made(project.plan, rows, project.state)
+    there.leaves["star"], models = spark.checks, Models(project.plan, rows, spark)
+    models.listen(there, monkeypatch)
+    there.orders.clear()
+    return folder, there, models
+
+
+MONTHS = {  # worked out by hand for the study of the model, with the two files of the example: the sales, the month before, the change, how much in the year, and the average of 7 days
+    "2026-09": (5519.8, None, None, 5519.8, 191.26), "2026-10": (6384.7, 5519.8, 0.1567, 11904.5, 212.16), "2026-11": (6836.4, 6384.7, 0.0707, 18740.9, 236.83), "2026-12": (263.2, 244.3, 0.0774, 19004.1, 240.67)}
+
+
+def test_the_numbers_of_each_month(tmp_path, monkeypatch):
+    """December only has its first day: it is compared with November 1, and not with all November. If not, it would say that they sell 96 % less."""
+    _, _, models = star_of(tmp_path, monkeypatch)
+    days = {}
+    for row in models.always:
+        day = datetime.date.fromisoformat(row["Fecha"][:10])
+        days[day] = days.get(day, 0) + row["total_ventas"]
+    found = star.month_by_month(days, max(days))
+    assert list(found)[0] == "2026-01" and all(value is None for month in list(found)[:8] for one, value in found[month].items())
+    for month, numbers in MONTHS.items():
+        for one, number in zip(("now", "previous", "change", "year", "average"), numbers):
+            assert found[month][one] == (number and pytest.approx(number, abs=0.006)), (month, one)
+            assert models.said("Ventas", one, ("Calendario", "Año y mes"), month) == (number and pytest.approx(number, abs=0.006)), (month, one)
+
+
+def test_months_that_do_not_last_the_same():
+    """What DATEADD does: the same days, and the whole month before a whole month."""
+    ones = {datetime.date(2027, 12, 1) + datetime.timedelta(days=day): 1 for day in range(60 + 31)}  # until February 29, 2028
+    found = star.month_by_month(ones, max(ones))
+    assert [(month, one["now"], one["previous"], one["year"]) for month, one in found.items() if one["now"]] == [("2027-12", 31, None, 31), ("2028-01", 31, 31, 31), ("2028-02", 29, 31, 60)]  # January looks for December of the year before, and its year begins again
+    halfway = {day: 1 for day in ones if day <= datetime.date(2028, 2, 28)}
+    assert star.month_by_month(halfway, max(halfway))["2028-02"]["previous"] == 28  # the month has not ended: 28 days with 28
+    for last in range(1, 32):  # any day of March, with a February of 29
+        days = {datetime.date(2028, 2, 1) + datetime.timedelta(days=day): 1 for day in range(29 + last)}
+        assert star.month_by_month(days, max(days))["2028-03"]["previous"] == len(month_back({day for day in days if day.month == 3})) == min(last, 29)
+
+
+def test_the_position_and_the_part_of_each_one():
+    found = star.shared_out({"a": 30, "b": 50, "c": 30, "d": -10})
+    assert {name: (one["share"], one["rank"]) for name, one in found.items()} == {"a": (0.3, 2), "b": (0.5, 1), "c": (0.3, 2), "d": (-0.1, 3)}  # two that are the same are in the same position, and there is no hole after them
+    assert star.shared_out({"a": 0})["a"]["share"] is None and star.shared_out({}) == {}
+
+
+@pytest.mark.parametrize("lang, words", [
+    ("es", ["| 2026-12 | 263,2 | 244,3 | 7,74 % | 19.004,1 | 240,67 |", "| 2026-09 | 5.519,8 | — | — | 5.519,8 | 191,26 |", "| Cruasán | 5.953,2 | 31,33 % | 1 |", "| Comida | 10.849,2 | 57,09 % | 1 |", "Ventas, media de 7 días: worked out apart, it is the same in 12 of 12. Match: yes"]),
+    ("en", ["| 2026-12 | 263.2 | 244.3 | 7.74 % | 19,004.1 | 240.67 |", "| 2026-09 | 5,519.8 | — | — | 5,519.8 | 191.26 |", "| Croissant | 5,953.2 | 31.33 % | 1 |", "| Food | 10,849.2 | 57.09 % | 1 |", "Sales, 7-day average: worked out apart, it is the same in 12 of 12. Match: yes"])])
+def test_check(tmp_path, monkeypatch, capsys, lang, words):
+    folder, there, models = star_of(tmp_path, monkeypatch, lang=lang)
+    assert do(folder, "apply", monkeypatch=monkeypatch)
+    there.orders.clear()
+    capsys.readouterr()
+    fine = do(folder, "check", monkeypatch=monkeypatch)
+    said = capsys.readouterr().out
+    print(said)
+    for sentence in words:
+        assert sentence in said, sentence
+    assert fine and "NO, something is wrong" not in said and said.count("Match: yes") == 3 * 5 + 2 * 3 * 2 and not there.orders

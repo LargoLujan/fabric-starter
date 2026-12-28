@@ -327,13 +327,14 @@ def dax(table, column):
 
 
 def in_time_dax(plan):
-    """The pieces of DAX that the totals over time have in common: the day of the calendar, its month, the last day with data, and the days until it."""
+    """The pieces of DAX that the totals over time have in common: the day of the calendar, its month, the last day with data, and the days until it.
+    What has no date comes with an empty day, and for DAX an empty one goes before any other: it is left out, or it would be asked for the month before nothing."""
     shape = tables(plan)
     calendar = {column["is"]: dax(shape["calendar"]["name"], column["name"]) for column in shape["calendar"]["columns"]}
     day, month = calendar["day"], calendar["month"]
     fact = dax(shape["fact"]["name"], next(column["name"] for column in shape["fact"]["columns"] if column["from"] == shape["fact"]["day"]))
     last = f"VAR __last = CALCULATE(MAX({fact}), REMOVEFILTERS())"  # the calendar goes to the end of the year, and the data does not
-    known = f"VAR __known = FILTER(VALUES({day}), {day} <= __last)"
+    known = f"VAR __known = FILTER(VALUES({day}), NOT ISBLANK({day}) && {day} <= __last)"
     return day, month, last, known
 
 
@@ -345,9 +346,9 @@ def compared(plan, one, name, names):
     if one == "change":
         return [f"VAR __now = [{name}]", f"VAR __before = [{names['previous']}]", "RETURN", "\tIF(NOT ISBLANK(__now) && NOT ISBLANK(__before), DIVIDE(__now - __before, __before))"]
     if one == "year":
-        return [last, "RETURN", f"\tIF(MIN({day}) <= __last, TOTALYTD([{name}], {day}))"]
+        return [last, f"VAR __first = MIN({day})", "RETURN", f"\tIF(NOT ISBLANK(__first) && __first <= __last, TOTALYTD([{name}], {day}))"]
     if one == "average":
-        return [last, f"VAR __shown = MIN(MAX({day}), __last)", "RETURN", f"\tIF(NOT ISBLANK([{name}]), CALCULATE(AVERAGEX(VALUES({day}), [{name}]), DATESINPERIOD({day}, __shown, -7, DAY)))"]
+        return [last, f"VAR __until = MAX({day})", f"VAR __shown = MIN(__until, __last)", "RETURN", f"\tIF(NOT ISBLANK(__until) && NOT ISBLANK([{name}]), CALCULATE(AVERAGEX(VALUES({day}), [{name}]), DATESINPERIOD({day}, __shown, -7, DAY)))"]
     if one == "share":
         return [f"DIVIDE([{name}], CALCULATE([{name}], ALLSELECTED()))"]  # of what the chart shows, whatever it goes by. It names no column, so a role that does not see one of them has no error here
     where = places(plan)
