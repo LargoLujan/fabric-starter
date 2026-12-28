@@ -169,6 +169,8 @@ def problems(folder, fields):
         found += [f"{name}/{one}: it goes out of the phone" for one, place in phone.items() if place["x"] < 0 or place["x"] + place["width"] > 324]
         if (name == "summary") != bool(phone):
             found.append(f"{name}: the phone has the summary, and nothing else")
+    names = [one["name"] for page, pieces in there.values() for whole in (page, *pieces.values()) for part in (whole.get("filterConfig", {}).get("filters", []), whole.get("pageBinding", {}).get("parameters", [])) for one in part]
+    found += [f"{name}: two filters have this name, and in a whole report there can only be one" for name in sorted(set(names)) if names.count(name) > 1]
     about = read(folder / "definition/report.json")
     listed = [one for group in about.get("resourcePackages", []) if group["type"] == "RegisteredResources" for one in group["items"]]
     if sorted(one["path"] for one in listed) != sorted(file.name for file in folder.glob("StaticResources/RegisteredResources/*")):
@@ -219,6 +221,7 @@ def broken(folder, page, piece, change):
     ("detail", "matrix", lambda one: one["visual"]["objects"]["values"][0]["selector"].update(metadata="Ventas.Importe"), "something that it does not have"),
     ("detail", "pick", lambda one: one["filterConfig"]["filters"][0]["filter"]["From"][0].update(Entity="Compras"), "the model has no measure"),
     ("detail", "pick_month", lambda one: one.pop("filterConfig"), "what has no data"),
+    ("detail", "pick_month", lambda one: one["filterConfig"]["filters"][0].update(name="item_filter_1"), "two filters have this name"),
     ("tip", "total", lambda one: one["visual"]["visualContainerObjects"]["title"][0]["properties"].update(text={"expr": {"Literal": {"Value": "'L'Hospitalet'"}}}), "not written as"),
 ])
 def test_the_one_that_looks_sees_what_is_wrong(tmp_path, monkeypatch, page, piece, change, words):
@@ -320,8 +323,8 @@ def test_the_logo(tmp_path, monkeypatch, look, name, content, width):
     assert not any(name in json.dumps(read(file), ensure_ascii=False) for file in folder.rglob("*.json"))  # its name can say something of a person, and nobody needs it
 
 
-@pytest.mark.parametrize("logo, content", [("logo.png", None), ("C:\\Users\\somebody\\logo.png", None), ("../logo.png", picture(9, 9)), ("logo.jpg", b"\xff\xd8\xff\xe0"), ("logo.png", picture(1, 1) + bytes(1_000_000))],
-                         ids=["it is not there", "a whole path", "another folder", "a JPG", "too big"])
+@pytest.mark.parametrize("logo, content", [("logo.png", None), ("C:\\Users\\somebody\\logo.png", None), ("../logo.png", picture(9, 9)), ("logo.jpg", b"\xff\xd8\xff\xe0"), ("logo.png", picture(1, 1) + bytes(1_000_000)), (7, None)],
+                         ids=["it is not there", "a whole path", "another folder", "a JPG", "too big", "not a text"])
 def test_a_logo_that_cannot_be_is_said(tmp_path, monkeypatch, logo, content):
     folder = tmp_path / "project/fabric/coffee.Report"
     folder.parent.mkdir(parents=True)

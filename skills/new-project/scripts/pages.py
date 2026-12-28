@@ -75,12 +75,12 @@ def total(measure, which="name"):
     return {"table": measure["table"], "measure": measure[which]}
 
 
-def with_data(measure):
-    """The filter of a list: only what has something in that total. The calendar has whole years, and whoever chose a month without data would see an empty page. As Microsoft says to do it:
+def with_data(name, measure):
+    """The filter of the list that is called like that: only what has something in that total. The calendar has whole years, and whoever chose a month without data would see an empty page. As Microsoft says to do it:
     https://learn.microsoft.com/power-bi/guidance/relationships-bidirectional-filtering#slicer-options-with-data"""
     inside = {"Measure": {"Expression": {"SourceRef": {"Source": "t"}}, "Property": measure["name"]}}  # in the condition, a table goes by its short name
     empty = {"Comparison": {"ComparisonKind": 0, "Left": inside, "Right": {"Literal": {"Value": "null"}}}}
-    return {"filters": [{"name": "with_data", "field": field(total(measure))["field"], "type": "Advanced", "howCreated": "User", "isHiddenInViewMode": True,
+    return {"filters": [{"name": f"{name}_with_data", "field": field(total(measure))["field"], "type": "Advanced", "howCreated": "User", "isHiddenInViewMode": True,
                          "filter": {"Version": 2, "From": [{"Name": "t", "Entity": measure["table"], "Type": 0}], "Where": [{"Condition": {"Not": {"Expression": empty}}}]}}]}
 
 
@@ -237,7 +237,7 @@ class Pages:
         top, low, group = BAND + GAP, PAGE[1] - EDGE, self.groups[0] if self.groups else None
         other = self.groups[-1] if self.groups else None  # with two groups, one is chosen and the other one is seen: all of a category, product by product
         lists = [("pick_month", self.month, self.words["months"], self.say("pick_month", alt=True)), *([("pick", other, other["column"], self.say("pick", group=other, alt=True))] if other else [])]
-        pieces = [visual(name, "slicer", (EDGE + number * (300 + GAP), top, 300, 80), None, alt, {"Values": [one]}, (one, "Ascending"), {"data": [card(mode="Dropdown")], "header": [card(show=True, text=header)]}, filterConfig=with_data(self.first)) for number, (name, one, header, alt) in enumerate(lists)]
+        pieces = [visual(name, "slicer", (EDGE + number * (300 + GAP), top, 300, 80), None, alt, {"Values": [one]}, (one, "Ascending"), {"data": [card(mode="Dropdown")], "header": [card(show=True, text=header)]}, filterConfig=with_data(name, self.first)) for number, (name, one, header, alt) in enumerate(lists)]
         width = round(self.wide(self.words["clear"], 11)) + 32
         pieces.append(self.button("clear", EDGE + len(lists) * (300 + GAP), width, self.words["clear"], self.say("clear", alt=True), {"type": "ClearAllSlicers"}, top=top + 20))
         top += 80 + GAP
@@ -315,6 +315,7 @@ def logo_of(plan, folder):
     asked = plan["style"].get("logo") if isinstance(plan.get("style"), dict) else None
     if not asked:
         return None
+    asked = str(asked)
     file, how = folder.parents[1] / asked, "Copy the logo to the folder of the project, and write in style.logo of plan.json only the name of that file. Or take style.logo away: the report is the same without it."
     if re.search(r"[\\/]", asked) or not file.is_file():
         stop(f"the logo {asked!r} is not in the folder of the project. {how}")
