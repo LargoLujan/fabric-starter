@@ -26,6 +26,7 @@ import build
 import care
 import connections
 import definitions
+import govern
 import incremental
 import sources
 from fabric import api, caught, fab, in_time, moment, show, speak, stop, together
@@ -365,6 +366,8 @@ def print_notes(trip, new):
         print(f"{'NOTE' if project.replace or kind not in trip.changes else 'ASK'}: {project.name(kind)} was changed in Production after the last deploy. "
               + ("This one does not write it, so it stays like that, and not like the one of Tests. To have it like the one of Tests: plan and deploy with --replace." if kind not in trip.changes else "It is written again, as in Tests. A copy of how it is now is saved first." if project.replace
                  else "This one writes it again. To keep that change, it has to be made in Tests too. Then, or if it can go: deploy with --replace, which saves first a copy of how it is now.") + f" It is here: {project.link(kind)}")
+    if trip.texts and not new:
+        their_texts(trip)
     before, after = roles_of(state), roles_of(plan)
     for name in {**before, **after} if not new else ():
         if before.get(name) != after.get(name):
@@ -530,18 +533,29 @@ def loads(trip, given):
         project.save()
 
 
+def their_texts(trip):
+    """The description that each piece of Production has now, {kind: text}, and which of the ones that this trip changes are of somebody who wrote them there. It says them."""
+    project = trip.project
+    there, mine = govern.descriptions_there(project), texts_of(project.state)
+    theirs = [kind for kind, text in trip.texts.items() if there.get(kind, text) not in ("", text, mine.get(kind, ""))]
+    for kind in theirs:
+        print(f"NOTE: {project.name(kind)} has another description, which somebody wrote in Production. "
+              + ("The one of Tests is written over it. A copy of how it is now is saved first." if project.replace else "It stays. To have the one of Tests: plan and deploy with --replace.") + f" It is here: {project.link(kind)}")
+    return there, theirs
+
+
 def describe(trip):
-    """The descriptions of the pieces, which are not in their files. One that somebody wrote in Production stays."""
+    """The descriptions of the pieces, which are not in their files. One that somebody wrote in Production stays, unless they said yes to writing over it: then a copy is saved first."""
     project, state = trip.project, trip.project.state
-    there = {one["id"]: one.get("description") or "" for one in connections.pages(f"workspaces/{state['workspace_id']}/items")} if trip.texts else {}
+    there, theirs = their_texts(trip) if trip.texts else ({}, [])
     for kind, text in trip.texts.items():
-        now, mine = there.get(state["items"].get(kind), text), state.setdefault("rules", {}).setdefault("describe", {}).setdefault("items", {})
-        if now not in (text, mine.get(kind, "")) and not project.replace:
-            print(f"NOTE: {project.name(kind)} has another description, which somebody wrote in Production. It stays. To have the one of Tests: deploy with --replace. It is here: {project.link(kind)}")
-            continue
-        if now != text:
+        if kind in theirs:
+            if not project.replace:
+                continue
+            project.keep_copy(kind, {"description.txt": there[kind].encode("utf-8")}, f"{project.name(kind)} had another description in Production.")
+        if there.get(kind, text) != text:
             api("fabric", project.item(kind), {"description": text}, method="patch")
-        mine[kind] = text
+        state.setdefault("rules", {}).setdefault("describe", {}).setdefault("items", {})[kind] = text
         project.save()
 
 

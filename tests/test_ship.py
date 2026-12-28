@@ -834,7 +834,7 @@ def test_fabric_says_no(tmp_path, monkeypatch, capsys, status, where, method, wh
 
 
 def test_who_sees_what_and_what_each_thing_is(tmp_path, monkeypatch, capsys):
-    """The roles go inside the model, and a change in them is said before the yes. The descriptions of the pieces go apart, and the ones that somebody wrote in Production stay."""
+    """The roles go inside the model, and a change in them is said before the yes. The descriptions of the pieces go apart, and the ones that somebody wrote in Production stay: to write over one, they say yes, and a copy is saved."""
     kitchen, counter = {"name": "Cocina", "column": "categoria", "values": ["Comida"]}, {"name": "Barra", "column": "categoria", "values": ["Bebida"], "hide": ["Ventas"]}
     shop = Shop(tmp_path, monkeypatch, capsys, change=lambda plan: plan.update(rules={"roles": [kitchen]}))
     shop.described({"report": "Las ventas de cada día", "model": "Los totales del café"})
@@ -853,10 +853,16 @@ def test_who_sees_what_and_what_each_thing_is(tmp_path, monkeypatch, capsys):
     shop.other.items[REPORT]["description"] = "La de ellos"
     shop.described({"report": "Las ventas, por día", "model": "Los totales del café"})
     plan, said = shop.trip()
-    assert "- Esta pieza tiene otra descripción: el informe." in plan and "NOTE: ventas_cafe_report has another description, which somebody wrote in Production. It stays." in said
+    theirs = "NOTE: ventas_cafe_report has another description, which somebody wrote in Production. "
+    assert "- Esta pieza tiene otra descripción: el informe." in plan and f"{theirs}It stays." in plan and f"{theirs}It stays." in said and not (shop.copy / "copies").exists()
     assert shop.other.items[REPORT]["description"] == "La de ellos" and "Tests has changes that Production has not: the report" in shop.do("look")
-    shop.do("deploy", "--replace")
+    assert f"{theirs}The one of Tests is written over it. A copy of how it is now is saved first." in shop.do("plan", "--replace")
+    said, copy = shop.do("deploy", "--replace"), next((shop.copy / "copies").iterdir())
+    assert copy.name.startswith(f"{REPORT} ") and {file.name: file.read_text(encoding="utf-8") for file in copy.iterdir()} == {"description.txt": "La de ellos"} and f"A copy of how it was is in {copy}\n" in said
     assert shop.other.items[REPORT]["description"] == "Las ventas, por día" and "No hay nada que llevar" in shop.do("plan")
+    shop.other.items[REPORT]["description"] = ""  # somebody took it away: there is nothing to lose
+    shop.described({"report": "Las ventas de hoy", "model": "Los totales del café"})
+    assert theirs not in "".join(shop.trip()) and shop.other.items[REPORT]["description"] == "Las ventas de hoy"
     shop.described({"model": "Los totales del café"})
     shop.trip()
     assert shop.other.items[REPORT]["description"] == ""
