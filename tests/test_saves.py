@@ -917,6 +917,15 @@ def test_a_public_repository_is_not_for_this(say, cloud, tmp_path, monkeypatch):
     assert not gitted(cloud, "for-each-ref") and not saves.home(folder)
 
 
+def test_a_private_repository_that_their_own_key_opens(say, cloud, tmp_path, monkeypatch):
+    """Many people tell their Git to go to GitHub in another way, with a key of theirs. In that way a private repository answers too, and that does not make it public: the question goes to its address."""
+    folder, *_ = saved(tmp_path, monkeypatch, say)
+    (tmp_path / "git settings").write_text(f'[url "{cloud.parent.as_uri()}/"]\n\tinsteadOf = https://github.com/tu-usuario/\n', encoding="utf-8")
+    monkeypatch.setattr(saves, "is_public", IS_PUBLIC)
+    said = say(folder, "upload", "--to", ADDRESS)
+    assert "is public" not in said and "transport 'https' not allowed" in said  # the tests cannot go out: it was going to the address itself
+
+
 @pytest.mark.parametrize("wrong, public, said", [
     ("fatal: could not read Username for 'https://github.com': terminal prompts disabled", False, "STOPPED: nobody has signed in: the window was closed"),
     ("remote: Repository not found.\nfatal: repository 'https://github.com/tu-usuario/ventas-cafe/' not found", False, "STOPPED: that repository does not exist, or the account that signed in cannot use it."),
