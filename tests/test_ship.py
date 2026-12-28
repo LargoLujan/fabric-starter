@@ -348,6 +348,19 @@ def test_a_schedule_of_production_that_goes_when_its_piece_is_written_again(tmp_
     assert "WARNING" not in shop.do("deploy") and "alone" not in shop.state()
 
 
+def test_fabric_does_not_say_the_schedule_of_production(tmp_path, monkeypatch, capsys):
+    """It is asked before anything is written, on this computer too: the next plan says the same as the one that they said yes to."""
+    shop = Shop(tmp_path, monkeypatch, capsys)
+    shop.to_production()
+    shop.tax()
+    shop.there.items[PIPELINE]["text"] = shop.there.items[PIPELINE]["text"].replace('"properties": {', '"properties": {"description": "mine", ', 1)
+    plan = shop.do("plan")
+    shop.there.reply(f"/items/{shop.other.items[PIPELINE]['id']}/jobs/Pipeline/schedules", status=429)
+    assert "Fabric answered 429" in shop.do("deploy", code="stops")
+    shop.there.replies.pop(0)
+    assert "- Totales nuevos: Ventas con IVA." in plan and shop.do("plan") == plan
+
+
 def test_the_live_data_stays_in_tests(tmp_path, monkeypatch, capsys):
     shop = Shop(tmp_path, monkeypatch, capsys)
     project = build.Project(shop.folder)
