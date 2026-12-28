@@ -459,10 +459,10 @@ def deploy(folder, replace):
         incremental.check_model(project)  # the report shows what has been loaded now
         if not is_right(tests, project):
             stop("Production is built, but this guide cannot say yet that it is right: the lines above say why.")
-        if state.get("alone") and schedules(project) != state["alone"]:
-            print(f"WARNING: before this deploy, this ran by itself in Production: {state['alone']}. It is not like that any more, because its piece was written again. "
-                  "Set its schedule again, with the table-care guide (/fabric-starter:table-care) and the folder of Production, and the email that says that a load failed. Until then, nothing new is loaded there.")
-        state.pop("alone", None)
+        now = schedules(project) if state.get("alone") else ""
+        if lost := [one for one in state.pop("alone", "").split("; ") if one and f"{one.partition(',')[0]}," not in now]:
+            print(f"WARNING: this ran by itself in Production before this deploy, and it does not any more: {'; '.join(lost)}. Fabric can lose a schedule when its piece is written again. "
+                  "Set it again, with the table-care guide (/fabric-starter:table-care) and the folder of Production, and the email that says that a load failed.")
         then = "" if "deployed" in state else what_next(tests, project)  # before it is written down: if this is cut, the next deploy says it
         state["deployed"] = time.time()
         project.save()

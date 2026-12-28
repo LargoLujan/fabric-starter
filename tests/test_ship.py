@@ -315,7 +315,7 @@ def test_the_care_of_the_tables_travels_and_the_schedules_do_not(tmp_path, monke
     assert "NOTE: this runs by itself in Production: ventas_cafe_pipeline, every day at 03:00 (Romance Standard Time)" in shop.do("plan")
 
 
-@pytest.mark.parametrize("lost, cut", [(True, False), (True, True), (False, False)])
+@pytest.mark.parametrize("lost, cut", [(True, False), (True, True), (False, False), (False, True)])
 def test_a_schedule_of_production_that_goes_when_its_piece_is_written_again(tmp_path, monkeypatch, capsys, lost, cut):
     """Nobody says if Fabric keeps the schedules of a piece when its definition is another one. If it does not, Production does not load any more, and nobody would see it: deploy says it, also if it was cut in between."""
     shop = Shop(tmp_path, monkeypatch, capsys)
@@ -339,9 +339,12 @@ def test_a_schedule_of_production_that_goes_when_its_piece_is_written_again(tmp_
         with pytest.raises(Cut):
             shop.do("deploy")
         monkeypatch.setattr(incremental, "alive", lambda process: False)
+        if not lost:  # they choose another hour before they go on
+            monkeypatch.setattr(sys, "argv", ["table_care.py", "schedule", str(shop.copy), "--what", "load", "--every", "day", "--at", "05:00"])
+            care.main()
     said = shop.do("deploy")
     assert b'"mine"' in shop.other.items[PIPELINE]["sent"]["pipeline-content.json"]
-    assert ("WARNING: before this deploy, this ran by itself in Production: ventas_cafe_pipeline, every day at 03:00 (Romance Standard Time)" in said) == lost
+    assert ("WARNING: this ran by itself in Production before this deploy, and it does not any more: ventas_cafe_pipeline, every day at 03:00 (Romance Standard Time)" in said) == lost
     assert "WARNING" not in shop.do("deploy") and "alone" not in shop.state()
 
 
