@@ -90,3 +90,32 @@ def test_two_colors_that_look_alike_are_moved_apart_and_it_says_so():
 def test_what_is_not_a_style_is_said_with_what_can_be_done(wanted, words):
     with pytest.raises(ValueError, match=re.escape(words)):
         style.make(wanted)
+
+
+SERVICE_FONTS = {"Segoe UI", "Cambria", "Calibri", "Trebuchet MS", "Arial", "Verdana", "Georgia", "Tahoma"}  # Power BI has them also when it saves a report as PDF: https://learn.microsoft.com/typography/fonts/windows_11_font_list
+
+
+def inside(piece):
+    """Every text of a theme, wherever it is."""
+    return [piece] if isinstance(piece, str) else [text for part in (piece.values() if isinstance(piece, dict) else piece if isinstance(piece, list) else []) for text in inside(part)]
+
+
+@pytest.mark.parametrize("name", [name for name in style.GALLERY if name != "clean"])
+def test_the_theme_is_dressed_with_its_style_and_nothing_else(name):
+    made = style.make(name)
+    theme = style.theme(made, "Ventas café")
+    ours = {*made["data"], *(value for value in made.values() if isinstance(value, str))}
+    assert (theme["name"], theme["dataColors"], theme["background"], theme["good"]) == ("Ventas café", made["data"], made["card"], made["good"])
+    assert {text for text in inside(theme) if text.startswith("#")} <= ours, "a color that does not come from the style has not been measured"
+    assert made["font"] in SERVICE_FONTS and {one["fontFace"] for one in theme["textClasses"].values()} == {made["font"]}
+    assert all(8 <= one["fontSize"] <= 60 for one in theme["textClasses"].values())
+
+
+def test_the_background_of_the_page_is_seen():
+    """In Power BI the background of a page is transparent until somebody says that it is not: with the color alone, a dark style would have white letters on white."""
+    page = style.theme(style.make("night"), "x")["visualStyles"]["page"]["*"]
+    assert page["background"] == [{"color": {"solid": {"color": style.make("night")["page"]}}, "transparency": 0}] and page["outspace"][0]["transparency"] == 0
+
+
+def test_the_one_of_power_bi_has_no_theme():
+    assert style.theme(style.make("clean"), "x") is None and style.theme(style.make({"name": "clean", "mode": "dark"}), "x")["dataColors"]

@@ -232,7 +232,7 @@ def make(wanted):
     data, became = (ramp(brand, papers, marks * SPARE, dark), []) if one_color else eight(colors, papers, marks * SPARE, dark)
     top, base = strongest(style["text"], strength, hue, letter * SPARE, dark), parts(style["card"])[0]
     style |= {"brand": brand, "on_brand": "#FFFFFF" if contrast(brand, "#FFFFFF") >= letter else max("#000000", "#FFFFFF", key=lambda one: contrast(brand, one)),
-              "accent": max(data, key=lambda one: lab(one)[0]) if one_color else became[1] if became[1:] and became[1] else data[1],
+              "accent": became[1] if became[1:] and became[1] else readable(moved(brand, 20 if lab(brand)[0] < 0.45 else -20), papers, marks * SPARE, dark),  # with only one color, another step of it: nobody asked for a second one
               "ink": readable(brand, papers, letter * SPARE, dark), "data": data,
               **{name: readable(mixed(*color), papers, letter * SPARE, dark) for name, color in zip(("good", "bad", "neutral"), GOOD_BAD_DARK if dark else GOOD_BAD_HIGH if high else GOOD_BAD_LIGHT)},
               "low": mixed(base + 0.05 if dark else 0.965, min(strength, 0.025), hue), "middle": mixed((parts(top)[0] + base + (0.05 if dark else -0.035)) / 2, min(strength, 0.1) * 0.7, parts(top)[2]), "high": top}
@@ -281,3 +281,83 @@ def checks(style):
         "good_bad": (GOOD_BAD, [(apart(style["good"], style["bad"], eyes), style["good"], style["bad"]) for eyes in (None, *EYES)]),
     }
     return [{"id": name, **CHECKS[name], "value": round(min(cases)[0], 2), "least": asked_for, "ok": min(cases)[0] >= asked_for, "where": list(min(cases)[1:])} for name, (asked_for, cases) in measured.items()]
+
+
+def theme(style, name):
+    """The theme of Power BI with these colors and this letter: the file that dresses the whole report, also what somebody adds to it later. None in the style that is Power BI as it comes.
+    Every name in it is one of the public schema of the themes: Power BI does not take a theme with a name that it does not know."""
+    if not style["theme"]:
+        return None
+
+    def color(part):
+        return {"solid": {"color": style.get(part, part)}}
+
+    def letter(size, part, **more):  # as most of the cards of the theme ask for it
+        return {"fontFamily": style["font"], "fontSize": size, "fontColor": color(part), **more}
+
+    def table_letter(size, part, **more):
+        return {"fontFamily": style["font"], "fontSize": size, "fontColor": color(part), "backColor": color("card"), **more}
+
+    def field_letter(size, part, **more):  # the slicers call the size of the letter in another way
+        return {"fontFamily": style["font"], "textSize": size, "fontColor": color(part), **more}
+    dark, high = style["mode"] == "dark", style["contrast"] == "high"
+    axis = {"show": True, "fontFamily": style["font"], "fontSize": 11, "labelColor": color("soft"), "titleColor": color("soft"), "showAxisTitle": False}
+    lines = {"gridlineShow": True, "gridlineColor": color("line"), "gridlineStyle": "solid", "gridlineThickness": 1}
+    legend = {"position": "Top", "fontFamily": style["font"], "fontSize": 11, "labelColor": color("text")}
+    numbers = {"fontFamily": style["font"], "fontSize": 11}  # without a color: inside a dark bar, Power BI writes them in white by itself
+    bars = {"categoryAxis": [{**axis, "gridlineShow": False, "innerPadding": 35}], "valueAxis": [{**axis, **lines}], "legend": [legend], "labels": [numbers]}
+    beside = {**bars, "valueAxis": [{**axis, "show": False, "gridlineShow": False}], "labels": [{**numbers, "show": True, "labelPosition": "OutsideEnd", "labelDisplayUnits": 1, "color": color("text")}]}  # each bar with its number, whole, so no axis is needed
+    grid = {"gridHorizontal": True, "gridHorizontalColor": color("line"), "gridHorizontalWeight": 1, "gridVertical": False, "rowPadding": 4, "outlineColor": color("ink"), "outlineWeight": 1}
+    table = {"grid": [grid], "columnHeaders": [table_letter(11, "ink", bold=True, backColor=color("low"))],
+             "values": [{"fontFamily": style["font"], "fontSize": 11, "fontColorPrimary": color("text"), "backColorPrimary": color("card"), "fontColorSecondary": color("text"), "backColorSecondary": color("page")}]}
+    bare = {"*": {"background": [{"show": False}], "border": [{"show": False}]}}  # a text, a shape or a picture over the page is not a card
+    one = {"$id": "default"}
+    return {
+        "$schema": "https://raw.githubusercontent.com/microsoft/powerbi-desktop-samples/main/Report%20Theme%20JSON%20Schema/reportThemeSchema-2.160.json",
+        "name": name,
+        "dataColors": style["data"],
+        "foreground": style["text"], "foregroundNeutralSecondary": style["soft"], "foregroundNeutralTertiary": style["soft"],
+        "background": style["card"], "backgroundLight": style["line"], "backgroundNeutral": style["line"], "tableAccent": style["ink"], "hyperlink": style["ink"], "visitedHyperlink": style["soft"],
+        "good": style["good"], "neutral": style["neutral"], "bad": style["bad"], "maximum": style["high"], "center": style["middle"], "minimum": style["low"], "null": style["neutral"],
+        "textClasses": {
+            "callout": {"fontFace": style["font"], "fontSize": 30, "color": style["ink"]},
+            "title": {"fontFace": style["font"], "fontSize": 14, "color": style["text"]},
+            "header": {"fontFace": style["font"], "fontSize": 12, "color": style["text"]},
+            "label": {"fontFace": style["font"], "fontSize": 11, "color": style["text"]},
+        },
+        "visualStyles": {
+            "*": {"*": {
+                "background": [{"show": True, "color": color("card"), "transparency": 0}],
+                "border": [{"show": True, "color": color("line"), "radius": 0 if high else 8, "width": 1}],
+                "title": [letter(14, "text", bold=True, titleWrap=True)],
+                "subTitle": [letter(11, "soft")],
+                "visualHeader": [{"background": color("card"), "foreground": color("soft"), "border": color("line"), "transparency": 0}],
+                "visualTooltip": [{"background": color("card"), "titleFontColor": color("text"), "valueFontColor": color("text"), "fontFamily": style["font"], "fontSize": 10}],
+            }},
+            "page": {"*": {
+                "background": [{"color": color("page"), "transparency": 0}],  # without the 0 it is there, but nobody sees it
+                "outspace": [{"color": color("page"), "transparency": 0}],
+                "outspacePane": [{"backgroundColor": color("card"), "foregroundColor": color("text"), "inputBoxColor": color("card"), "checkboxAndApplyColor": color("ink"), "border": True, "borderColor": color("line"), "fontFamily": style["font"], "transparency": 0}],
+                "filterCard": [{"$id": used, "backgroundColor": color(back), "foregroundColor": color("text"), "inputBoxColor": color("card"), "border": True, "borderColor": color("line"), "fontFamily": style["font"], "transparency": 0} for used, back in (("Applied", "low"), ("Available", "card"))],
+            }},
+            "cardVisual": {"*": {  # each total is a card of its own, so the box around all of them goes away
+                **bare["*"],
+                "fillCustom": [{**one, "show": True, "fillColor": color("card"), "transparency": 0}],
+                "outline": [{**one, "show": True, "lineColor": color("line"), "weight": 1, "transparency": 0}],
+                "shapeCustomRectangle": [{**one, "tileShape": "rectangleRoundedByPixel", "rectangleRoundedCurve": 0 if high else 8}],
+                "accentBar": [{**one, "show": True, "position": "Left", "color": color("accent"), "width": 5, "transparency": 0}],
+                "value": [{**one, **letter(30, "ink", bold=True, horizontalAlignment="left")}],
+                "label": [{**one, **letter(12, "soft", position="aboveValue")}],
+            }},
+            "lineChart": {"*": {"lineStyles": [{"strokeWidth": 3 if high else 2, "lineChartType": "linear"}], "categoryAxis": [{**axis, "gridlineShow": False}], "valueAxis": [{**axis, **lines}], "legend": [legend], "labels": [numbers]}},
+            "clusteredBarChart": {"*": beside},
+            **{kind: {"*": bars} for kind in ("clusteredColumnChart", "barChart", "columnChart")},
+            "tableEx": {"*": {**table, "total": [table_letter(11, "text", bold=True, backColor=color("low"))]}},
+            "pivotTable": {"*": {**table, "rowHeaders": [table_letter(11, "text")], "subTotals": [table_letter(11, "text", bold=True, backColor=color("low"))]}},
+            "slicer": {"*": {
+                "header": [field_letter(12, "text", bold=True, background=color("card"))], "items": [field_letter(11, "text", background=color("card"))],
+                "date": [field_letter(11, "text", background=color("card"))], "slider": [{"color": color("ink")}], "general": [{"outlineColor": color("line"), "outlineWeight": 1}],
+            }},
+            **{kind: bare for kind in ("textbox", "shape", "image", "actionButton", "pageNavigator", "bookmarkNavigator")},
+        },
+    }
