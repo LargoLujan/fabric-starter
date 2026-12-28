@@ -68,7 +68,7 @@ Show the plan **word for word as the script prints it**, the table and the lines
 With their yes, `apply "<project folder>"`. Then, without another yes, `check "<project folder>"`: a temporary notebook asks the model as if it were each role, and it is deleted at the end. Say the number of each role, and what it says of their sum. Then say that now it is their turn, and go to 4 in the same message.
 
 - `check` proves the filter. It does not prove that a person can open the report: that is 4.
-- If a role does not see what it has to, do not go on to 4. Say it, and do what the script says.
+- If a role does not see what it has to (Match: NO), or nobody knows it yet (Match: not known), do not go on to 4. Say which of the two it is, and do what the script says.
 - If somebody changed the model in Fabric, or wrote another description there, it stays, and the script asks. `apply "<project folder>" --replace` is only for when they say that it can go: a copy of how the model was stays in the folder `copies`.
 - Each time that the model is uploaded again, here or in another guide, say that they look in Fabric that each person is still in their role.
 

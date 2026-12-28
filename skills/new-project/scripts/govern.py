@@ -175,10 +175,11 @@ def ask(role, query):
     try:
         return [float(value) for value in semantic.evaluate_dax(uuid.UUID(MODEL), query, workspace=uuid.UUID(WORKSPACE), role=role).iloc[0].tolist()]
     except Exception as error:  # said in the answer: of a notebook that fails, Fabric only says that it failed
-        return f"{type(error).__name__}: {str(error)[:400]}"
+        return f"{type(error).__name__}: {str(error)[:1000]}"
 
 
 notebookutils.notebook.exit(json.dumps([ask(*one) for one in json.loads(QUESTIONS)]))'''
+NOT_THERE = re.compile(r"(cannot|can't) (be found|find|be determined)|failed to resolve name|not a valid table", re.IGNORECASE)  # what a model says of what somebody cannot see: that there is no such thing
 
 
 # ---------------------------------------------------------------- what there is
@@ -668,6 +669,17 @@ def write_down(project, kind, text):
     project.save()
 
 
+def is_hidden(names, query, answer, everybody):
+    """If a role cannot see something, by what the model answers to its question: True, False or, if nobody knows, why. An error is not enough: without time, or without a permission, there is one too.
+    It has to say that there is no such thing, and whoever has no role has to see it. names: the ones that it can have in the model. everybody: the answer to the same question without a role."""
+    if not isinstance(answer, str):
+        return False
+    if isinstance(everybody, str):
+        return everybody
+    told = answer.replace(query, "").replace("''", "'").replace("]]", "]").casefold()
+    return True if NOT_THERE.search(told) or any(one in told for name in names for one in (f"'{name.casefold()}'", f"[{name.casefold()}]")) else answer
+
+
 def check(folder):
     """Ask the model as if it were each role, in a temporary notebook, and compare with what the plan said."""
     project = project_of(folder)
@@ -679,42 +691,49 @@ def check(folder):
     found = caught(lambda: numbers(project, roles))
     if isinstance(found, SystemExit):
         stop(f"the model did not say its numbers, so there is nothing to compare with. Nothing was changed. {why(found)}")
-    columns, questions = definitions.totals_of(plan), []
+    totals, visible, questions = definitions.totals_of(plan), {}, {}
     for role in roles:
-        hidden = list(dict.fromkeys(definitions.to_hide(plan, name) for name in role["hide"]))
-        visible = [measure["name"] for column, measure in columns.items() if column not in hidden]
-        asked = {"rows": f"COUNTROWS({definitions.quote(plan['gold']['table'])})", **{f"m{place}": f"[{name}]" for place, name in enumerate(visible)}}
-        questions.append((role["name"], visible, "EVALUATE ROW(" + ", ".join(f'"{name}", {dax} + 0' for name, dax in asked.items()) + ")"))  # + 0: nothing is a zero, and not an empty one
+        hidden = dict.fromkeys(definitions.to_hide(plan, name) for name in role["hide"])
+        visible[role["name"]] = [measure["name"] for column, measure in totals.items() if column not in hidden]
+        asked = {"rows": f"COUNTROWS({definitions.quote(plan['gold']['table'])})", **{f"m{place}": f"[{name}]" for place, name in enumerate(visible[role["name"]])}}
+        questions[role["name"], ""] = "EVALUATE ROW(" + ", ".join(f'"{name}", {dax} + 0' for name, dax in asked.items()) + ")"  # + 0: nothing is a zero, and not an empty one
         for column in hidden:
-            asked = f"[{columns[column]['name']}]" if column in columns else f"COUNTROWS(DISTINCT({definitions.dax_column(plan, column)}))"
-            questions.append((role["name"], None, f'EVALUATE ROW("hidden", {asked} + 0)'))
+            asked = f"[{totals[column]['name']}]" if column in totals else f"COUNTROWS(DISTINCT({definitions.dax_column(plan, column)}))"
+            questions[role["name"], column] = questions[None, column] = f'EVALUATE ROW("hidden", {asked} + 0)'  # also without a role: whoever has none has to see it
     print(f"A temporary notebook asks {project.name('model')} as if it were each role. It takes about two minutes...", flush=True)
     code = (f"# The model as it was written the last time: {project.sent('model')}\n"  # after another apply this is another question, and nobody takes the answer to the one of before
-            f"MODEL, WORKSPACE = {json.dumps(project.state['items']['model'])}, {json.dumps(project.state['workspace_id'])}\nQUESTIONS = {json.dumps(json.dumps([[role, query] for role, _, query in questions]))}\n{CHECK}")
-    answers = run_once(project.state["workspace"], code)
-    first = [answer for (_, visible, _), answer in zip(questions, answers) if visible is not None]
-    if all(isinstance(answer, str) for answer in first):
-        stop(f"the model could not be asked as if it were a role, so nobody has checked the filter yet. {why(first[0])}\nIt can be that the capacity does not let anybody ask it from outside (its XMLA endpoint), which only its administrator changes. "
-             f"To check it by hand: in the workspace, the three dots of {project.name('model')}, Security, the three dots of each role, Test as role. It is here: {page_of(project)}")
-    right = True
+            f"MODEL, WORKSPACE = {json.dumps(project.state['items']['model'])}, {json.dumps(project.state['workspace_id'])}\nQUESTIONS = {json.dumps(json.dumps([[role, query] for (role, _), query in questions.items()]))}\n{CHECK}")
+    answers = dict(zip(questions, run_once(project.state["workspace"], code)))
+    by_hand = f"by hand: in the workspace, the three dots of {project.name('model')}, Security, the three dots of each role, Test as role. It is here: {page_of(project)}"
+    if all(isinstance(answers[role["name"], ""], str) for role in roles):
+        stop(f"the model could not be asked as if it were a role, so nobody has checked the filter yet. {why(answers[roles[0]['name'], ''])}\nIt can be that this account is not an Admin of the workspace: only they can ask like that. "
+             "Or that the capacity does not let anybody ask it from outside (its XMLA endpoint), which only its administrator changes. Or that the workspace has an old runtime of Spark. "
+             f"To check it {by_hand}")
+    matches = set()
     for role in roles:
-        (visible, answer), *closed = [(visible, answer) for (name, visible, _), answer in zip(questions, answers) if name == role["name"]]
+        answer, names, closed = answers[role["name"], ""], visible[role["name"]], {}
         if isinstance(answer, str):
-            print(f"{role['name']}: it could not be asked. {why(answer)}. Match: NO, something is wrong")
-            right = False
+            print(f"{role['name']}: it could not be asked ({why(answer)}). Match: not known")
+            matches.add("not known")
             continue
-        expected = [found["role", role["name"]][name] for name in ["", *visible]]
-        same, shut = len(answer) == len(expected) and all(map(build.equal, answer, expected)), all(isinstance(one, str) for _, one in closed)
-        right = right and same and shut
-        seen = [f"{name} {number(one, language)}" + ("" if build.equal(one, other) else f", and it has to be {number(other, language)}") for name, one, other in zip(visible, answer[1:], expected[1:])]
-        seen += [f"{', '.join(hidden_by(plan, role))} hidden, as it has to be" if shut else f"{', '.join(hidden_by(plan, role))} has to be hidden, and it is not"] if closed else []
-        print(f"{role['name']}: {', '.join(seen)}. Match: {'yes' if same and shut else 'NO, something is wrong'}")
+        for name, called_so in zip(role["hide"], hidden_by(plan, role)):
+            column = definitions.to_hide(plan, name)
+            closed[called_so] = is_hidden({called_so, definitions.name_in_model(plan, column)}, questions[None, column], answers[role["name"], column], answers[None, column])
+        expected = [found["role", role["name"]][name] for name in ["", *names]]
+        same = len(answer) == len(expected) and all(map(build.equal, answer, expected))
+        seen = [f"{name} {number(one, language)}" + ("" if build.equal(one, other) else f", and it has to be {number(other, language)}") for name, one, other in zip(names, answer[1:], expected[1:])]
+        seen += [f"{', '.join(those)} {what}" for state, what in ((True, "hidden, as it has to be"), (False, "has to be hidden, and it is not")) if (those := [name for name, one in closed.items() if one is state])]
+        seen += [f"it is not known if {name} is hidden ({why(one)})" for name, one in closed.items() if isinstance(one, str)]
+        match = "NO, something is wrong" if not same or False in closed.values() else "yes" if all(one is True for one in closed.values()) else "not known"
+        print(f"{role['name']}: {', '.join(seen)}. Match: {match}")
+        matches.add(match)
+    if matches != {"yes"}:
+        sure, touched = "NO, something is wrong" in matches, project.would_lose("model", project.in_fabric("model")) == "ask"
+        stop(("some role does not see what it has to" if sure else "the model did not answer everything, so nobody knows yet if each role sees what it has to") + ". Do not share the report yet. "
+             + ("Somebody changed the model in Fabric, after this guide wrote it. ASK if that change can go. Only then: apply with --replace, and check." if touched
+                else "Do check again, in case the data was loading at the same time. If it says the same, nobody should use the report until it is right." if sure else f"Do check again. If it says the same, check it {by_hand}"))
     for line in shared_out(project, roles, found, WORDS["en"]):
         print(line)
-    if not right:
-        touched = project.would_lose("model", project.in_fabric("model")) == "ask"
-        stop("some role does not see what it has to. Do not share the report yet. " + ("Somebody changed the model in Fabric, after this guide wrote it. ASK if that change can go. Only then: apply with --replace, and check." if touched
-             else "Do check again, in case the data was loading at the same time. If it says the same, nobody should use the report until it is right."))
     print("This checks the filter. That each person can open the report is another matter: the steps of share")
     show(next_step="share. It gives the five steps that only they can do, with their links")
 

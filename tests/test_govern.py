@@ -35,10 +35,11 @@ class Text(str):
 
 
 class Model:
-    """The model that is in Fabric now, and answers what DAX asks. coffee: the rows of gold. as_role: the notebook that asks as if it were each role, which is run here."""
+    """The model that is in Fabric now, and answers what DAX asks. coffee: the rows of gold. as_role: the notebook that asks as if it were each role, which is run here.
+    refused: what it says instead of answering one question of a role, or of whoever has none. Without it, what somebody cannot see gives the errors that Microsoft writes."""
 
     def __init__(self, coffee, monkeypatch):
-        self.coffee, self.there, self.refused = coffee, coffee.area, None
+        self.coffee, self.there, self.refused = coffee, coffee.area, lambda role, query: None
         self.there.model, self.there.answer = self.answers, self.as_role
         for name, parts in {"sempy": {}, "sempy.fabric": {"evaluate_dax": self.evaluate_dax}}.items():
             monkeypatch.setitem(sys.modules, name, types.SimpleNamespace(**parts))
@@ -76,7 +77,7 @@ class Model:
         if found := re.fullmatch(r"\[([^\]]+)\]", dax):
             column = self.coffee.known()[found.group(1)]
             if column in closed:
-                raise ValueError(f"The value for '{found.group(1)}' cannot be determined. somebody@example.com cannot see it")
+                raise ValueError(f"The value for '{found.group(1)}' cannot be determined. Either the column doesn't exist, or there is no current row for this column. somebody@example.com")
             return round(sum(row[column] for row in rows), 2) if rows else None
         if found := re.fullmatch(rf"(?:DISTINCTCOUNT|COUNTROWS\(DISTINCT)\({QUOTED}\[((?:[^\]]|\]\])+)\]\)+", dax):
             return len({one[self.column(found.group(2), closed)] for one in rows})
@@ -85,7 +86,7 @@ class Model:
 
     def column(self, name, closed):
         if name.replace("]]", "]") in closed:
-            raise ValueError(f"Column '{name}' cannot be found")
+            raise ValueError(f"Column '{name}' in table 'x' cannot be found or may not be used in this expression.")
         return name.replace("]]", "]")
 
     def only(self, rows, condition, closed=()):
@@ -108,9 +109,9 @@ class Model:
 
     def evaluate_dax(self, dataset, dax_string, workspace=None, role=None):
         assert (str(dataset), str(workspace)) == (next(item["id"] for name, item in self.there.items.items() if name.endswith(".SemanticModel")), self.there.number)
-        if self.refused:
-            raise RuntimeError(self.refused)
-        if role not in self.roles():
+        if says := self.refused(role, dax_string):
+            raise RuntimeError(says)
+        if role and role not in self.roles():
             raise ValueError(f"The role '{role}' does not exist, or somebody@example.com cannot use it")
         values = list(self.answers(dax_string, role).values())
         return types.SimpleNamespace(iloc=[types.SimpleNamespace(tolist=lambda: values)])
@@ -421,9 +422,9 @@ def test_a_role_that_somebody_took_away_or_made_in_fabric(tmp_path, monkeypatch,
     do(folder, "look", monkeypatch=monkeypatch)
     said = capsys.readouterr().out
     assert "- the role D'arte y más: somebody made it in Fabric, and not this guide\n" in said and "WARNING: Barra: this guide put it, and it is not in the model any more" in said and "the role Barra" not in said and "example.com" not in said
-    refused(folder, "check", monkeypatch=monkeypatch, says="some role does not see what it has to")
+    refused(folder, "check", monkeypatch=monkeypatch, says="nobody knows yet if each role sees what it has to. Do not share the report yet. Somebody changed the model in Fabric")
     said = capsys.readouterr().out
-    assert "Barra: it could not be asked." in said and "example.com" not in said and "(an email address) cannot use it" in said and said.count("Match: yes") == 2
+    assert "Barra: it could not be asked (" in said and "example.com" not in said and "(an email address) cannot use it" in said and said.count("Match: yes") == 2
 
 
 def test_a_description_that_somebody_wrote_in_fabric(tmp_path, monkeypatch, capsys):
@@ -801,7 +802,7 @@ def test_a_name_that_looks_personal(name, personal):
 
 def test_a_check_that_nobody_could_do(tmp_path, monkeypatch, capsys):
     folder, there, model = with_rules(tmp_path, monkeypatch)
-    model.refused, pieces = "XMLA endpoint is disabled for somebody@example.com", set(there.items)
+    model.refused, pieces = lambda role, query: "XMLA endpoint is disabled for somebody@example.com", set(there.items)
     capsys.readouterr()
     said = refused(folder, "check", monkeypatch=monkeypatch, says="nobody has checked the filter yet. RuntimeError: XMLA endpoint is disabled for \\(an email address\\)")
     assert "Test as role. It is here: https://app.fabric.microsoft.com/groups/" in said and set(there.items) == pieces and "Match: yes" not in capsys.readouterr().out
@@ -810,15 +811,63 @@ def test_a_check_that_nobody_could_do(tmp_path, monkeypatch, capsys):
 @pytest.mark.parametrize("change, says", [
     (lambda answers: [answers[0], answers[1][:-1], *answers[2:]], "Barra: .+ Match: NO, something is wrong"),  # fewer numbers than it was asked for
     (lambda answers: [*answers[:2], [5.0], *answers[3:]], "Barra: .+ Ventas has to be hidden, and it is not. Match: NO, something is wrong"),
-    (lambda answers: [[answers[0][0] + 1, *answers[0][1:]], *answers[1:]], "Cocina: .+ Match: NO, something is wrong"),  # the same totals, with another row
-    (lambda answers: ["TimeoutError: too long", *answers[1:]], "Cocina: it could not be asked. TimeoutError: too long. Match: NO, something is wrong")])
+    (lambda answers: [[answers[0][0] + 1, *answers[0][1:]], *answers[1:]], "Cocina: .+ Match: NO, something is wrong")])  # the same totals, with another row
 def test_a_role_that_does_not_see_what_it_has_to(tmp_path, monkeypatch, capsys, change, says):
     folder, there, model = with_rules(tmp_path, monkeypatch)
     there.answer = lambda code: change(model.as_role(code))
     capsys.readouterr()
     refused(folder, "check", monkeypatch=monkeypatch, says="some role does not see what it has to. Do not share the report yet. Do check again, in case the data was loading at the same time")
     said = capsys.readouterr().out
-    assert re.search(says, said) and said.count("Match: yes") == 2 and "next step" not in said
+    assert re.search(says, said) and said.count("Match: yes") == 2 and "next step" not in said and "add up to the total" not in said
+
+
+def test_a_role_that_could_not_be_asked(tmp_path, monkeypatch, capsys):
+    """The other ones could: it is not that nobody can ask, and it is not that the role is wrong either."""
+    folder, there, model = with_rules(tmp_path, monkeypatch)
+    model.refused = lambda role, query: "too long" if role == "Cocina" else None
+    capsys.readouterr()
+    said = refused(folder, "check", monkeypatch=monkeypatch, says="nobody knows yet if each role sees what it has to. Do not share the report yet. Do check again")
+    assert "Test as role. It is here: https://app.fabric.microsoft.com/groups/" in said
+    said = capsys.readouterr().out
+    assert "Cocina: it could not be asked (RuntimeError: too long). Match: not known\n" in said and said.count("Match: yes") == 2 and "next step" not in said and "add up to the total" not in said
+
+
+OTHER_ERRORS = ("XML for Analysis: the request of somebody@example.com timed out before it was completed", "You do not have permission to do this", "It took too long: EVALUATE ROW(\"hidden\", [Ventas] + 0)",
+                "The operation was cancelled.\r\n\r\nTechnical Details:\r\nVentas\r\nDate (UTC): 12/28/2026 9:00:00 AM")
+
+
+def test_an_error_of_another_thing_is_not_something_hidden(tmp_path, monkeypatch, capsys):
+    """Without time or without a permission there is an error too. Then nobody knows if the role sees it, and that is what it says."""
+    folder, there, model = with_rules(tmp_path, monkeypatch)
+    for error in OTHER_ERRORS:
+        model.refused = lambda role, query: error if role == "Barra" and '"hidden"' in query else None
+        capsys.readouterr()
+        refused(folder, "check", monkeypatch=monkeypatch, says="nobody knows yet if each role sees what it has to. Do not share the report yet. Do check again")
+        said = capsys.readouterr().out
+        assert re.search(r"^Barra: Unidades [\d.]+, Líneas de venta \d+, it is not known if Ventas is hidden \(RuntimeError: .+\)\. Match: not known$", said, re.M), said
+        assert said.count("Match: yes") == 2 and "example.com" not in said and "add up to the total" not in said and "next step" not in said
+
+
+def test_a_name_that_the_model_does_not_know_is_not_something_hidden(tmp_path, monkeypatch, capsys):
+    """Somebody gave the column another name in Fabric: the question about it fails for everybody, so it says nothing of the role."""
+    folder, there, model = with_rules(tmp_path, monkeypatch, {"roles": [WANTED["roles"][0] | {"hide": ["producto"]}, *WANTED["roles"][1:]]})
+    model.refused = lambda role, query: "Column 'Producto' in table 'ventas_resumen' cannot be found or may not be used in this expression." if "Producto" in query else None
+    capsys.readouterr()
+    refused(folder, "check", monkeypatch=monkeypatch, says="nobody knows yet if each role sees what it has to")
+    said = capsys.readouterr().out
+    assert re.search(r"^Cocina: Ventas .+, it is not known if Producto is hidden \(.+\)\. Match: not known$", said, re.M) and "Ventas hidden, as it has to be. Match: yes" in said, said
+
+
+@pytest.mark.parametrize("says, hidden", [
+    ("Query (1, 24) The value for 'Ventas' cannot be determined. Either the column doesn't exist, or there is no current row for this column.", True),
+    ("Column 'ventas' in table 'ventas_resumen' cannot be found or may not be used in this expression.", True), ("Failed to resolve name 'VENTAS'. It is not a valid table, variable, or function name.", True),
+    ("No se puede determinar el valor de 'Ventas'. La columna no existe, o no hay una fila actual para ella.", True), ("Calculation error in measure 'ventas_resumen'[Ventas]: it is not there", True), ("Can't find table", True),
+    ("The Ventas server is busy", False), ("It took too long: EVALUATE ROW(\"hidden\", [Ventas] + 0)", False), ("", False)])
+def test_what_a_model_says_of_something_hidden(says, hidden):
+    """The texts of the documentation, and the same thing in another language: they name what is not there."""
+    names, query = {"Ventas", "ventas"}, 'EVALUATE ROW("hidden", [Ventas] + 0)'
+    assert govern.is_hidden(names, query, f"RuntimeError: {says}", [5.0]) == (True if hidden else f"RuntimeError: {says}")
+    assert govern.is_hidden(names, query, f"RuntimeError: {says}", "it is not there for anybody") == "it is not there for anybody" and govern.is_hidden(names, query, [0.0], [5.0]) is False
 
 
 def test_a_value_that_is_not_there_yet(tmp_path, monkeypatch, capsys):
