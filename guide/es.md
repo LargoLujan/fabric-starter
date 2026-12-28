@@ -5688,7 +5688,7 @@ No hace falta que te los aprendas. Con tus palabras también te entiende:
 | Que la vean los demás | «dame los enlaces para compartir Producción» |
 | Que se cargue sola | «quiero que Producción se cargue sola cada noche» |
 | Volver atrás, si sale mal | «en Pruebas, vuelve a la última versión buena, y repite la carga completa». Míralo allí, y después: «llévalo a producción» |
-| Repetir allí sus cargas, si lo que está mal son los datos | «en Producción, repite la carga completa» |
+| Arreglar los datos, si las piezas están bien. [Mira antes esto](#22-si-es-una-tabla-se-arregla-en-la-tabla) | «en Producción, repite la carga completa» |
 | Borrarla, y [solo a ella](#cámbialo-o-bórralo) | «borra Producción» |
 
 ### Las palabras

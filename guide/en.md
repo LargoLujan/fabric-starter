@@ -5686,7 +5686,7 @@ You do not have to learn them. It understands your own words too:
 | Let everyone else see it | “give me the links to share Production” |
 | Have it load by itself | “I want Production to load by itself every night” |
 | Go back, if it goes wrong | “in Tests, go back to the last good version, and run the full load again”. Look at it there, and then: “take it to production” |
-| Repeat its loads there, if what is wrong is the data | “in Production, run the full load again” |
+| Fix the data, if the pieces are right. [Look at this first](#22-if-it-is-a-table-fix-it-in-the-table) | “in Production, run the full load again” |
 | Delete it, and [nothing else](#change-it-or-delete-it) | “delete Production” |
 
 ### The words
