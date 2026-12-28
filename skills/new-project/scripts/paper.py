@@ -76,7 +76,7 @@ def applied(folder):
 
 
 def colors(plan):
-    """The colors and the letter of the paper: dark ones on white, whatever the report on the screen has."""
+    """The colors and the letter of the paper: dark ones on white, whatever the report on the screen has. A ValueError if what the plan says of them is not right."""
     return {"ink": "#252423", "text": "#252423", "soft": "#605E5C", "line": "#E1DFDD", "low": "#DEEFFF", "accent": "#118DFF", "font": "Segoe UI"}
 
 
@@ -91,8 +91,9 @@ def file_of(project):
 
 
 def waits(project):
-    """Why the paper that is in Fabric is not the one of the plan. Empty if it is, or if there is none. It asks Fabric nothing: the file that was uploaded is on this computer."""
-    if "paper" not in project.state["items"]:
+    """Why the paper that is in Fabric is not the one of the plan. Empty if it is, or if there is none. It asks Fabric nothing: the file that was uploaded is on this computer.
+    Without its model, which a command that was cut can leave out for a while, there is nothing to say yet: the model goes first."""
+    if not {"paper", "model"} <= set(project.state["items"]):
         return ""
     file, by_hand = file_of(project), project.touched("paper")
     if file.exists() and build.mark(project.files("paper")) != project.state.get("uploaded", {}).get("paper"):
@@ -251,6 +252,10 @@ def wrong(project):
     need(re.fullmatch(r"\w[\w -]{0,99}", paper["name"]) and paper["name"] == paper["name"].strip() and paper["name"].lower() not in others, "paper.name needs a name that the project does not have yet, with letters, numbers, spaces, _ and -.")
     if "paper" in project.state["items"]:
         need(project.state["paper"]["name"] == paper["name"], f"paper.name cannot change once it is in Fabric: it is {project.state['paper']['name']}.")
+    try:
+        colors(plan)
+    except (TypeError, ValueError) as error:
+        problems.append(f"style is not right in plan.json, and the paper has its colors. {error}")
     return problems
 
 

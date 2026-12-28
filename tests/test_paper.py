@@ -18,6 +18,7 @@ import fabric
 import govern
 import paper
 import rdl
+import remove
 import test_govern
 from conftest import begin
 from fake_fabric import FakeFabric
@@ -670,6 +671,25 @@ def test_a_plan_that_changed_after_the_paper(tmp_path, monkeypatch, capsys):
     assert "FIX: paper.totals has 'Ventas', which is not a total of the plan now. They are: Unidades, Líneas de venta." in str(ended.value)
 
 
+def test_colors_that_are_not_right_are_said(tmp_path, monkeypatch, capsys):
+    """The paper has the colors of the plan. If somebody wrote them wrong there, plan says it, and no command ends in an error of Python."""
+    folder, there, model = with_paper(tmp_path, monkeypatch)
+
+    def nobody_knows_them(plan):
+        raise ValueError("There is no style called 'nigth'.")
+    monkeypatch.setattr(paper, "colors", nobody_knows_them)
+    capsys.readouterr()
+    with pytest.raises(SystemExit):
+        do(folder, "plan", monkeypatch=monkeypatch)
+    assert "FIX: style is not right in plan.json, and the paper has its colors. There is no style called 'nigth'.\n" in capsys.readouterr().out
+    refused(folder, "apply", monkeypatch=monkeypatch, says="FIX: style is not right in plan.json")
+    capsys.readouterr()
+    for command in ("look", "open", "check"):
+        do(folder, command, monkeypatch=monkeypatch)
+        assert "does not go with them. Do plan: it says what to put right" in capsys.readouterr().out, command
+    assert not written_in(there)
+
+
 def test_a_change_that_did_not_arrive(tmp_path, monkeypatch, capsys):
     """Fabric did not take the new one, and it has the one of before. Nobody says that it is there already."""
     folder, there, model = with_paper(tmp_path, monkeypatch)
@@ -740,6 +760,31 @@ def test_a_paper_that_does_not_add_up_is_said(tmp_path, monkeypatch, capsys):
 # ---------------------------------------------------------------- what stops
 
 EVERY = ("look", "draft", "plan", "apply", "open", "check")
+
+
+def test_without_its_model_there_is_nothing_to_print(tmp_path, monkeypatch):
+    """Somebody deleted the model, and the command that was making it again was cut. Each command says how to go on. And status, which also asks if the paper is from before, does not end in an error."""
+    folder, there, model = with_paper(tmp_path, monkeypatch)
+    state = state_of(folder)
+    del state["items"]["model"]
+    definitions.write(folder / "state.json", state)
+    for command in EVERY:
+        refused(folder, command, monkeypatch=monkeypatch, says="the model of this project is not there now: the last command was cut while it was making it again. Do status")
+    assert paper.waits(build.Project(folder)) == ""
+
+
+def test_the_paper_goes_away_with_the_project(tmp_path, monkeypatch, capsys):
+    """With the command that the guide gives, which is the one of always. It goes before the model that it reads."""
+    folder, there, model = with_paper(tmp_path, monkeypatch)
+    capsys.readouterr()
+    for more in ((), ("--yes",)):
+        begin(monkeypatch, fabric.PATIENCE)
+        monkeypatch.setattr(sys, "argv", ["remove.py", str(folder), *more])
+        remove.main()
+        said = capsys.readouterr().out
+        assert 0 < said.index("cafe_para_imprimir.PaginatedReport") < said.index("cafe_model.SemanticModel") and ("Nothing was deleted" in said) != bool(more)
+        assert ("cafe_para_imprimir.PaginatedReport" in there.items) != bool(more)
+    assert not there.items
 
 
 def test_without_a_model_there_is_no_paper(tmp_path, monkeypatch):
