@@ -86,7 +86,7 @@ It stops, without touching anything, if more than the code has changed since tha
 
 ## 4. A copy in the cloud
 
-The versions are only on this computer until they ask to upload them. `upload "<project folder>"`, without an address, changes nothing and gives the steps to make the repository in GitHub, which has to be **private** and **empty**. Show them in the language of the project, with the names of the buttons in English, as they are there. If the project is of a company, they ask first where its code can be kept. A repository of Azure DevOps is good too. Ask for the address of its page, and **end your message there.**
+The versions are only on this computer until they ask to upload them. `upload "<project folder>"`, without an address, changes nothing and gives the steps to make the repository in GitHub, which has to be **private** and **empty**. Show them in the language of the project, with the names of the buttons in English, as they are there. If GitHub asks about SHA-1 or SHA-256, they leave SHA-1, which is already chosen: it cannot be changed later. If the project is of a company, they ask first where its code can be kept. A repository of Azure DevOps is good too. Ask for the address of its page, and **end your message there.**
 
 When they give it, say two things **before** you run the command, because it waits for them:
 

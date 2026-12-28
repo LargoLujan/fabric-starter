@@ -1129,6 +1129,15 @@ def test_another_repository(say, cloud, tmp_path, monkeypatch):
     assert "Uploaded: 1 version." in say(folder, "upload") and gitted(second, "log", "--format=%s", "main").strip() == SAID["es"][0] and "ASK" not in say(folder, "history")
 
 
+def test_a_repository_with_the_other_algorithm(say, cloud, tmp_path, monkeypatch):
+    """GitHub lets them choose it, and it cannot be changed later: the same order, again, would never end well."""
+    folder, *_ = saved(tmp_path, monkeypatch, say)
+    cloud.rename(cloud.with_name("before.git"))
+    gitted(tmp_path, "init", "--quiet", "--bare", "--initial-branch=main", "--object-format=sha256", str(cloud))
+    said = say(folder, "upload", "--to", ADDRESS)
+    assert "STOPPED: " in said and "They make another repository" in said and "SHA-1" in said and "Uploaded" not in said and not gitted(cloud, "for-each-ref")
+
+
 @pytest.mark.parametrize("launcher", ORDERS)
 def test_each_launcher_only_knows_its_orders(tmp_path, monkeypatch, launcher):
     """Claude Code asks before it runs restore.py and upload.py, so nothing of theirs can be done with versions.py."""

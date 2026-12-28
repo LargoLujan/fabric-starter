@@ -813,6 +813,8 @@ def upload(folder, to):
         print(signed, flush=True)
         if last != known:
             code, _, wrong = git(where, "push", "--quiet", "--no-follow-tags", address, f"{BRANCH}:{BRANCH}", outside=True, GIT_TERMINAL_PROMPT="0")
+            if code and re.search("algorithm|object format", wrong):  # GitHub lets them choose it
+                stop(f"{address} was made with SHA-256, and these versions need SHA-1, the one that GitHub leaves chosen. It cannot be changed later. Nothing was uploaded. They make another repository, empty, and leave SHA-1. Then, do this again with its address.")
             if code:
                 stop("the account that signed in can see that repository, and it cannot write in it. Nothing was uploaded. The one who made the repository gives it permission to write (in its page, Settings > Collaborators), or they sign in with the account that made it."
                      if re.search(REFUSED, wrong) else f"the versions could not be uploaded. The ones of this computer are as they were. Do this again.\n{shown(wrong)}")
