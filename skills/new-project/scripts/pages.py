@@ -174,6 +174,11 @@ class Pages:
             right -= 8
         return [*found, self.heading(title, left, right - 8), *reversed(go)]
 
+    def small(self, piece):
+        """The same piece with its title in a small letter, for the little page that appears over a bar."""
+        piece["visual"]["visualContainerObjects"]["title"][0]["properties"]["fontSize"] = literal(11)
+        return piece
+
     def compared(self, name, measure, place, phone=None):
         """A total in the last month, beside the month before. It is a KPI because that one looks at the months one by one: the model leaves the month before empty when there are several, and in another card nothing would be seen."""
         title = self.say("last", measure)
@@ -184,13 +189,10 @@ class Pages:
             "goals": [card(showGoal=True, goalText=self.words["before"], showDistance=True, distanceLabel="Percent")],
         }, phone=phone)
 
-    def columns(self, name, place, small=False):
-        """The first total, month by month. small: with little room, only its shape is seen, and the number is in the card beside it."""
-        found = visual(name, "clusteredColumnChart", place, self.say("month"), self.say("columns", alt=True), {"Category": [self.month], "Y": [total(self.first)]}, (self.month, "Ascending"),
-                       {"categoryAxis": [card(showAxisTitle=False)], "valueAxis": [card(show=False, gridlineShow=False)], "labels": [card(show=not small, labelDisplayUnits=1)]})
-        if small:
-            found["visual"]["visualContainerObjects"]["title"][0]["properties"]["fontSize"] = literal(11)
-        return found
+    def columns(self, name, place, title, numbers=True):
+        """The first total, month by month."""
+        return visual(name, "clusteredColumnChart", place, title, self.say("columns", alt=True), {"Category": [self.month], "Y": [total(self.first)]}, (self.month, "Ascending"),
+                      {"categoryAxis": [card(showAxisTitle=False)], "valueAxis": [card(show=False, gridlineShow=False)], "labels": [card(show=numbers, labelDisplayUnits=1)]})
 
     def shades(self, measures):
         """The color behind each number of a table: the higher the number, the stronger the color. The totals have none: beside them, the others would all look low.
@@ -209,8 +211,8 @@ class Pages:
         """What is understood in a few seconds: how each total goes, since when, and where it comes from."""
         cards, top, low = row(len(self.totals), BAND + GAP, CARD), BAND + CARD + 2 * GAP, PAGE[1] - EDGE
         height = 200 if self.groups else low - top
-        pieces = [self.compared(f"total_{number}", measure, place, (0, (number - 1) * 120, PHONE, 112)) for number, (measure, place) in enumerate(zip(self.totals, cards), 1)]
-        way, below = "month" if self.by_month else "day", len(self.totals) * 120
+        pieces = [self.compared(f"total_{number}", measure, place, (0, (number - 1) * (CARD + 8), PHONE, CARD)) for number, (measure, place) in enumerate(zip(self.totals, cards), 1)]
+        way, below = "month" if self.by_month else "day", len(self.totals) * (CARD + 8)
         points = self.by_month or self.few_days  # with a few points, each one is seen. And an axis of dates would show hours between them
         pieces.append(visual("trend", "lineChart", (EDGE, top, PAGE[0] - 2 * EDGE, height), self.say(way), self.say(way, alt=True), {"Category": [self.month if self.by_month else self.date], "Y": [total(self.first)]}, (self.month if self.by_month else self.date, "Ascending"),
                              {"categoryAxis": [card(showAxisTitle=False, **({"axisType": "Categorical"} if points else {}))], "valueAxis": [card(showAxisTitle=False)], "lineStyles": [card(showMarker=points)]}, phone=(0, below, PHONE, 208)))
@@ -253,14 +255,14 @@ class Pages:
         top += 64 + CARD + 2 * GAP
         split = EDGE + (PAGE[0] - 2 * EDGE) * 4 // 10
         shown = [total(self.first), total(self.first, "previous"), total(self.first, "change"), *[total(measure) for measure in self.totals[1:]]]
-        pieces += [self.columns("by_month", (EDGE, top, split - EDGE, low - top)), visual("history", "tableEx", (split + GAP, top, PAGE[0] - EDGE - split - GAP, low - top), self.words["history"], self.say("history", alt=True), {"Values": [self.month, *shown]}, (self.month, "Descending"), {"columnHeaders": [card(autoSizeColumnWidth=True, columnAdjustment="growToFit")]})]
+        pieces += [self.columns("by_month", (EDGE, top, split - EDGE, low - top), self.say("month")), visual("history", "tableEx", (split + GAP, top, PAGE[0] - EDGE - split - GAP, low - top), self.words["history"], self.say("history", alt=True), {"Values": [self.month, *shown]}, (self.month, "Descending"), {"columnHeaders": [card(autoSizeColumnWidth=True, columnAdjustment="growToFit")]})]
         title = self.say("item", group=group)
         return self.page("item", title[:1].upper() + title[1:], self.header("item") + pieces, "Drillthrough", self.groups[:1])
 
     def tip(self):
-        """What appears when the mouse is over a bar: how that one goes, without leaving the page."""
-        width = TIP[0] - 16
-        return self.page("tip", self.words["tip"], [self.compared("total", self.first, (8, 8, width, 112)), self.columns("by_month", (8, 128, width, 104), small=True)], "Tooltip", self.groups, TIP)
+        """What appears when the mouse is over a bar: how that one goes, without leaving the page. With so little room, of the months only the shape is seen: the number is in the card."""
+        pieces = [self.compared("total", self.first, (8, 8, TIP[0] - 16, 120)), self.columns("by_month", (8, 136, TIP[0] - 16, 96), self.words["history"], numbers=False)]
+        return self.page("tip", self.words["tip"], [self.small(piece) for piece in pieces], "Tooltip", self.groups, TIP)
 
     def page(self, name, title, pieces, kind=None, asked=(), size=PAGE):
         """A page with its pieces. kind: how it is reached, if it is not one of the buttons. asked: the columns that say what it is about."""
