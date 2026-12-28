@@ -950,6 +950,62 @@ def test_the_whole_guide_with_another_example(tmp_path, monkeypatch, capsys):
     assert [line for line in said.splitlines() if line.startswith("BY ")] == ["BY Nombre medico", "BY Especialidad", "BY Planta", "BY Tipo d'urgencia"] and "| (sin dato) | 3,3 | 7,79 % | 3 |" in said
 
 
+# ---------------------------------------------------------------- what is written in the model, word for word
+
+LAST = "VAR __last = CALCULATE(MAX('Ventas'[Fecha]), REMOVEFILTERS())\n"
+DAX = {"Ventas": "SUM('Ventas'[total_ventas])",
+       "Ventas, mes anterior": LAST + "VAR __known = FILTER(VALUES('Calendario'[Fecha]), NOT ISBLANK('Calendario'[Fecha]) && 'Calendario'[Fecha] <= __last)\nRETURN\n\tIF(HASONEVALUE('Calendario'[Año y mes]), CALCULATE([Ventas], DATEADD(__known, -1, MONTH)))",
+       "Ventas, cambio": "VAR __now = [Ventas]\nVAR __before = [Ventas, mes anterior]\nRETURN\n\tIF(NOT ISBLANK(__now) && NOT ISBLANK(__before), DIVIDE(__now - __before, __before))",
+       "Ventas, en el año": LAST + "VAR __first = MIN('Calendario'[Fecha])\nRETURN\n\tIF(NOT ISBLANK(__first) && __first <= __last, TOTALYTD([Ventas], 'Calendario'[Fecha]))",
+       "Ventas, media de 7 días": LAST + "VAR __until = MAX('Calendario'[Fecha])\nVAR __shown = MIN(__until, __last)\nRETURN\n\tIF(NOT ISBLANK(__until) && NOT ISBLANK([Ventas]), CALCULATE(AVERAGEX(VALUES('Calendario'[Fecha]), [Ventas]), DATESINPERIOD('Calendario'[Fecha], __shown, -7, DAY)))",
+       "Ventas, parte del total": "DIVIDE([Ventas], CALCULATE([Ventas], ALLSELECTED()))",
+       "Ventas, puesto": "IF(\n\tNOT ISBLANK([Ventas]),\n\tSWITCH(\n\t\tTRUE(),\n\t\tISINSCOPE('Productos'[Producto]), RANKX(FILTER(ALLSELECTED('Productos'[Producto]), NOT ISBLANK([Ventas])), [Ventas], , DESC, DENSE),\n"
+                         "\t\tISINSCOPE('Productos'[Categoría]), RANKX(FILTER(ALLSELECTED('Productos'[Categoría]), NOT ISBLANK([Ventas])), [Ventas], , DESC, DENSE)\n\t)\n)"}
+
+
+def test_the_dax_of_each_total(tmp_path, monkeypatch):
+    """Nothing here can run DAX. These are the formulas that somebody read one by one, with what Microsoft says of each function: if one changes, it has to be read again, and tried in Fabric."""
+    plan = the_plan(tmp_path, monkeypatch)
+    found = star.totals_in(plan)
+    assert {one["name"]: "\n".join(one["dax"]) for one in found[:7]} == DAX
+    assert [one["format"] for one in found[:14]] == ["#,0.00", "#,0.00", "+0.0%;-0.0%;0.0%", "#,0.00", "#,0.00", "0.0%", "#,0", "#,0", "#,0", "+0.0%;-0.0%;0.0%", "#,0", "#,0.0", "0.0%", "#,0"]
+    assert [one["folder"] for one in found[:8]] == ["", *["Ventas"] * 6, ""]
+    for one in found[7:]:  # and the other totals, the same with their name
+        name = one["folder"] or one["name"]
+        assert "\n".join(one["dax"]) == DAX[one["name"].replace(name, "Ventas", 1)].replace("[Ventas", f"[{name}").replace("total_ventas", {"Unidades": "total_unidades", "Líneas de venta": "total_lineas_de_venta"}[name]), one["name"]
+
+
+def test_a_role_reads_no_name_of_what_it_cannot_see(tmp_path, monkeypatch):
+    """What it sees is in one table, and the names are in others: with only its own filter, whoever sees the light cases would read there the name of every doctor. In the model of always it was one table, and they did not."""
+    plan = clinic(tmp_path, monkeypatch) | {"rules": {"roles": [{"name": "Leves", "column": "tipo_d_urgencia", "values": ["Leve"], "hide": ["Cobrado", "planta"]}, {"name": "Enero", "column": "mes", "values": ["2026-01"], "hide": []},
+                                                                {"name": "Todo", "column": None, "values": [], "hide": ["especialidad"]}]}}
+    lines = {name: [line.strip() for line in text.splitlines() if line.strip()] for name, text in star.role_files(plan).items()}
+    light, january = "'Visitas del dia'[Tipo d'urgencia] = \"Leve\"", "'Calendario'[Año y mes] = \"2026-01\""
+    assert lines == {"leves": ["role 'Leves'", "modelPermission: read", f"tablePermission 'Medicos' = NOT ISEMPTY(CALCULATETABLE('Visitas del dia', {light}))", f"tablePermission 'Salas' = NOT ISEMPTY(CALCULATETABLE('Visitas del dia', {light}))", "columnPermission 'Planta'", "metadataPermission: none",
+                               f"tablePermission 'Visitas del dia' = {light}", "columnPermission 'total_cobrado'", "metadataPermission: none"],
+                     "enero": ["role 'Enero'", "modelPermission: read", *(f"tablePermission '{table}' = NOT ISEMPTY(CALCULATETABLE('Visitas del dia', {january}))" for table in ("Medicos", "Salas")), f"tablePermission 'Calendario' = {january}"],
+                     "todo": ["role 'Todo'", "modelPermission: read", "tablePermission 'Medicos'", "columnPermission 'Especialidad'", "metadataPermission: none"]}
+    assert [group["column"] for group in star.fields(plan)["groups"]] == ["Nombre medico", "Especialidad", "Planta", "Tipo d'urgencia"]  # they are in the model
+    asked = "\n".join(line for total in star.totals_in(plan) for line in total["dax"])
+    assert "[Nombre medico]" in asked and "[Especialidad]" not in asked and "[Planta]" not in asked  # and no total names a column that somebody cannot see: for them, it would be an error
+
+
+def test_what_a_person_finds_in_the_model(tmp_path, monkeypatch):
+    """No key and no number to add up by hand: only what a chart goes by, and the totals. The months in their order, and a calendar that Power BI takes as one."""
+    plan = the_plan(tmp_path, monkeypatch) | {"rules": RULES}
+    plan["star"] = star.propose(plan, choice=True, period=True)
+    star.model(plan, {"workspace_id": "W", "destination": DESTINATIONS["lakehouse"]}, tmp_path / "model")
+    texts = {path.stem: path.read_text(encoding="utf-8") for path in (tmp_path / "model/definition/tables").glob("*.tmdl")}
+    columns = {name: re.findall(r"^\tcolumn '(.+)'\n((?:\t\t.*\n|\n(?=\t\t))*)", text, re.M) for name, text in texts.items()}
+    assert {name: [column for column, about in found if "isHidden" not in about] for name, found in columns.items()} == {"Ventas": [], "Productos": ["Producto", "Categoría"], "Calendario": ["Fecha", "Año", "Año y mes", "Mes"], "Ver por": ["Ver por"], "Periodo": ["Periodo"]}
+    assert "\tdataCategory: Time\n" in texts["Calendario"] and all("dataCategory" not in text for name, text in texts.items() if name != "Calendario")
+    assert {name: [column for column, about in found if "\t\tisKey\n" in about] for name, found in columns.items() if name in ("Ventas", "Productos", "Calendario")} == {"Ventas": [], "Productos": ["clave_productos"], "Calendario": ["Fecha"]}
+    assert "sortByColumn: 'Número de mes'" in dict(columns["Calendario"])["Mes"] and texts["Calendario"].count("sortByColumn") == 1 and all("summarizeBy: none" in about for found in columns.values() for _, about in found)
+    period, words = texts["Periodo"], (tmp_path / "model/definition/model.tmdl").read_text(encoding="utf-8")
+    assert re.findall(r"calculationItem '(.+)' =", period) == ["Ahora", "Mes anterior", "Cambio"] and period.count("DATEADD(__known, -1, MONTH)") == 2 and period.count('formatStringDefinition = "0.0%"') == 1 and "\tdiscourageImplicitMeasures\n" in words
+    assert '("Producto", NAMEOF(\'Productos\'[Producto]), 0),' in texts["Ver por"] and '("Año y mes", NAMEOF(\'Calendario\'[Año y mes]), 2)' in texts["Ver por"] and '"kind": 2' in texts["Ver por"]
+
+
 # ---------------------------------------------------------------- the names inside the DAX, and the guide that Claude reads
 
 def test_every_name_in_the_dax_is_in_the_model(tmp_path, monkeypatch):
