@@ -573,7 +573,7 @@ def reads_its_own(tests, project):
     Production reads the data of Tests: only this tells one thing from the other."""
     kinds, good = [kind for kind in PIECES if kind in project.state["items"] and project.type(kind) in build.FILES], True
     print("Looking at what each piece of Production has inside. It takes about half a minute...", flush=True)
-    signs, *found = together(functools.partial(signs_of, tests, project), *[functools.partial(project.in_fabric, kind) for kind in kinds])
+    signs, shortcuts, *found = together(functools.partial(signs_of, tests, project), lambda: caught(lambda: connections.pages(f"{project.item('lakehouse')}/shortcuts")), *[functools.partial(project.in_fabric, kind) for kind in kinds])
     print("\nWHERE PRODUCTION READS FROM, piece by piece")
     for kind, now in zip(kinds, found):
         looks_at, wrong = LOOKS_AT.get(kind, "it finds its lakehouse by its name, in its own workspace"), now and of_tests(kind, now[1], signs, project)
@@ -585,8 +585,15 @@ def reads_its_own(tests, project):
                                             else f"nothing in it says that {looks_at}. Match: NO, something is wrong") + f". It is here: {project.link(kind)}")
     if any(written in origin_of(project) for written in signs):
         print("  NOTE: the data come from a table that is in the workspace of Tests. They are born there, and this project did not make it. But if one day Tests is deleted, Production stops loading.")
-    print("No piece of Production reads the data of Tests." if good else "Do deploy again: it writes the pieces that are not right. If there is one that it could not read, do compare again in a minute.")
-    return good
+    linked = [f"{one['path'].strip('/')}/{one['name']}" for one in shortcuts if (one["target"].get("oneLake") or {}).get("workspaceId") == tests.state["workspace_id"]] if isinstance(shortcuts, list) else []
+    if linked:
+        print(f"  {project.name('lakehouse')}: this is not in it, but in Tests, and Production reads it there through a shortcut: {', '.join(linked)}. Match: NO, something is wrong. "
+              f"This guide did not make it, and deploy does not touch it. ASK them what it is for, and to delete it there: {project.link('lakehouse')}")
+    elif isinstance(shortcuts, SystemExit):
+        print("  NOTE: Fabric did not say if the lakehouse of Production has shortcuts to the data of Tests.")
+    print("Do deploy again: it writes the pieces that are not right. If there is one that it could not read, do compare again in a minute." if not good
+          else "When that shortcut is not there, do compare again." if linked else "No piece of Production reads the data of Tests.")
+    return good and not linked
 
 
 def asked(project):

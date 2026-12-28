@@ -49,6 +49,7 @@ class Shop:
         self.there = FakeFabric(monkeypatch, self.story["tests"], str(uuid.uuid4()))
         self.there.answer = lambda code: {"rows": dict.fromkeys(json.loads((self.folder / "plan.json").read_text(encoding="utf-8"))["tables"])} if "RowCount" in code else [None, None]  # a source that does not say its rows, and a warehouse without the table yet
         self.other = self.there.also(self.story["production"])
+        self.there.reply("/shortcuts", {"value": []})
         for name in mine:
             self.there.make(name)
         monkeypatch.setattr(build.shutil, "which", lambda name: name)
@@ -545,6 +546,25 @@ def test_a_report_of_production_with_the_model_of_tests(tmp_path, monkeypatch, c
     plan, said = shop.trip()
     assert "- Cambia una pieza: el informe." in plan and "WARNING: ventas_cafe_report, in Production, has something of Tests inside: ventas_cafe_model. This deploy writes it again" in plan
     assert "No piece of Production reads the data of Tests." in said and "WARNING" not in shop.do("plan")
+
+
+def test_a_shortcut_of_production_to_the_data_of_tests(tmp_path, monkeypatch, capsys):
+    """Each piece looks at the lakehouse of Production, and what is in it are the data of Tests. No piece says it, and deploy does not touch it: they delete it. Another shortcut is not a failure."""
+    shop = Shop(tmp_path, monkeypatch, capsys, days=0)
+    shop.to_production()
+    linked = lambda name, kind, **to: {"path": "Tables/gold", "name": name, "target": {"type": kind, kind[0].lower() + kind[1:]: to}}
+    theirs = [linked("otra", "OneLake", workspaceId=str(uuid.uuid4()), itemId="i", path="Tables/otra"), linked("s3", "AmazonS3", location="https://a", subpath="b")]
+    lakehouse = f"{shop.other.number}/items/{shop.state()['items']['lakehouse']}/shortcuts"
+    shop.there.reply(lakehouse, {"value": theirs})
+    assert "Tables/gold" not in shop.do("compare")
+    shop.there.reply(lakehouse, {"value": [*theirs, linked("ventas_resumen", "OneLake", workspaceId=shop.there.number, itemId=shop.state(shop.folder)["items"]["lakehouse"], path="Tables/gold/ventas_resumen")]})
+    said = shop.do("compare", code=1)
+    assert "ventas_cafe_data: this is not in it, but in Tests, and Production reads it there through a shortcut: Tables/gold/ventas_resumen. Match: NO, something is wrong" in said
+    assert "No piece of Production reads the data of Tests." not in said and "Do deploy again" not in said and "Tables/gold/otra" not in said and said.count("Match: yes") == 6 + 3
+    assert "this guide cannot say yet that it is right" in shop.do("deploy", code="stops")
+    shop.there.reply(lakehouse, status=403)
+    said = shop.do("compare")
+    assert "NOTE: Fabric did not say if the lakehouse of Production has shortcuts to the data of Tests." in said and "No piece of Production reads the data of Tests." in said
 
 
 @pytest.mark.parametrize("piece, more, created, changed", [("report.Report", [], "el informe", None), ("model.SemanticModel", ["report.Report"], "el modelo", "el informe"), ("3_gold.Notebook", ["pipeline.DataPipeline"], "el cuaderno de gold", "el pipeline"),
