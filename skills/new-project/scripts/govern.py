@@ -91,7 +91,7 @@ In this order. Only you can do them, on the Fabric website.
    - It gets the same name as the workspace: {workspace}. Do not delete it: it cannot be recovered, and the report would stop working.
 """, "lakehouse": """
 2. **Say what it can read.** It is born without any permission. There are two parts, in the lakehouse, {place}: {place_link}
-   - **Share**: paste the number of the card, and not its name. {workspace} comes up, with that same number: choose it. Never choose one that has an email under it: it is a person. Check none of the boxes, and click **Grant**.
+   - **Share**, at the top right: paste the number of the card, and not its name. {workspace} comes up, with that same number: choose it. Never choose one that has an email under it: it is a person. Check none of the boxes, and click **Grant**.
    - **Manage OneLake security** > **New**: name it {door}. **Read** comes already checked. In **Selected data**, only the table {table}. Paste the number of the card again, choose it, and click **Create**.
    - It needs both parts. If one is missing, every chart in the report will say that there is a problem with some fields, to you too.
 """, "other": """
@@ -119,7 +119,7 @@ In this order. Only you can do them, on the Fabric website.
    - Now, type the group or the emails, and click **Send**. Is it a group without an email address? Nothing will arrive: click **Copy link**, and pass it on yourself.
    - No key to the workspace. If you already gave them one, take it back in **Manage access**.
    - Had you shared it before? In the three dots of the report, **Manage permissions** > **Links**, delete the old links.
-   - Sharing takes a paid license, such as Pro, or a trial. If your capacity is smaller than F64, whoever looks at the report needs one too. The one of the free trial can be F4 or F64.
+   - Sharing takes a paid license, such as Power BI Pro, or the free trial of Power BI. If your capacity is smaller than F64, whoever looks at the report needs one too. The capacity of the free trial of Fabric can be F4 or F64.
 
 **Check it**
    - The filter: in **Security**, the three dots of each role > **Test as role**. It only works once the model uses the card: that is step 4.
@@ -135,7 +135,7 @@ En este orden. Solo puedes darlos tú, en la web de Fabric.
    - Se llama igual que el área: {workspace}. No la borres: no se recupera, y el informe dejaría de funcionar.
 """, "lakehouse": """
 2. **Dile qué puede leer.** Nace sin ningún permiso. Son dos cosas, en el lakehouse, {place}: {place_link}
-   - **Share** (Compartir): pega el número de la tarjeta, y no su nombre. Sale {workspace}, con ese mismo número: elígela. Nunca elijas una que tenga un correo debajo: es una persona. No marques ninguna casilla, y pulsa **Grant** (Conceder).
+   - **Share** (Compartir), arriba a la derecha: pega el número de la tarjeta, y no su nombre. Sale {workspace}, con ese mismo número: elígela. Nunca elijas una que tenga un correo debajo: es una persona. No marques ninguna casilla, y pulsa **Grant** (Conceder).
    - **Manage OneLake security** (Administrar la seguridad de OneLake) > **New** (+ Nuevo): ponle de nombre {door}. **Read** (Leer) ya viene marcado. En **Selected data** (Datos seleccionados), solo la tabla {table}. Pega otra vez el número de la tarjeta, elígela, y pulsa **Create** (Crear).
    - Hacen falta las dos cosas. Si falta una, todos los gráficos del informe dirán «Hubo un problema con uno o más campos», también a ti.
 """, "other": """
@@ -163,7 +163,7 @@ En este orden. Solo puedes darlos tú, en la web de Fabric.
    - Ahora sí, escribe el grupo o los correos, y pulsa **Send** (Enviar). ¿Es un grupo sin correo? No le llegaría nada: pulsa **Copy link** (Copiar vínculo), y pásaselo tú.
    - Ninguna llave del área. Si ya se la diste, quítasela en **Manage access** (Administrar acceso).
    - ¿Ya lo habías compartido? En los tres puntos del informe, **Manage permissions** (Administrar permisos) > **Links** (Vínculos), borra los enlaces viejos.
-   - Para compartir hace falta una licencia de pago, como Pro, o la de prueba. Si tu capacidad es menor de F64, quien lo mira también la necesita. La de la prueba gratuita puede ser F4 o F64.
+   - Para compartir hace falta una licencia de pago, como Power BI Pro, o la prueba gratuita de Power BI. Si tu capacidad es menor de F64, quien lo mira también la necesita. La capacidad de la prueba gratuita de Fabric puede ser F4 o F64.
 
 **Compruébalo**
    - El filtro: en **Security** (Seguridad), los tres puntos de cada rol > **Test as role** (Probar como rol). Solo funciona cuando el modelo ya usa la tarjeta: es el paso 4.

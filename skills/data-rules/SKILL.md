@@ -87,9 +87,9 @@ It is not proved until somebody of each role opens the report with their own acc
 rules.py draft "<project folder>" --describe
 ```
 
-It writes first words for everything that has none: the pieces, the table, its columns and its totals. Make each one better in `plan.json`, in `rules.describe`: what it is, where it comes from, and how often it changes. One or two short sentences, in the language of the project; a piece takes 256 letters at most. Say only what you know from the plan or from them: do not guess what a number means. No names of people, and nothing sensitive: it can be read by people who cannot open the data.
+It writes first words for everything that has none: the pieces, the table, its columns and its totals. Make each one better in `plan.json`, in `rules.describe`: what it is, where it comes from, and how often it changes. The command says whether the load has a schedule: use that, and do not ask. One or two short sentences, in the language of the project; a piece takes 256 letters at most. Say only what you know from the plan or from them: do not guess what a number means. No names of people, and nothing sensitive: it can be read by people who cannot open the data.
 
-Then `plan "<project folder>"`, and show it as in 2: nothing has changed yet, and **end your message there**. If they change one, write it in `plan.json`, and show the plan again. With their yes, `apply "<project folder>"`. The ones of the pieces are then in the catalog of Fabric. The ones of the totals and the columns, in the model, for whoever makes a report with it.
+Then `plan "<project folder>"`, and show it as in 2: nothing has changed yet, and **end your message there**. If they change one, write it in `plan.json`, and show the plan again. With their yes, `apply "<project folder>"`. The ones of the pieces are then in the catalog of Fabric; the one of the report, in the search at the very top. The ones of the totals and the columns, in the model, for whoever makes a report with it.
 
 If there are roles, the model is uploaded again: say that they look that each person is still in their role.
 

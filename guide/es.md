@@ -1985,7 +1985,7 @@ Compartes el informe del café con la cocina, la barra y la gestoría. Quien lle
 
 Dices quién mira → Claude reparte las filas → Cinco pasos en Fabric → Cada persona ve lo suyo
 
-**Probado en Fabric,** menos lo que necesita a otra persona, como que abra el informe con su cuenta (en los pasos 10, 11, 13 y 14), y deshacerlo (17). ¿Algo no sale como aquí? [Cuéntamelo](https://github.com/LargoLujan/fabric-starter/issues).
+**Probado en Fabric,** menos lo que necesita a otra persona, como que abra el informe con su cuenta (en los pasos 10, 11, 13 y 14), y dejar de compartirlo (17). ¿Algo no sale como aquí? [Cuéntamelo](https://github.com/LargoLujan/fabric-starter/issues).
 
 **Antes de empezar,** necesitas el café montado, el de la [etapa 2](#2-tu-primer-proyecto). ¿Tu informe dice 19.004,1? Son los números de aquí. ¿Dice 18.751,9? Es el total del primer día. También vale: los pasos son los mismos, y solo cambian los números.
 
@@ -1996,8 +1996,8 @@ No te hacen falta todos los pasos. Mira tu caso:
 | Tu caso | Tus pasos |
 |---|---|
 | Quieres que cada persona vea su parte | Del 1 al 11, en su orden |
-| Quieres que todos vean todo, sin repartir nada | El [1](#1-actualiza-la-guía-y-abre-un-chat-nuevo), el [9](#9-por-qué-los-demás-no-ven-datos) y el [10](#10-los-cinco-pasos-en-fabric), sin su punto 3. Y del [11](#11-compruébalo-con-otra-persona), la segunda prueba: tienen que ver tu mismo total |
-| Ya conoces los permisos de Fabric | Ve al grano. Primero, el [1](#1-actualiza-la-guía-y-abre-un-chat-nuevo), si ya tenías la guía. Después, el [6](#6-dile-a-claude-quién-mira-el-informe), el [7](#7-lee-el-plan-de-los-roles-y-di-que-sí), el [10](#10-los-cinco-pasos-en-fabric) y el [11](#11-compruébalo-con-otra-persona) |
+| Quieres que todos vean todo, sin repartir nada | Del [1](#1-actualiza-la-guía-y-abre-un-chat-nuevo) al [5](#5-comparte-una-pieza-no-el-área), el [9](#9-por-qué-los-demás-no-ven-datos) y el [10](#10-los-cinco-pasos-en-fabric), sin su punto 3. Y del [11](#11-compruébalo-con-otra-persona), la segunda prueba: tienen que ver tu mismo total |
+| Ya conoces los permisos de Fabric | Ve al grano. Primero, el [1](#1-actualiza-la-guía-y-abre-un-chat-nuevo), si ya tenías la guía. Después, el [6](#6-dile-a-claude-quién-mira-el-informe), el [7](#7-lee-el-plan-de-los-roles-y-di-que-sí), el [9](#9-por-qué-los-demás-no-ven-datos) (qué es la tarjeta), el [10](#10-los-cinco-pasos-en-fabric) y el [11](#11-compruébalo-con-otra-persona) |
 | Además, alguien no debe ver una columna | El [12](#12-cierra-una-columna), antes que el 10 |
 | Alguien trabaja con las tablas, no solo con el informe | El [13](#13-da-solo-unas-tablas). Con gold en un warehouse, el [14](#14-en-un-warehouse-los-permisos-con-sql) |
 | Ya lo repartiste, y quieres deshacerlo | El [17](#17-deshazlo-en-su-orden) |
@@ -2239,7 +2239,7 @@ Hay dos arreglos:
 
 - **Tarjeta.** Es la cuenta del área, y no es de ninguna persona. La crea Fabric, y no hay contraseña que guardar. Allí se llama workspace identity, la identidad del área. *Como la del camarero que va al almacén por ti.*
 
-**Cuidado:** la tarjeta lee los datos para todo el mundo. Con la tarjeta y sin roles, quien tenga el informe lo ve todo. Por eso los roles van antes.
+**Cuidado:** la tarjeta lee los datos para todo el mundo. Con la tarjeta y sin roles, quien tenga el informe lo ve todo. Por eso, si vas a repartirlo, los roles van antes.
 
 ### 10. Los cinco pasos en Fabric
 
@@ -2249,7 +2249,7 @@ Crea la tarjeta → Di qué puede leer → Cada persona, en su rol → El modelo
 
 Primero la gente, y después la tarjeta en el modelo: así, cuando salgan los datos, cada persona ya tiene su parte. Y compartir, siempre lo último.
 
-Claude te da tres enlaces: el de tu área, el del lakehouse y el del informe. El modelo lo buscas tú, en tu área. ¿No los tienes, o los has perdido? Escribe en el chat de Claude «dame los enlaces para compartirlo». Te contesta con estos mismos cinco pasos, y no cambia nada.
+Claude te da tres enlaces: el de tu área, el del lakehouse y el del informe. El modelo lo buscas tú, en tu área. ¿No los tienes, o los has perdido? Escribe en el chat de Claude «dame los enlaces para compartirlo». ¿Te pregunta de qué proyecto? Contesta «Ventas café». Te da estos mismos cinco pasos, y no cambia nada.
 
 > **¿Alguien no debe ver una columna?** Ciérrala antes, en el [paso 12](#12-cierra-una-columna). Si no, la ve en cuanto le compartas el informe.
 
@@ -2281,7 +2281,7 @@ Solo puede crearla quien administra el área. Si el área la creaste tú, eres t
 
 *Estás en: Fabric*
 
-Recién hecha, la tarjeta no abre nada. Ni en su propia área. Se arregla en tu lakehouse, y son dos cosas: que entre, y que lea una tabla.
+Recién hecha, la tarjeta no abre nada. Ni en su propia área. Se arregla en tu lakehouse, y son dos cosas: que entre, y que lea una tabla. ¿Tu resultado no está en un lakehouse? Sáltate las dos listas: lo tuyo está más abajo, en «¿Tu resultado está en un warehouse, o en una base de datos SQL?».
 
 ![Lo que puede leer la tarjeta, en seis pasos. Uno: Compartir, en tu lakehouse. Dos: el número de la tarjeta, y no su nombre, sin marcar ninguna casilla. Tres: Conceder. Cuatro: Administrar la seguridad de OneLake, y + Nuevo. Cinco: un nombre para el rol, Datos seleccionados con una sola tabla, gold.ventas_resumen, y otra vez el número de la tarjeta. Seis: Crear.](../images/access-es.svg)
 
@@ -2404,7 +2404,7 @@ Son dos pruebas. La primera la haces tú, y mira solo el filtro. La segunda es l
 
 **Después, la de verdad.** Pide a alguien de cada rol que abra el informe con su cuenta, y te diga qué total de ventas ve:
 
-| Quién lo abre | Qué total ve |
+| Quién lo abre | Qué total debería ver |
 |---|---|
 | Alguien de la cocina | 10.849,2 |
 | Alguien de la barra | 8.154,9 |
@@ -2418,13 +2418,13 @@ Son dos pruebas. La primera la haces tú, y mira solo el filtro. La segunda es l
 |---|---|
 | Les sale vacío, o con un error en cada gráfico | Abre tú el informe. ¿Te pasa igual? A la tarjeta le falta [uno de sus dos permisos](#2-dile-qué-puede-leer). ¿Tú lo ves bien? Mira que estén [en un rol](#3-pon-a-cada-persona-en-su-rol), y que el modelo [use tu conexión](#4-haz-que-el-modelo-use-la-tarjeta), con la casilla de SSO sin marcar |
 | Lo ven todo, y no deberían | Que estén en su rol, y no en el de Gestoría. Y que no tengan una llave de Admin, de Member o de Contributor: se ve en **Manage access** (Administrar acceso) |
-| No pueden ni abrirlo | Que lo hayas [compartido](#5-comparte-el-informe) con esas personas, o con su grupo. Y su licencia: está contada en ese mismo paso |
+| No pueden ni abrirlo | Que lo hayas [compartido](#5-comparte-el-informe) con esas personas, o con su grupo. Y su licencia: está contada en ese mismo paso, en «¿No te deja compartirlo?» |
 
 ¿Acabas de cambiar algo? Dale un rato, y que prueben otra vez.
 
 > **¿Le has cerrado las ventas a la barra?** Entonces no te dirá un total de ventas, sino las unidades que te dijo Claude: 5.138. Y en la primera prueba, elige arriba, en **Viewing** (Visualización), el informe que hiciste para ella.
 
-> **¿No tienes a quién pedírselo?** Pide a informática una cuenta de prueba. Hasta entonces, solo sabes que el filtro está bien.
+> **¿No tienes a quién pedírselo?** Pide a informática una cuenta de prueba. Cuando la tengas, [ponla en un rol](#3-pon-a-cada-persona-en-su-rol), [comparte con ella el informe](#5-comparte-el-informe), y ábrelo con esa cuenta. Hasta entonces, solo sabes que el filtro está bien.
 
 > **¿Test as role no te deja probar?** ¿Habla del inicio de sesión único, SSO? El modelo todavía no usa la tarjeta: [te falta ese paso](#4-haz-que-el-modelo-use-la-tarjeta). ¿Se abre otro informe? Arriba, en **Viewing** (Visualización), marca el círculo de `ventas_cafe_report`, y pulsa **Confirmar**. ¿La página sale vacía? Vuelve a tu área, y entra otra vez por los tres puntos del modelo.
 
@@ -2503,7 +2503,7 @@ En el informe de siempre, casi todo lleva Ventas. En cada uno de esos gráficos,
 4. Pulsa un gráfico. A la derecha, en **Visualizations** (Visualizaciones), quita Ventas: tiene una **X** al lado. Y en **Data** (Datos), marca Unidades.
 5. El título del gráfico aún dice Ventas. Pulsa el pincel, **Format visual** (Dar formato a su objeto visual). En **General**, abre **Title** (Título), y cámbialo.
 6. Haz lo mismo con los otros dos gráficos. En las cifras de arriba, basta con quitar Ventas.
-7. Guarda los cambios: **Save**, arriba.
+7. Guarda los cambios: **Save** (Guardar), arriba.
 
 **Qué comprobar:** en la copia no queda nada que diga Ventas. Cuando pruebes el rol de la barra, en el [paso 11](#11-compruébalo-con-otra-persona), pulsa arriba **Viewing** (Visualización), marca el círculo que hay a la izquierda de la copia, y pulsa **Confirmar**. Pulsar su nombre no la elige. Ninguna parte da error.
 
@@ -2711,7 +2711,7 @@ FROM gold.ventas_resumen
 GROUP BY categoria;
 ```
 
-**Qué comprobar:** a cada persona le sale esto, y nada más:
+**Qué comprobar:** a cada persona le tiene que salir esto, y nada más:
 
 | Quién | Qué consulta lanza | Qué le sale |
 |---|---|---|
@@ -2818,9 +2818,11 @@ Vuelves a dejar el modelo como estaba antes del paso 10:
 3. Pulsa **Apply** (Aplicar).
 4. Vuelve a tu área. En los tres puntos del modelo, pulsa **Refresh now** (Actualizar ahora).
 
-**Qué comprobar:** en **Maps to** (Asignación) ya no sale tu conexión. Tú abres el informe, y sigues viendo los datos. A los demás les vuelve a salir sin ellos.
+**Qué comprobar:** en **Maps to** (Asignación) ya no sale tu conexión. Tú abres el informe, y sigues viendo los datos. Los demás ya no deberían verlos.
 
 > **¿No apuntaste lo que había?** Lo que viene de serie es el inicio de sesión único. En ese menú se llama «Valor predeterminado: inicio de sesión único (Entra ID)». En inglés, single sign-on.
+
+> **¿Vuelve a salir el aviso amarillo del modelo?** Es por los roles. Se va cuando los quites, en el punto 3.
 
 #### 2. Luego, deja de compartir el informe
 
@@ -2828,7 +2830,7 @@ Vuelves a dejar el modelo como estaba antes del paso 10:
 
 1. En tu área, pulsa los tres puntos del informe, `ventas_cafe_report`, y **Manage permissions** (Administrar permisos).
 2. Abre **Links** (Vínculos), y borra los enlaces.
-3. Abre **Direct access** (Acceso directo). Busca a cada persona o a cada grupo, y en sus tres puntos, pulsa **Remove access**. A ti no te quites.
+3. Abre **Direct access** (Acceso directo). Busca a cada persona o a cada grupo, y en sus tres puntos, pulsa **Remove access** (Quitar acceso). A ti no te quites.
 4. ¿Te pregunta por el contenido relacionado? Quítaselo también: es el modelo.
 
 **Qué comprobar:** en **Links** (Vínculos) no queda ninguno. Y en **Direct access** (Acceso directo) salís solo quienes tenéis una llave del área. ¿Le hiciste otro informe a la barra? Haz lo mismo con ese.
@@ -2855,7 +2857,7 @@ Vuelves a dejar el modelo como estaba antes del paso 10:
 
 ¿Ya has terminado, y era solo una prueba? Escribe: «bórralo todo». La guía le pide a Claude que te enseñe la lista de lo que creó, y que espere a tu sí: léela antes de contestar. Lo que no creó él, no lo toca. Por eso se quedan la tarjeta del área y la conexión: las hiciste tú.
 
-**Cuidado:** [lo de dentro también se va](#cámbialo-o-bórralo), y no cuentes con recuperarlo. Saca antes lo que sea tuyo. ¿Y le hiciste otro informe a la barra? Bórralo tú primero, en sus tres puntos, con **Delete**: no sale en esa lista, y sin el modelo no funciona.
+**Cuidado:** [lo de dentro también se va](#cámbialo-o-bórralo), y no cuentes con recuperarlo. Saca antes lo que sea tuyo. ¿Y le hiciste otro informe a la barra? Bórralo tú primero, en sus tres puntos, con **Delete** (Eliminar): no sale en esa lista, y sin el modelo no funciona.
 
 **Qué comprobar:** si lo has borrado, en tu área ya no están las piezas de la lista. El área sigue ahí.
 
@@ -3024,7 +3026,7 @@ Si alguien tiene una duda, ¿a quién le escribe? Eso es el **contacto**, y lo p
 
 En el modelo no lo busques: el contacto es cosa de los informes.
 
-**Qué comprobar:** abre el informe. Arriba, a la derecha de las pestañas, hay una flecha pequeña: púlsala. Ahí sale el contacto. Si lo pulsas, se abre un correo para escribirle.
+**Qué comprobar:** abre el informe. Arriba, dentro de Fabric, a la derecha de las pestañas, hay una flecha pequeña: púlsala. Ahí sale el contacto. Si lo pulsas, se abre un correo para escribirle.
 
 Ahora, el área de trabajo, que tiene su propia lista. Solo la cambia un Admin del área. Si la creaste tú, lo eres:
 
@@ -3425,7 +3427,7 @@ En algunas piezas cambia algo:
 
 | La pieza | Qué cambia |
 |---|---|
-| Un modelo | El botón también se llama **Take over**, pero está en la página de sus ajustes: el engranaje de arriba, **Settings** (Configuración), **Semantic models**, y el modelo |
+| Un modelo | El botón también se llama **Take over**, pero está arriba, en la página de sus ajustes. Pulsa los tres puntos del modelo, y **Settings** (Configuración), como en el [paso 6](#6-pon-el-sello) |
 | Un informe | Estos puntos no valen: el botón de **About** (Acerca de) no es para los informes, y Microsoft no dice dónde está el suyo. Quédate con su modelo, como en la fila de arriba: es el que lee los datos, y el que puede dejar de cargar. Y en el informe, pon un contacto que siga ahí, como en el [paso 4](#4-pon-a-quién-preguntar) |
 | Un pipeline | Después, haz un cambio pequeño y guárdalo. Y sus cuadernos se asumen aparte, uno a uno |
 
@@ -3456,7 +3458,7 @@ Una última parada: la configuración del área. Es como el cuadro de la luz de 
 
 *Estás en: Fabric*
 
-¿Por dónde empiezas? Son cinco pasos, y en unos minutos el café queda presentable. No hay que pedirle nada a nadie. ¿Has venido en orden? Ya tienes casi todo: solo te queda el del correo.
+¿Por dónde empiezas? Son cinco pasos, y en unos minutos el café queda presentable. No hay que pedirle nada a nadie. ¿Has venido en orden? Ya tienes casi todo: solo te queda mirar el del correo.
 
 | Qué | Dónde se pone | Cómo se hace |
 |---|---|---|
@@ -3466,7 +3468,7 @@ Una última parada: la configuración del área. Es como el cuadro de la luz de 
 | El correo que te avisa si falla la carga. Solo sirve si la carga tiene [horario](#10-ponle-un-horario) | En el pipeline | [Paso 11 de la etapa 4](#11-pide-un-correo-si-falla) |
 | Un repaso, para ver qué falta | En el catálogo, en **Govern** (Administrar) | [Paso 10](#10-mira-qué-te-falta) |
 
-**Qué comprobar:** busca `ventas` otra vez, con el buscador de arriba del todo. Tu informe se ve a la primera: lleva su sello, y debajo de su nombre dice qué es y de dónde sale. ¿Y a quién preguntar? Sale en su ficha del catálogo.
+**Qué comprobar:** busca `ventas` otra vez, con el buscador de arriba del todo, el del [paso 9](#9-búscalo-en-el-catálogo). Tu informe se ve a la primera: lleva su sello, y debajo de su nombre dice qué es y de dónde sale. ¿Y a quién preguntar? Sale en su ficha del catálogo.
 
 ### 22. Tres errores fáciles de evitar
 
@@ -4513,6 +4515,8 @@ Mira arriba, en cada página, que estás en el área **Producción**. Dalos en e
 
 **Qué comprobar:** pide a una persona de cada rol que abra el informe de Producción con su cuenta, y te diga qué ve. En el café, a la cocina le salen 10.849,2 de Ventas. A la gestoría, 19.004,1.
 
+> **¿No tienes a nadie?** Sáltate el 3 y el 5, y da los otros tres. Después, abre tú el informe de Producción: Ventas dice 19.004,1.
+
 > **¿Le hiciste otro informe a la barra, en la etapa 6?** Ese no viaja: el comando solo lleva las piezas que montó la guía. [Hazlo otra vez](#3-hazle-otro-informe-a-la-barra), ahora en Producción, y comparte ese con la barra.
 
 #### 3. Pon el sello, y a quién preguntar
@@ -4553,7 +4557,7 @@ El correo que avisa de un fallo se pone en cada pipeline. El que pusiste en Prue
 
 1. Abre el área **Producción**, y en ella el pipeline, `ventas_cafe_pipeline`.
 2. Pulsa **Schedule** (Programación). Está arriba, en la pestaña **Home** (Inicio).
-3. En **Failure notifications** (Notificaciones de error), escribe quién recibe el correo, y elígelo: tú, y alguien más. Se guarda solo, sin ningún botón: si recargas la página, sigue ahí.
+3. En **Failure notifications** (Notificaciones de error), escribe quién recibe el correo, y elígelo: tú, y alguien más. Se guarda solo, en cuanto eliges a la persona: si recargas la página, sigue ahí. ¿Ves un botón **Save** (Guardar)? Entonces, púlsalo.
 
 **Qué comprobar:** en la lista de Producción, la columna **Next refresh** (Próxima actualización) dice cuándo le toca al pipeline: a las 03:00. En la de Pruebas, al lado de su pipeline no pone nada.
 
@@ -4566,6 +4570,8 @@ El correo que avisa de un fallo se pone en cada pipeline. El que pusiste en Prue
 > **Tú:** Sube el fichero de hoy a Producción
 
 Pega detrás su ruta. De noche se carga. En Pruebas ya no hace falta, salvo que quieras probar algo con él. Y si tus datos vienen de una conexión, no tienes que hacer nada.
+
+> **¿Solo has hecho la etapa 2?** Sáltate este punto: lo tuyo está en el [paso 12](#12-llega-el-fichero-de-hoy).
 
 #### 4. Cierra el enlace de Pruebas
 
@@ -4706,7 +4712,7 @@ En Producción solo se hacen cuatro cosas:
 
 1. Cargar los datos de cada día.
 2. Ponerle el horario, y su correo.
-3. Compartir el informe, y poner a cada persona en su rol.
+3. Compartir el informe, con su sello y su contacto, y poner a cada persona en su rol.
 4. Mirar qué ha fallado.
 
 **Cuidado:** es una regla, no un candado. En Fabric, quien tenga permiso puede cambiar una pieza de Producción a mano. Por eso, reparte allí muy pocas llaves. Quien solo mira el informe no necesita ninguna.
@@ -5367,7 +5373,7 @@ Claude te enseña el plan, como siempre: qué piezas cambian, y cuáles se queda
 
 > **¿Las piezas están bien, y lo que falla son los datos?** No vuelvas a ninguna versión. Eso se arregla en el [paso 22](#22-si-es-una-tabla-se-arregla-en-la-tabla).
 
-> **¿Alguien ha borrado una pieza de Producción?** Escribe «llévalo a producción». Claude ve que falta, y la crea otra vez. ¿Era el informe? Es uno nuevo, con otro enlace: compártelo de nuevo, y ponle otra vez el sello y el contacto. ¿Era el modelo? Su informe se borró con él. Claude crea los dos: haz otra vez el [paso 7](#7-ábrela-a-los-demás). ¿Era el lakehouse? Mira antes en la [papelera](#17-lo-que-vuelve-y-lo-que-no): si está, vuelve con sus datos, pero hay que compartirlo otra vez.
+> **¿Alguien ha borrado una pieza de Producción?** Escribe «llévalo a producción». Claude ve que falta, y la crea otra vez. ¿Era el informe? Es uno nuevo, con otro enlace: compártelo de nuevo, y ponle otra vez el sello y el contacto. ¿Era el modelo? Su informe se borró con él. Claude crea los dos: haz otra vez el [paso 7](#7-ábrela-a-los-demás). ¿Era el lakehouse? Mira antes en la [papelera](#17-lo-que-vuelve-y-lo-que-no): si está, vuelve con sus datos, pero hay que compartirlo otra vez. ¿Era el pipeline? El nuevo viene sin horario y sin correo: ponlos otra vez, como en el [paso 8](#8-ponla-en-marcha-cada-noche).
 
 ### 22. Si es una tabla, se arregla en la tabla
 
@@ -5404,7 +5410,7 @@ RESTORE TABLE gold.ventas_resumen TO VERSION AS OF 12;
 
 **Qué comprobar:** abre el informe. El total es el de antes del fallo.
 
-> **¿El fallo venía de más atrás, de un fichero o de una tabla de silver?** Arréglalo allí primero. La próxima carga hace gold otra vez con lo que haya en silver, y el error volvería.
+> **¿El fallo venía de más atrás, de un fichero o de una tabla de silver?** Arréglalo allí primero. Gold se hace con lo que hay en silver: si el error sigue ahí, volverá.
 
 > **¿Dice que no puede volver a esa versión?** La limpieza, `VACUUM`, ya ha borrado sus ficheros. De fábrica guarda los de siete días, como viste en la [etapa 4](#13-cuida-las-tablas). Así que no esperes mucho.
 
@@ -5591,7 +5597,7 @@ O busca tu caso: [al instalar](#al-instalar), [al montar o cargar](#al-montar-o-
 | Algo no sale en el catálogo | ¿Es una pieza? [Mira el filtro](#9-búscalo-en-el-catálogo): la lista empieza solo con los datos, y los informes no salen. Si sigue sin salir, puede que no tengas permiso. ¿Es la descripción de un informe? No está en su ficha: sale con el buscador de arriba del todo. ¿Es otra descripción? Puede tardar unos minutos: actualiza la página. Si sigue igual, pregúntale a Claude: «¿qué piezas no tienen descripción?» |
 | Ha salido un informe o un modelo que no has hecho tú | En tu área personal, los crea la pestaña [Govern (Administrar)](#10-mira-qué-te-falta). En la de tu proyecto, `Usage Metrics Report` lo crean las [métricas de uso](#18-retira-un-informe-y-después-bórralo). Déjalos como están |
 | Tu pipeline no sale en Monitor (Supervisión) | Cambia el tiempo en **Time** (Hora) o, en la página de siempre, en **Filter** (Filtro). Y pulsa **Refresh** o **Reload** (Actualizar) |
-| Has borrado una pieza sin querer | ¿Un cuaderno, un lakehouse o un pipeline? Mira en la [papelera](#17-lo-que-vuelve-y-lo-que-no): están allí unos días. Si habías compartido el lakehouse, compártelo otra vez. ¿El informe? Pídele a Claude que lo monte otra vez. ¿El modelo? Pídele los dos, el modelo y el informe. Si lo repartiste en la [etapa 6](#6-quién-ve-qué), repite sus pasos de Fabric: los roles vuelven sin nadie. ¿Era de Producción? Escribe «llévalo a producción»: Claude ve lo que falta, y te dice qué hacer |
+| Has borrado una pieza sin querer | ¿Un cuaderno, un lakehouse o un pipeline? Mira en la [papelera](#17-lo-que-vuelve-y-lo-que-no): están allí unos días. Si habías compartido el lakehouse, compártelo otra vez. ¿El informe? Pídele a Claude que lo monte otra vez. ¿El modelo? Pídele los dos, el modelo y el informe. Si lo repartiste en la [etapa 6](#6-quién-ve-qué), repite sus pasos de Fabric: los roles vuelven sin nadie. ¿Era de Producción? Escribe «llévalo a producción»: Claude ve lo que falta, y te dice qué hacer. Si era el pipeline, ponle otra vez [su horario y su correo](#8-ponla-en-marcha-cada-noche) |
 | Alguien no puede abrir un Excel que salió de Fabric | Lleva una [etiqueta](#7-un-cartel-no-un-candado) con cifrado, y esa persona no tiene permiso. Pregunta a quien lleva las etiquetas en tu empresa |
 
 #### Con tus versiones
@@ -5837,7 +5843,7 @@ VS Code, Git, Python, la CLI de Fabric y esta guía son gratuitos. Se pagan dos 
 
 - **Claude.** Un plan de pago, o una cuenta de Claude Console. El plan Pro cuesta unos 20 dólares al mes, más impuestos, en diciembre de 2026.
 - **Fabric.** La prueba gratuita dura 60 días. Después, lo que no es de Power BI deja de abrirse, y se guarda 14 días más. Para seguir hace falta una capacidad de pago, que normalmente pone tu empresa.
-- **Power BI, para compartir el informe.** Hace falta una licencia de pago, como Pro, o la de prueba. Si tu capacidad es menor de F64, también la necesita quien lo mira. La de la prueba gratuita puede ser F4 o F64.
+- **Power BI, para compartir el informe.** Hace falta una licencia de pago, como Power BI Pro, o la prueba gratuita de Power BI. Si tu capacidad es menor de F64, también la necesita quien lo mira. La capacidad de la prueba gratuita de Fabric puede ser F4 o F64.
 
 > **¿Ha empezado sola una prueba de Power BI?** Pasa con una cuenta gratuita, al editar un informe. Dura 60 días, y no pide la tarjeta del banco. [Así se quita](#2-crea-tu-área-de-trabajo).
 
@@ -5884,9 +5890,11 @@ Con cada origen, los totales eran iguales en silver, en gold y en el modelo. Las
 **Sin probar todavía:**
 
 - Que otra persona abra tu informe con su cuenta (etapas 6 y 9). Lo he mirado con la mía, y con **Test as role** (Probar como rol)
+- Poner una etiqueta de confidencialidad, mirar quién abre un informe, y quedarse con la pieza de quien ya no está (etapa 7)
 - Subir tus versiones a GitHub, y el trabajo en equipo con Git (etapa 8)
 - Publicar desde Git (etapa 9)
 - Dejar de compartir, y borrar Producción (etapas 6 y 9)
+- Que el modelo lea con la tarjeta, si tu resultado está en un warehouse o en una base de datos SQL (etapas 6 y 9)
 - Los orígenes marcados así en [esa misma lista](#4-qué-he-probado-y-qué-no)
 - Las cargas de la etapa 4, si tus datos son una tabla de Fabric y la traes con una copia en un pipeline
 - Las cargas de la etapa 4, si el resultado va a un sitio que ya tenías: tu lakehouse, tu warehouse o tu base de datos SQL

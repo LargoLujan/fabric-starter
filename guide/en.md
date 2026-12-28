@@ -1983,7 +1983,7 @@ You share the café's report with the kitchen, the counter and the accountants. 
 
 You say who looks → Claude splits the rows → Five steps in Fabric → Each person sees their own part
 
-**Tested in Fabric,** except for what needs another person, such as opening the report with their own account (in steps 10, 11, 13 and 14), and undoing it (17). Does something not come out as it does here? [Tell me](https://github.com/LargoLujan/fabric-starter/issues).
+**Tested in Fabric,** except for what needs another person, such as opening the report with their own account (in steps 10, 11, 13 and 14), and how you stop sharing it (17). Does something not come out as it does here? [Tell me](https://github.com/LargoLujan/fabric-starter/issues).
 
 **Before you start,** you need the café already built, the one from [stage 2](#2-your-first-project). Does your report say 19,004.1? Those are the numbers here. Does it say 18,751.9? That is the total of the first day. It works too: the steps are the same, and only the numbers change.
 
@@ -1994,8 +1994,8 @@ You do not need every step. Find your case:
 | Your case | Your steps |
 |---|---|
 | You want each person to see their own part | From 1 to 11, in order |
-| You want everyone to see everything, with nothing to split | Steps [1](#1-update-the-guide-and-open-a-new-chat), [9](#9-why-the-others-see-no-data) and [10](#10-the-five-steps-in-fabric), but skip its number 3. And from [11](#11-check-it-with-another-person), the second test: they have to see the same total as you |
-| You already know the permissions in Fabric | Go straight to the point. First, step [1](#1-update-the-guide-and-open-a-new-chat), if you already had the guide. Then [6](#6-tell-claude-who-looks-at-the-report), [7](#7-read-the-plan-of-the-roles-and-say-yes), [10](#10-the-five-steps-in-fabric) and [11](#11-check-it-with-another-person) |
+| You want everyone to see everything, with nothing to split | Steps [1](#1-update-the-guide-and-open-a-new-chat) to [5](#5-share-one-piece-not-the-workspace), then [9](#9-why-the-others-see-no-data) and [10](#10-the-five-steps-in-fabric), but skip its number 3. And from [11](#11-check-it-with-another-person), the second test: they have to see the same total as you |
+| You already know the permissions in Fabric | Go straight to the point. First, step [1](#1-update-the-guide-and-open-a-new-chat), if you already had the guide. Then [6](#6-tell-claude-who-looks-at-the-report), [7](#7-read-the-plan-of-the-roles-and-say-yes), [9](#9-why-the-others-see-no-data) (what the card is), [10](#10-the-five-steps-in-fabric) and [11](#11-check-it-with-another-person) |
 | Also, there is a column that somebody should not see | Step [12](#12-close-off-a-column), before step 10 |
 | Somebody works with the tables, not only with the report | Step [13](#13-share-only-some-tables). With gold in a warehouse, step [14](#14-in-a-warehouse-permissions-with-sql) |
 | You have already shared it, and you want to undo it | Step [17](#17-undo-it-in-the-right-order) |
@@ -2237,7 +2237,7 @@ There are two fixes:
 
 - **Card.** It is the account of the workspace, and it does not belong to any person. Fabric creates it, and there is no password to keep. There it is called the workspace identity. *Like the one that the waiter uses to go to the storeroom for you.*
 
-**Be careful:** the card reads the data for everyone. With the card and no roles, anyone who has the report sees everything. That is why the roles come first.
+**Be careful:** the card reads the data for everyone. With the card and no roles, anyone who has the report sees everything. That is why, if you are going to split it, the roles come first.
 
 ### 10. The five steps in Fabric
 
@@ -2247,7 +2247,7 @@ Create the card → Say what it can read → Each person, in their role → The 
 
 People first, and then the card in the model: that way, when the data shows up, each person already has their own part. And sharing, always the last one.
 
-Claude gives you three links: to your workspace, to the lakehouse and to the report. You find the model yourself, in your workspace. Do you not have them, or did you lose them? Write “give me the links to share it” in the chat with Claude. It answers with these same five steps, and it changes nothing.
+Claude gives you three links: to your workspace, to the lakehouse and to the report. You find the model yourself, in your workspace. Do you not have them, or did you lose them? Write “give me the links to share it” in the chat with Claude. Does it ask you which project? Answer “Coffee sales”. It gives you these same five steps, and it changes nothing.
 
 > **Is there a column that somebody should not see?** Close it off first, in [step 12](#12-close-off-a-column). If not, they see it as soon as you share the report with them.
 
@@ -2279,7 +2279,7 @@ Only an admin of the workspace can create it. If you created the workspace, that
 
 *You are in: Fabric*
 
-When it is new, the card opens nothing. Not even in its own workspace. You fix that in your lakehouse, and there are two parts: that it gets in, and that it reads one table.
+When it is new, the card opens nothing. Not even in its own workspace. You fix that in your lakehouse, and there are two parts: that it gets in, and that it reads one table. Is your result not in a lakehouse? Skip both lists: yours is further down, in “Is your result in a warehouse, or in a SQL database?”.
 
 ![What the card can read, in six steps. One: Share, in your lakehouse. Two: the number of the card, and not its name, with no box checked. Three: Grant. Four: Manage OneLake security, and New. Five: a name for the role, Selected data with one table, gold.sales_summary, and the number of the card again. Six: Create.](../images/access-en.svg)
 
@@ -2402,7 +2402,7 @@ There are two tests. You do the first one, and it only tests the filter. The sec
 
 **Then, the real one.** Ask someone from each role to open the report with their account, and tell you which sales total they see:
 
-| Who opens it | Which total they see |
+| Who opens it | Which total they should see |
 |---|---|
 | Someone from the kitchen | 10,849.2 |
 | Someone from the counter | 8,154.9 |
@@ -2416,13 +2416,13 @@ Do they tell you something else? Find what happens to them:
 |---|---|
 | It comes out empty, or with an error in each chart | Open the report yourself. Does the same happen to you? The card is missing [one of its two permissions](#2-say-what-it-can-read). Do you see it fine? Check that they are [in a role](#3-put-each-person-in-their-role), and that the model [uses your connection](#4-make-the-model-use-the-card), with the box for SSO unchecked |
 | They see everything, and they should not | That they are in their own role, and not in the Accounting one. And that they do not have an Admin, Member or Contributor key: you can see it in **Manage access** |
-| They cannot even open it | That you [shared it](#5-share-the-report) with those people, or with their group. And their license: it is explained in that same step |
+| They cannot even open it | That you [shared it](#5-share-the-report) with those people, or with their group. And their license: it is explained in that same step, in “Can you not share it?” |
 
 Have you just changed something? Give it a while, and let them try again.
 
 > **Did you close the sales to the counter?** Then they will not tell you a sales total, but the units that Claude told you: 5,138. And in the first test, at the top, in **Viewing**, choose the report that you made for them.
 
-> **Is there nobody to ask?** Ask your IT team for a test account. Until then, all you know is that the filter is right.
+> **Is there nobody to ask?** Ask your IT team for a test account. When you have it, [put it in a role](#3-put-each-person-in-their-role), [share the report with it](#5-share-the-report), and open it with that account. Until then, all you know is that the filter is right.
 
 > **Does Test as role not let you test?** Does it talk about single sign-on, SSO? The model does not use the card yet: [you are missing that step](#4-make-the-model-use-the-card). Does another report open? At the top, in **Viewing**, select the circle of `coffee_sales_report`, and confirm. Is the page empty? Go back to your workspace, and go in again through the three dots of the model.
 
@@ -2709,7 +2709,7 @@ FROM gold.sales_summary
 GROUP BY category;
 ```
 
-**What to check:** each person gets this, and nothing else:
+**What to check:** each person should get this, and nothing else:
 
 | Who | Which query they run | What they get |
 |---|---|---|
@@ -2816,9 +2816,11 @@ You put the model back as it was before step 10:
 3. Click **Apply**.
 4. Go back to your workspace. In the three dots of the model, click **Refresh now**.
 
-**What to check:** **Maps to** no longer shows your connection. You open the report, and you still see the data. For the others, it comes out without data again.
+**What to check:** **Maps to** no longer shows your connection. You open the report, and you still see the data. The others should no longer see the data.
 
 > **Did you not write down what was there?** What it comes with is single sign-on. Look in that menu for the option that has it in its name.
+
+> **Does the yellow message of the model come back?** It is because of the roles. It goes away when you remove them, in number 3.
 
 #### 2. Then, stop sharing the report
 
@@ -3022,7 +3024,7 @@ If someone has a question, who do they write to? That is the **contact**, and yo
 
 Do not look for it on the model: the contact is only for reports.
 
-**What to check:** open the report. At the top, to the right of the tabs, there is a small arrow: click it. The contact is there. If you click it, an email to that person opens.
+**What to check:** open the report. At the top, inside Fabric, to the right of the tabs, there is a small arrow: click it. The contact is there. If you click it, an email to that person opens.
 
 Now, the workspace, which has its own list. Only an Admin of the workspace can change it. If you created it, that is you:
 
@@ -3423,7 +3425,7 @@ With some pieces, something changes:
 
 | The piece | What changes |
 |---|---|
-| A model | The button is also called **Take over**, but it is on its settings page: the gear at the top, **Settings**, **Semantic models**, and the model |
+| A model | The button is also called **Take over**, but it is at the top of its settings page. Click the three dots of the model, and **Settings**, as in [step 6](#6-add-the-badge) |
 | A report | These points do not work: the button in **About** is not for reports, and Microsoft does not say where theirs is. Make its model yours, as in the row above: it is the one that reads the data, and the one that may stop loading. And on the report, set a contact who still works there, as in [step 4](#4-say-who-to-ask) |
 | A pipeline | Then make a small change, and save it. And its notebooks are taken over separately, one by one |
 
@@ -3454,7 +3456,7 @@ One last stop: the workspace settings. They are like the electrical panel at hom
 
 *You are in: Fabric*
 
-Where do you start? It is five steps, and in a few minutes the café is presentable. You do not need to ask anyone. Did you come here in order? Then you have almost everything: only the one about the email is left.
+Where do you start? It is five steps, and in a few minutes the café is presentable. You do not need to ask anyone. Did you come here in order? Then you have almost everything: only the one about the email is left to check.
 
 | What | Where it goes | How to do it |
 |---|---|---|
@@ -3464,7 +3466,7 @@ Where do you start? It is five steps, and in a few minutes the café is presenta
 | The email that warns you if the load fails. It only works if the load has a [schedule](#10-give-it-a-schedule) | On the pipeline | [Step 11 of stage 4](#11-ask-for-an-email-if-it-fails) |
 | A look at what is missing | In the catalog, in **Govern** | [Step 10](#10-see-what-is-missing) |
 
-**What to check:** search for `sales` again, with the search at the very top. Your report stands out: it has its badge, and under its name it says what it is and where it comes from. And who to ask? That is on its card in the catalog.
+**What to check:** search for `sales` again, with the search at the very top, the one from [step 9](#9-look-for-it-in-the-catalog). Your report stands out: it has its badge, and under its name it says what it is and where it comes from. And who to ask? That is on its card in the catalog.
 
 ### 22. Three mistakes that are easy to avoid
 
@@ -4511,6 +4513,8 @@ On each page, look at the top to see that you are in the **Production** workspac
 
 **What to check:** ask one person of each role to open the report of Production with their own account, and to tell you what they see. In the café, the kitchen gets 10,849.2 in Sales. The accountants, 19,004.1.
 
+> **Is there nobody to ask?** Skip 3 and 5, and do the other three. Then open the report of Production yourself: Sales says 19,004.1.
+
 > **Did you make another report for the counter, in stage 6?** That one does not travel: the command only takes the pieces that the guide made. [Make it again](#3-make-another-report-for-the-counter), now in Production, and share that one with the counter.
 
 #### 3. Add the badge, and say who to ask
@@ -4551,7 +4555,7 @@ The email that tells you about a failure is set on each pipeline. The one you se
 
 1. Open the **Production** workspace, and in it the pipeline, `coffee_sales_pipeline`.
 2. Click **Schedule**. It is at the top, in the **Home** tab.
-3. In **Failure notifications**, write who gets the email, and choose them: you, and somebody else. It saves by itself, with no button: if you reload the page, it is still there.
+3. In **Failure notifications**, write who gets the email, and choose them: you, and somebody else. It saves by itself, as soon as you choose the person: if you reload the page, it is still there. Do you see a **Save** button? Then click it.
 
 **What to check:** in the list of Production, the **Next refresh** column says when the pipeline is due: at 03:00. In the list of Tests, there is nothing next to its pipeline.
 
@@ -4564,6 +4568,8 @@ Is your data in files? Until today you wrote “upload today's file”. From tod
 > **You:** Upload today's file to Production
 
 Paste its path after that. At night it loads. Tests does not need it any more, unless you want to try something with it. And if your data comes from a connection, you do not have to do anything.
+
+> **Have you only done stage 2?** Skip this one: yours is in [step 12](#12-todays-file-arrives).
 
 #### 4. Close the link to Tests
 
@@ -4704,7 +4710,7 @@ In Production you only do four things:
 
 1. Load each day's data.
 2. Set the schedule, and its email.
-3. Share the report, and put each person in their role.
+3. Share the report, with its badge and its contact, and put each person in their role.
 4. See what has failed.
 
 **Be careful:** it is a rule, not a lock. In Fabric, anyone with permission can change a piece of Production by hand. So give very few keys there. Whoever only looks at the report does not need one.
@@ -5365,7 +5371,7 @@ Claude shows you the plan, as always: which pieces change, and which ones stay. 
 
 > **Are the pieces right, and the data is what is wrong?** Do not go back to any version. You fix that in [step 22](#22-if-it-is-a-table-fix-it-in-the-table).
 
-> **Did someone delete a piece in Production?** Write “take it to production”. Claude sees that it is missing, and creates it again. Was it the report? It is a new one, with another link: share it again, and give it the badge and the contact again. Was it the model? Its report was deleted with it. Claude creates both: do [step 7](#7-open-it-to-everyone-else) again. Was it the lakehouse? Look first in the [recycle bin](#17-what-comes-back-and-what-does-not): if it is there, it comes back with its data, but you have to share it again.
+> **Did someone delete a piece in Production?** Write “take it to production”. Claude sees that it is missing, and creates it again. Was it the report? It is a new one, with another link: share it again, and give it the badge and the contact again. Was it the model? Its report was deleted with it. Claude creates both: do [step 7](#7-open-it-to-everyone-else) again. Was it the lakehouse? Look first in the [recycle bin](#17-what-comes-back-and-what-does-not): if it is there, it comes back with its data, but you have to share it again. Was it the pipeline? The new one comes with no schedule and no email: set them again, as in [step 8](#8-get-it-running-every-night).
 
 ### 22. If it is a table, fix it in the table
 
@@ -5402,7 +5408,7 @@ RESTORE TABLE gold.sales_summary TO VERSION AS OF 12;
 
 **What to check:** open the report. The total is the one from before the mistake.
 
-> **Did the mistake come from further back, from a file or from a silver table?** Fix it there first. The next load makes gold again with whatever is in silver, and the mistake would come back.
+> **Did the mistake come from further back, from a file or from a silver table?** Fix it there first. Gold is made from what is in silver: if the mistake is still there, it will come back.
 
 > **Does it say that it cannot go back to that version?** The cleanup, `VACUUM`, has already deleted its files. By default it keeps the ones of seven days, as you saw in [stage 4](#13-look-after-the-tables). So do not wait too long.
 
@@ -5589,7 +5595,7 @@ Or look for your case: [when you install](#when-you-install), [when you build or
 | Something is not in the catalog | Is it a piece? [Check the filter](#9-look-for-it-in-the-catalog): the list starts with only the data, and the reports are not there. If it is still missing, you may not have permission. Is it the description of a report? It is not on its card: it comes with the search at the very top. Is it another description? It can take a few minutes: refresh the page. If it is still the same, ask Claude: “which pieces have no description?” |
 | There is a report or a model that you did not make | In your personal workspace, the [Govern](#10-see-what-is-missing) tab creates them. In the one of your project, the [usage metrics](#18-retire-a-report-and-delete-it-later) create `Usage Metrics Report`. Leave them as they are |
 | Your pipeline is not in Monitor | Change the time in **Time** or, on the usual page, in **Filter**. And click **Refresh** or **Reload** |
-| You deleted a piece by mistake | A notebook, a lakehouse or a pipeline? Look in the [recycle bin](#17-what-comes-back-and-what-does-not): it is there for a few days. If you had shared the lakehouse, share it again. The report? Ask Claude to build it again. The model? Ask for both, the model and the report. If you split it in [stage 6](#6-who-sees-what), do its steps in Fabric again: the roles come back with nobody in them. Was it in Production? Write “take it to production”: Claude sees what is missing, and tells you what to do |
+| You deleted a piece by mistake | A notebook, a lakehouse or a pipeline? Look in the [recycle bin](#17-what-comes-back-and-what-does-not): it is there for a few days. If you had shared the lakehouse, share it again. The report? Ask Claude to build it again. The model? Ask for both, the model and the report. If you split it in [stage 6](#6-who-sees-what), do its steps in Fabric again: the roles come back with nobody in them. Was it in Production? Write “take it to production”: Claude sees what is missing, and tells you what to do. If it was the pipeline, set [its schedule and its email](#8-get-it-running-every-night) again |
 | Someone cannot open an Excel file that came out of Fabric | It has a [label](#7-a-sign-not-a-lock) with encryption, and that person does not have permission. Ask whoever runs the labels at your company |
 
 #### With your versions
@@ -5835,7 +5841,7 @@ VS Code, Git, Python, the Fabric CLI and this guide are free. You pay for two th
 
 - **Claude.** A paid plan, or a Claude Console account. The Pro plan costs about 20 dollars a month, plus tax, in December 2026.
 - **Fabric.** The free trial lasts 60 days. After that, what is not from Power BI stops opening, and it is kept for 14 more days. To go on you need a paid capacity, which your company usually provides.
-- **Power BI, to share the report.** You need a paid license, such as Pro, or a trial. If your capacity is smaller than F64, whoever looks at it needs one too. The one of the free trial can be F4 or F64.
+- **Power BI, to share the report.** You need a paid license, such as Power BI Pro, or the free trial of Power BI. If your capacity is smaller than F64, whoever looks at it needs one too. The capacity of the free trial of Fabric can be F4 or F64.
 
 > **Did a Power BI trial start by itself?** It happens with a free account, when you edit a report. It lasts 60 days, and it does not ask for a credit card. [This is how you end it](#2-create-your-workspace).
 
@@ -5882,9 +5888,11 @@ With each source, the totals were the same in silver, in gold and in the model. 
 **Not tested yet:**
 
 - Another person opening your report with their own account (stages 6 and 9). I have looked at it with mine, and with **Test as role**
+- Adding a sensitivity label, seeing who opens a report, and taking over the piece of someone who is gone (stage 7)
 - Uploading your versions to GitHub, and working as a team with Git (stage 8)
 - Publishing from Git (stage 9)
 - Stopping sharing, and deleting Production (stages 6 and 9)
+- The model reading with the card, if your result is in a warehouse or in a SQL database (stages 6 and 9)
 - The sources marked that way on [that same list](#4-what-i-have-tested-and-what-i-have-not)
 - The loads of stage 4, if your data is a table in Fabric and you bring it in with a copy in a pipeline
 - The loads of stage 4, if the result goes to a place that you already had: your lakehouse, your warehouse or your SQL database
