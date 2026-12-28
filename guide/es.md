@@ -2422,7 +2422,7 @@ Son dos pruebas. La primera la haces tú, y mira solo el filtro. La segunda es l
 
 > **¿No tienes a quién pedírselo?** Pide a informática una cuenta de prueba. Hasta entonces, solo sabes que el filtro está bien.
 
-> **¿Test as role no te deja probar?** ¿Habla del inicio de sesión único, SSO? El modelo todavía no usa la tarjeta: [te falta ese paso](#4-haz-que-el-modelo-use-la-tarjeta). ¿Se abre otro informe? Arriba, en **Viewing** (Visualización), elige `ventas_cafe_report`. ¿La página sale vacía? Vuelve a tu área, y entra otra vez por los tres puntos del modelo.
+> **¿Test as role no te deja probar?** ¿Habla del inicio de sesión único, SSO? El modelo todavía no usa la tarjeta: [te falta ese paso](#4-haz-que-el-modelo-use-la-tarjeta). ¿Se abre otro informe? Arriba, en **Viewing** (Visualización), marca el círculo de `ventas_cafe_report`, y pulsa **Confirmar**. ¿La página sale vacía? Vuelve a tu área, y entra otra vez por los tres puntos del modelo.
 
 Hasta aquí, lo que le sirve a todo el mundo. Los tres pasos que vienen son solo para algunos. ¿No es tu caso? Salta al [paso 15](#15-qué-cierra-cada-puerta-y-cuál-es-tu-caso).
 
@@ -2491,17 +2491,17 @@ Debajo de la tabla te salen también las líneas del otro plan. Aquí van solo l
 
 *Estás en: Fabric*
 
-En el informe de siempre, casi todo lleva Ventas, y a la barra le daría un error. Haz una copia, y cambia Ventas por Unidades:
+En el informe de siempre, casi todo lleva Ventas. En cada uno de esos gráficos, la barra vería «Error al capturar los datos de este objeto visual». Haz una copia, y cambia Ventas por Unidades:
 
-1. En tu área, pulsa los tres puntos del informe, `ventas_cafe_report`, y **Save a copy**.
-2. Ponle un nombre que se entienda, como `ventas_cafe_report_barra`. Deja la misma área, y pulsa **Save**.
+1. En tu área, pulsa los tres puntos del informe, `ventas_cafe_report`, y **Save a copy** (Guardar una copia). Si el menú sale cortado por abajo, mueve la rueda del ratón dentro de él.
+2. Ponle un nombre que se entienda, como `ventas_cafe_report_barra`. Deja la misma área, y pulsa **Save** (Guardar).
 3. Abre la copia. Arriba a la derecha pone **Viewing** (Visualización): cámbialo a **Editing** (Edición). ¿Tu cuenta es gratuita? Al hacerlo empieza sola la [prueba de Power BI](#2-crea-tu-área-de-trabajo), que no cuesta nada.
-4. Pulsa un gráfico. A la derecha, en **Visualizations**, quita Ventas: tiene una **X** al lado. Y en **Data**, marca Unidades.
-5. El título del gráfico aún dice Ventas. Pulsa el pincel, **Format visual**. En **General**, abre **Title**, y cámbialo.
+4. Pulsa un gráfico. A la derecha, en **Visualizations** (Visualizaciones), quita Ventas: tiene una **X** al lado. Y en **Data** (Datos), marca Unidades.
+5. El título del gráfico aún dice Ventas. Pulsa el pincel, **Format visual** (Dar formato a su objeto visual). En **General**, abre **Title** (Título), y cámbialo.
 6. Haz lo mismo con los otros dos gráficos. En las cifras de arriba, basta con quitar Ventas.
 7. Guarda los cambios: **Save**, arriba.
 
-**Qué comprobar:** en la copia no queda nada que diga Ventas. Cuando pruebes el rol de la barra, en el [paso 11](#11-compruébalo-con-otra-persona), elige en **Viewing** (Visualización) la copia: ninguna parte da error.
+**Qué comprobar:** en la copia no queda nada que diga Ventas. Cuando pruebes el rol de la barra, en el [paso 11](#11-compruébalo-con-otra-persona), pulsa arriba **Viewing** (Visualización), marca el círculo que hay a la izquierda de la copia, y pulsa **Confirmar**. Pulsar su nombre no la elige. Ninguna parte da error.
 
 Con la barra compartes la copia, y no el otro informe. Se hace igual, en [Comparte el informe](#5-comparte-el-informe). ¿Ya tenía el otro? Que abra el nuevo: en el de antes le salen errores, pero las ventas no.
 
@@ -5508,7 +5508,7 @@ O busca tu caso: [al instalar](#al-instalar), [al montar o cargar](#al-montar-o-
 | Alguien lo ve todo, y no debería | Mira que esté en su rol, y no en otro. Y en tu área, en **Manage access** (Administrar acceso), que no tenga la llave de Admin, de Member o de Contributor |
 | Alguien no puede ni abrirlo | Mira que se lo hayas [compartido](#5-comparte-el-informe), a su nombre o a su grupo. Y su licencia |
 | Todos los gráficos dicen «Hubo un problema con uno o más campos», también a ti | A la tarjeta le falta un permiso. [Repasa los dos](#2-dile-qué-puede-leer): que entre en el lakehouse, y que lea la tabla. ¿Están? Puede tardar hasta dos horas |
-| Un gráfico le da un error a un rol, y a los demás no | Usa una columna que ese rol tiene cerrada. [Hazle otro informe](#3-hazle-otro-informe-a-la-barra), sin ella |
+| Un gráfico le dice a un rol «Error al capturar los datos de este objeto visual», y a los demás no | Usa una columna que ese rol tiene cerrada. [Hazle otro informe](#3-hazle-otro-informe-a-la-barra), sin ella |
 | Le has quitado un permiso a alguien, y sigue entrando | Puede tardar hasta dos horas. ¿Sigue igual? Tiene otro: mira [las dos listas](#5-comparte-una-pieza-no-el-área) |
 | Claude dice que no ha podido comprobar los roles | Están puestos, pero faltan por probar. Lo haces tú en Fabric, con [Test as role](#11-compruébalo-con-otra-persona) (Probar como rol). Solo funciona si el modelo ya [usa la tarjeta](#4-haz-que-el-modelo-use-la-tarjeta) |
 | Claude dice que un rol no ve lo que decía el plan | No lo compartas todavía. Puede que los datos se estuvieran cargando a la vez: pídele que lo compruebe otra vez. ¿Alguien ha cambiado el modelo en Fabric? Te lo dice, y te pregunta si ese cambio se puede perder. Antes guarda una copia |

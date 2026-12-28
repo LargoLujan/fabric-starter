@@ -2420,7 +2420,7 @@ Have you just changed something? Give it a while, and let them try again.
 
 > **Is there nobody to ask?** Ask your IT team for a test account. Until then, all you know is that the filter is right.
 
-> **Does Test as role not let you test?** Does it talk about single sign-on, SSO? The model does not use the card yet: [you are missing that step](#4-make-the-model-use-the-card). Does another report open? At the top, in **Viewing**, choose `coffee_sales_report`. Is the page empty? Go back to your workspace, and go in again through the three dots of the model.
+> **Does Test as role not let you test?** Does it talk about single sign-on, SSO? The model does not use the card yet: [you are missing that step](#4-make-the-model-use-the-card). Does another report open? At the top, in **Viewing**, select the circle of `coffee_sales_report`, and confirm. Is the page empty? Go back to your workspace, and go in again through the three dots of the model.
 
 That is all most people need. The next three steps are only for some. Not your case? Skip to [step 15](#15-what-closes-each-door-and-your-case).
 
@@ -2489,9 +2489,9 @@ Have you not put anyone in yet? The roles are empty, and that is normal. Keep go
 
 *You are in: Fabric*
 
-In the usual report, almost everything has Sales in it, and it would give the counter an error. Make a copy, and change Sales to Units:
+In the usual report, almost everything has Sales in it. In each one of those charts, the counter would see an error. Make a copy, and change Sales to Units:
 
-1. In your workspace, click the three dots of the report, `coffee_sales_report`, and **Save a copy**.
+1. In your workspace, click the three dots of the report, `coffee_sales_report`, and **Save a copy**. If the menu is cut off at the bottom, turn the mouse wheel inside it.
 2. Give it a name that people understand, such as `coffee_sales_report_counter`. Leave the same workspace, and click **Save**.
 3. Open the copy. At the top right it says **Viewing**: change it to **Editing**. Is your account a free one? Doing that starts the [Power BI trial](#2-create-your-workspace) by itself, and it costs nothing.
 4. Click a chart. On the right, in **Visualizations**, take Sales out: it has an **X** next to it. And in **Data**, check Units.
@@ -2499,7 +2499,7 @@ In the usual report, almost everything has Sales in it, and it would give the co
 6. Do the same with the other two charts. In the numbers at the top, just take Sales out.
 7. Save the changes: **Save**, at the top.
 
-**What to check:** nothing in the copy says Sales any more. When you test the counter role, in [step 11](#11-check-it-with-another-person), choose the copy in **Viewing**: no part of it gives an error.
+**What to check:** nothing in the copy says Sales any more. When you test the counter role, in [step 11](#11-check-it-with-another-person), click **Viewing** at the top, select the circle to the left of the copy, and confirm. Clicking its name does not choose it. No part of it gives an error.
 
 With the counter you share the copy, and not the other report. You do it in the same way, in [Share the report](#5-share-the-report). Did they already have the other one? Let them open the new one: in the old one they get errors, but not the sales.
 
