@@ -724,7 +724,7 @@ class Project:
 
     going = cut = None  # what an earlier command left: a run of this step that nobody has seen the end of, and an item whose order can arrive late
     replace = False  # if the person said yes to writing over what somebody changed in Fabric
-    deploys, given, theirs = False, {}, {}  # if it is deploy who writes now, the files of the person that it brings from Tests, and the ids of there: see deploying
+    deploys, given, theirs, born = False, {}, {}, ""  # if it is deploy who writes now, the files of the person that it brings from Tests, the ids of there, and where the data are born: see deploying
     data, seen, before, answers = {}, {}, {}, ()  # what a step knows before it begins: the files of this computer and, of Fabric, its piece, the runs that there were and what else it asked
 
     def __init__(self, folder):
@@ -1022,17 +1022,38 @@ class Project:
         number = meaning(without_people(plain(files)), self.type(kind)) if files else None
         return number and (number, files)
 
-    def these(self, files, ids):
+    def where_born(self):
+        """The lakehouses of this same workspace that the data come from, and what finds, inside a piece, where it says that a table is in one of them. The project did not make those tables: its copy in
+        Production reads the same ones. If it is the lakehouse of the project too, only the whole address of a table says which of the two things it is."""
+        where, own, houses, ways = self.state.get("workspace_id"), self.state["items"].get("lakehouse"), set(), {}
+        for name, spec in self.plan["tables"].items():
+            source = self.state.get("sources", {}).get(name, {})
+            if "path" in source and source["workspace_id"] == where:
+                house = source["lakehouse_id"]
+                address = f"{where}(?:@onelake.dfs.fabric.microsoft.com)?/{house}"
+                ways |= dict.fromkeys([f"{address}/Tables/{re.escape(source['table'])}(?!\\w)"] if house == own else [address, rf'{where}"[^{{}}]*"artifactId"\s*:\s*"{house}', rf'{house}"[^{{}}]*"\w*(?i:workspace_?id)"\s*:\s*"{where}'])
+                houses.add(house)
+            houses |= {*re.findall(rf'{where}"[^"]*lakehouseId\s*=\s*"({GUID})', spec.get("query") or "")}  # through a connection: nothing finds these, and so they are not clear
+        return houses, "|".join(ways)
+
+    def unclear(self, files):
+        """If a piece that brings the data has the id of one of those lakehouses in another place too. Then nobody can tell which of its ids are of there, and which ones are of the project."""
+        houses, ways = self.where_born()
+        rest = re.sub(ways or "(?!)", "", b"\n".join(files.values()).decode("utf-8", "ignore"))
+        return any(house in rest and (house == self.state["items"].get("lakehouse") or self.state["workspace_id"] in rest) for house in houses)
+
+    def these(self, files, ids, born=""):
         """What writes in a folder these files as they are, {path: content}. Only what is of the project where they were is changed: the ids that they bring (`ids`, as ids() gave them there)
-        are the ones of this project now, a report reads the model of this project, and a piece has the name that it has here."""
+        are the ones of this project now, a report reads the model of this project, and a piece has the name that it has here. born: what finds where the data come from, which does not change."""
         def write(target):
             now = self.ids()
             for path, content in files.items():
+                parts = re.split(f"({born})".encode("utf-8"), content) if born else [content]  # what it finds is in the odd places
                 for what, number in sorted(ids.items(), key=lambda one: -len(one[1])):  # the address goes first: the one of a database has the id of the database inside
-                    content = content.replace(number.encode("utf-8"), now.get(what, number).encode("utf-8"))
+                    parts[::2] = [part.replace(number.encode("utf-8"), now.get(what, number).encode("utf-8")) for part in parts[::2]]
                 if path != ".platform":
                     (target / path).parent.mkdir(parents=True, exist_ok=True)
-                    (target / path).write_bytes(content)
+                    (target / path).write_bytes(b"".join(parts))
             if "definition.pbir" in files:
                 definitions.report_reads(now["model"], target)
         return write
@@ -1080,7 +1101,7 @@ class Project:
                 self.changed_in_fabric(kind, now)
             sent = self.sent(kind)
             if kind in self.given:
-                writer = self.these(self.given[kind], self.theirs)
+                writer = self.these(self.given[kind], self.theirs, self.born if kind in (*LOADS.values(), "pipeline") else "")
             if not whole and self.touched(kind):
                 print(f"Using your changes in {target}", flush=True)
             else:
@@ -1458,11 +1479,11 @@ def deploying(project, replace=False):
     tests = Project(tests_of(project.folder))
     with incremental.one_at_a_time(project, "deploy"), part_of("deploy"):
         project.state["deploying"] = time.time()
-        Project.deploys, Project.given, Project.theirs, Project.replace = True, {}, tests.ids(), replace
+        Project.deploys, Project.given, Project.theirs, Project.born, Project.replace = True, {}, tests.ids(), tests.where_born()[1], replace
         try:
             yield Project.given
         finally:
-            Project.deploys, Project.given, Project.theirs, Project.replace = False, {}, {}, False
+            Project.deploys, Project.given, Project.theirs, Project.born, Project.replace = False, {}, {}, "", False
         project.forget("deploying")
 
 

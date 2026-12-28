@@ -268,6 +268,8 @@ class Trip:
                 found.append(f"{tests.name(kind)} was changed by hand in Tests, and it only works with the place of the result that there is there: in Production it is another one. ASK them if that change can go. If it can, its step in Tests, with --replace, writes it again without it. If not, Production needs a place of the same kind and with the same name.")
             if what := of_tests(kind, without_ids(files, tests.ids()), self.signs, tests):
                 found.append(f"{tests.name(kind)} was changed by hand in Tests, and it looks at something of that workspace that does not travel: {', '.join(what)}. Production would read it from Tests. ASK them what it is for, and to take it out of there: {tests.link(kind)}")
+            elif kind in BRING and tests.unclear(files):
+                found.append(f"{tests.name(kind)} was changed by hand in Tests, and its data come from a lakehouse of that workspace. In Production that lakehouse is the same one, and the pieces of the project are others. This guide cannot tell, in that change, which ids are of one thing and which of the other. ASK them to write there the whole address of each table, as it was, and no other id of that lakehouse. Or to take the change out of there: {tests.link(kind)}")
         if "lakehouse" in self.gone and "lakehouse" in state["items"]:
             found.append(f"{project.name('lakehouse')} is not in Production any more: somebody deleted it, and its data with it. Delete the rest of Production with remove.py and its folder, {project.folder}. Then deploy builds it again. The files that arrived there are still in that folder, in batches.")
         elif state["items"] and state["workspace"] != plan["workspace"]:

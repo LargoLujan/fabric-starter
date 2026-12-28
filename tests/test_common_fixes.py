@@ -1,6 +1,7 @@
 """Small faults of the code that all the guides share, found by reading it. Each test is the one that failed before its fix."""
 import json
 import pathlib
+import uuid
 
 import pytest
 
@@ -9,9 +10,10 @@ import definitions
 import incremental
 import sources
 from coffee import Coffee
+from fake_fabric import FakeFabric
 from test_apply_run import built, load
 from test_coffee import until_the_second_day
-from test_ship import DAY_2, GOLD, Shop
+from test_ship import DAY_1, DAY_2, GOLD, Shop, Tables
 from test_steps import ROOT, every_cut, new_project, state_of, step
 
 
@@ -336,3 +338,92 @@ def test_a_real_failure_is_still_a_no(tmp_path, monkeypatch, capsys):
     change(folder, lambda plan: plan["gold"]["measures"][0].update(sum="unidades * precio * 1.10"))
     said = loaded()  # the plan has changed, and nobody has done the step gold yet
     assert "Ventas: 19004.1 in silver, 19004.1 in gold, 20904.51 in the files, worked out here without Fabric. Match: NO, something is wrong" in said and "by hand" not in said, said
+
+
+def from_tables(monkeypatch, where):
+    """The plan of the coffee when its data are in tables of Fabric. What each table has is the file of the example."""
+    does, columns = FakeFabric.does, [{"name": name} for name in ("id_venta", "fecha", "id_producto", "unidades", "precio", "producto", "categoria")]
+    monkeypatch.setattr(FakeFabric, "does", lambda area, *words: (0, json.dumps({"result": {"data": columns}})) if words[:2] == ("table", "schema") else does(area, *words))
+
+    def how(plan):
+        Tables.source |= {name: spec["from"] for name, spec in plan["tables"].items()}
+        plan["source"] = "fabric"
+        for name, spec in plan["tables"].items():
+            spec["from"] = f"Pruebas/{where}/dbo/{name}"
+    return how
+
+
+BRONZE, PIPELINE = "ventas_cafe_1_bronze.Notebook", "ventas_cafe_pipeline.DataPipeline"
+
+
+@pytest.mark.parametrize("way, days", [("notebook", 0), ("notebook", 1), ("copy", 0)])
+def test_a_change_by_hand_in_what_brings_the_data(tmp_path, monkeypatch, capsys, way, days):
+    """They come from a table that is in the workspace of Tests. In Production it is the same one, and only what is of the project is another one."""
+    shop = Shop(tmp_path, monkeypatch, capsys, way=way, days=days, change=from_tables(monkeypatch, "origen"), mine=["origen.Lakehouse"], coffee=Tables)
+    name = BRONZE if way == "notebook" else PIPELINE
+    piece, before = shop.there.items[name], json.loads(shop.there.items[PIPELINE]["text"])["properties"]["activities"]
+    if way == "notebook":
+        piece["text"] += "\n# mine\n"
+    else:  # Fabric does not say that it keeps the order of what is inside
+        piece["text"] = json.dumps({"properties": {"activities": [one | {"description": "mine"} for one in before], "concurrency": 1}}, sort_keys=True, indent=2)
+    plan, _ = shop.to_production()
+    text, tables = shop.other.items[name]["text"], shop.state(shop.folder)["sources"].values()
+    assert "También viaja lo que cambiaste a mano en Pruebas" in plan and "mine" in text and shop.production.totals() == shop.tests.totals() == DAY_1
+    if way == "notebook":
+        assert [one["path"] for one in tables if one["path"] in text] == [f"abfss://{shop.there.number}@onelake.dfs.fabric.microsoft.com/{shop.there.items['origen.Lakehouse']['id']}/Tables/dbo/{table}" for table in ("ventas", "productos")]
+    else:
+        copies = [[one["typeProperties"][side]["datasetSettings"]["linkedService"]["properties"]["typeProperties"] for side in ("source", "sink")] for one in json.loads(text)["properties"]["activities"] if one["type"] == "Copy"]
+        assert copies == [[{"workspaceId": area.number, "artifactId": area.items[house]["id"], "rootFolder": "Tables"} for area, house in ((shop.there, "origen.Lakehouse"), (shop.other, "ventas_cafe_data.Lakehouse"))]] * 2
+    assert "No hay nada que llevar" in shop.do("plan")
+
+
+@pytest.mark.parametrize("where, text", [("origen", 'AREA, HOUSE = "{area}", "{house}"'), ("ventas_cafe_data", 'HOUSE = "{house}"')])
+def test_nobody_guesses_where_the_data_are_born(tmp_path, monkeypatch, capsys, where, text):
+    """The same id can be of the table that the data come from, which does not change, and of the project, which does. Only the address in one piece says it."""
+    shop = Shop(tmp_path, monkeypatch, capsys, days=0, coffee=Tables, mine=["origen.Lakehouse"])
+    shop.write(from_tables(monkeypatch, where))
+    shop.tests = Tables(shop.folder, shop.there)
+    shop.steps(*build.STEPS)
+    bronze, address = shop.there.items[BRONZE], shop.state(shop.folder)["sources"]["ventas"]["path"]
+    right = bronze["text"]
+    bronze["text"] += "\n" + text.format(area=shop.there.number, house=shop.there.items[f"{where}.Lakehouse"]["id"])
+    shop.do("draft", "--production", "Producción")
+    said = shop.do("plan", code=1)
+    assert "FIX: ventas_cafe_1_bronze was changed by hand in Tests, and its data come from a lakehouse of that workspace. In Production that lakehouse is the same one, and the pieces of the project are others." in said and said.count("FIX: ") == 1, said
+    assert "nothing was changed" in shop.do("deploy", code="stops") and not shop.other.orders
+    bronze["text"] = right + "\n# mine\n"
+    shop.trip()
+    assert address in shop.other.items[BRONZE]["text"] and shop.other.items[BRONZE]["text"] == bronze["text"] and shop.production.totals() == DAY_1 and "No hay nada que llevar" in shop.do("plan")
+
+
+@pytest.mark.parametrize("house, text, now", [
+    ("origen", "abfss://AREA@onelake.dfs.fabric.microsoft.com/ORIGEN/Tables/dbo/otra", "stays"),
+    ("origen", "https://onelake.dfs.fabric.microsoft.com/AREA/ORIGEN/Tables/dbo/ventas", "stays"),
+    ("origen", '"default_lakehouse": "ORIGEN",\n# META       "default_lakehouse_name": "origen",\n# META       "default_lakehouse_workspace_id": "AREA"', "stays"),
+    ("origen", '"default_lakehouse": "OWN",\n# META       "default_lakehouse_name": "own",\n# META       "default_lakehouse_workspace_id": "AREA"', "changes"),
+    ("origen", 'notebookutils.fs.ls("abfss://AREA@onelake.dfs.fabric.microsoft.com/OWN/Files")', "changes"),
+    ("origen", 'read("AREA", "ORIGEN")', "not clear"),
+    ("own", "abfss://AREA@onelake.dfs.fabric.microsoft.com/OWN/Tables/dbo/ventas", "stays"),
+    ("own", "abfss://AREA@onelake.dfs.fabric.microsoft.com/OWN/Tables/dbo/ventas_2", "not clear"),
+    ("own", '{"workspaceId": "AREA", "artifactId": "OWN", "rootFolder": "Tables"}', "not clear"),  # a pipeline says the same of where it reads and of where it writes
+    ("a connection", 'Lakehouse.Contents(null){[workspaceId = "AREA"]}[Data]{[lakehouseId = "ORIGEN"]}[Data]', "not clear"),
+])
+def test_what_a_piece_says_of_where_the_data_are_born(tmp_path, house, text, now):
+    ids = {name: str(uuid.uuid4()) for name in ("AREA", "ORIGEN", "OWN", "NEW_AREA", "NEW_OWN")}
+
+    def with_ids(text):
+        for name in sorted(ids, key=len, reverse=True):
+            text = text.replace(name, ids[name])
+        return text
+
+    def project(name, area, own):
+        folder, where = tmp_path / name, ids["OWN" if house == "own" else "ORIGEN"]
+        source = {} if house == "a connection" else {"workspace_id": ids["AREA"], "lakehouse_id": where, "table": "dbo/ventas", "path": f"abfss://{ids['AREA']}@onelake.dfs.fabric.microsoft.com/{where}/Tables/dbo/ventas"}
+        definitions.write(folder / "plan.json", dict.fromkeys(("workspace", "destination", "names", "layers", "gold"), {}) | {"tables": {"ventas": {"query": with_ids(text)} if house == "a connection" else {}}})
+        definitions.write(folder / "state.json", {"workspace_id": ids[area], "items": {"lakehouse": ids[own]}, "sources": {"ventas": source}})
+        return build.Project(folder)
+    tests, production, files = project("Tests", "AREA", "OWN"), project("Production", "NEW_AREA", "NEW_OWN"), {"notebook-content.py": with_ids(text).encode("utf-8")}
+    production.these(files, tests.ids(), tests.where_born()[1])(tmp_path)
+    assert tests.unclear(files) == (now == "not clear")
+    if now != "not clear":
+        assert (tmp_path / "notebook-content.py").read_text(encoding="utf-8") == with_ids(text if now == "stays" else text.replace("AREA", "NEW_AREA").replace("OWN", "NEW_OWN"))
