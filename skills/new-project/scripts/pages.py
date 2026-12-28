@@ -253,18 +253,20 @@ class Pages:
         width = round(self.wide(self.words["clear"], 11)) + 32
         pieces.append(self.button("clear", EDGE + len(lists) * (300 + GAP), width, self.words["clear"], self.say("clear", alt=True), {"type": "ClearAllSlicers"}, top=top + 20))
         top += 80 + GAP
+        months = self.columns("months", (EDGE, low - 168, PAGE[0] - 2 * EDGE, 168), self.say("month"))  # under the tables, and with the same lists: with a few products, half of the page would be empty
+        low -= 168 + GAP
         fit = [card(autoSizeColumnWidth=True, columnAdjustment="growToFit")]
         if not group:
             shown = [one for measure in self.totals for one in self.asked(measure, "name", "change")]
             pieces.append(visual("by_month", "tableEx", (EDGE, top, PAGE[0] - 2 * EDGE, low - top), self.words["all"], self.say("all", alt=True), {"Values": [self.month, *shown]}, (self.month, "Descending"), {"columnHeaders": fit, "values": self.shades(self.totals)}, self.unfinished()))
-            return self.page("detail", self.words["detail"], self.header("detail") + pieces)
+            return self.page("detail", self.words["detail"], [*self.header("detail"), *pieces, months])
         others = [*self.asked(self.first, "share"), *[total(measure) for measure in self.totals[1:]]] if self.totals[1:] else []
         split = EDGE + (PAGE[0] - 2 * EDGE) * 6 // 10 if others else PAGE[0] - EDGE
         pieces.append(visual("matrix", "pivotTable", (EDGE, top, split - EDGE, low - top), self.say("matrix", group=group), self.say("matrix", group=group, alt=True), {"Rows": [group], "Columns": [self.month], "Values": [total(self.first)]}, (total(self.first), "Descending"),
                              {"columnHeaders": fit, "subTotals": [card(rowSubtotals=True, columnSubtotals=True)], "values": self.shades([self.first])}))
         if others:
             pieces.append(visual("others", "tableEx", (split + GAP, top, PAGE[0] - EDGE - split - GAP, low - top), self.say("others", group=group), self.say("others", group=group, alt=True), {"Values": [group, *others]}, (others[0], "Descending"), {"columnHeaders": fit}))
-        return self.page("detail", self.words["detail"], self.header("detail") + pieces)
+        return self.page("detail", self.words["detail"], [*self.header("detail"), *pieces, months])
 
     def item(self):
         """One product, or one shop, and its history. It is reached from a bar, and there is nothing to choose in it."""
@@ -370,9 +372,9 @@ def errors_for(role, fields, found):
     hidden = {(one["table"], name) for one in fields["measures"] if one["name"] in role["hide"] for part, name in one.items() if part not in ("table", "format") and name}
     hidden |= {(one["table"], one["column"]) for one in fields["groups"] if one["from"] in role["hide"]}
     titles = []
-    for piece in [piece for page in found for piece in page["pieces"] if names_in(piece) & hidden]:
+    for page, piece in [(page, piece) for page in found for piece in page["pieces"] if names_in(piece) & hidden]:
         shown = piece["visual"]["visualContainerObjects"]["title"][0]["properties"].get("text") or piece["visual"]["objects"].get("header", [{"properties": {}}])[0]["properties"].get("text")
-        titles.append(shown["expr"]["Literal"]["Value"][1:-1].replace("''", "'") if shown else piece["name"])
+        titles.append(shown["expr"]["Literal"]["Value"][1:-1].replace("''", "'") if shown else page["about"]["displayName"])
     return list(dict.fromkeys(titles))
 
 

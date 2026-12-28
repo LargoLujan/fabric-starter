@@ -249,6 +249,7 @@ def test_the_pages_of_the_coffee(tmp_path, monkeypatch):
     condition = detail["pick_month"]["filterConfig"]["filters"][0]["filter"]["Where"][0]["Condition"]["Not"]["Expression"]["Comparison"]
     assert condition["Left"]["Measure"]["Property"] == "Ventas" and condition["Right"] == {"Literal": {"Value": "null"}}  # the calendar has whole years, and the months without sales are not in the list
     assert fields_in(detail["pick_month"], "Values") == ["Año y mes"] and fields_in(detail["pick"], "Values") == ["Categoría"]  # one group is chosen, and the other one is seen
+    assert [fields_in(detail["months"], role) for role in ("Category", "Y")] == [["Año y mes"], ["Ventas"]]
     assert fields_in(detail["others"], "Values") == ["Producto", "Ventas, parte del total", "Unidades", "Líneas de venta"]
     assert fields_in(item["history"], "Values") == ["Año y mes", "Ventas", "Ventas, mes anterior", "Ventas, cambio", "Unidades", "Líneas de venta"]
     assert fields_in(tip["total"], "Goal") == ["Ventas, mes anterior"]
@@ -385,6 +386,7 @@ def test_what_has_no_room_is_said(tmp_path, monkeypatch, capsys, totals, groups,
 
 @pytest.mark.parametrize("hide, titles", [
     ([], None), (["Unidades"], "Unidades, último mes, Más cifras por producto, Mes a mes"), (["categoria"], "Ventas por categoría, Categoría"), (["turno"], None),
+    (["producto"], "Ventas por producto, Ventas por producto y mes, Más cifras por producto, Ficha de producto"),
     (["Ventas"], "Ventas, último mes, Ventas por día, Ventas por producto, Ventas por categoría, Mes, Categoría, Ventas por producto y mes, Más cifras por producto, Ventas por mes, Mes a mes"),
 ])
 def test_what_is_an_error_for_a_role_is_said(tmp_path, monkeypatch, capsys, hide, titles):
