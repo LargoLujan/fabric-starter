@@ -527,7 +527,7 @@ def people(folder, origin=None, yes=False):
         print("\nIt is already like this in Fabric: there is nothing to change." if before == now and not is_other(project)
               else f"\nNothing has been changed yet.\nNext: copy to the person the table and the lines above word for word, and ask if it is right. Then: people, with --yes{' and the same --list' if origin else ''}")
         return
-    with incremental.one_at_a_time(project, "people"):
+    with incremental.one_at_a_time(project, "apply"):
         if origin:  # before the table: another order could put back the list of the other file
             definitions.write(project.folder / "plan.json", plan)
         put(project)
