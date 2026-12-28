@@ -3,11 +3,16 @@
 The gallery is in styles.json, in English and in Spanish. From one or two colors, all the others are worked out here, and always the same ones: the eight
 of the charts, the letter, the lines, good and bad, and the scale from low to high. Nobody chooses them by eye: checks measures them, with numbers.
 """
+import datetime
 import functools
+import html
 import json
 import math
 import pathlib
 import re
+
+import definitions
+import sources
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 GALLERY = {style["id"]: style for style in json.loads((ROOT / "styles.json").read_text(encoding="utf-8"))["styles"]}
@@ -361,3 +366,209 @@ def theme(style, name):
             **{kind: bare for kind in ("textbox", "shape", "image", "actionButton", "pageNavigator", "bookmarkNavigator")},
         },
     }
+
+
+PAGE, BAND, EDGE, GAP = (1280, 720), 72, 24, 16  # the page of the report, in the units of Power BI: its size, how high its band is, and the air around its pieces and between them
+
+
+def places(totals, dates, groups):
+    """Where each piece of the first page goes: the band with the title, a card for each total, the chart by dates if there is one, and the bars of each group."""
+    def row(kind, count, top, height):
+        width = (PAGE[0] - 2 * EDGE - GAP * (count - 1)) / count
+        return [(kind, EDGE + number * (width + GAP), top, width, height) for number in range(count)]
+    found, top = [("band", 0, 0, PAGE[0], BAND), *row("total", totals, BAND + GAP, 104)], BAND + 2 * GAP + 104
+    if dates:
+        height = 224 if groups else PAGE[1] - EDGE - top
+        found, top = found + row("dates", 1, top, height), top + height + GAP
+    return found + (row("group", groups, top, PAGE[1] - EDGE - top) if groups else [])
+
+
+COFFEE = {
+    "en": {"title": "Coffee sales", "sales": ["sales.csv", "sales_day_2.csv"], "products": "products.csv", "columns": ("date", "product_id", "units", "price", "product", "category"), "totals": ("Sales", "Units", "Sales lines"), "by": ("date", "product", "category")},
+    "es": {"title": "Ventas café", "sales": ["ventas.csv", "ventas_dia_2.csv"], "products": "productos.csv", "columns": ("fecha", "id_producto", "unidades", "precio", "producto", "categoria"), "totals": ("Ventas", "Unidades", "Líneas de venta"), "by": ("fecha", "producto", "categoría")},
+}
+MONTHS = {"en": "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(), "es": "ene feb mar abr may jun jul ago sep oct nov dic".split()}
+WORDS = {
+    "en": {"title": "Choose the style of your report", "intro": "This is how the first page of {} would look with each style. Tell Claude the name of the one that you like, or give your own colors.",
+           "made_up": "The numbers are made up: here only the look counts. It is a drawing, and Power BI can show it a little differently.", "drawing": "It is a drawing: Power BI can show it a little differently.",
+           "own": "Your colors", "own_for": "What comes out of {}", "charts": "The colors of the charts, in this order", "others": "To say if something goes well or badly, and from less to more", "good": "Good", "neutral": "Neither", "bad": "Bad", "low": "Less", "high": "More",
+           "passes": "It passes the checks", "fails": "It does not pass all the checks", "least": "at least", "by": "by", "shows": "The first page of the report in this style"},
+    "es": {"title": "Elige el estilo de tu informe", "intro": "Así quedaría la primera página de {} con cada estilo. Dile a Claude el nombre del que te guste, o dale tus colores.",
+           "made_up": "Las cifras son inventadas: aquí solo cuenta el aspecto. Es un dibujo, y Power BI puede enseñarlo un poco distinto.", "drawing": "Es un dibujo: Power BI puede enseñarlo un poco distinto.",
+           "own": "Tus colores", "own_for": "Lo que sale de {}", "charts": "Los colores de los gráficos, en este orden", "others": "Para decir si algo va bien o mal, y de menos a más", "good": "Bien", "neutral": "Ni bien ni mal", "bad": "Mal", "low": "Menos", "high": "Más",
+           "passes": "Pasa las comprobaciones", "fails": "No pasa todas las comprobaciones", "least": "mínimo", "by": "por", "shows": "La primera página del informe con este estilo"},
+}
+
+
+def written(value, decimals, language):
+    """A number as people write it in each language: 19,004.1 or 19.004,1."""
+    text = f"{value:,.{decimals}f}"
+    return text if language == "en" else text.translate(str.maketrans(",.", ".,"))
+
+
+def coffee(language):
+    """The first page of the example, the café, with its real numbers: they are read from its files, so they are always the ones of the guide."""
+    words, folder = COFFEE[language], ROOT / "example" / language
+    date, product_id, units, price, product, category = words["columns"]
+    files = [str(folder / file) for file in words["sales"]]
+    facts, products = sources.look(files[0]), str(folder / words["products"])
+    rows = sources.clean(files, {"key": facts["key"], "required": [units], "columns": facts["columns"]})
+    names = {row[product_id]: row for row in sources.clean(products, {"key": [product_id], "required": [], "columns": sources.look(products)["columns"]})}
+
+    def added(group):
+        found = {}
+        for row in rows:
+            found[group(row)] = found.get(group(row), 0) + row[units] * row[price]
+        return found
+
+    def bars(column):
+        return [(name, value, written(value, 1, language)) for name, value in sorted(added(lambda row: names[row[product_id]][column]).items(), key=lambda one: -one[1])]
+    sales, by = words["totals"][0], WORDS[language]["by"]
+    totals = [written(sum(added(lambda row: 0).values()), 1, language), written(sum(row[units] for row in rows), 0, language), written(len(rows), 0, language)]
+    return {"title": words["title"], "totals": list(zip(words["totals"], totals)), "dates": {"title": f"{sales} {by} {words['by'][0]}", "months": False, "points": sorted(added(lambda row: row[date]).items())},
+            "groups": [{"title": f"{sales} {by} {name}", "bars": bars(column)} for name, column in zip(words["by"][1:], (product, category))], "made_up": False}
+
+
+def invented(plan):
+    """The first page of a plan, with its names and the same pieces as the report. Its numbers do not exist yet, so they are made up: always the same ones, and the page says so."""
+    language, gold, kinds = plan["language"], plan["gold"], definitions.gold_columns(plan)
+    dates = [name for name in gold["by"] if kinds[name] == "date"][:1]
+    groups = [name for name in gold["by"] if kinds[name] != "date"][:2]
+    first, by, months = gold["measures"][0]["name"], WORDS[language]["by"], gold.get("time") == "month"
+    totals = [(measure["name"], written(value, 0 if definitions.number_format(plan, measure) == "#,0" else 2, language)) for measure, value in zip(gold["measures"], (48250.75, 12840, 3615, 920.5))]
+    days = [(datetime.datetime(2026, 1 + number if months else 1, 1) + datetime.timedelta(0 if months else number), 100 + 26 * math.sin(number / 4) + 17 * math.sin(number * 1.7) + number * (4 if months else 0.5)) for number in range(12 if months else 90)]
+
+    def bars(name):
+        return [(f"{name} {letter}", value, written(value, 0, language)) for letter, value in zip("ABCDE", (15820, 12460, 9310, 6740, 3920))]
+    named = {name: definitions.label(plan, definitions.TEXTS[language]["month"] if months and name in dates else name) for name in dates + groups}
+    return {"title": plan["project"], "totals": totals, "dates": {"title": f"{first} {by} {named[dates[0]].lower()}", "months": months, "points": days} if dates else None,
+            "groups": [{"title": f"{first} {by} {named[name].lower()}", "bars": bars(named[name])} for name in groups], "made_up": True}
+
+
+def wide(text, size, font):
+    """About how wide a text is. Nobody knows it until it is drawn, and in a drawing a text does not go to the next line: it goes over what is beside it."""
+    room = sum(0.31 if letter in "iljtfrI.,:;'|!() " else 0.88 if letter in "mwMW@%" else 0.67 if letter.isupper() else 0.56 for letter in text)
+    return size * room * {"Verdana": 1.2, "Calibri": 0.92, "Cambria": 0.97}.get(font, 1)
+
+
+def cut(text, room, size, font):
+    """The text or, if it does not fit, its beginning and three dots."""
+    if wide(text, size, font) <= room:
+        return text
+    while text and wide(text + "…", size, font) > room:
+        text = text[:-1]
+    return text.rstrip() + "…"
+
+
+def drawing(style, page, language):
+    """The first page of the report in a style, drawn as its theme leaves it, in SVG: it needs no program, and it is seen well at any size."""
+    font, corner, stroke = style["font"], 0 if style["contrast"] == "high" else 8, 3.5 if style["contrast"] == "high" else 2.5
+
+    def text(x, y, said, size, color, room, weight=400, anchor="start"):
+        return f'<text x="{x:.0f}" y="{y:.0f}" font-size="{size}" font-weight="{weight}" fill="{color}" text-anchor="{anchor}">{html.escape(cut(said, room / (1 if weight == 400 else 1.08), size, font))}</text>'
+
+    def box(x, y, width, height, color, corner=0, line=None):
+        edge = f' stroke="{line}"' if line else ""
+        return f'<rect x="{x:.1f}" y="{y:.1f}" width="{width:.1f}" height="{height:.1f}" rx="{corner}" fill="{color}"{edge}/>'
+
+    def card(x, y, width, height):
+        return box(x, y, width, height, style["card"], corner, style["line"])
+
+    def rule(x, y, to_x, color):
+        return f'<line x1="{x:.0f}" y1="{y:.1f}" x2="{to_x:.0f}" y2="{y:.1f}" stroke="{color}"/>'
+
+    def total(place, name, value):
+        x, y, width, height = place
+        bar = f'<path d="M{x + corner:.1f} {y} a{corner} {corner} 0 0 0 -{corner} {corner} v{height - 2 * corner} a{corner} {corner} 0 0 0 {corner} {corner} z" fill="{style["accent"]}"/>' if corner else box(x, y, 6, height, style["accent"])
+        return card(*place) + (bar if style["theme"] else "") + text(x + 24, y + 35, name, 18, style["soft"], width - 40) + text(x + 24, y + 82, value, 40, style["ink"], width - 40, 600)
+
+    def dates(place, title, months, points):
+        x, y, width, height = place
+        left, right, top, bottom = x + 80, x + width - 24, y + 52, y + height - 34
+        most, step = max(value for _, value in points), 0
+        step = next(size * 10 ** power for power in range(-3, 12) for size in (1, 2, 2.5, 5) if most / (size * 10 ** power) <= 3)
+        lines = range(int(-(-most // step)) + 1)
+        high = step * lines[-1]
+        found = card(*place) + text(x + 20, y + 32, title, 19, style["text"], width - 40, 600)
+        for number in lines:
+            level = bottom - (bottom - top) * step * number / high
+            found += rule(left, level, right, style["line"]) + text(left - 10, level + 5, written(step * number, 0 if step >= 1 else 3, language), 15, style["soft"], 64, anchor="end")
+        each = (right - left) / len(points)
+        middles = [left + each * (number + 0.5) for number in range(len(points))]
+        levels = [bottom - (bottom - top) * value / high for _, value in points]
+        if months:
+            found += "".join(box(middle - each * 0.31, level, each * 0.62, bottom - level, style["data"][0], min(corner, 3)) for middle, level in zip(middles, levels))
+        else:
+            found += f'<polyline points="{" ".join(f"{middle:.1f},{level:.1f}" for middle, level in zip(middles, levels))}" fill="none" stroke="{style["data"][0]}" stroke-width="{stroke}" stroke-linejoin="round"/>'
+        for number in range(0, len(points), max(1, len(points) // 8)):
+            day, month = points[number][0], MONTHS[language][points[number][0].month - 1]
+            found += text(middles[number], bottom + 22, month if months else f"{month} {day.day}" if language == "en" else f"{day.day} {month}", 15, style["soft"], 80, anchor="middle")
+        return found
+
+    def group(place, title, bars):
+        x, y, width, height = place
+        names, numbers = min(width * 0.3, max(wide(name, 16, font) for name, *_ in bars) + 4), max(wide(said, 16, font) for *_, said in bars) + 12
+        left, right, top, each = x + 20 + names + 10, x + width - 20 - numbers, y + 48, (height - 64) / len(bars)
+        found = card(*place) + text(x + 20, y + 32, title, 19, style["text"], width - 40, 600)
+        for number, (name, value, said) in enumerate(bars):
+            middle, long = top + each * (number + 0.5), (right - left) * value / bars[0][1]
+            thick = min(44, each * 0.65)
+            found += text(left - 10, middle + 5, name, 16, style["soft"], names, anchor="end") + box(left, middle - thick / 2, long, thick, style["data"][0], min(corner, 3)) + text(left + long + 8, middle + 5, said, 16, style["text"], numbers + 8)
+        return found
+    drawn = [box(0, 0, *PAGE, style["page"])]
+    pieces = {"total": iter(page["totals"]), "group": iter(page["groups"])}
+    for kind, *place in places(len(page["totals"]), page["dates"], len(page["groups"])):
+        if kind == "band":
+            strip = box(0, BAND - 6, PAGE[0], 6, style["accent"]) if style["theme"] else rule(0, BAND, PAGE[0], style["line"])
+            drawn += [box(*place, style["brand"]), strip, text(EDGE, 45, page["title"], 30, style["on_brand"], PAGE[0] - 2 * EDGE, 600)]
+        elif kind == "total":
+            drawn.append(total(place, *next(pieces["total"])))
+        elif kind == "dates":
+            drawn.append(dates(place, **page["dates"]))
+        else:
+            drawn.append(group(place, **next(pieces["group"])))
+    return f'<svg viewBox="0 0 {PAGE[0]} {PAGE[1]}" role="img" aria-label="{html.escape(WORDS[language]["shows"])}" font-family="{html.escape(font)}, sans-serif">{"".join(drawn)}</svg>'
+
+
+LOOK = """:root{color-scheme:light}*{box-sizing:border-box}body{margin:0;background:#F3F4F6;color:#22262B;font:16px/1.5 "Segoe UI",system-ui,sans-serif}main{max-width:1320px;margin:0 auto;padding:36px 20px 60px}
+h1{font-size:30px;line-height:1.2;margin:0 0 10px}h2{font-size:21px;line-height:1.25;margin:0}p{margin:0 0 6px;max-width:75ch}.small{color:#565C64;font-size:14px}.all{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,560px),1fr));gap:26px;margin-top:26px}
+article{background:#fff;border:1px solid #D9DCE1;border-radius:12px;overflow:hidden}header,.about{padding:16px 18px}.about{padding-top:14px}svg{display:block;width:100%;height:auto;border-block:1px solid #D9DCE1}
+.strip{display:flex;margin:4px 0 14px;border-radius:6px;overflow:hidden}.strip span{flex:1;min-width:0;padding:16px 2px 4px;font-size:11px;line-height:1.3;text-align:center;overflow:hidden}ul{list-style:none;margin:6px 0 0;padding:0;font-size:14px}li{display:flex;gap:8px;padding:2px 0}li b{margin-left:auto;font-weight:400;color:#565C64;white-space:nowrap}
+.yes{color:#0B6B4F}.no{color:#A03000}.note{border-left:4px solid #D9DCE1;padding-left:10px;font-size:14px}"""
+
+
+def preview(styles, plan, file, language=None):
+    """A page to choose: the first page of the report of the person in each style, with its colors and what is measured of them. It is one file, and it asks for nothing on the internet.
+    styles: what make takes, one or some of them, or None for the whole gallery. plan: the one of the person, or None to see the café of the example."""
+    language = plan["language"] if plan else language or "en"
+    words, page = WORDS[language], invented(plan) if plan else coffee(language)
+    say = html.escape
+
+    def strip(colors):
+        cells = (f'<span style="background:{color};color:{max("#FFFFFF", "#000000", key=lambda ink: contrast(ink, color))}">{say(said)}</span>' for color, said in colors)
+        return f'<div class="strip">{"".join(cells)}</div>'
+
+    def check(one):
+        times, mark = 1 if one["least"] % 1 or one["value"] < 10 else 0, ("yes", "✓") if one["ok"] else ("no", "✗")
+        return f'<li><span class="{mark[0]}">{mark[1]}</span>{say(one[language])}<b>{written(one["value"], times, language)} ({words["least"]} {written(one["least"], 1 if one["least"] % 1 else 0, language)})</b></li>'
+
+    def article(wanted):
+        style = make(wanted)
+        about, measured = GALLERY.get(style["id"]), checks(style)
+        name, used = (about[language]["name"], about[language]["for"]) if about else (words["own"], words["own_for"].format(", ".join(asked(wanted)["own"])))
+        good = all(one["ok"] for one in measured)
+        return f"""<article><header><h2>{say(name)}</h2><p class="small">{say(used)}.</p></header>
+{drawing(style, page, language)}
+<div class="about">{"".join(f'<p class="note">{say(note)}</p>' for note in style["notes"][language])}
+<p class="small">{words["charts"]}</p>{strip([(color, color) for color in style["data"]])}
+<p class="small">{words["others"]}</p>{strip([*((style[part], words[part]) for part in ("good", "neutral", "bad", "low")), (style["middle"], ""), (style["high"], words["high"])])}
+<strong class="{"yes" if good else "no"}">{words["passes"] if good else words["fails"]}</strong><ul>{"".join(map(check, measured))}</ul></div></article>"""
+    chosen = list(GALLERY) if styles is None else [styles] if isinstance(styles, (str, dict)) else styles
+    title = words["intro"].format("«" + page["title"] + "»" if language == "es" else "“" + page["title"] + "”")
+    definitions.write(pathlib.Path(file), f"""<!DOCTYPE html>
+<html lang="{language}">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{words["title"]}</title><style>{LOOK}</style></head>
+<body><main><h1>{words["title"]}</h1><p>{say(title)}</p><p class="small">{words["made_up"] if page["made_up"] else words["drawing"]}</p>
+<div class="all">{"".join(map(article, chosen))}</div></main></body></html>
+""")
+    return file

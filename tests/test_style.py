@@ -119,3 +119,65 @@ def test_the_background_of_the_page_is_seen():
 
 def test_the_one_of_power_bi_has_no_theme():
     assert style.theme(style.make("clean"), "x") is None and style.theme(style.make({"name": "clean", "mode": "dark"}), "x")["dataColors"]
+
+
+@pytest.fixture
+def plan():
+    """A plan with the hard things: a name with signs of HTML, four totals, one of them with a very long name, and two groups."""
+    columns = {name: {"original": original, "type": kind} for name, original, kind in (("fecha", "Fecha", "date"), ("unidades", "Unidades", "integer"), ("precio", "Precio", "decimal"), ("tienda", "Tienda", "text"), ("turno_de_manana", "Turno de mañana", "text"))}
+    measures = [{"name": "Ventas", "sum": "unidades * precio"}, {"name": "Unidades servidas en mesa y para llevar, con sus devoluciones", "sum": "unidades"}, {"name": "Líneas", "count": True}, {"name": "Otro", "sum": "precio"}]
+    return {"project": "Bar <Norte & Sur>", "language": "es", "tables": {"ventas": {"columns": columns}}, "gold": {"table": "resumen", "main": "ventas", "joins": [], "by": ["fecha", "tienda", "turno_de_manana"], "time": "day", "measures": measures}}
+
+
+def seen(file):
+    return file.read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize("language, numbers", [("es", ["Ventas café", "19.004,1", "8.932", "10.849,2", "8.154,9", "Comida", "Bebida"]), ("en", ["Coffee sales", "19,004.1", "8,932", "10,849.2", "8,154.9", "Food", "Drinks"])])
+def test_without_a_plan_it_is_drawn_with_the_cafe(tmp_path, language, numbers):
+    """The numbers come out of the files of the example, after its second day: the same ones that the guide shows."""
+    page = seen(style.preview(None, None, tmp_path / "styles.html", language))
+    assert page.startswith("<!DOCTYPE html>") and f'<html lang="{language}">' in page and page.count("<svg") == len(style.GALLERY)
+    assert all(page.count(f">{number}<") == len(style.GALLERY) for number in numbers)
+    assert all(f"<h2>{one[language]['name']}</h2>" in page for one in style.GALLERY.values())
+
+
+def test_the_page_asks_for_nothing_on_the_internet(tmp_path):
+    page = seen(style.preview(None, None, tmp_path / "styles.html", "es"))
+    assert not re.search(r"https?:|//[a-z]|<script|<link|<img|@import|url\(|src=", page)
+
+
+def test_with_a_plan_it_has_its_names_and_says_that_the_numbers_are_made_up(tmp_path, plan):
+    page = seen(style.preview(["earth", ["#FFE600"]], plan, tmp_path / "styles.html"))
+    assert page.count("<svg") == 2 and "Las cifras son inventadas" in page and "Bar &lt;Norte &amp; Sur&gt;" in page and "<Norte" not in page
+    assert "Ventas por tienda<" in page and "Ventas por turno de mañana<" in page and "Tienda A" in page and "19.004,1" not in page
+    assert re.search("Unidades servidas[^<]*…<", page) and "devoluciones" not in page, "a name that does not fit in its card is cut, so that it does not go over the next one"
+    assert "#FFE600 va tal cual en la banda" in page, "what a color cannot do is said beside its drawing"
+    assert page == seen(style.preview(["earth", ["#FFE600"]], plan, tmp_path / "again.html")), "made up, but always the same ones"
+
+
+def test_by_months_it_has_columns_and_one_style_can_go_alone(tmp_path, plan):
+    plan["gold"]["time"] = "month"
+    page = seen(style.preview("night", plan, tmp_path / "styles.html"))
+    assert "<polyline" not in page and page.count("<svg") == 1 and "por mes<" in page and ">ene<" in page
+
+
+def test_only_what_the_plan_has_is_drawn(tmp_path, plan):
+    plan["gold"] |= {"by": ["tienda"], "measures": plan["gold"]["measures"][:1]}
+    page = seen(style.preview("earth", plan, tmp_path / "styles.html"))
+    assert "Ventas por tienda<" in page and "por fecha" not in page and "Unidades" not in page
+
+
+@pytest.mark.parametrize("totals", [1, 2, 3, 4])
+@pytest.mark.parametrize("dates", [None, {}, {"title": ""}])
+@pytest.mark.parametrize("groups", [0, 1, 2])
+def test_the_pieces_are_inside_the_page_and_do_not_touch(totals, dates, groups):
+    pieces = [(x, y, x + width, y + height) for _, x, y, width, height in style.places(totals, dates, groups)]
+    assert len(pieces) == 1 + totals + bool(dates) + groups and all(0 <= left < right <= 1280 and 0 <= top < bottom <= 720 for left, top, right, bottom in pieces)
+    assert not [1 for number, one in enumerate(pieces) for other in pieces[number + 1:] if one[0] < other[2] and other[0] < one[2] and one[1] < other[3] and other[1] < one[3]]
+
+
+def test_a_text_that_does_not_fit_is_cut():
+    assert style.cut("Ventas", 200, 16, "Segoe UI") == "Ventas"
+    short = style.cut("Importe total de las ventas con impuestos incluidos", 200, 16, "Segoe UI")
+    assert short.endswith("…") and "Importe total".startswith(short[:7]) and style.wide(short, 16, "Segoe UI") <= 200
