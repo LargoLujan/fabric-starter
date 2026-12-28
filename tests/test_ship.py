@@ -602,6 +602,16 @@ def test_a_piece_that_somebody_deleted_in_production(tmp_path, monkeypatch, caps
     assert {kind: shop.other.items[f"{name}.{build.KINDS[kind]}"].get("description") for kind, name in shop.state()["names"].items() if kind in about} == about
 
 
+def test_the_description_of_a_piece_that_fabric_does_not_list_yet(tmp_path, monkeypatch, capsys):
+    """Fabric can take a moment to say that a new piece is there. Its description goes to it just the same: if not, it would be written down as done, and nobody would see that it has none."""
+    shop = Shop(tmp_path, monkeypatch, capsys)
+    shop.described({"report": "Las ventas de cada día"})
+    there = ship.govern.descriptions_there
+    monkeypatch.setattr(ship.govern, "descriptions_there", lambda project: {kind: text for kind, text in there(project).items() if kind != "report"})
+    shop.to_production()
+    assert shop.other.items[REPORT].get("description") == "Las ventas de cada día"
+
+
 def test_a_deploy_cut_before_the_description_of_a_piece(tmp_path, monkeypatch, capsys):
     """The report that somebody deleted is there again, and still without its description. The next deploy writes it, and says that it has to be shared again."""
     shop = Shop(tmp_path, monkeypatch, capsys)

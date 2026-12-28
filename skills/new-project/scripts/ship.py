@@ -553,7 +553,7 @@ def describe(trip):
             if not project.replace:
                 continue
             project.keep_copy(kind, {"description.txt": there[kind].encode("utf-8")}, f"{project.name(kind)} had another description in Production.")
-        if there.get(kind, text) != text:
+        if kind in state["items"] and there.get(kind) != text:  # Fabric can take a moment to list one that is new
             api("fabric", project.item(kind), {"description": text}, method="patch")
         state.setdefault("rules", {}).setdefault("describe", {}).setdefault("items", {})[kind] = text
         project.save()
