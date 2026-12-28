@@ -983,8 +983,8 @@ class Project:
                     stop(f"{self.name(kind)} was changed in Production{', in its files of this computer' if here else ''}, after deploy put it there. Nothing was changed now. ASK what they want. To keep that change: make it in Tests too. "
                          f"Then, or if it can go: do deploy again with --replace. It saves first a copy of how it is now. It is here: {self.files(kind) if here else self.link(kind)}")
                 continue
-            if mine and not self.replace and self.would_lose(kind, now) == "ask":
-                stop(f"{self.name(kind)} was changed in Fabric, after this guide wrote it. Nothing was changed now. " + (
+            if mine and not self.replace and ((other := self.reads_another(kind, now)) or self.would_lose(kind, now) == "ask"):
+                stop(f"{self.name(kind)} was {'connected to another model' if other else 'changed'} in Fabric, after this guide wrote it. Nothing was changed now. " + (
                     f"Its files here were changed too, in {self.files(kind)}, and only one of the two can stay. ASK which one. The one of Fabric: delete that folder and do this step again, which brings it here. The one of this computer: do this step again with --replace. It saves first a copy of the other one."
                     if FILES[self.type(kind)] else "This step writes it whole, so what they did there would go. ASK what they want. To keep it as they have it: leave this step. To have it written by the guide: do this step again with --replace. It saves first a copy of how it is now.")
                     + f" It is here: {self.link(kind)}")
@@ -1091,6 +1091,8 @@ class Project:
                 self.keep_copy(kind, files_of(target), f"The files of {self.name(kind)} here had a change that was not in Fabric.")
             if not mine:
                 self.state["items"].pop(kind, None)
+            elif other := self.reads_another(kind, now):
+                self.keep_copy(kind, now[1], f"{self.name(kind)} was connected to another model in Fabric, and it is written again now.")
             elif as_is:
                 pass  # who asks has kept what there is
             elif (lost := self.would_lose(kind, now)) and (lost == "unknown" or self.replace):
@@ -1117,7 +1119,7 @@ class Project:
             if kind == "report" and not as_is and kind not in self.given:
                 check_layout(target)
             marks[kind] = mark(target)
-            if mine and now and (marks[kind] == sent and now[0] == self.state.get("in_fabric", {}).get(kind) or as_is and now[0] == meaning(files_of(target), self.type(kind)) and self.reads_its_model(kind, now)):
+            if mine and now and not other and (marks[kind] == sent and now[0] == self.state.get("in_fabric", {}).get(kind) or as_is and now[0] == meaning(files_of(target), self.type(kind)) and self.reads_its_model(kind, now)):
                 if as_is:
                     self.keep_mark(kind, now, marks[kind])
                 said(kind, "already as it has to be")
@@ -1150,6 +1152,15 @@ class Project:
     def reads_its_model(self, kind, now):
         """If a report reads the model of the project. If that was deleted, and made again, it has another id. now: how the report is in Fabric, as in_fabric gives it."""
         return kind != "report" or self.state["items"].get("model", "").encode("utf-8") in now[1].get("definition.pbir", b"")
+
+    def reads_another(self, kind, now):
+        """If somebody connected the report to another model, in Fabric. If the one of the project was deleted, and made again, nobody did it: then its files here have the old one too,
+        or the new one if the step was cut while it was writing it, and that one has no mark. In Production it is deploy who looks at it."""
+        here = self.files(kind) / "definition.pbir"
+        if kind != "report" or self.plan.get("copy_of") or not now or not here.exists() or not self.state.get("in_fabric", {}).get(kind) or self.state.get("writing") == kind:
+            return False
+        ours, there = (re.search(rb'semanticmodelid=([^;"]+)', file.lower()) for file in (here.read_bytes(), now[1].get("definition.pbir", b"")))
+        return bool(ours and there) and there.group(1) not in (ours.group(1), self.state["items"].get("model", "").lower().encode("utf-8"))
 
     def upload_as_is(self, pieces, ids=None, by_hand=(), seen=None):
         """Upload these files to their pieces as they are, {kind: {path: content}}, and write down that it is what there is: in the folder fabric, and in the marks of state.json (written,

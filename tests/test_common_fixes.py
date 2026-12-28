@@ -502,3 +502,42 @@ def test_the_drawing_that_fabric_keeps_in_a_report(tmp_path, monkeypatch, capsys
     assert "was changed in Fabric" not in said_by(capsys, lambda: step(folder, "report", monkeypatch=monkeypatch))
     report["definition/report.json"] = report["definition/report.json"].replace(b"{", b'{"mine": 1,', 1)
     assert "STOPPED: cafe_report was changed in Fabric, after this guide wrote it. Nothing was changed now." in said_by(capsys, lambda: step(folder, "report", monkeypatch=monkeypatch))
+
+
+def test_a_report_that_somebody_connected_to_another_model(tmp_path, monkeypatch, capsys):
+    """Its pages are the same, so nobody saw it: the step said that the report was made, and it was showing the totals of another model."""
+    folder, there = test_steps.built(tmp_path, monkeypatch, "pipeline")
+    report, another = there.items["cafe_report.Report"], str(uuid.uuid4())
+    again = lambda *more: said_by(capsys, lambda: step(folder, "report", *more, monkeypatch=monkeypatch))
+    reads = lambda: re.search(rb'semanticmodelid=([^;"]+)', report["files"]["definition.pbir"]).group(1).decode()
+
+    def connect():
+        report["files"]["definition.pbir"] = report["files"]["definition.pbir"].replace(reads().encode(), another.encode())
+    connect()
+    said = again()
+    assert "STOPPED: cafe_report was connected to another model in Fabric, after this guide wrote it. Nothing was changed now. This step writes it whole, so what they did there would go. ASK what they want." in said, said
+    assert not there.said("import") and reads() == another and not (folder / "copies").exists()
+    said = again("--replace")
+    assert "cafe_report was connected to another model in Fabric, and it is written again now. A copy of how it was is in " in said and reads() == state_of(folder)["items"]["model"], said
+    assert another.encode() in next((folder / "copies").rglob("definition.pbir")).read_bytes()
+
+    # going back to another day does not ask: it says it, and it leaves it as it was
+    connect()
+    project = build.Project(folder)
+    project.upload_as_is({"report": build.files_of(project.files("report"))})
+    assert "cafe_report was connected to another model in Fabric, and it is written again now." in capsys.readouterr().out and reads() == state_of(folder)["items"]["model"]
+
+    # the model was deleted, and there is another one: it was not anybody who connected the report
+    del there.items["cafe_model.SemanticModel"]
+    step(folder, "model", monkeypatch=monkeypatch)
+    assert reads() != state_of(folder)["items"]["model"] and "another model" not in again() and reads() == state_of(folder)["items"]["model"]
+
+
+@pytest.mark.parametrize("how", ["before", "after", "late"])
+def test_the_report_of_a_model_that_was_made_again_cut_anywhere(tmp_path, monkeypatch, capsys, how):
+    """Its files here can have the new model, and the ones of Fabric still the old one: it was the step that was cut, and nobody has to be asked."""
+    folder, there = test_steps.built(tmp_path, monkeypatch, "pipeline")
+    del there.items["cafe_model.SemanticModel"]
+    step(folder, "model", monkeypatch=monkeypatch)
+    for said, where in every_cut(folder, there, how, lambda: step(folder, "report", monkeypatch=monkeypatch), monkeypatch, capsys):
+        assert "another model" not in said and state_of(folder)["items"]["model"].encode() in there.items["cafe_report.Report"]["files"]["definition.pbir"], where
