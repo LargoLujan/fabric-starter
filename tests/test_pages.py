@@ -192,7 +192,7 @@ def test_each_piece_is_right(tmp_path, monkeypatch, lang, look, some):
     """From one total to four, from no group to two, in the two languages, with and without a theme, in light and in dark. some: how many of them. Where the pieces go does not change with the look."""
     for (fields, totals), groups in list(itertools.product(((SHOPS, 4), (COFFEE, 3), (COFFEE, 2), (COFFEE, 1)), (2, 1, 0)))[:some]:
         folder = tmp_path / f"{totals} {groups}"
-        model = write(folder, monkeypatch, fields, totals, groups, lang, "O'Neill & sons: ventas del café “Ñandú”", style=LOOKS[look])
+        model = write(folder, monkeypatch, fields, totals, groups, lang, "The cat's shop & sons: ventas del café “Ñandú”", style=LOOKS[look])
         assert problems(folder, model) == []
         build.check_layout(folder)  # star.py does it too, before uploading: it stops if one piece is over another
         there = pages_of(folder)
