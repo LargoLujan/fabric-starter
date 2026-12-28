@@ -442,6 +442,8 @@ def deploy(folder, replace):
         project.ask_first({kind: trip.seen[kind] for kind in trip.changes if kind in trip.seen})
         if {"pipeline", "care_notebook"} & set(trip.changes) or trip.loads_again():  # it stays when the piece is written again, and goes with the piece if it has to be made anew
             state.setdefault("alone", schedules(project))
+        if anew := [kind for kind in ("pipeline", "care_notebook") if kind in trip.gone and kind in state["items"]]:  # somebody deleted it there, and its schedule went with it: nobody can ask Fabric for it any more
+            state["anew"] = [*dict.fromkeys(state.get("anew", []) + anew)]
         definitions.write(project.folder / "plan.json", project.plan)
         if "report" in trip.changes and trip.seen["report"][0] and not project.reads_its_model("report", trip.seen["report"][0]):
             state.get("in_fabric", {}).pop("report", None)  # somebody gave it another model, and that is not seen in its files. Without this mark it is written again, and a copy is kept
@@ -465,7 +467,10 @@ def deploy(folder, replace):
         incremental.check_model(project)  # the report shows what has been loaded now
         if not is_right(tests, project):
             stop("Production is built, but this guide cannot say yet that it is right: the lines above say why.")
-        now = schedules(project) if state.get("alone") else ""
+        now = schedules(project) if state.get("alone") or "anew" in state else ""
+        for name in [project.name(kind) for kind in state.pop("anew", []) if f"{project.name(kind)}," not in now]:
+            print(f"WARNING: somebody had deleted {name} in Production, and the one that is there now is new: it does not run by itself. If it had a schedule, set it again, with the table-care guide (/fabric-starter:table-care) "
+                  "and the folder of Production, and the email that says that a load failed.")
         if lost := [one for one in state.pop("alone", "").split("; ") if one and f"{one.partition(',')[0]}," not in now]:
             print(f"WARNING: this ran by itself in Production before this deploy, and it does not any more: {'; '.join(lost)}. A schedule is lost if its piece was deleted and made again, or if somebody took it away. "
                   "Set it again, with the table-care guide (/fabric-starter:table-care) and the folder of Production, and the email that says that a load failed.")

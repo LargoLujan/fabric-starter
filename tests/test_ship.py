@@ -598,8 +598,38 @@ def test_a_piece_that_somebody_deleted_in_production(tmp_path, monkeypatch, caps
     plan, said = shop.trip()
     assert ("NEXT, one thing at a time and in this order. Until the first one is done, nobody else sees the report of Production" in said) == (created in ("el informe", "el modelo")) and "\nNEXT" not in shop.do("deploy")
     assert f"- Se crea una pieza: {created}." in plan and (f"- Cambia una pieza: {changed}." in plan) == bool(changed) and "otra descripción" not in plan, plan
+    assert ("WARNING: somebody had deleted ventas_cafe_pipeline in Production, and the one that is there now is new: it does not run by itself." in said) == (created == "el pipeline") and "anew" not in shop.state()
     assert shop.other.said("import").count(f"ventas_cafe_{piece}") == 1 and shop.production.totals() == DAY_3 and "No hay nada que llevar" in shop.do("plan")
     assert {kind: shop.other.items[f"{name}.{build.KINDS[kind]}"].get("description") for kind, name in shop.state()["names"].items() if kind in about} == about
+
+
+@pytest.mark.parametrize("again", [False, True])
+def test_a_deploy_cut_after_making_the_pipeline_again(tmp_path, monkeypatch, capsys, again):
+    """Somebody deleted the pipeline of Production, and its schedule went with it: it does not load any more at night, and nobody would see it. It is said also if deploy was cut in between, and not if they have set it again."""
+    shop = Shop(tmp_path, monkeypatch, capsys)
+    shop.to_production()
+    monkeypatch.setattr(care, "time_zone", lambda: "Romance Standard Time")
+    del shop.other.items[PIPELINE]
+    does = shop.other.does
+
+    def cut(*words):
+        answer = does(*words)
+        if words[0] == "import" and PIPELINE in words[1]:
+            monkeypatch.setattr(shop.other, "does", does)
+            raise Cut
+        return answer
+    monkeypatch.setattr(shop.other, "does", cut)
+    with pytest.raises(Cut):
+        shop.do("deploy")
+    monkeypatch.setattr(incremental, "alive", lambda process: False)
+    assert shop.state()["anew"] == ["pipeline"]
+    if again:
+        shop.do("deploy")
+        shop.copy.joinpath("state.json").write_text(json.dumps(shop.state() | {"anew": ["pipeline"]}), encoding="utf-8")  # as if this one had been cut too, at its very end
+        monkeypatch.setattr(sys, "argv", ["table_care.py", "schedule", str(shop.copy), "--what", "load", "--every", "day", "--at", "03:00"])
+        care.main()
+    assert ("WARNING: somebody had deleted ventas_cafe_pipeline in Production" in shop.do("deploy")) == (not again)
+    assert "anew" not in shop.state() and "WARNING" not in shop.do("deploy")
 
 
 def test_the_description_of_a_piece_that_fabric_does_not_list_yet(tmp_path, monkeypatch, capsys):
