@@ -961,6 +961,7 @@ def test_when_the_repository_does_not_answer(say, git, tmp_path, monkeypatch, wr
     before = everything(folder)
     found = say(folder, "upload", "--to", ADDRESS)
     assert said in found and not re.search("S3creta|ana:|@", found) and len(asked) == (1 if public is None else 2) and everything(folder) == before
+    assert ("git credential-manager github login" in found) == ("does not exist" in said)  # with one account already in this computer, no window opens
 
 
 def test_nobody_signs_in(say, cloud, tmp_path, monkeypatch):

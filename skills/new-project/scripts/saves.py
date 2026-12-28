@@ -743,9 +743,11 @@ def there_now(folder, address):
         return {name: one for one, name in (line.split("\t") for line in said.decode("utf-8", "replace").splitlines())}
     if re.search(r"could not read|terminal prompts disabled", wrong):
         stop("nobody has signed in: the window was closed, or this computer has no program that opens it. Nothing was uploaded. Do this again, and they sign in there. If no window opens: on Windows, they install Git again "
-             "(winget install Git.Git), which brings it. On a Mac or on Linux, they install Git Credential Manager.")
+             "(winget install Git.Git), which brings it. On a Mac or on Linux, they install Git Credential Manager: on a Mac, with brew install --cask git-credential-manager. On Linux, as its page says: https://github.com/git-ecosystem/git-credential-manager")
     if re.search(REFUSED, wrong):
-        stop("that repository does not exist, or the account that signed in cannot use it. Nothing was uploaded. Two things to look at: that the address is the one of the page of the repository, and that the account of the window is the one that made it.")
+        stop("that repository does not exist, or the account that signed in cannot use it. Nothing was uploaded. Two things to look at: that the address is the one of the page of the repository, and that the account of the window is the one that made it."
+             + (" If no window opened, this computer already had an account of GitHub, and Git uses it without asking. To add the right one, they run this in the terminal of VS Code, and sign in: git credential-manager github login. "
+                "Then, do this again: a window asks which one to use." if address.startswith("https://github.com/") else ""))
     stop(f"the repository did not answer. Nothing was uploaded. Look at the connection, and do this again.\n{shown(wrong)}")
 
 
