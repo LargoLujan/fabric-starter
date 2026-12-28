@@ -93,6 +93,8 @@ With the example, offer the demo after the first load:
 2. `run "<project folder>"`: merge adds 6, changes 1, and leaves the rest. Show THE THREE WAYS: append counts the corrected sale twice, overwrite with only the new file loses the first day.
 3. `run "<project folder>"` again: nothing new, nothing written. That is why it is safe to run it twice.
 
+There is one more file, the one of the third day, with four new sales: `arrive "<project folder>" --example 3`, and then `run`. Only if they ask for another day: the to-production guide keeps it for Production.
+
 ## When it is finished
 
 `status "<project folder>"` says what each table does, the files that arrived, and what they asked for at the beginning. If something is not done yet, such as a schedule, say what it is for and, with their yes, go on with the skill that it names, in this same conversation. The other steps of the new-project guide still work: `model`, `report`, and `gold` after a change in the totals. Its `bronze` and `silver` are this guide now.
