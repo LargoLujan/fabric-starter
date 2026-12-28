@@ -6,7 +6,7 @@ De tus datos a un informe de Power BI que se actualiza solo. Tú dices qué quie
 - **Claude Code.** Un chat con Claude, una inteligencia artificial. Le hablas con tus palabras, y hace el trabajo contigo. *Como un compañero que ya sabe Fabric.*
 - **Visual Studio Code.** Un programa gratuito para tu ordenador, donde tienes ese chat y tus carpetas. Lo llamamos VS Code. *Como tu mesa de trabajo.*
 
-**Qué necesitas:** un ordenador con Windows, una cuenta de Fabric (la prueba es gratuita, y dura 60 días) y un plan de pago de Claude. Los programas son gratuitos. Todo se consigue en la etapa 1.
+**Qué necesitas:** un ordenador con Windows, una cuenta de Fabric (la prueba es gratuita, y dura 60 días) y un plan de pago de Claude. Los programas son gratuitos. Todo se consigue en la etapa 1. Para compartir el informe, en la etapa 6, hace falta también una licencia de Power BI: de pago, o [su prueba gratuita](#2-crea-tu-área-de-trabajo).
 
 Son nueve etapas, y van en orden. En las cinco primeras lo montas. En la 2, un ejemplo: las ventas de un café. En la 3 haces lo mismo con tus datos: con un Excel los pasos son iguales, y con una base de datos hay uno más, la conexión. En la 4 y la 5 vuelves al café, para que se cargue solo y para verlo en directo.
 
@@ -2199,7 +2199,7 @@ No cierres el chat: los enlaces te hacen falta en el [paso 10](#10-los-cinco-pas
 
 > **¿Dice que hay ventas que no ve ningún rol?** Falta repartir algo. Dile a quién le toca. ¿No le toca a nadie? Díselo también, y lo deja así.
 
-> **¿Dice que no ha podido comprobar los roles?** Están puestos, pero faltan por probar. Suele pasar si tu llave del área no es la de Admin. Los pruebas tú en Fabric, con **Test as role** (Probar como rol), en el [paso 11](#11-compruébalo-con-otra-persona). Antes del paso 10 no funciona.
+> **¿Dice que no ha podido comprobar los roles?** Están puestos, pero faltan por probar. Suele pasar si tu llave del área no es la de Admin. Los pruebas tú en Fabric, con **Test as role** (Probar como rol), como en el [paso 11](#11-compruébalo-con-otra-persona). Solo funciona cuando el modelo [ya usa la tarjeta](#4-haz-que-el-modelo-use-la-tarjeta). Así que hazlo en el paso 10, justo antes de compartir el informe.
 
 ### 8. Tu cuenta no vale para probar
 
@@ -2892,7 +2892,7 @@ Buscas ventas en Fabric, y salen tres informes: Ventas, Ventas (2) y Ventas fina
 
 Dices qué es cada pieza → Marcas la buena → Cualquiera la encuentra
 
-**Probado en Fabric,** menos la etiqueta (paso 8), quién abre un informe (en el 18) y la pieza de quien ya no está (19). ¿Algo no sale como aquí? [Cuéntamelo](https://github.com/LargoLujan/fabric-starter/issues).
+**Probado en Fabric,** menos la etiqueta (paso 8) y la pieza de quien ya no está (19). ¿Algo no sale como aquí? [Cuéntamelo](https://github.com/LargoLujan/fabric-starter/issues).
 
 **Antes de empezar,** necesitas el café montado, el de la [etapa 2](#2-tu-primer-proyecto). ¿Tu informe dice 19.004,1? Perfecto. ¿Dice 18.751,9? Es el total del primer día, y también vale. Un recordatorio: el lakehouse guarda tus tablas, y la última, gold, ya viene sumada. El modelo tiene los totales, y el informe los enseña. Y el pipeline lo repite todo, con un botón. A cada uno lo llamo pieza. Fabric los llama elementos.
 
@@ -3378,7 +3378,7 @@ Prueba la papelera antes de necesitarla, con algo que no te importe:
 
 La papelera está en vista previa: Microsoft dice que añadirá más piezas. Por eso, fíate de lo que diga la ventana.
 
-**Lo que habías compartido no vuelve.** Un lakehouse vuelve entero, con sus tablas y sus ficheros. Pero tienes que compartirlo otra vez, también con la tarjeta de la [etapa 6](#6-quién-ve-qué).
+**Lo que habías compartido no vuelve.** Un lakehouse vuelve entero, con sus tablas y sus ficheros. Pero tienes que compartirlo otra vez, también con la tarjeta de la [etapa 6](#6-quién-ve-qué). Un pipeline sí vuelve como estaba: con su horario, encendido, y con su correo de aviso.
 
 > **¿Hay en la papelera cuadernos que no son tuyos?** Los que empiezan por `fabric_starter_look_` son de Claude: con ellos mira tus tablas. Se van solos, a los 3 días.
 
@@ -3392,7 +3392,7 @@ La papelera está en vista previa: Microsoft dice que añadirá más piezas. Por
 
 Con el café recién montado no te sobra ninguno. Vuelve aquí el día que te pase. Como un informe no vuelve, primero se retira, y después se borra:
 
-1. **Mira si alguien lo abre.** En tu área, pulsa los tres puntos del informe, y **View usage metrics report** (Ver informe de métricas de uso). La primera vez tarda un poco: cuando te avise, pulsa **View usage metrics**. Dice cuántas veces se ha abierto, en los últimos 30 días.
+1. **Mira si alguien lo abre.** En tu área, pulsa los tres puntos del informe, y **View usage metrics report** (Ver informe de métricas de uso). Cuando te avise, arriba a la derecha, pulsa **View usage metrics** (Ver métricas de uso). ¿La pantalla habla de 90 días? Es la antigua: arriba a la derecha, enciende **New usage report** (Nuevo informe de uso), y pulsa otra vez **View usage metrics**. **Report opens** es cuántas veces se ha abierto, en los últimos 30 días.
 2. **Pregunta a su contacto.** Si nadie puso uno, sale quien creó el informe.
 3. **Avisa en el nombre.** En **Settings** (Configuración), donde pusiste el contacto, llámalo «NO USAR · Ventas final». En la descripción, di cuál es el bueno: «No lo uses. El bueno es ventas_cafe_report». Y guarda.
 4. **Espera un par de semanas.**
@@ -3402,7 +3402,7 @@ Con el café recién montado no te sobra ninguno. Vuelve aquí el día que te pa
 
 **Cuidado:** si borras un modelo, pierdes también todos sus informes. Y el modelo de Ventas (2) es el nuestro. El de Ventas final, bórralo cuando ya no tenga ningún informe.
 
-> **¿No te salen las métricas, o salen vacías?** Hacen falta Power BI Pro, o Premium por usuario, y poder editar el informe. Y el administrador las puede apagar. ¿No las tienes? Sigue con el punto 2. ¿Salen vacías? Pueden tardar en llenarse hasta un día. También crean un modelo, **Usage Metrics Report**: déjalo como está. Y están en vista previa: esa pantalla puede cambiar.
+> **¿No te salen las métricas, o salen vacías?** Hacen falta Power BI Pro, o Premium por usuario, y poder editar el informe. Y el administrador las puede apagar. ¿No las tienes? Sigue con el punto 2. ¿Sale todo a cero? Las visitas de hoy no cuentan: míralo otra vez mañana. Y están en vista previa: esa pantalla puede cambiar.
 
 > **¿Lo montó la guía?** Entonces no le cambies el nombre, ni lo borres a mano. [Díselo a Claude](#cámbialo-o-bórralo).
 
@@ -3914,7 +3914,7 @@ Antes de empezar, hacen falta tres cosas:
 
 *Solo para equipos*
 
-> **Los pasos 13 a 15 no los he podido probar.** Salen de la documentación de Microsoft. ¿Algo no sale como aquí? [Cuéntamelo](https://github.com/LargoLujan/fabric-starter/issues).
+> **Los pasos 13 a 15 no los he podido probar.** Salen de la documentación de Microsoft y de GitHub. ¿Algo no sale como aquí? [Cuéntamelo](https://github.com/LargoLujan/fabric-starter/issues).
 
 Lo hace una persona, una vez. Los demás solo hacen su token, y ponen su cuenta.
 
@@ -5377,7 +5377,7 @@ Claude te enseña el plan, como siempre: qué piezas cambian, y cuáles se queda
 
 > **¿Las piezas están bien, y lo que falla son los datos?** No vuelvas a ninguna versión. Eso se arregla en el [paso 22](#22-si-es-una-tabla-se-arregla-en-la-tabla).
 
-> **¿Alguien ha borrado una pieza de Producción?** Escribe «llévalo a producción». Claude ve que falta, y la crea otra vez. ¿Era el informe? Es uno nuevo, con otro enlace: compártelo de nuevo, y ponle otra vez el sello y el contacto. ¿Era el modelo? Su informe se borró con él. Claude crea los dos: haz otra vez el [paso 7](#7-ábrela-a-los-demás). ¿Era el lakehouse? Mira antes en la [papelera](#17-lo-que-vuelve-y-lo-que-no): si está, vuelve con sus datos, pero hay que compartirlo otra vez. ¿Era el pipeline? El nuevo viene sin horario y sin correo: ponlos otra vez, como en el [paso 8](#8-ponla-en-marcha-cada-noche).
+> **¿Alguien ha borrado una pieza de Producción?** Escribe «llévalo a producción». Claude ve que falta, y la crea otra vez. ¿Era el informe? Es uno nuevo, con otro enlace: compártelo de nuevo, y ponle otra vez el sello y el contacto. ¿Era el modelo? Su informe se borró con él. Claude crea los dos: haz otra vez el [paso 7](#7-ábrela-a-los-demás). ¿Era el lakehouse? Mira antes en la [papelera](#17-lo-que-vuelve-y-lo-que-no): si está, vuelve con sus datos, pero hay que compartirlo otra vez. ¿Era el pipeline? Mira antes también en la papelera: si está, vuelve con su horario y su correo. El nuevo viene sin ellos: ponlos otra vez, como en el [paso 8](#8-ponla-en-marcha-cada-noche).
 
 ### 22. Si es una tabla, se arregla en la tabla
 
@@ -5561,12 +5561,17 @@ O busca tu caso: [al instalar](#al-instalar), [al montar o cargar](#al-montar-o-
 |---|---|
 | Fabric no acepta tu inicio de sesión | Pega `fab auth login` en el terminal, y repite el paso |
 | No hay conexión con Fabric | No se pierde nada. Cuando vuelva la red, pide otra vez el mismo paso |
-| El área de trabajo no tiene capacidad | Empieza la prueba gratuita, o asigna una capacidad en la configuración del área de trabajo |
+| El área de trabajo no tiene capacidad | ¿No tienes ninguna? [Empieza la prueba gratuita](#1-empieza-la-prueba-gratuita-de-fabric). ¿Ya la tienes? Asígnasela al área: ábrela, y pulsa **Workspace settings** (Configuración del área de trabajo), arriba a la derecha. Está en **Workspace type** (Tipo de área de trabajo) |
 | `NOT FINISHED YET` | Es normal: Fabric tarda más. Claude repite lo mismo, y sigue donde estaba |
 | Claude se para, y habla de un límite (`limit`) | Has llegado al límite de tu plan de Claude. No has roto nada. Espera a la hora que pone, y escribe: «mira cómo está el proyecto, y sigue». Si te ofrece pagar más, puedes decir que no |
 | Se cerró la ventana, o se apagó el ordenador, a mitad de un paso | No se crea nada dos veces. Escribe: «mira cómo está el proyecto, y sigue» |
 | Cambiaste en Fabric el informe o el modelo, y Claude se para | No se pierde nada. Te pregunta si te quedas con el tuyo o si lo escribe otra vez. Si cambiaste un cuaderno, lo guarda y sigue: solo pregunta si tiene que escribirlo de nuevo |
+| Le cambiaste el nombre a una pieza en Fabric, y Claude se para | Busca las piezas por su nombre. Te dice cuál tenía: [devuélveselo en Fabric](#2-un-nombre-que-se-entienda), y pide otra vez el mismo paso |
 | No encuentra la tabla | Mira el nombre. Claude te dice las que hay |
+| La carga de la noche ha fallado | Pregúntale a Claude: «¿ha fallado la carga de Ventas café?». Te dice por qué, y quién puede arreglarlo. [Casi siempre es una de cuatro cosas](#12-si-falla-pregunta-por-qué). Si falla muchas veces seguidas, Fabric apaga el horario: cuando lo arregles, dile a Claude que lo encienda otra vez |
+| No ha fallado nada, y lo de hoy no sale en el informe | ¿Tus datos son ficheros? Fabric no los busca en tu ordenador: [sube el de hoy](#10-ponle-un-horario), y entra de noche. Para no esperar, escribe: «ha llegado un fichero de ventas», y su ruta. ¿Vienen de una conexión? Pregunta: «¿qué trajo la última carga?» |
+| Lo directo se cortó, o no acabó | Escribe: «ponte al día». [Sigue por donde iba](#15-si-se-corta-o-si-quieres-borrarlo): no se repite ni se pierde nada |
+| En directo, falta una venta en el total | Llegó tarde, y su tramo ya estaba cerrado: está en silver, y gold no la suma. O llegó sin su hora, y está apartada. [Aquí está contado](#9-una-venta-llega-tarde) |
 
 #### Con una conexión
 
@@ -5582,14 +5587,15 @@ O busca tu caso: [al instalar](#al-instalar), [al montar o cargar](#al-montar-o-
 |---|---|
 | Te sale un botón que dice Try free (Probar gratis) | Tu cuenta es gratuita, y hace falta la prueba de Power BI. No cuesta nada, y [está contada aquí](#2-crea-tu-área-de-trabajo) |
 | Alguien abre el informe, y no ve datos, o le salen errores | Ábrelo tú. ¿Te pasa igual? A la tarjeta le falta [un permiso](#2-dile-qué-puede-leer). ¿Tú lo ves bien? Mira que siga [en su rol](#3-pon-a-cada-persona-en-su-rol), y que el modelo [use tu conexión](#4-haz-que-el-modelo-use-la-tarjeta), con la casilla de SSO sin marcar. ¿Es el informe de Producción? Repásalo allí, que tiene [su propia tarjeta](#7-ábrela-a-los-demás) |
-| Alguien veía sus datos, y ya no | Puede que alguien haya cambiado el modelo en Fabric. O que se borrara, y se hiciera otra vez: así vuelve sin nadie en sus roles, y sin tu conexión. En los tres puntos del modelo, abre **Security** (Seguridad). ¿Esa persona ya no está en su rol? Ponla otra vez. Y en **Settings** (Configuración), mira que en **Maps to** (Asignación) siga tu conexión |
+| Alguien veía sus datos, y ya no | Puede que alguien haya cambiado el modelo en Fabric. O que se borrara, y se hiciera otra vez: así vuelve sin nadie en sus roles, y sin tu conexión. En los tres puntos del modelo, abre **Security** (Seguridad). ¿Esa persona ya no está en su rol? Ponla otra vez. Y en **Settings** (Configuración), mira que en **Maps to** (Asignación) siga tu conexión. ¿No está? [Elígela otra vez](#4-haz-que-el-modelo-use-la-tarjeta) |
 | Alguien lo ve todo, y no debería | Mira que esté en su rol, y no en otro. Y en tu área, en **Manage access** (Administrar acceso), que no tenga la llave de Admin, de Member o de Contributor |
-| Alguien no puede ni abrirlo | Mira que se lo hayas [compartido](#5-comparte-el-informe), a su nombre o a su grupo. Y su licencia |
-| Todos los gráficos dicen «Hubo un problema con uno o más campos», también a ti | A la tarjeta le falta un permiso. [Repasa los dos](#2-dile-qué-puede-leer): que entre en el lakehouse, y que lea la tabla. ¿Están? Puede tardar hasta dos horas |
+| Alguien no puede ni abrirlo | Mira que se lo hayas [compartido](#5-comparte-el-informe), a su nombre o a su grupo. Y su licencia: está contada en ese mismo paso, en «¿No te deja compartirlo?» |
+| Fabric no te deja compartirlo | Mira tu llave del área: tiene que ser la de Admin o la de Member. Y tu licencia de Power BI: [está contada aquí](#5-comparte-el-informe), en «¿No te deja compartirlo?» |
+| Todos los gráficos dicen «Hubo un problema con uno o más campos», también a ti | A la tarjeta le falta un permiso. [Repasa los dos](#2-dile-qué-puede-leer): que entre en el lakehouse, y que lea la tabla. ¿Están? Espera cinco minutos y, en los tres puntos del modelo, pulsa **Refresh now** (Actualizar ahora). Un permiso puede tardar hasta dos horas |
 | Un gráfico le dice a un rol «Error al capturar los datos de este objeto visual», y a los demás no | Usa una columna que ese rol tiene cerrada. [Hazle otro informe](#3-hazle-otro-informe-a-la-barra), sin ella |
 | Le has quitado un permiso a alguien, y sigue entrando | Puede tardar hasta dos horas. ¿Sigue igual? Tiene otro: mira [las dos listas](#5-comparte-una-pieza-no-el-área) |
-| Claude dice que no ha podido comprobar los roles | Están puestos, pero faltan por probar. Lo haces tú en Fabric, con [Test as role](#11-compruébalo-con-otra-persona) (Probar como rol). Solo funciona si el modelo ya [usa la tarjeta](#4-haz-que-el-modelo-use-la-tarjeta) |
-| Claude dice que un rol no ve lo que decía el plan | No lo compartas todavía. Puede que los datos se estuvieran cargando a la vez: pídele que lo compruebe otra vez. ¿Alguien ha cambiado el modelo en Fabric? Te lo dice, y te pregunta si ese cambio se puede perder. Antes guarda una copia |
+| Claude dice que no ha podido comprobar los roles | Están puestos, pero faltan por probar. Lo haces tú en Fabric, con [Test as role](#11-compruébalo-con-otra-persona) (Probar como rol), y antes de compartir el informe. Solo funciona si el modelo ya [usa la tarjeta](#4-haz-que-el-modelo-use-la-tarjeta) |
+| Claude dice que un rol no ve lo que decía el plan | No lo compartas todavía. Puede que los datos se estuvieran cargando a la vez: pídele que lo compruebe otra vez. ¿Alguien ha cambiado el modelo en Fabric? Te lo dice, y te pregunta si ese cambio se puede perder. Antes de cambiarlo, Claude guarda una copia |
 | En tu warehouse, de pronto no ves filas | No se ha borrado nada: la [regla de las filas](#4-y-a-cada-uno-sus-filas) también te filtra a ti. Falta tu nombre en la lista, con «Todo» |
 
 #### Al ponerlo en orden
@@ -5599,9 +5605,9 @@ O busca tu caso: [al instalar](#al-instalar), [al montar o cargar](#al-montar-o-
 | Un botón de Fabric no sale, o sale en gris | Lo normal es que lo lleve otra persona, o que se pague aparte. Mira [quién pone cada cosa](#23-la-chuleta) |
 | Claude no cambia la descripción de una pieza | Alguien la escribió en Fabric, y esa se queda. ¿Prefieres la de Claude? Díselo |
 | Algo no sale en el catálogo | ¿Es una pieza? [Mira el filtro](#9-búscalo-en-el-catálogo): la lista empieza solo con los datos, y los informes no salen. Si sigue sin salir, puede que no tengas permiso. ¿Es la descripción de un informe? No está en su ficha: sale con el buscador de arriba del todo. ¿Es otra descripción? Puede tardar unos minutos: actualiza la página. Si sigue igual, pregúntale a Claude: «¿qué piezas no tienen descripción?» |
-| Ha salido un informe o un modelo que no has hecho tú | En tu área personal, los crea la pestaña [Govern (Administrar)](#10-mira-qué-te-falta). En la de tu proyecto, `Usage Metrics Report` lo crean las [métricas de uso](#18-retira-un-informe-y-después-bórralo). Déjalos como están |
+| Ha salido un informe o un modelo que no has hecho tú | En tu área personal, los crea la pestaña [Govern (Administrar)](#10-mira-qué-te-falta). Los que se llaman `Usage Metrics` son de las [métricas de uso](#18-retira-un-informe-y-después-bórralo). Déjalos como están |
 | Tu pipeline no sale en Monitor (Supervisión) | Cambia el tiempo en **Time** (Hora) o, en la página de siempre, en **Filter** (Filtro). Y pulsa **Refresh** o **Reload** (Actualizar) |
-| Has borrado una pieza sin querer | ¿Un cuaderno, un lakehouse o un pipeline? Mira en la [papelera](#17-lo-que-vuelve-y-lo-que-no): están allí unos días. Si habías compartido el lakehouse, compártelo otra vez. ¿El informe? Pídele a Claude que lo monte otra vez. ¿El modelo? Pídele los dos, el modelo y el informe. Si lo repartiste en la [etapa 6](#6-quién-ve-qué), repite sus pasos de Fabric: los roles vuelven sin nadie. ¿Era de Producción? Escribe «llévalo a producción»: Claude ve lo que falta, y te dice qué hacer. Si era el pipeline, ponle otra vez [su horario y su correo](#8-ponla-en-marcha-cada-noche) |
+| Has borrado una pieza sin querer | ¿Un cuaderno, un lakehouse o un pipeline? Mira en la [papelera](#17-lo-que-vuelve-y-lo-que-no): están allí unos días. Si habías compartido el lakehouse, compártelo otra vez. El pipeline vuelve con su horario y su correo. ¿El informe? Pídele a Claude que lo monte otra vez. ¿El modelo? Pídele los dos, el modelo y el informe. Si lo repartiste en la [etapa 6](#6-quién-ve-qué), repite sus pasos de Fabric: los roles vuelven sin nadie. ¿Era de Producción? Escribe «llévalo a producción»: Claude ve lo que falta, y te dice qué hacer. Si te ha hecho un pipeline nuevo, ponle otra vez [su horario y su correo](#8-ponla-en-marcha-cada-noche) |
 | Alguien no puede abrir un Excel que salió de Fabric | Lleva una [etiqueta](#7-un-cartel-no-un-candado) con cifrado, y esa persona no tiene permiso. Pregunta a quien lleva las etiquetas en tu empresa |
 
 #### Con tus versiones
@@ -5622,9 +5628,12 @@ O busca tu caso: [al instalar](#al-instalar), [al montar o cargar](#al-montar-o-
 
 | Ves | Qué hacer |
 |---|---|
+| Has llevado un cambio, está mal, y la gente ya lo ve | No lo arregles a mano en Producción. [Vuelve atrás en Pruebas](#21-vuelve-a-la-última-versión-buena), míralo allí, y llévalo otra vez |
+| Las piezas están bien, y los datos de Producción no | No vuelvas a ninguna versión: los datos no van en ellas. [Esto es lo que toca](#22-si-es-una-tabla-se-arregla-en-la-tabla): cargarlos otra vez o, si no puedes, arreglar la tabla |
+| Se cortó a la mitad, o cerraste la ventana | No se hace nada dos veces. Escribe: «llévalo a producción», y sigue por donde iba |
 | Claude dice que a Pruebas le falta un paso | Acábalo primero en Pruebas, y mira su informe. Después, escribe: «llévalo a producción» |
 | Claude no monta nada: las dos áreas escribirían en el mismo sitio | Tu resultado va a un warehouse que ya tenías. Dile a dónde va lo de Producción. Lo más fácil: «a uno nuevo» |
-| Alguien ha cambiado una pieza en Producción | Si llevas la tuya, ese cambio se pierde. ¿Lo quieres? Hazlo también en Pruebas. ¿Se puede perder? Díselo a Claude, y antes guarda una copia |
+| Alguien ha cambiado una pieza en Producción | Si llevas la tuya, ese cambio se pierde. ¿Lo quieres? Hazlo también en Pruebas. ¿Se puede perder? Díselo: antes de llevar la tuya, Claude guarda una copia |
 | Los totales de las dos áreas no son iguales | ¿Una tiene un fichero que la otra no? Es normal: [cada área tiene sus datos](#12-llega-el-fichero-de-hoy). Si no es eso, escribe: «compara Pruebas y Producción» |
 | Claude avisa de que algo ya no se ejecuta solo en Producción | Si una pieza se escribe otra vez, su horario se queda. Se pierde si se borra y se hace de nuevo, o si alguien lo quita o lo apaga. [Ponlo otra vez](#8-ponla-en-marcha-cada-noche), y también su correo |
 | Claude dice que Producción lee Pruebas por un acceso directo (shortcut) | No lo ha hecho la guía, y Claude no lo toca. Pregunta para qué es a quien lo hizo, y que lo quite del lakehouse de Producción |
@@ -5794,7 +5803,7 @@ Por orden alfabético. Las que tienen enlace están contadas con un ejemplo.
 | [Lakehouse](#1-cuatro-palabras-que-vas-a-ver) | Donde se guardan tus ficheros y tus tablas. Como tu nevera |
 | [Linaje](#12-sigue-el-dibujo-el-linaje) y [análisis de impacto](#13-antes-de-cambiar-algo-mira-el-impacto) | Un dibujo que une cada pieza con la que le da los datos. Y la lista de lo que cuelga de una, para mirarla antes de cambiarla |
 | [Llave del área](#4-las-cuatro-llaves-del-área) | Admin, Member, Contributor o Viewer. Vale para todo lo que hay dentro del área. Fabric lo llama rol |
-| [Marca de agua (watermark)](#9-una-venta-llega-tarde) | Hasta dónde se ha leído. En directo, la hora desde la que ya no se espera a nadie |
+| [Marca de agua (watermark)](#9-una-venta-llega-tarde) | Hasta dónde se ha leído. En directo, una hora: lo que pasó antes ya no se espera |
 | [Métricas de uso](#18-retira-un-informe-y-después-bórralo) | Cuántas veces se ha abierto un informe, en los últimos 30 días |
 | [Microlote](#2-tres-palabras-que-vas-a-ver) | Recoger de una vez lo que ha llegado. Como el autobús |
 | [Modelo semántico](#1-cuatro-palabras-que-vas-a-ver) | Tus fórmulas, cada una con su nombre. Si lo usan muchos informes, es un [modelo compartido](#16-los-otros-ficheros) |
@@ -5853,7 +5862,7 @@ VS Code, Git, Python, la CLI de Fabric y esta guía son gratuitos. Se pagan dos 
 
 **Cuidado:** una capacidad de pago nueva viene con el exceso de capacidad encendido (*Capacity overage*). Lo que te pasas se cobra al triple, hasta un tope. Se apaga en sus ajustes.
 
-Cada carga gasta capacidad mientras trabaja. Al terminar, no. Con Producción hay cargas en las dos áreas, y los datos ocupan el doble. Con los datos en directo, mira esto:
+Cada carga gasta capacidad mientras trabaja. Al terminar, no. Con Producción, los datos ocupan el doble. Las cargas no tienen por qué hacerse dos veces: [el horario va solo en Producción](#8-ponla-en-marcha-cada-noche). Con los datos en directo, mira esto:
 
 | Pieza | Cuándo gasta |
 |---|---|
@@ -5889,12 +5898,12 @@ Tu proyecto es una carpeta de tu ordenador, dentro de `proyectos-fabric`. Tiene 
 - Las etapas 6 a 9, menos lo que dice cada una al principio
 - Lo que se puede torcer: un paso a medias, quedarse sin red, y una pieza que alguien cambió en Fabric
 
-Con cada origen, los totales eran iguales en silver, en gold y en el modelo. Las etapas 6 a 9 las he probado con la versión 1.6.1 de `fab`. Con la última, todavía no.
+Con cada origen, los totales eran iguales en silver, en gold y en el modelo. Las etapas 6 a 9 las he probado con la versión 1.6.1 de `fab`. Y con la 1.9.0, la última en diciembre de 2026, lo principal: montar un café entero, cargar, guardar una versión y llevarla a Producción.
 
 **Sin probar todavía:**
 
 - Que otra persona abra tu informe con su cuenta (etapas 6 y 9). Lo he mirado con la mía, y con **Test as role** (Probar como rol)
-- Poner una etiqueta de confidencialidad, mirar quién abre un informe, y quedarse con la pieza de quien ya no está (etapa 7)
+- Poner una etiqueta de confidencialidad, y quedarse con la pieza de quien ya no está (etapa 7)
 - Crear la cuenta y el repositorio en GitHub, entrar allí por primera vez, el trabajo en equipo con Git, y los otros ficheros del paso 16 (etapa 8)
 - Publicar desde Git (etapa 9)
 - Dejar de compartir, y borrar Producción (etapas 6 y 9)

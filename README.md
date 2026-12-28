@@ -54,7 +54,7 @@ A connection is the address of a source together with its sign-in, and Fabric ke
 
 No source to practice with? There is a public one, without a password, and Claude knows its address.
 
-It opens these by itself: SQL Server, Azure SQL and SQL database in Fabric, PostgreSQL, MySQL, Oracle, OData, web (CSV, Excel, JSON), SharePoint (files and lists), Azure Blob and Data Lake, lakehouse and warehouse. For the others, Claude writes the query and shows it to you. What I have tried from beginning to end is SQL database (with my own account, and with a user and a password through a gateway), OData, the web (a CSV, and an API that returns JSON) and a SharePoint list. And, without a connection, CSV, Excel, JSON and Parquet files, a CSV on a website and tables in Fabric. The others use the same path, but I have not had one to try: if one fails, [open an issue](https://github.com/LargoLujan/fabric-starter/issues).
+It opens these by itself: SQL Server, Azure SQL and SQL database in Fabric, PostgreSQL, MySQL, Oracle, OData, web (CSV, Excel, JSON), SharePoint (files and lists), Azure Blob and Data Lake, lakehouse and warehouse. For the others, Claude writes the query and shows it to you. What I have tried from beginning to end is SQL Server and SQL database in Fabric (with my own account, and with a user and a password through a gateway), OData, the web (a CSV, and an API that returns JSON) and a SharePoint list. And, without a connection, CSV, Excel, JSON and Parquet files, a CSV on a website and tables in Fabric. The others use the same path, but I have not had one to try: if one fails, [open an issue](https://github.com/LargoLujan/fabric-starter/issues).
 
 An API that returns JSON is read with all its pages. If the answer has the address of the next page, it follows it by itself. If not, Claude writes in the address the part that changes from page to page: `page={1+1}`, `offset={0+100}` or `cursor={next}`. All their pages are read, for example, in these public APIs: Northwind (OData), Rick and Morty, PokeAPI, JSONPlaceholder, GitLab and Bluesky. If a page comes again, or there are more than 1000, it stops and saves nothing. Always check how many rows come in: with only the first page, data is missing and there is no error.
 
@@ -75,6 +75,7 @@ Each step shows its own check: how many rows came in, how many went out and why,
 
 - A computer with Windows.
 - A workspace in Fabric with capacity. The free trial works.
+- To share the report with other people, a Power BI license: a paid one, such as Power BI Pro, or its free trial.
 - A paid Claude plan, or a Claude Console account. The free plan does not include Claude Code.
 - [Visual Studio Code](https://code.visualstudio.com/), which is free, with [the Claude Code extension](https://marketplace.visualstudio.com/items?itemName=anthropic.claude-code), by Anthropic. The chat is there.
 - The program [Claude Code](https://code.claude.com/docs), which installs this guide, and Git, which it uses to download it.
@@ -140,7 +141,7 @@ With the example, the café sends its sales little by little. One comes late and
 
 <img src="images/live-en.svg" width="860" alt="Three ways. One: files in a folder, a Spark notebook and the tables of the lakehouse. Two: an application, an Eventstream that leaves the events in bronze, and the Spark notebook. Three: an application, an Eventstream and an Eventhouse, which cleans and adds up by itself.">
 
-The events can arrive in three ways. As files that something leaves in a folder, which is the simplest. Or through an **Eventstream**, when an application, a device or another service sends them one by one: it leaves them in bronze within seconds, without code, and Spark carries on from there. While events come in, it uses capacity; `pause` closes it, and what is sent waits, one day at most. Or through that Eventstream to an **Eventhouse**, a KQL database: it cleans each event as it comes in, keeps it once and adds up the windows each time someone asks, so there is no notebook to turn on, and a late event always counts. It is for asking many questions about the last few minutes, with millions of events.
+The events can arrive in three ways. As files that something leaves in a folder, which is the simplest. Or through an **Eventstream**, when an application, a device or another service sends them one by one: it leaves them in bronze within seconds, without code, and Spark carries on from there. While events come in, it uses capacity. `pause` closes it, and what is sent waits, one day at most; if things are still being sent, it uses capacity too. Or through that Eventstream to an **Eventhouse**, a KQL database: it cleans each event as it comes in, keeps it once and adds up the windows each time someone asks, so there is no notebook to turn on, and a late event always counts. It is for asking many questions about the last few minutes, with millions of events.
 
 ## After it is built
 
@@ -156,7 +157,7 @@ It can also have Fabric run this, the pipeline or the live data by itself, at th
 
 ## Looking after it: permissions, versions and production
 
-Once it works, and other people look at it, there are three more commands. Each one looks first, shows you a plan and waits for your yes. **They have been tested in Fabric,** except for what the guide says at the start of each stage.
+Once it works, and other people look at it, there are three more commands. Each one looks first, and changes nothing in Fabric until you ask for it. **They have been tested in Fabric,** except for what the guide says at the start of each stage.
 
 **Who sees what.** One report, and each person sees their part. Paste it in the chat, like the others:
 
@@ -185,8 +186,8 @@ The first time, it builds Production. After that, it takes each change there, on
 ## Good to know
 
 - Your project is not built until you say yes to the plan.
-- The script does not change or delete any item it did not create, and the guide asks the same of Claude.
-- To delete the project, ask Claude. The guide tells it to show you the list first, and to wait for your yes. Each item is deleted whole, with everything inside it, including anything that you put there. Production is deleted separately, and first.
+- The script does not change or delete any piece it did not create, and the guide asks the same of Claude.
+- To delete the project, ask Claude. The guide tells it to show you the list first, and to wait for your yes. Each piece is deleted whole, with everything inside it, including anything that you put there. Production is deleted separately, and first.
 - In a lakehouse, a warehouse or a database that you already had, it only adds its table. If there is already one with that name, it stops.
 - The script does not ask for passwords, and the guide tells Claude not to ask for them. It does not create gateways, and it only makes a schedule if you ask for it. For a server inside your company, someone must have installed a gateway.
 - To look behind a connection, before the plan, it creates a notebook in your workspace, runs it and deletes it. It uses a part of Fabric that is still in preview, and each query has about four minutes.

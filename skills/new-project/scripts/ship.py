@@ -35,6 +35,7 @@ from sources import SourceError
 PARTS = {"rules": "who sees what, or what each thing is (data-rules)", "incremental": "loading only what is new (new-data)", "care": "the care of the tables (table-care)"}  # what other guides add to a plan. state.json has each one as it is in Fabric
 OF_LOADS = ("bronze_notebook", "silver_notebook", "gold_notebook", "pipeline")  # in a project that loads only what is new, the new-data guide writes them
 BRING = ("bronze_notebook", "copy_job", "dataflow", "pipeline")  # they say where the data come from
+RUN_ALONE = ("pipeline", "care_notebook")  # the ones that can have a schedule. If somebody deletes one, its schedule goes with it, and comes back with it from the recycle bin
 FINDS = {"model": ("place",), "report": ("model",), "pipeline": ("bronze_notebook", "copy_job", "dataflow", "silver_notebook", "gold_notebook"), "copy_job": ("lakehouse",), "dataflow": ("lakehouse",)}  # what each piece finds by its id, or at least one of them. The notebooks find the lakehouse by its name
 LOOKS_AT = {"model": "it reads the gold table of Production", "report": "it reads the model of Production", "pipeline": "it starts the pieces of Production", "copy_job": "it writes in the lakehouse of Production", "dataflow": "it writes in the lakehouse of Production"}
 PIECES = {  # in the order in which a person names them
@@ -288,7 +289,8 @@ class Trip:
             elif kind in BRING and tests.unclear(files):
                 found.append(f"{tests.name(kind)} was changed by hand in Tests, and its data come from a lakehouse of that workspace. In Production that lakehouse is the same one, and the pieces of the project are others. This guide cannot tell, in that change, which ids are of one thing and which of the other. ASK them to write there the whole address of each table, as it was, and no other id of that lakehouse. Or to take the change out of there: {tests.link(kind)}")
         if "lakehouse" in self.gone and "lakehouse" in state["items"]:
-            found.append(f"{project.name('lakehouse')} is not in Production any more: somebody deleted it, and its data with it.{self.kept_first()} Delete the rest of Production with remove.py and its folder, {project.folder}. Then deploy builds it again.")
+            found.append(f"{project.name('lakehouse')} is not in Production any more: somebody deleted it. ASK them to look first in the recycle bin of the workspace {project.plan['workspace']}: it is there for a few days, and Restore brings it back with its data. Then, share it again if it was shared. "
+                         f"If it is not there, its data are lost.{self.kept_first()} Delete the rest of Production with remove.py and its folder, {project.folder}. Then deploy builds it again.")
         elif state["items"] and state["workspace"] != plan["workspace"]:
             found.append(f"Production is in the workspace {state['workspace']}, and its plan.json says {plan['workspace']}. Write the first one back in {project.folder / 'plan.json'}. To have it in another one: delete Production, with remove.py and its folder.{self.kept_first()}")
         elif state["items"]:
@@ -385,6 +387,8 @@ def print_notes(trip, new):
         print("NOTE: the files that there are now on this computer are not the ones that Tests loaded. Production loads the ones of now. To look at them before: in Tests, its steps again, from bronze.")
     if "incremental" in state and not trip.first and plan["source"] == "file" and (more := apart(loaded(tests), loaded(project) | {name: {mark: name} for name, mark in files_of(plan).items() if name not in state["sources"]})):  # the first file of a new table goes with it
         print(f"NOTE: Tests has loaded files that Production has not: {', '.join(more)}. The files do not travel any more: each workspace has its own. To have them in Production too, load them there, with the new-data guide.")
+    for name in [project.name(kind) for kind in RUN_ALONE if kind in trip.gone and kind in state["items"]]:
+        print(f"NOTE: somebody deleted {name} in Production. ASK them to look first in the recycle bin of the workspace {plan['workspace']}: it is there for a few days, and Restore brings it back with its schedule and its email. The one that deploy makes is new, and has neither.")
     for one, what, then in ((tests, "Tests", "A schedule does not travel: it is set in Production, and then the one of Tests is taken away. With the two, Fabric does the same work twice"),
                             *[(project, "Production", "Choose another moment to take the change")] * bool(trip.changes)):
         if there := schedules(one):
@@ -400,7 +404,7 @@ def roles_of(plan):
 
 def schedules(project):
     """What runs by itself in a workspace, and when, in words. Nothing if there is no schedule, or if its piece was deleted there."""
-    found = {kind: caught(lambda kind=kind: care.schedules(project, kind)[1]) for kind in ("pipeline", "care_notebook") if kind in project.state["items"]}
+    found = {kind: caught(lambda kind=kind: care.schedules(project, kind)[1]) for kind in RUN_ALONE if kind in project.state["items"]}
     if problem := next((one for one in found.values() if isinstance(one, SystemExit) and "Fabric answered 404" not in str(one)), None):
         raise problem
     return "; ".join(f"{project.name(kind)}, {care.said(one)}" for kind, there in found.items() if not isinstance(there, SystemExit) for one in there)
@@ -440,9 +444,9 @@ def deploy(folder, replace):
         if problems := trip.wrong():
             stop("the plan is not ready, and nothing was changed.\n" + "\n".join(f"FIX: {problem}" for problem in problems))
         project.ask_first({kind: trip.seen[kind] for kind in trip.changes if kind in trip.seen})
-        if {"pipeline", "care_notebook"} & set(trip.changes) or trip.loads_again():  # it stays when the piece is written again, and goes with the piece if it has to be made anew
+        if {*RUN_ALONE} & {*trip.changes} or trip.loads_again():  # it stays when the piece is written again, and goes with the piece if it has to be made anew
             state.setdefault("alone", schedules(project))
-        if anew := [kind for kind in ("pipeline", "care_notebook") if kind in trip.gone and kind in state["items"]]:  # somebody deleted it there, and its schedule went with it: nobody can ask Fabric for it any more
+        if anew := [kind for kind in RUN_ALONE if kind in trip.gone and kind in state["items"]]:  # somebody deleted it there, and its schedule went with it: nobody can ask Fabric for it any more
             state["anew"] = [*dict.fromkeys(state.get("anew", []) + anew)]
         definitions.write(project.folder / "plan.json", project.plan)
         if "report" in trip.changes and trip.seen["report"][0] and not project.reads_its_model("report", trip.seen["report"][0]):

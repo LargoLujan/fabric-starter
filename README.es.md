@@ -54,7 +54,7 @@ Una conexión es la dirección de un origen junto con su inicio de sesión, y Fa
 
 ¿No tienes ningún origen para practicar? Hay uno público, sin contraseña, y Claude sabe su dirección.
 
-Estos los abre solo: SQL Server, Azure SQL y base de datos SQL de Fabric, PostgreSQL, MySQL, Oracle, OData, web (CSV, Excel, JSON), SharePoint (ficheros y listas), Azure Blob y Data Lake, lakehouse y warehouse. Para los demás, Claude escribe la consulta y te la enseña. Lo que he probado de principio a fin es base de datos SQL (con mi propia cuenta, y con usuario y contraseña por una puerta de enlace), OData, la web (un CSV, y una API que responde en JSON) y una lista de SharePoint. Y, sin conexión, ficheros CSV, Excel, JSON y Parquet, un CSV de una web y tablas de Fabric. Los otros van por el mismo camino, pero no he tenido uno para probar: si alguno falla, [abre una incidencia](https://github.com/LargoLujan/fabric-starter/issues).
+Estos los abre solo: SQL Server, Azure SQL y base de datos SQL de Fabric, PostgreSQL, MySQL, Oracle, OData, web (CSV, Excel, JSON), SharePoint (ficheros y listas), Azure Blob y Data Lake, lakehouse y warehouse. Para los demás, Claude escribe la consulta y te la enseña. Lo que he probado de principio a fin es SQL Server y la base de datos SQL de Fabric (con mi propia cuenta, y con usuario y contraseña por una puerta de enlace), OData, la web (un CSV, y una API que responde en JSON) y una lista de SharePoint. Y, sin conexión, ficheros CSV, Excel, JSON y Parquet, un CSV de una web y tablas de Fabric. Los otros van por el mismo camino, pero no he tenido uno para probar: si alguno falla, [abre una incidencia](https://github.com/LargoLujan/fabric-starter/issues).
 
 Una API que responde en JSON se lee con todas sus páginas. Si la respuesta trae la dirección de la página siguiente, la sigue sola. Si no, Claude escribe en la dirección la parte que cambia de una página a otra: `page={1+1}`, `offset={0+100}` o `cursor={next}`. Se leen todas sus páginas, por ejemplo, en estas API públicas: Northwind (OData), Rick and Morty, PokeAPI, JSONPlaceholder, GitLab y Bluesky. Si una página se repite, o hay más de 1000, se para y no guarda nada. Mira siempre cuántas filas entran: con solo la primera página faltan datos, y no sale ningún error.
 
@@ -75,6 +75,7 @@ Cada paso trae su comprobación: cuántas filas entraron, cuántas salieron y po
 
 - Un ordenador con Windows.
 - Un área de trabajo de Fabric con capacidad. Vale la prueba gratuita.
+- Para compartir el informe con otras personas, una licencia de Power BI: de pago, como Power BI Pro, o su prueba gratuita.
 - Un plan de pago de Claude o una cuenta de Claude Console. El plan gratuito no incluye Claude Code.
 - [Visual Studio Code](https://code.visualstudio.com/), gratuito, con [la extensión Claude Code](https://marketplace.visualstudio.com/items?itemName=anthropic.claude-code), de Anthropic. Ahí está el chat.
 - El programa [Claude Code](https://code.claude.com/docs), que instala esta guía, y Git, que usa para descargarla.
@@ -140,7 +141,7 @@ Con el ejemplo, el café manda sus ventas poco a poco. Una llega tarde y todaví
 
 <img src="images/live-es.svg" width="860" alt="Tres caminos. Uno: ficheros en una carpeta, un cuaderno de Spark y las tablas del lakehouse. Dos: una aplicación, un Eventstream que deja los eventos en bronze y el cuaderno de Spark. Tres: una aplicación, un Eventstream y un Eventhouse, que limpia y suma él solo.">
 
-Los eventos pueden llegar de tres maneras. Como ficheros que algo deja en una carpeta, que es lo más sencillo. O por un **Eventstream**, cuando una aplicación, un dispositivo u otro servicio los envía uno a uno: los deja en bronze en unos segundos, sin código, y Spark sigue desde ahí. Mientras llegan eventos, gasta capacidad; `pause` lo cierra, y lo que se envíe espera, un día como mucho. O por ese Eventstream hasta un **Eventhouse**, una base de datos KQL: limpia cada evento al entrar, lo guarda una sola vez y suma los tramos cada vez que alguien pregunta, así que no hay cuaderno que encender, y un evento tardío siempre cuenta. Es para hacer muchas preguntas sobre los últimos minutos, entre millones de eventos.
+Los eventos pueden llegar de tres maneras. Como ficheros que algo deja en una carpeta, que es lo más sencillo. O por un **Eventstream**, cuando una aplicación, un dispositivo u otro servicio los envía uno a uno: los deja en bronze en unos segundos, sin código, y Spark sigue desde ahí. Mientras llegan eventos, gasta capacidad. `pause` lo cierra, y lo que se envíe espera, un día como mucho; si se sigue enviando, también gasta. O por ese Eventstream hasta un **Eventhouse**, una base de datos KQL: limpia cada evento al entrar, lo guarda una sola vez y suma los tramos cada vez que alguien pregunta, así que no hay cuaderno que encender, y un evento tardío siempre cuenta. Es para hacer muchas preguntas sobre los últimos minutos, entre millones de eventos.
 
 ## Cuando ya está montado
 
@@ -156,7 +157,7 @@ También puede hacer que Fabric ejecute esto, el pipeline o los datos en directo
 
 ## Cuidarlo: permisos, versiones y producción
 
-Cuando ya funciona, y lo miran otras personas, hay tres comandos más. Cada uno mira primero, te enseña un plan y espera a que digas que sí. **Están probados en Fabric,** menos lo que dice la guía al principio de cada etapa.
+Cuando ya funciona, y lo miran otras personas, hay tres comandos más. Cada uno mira primero, y no cambia nada en Fabric hasta que se lo pides. **Están probados en Fabric,** menos lo que dice la guía al principio de cada etapa.
 
 **Quién ve qué.** Un solo informe, y cada persona ve su parte. Se pega en el chat, como los otros:
 

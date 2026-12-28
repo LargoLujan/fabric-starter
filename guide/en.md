@@ -6,7 +6,7 @@ From your data to a Power BI report that updates by itself. You say what you wan
 - **Claude Code.** A chat with Claude, an artificial intelligence. You talk to it in your own words, and it does the work with you. *Like a colleague who already knows Fabric.*
 - **Visual Studio Code.** A free program for your computer, with that chat and your folders. We call it VS Code. *Like your desk.*
 
-**What you need:** a computer with Windows, a Fabric account (the trial is free, and lasts 60 days) and a paid Claude plan. The programs are free. You get everything in stage 1.
+**What you need:** a computer with Windows, a Fabric account (the trial is free, and lasts 60 days) and a paid Claude plan. The programs are free. You get everything in stage 1. To share the report, in stage 6, you also need a Power BI license: a paid one, or [its free trial](#2-create-your-workspace).
 
 There are nine stages, and they go in order. In the first five, you build it. In stage 2, an example: the sales of a café. In stage 3 you do the same with your own data: with an Excel file the steps are the same, and with a database there is one more, the connection. In stages 4 and 5 you go back to the café, to make it load by itself and to see it live.
 
@@ -2197,7 +2197,7 @@ Do not close the chat: you need the links in [step 10](#10-the-five-steps-in-fab
 
 > **Does it say that some sales are not seen by any role?** Something is left to split. Say who gets it. Does nobody get it? Say that too, and it stays like that.
 
-> **Does it say that it could not test the roles?** They are in place, but they still have to be tested. It usually happens if your key to the workspace is not the Admin one. You test them in Fabric, with **Test as role**, in [step 11](#11-check-it-with-another-person). Before step 10, it does not work.
+> **Does it say that it could not test the roles?** They are in place, but they still have to be tested. It usually happens if your key to the workspace is not the Admin one. You test them in Fabric, with **Test as role**, as in [step 11](#11-check-it-with-another-person). It only works when the model [already uses the card](#4-make-the-model-use-the-card). So do it in step 10, just before you share the report.
 
 ### 8. Your account is no good for testing
 
@@ -2890,7 +2890,7 @@ You search for sales in Fabric, and three reports come up: Sales, Sales (2) and 
 
 You say what each piece is → You mark the right one → Anyone can find it
 
-**Tested in Fabric,** except for the label (step 8), who opens a report (in 18) and the piece of someone who is gone (19). Does something not come out as it does here? [Tell me](https://github.com/LargoLujan/fabric-starter/issues).
+**Tested in Fabric,** except for the label (step 8) and the piece of someone who is gone (19). Does something not come out as it does here? [Tell me](https://github.com/LargoLujan/fabric-starter/issues).
 
 **Before you start,** you need the café already built, the one from [stage 2](#2-your-first-project). Does your report say 19,004.1? Perfect. Does it say 18,751.9? That is the total of the first day, and it works too. A quick reminder: the lakehouse stores your tables, and the last one, gold, is already added up. The model has the totals, and the report shows them. And the pipeline does it all again, with one button. I call each one a piece. Fabric calls them items.
 
@@ -3376,7 +3376,7 @@ Try the recycle bin before you need it, with a piece that does not matter:
 
 The recycle bin is in preview: Microsoft says it plans to add more pieces. So trust what the window says.
 
-**What you had shared does not come back.** A lakehouse comes back whole, with its tables and its files. But you have to share it again, also with the card from [stage 6](#6-who-sees-what).
+**What you had shared does not come back.** A lakehouse comes back whole, with its tables and its files. But you have to share it again, also with the card from [stage 6](#6-who-sees-what). A pipeline does come back as it was: with its schedule, turned on, and with its failure email.
 
 > **Are there notebooks in the bin that are not yours?** The ones that start with `fabric_starter_look_` belong to Claude: it looks at your tables with them. They go away by themselves, after 3 days.
 
@@ -3390,7 +3390,7 @@ The recycle bin is in preview: Microsoft says it plans to add more pieces. So tr
 
 With the café just built, there is nothing to retire. Come back here the day you need it. A report does not come back, so you retire it first, and delete it later:
 
-1. **See if anyone opens it.** In your workspace, click the three dots of the report, and **View usage metrics report**. The first time, it takes a while: when it tells you that they are ready, click **View usage metrics**. You see how many times it was opened, over the last 30 days.
+1. **See if anyone opens it.** In your workspace, click the three dots of the report, and **View usage metrics report**. When it tells you that they are ready, at the top right, click **View usage metrics**. Does the page talk about 90 days? It is the old one: at the top right, turn on **New usage report**, and click **View usage metrics** again. **Report opens** is how many times it was opened, over the last 30 days.
 2. **Ask its contact.** If nobody set one, you see whoever created the report.
 3. **Say it in the name.** In **Settings**, where you set the contact, call it “DO NOT USE · Sales final”. In the description, say which one is right: “Do not use. The right one is coffee_sales_report”. And save.
 4. **Wait a couple of weeks.**
@@ -3400,7 +3400,7 @@ With the café just built, there is nothing to retire. Come back here the day yo
 
 **Be careful:** if you delete a model, you lose all its reports too. And the model behind Sales (2) is ours. Delete the one behind Sales final once no report uses it.
 
-> **Are the metrics missing, or empty?** You need Power BI Pro, or Premium Per User, and to be able to edit the report. And the administrator can turn them off. You do not have them? Go on with point 2. Are they empty? They can take up to a day to fill in. They also create a model, **Usage Metrics Report**: leave it as it is. And they are in preview: that screen can change.
+> **Are the metrics missing, or empty?** You need Power BI Pro, or Premium Per User, and to be able to edit the report. And the administrator can turn them off. You do not have them? Go on with point 2. Is everything zero? Today's visits do not count: look again tomorrow. And they are in preview: that screen can change.
 
 > **Did the guide make it?** Then do not change its name, or delete it by hand. [Tell Claude](#change-it-or-delete-it).
 
@@ -3912,7 +3912,7 @@ Who is the Fabric administrator in your company? It is usually somebody in IT. S
 
 *Only for teams*
 
-> **I have not been able to test steps 13 to 15.** They come from the documentation of Microsoft. Does something not come out as it does here? [Tell me](https://github.com/LargoLujan/fabric-starter/issues).
+> **I have not been able to test steps 13 to 15.** They come from the documentation of Microsoft and GitHub. Does something not come out as it does here? [Tell me](https://github.com/LargoLujan/fabric-starter/issues).
 
 One person does it, once. The others only make their token, and add their account.
 
@@ -5375,7 +5375,7 @@ Claude shows you the plan, as always: which pieces change, and which ones stay. 
 
 > **Are the pieces right, and the data is what is wrong?** Do not go back to any version. You fix that in [step 22](#22-if-it-is-a-table-fix-it-in-the-table).
 
-> **Did someone delete a piece in Production?** Write “take it to production”. Claude sees that it is missing, and creates it again. Was it the report? It is a new one, with another link: share it again, and give it the badge and the contact again. Was it the model? Its report was deleted with it. Claude creates both: do [step 7](#7-open-it-to-everyone-else) again. Was it the lakehouse? Look first in the [recycle bin](#17-what-comes-back-and-what-does-not): if it is there, it comes back with its data, but you have to share it again. Was it the pipeline? The new one comes with no schedule and no email: set them again, as in [step 8](#8-get-it-running-every-night).
+> **Did someone delete a piece in Production?** Write “take it to production”. Claude sees that it is missing, and creates it again. Was it the report? It is a new one, with another link: share it again, and give it the badge and the contact again. Was it the model? Its report was deleted with it. Claude creates both: do [step 7](#7-open-it-to-everyone-else) again. Was it the lakehouse? Look first in the [recycle bin](#17-what-comes-back-and-what-does-not): if it is there, it comes back with its data, but you have to share it again. Was it the pipeline? Look first in the recycle bin too: if it is there, it comes back with its schedule and its email. The new one has neither: set them again, as in [step 8](#8-get-it-running-every-night).
 
 ### 22. If it is a table, fix it in the table
 
@@ -5559,12 +5559,17 @@ Or look for your case: [when you install](#when-you-install), [when you build or
 |---|---|
 | Fabric does not accept your sign-in | Paste `fab auth login` in the terminal, and repeat the step |
 | There is no connection to Fabric | Nothing is lost. When the network is back, ask for the same step again |
-| The workspace has no capacity | Start the free trial, or assign a capacity in the workspace settings |
+| The workspace has no capacity | Do you not have one? [Start the free trial](#1-start-the-free-trial-of-fabric). Do you already have it? Assign it to the workspace: open it, and click **Workspace settings**, at the top right. It is in **Workspace type** |
 | `NOT FINISHED YET` | That is normal: Fabric is taking longer. Claude repeats the same step, and goes on from where it was |
 | Claude stops, and talks about a `limit` | You have reached the limit of your Claude plan. You have not broken anything. Wait until the time that it says, and write: “check how the project is, and go on”. If it asks whether you want to pay for more, you can say no |
 | The window was closed, or the computer was turned off, halfway through a step | Nothing is created twice. Write: “check how the project is, and go on” |
 | You changed the report or the model in Fabric, and Claude stops | Nothing is lost. It asks whether you keep yours or it writes it again. If you changed a notebook, it keeps it and goes on: it asks only if it has to write it again |
+| You changed the name of a piece in Fabric, and Claude stops | It looks for the pieces by their names. It tells you which one it had: [put it back in Fabric](#2-a-name-that-people-understand), and ask for the same step again |
 | It does not find the table | Check the name. Claude tells you which ones there are |
+| Last night's load failed | Ask Claude: “has the load of Coffee sales failed?”. It tells you why, and who can fix it. [It is nearly always one of four things](#12-if-it-fails-ask-why). If it fails many times in a row, Fabric turns the schedule off: when you have fixed it, tell Claude to turn it on again |
+| Nothing has failed, and today's data is not in the report | Is your data in files? Fabric does not look for them on your computer: [upload the one from today](#10-give-it-a-schedule), and it goes in at night. If you do not want to wait, write: “a sales file has arrived”, and its path. Does it come from a connection? Ask: “what did the last load bring?” |
+| The live data was cut off, or did not finish | Write: “catch up”. [It goes on from where it was](#15-if-it-stops-or-if-you-want-to-delete-it): nothing is repeated, and nothing is lost |
+| With live data, a sale is missing from the total | It arrived late, and its window was already closed: it is in silver, and gold does not add it up. Or it came without a time, and it is set aside. [It is explained here](#9-a-sale-arrives-late) |
 
 #### With a connection
 
@@ -5580,13 +5585,14 @@ Or look for your case: [when you install](#when-you-install), [when you build or
 |---|---|
 | You get a button that says Try free | Your account is a free one, and you need the Power BI trial. It costs nothing, and [it is explained here](#2-create-your-workspace) |
 | Someone opens the report, and sees no data, or gets errors | Open it yourself. Does the same happen to you? The card is missing [a permission](#2-say-what-it-can-read). Do you see it fine? Check that they are still [in their role](#3-put-each-person-in-their-role), and that the model [uses your connection](#4-make-the-model-use-the-card), with the box for SSO unchecked. Is it the report of Production? Go over it there, because it has [its own card](#7-open-it-to-everyone-else) |
-| Someone could see their data, and now they cannot | Somebody may have changed the model in Fabric. Or it was deleted, and made again: that way it comes back with nobody in its roles, and without your connection. In the three dots of the model, open **Security**. Is that person not in their role any more? Add them again. And in **Settings**, check that **Maps to** still shows your connection |
+| Someone could see their data, and now they cannot | Somebody may have changed the model in Fabric. Or it was deleted, and made again: that way it comes back with nobody in its roles, and without your connection. In the three dots of the model, open **Security**. Is that person not in their role any more? Add them again. And in **Settings**, check that **Maps to** still shows your connection. Is it not there? [Choose it again](#4-make-the-model-use-the-card) |
 | Someone sees everything, and they should not | Check that they are in their own role, and not in another one. And in your workspace, in **Manage access**, that they do not have the Admin, Member or Contributor key |
-| Someone cannot even open it | Check that you [shared it](#5-share-the-report) with them, by their name or with their group. And their license |
-| Every chart says that there is a problem with some fields, to you too | The card is missing a permission. [Go over both](#2-say-what-it-can-read): that it gets into the lakehouse, and that it reads the table. Are they there? It can take up to two hours |
+| Someone cannot even open it | Check that you [shared it](#5-share-the-report) with them, by their name or with their group. And their license: it is explained in that same step, in “Can you not share it?” |
+| Fabric does not let you share it | Check your key to the workspace: it has to be the Admin or the Member one. And your Power BI license: [it is explained here](#5-share-the-report), in “Can you not share it?” |
+| Every chart says that there is a problem with some fields, to you too | The card is missing a permission. [Go over both](#2-say-what-it-can-read): that it gets into the lakehouse, and that it reads the table. Are they there? Wait five minutes and, in the three dots of the model, click **Refresh now**. A permission can take up to two hours |
 | A chart gives an error to one role, and not to the others | It uses a column that is closed to that role. [Make them another report](#3-make-another-report-for-the-counter), without it |
 | You took a permission away from someone, and they still get in | It can take up to two hours. Still the same? They have another one: look at [both lists](#5-share-one-piece-not-the-workspace) |
-| Claude says that it could not test the roles | They are in place, but they still have to be tested. You do it in Fabric, with [Test as role](#11-check-it-with-another-person). It only works if the model already [uses the card](#4-make-the-model-use-the-card) |
+| Claude says that it could not test the roles | They are in place, but they still have to be tested. You do it in Fabric, with [Test as role](#11-check-it-with-another-person), and before you share the report. It only works if the model already [uses the card](#4-make-the-model-use-the-card) |
 | Claude says that a role does not see what the plan said | Do not share it yet. Maybe the data was loading at the same time: ask it to check again. Did somebody change the model in Fabric? It tells you, and asks if that change can go. First, it keeps a copy |
 | In your warehouse, you suddenly see no rows | Nothing has been deleted: the [rule for the rows](#4-and-to-each-one-their-rows) filters you too. Your name is missing from the list, with “Everything” |
 
@@ -5597,9 +5603,9 @@ Or look for your case: [when you install](#when-you-install), [when you build or
 | A button in Fabric is missing, or grayed out | Most likely someone else runs that part, or it costs extra. See [who does each thing](#23-the-cheat-sheet) |
 | Claude does not change the description of a piece | Someone wrote it in Fabric, and that one stays. Do you prefer the one from Claude? Say so |
 | Something is not in the catalog | Is it a piece? [Check the filter](#9-look-for-it-in-the-catalog): the list starts with only the data, and the reports are not there. If it is still missing, you may not have permission. Is it the description of a report? It is not on its card: it comes with the search at the very top. Is it another description? It can take a few minutes: refresh the page. If it is still the same, ask Claude: “which pieces have no description?” |
-| There is a report or a model that you did not make | In your personal workspace, the [Govern](#10-see-what-is-missing) tab creates them. In the one of your project, the [usage metrics](#18-retire-a-report-and-delete-it-later) create `Usage Metrics Report`. Leave them as they are |
+| There is a report or a model that you did not make | In your personal workspace, the [Govern](#10-see-what-is-missing) tab creates them. The ones called `Usage Metrics` belong to the [usage metrics](#18-retire-a-report-and-delete-it-later). Leave them as they are |
 | Your pipeline is not in Monitor | Change the time in **Time** or, on the usual page, in **Filter**. And click **Refresh** or **Reload** |
-| You deleted a piece by mistake | A notebook, a lakehouse or a pipeline? Look in the [recycle bin](#17-what-comes-back-and-what-does-not): it is there for a few days. If you had shared the lakehouse, share it again. The report? Ask Claude to build it again. The model? Ask for both, the model and the report. If you split it in [stage 6](#6-who-sees-what), do its steps in Fabric again: the roles come back with nobody in them. Was it in Production? Write “take it to production”: Claude sees what is missing, and tells you what to do. If it was the pipeline, set [its schedule and its email](#8-get-it-running-every-night) again |
+| You deleted a piece by mistake | A notebook, a lakehouse or a pipeline? Look in the [recycle bin](#17-what-comes-back-and-what-does-not): it is there for a few days. If you had shared the lakehouse, share it again. The pipeline comes back with its schedule and its email. The report? Ask Claude to build it again. The model? Ask for both, the model and the report. If you split it in [stage 6](#6-who-sees-what), do its steps in Fabric again: the roles come back with nobody in them. Was it in Production? Write “take it to production”: Claude sees what is missing, and tells you what to do. If it made you a new pipeline, set [its schedule and its email](#8-get-it-running-every-night) again |
 | Someone cannot open an Excel file that came out of Fabric | It has a [label](#7-a-sign-not-a-lock) with encryption, and that person does not have permission. Ask whoever runs the labels at your company |
 
 #### With your versions
@@ -5620,6 +5626,9 @@ Or look for your case: [when you install](#when-you-install), [when you build or
 
 | You see | What to do |
 |---|---|
+| You took a change there, it is wrong, and people already see it | Do not fix it by hand in Production. [Go back in Tests](#21-go-back-to-the-last-good-version), look at it there, and take it to Production again |
+| The pieces are fine, and the data in Production is not | Do not go back to any version: the data is not in them. [This is what to do](#22-if-it-is-a-table-fix-it-in-the-table): load it again or, if you cannot, fix the table |
+| It was cut off halfway, or you closed the window | Nothing is done twice. Write: “take it to production”, and it goes on from where it was |
 | Claude says that Tests is missing a step | Finish it in Tests first, and look at its report. Then write: “take it to production” |
 | Claude builds nothing: both workspaces would write to the same place | Your result goes to a warehouse that you already had. Say where Production goes. The easiest: “to a new one” |
 | Someone changed a piece in Production | If you take yours, that change is lost. Do you want it? Make it in Tests too. Is it fine to lose it? Tell Claude, and first it saves a copy |
@@ -5851,7 +5860,7 @@ VS Code, Git, Python, the Fabric CLI and this guide are free. You pay for two th
 
 **Be careful:** a new paid capacity comes with *Capacity overage* turned on. What goes over is charged at three times the price, up to a limit. You can turn it off in its settings.
 
-Each load uses capacity while it works. When it finishes, it does not. With Production there are loads in both workspaces, and the data takes up twice the space. With live data, look at this:
+Each load uses capacity while it works. When it finishes, it does not. With Production, the data takes up twice the space. The loads do not have to run twice: [the schedule goes only in Production](#8-get-it-running-every-night). With live data, look at this:
 
 | Piece | When it uses capacity |
 |---|---|
@@ -5887,12 +5896,12 @@ Your project is a folder on your computer, inside `fabric-projects`. It has `pla
 - Stages 6 to 9, except for what each one says at the start
 - What can go wrong: a step left halfway, losing the network, and a piece that somebody changed in Fabric
 
-With each source, the totals were the same in silver, in gold and in the model. I tested stages 6 to 9 with version 1.6.1 of `fab`. Not yet with the latest one.
+With each source, the totals were the same in silver, in gold and in the model. I tested stages 6 to 9 with version 1.6.1 of `fab`. And with 1.9.0, the latest one in December 2026, the main things: building a whole café, loading, saving a version and taking it to Production.
 
 **Not tested yet:**
 
 - Another person opening your report with their own account (stages 6 and 9). I have looked at it with mine, and with **Test as role**
-- Adding a sensitivity label, seeing who opens a report, and taking over the piece of someone who is gone (stage 7)
+- Adding a sensitivity label, and taking over the piece of someone who is gone (stage 7)
 - Creating the account and the repository on GitHub, signing in there for the first time, working as a team with Git, and the other files of step 16 (stage 8)
 - Publishing from Git (stage 9)
 - Stopping sharing, and deleting Production (stages 6 and 9)

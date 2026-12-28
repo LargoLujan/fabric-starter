@@ -43,7 +43,7 @@ What they ask for says what to do, also if it comes in the same line as the comm
 | Only the command, "take it to production", "take this change there" | Part 2. If the script says that there is no copy in Production yet, part 1 |
 | "How are they?", "what has changed since the last time?" | `look "<project folder>"` |
 | "Compare Tests and Production", "does Production read its own data?" | Part 4 |
-| "Today's file has arrived, load it in Production", "load everything again there" | The new-data guide (`/fabric-starter:new-data`) with the folder of Production. The third day of the example is `arrive "<folder of Production>" --example 3`, and then `run` |
+| "Today's file has arrived, load it in Production", "upload today's file to Production", "load everything again there" | The new-data guide (`/fabric-starter:new-data`) with the folder of Production. If they only ask to upload the file, it stays there for the schedule: do not run it. The third day of the example is `arrive "<folder of Production>" --example 3`, and then `run` |
 | "Have Production load by itself every night", "what failed there?" | The table-care guide (`/fabric-starter:table-care`) with the folder of Production |
 | "The links to share Production", "who sees what there?" | The data-rules guide (`/fabric-starter:data-rules`) with the folder of Production |
 | "In Tests, add a total", or any other change there | The new-project guide with the folder of Tests. Then say that Production has not changed, and that they look at the report of Tests before taking it |

@@ -598,6 +598,7 @@ def test_a_piece_that_somebody_deleted_in_production(tmp_path, monkeypatch, caps
     plan, said = shop.trip()
     assert ("NEXT, one thing at a time and in this order. Until the first one is done, nobody else sees the report of Production" in said) == (created in ("el informe", "el modelo")) and "\nNEXT" not in shop.do("deploy")
     assert f"- Se crea una pieza: {created}." in plan and (f"- Cambia una pieza: {changed}." in plan) == bool(changed) and "otra descripción" not in plan, plan
+    assert ("NOTE: somebody deleted ventas_cafe_pipeline in Production. ASK them to look first in the recycle bin of the workspace Producción" in plan) == (created == "el pipeline"), plan
     assert ("WARNING: somebody had deleted ventas_cafe_pipeline in Production, and the one that is there now is new: it does not run by itself." in said) == (created == "el pipeline") and "anew" not in shop.state()
     assert shop.other.said("import").count(f"ventas_cafe_{piece}") == 1 and shop.production.totals() == DAY_3 and "No hay nada que llevar" in shop.do("plan")
     assert {kind: shop.other.items[f"{name}.{build.KINDS[kind]}"].get("description") for kind, name in shop.state()["names"].items() if kind in about} == about
@@ -703,7 +704,7 @@ def test_without_its_lakehouse_production_begins_again(tmp_path, monkeypatch, ca
     shop.write(lambda plan: plan["layers"].update(gold="gold"))
     del shop.other.items["ventas_cafe_data.Lakehouse"]
     said = shop.do("plan", code=1)
-    assert "FIX: ventas_cafe_data is not in Production any more: somebody deleted it, and its data with it." in said and " Delete the rest of Production with remove.py" in said and (keep in said) == (day == 3)
+    assert "FIX: ventas_cafe_data is not in Production any more: somebody deleted it. ASK them to look first in the recycle bin of the workspace Producción" in said and " Delete the rest of Production with remove.py" in said and (keep in said) == (day == 3)
     assert "nothing was changed" in shop.do("deploy", code="stops")
     deletes(shop.copy, monkeypatch, "--yes")
     assert not shop.other.items and not (shop.copy / "state.json").exists() and len(shop.there.items) == 7 and not (shop.copy / "batches").exists()
