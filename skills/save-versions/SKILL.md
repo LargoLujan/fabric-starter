@@ -73,7 +73,7 @@ Say its number, how many pieces it has, and what is not in it: the data, the per
 - Then it writes in Fabric the code of version N, only in the pieces that are not the same, and reads them again there.
 - It never deletes a piece. One that came after version N stays as it was.
 
-Say it in that order, and in which version is how it was a moment ago. If the model was written again, copy its NOTE: they look in Fabric that the people are still in their roles. Then comes what nobody expects: **the report still says the same number**. It has not failed. The recipe is back, but the data was made with the other one: it has to be loaded again, and complete. The load of every night only looks for what is new. Do what the script says in NEXT:
+Say it in that order, and in which version is how it was a moment ago. If the model was written again, copy its NOTE: they look in Fabric that the people are still in their roles. If a notebook that is back was open in the browser, such as to look at its **History**, Fabric warns there that it was changed from outside: with **View changes**, they keep the one from outside. The one of the tab would undo the way back. Then comes what nobody expects: **the report still says the same number**. It has not failed. The recipe is back, but the data was made with the other one: it has to be loaded again, and complete. The load of every night only looks for what is new. Do what the script says in NEXT:
 
 - `python "${CLAUDE_SKILL_DIR}/../new-data/scripts/load.py" run "<project folder>" --full`, if it says run --full.
 - `python "${CLAUDE_SKILL_DIR}/../new-project/scripts/build.py" <step> "<project folder>"`, if it says a step, such as pipeline or gold.
