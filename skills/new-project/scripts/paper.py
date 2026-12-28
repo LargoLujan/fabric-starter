@@ -197,10 +197,12 @@ def draft(folder, again=False, **chosen):
     plan, was = project.plan, project.plan.get("paper")
     named = lambda name: None if alike(name) in ("none", "ninguno", "ninguna", "nada") else govern.called(plan, name)  # noqa: E731
     chosen = {name: value if name in ("name", "size", "landscape") else named(value) if name in ("group", "rows") else [one for one in map(named, value) if one] for name, value in chosen.items()}
-    was = kept(plan, was, chosen) if well_made(was) and not again else {}
-    project.plan["paper"] = {**was, **chosen} if PARTS <= {*was, *chosen} else propose(plan, counted(project), **{**was, **chosen})
+    was, values = kept(plan, was, chosen) if well_made(was) and not again else {}, counted(project)
+    project.plan["paper"] = propose(plan, values, **{**was, **chosen})
     definitions.write(project.folder / "plan.json", project.plan)
     show(plan_written_in=project.folder / "plan.json")
+    if (many := values.get(rows := project.plan["paper"]["rows"], 0)) > MANY:
+        print(f"NOTE: {definitions.label(plan, rows)} has {many} different values, and each one is a row: more than {many // rdl.lines(project.plan['paper'])} sheets. ASK if they want it like that, or a row for each value of another column (--rows)")
     print_plan(project)
 
 

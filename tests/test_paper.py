@@ -4,6 +4,7 @@ import datetime
 import itertools
 import json
 import re
+import runpy
 import sys
 import types
 import urllib.parse
@@ -222,6 +223,11 @@ def test_what_would_not_work_in_fabric_is_seen_before(tmp_path, monkeypatch, nam
 COLUMN = test_govern.QUOTED + r"\[((?:[^\]]|\]\])+)\]"
 
 
+def named(name):
+    """The name of a column as it is, and not as DAX writes it."""
+    return name.replace("]]", "]")
+
+
 class Model(test_govern.Model):
     """The model that is in Fabric, which answers also what a paper asks. Each part of the question is read: one that is written in another way is an error here, as in the real one.
     It draws the paper too, as Power BI does: from the file that was uploaded, with what somebody chose, and as data for the notebook of check. refuses: what it answers instead of taking it out.
@@ -237,14 +243,14 @@ class Model(test_govern.Model):
             return super().answers(query, role)
         rows = self.rows()
         if found := re.fullmatch(rf'EVALUATE\n\tROW\("PaperFirst", MIN\({COLUMN}\), "PaperLast", MAX\({COLUMN}\)\)', query):
-            days = [row[found[2]] for row in rows if row[found[2]]]
+            days = [day for row in rows if (day := row[named(found[2])])]
             return {"[PaperFirst]": min(days).isoformat(), "[PaperLast]": max(days).isoformat()}
         if found := re.fullmatch(r'EVALUATE\n\tSELECTCOLUMNS\(VALUES\((.+?)\), "PaperValue", (.+), "PaperPlace", \1\)\nORDER BY\n\t\[PaperPlace\]', query):
-            name = re.fullmatch(COLUMN, found[1])[2]
+            name = named(re.fullmatch(COLUMN, found[1])[2])
             return [{"[PaperValue]": self.shown(found[2], {name: value})} for value in sorted({row[name] for row in rows}, key=lambda value: (value is not None, value))]
         given, what, result, order = re.fullmatch(r"DEFINE\n((?:\tVAR .+\n){3})?\tVAR PaperRows = SUMMARIZECOLUMNS\((.+)\)\nEVALUATE\n\tSELECTCOLUMNS\(PaperRows, (.+)\)\nORDER BY\n\t(.+)", query).groups()
         columns, days, totals = re.fullmatch(rf'((?:{COLUMN}, )+)(PaperDays, )?("PaperTotal1", .+)', what).group(1, 4, 5)
-        columns, totals = [name for _, name in re.findall(COLUMN, columns)], re.findall(r'"(PaperTotal\d)", \[([^\]]+)\]', totals)
+        columns, totals = [named(name) for _, name in re.findall(COLUMN, columns)], re.findall(r'"(PaperTotal\d)", \[([^\]]+)\]', totals)
         assert bool(given) == bool(days)
         if given:
             rows = self.in_days(given, rows)
@@ -253,14 +259,15 @@ class Model(test_govern.Model):
             of_them = [row for row in rows if tuple(row[name] for name in columns) == key]
             one = dict(zip(columns, key)) | {name: self.value(f"[{total}]", of_them) for name, total in totals}
             found.append({f"[{name}]": self.shown(dax, one) for name, dax in zip(parts[::2], parts[1::2])})
-        return [{name: value.isoformat() if isinstance(value, datetime.datetime) else value for name, value in row.items() if value is not None} for row in sorted(found, key=lambda row: [row[name] for name in order.split(", ")])]
+        found.sort(key=lambda row: [(row[name] is not None, row[name]) for name in order.split(", ")])  # what is empty goes first
+        return [{name: value.isoformat() if isinstance(value, datetime.datetime) else value for name, value in row.items() if value is not None} for row in found]
 
     def in_days(self, given, rows):
         """The rows that the dates let through, as the question says it."""
         day = r"DATE\(VALUE\(LEFT\((\S+), 4\)\), VALUE\(MID\(\3, 6, 2\)\), VALUE\(RIGHT\(\3, 2\)\)\)".replace(r"\3", "{}")
         first, last, name = re.fullmatch(rf"\tVAR PaperFrom = {day.format(*[chr(92) + '1'] * 2)}\n\tVAR PaperTo = {day.format(*[chr(92) + '2'] * 2)}\n\tVAR PaperDays = FILTER\(VALUES\((.+?)\), "
                                          r"\(\3 >= PaperFrom && \3 < PaperTo \+ 1\) \|\| \(ISBLANK\(\3\) && PaperFrom <= MIN\(\3\) && PaperTo >= MAX\(\3\)\)\)\n", given).groups()
-        first, last, name = datetime.datetime.strptime(first, '"%Y-%m-%d"'), datetime.datetime.strptime(last, '"%Y-%m-%d"') + datetime.timedelta(1), re.fullmatch(COLUMN, name)[2]
+        first, last, name = datetime.datetime.strptime(first, '"%Y-%m-%d"'), datetime.datetime.strptime(last, '"%Y-%m-%d"') + datetime.timedelta(1), named(re.fullmatch(COLUMN, name)[2])
         days = [row[name] for row in self.rows() if row[name]]
         return [row for row in rows if (first <= row[name] < last if row[name] else first <= min(days) and last > max(days))]
 
@@ -269,10 +276,10 @@ class Model(test_govern.Model):
         if found := re.fullmatch(r'IF\((.+) = "", "([^"]+)", \1\)', dax):
             return self.shown(found[1], row) or found[2]
         if found := re.fullmatch(COLUMN + ' & ""', dax):
-            return "" if row[found[2]] is None else str(row[found[2]])
+            return "" if row[named(found[2])] is None else str(row[named(found[2])])
         if found := re.fullmatch(rf'FORMAT\({COLUMN}, "yyyy-MM-dd"\)', dax):
-            return f"{row[found[2]]:%Y-%m-%d}" if row[found[2]] else ""
-        return row[(re.fullmatch(COLUMN, dax) or re.fullmatch(r"()\[(\w+)\]", dax))[2]]
+            return f"{row[named(found[2])]:%Y-%m-%d}" if row[named(found[2])] else ""
+        return row[named((re.fullmatch(COLUMN, dax) or re.fullmatch(r"()\[(\w+)\]", dax))[2])]
 
     def file(self):
         """The paper that is in Fabric."""
@@ -770,3 +777,173 @@ def test_what_somebody_wrote_in_the_plan_is_looked_at(tmp_path, monkeypatch, cap
     assert not paper.print_plan(project)
     said = capsys.readouterr().out
     assert f"FIX: {says}" in said and "The plan is ready" not in said and "|---|" not in said
+
+
+# ---------------------------------------------------------------- other projects
+
+def test_a_paper_with_too_many_sheets_is_said_before(tmp_path, monkeypatch, capsys):
+    """Nobody wants a hundred sheets without knowing it. It is said with the plan, and the person decides."""
+    folder, there, model = cafe(tmp_path, monkeypatch)
+    there.model = lambda query: {"[c0]": 90, "[c1]": 5000, "[c2]": 2, "[c3]": 3}
+    capsys.readouterr()
+    do(folder, "draft", monkeypatch=monkeypatch)
+    said = capsys.readouterr().out
+    assert "NOTE" not in said and "| Una fila para cada | Mes |" in said, "it does not propose it"
+    do(folder, "draft", "--rows", "producto", monkeypatch=monkeypatch)
+    said = capsys.readouterr().out
+    assert "NOTE: Producto has 5000 different values, and each one is a row: more than 119 sheets. ASK if they want it like that" in said and "The plan is ready." in said
+
+
+def test_what_the_person_says_stays(tmp_path, monkeypatch, capsys):
+    """Each draft changes only what it says. What was only proposed goes with the change, and what the person chose does not move."""
+    folder, there, model = cafe(tmp_path, monkeypatch)
+
+    def now(*more):
+        do(folder, "draft", *more, monkeypatch=monkeypatch)
+        found = build.Project(folder).plan["paper"]
+        return found["group"], found["rows"], found["ask"], found["size"], found["landscape"], len(found["totals"])
+    assert now() == ("categoria", "producto", ["fecha", "categoria"], "a4", False, 3)
+    assert now("--landscape") == ("categoria", "producto", ["fecha", "categoria"], "a4", True, 3)
+    assert now("--group", "none") == (None, "producto", ["fecha"], "a4", True, 3), "it asked for the parts, and there are none"
+    assert now("--ask", "Categoría", "--size", "letter") == (None, "producto", ["categoria"], "letter", True, 3)
+    assert now("--group", "MES", "--totals", "ventas") == ("mes", "producto", ["categoria"], "letter", True, 1), "what they asked for stays"
+    assert now("--rows", "Mes", "--portrait") == ("categoria", "mes", ["categoria"], "letter", False, 1), "the same column cannot be the two things"
+    assert now("--ask", "none") == ("categoria", "mes", [], "letter", False, 1)
+    assert "| Antes de abrirse, pregunta | Nada: sale todo |" in capsys.readouterr().out
+    assert now("--again") == ("categoria", "producto", ["fecha", "categoria"], "a4", False, 3)
+
+
+@pytest.mark.parametrize("to", ["warehouse", "sqldatabase"])
+def test_gold_in_another_place_gives_the_same_paper(tmp_path, monkeypatch, capsys, to):
+    """The paper only reads the model."""
+    folder, there, model = cafe(tmp_path, monkeypatch, to=to)
+    do(folder, "draft", monkeypatch=monkeypatch)
+    do(folder, "apply", monkeypatch=monkeypatch)
+    capsys.readouterr()
+    do(folder, "check", monkeypatch=monkeypatch)
+    assert capsys.readouterr().out.count("on the paper. Match: yes") == 3
+
+
+def test_a_role_that_does_not_see_what_the_paper_has(tmp_path, monkeypatch, capsys):
+    """The paper reads with the account of whoever opens it. With a total that a role hides, they would get an error, and the plan says it before."""
+    folder, there, model = test_govern.with_rules(tmp_path, monkeypatch)
+    capsys.readouterr()
+    do(folder, "draft", monkeypatch=monkeypatch)
+    said, roles = capsys.readouterr().out, govern.roles_in(state_of(folder))
+    hides = [role for role in roles if role["hide"]]
+    assert hides and f"- Los roles de tu proyecto valen también aquí: {govern.in_words([role['name'] for role in roles], paper.WORDS['es'])}.\n" in said
+    for role in hides:
+        assert f"- Quien esté en {role['name']} no puede ver {govern.in_words(govern.hidden_by(build.Project(folder).plan, role), paper.WORDS['es'])}, y este papel lo lleva: le dará un error." in said
+    hidden = {name for role in hides for name in govern.hidden_by(build.Project(folder).plan, role)}
+    do(folder, "draft", "--totals", *[one["name"] for one in build.Project(folder).plan["gold"]["measures"] if one["name"] not in hidden], monkeypatch=monkeypatch)
+    said = capsys.readouterr().out
+    assert "le dará un error" not in said and f"- Se quedan fuera: {govern.in_words(sorted(hidden), paper.WORDS['es'])}." in said
+
+
+@pytest.mark.parametrize("header, more, sections", [
+    ("importe;L'àrea \"nova\" [2];Año d'inici", (), ["(sin dato)", "Forn d'en Pau", 'Lo "bo"']),  # a text without anything has already a name in gold, and a number that is empty gets one here
+    ("importe;L'àrea \"nova\" [2];Año d'inici", ("--group", "ano_d_inici", "--rows", "l_area_nova_2"), ["(sin dato)", "9", "10", "2026"]),
+])
+def test_another_project_from_the_plan_to_the_sheet(tmp_path, monkeypatch, capsys, header, more, sections):
+    """Without dates, with one table, with quotes, brackets and accents, and with rows that have no area and no year. What the paper adds up to is what the model has, also with those."""
+    file = tmp_path / "vendes.csv"
+    quoted = ";".join('"' + one.replace('"', '""') + '"' for one in ("id", *header.split(";")))
+    file.write_text(quoted + "\n" + "\n".join(['1;5;Forn d\'en Pau;2026', '2;7,5;"Lo ""bo""";9', '3;1;;10', '4;2;Forn d\'en Pau;', '5;4;"Lo ""bo""";2026']) + "\n", encoding="utf-8")
+    plan = draft(tmp_path, monkeypatch, [str(file)], "--lang", "es", "--total", "Lo d'arte=importe", "Files=count")
+    folder, there = tmp_path / "p", FakeFabric(monkeypatch)
+    plan["gold"]["by"] = ["l_area_nova_2", "ano_d_inici"]
+    definitions.write(folder / "plan.json", plan)
+    there.number, coffee = "11111111-1111-4111-8111-111111111111", test_govern.Coffee(folder, there)
+    monkeypatch.setattr(build.shutil, "which", lambda name: name)
+    capsys.readouterr()
+    for name in build.STEPS:
+        step(folder, name, monkeypatch=monkeypatch)
+    model = Rows(coffee, monkeypatch)
+    do(folder, "draft", *more, monkeypatch=monkeypatch)
+    said = capsys.readouterr().out
+    assert "FIX" not in said and "| Antes de abrirse, pregunta | L'àrea \"nova\" [2]. Si nadie toca nada, sale todo |" in said or more, said
+    do(folder, "apply", monkeypatch=monkeypatch)
+    do(folder, "check", monkeypatch=monkeypatch)
+    said = capsys.readouterr().out
+    assert "- Lo d'arte: 19,5 in the model, and 19,5 on the paper. Match: yes\n- Files: 5 in the model, and 5 on the paper. Match: yes\n" in said, said
+    assert list(dict.fromkeys(row["PaperSection"] for row in model.drawn())) == sections, "in their order: a year after another one, and 9 before 10"
+
+
+class Rows(Model):
+    """The same model, for rows where something is empty: a text has a name already in gold, and a number or a date does not."""
+
+    def rows(self):
+        self.coffee.catch_up()
+        plan = self.coffee.written("plan")
+        kinds, texts = definitions.groups_of(plan), definitions.TEXTS[plan["language"]]
+        day = next((name for name, kind in kinds.items() if kind == "date"), None)
+        found = [row | ({texts["month"]: row[day] and f"{row[day]:%Y-%m}"} if day else {}) for row in self.coffee.gold]
+        return [{definitions.label(plan, name) if name in kinds else name: texts["none"] if value is None and kinds.get(name) == "text" and name != texts["month"] else value for name, value in row.items()} for row in found]
+
+
+def test_rows_without_a_date(tmp_path, monkeypatch, capsys):
+    """With every date, they are in the paper, and the total is the one of the model. With only some dates, they are not of those days. And they have their own name, also as months and as days."""
+    folder, there, model = with_paper(tmp_path, monkeypatch)
+    model.coffee.gold = [row | {"fecha": None} if 100 <= number < 105 else row for number, row in enumerate(model.coffee.gold)]
+    model, whole = Rows(model.coffee, monkeypatch), model.coffee.total("Unidades")
+    of_them = sum(row["total_unidades"] for row in model.coffee.gold[100:105])
+    units = lambda **chosen: sum(row["PaperTotal2"] for row in model.drawn(**chosen))  # noqa: E731
+    assert of_them and units() == whole and units(StartDate="2026-09-02") + units(EndDate="2026-09-01") == whole - of_them
+    assert units(StartDate="2026-01-01", EndDate="2026-12-31") == whole, "a longer time has every date too"
+    for rows in ("mes", "fecha"):
+        do(folder, "draft", "--rows", rows, monkeypatch=monkeypatch)
+        do(folder, "apply", monkeypatch=monkeypatch)
+        capsys.readouterr()
+        do(folder, "check", monkeypatch=monkeypatch)
+        assert capsys.readouterr().out.count("on the paper. Match: yes") == 3
+        assert {row["PaperRow"] for row in model.drawn() if row["PaperRow"] is None or "sin" in row["PaperRow"]} == ({"(sin dato)"} if rows == "mes" else {None})
+    assert '=If(IsNothing(Fields!PaperRow.Value), "(sin dato)", Fields!PaperRow.Value)' in values(model.file(), ".//Value")
+
+
+# ---------------------------------------------------------------- the guide that Claude reads
+
+GUIDE = ROOT / "skills" / "print-report" / "SKILL.md"
+
+
+def test_the_guide_says_the_same_of_the_time_as_the_others():
+    waits = r"Run it exactly like that.*?Never change the permission settings\."
+    assert re.search(waits, GUIDE.read_text(encoding="utf-8")).group() == re.search(waits, (GUIDE.parents[1] / "table-care" / "SKILL.md").read_text(encoding="utf-8")).group()
+
+
+def test_the_guide_only_says_what_the_script_does(monkeypatch, capsys):
+    """Each command and each option that it writes exists, and none is missing."""
+    guide = GUIDE.read_text(encoding="utf-8")
+
+    def helps(*words):
+        monkeypatch.setattr(sys, "argv", ["print_report.py", *words, "--help"])
+        with pytest.raises(SystemExit) as ended:
+            paper.main()
+        assert not ended.value.code
+        return capsys.readouterr().out
+    commands = set(re.search(r"\{([a-z,]+)\}", helps()).group(1).split(","))
+    options = {command: set(re.findall(r"--[a-z-]+", helps(command))) - {"--help"} for command in commands}
+    written = [(command, more) for command, more in re.findall(r'(?:`|report\.py )([a-z]+) "<project folder>"([^`\n]*)', guide)]
+    assert {command for command, _ in written} == commands == set(EVERY)
+    assert all(set(re.findall(r"--[a-z-]+", more)) <= options[command] for command, more in written)
+    assert set(re.findall(r"--[a-z][a-z-]+", guide)) - {"--yes"} == set().union(*options.values())  # --yes is of remove.py
+    about = re.search("^description: (.*)$", guide, re.M).group(1)
+    assert len(about) <= 1024 and all(f'"{words}"' in about for words in ("Quiero imprimir el informe", "informe paginado", "print the report", "paginated report"))
+    assert re.findall(r"^name: (.+)$", guide, re.M) == ["print-report"] and re.search(r"^allowed-tools: (.+)$", guide, re.M).group(1) == ", ".join(f'{tool}(python "${{CLAUDE_SKILL_DIR}}/scripts/print_report.py" *)' for tool in ("Bash", "PowerShell"))
+    assert all((ROOT / "skills" / name).is_dir() for name in re.findall(r"/fabric-starter:([a-z-]+)", guide)) and all((GUIDE.parent / path).is_file() for path in re.findall(r'python "\$\{CLAUDE_SKILL_DIR\}/(\S+)"', guide))
+
+
+def test_the_launcher_runs_the_commands_of_the_guide(monkeypatch):
+    """The file that Claude runs has only what is needed to find the code of the project."""
+    launcher, given = GUIDE.parent / "scripts" / "print_report.py", []
+    monkeypatch.setattr(paper, "main", lambda: given.append("main"))
+    monkeypatch.setattr(fabric, "speak", lambda: given.append("speak"))
+    monkeypatch.setattr(sys, "path", list(sys.path))
+    runpy.run_path(str(launcher), run_name="__main__")
+    assert given == ["speak", "main"] and [file.name for file in launcher.parent.glob("*.py")] == ["print_report.py"]
+
+
+def test_each_word_is_in_the_two_languages():
+    """And each one of them has the same places to fill in."""
+    places = lambda words: {name: set(re.findall(r"\{(\w+)\}", " ".join(text) if isinstance(text, tuple) else text)) for name, text in words.items()}  # noqa: E731
+    for words in (paper.WORDS, rdl.WORDS):
+        assert set(words) == set(definitions.TEXTS) and places(words["es"]) == places(words["en"])

@@ -16,6 +16,7 @@ NAMES = {"MustUnderstand": "df", "xmlns": MAIN, "xmlns:rd": "http://schemas.micr
 READS = 'Data Source=pbiazure://api.powerbi.com/;Identity Provider="https://login.microsoftonline.com/common, https://analysis.windows.net/powerbi/api, f0b72488-7082-488a-a7e8-eada97bd842d";Initial Catalog=sobe_wowvirtualserver-{};Integrated Security=ClaimsToken'
 SIZES = {"a4": (2100, 2970), "letter": (2159, 2794)}  # each sheet, in hundredths of a centimeter: they are whole numbers, so the widths of a table add up exactly
 SIDE, ENDS = 200, 150  # its margins: at each side, where the holes of a folder go, and above and below
+HEAD, FOOT, TITLES, ROW = 180, 90, 70, 55  # the height of what goes on each sheet, of the titles of the table, and of each row
 LABEL, TOTAL = 430, 310  # the least width for the names of the rows, and the one of each total: a number of thirteen figures with its decimals
 LETTERS = ("Segoe UI", "Arial", "Calibri", "Cambria", "Candara", "Consolas", "Constantia", "Corbel", "Courier New", "Franklin Gothic Medium", "Georgia", "Palatino Linotype", "Tahoma", "Times New Roman", "Trebuchet MS", "Verdana")  # the ones that Windows 11 has are the ones that come out right in a PDF
 DATES = {"StartDate": "PaperFirst", "EndDate": "PaperLast"}  # what is asked about the dates, and the column of the first and of the last one
@@ -38,6 +39,11 @@ def room(paper):
 def most(paper):
     """How many totals fit side by side."""
     return (room(paper) - LABEL) // TOTAL
+
+
+def lines(paper):
+    """How many rows go on a sheet."""
+    return ((min if paper["landscape"] else max)(SIZES[paper["size"]]) - 2 * ENDS - HEAD - FOOT - TITLES) // ROW
 
 
 def day_of(plan, paper):
@@ -153,14 +159,14 @@ def table(plan, paper, colors, top):
         return [box(f"{prefix}{number}", [run(f"=Sum(Fields!PaperTotal{number}.Value)", colors["text"], bold=bold, form=form[name])], "Right", saved=columns[name] if saved else None, **look) for number, name in enumerate(names, 1)]
     again, closes = (part("TablixMember", part("KeepWithGroup", "After"), part("RepeatOnNewPage", "true")) for _ in range(2)), (part("TablixMember", part("KeepWithGroup", "Before")) for _ in range(2))
     name = f'=If(IsNothing(Fields!PaperRow.Value), "{TEXTS[plan["language"]]["none"]}", Fields!PaperRow.Value)' if is_day else "=Fields!PaperRow.Value"
-    titles = row(70, *[box(f"Title{number}", [run(plain(title), colors["ink"], bold=True)], "Right" if number else "Left", back=colors["low"]) for number, title in enumerate([label(plan, paper["rows"]), *names])])
-    lines = row(55, box("RowName", [run(name, colors["text"], form="d" if is_day else None)], line=colors["line"], saved=paper["rows"]), *numbers("Row", saved=True, line=colors["line"]))
+    titles = row(TITLES, *[box(f"Title{number}", [run(plain(title), colors["ink"], bold=True)], "Right" if number else "Left", back=colors["low"]) for number, title in enumerate([label(plan, paper["rows"]), *names])])
+    data = row(ROW, box("RowName", [run(name, colors["text"], form="d" if is_day else None)], line=colors["line"], saved=paper["rows"]), *numbers("Row", saved=True, line=colors["line"]))
     each = part("TablixMember", part("Group", part("GroupExpressions", part("GroupExpression", "=Fields!PaperRow.Value")), Name="ByRow"))
-    rows, members = [titles, lines], [next(again), each]
+    rows, members = [titles, data], [next(again), each]
     if paper["group"]:
         head = row(80, box("SectionName", [run("=Fields!PaperSection.Value", colors["ink"], 11, True)], line=colors["accent"], saved=paper["group"]), whole=count)
         foot = row(60, box("SectionTotal", [run(f'="{words["total"]} " & Fields!PaperSection.Value', colors["text"], bold=True)]), *numbers("Section", bold=True))
-        rows = [titles, head, lines, foot]
+        rows = [titles, head, data, foot]
         members[1] = part("TablixMember", part("Group", part("GroupExpressions", part("GroupExpression", "=Fields!PaperSection.Value")), Name="BySection"), part("TablixMembers", next(again), each, next(closes)))
     rows.append(row(70, box("WholeTotal", [run(words["total"], colors["ink"], 10, True)], back=colors["low"]), *numbers("Whole", bold=True, back=colors["low"])))
     members.append(next(closes))
@@ -243,7 +249,7 @@ def report(plan, model, paper, colors):
         part("ReportSections", part(
             "ReportSection", part("Body", part("ReportItems", above, rows), part("Height", cm(top + high)), part("Style")), part("Width", cm(width)),
             part("Page", *[part(name, part("Height", cm(size)), part("PrintOnFirstPage", "true"), part("PrintOnLastPage", "true"), part("ReportItems", *items), part("Style", part(*none)))
-                           for name, size, items in (("PageHeader", 180, head(plan, paper, colors)), ("PageFooter", 90, foot(plan, paper, colors)))],
+                           for name, size, items in (("PageHeader", HEAD, head(plan, paper, colors)), ("PageFooter", FOOT, foot(plan, paper, colors)))],
                  *[part(name, cm(size)) for name, size in (("PageHeight", high_page), ("PageWidth", wide_page), ("LeftMargin", SIDE), ("RightMargin", SIDE), ("TopMargin", ENDS), ("BottomMargin", ENDS))], part("Style")))), **NAMES)
     ET.indent(whole)
     return '<?xml version="1.0" encoding="utf-8"?>\n' + ET.tostring(whole, encoding="unicode") + "\n"
