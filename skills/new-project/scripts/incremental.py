@@ -39,7 +39,7 @@ import changes
 import definitions
 import route
 import sources
-from fabric import alive, api, fab, goes_on, lasted, moment, run, several, show, speak, stop, time_left, together, wait_for
+from fabric import alive, api, fab, goes_on, is_a_part, lasted, moment, run, several, show, speak, stop, time_left, together, wait_for
 from sources import SourceError
 
 FIELDS = {"new": ("files", "watermark", "all"), "deletes": ("none", "full", "flag"), "bronze": ("append", "overwrite"), "silver": ("merge", "append", "overwrite", "history")}
@@ -882,7 +882,7 @@ def check_model(project, seen=False):
     print("\nAsking the model, which is what the report shows...", flush=True)
     for wait in (0, 30, 60, 120):  # a warehouse or a database takes a moment to reach the copy that the model reads
         if time_left() < wait + 60:
-            return print("NOTE: there was no time to wait for the model in this command. Do run again in a few minutes: it finds nothing new, and asks the model for its totals")
+            return print(f"NOTE: there was no time to wait for the model in this command. Do {'the same' if is_a_part() else 'run'} again in a few minutes: it finds nothing new, and asks the model for its totals")
         if wait:
             print(f"  it does not have the new totals yet. Asking again in {wait} seconds...", flush=True)
             time.sleep(wait)

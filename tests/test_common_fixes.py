@@ -551,3 +551,15 @@ def test_the_files_that_arrived_are_named_before_they_go(tmp_path, monkeypatch, 
     assert list((folder / "batches").iterdir())
     deletes(folder, monkeypatch, "--yes")
     assert not (folder / "batches").exists()
+
+
+def test_no_time_to_wait_for_the_model(tmp_path, monkeypatch, capsys):
+    """Inside deploy, run is the order of another guide, and it loads the files that wait: what the person has to do again is deploy."""
+    shop = Shop(tmp_path, monkeypatch, capsys, days=1)
+    shop.to_production()
+    monkeypatch.setattr(incremental, "time_left", lambda: 0)
+    note = "NOTE: there was no time to wait for the model in this command. Do {} again in a few minutes: it finds nothing new, and asks the model for its totals"
+    said = shop.do("deploy")
+    assert note.format("the same") in said and note.format("run") not in said, said
+    for folder in (shop.folder, shop.copy):
+        assert note.format("run") in said_by(capsys, lambda: load(folder, "--full", monkeypatch=monkeypatch))  # the same would load everything once more
