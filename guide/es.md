@@ -1985,23 +1985,24 @@ Compartes el informe del café con la cocina, la barra y la gestoría. Quien lle
 
 Dices quién mira → Claude reparte las filas → Cinco pasos en Fabric → Cada persona ve lo suyo
 
-**Esta etapa todavía no está probada en Fabric.** Los pasos salen de la documentación de Microsoft, y lo que hace Claude solo ha pasado pruebas en mi ordenador. ¿Algo no sale como aquí? [Cuéntamelo](https://github.com/LargoLujan/fabric-starter/issues).
+**Probado en Fabric,** menos lo que necesita a otra persona, como que abra el informe con su cuenta (en los pasos 10, 11, 13 y 14), y deshacerlo (17). ¿Algo no sale como aquí? [Cuéntamelo](https://github.com/LargoLujan/fabric-starter/issues).
 
 **Antes de empezar,** necesitas el café montado, el de la [etapa 2](#2-tu-primer-proyecto). ¿Tu informe dice 19.004,1? Son los números de aquí. ¿Dice 18.751,9? Es el total del primer día. También vale: los pasos son los mismos, y solo cambian los números.
 
-Al final te hará falta otra persona, con su propia cuenta: la tuya no sirve para probar. ¿No tienes a nadie? Puedes hacerlo todo menos esa última prueba.
+Al final te hará falta otra persona, con su propia cuenta: la tuya no sirve para probar. ¿No tienes a nadie? Sáltate tres cosas: [poner a la gente en su rol](#3-pon-a-cada-persona-en-su-rol), [compartir el informe](#5-comparte-el-informe) y la segunda prueba del [paso 11](#11-compruébalo-con-otra-persona). La primera sale bien aunque los roles estén vacíos.
 
 No te hacen falta todos los pasos. Mira tu caso:
 
 | Tu caso | Tus pasos |
 |---|---|
 | Quieres que cada persona vea su parte | Del 1 al 11, en su orden |
-| Ya conoces los permisos de Fabric | Ve al grano: el [6](#6-dile-a-claude-quién-mira-el-informe), el [7](#7-lee-el-plan-de-los-roles-y-di-que-sí), el [10](#10-los-cinco-pasos-en-fabric) y el [11](#11-compruébalo-con-otra-persona) |
+| Quieres que todos vean todo, sin repartir nada | El [1](#1-actualiza-la-guía-y-abre-un-chat-nuevo), el [9](#9-por-qué-los-demás-no-ven-datos) y el [10](#10-los-cinco-pasos-en-fabric), sin su punto 3. Y del [11](#11-compruébalo-con-otra-persona), la segunda prueba: tienen que ver tu mismo total |
+| Ya conoces los permisos de Fabric | Ve al grano. Primero, el [1](#1-actualiza-la-guía-y-abre-un-chat-nuevo), si ya tenías la guía. Después, el [6](#6-dile-a-claude-quién-mira-el-informe), el [7](#7-lee-el-plan-de-los-roles-y-di-que-sí), el [10](#10-los-cinco-pasos-en-fabric) y el [11](#11-compruébalo-con-otra-persona) |
 | Además, alguien no debe ver una columna | El [12](#12-cierra-una-columna), antes que el 10 |
 | Alguien trabaja con las tablas, no solo con el informe | El [13](#13-da-solo-unas-tablas). Con gold en un warehouse, el [14](#14-en-un-warehouse-los-permisos-con-sql) |
 | Ya lo repartiste, y quieres deshacerlo | El [17](#17-deshazlo-en-su-orden) |
 
-Solo una cosa: el paso 10, siempre después del 7. Primero dices qué ve cada persona, y después lo compartes.
+Solo una cosa: si vas a repartirlo, el paso 10 va siempre después del 7. Primero dices qué ve cada persona, y después lo compartes.
 
 ### 1. Actualiza la guía, y abre un chat nuevo
 
@@ -2138,13 +2139,13 @@ Los tres van a mirar el mismo informe, y cada uno verá solo sus filas. De eso s
 
 En Fabric se llama seguridad por filas, o RLS. Filtra el informe y el modelo. Por SQL, o por los ficheros, no filtra nada. Y ojo con el nombre: las llaves del área también se llaman roles, pero son otra cosa.
 
-¿Habías cerrado la ventana? [Vuelve a tu carpeta y a tu chat](#cuando-vuelvas-otro-día). Después, pega este comando. Si Claude no te pregunta con qué proyecto, díselo tú: «con Ventas café».
+¿Habías cerrado la ventana? [Vuelve a tu carpeta y a tu chat](#cuando-vuelvas-otro-día). Después, pega este comando:
 
 ```
 /fabric-starter:data-rules
 ```
 
-Primero mira lo que hay, y no cambia nada. Después te lo cuenta, y te pregunta:
+Primero te pregunta con qué proyecto. Contesta: «Ventas café». Después mira lo que hay, y no cambia nada. Te lo cuenta, y te hace otra pregunta:
 
 > **Claude:** He mirado quién entra y qué ve. En tu área solo estás tú. El informe no tiene reglas: quien vea los datos, ve todas las filas. Y ahora mismo, si lo compartes, a los demás les sale sin datos: el modelo los lee con la cuenta de quien mira, y la suya no tiene permiso en los ficheros. Lo puedo repartir por categoría (Bebida y Comida) o por producto. ¿Quién va a mirar el informe, y qué tiene que ver?
 >
@@ -2182,7 +2183,7 @@ Léelo despacio, y mira tres cosas:
 2. Cada uno ve lo que le toca, y nada más.
 3. Las ventas suman. La cocina y la barra: 10.849,2 + 8.154,9 = 19.004,1. Es el total de tu informe. Si no sale, hay ventas sin repartir.
 
-¿Hay algo mal? Dilo con tus palabras, y te enseña el plan otra vez. ¿Está bien? Di que sí:
+¿Hay algo mal? Dilo con tus palabras, y te enseña el plan otra vez. ¿Está bien? Di que sí. Tarda tres o cuatro minutos, y es normal:
 
 > **Tú:** Sí
 >
@@ -2221,7 +2222,7 @@ Es como probar una cerradura con la llave maestra: abre siempre, y no te dice na
 
 *Solo para leer*
 
-Quien lleva la cocina abre el informe, y no ve datos. Pasa esto:
+Quien lleva la cocina abre el informe, y no ve datos: le sale vacío, o con un error en cada gráfico. Pasa esto:
 
 1. El modelo del café no guarda una copia. Lee los ficheros de OneLake, la cuarta puerta.
 2. Llama con la cuenta de quien está mirando. Eso es el inicio de sesión único, o SSO.
@@ -2242,15 +2243,15 @@ Hay dos arreglos:
 
 ### 10. Los cinco pasos en Fabric
 
-Los roles ya están. Ahora te toca a ti, en la web de Fabric: estos pasos no los puede dar Claude. Son cinco. Hazlos en este orden, y no te saltes ninguno:
+Ahora te toca a ti, en la web de Fabric: estos pasos no los puede dar Claude. Son cinco. Hazlos en este orden. Solo te saltas uno si el propio paso te lo dice:
 
 Crea la tarjeta → Di qué puede leer → Cada persona, en su rol → El modelo usa la tarjeta → Comparte el informe
 
 Primero la gente, y después la tarjeta en el modelo: así, cuando salgan los datos, cada persona ya tiene su parte. Y compartir, siempre lo último.
 
-Claude te da el enlace de cada pieza, y no tienes que buscarla. ¿Los has perdido? Escribe en el chat «dame los enlaces para compartirlo». Te contesta con estos mismos cinco pasos, y no cambia nada.
+Claude te da tres enlaces: el de tu área, el del lakehouse y el del informe. El modelo lo buscas tú, en tu área. ¿No los tienes, o los has perdido? Escribe en el chat de Claude «dame los enlaces para compartirlo». Te contesta con estos mismos cinco pasos, y no cambia nada.
 
-> **¿Alguien no debe ver una columna?** Ciérrala antes, en el [paso 12](#12-cierra-una-columna). Para eso se vuelve a subir el modelo, y así pones a las personas una sola vez.
+> **¿Alguien no debe ver una columna?** Ciérrala antes, en el [paso 12](#12-cierra-una-columna). Si no, la ve en cuanto le compartas el informe.
 
 #### 1. Crea la tarjeta del área
 
@@ -2286,13 +2287,13 @@ Recién hecha, la tarjeta no abre nada. Ni en su propia área. Se arregla en tu 
 
 **Primero, que entre:**
 
-1. En tu área, busca el lakehouse: `ventas_cafe_data`. Pulsa los tres puntos que salen al lado de su nombre, y **Share** (Compartir).
+1. En tu área, busca el lakehouse: `ventas_cafe_data`. Pulsa los tres puntos que salen al lado de su nombre, y **Share** (Compartir). ¿Has entrado con el enlace de Claude? Ya estás dentro: el botón **Share** (Compartir) está arriba a la derecha.
 2. Pega el número de la tarjeta, y no su nombre: por el nombre salen personas. Sale `Pruebas`, con ese mismo número: elígela. Nunca elijas una que tenga un correo debajo.
 3. No marques ninguna casilla. La de avisar por correo ya viene marcada: da igual. Pulsa **Grant** (Conceder), y un aviso te dice que los permisos están concedidos.
 
 **Después, que lea una tabla:**
 
-1. Pulsa el nombre del lakehouse, para abrirlo. Arriba, pulsa **Manage OneLake security** (Administrar la seguridad de OneLake). Se abre un panel con una lista de roles.
+1. Abre el lakehouse, si no estás ya dentro: pulsa su nombre. Arriba, pulsa **Manage OneLake security** (Administrar la seguridad de OneLake). Se abre un panel con una lista de roles.
 2. Pulsa **New** (+ Nuevo). De nombre, escribe `LecturaInforme`, sin espacios. **Read** (Leer) ya viene marcado. Pulsa **Next** (Siguiente).
 3. Elige **Selected data** (Datos seleccionados), y pulsa **Edit** (Editar). ¿No lo ves? Mueve hacia la derecha la barra de abajo. Abre **Tables**, y dentro, `gold`. Marca solo `ventas_resumen`. Pulsa **Add data** (Agregar datos), y después **Next** (Siguiente).
 4. Pega otra vez el número de la tarjeta, y elígela.
@@ -2312,7 +2313,7 @@ No es un rol como el de la cocina. Es la lista del portero de los ficheros. Hace
 
 *Estás en: Fabric*
 
-Los roles están vacíos: las personas las pones tú.
+Los roles están vacíos: las personas las pones tú. ¿No has hecho roles, o no tienes a nadie? Sáltate este, y sigue en [Haz que el modelo use la tarjeta](#4-haz-que-el-modelo-use-la-tarjeta).
 
 ![Cada persona en su rol, en cuatro pasos. Uno: los tres puntos del modelo, y Seguridad. Dos: el rol, como Cocina. Tres: el grupo, y Agregar. Cuatro: Guardar. Después, lo mismo con cada rol.](../images/role-es.svg)
 
@@ -2343,13 +2344,13 @@ Este solo puede darlo el dueño del modelo: quien lo montó.
 4. Abre el menú, y elige **Create a connection** (Crear una conexión). Se abre otra página, con un panel a la derecha. Casi todo viene ya puesto.
 5. Ponle un nombre: `ventas_cafe_tarjeta`.
 6. En **Authentication method** (Método de autenticación), elige **Workspace identity** (Identidad del área de trabajo): es tu tarjeta.
-7. La casilla del inicio de sesión único, SSO, viene **sin marcar**. Déjala así.
+7. Mira las casillas. La del inicio de sesión único, SSO, viene **sin marcar**: déjala así. En la pantalla dice «Use el inicio de sesión único de Entra ID para DirectQuery y Direct Lake». La de las puertas de enlace se marca sola, y sale en gris: es normal.
 8. Pulsa **Create** (Crear). Fabric te devuelve a la configuración del modelo.
 9. La conexión nueva todavía no está elegida. Elígela tú en **Maps to** (Asignación), y pulsa **Apply** (Aplicar).
 
 **Cuidado:** la casilla de SSO lo decide todo. Si la marcas, el modelo vuelve a llamar con la cuenta de cada persona. Y otra vez, sin datos.
 
-Ahora, actualiza el modelo: en sus tres puntos, pulsa **Refresh now** (Actualizar ahora). Cuando termine, abre tú el informe.
+Ahora, vuelve a tu área y actualiza el modelo: en sus tres puntos, pulsa **Refresh now** (Actualizar ahora). Con el café, tarda unos segundos. Después, abre tú el informe, `ventas_cafe_report`.
 
 **Qué comprobar:** ves datos, y en **Maps to** (Asignación) sale la conexión nueva. La tarjeta funciona. Pero solo eso: de lo que ven los demás, todavía no sabes nada.
 
@@ -2365,7 +2366,11 @@ Ahora, actualiza el modelo: en sus tres puntos, pulsa **Refresh now** (Actualiza
 
 *Estás en: Fabric*
 
+¿Has hecho roles, y no tienes con quién compartirlo? Salta al [paso 11](#11-compruébalo-con-otra-persona): la primera prueba la haces tú.
+
 ![Compartir el informe, en seis pasos. Uno: Compartir, en el informe. Dos: Personas específicas, y no toda la organización. Tres: la casilla de volver a compartirlo viene marcada: quítala. La de crear contenido viene sin marcar: déjala así. Cuatro: Aplicar. Cinco: ahora sí, el grupo, o los correos. Seis: Enviar, o Copiar vínculo.](../images/share-es.svg)
+
+> **¿Le hiciste otro informe a la barra?** Entonces esto se hace dos veces. `ventas_cafe_report`, con la cocina y la gestoría. Y la copia, `ventas_cafe_report_barra`, solo con la barra.
 
 1. Abre el informe, `ventas_cafe_report`. Arriba a la derecha, pulsa **Share** (Compartir). ¿Se abre un menú? Pulsa ahí otra vez **Share** (Compartir).
 2. Sale la ventana **Send link** (Enviar vínculo). La primera fila dice para quién es el enlace. Púlsala, y elige **Specific people** (Personas específicas). Toda la organización, no.
@@ -2381,7 +2386,7 @@ Y ninguna llave del área. ¿Ya se la habías dado? Quítasela en tu área, en *
 
 > **¿Ya lo habías compartido antes?** En esa misma lista, borra los enlaces viejos. Si no, siguen abriendo.
 
-> **¿No te deja compartirlo?** Mira dos cosas. Tu llave del área: tiene que ser la de Admin o la de Member. Y tu licencia: hace falta una de pago, como Pro, o la de prueba. Las capacidades van por tamaños: si la tuya es menor de F64, quien mira el informe también necesita esa licencia.
+> **¿No te deja compartirlo?** Mira dos cosas. Tu llave del área: tiene que ser la de Admin o la de Member. Y tu licencia de Power BI: hace falta una de pago, como Power BI Pro, o [la prueba gratuita de Power BI](#2-crea-tu-área-de-trabajo), que no es la de Fabric. Las capacidades van por tamaños: si la tuya es menor de F64, quien mira el informe también necesita esa licencia. La capacidad de la prueba gratuita de Fabric puede ser F4 o F64.
 
 ### 11. Compruébalo con otra persona
 
@@ -2394,7 +2399,7 @@ Son dos pruebas. La primera la haces tú, y mira solo el filtro. La segunda es l
 1. En tu área, pulsa los tres puntos del modelo, y **Security** (Seguridad).
 2. Al lado de cada rol hay tres puntos. Pulsa los de **Cocina**, y **Test as role** (Probar como rol).
 3. Se abre el informe, y lo ves como si fueras la cocina: solo la comida, y con el total del plan.
-4. Arriba, en **Now viewing as** (Ahora se muestra como), cambia de rol: deja marcado solo **Barra**, y acepta. Después, solo **Gestoría**. Si marcas dos, se suman.
+4. Arriba, en **Now viewing as** (Ahora se muestra como), cambia de rol: deja marcado solo **Barra**, y pulsa **Aplicar**. Después, solo **Gestoría**. Si marcas dos, se suman.
 5. Para salir, pulsa **Back to Row-Level Security** (Atrás).
 
 **Después, la de verdad.** Pide a alguien de cada rol que abra el informe con su cuenta, y te diga qué total de ventas ve:
@@ -2411,8 +2416,7 @@ Son dos pruebas. La primera la haces tú, y mira solo el filtro. La segunda es l
 
 | Qué les pasa | Qué miras |
 |---|---|
-| Lo abren, y no ven datos | Que estén [en un rol](#3-pon-a-cada-persona-en-su-rol). Que la tarjeta [pueda leer la tabla](#2-dile-qué-puede-leer). Y que el modelo [use tu conexión](#4-haz-que-el-modelo-use-la-tarjeta), con la casilla de SSO sin marcar |
-| Lo abren, y todos los gráficos dicen «Hubo un problema con uno o más campos» | Los permisos de la tarjeta: [le falta uno de los dos](#2-dile-qué-puede-leer). A ti te sale igual |
+| Les sale vacío, o con un error en cada gráfico | Abre tú el informe. ¿Te pasa igual? A la tarjeta le falta [uno de sus dos permisos](#2-dile-qué-puede-leer). ¿Tú lo ves bien? Mira que estén [en un rol](#3-pon-a-cada-persona-en-su-rol), y que el modelo [use tu conexión](#4-haz-que-el-modelo-use-la-tarjeta), con la casilla de SSO sin marcar |
 | Lo ven todo, y no deberían | Que estén en su rol, y no en el de Gestoría. Y que no tengan una llave de Admin, de Member o de Contributor: se ve en **Manage access** (Administrar acceso) |
 | No pueden ni abrirlo | Que lo hayas [compartido](#5-comparte-el-informe) con esas personas, o con su grupo. Y su licencia: está contada en ese mismo paso |
 
@@ -2525,7 +2529,7 @@ Los botones son los mismos que en [Dile qué puede leer](#2-dile-qué-puede-leer
 4. Elige **Selected data** (Datos seleccionados), y pulsa **Edit** (Editar). Marca las tablas o las carpetas que le tocan. Pulsa **Add data** (Agregar datos), y **Next** (Siguiente).
 5. Escribe el grupo o el correo, elígelo, y pulsa **Create** (Crear).
 
-¿Quieres darle solo unas filas? Abre ese rol. En **Data in role** (Datos en el rol), pulsa los tres puntos de la tabla, y **Row security**. Escribe la regla con esta forma, con tu tabla, tu columna y tu valor. Después, **Save**:
+¿Quieres darle solo unas filas? Abre ese rol. En **Data in role** (Datos en el rol), abre `gold`, pulsa los tres puntos de la tabla, y **Row security**. Escribe la regla con esta forma, con tu tabla, tu columna y tu valor. Después, **Save**:
 
 ```sql
 SELECT * FROM gold.ventas_resumen WHERE categoria = 'Comida'
@@ -2609,6 +2613,8 @@ ALTER ROLE barra ADD MEMBER [correo de la barra];
 
 > **¿Dice que no encuentra a esa persona?** Mira su correo, letra por letra. Tiene que ser el de la cuenta con la que entra en Fabric.
 
+> **¿Dice que no puedes dar permisos a «yourself»?** Has puesto tu propio correo. Estas líneas son para las otras personas: a ti no te hacen falta.
+
 #### 3. Dale a cada uno su tabla, o sus columnas
 
 *Estás en: Fabric*
@@ -2622,6 +2628,8 @@ GRANT SELECT ON gold.ventas_resumen (fecha, producto, categoria, mes, total_unid
 La cocina puede leer la tabla entera. La barra, solo las columnas que van entre paréntesis. Falta `total_ventas`, y por eso no la ve.
 
 **Qué comprobar:** otra vez, ningún error. ¿Dice que no encuentra una columna? Mira cómo se llama en tu tabla, y escríbela igual.
+
+> **¿El editor te subraya en rojo el segundo GRANT?** Es normal. Pulsa **Run** (Ejecutar): funciona igual.
 
 #### 4. Y a cada uno, sus filas
 
@@ -2713,7 +2721,7 @@ GROUP BY categoria;
 
 Después, mira dos cosas más. Tu informe, que tiene que abrirse como siempre. Y tu próxima carga: que termine bien, y que después la cocina y la barra sigan viendo lo suyo.
 
-> **¿Algo de eso falla?** ¿Ya no ven la tabla? Lanza otra vez los dos `GRANT` de [antes](#3-dale-a-cada-uno-su-tabla-o-sus-columnas): puede que la carga la haya hecho nueva. ¿Da un error tu informe, o tu carga? Puede pasar: hay cosas que Fabric no hace con una tabla que tiene una regla de filas. Quita la política. Pero antes saca a las dos personas de sus roles, o verán todas las filas. Está un poco más abajo, en «¿Cómo se deshace?».
+> **¿Algo de eso falla?** No es lo normal: con el café, la carga de gold y el informe fueron bien. ¿Ya no ven la tabla? Lanza otra vez los dos `GRANT` de [antes](#3-dale-a-cada-uno-su-tabla-o-sus-columnas): puede que la carga la haya hecho nueva. ¿Da un error tu informe, o tu carga? Quita la política. Pero antes saca a las dos personas de sus roles, o verán todas las filas. Está un poco más abajo, en «¿Cómo se deshace?».
 
 > **¿Cuándo se usa DENY?** Cuando alguien ya entra viéndolo todo: con la llave de Viewer, o porque marcaste la casilla de SQL al compartir. Entonces, en vez de dar, niegas:
 >
@@ -2850,6 +2858,8 @@ Vuelves a dejar el modelo como estaba antes del paso 10:
 **Cuidado:** [lo de dentro también se va](#cámbialo-o-bórralo), y no cuentes con recuperarlo. Saca antes lo que sea tuyo. ¿Y le hiciste otro informe a la barra? Bórralo tú primero, en sus tres puntos, con **Delete**: no sale en esa lista, y sin el modelo no funciona.
 
 **Qué comprobar:** si lo has borrado, en tu área ya no están las piezas de la lista. El área sigue ahí.
+
+> **¿Quieres quitar también la conexión?** En Fabric, arriba a la derecha, pulsa el engranaje, y **Manage connections and gateways** (Administrar conexiones y puertas de enlace). Marca `ventas_cafe_tarjeta`, y pulsa **Remove** (Quitar).
 
 ### 18. La chuleta de los permisos
 

@@ -1983,23 +1983,24 @@ You share the café's report with the kitchen, the counter and the accountants. 
 
 You say who looks → Claude splits the rows → Five steps in Fabric → Each person sees their own part
 
-**This stage has not been tested in Fabric yet.** The steps come from Microsoft's documentation, and what Claude does has only passed tests on my computer. Does something not come out as it does here? [Tell me](https://github.com/LargoLujan/fabric-starter/issues).
+**Tested in Fabric,** except for what needs another person, such as opening the report with their own account (in steps 10, 11, 13 and 14), and undoing it (17). Does something not come out as it does here? [Tell me](https://github.com/LargoLujan/fabric-starter/issues).
 
 **Before you start,** you need the café already built, the one from [stage 2](#2-your-first-project). Does your report say 19,004.1? Those are the numbers here. Does it say 18,751.9? That is the total of the first day. It works too: the steps are the same, and only the numbers change.
 
-At the end you will need another person, with their own account: yours is no good for testing. Is there nobody to ask? You can do everything except that last test.
+At the end you will need another person, with their own account: yours is no good for testing. Is there nobody to ask? Skip three things: [putting people in their roles](#3-put-each-person-in-their-role), [sharing the report](#5-share-the-report) and the second test in [step 11](#11-check-it-with-another-person). The first one works even if the roles are empty.
 
 You do not need every step. Find your case:
 
 | Your case | Your steps |
 |---|---|
 | You want each person to see their own part | From 1 to 11, in order |
-| You already know the permissions in Fabric | Go straight to [6](#6-tell-claude-who-looks-at-the-report), [7](#7-read-the-plan-of-the-roles-and-say-yes), [10](#10-the-five-steps-in-fabric) and [11](#11-check-it-with-another-person) |
+| You want everyone to see everything, with nothing to split | Steps [1](#1-update-the-guide-and-open-a-new-chat), [9](#9-why-the-others-see-no-data) and [10](#10-the-five-steps-in-fabric), but skip its number 3. And from [11](#11-check-it-with-another-person), the second test: they have to see the same total as you |
+| You already know the permissions in Fabric | Go straight to the point. First, step [1](#1-update-the-guide-and-open-a-new-chat), if you already had the guide. Then [6](#6-tell-claude-who-looks-at-the-report), [7](#7-read-the-plan-of-the-roles-and-say-yes), [10](#10-the-five-steps-in-fabric) and [11](#11-check-it-with-another-person) |
 | Also, there is a column that somebody should not see | Step [12](#12-close-off-a-column), before step 10 |
 | Somebody works with the tables, not only with the report | Step [13](#13-share-only-some-tables). With gold in a warehouse, step [14](#14-in-a-warehouse-permissions-with-sql) |
 | You have already shared it, and you want to undo it | Step [17](#17-undo-it-in-the-right-order) |
 
-Just one thing: always do step 10 after step 7. First you say what each person sees, and then you share it.
+Just one thing: if you are going to split it, always do step 10 after step 7. First you say what each person sees, and then you share it.
 
 ### 1. Update the guide, and open a new chat
 
@@ -2136,13 +2137,13 @@ The three of them will look at the same report, and each one will see only their
 
 In Fabric it is called row-level security, or RLS. It filters the report and the model. Through SQL, or through the files, it filters nothing. And watch out for the name: the keys to the workspace are called roles too, but they are something else.
 
-Did you close the window? [Go back to your folder and your chat](#when-you-come-back-another-day). Then paste this command. If Claude does not ask you which project, say it yourself: “with Coffee sales”.
+Did you close the window? [Go back to your folder and your chat](#when-you-come-back-another-day). Then paste this command:
 
 ```
 /fabric-starter:data-rules
 ```
 
-First it looks at what is there, and it changes nothing. Then it tells you, and asks you:
+First it asks you which project. Answer: “Coffee sales”. Then it looks at what is there, and it changes nothing. It tells you, and asks you another question:
 
 > **Claude:** I looked at who gets in and what they see. You are the only one in your workspace. The report has no rules: anyone who sees the data sees every row. And right now, if you share it, other people see no data: the model reads it with the account of whoever is looking, and theirs has no permission on the files. I can split it by category (Drinks and Food) or by product. Who is going to look at the report, and what should they see?
 >
@@ -2180,7 +2181,7 @@ Read it slowly, and look at three things:
 2. Each one sees what they should, and nothing else.
 3. The sales add up. The kitchen and the counter: 10,849.2 + 8,154.9 = 19,004.1. It is the total of your report. If you do not get it, some sales are not in either one.
 
-Is something wrong? Say it in your own words, and it shows you the plan again. Is it right? Say yes:
+Is something wrong? Say it in your own words, and it shows you the plan again. Is it right? Say yes. It takes three or four minutes, and that is normal:
 
 > **You:** Yes
 >
@@ -2219,7 +2220,7 @@ It is like testing a lock with the master key: it always opens, so it tells you 
 
 *Only to read*
 
-Whoever runs the kitchen opens the report, and sees no data. This is what happens:
+Whoever runs the kitchen opens the report, and sees no data: it comes out empty, or with an error in each chart. This is what happens:
 
 1. The café's model does not keep a copy. It reads the files in OneLake, the fourth door.
 2. It knocks with the account of whoever is looking. That is single sign-on, or SSO.
@@ -2240,15 +2241,15 @@ There are two fixes:
 
 ### 10. The five steps in Fabric
 
-The roles are ready. Now it is your turn, on the Fabric website: Claude cannot do these steps for you. There are five. Do them in this order, and do not skip any:
+Now it is your turn, on the Fabric website: Claude cannot do these steps for you. There are five. Do them in this order. Only skip one if the step itself tells you to:
 
 Create the card → Say what it can read → Each person, in their role → The model uses the card → Share the report
 
 People first, and then the card in the model: that way, when the data shows up, each person already has their own part. And sharing, always the last one.
 
-Claude gives you the link to each piece, so you do not have to look for it. Did you lose them? Write “give me the links to share it” in the chat. It answers with these same five steps, and it changes nothing.
+Claude gives you three links: to your workspace, to the lakehouse and to the report. You find the model yourself, in your workspace. Do you not have them, or did you lose them? Write “give me the links to share it” in the chat with Claude. It answers with these same five steps, and it changes nothing.
 
-> **Is there a column that somebody should not see?** Close it off first, in [step 12](#12-close-off-a-column). For that, the model is uploaded again, and this way you put the people in only once.
+> **Is there a column that somebody should not see?** Close it off first, in [step 12](#12-close-off-a-column). If not, they see it as soon as you share the report with them.
 
 #### 1. Create the card of the workspace
 
@@ -2284,13 +2285,13 @@ When it is new, the card opens nothing. Not even in its own workspace. You fix t
 
 **First, let it in:**
 
-1. In your workspace, find the lakehouse: `coffee_sales_data`. Click the three dots next to its name, and **Share**.
+1. In your workspace, find the lakehouse: `coffee_sales_data`. Click the three dots next to its name, and **Share**. Did you use the link from Claude? You are already inside: the **Share** button is at the top right.
 2. Paste the number of the card, and not its name: the name brings up people. `Tests` comes up, with that same number: choose it. Never choose one that has an email under it.
 3. Check none of the boxes. The one for sending an email comes already checked: it makes no difference. Click **Grant**, and a message tells you that the permissions are granted.
 
 **Then, let it read one table:**
 
-1. Click the name of the lakehouse, to open it. At the top, click **Manage OneLake security**. A panel opens, with a list of roles.
+1. Open the lakehouse, if you are not inside it already: click its name. At the top, click **Manage OneLake security**. A panel opens, with a list of roles.
 2. Click **New**. For the name, type `ReportReader`, with no spaces. **Read** comes already checked. Click **Next**.
 3. Choose **Selected data**, and click **Edit**. Do you not see it? Move the bar at the bottom to the right. Open **Tables**, and inside it, `gold`. Check only `sales_summary`. Click **Add data**, and then **Next**.
 4. Paste the number of the card again, and choose it.
@@ -2310,7 +2311,7 @@ It is not a role like the kitchen one. It is the doorman's list for the files. Y
 
 *You are in: Fabric*
 
-The roles are empty: you are the one who puts the people in.
+The roles are empty: you are the one who puts the people in. Did you make no roles, or is there nobody to put in them? Skip this one, and go on with [Make the model use the card](#4-make-the-model-use-the-card).
 
 ![Each person in their role, in four steps. One: the three dots of the model, and Security. Two: the role, such as Kitchen. Three: the group, and Add. Four: Save. Then, the same with each role.](../images/role-en.svg)
 
@@ -2341,13 +2342,13 @@ Only the owner of the model can do this one: whoever built it.
 4. Open the menu, and choose **Create a connection**. Another page opens, with a panel on the right. Almost everything is already filled in.
 5. Give it a name: `coffee_sales_card`.
 6. In **Authentication method**, choose **Workspace identity**: it is your card.
-7. The box for single sign-on, SSO, comes **unchecked**. Leave it like that.
+7. Look at the boxes. The one for single sign-on, SSO, comes **unchecked**: leave it like that. The one for gateways gets checked by itself, and it is grayed out: that is normal.
 8. Click **Create**. Fabric takes you back to the settings of the model.
 9. The new connection is not chosen yet. Choose it yourself in **Maps to**, and click **Apply**.
 
 **Be careful:** the box for SSO decides everything. If you check it, the model goes back to knocking with the account of each person. And once again, no data.
 
-Now refresh the model: in its three dots, click **Refresh now**. When it finishes, open the report yourself.
+Now go back to your workspace and refresh the model: in its three dots, click **Refresh now**. With the café, it takes a few seconds. Then open the report yourself, `coffee_sales_report`.
 
 **What to check:** you see data, and **Maps to** shows the new connection. The card works. But only that: you still know nothing about what other people see.
 
@@ -2363,7 +2364,11 @@ Now refresh the model: in its three dots, click **Refresh now**. When it finishe
 
 *You are in: Fabric*
 
+Did you make roles, and have nobody to share it with? Skip to [step 11](#11-check-it-with-another-person): you do the first test yourself.
+
 ![Sharing the report, in six steps. One: Share, in the report. Two: Specific people, and not the whole organization. Three: the box to share it again comes checked: clear it. The one to build content comes unchecked: leave it. Four: Apply. Five: now, the group, or the emails. Six: Send, or Copy link.](../images/share-en.svg)
+
+> **Did you make another report for the counter?** Then you do this twice. `coffee_sales_report`, with the kitchen and the accountants. And the copy, `coffee_sales_report_counter`, only with the counter.
 
 1. Open the report, `coffee_sales_report`. At the top right, click **Share**. Does a menu open? Click **Share** again in there.
 2. The **Send link** window opens. The first row says who the link is for. Click it, and choose **Specific people**. Not the whole organization.
@@ -2379,7 +2384,7 @@ And no key to the workspace. Did you already give them one? Take it back in your
 
 > **Had you already shared it before?** In that same list, delete the old links. If not, they still open it.
 
-> **Can you not share it?** Check two things. Your key to the workspace: it has to be the Admin or the Member one. And your license: it takes a paid one, such as Pro, or a trial. Capacities come in sizes: if yours is smaller than F64, whoever looks at the report needs that license too.
+> **Can you not share it?** Check two things. Your key to the workspace: it has to be the Admin or the Member one. And your Power BI license: it takes a paid one, such as Power BI Pro, or [the free trial of Power BI](#2-create-your-workspace), which is not the one of Fabric. Capacities come in sizes: if yours is smaller than F64, whoever looks at the report needs that license too. The capacity of the free trial of Fabric can be F4 or F64.
 
 ### 11. Check it with another person
 
@@ -2409,8 +2414,7 @@ Do they tell you something else? Find what happens to them:
 
 | What happens to them | What to look at |
 |---|---|
-| They open it, and see no data | That they are [in a role](#3-put-each-person-in-their-role). That the card [can read the table](#2-say-what-it-can-read). And that the model [uses your connection](#4-make-the-model-use-the-card), with the box for SSO unchecked |
-| They open it, and every chart says that there is a problem with some fields | The permissions of the card: [one of the two is missing](#2-say-what-it-can-read). You see the same |
+| It comes out empty, or with an error in each chart | Open the report yourself. Does the same happen to you? The card is missing [one of its two permissions](#2-say-what-it-can-read). Do you see it fine? Check that they are [in a role](#3-put-each-person-in-their-role), and that the model [uses your connection](#4-make-the-model-use-the-card), with the box for SSO unchecked |
 | They see everything, and they should not | That they are in their own role, and not in the Accounting one. And that they do not have an Admin, Member or Contributor key: you can see it in **Manage access** |
 | They cannot even open it | That you [shared it](#5-share-the-report) with those people, or with their group. And their license: it is explained in that same step |
 
@@ -2523,7 +2527,7 @@ The buttons are the same as in [Say what it can read](#2-say-what-it-can-read):
 4. Choose **Selected data**, and click **Edit**. Check the tables or the folders that they need. Click **Add data**, and **Next**.
 5. Type the group or the email, choose it, and click **Create**.
 
-Do you want to give them only some rows? Open that role. In **Data in role**, click the three dots of the table, and **Row security**. Write the rule in this form, with your table, your column and your value. Then, **Save**:
+Do you want to give them only some rows? Open that role. In **Data in role**, open `gold`, click the three dots of the table, and **Row security**. Write the rule in this form, with your table, your column and your value. Then, **Save**:
 
 ```sql
 SELECT * FROM gold.sales_summary WHERE category = 'Food'
@@ -2607,6 +2611,8 @@ Are there more of you? Those three lines, for each person. Here you use emails, 
 
 > **Does it say that it cannot find that person?** Check their email, letter by letter. It has to be the one of the account that they use to sign in to Fabric.
 
+> **Does it say that you cannot give permissions to “yourself”?** You wrote your own email. These lines are for the other people: you do not need them.
+
 #### 3. Give each one their table, or their columns
 
 *You are in: Fabric*
@@ -2620,6 +2626,8 @@ GRANT SELECT ON gold.sales_summary (date, product, category, month, total_units,
 The kitchen can read the whole table. The counter, only the columns in parentheses. `total_sales` is missing, and that is why they do not see it.
 
 **What to check:** once again, no error. Does it say that it cannot find a column? Look at its name in your table, and write it the same way.
+
+> **Does the editor underline the second GRANT in red?** That is normal. Click **Run**: it works all the same.
 
 #### 4. And to each one, their rows
 
@@ -2711,7 +2719,7 @@ GROUP BY category;
 
 After that, look at two more things. Your report, which has to open the same as always. And your next load: that it finishes well, and that after it the kitchen and the counter still see their own part.
 
-> **Does any of that fail?** Do they no longer see the table? Run the two `GRANT` lines from [before](#3-give-each-one-their-table-or-their-columns) again: the load may have made it new. Does your report, or your load, give an error? It can happen: there are things that Fabric does not do with a table that has a rule for its rows. Take the policy away. But first take the two people out of their roles, or they will see every row. It is a little further down, in “How do you undo it?”.
+> **Does any of that fail?** It is not usual: with the café, the gold load and the report went fine. Do they no longer see the table? Run the two `GRANT` lines from [before](#3-give-each-one-their-table-or-their-columns) again: the load may have made it new. Does your report, or your load, give an error? Take the policy away. But first take the two people out of their roles, or they will see every row. It is a little further down, in “How do you undo it?”.
 
 > **When do you use DENY?** When someone already gets in and sees everything: with the Viewer key, or because you checked the SQL box when you shared. Then, instead of giving, you refuse:
 >
@@ -2848,6 +2856,8 @@ Are you done, and was it only a test? Write: “delete everything”. The guide 
 **Be careful:** [what is inside goes too](#change-it-or-delete-it), and do not count on getting it back. Take out anything of yours first. And did you make another report for the counter? Delete that one yourself first, in its three dots, with **Delete**: it is not on that list, and without the model it does not work.
 
 **What to check:** if you deleted it, the pieces on the list are no longer in your workspace. The workspace is still there.
+
+> **Do you want to remove the connection too?** In Fabric, at the top right, click the gear, and **Manage connections and gateways**. Select `coffee_sales_card`, and click **Remove**.
 
 ### 18. The permissions cheat sheet
 
