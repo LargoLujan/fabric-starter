@@ -634,10 +634,19 @@ def tests_of(folder):
     return pathlib.Path(os.path.normpath(folder / str(plan["copy_of"]))) if isinstance(plan, dict) and plan.get("copy_of") else None
 
 
-def production_of(folder):
-    """The folder with the copy in Production of a project, which is beside its own. None if it has none."""
+def productions_of(folder):
+    """The folders that say that they are the copy in Production of a project, which are beside its own. There has to be only one."""
     here = folder.resolve()
-    return next((file.parent for file in sorted(here.parent.glob("*/plan.json")) if (tests := tests_of(file.parent)) and tests.resolve() == here), None)
+    return [file.parent for file in sorted(here.parent.glob("*/plan.json")) if (tests := tests_of(file.parent)) and tests.resolve() == here]
+
+
+def production_of(folder):
+    """The folder with the copy in Production of a project. None if it has none."""
+    here, found = folder.resolve(), productions_of(folder)
+    if len(found) > 1:  # somebody copied it, and the copy says the same as the good one, and has the same ids inside
+        stop(f"there are {len(found)} folders that say that they are the copy in Production of {here}: {' and '.join(map(str, found))}. Only one of them can be, and this guide does not know which. Nothing was changed. "
+             f"ASK them which one is the good one, and to move the rest out of {here.parent}, to any other place of this computer. Then do this again.")
+    return found[0] if found else None
 
 
 def example_file(path, columns, language):
@@ -1880,8 +1889,8 @@ def print_later(project):
 
 def print_grow(project):
     """What can come now that the project is built: who sees what, what each thing is, its versions and Production."""
-    rules, copy = project.state.get("rules") or {}, production_of(project.folder)
-    there = {"who-sees": rules.get("roles"), "what-it-is": rules.get("describe"), "versions": (project.folder / ".git").exists(), "production": copy and (copy / "state.json").exists()}
+    rules, copies = project.state.get("rules") or {}, productions_of(project.folder)
+    there = {"who-sees": rules.get("roles"), "what-it-is": rules.get("describe"), "versions": (project.folder / ".git").exists(), "production": any((copy / "state.json").exists() for copy in copies)}
     route.print_grow([name for name, found in there.items() if found], project.plan["language"])
 
 

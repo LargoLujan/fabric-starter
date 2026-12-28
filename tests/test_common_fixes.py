@@ -2,6 +2,7 @@
 import json
 import pathlib
 import re
+import shutil
 import uuid
 
 import pytest
@@ -563,3 +564,22 @@ def test_no_time_to_wait_for_the_model(tmp_path, monkeypatch, capsys):
     assert note.format("the same") in said and note.format("run") not in said, said
     for folder in (shop.folder, shop.copy):
         assert note.format("run") in said_by(capsys, lambda: load(folder, "--full", monkeypatch=monkeypatch))  # the same would load everything once more
+
+
+def test_two_folders_of_production(tmp_path, monkeypatch, capsys):
+    """Somebody copied the folder of Production beside it, to have it safe. The first one by its name was taken, without a word: it could be the old one."""
+    shop = Shop(tmp_path, monkeypatch, capsys, days=0)
+    shop.to_production()
+    spare = shop.copy.with_name("A copy of Production")
+    shutil.copytree(shop.copy, spare)
+    before, stopped = len(shop.other.orders), f"STOPPED: there are 2 folders that say that they are the copy in Production of {shop.folder}: {spare} and {shop.copy}. Only one of them can be, and this guide does not know which. Nothing was changed. ASK"
+    for command, more in (("look", ()), ("plan", ()), ("compare", ()), ("deploy", ()), ("draft", ("--production", "Producción"))):
+        assert stopped in shop.do(command, *more, code="stops"), command
+    for more in ((), ("--yes",)):
+        assert stopped in said_by(capsys, deletes, shop.folder, monkeypatch, *more)
+    assert shop.there.items and len(shop.other.orders) == before and (shop.folder / "state.json").exists()
+    said = said_by(capsys, build.status, build.Project(shop.folder))  # it only looks if there is one
+    assert "STOPPED" not in said and "done: De pruebas a producción" in said and build.Project(shop.folder).link("report") in said
+    assert "No piece of Production reads the data of Tests." in shop.do("compare", folder=shop.copy)  # they say which one
+    shutil.move(spare, tmp_path / "safe" / spare.name)
+    assert "No piece of Production reads the data of Tests." in shop.do("compare")
