@@ -704,7 +704,9 @@ def check(folder):
         stop(f"plan.json has changed since these roles were put in the model, so there is nothing to compare with. {problems[0]} Nothing was changed. Do plan: it says what goes now.")
     found = caught(lambda: numbers(project, roles))
     if isinstance(found, SystemExit):
-        stop(f"the model did not say its numbers, so there is nothing to compare with. Nothing was changed. {why(found)}")
+        step, again = project.following()
+        stop("the model did not say its numbers, so there is nothing to compare with. Nothing was changed. "
+             + (f"This project is in the middle of a change: its step {step} is missing. Finish it, and do this again." if again and step in ("gold", "model") and not plan.get("copy_of") else why(found)))
     totals, visible, questions = definitions.totals_of(plan), {}, {}
     for role in roles:
         hidden = dict.fromkeys(definitions.to_hide(plan, name) for name in role["hide"])

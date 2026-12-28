@@ -650,9 +650,6 @@ def load(project, full):
                       else "This first load is complete: it is the starting point.", flush=True)
         load_once(project, full or bool(first and first["full"]), going)
         if first:
-            state.pop("first_load", None)
-            state.pop("old", None)  # it is complete: silver and gold have what bronze has
-            project.save()
             show(open_it=project.link("silver_notebook"))
         if going and full and not going["full"]:
             print("\nNOTE: these are the numbers of the load that was already running, which brought only what is new. To load everything again: run --full, once more.")
@@ -714,6 +711,11 @@ def load_once(project, full, going=None):
     if missing := [layer for layer, found in checks.items() if found is None]:
         stop(f"the numbers of {', '.join(missing)} are not there: the load did not finish. Look at the notebooks.")
     report(project, checks, going["full"])
+    lacks, behind = project.not_in_gold(), project.of_another_plan("gold")
+    if (lacks or behind) and not is_a_part():
+        print(f"\nNOTE: gold is not as plan.json says{': it does not have ' + ', '.join(lacks) if lacks else ''}.{' Its step was done before the last change, and what it has is from then.' if behind else ''} "
+              "This load is done, and it does not have to be repeated.\nNEXT: "
+              + ("deploy, with the to-production guide (/fabric-starter:to-production)." if plan.get("copy_of") else "ASK if they want to do it now: the step gold, of the new-project guide (/fabric-starter:new-project)."))
 
 
 def report_history(name, facts, full):
@@ -821,7 +823,7 @@ def report(project, checks, full):
     if main.get("compare") and main["rows_read"]:
         compare = main["compare"]
         print(f"\nTHE THREE WAYS, with {plan['gold']['main']}: what each one would leave in silver, starting from what was there just before this load")
-        for measure in [None, *changes.main_sums(plan)]:
+        for measure in [None, *(name for name in changes.main_sums(plan) if name in compare["before"])]:  # silver adds up the totals that the plan had when apply wrote its notebook
             field = "rows" if measure is None else measure
             label = "rows" if measure is None else measure
             before, arrived, after = (compare[part][field] or 0 for part in ("before", "arrived", "after"))
@@ -830,8 +832,10 @@ def report(project, checks, full):
             print("  Here each batch is the whole source: overwrite with what arrived leaves the same as merge.")
         else:
             print("  Overwrite from all of bronze would leave the same as merge, but going through every row again.")
+    if state.pop("first_load", None):  # it is complete, also if nobody can ask the model now: silver and gold have what bronze has
+        state.pop("old", None)
     project.save()
-    if "model" in state["done"] and not project.of_another_plan("model"):  # if not, it does not know the totals of now: its step goes after this
+    if "model" in state["done"] and not project.of_another_plan("model") and not project.not_in_gold():  # if not, it does not know the totals of now, or gold does not: their steps go after this
         check_model(project, seen=True)
     if nothing:
         print("\nNOTHING CHANGED: this load found nothing new, and nothing was written again.")
@@ -882,7 +886,8 @@ def check_model(project, seen=False):
     print("\nAsking the model, which is what the report shows...", flush=True)
     for wait in (0, 30, 60, 120):  # a warehouse or a database takes a moment to reach the copy that the model reads
         if time_left() < wait + 60:
-            return print(f"NOTE: there was no time to wait for the model in this command. Do {'the same' if is_a_part() else 'run'} again in a few minutes: it finds nothing new, and asks the model for its totals")
+            return print("NOTE: there was no time to wait for the model in this command. " + (
+                f"Do {'the same' if is_a_part() else 'run'} again in a few minutes: it finds nothing new, and asks the model for its totals" if is_a_part() or "incremental" in state else "Look at the report in a few minutes"))
         if wait:
             print(f"  it does not have the new totals yet. Asking again in {wait} seconds...", flush=True)
             time.sleep(wait)

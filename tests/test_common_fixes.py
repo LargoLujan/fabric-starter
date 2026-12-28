@@ -14,6 +14,7 @@ import definitions
 import fabric
 import govern
 import incremental
+import ship
 import sources
 import test_steps
 from coffee import Coffee
@@ -21,6 +22,7 @@ from fake_fabric import FakeFabric
 from test_apply_run import built, load
 from test_coffee import until_the_second_day
 from test_govern import cafe, do
+from test_production import another_total
 from test_ship import DAY_1, DAY_2, GOLD, Shop, Tables
 from test_steps import ROOT, deletes, every_cut, new_project, state_of, step
 
@@ -255,13 +257,18 @@ def test_the_tables_that_come_and_go_travel_to_production(tmp_path, monkeypatch,
     assert "secciones" not in plan + said and "NO, something is wrong" not in said and shop.production.totals() == shop.tests.totals() == DAY_2
 
 
+def by_itself(there, coffee):
+    """Fabric loads because of its schedule, and this computer does not see it."""
+    coffee.run()
+    there.checks |= {f"{layer}.json": json.dumps(facts) for layer, facts in coffee.facts.items()}  # each notebook leaves its numbers in the lakehouse, whoever runs it
+
+
 @pytest.mark.parametrize("to", ["lakehouse", "warehouse"])
 def test_the_model_after_the_load_of_a_schedule(tmp_path, monkeypatch, capsys, to):
     """Fabric loaded by itself last night, and this computer has not seen it. The model is right, and the totals that state.json has are the ones of before."""
     folder, there, coffee = until_the_second_day(tmp_path, monkeypatch, to=to)
     incremental.arrive(folder, None, None, 3)
-    coffee.run()
-    there.checks |= {f"{layer}.json": json.dumps(facts) for layer, facts in coffee.facts.items()}  # each notebook leaves its numbers in the lakehouse, whoever runs it
+    by_itself(there, coffee)
     for order in (lambda: step(folder, "model", monkeypatch=monkeypatch), lambda: incremental.check_model(build.Project(folder))):
         said = said_by(capsys, order)
         assert "Ventas: 19092.1 in the model, 19092.1 in gold. Match: yes" in said and said.count("Match: yes") == 3 and "yet" not in said, said
@@ -596,3 +603,262 @@ def test_two_folders_of_production(tmp_path, monkeypatch, capsys):
     assert "No piece of Production reads the data of Tests." in shop.do("compare", folder=shop.copy)  # they say which one
     shutil.move(spare, tmp_path / "safe" / spare.name)
     assert "No piece of Production reads the data of Tests." in shop.do("compare")
+
+
+def test_the_three_ways_after_a_new_total(tmp_path, monkeypatch, capsys):
+    """Its three steps were done, and all was right. But the notebook of silver only adds up the totals that the plan had when apply wrote it, so the next file that arrived broke its load."""
+    folder, there, coffee = until_the_second_day(tmp_path, monkeypatch)
+    another_total(folder)
+    for name in ("gold", "model", "report"):
+        step(folder, name, monkeypatch=monkeypatch)
+    incremental.arrive(folder, None, None, 3)
+    said = said_by(capsys, lambda: load(folder, monkeypatch=monkeypatch))
+    ways = said.partition("\nTHE THREE WAYS, ")[2].partition("  Overwrite from all of bronze")[0].splitlines()[1:]
+    assert ways == ["  rows: append 374 · merge (what was done) 374 · overwrite with what arrived 4", "  Ventas: append 19092.1 · merge (what was done) 19092.1 · overwrite with what arrived 88.0",
+                    "  Unidades: append 8976 · merge (what was done) 8976 · overwrite with what arrived 44"], said
+    assert "  Ventas con IVA: 21001.31 in the model, 21001.31 in gold. Match: yes\n" in said and all(batch["loaded"] for batch in state_of(folder)["batches"]["ventas"])
+
+
+def comes(plan):
+    plan["gold"]["measures"].append({"name": "Ventas con IVA", "sum": "unidades * precio * 1.10"})
+
+
+def goes(plan):
+    del plan["gold"]["measures"][1]
+
+
+def is_called(plan):
+    plan["gold"]["measures"][1]["name"] = "Piezas"
+
+
+BEHIND = (" Its step was done before the last change, and what it has is from then.", "NEXT: ASK if they want to do it now: the step gold, of the new-project guide (/fabric-starter:new-project).")
+
+
+def not_as_the_plan(lacks, why=BEHIND[0], then=BEHIND[1]):
+    """What a load says at the end, if gold does not have the totals of the plan yet."""
+    return f"\nNOTE: gold is not as plan.json says{lacks and ': it does not have ' + lacks}.{why} This load is done, and it does not have to be repeated.\n{then}\n"
+
+
+@pytest.mark.parametrize("who", ["run", "a schedule"])
+@pytest.mark.parametrize("how, lacks, third_day", [(comes, "Ventas con IVA", [19092.1, 8976, 374, 21001.31]), (is_called, "Piezas", [19092.1, 8976, 374]), (goes, "", [19092.1, 374])], ids=["comes", "another name", "goes"])
+def test_a_load_before_gold_has_the_totals_of_the_plan(tmp_path, monkeypatch, capsys, how, lacks, third_day, who):
+    """The load was done and it had ended well, and this computer broke while it read its numbers: the notebook of gold did not know the new total yet. The same in every load after it."""
+    folder, there, coffee = until_the_second_day(tmp_path, monkeypatch)
+    change(folder, how)
+    incremental.arrive(folder, None, None, 3)
+    if who == "a schedule":
+        by_itself(there, coffee)
+    said = said_by(capsys, lambda: load(folder, monkeypatch=monkeypatch))
+    assert said.endswith(not_as_the_plan(lacks)) and all(batch["loaded"] for batch in state_of(folder)["batches"]["ventas"]), said
+    assert "  Ventas: 19092.1 in silver, 19092.1 in gold, 19092.1 in the files, worked out here without Fabric. Match: yes\n" in said and said.count("Match: yes") == said.count("Match: ") and "in the model" not in said, said
+    assert f"\nNOTHING CHANGED: this load found nothing new, and nothing was written again.\n{not_as_the_plan(lacks)}" in said_by(capsys, lambda: load(folder, monkeypatch=monkeypatch))
+    for name in ("gold", "model", "report"):  # what it says that goes now, and what each one says after it
+        said = said_by(capsys, lambda: step(folder, name, monkeypatch=monkeypatch))
+        assert "STOPPED" not in said and said.count("Match: yes") == (0 if name == "report" else len(third_day)), said
+    said = said_by(capsys, lambda: load(folder, monkeypatch=monkeypatch))
+    assert "NOTE" not in said and re.findall(r"in the model, (\S+) in gold\. Match: yes", said) == [str(total) for total in third_day], said
+
+
+HERE, THERE = "in them. Nothing was changed in Fabric", "in the numbers that they leave, in their last cell. Gold was written again with them"
+
+
+def not_in_theirs(folder, lacks, how):
+    """What the step gold says when the notebook of the person does not have a total of the plan."""
+    return (f"STOPPED: the files of cafe_3_gold were changed by hand, in {folder / 'fabric' / 'cafe_3_gold.Notebook'}, and {lacks} is not {how}. ASK what they want. To have the notebook written by the guide, with every total of plan.json: "
+            "keep a copy of what they changed, delete that folder, and do this again. If they want their change too, put it then in the new files, and do this once more. To keep it as they have it: leave in plan.json only the totals that it has.")
+
+
+def coffee_of(tmp_path, monkeypatch, new):
+    """The project of the coffee, built: with new-data and its second day, or only with the first guide. Its folder, its Fabric, and its totals."""
+    if new:
+        folder, there, coffee = until_the_second_day(tmp_path, monkeypatch)
+        return folder, there, {"Ventas": 19004.1, "Unidades": 8932, "Líneas de venta": 370, "Ventas con IVA": 20904.51, "Piezas": 8932}
+    folder, there = new_project(tmp_path, monkeypatch)
+    Coffee(folder, there)
+    for name in build.STEPS:
+        step(folder, name, monkeypatch=monkeypatch)
+    return folder, there, {"Ventas": 18751.9, "Unidades": 8806, "Líneas de venta": 364, "Ventas con IVA": 20627.09, "Piezas": 8806}
+
+
+@pytest.mark.parametrize("new", [False, True], ids=["the first guide", "only what is new"])
+@pytest.mark.parametrize("where", ["here", "in Fabric"])
+@pytest.mark.parametrize("how, lacks", [(comes, "Ventas con IVA"), (is_called, "Piezas")], ids=["comes", "another name"])
+def test_the_step_gold_with_a_notebook_that_does_not_know_a_total(tmp_path, monkeypatch, capsys, how, lacks, where, new):
+    """The guide respects the notebook that somebody changed by hand, and so the total that came later is not in it. It ran it, and this computer broke while it read its numbers, each time."""
+    folder, there, totals = coffee_of(tmp_path, monkeypatch, new)
+    gold, files = there.items["cafe_3_gold.Notebook"], folder / "fabric" / "cafe_3_gold.Notebook"
+    if where == "here":
+        mine = {"text": (files / "notebook-content.py").read_text(encoding="utf-8")}
+        with_tax(mine, IN_SUMS if new else IN_AGG)
+        (files / "notebook-content.py").write_text(mine["text"], encoding="utf-8")
+    else:
+        with_tax(gold, IN_SUMS if new else IN_AGG)
+    before, text = (folder / "plan.json").read_bytes(), gold["text"]
+    change(folder, how)
+    there.orders.clear()
+    again = lambda: said_by(capsys, lambda: step(folder, "gold", monkeypatch=monkeypatch))
+    for time_ in range(2):
+        said = again()
+        assert said.endswith(not_in_theirs(folder, lacks, HERE)) and ("The change is kept" in said) == (where == "in Fabric" and not time_), said
+    assert gold["text"] == text and not there.said("job") and not there.said("import")
+    # what it says, one after the other. As they have it
+    now = (folder / "plan.json").read_bytes()
+    (folder / "plan.json").write_bytes(before)
+    said = again()
+    assert "STOPPED" not in said and f"Using your changes in {files}" in said and "was changed by hand: it does not work out its totals as plan.json says" in said, said
+    (folder / "plan.json").write_bytes(now)
+    assert again().endswith(not_in_theirs(folder, lacks, HERE))
+    # as the guide writes it, with their copy in another place
+    shutil.move(files, tmp_path / "their copy")
+    said = again()
+    names = [measure["name"] for measure in json.loads(now)["gold"]["measures"]]
+    assert re.findall(r"^(.+): (\S+) in silver, \2 in gold.*\. Match: yes$", said, re.M) == [(name, str(totals[name])) for name in names] and "by hand" not in said, said
+    # and their change in it
+    mine = {"text": (files / "notebook-content.py").read_text(encoding="utf-8")}
+    with_tax(mine, IN_SUMS if new else IN_AGG)
+    (files / "notebook-content.py").write_text(mine["text"], encoding="utf-8")
+    said = again()
+    assert "STOPPED" not in said and f"{lacks}: {totals[lacks]} in silver, {totals[lacks]} in gold" in said and "was changed by hand: it does not work out its totals as plan.json says" in said, said
+
+
+def takes_out(gold):
+    """Somebody takes a total out of the notebook, in Fabric itself: of its table, and of its last cell."""
+    for piece in ('    F.sum(F.expr("`unidades`")).alias("total_unidades"),\n', ', F.sum(F.expr("`unidades`")).alias("total_unidades")', ', F.sum("total_unidades").alias("total_unidades")', ', ["total_unidades", "`unidades`"]', ', "total_unidades"'):
+        gold["text"] = gold["text"].replace(piece, "")
+    assert "total_unidades" not in gold["text"]
+
+
+@pytest.mark.parametrize("new", [False, True], ids=["the first guide", "only what is new"])
+@pytest.mark.parametrize("seen", [False, True], ids=["gold", "a load, and gold"])
+def test_a_total_that_somebody_took_out_of_the_notebook(tmp_path, monkeypatch, capsys, seen, new):
+    """The plan still has it. Only the numbers of its run say that it is not there, and after them everybody knows it."""
+    folder, there, totals = coffee_of(tmp_path, monkeypatch, new)
+    takes_out(there.items["cafe_3_gold.Notebook"])
+    if seen and new:
+        said = said_by(capsys, lambda: load(folder, "--full", monkeypatch=monkeypatch))
+        assert said.endswith(not_as_the_plan("Unidades", why="")) and said.count("Match: yes") == 2 and "in the model" not in said, said
+    elif seen:
+        step(folder, "bronze", monkeypatch=monkeypatch)
+        said = said_by(capsys, lambda: step(folder, "pipeline", monkeypatch=monkeypatch))
+        assert "finished: the pipeline ran all its steps." in said and "next step: gold, again: it was done before the last change" in said, said
+    for how in [THERE] * (not seen) + [HERE] * 2:
+        there.orders.clear()
+        said = said_by(capsys, lambda: step(folder, "gold", monkeypatch=monkeypatch))
+        assert said.endswith(not_in_theirs(folder, "Unidades", how)) and len(there.said("job")) == (how == THERE), said
+        assert "STOPPED: the step 'gold' goes first" in said_by(capsys, lambda: step(folder, "model", monkeypatch=monkeypatch)) and "running" not in state_of(folder)
+    shutil.rmtree(folder / "fabric" / "cafe_3_gold.Notebook")
+    assert f"Unidades: {totals['Unidades']} in silver, {totals['Unidades']} in gold" in said_by(capsys, lambda: step(folder, "gold", monkeypatch=monkeypatch))
+    assert said_by(capsys, lambda: step(folder, "model", monkeypatch=monkeypatch)).count("Match: yes") == 3
+
+
+def test_what_a_step_gold_that_broke_left_behind(tmp_path, monkeypatch, capsys):
+    """With the version of before, state.json still says that the step is running. A load does not stop because of it, and the step goes back to that run and says what happened."""
+    folder, there, coffee = until_the_second_day(tmp_path, monkeypatch)
+    with_tax(there.items["cafe_3_gold.Notebook"], IN_SUMS)
+    change(folder, comes)
+    with monkeypatch.context() as before, pytest.raises(KeyError):
+        before.setattr(build.Project, "not_in_gold", lambda project: [])
+        before.setattr(build, "compare_gold", lambda *more: {}["total_ventas_con_iva"])
+        step(folder, "gold", monkeypatch=monkeypatch)
+    assert state_of(folder)["running"]["step"] == "gold"
+    incremental.arrive(folder, None, None, 3)
+    said = said_by(capsys, lambda: load(folder, monkeypatch=monkeypatch))
+    assert said.endswith(not_as_the_plan("Ventas con IVA")) and "Unidades: 8976 in silver, 8976 in gold, 8976 in the files, worked out here without Fabric. Match: yes" in said, said
+    for how in (THERE, HERE):
+        there.orders.clear()
+        said = said_by(capsys, lambda: step(folder, "gold", monkeypatch=monkeypatch))
+        assert said.endswith(not_in_theirs(folder, "Ventas con IVA", how)) and not there.said("job"), said
+
+
+def test_the_first_load_does_not_begin_again_because_of_a_total(tmp_path, monkeypatch, capsys):
+    """It came between apply and its load, which is of everything: it was done again, whole, each time."""
+    folder, there, coffee = until_the_second_day(tmp_path, monkeypatch)
+    change(folder, lambda plan: plan["incremental"].update(gold="merge"))
+    incremental.apply(folder)
+    change(folder, comes)
+    said = said_by(capsys, lambda: load(folder, monkeypatch=monkeypatch))
+    assert "This load brings everything again" in said and not_as_the_plan("Ventas con IVA") in said and "first_load" not in state_of(folder), said
+    assert "NOTHING CHANGED" in said_by(capsys, lambda: load(folder, monkeypatch=monkeypatch))
+
+
+@pytest.mark.parametrize("why", ["the model was deleted", "another total, in a project of an earlier version"])
+def test_the_first_load_ends_when_nobody_can_ask_the_model(tmp_path, monkeypatch, capsys, why):
+    """The data were right, and it was not complete because the model did not answer. So each run loaded everything again, and the step model waited for it: nobody could go on."""
+    folder, there, coffee = until_the_second_day(tmp_path, monkeypatch)
+    change(folder, lambda plan: plan["incremental"].update(gold="merge"))
+    if why == "the model was deleted":
+        del there.items["cafe_model.SemanticModel"]
+    else:
+        state = state_of(folder)
+        del state["made"]
+        definitions.write(folder / "state.json", state)
+        change(folder, comes)
+    incremental.apply(folder)
+    said = said_by(capsys, lambda: load(folder, monkeypatch=monkeypatch))
+    assert "This load brings everything again" in said and "Líneas de venta: 370 in silver, 370 in gold" in said and "STOPPED: Fabric answered 404" in said and "first_load" not in state_of(folder), said
+    for name in ("model", "report"):
+        assert "STOPPED" not in (said := said_by(capsys, lambda: step(folder, name, monkeypatch=monkeypatch))), said
+    said = said_by(capsys, lambda: load(folder, monkeypatch=monkeypatch))
+    assert "NOTHING CHANGED" in said and "Ventas: 19004.1 in the model, 19004.1 in gold. Match: yes" in said and "NOTE" not in said, said
+
+
+@pytest.mark.parametrize("new", [False, True], ids=["the first guide", "only what is new"])
+@pytest.mark.parametrize("how, lacks", [(comes, "Ventas con IVA"), (is_called, "Piezas"), (goes, None)], ids=["comes", "another name", "goes"])
+def test_the_totals_of_a_project_of_an_earlier_version(tmp_path, monkeypatch, capsys, how, lacks, new):
+    """Its state.json does not say with which plan each step was done. The numbers of gold do say that a total is not there: the model was written with it, and then this computer broke."""
+    folder, there, totals = coffee_of(tmp_path, monkeypatch, new)
+    state = state_of(folder)
+    del state["made"]
+    definitions.write(folder / "state.json", state)
+    change(folder, how)
+    there.orders.clear()
+    said = said_by(capsys, lambda: build.status(build.Project(folder)))
+    assert ("next step: gold, again: it was done before the last change" in said) == bool(lacks), said
+    if lacks:
+        for name in ("model", "report", "pipeline"):
+            assert said_by(capsys, lambda: step(folder, name, monkeypatch=monkeypatch)) == "STOPPED: the step 'gold' goes first: it was done before the last change, and what it has is from then. Nothing was changed."
+        assert not there.orders
+    if new:
+        said = said_by(capsys, lambda: load(folder, monkeypatch=monkeypatch))
+        assert said.endswith(not_as_the_plan(lacks, why="")) if lacks else "NOTE" not in said and said.count("in the model") == 2, said
+    names = [measure["name"] for measure in json.loads((folder / "plan.json").read_text(encoding="utf-8"))["gold"]["measures"]]
+    for name, place in (("gold", "silver"), ("model", "the model")):
+        said = said_by(capsys, lambda: step(folder, name, monkeypatch=monkeypatch))
+        assert re.findall(rf"^(.+): (\S+) in {place}, \2 in gold.*\. Match: yes$", said, re.M) == [(one, str(totals[one])) for one in names], said
+
+
+def test_a_load_that_production_left_before_another_total(tmp_path, monkeypatch, capsys):
+    """Deploy waits for the load that was cut there, and its gold does not know yet the total that travels now. And if it is deploy that is cut, only another one brings the total."""
+    shop = Shop(tmp_path, monkeypatch, capsys)
+    shop.to_production()
+    incremental.arrive(shop.copy, None, None, 3)
+    with monkeypatch.context() as short:
+        short.setattr(fabric, "PATIENCE", 0)
+        shop.other.story = ["InProgress"]
+        assert "NEXT: do the same again." in said_by(capsys, shop.load, shop.copy) and "loading" in shop.state()
+    shop.other.story = ["Completed"]
+    shop.tax()
+    with monkeypatch.context() as cut:
+        cut.setattr(ship, "steps", lambda *more: fabric.stop("cut"))
+        said = shop.do("deploy", code="stops")
+    assert "Unidades: 8976 in silver, 8976 in gold" in said and "NOTE: gold is not as plan.json says" not in said and shop.state(name="plan")["gold"]["measures"][3]["name"] == "Ventas con IVA", said
+    said = said_by(capsys, shop.load, shop.copy)
+    assert said.endswith(not_as_the_plan("Ventas con IVA", then="NEXT: deploy, with the to-production guide (/fabric-starter:to-production).")), said
+    shop.do("deploy")
+    assert shop.production.totals() == [19092.1, 8976, 374, 21001.31] and "NOTE" not in said_by(capsys, shop.load, shop.copy)
+
+
+def test_a_total_that_somebody_took_out_in_tests_does_not_break_deploy(tmp_path, monkeypatch, capsys):
+    """No load of Tests has seen it, and the notebook travels as it is. What has to be put right is in Tests."""
+    shop = Shop(tmp_path, monkeypatch, capsys)
+    shop.to_production()
+    takes_out(shop.there.items[GOLD])
+    said = shop.do("deploy", code="stops")
+    assert (f"STOPPED: the files of ventas_cafe_3_gold were changed by hand in Tests, and Unidades is not {THERE}. Do first its step gold in Tests, with the new-project guide (/fabric-starter:new-project): it says what to do. "
+            f"The project of Tests is in {shop.folder}\nWhen it is solved, do deploy again") in said, said
+    assert f"in {shop.folder / 'fabric' / GOLD}, and Unidades is not {THERE}. ASK what they want." in said_by(capsys, shop.steps, "gold")
+    assert "FIX: Tests is not finished: its step gold is missing" in shop.do("deploy", code="stops")
+    shutil.rmtree(shop.folder / "fabric" / GOLD)
+    shop.steps("gold")
+    shop.do("deploy")
+    assert shop.production.totals() == shop.tests.totals() == DAY_2 and shop.do("compare").count("Match: yes") == 6 + 3
