@@ -85,7 +85,7 @@ If there is a schedule already that this guide did not make, it stops: two would
 - **A sign-in or a permission** has ended: they open the connection in Fabric and sign in again. Never ask for a password.
 - **The source has changed**, such as a column with another name: the plan of the project has to change. That is the new-project or the new-data guide.
 - **The capacity is full or paused**: whoever manages it knows. Trying again later is right.
-- **A pipeline** says only that one of its steps failed: the reason is in the step, and it is one of the pieces in the same list.
+- **A notebook and its pipeline** fail together, and one of the two can say very little: the notebook, for example, only that Spark was cancelled. The reason is in the line of the other one.
 
 If the reason is not there, do not guess it: say that you do not know it, and give them the link.
 

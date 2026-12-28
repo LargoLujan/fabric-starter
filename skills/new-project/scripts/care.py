@@ -450,6 +450,12 @@ def unschedule(folder, what):
     show(schedule=f"deleted. {project.name(kind)} runs only when somebody asks")
 
 
+def why(run, most):
+    """What Fabric says of a run that failed. Of a notebook, it can be only that Spark was cancelled."""
+    message = ((run.get("failureReason") or {}).get("message") or "Fabric does not say it")[:most]
+    return message + (" (it says only that its code failed: the reason is in the line of the pipeline that started it, or inside the notebook)" if "cancelled the Spark session" in message else "")
+
+
 def runs(folder, days):
     project = incremental.project_of(folder)
     since = (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=days)).strftime("%Y-%m-%dT%H:%M:%S")
@@ -468,12 +474,12 @@ def runs(folder, days):
             print(f"  the last one: {found[0]['status']}, {(found[0].get('startTimeUtc') or 'not started')[:16]}")
         if in_a_row:
             wrong += 1
-            print(f"  WARNING: it is failing now, {in_a_row} time(s) in a row. Why: {((ended[0].get('failureReason') or {}).get('message') or 'Fabric does not say it')[:600]}\n  open it: {project.link(kind)}")
+            print(f"  WARNING: it is failing now, {in_a_row} time(s) in a row. Why: {why(ended[0], 600)}\n  open it: {project.link(kind)}")
         elif failed:
-            print(f"  it failed on {(failed[0].get('startTimeUtc') or '')[:16]}, and it has worked since then. Why: {((failed[0].get('failureReason') or {}).get('message') or 'Fabric does not say it')[:300]}")
+            print(f"  it failed on {(failed[0].get('startTimeUtc') or '')[:16]}, and it has worked since then. Why: {why(failed[0], 300)}")
         if project.type(kind) in JOBS:
             for one in schedules(project, kind)[1]:
-                print(f"  schedule: {said(one)}" + ("" if one["enabled"] else ". WARNING: Fabric turns a schedule off after many failures in a row. Mend it first, and then make it again"))
+                print(f"  schedule: {said(one)}" + ("" if one["enabled"] else ". WARNING: somebody turned it off, or Fabric did, which does it after many failures in a row. If it is failing, mend it first. Then make it again"))
     if live := project.state.get("live"):
         if door.used(live):
             print(f"{live['stream']}: {door.destination(project)['status']}")

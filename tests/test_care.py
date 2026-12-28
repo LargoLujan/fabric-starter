@@ -153,6 +153,18 @@ def test_a_run_that_has_not_ended_does_not_hide_a_failure(tmp_path, monkeypatch,
     assert "failing now, 2 time(s) in a row. Why: bad date" in said and "it has worked since then" not in said
 
 
+def test_who_can_have_turned_a_schedule_off_and_where_the_reason_of_a_notebook_is(tmp_path, monkeypatch, capsys):
+    project = with_care(tmp_path, monkeypatch)
+    Fabric(monkeypatch, [{"id": "X", "enabled": False, "configuration": {"type": "Daily", "times": ["05:00"], "localTimeZoneId": "UTC", "endDateTime": "2027-01-01T00:00:00"}}])
+    now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S")
+    reasons = {"live_notebook": "System cancelled the Spark session due to statement execution failures", "pipeline": "Operation on target Gold failed: `precios` cannot be resolved"}
+    monkeypatch.setattr(build.Project, "runs", lambda self, kind: [{"status": "Failed", "startTimeUtc": now, "endTimeUtc": now, "failureReason": {"message": reasons[kind]}}])
+    care.runs(project.folder, 7)
+    said = capsys.readouterr().out
+    assert "It is OFF. WARNING: somebody turned it off, or Fabric did, which does it after many failures in a row" in said
+    assert f"Why: {reasons['live_notebook']} (it says only that its code failed: the reason is in the line of the pipeline" in said and f"Why: {reasons['pipeline']}\n" in said
+
+
 def test_the_time_zone_outside_windows(tmp_path, monkeypatch):
     def no_tzutil(*words, **more):
         raise FileNotFoundError

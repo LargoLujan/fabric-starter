@@ -135,9 +135,9 @@ def test_the_story_of_the_coffee(say, tmp_path, monkeypatch, capsys, lang, to):
     coffee.run()  # the one of the night: there is nothing new, and gold stays
     assert coffee.totals() == monday
     build.status(build.Project(folder))
-    assert "next step: with the new-data guide (/fabric-starter:new-data): the first load is missing. The notebooks are ready" in capsys.readouterr().out
+    assert "next step: with the new-data guide (/fabric-starter:new-data): a full load is missing. The notebooks have changed" in capsys.readouterr().out
     said = say(folder, "look")  # another day, in a new conversation: the report says the other number, and no piece has changed
-    assert "Nothing has changed since version 3" in said and "NOTE: the data was not made with this code yet, so the report can show other numbers. ASK if they want to do it now, with the new-data guide (/fabric-starter:new-data): the first load" in said
+    assert "Nothing has changed since version 3" in said and "NOTE: the data was not made with this code yet, so the report can show other numbers. ASK if they want to do it now, with the new-data guide (/fabric-starter:new-data): a full load is missing" in said
 
     load(folder, "--full", monkeypatch=monkeypatch)
     said = capsys.readouterr().out
