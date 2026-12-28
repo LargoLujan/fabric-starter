@@ -47,6 +47,13 @@ def test_the_gallery_passes_and_keeps_its_color(name):
         assert len(set(made["data"])) == 8 and made["notes"] == {"en": [], "es": []}
 
 
+@pytest.mark.parametrize("name", [name for name in style.GALLERY if name != "clean"])
+def test_the_colors_of_the_gallery_can_go_everywhere(name):
+    """They were adjusted until they did: what is written in styles.json is what is seen, in the band, in the charts and in the letter."""
+    made, colors = style.make(name), style.GALLERY[name]["colors"]
+    assert (made["brand"], made["ink"], made["data"][0]) == (colors[0],) * 3 and colors[1:] in ([], [made["accent"]])
+
+
 def test_the_one_of_power_bi_is_as_it_comes():
     """It is not one of ours, so nothing is moved in it. And what is measured of it is told as it is: its yellow is not seen well on white."""
     made = style.make("clean")
