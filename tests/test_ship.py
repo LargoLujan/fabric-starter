@@ -520,7 +520,9 @@ def test_what_somebody_changed_in_production(tmp_path, monkeypatch, capsys):
     shop.to_production()
     shop.other.items[REPORT]["files"][PAGE] = json.dumps({"displayName": "La de ellos"}).encode("utf-8")
     said = shop.do("plan")
-    assert "No hay nada que llevar" in said and "NOTE: ventas_cafe_report was changed in Production after the last deploy. This one does not write it, so it stays like that" in said
+    assert "- No hay nada que llevar.\n" in said and "Producción ya está como Pruebas" not in said and "NOTE: ventas_cafe_report was changed in Production after the last deploy. This one does not write it, so it stays like that" in said
+    said = shop.do("look")
+    assert "Tests has no changes that Production has not" in said and "NOTE: ventas_cafe_report was changed in Production after the last deploy, so it is not like the one of Tests." in said and "Each piece of Production is like the one of Tests" not in said
     shop.tax()
     said = shop.do("plan")
     assert "ASK: ventas_cafe_report was changed in Production after the last deploy. This one writes it again." in said

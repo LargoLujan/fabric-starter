@@ -335,7 +335,8 @@ def plan(folder, replace):
     if new:
         print(text["head"].format(**now) + "\n|---|---|\n" + "\n".join(f"| {one} | {other} |" for one, other in (text["pieces"], (text["data"], text[now["source"]]), text["you"])) + "\n")
     said, problems = [words(text, name, things) for name, things in lines.items() if things], trip.wrong()
-    print("\n".join(f"- {line}" for line in (said or [text["nothing"]] * (not problems)) + [text["live"]] * ("live" in tests.state)) + "\n")
+    nothing = text["nothing"].partition(". ")[2] if trip.by_hand else text["nothing"]  # what somebody changed in Production is not like Tests, and a note says it
+    print("\n".join(f"- {line}" for line in (said or [nothing] * (not problems)) + [text["live"]] * ("live" in tests.state)) + "\n")
     print_notes(trip, new)
     if problems:
         print("\n".join(f"FIX: {problem}" for problem in problems))
@@ -415,7 +416,9 @@ def look(folder):
     if problems := trip.wrong():
         return print("\n".join(f"FIX: {problem}" for problem in problems))
     changes = called({**trip.changes, **trip.texts}, project.plan | {"language": "en"})
-    print("Tests has changes that Production has not: " + ", ".join(changes) if changes else "The files are not the ones that Production has" if trip.data else "Each piece of Production is like the one of Tests")
+    print("Tests has changes that Production has not: " + ", ".join(changes) if changes else "The files are not the ones that Production has" if trip.data else "Tests has no changes that Production has not" if trip.by_hand else "Each piece of Production is like the one of Tests")
+    for kind in trip.by_hand:
+        print(f"NOTE: {project.name(kind)} was changed in Production after the last deploy, so it is not like the one of Tests. plan says what happens with that change. It is here: {project.link(kind)}")
     show(next_step="plan. It says what goes to Production" if changes or trip.data else "nothing. To look at Production piece by piece, and total by total: compare")
 
 
