@@ -2264,7 +2264,7 @@ Solo puede crearla quien administra el área. Si el área la creaste tú, eres t
 2. Arriba, pulsa la rueda: **Workspace settings** (Configuración del área de trabajo). ¿No la ves? Está en los tres puntos de arriba.
 3. Se abre una ventana con varios apartados. Entra en **Workspace identity** (Identidad del área de trabajo).
 4. Pulsa el botón que tiene un más: **+ Workspace identity** (+ Identidad del área de trabajo).
-5. Salen los datos de la tarjeta. Copia su **Application ID** (Id. de aplicación): un número largo, con letras y guiones. Lo pegas en el paso siguiente.
+5. Salen los datos de la tarjeta. Copia su **Application ID** (Id. de aplicación): un número largo, con letras y guiones. Guárdalo a mano: en el paso siguiente lo pegas dos veces.
 
 **Qué comprobar:** la tarjeta se llama como tu área, `Pruebas`. Y en **State** (Estado) pone **Active** (Activo).
 

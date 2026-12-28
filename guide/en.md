@@ -2262,7 +2262,7 @@ Only an admin of the workspace can create it. If you created the workspace, that
 2. At the top, click the gear: **Workspace settings**. Do you not see it? It is in the three dots at the top.
 3. A window opens, with several sections. Go to **Workspace identity**.
 4. Click the button with a plus sign: **+ Workspace identity**.
-5. You see the details of the card. Copy its **Application ID**: a long number, with letters and dashes. You paste it in the next step.
+5. You see the details of the card. Copy its **Application ID**: a long number, with letters and dashes. Keep it at hand: in the next step you paste it twice.
 
 **What to check:** the card has the same name as your workspace, `Tests`. And **State** says **Active**.
 
