@@ -1,6 +1,7 @@
 """Write the files of each Fabric item from the plan: notebooks, pipeline, semantic model and report."""
 import datetime
 import decimal
+import hashlib
 import json
 import re
 import uuid
@@ -626,17 +627,31 @@ def role_file(plan, role):
 
 
 def report(plan, state, folder):
-    """One page: the totals, a chart by day or by month and bars for the first two groups. Only what the plan has."""
+    """One page: the totals, a chart by day or by month and bars for the first two groups. Only what the plan has. With a style, the same page in its colors and its letter, with the name of the project in a band."""
+    import style  # here: it takes the groups and the totals from this file
+
+    look = style.make(plan["style"]) if plan.get("style") else None  # a plan that says nothing gives the page of always
     schema, table, by = SCHEMA + "item/report/", plan["gold"]["table"], TEXTS[plan["language"]]["by"]
 
     def literal(value):
         return {"expr": {"Literal": {"Value": value}}}
 
+    def text(value):
+        return literal("'" + value.replace("'", "''") + "'")
+
+    def color(value):
+        return {"solid": {"color": text(value)}}
+
     def field(kind, name):
         extra = {"active": True} if kind == "Column" else {}
         return {"field": {kind: {"Expression": {"SourceRef": {"Entity": table}}, "Property": name}}, "queryRef": f"{table}.{name}", "nativeQueryRef": name, **extra}
 
-    def visual(name, kind, x, y, width, height, roles, title=None, objects=None, sort=None, by_day=False):
+    def put(name, box, body):
+        x, y, width, height = box
+        order = len(list((folder / "definition/pages/main/visuals").glob("*"))) + 1
+        write(folder / f"definition/pages/main/visuals/{name}/visual.json", {"$schema": schema + "definition/visualContainer/2.0.0/schema.json", "name": name, "position": {"x": x, "y": y, "z": order * 1000, "width": width, "height": height, "tabOrder": order * 1000}, "visual": body})
+
+    def visual(name, kind, box, roles, title=None, objects=None, sort=None, by_day=False):
         query = {"queryState": {role: {"projections": fields} for role, fields in roles.items()}}
         if sort:  # the months in their order, and in the groups the highest first
             role, direction = sort
@@ -645,9 +660,20 @@ def report(plan, state, folder):
         if by_day:  # one point for each day: with a few days, a continuous axis shows hours. With many, it is the better one
             body["objects"]["categoryAxis"][0]["properties"]["axisType"] = literal("'Categorical'")
         if title:
-            body["visualContainerObjects"] = {"title": [{"properties": {"show": literal("true"), "text": literal("'" + title.replace("'", "''") + "'")}}]}
-        order = len(list((folder / "definition/pages/main/visuals").glob("*"))) + 1
-        write(folder / f"definition/pages/main/visuals/{name}/visual.json", {"$schema": schema + "definition/visualContainer/2.0.0/schema.json", "name": name, "position": {"x": x, "y": y, "z": order * 1000, "width": width, "height": height, "tabOrder": order * 1000}, "visual": body})
+            body["visualContainerObjects"] = {"title": [{"properties": {"show": literal("true"), "text": text(title)}}]}
+        elif look:  # who does not see the screen hears the title of each piece. The totals have none
+            body["visualContainerObjects"] = {"general": [{"properties": {"altText": text(", ".join(one["nativeQueryRef"] for fields in roles.values() for one in fields))}}]}
+        put(name, box, body)
+
+    def strip(name, box, fill, said=None):
+        """A rectangle of one color, with a text inside if there is one."""
+        every = {"id": "default"}
+        letter = {"text": text(said), "fontFamily": text(look["font"]), "fontSize": literal("22D"), "bold": literal("true"), "fontColor": color(look["on_brand"]), "horizontalAlignment": text("left"), "verticalAlignment": text("middle"), "leftMargin": literal(f"{style.EDGE}D")} if said else {}
+        put(name, box, {"visualType": "shape", "objects": {
+            "shape": [{"properties": {"tileShape": text("rectangle")}}], "outline": [{"properties": {"show": literal("false")}}],
+            "fill": [{"properties": {"show": literal("true")}}, {"properties": {"fillColor": color(fill), "transparency": literal("0D")}, "selector": every}],
+            **({"text": [{"properties": {"show": literal("true")}}, {"properties": letter, "selector": every}]} if said else {})},
+            **({"visualContainerObjects": {"general": [{"properties": {"altText": text(said)}}]}} if said else {}), "drillFilterOtherVisuals": True})
 
     kinds = gold_columns(plan)
     measures = [measure["name"] for measure in plan["gold"]["measures"]]
@@ -655,17 +681,33 @@ def report(plan, state, folder):
     groups = [name for name in plan["gold"]["by"] if kinds[name] != "date"][:2]
     report_reads(state["items"]["model"], folder)
     write(folder / "definition/version.json", {"$schema": schema + "definition/versionMetadata/1.0.0/schema.json", "version": "2.0.0"})
-    write(folder / "definition/report.json", {"$schema": schema + "definition/report/3.1.0/schema.json", "themeCollection": {"baseTheme": {"name": "CY25SU12", "reportVersionAtImport": {"visual": "2.5.0", "report": "3.1.0", "page": "2.3.0"}, "type": "SharedResources"}}, "settings": {"useStylableVisualContainerHeader": True, "defaultDrillFilterOtherVisuals": True, "useEnhancedTooltips": True}})
+    made_with = {"reportVersionAtImport": {"visual": "2.5.0", "report": "3.1.0", "page": "2.3.0"}}
+    themes, resources, page = {"baseTheme": {"name": "CY25SU12", **made_with, "type": "SharedResources"}}, {}, {}
+    if theme := look and style.theme(look, style.called_as(look, plan)):  # the style that is Power BI as it comes has none
+        file = f"{look['id']}-{hashlib.sha256(json.dumps(theme, sort_keys=True).encode('utf-8')).hexdigest()[:8]}.json"  # Power BI keeps each theme by the name of its file: with the same one, it would go on showing the colors of before
+        write(folder / "StaticResources/RegisteredResources" / file, theme)
+        themes["customTheme"] = {"name": file, **made_with, "type": "RegisteredResources"}
+        resources = {"resourcePackages": [{"name": "SharedResources", "type": "SharedResources", "items": [{"name": "CY25SU12", "path": "BaseThemes/CY25SU12.json", "type": "BaseTheme"}]},
+                                          {"name": "RegisteredResources", "type": "RegisteredResources", "items": [{"name": file, "path": file, "type": "CustomTheme"}]}]}
+        page = {"objects": {part: [{"properties": {"color": color(look["page"]), "transparency": literal("0D")}}] for part in ("background", "outspace")}}  # a theme only gives its color to the pages that somebody adds later
+    write(folder / "definition/report.json", {"$schema": schema + "definition/report/3.1.0/schema.json", "themeCollection": themes, **resources, "settings": {"useStylableVisualContainerHeader": True, "defaultDrillFilterOtherVisuals": True, "useEnhancedTooltips": True}})
     write(folder / "definition/pages/pages.json", {"$schema": schema + "definition/pagesMetadata/1.0.0/schema.json", "pageOrder": ["main"], "activePageName": "main"})
+    if look:
+        places = {}
+        for kind, *box in style.places(1, bool(dates), len(groups)):  # all the totals are one piece, that gives each one its card
+            places.setdefault(kind, []).append([round(side) for side in box])
+        (x, y, width, height), line = places["band"][0], 6 if theme else 2
+        strip("band", (x, y, width, height - line), look["brand"], plan["project"])
+        strip("band_line", (x, y + height - line, width, line), look["accent"] if theme else look["line"])
+    else:
+        top = 452 if dates else 188
+        places = {"total": [(24, 24, 1232, 140)], "dates": [(24, 188, 1232, 240)], "group": [(24 + 628 * position, top, 1232 if len(groups) == 1 else 604, 696 - top) for position in range(len(groups))]}
     # labelDisplayUnits 1 shows 18,751.90 and not "19K", so the person can compare it with the model
-    visual("totals", "cardVisual", 24, 24, 1232, 140, {"Data": [field("Measure", name) for name in measures[:4]]}, objects={"value": [{"properties": {"labelDisplayUnits": literal("1D")}, "selector": {"id": "default"}}]})
-    bottom = 164
+    visual("totals", "cardVisual", places["total"][0], {"Data": [field("Measure", name) for name in measures[:4]]}, objects={"value": [{"properties": {"labelDisplayUnits": literal("1D")}, "selector": {"id": "default"}}]})
     if dates:
         monthly = plan["gold"].get("time") == "month"
         axis = label(plan, TEXTS[plan["language"]]["month"] if monthly else dates[0])
-        visual("by_date", "clusteredColumnChart" if monthly else "lineChart", 24, bottom + 24, 1232, 240, {"Category": [field("Column", axis)], "Y": [field("Measure", measures[0])]}, f"{measures[0]} {by} {axis.lower()}", sort=("Category", "Ascending"), by_day=not monthly and (state.get("days") or 1000) <= 31)
-        bottom += 264
-    for position, name in enumerate(groups):
-        width = 1232 if len(groups) == 1 else 604
-        visual(f"by_{name}", "clusteredBarChart", 24 + 628 * position, bottom + 24, width, 672 - bottom, {"Category": [field("Column", label(plan, name))], "Y": [field("Measure", measures[0])]}, f"{measures[0]} {by} {label(plan, name).lower()}", sort=("Y", "Descending"))
-    write(folder / "definition/pages/main/page.json", {"$schema": schema + "definition/page/2.0.0/schema.json", "name": "main", "displayName": plan["project"], "displayOption": "FitToPage", "height": 720, "width": 1280})
+        visual("by_date", "clusteredColumnChart" if monthly else "lineChart", places["dates"][0], {"Category": [field("Column", axis)], "Y": [field("Measure", measures[0])]}, f"{measures[0]} {by} {axis.lower()}", sort=("Category", "Ascending"), by_day=not monthly and (state.get("days") or 1000) <= 31)
+    for name, box in zip(groups, places.get("group", [])):
+        visual(f"by_{name}", "clusteredBarChart", box, {"Category": [field("Column", label(plan, name))], "Y": [field("Measure", measures[0])]}, f"{measures[0]} {by} {label(plan, name).lower()}", sort=("Y", "Descending"))
+    write(folder / "definition/pages/main/page.json", {"$schema": schema + "definition/page/2.0.0/schema.json", "name": "main", "displayName": plan["project"], "displayOption": "FitToPage", "height": 720, "width": 1280, **page})

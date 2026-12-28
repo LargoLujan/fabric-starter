@@ -374,6 +374,23 @@ def theme(style, name):
     }
 
 
+def called_as(style, plan):
+    """The name that the theme of a style has in Power BI, for the people who open the report there: the one of the gallery or, with the colors of the person, the one of the project."""
+    return GALLERY[style["id"]][plan["language"]]["name"] if style["id"] in GALLERY else plan["project"]
+
+
+LETTERS = ("Segoe UI", "Arial", "Verdana", "Tahoma", "Trebuchet MS", "Georgia", "Calibri", "Cambria")  # the ones that almost every computer has. Who does not have the one of a report sees another one
+
+
+def wrong(wanted):
+    """What is wrong with the style of a plan, in one line each."""
+    try:
+        font = make(wanted)["font"]
+    except (ValueError, TypeError, KeyError) as error:
+        return [f"style: {error}"]
+    return [] if font in LETTERS else [f"style: many computers do not have the letter '{font}', and the report would be seen with another one. It can be: {', '.join(LETTERS)}."]
+
+
 NAMED = {"red": "#FF0000", "green": "#008000", "blue": "#0000FF", "navy": "#000080", "teal": "#008080", "maroon": "#800000", "purple": "#800080", "olive": "#808000", "orange": "#FFA500", "gold": "#FFD700", "gray": "#808080", "grey": "#808080", "crimson": "#DC143C", "tomato": "#FF6347", "steelblue": "#4682B4"}
 BIG = 4_000_000  # the pixels that are read in a few seconds. A logo of 1,000 by 1,000 is a million
 

@@ -435,6 +435,9 @@ def validate(plan):
     need(len(set(notebooks)) == len(notebooks), "The notebooks need different names.")
     layers = list(plan["layers"].values())
     need(len({layer.lower() for layer in layers}) == 3, "The three layers need different names.")
+    if plan.get("style"):
+        import style
+        problems.extend(style.wrong(plan["style"]))
     for name in [*layers, *plan["tables"], gold["table"]]:
         need(simple.fullmatch(name), f"'{name}' is not a valid name for a layer or a table. Use letters without accents, numbers and _.")
     for name, table in plan["tables"].items():
