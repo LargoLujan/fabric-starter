@@ -730,7 +730,7 @@ def address_of(text):
 def is_public(folder, address):
     """If anybody can read a repository: it is asked without any account, as somebody from outside, and in its address: many people tell their Git to go to GitHub with a key of theirs
     instead (insteadOf), which opens the private ones too. It stops if nobody can tell."""
-    code, _, wrong = git(folder, "-c", "credential.helper=", "-c", "http.extraHeader=", "-c", f"url.{address}.insteadOf={address}", "ls-remote", address, outside=True, GIT_ASKPASS="", GIT_TERMINAL_PROMPT="0", GCM_INTERACTIVE="never")
+    code, _, wrong = git(folder, "-c", "credential.helper=", "-c", f"http.{address}.extraHeader=", "-c", f"url.{address}.insteadOf={address}", "ls-remote", address, outside=True, GIT_ASKPASS="", GIT_TERMINAL_PROMPT="0", GCM_INTERACTIVE="never")
     if code and not re.search(REFUSED, wrong):
         stop(f"nobody could tell if the repository is private, so nothing was uploaded. Look at the connection, and do this again.\n{shown(wrong)}")
     return not code

@@ -800,6 +800,17 @@ def test_the_next_git_makes_repositories_in_another_way(say, cloud, tmp_path, mo
     assert "Match: yes" in say(folder, "upload", "--to", ADDRESS)
 
 
+def test_the_folder_is_of_another_user(git, monkeypatch):
+    """An external disk, or a folder that an administrator made. Git does nothing there by itself, and this guide tells it which repository it is."""
+    folder = git / "cafe"
+    folder.mkdir()
+    monkeypatch.setenv("GIT_TEST_ASSUME_DIFFERENT_OWNER", "1")
+    saves.commit(folder, {"ids": {}, "pending": [], "applied": {}, "pieces": {}, "plan": b"{}"}, "One", True)
+    assert names(folder) == ["One"] and (folder / ".git" / "index").exists()
+    with pytest.raises(subprocess.CalledProcessError):
+        gitted(folder, "status")
+
+
 def test_without_git_on_this_computer(say, tmp_path, monkeypatch):
     folder, there, _ = ready(tmp_path, monkeypatch)
     before = everything(folder)
@@ -918,12 +929,17 @@ def test_a_public_repository_is_not_for_this(say, cloud, tmp_path, monkeypatch):
 
 
 def test_a_private_repository_that_their_own_key_opens(say, cloud, tmp_path, monkeypatch):
-    """Many people tell their Git to go to GitHub in another way, with a key of theirs. In that way a private repository answers too, and that does not make it public: the question goes to its address."""
+    """Many people tell their Git to go to GitHub in another way, with a key of theirs. In that way a private repository answers too, and that does not make it public: the question goes to its
+    address, and without the key that some of them send in a header."""
     folder, *_ = saved(tmp_path, monkeypatch, say)
-    (tmp_path / "git settings").write_text(f'[url "{cloud.parent.as_uri()}/"]\n\tinsteadOf = https://github.com/tu-usuario/\n', encoding="utf-8")
+    (tmp_path / "git settings").write_text(f'[url "{cloud.parent.as_uri()}/"]\n\tinsteadOf = https://github.com/tu-usuario/\n[http "https://github.com/"]\n\textraHeader = "AUTHORIZATION: basic eA=="\n', encoding="utf-8")
+    real, asked = saves.git, []
     monkeypatch.setattr(saves, "is_public", IS_PUBLIC)
+    monkeypatch.setattr(saves, "git", lambda *words, **more: asked.append(words[1:]) or real(*words, **more))
     said = say(folder, "upload", "--to", ADDRESS)
     assert "is public" not in said and "transport 'https' not allowed" in said  # the tests cannot go out: it was going to the address itself
+    question = next(words for words in asked if "ls-remote" in words)
+    assert not gitted(folder, *question[:question.index("ls-remote")], "config", "--get-urlmatch", "http.extraHeader", ADDRESS).strip()
 
 
 @pytest.mark.parametrize("wrong, public, said", [
