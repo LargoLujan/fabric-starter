@@ -175,6 +175,12 @@ def test_the_keyboard_goes_through_the_bar_and_the_page_stays_still():
     assert "scroll-padding" not in style and style.count("main,main *{scroll-margin-top:") == 2
 
 
+def test_the_video_of_a_stage_has_its_own_row_in_the_cover():
+    """There, the texts of a stage have no box, so that they stand in columns. The video needs one: without it, its button was squeezed under the number."""
+    style = read("site/public/style.css")
+    assert ".way p{display:contents}" in style and ".way .film{display:block;grid-column:2/-1;" in style
+
+
 @in_both
 def test_a_stage_is_one_line_in_the_list_of_the_web(lang, site, monkeypatch):
     """The ones that are still to come too. Each one has a folder that no other one has, and a video with its title; and each block of the menu has its name."""
