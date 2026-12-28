@@ -3336,7 +3336,7 @@ Sobran Ventas (2) y Ventas final. ¿Los borras y ya está? Espera: mira antes qu
 | Un cuaderno, un lakehouse o un pipeline | Que va a la «papelera de reciclaje» | ✓ Durante 3 días, y lo recuperas tú |
 | Un informe | Que se elimina «de forma permanente» | ✗ No |
 | Un modelo | Que se elimina «definitivamente», con todos sus informes | ✗ No, y sus informes tampoco |
-| El área entera | Que se elimina pasados 7 días | ✓ Durante esos 7 días, y solo la recupera el administrador de Fabric |
+| El área entera | Que se elimina «permanentemente», pero después de 7 días | ✓ Durante esos 7 días, y solo la recupera el administrador de Fabric |
 
 El administrador puede cambiar esos plazos, y apagar la papelera. Los ficheros de un lakehouse tienen otra: está en el [paso 20](#20-los-mandos-del-área).
 
@@ -4711,7 +4711,7 @@ Es la [etapa 2](#2-tu-primer-proyecto) otra vez, y tarda lo mismo. Di que sí al
 
 1. A la izquierda, pulsa **Workspaces** (Áreas de trabajo). Abajo del todo, pulsa **Deployment pipelines** (Canalizaciones de implementación).
 2. Pulsa **New pipeline** (Nueva canalización). Ponle un nombre, como `Montacargas de práctica`, y pulsa **Next** (Siguiente).
-3. Fabric te propone tres paradas: **Development** (Desarrollo), **Test** (Prueba) y **Production** (Producción). Las llama fases. Borra la de en medio, y pulsa **Create** (Crear).
+3. Fabric te propone tres paradas, con el nombre en inglés: **Development**, **Test** y **Production**. Las llama fases. Borra la de en medio, y pulsa **Create and continue** (Crear y continuar).
 4. En **Development**, donde pone **Add content to this stage** (Agregar contenido a esta fase), elige `Práctica 1`, y pulsa **Assign** (Asignar).
 5. En **Production**, haz lo mismo con `Práctica 2`.
 
@@ -4737,10 +4737,10 @@ Estas son las etiquetas:
 
 | Si pone… | Quiere decir |
 |---|---|
-| **Only in source** (Solo en la fuente) | Es nueva: en Producción todavía no está |
-| **Different from source** (Diferente de la fuente) | Está en las dos, y no es igual |
-| **Same as source** (Igual que la fuente) | Es igual en las dos. No hace falta subirla |
-| **Not in source** (No en la fuente) | Solo está en Producción. Se queda como está |
+| **Only in source** (Solo en el origen) | Es nueva: en Producción todavía no está |
+| **Different from source** (Diferente del origen) | Está en las dos, y no es igual |
+| **Same as source** (Igual que el origen) | Es igual en las dos. No hace falta subirla |
+| **Not in source** (que no está en el origen) | Solo está en Producción. Se queda como está |
 
 ¿Y qué sube de verdad? Las piezas, y alguna sorpresa:
 

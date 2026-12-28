@@ -3334,7 +3334,7 @@ Sales (2) and Sales final have to go. Just delete them? Wait: first, see what ha
 | A notebook, a lakehouse or a pipeline | That it goes to the recycle bin | ✓ For 3 days, and you bring it back yourself |
 | A report | That it is deleted permanently | ✗ No |
 | A model | That it is deleted permanently, with all its reports | ✗ No, and neither do its reports |
-| The whole workspace | That it is deleted after 7 days | ✓ For those 7 days, and only the Fabric administrator can bring it back |
+| The whole workspace | That it is deleted permanently, but after 7 days | ✓ For those 7 days, and only the Fabric administrator can bring it back |
 
 The administrator can change those days, and turn the bin off. The files of a lakehouse have a bin of their own: it is in [step 20](#20-the-workspace-settings).
 
@@ -4709,7 +4709,7 @@ It is [stage 2](#2-your-first-project) again, and it takes the same time. Say ye
 
 1. On the left, click **Workspaces**. At the very bottom, click **Deployment pipelines**.
 2. Click **New pipeline**. Give it a name, such as `Practice elevator`, and click **Next**.
-3. Fabric suggests three stops: **Development**, **Test** and **Production**. It calls them stages. Delete the one in the middle, and click **Create**.
+3. Fabric suggests three stops: **Development**, **Test** and **Production**. It calls them stages. Delete the one in the middle, and click **Create and continue**.
 4. In **Development**, where it says **Add content to this stage**, choose `Practice 1`, and click **Assign**.
 5. In **Production**, do the same with `Practice 2`.
 
