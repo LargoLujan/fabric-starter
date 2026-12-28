@@ -2855,11 +2855,11 @@ Are you going to do [stage 7](#7-order-and-trust)? Do not delete the café yet: 
 
 Are you done, and was it only a test? Write: “delete everything”. The guide asks Claude to show you the list of what it created, and to wait for your yes: read it before you answer. It does not touch what it did not create. That is why the card of the workspace and the connection stay: you made them.
 
-**Be careful:** [what is inside goes too](#change-it-or-delete-it), and do not count on getting it back. Take out anything of yours first. And did you make another report for the counter? Delete that one yourself first, in its three dots, with **Delete**: it is not on that list, and without the model it does not work.
+**Be careful:** [what is inside goes too](#change-it-or-delete-it), and do not count on getting it back. Take out anything of yours first. And did you make another report for the counter, with the same model? It goes too: Fabric deletes the reports along with their model, and they do not come back. The guide asks Claude to tell you their names first.
 
 **What to check:** if you deleted it, the pieces on the list are no longer in your workspace. The workspace is still there.
 
-> **Do you want to remove the connection too?** In Fabric, at the top right, click the gear, and **Manage connections and gateways**. Select `coffee_sales_card`, and click **Remove**.
+> **Do you want to remove the connection too?** In Fabric, at the top right, click the gear, and **Manage connections and gateways**. Select `coffee_sales_card`, and click **Remove**. And the card? You delete it in **Workspace settings**, in **Workspace identity**. It goes at once, without asking you, and it cannot be restored.
 
 ### 18. The permissions cheat sheet
 
@@ -4298,7 +4298,7 @@ It is nine in the morning. You are changing the gold table, and just then the ac
 
 You change it in Tests → You check it → You take it to Production
 
-**Tested in Fabric,** except for creating the workspace on the web (step 3), opening it to others and failure emails (in 7 and 8), publishing from Git (17 to 20) and deleting it (25). Does something not come out as it does here? [Tell me](https://github.com/LargoLujan/fabric-starter/issues).
+**Tested in Fabric,** except for creating the workspace on the web (step 3), opening it to others and failure emails (in 7 and 8), and publishing from Git (17 to 20). Does something not come out as it does here? [Tell me](https://github.com/LargoLujan/fabric-starter/issues).
 
 **Before you start,** you need a project that is finished, with its report and its pipeline. Here we go on with the café: its report says 19,004.1 in Sales. Have you only done [stage 2](#2-your-first-project)? That works too, with another total: 18,751.9. Is your workspace not called Tests? Where it says Tests, think of yours.
 
@@ -5479,11 +5479,11 @@ Did you do step 14? Write also “delete the project Practice”.
 
 Claude only deletes what it created. The rest you added yourself, by hand. From this list, do only what you have, and in this order:
 
-1. **The deployment pipeline.** Open it. In each stop, at the bottom left, click the three dots and **Unassign workspace**, and then **Unassign**. It goes first: a workspace that is in a deployment pipeline cannot be deleted.
-2. **The workspaces.** They are Production, and the ones for practice. Open each one. In **Workspace settings**, in **General**, at the very bottom, click **Remove this workspace**.
+1. **The deployment pipeline.** Open it. In each stop, at the bottom right, click the three dots and **Unassign workspace**, and then **Unassign**. It goes first: a workspace that is in a deployment pipeline cannot be deleted. Once there is no workspace left in its stops, delete the deployment pipeline too, in the three dots at the top right. It cannot be restored.
+2. **The workspaces.** They are Production, and the ones for practice. Open each one. In **Workspace settings**, in **General**, at the very bottom, click **Remove this workspace**, and confirm it. Its card goes with it.
 3. **The connection of the card of Production.** It does not go with the workspace. At the top right, click the gear, and **Manage connections and gateways**. Select `Production card`, and click **Remove**.
 
-**Be careful:** a workspace goes with everything that is inside. Before you remove it, read its name twice.
+**Be careful:** a workspace goes with everything that is inside. And the window that asks you does not say its name. Before you remove it, read the name twice: it is right there, in **General**.
 
 **What to check:** click **Workspaces**. Only the ones that you want are left.
 
@@ -5876,9 +5876,9 @@ Your project is a folder on your computer, inside `fabric-projects`. It has `pla
 
 **To delete it,** write “delete everything”. The guide asks Claude to show you the list first, and to wait for your yes. It deletes only the pieces that the project created: never your source, and never a table that was already there. Have you shared it? First, stop sharing it, [in the right order](#17-undo-it-in-the-right-order). Do you have Production? It goes first, and separately: “delete Production”.
 
-**What is inside goes too.** If the project created a lakehouse, a warehouse, a SQL database or an Eventhouse, it is deleted whole, including anything that you put there. First, take out what you want to keep.
+**What is inside goes too.** If the project created a lakehouse, a warehouse, a SQL database or an Eventhouse, it is deleted whole, including anything that you put there. First, take out what you want to keep. And all of its reports go with the model, including the ones that you made.
 
-**What you made yourself stays.** Claude did not create the card and its connection, the workspaces or the repository on GitHub. If you no longer want them, [remove them yourself](#2-remove-what-you-made-yourself). You delete the repository on its page on GitHub: in **Settings**, at the very bottom, **Delete this repository**.
+**What you made yourself stays.** Claude did not create the card and its connection, the workspaces or the repository on GitHub. If you no longer want them, [remove them yourself](#2-remove-what-you-made-yourself). You delete the repository on its page on GitHub: in **Settings**, at the very bottom, in **Danger Zone**, click **Delete this repository**.
 
 **Be careful:** do not delete the folder of the project yourself. It has the list of what Claude created, and your versions. Without it, Claude does not recognize its pieces, and you would have to delete them yourself in Fabric, one by one.
 
@@ -5896,7 +5896,7 @@ Your project is a folder on your computer, inside `fabric-projects`. It has `pla
 - Stages 6 to 9, except for what each one says at the start
 - What can go wrong: a step left halfway, losing the network, and a piece that somebody changed in Fabric
 
-With each source, the totals were the same in silver, in gold and in the model. I tested stages 6 to 9 with version 1.6.1 of `fab`. And with 1.9.0, the latest one in December 2026, the main things: building a whole café, loading, saving a version and taking it to Production.
+With each source, the totals were the same in silver, in gold and in the model. I tested stages 6 to 9 with version 1.6.1 of `fab`. And with 1.9.0, the latest one in December 2026, the main things: building a whole café, loading, saving a version, taking it to Production and deleting everything.
 
 **Not tested yet:**
 
@@ -5904,7 +5904,7 @@ With each source, the totals were the same in silver, in gold and in the model. 
 - Adding a sensitivity label, and taking over the piece of someone who is gone (stage 7)
 - Creating the account and the repository on GitHub, signing in there for the first time, working as a team with Git, and the other files of step 16 (stage 8)
 - Publishing from Git (stage 9)
-- Stopping sharing, and deleting Production (stages 6 and 9)
+- How you stop sharing the report (stages 6 and 9)
 - The model reading with the card, if your result is in a warehouse or in a SQL database (stages 6 and 9)
 - The sources marked that way on [that same list](#4-what-i-have-tested-and-what-i-have-not)
 - The loads of stage 4, if your data is a table in Fabric and you bring it in with a copy in a pipeline

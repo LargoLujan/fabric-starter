@@ -2857,11 +2857,11 @@ Vuelves a dejar el modelo como estaba antes del paso 10:
 
 ¿Ya has terminado, y era solo una prueba? Escribe: «bórralo todo». La guía le pide a Claude que te enseñe la lista de lo que creó, y que espere a tu sí: léela antes de contestar. Lo que no creó él, no lo toca. Por eso se quedan la tarjeta del área y la conexión: las hiciste tú.
 
-**Cuidado:** [lo de dentro también se va](#cámbialo-o-bórralo), y no cuentes con recuperarlo. Saca antes lo que sea tuyo. ¿Y le hiciste otro informe a la barra? Bórralo tú primero, en sus tres puntos, con **Delete** (Eliminar): no sale en esa lista, y sin el modelo no funciona.
+**Cuidado:** [lo de dentro también se va](#cámbialo-o-bórralo), y no cuentes con recuperarlo. Saca antes lo que sea tuyo. ¿Y le hiciste otro informe a la barra, con el mismo modelo? Se va también: Fabric borra los informes con su modelo, y no vuelven. La guía le pide a Claude que te diga antes cómo se llaman.
 
 **Qué comprobar:** si lo has borrado, en tu área ya no están las piezas de la lista. El área sigue ahí.
 
-> **¿Quieres quitar también la conexión?** En Fabric, arriba a la derecha, pulsa el engranaje, y **Manage connections and gateways** (Administrar conexiones y puertas de enlace). Marca `ventas_cafe_tarjeta`, y pulsa **Remove** (Quitar).
+> **¿Quieres quitar también la conexión?** En Fabric, arriba a la derecha, pulsa el engranaje, y **Manage connections and gateways** (Administrar conexiones y puertas de enlace). Marca `ventas_cafe_tarjeta`, y pulsa **Remove** (Eliminar). ¿Y la tarjeta? Se borra en **Workspace settings** (Configuración del área de trabajo), en **Workspace identity** (Identidad del área de trabajo). Se va en el momento, sin preguntarte, y no se recupera.
 
 ### 18. La chuleta de los permisos
 
@@ -4300,7 +4300,7 @@ Son las nueve. Estás cambiando gold, y la gestoría abre el informe justo enton
 
 Cambias en Pruebas → Lo compruebas → Lo llevas a Producción
 
-**Probado en Fabric,** menos crear el área en la web (paso 3), abrirla a los demás y el correo de los fallos (en el 7 y el 8), publicar desde Git (17 a 20) y borrarlo todo (25). ¿Algo no sale como aquí? [Cuéntamelo](https://github.com/LargoLujan/fabric-starter/issues).
+**Probado en Fabric,** menos crear el área en la web (paso 3), abrirla a los demás y el correo de los fallos (en el 7 y el 8), y publicar desde Git (17 a 20). ¿Algo no sale como aquí? [Cuéntamelo](https://github.com/LargoLujan/fabric-starter/issues).
 
 **Antes de empezar,** necesitas un proyecto acabado, con su informe y su pipeline. Aquí seguimos con el café: su informe dice 19.004,1 de Ventas. ¿Solo has hecho la [etapa 2](#2-tu-primer-proyecto)? También te vale, con otro total: 18.751,9. ¿Tu área no se llama Pruebas? Donde ponga Pruebas, piensa en la tuya.
 
@@ -5481,11 +5481,11 @@ Lee la lista antes de decir que sí. ¿Has cargado allí ficheros tuyos, que no 
 
 Claude solo borra lo que creó él. Lo demás lo pusiste tú, a mano. De esta lista, haz solo lo que tengas, y en este orden:
 
-1. **La canalización.** Ábrela. En cada parada, abajo a la izquierda, pulsa los tres puntos y **Unassign workspace** (Desasignar área de trabajo), y después **Unassign** (Desasignar). Va lo primero: un área que está en una canalización no se deja borrar.
-2. **Las áreas.** Son Producción, y las de práctica. Abre cada una. En **Workspace settings** (Configuración del área de trabajo), en **General**, abajo del todo, pulsa **Remove this workspace** (Quitar esta área de trabajo).
-3. **La conexión de la tarjeta de Producción.** No se va con el área. Arriba a la derecha, pulsa el engranaje, y **Manage connections and gateways** (Administrar conexiones y puertas de enlace). Marca `Tarjeta de Producción`, y pulsa **Remove** (Quitar).
+1. **La canalización.** Ábrela. En cada parada, abajo a la derecha, pulsa los tres puntos y **Unassign workspace** (Anulación de asignación del área de trabajo), y después **Unassign** (Desasignar). Va lo primero: un área que está en una canalización no se deja borrar. Cuando no quede ningún área en sus paradas, borra también la canalización, en los tres puntos de arriba a la derecha. No se recupera.
+2. **Las áreas.** Son Producción, y las de práctica. Abre cada una. En **Workspace settings** (Configuración del área de trabajo), en **General**, abajo del todo, pulsa **Remove this workspace** (Quitar esta área de trabajo), y confírmalo. Su tarjeta se va con ella.
+3. **La conexión de la tarjeta de Producción.** No se va con el área. Arriba a la derecha, pulsa el engranaje, y **Manage connections and gateways** (Administrar conexiones y puertas de enlace). Marca `Tarjeta de Producción`, y pulsa **Remove** (Eliminar).
 
-**Cuidado:** un área se va con todo lo que tenga dentro. Antes de quitarla, lee su nombre dos veces.
+**Cuidado:** un área se va con todo lo que tenga dentro. Y la ventana que te lo pregunta no dice cómo se llama. Antes de quitarla, lee su nombre dos veces: está ahí mismo, en **General**.
 
 **Qué comprobar:** pulsa **Workspaces** (Áreas de trabajo). Quedan solo las que quieres.
 
@@ -5653,7 +5653,7 @@ O busca tu caso: [al instalar](#al-instalar), [al montar o cargar](#al-montar-o-
 | Un cuaderno de Producción usa la carpeta de Pruebas | Allí falta [activar su conjunto de valores](#16-la-biblioteca-de-variables). Esa elección no viaja |
 | El viaje falla en `azure/login` | Microsoft no reconoce a tu repositorio. [El nombre](#19-publica-y-mira-de-dónde-lee) tiene que ser igual, letra por letra |
 | Fabric no te deja crear una pieza, y dice que solo se pueden abrir unos cuantos elementos al mismo tiempo | Tienes demasiadas pestañas abiertas dentro de Fabric, en la fila de arriba. Cierra alguna, y prueba otra vez |
-| Fabric no te deja borrar un área | Está en una canalización. Ábrela, y en los tres puntos de esa parada, pulsa **Unassign workspace** (Desasignar área de trabajo) |
+| Fabric no te deja borrar un área | Está en una canalización. Ábrela, y en los tres puntos de esa parada, pulsa **Unassign workspace** (Anulación de asignación del área de trabajo) |
 
 ¿Sigue sin salir? [Cuéntamelo](https://github.com/LargoLujan/fabric-starter/issues), con el aviso que ves y sin datos tuyos.
 
@@ -5878,9 +5878,9 @@ Tu proyecto es una carpeta de tu ordenador, dentro de `proyectos-fabric`. Tiene 
 
 **Para borrarlo,** escribe «bórralo todo». La guía le pide a Claude que antes te enseñe la lista, y que espere a tu sí. Solo borra las piezas que creó el proyecto: nunca tu origen, ni una tabla que ya estaba. ¿Lo has compartido? Deja antes de compartirlo, [en su orden](#17-deshazlo-en-su-orden). ¿Tienes Producción? Va primero, y aparte: «borra Producción».
 
-**Lo que haya dentro también se va.** Si el proyecto creó un lakehouse, un warehouse, una base de datos SQL o un Eventhouse, se borra entero, también lo que hayas puesto tú. Saca antes lo que quieras guardar.
+**Lo que haya dentro también se va.** Si el proyecto creó un lakehouse, un warehouse, una base de datos SQL o un Eventhouse, se borra entero, también lo que hayas puesto tú. Saca antes lo que quieras guardar. Y con el modelo se van todos sus informes, también los que hayas hecho tú.
 
-**Lo que pusiste tú se queda.** La tarjeta y su conexión, las áreas de trabajo y el repositorio de GitHub no los creó Claude. Si ya no los quieres, [quítalos tú](#2-quita-lo-que-hiciste-tú). El repositorio se borra en su página de GitHub: en **Settings**, abajo del todo, **Delete this repository**.
+**Lo que pusiste tú se queda.** La tarjeta y su conexión, las áreas de trabajo y el repositorio de GitHub no los creó Claude. Si ya no los quieres, [quítalos tú](#2-quita-lo-que-hiciste-tú). El repositorio se borra en su página de GitHub: en **Settings**, abajo del todo, en **Danger Zone**, pulsa **Delete this repository**.
 
 **Cuidado:** no borres por tu cuenta la carpeta del proyecto. En ella están la lista de lo que Claude creó, y tus versiones. Sin ella no reconoce sus piezas, y tendrías que borrarlas tú en Fabric, una a una.
 
@@ -5898,7 +5898,7 @@ Tu proyecto es una carpeta de tu ordenador, dentro de `proyectos-fabric`. Tiene 
 - Las etapas 6 a 9, menos lo que dice cada una al principio
 - Lo que se puede torcer: un paso a medias, quedarse sin red, y una pieza que alguien cambió en Fabric
 
-Con cada origen, los totales eran iguales en silver, en gold y en el modelo. Las etapas 6 a 9 las he probado con la versión 1.6.1 de `fab`. Y con la 1.9.0, la última en diciembre de 2026, lo principal: montar un café entero, cargar, guardar una versión y llevarla a Producción.
+Con cada origen, los totales eran iguales en silver, en gold y en el modelo. Las etapas 6 a 9 las he probado con la versión 1.6.1 de `fab`. Y con la 1.9.0, la última en diciembre de 2026, lo principal: montar un café entero, cargar, guardar una versión, llevarla a Producción y borrarlo todo.
 
 **Sin probar todavía:**
 
@@ -5906,7 +5906,7 @@ Con cada origen, los totales eran iguales en silver, en gold y en el modelo. Las
 - Poner una etiqueta de confidencialidad, y quedarse con la pieza de quien ya no está (etapa 7)
 - Crear la cuenta y el repositorio en GitHub, entrar allí por primera vez, el trabajo en equipo con Git, y los otros ficheros del paso 16 (etapa 8)
 - Publicar desde Git (etapa 9)
-- Dejar de compartir, y borrar Producción (etapas 6 y 9)
+- Dejar de compartir el informe (etapas 6 y 9)
 - Que el modelo lea con la tarjeta, si tu resultado está en un warehouse o en una base de datos SQL (etapas 6 y 9)
 - Los orígenes marcados así en [esa misma lista](#4-qué-he-probado-y-qué-no)
 - Las cargas de la etapa 4, si tus datos son una tabla de Fabric y la traes con una copia en un pipeline

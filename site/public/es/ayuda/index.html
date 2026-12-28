@@ -79,7 +79,7 @@
 </tr>
 <tr>
 <td>El área de trabajo no tiene capacidad</td>
-<td>Empieza la prueba gratuita, o asigna una capacidad en la configuración del área de trabajo</td>
+<td>¿No tienes ninguna? <a href="../../es/index.html#step-2">Empieza la prueba gratuita</a>. ¿Ya la tienes? Asígnasela al área: ábrela, y pulsa <strong>Workspace settings</strong> (Configuración del área de trabajo), arriba a la derecha. Está en <strong>Workspace type</strong> (Tipo de área de trabajo)</td>
 </tr>
 <tr>
 <td><code>NOT FINISHED YET</code></td>
@@ -98,8 +98,28 @@
 <td>No se pierde nada. Te pregunta si te quedas con el tuyo o si lo escribe otra vez. Si cambiaste un cuaderno, lo guarda y sigue: solo pregunta si tiene que escribirlo de nuevo</td>
 </tr>
 <tr>
+<td>Le cambiaste el nombre a una pieza en Fabric, y Claude se para</td>
+<td>Busca las piezas por su nombre. Te dice cuál tenía: <a href="../../es/orden/index.html#2-un-nombre-que-se-entienda">devuélveselo en Fabric</a>, y pide otra vez el mismo paso</td>
+</tr>
+<tr>
 <td>No encuentra la tabla</td>
 <td>Mira el nombre. Claude te dice las que hay</td>
+</tr>
+<tr>
+<td>La carga de la noche ha fallado</td>
+<td>Pregúntale a Claude: «¿ha fallado la carga de Ventas café?». Te dice por qué, y quién puede arreglarlo. <a href="../../es/cargas/index.html#12-si-falla-pregunta-por-qué">Casi siempre es una de cuatro cosas</a>. Si falla muchas veces seguidas, Fabric apaga el horario: cuando lo arregles, dile a Claude que lo encienda otra vez</td>
+</tr>
+<tr>
+<td>No ha fallado nada, y lo de hoy no sale en el informe</td>
+<td>¿Tus datos son ficheros? Fabric no los busca en tu ordenador: <a href="../../es/cargas/index.html#10-ponle-un-horario">sube el de hoy</a>, y entra de noche. Para no esperar, escribe: «ha llegado un fichero de ventas», y su ruta. ¿Vienen de una conexión? Pregunta: «¿qué trajo la última carga?»</td>
+</tr>
+<tr>
+<td>Lo directo se cortó, o no acabó</td>
+<td>Escribe: «ponte al día». <a href="../../es/en-directo/index.html#15-si-se-corta-o-si-quieres-borrarlo">Sigue por donde iba</a>: no se repite ni se pierde nada</td>
+</tr>
+<tr>
+<td>En directo, falta una venta en el total</td>
+<td>Llegó tarde, y su tramo ya estaba cerrado: está en silver, y gold no la suma. O llegó sin su hora, y está apartada. <a href="../../es/en-directo/index.html#9-una-venta-llega-tarde">Aquí está contado</a></td>
 </tr>
 </tbody>
 </table><h3 id="con-una-conexión">Con una conexión</h3><table class="stack two">
@@ -132,12 +152,16 @@
 </thead>
 <tbody>
 <tr>
-<td>Alguien abre el informe, y no ve datos</td>
-<td>Mira tres cosas. Que siga <a href="../../es/quien-ve-que/index.html#3-pon-a-cada-persona-en-su-rol">en su rol</a>. Que la tarjeta <a href="../../es/quien-ve-que/index.html#2-dile-qué-puede-leer">pueda leer la tabla</a>. Y que el modelo <a href="../../es/quien-ve-que/index.html#4-haz-que-el-modelo-use-la-tarjeta">use tu conexión</a>, con la casilla de SSO sin marcar. ¿Es el informe de Producción? Repásalo allí, que tiene <a href="../../es/produccion/index.html#7-ábrela-a-los-demás">su propia tarjeta</a></td>
+<td>Te sale un botón que dice Try free (Probar gratis)</td>
+<td>Tu cuenta es gratuita, y hace falta la prueba de Power BI. No cuesta nada, y <a href="../../es/index.html#step-2">está contada aquí</a></td>
+</tr>
+<tr>
+<td>Alguien abre el informe, y no ve datos, o le salen errores</td>
+<td>Ábrelo tú. ¿Te pasa igual? A la tarjeta le falta <a href="../../es/quien-ve-que/index.html#2-dile-qué-puede-leer">un permiso</a>. ¿Tú lo ves bien? Mira que siga <a href="../../es/quien-ve-que/index.html#3-pon-a-cada-persona-en-su-rol">en su rol</a>, y que el modelo <a href="../../es/quien-ve-que/index.html#4-haz-que-el-modelo-use-la-tarjeta">use tu conexión</a>, con la casilla de SSO sin marcar. ¿Es el informe de Producción? Repásalo allí, que tiene <a href="../../es/produccion/index.html#7-ábrela-a-los-demás">su propia tarjeta</a></td>
 </tr>
 <tr>
 <td>Alguien veía sus datos, y ya no</td>
-<td>Claude ha escrito el modelo otra vez: pasa al cambiarlo, al ponerle descripciones y al llevarlo a Producción. En los tres puntos del modelo, abre <strong>Security</strong> (Seguridad). ¿Esa persona ya no está en su rol? Ponla otra vez. Y en <strong>Settings</strong> (Configuración), mira que en <strong>Maps to</strong> siga tu conexión</td>
+<td>Puede que alguien haya cambiado el modelo en Fabric. O que se borrara, y se hiciera otra vez: así vuelve sin nadie en sus roles, y sin tu conexión. En los tres puntos del modelo, abre <strong>Security</strong> (Seguridad). ¿Esa persona ya no está en su rol? Ponla otra vez. Y en <strong>Settings</strong> (Configuración), mira que en <strong>Maps to</strong> (Asignación) siga tu conexión. ¿No está? <a href="../../es/quien-ve-que/index.html#4-haz-que-el-modelo-use-la-tarjeta">Elígela otra vez</a></td>
 </tr>
 <tr>
 <td>Alguien lo ve todo, y no debería</td>
@@ -145,14 +169,18 @@
 </tr>
 <tr>
 <td>Alguien no puede ni abrirlo</td>
-<td>Mira que se lo hayas <a href="../../es/quien-ve-que/index.html#5-comparte-el-informe">compartido</a>, a su nombre o a su grupo. Y su licencia</td>
+<td>Mira que se lo hayas <a href="../../es/quien-ve-que/index.html#5-comparte-el-informe">compartido</a>, a su nombre o a su grupo. Y su licencia: está contada en ese mismo paso, en «¿No te deja compartirlo?»</td>
 </tr>
 <tr>
-<td>Con la tarjeta puesta, tampoco tú ves datos</td>
-<td>A la tarjeta le falta un permiso. <a href="../../es/quien-ve-que/index.html#2-dile-qué-puede-leer">Repasa los dos</a>: que entre en el lakehouse, y que lea la tabla. ¿Están? Puede tardar hasta dos horas</td>
+<td>Fabric no te deja compartirlo</td>
+<td>Mira tu llave del área: tiene que ser la de Admin o la de Member. Y tu licencia de Power BI: <a href="../../es/quien-ve-que/index.html#5-comparte-el-informe">está contada aquí</a>, en «¿No te deja compartirlo?»</td>
 </tr>
 <tr>
-<td>Un gráfico le da un error a un rol, y a los demás no</td>
+<td>Todos los gráficos dicen «Hubo un problema con uno o más campos», también a ti</td>
+<td>A la tarjeta le falta un permiso. <a href="../../es/quien-ve-que/index.html#2-dile-qué-puede-leer">Repasa los dos</a>: que entre en el lakehouse, y que lea la tabla. ¿Están? Espera cinco minutos y, en los tres puntos del modelo, pulsa <strong>Refresh now</strong> (Actualizar ahora). Un permiso puede tardar hasta dos horas</td>
+</tr>
+<tr>
+<td>Un gráfico le dice a un rol «Error al capturar los datos de este objeto visual», y a los demás no</td>
 <td>Usa una columna que ese rol tiene cerrada. <a href="../../es/quien-ve-que/index.html#3-hazle-otro-informe-a-la-barra">Hazle otro informe</a>, sin ella</td>
 </tr>
 <tr>
@@ -161,11 +189,11 @@
 </tr>
 <tr>
 <td>Claude dice que no ha podido comprobar los roles</td>
-<td>Están puestos, pero faltan por probar. Lo haces tú en Fabric, con <a href="../../es/quien-ve-que/index.html#11-compruébalo-con-otra-persona">Test as role</a> (Probar como rol)</td>
+<td>Están puestos, pero faltan por probar. Lo haces tú en Fabric, con <a href="../../es/quien-ve-que/index.html#11-compruébalo-con-otra-persona">Test as role</a> (Probar como rol), y antes de compartir el informe. Solo funciona si el modelo ya <a href="../../es/quien-ve-que/index.html#4-haz-que-el-modelo-use-la-tarjeta">usa la tarjeta</a></td>
 </tr>
 <tr>
 <td>Claude dice que un rol no ve lo que decía el plan</td>
-<td>No lo compartas todavía. Puede que los datos se estuvieran cargando a la vez: pídele que lo compruebe otra vez. ¿Alguien ha cambiado el modelo en Fabric? Te lo dice, y te pregunta si ese cambio se puede perder. Antes guarda una copia</td>
+<td>No lo compartas todavía. Puede que los datos se estuvieran cargando a la vez: pídele que lo compruebe otra vez. ¿Alguien ha cambiado el modelo en Fabric? Te lo dice, y te pregunta si ese cambio se puede perder. Antes de cambiarlo, Claude guarda una copia</td>
 </tr>
 <tr>
 <td>En tu warehouse, de pronto no ves filas</td>
@@ -190,19 +218,19 @@
 </tr>
 <tr>
 <td>Algo no sale en el catálogo</td>
-<td>¿Es una pieza? <a href="../../es/orden/index.html#9-búscalo-en-el-catálogo">Mira los filtros</a>. Si sigue sin salir, puede que no tengas permiso. ¿Es una descripción? Puede tardar unos minutos: actualiza la página. Si sigue igual, pregúntale a Claude: «¿qué piezas no tienen descripción?»</td>
+<td>¿Es una pieza? <a href="../../es/orden/index.html#9-búscalo-en-el-catálogo">Mira el filtro</a>: la lista empieza solo con los datos, y los informes no salen. Si sigue sin salir, puede que no tengas permiso. ¿Es la descripción de un informe? No está en su ficha: sale con el buscador de arriba del todo. ¿Es otra descripción? Puede tardar unos minutos: actualiza la página. Si sigue igual, pregúntale a Claude: «¿qué piezas no tienen descripción?»</td>
 </tr>
 <tr>
 <td>Ha salido un informe o un modelo que no has hecho tú</td>
-<td>En tu área personal, los crea la pestaña <a href="../../es/orden/index.html#10-mira-qué-te-falta">Govern</a>. En la de tu proyecto, <code>Usage Metrics Report</code> lo crean las <a href="../../es/orden/index.html#18-retira-un-informe-y-después-bórralo">métricas de uso</a>. Déjalos como están</td>
+<td>En tu área personal, los crea la pestaña <a href="../../es/orden/index.html#10-mira-qué-te-falta">Govern (Administrar)</a>. Los que se llaman <code>Usage Metrics</code> son de las <a href="../../es/orden/index.html#18-retira-un-informe-y-después-bórralo">métricas de uso</a>. Déjalos como están</td>
 </tr>
 <tr>
-<td>Tu pipeline no sale en Monitor</td>
-<td>Cambia el filtro de tiempo, <strong>Time</strong>, y pulsa <strong>Reload</strong></td>
+<td>Tu pipeline no sale en Monitor (Supervisión)</td>
+<td>Cambia el tiempo en <strong>Time</strong> (Hora) o, en la página de siempre, en <strong>Filter</strong> (Filtro). Y pulsa <strong>Refresh</strong> o <strong>Reload</strong> (Actualizar)</td>
 </tr>
 <tr>
 <td>Has borrado una pieza sin querer</td>
-<td>¿Un cuaderno, un lakehouse o un pipeline? Mira en la <a href="../../es/orden/index.html#17-lo-que-vuelve-y-lo-que-no">papelera</a>: están allí unos días. ¿El informe? Pídele a Claude que lo monte otra vez. ¿El modelo? Pídele los dos, el modelo y el informe. Si lo repartiste en la <a href="../../es/quien-ve-que/index.html">etapa 6</a>, repite sus pasos de Fabric: los roles vuelven sin nadie. ¿Era de Producción? Escribe «llévalo a producción»: Claude ve lo que falta, y te dice qué hacer</td>
+<td>¿Un cuaderno, un lakehouse o un pipeline? Mira en la <a href="../../es/orden/index.html#17-lo-que-vuelve-y-lo-que-no">papelera</a>: están allí unos días. Si habías compartido el lakehouse, compártelo otra vez. El pipeline vuelve con su horario y su correo. ¿El informe? Pídele a Claude que lo monte otra vez. ¿El modelo? Pídele los dos, el modelo y el informe. Si lo repartiste en la <a href="../../es/quien-ve-que/index.html">etapa 6</a>, repite sus pasos de Fabric: los roles vuelven sin nadie. ¿Era de Producción? Escribe «llévalo a producción»: Claude ve lo que falta, y te dice qué hacer. Si te ha hecho un pipeline nuevo, ponle otra vez <a href="../../es/produccion/index.html#8-ponla-en-marcha-cada-noche">su horario y su correo</a></td>
 </tr>
 <tr>
 <td>Alguien no puede abrir un Excel que salió de Fabric</td>
@@ -226,8 +254,8 @@
 <td>Es normal: ha vuelto el código, y los datos no. Escribe: «repite la carga completa»</td>
 </tr>
 <tr>
-<td>Dejaste un cuaderno abierto en el navegador al volver, y Fabric te pregunta con cuál te quedas</td>
-<td>Con la de fuera. La de la pestaña te devolvería el cambio. La próxima vez, cierra la pestaña antes de volver</td>
+<td>Dejaste un cuaderno abierto en el navegador al volver, y Fabric te avisa de que otro usuario ha guardado cambios</td>
+<td>Pulsa <strong>View changes</strong> (Ver cambios), y quédate con la <strong>Saved version</strong> (Versión guardada). La otra te devolvería el cambio. La próxima vez, cierra la pestaña antes de volver</td>
 </tr>
 <tr>
 <td>No ha cambiado nada, y el número es otro</td>
@@ -263,6 +291,18 @@
 </thead>
 <tbody>
 <tr>
+<td>Has llevado un cambio, está mal, y la gente ya lo ve</td>
+<td>No lo arregles a mano en Producción. <a href="../../es/produccion/index.html#21-vuelve-a-la-última-versión-buena">Vuelve atrás en Pruebas</a>, míralo allí, y llévalo otra vez</td>
+</tr>
+<tr>
+<td>Las piezas están bien, y los datos de Producción no</td>
+<td>No vuelvas a ninguna versión: los datos no van en ellas. <a href="../../es/produccion/index.html#22-si-es-una-tabla-se-arregla-en-la-tabla">Esto es lo que toca</a>: cargarlos otra vez o, si no puedes, arreglar la tabla</td>
+</tr>
+<tr>
+<td>Se cortó a la mitad, o cerraste la ventana</td>
+<td>No se hace nada dos veces. Escribe: «llévalo a producción», y sigue por donde iba</td>
+</tr>
+<tr>
 <td>Claude dice que a Pruebas le falta un paso</td>
 <td>Acábalo primero en Pruebas, y mira su informe. Después, escribe: «llévalo a producción»</td>
 </tr>
@@ -272,7 +312,7 @@
 </tr>
 <tr>
 <td>Alguien ha cambiado una pieza en Producción</td>
-<td>Si llevas la tuya, ese cambio se pierde. ¿Lo quieres? Hazlo también en Pruebas. ¿Se puede perder? Díselo a Claude, y antes guarda una copia</td>
+<td>Si llevas la tuya, ese cambio se pierde. ¿Lo quieres? Hazlo también en Pruebas. ¿Se puede perder? Díselo: antes de llevar la tuya, Claude guarda una copia</td>
 </tr>
 <tr>
 <td>Los totales de las dos áreas no son iguales</td>
@@ -280,7 +320,7 @@
 </tr>
 <tr>
 <td>Claude avisa de que algo ya no se ejecuta solo en Producción</td>
-<td>Fabric puede perder un horario al escribir otra vez su pieza. <a href="../../es/produccion/index.html#8-ponla-en-marcha-cada-noche">Ponlo otra vez</a>, y también su correo</td>
+<td>Si una pieza se escribe otra vez, su horario se queda. Se pierde si se borra y se hace de nuevo, o si alguien lo quita o lo apaga. <a href="../../es/produccion/index.html#8-ponla-en-marcha-cada-noche">Ponlo otra vez</a>, y también su correo</td>
 </tr>
 <tr>
 <td>Claude dice que Producción lee Pruebas por un acceso directo (shortcut)</td>
@@ -296,7 +336,7 @@
 </thead>
 <tbody>
 <tr>
-<td>No te deja elegir GitHub</td>
+<td>GitHub te sale en gris</td>
 <td>Está apagado un ajuste de tu organización. En el <a href="../../es/versiones/index.html#12-fabric-y-git-para-equipos">paso 12</a> tienes qué pedir, y a quién</td>
 </tr>
 <tr>
@@ -336,8 +376,12 @@
 <td>Microsoft no reconoce a tu repositorio. <a href="../../es/produccion/index.html#19-publica-y-mira-de-dónde-lee">El nombre</a> tiene que ser igual, letra por letra</td>
 </tr>
 <tr>
+<td>Fabric no te deja crear una pieza, y dice que solo se pueden abrir unos cuantos elementos al mismo tiempo</td>
+<td>Tienes demasiadas pestañas abiertas dentro de Fabric, en la fila de arriba. Cierra alguna, y prueba otra vez</td>
+</tr>
+<tr>
 <td>Fabric no te deja borrar un área</td>
-<td>Está en una canalización. Ábrela, y en los tres puntos de esa parada, pulsa <strong>Unassign workspace</strong> (Desasignar área de trabajo)</td>
+<td>Está en una canalización. Ábrela, y en los tres puntos de esa parada, pulsa <strong>Unassign workspace</strong> (Anulación de asignación del área de trabajo)</td>
 </tr>
 </tbody>
 </table><p>¿Sigue sin salir? <a target="_blank" rel="noopener" href="https://github.com/LargoLujan/fabric-starter/issues">Cuéntamelo</a>, con el aviso que ves y sin datos tuyos.</p></section><section class="stage" id="qué-decirle-a-claude"><h2 tabindex="-1">Qué decirle a Claude</h2><p>Escribe <code>/</code> en el chat, y te enseña los siete comandos de la guía:</p><table class="stack two">
@@ -591,6 +635,10 @@
 <td>«ha llegado el fichero de hoy. Cárgalo en Producción», y su ruta</td>
 </tr>
 <tr>
+<td>Dejarlos subidos para la noche</td>
+<td>«sube el fichero de hoy a Producción», y su ruta</td>
+</tr>
+<tr>
 <td>Quedarte tranquilo</td>
 <td>«compara Pruebas y Producción»</td>
 </tr>
@@ -605,6 +653,10 @@
 <tr>
 <td>Volver atrás, si sale mal</td>
 <td>«en Pruebas, vuelve a la última versión buena, y repite la carga completa». Míralo allí, y después: «llévalo a producción»</td>
+</tr>
+<tr>
+<td>Arreglar los datos, si las piezas están bien. <a href="../../es/produccion/index.html#22-si-es-una-tabla-se-arregla-en-la-tabla">Mira antes esto</a></td>
+<td>«en Producción, repite la carga completa»</td>
 </tr>
 <tr>
 <td>Borrarla, y <a href="#cámbialo-o-bórralo">solo a ella</a></td>
@@ -809,7 +861,7 @@
 </tr>
 <tr>
 <td><a href="../../es/en-directo/index.html#9-una-venta-llega-tarde">Marca de agua (watermark)</a></td>
-<td>Hasta dónde se ha leído. En directo, la hora desde la que ya no se espera a nadie</td>
+<td>Hasta dónde se ha leído. En directo, una hora: lo que pasó antes ya no se espera</td>
 </tr>
 <tr>
 <td><a href="../../es/orden/index.html#18-retira-un-informe-y-después-bórralo">Métricas de uso</a></td>
@@ -824,7 +876,7 @@
 <td>Tus fórmulas, cada una con su nombre. Si lo usan muchos informes, es un <a href="../../es/versiones/index.html#16-los-otros-ficheros">modelo compartido</a></td>
 </tr>
 <tr>
-<td><a href="../../es/orden/index.html#15-mira-si-ha-ido-bien-monitor">Monitor</a></td>
+<td><a href="../../es/orden/index.html#15-mira-si-ha-ido-bien-monitor">Monitor (Supervisión)</a></td>
 <td>La página de Fabric donde ves qué se ha ejecutado, y cómo acabó</td>
 </tr>
 <tr>
@@ -837,7 +889,7 @@
 </tr>
 <tr>
 <td><a href="../../es/orden/index.html#17-lo-que-vuelve-y-lo-que-no">Papelera del área (recycle bin)</a></td>
-<td>Guarda unos días algunas de las piezas que borras. Un informe, no</td>
+<td>Guarda unos días algunas de las piezas que borras. Un informe, no: la ventana de borrar te lo dice</td>
 </tr>
 <tr>
 <td><a href="../../es/produccion/index.html#15-la-trampa-mira-de-dónde-lee-el-modelo">Parámetro y regla de implementación (deployment rule)</a></td>
@@ -963,8 +1015,8 @@
 </ul></section><section class="stage" id="qué-cuesta-y-qué-gasta"><h2 tabindex="-1">Qué cuesta, y qué gasta</h2><p>VS Code, Git, Python, la CLI de Fabric y esta guía son gratuitos. Se pagan dos cosas, y una más si compartes el informe:</p><ul>
 <li><strong>Claude.</strong> Un plan de pago, o una cuenta de Claude Console. El plan Pro cuesta unos 20 dólares al mes, más impuestos, en diciembre de 2026.</li>
 <li><strong>Fabric.</strong> La prueba gratuita dura 60 días. Después, lo que no es de Power BI deja de abrirse, y se guarda 14 días más. Para seguir hace falta una capacidad de pago, que normalmente pone tu empresa.</li>
-<li><strong>Power BI, para compartir el informe.</strong> Hace falta una licencia de pago, como Pro, o la de prueba. Si tu capacidad es menor de F64, también la necesita quien lo mira.</li>
-</ul><p><strong>Cuidado:</strong> una capacidad de pago nueva viene con el exceso de capacidad encendido (<em>Capacity overage</em>). Lo que te pasas se cobra al triple, hasta un tope. Se apaga en sus ajustes.</p><p>Cada carga gasta capacidad mientras trabaja. Al terminar, no. Con Producción hay cargas en las dos áreas, y los datos ocupan el doble. Con los datos en directo, mira esto:</p><table class="stack two">
+<li><strong>Power BI, para compartir el informe.</strong> Hace falta una licencia de pago, como Power BI Pro, o la prueba gratuita de Power BI. Si tu capacidad es menor de F64, también la necesita quien lo mira. La capacidad de la prueba gratuita de Fabric puede ser F4 o F64.</li>
+</ul><details class="help"><summary>¿Ha empezado sola una prueba de Power BI?</summary><p>Pasa con una cuenta gratuita, al editar un informe. Dura 60 días, y no pide la tarjeta del banco. <a href="../../es/index.html#step-2">Así se quita</a>.</p></details><p><strong>Cuidado:</strong> una capacidad de pago nueva viene con el exceso de capacidad encendido (<em>Capacity overage</em>). Lo que te pasas se cobra al triple, hasta un tope. Se apaga en sus ajustes.</p><p>Cada carga gasta capacidad mientras trabaja. Al terminar, no. Con Producción, los datos ocupan el doble. Las cargas no tienen por qué hacerse dos veces: <a href="../../es/produccion/index.html#8-ponla-en-marcha-cada-noche">el horario va solo en Producción</a>. Con los datos en directo, mira esto:</p><table class="stack two">
 <thead>
 <tr>
 <th>Pieza</th>
@@ -985,22 +1037,26 @@
 <td>Mientras llegan ventas, o alguien pregunta. Después se para solo</td>
 </tr>
 </tbody>
-</table></section><section class="stage" id="cámbialo-o-bórralo"><h2 tabindex="-1">Cámbialo, o bórralo</h2><p>Tu proyecto es una carpeta de tu ordenador, dentro de <code>proyectos-fabric</code>. Tiene <code>plan.json</code>, que es lo que acordaste, y <code>fabric</code>, con los ficheros de cada pieza. Tus <a href="../../es/versiones/index.html">versiones</a> están ahí mismo. Y <a href="../../es/produccion/index.html">Producción</a> tiene su carpeta al lado: la del café es <code>Ventas café - producción</code>.</p><p><strong>Para cambiarlo,</strong> díselo a Claude: otro total, otra manera de verlo u otro gráfico. Cambia el plan, y vuelve a montar solo los pasos que hacen falta. ¿Tienes Producción? Cámbialo en Pruebas, y llévalo allí.</p><p><strong>Para borrarlo,</strong> escribe «bórralo todo». La guía le pide a Claude que antes te enseñe la lista, y que espere a tu sí. Solo borra las piezas que creó el proyecto: nunca tu origen, ni una tabla que ya estaba. ¿Lo has compartido? Deja antes de compartirlo, <a href="../../es/quien-ve-que/index.html#17-deshazlo-en-su-orden">en su orden</a>. ¿Tienes Producción? Va primero, y aparte: «borra Producción».</p><p><strong>Lo que haya dentro también se va.</strong> Si el proyecto creó un lakehouse, un warehouse, una base de datos SQL o un Eventhouse, se borra entero, también lo que hayas puesto tú. Saca antes lo que quieras guardar.</p><p><strong>Lo que pusiste tú se queda.</strong> La tarjeta y su conexión, las áreas de trabajo y el repositorio de GitHub no los creó Claude. Si ya no los quieres, <a href="../../es/produccion/index.html#2-quita-lo-que-hiciste-tú">quítalos tú</a>.</p><p><strong>Cuidado:</strong> no borres por tu cuenta la carpeta del proyecto. En ella están la lista de lo que Claude creó, y tus versiones. Sin ella no reconoce sus piezas, y tendrías que borrarlas tú en Fabric, una a una.</p></section><section class="stage" id="qué-se-ha-probado"><h2 tabindex="-1">Qué se ha probado</h2><p><strong>De principio a fin, en Fabric:</strong></p><ul>
+</table></section><section class="stage" id="cámbialo-o-bórralo"><h2 tabindex="-1">Cámbialo, o bórralo</h2><p>Tu proyecto es una carpeta de tu ordenador, dentro de <code>proyectos-fabric</code>. Tiene <code>plan.json</code>, que es lo que acordaste, y <code>fabric</code>, con los ficheros de cada pieza. Tus <a href="../../es/versiones/index.html">versiones</a> están ahí mismo. Y <a href="../../es/produccion/index.html">Producción</a> tiene su carpeta al lado: la del café es <code>Ventas café - producción</code>.</p><p><strong>Para cambiarlo,</strong> díselo a Claude: otro total, otra manera de verlo u otro gráfico. Cambia el plan, y vuelve a montar solo los pasos que hacen falta. ¿Tienes Producción? Cámbialo en Pruebas, y llévalo allí.</p><p><strong>Para borrarlo,</strong> escribe «bórralo todo». La guía le pide a Claude que antes te enseñe la lista, y que espere a tu sí. Solo borra las piezas que creó el proyecto: nunca tu origen, ni una tabla que ya estaba. ¿Lo has compartido? Deja antes de compartirlo, <a href="../../es/quien-ve-que/index.html#17-deshazlo-en-su-orden">en su orden</a>. ¿Tienes Producción? Va primero, y aparte: «borra Producción».</p><p><strong>Lo que haya dentro también se va.</strong> Si el proyecto creó un lakehouse, un warehouse, una base de datos SQL o un Eventhouse, se borra entero, también lo que hayas puesto tú. Saca antes lo que quieras guardar. Y con el modelo se van todos sus informes, también los que hayas hecho tú.</p><p><strong>Lo que pusiste tú se queda.</strong> La tarjeta y su conexión, las áreas de trabajo y el repositorio de GitHub no los creó Claude. Si ya no los quieres, <a href="../../es/produccion/index.html#2-quita-lo-que-hiciste-tú">quítalos tú</a>. El repositorio se borra en su página de GitHub: en <strong>Settings</strong>, abajo del todo, en <strong>Danger Zone</strong>, pulsa <strong>Delete this repository</strong>.</p><p><strong>Cuidado:</strong> no borres por tu cuenta la carpeta del proyecto. En ella están la lista de lo que Claude creó, y tus versiones. Sin ella no reconoce sus piezas, y tendrías que borrarlas tú en Fabric, una a una.</p></section><section class="stage" id="qué-se-ha-probado"><h2 tabindex="-1">Qué se ha probado</h2><p><strong>De principio a fin, en Fabric:</strong></p><ul>
 <li>El café, con el resultado en un lakehouse, en un warehouse y en una base de datos SQL</li>
 <li>Los orígenes de <a href="../../es/tus-datos/index.html#4-qué-he-probado-y-qué-no">esta lista</a></li>
-<li>Las cargas de la etapa 4, con el segundo día del café, y el horario, que arranca solo. Con gold, de las dos maneras: reescrita entera (overwrite) y actualizada (merge)</li>
+<li>Las cargas de la etapa 4, con el segundo día del café, y el horario, que arranca solo. Con silver, de las tres maneras: actualizada (merge), con filas añadidas (append) y reescrita entera (overwrite). Con gold, de dos: reescrita entera y actualizada</li>
 <li>El cuidado de las tablas: juntar ficheros (OPTIMIZE), borrar los viejos (VACUUM), y su horario</li>
-<li>Preguntar cómo han ido las cargas, cuando todas habían ido bien</li>
+<li>Preguntar cómo han ido las cargas: cuando todas habían ido bien, y cuando una había fallado de verdad</li>
+<li>Volver a encender un horario apagado. El mío lo había apagado yo, a mano</li>
 <li>Los tres caminos de la etapa 5</li>
+<li>Las etapas 6 a 9, menos lo que dice cada una al principio</li>
 <li>Lo que se puede torcer: un paso a medias, quedarse sin red, y una pieza que alguien cambió en Fabric</li>
-</ul><p>Con cada origen, los totales eran iguales en silver, en gold y en el modelo.</p><p><strong>Sin probar todavía:</strong></p><ul>
-<li>Las etapas 6 a 9: los permisos, el orden, las versiones y Producción. Sus tres comandos pasan sus pruebas en mi ordenador, pero con un Fabric de mentira</li>
+</ul><p>Con cada origen, los totales eran iguales en silver, en gold y en el modelo. Las etapas 6 a 9 las he probado con la versión 1.6.1 de <code>fab</code>. Y con la 1.9.0, la última en diciembre de 2026, lo principal: montar un café entero, cargar, guardar una versión, llevarla a Producción y borrarlo todo.</p><p><strong>Sin probar todavía:</strong></p><ul>
+<li>Que otra persona abra tu informe con su cuenta (etapas 6 y 9). Lo he mirado con la mía, y con <strong>Test as role</strong> (Probar como rol)</li>
+<li>Poner una etiqueta de confidencialidad, y quedarse con la pieza de quien ya no está (etapa 7)</li>
+<li>Crear la cuenta y el repositorio en GitHub, entrar allí por primera vez, el trabajo en equipo con Git, y los otros ficheros del paso 16 (etapa 8)</li>
+<li>Publicar desde Git (etapa 9)</li>
+<li>Dejar de compartir el informe (etapas 6 y 9)</li>
+<li>Que el modelo lea con la tarjeta, si tu resultado está en un warehouse o en una base de datos SQL (etapas 6 y 9)</li>
 <li>Los orígenes marcados así en <a href="../../es/tus-datos/index.html#4-qué-he-probado-y-qué-no">esa misma lista</a></li>
-<li>Silver con añadir (append) o con reescribir (overwrite), cuando llegan datos nuevos</li>
 <li>Las cargas de la etapa 4, si tus datos son una tabla de Fabric y la traes con una copia en un pipeline</li>
 <li>Las cargas de la etapa 4, si el resultado va a un sitio que ya tenías: tu lakehouse, tu warehouse o tu base de datos SQL</li>
-<li>Que Claude explique un fallo de verdad: cuando le he preguntado por las cargas, no había fallado ninguna</li>
-<li>Volver a encender un horario que Fabric apagó</li>
 <li>Una aplicación que envíe ventas con Kafka o con AMQP</li>
 <li>Los datos en directo con un cuaderno, si el resultado está en un warehouse. Y de cualquier manera, si está en una base de datos SQL</li>
 </ul><p>Funciona mejor con Sonnet o con Opus. Con Haiku, empieza siempre con el comando <code>/fabric-starter:new-project</code>.</p></section><section class="stage" id="si-preparas-el-dp-700-o-el-dp-600"><h2 tabindex="-1">Si preparas el DP-700 o el DP-600</h2><p>Son dos exámenes de Microsoft sobre Fabric: el DP-700, para quien mueve y prepara los datos; el DP-600, para quien monta modelos e informes. Esta guía no es un curso para aprobarlos. Es un proyecto de verdad, y por el camino practicas buena parte de lo que piden:</p><table class="stack">

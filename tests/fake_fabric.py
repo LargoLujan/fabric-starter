@@ -189,6 +189,11 @@ class FakeFabric:
         there[number] = there.get(number, {}) | body | {"id": number}
         return there[number]
 
+    def reports_of(self, model):
+        """The names of the reports that use this model. Each one has its number in its own files or, if a test made it by hand, in "model"."""
+        written = lambda item: item.get("model") or (item.get("files") or {}).get("definition.pbir", b"").decode("utf-8")  # noqa: E731
+        return [name for name, item in self.items.items() if name.endswith(".Report") and model and model in written(item)]
+
     def about(self, name):
         """What the API says of an item."""
         kind = name.rpartition(".")
@@ -285,13 +290,18 @@ class FakeFabric:
         if order == "rm":
             self.checks.pop(target.rpartition("/")[2], None)
             self.files.pop(file, None)
-            self.runs.pop((self.items.pop(name, None) or {}).get("id"), None)
+            gone = (self.items.pop(name, None) or {}).get("id")
+            self.runs.pop(gone, None)
+            for report in self.reports_of(gone) if name.endswith(".SemanticModel") else []:  # a model takes with it the reports that use it, also the ones that somebody made by hand
+                self.items.pop(report)
         return 0, "done"
 
     def api(self, audience, path):
         if audience == "powerbi":
             if path.endswith("executeQueries"):
                 return {"results": [{"tables": [{"rows": [self.model]}]}]}
+            if path.endswith("/reports"):
+                return {"value": [{"id": self.items[name]["id"], "name": name.rpartition(".")[0], "datasetId": item["id"]} for model, item in self.items.items() if model.endswith(".SemanticModel") for name in self.reports_of(item["id"])]}
             return {"value": [{"status": "Completed"}]}
         if path.endswith("/topology"):
             return {"sources": [{"id": "S", "name": "app"}], "destinations": [{"id": "D", "name": "bronze", "status": self.way_in.pop(0) if len(self.way_in) > 1 else self.way_in[0]}]}

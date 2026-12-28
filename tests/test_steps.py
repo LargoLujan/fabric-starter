@@ -425,6 +425,37 @@ def test_what_goes_with_everything_inside_is_said_before_it_goes(tmp_path, monke
     assert ("gold.ventas_resumen, inside w.Workspace/mine.Lakehouse. The rest of it is not touched" in said) == (to == "mine.Lakehouse") and "Nothing was deleted" in said
 
 
+def test_the_reports_that_somebody_made_with_the_model_are_named_before_they_go(tmp_path, monkeypatch, capsys):
+    """Fabric deletes them with the model, and they are not in the recycle bin. Another report of the workspace, of another model, is not touched."""
+    folder, there = built(tmp_path, monkeypatch, "pipeline")
+    deletes(folder, monkeypatch)
+    assert "did not make" not in capsys.readouterr().out  # the one of the project is not news
+    model = there.items["cafe_model.SemanticModel"]["id"]
+    for name, uses in (("La  barra.Report", model), ("Another.Report", "another")):
+        there.make(name)
+        there.items[name]["model"] = uses
+    deletes(folder, monkeypatch)
+    said = capsys.readouterr().out
+    assert "WARNING: this project did not make this report, but Fabric deletes it with the model, and it does not come back: La barra. Say its name, and ask if somebody still needs it\n" in said and "Another" not in said and "La  barra.Report" in there.items
+    there.make("El turno.Report")
+    there.items["El turno.Report"]["model"] = model
+    deletes(folder, monkeypatch)
+    assert "did not make these reports, but Fabric deletes them with the model, and they do not come back: El turno, La barra. Say their names" in capsys.readouterr().out
+    deletes(folder, monkeypatch, "--yes")
+    said = capsys.readouterr().out
+    assert "Deleted: w.Workspace/cafe_model.SemanticModel\nDeleted with it, because Fabric takes them with their model: El turno, La barra\n" in said and "Done. Nothing else was deleted" in said
+    assert list(there.items) == ["Another.Report"] and not (folder / "state.json").exists()
+
+
+def test_if_the_reports_cannot_be_asked_for_it_says_so(tmp_path, monkeypatch, capsys):
+    folder, there = built(tmp_path, monkeypatch, "pipeline")
+    there.reply("/reports", status=403)
+    deletes(folder, monkeypatch)
+    assert "It could not be checked if somebody made another report with this model. Fabric would delete it too, and it would not come back. ASK them" in capsys.readouterr().out
+    deletes(folder, monkeypatch, "--yes")
+    assert not there.items and "Deleted with it" not in capsys.readouterr().out
+
+
 SILVER, REPORT = "cafe_2_silver.Notebook", "cafe_report.Report"
 CHART = "definition/pages/main/visuals/mine/visual.json"
 

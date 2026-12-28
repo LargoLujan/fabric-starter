@@ -79,7 +79,7 @@
 </tr>
 <tr>
 <td>The workspace has no capacity</td>
-<td>Start the free trial, or assign a capacity in the workspace settings</td>
+<td>Do you not have one? <a href="../index.html#step-2">Start the free trial</a>. Do you already have it? Assign it to the workspace: open it, and click <strong>Workspace settings</strong>, at the top right. It is in <strong>Workspace type</strong></td>
 </tr>
 <tr>
 <td><code>NOT FINISHED YET</code></td>
@@ -98,8 +98,28 @@
 <td>Nothing is lost. It asks whether you keep yours or it writes it again. If you changed a notebook, it keeps it and goes on: it asks only if it has to write it again</td>
 </tr>
 <tr>
+<td>You changed the name of a piece in Fabric, and Claude stops</td>
+<td>It looks for the pieces by their names. It tells you which one it had: <a href="../order/index.html#2-a-name-that-people-understand">put it back in Fabric</a>, and ask for the same step again</td>
+</tr>
+<tr>
 <td>It does not find the table</td>
 <td>Check the name. Claude tells you which ones there are</td>
+</tr>
+<tr>
+<td>Last night's load failed</td>
+<td>Ask Claude: “has the load of Coffee sales failed?”. It tells you why, and who can fix it. <a href="../loads/index.html#12-if-it-fails-ask-why">It is nearly always one of four things</a>. If it fails many times in a row, Fabric turns the schedule off: when you have fixed it, tell Claude to turn it on again</td>
+</tr>
+<tr>
+<td>Nothing has failed, and today's data is not in the report</td>
+<td>Is your data in files? Fabric does not look for them on your computer: <a href="../loads/index.html#10-give-it-a-schedule">upload the one from today</a>, and it goes in at night. If you do not want to wait, write: “a sales file has arrived”, and its path. Does it come from a connection? Ask: “what did the last load bring?”</td>
+</tr>
+<tr>
+<td>The live data was cut off, or did not finish</td>
+<td>Write: “catch up”. <a href="../live-data/index.html#15-if-it-stops-or-if-you-want-to-delete-it">It goes on from where it was</a>: nothing is repeated, and nothing is lost</td>
+</tr>
+<tr>
+<td>With live data, a sale is missing from the total</td>
+<td>It arrived late, and its window was already closed: it is in silver, and gold does not add it up. Or it came without a time, and it is set aside. <a href="../live-data/index.html#9-a-sale-arrives-late">It is explained here</a></td>
 </tr>
 </tbody>
 </table><h3 id="with-a-connection">With a connection</h3><table class="stack two">
@@ -132,12 +152,16 @@
 </thead>
 <tbody>
 <tr>
-<td>Someone opens the report, and sees no data</td>
-<td>Check three things. That they are still <a href="../who-sees-what/index.html#3-put-each-person-in-their-role">in their role</a>. That the card <a href="../who-sees-what/index.html#2-say-what-it-can-read">can read the table</a>. And that the model <a href="../who-sees-what/index.html#4-make-the-model-use-the-card">uses your connection</a>, with the box for SSO unchecked. Is it the report of Production? Go over it there, because it has <a href="../production/index.html#7-open-it-to-everyone-else">its own card</a></td>
+<td>You get a button that says Try free</td>
+<td>Your account is a free one, and you need the Power BI trial. It costs nothing, and <a href="../index.html#step-2">it is explained here</a></td>
+</tr>
+<tr>
+<td>Someone opens the report, and sees no data, or gets errors</td>
+<td>Open it yourself. Does the same happen to you? The card is missing <a href="../who-sees-what/index.html#2-say-what-it-can-read">a permission</a>. Do you see it fine? Check that they are still <a href="../who-sees-what/index.html#3-put-each-person-in-their-role">in their role</a>, and that the model <a href="../who-sees-what/index.html#4-make-the-model-use-the-card">uses your connection</a>, with the box for SSO unchecked. Is it the report of Production? Go over it there, because it has <a href="../production/index.html#7-open-it-to-everyone-else">its own card</a></td>
 </tr>
 <tr>
 <td>Someone could see their data, and now they cannot</td>
-<td>Claude has written the model again: it happens when you change it, when you add descriptions and when you take it to Production. In the three dots of the model, open <strong>Security</strong>. Is that person not in their role any more? Add them again. And in <strong>Settings</strong>, check that <strong>Maps to</strong> still shows your connection</td>
+<td>Somebody may have changed the model in Fabric. Or it was deleted, and made again: that way it comes back with nobody in its roles, and without your connection. In the three dots of the model, open <strong>Security</strong>. Is that person not in their role any more? Add them again. And in <strong>Settings</strong>, check that <strong>Maps to</strong> still shows your connection. Is it not there? <a href="../who-sees-what/index.html#4-make-the-model-use-the-card">Choose it again</a></td>
 </tr>
 <tr>
 <td>Someone sees everything, and they should not</td>
@@ -145,11 +169,15 @@
 </tr>
 <tr>
 <td>Someone cannot even open it</td>
-<td>Check that you <a href="../who-sees-what/index.html#5-share-the-report">shared it</a> with them, by their name or with their group. And their license</td>
+<td>Check that you <a href="../who-sees-what/index.html#5-share-the-report">shared it</a> with them, by their name or with their group. And their license: it is explained in that same step, in “Can you not share it?”</td>
 </tr>
 <tr>
-<td>With the card in place, you see no data either</td>
-<td>The card is missing a permission. <a href="../who-sees-what/index.html#2-say-what-it-can-read">Go over both</a>: that it gets into the lakehouse, and that it reads the table. Are they there? It can take up to two hours</td>
+<td>Fabric does not let you share it</td>
+<td>Check your key to the workspace: it has to be the Admin or the Member one. And your Power BI license: <a href="../who-sees-what/index.html#5-share-the-report">it is explained here</a>, in “Can you not share it?”</td>
+</tr>
+<tr>
+<td>Every chart says that there is a problem with some fields, to you too</td>
+<td>The card is missing a permission. <a href="../who-sees-what/index.html#2-say-what-it-can-read">Go over both</a>: that it gets into the lakehouse, and that it reads the table. Are they there? Wait five minutes and, in the three dots of the model, click <strong>Refresh now</strong>. A permission can take up to two hours</td>
 </tr>
 <tr>
 <td>A chart gives an error to one role, and not to the others</td>
@@ -161,7 +189,7 @@
 </tr>
 <tr>
 <td>Claude says that it could not test the roles</td>
-<td>They are in place, but they still have to be tested. You do it in Fabric, with <a href="../who-sees-what/index.html#11-check-it-with-another-person">Test as role</a></td>
+<td>They are in place, but they still have to be tested. You do it in Fabric, with <a href="../who-sees-what/index.html#11-check-it-with-another-person">Test as role</a>, and before you share the report. It only works if the model already <a href="../who-sees-what/index.html#4-make-the-model-use-the-card">uses the card</a></td>
 </tr>
 <tr>
 <td>Claude says that a role does not see what the plan said</td>
@@ -190,19 +218,19 @@
 </tr>
 <tr>
 <td>Something is not in the catalog</td>
-<td>Is it a piece? <a href="../order/index.html#9-look-for-it-in-the-catalog">Check the filters</a>. If it is still missing, you may not have permission. Is it a description? It can take a few minutes: refresh the page. If it is still the same, ask Claude: “which pieces have no description?”</td>
+<td>Is it a piece? <a href="../order/index.html#9-look-for-it-in-the-catalog">Check the filter</a>: the list starts with only the data, and the reports are not there. If it is still missing, you may not have permission. Is it the description of a report? It is not on its card: it comes with the search at the very top. Is it another description? It can take a few minutes: refresh the page. If it is still the same, ask Claude: “which pieces have no description?”</td>
 </tr>
 <tr>
 <td>There is a report or a model that you did not make</td>
-<td>In your personal workspace, the <a href="../order/index.html#10-see-what-is-missing">Govern</a> tab creates them. In the one of your project, the <a href="../order/index.html#18-retire-a-report-and-delete-it-later">usage metrics</a> create <code>Usage Metrics Report</code>. Leave them as they are</td>
+<td>In your personal workspace, the <a href="../order/index.html#10-see-what-is-missing">Govern</a> tab creates them. The ones called <code>Usage Metrics</code> belong to the <a href="../order/index.html#18-retire-a-report-and-delete-it-later">usage metrics</a>. Leave them as they are</td>
 </tr>
 <tr>
 <td>Your pipeline is not in Monitor</td>
-<td>Change the time filter, <strong>Time</strong>, and click <strong>Reload</strong></td>
+<td>Change the time in <strong>Time</strong> or, on the usual page, in <strong>Filter</strong>. And click <strong>Refresh</strong> or <strong>Reload</strong></td>
 </tr>
 <tr>
 <td>You deleted a piece by mistake</td>
-<td>A notebook, a lakehouse or a pipeline? Look in the <a href="../order/index.html#17-what-comes-back-and-what-does-not">recycle bin</a>: it is there for a few days. The report? Ask Claude to build it again. The model? Ask for both, the model and the report. If you split it in <a href="../who-sees-what/index.html">stage 6</a>, do its steps in Fabric again: the roles come back with nobody in them. Was it in Production? Write “take it to production”: Claude sees what is missing, and tells you what to do</td>
+<td>A notebook, a lakehouse or a pipeline? Look in the <a href="../order/index.html#17-what-comes-back-and-what-does-not">recycle bin</a>: it is there for a few days. If you had shared the lakehouse, share it again. The pipeline comes back with its schedule and its email. The report? Ask Claude to build it again. The model? Ask for both, the model and the report. If you split it in <a href="../who-sees-what/index.html">stage 6</a>, do its steps in Fabric again: the roles come back with nobody in them. Was it in Production? Write “take it to production”: Claude sees what is missing, and tells you what to do. If it made you a new pipeline, set <a href="../production/index.html#8-get-it-running-every-night">its schedule and its email</a> again</td>
 </tr>
 <tr>
 <td>Someone cannot open an Excel file that came out of Fabric</td>
@@ -226,8 +254,8 @@
 <td>It is normal: the code is back, and the data is not. Write: “run the full load again”</td>
 </tr>
 <tr>
-<td>You left a notebook open in your browser when you went back, and Fabric asks which one you keep</td>
-<td>The one from outside. The one in the tab would bring the change back. Next time, close the tab before you go back</td>
+<td>You left a notebook open in your browser when you went back, and Fabric warns you that another user has saved changes</td>
+<td>Click <strong>View changes</strong>, and keep the <strong>Saved version</strong>. The other one would bring the change back. Next time, close the tab before you go back</td>
 </tr>
 <tr>
 <td>Nothing has changed, and the number is different</td>
@@ -263,6 +291,18 @@
 </thead>
 <tbody>
 <tr>
+<td>You took a change there, it is wrong, and people already see it</td>
+<td>Do not fix it by hand in Production. <a href="../production/index.html#21-go-back-to-the-last-good-version">Go back in Tests</a>, look at it there, and take it to Production again</td>
+</tr>
+<tr>
+<td>The pieces are fine, and the data in Production is not</td>
+<td>Do not go back to any version: the data is not in them. <a href="../production/index.html#22-if-it-is-a-table-fix-it-in-the-table">This is what to do</a>: load it again or, if you cannot, fix the table</td>
+</tr>
+<tr>
+<td>It was cut off halfway, or you closed the window</td>
+<td>Nothing is done twice. Write: “take it to production”, and it goes on from where it was</td>
+</tr>
+<tr>
 <td>Claude says that Tests is missing a step</td>
 <td>Finish it in Tests first, and look at its report. Then write: “take it to production”</td>
 </tr>
@@ -280,7 +320,7 @@
 </tr>
 <tr>
 <td>Claude warns you that something no longer runs by itself in Production</td>
-<td>Fabric can lose a schedule when its piece is written again. <a href="../production/index.html#8-get-it-running-every-night">Set it again</a>, and its email too</td>
+<td>If a piece is written again, its schedule stays. It is lost if the piece is deleted and made anew, or if somebody removes it or turns it off. <a href="../production/index.html#8-get-it-running-every-night">Set it again</a>, and its email too</td>
 </tr>
 <tr>
 <td>Claude says that Production reads Tests through a shortcut</td>
@@ -296,7 +336,7 @@
 </thead>
 <tbody>
 <tr>
-<td>You cannot choose GitHub</td>
+<td>GitHub is grayed out</td>
 <td>A setting in your organization is off. In <a href="../versions/index.html#12-fabric-and-git-for-teams">step 12</a> you have what to ask for, and who to ask</td>
 </tr>
 <tr>
@@ -334,6 +374,10 @@
 <tr>
 <td>The trip fails in <code class="name">azure/login</code></td>
 <td>Microsoft does not recognize your repository. <a href="../production/index.html#19-publish-and-look-at-where-it-reads-from">The name</a> has to be the same, letter by letter</td>
+</tr>
+<tr>
+<td>Fabric does not let you create a piece, and says that only so many items can be open at the same time</td>
+<td>You have too many tabs open inside Fabric, in the row at the top. Close one, and try again</td>
 </tr>
 <tr>
 <td>Fabric does not let you delete a workspace</td>
@@ -591,6 +635,10 @@
 <td>“today's file has arrived. Load it in Production”, and its path</td>
 </tr>
 <tr>
+<td>Leave it uploaded for the night</td>
+<td>“upload today's file to Production”, and its path</td>
+</tr>
+<tr>
 <td>Be sure</td>
 <td>“compare Tests and Production”</td>
 </tr>
@@ -605,6 +653,10 @@
 <tr>
 <td>Go back, if it goes wrong</td>
 <td>“in Tests, go back to the last good version, and run the full load again”. Look at it there, and then: “take it to production”</td>
+</tr>
+<tr>
+<td>Fix the data, if the pieces are right. <a href="../production/index.html#22-if-it-is-a-table-fix-it-in-the-table">Look at this first</a></td>
+<td>“in Production, run the full load again”</td>
 </tr>
 <tr>
 <td>Delete it, and <a href="#change-it-or-delete-it">nothing else</a></td>
@@ -857,7 +909,7 @@
 </tr>
 <tr>
 <td><a href="../order/index.html#17-what-comes-back-and-what-does-not">Recycle bin</a></td>
-<td>It keeps some of the pieces that you delete, for a few days. Not a report</td>
+<td>It keeps some of the pieces that you delete, for a few days. Not a report: the delete window tells you</td>
 </tr>
 <tr>
 <td><a href="../versions/index.html#1-saved-games">Repository</a></td>
@@ -865,7 +917,7 @@
 </tr>
 <tr>
 <td><a href="../production/index.html#22-if-it-is-a-table-fix-it-in-the-table">RESTORE</a></td>
-<td>The order that leaves a table as it was some other day</td>
+<td>The command that leaves a table as it was some other day</td>
 </tr>
 <tr>
 <td><a href="../who-sees-what/index.html#6-tell-claude-who-looks-at-the-report">Role in the model, or row-level security (RLS)</a></td>
@@ -963,8 +1015,8 @@
 </ul></section><section class="stage" id="what-it-costs-and-what-it-uses"><h2 tabindex="-1">What it costs, and what it uses</h2><p>VS Code, Git, Python, the Fabric CLI and this guide are free. You pay for two things, and for one more if you share the report:</p><ul>
 <li><strong>Claude.</strong> A paid plan, or a Claude Console account. The Pro plan costs about 20 dollars a month, plus tax, in December 2026.</li>
 <li><strong>Fabric.</strong> The free trial lasts 60 days. After that, what is not from Power BI stops opening, and it is kept for 14 more days. To go on you need a paid capacity, which your company usually provides.</li>
-<li><strong>Power BI, to share the report.</strong> You need a paid license, such as Pro, or a trial. If your capacity is smaller than F64, whoever looks at it needs one too.</li>
-</ul><p><strong>Be careful:</strong> a new paid capacity comes with <em>Capacity overage</em> turned on. What goes over is charged at three times the price, up to a limit. You can turn it off in its settings.</p><p>Each load uses capacity while it works. When it finishes, it does not. With Production there are loads in both workspaces, and the data takes up twice the space. With live data, look at this:</p><table class="stack two">
+<li><strong>Power BI, to share the report.</strong> You need a paid license, such as Power BI Pro, or the free trial of Power BI. If your capacity is smaller than F64, whoever looks at it needs one too. The capacity of the free trial of Fabric can be F4 or F64.</li>
+</ul><details class="help"><summary>Did a Power BI trial start by itself?</summary><p>It happens with a free account, when you edit a report. It lasts 60 days, and it does not ask for a credit card. <a href="../index.html#step-2">This is how you end it</a>.</p></details><p><strong>Be careful:</strong> a new paid capacity comes with <em>Capacity overage</em> turned on. What goes over is charged at three times the price, up to a limit. You can turn it off in its settings.</p><p>Each load uses capacity while it works. When it finishes, it does not. With Production, the data takes up twice the space. The loads do not have to run twice: <a href="../production/index.html#8-get-it-running-every-night">the schedule goes only in Production</a>. With live data, look at this:</p><table class="stack two">
 <thead>
 <tr>
 <th>Piece</th>
@@ -985,22 +1037,26 @@
 <td>While sales come in, or somebody asks. Then it stops by itself</td>
 </tr>
 </tbody>
-</table></section><section class="stage" id="change-it-or-delete-it"><h2 tabindex="-1">Change it, or delete it</h2><p>Your project is a folder on your computer, inside <code>fabric-projects</code>. It has <code>plan.json</code>, which is what you agreed, and <code>fabric</code>, with the files of each piece. Your <a href="../versions/index.html">versions</a> are right there. And <a href="../production/index.html">Production</a> has its own folder next to it: the one of the café is <code>Coffee sales - production</code>.</p><p><strong>To change it,</strong> tell Claude: another total, another way to see it or another chart. It changes the plan, and builds again only the steps that are needed. Do you have Production? Change it in Tests, and take it there.</p><p><strong>To delete it,</strong> write “delete everything”. The guide asks Claude to show you the list first, and to wait for your yes. It deletes only the pieces that the project created: never your source, and never a table that was already there. Have you shared it? First, stop sharing it, <a href="../who-sees-what/index.html#17-undo-it-in-the-right-order">in the right order</a>. Do you have Production? It goes first, and separately: “delete Production”.</p><p><strong>What is inside goes too.</strong> If the project created a lakehouse, a warehouse, a SQL database or an Eventhouse, it is deleted whole, including anything that you put there. First, take out what you want to keep.</p><p><strong>What you made yourself stays.</strong> Claude did not create the card and its connection, the workspaces or the repository on GitHub. If you no longer want them, <a href="../production/index.html#2-remove-what-you-made-yourself">remove them yourself</a>.</p><p><strong>Be careful:</strong> do not delete the folder of the project yourself. It has the list of what Claude created, and your versions. Without it, Claude does not recognize its pieces, and you would have to delete them yourself in Fabric, one by one.</p></section><section class="stage" id="what-has-been-tested"><h2 tabindex="-1">What has been tested</h2><p><strong>From start to finish, in Fabric:</strong></p><ul>
+</table></section><section class="stage" id="change-it-or-delete-it"><h2 tabindex="-1">Change it, or delete it</h2><p>Your project is a folder on your computer, inside <code>fabric-projects</code>. It has <code>plan.json</code>, which is what you agreed, and <code>fabric</code>, with the files of each piece. Your <a href="../versions/index.html">versions</a> are right there. And <a href="../production/index.html">Production</a> has its own folder next to it: the one of the café is <code>Coffee sales - production</code>.</p><p><strong>To change it,</strong> tell Claude: another total, another way to see it or another chart. It changes the plan, and builds again only the steps that are needed. Do you have Production? Change it in Tests, and take it there.</p><p><strong>To delete it,</strong> write “delete everything”. The guide asks Claude to show you the list first, and to wait for your yes. It deletes only the pieces that the project created: never your source, and never a table that was already there. Have you shared it? First, stop sharing it, <a href="../who-sees-what/index.html#17-undo-it-in-the-right-order">in the right order</a>. Do you have Production? It goes first, and separately: “delete Production”.</p><p><strong>What is inside goes too.</strong> If the project created a lakehouse, a warehouse, a SQL database or an Eventhouse, it is deleted whole, including anything that you put there. First, take out what you want to keep. And all of its reports go with the model, including the ones that you made.</p><p><strong>What you made yourself stays.</strong> Claude did not create the card and its connection, the workspaces or the repository on GitHub. If you no longer want them, <a href="../production/index.html#2-remove-what-you-made-yourself">remove them yourself</a>. You delete the repository on its page on GitHub: in <strong>Settings</strong>, at the very bottom, in <strong>Danger Zone</strong>, click <strong>Delete this repository</strong>.</p><p><strong>Be careful:</strong> do not delete the folder of the project yourself. It has the list of what Claude created, and your versions. Without it, Claude does not recognize its pieces, and you would have to delete them yourself in Fabric, one by one.</p></section><section class="stage" id="what-has-been-tested"><h2 tabindex="-1">What has been tested</h2><p><strong>From start to finish, in Fabric:</strong></p><ul>
 <li>The café, with the result in a lakehouse, in a warehouse and in a SQL database</li>
 <li>The sources on <a href="../your-data/index.html#4-what-i-have-tested-and-what-i-have-not">this list</a></li>
-<li>The loads of stage 4, with the second day of the café, and the schedule, which starts by itself. With gold, in both ways: overwritten whole (overwrite) and updated (merge)</li>
+<li>The loads of stage 4, with the second day of the café, and the schedule, which starts by itself. With silver, in all three ways: updated (merge), with rows added (append) and overwritten whole (overwrite). With gold, in two: overwritten whole and updated</li>
 <li>Table care: joining files (OPTIMIZE), deleting the old ones (VACUUM), and its schedule</li>
-<li>Asking how the loads went, when all of them had gone well</li>
+<li>Asking how the loads went: when all of them had gone well, and when one had really failed</li>
+<li>Turning a schedule back on. I had turned mine off myself, by hand</li>
 <li>The three ways in of stage 5</li>
+<li>Stages 6 to 9, except for what each one says at the start</li>
 <li>What can go wrong: a step left halfway, losing the network, and a piece that somebody changed in Fabric</li>
-</ul><p>With each source, the totals were the same in silver, in gold and in the model.</p><p><strong>Not tested yet:</strong></p><ul>
-<li>Stages 6 to 9: permissions, order, versions and Production. Their three commands pass their tests on my computer, but with a pretend Fabric</li>
+</ul><p>With each source, the totals were the same in silver, in gold and in the model. I tested stages 6 to 9 with version 1.6.1 of <code>fab</code>. And with 1.9.0, the latest one in December 2026, the main things: building a whole café, loading, saving a version, taking it to Production and deleting everything.</p><p><strong>Not tested yet:</strong></p><ul>
+<li>Another person opening your report with their own account (stages 6 and 9). I have looked at it with mine, and with <strong>Test as role</strong></li>
+<li>Adding a sensitivity label, and taking over the piece of someone who is gone (stage 7)</li>
+<li>Creating the account and the repository on GitHub, signing in there for the first time, working as a team with Git, and the other files of step 16 (stage 8)</li>
+<li>Publishing from Git (stage 9)</li>
+<li>How you stop sharing the report (stages 6 and 9)</li>
+<li>The model reading with the card, if your result is in a warehouse or in a SQL database (stages 6 and 9)</li>
 <li>The sources marked that way on <a href="../your-data/index.html#4-what-i-have-tested-and-what-i-have-not">that same list</a></li>
-<li>Silver with append or with overwrite, when new data arrives</li>
 <li>The loads of stage 4, if your data is a table in Fabric and you bring it in with a copy in a pipeline</li>
 <li>The loads of stage 4, if the result goes to a place that you already had: your lakehouse, your warehouse or your SQL database</li>
-<li>Claude explaining a real failure: when I asked about the loads, none had failed</li>
-<li>Turning on again a schedule that Fabric turned off</li>
 <li>An application that sends sales with Kafka or with AMQP</li>
 <li>The live data with a notebook, if the result is in a warehouse. And the live data in any way, if it is in a SQL database</li>
 </ul><p>It works best with Sonnet or Opus. With Haiku, always start with the command <code>/fabric-starter:new-project</code>.</p></section><section class="stage" id="if-you-are-preparing-for-dp-700-or-dp-600"><h2 tabindex="-1">If you are preparing for DP-700 or DP-600</h2><p>They are two Microsoft exams about Fabric: DP-700, for the person who moves and prepares the data; DP-600, for the person who builds models and reports. This guide is not a course to pass them. It is a real project, and along the way you practice a good part of what they ask for:</p><table class="stack">

@@ -15,7 +15,7 @@ import definitions
 import incremental
 from build import WAITING, Project, is_there, production_of, tests_of
 from connections import every
-from fabric import api, caught, fab, in_time, run, run_once, speak, stop, together
+from fabric import api, caught, fab, in_time, or_else, run, run_once, speak, stop, together
 
 ORDER = ["care_notebook", "live_stream", "live_queries", "live_house", "live_notebook", "report", "model", "pipeline", "gold_notebook", "silver_notebook", "bronze_notebook", "copy_job", "dataflow", "destination", "lakehouse"]
 
@@ -41,6 +41,16 @@ def let_go(project, target):
         definitions.platform(folder, "DataPipeline", project.state["names"]["pipeline"])
         definitions.write(folder / "pipeline-content.json", {"properties": {"activities": []}})
         fab("import", target, "-i", str(folder), "-f")
+
+
+def made_by_hand(project):
+    """The names of the reports of the workspace that use the model of this project, and that it did not make. Fabric deletes them with the model, and it does not keep them in the
+    recycle bin. None: it could not be asked."""
+    items = project.state["items"]
+    if "model" not in items:
+        return []
+    found = or_else(lambda: api("powerbi", f"groups/{project.state['workspace_id']}/reports")["value"], None)
+    return found if found is None else sorted(" ".join(one["name"].split()) for one in found if one.get("datasetId") == items["model"] and one["id"] != items.get("report"))
 
 
 def empty_destination(project):
@@ -104,6 +114,12 @@ def delete(project, yes):
         print("This would delete from Fabric:", *(project.path(kind) for kind in ORDER if kind in items), sep="\n")
         if whole := [project.path(kind) for kind in ("live_house", "destination", "lakehouse") if kind in items]:
             print(f"These go whole, with everything inside, also what somebody put there by hand: {', '.join(whole)}")
+        others = made_by_hand(project)
+        if others:
+            print(f"WARNING: this project did not make {'this report' if len(others) == 1 else 'these reports'}, but Fabric deletes {'it' if len(others) == 1 else 'them'} with the model, and {'it does' if len(others) == 1 else 'they do'} not come back: "
+                  f"{', '.join(others)}. Say {'its name' if len(others) == 1 else 'their names'}, and ask if somebody still needs {'it' if len(others) == 1 else 'them'}")
+        elif others is None:
+            print("It could not be checked if somebody made another report with this model. Fabric would delete it too, and it would not come back. ASK them to look in the workspace first")
         if borrowed:
             print(f"{', '.join(borrowed)}, inside {project.state['destination']['path']}. The rest of it is not touched")
         if connection:
@@ -126,7 +142,7 @@ def delete(project, yes):
         project.save()
     for kind in [kind for kind in ORDER if kind in items]:
         in_time()
-        target, known = project.path(kind), items[kind]
+        target, known, others = project.path(kind), items[kind], made_by_hand(project) if kind == "model" else []
         if not project.ours(kind):
             if kind == "pipeline":
                 project.state["deleted_by_hand"] = known
@@ -140,6 +156,8 @@ def delete(project, yes):
             if code:
                 stop(f"{target} was not deleted.\n{text[-600:]}")
             print("Deleted:", target)
+            if others:
+                print(f"Deleted with it, because Fabric takes them with their model: {', '.join(others)}")
         items.pop(kind, None)
         if kind == "live_house":  # its database goes with it
             items.pop("live_base", None)
@@ -152,7 +170,7 @@ def delete(project, yes):
     shutil.rmtree(project.folder / "fabric", ignore_errors=True)
     shutil.rmtree(project.folder / "batches", ignore_errors=True)  # the copies of the files that arrived, kept for the checks
     (project.folder / "state.json").unlink(missing_ok=True)
-    print(f"Done. Only these were deleted. The plan stays in {project.folder / 'plan.json'}, in case you want to build it again."
+    print(f"Done. Nothing else was deleted. The plan stays in {project.folder / 'plan.json'}, in case you want to build it again."
           + (f" And {project.folder / 'copies'}, with what somebody changed in Fabric and was written over." if (project.folder / "copies").exists() else "")
           + (" And the versions that Git keeps, with the code of each piece." if versions else ""))
 
