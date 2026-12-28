@@ -5,6 +5,8 @@
 The names of the tables and of the totals come from star.fields, and the colors from the style that they chose. It asks Fabric nothing."""
 import hashlib
 import json
+import re
+import struct
 
 import definitions
 import style
@@ -22,7 +24,7 @@ WORDS = {
            "day": "{total} by day", "month": "{total} by month", "group": "{total} by {group}", "matrix": "{total} by {group} and month", "others": "More numbers by {group}", "history": "Month by month", "all": "All the totals by month",
            "last": "{total}, latest month", "before": "One month before", "point": "Point at a bar to see how it has changed.", "choose": "Choose one, and everything else follows it.", "months": "Month",
            "see": "See its profile", "first": ("Choose a bar to see its profile", "Choose a bar on the left to see its profile"), "back": "Back", "clear": "See everything again",
-           "alt": {"band": "Band of color behind the title. It is only decoration.", "strip": "Line of color under the title. It is only decoration.", "title": "Title of the page: {title}.",
+           "alt": {"band": "Band of color behind the title. It is only decoration.", "strip": "Line of color under the title. It is only decoration.", "title": "Title of the page: {title}.", "logo": "Logo of {project}.",
                    "go": "Button that goes to the page {page}.", "here": "Button of the page {page}, which is this one.", "see": "Button that goes to the profile of one {group}. A bar has to be chosen first.", "back": "Button that goes back to the page before.", "clear": "Button that takes the filters of this page away.",
                    "total": "Card: {total} in the latest month, beside the same days of the month before, and how much it has changed.", "day": "Line: {total} on each day, from the first one to the last one.", "month": "Line: {total} in each month, from the first one to the last one.",
                    "group": "Bars: {total} by {group}, from the highest to the lowest.", "pick_month": "List to choose which months are seen.", "pick": "List to choose what is seen, by {group}.",
@@ -33,7 +35,7 @@ WORDS = {
            "day": "{total} por día", "month": "{total} por mes", "group": "{total} por {group}", "matrix": "{total} por {group} y mes", "others": "Más cifras por {group}", "history": "Mes a mes", "all": "Todos los totales por mes",
            "last": "{total}, último mes", "before": "Un mes antes", "point": "Señala una barra y verás cómo ha cambiado.", "choose": "Elige una, y todo lo demás la sigue.", "months": "Mes",
            "see": "Ver su ficha", "first": ("Elige una barra para ver su ficha", "Elige una barra de la izquierda para ver su ficha"), "back": "Volver", "clear": "Volver a verlo todo",
-           "alt": {"band": "Franja de color detrás del título. Es solo un adorno.", "strip": "Raya de color debajo del título. Es solo un adorno.", "title": "Título de la página: {title}.",
+           "alt": {"band": "Franja de color detrás del título. Es solo un adorno.", "strip": "Raya de color debajo del título. Es solo un adorno.", "title": "Título de la página: {title}.", "logo": "Logotipo de {project}.",
                    "go": "Botón que va a la página {page}.", "here": "Botón de la página {page}, que es esta.", "see": "Botón que va a la ficha de {group}. Antes hay que elegir una barra.", "back": "Botón que vuelve a la página de antes.", "clear": "Botón que quita los filtros de esta página.",
                    "total": "Tarjeta: {total} en el último mes, al lado de los mismos días del mes anterior, y cuánto ha cambiado.", "day": "Línea: {total} de cada día, del primero al último.", "month": "Línea: {total} de cada mes, del primero al último.",
                    "group": "Barras: {total} por {group}, de más a menos.", "pick_month": "Lista para elegir qué meses se ven.", "pick": "Lista para elegir qué se ve, por {group}.",
@@ -100,8 +102,8 @@ def row(count, top, height, left=EDGE, right=PAGE[0] - EDGE):
 class Pages:
     """The pages of one plan, with what all of them need: the names of the model, the words of its language and the colors of its style."""
 
-    def __init__(self, plan, state, fields):
-        self.words, self.look, self.project = WORDS[plan["language"]], style.make(plan.get("style") or "clean"), plan["project"]
+    def __init__(self, plan, state, fields, look, logo=None):
+        self.words, self.look, self.logo, self.project = WORDS[plan["language"]], look, logo, plan["project"]
         self.totals, self.groups, self.month, self.date = fields["measures"][:4], fields["groups"][:2], fields["month"], fields["date"]
         self.first, self.by_month, self.few_days = self.totals[0], plan["gold"].get("time") == "month" or (state.get("days") or 0) > MANY_DAYS, (state.get("days") or 1000) <= 31
 
@@ -152,6 +154,11 @@ class Pages:
         strip = 6 if self.look["theme"] else 1
         found, left, right = [self.shape("band", (0, 0, PAGE[0], BAND - strip), self.look["brand"]), self.shape("strip", (0, BAND - strip, PAGE[0], strip), self.look["accent" if self.look["theme"] else "line"])], EDGE, PAGE[0] - EDGE
         page = self.say(here, group=(self.groups or [None])[0])
+        if self.logo:  # over white: most of the logos are made for it, and one with the color of the band would not be seen on it
+            white = {"background": [card(show=True, color=color("#FFFFFF"), transparency=0)], "border": [card(show=True, color=color("#FFFFFF"), radius=6, width=1)], "padding": [card(top=4, bottom=4, left=4, right=4)]}
+            picture = {"imageUrl": {"expr": {"ResourcePackageItem": {"PackageName": "RegisteredResources", "PackageType": 1, "ItemName": self.logo["name"]}}}}
+            found.append(visual("logo", "image", (left, 9, self.logo["width"], 48), None, self.say("logo", alt=True, project=self.project), objects={"general": [{"properties": picture}], "imageScaling": [card(imageScalingType="Fit")]}, around=white))
+            left += self.logo["width"] + GAP
         title = self.project if here == "summary" else self.say("project", project=self.project, page=page[:1].lower() + page[1:])
         if here == "item":
             width = round(self.wide(self.words["back"], 11)) + 32
@@ -159,12 +166,13 @@ class Pages:
         buttons = [(f"to_{name}", self.words[name], None, self.say("here" if name == here else "go", alt=True, page=self.words[name]), {"type": "PageNavigation", "navigationSection": name}) for name in ("summary", "detail")]
         if here == "summary" and self.groups:
             buttons.append(("to_item", self.words["see"], self.words["first"][len(self.groups) - 1], self.say("see", group=self.groups[0], alt=True), {"type": "Drillthrough", "drillthroughSection": "item"}))
+        go = []
         for name, words, waiting, alt, link in reversed(buttons):  # from the right to the left: the title takes what is left
             width = round(max(self.wide(one, 11) for one in (words, waiting or ""))) + 32
             right -= width
-            found.append(self.button(name, right, width, words, alt, link, here=name == f"to_{here}", waiting=waiting))
+            go.append(self.button(name, right, width, words, alt, link, here=name == f"to_{here}", waiting=waiting))
             right -= 8
-        return [*found[:2], self.heading(title, left, right - 8), *reversed(found[2:])]
+        return [*found, self.heading(title, left, right - 8), *reversed(go)]
 
     def compared(self, name, measure, place, phone=None):
         """A total in the last month, beside the month before. It is a KPI because that one looks at the months one by one: the model leaves the month before empty when there are several, and in another card nothing would be seen."""
@@ -282,16 +290,46 @@ def write_page(folder, page):
             definitions.write(place / "visuals" / piece["name"] / "mobile.json", {"$schema": SCHEMA + "visualContainerMobileState/2.2.0/schema.json", "position": position(piece["phone"])})
 
 
-def about_report(plan, look, folder):
-    """report.json: the theme, if the style has one, and who can take the numbers away in a file."""
-    base = {"name": "CY25SU12", "reportVersionAtImport": {"visual": "2.5.0", "report": "3.1.0", "page": "2.3.0"}, "type": "SharedResources"}
+def size_of(picture):
+    """How wide and how high a picture is: a PNG says it at its beginning, and an SVG in its viewBox. If it does not say it, it is taken for a square."""
+    if not picture.startswith(b"\x89PNG"):
+        found = re.search(rb"viewBox\s*=\s*[\"']([-+.,\s\w]+)[\"']", picture)
+        parts = found.group(1).replace(b",", b" ").split() if found else []
+        return tuple(max(float(one), 1) for one in parts[2:]) if len(parts) == 4 else (1, 1)
+    return tuple(max(one, 1) for one in struct.unpack(">II", picture[16:24]))
+
+
+def logo_of(plan, folder):
+    """The logo that the style asks for: {"name", "content", "width"}. None if there is none. In the plan there is only the name of a file that is in the folder of the project: a whole path would take there the name of who uses this computer."""
+    asked = plan["style"].get("logo") if isinstance(plan.get("style"), dict) else None
+    if not asked:
+        return None
+    file, how = folder.parents[1] / asked, "Copy the logo to the folder of the project, and write in style.logo of plan.json only the name of that file. Or take style.logo away: the report is the same without it."
+    if re.search(r"[\\/]", asked) or not file.is_file():
+        stop(f"the logo {asked!r} is not in the folder of the project. {how}")
+    content = file.read_bytes()
+    kind = "png" if content.startswith(b"\x89PNG\r\n\x1a\n") else "svg" if b"<svg" in content[:20000].lower() else None
+    if not kind or len(content) > 1_000_000:
+        stop(f"the logo {asked!r} has to be a PNG or an SVG of 1 MB at most: it is in every page, and it is loaded each time. Save it again as a smaller PNG. {how}")
+    width, height = size_of(content)
+    return {"name": f"logo-{hashlib.sha256(content).hexdigest()[:8]}.{kind}", "content": content, "width": min(200, max(48, round(40 * width / height) + 8))}
+
+
+def about_report(plan, look, logo, folder):
+    """report.json: the theme, if the style has one, the logo, and who can take the numbers away in a file. The name of a file has 8 digits that come from its content: with the same name, a browser could go on showing the old one."""
+    base, kept = {"name": "CY25SU12", "reportVersionAtImport": {"visual": "2.5.0", "report": "3.1.0", "page": "2.3.0"}, "type": "SharedResources"}, []
     about = {"$schema": SCHEMA + "report/3.1.0/schema.json", "themeCollection": {"baseTheme": base}, "objects": {"outspacePane": [card(expanded=False)]}, "settings": {"useStylableVisualContainerHeader": True, "defaultDrillFilterOtherVisuals": True, "useEnhancedTooltips": True}}
     if theme := style.theme(look, plan["project"]):
-        name = f"theme-{hashlib.sha256(json.dumps(theme, sort_keys=True).encode('utf-8')).hexdigest()[:8]}.json"  # another content, another name: with the same one, a browser could go on showing the old colors
-        definitions.write(folder / "StaticResources/RegisteredResources" / name, theme)
+        name = f"theme-{hashlib.sha256(json.dumps(theme, sort_keys=True).encode('utf-8')).hexdigest()[:8]}.json"
         about["themeCollection"]["customTheme"] = {"name": name, "reportVersionAtImport": base["reportVersionAtImport"], "type": "RegisteredResources"}
+        kept.append((name, theme, "CustomTheme"))
+    if logo:
+        kept.append((logo["name"], logo["content"], "Image"))
+    if kept:
         about["resourcePackages"] = [{"name": "SharedResources", "type": "SharedResources", "items": [{"name": base["name"], "path": f"BaseThemes/{base['name']}.json", "type": "BaseTheme"}]},
-                                     {"name": "RegisteredResources", "type": "RegisteredResources", "items": [{"name": name, "path": name, "type": "CustomTheme"}]}]
+                                     {"name": "RegisteredResources", "type": "RegisteredResources", "items": [{"name": name, "path": name, "type": kind} for name, _, kind in kept]}]
+    for name, content, _ in kept:
+        definitions.write(folder / "StaticResources/RegisteredResources" / name, content)
     if export := (plan.get("rules") or {}).get("export"):
         about["settings"]["exportDataMode"] = EXPORT[export]
     definitions.write(folder / "definition/report.json", about)
@@ -309,11 +347,15 @@ def report(plan, state, folder):
         stop("the gold table has no date. These pages compare each month with the one before, and without a date there are no months. Add the column of the date to gold.by in plan.json, or stay with the report that the project has, which does not need it.")
     if export and export not in EXPORT:
         stop(f"rules.export says {export!r} in plan.json, and it can only be: {', '.join(EXPORT)}.")
-    pages = Pages(plan, state, fields)
-    found = pages.all()
+    try:
+        look = style.make(plan.get("style") or "clean")
+    except ValueError as problem:
+        stop(f"the style of plan.json cannot be used. {problem}")
+    logo = logo_of(plan, folder)
+    found = Pages(plan, state, fields, look, logo).all()
     definitions.report_reads(model, folder)
     definitions.write(folder / "definition/version.json", {"$schema": SCHEMA + "versionMetadata/1.0.0/schema.json", "version": "2.0.0"})
-    about_report(plan, pages.look, folder)
+    about_report(plan, look, logo, folder)
     definitions.write(folder / "definition/pages/pages.json", {"$schema": SCHEMA + "pagesMetadata/1.0.0/schema.json", "pageOrder": [page["about"]["name"] for page in found], "activePageName": "summary"})
     for page in found:
         write_page(folder, page)

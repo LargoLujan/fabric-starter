@@ -6,9 +6,11 @@ import json
 import os
 import pathlib
 import re
+import struct
 import subprocess
 import sys
 import types
+import zlib
 
 import pytest
 
@@ -161,6 +163,9 @@ def problems(folder, fields):
     listed = [one for group in about.get("resourcePackages", []) if group["type"] == "RegisteredResources" for one in group["items"]]
     if sorted(one["path"] for one in listed) != sorted(file.name for file in folder.glob("StaticResources/RegisteredResources/*")):
         found.append("report.json does not say the files that there are")
+    pictures = {one["ResourcePackageItem"]["ItemName"] for _, pieces in there.values() for piece in pieces.values() for one in inside(piece) if "ResourcePackageItem" in one}
+    if pictures != {one["name"] for one in listed if one["type"] == "Image"}:
+        found.append("a picture is not in the files of the report, or nobody uses it")
     if [one["name"] for one in listed if one["type"] == "CustomTheme"] != [one["name"] for one in [about["themeCollection"].get("customTheme")] if one]:
         found.append("the theme is not the one that report.json says")
     return found
@@ -272,6 +277,51 @@ def test_the_theme_has_its_own_name(tmp_path, monkeypatch):
         else:
             assert "customTheme" not in about["themeCollection"] and "resourcePackages" not in about and not (folder / "StaticResources").exists()
     assert len(set(names.values())) == 2
+
+
+def picture(width, height):
+    """A PNG of one color."""
+    piece = lambda name, content: struct.pack(">I", len(content)) + name + content + struct.pack(">I", zlib.crc32(name + content))
+    return b"\x89PNG\r\n\x1a\n" + piece(b"IHDR", struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0)) + piece(b"IDAT", zlib.compress(b"".join(b"\0" + b"\x8a\x15\x38" * width for _ in range(height)))) + piece(b"IEND", b"")
+
+
+@pytest.mark.parametrize("name, content, width", [
+    ("logo.png", picture(120, 60), 88), ("ñandú 1.png", picture(10, 40), 48), ("wide.png", picture(900, 30), 200),
+    ("logo.svg", b'<?xml version="1.0"?><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 30 20"><rect width="30" height="20"/></svg>', 68), ("none.svg", b"<svg><circle/></svg>", 48),
+], ids=["twice as wide", "a high one", "a very wide one", "a drawing", "a drawing without its size"])
+@pytest.mark.parametrize("look", [{"name": "night"}, {"name": "clean"}], ids=["with a theme", "clean"])
+def test_the_logo(tmp_path, monkeypatch, look, name, content, width):
+    """It is a file of the folder of the project, and it goes inside the report, in the three pages with a band."""
+    (tmp_path / name).write_bytes(content)
+    folder = tmp_path / "fabric/coffee.Report"
+    model = write(folder, monkeypatch, style={**look, "logo": name})
+    assert problems(folder, model) == []
+    kept = [file for file in (folder / "StaticResources/RegisteredResources").iterdir() if file.name.startswith("logo-")]
+    assert len(kept) == 1 and re.fullmatch(r"logo-[0-9a-f]{8}\.(png|svg)", kept[0].name) and kept[0].suffix == pathlib.Path(name).suffix and kept[0].read_bytes() == content
+    for page in ("summary", "detail", "item"):
+        pieces = pages_of(folder)[page][1]
+        logo, title = pieces["logo"]["position"], pieces["title"]["position"]
+        assert logo["width"] == width and logo["x"] + width <= title["x"], page
+    assert not any(name in json.dumps(read(file), ensure_ascii=False) for file in folder.rglob("*.json"))  # its name can say something of a person, and nobody needs it
+
+
+@pytest.mark.parametrize("logo, content", [("logo.png", None), ("C:\\Users\\somebody\\logo.png", None), ("../logo.png", picture(9, 9)), ("logo.jpg", b"\xff\xd8\xff\xe0"), ("logo.png", picture(1, 1) + bytes(1_000_000))],
+                         ids=["it is not there", "a whole path", "another folder", "a JPG", "too big"])
+def test_a_logo_that_cannot_be_is_said(tmp_path, monkeypatch, logo, content):
+    folder = tmp_path / "project/fabric/coffee.Report"
+    folder.parent.mkdir(parents=True)
+    if content:
+        (tmp_path / "project" / logo).write_bytes(content)
+    with pytest.raises(SystemExit) as stopped:
+        write(folder, monkeypatch, style={"name": "night", "logo": logo})
+    assert "the logo" in str(stopped.value) and "style.logo" in str(stopped.value) and not folder.exists()
+
+
+@pytest.mark.parametrize("wanted", ["a style that is not there", {"logo": "logo.png"}, {"colors": ["blue sky"]}])
+def test_a_style_that_does_not_exist_is_said(tmp_path, monkeypatch, wanted):
+    with pytest.raises(SystemExit) as stopped:
+        write(tmp_path, monkeypatch, style=wanted)
+    assert "the style of plan.json" in str(stopped.value) and not bytes_of(tmp_path)
 
 
 @pytest.mark.parametrize("rules, wanted", [(None, None), ({}, None), ({"export": "none"}, "None"), ({"export": "shown"}, "AllowSummarized"), ({"export": "all"}, "AllowSummarizedAndUnderlying")])
