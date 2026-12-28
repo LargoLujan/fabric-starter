@@ -408,6 +408,39 @@ def test_the_two_languages_say_the_same_things():
     assert shape(pages.WORDS["en"]) == shape(pages.WORDS["es"])
 
 
+# ---------------------------------------------------------------- with star.py, which writes the model
+
+def in_the_model(folder):
+    """The columns and the totals of a model, out of its files, as the pieces of a report ask for them."""
+    found = set()
+    for file in folder.glob("definition/tables/*.tmdl"):
+        for line in file.read_text(encoding="utf-8").splitlines():
+            if one := re.match(r"(table|\tcolumn|\tmeasure) ('(?:[^']|'')+'|[^\s=]+)", line):
+                kind, name = one.group(1).strip(), one.group(2)
+                name = name[1:-1].replace("''", "'") if name.startswith("'") else name
+                table = name if kind == "table" else table
+                found.add((kind.capitalize(), table, name))
+    return found
+
+
+@pytest.mark.parametrize("lang, compare", [("es", None), ("en", None), ("es", ["change"]), ("en", ["share"]), ("es", ["year"])])
+def test_the_model_has_everything_that_the_report_asks_for(tmp_path, monkeypatch, lang, compare):
+    """The two pieces, made by the two files from the same plan: the one of the café, as the guide proposes it."""
+    star = pytest.importorskip("star", reason="star.py is not beside this file: what the real model has is not looked at")
+    monkeypatch.setattr(sys, "argv", ["build.py", "draft", str(tmp_path / "coffee"), "--project", "Coffee", "--workspace", "w", "--from", "example", "--lang", lang])
+    build.main()
+    plan = build.Project(tmp_path / "coffee").plan
+    plan["star"] = star.propose(plan, compare)
+    state = {"items": {"star_model": MODEL}, "workspace_id": MODEL, "destination": {"type": "Lakehouse", "id": MODEL, "name": "coffee"}, "days": 91}
+    report, model = tmp_path / "coffee/fabric/a.Report", tmp_path / "coffee/fabric/a.SemanticModel"
+    pages.report(plan, state, report)
+    star.model(plan, state, model)
+    assert problems(report, star.fields(plan)) == []
+    build.check_layout(report)
+    asked = {(kind, one[kind]["Expression"]["SourceRef"]["Entity"], one[kind]["Property"]) for _, pieces in pages_of(report).values() for piece in pieces.values() for one in inside(piece) for kind in ("Column", "Measure") if kind in one}
+    assert len(asked) > 5 and asked <= in_the_model(model)
+
+
 # ---------------------------------------------------------------- with what is not in this repository
 
 def test_the_contract_is_still_the_same():
