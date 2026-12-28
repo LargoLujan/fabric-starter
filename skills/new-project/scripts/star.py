@@ -605,6 +605,8 @@ def look(folder):
         print(old)
     if another := there and another_gold(project):
         print(f"NOTE: {another}")
+    if alone := there and out_of_the_pipeline(project):
+        print(alone)
     show(next_step="apply again: the last one was cut before it ended, and it goes on from where it was" if project.state.get("star_left") else "plan, and with their yes apply again" if another else "check, to see each new total next to the same sum done apart. To change something: draft --again" if there
          else "draft, if they want one of the questions that say no today")
 
@@ -623,6 +625,19 @@ def another_gold(project):
     if "star_model" not in project.state["items"] or project.state.get("star_of") == build.made_of(project.plan, "gold"):
         return ""
     return f"plan.json has other totals or other columns since {project.name('star_model')} was made, and the star still has the ones of before."
+
+
+def in_its_pipeline(project):
+    """If the pipeline makes the tables of the star, as this computer knows it."""
+    return project.state["items"]["star_notebook"] in (project.files("pipeline") / "pipeline-content.json").read_text(encoding="utf-8")
+
+
+def out_of_the_pipeline(project):
+    """What to say if there is a pipeline, and the star is not in it any more: the numbers would be right today, and the ones of before after the next load."""
+    if "pipeline" not in project.state["done"] or "star_notebook" not in project.state["items"] or project.state.get("star_left") or in_its_pipeline(project):
+        return ""
+    return (f"NOTE: the last time that this guide wrote or read {project.name('pipeline')}, it did not make the tables of the star: somebody changed it by hand, or an earlier version of it was put back. "
+            "apply puts the star at its end again, or says how to do it by hand. If they have already done it there, all is well. If not: run, after each load")
 
 
 def cell(text):
@@ -927,7 +942,7 @@ def in_the_pipeline(project):
     print(f"Writing the pipeline again, {project.name(kind)}, with the star at the end. It takes about half a minute...", flush=True)
     write = changes.pipeline if "incremental" in state else definitions.pipeline
     project.publish(kind, lambda target: definitions.write(target / "pipeline-content.json", write(project.plan, state, True)))
-    if state["items"]["star_notebook"] not in (project.files(kind) / "pipeline-content.json").read_text(encoding="utf-8"):
+    if not in_its_pipeline(project):
         print(f"NOTE: {project.name(kind)} was changed by hand, and it was left as they have it: it does not make the tables of the star. To add them, in Fabric: open it, add a Notebook activity after the last one, with {project.name('star_notebook')}, and save. "
               f"Until then, after each load: run. It is here: {project.link(kind)}")
 
@@ -965,6 +980,8 @@ def run(folder):
             print(old)
         if project.state["star"] != project.plan.get("star"):
             print("NOTE: plan.json has other choices for the star, and they are not in Fabric yet. See them with plan, and put them with apply")
+        if alone := out_of_the_pipeline(project):
+            print(alone)
 
 
 # ---------------------------------------------------------------- the same sums, done here
@@ -1051,8 +1068,9 @@ def check(folder):
             if place == 0:
                 print_table(group["column"], measure, by_group, dict(sorted(there.items(), key=lambda one: -(one[1]["now"] or 0))), language)
             wrong += sum(not matches(measure[one], one, here, there, language) for one in by_group)
-    if old := changed_roles(project):
-        print(f"\n{old}")
+    for note in (changed_roles(project), out_of_the_pipeline(project)):
+        if note:
+            print(f"\n{note}")
     print("\nEverything that the star says is what the sums done apart say." if not wrong else f"\nWARNING: {wrong} of them do not say the same. If something has loaded after the star, do run and then check. If not, do not let anybody use those totals, and look at the model: {project.link('star_model')}")
     return not wrong
 

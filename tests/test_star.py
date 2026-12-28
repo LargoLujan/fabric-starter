@@ -21,6 +21,7 @@ import star
 from conftest import begin
 from fake_fabric import FakeFabric
 from test_incremental import DAY_2, DESTINATIONS, compiles, example
+from test_saves import say  # noqa: F401  what the guide of the versions says: a fixture
 from test_sources import chain, draft
 from test_steps import built, deletes, every_cut, every_end, new_project, state_of, step
 
@@ -706,6 +707,24 @@ def test_a_pipeline_that_somebody_changed_stays_as_it_is(tmp_path, monkeypatch, 
     assert do(folder, "apply", monkeypatch=monkeypatch)
     said = capsys.readouterr().out
     assert json.loads(there.items["cafe_pipeline.DataPipeline"]["text"]) == theirs and "NOTE: cafe_pipeline was changed by hand, and it was left as they have it: it does not make the tables of the star" in said
+
+
+def test_going_back_to_a_version_from_before_the_star(say, tmp_path, monkeypatch, capsys):
+    """The pipeline of that day does not make its tables. Today its numbers are still right, and after the next load they are the ones of before: it has to be said before that."""
+    folder, there, _ = star_of(tmp_path, monkeypatch, steps=build.STEPS)
+    pipeline, note = there.items["cafe_pipeline.DataPipeline"], "NOTE: the last time that this guide wrote or read cafe_pipeline, it did not make the tables of the star"
+    assert "Version 1, saved" in say(folder, "save", "--message", "Before")
+    assert do(folder, "apply", monkeypatch=monkeypatch)
+    number = there.items[pieces(folder)[0]]["id"]
+    for name in ("look", "check", "run"):
+        capsys.readouterr()
+        assert do(folder, name, monkeypatch=monkeypatch) and note not in capsys.readouterr().out
+    assert number in pipeline["text"] and "saved: back to version 1" in say(folder, "back", "--to", "1") and number not in pipeline["text"]
+    for name in ("look", "check", "run"):
+        assert do(folder, name, monkeypatch=monkeypatch) and note in capsys.readouterr().out, name
+    assert do(folder, "apply", monkeypatch=monkeypatch) and number in pipeline["text"]
+    capsys.readouterr()
+    assert do(folder, "look", monkeypatch=monkeypatch) and note not in capsys.readouterr().out
 
 
 def ends_well(folder, there, said, where):

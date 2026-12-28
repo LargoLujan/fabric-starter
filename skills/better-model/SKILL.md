@@ -87,6 +87,7 @@ Things that look strange, and are right:
 - **After each load.** With a pipeline, its tables are made at the end of each one. Without it, or if the load was not done with the pipeline: `run "<project folder>"`.
 - **If the roles change** in the model of always, with the data-rules guide: `apply` again, or this model stays with the ones of before. `look` says it.
 - **If a total or a column changes** in the plan of the project: first gold, model and report, and then `plan` and `apply` here. Until then the star has the ones of before: `look` says it, and `run` and `check` stop.
+- **If they go back to an earlier version**, with the save-versions guide, the pipeline can be one from before the star, and then nobody makes its tables. `look` says it, and `apply` puts it back.
 - **To share it.** Whoever has the report of always does not have this one. The steps are the ones of the data-rules guide (`/fabric-starter:data-rules`), with this model and this report, and with one more thing in step 2: the card has to be able to read these tables too. `apply` says which ones.
 - **Production.** The star stays in Tests for now: the to-production guide does not take it.
 
