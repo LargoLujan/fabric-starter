@@ -19,25 +19,25 @@ SCHEMA = definitions.SCHEMA + "item/report/definition/"
 
 WORDS = {
     "en": {"summary": "Summary", "detail": "Detail", "item": "{group} profile", "tip": "Over a bar", "project": "{project}: {page}",
-           "day": "{total} by day", "month": "{total} by month", "group": "{total} by {group}", "matrix": "{total} by {group} and month", "others": "The other totals by {group}", "history": "Month by month", "all": "All the totals by month",
-           "point": "Point at a bar to see its change.", "choose": "Choose one, and everything follows it.", "previous": "Previous month", "months": "Month",
-           "see": "See its profile", "first": "Choose a bar to see its profile", "back": "Back", "clear": "See everything again",
+           "day": "{total} by day", "month": "{total} by month", "group": "{total} by {group}", "matrix": "{total} by {group} and month", "others": "More numbers by {group}", "history": "Month by month", "all": "All the totals by month",
+           "last": "{total}, latest month", "before": "One month before", "point": "Point at a bar to see how it has changed.", "choose": "Choose one, and everything else follows it.", "months": "Month",
+           "see": "See its profile", "first": ("Choose a bar to see its profile", "Choose a bar on the left to see its profile"), "back": "Back", "clear": "See everything again",
            "alt": {"band": "Band of color behind the title. It is only decoration.", "strip": "Line of color under the title. It is only decoration.", "title": "Title of the page: {title}.",
                    "go": "Button that goes to the page {page}.", "here": "Button of the page {page}, which is this one.", "see": "Button that goes to the profile of one {group}. A bar has to be chosen first.", "back": "Button that goes back to the page before.", "clear": "Button that takes the filters of this page away.",
-                   "total": "Card: {total} in the last month, beside the month before, and how much it has changed.", "day": "Line: {total} on each day, from the first one to the last one.", "month": "Line: {total} in each month, from the first one to the last one.",
+                   "total": "Card: {total} in the latest month, beside the same days of the month before, and how much it has changed.", "day": "Line: {total} on each day, from the first one to the last one.", "month": "Line: {total} in each month, from the first one to the last one.",
                    "group": "Bars: {total} by {group}, from the highest to the lowest.", "pick_month": "List to choose which months are seen.", "pick": "List to choose what is seen, by {group}.",
-                   "matrix": "Table: {total} by {group}, with a column for each month, and the totals. The stronger the color behind a number, the higher it is.", "others": "Table: the other totals, by {group}.",
+                   "matrix": "Table: {total} by {group}, with a column for each month, and the totals. The stronger the color behind a number, the higher it is.", "others": "Table: more numbers of each {group}, from the highest to the lowest.",
                    "all": "Table: all the totals of each month, beside the month before. The stronger the color behind a number, the higher it is.", "name": "Which {group} this page is about.",
                    "columns": "Columns: {total} in each month, from the first one to the last one.", "history": "Table: the totals of each month, with the month before and the change. The last month is at the top."}},
     "es": {"summary": "Resumen", "detail": "Detalle", "item": "Ficha de {group}", "tip": "Al pasar por una barra", "project": "{project}: {page}",
-           "day": "{total} por día", "month": "{total} por mes", "group": "{total} por {group}", "matrix": "{total} por {group} y mes", "others": "Los demás totales por {group}", "history": "Mes a mes", "all": "Todos los totales por mes",
-           "point": "Pasa el ratón por una barra para ver su cambio.", "choose": "Elige una, y todo lo demás la sigue.", "previous": "Mes anterior", "months": "Mes",
-           "see": "Ver su ficha", "first": "Elige una barra para ver su ficha", "back": "Volver", "clear": "Volver a verlo todo",
+           "day": "{total} por día", "month": "{total} por mes", "group": "{total} por {group}", "matrix": "{total} por {group} y mes", "others": "Más cifras por {group}", "history": "Mes a mes", "all": "Todos los totales por mes",
+           "last": "{total}, último mes", "before": "Un mes antes", "point": "Señala una barra y verás cómo ha cambiado.", "choose": "Elige una, y todo lo demás la sigue.", "months": "Mes",
+           "see": "Ver su ficha", "first": ("Elige una barra para ver su ficha", "Elige una barra de la izquierda para ver su ficha"), "back": "Volver", "clear": "Volver a verlo todo",
            "alt": {"band": "Franja de color detrás del título. Es solo un adorno.", "strip": "Raya de color debajo del título. Es solo un adorno.", "title": "Título de la página: {title}.",
                    "go": "Botón que va a la página {page}.", "here": "Botón de la página {page}, que es esta.", "see": "Botón que va a la ficha de {group}. Antes hay que elegir una barra.", "back": "Botón que vuelve a la página de antes.", "clear": "Botón que quita los filtros de esta página.",
-                   "total": "Tarjeta: {total} en el último mes, al lado del mes anterior, y cuánto ha cambiado.", "day": "Línea: {total} de cada día, del primero al último.", "month": "Línea: {total} de cada mes, del primero al último.",
+                   "total": "Tarjeta: {total} en el último mes, al lado de los mismos días del mes anterior, y cuánto ha cambiado.", "day": "Línea: {total} de cada día, del primero al último.", "month": "Línea: {total} de cada mes, del primero al último.",
                    "group": "Barras: {total} por {group}, de más a menos.", "pick_month": "Lista para elegir qué meses se ven.", "pick": "Lista para elegir qué se ve, por {group}.",
-                   "matrix": "Tabla: {total} por {group}, con una columna para cada mes, y los totales. Cuanto más fuerte es el color de detrás de un número, más alto es.", "others": "Tabla: los demás totales, por {group}.",
+                   "matrix": "Tabla: {total} por {group}, con una columna para cada mes, y los totales. Cuanto más fuerte es el color de detrás de un número, más alto es.", "others": "Tabla: más cifras por {group}, de más a menos.",
                    "all": "Tabla: todos los totales de cada mes, al lado del mes anterior. Cuanto más fuerte es el color de detrás de un número, más alto es.", "name": "De qué {group} es esta página.",
                    "columns": "Columnas: {total} de cada mes, del primero al último.", "history": "Tabla: los totales de cada mes, con el mes anterior y el cambio. El último mes está arriba."}},
 }
@@ -95,11 +95,6 @@ def row(count, top, height, left=EDGE, right=PAGE[0] - EDGE):
     return [(left + number * (width + GAP), top, width, height) for number in range(count)]
 
 
-def wide(text, size):
-    """About how wide a text is. Power BI cuts the words of a button that do not fit, and says nothing."""
-    return sum(0.35 if letter in "iljtfrI.,:;'|!() " else 0.9 if letter in "mwMW@%" else 0.72 if letter.isupper() else 0.6 for letter in text) * size * 4 / 3
-
-
 # ---------------------------------------------------------------- the pages
 
 class Pages:
@@ -118,6 +113,10 @@ class Pages:
         """The ones that have something to say: without groups, there are no bars to choose or to point at."""
         return [self.summary(), self.detail(), *([self.item(), self.tip()] if self.groups else [])]
 
+    def wide(self, text, size):
+        """About how wide a text is, with some air. Power BI cuts the words of a button that do not fit, and says nothing."""
+        return 1.1 * style.wide(text, size * 4 / 3, self.look["font"])
+
     # what is repeated in several pages
 
     def shape(self, name, place, back):
@@ -127,8 +126,8 @@ class Pages:
     def heading(self, title, left, right):
         """The title of the page, over the band: smaller, and then in two lines, if it is long."""
         room = right - left
-        size, lines = next(((size, 1) for size in (20, 18, 16) if wide(title, size) <= room), (14, 2))
-        while lines == 2 and wide(title, size) > room * 1.8:
+        size, lines = next(((size, 1) for size in (20, 18, 16, 14) if self.wide(title, size) <= room), (14, 2))
+        while lines == 2 and self.wide(title, size) > room * 1.8:
             title = title.rstrip("…")[:-1].rstrip() + "…"
         top = round((BAND - 6 - lines * size * 1.85) / 2)
         text = {"value": title, "textStyle": {"fontFamily": self.look["font"], "fontSize": f"{size}pt", "fontWeight": "bold", "color": self.look["on_brand"]}}
@@ -155,13 +154,13 @@ class Pages:
         page = self.say(here, group=(self.groups or [None])[0])
         title = self.project if here == "summary" else self.say("project", project=self.project, page=page[:1].lower() + page[1:])
         if here == "item":
-            width = round(wide(self.words["back"], 11)) + 40
+            width = round(self.wide(self.words["back"], 11)) + 32
             return [*found, self.button("back", left, width, self.words["back"], self.say("back", alt=True), {"type": "Back"}), self.heading(title, left + width + GAP, right)]
         buttons = [(f"to_{name}", self.words[name], None, self.say("here" if name == here else "go", alt=True, page=self.words[name]), {"type": "PageNavigation", "navigationSection": name}) for name in ("summary", "detail")]
         if here == "summary" and self.groups:
-            buttons.append(("to_item", self.words["see"], self.words["first"], self.say("see", group=self.groups[0], alt=True), {"type": "Drillthrough", "drillthroughSection": "item"}))
+            buttons.append(("to_item", self.words["see"], self.words["first"][len(self.groups) - 1], self.say("see", group=self.groups[0], alt=True), {"type": "Drillthrough", "drillthroughSection": "item"}))
         for name, words, waiting, alt, link in reversed(buttons):  # from the right to the left: the title takes what is left
-            width = round(max(wide(one, 11) for one in (words, waiting or ""))) + 40
+            width = round(max(self.wide(one, 11) for one in (words, waiting or ""))) + 32
             right -= width
             found.append(self.button(name, right, width, words, alt, link, here=name == f"to_{here}", waiting=waiting))
             right -= 8
@@ -169,14 +168,21 @@ class Pages:
 
     def compared(self, name, measure, place, phone=None):
         """A total in the last month, beside the month before. It is a KPI because that one looks at the months one by one: the model leaves the month before empty when there are several, and in another card nothing would be seen."""
-        return visual(name, "kpi", place, measure["name"], self.say("total", measure, alt=True), {"Indicator": [total(measure)], "TrendLine": [self.month], "Goal": [total(measure, "previous")]}, (self.month, "Ascending"), {
+        title = self.say("last", measure)
+        if self.wide(title, 14) > 1.7 * (place[2] - 24):  # in three lines, there would be no room for the number. The card has the month in it, too
+            title = measure["name"]
+        return visual(name, "kpi", place, title, self.say("total", measure, alt=True), {"Indicator": [total(measure)], "TrendLine": [self.month], "Goal": [total(measure, "previous")]}, (self.month, "Ascending"), {
             "indicator": [card(indicatorDisplayUnits=1, fontSize=24, showIcon=False, horizontalAlignment="left", verticalAlignment="middle")], "trendline": [card(show=False)], "lastDate": [card(show=True)],
-            "goals": [card(showGoal=True, goalText=self.words["previous"], showDistance=True, distanceLabel="Percent")],
+            "goals": [card(showGoal=True, goalText=self.words["before"], showDistance=True, distanceLabel="Percent")],
         }, phone=phone)
 
-    def columns(self, name, place):
-        return visual(name, "clusteredColumnChart", place, self.say("month"), self.say("columns", alt=True), {"Category": [self.month], "Y": [total(self.first)]}, (self.month, "Ascending"),
-                      {"categoryAxis": [card(showAxisTitle=False)], "valueAxis": [card(show=False, gridlineShow=False)], "labels": [card(show=True, labelDisplayUnits=1)]})
+    def columns(self, name, place, small=False):
+        """The first total, month by month. small: with little room, only its shape is seen, and the number is in the card beside it."""
+        found = visual(name, "clusteredColumnChart", place, self.say("month"), self.say("columns", alt=True), {"Category": [self.month], "Y": [total(self.first)]}, (self.month, "Ascending"),
+                       {"categoryAxis": [card(showAxisTitle=False)], "valueAxis": [card(show=False, gridlineShow=False)], "labels": [card(show=not small, labelDisplayUnits=1)]})
+        if small:
+            found["visual"]["visualContainerObjects"]["title"][0]["properties"]["fontSize"] = literal(11)
+        return found
 
     def shades(self, measures):
         """The color behind each number of a table: the higher the number, the stronger the color. The totals have none: beside them, the others would all look low.
@@ -213,7 +219,7 @@ class Pages:
         other = self.groups[-1] if self.groups else None  # with two groups, one is chosen and the other one is seen: all of a category, product by product
         lists = [("pick_month", self.month, self.words["months"], self.say("pick_month", alt=True)), *([("pick", other, other["column"], self.say("pick", group=other, alt=True))] if other else [])]
         pieces = [visual(name, "slicer", (EDGE + number * (300 + GAP), top, 300, 80), None, alt, {"Values": [one]}, (one, "Ascending"), {"data": [card(mode="Dropdown")], "header": [card(show=True, text=header)]}) for number, (name, one, header, alt) in enumerate(lists)]
-        width = round(wide(self.words["clear"], 11)) + 40
+        width = round(self.wide(self.words["clear"], 11)) + 32
         pieces.append(self.button("clear", EDGE + len(lists) * (300 + GAP), width, self.words["clear"], self.say("clear", alt=True), {"type": "ClearAllSlicers"}, front=self.look["ink"], back=self.look["page"], top=top + 20))
         top += 80 + GAP
         fit = [card(autoSizeColumnWidth=True, columnAdjustment="growToFit")]
@@ -223,10 +229,10 @@ class Pages:
             return self.page("detail", self.words["detail"], self.header("detail") + pieces)
         others = [total(self.first, "share"), *[total(measure) for measure in self.totals[1:]]] if self.totals[1:] else []
         split = EDGE + (PAGE[0] - 2 * EDGE) * 6 // 10 if others else PAGE[0] - EDGE
-        pieces.append(visual("matrix", "pivotTable", (EDGE, top, split - EDGE, low - top), self.say("matrix", group=group), self.say("matrix", group=group, alt=True), {"Rows": [group], "Columns": [self.month], "Values": [total(self.first)]}, None,
+        pieces.append(visual("matrix", "pivotTable", (EDGE, top, split - EDGE, low - top), self.say("matrix", group=group), self.say("matrix", group=group, alt=True), {"Rows": [group], "Columns": [self.month], "Values": [total(self.first)]}, (total(self.first), "Descending"),
                              {"columnHeaders": fit, "subTotals": [card(rowSubtotals=True, columnSubtotals=True)], "values": self.shades([self.first])}))
         if others:
-            pieces.append(visual("others", "tableEx", (split + GAP, top, PAGE[0] - EDGE - split - GAP, low - top), self.say("others", group=group), self.say("others", group=group, alt=True), {"Values": [group, *others]}, (others[1], "Descending"), {"columnHeaders": fit}))
+            pieces.append(visual("others", "tableEx", (split + GAP, top, PAGE[0] - EDGE - split - GAP, low - top), self.say("others", group=group), self.say("others", group=group, alt=True), {"Values": [group, *others]}, (others[0], "Descending"), {"columnHeaders": fit}))
         return self.page("detail", self.words["detail"], self.header("detail") + pieces)
 
     def item(self):
@@ -237,15 +243,16 @@ class Pages:
         pieces = [visual("name", "cardVisual", (EDGE, top, PAGE[0] - 2 * EDGE, 64), None, self.say("name", group=group, alt=True), {"Data": [name]}, objects={"value": [card("default", fontSize=20)], "label": [card("default", show=False)]})]
         pieces += [self.compared(f"total_{number}", measure, place) for number, (measure, place) in enumerate(zip(self.totals, row(len(self.totals), top + 64 + GAP, CARD)), 1)]
         top += 64 + CARD + 2 * GAP
-        left, right = row(2, top, low - top)
+        split = EDGE + (PAGE[0] - 2 * EDGE) * 4 // 10
         shown = [total(self.first), total(self.first, "previous"), total(self.first, "change"), *[total(measure) for measure in self.totals[1:]]]
-        pieces += [self.columns("by_month", left), visual("history", "tableEx", right, self.words["history"], self.say("history", alt=True), {"Values": [self.month, *shown]}, (self.month, "Descending"), {"columnHeaders": [card(autoSizeColumnWidth=True, columnAdjustment="growToFit")]})]
-        return self.page("item", self.say("item", group=group), self.header("item") + pieces, "Drillthrough", self.groups[:1])
+        pieces += [self.columns("by_month", (EDGE, top, split - EDGE, low - top)), visual("history", "tableEx", (split + GAP, top, PAGE[0] - EDGE - split - GAP, low - top), self.words["history"], self.say("history", alt=True), {"Values": [self.month, *shown]}, (self.month, "Descending"), {"columnHeaders": [card(autoSizeColumnWidth=True, columnAdjustment="growToFit")]})]
+        title = self.say("item", group=group)
+        return self.page("item", title[:1].upper() + title[1:], self.header("item") + pieces, "Drillthrough", self.groups[:1])
 
     def tip(self):
         """What appears when the mouse is over a bar: how that one goes, without leaving the page."""
         width = TIP[0] - 16
-        return self.page("tip", self.words["tip"], [self.compared("total", self.first, (8, 8, width, 116)), self.columns("by_month", (8, 132, width, 100))], "Tooltip", self.groups, TIP)
+        return self.page("tip", self.words["tip"], [self.compared("total", self.first, (8, 8, width, 112)), self.columns("by_month", (8, 128, width, 104), small=True)], "Tooltip", self.groups, TIP)
 
     def page(self, name, title, pieces, kind=None, asked=(), size=PAGE):
         """A page with its pieces. kind: how it is reached, if it is not one of the buttons. asked: the columns that say what it is about."""
@@ -286,27 +293,27 @@ def about_report(plan, look, folder):
         about["resourcePackages"] = [{"name": "SharedResources", "type": "SharedResources", "items": [{"name": base["name"], "path": f"BaseThemes/{base['name']}.json", "type": "BaseTheme"}]},
                                      {"name": "RegisteredResources", "type": "RegisteredResources", "items": [{"name": name, "path": name, "type": "CustomTheme"}]}]
     if export := (plan.get("rules") or {}).get("export"):
-        if export not in EXPORT:
-            stop(f"rules.export says {export!r} in plan.json, and it can only be: {', '.join(EXPORT)}.")
         about["settings"]["exportDataMode"] = EXPORT[export]
     definitions.write(folder / "definition/report.json", about)
 
 
 def report(plan, state, folder):
-    """The whole report. What it cannot show well, it says before writing anything."""
+    """The whole report. What it cannot do well, it says before writing anything."""
     import star  # it is star.py that asks for this file: at the top, each one would wait for the other
-    model, fields = (state.get("items") or {}).get("star_model"), star.fields(plan)
+    model, fields, export = (state.get("items") or {}).get("star_model"), star.fields(plan), (plan.get("rules") or {}).get("export")
     if not model:
         stop("this report reads the model in a star, and this project does not have it in Fabric yet. Do star.py apply: it makes the model, and then this report.")
     if not fields.get("measures"):
         stop("the gold table has no total, so these pages would have nothing to show. Add one to gold.measures in plan.json, such as the sum of a column, and do the step gold again.")
     if not fields.get("month") or not fields.get("date"):
         stop("the gold table has no date. These pages compare each month with the one before, and without a date there are no months. Add the column of the date to gold.by in plan.json, or stay with the report that the project has, which does not need it.")
+    if export and export not in EXPORT:
+        stop(f"rules.export says {export!r} in plan.json, and it can only be: {', '.join(EXPORT)}.")
     pages = Pages(plan, state, fields)
+    found = pages.all()
     definitions.report_reads(model, folder)
     definitions.write(folder / "definition/version.json", {"$schema": SCHEMA + "versionMetadata/1.0.0/schema.json", "version": "2.0.0"})
     about_report(plan, pages.look, folder)
-    found = pages.all()
     definitions.write(folder / "definition/pages/pages.json", {"$schema": SCHEMA + "pagesMetadata/1.0.0/schema.json", "pageOrder": [page["about"]["name"] for page in found], "activePageName": "summary"})
     for page in found:
         write_page(folder, page)
