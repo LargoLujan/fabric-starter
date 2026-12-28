@@ -311,7 +311,7 @@ def theme(style, name):
 
     def field_letter(size, part, **more):  # the slicers call the size of the letter in another way
         return {"fontFamily": style["font"], "textSize": size, "fontColor": color(part), **more}
-    dark, high = style["mode"] == "dark", style["contrast"] == "high"
+    high = style["contrast"] == "high"
     axis = {"show": True, "fontFamily": style["font"], "fontSize": 11, "labelColor": color("soft"), "titleColor": color("soft"), "showAxisTitle": False}
     lines = {"gridlineShow": True, "gridlineColor": color("line"), "gridlineStyle": "solid", "gridlineThickness": 1}
     legend = {"position": "Top", "fontFamily": style["font"], "fontSize": 11, "labelColor": color("text")}
@@ -340,6 +340,7 @@ def theme(style, name):
             "*": {"*": {
                 "background": [{"show": True, "color": color("card"), "transparency": 0}],
                 "border": [{"show": True, "color": color("line"), "radius": 0 if high else 8, "width": 1}],
+                "dropShadow": [{"show": False}],
                 "title": [letter(14, "text", bold=True, titleWrap=True)],
                 "subTitle": [letter(11, "soft")],
                 "visualHeader": [{"background": color("card"), "foreground": color("soft"), "border": color("line"), "transparency": 0}],
@@ -367,9 +368,10 @@ def theme(style, name):
             "pivotTable": {"*": {**table, "rowHeaders": [table_letter(11, "text")], "subTotals": [table_letter(11, "text", bold=True, backColor=color("low"))]}},
             "slicer": {"*": {
                 "header": [field_letter(12, "text", bold=True, background=color("card"))], "items": [field_letter(11, "text", background=color("card"))],
-                "date": [field_letter(11, "text", background=color("card"))], "slider": [{"color": color("ink")}], "general": [{"outlineColor": color("line"), "outlineWeight": 1}],
+                "date": [field_letter(11, "text", background=color("card"))], "slider": [{"color": color("ink")}],
             }},
             **{kind: bare for kind in ("textbox", "shape", "image", "actionButton", "pageNavigator", "bookmarkNavigator")},
+            "group": {"*": {"background": [{"show": False}]}},
         },
     }
 
