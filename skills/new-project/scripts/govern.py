@@ -98,7 +98,7 @@ In this order. Only you can do them, on the Fabric website.
    - If Share does not accept the card: in your workspace, **Manage access**, give the card, and only the card, the Contributor key.
 """, "roles": """
 3. **Put each person in their role.** In your workspace, the three dots of the model, {model}: **Security**.
-   - Choose the role, type the group or the email, and click **Add**. The roles: {roles}.
+   - Choose the role, type the group or the email, and click **Add** and then **Save**, if it is there. The roles: {roles}.
    - A security group is best. Microsoft 365 groups do not work here.
    - Leave nobody without a role, and put each person in only one.
 """, "no roles": """
@@ -139,7 +139,7 @@ En este orden. Solo puedes darlos tú, en la web de Fabric.
    - Si Share no acepta la tarjeta: en tu área, **Manage access** (Administrar acceso), dale a ella, y solo a ella, la llave de Contributor.
 """, "roles": """
 3. **Pon a cada persona en su rol.** En tu área, los tres puntos del modelo, {model}: **Security** (Seguridad).
-   - Elige el rol, escribe el grupo o el correo, y pulsa **Add** (Agregar). Los roles: {roles}.
+   - Elige el rol, escribe el grupo o el correo, y pulsa **Add** (Agregar) y después **Save** (Guardar), si sale. Los roles: {roles}.
    - Lo mejor es un grupo de seguridad. Los de Microsoft 365 aquí no valen.
    - Que no se quede nadie sin rol, y cada persona en uno solo.
 """, "no roles": """
