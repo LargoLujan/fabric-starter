@@ -16,6 +16,7 @@ import pytest
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "skills/new-project/scripts"))
+import build
 import pages
 import style
 
@@ -24,6 +25,7 @@ MODEL = "00000000-0000-0000-0000-000000000001"
 LOOKS = {"clean": None, "with a theme": "corporate-blue", "in dark": "night", "their colors": {"colors": ["#8A1538", "#C8963E"], "mode": "light"}}
 ROLES = {"kpi": {"Indicator", "TrendLine", "Goal"}, "lineChart": {"Category", "Y"}, "clusteredBarChart": {"Category", "Y"}, "clusteredColumnChart": {"Category", "Y"}, "pivotTable": {"Rows", "Columns", "Values"}, "tableEx": {"Values"}, "slicer": {"Values"}, "cardVisual": {"Data"}}
 BARE = {"shape", "textbox", "actionButton", "image"}  # they have no data
+TOP = {"logo", "title", "strip"}  # the band of each page: they go to the edge, and there is no air between them
 
 
 def measure(name, table, form, words):
@@ -95,12 +97,12 @@ def problems(folder, fields):
     if read(folder / "definition.pbir")["datasetReference"]["byConnection"]["connectionString"].split("=")[-1] != MODEL:
         found.append("it reads another model")
     known = {("Column", one["table"], one["column"]) for one in (fields["date"], fields["month"], fields["year"], *fields["groups"])}
-    known |= {("Measure", one["table"], one[name]) for one in fields["measures"] for name in ("name", "previous", "change", "year", "average", "share", "rank")}
+    known |= {("Measure", one["table"], one[name]) for one in fields["measures"] for name in ("name", "previous", "change", "year", "average", "share", "rank") if one[name]}
+    roles = {**ROLES, "kpi": ROLES["kpi"] if any(one["previous"] for one in fields["measures"]) else {"Indicator", "TrendLine"}}
     for name, (page, pieces) in there.items():
         paper = {"x": 0, "y": 0, "width": page["width"], "height": page["height"]}
         edge = 24 if page["width"] == 1280 else 8
         middle = {"x": edge, "y": edge, "width": page["width"] - 2 * edge, "height": page["height"] - 2 * edge}
-        band = pieces.get("band", {}).get("position")
         if page["name"] != name or not re.fullmatch(r"[\w-]{1,50}", name):
             found.append(f"{name}: its folder and its name are not the same")
         for file, piece in pieces.items():
@@ -110,18 +112,16 @@ def problems(folder, fields):
                 found.append(f"{where}: its folder and its name are not the same")
             if not within(place, paper):
                 found.append(f"{where}: it goes out of the page")
-            elif not (band and within(place, {**paper, "height": pages.BAND})) and not within(place, middle):
+            elif file not in TOP and not within(place, {**middle, "y": 0, "height": pages.BAND} if place["y"] < pages.BAND and edge == 24 else middle):
                 found.append(f"{where}: it goes into the margin")
-            alone = {"band", "strip"}
             for other in pieces:
-                over = file in alone or other in alone
-                if other > file and touch(place, pieces[other]["position"], 0 if over else 8 if band or edge == 8 else 0) and not (file == "band" and within(pieces[other]["position"], place) or other == "band" and within(place, pieces[other]["position"])):
+                if other > file and touch(place, pieces[other]["position"], 0 if TOP & {file, other} else 8):
                     found.append(f"{where}: it is over {other}, or too near it")
             if not 10 <= len(said(around["general"], "altText") or "") <= 250:
                 found.append(f"{where}: it has no alternative text")
             if kind not in BARE and kind not in ("slicer", "cardVisual") and not said(around["title"], "text"):
                 found.append(f"{where}: it has no title")
-            if kind not in BARE and set(body["query"]["queryState"]) != ROLES[kind]:
+            if kind not in BARE and set(body["query"]["queryState"]) != roles[kind]:
                 found.append(f"{where}: its data is not where a {kind} looks for it")
             asked = [one for role in body.get("query", {}).get("queryState", {}).values() for one in role["projections"]]
             if len({one["nativeQueryRef"] for one in asked}) != len(asked) or len({one["queryRef"] for one in asked}) != len(asked):
@@ -180,6 +180,7 @@ def test_each_piece_is_right(tmp_path, monkeypatch, lang, look, some):
         folder = tmp_path / f"{totals} {groups}"
         model = write(folder, monkeypatch, fields, totals, groups, lang, "O'Neill & sons: ventas del café “Ñandú”", style=LOOKS[look])
         assert problems(folder, model) == []
+        build.check_layout(folder)  # star.py does it too, before uploading: it stops if one piece is over another
         there = pages_of(folder)
         assert list(read(folder / "definition/pages/pages.json")["pageOrder"]) == ["summary", "detail", *(["item", "tip"] if groups else [])]
         assert [len([one for one in there["summary"][1].values() if one["visual"]["visualType"] == kind]) for kind in ("kpi", "lineChart", "clusteredBarChart")] == [len(model["measures"]), 1, groups]
@@ -194,6 +195,7 @@ def broken(folder, page, piece, change):
 
 @pytest.mark.parametrize("page, piece, change, words", [
     ("summary", "total_2", lambda one: one["position"].update(x=30), "it is over"),
+    ("summary", "title", lambda one: one["position"].update(width=1280), "it is over"),
     ("summary", "by_group_2", lambda one: one["position"].update(height=300), "out of the page"),
     ("detail", "matrix", lambda one: one["position"].update(x=4), "into the margin"),
     ("summary", "total_1", lambda one: one["visual"]["query"]["queryState"]["Goal"]["projections"][0]["field"]["Measure"].update(Property="Ventas del mes pasado"), "the model has no measure"),
@@ -237,8 +239,7 @@ def test_the_pages_of_the_coffee(tmp_path, monkeypatch):
     assert there["item"][0]["visibility"] == there["tip"][0]["visibility"] == "HiddenInViewMode" and "visibility" not in there["detail"][0] and there["tip"][0]["type"] == "Tooltip"
     for pieces in (summary, detail, item):
         order = sorted((name for name in pieces), key=lambda name: pieces[name]["position"]["tabOrder"])
-        assert order[-2:] == ["band", "strip"] and "title" in order[:2]  # what is only decoration is the last thing that the keyboard finds
-        assert min(pieces, key=lambda name: pieces[name]["position"]["z"]) == "band"  # and what is behind everything
+        assert order[0] == "title" and order[-1] == "strip"  # what is only decoration is the last thing that the keyboard finds
 
 
 @pytest.mark.parametrize("time, days, by, shown", [("day", 91, "Fecha", "false"), ("day", 20, "Fecha", "true"), ("day", 400, "Año y mes", "true"), ("day", None, "Fecha", "false"), ("month", 91, "Año y mes", "true")])
@@ -254,7 +255,7 @@ def test_the_colors_come_from_the_theme(tmp_path, monkeypatch):
     write(tmp_path, monkeypatch, style="night")
     look = style.make("night")
     with_color = {f"{name}/{file}" for name, (_, pieces) in pages_of(tmp_path).items() for file, piece in pieces.items() if re.search(r"#[0-9A-Fa-f]{6}", json.dumps(piece))}
-    assert with_color == {f"{page}/{piece}" for page in ("summary", "detail", "item") for piece in ("band", "strip", "title")} | {"summary/to_summary", "summary/to_detail", "summary/to_item", "detail/to_summary", "detail/to_detail", "detail/clear", "item/back", "detail/matrix"}
+    assert with_color == {f"{page}/{piece}" for page in ("summary", "detail", "item") for piece in ("strip", "title")} | {"summary/to_summary", "summary/to_detail", "summary/to_item", "detail/to_summary", "detail/to_detail", "detail/clear", "item/back", "detail/matrix"}
     for name, (page, _) in pages_of(tmp_path).items():
         assert [page["objects"][part][0]["properties"]["color"]["solid"]["color"]["expr"]["Literal"]["Value"] for part in ("background", "outspace")] == [f"'{look['page']}'"] * 2, name
     rule = json.dumps(pages_of(tmp_path)["detail"][1]["matrix"]["visual"]["objects"]["values"])
@@ -286,8 +287,8 @@ def picture(width, height):
 
 
 @pytest.mark.parametrize("name, content, width", [
-    ("logo.png", picture(120, 60), 88), ("ñandú 1.png", picture(10, 40), 48), ("wide.png", picture(900, 30), 200),
-    ("logo.svg", b'<?xml version="1.0"?><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 30 20"><rect width="30" height="20"/></svg>', 68), ("none.svg", b"<svg><circle/></svg>", 48),
+    ("logo.png", picture(120, 60), 80), ("ñandú 1.png", picture(10, 40), 40), ("wide.png", picture(900, 30), 200),
+    ("logo.svg", b'<?xml version="1.0"?><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 30 20"><rect width="30" height="20"/></svg>', 60), ("none.svg", b"<svg><circle/></svg>", 40),
 ], ids=["twice as wide", "a high one", "a very wide one", "a drawing", "a drawing without its size"])
 @pytest.mark.parametrize("look", [{"name": "night"}, {"name": "clean"}], ids=["with a theme", "clean"])
 def test_the_logo(tmp_path, monkeypatch, look, name, content, width):
@@ -301,7 +302,7 @@ def test_the_logo(tmp_path, monkeypatch, look, name, content, width):
     for page in ("summary", "detail", "item"):
         pieces = pages_of(folder)[page][1]
         logo, title = pieces["logo"]["position"], pieces["title"]["position"]
-        assert logo["width"] == width and logo["x"] + width <= title["x"], page
+        assert logo["width"] == pages.EDGE + width + pages.GAP == title["x"], page
     assert not any(name in json.dumps(read(file), ensure_ascii=False) for file in folder.rglob("*.json"))  # its name can say something of a person, and nobody needs it
 
 
@@ -328,6 +329,30 @@ def test_a_style_that_does_not_exist_is_said(tmp_path, monkeypatch, wanted):
 def test_who_can_take_the_numbers_away(tmp_path, monkeypatch, rules, wanted):
     write(tmp_path, monkeypatch, rules=rules)
     assert read(tmp_path / "definition/report.json")["settings"].get("exportDataMode") == wanted
+
+
+@pytest.mark.parametrize("asked", [(), ("previous",), ("previous", "change"), ("share",), ("year", "average", "rank")])
+@pytest.mark.parametrize("groups", [2, 0])
+def test_what_they_did_not_ask_to_compare(tmp_path, monkeypatch, asked, groups):
+    """In the plan of the star they choose what each total is compared with. What is not in the model is not asked for, and no text promises it."""
+    fields = {**COFFEE, "measures": [{key: value if key in ("name", "table", "format", *asked) else None for key, value in one.items()} for one in COFFEE["measures"]]}
+    model = write(tmp_path, monkeypatch, fields, groups=groups)
+    assert problems(tmp_path, model) == []
+    first = pages_of(tmp_path)["summary"][1]["total_1"]["visual"]
+    assert ("Goal" in first["query"]["queryState"]) == ("previous" in asked) == ("mes anterior" in said(first["visualContainerObjects"]["general"], "altText"))
+    assert said(first["objects"]["goals"], "showGoal") == str("previous" in asked).lower()
+
+
+@pytest.mark.parametrize("totals, groups, out", [(4, 2, None), (5, 2, "Descuentos"), (6, 3, "Descuentos, Portes, Turno")])
+def test_what_has_no_room_is_said(tmp_path, monkeypatch, capsys, totals, groups, out):
+    """The report has four totals and two groups. The others are in the model, and nobody would miss them until they looked for them."""
+    fields = {**COFFEE, "measures": [*COFFEE["measures"], *(measure(name, "Ventas", "#,0", SPANISH) for name in ("Tiques", "Descuentos", "Portes"))][:totals], "groups": [*COFFEE["groups"], {"table": "Ventas", "column": "Turno", "from": "turno"}][:groups]}
+    found = copy.deepcopy(fields)
+    monkeypatch.setitem(sys.modules, "star", types.SimpleNamespace(fields=lambda plan: found))
+    pages.report({"language": "es", "project": "Ventas café", "gold": {}}, {"items": {"star_model": MODEL}}, tmp_path)
+    assert problems(tmp_path, fields) == []
+    said_now = capsys.readouterr().out
+    assert (f"Not in it: {out}. " in said_now and said_now.startswith("NOTE: ")) if out else not said_now
 
 
 def test_long_names_do_not_break_it(tmp_path, monkeypatch):

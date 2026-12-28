@@ -24,24 +24,24 @@ WORDS = {
            "day": "{total} by day", "month": "{total} by month", "group": "{total} by {group}", "matrix": "{total} by {group} and month", "others": "More numbers by {group}", "history": "Month by month", "all": "All the totals by month",
            "last": "{total}, latest month", "before": "One month before", "point": "Point at a bar to see how it has changed.", "choose": "Choose one, and everything else follows it.", "months": "Month",
            "see": "See its profile", "first": ("Choose a bar to see its profile", "Choose a bar on the left to see its profile"), "back": "Back", "clear": "See everything again",
-           "alt": {"band": "Band of color behind the title. It is only decoration.", "strip": "Line of color under the title. It is only decoration.", "title": "Title of the page: {title}.", "logo": "Logo of {project}.",
+           "alt": {"strip": "Line of color under the title. It is only decoration.", "title": "Title of the page: {title}.", "logo": "Logo of {project}.",
                    "go": "Button that goes to the page {page}.", "here": "Button of the page {page}, which is this one.", "see": "Button that goes to the profile of one {group}. A bar has to be chosen first.", "back": "Button that goes back to the page before.", "clear": "Button that takes the filters of this page away.",
-                   "total": "Card: {total} in the latest month, beside the same days of the month before, and how much it has changed.", "day": "Line: {total} on each day, from the first one to the last one.", "month": "Line: {total} in each month, from the first one to the last one.",
+                   "total": "Card: {total} in the latest month, beside the same days of the month before, and how much it has changed.", "alone": "Card: {total} in the latest month.", "day": "Line: {total} on each day, from the first one to the last one.", "month": "Line: {total} in each month, from the first one to the last one.",
                    "group": "Bars: {total} by {group}, from the highest to the lowest.", "pick_month": "List to choose which months are seen.", "pick": "List to choose what is seen, by {group}.",
                    "matrix": "Table: {total} by {group}, with a column for each month, and the totals. The stronger the color behind a number, the higher it is.", "others": "Table: more numbers of each {group}, from the highest to the lowest.",
-                   "all": "Table: all the totals of each month, beside the month before. The stronger the color behind a number, the higher it is.", "name": "Which {group} this page is about.",
-                   "columns": "Columns: {total} in each month, from the first one to the last one.", "history": "Table: the totals of each month, with the month before and the change. The last month is at the top."}},
+                   "all": "Table: all the totals, with a month in each row. The last one is at the top. The stronger the color behind a number, the higher it is.", "name": "Which {group} this page is about.",
+                   "columns": "Columns: {total} in each month, from the first one to the last one.", "history": "Table: how each month went, with a month in each row. The last one is at the top."}},
     "es": {"summary": "Resumen", "detail": "Detalle", "item": "Ficha de {group}", "tip": "Al pasar por una barra", "project": "{project}: {page}",
            "day": "{total} por día", "month": "{total} por mes", "group": "{total} por {group}", "matrix": "{total} por {group} y mes", "others": "Más cifras por {group}", "history": "Mes a mes", "all": "Todos los totales por mes",
            "last": "{total}, último mes", "before": "Un mes antes", "point": "Señala una barra y verás cómo ha cambiado.", "choose": "Elige una, y todo lo demás la sigue.", "months": "Mes",
            "see": "Ver su ficha", "first": ("Elige una barra para ver su ficha", "Elige una barra de la izquierda para ver su ficha"), "back": "Volver", "clear": "Volver a verlo todo",
-           "alt": {"band": "Franja de color detrás del título. Es solo un adorno.", "strip": "Raya de color debajo del título. Es solo un adorno.", "title": "Título de la página: {title}.", "logo": "Logotipo de {project}.",
+           "alt": {"strip": "Raya de color debajo del título. Es solo un adorno.", "title": "Título de la página: {title}.", "logo": "Logotipo de {project}.",
                    "go": "Botón que va a la página {page}.", "here": "Botón de la página {page}, que es esta.", "see": "Botón que va a la ficha de {group}. Antes hay que elegir una barra.", "back": "Botón que vuelve a la página de antes.", "clear": "Botón que quita los filtros de esta página.",
-                   "total": "Tarjeta: {total} en el último mes, al lado de los mismos días del mes anterior, y cuánto ha cambiado.", "day": "Línea: {total} de cada día, del primero al último.", "month": "Línea: {total} de cada mes, del primero al último.",
+                   "total": "Tarjeta: {total} en el último mes, al lado de los mismos días del mes anterior, y cuánto ha cambiado.", "alone": "Tarjeta: {total} en el último mes.", "day": "Línea: {total} de cada día, del primero al último.", "month": "Línea: {total} de cada mes, del primero al último.",
                    "group": "Barras: {total} por {group}, de más a menos.", "pick_month": "Lista para elegir qué meses se ven.", "pick": "Lista para elegir qué se ve, por {group}.",
                    "matrix": "Tabla: {total} por {group}, con una columna para cada mes, y los totales. Cuanto más fuerte es el color de detrás de un número, más alto es.", "others": "Tabla: más cifras por {group}, de más a menos.",
-                   "all": "Tabla: todos los totales de cada mes, al lado del mes anterior. Cuanto más fuerte es el color de detrás de un número, más alto es.", "name": "De qué {group} es esta página.",
-                   "columns": "Columnas: {total} de cada mes, del primero al último.", "history": "Tabla: los totales de cada mes, con el mes anterior y el cambio. El último mes está arriba."}},
+                   "all": "Tabla: todos los totales, con un mes en cada fila. El último está arriba. Cuanto más fuerte es el color de detrás de un número, más alto es.", "name": "De qué {group} es esta página.",
+                   "columns": "Columnas: {total} de cada mes, del primero al último.", "history": "Tabla: cómo fue cada mes, con un mes en cada fila. El último está arriba."}},
 }
 
 
@@ -119,60 +119,60 @@ class Pages:
         """About how wide a text is, with some air. Power BI cuts the words of a button that do not fit, and says nothing."""
         return 1.1 * style.wide(text, size * 4 / 3, self.look["font"])
 
+    def asked(self, measure, *names):
+        """A total, and the ones that go with it. In star.fields there is None in the ones that they did not ask for."""
+        return [total(measure, name) for name in names if measure[name]]
+
     # what is repeated in several pages
 
-    def shape(self, name, place, back):
-        return visual(name, "shape", place, None, self.say(name, alt=True), objects={"shape": [card(tileShape="rectangle")], "fill": [card(show=True), card("default", fillColor=color(back), transparency=0)], "outline": [card(show=False)]},
-                      around={"background": [card(show=False)], "border": [card(show=False)], "general": [card(altText=self.say(name, alt=True), keepLayerOrder=True)]}, last=True)  # whoever clicks on it would put it over the buttons
-
-    def heading(self, title, left, right):
-        """The title of the page, over the band: smaller, and then in two lines, if it is long."""
-        room = right - left
+    def band(self, title, left, right, height):
+        """The title of the page, over the color of the style. Its letter is smaller, and then it goes in two lines, if it is long."""
+        room = right - left - EDGE - GAP
         size, lines = next(((size, 1) for size in (20, 18, 16, 14) if self.wide(title, size) <= room), (14, 2))
         while lines == 2 and self.wide(title, size) > room * 1.8:
             title = title.rstrip("…")[:-1].rstrip() + "…"
-        top = round((BAND - 6 - lines * size * 1.85) / 2)
         text = {"value": title, "textStyle": {"fontFamily": self.look["font"], "fontSize": f"{size}pt", "fontWeight": "bold", "color": self.look["on_brand"]}}
-        return visual("title", "textbox", (left, 0, right - left, BAND - 6), None, self.say("title", alt=True, title=title), objects={"general": [{"properties": {"paragraphs": [{"textRuns": [text], "horizontalTextAlignment": "left"}]}}]},
-                      around={"background": [card(show=False)], "border": [card(show=False)], "padding": [card(top=top, bottom=0, left=0, right=0)]})
+        return visual("title", "textbox", (left, 0, right - left, height), None, self.say("title", alt=True, title=title), objects={"general": [{"properties": {"paragraphs": [{"textRuns": [text], "horizontalTextAlignment": "left"}]}}]},
+                      around={"background": [card(show=True, color=color(self.look["brand"]), transparency=0)], "border": [card(show=False)], "padding": [card(top=round((BAND - 6 - lines * size * 1.85) / 2), bottom=0, left=EDGE, right=GAP)]})
 
-    def button(self, name, left, width, words, alt, link, here=False, waiting=None, front=None, back=None, top=(BAND - 6 - 40) // 2):
+    def button(self, name, left, width, words, alt, link, here=False, waiting=None, top=(BAND - 6 - 40) // 2):
         """A button. here: the one of the page that they are looking at. waiting: what it says while there is nothing chosen, and then it is only a text."""
-        front, back = front or self.look["on_brand"], back or self.look["brand"]
-        ink, fill = (back, front) if here else (front, back)
+        ink, fill = (self.look["page"], self.look["ink"]) if here else (self.look["ink"], self.look["page"])
         return visual(name, "actionButton", (left, top, width, 40), None, alt, objects={
-            "text": [card(show=True), card("default", text=words, fontColor=color(ink), fontFamily=self.look["font"], fontSize=11, horizontalAlignment="center"), card("hover", text=words, fontColor=color(back)),
-                     *([card("disabled", text=waiting, fontColor=color(ink))] if waiting else [])],
+            "text": [card(show=True), card("default", text=words, fontColor=color(ink), fontFamily=self.look["font"], fontSize=11, horizontalAlignment="center"), card("hover", text=words, fontColor=color(self.look["page"])),
+                     *([card("disabled", text=waiting, fontColor=color(self.look["soft"]))] if waiting else [])],
             "icon": [card(show=False), card("default", placement="left")],
-            "fill": [card(show=True), card("default", fillColor=color(fill), transparency=0), card("hover", fillColor=color(front), transparency=0), *([card("disabled", fillColor=color(back), transparency=0)] if waiting else [])],
-            "outline": [card(show=True), card("default", lineColor=color(front), weight=1, transparency=0), *([card("disabled", lineColor=color(back), weight=1, transparency=100)] if waiting else [])],
+            "fill": [card(show=True), card("default", fillColor=color(fill), transparency=0), card("hover", fillColor=color(self.look["ink"]), transparency=0), *([card("disabled", fillColor=color(self.look["page"]), transparency=0)] if waiting else [])],
+            "outline": [card(show=True), card("default", lineColor=color(self.look["ink"]), weight=1, transparency=0), *([card("disabled", lineColor=color(self.look["page"]), weight=1, transparency=100)] if waiting else [])],
             "shape": [card(tileShape="rectangleRounded", roundEdge={"expr": {"Literal": {"Value": "8L"}}}), card("default", tileShape="rectangleRounded")],
         }, around={"background": [card(show=False)], "border": [card(show=False)], "visualLink": [card(show=True, **link)]}, howCreated="InsertVisualButton")
 
     def header(self, here):
-        """The band at the top of a page: what it is, and where one can go from it. The theme has no color for one shape and not for the others: this is one of the few places where the colors go in the piece."""
-        strip = 6 if self.look["theme"] else 1
-        found, left, right = [self.shape("band", (0, 0, PAGE[0], BAND - strip), self.look["brand"]), self.shape("strip", (0, BAND - strip, PAGE[0], strip), self.look["accent" if self.look["theme"] else "line"])], EDGE, PAGE[0] - EDGE
-        page = self.say(here, group=(self.groups or [None])[0])
-        if self.logo:  # over white: most of the logos are made for it, and one with the color of the band would not be seen on it
-            white = {"background": [card(show=True, color=color("#FFFFFF"), transparency=0)], "border": [card(show=True, color=color("#FFFFFF"), radius=6, width=1)], "padding": [card(top=4, bottom=4, left=4, right=4)]}
+        """The top of a page: the logo, a band that says what it is, and the buttons to go to another one. They are one beside the other, and nothing is over the band: whoever clicked on it would put it over the buttons.
+        The theme has no color for one text and not for the others: this is one of the few places where the colors go in the piece."""
+        strip, found, left, right = 6 if self.look["theme"] else 1, [], 0, PAGE[0] - EDGE
+        height, page = BAND - strip, self.say(here, group=(self.groups or [None])[0])
+        if self.logo:  # over white: most of the logos are made for it
+            left = EDGE + self.logo["width"] + GAP
             picture = {"imageUrl": {"expr": {"ResourcePackageItem": {"PackageName": "RegisteredResources", "PackageType": 1, "ItemName": self.logo["name"]}}}}
-            found.append(visual("logo", "image", (left, 9, self.logo["width"], 48), None, self.say("logo", alt=True, project=self.project), objects={"general": [{"properties": picture}], "imageScaling": [card(imageScalingType="Fit")]}, around=white))
-            left += self.logo["width"] + GAP
-        title = self.project if here == "summary" else self.say("project", project=self.project, page=page[:1].lower() + page[1:])
+            white = {"background": [card(show=True, color=color("#FFFFFF"), transparency=0)], "border": [card(show=False)], "padding": [card(top=(BAND - 6 - 40) // 2, bottom=height - (BAND - 6 + 40) // 2, left=EDGE, right=GAP)]}
+            found.append(visual("logo", "image", (0, 0, left, height), None, self.say("logo", alt=True, project=self.project), objects={"general": [{"properties": picture}], "imageScaling": [card(imageScalingType="Fit")]}, around=white))
         if here == "item":
-            width = round(self.wide(self.words["back"], 11)) + 32
-            return [*found, self.button("back", left, width, self.words["back"], self.say("back", alt=True), {"type": "Back"}), self.heading(title, left + width + GAP, right)]
-        buttons = [(f"to_{name}", self.words[name], None, self.say("here" if name == here else "go", alt=True, page=self.words[name]), {"type": "PageNavigation", "navigationSection": name}) for name in ("summary", "detail")]
+            buttons = [("back", self.words["back"], None, self.say("back", alt=True), {"type": "Back"})]
+        else:
+            buttons = [(f"to_{name}", self.words[name], None, self.say("here" if name == here else "go", alt=True, page=self.words[name]), {"type": "PageNavigation", "navigationSection": name}) for name in ("summary", "detail")]
         if here == "summary" and self.groups:
             buttons.append(("to_item", self.words["see"], self.words["first"][len(self.groups) - 1], self.say("see", group=self.groups[0], alt=True), {"type": "Drillthrough", "drillthroughSection": "item"}))
         go = []
-        for name, words, waiting, alt, link in reversed(buttons):  # from the right to the left: the title takes what is left
+        for name, words, waiting, alt, link in reversed(buttons):  # from the right to the left: the band takes what is left
             width = round(max(self.wide(one, 11) for one in (words, waiting or ""))) + 32
             right -= width
             go.append(self.button(name, right, width, words, alt, link, here=name == f"to_{here}", waiting=waiting))
             right -= 8
-        return [*found, self.heading(title, left, right - 8), *reversed(go)]
+        title = self.project if here == "summary" else self.say("project", project=self.project, page=page[:1].lower() + page[1:])
+        line = visual("strip", "shape", (0, height, PAGE[0], strip), None, self.say("strip", alt=True), objects={"shape": [card(tileShape="rectangle")], "fill": [card(show=True), card("default", fillColor=color(self.look["accent" if self.look["theme"] else "line"]), transparency=0)], "outline": [card(show=False)]},
+                      around={"background": [card(show=False)], "border": [card(show=False)], "padding": [card(top=0, bottom=0, left=0, right=0)]}, last=True)
+        return [*found, self.band(title, left, right - 8, height), *reversed(go), line]
 
     def small(self, piece):
         """The same piece with its title in a small letter, for the little page that appears over a bar."""
@@ -181,12 +181,12 @@ class Pages:
 
     def compared(self, name, measure, place, phone=None):
         """A total in the last month, beside the month before. It is a KPI because that one looks at the months one by one: the model leaves the month before empty when there are several, and in another card nothing would be seen."""
-        title = self.say("last", measure)
+        title, before = self.say("last", measure), self.asked(measure, "previous")
         if self.wide(title, 14) > 1.7 * (place[2] - 24):  # in three lines, there would be no room for the number. The card has the month in it, too
             title = measure["name"]
-        return visual(name, "kpi", place, title, self.say("total", measure, alt=True), {"Indicator": [total(measure)], "TrendLine": [self.month], "Goal": [total(measure, "previous")]}, (self.month, "Ascending"), {
+        return visual(name, "kpi", place, title, self.say("total" if before else "alone", measure, alt=True), {"Indicator": [total(measure)], "TrendLine": [self.month], **({"Goal": before} if before else {})}, (self.month, "Ascending"), {
             "indicator": [card(indicatorDisplayUnits=1, fontSize=24, showIcon=False, horizontalAlignment="left", verticalAlignment="middle")], "trendline": [card(show=False)], "lastDate": [card(show=True)],
-            "goals": [card(showGoal=True, goalText=self.words["before"], showDistance=True, distanceLabel="Percent")],
+            "goals": [card(showGoal=True, goalText=self.words["before"], showDistance=True, distanceLabel="Percent") if before else card(showGoal=False, showDistance=False)],
         }, phone=phone)
 
     def columns(self, name, place, title, numbers=True):
@@ -230,14 +230,14 @@ class Pages:
         lists = [("pick_month", self.month, self.words["months"], self.say("pick_month", alt=True)), *([("pick", other, other["column"], self.say("pick", group=other, alt=True))] if other else [])]
         pieces = [visual(name, "slicer", (EDGE + number * (300 + GAP), top, 300, 80), None, alt, {"Values": [one]}, (one, "Ascending"), {"data": [card(mode="Dropdown")], "header": [card(show=True, text=header)]}) for number, (name, one, header, alt) in enumerate(lists)]
         width = round(self.wide(self.words["clear"], 11)) + 32
-        pieces.append(self.button("clear", EDGE + len(lists) * (300 + GAP), width, self.words["clear"], self.say("clear", alt=True), {"type": "ClearAllSlicers"}, front=self.look["ink"], back=self.look["page"], top=top + 20))
+        pieces.append(self.button("clear", EDGE + len(lists) * (300 + GAP), width, self.words["clear"], self.say("clear", alt=True), {"type": "ClearAllSlicers"}, top=top + 20))
         top += 80 + GAP
         fit = [card(autoSizeColumnWidth=True, columnAdjustment="growToFit")]
         if not group:
-            shown = [one for measure in self.totals for one in (total(measure), total(measure, "change"))]
+            shown = [one for measure in self.totals for one in self.asked(measure, "name", "change")]
             pieces.append(visual("by_month", "tableEx", (EDGE, top, PAGE[0] - 2 * EDGE, low - top), self.words["all"], self.say("all", alt=True), {"Values": [self.month, *shown]}, (self.month, "Descending"), {"columnHeaders": fit, "values": self.shades(self.totals)}))
             return self.page("detail", self.words["detail"], self.header("detail") + pieces)
-        others = [total(self.first, "share"), *[total(measure) for measure in self.totals[1:]]] if self.totals[1:] else []
+        others = [*self.asked(self.first, "share"), *[total(measure) for measure in self.totals[1:]]] if self.totals[1:] else []
         split = EDGE + (PAGE[0] - 2 * EDGE) * 6 // 10 if others else PAGE[0] - EDGE
         pieces.append(visual("matrix", "pivotTable", (EDGE, top, split - EDGE, low - top), self.say("matrix", group=group), self.say("matrix", group=group, alt=True), {"Rows": [group], "Columns": [self.month], "Values": [total(self.first)]}, (total(self.first), "Descending"),
                              {"columnHeaders": fit, "subTotals": [card(rowSubtotals=True, columnSubtotals=True)], "values": self.shades([self.first])}))
@@ -254,7 +254,7 @@ class Pages:
         pieces += [self.compared(f"total_{number}", measure, place) for number, (measure, place) in enumerate(zip(self.totals, row(len(self.totals), top + 64 + GAP, CARD)), 1)]
         top += 64 + CARD + 2 * GAP
         split = EDGE + (PAGE[0] - 2 * EDGE) * 4 // 10
-        shown = [total(self.first), total(self.first, "previous"), total(self.first, "change"), *[total(measure) for measure in self.totals[1:]]]
+        shown = [*self.asked(self.first, "name", "previous", "change"), *[total(measure) for measure in self.totals[1:]]]
         pieces += [self.columns("by_month", (EDGE, top, split - EDGE, low - top), self.say("month")), visual("history", "tableEx", (split + GAP, top, PAGE[0] - EDGE - split - GAP, low - top), self.words["history"], self.say("history", alt=True), {"Values": [self.month, *shown]}, (self.month, "Descending"), {"columnHeaders": [card(autoSizeColumnWidth=True, columnAdjustment="growToFit")]})]
         title = self.say("item", group=group)
         return self.page("item", title[:1].upper() + title[1:], self.header("item") + pieces, "Drillthrough", self.groups[:1])
@@ -314,7 +314,7 @@ def logo_of(plan, folder):
     if not kind or len(content) > 1_000_000:
         stop(f"the logo {asked!r} has to be a PNG or an SVG of 1 MB at most: it is in every page, and it is loaded each time. Save it again as a smaller PNG. {how}")
     width, height = size_of(content)
-    return {"name": f"logo-{hashlib.sha256(content).hexdigest()[:8]}.{kind}", "content": content, "width": min(200, max(48, round(40 * width / height) + 8))}
+    return {"name": f"logo-{hashlib.sha256(content).hexdigest()[:8]}.{kind}", "content": content, "width": min(200, max(40, round(40 * width / height)))}
 
 
 def about_report(plan, look, logo, folder):
@@ -361,3 +361,6 @@ def report(plan, state, folder):
     definitions.write(folder / "definition/pages/pages.json", {"$schema": SCHEMA + "pagesMetadata/1.0.0/schema.json", "pageOrder": [page["about"]["name"] for page in found], "activePageName": "summary"})
     for page in found:
         write_page(folder, page)
+    if out := [one["name"] for one in fields["measures"][4:]] + [one["column"] for one in fields["groups"][2:]]:  # they are in the model, and match: without this line, nobody would know that the report does not show them
+        print(f"NOTE: the report has room for four totals and two groups, the first ones of gold in plan.json. Not in it: {', '.join(out)}. The model has them, for other reports. "
+              "Say it, and ASK which ones they want to see. To change them, put those first in gold.measures and in gold.by, and do gold, model, report and star.py apply again.")
