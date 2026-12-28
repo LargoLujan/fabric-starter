@@ -12,6 +12,7 @@
 """
 import argparse
 import datetime
+import json
 import re
 import sys
 import time
@@ -22,7 +23,7 @@ import definitions
 import govern
 import incremental
 import rdl
-from fabric import caught, in_time, or_else, show, speak, stop
+from fabric import caught, in_time, or_else, run_once, show, speak, stop
 from sources import alike, safe_name
 
 FEW, MANY = govern.FEW, 500  # the most values for the parts of the proposal, and for its rows: with more, nobody wants it on paper
@@ -108,14 +109,14 @@ def look(folder):
     found = caught(lambda: govern.totals_in_model(project))
     print("\nWHAT THE MODEL ADDS UP TO, read in Fabric now" + (f": it did not answer. {govern.why(found)}" if isinstance(found, SystemExit) else ""))
     for name, total in ({} if isinstance(found, SystemExit) else found).items():
-        print(f"- {name}: {govern.number(total, plan['language'])}")
+        print(f"- {name}: {govern.number(total or 0, plan['language'])}")
     print("\nTHE COLUMNS. Each one can be a part (--group, but not the dates), a row (--rows), and something that it asks before it opens (--ask)")
     for column in definitions.groups_of(plan):
         print(f"- {definitions.label(plan, column)} ({column}): {govern.values_of(project, column)}")
     if "paper" not in project.state["items"]:
         print("\nTHE PAPER: there is none in Fabric yet." + (" There is a proposal in plan.json." if "paper" in plan else ""))
         return show(next_step="plan" if "paper" in plan else "draft")
-    print(f"\nTHE PAPER: {project.name('paper')}, {rdl.said(plan, project.state['paper'], 'by').lower()}" if fits(plan, project.state["paper"]) else f"\nTHE PAPER: {project.name('paper')}")
+    print(f"\nTHE PAPER: {project.name('paper')}" + (f". {rdl.said(plan, project.state['paper'], 'by')}" if fits(plan, project.state["paper"]) else ""))
     seen = caught(lambda: project.look_at(["paper"])["paper"])
     if isinstance(seen, SystemExit):
         print(f"NOTE: {govern.why(seen)}")
@@ -358,8 +359,8 @@ def values_there(project, column, wanted):
         return wanted
     there = {alike(value): value for value in (row["[PaperValue]"] for row in found)}
     if missing := [value for value in wanted if alike(value) not in there]:
-        personal = govern.personal(govern.table_of(plan, column), column)
-        stop(f"{label} has no {' or '.join(missing)}. " + ("They are not said here, because by its name it looks personal." if personal else f"It has: {', '.join(there.values())}." if len(there) <= FEW else f"It has {len(there)} values: look at how it is written in the report."))
+        personal = govern.personal(govern.table_of(plan, column), column) or any("@" in value for value in there.values())
+        stop(f"{label} has no {' or '.join(missing)}. " + ("Its values are not said here, because they look personal." if personal else f"It has: {', '.join(there.values())}." if len(there) <= FEW else f"It has {len(there)} values: look at how it is written in the report."))
     return list(dict.fromkeys(there[alike(value)] for value in wanted))
 
 
@@ -397,10 +398,111 @@ def open_it(folder, first=None, last=None, only=(), pdf=False):
     print("The link gives no permission: whoever opens it needs to be able to see the paper and the data of the model" + (". It downloads the PDF, after some seconds" if pdf else ""))
 
 
+# ---------------------------------------------------------------- if it adds up
+
+TAKE = '''
+import json
+import time
+import xml.etree.ElementTree as ET
+
+import requests
+
+WHO = {"Authorization": "Bearer " + notebookutils.credentials.getToken("pbi")}
+
+
+def taken():
+    """What the paper adds up to, as Fabric draws it with nothing chosen. The file never leaves this notebook: only its sums do."""
+    one = requests.post(f"{REPORT}/ExportTo", headers=WHO, json={"format": "XML"}, timeout=60)
+    if one.status_code != 202:
+        return {"answered": one.status_code, "says": one.text[:300]}
+    export = f"{REPORT}/exports/{one.json()['id']}"
+    for _ in range(100):
+        time.sleep(3)
+        one = requests.get(export, headers=WHO, timeout=60)
+        if one.status_code not in (200, 202) or one.json()["status"] in ("Succeeded", "Failed"):
+            break
+    if one.status_code != 200 or one.json()["status"] != "Succeeded":
+        return {"answered": one.status_code, "says": one.text[:300]}
+    one = requests.get(f"{export}/file", headers=WHO, timeout=60)
+    if one.status_code != 200:
+        return {"answered": one.status_code, "says": one.text[:300]}
+    rows = [row for row in ET.fromstring(one.content).iter() if COLUMNS[0] in row.attrib]
+    return {"rows": len(rows), "sums": [sum(float(row.get(column) or 0) for row in rows) for column in COLUMNS]}
+
+
+notebookutils.notebook.exit(json.dumps(taken()))
+'''
+
+
+def asked_for(project):
+    """What the question of the paper adds up to, {total: number}, with every date and every value: what comes out if nobody chooses anything. It is read in the file that was uploaded. None if it is
+    not there as this guide writes it, because somebody changed it by hand."""
+    paper, file = project.state["paper"], file_of(project)
+    text = file.read_text(encoding="utf-8-sig") if file.exists() else written(project, paper)
+    question, dates = (rdl.asked_in(text, name) for name in ("Rows", "Dates"))
+    if not question or "@" in question and not dates:
+        return None
+    for name, value in zip(rdl.DATES, (govern.rows(project, dates)[0].get(f"[{column}]") for column in rdl.DATES.values()) if dates else ()):
+        question = question.replace(f"@{name}", definitions.dax_value("text", (value or "1900-01-01")[:10]))
+    rows = govern.rows(project, question)
+    return {name: sum(row.get(f"[PaperTotal{number}]") or 0 for row in rows) for number, name in enumerate(paper["totals"], 1)}
+
+
+def drawn(project):
+    """What the paper adds up to on the sheet, {total: number}: a temporary notebook takes it out of Fabric as data, and adds it up. Or a text that says why nobody could."""
+    columns = [rdl.saved_as(project.plan)[name] for name in project.state["paper"]["totals"]]
+    address = f"https://api.powerbi.com/v1.0/myorg/groups/{project.state['workspace_id']}/reports/{project.state['items']['paper']}"
+    code = (f"# The paper and the model as they were written the last time: {project.sent('paper')} {project.sent('model')}\n"  # after another apply this is another question, and nobody takes the answer to the one of before
+            f"REPORT, COLUMNS = {json.dumps(address)}, {json.dumps(columns)}\n{TAKE}")
+    answer = caught(lambda: run_once(project.state["workspace"], code))
+    if isinstance(answer, SystemExit):
+        return govern.why(answer)
+    if "sums" not in answer:
+        return f"it answered {answer['answered']}" + (": this account, or this company, cannot take reports out like this" if answer["answered"] == 403 else f": {govern.why(answer['says'])}")
+    return dict(zip(project.state["paper"]["totals"], answer["sums"])) if answer["rows"] else "in what came out there were no rows with those names"
+
+
+def check(folder):
+    """If the paper adds up to the same as the model: first what it asks for and then, if Fabric lets this account take it out, what is on the sheet."""
+    project = applied(folder)
+    plan, paper, language = project.plan, project.state["paper"], project.plan["language"]
+    if not fits(plan, paper):
+        stop(f"there is nothing to compare with: {waits(project)}. Nothing was changed.")
+    if waiting := waits(project):
+        print(f"NOTE: {waiting}. This checks the one that is there")
+    model = caught(lambda: govern.totals_in_model(project))
+    if isinstance(model, SystemExit) or set(paper["totals"]) - set(model):
+        stop("the model did not say its totals, so there is nothing to compare with. Nothing was changed. " + (govern.why(model) if isinstance(model, SystemExit) else "It does not have all of them yet: do the steps gold and model of the new-project guide (/fabric-starter:new-project)."))
+    said = lambda name, total: f"{name} {govern.number(total, language)}"  # noqa: E731
+
+    def compared(found, where):
+        """Say each total next to the one of the model, and stop if one is another number."""
+        same = {name: build.equal(model[name], found[name]) for name in paper["totals"]}
+        for name in paper["totals"]:
+            print(f"- {name}: {govern.number(model[name], language)} in the model, and {govern.number(found[name], language)} {where}. Match: {'yes' if same[name] else 'NO, something is wrong'}")
+        if not all(same.values()):
+            stop("the paper does not add up to the same as the model. Nobody should print it yet. Do check again, in case the data was loading at the same time. "
+                 "If it says the same, show the person both numbers, and look at the file of the paper: " + str(file_of(project)))
+    asked = caught(lambda: asked_for(project))
+    if isinstance(asked, SystemExit):
+        stop(f"the model did not answer what the paper asks for, so the paper will not open either. Nothing was changed. {govern.why(asked)}")
+    print(f"A temporary notebook takes {project.name('paper')} out of Fabric as data, and adds it up. It takes about two minutes...", flush=True)
+    sheet = drawn(project)
+    print("\nWHAT THE PAPER ADDS UP TO, with everything in it")
+    if isinstance(sheet, dict):
+        compared(sheet, "on the paper")
+        return show(open_it=project.link("paper"), next_step="none. Its link with something chosen: open")
+    if asked:
+        compared(asked, "in what the paper asks for")
+    print(f"NOTE: Fabric did not let this guide take the paper out to add it up ({sheet}), so nobody has seen yet what is on the sheet. "
+          f"ASK the person to open it, without choosing anything, and to look at its last line, {rdl.WORDS[language]['total']}. It has to say: {', '.join(said(name, model[name]) for name in paper['totals'])}")
+    show(open_it=project.link("paper"))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     commands = parser.add_subparsers(dest="command", required=True)
-    for name in ("look", "draft", "plan", "apply", "open"):
+    for name in ("look", "draft", "plan", "apply", "open", "check"):
         commands.add_parser(name).add_argument("folder")
     new, link = commands.choices["draft"], commands.choices["open"]
     for name in ("--name", "--group", "--rows"):
@@ -426,6 +528,8 @@ def main():
         sys.exit(not print_plan(project_of(args.folder)))
     elif args.command == "apply":
         apply(args.folder, args.replace)
+    elif args.command == "check":
+        check(args.folder)
     else:
         open_it(args.folder, args.first, args.last, args.only, args.pdf)
 

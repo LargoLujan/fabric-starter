@@ -8,7 +8,7 @@ import math
 import re
 import xml.etree.ElementTree as ET
 
-from definitions import TEXTS, dax_column, groups_of, label, number_format
+from definitions import TEXTS, dax_column, groups_of, label, number_format, totals_of
 from sources import safe_name
 
 MAIN = "http://schemas.microsoft.com/sqlserver/reporting/2016/01/reportdefinition"
@@ -67,6 +67,11 @@ def as_text(plan, column):
     name = dax_column(plan, column)
     text = f'FORMAT({name}, "yyyy-MM-dd")' if groups_of(plan)[column] == "date" else f'{name} & ""'
     return f'IF({text} = "", "{TEXTS[plan["language"]]["none"]}", {text})'
+
+
+def saved_as(plan):
+    """How each total is called when the paper is saved as data, {total: name}: as its column of gold. Two totals can have names that only an accent or a sign makes different, and their columns never do."""
+    return {measure["name"]: column for column, measure in totals_of(plan).items()}
 
 
 def questions(plan, paper):
@@ -142,18 +147,18 @@ def table(plan, paper, colors, top):
     words, names, width = WORDS[plan["language"]], paper["totals"], room(paper)
     measures = {measure["name"]: measure for measure in plan["gold"]["measures"]}
     form = {name: number_format(plan, measures[name]) for name in names}
-    is_day, count = groups_of(plan)[paper["rows"]] == "date", len(names) + 1
+    is_day, count, columns = groups_of(plan)[paper["rows"]] == "date", len(names) + 1, saved_as(plan)
 
     def numbers(prefix, bold=False, saved=False, **look):
-        return [box(f"{prefix}{number}", [run(f"=Sum(Fields!PaperTotal{number}.Value)", colors["text"], bold=bold, form=form[name])], "Right", saved=safe_name(name) if saved else None, **look) for number, name in enumerate(names, 1)]
+        return [box(f"{prefix}{number}", [run(f"=Sum(Fields!PaperTotal{number}.Value)", colors["text"], bold=bold, form=form[name])], "Right", saved=columns[name] if saved else None, **look) for number, name in enumerate(names, 1)]
     again, closes = (part("TablixMember", part("KeepWithGroup", "After"), part("RepeatOnNewPage", "true")) for _ in range(2)), (part("TablixMember", part("KeepWithGroup", "Before")) for _ in range(2))
     name = f'=If(IsNothing(Fields!PaperRow.Value), "{TEXTS[plan["language"]]["none"]}", Fields!PaperRow.Value)' if is_day else "=Fields!PaperRow.Value"
     titles = row(70, *[box(f"Title{number}", [run(plain(title), colors["ink"], bold=True)], "Right" if number else "Left", back=colors["low"]) for number, title in enumerate([label(plan, paper["rows"]), *names])])
-    lines = row(55, box("RowName", [run(name, colors["text"], form="d" if is_day else None)], line=colors["line"], saved=safe_name(paper["rows"])), *numbers("Row", saved=True, line=colors["line"]))
+    lines = row(55, box("RowName", [run(name, colors["text"], form="d" if is_day else None)], line=colors["line"], saved=paper["rows"]), *numbers("Row", saved=True, line=colors["line"]))
     each = part("TablixMember", part("Group", part("GroupExpressions", part("GroupExpression", "=Fields!PaperRow.Value")), Name="ByRow"))
     rows, members = [titles, lines], [next(again), each]
     if paper["group"]:
-        head = row(80, box("SectionName", [run("=Fields!PaperSection.Value", colors["ink"], 11, True)], line=colors["accent"], saved=safe_name(paper["group"])), whole=count)
+        head = row(80, box("SectionName", [run("=Fields!PaperSection.Value", colors["ink"], 11, True)], line=colors["accent"], saved=paper["group"]), whole=count)
         foot = row(60, box("SectionTotal", [run(f'="{words["total"]} " & Fields!PaperSection.Value', colors["text"], bold=True)]), *numbers("Section", bold=True))
         rows = [titles, head, lines, foot]
         members[1] = part("TablixMember", part("Group", part("GroupExpressions", part("GroupExpression", "=Fields!PaperSection.Value")), Name="BySection"), part("TablixMembers", next(again), each, next(closes)))
@@ -242,6 +247,11 @@ def report(plan, model, paper, colors):
                  *[part(name, cm(size)) for name, size in (("PageHeight", high_page), ("PageWidth", wide_page), ("LeftMargin", SIDE), ("RightMargin", SIDE), ("TopMargin", ENDS), ("BottomMargin", ENDS))], part("Style")))), **NAMES)
     ET.indent(whole)
     return '<?xml version="1.0" encoding="utf-8"?>\n' + ET.tostring(whole, encoding="unicode") + "\n"
+
+
+def asked_in(text, name="Rows"):
+    """A question of a file, as it is there: somebody can have changed it by hand. None if there is none with that name."""
+    return next((one.findtext(f"{{{MAIN}}}Query/{{{MAIN}}}CommandText") for one in ET.fromstring(text).iter(f"{{{MAIN}}}DataSet") if one.get("Name") == name), None)
 
 
 # ---------------------------------------------------------------- if it is right
