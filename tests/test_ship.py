@@ -868,6 +868,17 @@ def test_who_sees_what_and_what_each_thing_is(tmp_path, monkeypatch, capsys):
     assert "- Cambia una pieza: el modelo.\n- Esta pieza tiene otra descripción: el informe.\n- Las otras cinco piezas se quedan como están.\n" in plan
 
 
+def test_a_total_with_nothing_in_it(tmp_path, monkeypatch, capsys):
+    """Power BI leaves out of its answer a total that is empty. That is said, and it is not a failure of the program."""
+    shop = Shop(tmp_path, monkeypatch, capsys, days=0)
+    shop.to_production()
+    full = shop.other.model
+    shop.other.model = lambda query: {name: value for name, value in full(query).items() if name != "[m1]"}
+    assert "  Ventas: 18751.9\n  Unidades: empty\n" in shop.do("look")
+    said = shop.do("compare", code=1)
+    assert "NOTE: empty in the report of Production, because there is nothing to add up: Unidades. Here it counts as 0\n" in said and "Unidades: 8806 in Tests, 0 in Production. Match: NO, something is wrong\n" in said and "of Tests, because" not in said
+
+
 class Tables(Coffee):
     """The same coffee, when its data are not in files of this computer: they are in tables of Fabric, or behind a connection. source: a file with what each table has now. of: the one of each workspace."""
     source, of = {}, {}

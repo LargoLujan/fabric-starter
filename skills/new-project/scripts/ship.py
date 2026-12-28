@@ -406,7 +406,7 @@ def look(folder):
         if one:
             totals, alone = asked(one) if "model" in one.state["done"] else {}, schedules(one)
             print("\n".join([f"{name}: the workspace {one.plan['workspace']}. Its folder: {one.folder}", f"  built: {', '.join(one.state['done']) or 'nothing yet'}" + (f". The last deploy ended at {moment(one.state['deployed'])}" if "deployed" in one.state else ""),
-                             *([f"  its model did not say its totals. {str(totals).removeprefix('STOPPED: ').splitlines()[0]}"] if isinstance(totals, SystemExit) else [f"  {total}: {round(value or 0, 2)}" for total, value in totals.items()]),
+                             *([f"  its model did not say its totals. {str(totals).removeprefix('STOPPED: ').splitlines()[0]}"] if isinstance(totals, SystemExit) else [f"  {total}: {'empty' if value is None else round(value, 2)}" for total, value in totals.items()]),
                              *([f"  it runs by itself: {alone}"] if alone else [])]) + "\n")
     if not project:
         return print(f"PRODUCTION: there is none yet. ASK which workspace it goes to. {CREATE}\nNext: draft, with its name")
@@ -602,11 +602,11 @@ def reads_its_own(tests, project):
 
 
 def asked(project):
-    """The totals that the model of a project says now, which are the ones of its report. An error instead, if it does not answer."""
+    """The totals that the model of a project says now, which are the ones of its report: None for one that is empty, which does not come in its answer. An error instead, if it does not answer."""
     names = [measure["name"] for measure in project.plan["gold"]["measures"]]
     query = "EVALUATE ROW(" + ", ".join(f'"m{number}", [{name}]' for number, name in enumerate(names)) + ")"
     answer = caught(lambda: api("powerbi", f"groups/{project.state['workspace_id']}/datasets/{project.state['items'].get('model')}/executeQueries", {"queries": [{"query": query}]}))
-    return answer if isinstance(answer, SystemExit) else {name: answer["results"][0]["tables"][0]["rows"][0][f"[m{number}]"] for number, name in enumerate(names)}
+    return answer if isinstance(answer, SystemExit) else {name: answer["results"][0]["tables"][0]["rows"][0].get(f"[m{number}]") for number, name in enumerate(names)}
 
 
 def name_of(origin):
@@ -654,6 +654,8 @@ def same_totals(tests, project):
             print(f"The model of {name} did not say its totals, so nobody knows if they are the same. " + (f"Tests is in the middle of a change: its step {step} is missing. Finish it, and do this again." if step
                                                                                                            else f"Do this again in a minute. {str(answer).removeprefix('STOPPED: ').splitlines()[0]}"))
             return False
+        if empty := [total for total, value in answer.items() if value is None]:
+            print(f"NOTE: empty in the report of {name}, because there is nothing to add up: {', '.join(empty)}. Here it counts as 0")
     plan, state, reasons, good, files = project.plan, project.state, [], True, {"Tests": loaded(tests), "Production": loaded(project)}
     for one, other in (("Production", "Tests"), ("Tests", "Production")):
         if names := apart(files[one], files[other]):
