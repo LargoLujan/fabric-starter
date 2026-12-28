@@ -27,7 +27,7 @@ What they ask for says where to start, also when it comes in the same line as th
 
 - Nothing else, or "who can see what?": in 1.
 - What each one sees, already decided ("the kitchen, only the food"): `look`, only to know the columns and their values, and then 2. Do not ask again who is going to look at it.
-- "The counter should not see the sales": in 2, with `--hide`.
+- "The counter should not see the sales": in 2, with `--hide`. It goes in a role: if there are none yet, ask first which rows each one sees.
 - "Which pieces have no description?": `look`, and answer only that, with its last lines. Then offer to write them, as in 5.
 - "Write a description of each piece": in 5. Do not ask who sees what.
 - "Give me the links to share it": in 4. "Take the roles away": in 6.
@@ -69,14 +69,14 @@ With their yes, `apply "<project folder>"`. Then, without another yes, `check "<
 
 - `check` proves the filter. It does not prove that a person can open the report: that is 4.
 - If a role does not see what it has to (Match: NO), or nobody knows it yet (Match: not known), do not go on to 4. Say which of the two it is, and do what the script says.
-- If somebody changed the model in Fabric, or wrote another description there, it stays, and the script asks. `apply "<project folder>" --replace` is only for when they say that it can go: a copy of how the model was stays in the folder `copies`.
+- If somebody changed the model in Fabric, or wrote another description there, it stays, and the script asks. `apply "<project folder>" --replace` is only for when they say that it can go: a copy of how it was stays in the folder `copies`.
 - Each time that the model is uploaded again, here or in another guide, say that they look in Fabric that each person is still in their role.
 
 ## 4. What only they can do
 
 `share "<project folder>"` changes nothing. It writes the five steps in their language, in order, with the names of their pieces and their links. Copy them word for word, and stay with them, one step at a time if they want. **The order matters**: the people go in their roles (3) before the model begins to show data to everybody (4), and the report is shared the last (5).
 
-You cannot see if a step is done. After the fourth, `look` says how the model reads the data now: it has to be with the identity of the workspace. If it says something else, one of the two parts of that step is missing: to choose the connection in **Maps to**, and to click **Apply**. An error, or no data, in the first minutes is normal: the permissions take a while to arrive.
+You cannot see if a step is done. After the fourth, `look` says how the model reads the data now: it has to be with the identity of the workspace. If it is still with the account of whoever looks, one of the two parts of that step is missing: to choose the connection in **Maps to**, and to click **Apply**. If Fabric does not say it, they look at it there. An error, or no data, in the first minutes is normal: the permissions take a while to arrive, and Microsoft says that some can take up to two hours.
 
 It is not proved until somebody of each role opens the report with their own account and says which total they see. It has to be the one of the plan. The person's own account is no good for this: it sees everything.
 
