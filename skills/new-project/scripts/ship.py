@@ -159,10 +159,11 @@ def without_ids(files, ids):
 def signs_of(tests, project):
     """What gives away, inside a piece, that it looks at the workspace of Tests, {what is written in it: what that is}: the ids of the project and of everything else that there is there, the
     name of the workspace, and the addresses of its data. In lower case. What the two workspaces share says nothing."""
-    number, name = tests.state["workspace_id"], tests.state["workspace"].lower()
+    number, name = tests.state["workspace_id"], tests.state["workspace"]
     every, about = together(lambda: connections.pages(f"workspaces/{number}/items"), lambda: caught(lambda: fab("get", tests.path("lakehouse"), "-q", "properties")))
     signs = {written.lower(): what.replace("_", " ") for what, written in tests.ids().items() if what != "address"} | {one["id"].lower(): one["displayName"] for one in every}
-    signs |= {written: "the name of its workspace" for one in (name, urllib.parse.quote(name)) for written in (f"//{one}@onelake", f"fabric.microsoft.com/{one}/")}
+    signs |= {written.lower(): "the name of its workspace" for one in (name, urllib.parse.quote(name)) for written in (f"//{one}@onelake", f"fabric.microsoft.com/{one}/")}
+    signs |= {f"{area}.{place}.".lower(): "the name of its workspace" for one in every if one["type"] == "Lakehouse" for area in (name, f"`{name}`") for place in (one["displayName"], f"`{one['displayName']}`")}  # how Spark names a table of another workspace
     signs |= {host.lower(): "the address of its data" for host in re.findall(r'"connectionString": ?"([^"]+)"', str(about)) + re.findall("//([^:;/]+)", tests.ids().get("address", ""))}
     own = json.dumps(project.ids()).lower()
     return {written: what for written, what in signs.items() if written not in own}

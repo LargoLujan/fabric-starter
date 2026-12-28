@@ -492,11 +492,16 @@ def test_a_schedule_does_not_travel_inside_its_piece(tmp_path, monkeypatch, caps
     assert "- También viaja lo que cambiaste a mano en Pruebas: el pipeline." in plan and b'"mine"' in sent["pipeline-content.json"] and sorted(sent) == [".platform", "pipeline-content.json"]
 
 
-@pytest.mark.parametrize("text, what", [("spark.read.load('abfss://Pruebas@onelake.dfs.fabric.microsoft.com/otro.Lakehouse/Tables/dbo/a')", "the name of its workspace"),
-                                        ("spark.read.load('https://onelake.dfs.fabric.microsoft.com/{workspace}/{lakehouse}')", None), ("notebookutils.notebook.run('{mine}')", "mine")])
-def test_a_change_by_hand_that_looks_at_tests(tmp_path, monkeypatch, capsys, text, what):
-    """The ids of the project are changed on the way. Anything else of that workspace would have Production reading there: nothing travels until they take it out."""
-    shop = Shop(tmp_path, monkeypatch, capsys, days=0, mine=["mine.Notebook"])
+@pytest.mark.parametrize("tests, text, what", [("Pruebas", "spark.read.load('abfss://Pruebas@onelake.dfs.fabric.microsoft.com/otro.Lakehouse/Tables/dbo/a')", "the name of its workspace"),
+                                               ("Pruebas AÑO 1", "spark.read.load('abfss://Pruebas%20A%C3%91O%201@onelake.dfs.fabric.microsoft.com/otro.Lakehouse/Tables/dbo/a')", "the name of its workspace"),
+                                               ("Pruebas", "spark.sql('SELECT * FROM Pruebas.ventas_cafe_data.gold.ventas_resumen LIMIT 1000')", "the name of its workspace"),
+                                               ("Pruebas AÑO 1", "spark.table('`Pruebas AÑO 1`.`mio`.dbo.a')", "the name of its workspace"),
+                                               ("Pruebas", "spark.sql('SELECT * FROM ventas_cafe_data.gold.ventas_resumen')", None),
+                                               ("Pruebas", "spark.read.load('https://onelake.dfs.fabric.microsoft.com/{workspace}/{lakehouse}')", None), ("Pruebas", "notebookutils.notebook.run('{mine}')", "mine")])
+def test_a_change_by_hand_that_looks_at_tests(tmp_path, monkeypatch, capsys, tests, text, what):
+    """The ids of the project are changed on the way. Anything else of that workspace would have Production reading there, such as the name of a table with the one of its workspace, which is what
+    Fabric writes in a cell when a table is dropped on it: nothing travels until they take it out."""
+    shop = Shop(tmp_path, monkeypatch, capsys, days=0, mine=["mine.Notebook", "mio.Lakehouse"], tests=tests)
     ids = build.Project(shop.folder).ids()
     shop.there.items[GOLD]["text"] += "\n" + text.format(workspace=ids["workspace"], lakehouse=ids["lakehouse"], mine=shop.there.items["mine.Notebook"]["id"])
     if not what:
