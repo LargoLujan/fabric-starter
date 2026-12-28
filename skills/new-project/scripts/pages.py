@@ -261,7 +261,7 @@ class Pages:
             pieces.append(visual("by_month", "tableEx", (EDGE, top, PAGE[0] - 2 * EDGE, low - top), self.words["all"], self.say("all", alt=True), {"Values": [self.month, *shown]}, (self.month, "Descending"), {"columnHeaders": fit, "values": self.shades(self.totals)}, self.unfinished()))
             return self.page("detail", self.words["detail"], [*self.header("detail"), *pieces, months])
         others = [*self.asked(self.first, "share"), *[total(measure) for measure in self.totals[1:]]] if self.totals[1:] else []
-        split = EDGE + (PAGE[0] - 2 * EDGE) * 6 // 10 if others else PAGE[0] - EDGE
+        split = EDGE + (PAGE[0] - 2 * EDGE) * (5 if len(others) > 3 else 6) // 10 if others else PAGE[0] - EDGE
         pieces.append(visual("matrix", "pivotTable", (EDGE, top, split - EDGE, low - top), self.say("matrix", group=group), self.say("matrix", group=group, alt=True), {"Rows": [group], "Columns": [self.month], "Values": [total(self.first)]}, (total(self.first), "Descending"),
                              {"columnHeaders": fit, "subTotals": [card(rowSubtotals=True, columnSubtotals=True)], "values": self.shades([self.first])}))
         if others:
