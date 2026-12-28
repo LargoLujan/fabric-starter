@@ -75,6 +75,15 @@ def total(measure, which="name"):
     return {"table": measure["table"], "measure": measure[which]}
 
 
+def with_data(measure):
+    """The filter of a list: only what has something in that total. The calendar has whole years, and whoever chose a month without data would see an empty page. As Microsoft says to do it:
+    https://learn.microsoft.com/power-bi/guidance/relationships-bidirectional-filtering#slicer-options-with-data"""
+    inside = {"Measure": {"Expression": {"SourceRef": {"Source": "t"}}, "Property": measure["name"]}}  # in the condition, a table goes by its short name
+    empty = {"Comparison": {"ComparisonKind": 0, "Left": inside, "Right": {"Literal": {"Value": "null"}}}}
+    return {"filters": [{"name": "with_data", "field": field(total(measure))["field"], "type": "Advanced", "howCreated": "User", "isHiddenInViewMode": True,
+                         "filter": {"Version": 2, "From": [{"Name": "t", "Entity": measure["table"], "Type": 0}], "Where": [{"Condition": {"Not": {"Expression": empty}}}]}}]}
+
+
 def visual(name, kind, place, title, alt, roles=None, sort=None, objects=None, around=None, phone=None, **more):
     """One piece of a page. Its title and its alternative text have to be said always: the one that has no title says None. place: x, y, width and height. phone: the same, in a phone. Without it, it is not seen there."""
     body = {"visualType": kind}
@@ -228,7 +237,7 @@ class Pages:
         top, low, group = BAND + GAP, PAGE[1] - EDGE, self.groups[0] if self.groups else None
         other = self.groups[-1] if self.groups else None  # with two groups, one is chosen and the other one is seen: all of a category, product by product
         lists = [("pick_month", self.month, self.words["months"], self.say("pick_month", alt=True)), *([("pick", other, other["column"], self.say("pick", group=other, alt=True))] if other else [])]
-        pieces = [visual(name, "slicer", (EDGE + number * (300 + GAP), top, 300, 80), None, alt, {"Values": [one]}, (one, "Ascending"), {"data": [card(mode="Dropdown")], "header": [card(show=True, text=header)]}) for number, (name, one, header, alt) in enumerate(lists)]
+        pieces = [visual(name, "slicer", (EDGE + number * (300 + GAP), top, 300, 80), None, alt, {"Values": [one]}, (one, "Ascending"), {"data": [card(mode="Dropdown")], "header": [card(show=True, text=header)]}, filterConfig=with_data(self.first)) for number, (name, one, header, alt) in enumerate(lists)]
         width = round(self.wide(self.words["clear"], 11)) + 32
         pieces.append(self.button("clear", EDGE + len(lists) * (300 + GAP), width, self.words["clear"], self.say("clear", alt=True), {"type": "ClearAllSlicers"}, top=top + 20))
         top += 80 + GAP
@@ -286,7 +295,7 @@ def write_page(folder, page):
     for order, piece in enumerate(page["pieces"], 1):
         def position(where):
             return {**dict(zip(("x", "y", "width", "height"), where)), "z": order * 1000, "tabOrder": (order + 100 * bool(piece.get("last"))) * 1000}
-        more = {"howCreated": piece["howCreated"]} if "howCreated" in piece else {}
+        more = {part: piece[part] for part in ("filterConfig", "howCreated") if part in piece}
         definitions.write(place / "visuals" / piece["name"] / "visual.json", {"$schema": SCHEMA + "visualContainer/2.0.0/schema.json", "name": piece["name"], "position": position(piece["place"]), "visual": piece["visual"], **more})
         if piece["phone"]:
             definitions.write(place / "visuals" / piece["name"] / "mobile.json", {"$schema": SCHEMA + "visualContainerMobileState/2.2.0/schema.json", "position": position(piece["phone"])})

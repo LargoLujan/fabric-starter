@@ -67,6 +67,16 @@ def inside(value):
         yield from inside(one)
 
 
+def fields_asked(piece):
+    """The columns and the totals that a piece names, wherever it does: (what it is, its table, its name). In the condition of a filter, the table goes by a short name."""
+    short = {one["Name"]: one["Entity"] for one in inside(piece) if {"Name", "Entity"} <= set(one)}
+    for one in inside(piece):
+        for kind in ("Column", "Measure"):
+            if isinstance(one.get(kind), dict):
+                table = one[kind]["Expression"]["SourceRef"]
+                yield kind, table.get("Entity") or short.get(table.get("Source")), one[kind]["Property"]
+
+
 def said(entries, name, state=None):
     """What a property says, out of the entries of its card. state: the one of a button."""
     for one in entries or []:
@@ -127,13 +137,13 @@ def problems(folder, fields):
             if len({one["nativeQueryRef"] for one in asked}) != len(asked) or len({one["queryRef"] for one in asked}) != len(asked):
                 found.append(f"{where}: the same thing is asked for twice")
             names = {one["queryRef"] for one in asked}
+            found += [f"{where}: the model has no {one[0].lower()} {one[2]}" for one in fields_asked(piece) if one not in known]
+            if (kind == "slicer") != ("filterConfig" in piece):
+                found.append(f"{where}: only the lists have a filter, to leave out what has no data")
             for one in inside(piece):
-                for used in ("Column", "Measure"):
-                    if isinstance(one.get(used), dict) and (used, one[used]["Expression"]["SourceRef"]["Entity"], one[used]["Property"]) not in known:
-                        found.append(f"{where}: the model has no {used.lower()} {one[used]['Property']}")
                 if one.get("ExpressionName", next(iter(names), "")) not in names | {""} or one.get("metadata", next(iter(names), "")) not in names | {""}:
                     found.append(f"{where}: its colors look at something that it does not have")
-                if "Literal" in one and not re.fullmatch(r"true|false|-?\d+(\.\d+)?[DL]|'([^']|'')*'", one["Literal"]["Value"]):
+                if "Literal" in one and not re.fullmatch(r"true|false|null|-?\d+(\.\d+)?[DL]|'([^']|'')*'", one["Literal"]["Value"]):
                     found.append(f"{where}: {one['Literal']['Value']} is not written as Power BI reads it")
             if kind == "actionButton":
                 link, front, back = around["visualLink"], objects["text"], objects["fill"]
@@ -207,6 +217,8 @@ def broken(folder, page, piece, change):
     ("summary", "trend", lambda one: one["visual"]["visualContainerObjects"].update(general=[]), "no alternative text"),
     ("summary", "by_group_1", lambda one: one["visual"]["visualContainerObjects"]["visualTooltip"][0]["properties"].update(section=pages.literal("item")), "when the mouse is over"),
     ("detail", "matrix", lambda one: one["visual"]["objects"]["values"][0]["selector"].update(metadata="Ventas.Importe"), "something that it does not have"),
+    ("detail", "pick", lambda one: one["filterConfig"]["filters"][0]["filter"]["From"][0].update(Entity="Compras"), "the model has no measure"),
+    ("detail", "pick_month", lambda one: one.pop("filterConfig"), "what has no data"),
     ("tip", "total", lambda one: one["visual"]["visualContainerObjects"]["title"][0]["properties"].update(text={"expr": {"Literal": {"Value": "'L'Hospitalet'"}}}), "not written as"),
 ])
 def test_the_one_that_looks_sees_what_is_wrong(tmp_path, monkeypatch, page, piece, change, words):
@@ -231,6 +243,8 @@ def test_the_pages_of_the_coffee(tmp_path, monkeypatch):
     assert summary["total_1"]["position"] | {"z": 0, "tabOrder": 0} == {"x": 24, "y": 88, "width": 400, "height": 136, "z": 0, "tabOrder": 0}  # the first total, at the top on the left
     assert fields_in(summary["trend"], "Category") == ["Fecha"] and fields_in(summary["by_group_2"], "Category") == ["Categoría"]
     assert [fields_in(detail["matrix"], role) for role in ("Rows", "Columns", "Values")] == [["Producto"], ["Año y mes"], ["Ventas"]]
+    condition = detail["pick_month"]["filterConfig"]["filters"][0]["filter"]["Where"][0]["Condition"]["Not"]["Expression"]["Comparison"]
+    assert condition["Left"]["Measure"]["Property"] == "Ventas" and condition["Right"] == {"Literal": {"Value": "null"}}  # the calendar has whole years, and the months without sales are not in the list
     assert fields_in(detail["pick_month"], "Values") == ["Año y mes"] and fields_in(detail["pick"], "Values") == ["Categoría"]  # one group is chosen, and the other one is seen
     assert fields_in(detail["others"], "Values") == ["Producto", "Ventas, parte del total", "Unidades", "Líneas de venta"]
     assert fields_in(item["history"], "Values") == ["Año y mes", "Ventas", "Ventas, mes anterior", "Ventas, cambio", "Unidades", "Líneas de venta"]
@@ -437,7 +451,7 @@ def test_the_model_has_everything_that_the_report_asks_for(tmp_path, monkeypatch
     star.model(plan, state, model)
     assert problems(report, star.fields(plan)) == []
     build.check_layout(report)
-    asked = {(kind, one[kind]["Expression"]["SourceRef"]["Entity"], one[kind]["Property"]) for _, pieces in pages_of(report).values() for piece in pieces.values() for one in inside(piece) for kind in ("Column", "Measure") if kind in one}
+    asked = {one for _, pieces in pages_of(report).values() for piece in pieces.values() for one in fields_asked(piece)}
     assert len(asked) > 5 and asked <= in_the_model(model)
 
 
