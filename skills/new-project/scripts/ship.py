@@ -440,7 +440,7 @@ def deploy(folder, replace):
         if problems := trip.wrong():
             stop("the plan is not ready, and nothing was changed.\n" + "\n".join(f"FIX: {problem}" for problem in problems))
         project.ask_first({kind: trip.seen[kind] for kind in trip.changes if kind in trip.seen})
-        if {"pipeline", "care_notebook"} & set(trip.changes) or trip.loads_again():  # nobody says if Fabric keeps the schedule of a piece that is written again
+        if {"pipeline", "care_notebook"} & set(trip.changes) or trip.loads_again():  # it stays when the piece is written again, and goes with the piece if it has to be made anew
             state.setdefault("alone", schedules(project))
         definitions.write(project.folder / "plan.json", project.plan)
         if "report" in trip.changes and trip.seen["report"][0] and not project.reads_its_model("report", trip.seen["report"][0]):
@@ -467,7 +467,7 @@ def deploy(folder, replace):
             stop("Production is built, but this guide cannot say yet that it is right: the lines above say why.")
         now = schedules(project) if state.get("alone") else ""
         if lost := [one for one in state.pop("alone", "").split("; ") if one and f"{one.partition(',')[0]}," not in now]:
-            print(f"WARNING: this ran by itself in Production before this deploy, and it does not any more: {'; '.join(lost)}. Fabric can lose a schedule when its piece is written again. "
+            print(f"WARNING: this ran by itself in Production before this deploy, and it does not any more: {'; '.join(lost)}. A schedule is lost if its piece was deleted and made again, or if somebody took it away. "
                   "Set it again, with the table-care guide (/fabric-starter:table-care) and the folder of Production, and the email that says that a load failed.")
         then = "" if "deployed" in state else what_next(tests, project)  # before it is written down: if this is cut, the next deploy says it
         state["deployed"] = time.time()
@@ -488,7 +488,7 @@ def steps(trip, given, *names):
             if mine and kind in trip.given:
                 given[kind] = trip.given[kind]
             build.step(project, name)
-            if name == "model" and "deployed" in state:  # nobody says if Fabric keeps the connection of a model that is written again
+            if name == "model" and "deployed" in state:  # its connection and the people of its roles stay, but if the model had to be made anew they do not
                 print(f"NOTE: {project.name(kind)} was written again. If Production is shared already, look that it still reads with the identity of its workspace: if not, the others see no data. "
                       "The data-rules guide (/fabric-starter:data-rules), with the folder of Production, says how it reads now.", flush=True)
             if name == "bronze":

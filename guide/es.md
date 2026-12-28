@@ -5521,8 +5521,8 @@ O busca tu caso: [al instalar](#al-instalar), [al montar o cargar](#al-montar-o-
 | Ves | Qué hacer |
 |---|---|
 | Te sale un botón que dice Try free (Probar gratis) | Tu cuenta es gratuita, y hace falta la prueba de Power BI. No cuesta nada, y [está contada aquí](#2-crea-tu-área-de-trabajo) |
-| Alguien abre el informe, y no ve datos | Mira tres cosas. Que siga [en su rol](#3-pon-a-cada-persona-en-su-rol). Que la tarjeta [pueda leer la tabla](#2-dile-qué-puede-leer). Y que el modelo [use tu conexión](#4-haz-que-el-modelo-use-la-tarjeta), con la casilla de SSO sin marcar. ¿Es el informe de Producción? Repásalo allí, que tiene [su propia tarjeta](#7-ábrela-a-los-demás) |
-| Alguien veía sus datos, y ya no | Claude ha escrito el modelo otra vez: pasa al cambiarlo, al ponerle descripciones y al llevarlo a Producción. En los tres puntos del modelo, abre **Security** (Seguridad). ¿Esa persona ya no está en su rol? Ponla otra vez. Y en **Settings** (Configuración), mira que en **Maps to** (Asignación) siga tu conexión |
+| Alguien abre el informe, y no ve datos, o le salen errores | Ábrelo tú. ¿Te pasa igual? A la tarjeta le falta [un permiso](#2-dile-qué-puede-leer). ¿Tú lo ves bien? Mira que siga [en su rol](#3-pon-a-cada-persona-en-su-rol), y que el modelo [use tu conexión](#4-haz-que-el-modelo-use-la-tarjeta), con la casilla de SSO sin marcar. ¿Es el informe de Producción? Repásalo allí, que tiene [su propia tarjeta](#7-ábrela-a-los-demás) |
+| Alguien veía sus datos, y ya no | Puede que alguien haya cambiado el modelo en Fabric. O que se borrara, y se hiciera otra vez: así vuelve sin nadie en sus roles, y sin tu conexión. En los tres puntos del modelo, abre **Security** (Seguridad). ¿Esa persona ya no está en su rol? Ponla otra vez. Y en **Settings** (Configuración), mira que en **Maps to** (Asignación) siga tu conexión |
 | Alguien lo ve todo, y no debería | Mira que esté en su rol, y no en otro. Y en tu área, en **Manage access** (Administrar acceso), que no tenga la llave de Admin, de Member o de Contributor |
 | Alguien no puede ni abrirlo | Mira que se lo hayas [compartido](#5-comparte-el-informe), a su nombre o a su grupo. Y su licencia |
 | Todos los gráficos dicen «Hubo un problema con uno o más campos», también a ti | A la tarjeta le falta un permiso. [Repasa los dos](#2-dile-qué-puede-leer): que entre en el lakehouse, y que lea la tabla. ¿Están? Puede tardar hasta dos horas |
@@ -5538,7 +5538,7 @@ O busca tu caso: [al instalar](#al-instalar), [al montar o cargar](#al-montar-o-
 |---|---|
 | Un botón de Fabric no sale, o sale en gris | Lo normal es que lo lleve otra persona, o que se pague aparte. Mira [quién pone cada cosa](#23-la-chuleta) |
 | Claude no cambia la descripción de una pieza | Alguien la escribió en Fabric, y esa se queda. ¿Prefieres la de Claude? Díselo |
-| Algo no sale en el catálogo | ¿Es una pieza? [Mira los filtros](#9-búscalo-en-el-catálogo): la lista empieza sin los informes. Si sigue sin salir, puede que no tengas permiso. ¿Es una descripción? Puede tardar unos minutos: actualiza la página. Si sigue igual, pregúntale a Claude: «¿qué piezas no tienen descripción?» |
+| Algo no sale en el catálogo | ¿Es una pieza? [Mira el filtro](#9-búscalo-en-el-catálogo): la lista empieza solo con los datos, y los informes no salen. Si sigue sin salir, puede que no tengas permiso. ¿Es la descripción de un informe? No está en su ficha: sale con el buscador de arriba del todo. ¿Es otra descripción? Puede tardar unos minutos: actualiza la página. Si sigue igual, pregúntale a Claude: «¿qué piezas no tienen descripción?» |
 | Ha salido un informe o un modelo que no has hecho tú | En tu área personal, los crea la pestaña [Govern (Administrar)](#10-mira-qué-te-falta). En la de tu proyecto, `Usage Metrics Report` lo crean las [métricas de uso](#18-retira-un-informe-y-después-bórralo). Déjalos como están |
 | Tu pipeline no sale en Monitor (Supervisión) | Cambia el tiempo en **Time** (Hora) o, en la página de siempre, en **Filter** (Filtro). Y pulsa **Refresh** o **Reload** (Actualizar) |
 | Has borrado una pieza sin querer | ¿Un cuaderno, un lakehouse o un pipeline? Mira en la [papelera](#17-lo-que-vuelve-y-lo-que-no): están allí unos días. Si habías compartido el lakehouse, compártelo otra vez. ¿El informe? Pídele a Claude que lo monte otra vez. ¿El modelo? Pídele los dos, el modelo y el informe. Si lo repartiste en la [etapa 6](#6-quién-ve-qué), repite sus pasos de Fabric: los roles vuelven sin nadie. ¿Era de Producción? Escribe «llévalo a producción»: Claude ve lo que falta, y te dice qué hacer |
@@ -5566,7 +5566,7 @@ O busca tu caso: [al instalar](#al-instalar), [al montar o cargar](#al-montar-o-
 | Claude no monta nada: las dos áreas escribirían en el mismo sitio | Tu resultado va a un warehouse que ya tenías. Dile a dónde va lo de Producción. Lo más fácil: «a uno nuevo» |
 | Alguien ha cambiado una pieza en Producción | Si llevas la tuya, ese cambio se pierde. ¿Lo quieres? Hazlo también en Pruebas. ¿Se puede perder? Díselo a Claude, y antes guarda una copia |
 | Los totales de las dos áreas no son iguales | ¿Una tiene un fichero que la otra no? Es normal: [cada área tiene sus datos](#12-llega-el-fichero-de-hoy). Si no es eso, escribe: «compara Pruebas y Producción» |
-| Claude avisa de que algo ya no se ejecuta solo en Producción | Fabric puede perder un horario al escribir otra vez su pieza. [Ponlo otra vez](#8-ponla-en-marcha-cada-noche), y también su correo |
+| Claude avisa de que algo ya no se ejecuta solo en Producción | Si una pieza se escribe otra vez, su horario se queda. Se pierde si se borra y se hace de nuevo, o si alguien lo quita o lo apaga. [Ponlo otra vez](#8-ponla-en-marcha-cada-noche), y también su correo |
 | Claude dice que Producción lee Pruebas por un acceso directo (shortcut) | No lo ha hecho la guía, y Claude no lo toca. Pregunta para qué es a quien lo hizo, y que lo quite del lakehouse de Producción |
 
 #### En equipo, con Git o con botones
@@ -5673,10 +5673,12 @@ No hace falta que te los aprendas. Con tus palabras también te entiende:
 |---|---|
 | Montarla, o llevar un cambio | «llévalo a producción» |
 | Cargar los datos del día | «ha llegado el fichero de hoy. Cárgalo en Producción», y su ruta |
+| Dejarlos subidos para la noche | «sube el fichero de hoy a Producción», y su ruta |
 | Quedarte tranquilo | «compara Pruebas y Producción» |
 | Que la vean los demás | «dame los enlaces para compartir Producción» |
 | Que se cargue sola | «quiero que Producción se cargue sola cada noche» |
 | Volver atrás, si sale mal | «en Pruebas, vuelve a la última versión buena, y repite la carga completa». Míralo allí, y después: «llévalo a producción» |
+| Repetir allí sus cargas, si lo que está mal son los datos | «en Producción, repite la carga completa» |
 | Borrarla, y [solo a ella](#cámbialo-o-bórralo) | «borra Producción» |
 
 ### Las palabras
@@ -5819,23 +5821,25 @@ Tu proyecto es una carpeta de tu ordenador, dentro de `proyectos-fabric`. Tiene 
 
 - El café, con el resultado en un lakehouse, en un warehouse y en una base de datos SQL
 - Los orígenes de [esta lista](#4-qué-he-probado-y-qué-no)
-- Las cargas de la etapa 4, con el segundo día del café, y el horario, que arranca solo. Con gold, de las dos maneras: reescrita entera (overwrite) y actualizada (merge)
+- Las cargas de la etapa 4, con el segundo día del café, y el horario, que arranca solo. Con silver, de las tres maneras: actualizada (merge), con filas añadidas (append) y reescrita entera (overwrite). Con gold, de dos: reescrita entera y actualizada
 - El cuidado de las tablas: juntar ficheros (OPTIMIZE), borrar los viejos (VACUUM), y su horario
-- Preguntar cómo han ido las cargas, cuando todas habían ido bien
+- Preguntar cómo han ido las cargas: cuando todas habían ido bien, y cuando una había fallado de verdad
+- Volver a encender un horario apagado. El mío lo había apagado yo, a mano
 - Los tres caminos de la etapa 5
+- Las etapas 6 a 9, menos lo que dice cada una al principio
 - Lo que se puede torcer: un paso a medias, quedarse sin red, y una pieza que alguien cambió en Fabric
 
-Con cada origen, los totales eran iguales en silver, en gold y en el modelo.
+Con cada origen, los totales eran iguales en silver, en gold y en el modelo. Las etapas 6 a 9 las he probado con la versión 1.6.1 de `fab`. Con la última, todavía no.
 
 **Sin probar todavía:**
 
-- Las etapas 6 a 9: los permisos, el orden, las versiones y Producción. Sus tres comandos pasan sus pruebas en mi ordenador, pero con un Fabric de mentira
+- Que otra persona abra tu informe con su cuenta (etapas 6 y 9). Lo he mirado con la mía, y con **Test as role** (Probar como rol)
+- Subir tus versiones a GitHub, y el trabajo en equipo con Git (etapa 8)
+- Publicar desde Git (etapa 9)
+- Dejar de compartir, y borrar Producción (etapas 6 y 9)
 - Los orígenes marcados así en [esa misma lista](#4-qué-he-probado-y-qué-no)
-- Silver con añadir (append) o con reescribir (overwrite), cuando llegan datos nuevos
 - Las cargas de la etapa 4, si tus datos son una tabla de Fabric y la traes con una copia en un pipeline
 - Las cargas de la etapa 4, si el resultado va a un sitio que ya tenías: tu lakehouse, tu warehouse o tu base de datos SQL
-- Que Claude explique un fallo de verdad: cuando le he preguntado por las cargas, no había fallado ninguna
-- Volver a encender un horario que Fabric apagó
 - Una aplicación que envíe ventas con Kafka o con AMQP
 - Los datos en directo con un cuaderno, si el resultado está en un warehouse. Y de cualquier manera, si está en una base de datos SQL
 

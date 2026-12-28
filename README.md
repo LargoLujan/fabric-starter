@@ -156,7 +156,7 @@ It can also have Fabric run this, the pipeline or the live data by itself, at th
 
 ## Looking after it: permissions, versions and production
 
-Once it works, and other people look at it, there are three more commands. Each one looks first, shows you a plan and waits for your yes. **They have not been tested in Fabric yet:** they have passed their tests on my computer, with a pretend Fabric.
+Once it works, and other people look at it, there are three more commands. Each one looks first, shows you a plan and waits for your yes. **They have been tested in Fabric,** except for what the guide says at the start of each stage.
 
 **Who sees what.** One report, and each person sees their part. Paste it in the chat, like the others:
 

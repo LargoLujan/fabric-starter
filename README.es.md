@@ -156,7 +156,7 @@ También puede hacer que Fabric ejecute esto, el pipeline o los datos en directo
 
 ## Cuidarlo: permisos, versiones y producción
 
-Cuando ya funciona, y lo miran otras personas, hay tres comandos más. Cada uno mira primero, te enseña un plan y espera a que digas que sí. **Todavía no están probados en Fabric:** han pasado sus pruebas en mi ordenador, con un Fabric de mentira.
+Cuando ya funciona, y lo miran otras personas, hay tres comandos más. Cada uno mira primero, te enseña un plan y espera a que digas que sí. **Están probados en Fabric,** menos lo que dice la guía al principio de cada etapa.
 
 **Quién ve qué.** Un solo informe, y cada persona ve su parte. Se pega en el chat, como los otros:
 

@@ -5519,8 +5519,8 @@ Or look for your case: [when you install](#when-you-install), [when you build or
 | You see | What to do |
 |---|---|
 | You get a button that says Try free | Your account is a free one, and you need the Power BI trial. It costs nothing, and [it is explained here](#2-create-your-workspace) |
-| Someone opens the report, and sees no data | Check three things. That they are still [in their role](#3-put-each-person-in-their-role). That the card [can read the table](#2-say-what-it-can-read). And that the model [uses your connection](#4-make-the-model-use-the-card), with the box for SSO unchecked. Is it the report of Production? Go over it there, because it has [its own card](#7-open-it-to-everyone-else) |
-| Someone could see their data, and now they cannot | Claude has written the model again: it happens when you change it, when you add descriptions and when you take it to Production. In the three dots of the model, open **Security**. Is that person not in their role any more? Add them again. And in **Settings**, check that **Maps to** still shows your connection |
+| Someone opens the report, and sees no data, or gets errors | Open it yourself. Does the same happen to you? The card is missing [a permission](#2-say-what-it-can-read). Do you see it fine? Check that they are still [in their role](#3-put-each-person-in-their-role), and that the model [uses your connection](#4-make-the-model-use-the-card), with the box for SSO unchecked. Is it the report of Production? Go over it there, because it has [its own card](#7-open-it-to-everyone-else) |
+| Someone could see their data, and now they cannot | Somebody may have changed the model in Fabric. Or it was deleted, and made again: that way it comes back with nobody in its roles, and without your connection. In the three dots of the model, open **Security**. Is that person not in their role any more? Add them again. And in **Settings**, check that **Maps to** still shows your connection |
 | Someone sees everything, and they should not | Check that they are in their own role, and not in another one. And in your workspace, in **Manage access**, that they do not have the Admin, Member or Contributor key |
 | Someone cannot even open it | Check that you [shared it](#5-share-the-report) with them, by their name or with their group. And their license |
 | Every chart says that there is a problem with some fields, to you too | The card is missing a permission. [Go over both](#2-say-what-it-can-read): that it gets into the lakehouse, and that it reads the table. Are they there? It can take up to two hours |
@@ -5536,7 +5536,7 @@ Or look for your case: [when you install](#when-you-install), [when you build or
 |---|---|
 | A button in Fabric is missing, or grayed out | Most likely someone else runs that part, or it costs extra. See [who does each thing](#23-the-cheat-sheet) |
 | Claude does not change the description of a piece | Someone wrote it in Fabric, and that one stays. Do you prefer the one from Claude? Say so |
-| Something is not in the catalog | Is it a piece? [Check the filters](#9-look-for-it-in-the-catalog): the list starts without the reports. If it is still missing, you may not have permission. Is it a description? It can take a few minutes: refresh the page. If it is still the same, ask Claude: “which pieces have no description?” |
+| Something is not in the catalog | Is it a piece? [Check the filter](#9-look-for-it-in-the-catalog): the list starts with only the data, and the reports are not there. If it is still missing, you may not have permission. Is it the description of a report? It is not on its card: it comes with the search at the very top. Is it another description? It can take a few minutes: refresh the page. If it is still the same, ask Claude: “which pieces have no description?” |
 | There is a report or a model that you did not make | In your personal workspace, the [Govern](#10-see-what-is-missing) tab creates them. In the one of your project, the [usage metrics](#18-retire-a-report-and-delete-it-later) create `Usage Metrics Report`. Leave them as they are |
 | Your pipeline is not in Monitor | Change the time in **Time** or, on the usual page, in **Filter**. And click **Refresh** or **Reload** |
 | You deleted a piece by mistake | A notebook, a lakehouse or a pipeline? Look in the [recycle bin](#17-what-comes-back-and-what-does-not): it is there for a few days. If you had shared the lakehouse, share it again. The report? Ask Claude to build it again. The model? Ask for both, the model and the report. If you split it in [stage 6](#6-who-sees-what), do its steps in Fabric again: the roles come back with nobody in them. Was it in Production? Write “take it to production”: Claude sees what is missing, and tells you what to do |
@@ -5564,7 +5564,7 @@ Or look for your case: [when you install](#when-you-install), [when you build or
 | Claude builds nothing: both workspaces would write to the same place | Your result goes to a warehouse that you already had. Say where Production goes. The easiest: “to a new one” |
 | Someone changed a piece in Production | If you take yours, that change is lost. Do you want it? Make it in Tests too. Is it fine to lose it? Tell Claude, and first it saves a copy |
 | The totals of the two workspaces are not the same | Does one of them have a file that the other one does not? It is normal: [each workspace has its own data](#12-todays-file-arrives). If it is not that, write: “compare Tests and Production” |
-| Claude warns you that something no longer runs by itself in Production | Fabric can lose a schedule when its piece is written again. [Set it again](#8-get-it-running-every-night), and its email too |
+| Claude warns you that something no longer runs by itself in Production | If a piece is written again, its schedule stays. It is lost if the piece is deleted and made anew, or if somebody removes it or turns it off. [Set it again](#8-get-it-running-every-night), and its email too |
 | Claude says that Production reads Tests through a shortcut | The guide did not make it, and Claude does not touch it. Ask whoever made it what it is for, and to remove it from the lakehouse of Production |
 
 #### In a team, with Git or with buttons
@@ -5671,10 +5671,12 @@ You do not have to learn them. It understands your own words too:
 |---|---|
 | Build it, or take a change there | “take it to production” |
 | Load the data of the day | “today's file has arrived. Load it in Production”, and its path |
+| Leave it uploaded for the night | “upload today's file to Production”, and its path |
 | Be sure | “compare Tests and Production” |
 | Let everyone else see it | “give me the links to share Production” |
 | Have it load by itself | “I want Production to load by itself every night” |
 | Go back, if it goes wrong | “in Tests, go back to the last good version, and run the full load again”. Look at it there, and then: “take it to production” |
+| Repeat its loads there, if what is wrong is the data | “in Production, run the full load again” |
 | Delete it, and [nothing else](#change-it-or-delete-it) | “delete Production” |
 
 ### The words
@@ -5817,23 +5819,25 @@ Your project is a folder on your computer, inside `fabric-projects`. It has `pla
 
 - The café, with the result in a lakehouse, in a warehouse and in a SQL database
 - The sources on [this list](#4-what-i-have-tested-and-what-i-have-not)
-- The loads of stage 4, with the second day of the café, and the schedule, which starts by itself. With gold, in both ways: overwritten whole (overwrite) and updated (merge)
+- The loads of stage 4, with the second day of the café, and the schedule, which starts by itself. With silver, in all three ways: updated (merge), with rows added (append) and overwritten whole (overwrite). With gold, in two: overwritten whole and updated
 - Table care: joining files (OPTIMIZE), deleting the old ones (VACUUM), and its schedule
-- Asking how the loads went, when all of them had gone well
+- Asking how the loads went: when all of them had gone well, and when one had really failed
+- Turning a schedule back on. I had turned mine off myself, by hand
 - The three ways in of stage 5
+- Stages 6 to 9, except for what each one says at the start
 - What can go wrong: a step left halfway, losing the network, and a piece that somebody changed in Fabric
 
-With each source, the totals were the same in silver, in gold and in the model.
+With each source, the totals were the same in silver, in gold and in the model. I tested stages 6 to 9 with version 1.6.1 of `fab`. Not yet with the latest one.
 
 **Not tested yet:**
 
-- Stages 6 to 9: permissions, order, versions and Production. Their three commands pass their tests on my computer, but with a pretend Fabric
+- Another person opening your report with their own account (stages 6 and 9). I have looked at it with mine, and with **Test as role**
+- Uploading your versions to GitHub, and working as a team with Git (stage 8)
+- Publishing from Git (stage 9)
+- Stopping sharing, and deleting Production (stages 6 and 9)
 - The sources marked that way on [that same list](#4-what-i-have-tested-and-what-i-have-not)
-- Silver with append or with overwrite, when new data arrives
 - The loads of stage 4, if your data is a table in Fabric and you bring it in with a copy in a pipeline
 - The loads of stage 4, if the result goes to a place that you already had: your lakehouse, your warehouse or your SQL database
-- Claude explaining a real failure: when I asked about the loads, none had failed
-- Turning on again a schedule that Fabric turned off
 - An application that sends sales with Kafka or with AMQP
 - The live data with a notebook, if the result is in a warehouse. And the live data in any way, if it is in a SQL database
 
