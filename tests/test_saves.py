@@ -635,7 +635,8 @@ def test_a_model_that_somebody_edited_in_its_page(say, tmp_path, monkeypatch):
     folder, there = whole(tmp_path, monkeypatch, RULES)
     say(folder, "save", "--message", "One")
     model, own = there.items["cafe_model.SemanticModel"]["files"], fake_fabric.kept
-    assert all(build.without_tags(path, content) == content for path, content in model.items())  # what the guide writes is not one of them: the marks of the projects that there are do not change
+    its_own = {line.split(":")[0].strip() for content in model.values() for line in content.decode("utf-8").splitlines() if re.match(build.TAGS, line)}
+    assert its_own == {"sourceLineageTag", "sourceQueryCulture", "dataAccessOptions", "legacyRedirects", "returnErrorValuesAsNull"}  # of those lines, the guide only writes the ones that its page needs
     right = dict(model)
     assert in_its_page(model) > 8 and model != right
     assert "Nothing has changed since version 1" in say(folder, "look")

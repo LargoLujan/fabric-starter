@@ -589,16 +589,18 @@ def model(plan, state, folder):
     table = quote(name)  # always with quotes: it can be a reserved word, such as order
     rules, measures = rules_in_model(plan), totals_of(plan)
     texts = {"table": "", "columns": {}, "measures": {}} | rules.get("describe", {})
-    lines = [*about(texts["table"]), f"table {table}", ""]
+    lines = [*about(texts["table"]), f"table {table}", f"\tsourceLineageTag: [{plan['layers']['gold']}].[{name}]", ""]  # with these tags, the page of the model knows that they are the table and the columns of gold
     for column, measure in measures.items():
         lines += [*about(texts["measures"].get(measure["name"]), "\t"), f"\tmeasure {quote(measure['name'])} = SUM({table}[{column}])", f"\t\tformatString: {number_format(plan, measure)}", ""]
     for column, kind in gold_columns(plan).items():
         hidden = column in measures
-        lines += [*about(texts["columns"].get(column), "\t"), f"\tcolumn {column if hidden else quote(label(plan, column))}", f"\t\tdataType: {TYPES[kind]}", *(["\t\tisHidden"] if hidden else []), *(["\t\tformatString: Short Date"] if kind == "date" else []), "\t\tsummarizeBy: none", f"\t\tsourceColumn: {column}", ""]
+        lines += [*about(texts["columns"].get(column), "\t"), f"\tcolumn {column if hidden else quote(label(plan, column))}", f"\t\tdataType: {TYPES[kind]}", *(["\t\tisHidden"] if hidden else []), *(["\t\tformatString: Short Date"] if kind == "date" else []), "\t\tsummarizeBy: none", f"\t\tsourceLineageTag: {column}", f"\t\tsourceColumn: {column}", ""]
     lines += [f"\tpartition {table} = entity", "\t\tmode: directLake", "\t\tsource", f"\t\t\tentityName: {name}", f"\t\t\tschemaName: {plan['layers']['gold']}", "\t\t\texpressionSource: OneLake", ""]
     write(folder / "definition.pbism", {"version": "4.2", "settings": {}})
     write(folder / "definition/database.tmdl", "database\n\tcompatibilityLevel: 1604\n")
-    write(folder / "definition/model.tmdl", f"model Model\n\tculture: {TEXTS[plan['language']]['culture']}\n\tdefaultPowerBIDataSourceVersion: powerBI_V3\n\nref table {table}\n" + "".join(f"ref role {quote(role['name'])}\n" for role in rules.get("roles", [])))
+    culture = TEXTS[plan["language"]]["culture"]
+    own = f"\tsourceQueryCulture: {culture}\n\tdataAccessOptions\n\t\tlegacyRedirects\n\t\treturnErrorValuesAsNull\n"  # Power BI writes them in every model. Without them, the TMDL view of its page says that there are pending changes, and it applies nothing
+    write(folder / "definition/model.tmdl", f"model Model\n\tculture: {culture}\n\tdefaultPowerBIDataSourceVersion: powerBI_V3\n{own}\nref table {table}\n" + "".join(f"ref role {quote(role['name'])}\n" for role in rules.get("roles", [])))
     write(folder / "definition/expressions.tmdl", f'expression OneLake =\n\t\tlet\n\t\t    Source = AzureStorage.DataLake("https://onelake.dfs.fabric.microsoft.com/{state["workspace_id"]}/{state["destination"]["id"]}", [HierarchicalNavigation=true])\n\t\tin\n\t\t    Source\n')
     write(folder / f"definition/tables/{name}.tmdl", "\n".join(lines))
     files = []

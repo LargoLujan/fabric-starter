@@ -56,6 +56,19 @@ def test_the_roles_as_power_bi_writes_them(tmp_path, monkeypatch):
     assert re.sub(r"\t?/// .+\n", "", text) == without["tables/ventas_resumen.tmdl"] and not [name for name in without if "role" in name or "role" in without[name]]
 
 
+@pytest.mark.parametrize("schema, culture", [("gold", "es-ES"), ("oro", "en-US")])
+def test_the_page_of_the_model_can_change_it(tmp_path, monkeypatch, schema, culture):
+    """Seen in Fabric: without these lines, the TMDL view says that there are pending changes, and it applies nothing. Without the tags, the page does not know that the table is the one of gold."""
+    plan = example(tmp_path, monkeypatch)
+    plan |= {"layers": plan["layers"] | {"gold": schema}, "language": culture[:2]}
+    files = model_of(plan, tmp_path)
+    assert f"\tculture: {culture}\n\tdefaultPowerBIDataSourceVersion: powerBI_V3\n\tsourceQueryCulture: {culture}\n\tdataAccessOptions\n\t\tlegacyRedirects\n\t\treturnErrorValuesAsNull\n\nref table " in files["model.tmdl"]
+    table = files["tables/ventas_resumen.tmdl"]
+    assert f"table 'ventas_resumen'\n\tsourceLineageTag: [{schema}].[ventas_resumen]\n\n" in table
+    assert re.findall(r"\t\tsourceLineageTag: (.+)\n\t\tsourceColumn: (.+)\n", table) == [(column, column) for column in definitions.gold_columns(plan)]
+    assert not re.search(r"(?m)^\s*(?:sourceLineageTag|sourceQueryCulture|dataAccessOptions|legacyRedirects|returnErrorValuesAsNull)", "".join(build.without_tags(name, text.encode("utf-8")).decode("utf-8") for name, text in files.items()))  # and nobody sees them as a change
+
+
 @pytest.mark.parametrize("lang, column, name", [("es", "categoria", "Categoría"), ("es", "fecha", "Fecha"), ("es", "mes", "Mes"), ("en", "category", "Category"), ("en", "month", "Month")])
 def test_a_role_looks_at_the_column_with_its_name_in_the_model(tmp_path, monkeypatch, lang, column, name):
     plan = example(tmp_path, monkeypatch, lang=lang)
