@@ -277,6 +277,8 @@ class Model(test_govern.Model):
             return self.shown(found[1], row) or found[2]
         if found := re.fullmatch(COLUMN + ' & ""', dax):
             return "" if row[named(found[2])] is None else str(row[named(found[2])])
+        if found := re.fullmatch(rf'FORMAT\({COLUMN}, "General Number", "es-ES"\)', dax):
+            return "" if row[named(found[2])] is None else str(row[named(found[2])]).removesuffix(".0").replace(".", ",")
         if found := re.fullmatch(rf'FORMAT\({COLUMN}, "yyyy-MM-dd"\)', dax):
             return f"{row[named(found[2])]:%Y-%m-%d}" if row[named(found[2])] else ""
         return row[named((re.fullmatch(COLUMN, dax) or re.fullmatch(r"()\[(\w+)\]", dax))[2])]
@@ -588,9 +590,13 @@ def test_what_somebody_changed_by_hand_is_what_goes(tmp_path, monkeypatch, capsy
     capsys.readouterr()
     do(folder, "look", monkeypatch=monkeypatch)
     said = capsys.readouterr().out
-    assert "NOTE: its file was changed by hand" in said and said.count("NOTE") == 1
+    assert "NOTE: its file was changed by hand" in said and "NOTE: what was changed by hand in the file of the paper is not in Fabric yet. Do apply after their yes: it puts it there\n" in said
     do(folder, "apply", monkeypatch=monkeypatch)
     assert "Using your changes in" in capsys.readouterr().out and "El café de la esquina" in model.file()
+    do(folder, "look", monkeypatch=monkeypatch)
+    assert capsys.readouterr().out.count("NOTE") == 1
+    do(folder, "plan", monkeypatch=monkeypatch)
+    assert "- Alguien cambió cafe_para_imprimir a mano, y esos cambios se quedan. Lo que cambies aquí no le llega.\n" in capsys.readouterr().out
     do(folder, "check", monkeypatch=monkeypatch)
     assert capsys.readouterr().out.count("Match: yes") == 3
     file.write_text(good.replace("<PageWidth>21cm", "<PageWidth>20cm"), encoding="utf-8")
@@ -636,7 +642,7 @@ def test_a_plan_that_changed_after_the_paper(tmp_path, monkeypatch, capsys):
     folder, there, model = with_paper(tmp_path, monkeypatch)
     plan = json.loads((folder / "plan.json").read_text(encoding="utf-8"))
     definitions.write(folder / "plan.json", plan | {"project": "Café Luna"})
-    note = "NOTE: the paper in Fabric is from before the last changes of plan.json. Show it with plan, and write it again with apply after their yes"
+    note = "NOTE: the paper in Fabric is from before the last changes of plan.json, or of this guide. Show it with plan, and write it again with apply after their yes"
     capsys.readouterr()
     for command in ("look", "open", "check"):
         do(folder, command, monkeypatch=monkeypatch)
@@ -657,6 +663,25 @@ def test_a_plan_that_changed_after_the_paper(tmp_path, monkeypatch, capsys):
     with pytest.raises(SystemExit) as ended:
         do(folder, "apply", monkeypatch=monkeypatch)
     assert "FIX: paper.totals has 'Ventas', which is not a total of the plan now. They are: Unidades, Líneas de venta." in str(ended.value)
+
+
+def test_a_change_that_did_not_arrive(tmp_path, monkeypatch, capsys):
+    """Fabric did not take the new one, and it has the one of before. Nobody says that it is there already."""
+    folder, there, model = with_paper(tmp_path, monkeypatch)
+    before = model.file()
+    do(folder, "draft", "--landscape", monkeypatch=monkeypatch)
+    there.reply("updateDefinition", {"message": "Something went wrong"}, method="POST", status=500)
+    with pytest.raises(SystemExit) as ended:
+        do(folder, "apply", monkeypatch=monkeypatch)
+    assert "could not write cafe_para_imprimir" in str(ended.value) and model.file() == before
+    there.replies.clear()
+    capsys.readouterr()
+    do(folder, "look", monkeypatch=monkeypatch)
+    assert "NOTE: the last apply did not finish, and the paper in Fabric is the one of before. Do apply again\n" in capsys.readouterr().out
+    do(folder, "plan", monkeypatch=monkeypatch)
+    assert "- Con tu sí, cafe_para_imprimir se vuelve a escribir." in capsys.readouterr().out
+    do(folder, "apply", monkeypatch=monkeypatch)
+    assert "<PageWidth>29.7cm</PageWidth>" in model.file() and not paper.waits(build.Project(folder))
 
 
 # ---------------------------------------------------------------- if it adds up
@@ -725,13 +750,17 @@ def test_without_a_paper_there_is_nothing_to_open(tmp_path, monkeypatch):
     refused(folder, "apply", monkeypatch=monkeypatch, says="FIX: plan.json has no part paper. Run draft first.")
 
 
-def test_the_copy_in_production_does_not_have_its_own(tmp_path, monkeypatch):
+def test_the_copy_in_production_does_not_have_its_own(tmp_path, monkeypatch, capsys):
     folder, there, model = cafe(tmp_path, monkeypatch)
     do(folder, "draft", monkeypatch=monkeypatch)
     definitions.write(folder / "plan.json", build.Project(folder).plan | {"copy_of": "../pruebas"})
     before = everything(folder)
     for command in ("draft", "apply"):
         refused(folder, command, monkeypatch=monkeypatch, says="This is the copy in Production. Change it in Tests")
+    capsys.readouterr()
+    do(folder, "look", monkeypatch=monkeypatch)
+    said = capsys.readouterr().out
+    assert "THE PAPER: the copy in Production does not have one yet. It is made in Tests" in said and "next step" not in said
     assert everything(folder) == before and not there.orders
 
 
@@ -813,6 +842,18 @@ def test_what_the_person_says_stays(tmp_path, monkeypatch, capsys):
     assert now("--again") == ("categoria", "producto", ["fecha", "categoria"], "a4", False, 3)
 
 
+def test_the_date_is_the_date_whatever_its_name_is(tmp_path, monkeypatch, capsys):
+    """People ask for the date, and its column can have another name. With one that is called like that, it is that one."""
+    folder, there, model = cafe(tmp_path, monkeypatch)
+    plan = json.loads(json.dumps(build.Project(folder).plan).replace('"fecha"', '"dia_de_venta"'))
+    definitions.write(folder / "plan.json", plan)
+    there.model = lambda query: {}
+    for asked in ("fecha", "Fechas", "date", "dia de venta"):
+        do(folder, "draft", "--ask", asked, "producto", monkeypatch=monkeypatch)
+        assert build.Project(folder).plan["paper"]["ask"] == ["dia_de_venta", "producto"], asked
+    assert "| Antes de abrirse, pregunta | Desde, Hasta y Producto. Si nadie toca nada, sale todo |" in capsys.readouterr().out
+
+
 @pytest.mark.parametrize("to", ["warehouse", "sqldatabase"])
 def test_gold_in_another_place_gives_the_same_paper(tmp_path, monkeypatch, capsys, to):
     """The paper only reads the model."""
@@ -843,6 +884,7 @@ def test_a_role_that_does_not_see_what_the_paper_has(tmp_path, monkeypatch, caps
 @pytest.mark.parametrize("header, more, sections", [
     ("importe;L'àrea \"nova\" [2];Año d'inici", (), ["(sin dato)", "Forn d'en Pau", 'Lo "bo"']),  # a text without anything has already a name in gold, and a number that is empty gets one here
     ("importe;L'àrea \"nova\" [2];Año d'inici", ("--group", "ano_d_inici", "--rows", "l_area_nova_2"), ["(sin dato)", "9", "10", "2026"]),
+    ("importe;L'àrea \"nova\" [2];Año d'inici", ("--group", "importe", "--rows", "l_area_nova_2"), ["1", "2", "4", "5", "7,5"]),  # a number with decimals, as they are written in Spanish
 ])
 def test_another_project_from_the_plan_to_the_sheet(tmp_path, monkeypatch, capsys, header, more, sections):
     """Without dates, with one table, with quotes, brackets and accents, and with rows that have no area and no year. What the paper adds up to is what the model has, also with those."""
@@ -851,7 +893,7 @@ def test_another_project_from_the_plan_to_the_sheet(tmp_path, monkeypatch, capsy
     file.write_text(quoted + "\n" + "\n".join(['1;5;Forn d\'en Pau;2026', '2;7,5;"Lo ""bo""";9', '3;1;;10', '4;2;Forn d\'en Pau;', '5;4;"Lo ""bo""";2026']) + "\n", encoding="utf-8")
     plan = draft(tmp_path, monkeypatch, [str(file)], "--lang", "es", "--total", "Lo d'arte=importe", "Files=count")
     folder, there = tmp_path / "p", FakeFabric(monkeypatch)
-    plan["gold"]["by"] = ["l_area_nova_2", "ano_d_inici"]
+    plan["gold"]["by"] = ["l_area_nova_2", "ano_d_inici", *(["importe"] if "importe" in more else [])]
     definitions.write(folder / "plan.json", plan)
     there.number, coffee = "11111111-1111-4111-8111-111111111111", test_govern.Coffee(folder, there)
     monkeypatch.setattr(build.shutil, "which", lambda name: name)

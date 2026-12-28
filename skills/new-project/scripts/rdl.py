@@ -70,8 +70,8 @@ def fields_of(plan, paper):
 
 def as_text(plan, column):
     """A column as a text, written for DAX. What is empty has a name too: a list of values has no place for something empty, and those rows would be missing from the total."""
-    name = dax_column(plan, column)
-    text = f'FORMAT({name}, "yyyy-MM-dd")' if groups_of(plan)[column] == "date" else f'{name} & ""'
+    name, kind = dax_column(plan, column), groups_of(plan)[column]
+    text = f'FORMAT({name}, "yyyy-MM-dd")' if kind == "date" else f'FORMAT({name}, "General Number", "{TEXTS[plan["language"]]["culture"]}")' if kind == "decimal" else f'{name} & ""'  # 7,5 is always written in the same way, whoever asks
     return f'IF({text} = "", "{TEXTS[plan["language"]]["none"]}", {text})'
 
 

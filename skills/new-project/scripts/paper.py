@@ -36,7 +36,7 @@ WORDS = {
            "sheet": "| The sheet | {size}, {way} |", "a4": "A4", "letter": "Letter, the size of the United States", "portrait": "upright", "landscape": "on its side",
            "what for": "The report that you have is for looking at on a screen. This one is for paper: a meeting, an email, a folder. Its table goes on in the next sheet with its titles, and its PDF comes out the same each time.",
            "makes": "With your yes, one piece is made in {area}: {name}. In Fabric, it is a paginated report. Nothing of what you have changes.", "again": "With your yes, {name} is written again. Nothing else changes.",
-           "same": "{name} is in Fabric already, as you see it here. There is nothing to change.",
+           "same": "{name} is in Fabric already, as you see it here. There is nothing to change.", "by hand": "Somebody changed {name} by hand, and those changes stay. What you change here does not reach it.",
            "who": "Whoever opens it reads with their own account, and sees on paper the same that your model lets them see.", "roles": "The roles of your project count here too: {roles}.",
            "hidden": "Whoever is in {role} cannot see {hidden}, and this paper has it: it will give them an error. Take that total out of the paper, or do not share it with them.",
            "left": "Not in it: {left}. {room}", "wider": "On its side, there is room for {number} totals.", "full": "There is room for {number} totals at most.",
@@ -47,7 +47,7 @@ WORDS = {
            "sheet": "| La hoja | {size}, {way} |", "a4": "A4", "letter": "Carta, el tamaño de Estados Unidos", "portrait": "en vertical", "landscape": "apaisada",
            "what for": "El informe que ya tienes es para mirarlo en pantalla. Este es para el papel: una reunión, un correo, una carpeta. Su tabla sigue en la hoja siguiente con sus títulos, y su PDF sale igual cada vez.",
            "makes": "Con tu sí, se crea una pieza en {area}: {name}. En Fabric es un informe paginado (paginated report). Nada de lo que tienes cambia.", "again": "Con tu sí, {name} se vuelve a escribir. No cambia nada más.",
-           "same": "{name} ya está en Fabric, como lo ves aquí. No hay nada que cambiar.",
+           "same": "{name} ya está en Fabric, como lo ves aquí. No hay nada que cambiar.", "by hand": "Alguien cambió {name} a mano, y esos cambios se quedan. Lo que cambies aquí no le llega.",
            "who": "Quien lo abre lee con su propia cuenta, y ve en el papel lo mismo que le deja ver tu modelo.", "roles": "Los roles de tu proyecto valen también aquí: {roles}.",
            "hidden": "Quien esté en {role} no puede ver {hidden}, y este papel lo lleva: le dará un error. Quita ese total del papel, o no lo compartas con esas personas.",
            "left": "Se quedan fuera: {left}. {room}", "wider": "Con la hoja apaisada caben {number} totales.", "full": "Caben {number} totales como mucho.",
@@ -92,13 +92,17 @@ def file_of(project):
 
 def waits(project):
     """Why the paper that is in Fabric is not the one of the plan. Empty if it is, or if there is none. It asks Fabric nothing: the file that was uploaded is on this computer."""
-    if "paper" not in project.state["items"] or project.touched("paper"):  # what somebody wrote by hand is what they want
+    if "paper" not in project.state["items"]:
+        return ""
+    file, by_hand = file_of(project), project.touched("paper")
+    if file.exists() and build.mark(project.files("paper")) != project.state.get("uploaded", {}).get("paper"):
+        return "what was changed by hand in the file of the paper is not in Fabric yet. Do apply after their yes: it puts it there" if by_hand else "the last apply did not finish, and the paper in Fabric is the one of before. Do apply again"
+    if by_hand:  # it is what they want, whatever the plan says
         return ""
     if "paper" not in project.plan or wrong(project):
         return "the paper in Fabric is from before the last changes of plan.json, and the part paper of the plan does not go with them. Do plan: it says what to put right"
-    file = file_of(project)
     if not file.exists() or file.read_text(encoding="utf-8") != written(project, project.plan["paper"]):
-        return "the paper in Fabric is from before the last changes of plan.json. Show it with plan, and write it again with apply after their yes"
+        return "the paper in Fabric is from before the last changes of plan.json, or of this guide. Show it with plan, and write it again with apply after their yes"
     return ""
 
 
@@ -113,6 +117,8 @@ def look(folder):
     print("\nTHE COLUMNS. Each one can be a part (--group, but not the dates), a row (--rows), and something that it asks before it opens (--ask)")
     for column in definitions.groups_of(plan):
         print(f"- {definitions.label(plan, column)} ({column}): {govern.values_of(project, column)}")
+    if plan.get("copy_of"):
+        return print("\nTHE PAPER: the copy in Production does not have one yet. It is made in Tests, and this guide does not take it to Production")
     if "paper" not in project.state["items"]:
         print("\nTHE PAPER: there is none in Fabric yet." + (" There is a proposal in plan.json." if "paper" in plan else ""))
         return show(next_step="plan" if "paper" in plan else "draft")
@@ -125,7 +131,7 @@ def look(folder):
     elif project.would_lose("paper", seen[0]):
         print("NOTE: somebody changed it in Fabric, after this guide wrote it. That change stays, unless apply --replace writes it again")
     if project.touched("paper"):
-        print(f"NOTE: its file was changed by hand, in {project.files('paper')}. That change stays: this guide does not write over it")
+        print(f"NOTE: its file was changed by hand, in {project.files('paper')}. This guide does not write over it")
     if waiting := waits(project):
         print(f"NOTE: {waiting}")
     show(open_it=project.link("paper"), next_step="plan" if waiting or not isinstance(seen, SystemExit) and not seen[1] else "none. Its link with something chosen: open")
@@ -195,7 +201,12 @@ def draft(folder, again=False, **chosen):
     project = project_of(folder)
     project.stop_if_production()
     plan, was = project.plan, project.plan.get("paper")
-    named = lambda name: None if alike(name) in ("none", "ninguno", "ninguna", "nada") else govern.called(plan, name)  # noqa: E731
+    day = next((name for name, kind in definitions.groups_of(plan).items() if kind == "date"), None)
+
+    def named(name):
+        """A column or a total as the plan calls it. People also say none, and the date."""
+        found = govern.called(plan, name)
+        return None if alike(name) in ("none", "ninguno", "ninguna", "nada") else day if day and found == name and alike(name) in ("date", "dates", "fecha", "fechas") else found
     chosen = {name: value if name in ("name", "size", "landscape") else named(value) if name in ("group", "rows") else [one for one in map(named, value) if one] for name, value in chosen.items()}
     was, values = kept(plan, was, chosen) if well_made(was) and not again else {}, counted(project)
     project.plan["paper"] = propose(plan, values, **{**was, **chosen})
@@ -268,7 +279,7 @@ def print_plan(project):
             room, wide = rdl.most(paper), rdl.most({**paper, "landscape": True})
             lines.append(words["left"].format(left=govern.in_words(left, words), room="" if len(paper["totals"]) < room else words["wider"].format(number=wide) if wide > room else words["full"].format(number=room)).strip())
         lines += [words["personal"].format(column=label(column)) for column in rdl.lists_of(plan, paper) if govern.personal(govern.table_of(plan, column), column)]
-        lines.append(words["same" if there and not waits(project) else "again" if there else "makes"].format(name=paper["name"], area=plan["workspace"]))
+        lines.append(words["makes" if not there else "by hand" if project.touched("paper") else "again" if waits(project) else "same"].format(name=paper["name"], area=plan["workspace"]))
         print("\n" + "\n".join(f"- {line}" for line in lines))
     print("\n" + ("\n".join(f"FIX: {problem}" for problem in problems) or "The plan is ready. Nothing has been changed yet.\nNext: copy to the person the table and the lines above word for word, and ask if it is right."))
     return not problems
@@ -287,10 +298,10 @@ def goes_first(project):
         stop(f"the step '{old}' goes first, with the new-project guide (/fabric-starter:new-project): it was done before the last change of plan.json, and the paper would ask the model for something that it does not have. Nothing was changed.")
 
 
-def right(project, text):
+def right(project, text, way_out=""):
     """Stop if a file would not work in Fabric. Nothing has been uploaded yet."""
     if problems := rdl.wrong(text, project.state["items"]["model"]):
-        stop("the file of the paper is not right, and it was not uploaded: " + "; ".join(problems) + ".")
+        stop("the file of the paper is not right, and it was not uploaded: " + "; ".join(problems) + "." + way_out)
 
 
 def by_hand(project):
@@ -301,7 +312,7 @@ def by_hand(project):
     there = [file.name for file in project.files("paper").rglob("*") if file.is_file() and file.name not in (".platform", *build.LITTER)]
     if there != [file_of(project).name]:
         stop(f"in {project.files('paper')} there has to be only one file, {file_of(project).name}, and there is: {', '.join(there) or 'nothing'}. Nothing was changed.")
-    right(project, file_of(project).read_text(encoding="utf-8-sig"))
+    right(project, file_of(project).read_text(encoding="utf-8-sig"), f" Somebody changed it by hand. Put it right there, in {file_of(project)}. Or, to have the paper as the plan says: keep a copy of what they changed, delete that folder, and do this again.")
 
 
 def apply(folder, replace=False):
