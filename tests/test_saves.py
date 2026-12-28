@@ -654,6 +654,22 @@ def test_a_model_that_somebody_edited_in_its_page(say, tmp_path, monkeypatch):
     assert b"1606" in there.items["cafe_model.SemanticModel"]["files"]["definition/database.tmdl"] and "Nothing has changed since version 3" in say(folder, "look")
 
 
+def test_the_mark_of_a_model_that_an_earlier_version_wrote(tmp_path, monkeypatch):
+    """Before 0.9.0, that mark had also the lines that Fabric writes by itself. A model that was edited in its page keeps some of them, even after the guide writes it again: seen in Fabric. Nobody changed it."""
+    folder, there = whole(tmp_path, monkeypatch, RULES)
+    model, state = there.items["cafe_model.SemanticModel"]["files"], json.loads((folder / "state.json").read_text(encoding="utf-8"))
+    in_its_page(model)
+    before = build.meaning(build.without_people(dict(model)), "SemanticModel", whole=True)
+    assert before != state["in_fabric"]["model"]
+    state["in_fabric"]["model"] = before
+    definitions.write(folder / "state.json", state)
+    project = build.Project(folder)
+    assert project.in_fabric("model")[0] == before and project.would_lose("model", project.in_fabric("model")) is None
+    table = next(path for path in model if path.startswith("definition/tables/"))
+    model[table] = model[table].replace(b"#,0.00", b"#,0", 1)
+    assert project.would_lose("model", project.in_fabric("model")) == "ask"  # and what a person changes is still a change
+
+
 def test_the_model_is_back_and_nobody_can_ask_it(say, tmp_path, monkeypatch):
     """The question is only to see its numbers: without an answer, going back has ended all the same, and no other guide waits for it."""
     folder, there = whole(tmp_path, monkeypatch)

@@ -705,12 +705,13 @@ def without_tags(name, content):
     return re.sub(rb"(?m)^(\s*compatibilityLevel: )\d+", rb"\g<1>1604", re.sub(rf"(?m)^(?:[ \t]*\n)?{TAGS}.*\n?".encode("utf-8"), b"", content))
 
 
-def meaning(files, type):
-    """What a piece does, here or in Fabric: a JSON is the same in any order, and so are the files. None if one of them is missing."""
+def meaning(files, type, whole=False):
+    """What a piece does, here or in Fabric: a JSON is the same in any order, and so are the files. None if one of them is missing. whole: with the lines that Fabric writes by itself in a model too,
+    as the versions before 0.9.0 did it."""
     names = FILES[type] or sorted(name for name in files if name not in FABRICS)
     if any(name not in files for name in names):
         return None
-    return hashlib.sha256(b"".join(json.dumps(json.loads(files[name]), sort_keys=True).encode("utf-8") if name.endswith((".json", ".pbism")) else without_tags(name, files[name]) for name in names)).hexdigest()
+    return hashlib.sha256(b"".join(json.dumps(json.loads(files[name]), sort_keys=True).encode("utf-8") if name.endswith((".json", ".pbism")) else files[name] if whole else without_tags(name, files[name]) for name in names)).hexdigest()
 
 
 def is_it(going, run):
@@ -1053,8 +1054,11 @@ class Project:
 
     def in_fabric(self, kind):
         """The content of an item as Fabric has it: its mark, and its files. None if it cannot be read."""
-        files = definition(self.item(kind)) if self.type(kind) in FILES else None
-        number = meaning(without_people(plain(files)), self.type(kind)) if files else None
+        files, was = definition(self.item(kind)) if self.type(kind) in FILES else None, self.state.get("in_fabric", {}).get(kind)
+        now = without_people(plain(files)) if files else None
+        number = files and meaning(now, self.type(kind))
+        if number and number != was == meaning(now, self.type(kind), whole=True):  # that mark is of a version before 0.9.0, and nobody has changed anything since then
+            number = was
         return number and (number, files)
 
     def where_born(self):
