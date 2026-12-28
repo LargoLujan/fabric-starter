@@ -528,7 +528,7 @@ def draft(folder, roles=None, hide=None, no_roles=False, describe=False, by_pers
     if describe:
         print("These are only first words, taken from the plan, and only for what had none. Make each one better in plan.json, in rules.describe: what it is, where it comes from, and how often it changes ("
               + ("the load has a schedule" if "pipeline" in project.state.get("schedules", {}) else "the load has no schedule: it runs when somebody starts it") + "). A piece takes 256 letters at most. No names of people, and nothing sensitive.\nNext: plan, and show it to the person. Nothing has been changed in Fabric.")
-    elif rules or project.state.get("rules"):
+    elif rules or project.state.get("rules") or access.left_over(project):
         print_plan(project)
     else:
         print("There are no roles and no descriptions now, in the plan or in Fabric.")
@@ -586,7 +586,7 @@ def first_words(project):
 
 def wrong(project):
     """What has to be corrected in the rules before showing them."""
-    if not project.plan.get("rules") and not project.state.get("rules"):
+    if not project.plan.get("rules") and not project.state.get("rules") and not access.left_over(project):  # a list that did not get to the model has to be deleted too
         return ["plan.json has no rules: its part with who sees what, and what each thing is. Run draft first."]
     return build.validate(project.plan) or [f"rules.describe.items has '{kind}', and this project has no such piece in Fabric. Take it out, or make the piece first with its guide."
                                             for part, kind in said(project.plan) if part == "items" and kind not in {"model", *project.state["items"]}] or access.problems_of(project)  # apply makes the model again, if it is not there
@@ -616,19 +616,19 @@ def print_plan(project):
     words, wanted, had, (there, now) = WORDS[plan["language"]], roles_in(plan), roles_in(state), together(lambda: descriptions_there(project), lambda: project.in_fabric("model"))
     (changed, theirs), touched = news(project, there), project.would_lose("model", now) == "ask"
     names, texts, more, lines = things(project, words), said(plan), access.print_export(project), []
-    other = access.is_other(project)  # the list of people, in its file
-    same = wanted == had and not changed and not other and not more
+    other, gone = access.is_other(project), access.gone_with_it(project)  # the list of people: another one in its file, or a table that nothing uses any more
+    same = wanted == had and not changed and not other and not more and not gone
     again = [words["again"]] if had and wanted and definitions.rules_in_model(plan) != definitions.rules_in_model(state) else []
     if access.listed(wanted) and (wanted != had or same or other):
         access.print_rule(project, had, again)
     elif wanted and (wanted != had or same):
-        print_roles(project, wanted, had, words, [*again, *access.gone_with_it(project)])
+        print_roles(project, wanted, had, words, [*again, *gone])
     elif wanted != had:
         how = reads_with(project)
         print("\n" + words["goodbye"].format(project=plan["project"], area=page_of(project), model=project.name("model"), report=project.name("report") if "report" in state["items"] else "", card=words["card is out"] if how == "who" else words["card is in"] if how else ""))
-        lines += access.gone_with_it(project)
-    elif had:
-        lines += [words["stay"].format(roles=in_words([role["name"] for role in had], words)), *again]
+        lines += gone
+    else:
+        lines += [*([words["stay"].format(roles=in_words([role["name"] for role in had], words))] if had else []), *again, *gone]
     if shown := {what: text for what, text in (texts if same else changed).items() if text}:
         print("\n" + words["texts"].format(project=plan["project"]))
         print("\n".join(f"| {cell(name)} | {cell(shown[what])} |" for what, name in names.items() if what in shown))
@@ -717,7 +717,7 @@ def apply(folder, replace=False):
             now = None if cut or not was or project.rules_wait() else project.in_fabric("model")
             touched = project.would_lose("model", now) == "ask"
             if wrote := not now or touched and replace:  # there is something to write in it, or somebody deleted it
-                with part_of("apply"):
+                with part_of("apply"), access.with_its_list(project):
                     build.step(project, "model")
                 if "report" in project.state["items"] and (report := project.in_fabric("report")) and not project.reads_its_model("report", report):
                     print("NOTE: the model was not in Fabric any more, and now there is another one. The report still looks for the old one: do the step report of the new-project guide again. "
@@ -726,6 +726,7 @@ def apply(folder, replace=False):
                 print(f"WARNING: somebody changed {project.name('model')} in Fabric, after this guide wrote it. It was not touched, so its roles may not be the ones of the plan. ASK if that change can go. Only then: apply with --replace, which saves first a copy of how it is")
             else:
                 print(f"{project.name('model')} already has its part of the plan")
+        access.settle(project)
         access.clear(project)
         access.carry_export(project, replace)
         describe(project, replace)

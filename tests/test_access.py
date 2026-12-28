@@ -143,11 +143,11 @@ class Spark:
 
 class Listed(Model):
     """The model of a project that can have a list of people. It has the tables as they were the last time that it was refreshed: late, how many refreshes the copy of a warehouse is behind.
-    members: who is in the role, in Fabric. keys: who has a key of the workspace, whom no role filters. nobody: what it says when it is asked in the name of somebody."""
+    members: who is in the role, in Fabric. keys: who has a key of the workspace, whom no role filters. nobody: what it says when it is asked in the name of somebody. card: the only tables that it can read."""
 
     def __init__(self, coffee, monkeypatch):
         super().__init__(coffee, monkeypatch)
-        self.framed, self.status, self.late, self.members, self.keys, self.nobody, self.spark = {}, "Completed", 0, set(), {ME.lower()}, None, Spark(self.there)
+        self.framed, self.status, self.late, self.members, self.keys, self.nobody, self.card, self.spark = {}, "Completed", 0, set(), {ME.lower()}, None, None, Spark(self.there)
         self.usual, self.done, coffee.known = self.there.says, self.there.does, self.known
         self.there.says, self.there.does = self.says, self.does
         for name in ("com", "com.microsoft", "com.microsoft.spark", "com.microsoft.spark.fabric"):
@@ -177,7 +177,7 @@ class Listed(Model):
             text, where = next(text for path, text in self.files().items() if path == f"definition/tables/{name}.tmdl"), self.coffee.written("state")["destination"]
             assert f"\t\t\tentityName: {name}\n" in text
             path = f"{where['path']}/Tables/gold/{name}" if where["type"] == "Lakehouse" else f"sql gold.{name}"
-            found[name] = self.there.there.get(path)
+            found[name] = self.there.there.get(path) if self.card is None or name in self.card else None
         self.status = "Failed" if None in found.values() else "Completed"
         if self.late and self.status == "Completed":
             self.late -= 1
@@ -337,7 +337,7 @@ def test_the_whole_story(tmp_path, monkeypatch, says):
     said = says(folder, there, "apply")
     assert there.there[PATH] == [["ana.perez@ejemplo.com", "bebida"], ["ana.perez@ejemplo.com", "comida"], ["jefa@ejemplo.com", "*"], ["luis_otra.com#ext#@ejemplo.onmicrosoft.com", "bebida"], ["persona@ejemplo.com", "comida"]]
     assert changed(there)[0] == ["cafe_model.SemanticModel"] and said.count("Match: yes") == 3 and f"The model has its roles: {ROLE}" in said and "The list of people is in gold.ventas_resumen_permisos: 4 people" in said and "next step: check" in said
-    assert list(model.lists()) == [TABLE] and state_of(folder)["tables"] == ["gold.ventas_resumen", f"gold.{TABLE}"] and {name: count for name, count in state_of(folder)["people"][f"gold.{TABLE}"].items() if name not in ("sha", "written")} == {"people": 4, "rows": 5}
+    assert list(model.lists()) == [TABLE] and state_of(folder)["tables"] == ["gold.ventas_resumen", f"gold.{TABLE}"] and {name: count for name, count in state_of(folder)["people"][f"gold.{TABLE}"].items() if name not in ("sha", "settled", "written")} == {"people": 4, "rows": 5}
     files = model.files()
     assert files[next(name for name in files if name.startswith("definition/roles/"))].count("tablePermission") == 2 and f"\ttablePermission '{TABLE}' = FALSE()\n" in "".join(files.values())
 
@@ -403,7 +403,12 @@ def test_what_each_person_sees_is_checked(tmp_path, monkeypatch, says):
     for what, says_it, wanted in (("Comida", "which is in the list with its part", food), ("*", "which is in the list with everything", total)):
         assert "The list of people is in gold.ventas_resumen_permisos: 5 people" in says(folder, there, "people", "--list", a_list(tmp_path, [*PEOPLE, (ME, what)]), "--yes")
         said = says(folder, there, "check")
-        assert f"{says_it}: Ventas {wanted}," in said and "Match: yes" in said and "This proves" not in said
+        assert f"{says_it}: Ventas {wanted}," in said and "Match: yes" in said and "This proves" not in said and "asked for one by one: 4 of 4." in said and "STOPPED" not in said  # whoever asks has a key: they are not one of the others
+    model.nobody = "nobody has to ask"
+    says(folder, there, "people", "--list", a_list(tmp_path, [(ME, "Comida")]), "--yes")
+    said = says(folder, there, "check")
+    assert "Match: yes" in said and "NOTE" not in said and "one by one" not in said and "STOPPED" not in said  # and with nobody else, there is nothing more to say
+    model.nobody = None
     assert set(there.items) == pieces and set(everything(folder)) == set(before)
 
     # somebody opened the rule in Fabric: it is seen
@@ -498,6 +503,7 @@ def test_a_list_in_an_excel(tmp_path):
     ("", "is empty"), ("Cuenta;Qué ve\n", "is empty"), ("\n;\n", "is empty"), ("Cuenta;Ve;Nombre\npersona@ejemplo.com;Comida;Persona\n", "has 3 columns, and it needs two"), ("persona@ejemplo.com\nana.perez@ejemplo.com\n", "has 1 column, and it needs two"),
     ("Nombre;Ve\nPersona;Comida\n", "has no accounts"), ("Cuenta;Ve\npersona@ejemplo.com;Comida\nana.perez;Bebida\nana.perez@ejemplo;Comida\n", "the rows 3, 4 cannot be used: what is there is not one account"),
     ("Cuenta;Ve\npersona@ejemplo.com, ana.perez@ejemplo.com;Comida\n", "the row 2 cannot be used: what is there is not one account"), ("Cuenta;Ve\npersona@ejemplo.com;\nana.perez@ejemplo.com;Comida\n", "the row 2 cannot be used: it does not say what that person sees"),
+    ("Cuenta;Ve\n'persona@ejemplo.com';Comida\n", "the row 2 cannot be used"),
     ("ana.perez;Comida\npersona@ejemplo.com;Comida\n", "the row 1 cannot be used")])  # it is not a row of names: somebody would be left out without a word
 def test_a_list_that_cannot_be_used(tmp_path, content, problem):
     (tmp_path / "a.csv").write_text(content, encoding="utf-8")
@@ -594,6 +600,41 @@ def test_the_notebook_fails(tmp_path, monkeypatch, says):
     there.story = ["Failed"]
     said = says(folder, there, "apply")
     assert "did not finish: Failed" in said and changed(there) == ([], []) and "rules" not in state_of(folder)
+
+    # and they do not want it any more. It could be there, half made: look says it, and apply looks for it
+    there.story = ["Completed"]
+    says(folder, there, "draft", "--no-roles")
+    assert "NOTE: gold.ventas_resumen_permisos has a list of people that nothing uses any more. apply deletes it" in says(folder, there, "look")
+    assert "- Se borra también la lista de personas: la tabla gold.ventas_resumen_permisos, en cafe_data." in says(folder, there, "plan")
+    said = says(folder, there, "apply")
+    assert "The list of people is not in Fabric any more" in said and "STOPPED" not in said and state_of(folder)["tables"] == ["gold.ventas_resumen"] and "people" not in state_of(folder)
+
+
+def test_a_list_that_did_not_get_to_the_model_goes_away_with_the_roles_of_before(tmp_path, monkeypatch, says):
+    """There were roles, they tried a list, it was cut when its table was written, and they stay with the roles of before: the model is the same, and there is still a table with accounts to delete."""
+    folder, there, model = coffee_with(tmp_path, monkeypatch)
+    says(folder, there, "draft", "--role", "Cocina: Categoría = Comida")
+    says(folder, there, "apply")
+    says(folder, there, "draft", "--by-person", "categoria", "--list", a_list(tmp_path))
+    access.put(build.Project(folder))
+    assert PATH in there.there
+    says(folder, there, "draft", "--role", "Cocina: Categoría = Comida")
+    said = says(folder, there, "plan")
+    assert "- Se borra también la lista de personas: la tabla gold.ventas_resumen_permisos, en cafe_data." in said and "The plan is ready" in said
+    there.orders.clear(), there.calls.clear()
+    assert "The list of people is not in Fabric any more" in says(folder, there, "apply")
+    assert PATH not in there.there and changed(there) == (["cafe_data.Lakehouse/Tables/gold/ventas_resumen_permisos"], []) and "people" not in state_of(folder)  # only the table goes: the model is not written again
+    assert "It is already like this in Fabric" in says(folder, there, "plan")
+
+
+def test_what_people_write_arrives_as_it_is(tmp_path, monkeypatch, says):
+    """The list goes inside a notebook, and in the text of a program there are letters that mean something."""
+    folder, there, model = coffee_with(tmp_path, monkeypatch)
+    strange = ["pan \\ {} {x} % %s 'uno'", '"dos" \\n \\" \\\\ ${tres}', "'''; import os", '\"\"\"', "ñ ü 日本 🍞", "a,b;c"]
+    file = tmp_path / "raro.csv"
+    file.write_text("Cuenta;Ve\n" + "".join('o\'neil+{}@ejemplo.com;"{}"\n'.format(number, text.replace('"', '""')) for number, text in enumerate(strange)), encoding="utf-8")
+    assert "The plan is ready" in says(folder, there, "draft", "--by-person", "categoria", "--list", str(file))
+    assert "next step: check" in says(folder, there, "apply") and there.there[PATH] == [[f"o'neil+{number}@ejemplo.com", text] for number, text in enumerate(strange)]
 
 
 def test_a_table_of_somebody_else(tmp_path, monkeypatch, says):
@@ -719,14 +760,23 @@ def test_going_back_to_roles_cut_at_any_moment(tmp_path, monkeypatch, capsys, sa
         clean(folder, there, where)
 
 
-@pytest.mark.parametrize("how", ["before", "after", "late"])
-def test_people_cut_at_any_moment(tmp_path, monkeypatch, capsys, says, how):
+@pytest.mark.parametrize("how, command", [("before", "people"), ("after", "people"), ("late", "people"), ("before", "apply"), ("after", "apply")])
+def test_another_list_cut_at_any_moment(tmp_path, monkeypatch, capsys, says, how, command):
+    """With people, or with apply after changing the file. The model has the new one at the end: also if the table was written, and nobody saw if the model had it."""
     folder, there, model = listed(tmp_path, monkeypatch, says)
-    file = a_list(tmp_path, [("nueva@ejemplo.com", "Comida"), ("persona@ejemplo.com", "*")], "otra.csv")
-    for said, where in every_cut(folder, there, how, lambda: do(folder, "people", "--list", file, "--yes", monkeypatch=monkeypatch), monkeypatch, capsys):
+    before, new = there.there[PATH], [("nueva@ejemplo.com", "Comida"), ("persona@ejemplo.com", "*")]
+    file = a_list(tmp_path, new, "otra.csv" if command == "people" else "permisos.csv")
+
+    def change():
+        if there.there[PATH] == before:  # this model is not one of the things that each cut puts back
+            model.framed = {TABLE: before}
+        do(folder, command, *(["--list", file, "--yes"] if command == "people" else []), monkeypatch=monkeypatch)
+    for said, where in every_cut(folder, there, how, change, monkeypatch, capsys):
         as_it_was_asked(folder, there, model, where, rows=2)
-        do(folder, "apply", monkeypatch=monkeypatch)  # and apply has nothing else to say about it
+        there.orders.clear(), there.calls.clear()
+        do(folder, "apply", monkeypatch=monkeypatch)  # and there is nothing else to do
         as_it_was_asked(folder, there, model, where, rows=2)
+        assert not there.said("job") and not there.said("import"), where
 
 
 def test_without_time_the_list_goes_on(tmp_path, monkeypatch, capsys, says):
@@ -782,6 +832,27 @@ def test_the_card_has_to_read_the_list_first(tmp_path, monkeypatch, says):
     assert changed(there)[0] == ["cafe_model.SemanticModel"] and list(model.roles()) == [ROLE] and "next step: check" in said
     said = says(folder, there, "share")
     assert "solo la tabla gold.ventas_resumen, y la de la lista, gold.ventas_resumen_permisos." in said and "3. **Pon a todas las personas en el rol.**" in said and f"Elige el rol, {ROLE}," in said and said.count("enseña lo que la lista dice de ti: si no estás en ella, nada.\n") == 1 and not there.said("import")
+
+
+def test_the_step_of_the_card_is_not_forgotten(tmp_path, monkeypatch, says):
+    """The window was closed when the list was saved, and before the person could read what they had to do."""
+    folder, there, model = coffee_with(tmp_path, monkeypatch)
+    says(folder, there, "draft", "--role", "Cocina: Categoría = Comida")
+    says(folder, there, "apply")
+    with_the_card(there)
+    says(folder, there, "draft", "--by-person", "categoria", "--list", a_list(tmp_path))
+    access.put(build.Project(folder))
+    assert "- El modelo ya lee los datos con la tarjeta, y la tarjeta todavía no puede leer esa tabla." in says(folder, there, "plan")
+    said = says(folder, there, "apply")
+    assert "The list of people is already in" in said and "WARNING: the model has not changed yet" in said and changed(there) == ([], []) and not model.lists()
+    # they said that it was done, and it was not: nobody is told to delete the model, which has the card and the people of the role
+    model.card = {"ventas_resumen"}
+    said = says(folder, there, "apply")
+    assert "LOOK FIRST AT THIS: the model reads the data with the card, and it can be that the card cannot read gold.ventas_resumen_permisos yet. In the lakehouse cafe_data: Manage OneLake security, the role LecturaInforme, Selected data." in said and "Do not delete the model" in said and "STOPPED: " in said
+    assert "LOOK FIRST AT THIS" in says(folder, there, "apply")
+    model.card = None
+    said = says(folder, there, "apply")
+    assert "STOPPED" not in said and "WARNING" not in said and model.framed[TABLE] == there.there[PATH] and "It is already like this in Fabric" in says(folder, there, "plan")
 
 
 def test_a_place_without_roles_of_onelake_does_not_stop(tmp_path, monkeypatch, says):
@@ -962,7 +1033,7 @@ def test_a_report_that_does_not_carry_it(tmp_path, monkeypatch, says):
     monkeypatch.setattr(definitions, "report_settings", lambda plan: settings)
     says(folder, there, "draft", "--export", "none")
     said = says(folder, there, "apply")
-    assert "WARNING: cafe_report still does not say what can be taken out of it, so as Fabric does it by itself, whoever looks can take the data. ASK them to choose it there: Edit > File > Settings > Export data." in said and "is in it now" not in said
+    assert "WARNING: cafe_report still does not say what can be taken out of it, so it can be that whoever looks takes the data. ASK them to choose it there: Edit > File > Settings > Export data." in said and "is in it now" not in said
 
 
 # ---------------------------------------------------------------- is it really closed?
@@ -990,7 +1061,7 @@ def test_is_it_really_closed(tmp_path, monkeypatch, says):
     questions = list(found)
     assert questions[:6] == ["¿Solo tú tienes una llave del área?", "¿Nadie entra como Viewer?", "¿El modelo lee con una cuenta suya?", "¿Hay roles?", "¿Está cerrado llevarse los datos a Excel?", "¿Es el único informe de ese modelo?"] and len(questions) == 11
     assert answers(found) == ["Sí", "Sí", "**No**", "**No**", "**No**", "Sí"] and all(answer == "Míralo en Fabric" and why for answer, why in list(found.values())[6:]) and all(bool(why) == (answer != "Sí") for answer, why in found.values())
-    assert "Son los pasos 1, 2 y 4 de compartir" in found[questions[2]][1] and "porque nadie ha elegido" in found[questions[4]][1] and "con llave" not in said
+    assert "Son los pasos 1, 2 y 4 de compartir" in found[questions[2]][1] and found[questions[4]][1].startswith("Nadie ha elegido, y puede que el informe deje llevárselos.") and "con llave" not in said
 
     # with a list, the card, and the report closed
     says(folder, there, "draft", "--by-person", "categoria", "--list", a_list(tmp_path), "--export", "none")

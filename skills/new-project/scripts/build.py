@@ -2029,7 +2029,7 @@ def status(project):
     if "star_model" in state["items"]:
         import star
         if waiting := star.changed_roles(project):
-            print(f"\n{waiting}, with the better-model guide (/fabric-starter:better-model)")
+            print(f"\n{waiting}")
 
 
 def step(project, name):

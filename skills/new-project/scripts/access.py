@@ -8,6 +8,7 @@ The list is a file of the person, a CSV or an Excel, with two columns: the accou
   - Whoever is not in the list sees nothing. The people still have to be in the role, in Fabric.
 The accounts go to Fabric inside a temporary notebook, because a file in the lakehouse could stay there."""
 import collections
+import contextlib
 import copy
 import csv
 import functools
@@ -32,7 +33,7 @@ from sources import SourceError
 MOST = 10000  # rows of a list: they go inside a notebook
 ASKED = 50  # people that check asks for, one by one. Each one takes about a second
 HIDDEN = dict.fromkeys(map(ord, "\u200b\u200c\u200d\u2060\ufeff\u00ad"))  # what an account copied from an email or a page can have, and nobody sees
-ACCOUNT = re.compile(r"[^@\s,;<>\"']+@[^@\s,;<>\"']+\.[^@\s,;<>\"'.]+")
+ACCOUNT = re.compile(r"(?!')[^@\s,;<>\"]+@[^@\s,;<>\"']+\.[^@\s,;<>\"'.]+")  # o'neil@ is a good one
 WORDS = {
     "en": {"table": "{table}_access", "role": "To each their own", "title": "WHO SEES WHAT: {project}", "head": "| What they see | People | {total} |", "all": "Everything", "own": "Their own part: {things}", "thing": ("thing", "different things"), "more": "And {number} more",
            "nobody": "| Whoever is not in the list | — | Nothing |",
@@ -57,7 +58,7 @@ WORDS = {
                "card": "Does the model read with an account of its own?", "card no": "It reads with the account of whoever looks. For them to see data they need a permission on the tables, and with it they can jump over the roles. Steps 1, 2 and 4 of sharing.",
                "card look": "The three dots of the model, **Settings** > **Gateway and cloud connections**: it has to use the card, and SSO has to be off.",
                "roles": "Are there roles?", "roles no": "Whoever has the report sees every row. If that is not what you want, say who has to see what.", "roles look": "The three dots of the model, **Security**.",
-               "export": "Is it closed to take the data to Excel?", "export no": "The report lets them take {what}. It is a choice, and not a lock: say if you want it another way.", "export what": {"shown": "what is seen in each chart", "all": "also the rows below each chart", "": "also the rows below each chart, because nobody has chosen"},
+               "export": "Is it closed to take the data to Excel?", "export no": "The report lets them take {what}. It is a choice, and not a lock: say if you want it another way.", "export what": {"shown": "what is seen in each chart", "all": "also the rows below each chart"}, "export free": "Nobody has chosen, and it can be that the report lets them. Say how you want it: no, only what is seen, or everything.",
                "export look": "In the report, **Edit** > **File** > **Settings** > **Export data**.",
                "others": "Is this the only report of that model?", "others no": "{who} more with that model. The roles filter there too, but what is shown and who has it is another matter: look at each one.", "others look": "In your workspace, the three dots of the model, **View lineage**.",
                "one role": "Is each person in the role, and only in one?", "one role look": "The three dots of the model, **Security**. Whoever is in two sees what the two of them let see.",
@@ -93,7 +94,7 @@ WORDS = {
                "card": "¿El modelo lee con una cuenta suya?", "card no": "Lee con la cuenta de quien mira. Para que vean datos necesitan permiso en las tablas, y con él se pueden saltar los roles. Son los pasos 1, 2 y 4 de compartir.",
                "card look": "Los tres puntos del modelo, **Settings** (Configuración) > **Gateway and cloud connections** (Conexiones de puerta de enlace y nube): tiene que usar la tarjeta, y el SSO apagado.",
                "roles": "¿Hay roles?", "roles no": "Quien tenga el informe ve todas las filas. Si no es lo que quieres, di quién tiene que ver qué.", "roles look": "Los tres puntos del modelo, **Security** (Seguridad).",
-               "export": "¿Está cerrado llevarse los datos a Excel?", "export no": "El informe deja llevarse {what}. Es una elección, y no un candado: si lo quieres de otra forma, dilo.", "export what": {"shown": "lo que se ve en cada gráfico", "all": "también las filas que hay debajo de cada gráfico", "": "también las filas que hay debajo de cada gráfico, porque nadie ha elegido"},
+               "export": "¿Está cerrado llevarse los datos a Excel?", "export no": "El informe deja llevarse {what}. Es una elección, y no un candado: si lo quieres de otra forma, dilo.", "export what": {"shown": "lo que se ve en cada gráfico", "all": "también las filas que hay debajo de cada gráfico"}, "export free": "Nadie ha elegido, y puede que el informe deje llevárselos. Di cómo lo quieres: no, solo lo que se ve, o todo.",
                "export look": "En el informe, **Edit** (Editar) > **File** (Archivo) > **Settings** (Configuración) > **Export data** (Exportar datos).",
                "others": "¿Es el único informe de ese modelo?", "others no": "{who} más con ese modelo. Ahí también filtran los roles, pero qué se enseña y quién lo tiene es otra cosa: mira cada uno.", "others look": "En tu área, los tres puntos del modelo, **View lineage** (Ver linaje).",
                "one role": "¿Está cada persona en el rol, y solo en uno?", "one role look": "Los tres puntos del modelo, **Security** (Seguridad). Quien está en dos ve lo que dejan ver los dos.",
@@ -146,14 +147,14 @@ def look():
         sees = people.get(account, set())
         return whole if "*" in sees else [sum(numbers) for numbers in zip([0] * len(whole), *(parts[one] for one in sees if one in parts))]
 
-    answer = {"people": len(people)}
+    answer = {}
     try:
-        account, *numbers = ask(MINE, role=ROLE)[0]
-        answer["me"] = {"in": "all" if "*" in people.get(account, ()) else "some" if account in people else "", "sees": numbers, "has": has(account)}
+        me, *numbers = ask(MINE, role=ROLE)[0]
+        answer["me"] = {"in": "all" if "*" in people.get(me, ()) else "some" if me in people else "", "sees": numbers, "has": has(me)}
     except Exception as error:  # said in the answer: of a notebook that fails, Fabric only says that it failed
-        return answer | {"me": why(error, people)}
-    count = {"same": 0, "more": 0, "less": 0, "failed": 0}
-    for account in sorted(people)[:OTHERS]:
+        return {"me": why(error, people)}
+    count, others = {"same": 0, "more": 0, "less": 0, "failed": 0}, sorted(set(people) - {me})  # without the role, whoever asks has a key of the workspace, and sees everything
+    for account in others[:OTHERS]:
         try:
             numbers, wanted = ask(MINE, effective_user_name=account)[0][1:], has(account)
             count["same" if close(numbers, wanted) else "more" if numbers[0] > wanted[0] else "less"] += 1
@@ -162,7 +163,7 @@ def look():
             answer["why"] = why(error, people)
             if count["failed"] == 3 and count["failed"] == sum(count.values()):  # it does not let this account ask for anybody
                 break
-    return answer | {"others": count}
+    return answer | {"others": count, "people": len(others)}
 
 
 notebookutils.notebook.exit(json.dumps(look()))'''
@@ -366,7 +367,7 @@ def print_rule(project, had, again):
     rows, kept = read_list(rule["from"])[0], state.get("people", {}).get(table_in(plan), {})
     new = not kept.get("sha")
     print_list(project, rows, *leaves, *([words["kept"].format(**place), words["notebook"]] if new else []), words["in the role"], govern.WORDS[plan["language"]]["keys"], *again,
-               *([words["card"]] if new and needs_the_card(project) else []), *gone_with_it(project))
+               *([words["card"]] if waits_for_the_card(project) else []), *gone_with_it(project))
 
 
 def gone_with_it(project):
@@ -379,6 +380,32 @@ def gone_with_it(project):
 def needs_the_card(project):
     """If the model reads with the card, and what the card can read is said table by table: only in a lakehouse."""
     return project.state["destination"]["type"] == "Lakehouse" and govern.reads_with(project) == "card"
+
+
+def waits_for_the_card(project):
+    """If the person has to let the card read the table of the list before the model has it, and nobody has said it to them yet."""
+    there, table = listed(govern.roles_in(project.state)), table_in(project.plan)
+    has_it = there and table_in(project.plan, there["list"]) == table
+    return "model" in project.state["done"] and not has_it and not project.state.get("people", {}).get(table, {}).get("asked") and needs_the_card(project)
+
+
+def of_the_card(project):
+    """What to look at first when a model with a list cannot read its tables. Without the card, what helps is to delete the model, and here that would take away its connection and the people of its role."""
+    if not rule_of(project.plan) or not needs_the_card(project):
+        return ""
+    return (f"\nLOOK FIRST AT THIS: the model reads the data with the card, and it can be that the card cannot read {table_in(project.plan)} yet. In the lakehouse {project.state['destination']['name']}: Manage OneLake security, the role "
+            f"{govern.SHARE[project.plan['language']]['door']}, Selected data. A new permission can take some minutes. Do not delete the model: its connection, and the people of its role, would go with it")
+
+
+@contextlib.contextmanager
+def with_its_list(project):
+    """Around the step of the model: what it says when it stops is of a model without a list."""
+    try:
+        yield
+    except SystemExit as ending:
+        if isinstance(ending.code, str) and (more := of_the_card(project)):
+            raise SystemExit(ending.code + more) from None
+        raise
 
 
 def is_other(project):
@@ -408,11 +435,10 @@ def writer(project, table, rows):
 
 
 def put(project):
-    """Save the list in its table, if the one that is there is another one. It says if it wrote it. Cut at any moment, the same order goes on."""
+    """Save the list in its table, if the one that is there is another one. Cut at any moment, the same order goes on."""
     plan, state, table = project.plan, project.state, table_in(project.plan)
     if is_away(project):
-        print(f"NOTE: {WORDS['en']['missing']}")
-        return False
+        return print(f"NOTE: {WORDS['en']['missing']}")
     rows, problems = read_list(rule_of(plan)["from"])
     if problems:
         stop("the list of people is not ready. Nothing was changed.\n" + "\n".join(f"FIX: {problem}" for problem in problems))
@@ -422,10 +448,10 @@ def put(project):
             stop(f"{state['destination']['name']} already has {table}, and this project did not create it. Nothing was changed. Choose another name in plan.json, in rules.by_person.table.")
         tables.append(table)  # written down before it exists: remove.py deletes what is here
         project.save()
-    if state.setdefault("people", {}).get(table, {}).get("sha") == mark(rows) and (state["destination"]["type"] != "Lakehouse" or build.is_there(project, table)[0]):  # somebody can have deleted it. In a warehouse, asking takes a minute: see settle
-        print(f"The list of people is already in {table}: {about}")
-        return False
-    state["people"][table] = {}  # until it is seen there whole, nobody knows which one it has
+    kept = state.setdefault("people", {}).get(table, {})
+    if kept.get("sha") == mark(rows) and (state["destination"]["type"] != "Lakehouse" or build.is_there(project, table)[0]):  # somebody can have deleted it. In a warehouse, asking takes a minute: see settle
+        return print(f"The list of people is already in {table}: {about}")
+    state["people"][table] = {"asked": True} if kept.get("asked") else {}  # until it is seen there whole, nobody knows which one it has
     project.save()
     in_time()
     print(f"Saving the list of people in {table}, with a temporary notebook. It takes about one minute...", flush=True)
@@ -433,10 +459,9 @@ def put(project):
     fabric.clear_old()  # the notebook of an order that was cut can reach Fabric later than its command, and it has the accounts inside
     if answer != len(rows):
         stop(f"the list of people was not saved whole in {table}{f' ({answer})' if isinstance(answer, str) else ''}. Whoever is missing in it sees nothing. Do the same again. If it says this again, look if {state['destination']['name']} can be written: {project.link('destination' if 'destination' in state['items'] or not state['destination']['ours'] else 'lakehouse')}")
-    state["people"][table] = {"sha": mark(rows), "people": len(by_account(rows)), "rows": len(rows), "written": time.time()}
+    state["people"][table] |= {"sha": mark(rows), "people": len(by_account(rows)), "rows": len(rows), "written": time.time()}
     project.save()
     print(f"The list of people is in {table}: {about}")
-    return True
 
 
 def in_model(project, table):
@@ -446,22 +471,27 @@ def in_model(project, table):
     return sorted([next((value for key, value in row.items() if key.endswith(f"[{one}]")), None) or "" for one in (account, sees)] for row in govern.rows(project, f"EVALUATE {name}"))
 
 
-def settle(project):
-    """Make the model look at its tables again, and wait until it has the list of now: what is written in a warehouse, or in a database, takes a moment to reach the copy that a model reads."""
-    state, table = project.state, table_in(project.plan)
-    there, base = state["people"][table], f"groups/{state['workspace_id']}/datasets/{state['items']['model']}"
+def settle(project, again=False):
+    """Make the model look at its tables again, and wait until it has the list of now: what is written in a warehouse, or in a database, takes a moment to reach the copy that a model reads.
+    It is written down only when it has been seen there: if this is cut before, the next order does it. again: also if it was seen already."""
+    state, role = project.state, listed(govern.roles_in(project.state))
+    table = table_in(project.plan, role["list"]) if role else ""
+    there, base = state.get("people", {}).get(table, {}), f"groups/{state['workspace_id']}/datasets/{state['items'].get('model')}"
+    if not there.get("sha") or there.get("settled") == there["sha"] and not again:
+        return
     while True:
         answer = build.refresh(base, lambda: fabric.time_left() <= 0)
         if answer["status"] == "Unknown":
             in_time()
         if answer["status"] == "Completed" and mark(in_model(project, table)) == there["sha"]:
-            return
+            there["settled"] = there["sha"]
+            return project.save()
         if state["destination"]["type"] == "Lakehouse" or time.time() - there["written"] > build.COPY_TAKES:  # also the time of the commands before this one, as in the step of the model
-            if answer["status"] != "Completed":  # the table can be missing: the same order writes it again
-                state["people"][table] = {}
+            if failed := answer["status"] != "Completed":  # the table can be missing: the same order writes it again
+                del there["sha"]
                 project.save()
-            stop(f"the list is saved, and the model does not have it yet{'' if answer['status'] == 'Completed' else ': it could not read its tables'}. Until it does, it lets people see what the list of before said. In the workspace, the three dots of {project.name('model')}, Refresh now. "
-                 f"And do the same again in a few minutes. It is here: {govern.page_of(project)}")
+            stop(f"the list is saved, and the model does not have it yet{': it could not read its tables' if failed else ''}. Until it does, it lets people see what the list of before said. In the workspace, the three dots of {project.name('model')}, Refresh now. "
+                 f"And do the same again in a few minutes. It is here: {govern.page_of(project)}{of_the_card(project) if failed else ''}")
         print(f"The copy of {state['destination']['name']} that the model reads is not ready yet. Waiting...", flush=True)
         in_time(30, "the list is saved, and the copy that the model reads is not ready yet")
         time.sleep(30)
@@ -487,16 +517,14 @@ def before_the_model(project):
     """What a list of people needs before its model is written. False if the person has to do something first in Fabric."""
     if not rule_of(project.plan):
         return True
-    there, table = listed(govern.roles_in(project.state)), table_in(project.plan)
-    wrote = put(project)
-    if there and table_in(project.plan, there["list"]) == table:
-        if wrote and not project.rules_wait():
-            settle(project)
-        return True
-    if wrote and "model" in project.state["done"] and needs_the_card(project):
+    put(project)
+    table = table_in(project.plan)
+    if waits_for_the_card(project):
         print(f"WARNING: the model has not changed yet, and people see the same as before. It reads the data with the card, and the card cannot read {table} yet. With this table in the model, every chart would give an error.\n"
               f"ASK them to do this in Fabric, in the lakehouse {project.state['destination']['name']}: Manage OneLake security, the role {govern.SHARE[project.plan['language']]['door']}, and in Selected data, mark {table} too. It is here: {project.link('lakehouse' if project.state['destination']['ours'] else 'destination')}")
         show(next_step="apply again, only when they say that it is done. It goes on with the model, and it needs no other yes")
+        project.state["people"][table]["asked"] = True  # once it is said: if this is cut before, it is said again
+        project.save()
         return False
     return True
 
@@ -531,7 +559,7 @@ def people(folder, origin=None, yes=False):
         if origin:  # before the table: another order could put back the list of the other file
             definitions.write(project.folder / "plan.json", plan)
         put(project)
-        settle(project)
+        settle(project, again=True)
     print("The model was not changed. It has the list of now: whoever is in it, and in the role, sees their part when they open the report again, or press refresh")
     show(next_step="check. It asks the model as if it were somebody of the role, and it needs no other yes")
 
@@ -566,7 +594,9 @@ def check(project, role):
     if not same:
         wrong.append("the rule does not do what the list says")
     done = sum(others.values())
-    if how not in ("card", "fixed"):
+    if not answer["people"]:
+        pass  # there is nobody else in the list
+    elif how not in ("card", "fixed"):
         print("NOTE: the others were not asked for one by one: the model still reads the data with the account of whoever looks (step 4 of share), and theirs cannot read it")
     elif done == others["failed"]:
         print(f"NOTE: Fabric did not let this account ask as the people of the list ({govern.why(answer.get('why', 'it did not say why'))}). So what each one sees is not proved: {real}")
@@ -634,7 +664,7 @@ def carry_export(project, replace=False):
         else:
             star.dressed(project)
         print(f"What can be taken out of {name} is in it now: {wanted}. It is not a lock: whoever sees a number can copy it" if exports(project, kind) == wanted
-              else f"WARNING: {name} still does not say what can be taken out of it, so as Fabric does it by itself, whoever looks can take the data. {there}")
+              else f"WARNING: {name} still does not say what can be taken out of it, so it can be that whoever looks takes the data. {there}")
 
 
 # ---------------------------------------------------------------- is it really closed?
@@ -664,11 +694,11 @@ def closed(folder):
     hidden = isinstance(keys, SystemExit)
     apps = 0 if hidden else sum(one["principal"]["type"] not in words["who"] for one in keys)
     rows = [("keys", None if hidden else who("Admin", "Member", "Contributor", but=1)), ("viewers", None if hidden else who("Viewer")), ("card", None if how is None else "" if how in ("card", "fixed") else "no"),
-            ("roles", None if there is None else "" if there else "no"), ("export", None if export is None else "" if export == "none" else ask["export what"][export]), ("others", None if others is None else several(len(others), *words["report"]) if others else ""),
+            ("roles", None if there is None else "" if there else "no"), ("export", None if export is None else "" if export == "none" else ask["export what"].get(export, "free")), ("others", None if others is None else several(len(others), *words["report"]) if others else ""),
             *((name, None) for name in ("one role", "rights", "mail", "web", "filters"))]
     print("\n" + words["closed"].format(project=plan["project"]) + "\n\n" + words["closed head"])
     for name, found in rows:
-        why = ask["keys look" if name == "viewers" else f"{name} look"] if found is None else "" if not found else ask[f"{name} no"].format(who=found, what=found)
+        why = ask["keys look" if name == "viewers" else f"{name} look"] if found is None else "" if not found else ask["export free" if found == "free" else f"{name} no"].format(who=found, what=found)
         print(f"| {ask[name]} | {words['look' if found is None else 'no' if found else 'yes']} | {why} |")
     print("\n" + "\n".join(f"- {line}" for line in [*([words["apps"].format(apps=several(apps, *words["app"]))] if apps else []),
                                                           *(words[f"closed {kind}"].format(name=project.name(kind), model=project.name("model")) for kind in ("star_model", "paper") if kind in state["items"]), words["closed end"]]))
