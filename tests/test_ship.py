@@ -550,15 +550,40 @@ def test_a_report_of_production_with_the_model_of_tests(tmp_path, monkeypatch, c
 @pytest.mark.parametrize("piece, more, created, changed", [("report.Report", [], "el informe", None), ("model.SemanticModel", ["report.Report"], "el modelo", "el informe"), ("3_gold.Notebook", ["pipeline.DataPipeline"], "el cuaderno de gold", "el pipeline"),
                                                            ("1_bronze.Notebook", ["pipeline.DataPipeline"], "el cuaderno de bronze", "el pipeline"), ("pipeline.DataPipeline", [], "el pipeline", None)])
 def test_a_piece_that_somebody_deleted_in_production(tmp_path, monkeypatch, capsys, piece, more, created, changed):
-    """It is made again, and so are the ones that had its number inside."""
+    """It is made again, with what it is in words, and so are the ones that had its number inside."""
     shop = Shop(tmp_path, monkeypatch, capsys)
+    shop.described(about := {kind: f"La pieza {kind}" for kind in ("bronze_notebook", "gold_notebook", "model", "report", "pipeline")})
     shop.to_production()
     shop.arrives(shop.copy, 3)
     del shop.other.items[f"ventas_cafe_{piece}"]
     assert "Do deploy again" in shop.do("compare", code=1)
     plan, _ = shop.trip()
-    assert f"- Se crea una pieza: {created}." in plan and (f"- Cambia una pieza: {changed}." in plan) == bool(changed), plan
+    assert f"- Se crea una pieza: {created}." in plan and (f"- Cambia una pieza: {changed}." in plan) == bool(changed) and "otra descripción" not in plan, plan
     assert shop.other.said("import").count(f"ventas_cafe_{piece}") == 1 and shop.production.totals() == DAY_3 and "No hay nada que llevar" in shop.do("plan")
+    assert {kind: shop.other.items[f"{name}.{build.KINDS[kind]}"].get("description") for kind, name in shop.state()["names"].items() if kind in about} == about
+
+
+def test_a_deploy_cut_before_the_description_of_a_piece(tmp_path, monkeypatch, capsys):
+    """The report that somebody deleted is there again, and still without its description. The next deploy writes it."""
+    shop = Shop(tmp_path, monkeypatch, capsys)
+    shop.described({"report": "Las ventas de cada día"})
+    shop.to_production()
+    del shop.other.items[REPORT]
+    does = shop.other.does
+
+    def cut(*words):
+        answer = does(*words)
+        if words[0] == "import" and REPORT in words[1]:
+            monkeypatch.setattr(shop.other, "does", does)
+            raise Cut
+        return answer
+    monkeypatch.setattr(shop.other, "does", cut)
+    with pytest.raises(Cut):
+        shop.do("deploy")
+    monkeypatch.setattr(incremental, "alive", lambda process: False)
+    assert "description" not in shop.other.items[REPORT] and "- Se crea una pieza: el informe." in shop.do("plan")
+    shop.do("deploy")
+    assert shop.other.items[REPORT]["description"] == "Las ventas de cada día" and "No hay nada que llevar" in shop.do("plan")
 
 
 def test_production_without_tests(tmp_path, monkeypatch, capsys):
@@ -585,15 +610,24 @@ def test_production_without_tests(tmp_path, monkeypatch, capsys):
     assert "No hay nada que llevar" in shop.do("plan") and "Production has 2 files more: ventas_dia_2.csv, ventas_dia_3.csv." in shop.do("compare")
 
 
-def test_without_its_lakehouse_production_begins_again(tmp_path, monkeypatch, capsys):
+@pytest.mark.parametrize("day", [2, 3])
+def test_without_its_lakehouse_production_begins_again(tmp_path, monkeypatch, capsys, day):
+    """The files that arrived only there are kept first: deploy brings the ones of Tests, and remove.py deletes the copies of Production."""
     shop = Shop(tmp_path, monkeypatch, capsys)
     shop.to_production()
+    if day == 3:
+        shop.arrives(shop.copy, 3)
+    keep = f"First, keep in another place a copy of {shop.copy / 'batches'}, because remove.py deletes it: ventas_dia_3.csv arrived only in Production, and has to be loaded there again after deploy, with the new-data guide"
+    shop.write(lambda plan: plan["layers"].update(gold="oro"))
+    said = shop.do("plan", code=1)
+    assert "FIX: Production was built with other layers." in said and " To take the change there, delete Production with remove.py and its folder" in said and (keep in said) == (day == 3)
+    shop.write(lambda plan: plan["layers"].update(gold="gold"))
     del shop.other.items["ventas_cafe_data.Lakehouse"]
     said = shop.do("plan", code=1)
     assert "FIX: ventas_cafe_data is not in Production any more: somebody deleted it, and its data with it." in said and " Delete the rest of Production with remove.py" in said and (keep in said) == (day == 3)
     assert "nothing was changed" in shop.do("deploy", code="stops")
     deletes(shop.copy, monkeypatch, "--yes")
-    assert not shop.other.items and not (shop.copy / "state.json").exists() and len(shop.there.items) == 7
+    assert not shop.other.items and not (shop.copy / "state.json").exists() and len(shop.there.items) == 7 and not (shop.copy / "batches").exists()
     shop.trip()
     assert shop.production.totals() == DAY_2
 
@@ -615,13 +649,6 @@ def deploys(shop):
     def command():
         if not shop.other.orders:
             vars(shop.production).update(copy.deepcopy(before))
-    if day == 3:
-        shop.arrives(shop.copy, 3)
-    keep = f"First, keep in another place a copy of {shop.copy / 'batches'}, because remove.py deletes it: ventas_dia_3.csv arrived only in Production, and has to be loaded there again after deploy, with the new-data guide"
-    shop.write(lambda plan: plan["layers"].update(gold="oro"))
-    said = shop.do("plan", code=1)
-    assert "FIX: Production was built with other layers." in said and " To take the change there, delete Production with remove.py and its folder" in said and (keep in said) == (day == 3)
-    shop.write(lambda plan: plan["layers"].update(gold="gold"))
         begin(shop.monkeypatch)
         shop.monkeypatch.setattr(sys, "argv", ["deploy.py", "deploy", str(shop.copy)])
         ship.main("deploy")
@@ -875,6 +902,9 @@ def test_data_that_do_not_come_from_files(tmp_path, monkeypatch, capsys, source,
     shop.production.run(full=True)
     said = shop.do("compare")
     assert "NOTE: each workspace reads the source when it loads. If something changed there between the two loads, the totals are not the same, and that is not a failure. To compare them, load both now" in said
+    shop.write(lambda plan: plan["layers"].update(gold="oro"))
+    assert ("First, ASK if the source still has all its old rows: the ones that it does not keep are lost with Production." in shop.do("plan", code=1)) == bool(days)
+    shop.write(lambda plan: plan["layers"].update(gold="gold"))
     assert "Ventas: 18751.9 in Tests, " in said and "Ventas: 18751.9 in Tests, 18751.9" not in said and "NO, something is wrong" not in said and "No hay nada que llevar" in shop.do("plan")
 
 
@@ -902,9 +932,6 @@ def test_a_plan_that_somebody_wrote_by_hand(tmp_path, monkeypatch, capsys):
         shop.trip()
     wrong(lambda plan: plan.update(workspace="Otra"), "FIX: Production is in the workspace Producción, and its plan.json says Otra. Write the first one back in")
     wrong(lambda plan: plan["destination"].update(type="Warehouse"), "FIX: Production was built with another place of the result. To take the change there, delete Production with remove.py and its folder")
-    shop.write(lambda plan: plan["layers"].update(gold="oro"))
-    assert ("First, ASK if the source still has all its old rows: the ones that it does not keep are lost with Production." in shop.do("plan", code=1)) == bool(days)
-    shop.write(lambda plan: plan["layers"].update(gold="gold"))
     wrong(lambda plan: plan["layers"].update(gold="oro"), "FIX: Production was built with other layers. To take the change there, delete Production with remove.py and its folder", folder=shop.folder)
     changed = shop.state(name="plan")
     changed["gold"]["measures"].pop()

@@ -215,11 +215,11 @@ class Trip:
         self.there, self.seen, ids = there, dict.fromkeys(kinds, (None, False)) | seen, tests.ids()  # one that was being made when a deploy was cut: only the next deploy knows if it arrived
         self.given = {kind: now[1] for kind, (now, _) in there.items() if now and (tests.changed_by_hand(kind, now) or tests.sent(kind) != tests.state["written"].get(kind))}
         self.marks = {kind: now and build.meaning(without_ids(now[1], ids), tests.type(kind)) for kind, (now, _) in there.items()}
-        self.incremental, wanted, had = "incremental" in project.plan, texts_of(project.plan), texts_of(state)
+        self.gone = [kind for kind in kinds if not self.seen[kind][1]]
+        self.incremental, wanted, had = "incremental" in project.plan, texts_of(project.plan), {kind: text for kind, text in texts_of(state).items() if kind not in self.gone}  # one that is made again has none
         self.texts = {kind: wanted.get(kind, "") for kind in {**had, **wanted} if wanted.get(kind, "") != had.get(kind, "")}
         self.first = self.incremental and ("incremental" not in state or "bringing" in state)
         self.data = "incremental" not in state and (files := files_of(project.plan)) != state.get("files") and None not in (files or {}).values()
-        self.gone = [kind for kind in kinds if not self.seen[kind][1]]
         self.changes = {kind: kind in self.gone for kind in kinds if kind in self.gone or self.is_another(kind)}
         if "care" in project.plan and "care_notebook" not in kinds:
             self.changes["care_notebook"] = True
@@ -324,7 +324,7 @@ def plan(folder, replace):
     if new:
         lines = {"all": called(whole, now), "roles": list(roles_of(now))}
     else:
-        lines = {"new": called([kind for kind in trip.changes if trip.changes[kind]], now), "change": called([kind for kind in trip.changes if not trip.changes[kind]], now), "about": called(trip.texts, now), "stay": [""] * len({*whole} - {*trip.changes, *trip.texts}) * bool(trip.changes),
+        lines = {"new": called([kind for kind in trip.changes if trip.changes[kind]], now), "change": called([kind for kind in trip.changes if not trip.changes[kind]], now), "about": called([kind for kind in trip.texts if not trip.changes.get(kind)], now), "stay": [""] * len({*whole} - {*trip.changes, *trip.texts}) * bool(trip.changes),
                  "again": [""] * (trip.loads_again() and not trip.first)}
         if "gold_notebook" in trip.changes:
             lines |= {"totals": [name for name in sums if name not in was], "sums": [name for name in sums if was.get(name, sums[name]) != sums[name]], "without": [name for name in was if name not in sums]}
@@ -433,6 +433,8 @@ def deploy(folder, replace):
         definitions.write(project.folder / "plan.json", project.plan)
         if "report" in trip.changes and trip.seen["report"][0] and not project.reads_its_model("report", trip.seen["report"][0]):
             state.get("in_fabric", {}).pop("report", None)  # somebody gave it another model, and that is not seen in its files. Without this mark it is written again, and a copy is kept
+        for kind in {*trip.gone} & {*texts_of(state)}:  # if this is cut after making it again, the next deploy sees that its description is missing
+            del state["rules"]["describe"]["items"][kind]
         if {"pipeline", "care_notebook"} & set(trip.changes) or trip.loads_again():  # nobody says if Fabric keeps the schedule of a piece that is written again
             state.setdefault("alone", schedules(project))
         project.save()
