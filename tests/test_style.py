@@ -2,6 +2,8 @@
 import colorsys
 import json
 import re
+import struct
+import zlib
 
 import pytest
 
@@ -181,3 +183,58 @@ def test_a_text_that_does_not_fit_is_cut():
     assert style.cut("Ventas", 200, 16, "Segoe UI") == "Ventas"
     short = style.cut("Importe total de las ventas con impuestos incluidos", 200, 16, "Segoe UI")
     assert short.endswith("…") and "Importe total".startswith(short[:7]) and style.wide(short, 16, "Segoe UI") <= 200
+
+
+def png(rows, kind=2, depth=8, ways=(0,), palette=b"", clear=b"", woven=0):
+    """A PNG made here, byte by byte. ways: how each row is written, from 0, as it is, to 4, as the difference with the pixels around it. Each program that saves a PNG chooses its own."""
+    channels, saved, before = {0: 1, 2: 3, 3: 1, 4: 2, 6: 4}[kind], b"", bytes(len(rows[0]))
+    step = max(1, channels * depth // 8)
+    for number, row in enumerate(rows):
+        way, line = ways[number % len(ways)], []
+        for place, value in enumerate(row):
+            left, up, corner = row[place - step] if place >= step else 0, before[place], before[place - step] if place >= step else 0
+            nearest = min((left, up, corner), key=lambda one: abs(left + up - corner - one))
+            line.append(value - (0, left, up, (left + up) // 2, nearest)[way] & 255)
+        saved, before = saved + bytes([way, *line]), row
+    pieces = [(b"IHDR", struct.pack(">IIBBBBB", len(rows[0]) * 8 // (channels * depth), len(rows), depth, kind, 0, 0, woven)), (b"PLTE", palette), (b"tRNS", clear), (b"IDAT", zlib.compress(saved)), (b"IEND", b"")]
+    return b"\x89PNG\r\n\x1a\n" + b"".join(struct.pack(">I", len(content)) + name + content + struct.pack(">I", zlib.crc32(name + content)) for name, content in pieces if content or name == b"IEND")
+
+
+def logo(tmp_path, content, name="logo.png"):
+    (tmp_path / name).write_bytes(content)
+    return tmp_path / name
+
+
+BLUE, ORANGE, WHITE = b"\x1f\x5f\xa8", b"\xe0\x7b\x26", b"\xff\xff\xff"
+
+
+@pytest.mark.parametrize("ways", [(0,), (1,), (2,), (3,), (4,), (0, 1, 2, 3, 4)], ids=str)
+def test_the_colors_of_a_logo(tmp_path, ways):
+    """A blue mark with something orange, on white. The edge has steps from the blue to the white, as in any picture: they are not colors of the logo."""
+    edge = b"".join(bytes(round(one + (255 - one) * share / 6) for one in BLUE) for share in range(1, 6))
+    rows = [WHITE * 8 + BLUE * 20 + edge + WHITE * 7] * 20 + [WHITE * 10 + ORANGE * 16 + WHITE * 14] * 10
+    assert style.colors_in(logo(tmp_path, png(rows, ways=ways))) == ["#1F5FA8", "#E07B26"]
+
+
+def test_what_is_transparent_does_not_count(tmp_path):
+    red_that_is_not_seen = b"\xff\x00\x00\x00"
+    assert style.colors_in(logo(tmp_path, png([red_that_is_not_seen * 30 + (BLUE + b"\xff") * 10] * 8, kind=6))) == ["#1F5FA8"]
+    few = png([b"\x00\x00\x11\x12"] * 6, kind=3, depth=4, palette=b"\xff\x00\x00" + BLUE + ORANGE, clear=b"\x00")
+    assert style.colors_in(logo(tmp_path, few)) == ["#1F5FA8", "#E07B26"], "a PNG with a list of colors, and two pixels in each byte"
+    assert style.colors_in(logo(tmp_path, png([b"\x60\xff\x00\x00"] * 4, kind=4))) == ["#606060"], "greys with transparency"
+
+
+def test_the_colors_of_a_drawing(tmp_path):
+    """An SVG says its colors with letters. The name of a piece can look like a color, and it is not one."""
+    drawing = b"""<svg xmlns="http://www.w3.org/2000/svg"><style>.a{fill:#1f5fa8}.b{stroke: rgb(224, 123, 38)}</style><g id="abc"><path class="a" fill="#1F5FA8"/>
+    <use href="#ff0000"/><path fill="url(#00ff00)" stroke="none"/><path fill="#fff"/><path fill="#000000"/><path style="fill:#12345600"/><path fill="teal"/></g></svg>"""
+    assert style.colors_in(logo(tmp_path, drawing, "logo.svg")) == ["#1F5FA8", "#E07B26", "#008080"]
+
+
+@pytest.mark.parametrize("content, words", [
+    (b"\xff\xd8\xff\xe0 a photo", "save it as PNG"), (b"GIF89a", "is not a PNG or an SVG"), (png([BLUE * 4] * 4, woven=1), "Open it with Paint"), (png([BLUE * 4] * 4)[:50], "broken"),
+    (png([WHITE * 4] * 4), "has no colors besides"), (b"<svg><path fill='white'/></svg>", "has no colors besides")], ids=["jpg", "gif", "woven", "cut", "white", "white svg"])
+def test_what_cannot_be_read_says_what_to_do(tmp_path, content, words):
+    with pytest.raises(ValueError, match=words) as error:
+        style.colors_in(logo(tmp_path, content))
+    assert "write the code of the color" in str(error.value).lower()

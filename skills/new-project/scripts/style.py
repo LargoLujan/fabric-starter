@@ -3,6 +3,7 @@
 The gallery is in styles.json, in English and in Spanish. From one or two colors, all the others are worked out here, and always the same ones: the eight
 of the charts, the letter, the lines, good and bad, and the scale from low to high. Nobody chooses them by eye: checks measures them, with numbers.
 """
+import collections
 import datetime
 import functools
 import html
@@ -10,6 +11,8 @@ import json
 import math
 import pathlib
 import re
+import struct
+import zlib
 
 import definitions
 import sources
@@ -366,6 +369,128 @@ def theme(style, name):
             **{kind: bare for kind in ("textbox", "shape", "image", "actionButton", "pageNavigator", "bookmarkNavigator")},
         },
     }
+
+
+NAMED = {"red": "#FF0000", "green": "#008000", "blue": "#0000FF", "navy": "#000080", "teal": "#008080", "maroon": "#800000", "purple": "#800080", "olive": "#808000", "orange": "#FFA500", "gold": "#FFD700", "gray": "#808080", "grey": "#808080", "crimson": "#DC143C", "tomato": "#FF6347", "steelblue": "#4682B4"}
+BIG = 4_000_000  # the pixels that are read in a few seconds. A logo of 1,000 by 1,000 is a million
+
+
+def colors_in(file):
+    """The main colors of a logo, from the one that takes most room to the one that takes least: four at most, without white, black or what is transparent. It is read here, on this computer."""
+    content = pathlib.Path(file).read_bytes()
+    if content.startswith(b"\x89PNG\r\n\x1a\n"):
+        counted = pixels(content)
+    elif content.startswith(b"\xff\xd8\xff"):
+        raise ValueError(f"{file} is a JPG, and its colors are mixed when it is saved. Open it, save it as PNG and give that one. Or write the code of the color, such as #1F5FA8.")
+    elif b"<svg" in content[:20000].lower():
+        counted = written_colors(content.decode("utf-8", "replace"))
+    else:
+        raise ValueError(f"{file} is not a PNG or an SVG. Save the logo as PNG, or write the code of the color, such as #1F5FA8.")
+    if found := main_colors(counted):
+        return found
+    raise ValueError(f"{file} has no colors besides white, black and what is transparent. Write the code of the color, such as #1F5FA8.")
+
+
+def main_colors(counted):
+    """The colors that are seen, out of all the ones that are there. The edges of a drawing have hundreds of steps between its color and the white behind: they are not colors of the logo."""
+    groups = []
+    for color, times in counted.most_common(20000):
+        light, strength, _ = parts(color)
+        if light > 0.95 and strength < 0.03 or light < 0.22 and strength < 0.03:
+            continue
+        near = next((group for group in groups if apart(color, group[0]) < 9), None)
+        if near:
+            near[1] += times
+        elif len(groups) < 60:
+            groups.append([color, times])
+    whole, found = sum(times for _, times in groups), []
+    for color, times in sorted(groups, key=lambda group: -group[1]):
+        mixture = any(between(color, other, end) for other in found for end in ("#FFFFFF", "#000000"))
+        if times >= whole * (0.12 if mixture else 0.02):
+            found.append(color)
+    return found[:4]
+
+
+def between(color, one, other):
+    """If a color is what comes out of mixing two others, as it happens in the edge between them."""
+    color, one, other = ([int(code[place:place + 2], 16) for place in (1, 3, 5)] for code in (color, one, other))
+    way = [end - start for start, end in zip(one, other)]
+    share = sum(step * (value - start) for step, value, start in zip(way, color, one)) / (sum(step * step for step in way) or 1)
+    return 0 <= share <= 1 and math.dist(color, [start + step * share for start, step in zip(one, way)]) < 14
+
+
+def written_colors(text):
+    """How many times each color is written in an SVG. Only where a color goes: the name of a piece can be #abc too."""
+    found = collections.Counter()
+    for said in re.findall(r"""(?:fill|stroke|stop-color|flood-color|(?<![\w-])color|background(?:-color)?)\s*[=:]\s*["']?\s*(#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)|[a-zA-Z]+)""", text):
+        if said.startswith("#"):
+            code = said[1:]
+            if len(code) in (4, 8) and not code[-(len(code) // 4):].strip("0"):  # its last digits say how transparent it is, and this one is not seen
+                continue
+            found[hexadecimal(code[:3] if len(code) < 6 else code[:6])] += 1
+        elif said.startswith("rgb"):
+            values = re.findall(r"([\d.]+)(%?)", said)[:3]
+            if len(values) == 3:
+                found["#" + "".join(f"{min(255, round(float(value) * (2.55 if percent else 1))):02X}" for value, percent in values)] += 1
+        elif said.lower() in NAMED:
+            found[NAMED[said.lower()]] += 1
+    return found
+
+
+def pixels(content):
+    """How many pixels of a PNG have each color, without the ones that let see what is behind. A PNG is a list of pieces: IHDR says how it is, PLTE has its colors if it has few, and IDAT the pixels."""
+    pieces, place = collections.defaultdict(bytes), 8
+    while place + 8 <= len(content):
+        size, name = struct.unpack(">I4s", content[place:place + 8])
+        pieces[name] += content[place + 8:place + 8 + size]
+        place += size + 12
+    try:
+        width, height, depth, kind, _, _, woven = struct.unpack(">IIBBBBB", pieces[b"IHDR"][:13])
+        channels = {0: 1, 2: 3, 3: 1, 4: 2, 6: 4}[kind]
+        if woven or depth not in (1, 2, 4, 8, 16) or width * height > BIG:
+            raise ValueError("this PNG is too big, or it is saved in a way that is not read here. Open it with Paint, make it smaller (1,000 pixels are enough) and save it again as PNG. Or write the code of the color, such as #1F5FA8.")
+        row, step = (width * channels * depth + 7) // 8, max(1, channels * depth // 8)
+        data = zlib.decompressobj().decompress(pieces[b"IDAT"], (row + 1) * height)
+        if len(data) < (row + 1) * height:
+            raise KeyError("it is cut")
+    except (KeyError, struct.error, zlib.error):
+        raise ValueError("this PNG is broken: it cannot be read. Save it again, or write the code of the color, such as #1F5FA8.") from None
+    found, before = collections.Counter(), bytes(row)
+    for number in range(height):
+        start = number * (row + 1)
+        before = unfiltered(data[start], bytearray(data[start + 1:start + 1 + row]), before, step)
+        line = before[::2] if depth == 16 else before if depth == 8 else bytes(byte >> shift & (1 << depth) - 1 for byte in before for shift in range(8 - depth, -1, -depth))[:width]
+        found.update(zip(*(line[channel::channels] for channel in range(channels))))
+    clear, palette, counted = pieces[b"tRNS"], pieces[b"PLTE"], collections.Counter()
+    for values, times in found.items():
+        if kind == 3:
+            solid, light = clear[values[0]:values[0] + 1] in (b"", b"\xff"), palette[values[0] * 3:values[0] * 3 + 3]
+        elif kind in (0, 4):
+            solid, light = kind == 0 or values[1] > 250, [values[0] * (255 // ((1 << depth) - 1) if depth < 8 else 1)] * 3
+        else:
+            solid, light = kind == 2 or values[3] > 250, values[:3]
+        if solid and len(light) == 3:
+            counted["#" + "".join(f"{one:02X}" for one in light)] += times
+    return counted
+
+
+def unfiltered(way, line, before, step):
+    """A row of a PNG as it was. It is not saved as it is, but as what changes from the pixel on its left, from the one above or from both: like that it takes less."""
+    if way == 1:
+        for place in range(step, len(line)):
+            line[place] = line[place] + line[place - step] & 255
+    elif way == 2:
+        line = bytearray(one + up & 255 for one, up in zip(line, before))
+    elif way == 3:
+        for place in range(len(line)):
+            line[place] = line[place] + ((line[place - step] if place >= step else 0) + before[place] >> 1) & 255
+    elif way == 4:
+        for place in range(len(line)):
+            left, up, corner = (line[place - step], before[place], before[place - step]) if place >= step else (0, before[place], 0)
+            guess = left + up - corner
+            far = abs(guess - left), abs(guess - up), abs(guess - corner)
+            line[place] = line[place] + (left if far[0] <= far[1] and far[0] <= far[2] else up if far[1] <= far[2] else corner) & 255
+    return line
 
 
 PAGE, BAND, EDGE, GAP = (1280, 720), 72, 24, 16  # the page of the report, in the units of Power BI: its size, how high its band is, and the air around its pieces and between them
