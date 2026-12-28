@@ -4112,8 +4112,8 @@ Open the report in your new workspace, and look at Sales:
 > **How do you change the address?** You do it in the model of your new workspace, with its two codes. Take your time:
 >
 > 1. Open the lakehouse of your new workspace, and look at the address in the browser. After `groups/` there is the code of the workspace, and after `lakehouses/`, the one of the lakehouse. Copy both.
-> 2. Go back to your workspace. In the three dots of `coffee_sales_model`, click **Open semantic model**.
-> 3. At the top, on the right, it says **Viewing**. Change it to **Editing** now: if not, it does not let you save anything.
+> 2. Go back to your workspace. In the three dots of `coffee_sales_model`, click **Open** and, inside it, **Open semantic model**.
+> 3. At the top, on the right, it says **Viewing**. Change it to **Editing** now: if not, it does not let you save anything. If a green notice appears, that is normal: Fabric changes the format of the model.
 > 4. At the bottom, open **TMDL view**: it is the model, written as a text. Microsoft is still testing it. The first time, a window introduces it: click the button to try it.
 > 5. On the right, in **Data**, open the tab **Model**. Open the group of the expressions, and drag `OneLake` to the middle. You see a short text, with the address inside.
 > 6. Copy that address to a separate file: you need it when you merge your change.
@@ -4570,6 +4570,8 @@ Is there something you do not like? Ask Claude, and look at it again. As many ti
 
 **What to check:** the report of Tests has four totals. The one of Production, three.
 
+> **Do you already have four totals, and you add another one?** It is worked out in the same way, and it is in the model. But the report of this guide only shows the first four. Tell Claude which ones you want to see.
+
 ### 11. Save a version, and take it there
 
 *You are in: VS Code · the chat with Claude*
@@ -4604,7 +4606,7 @@ This time it is shorter: only what has changed travels. One piece alone takes be
 
 > **Had you already shared it?** The model has been written again, so Claude asks you if it should check that the others still see their data. Say yes. Do you have roles? Look at it yourself too: in Fabric, in the three dots of the model of Production, click **Security**. Each person still has to be in theirs.
 
-> **Did you change something by hand in Tests?** A chart in the report, for example. It travels too, and the plan says so.
+> **Did you change something by hand in Tests?** A chart in the report, for example. It travels too, and the plan says so. Did you add a page? Before you save, go back to the first one: the report opens on the page that you had in front of you.
 
 > **Does it say that there is nothing to take there?** Production is already like Tests. Are you sure that you made the change in Tests, and not in another project?
 
@@ -4841,7 +4843,7 @@ createOrReplace
 
 And now, take it to the model:
 
-1. In the workspace `Practice 1`, in the three dots of `practice_model`, click **Open semantic model**.
+1. In the workspace `Practice 1`, in the three dots of `practice_model`, click **Open** and, inside it, **Open semantic model**.
 2. At the top right it says **Viewing**. Change it to **Editing**: if not, it does not let you save anything. A green notice appears: Fabric changes the format of the model, and starts to keep its versions. That is normal.
 3. At the bottom there are three tabs. Click the third one, **TMDL view**. It is the model, written as a text. Microsoft is still testing it. The first time, a window introduces it: click the button to try it.
 4. Delete the example that comes with it, and paste your text, with your two codes already in it. Paste it just as it is: the gaps at the start of each line count too.
@@ -5290,17 +5292,17 @@ And before you publish, look for anything in Production that is not in your fold
 
 *You are in: VS Code · the chat with Claude*
 
-Imagine that you take another change there, a total with the average price, and it is wrong. People are already seeing it. The first thing you look for is a button to undo it, and there is none. Fabric's own tool does not have one either: its history is only a list.
+Imagine that you take another change there, and it is wrong: the tax of the café is 10%, and someone typed 21%. People are already seeing it. The first thing you look for is a button to undo it, and there is none. Fabric's own tool does not have one either: its history is only a list.
 
 You fix it the same way you made it: in Tests, and then you take it there. First, go back:
 
 > **You:** In Tests, go back to the last good version, and run the full load again
 >
-> **Claude:** You have five versions. The last two are number 4, “Sales with tax”, and number 5, “Average price”. Which one do I go back to?
+> **Claude:** You have five versions. The last two are number 4, “Sales with tax”, and number 5, “Tax at 21%”. Which one do I go back to?
 >
 > **You:** Number 4
 >
-> **Claude:** Done. I put the code of version 4 in Tests, and I ran the full load again. Sales: 19,004.1. What you had a moment ago is not lost: it is version 5.
+> **Claude:** Done. I put the code of version 4 in Tests, and I ran the full load again. Sales with tax: 20,904.51, as before. What you had a moment ago is not lost: it is version 5.
 
 **Which one is the good one?** The one from before the change that went wrong. Look: if you save a version before every trip, as in step 11, the last one is the very one that fails.
 

@@ -4114,8 +4114,8 @@ Abre el informe de tu área nueva, y mira Ventas:
 > **¿Cómo se cambia la dirección?** Se hace en el modelo de tu área nueva, con sus dos códigos. Hazlo despacio:
 >
 > 1. Abre el lakehouse de tu área nueva, y mira la dirección del navegador. Detrás de `groups/` está el código del área, y detrás de `lakehouses/`, el del lakehouse. Copia los dos.
-> 2. Vuelve a tu área. En los tres puntos de `ventas_cafe_model`, pulsa **Open semantic model** (Abrir modelo semántico).
-> 3. Arriba a la derecha pone **Viewing** (Visualización). Cámbialo ahora a **Editing** (Edición): si no, no te deja guardar nada.
+> 2. Vuelve a tu área. En los tres puntos de `ventas_cafe_model`, pulsa **Open** (Abrir) y, dentro, **Open semantic model** (Abrir modelo semántico).
+> 3. Arriba a la derecha pone **Viewing** (Visualización). Cámbialo ahora a **Editing** (Edición): si no, no te deja guardar nada. Si sale un aviso verde, es normal: Fabric cambia el formato del modelo.
 > 4. Abajo, abre **TMDL view** (Vista TMDL): es el modelo, escrito como un texto. Microsoft todavía la está probando. La primera vez, una ventana te la presenta: pulsa **Probar ahora**.
 > 5. A la derecha, en **Data** (Datos), abre la pestaña **Model** (Modelo). Despliega Expresiones, y arrastra `OneLake` al centro. Sale un texto corto, con la dirección dentro.
 > 6. Copia esa dirección en un fichero aparte: la necesitas cuando juntes tu cambio.
@@ -4572,6 +4572,8 @@ Abre el informe de **Pruebas**. El cambio todavía no lo ha visto nadie más, as
 
 **Qué comprobar:** el informe de Pruebas tiene cuatro totales. El de Producción, tres.
 
+> **¿Ya tienes cuatro totales, y añades otro?** Se calcula igual, y está en el modelo. Pero el informe de esta guía solo enseña los cuatro primeros. Dile a Claude cuáles quieres ver.
+
 ### 11. Guarda una versión, y llévalo
 
 *Estás en: VS Code · el chat de Claude*
@@ -4606,7 +4608,7 @@ Esta vez es más corto: solo viaja lo que ha cambiado. Una pieza sola tarda entr
 
 > **¿Ya la habías compartido?** El modelo se ha escrito otra vez, así que Claude te pregunta si mira que los demás sigan viendo sus datos. Dile que sí. ¿Tienes roles? Míralo también tú: en Fabric, en los tres puntos del modelo de Producción, pulsa **Security** (Seguridad). Cada persona tiene que seguir en el suyo.
 
-> **¿Has cambiado algo a mano en Pruebas?** Un gráfico en el informe, por ejemplo. También viaja, y el plan te lo dice.
+> **¿Has cambiado algo a mano en Pruebas?** Un gráfico en el informe, por ejemplo. También viaja, y el plan te lo dice. ¿Has añadido una página? Antes de guardar, vuelve a la primera: el informe se abre por la que tenías delante.
 
 > **¿Te dice que no hay nada que llevar?** Producción ya está como Pruebas. ¿Seguro que hiciste el cambio en Pruebas, y no en otro proyecto?
 
@@ -4843,7 +4845,7 @@ createOrReplace
 
 Y ahora, llévalo al modelo:
 
-1. En el área `Práctica 1`, en los tres puntos de `practica_model`, pulsa **Open semantic model** (Abrir modelo semántico).
+1. En el área `Práctica 1`, en los tres puntos de `practica_model`, pulsa **Open** (Abrir) y, dentro, **Open semantic model** (Abrir modelo semántico).
 2. Arriba a la derecha pone **Viewing** (Visualización). Cámbialo a **Editing** (Edición): si no, no te deja guardar nada. Sale un aviso verde: Fabric cambia el formato del modelo, y empieza a guardar sus versiones. Es normal.
 3. Abajo hay tres pestañas. Pulsa la tercera, **TMDL view** (Vista TMDL). Es el modelo, escrito como un texto. Microsoft todavía la está probando. La primera vez, una ventana te la presenta: pulsa **Probar ahora**.
 4. Borra el ejemplo que trae, y pega tu texto, ya con tus dos códigos. Pégalo tal cual: los huecos del principio de cada línea también cuentan.
@@ -5292,17 +5294,17 @@ Y antes de publicar, mira qué hay en Producción que no esté en tu carpeta. Si
 
 *Estás en: VS Code · el chat de Claude*
 
-Imagina que llevas otro cambio, un total con el precio medio, y está mal. La gente ya lo está viendo. Lo primero que buscas es un botón para deshacer, y no lo hay. Tampoco en la herramienta de Fabric: su historial es solo una lista.
+Imagina que llevas otro cambio, y está mal: el IVA del café es el 10 %, y alguien ha puesto el 21 %. La gente ya lo está viendo. Lo primero que buscas es un botón para deshacer, y no lo hay. Tampoco en la herramienta de Fabric: su historial es solo una lista.
 
 Se arregla igual que se hizo: en Pruebas, y se lleva. Primero, vuelve atrás:
 
 > **Tú:** En Pruebas, vuelve a la última versión buena, y repite la carga completa
 >
-> **Claude:** Tienes cinco versiones. Las dos últimas son la 4, «Ventas con IVA», y la 5, «Precio medio». ¿A cuál vuelvo?
+> **Claude:** Tienes cinco versiones. Las dos últimas son la 4, «Ventas con IVA», y la 5, «IVA al 21 %». ¿A cuál vuelvo?
 >
 > **Tú:** A la 4
 >
-> **Claude:** Hecho. He puesto en Pruebas el código de la versión 4, y he repetido la carga completa. Ventas: 19.004,1. Lo de hace un momento no se pierde: es la versión 5.
+> **Claude:** Hecho. He puesto en Pruebas el código de la versión 4, y he repetido la carga completa. Ventas con IVA: 20.904,51, como antes. Lo de hace un momento no se pierde: es la versión 5.
 
 **¿Cuál es la buena?** La de antes del cambio que ha salido mal. Fíjate: si guardas una versión antes de cada viaje, como en el paso 11, la última es justo la que falla.
 
