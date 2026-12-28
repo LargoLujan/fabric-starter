@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; media-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Order and trust · Microsoft Fabric from scratch, step by step</title>
+<meta name="description" content="You search for sales in Fabric, and three reports come up: Sales, Sales (2) and Sales final. All three are about the café, and they show two different totals. Which one is right? Where does it come from? And who do you ask? At the end of this stage, your report says it by itself, and nobody has to guess.">
+<meta name="author" content="Manuel Luján Vílchez">
+<link rel="canonical" href="https://manuellujanvilchez.onrender.com/fabric-starter/order/">
+<link rel="alternate" hreflang="en" href="https://manuellujanvilchez.onrender.com/fabric-starter/order/">
+<link rel="alternate" hreflang="es" href="https://manuellujanvilchez.onrender.com/fabric-starter/es/orden/">
+<meta name="theme-color" content="#0b1020">
+<meta property="og:title" content="Order and trust · Microsoft Fabric from scratch, step by step">
+<meta property="og:description" content="You search for sales in Fabric, and three reports come up: Sales, Sales (2) and Sales final. All three are about the café, and they show two different totals. Which one is right? Where does it come from? And who do you ask? At the end of this stage, your report says it by itself, and nobody has to guess.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://manuellujanvilchez.onrender.com/fabric-starter/order/">
+<meta property="og:image" content="https://manuellujanvilchez.onrender.com/fabric-starter/art/cover-en.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../art/icon.png" type="image/png">
+<link rel="preload" href="../fonts/pixel.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="../style.css?v=b0e12a5d">
+</head>
+<body id="top" data-copy="Copy" data-copied="Copied" data-close="Close">
+<div class="progress" aria-hidden="true"><span></span></div>
+<header class="bar"><a class="brand" href="https://manuellujanvilchez.onrender.com/" aria-label="Website of Manuel Luján Vílchez"><img src="../art/icon.png" alt="" width="28" height="28">MLV</a>
+<a class="apart" href="../index.html">Start</a><a class="apart" href="../help/index.html">Help</a><nav class="stages" aria-label="Stages"><a class="before" rel="prev" href="../who-sees-what/index.html"><small>Before</small> <span>6. Who sees what</span></a><details class="all"><summary><span><small>Stage 7 of 9</small><span class="track" aria-hidden="true"><span><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i></span><span><i class="done"></i><i class="on"></i><i></i><i></i></span></span></span> <span><b>Order and trust</b> <i>All</i></span></summary><div class="blocks"><div><p>Build it</p><ol><li><a href="../index.html#step-1"><b>1</b> <span>Get everything ready</span></a></li><li><a href="../first-project/index.html"><b>2</b> <span>Your first project</span></a></li><li><a href="../your-data/index.html"><b>3</b> <span>With your own data</span></a></li><li><a href="../loads/index.html"><b>4</b> <span>Loads that run by themselves</span></a></li><li><a href="../live-data/index.html"><b>5</b> <span>Live data</span></a></li></ol></div><div><p>Look after it</p><ol><li><a href="../who-sees-what/index.html"><b>6</b> <span>Who sees what</span></a></li><li><a href="#top" aria-current="page"><b>7</b> <span>Order and trust</span> <em>You are here</em></a></li><li><a href="../versions/index.html"><b>8</b> <span>Your versions, with Git</span></a></li><li><a href="../production/index.html"><b>9</b> <span>From tests to production</span></a></li></ol></div></div></details><a class="after" rel="next" href="../versions/index.html"><small>Next</small> <span>8. Your versions, with Git</span></a></nav>
+<div class="lang" role="group" aria-label="Language"><a lang="es" href="../es/orden/index.html">ES</a><a lang="en" href="#top" aria-current="page">EN</a></div></header>
+<div class="band top"><div class="wide text"><p class="count">Stage 7</p><h1>Order and trust</h1><p class="intro">You search for sales in Fabric, and three reports come up: Sales, Sales (2) and Sales final. All three are about the café, and they show two different totals. Which one is right? Where does it come from? And who do you ask? At the end of this stage, your report says it by itself, and nobody has to guess.</p><ol class="flow"><li class="you-say-what-each-piece-is">You say what each piece is</li><li class="you-mark-the-right-one">You mark the right one</li><li class="anyone-can-find-it">Anyone can find it</li></ol><p><strong>This stage has not been tested in Fabric yet.</strong> The steps come from Microsoft's documentation, and what Claude does has only passed tests on my computer. Does something not come out as it does here? <a target="_blank" rel="noopener" href="https://github.com/LargoLujan/fabric-starter/issues">Tell me</a>.</p><p><strong>Before you start,</strong> you need the café already built, the one from <a href="../first-project/index.html">stage 2</a>. Does your report say 19,004.1? Perfect. Does it say 18,751.9? That is the total of the first day, and it works too. A quick reminder: the lakehouse stores your tables, the model has the totals, and the report shows them. I call each one a piece. Fabric calls them items.</p><p>Today you only need one command, <code>/fabric-starter:data-rules</code>. The rest you do yourself, on the Fabric website. If you type <code>/</code> in the chat and that command is missing, your guide is an older version: <a href="../who-sees-what/index.html#1-update-the-guide-and-open-a-new-chat">update it</a>.</p><p>There are six questions. Go to the one you want:</p><table class="stack two">
+<thead>
+<tr>
+<th>Your question</th>
+<th>Where it is answered</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Which one is right?</td>
+<td><a href="#2-a-name-that-people-understand">Steps 2 to 6</a></td>
+</tr>
+<tr>
+<td>Can it leave the company?</td>
+<td><a href="#7-a-sign-not-a-lock">Steps 7 and 8</a></td>
+</tr>
+<tr>
+<td>Where is it?</td>
+<td><a href="#9-look-for-it-in-the-catalog">Steps 9 to 11</a></td>
+</tr>
+<tr>
+<td>What breaks if I change this?</td>
+<td><a href="#12-follow-the-drawing-lineage">Steps 12 and 13</a></td>
+</tr>
+<tr>
+<td>Who touched it?</td>
+<td><a href="#14-your-question-and-where-to-look">Steps 14 to 16</a></td>
+</tr>
+<tr>
+<td>Can I delete the rest?</td>
+<td><a href="#17-what-comes-back-and-what-does-not">Steps 17 to 20</a></td>
+</tr>
+</tbody>
+</table><details class="help"><summary>Do you want to do only the essentials?</summary><p>There are five of them, and you do not need to ask anyone. They are all together in <a href="#21-the-routine-in-five-steps">the routine</a>.</p></details></div></div>
+<main class="band"><div class="guide"><nav class="list" id="list"><h2>The 23 steps</h2><ol><li><a href="#1-what-is-up-to-you-and-what-is-not"><b>1</b><span>What is up to you, and what is not</span></a></li><li class="group">Which one is right?</li><li><a href="#2-a-name-that-people-understand"><b>2</b><span>A name that people understand</span></a></li><li><a href="#3-give-each-piece-a-description"><b>3</b><span>Give each piece a description</span></a></li><li><a href="#4-say-who-to-ask"><b>4</b><span>Say who to ask</span></a></li><li><a href="#5-the-three-badges"><b>5</b><span>The three badges</span></a></li><li><a href="#6-add-the-badge"><b>6</b><span>Add the badge</span></a></li><li class="group">Can it leave the company?</li><li><a href="#7-a-sign-not-a-lock"><b>7</b><span>A sign, not a lock</span></a></li><li><a href="#8-add-the-label"><b>8</b><span>Add the label</span></a></li><li class="group">Where is it?</li><li><a href="#9-look-for-it-in-the-catalog"><b>9</b><span>Look for it in the catalog</span></a></li><li><a href="#10-see-what-is-missing"><b>10</b><span>See what is missing</span></a></li><li><a href="#11-four-ways-to-keep-things-in-order"><b>11</b><span>Four ways to keep things in order</span></a></li><li class="group">What breaks if I change this?</li><li><a href="#12-follow-the-drawing-lineage"><b>12</b><span>Follow the drawing: lineage</span></a></li><li><a href="#13-before-you-change-something-look-at-the-impact"><b>13</b><span>Before you change something, look at the impact</span></a></li><li class="group">Who touched it?</li><li><a href="#14-your-question-and-where-to-look"><b>14</b><span>Your question, and where to look</span></a></li><li><a href="#15-see-if-it-went-well-monitor"><b>15</b><span>See if it went well: Monitor</span></a></li><li><a href="#16-the-cameras-are-off-by-default"><b>16</b><span>The cameras are off by default</span></a></li><li class="group">Can I delete the rest?</li><li><a href="#17-what-comes-back-and-what-does-not"><b>17</b><span>What comes back, and what does not</span></a></li><li><a href="#18-retire-a-report-and-delete-it-later"><b>18</b><span>Retire a report, and delete it later</span></a></li><li><a href="#19-take-over-the-piece-of-someone-who-is-gone"><b>19</b><span>Take over the piece of someone who is gone</span></a></li><li><a href="#20-the-workspace-settings"><b>20</b><span>The workspace settings</span></a></li><li class="group">Make it presentable</li><li><a href="#21-the-routine-in-five-steps"><b>21</b><span>The routine, in five steps</span></a></li><li><a href="#22-three-mistakes-that-are-easy-to-avoid"><b>22</b><span>Three mistakes that are easy to avoid</span></a></li><li><a href="#23-the-cheat-sheet"><b>23</b><span>The cheat sheet</span></a></li></ol></nav>
+<div class="text"><section class="stage" id="1-what-is-up-to-you-and-what-is-not"><p class="count">Step 1 of 23</p><h2 tabindex="-1">What is up to you, and what is not</h2><p class="places"><span class="place at-read">Only to read</span></p><p>In Fabric, not everything is up to you. If a button is missing, most likely someone else runs that part, or it costs extra. You are not doing anything wrong. There are three kinds of things:</p><table class="stack two">
+<thead>
+<tr>
+<th>Who</th>
+<th>For example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>You do it yourself.</strong> Today, at no extra cost</td>
+<td>Almost everything in this stage: the names, the descriptions, the contact, the badge and the recycle bin</td>
+</tr>
+<tr>
+<td><strong>You ask an administrator</strong></td>
+<td>What applies to the whole company, such as the labels or the other two badges</td>
+</tr>
+<tr>
+<td><strong>It costs extra</strong></td>
+<td>The license for the labels, and the logs that write everything down</td>
+</tr>
+</tbody>
+</table><p>There are three administrators, and each one runs one thing:</p><ul>
+<li><strong>The workspace administrator.</strong> Runs the folder of your project. If you created the workspace, that is you.</li>
+<li><strong>The capacity administrator.</strong> Runs the computing power of Fabric. It is whoever bought it, or whoever started the free trial.</li>
+<li><strong>The Fabric administrator.</strong> Runs Fabric for the whole organization. Here, when I say “an administrator”, it is almost always this one.</li>
+</ul><p>Is the organization yours? Then you do the things in the second row too.</p><p>The steps that are not for everyone say so under the title: they start with “Only if”. Not your case? Skip them. And the whole list, with who does each thing, is in <a href="#23-the-cheat-sheet">the cheat sheet</a>.</p></section><section class="stage" id="2-a-name-that-people-understand"><p class="count">Step 2 of 23</p><h2 tabindex="-1">A name that people understand</h2><p class="places"><span class="place at-read">Only to read</span></p><p>The right one stands out in four ways: its name, its description, its contact and its badge. The name is the first thing people read. Look at the three reports from the beginning:</p><table class="stack two">
+<thead>
+<tr>
+<th>The name</th>
+<th>What is missing</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sales</td>
+<td>It does not say which sales</td>
+</tr>
+<tr>
+<td>Sales (2)</td>
+<td>It does not say what is different</td>
+</tr>
+<tr>
+<td>Sales final</td>
+<td>It stops being true as soon as someone makes another one</td>
+</tr>
+</tbody>
+</table><p>In your own Fabric there is only the first one, and it has a better name, the one the guide gave it: <code>coffee_sales_report</code>. It says which project it belongs to, <code>coffee_sales</code>, and which piece it is, <code>report</code>. It is like a container in the freezer with its name on the lid: you know what is inside without opening it.</p><p>The other two are an example, and you will not find them in your workspace. Someone made them by hand. When you make something by hand, give it a name like that from day one. For example, <code>coffee_sales_color_test</code>.</p><p><strong>Be careful:</strong> do not change the names that the guide gave. It uses them to find its pieces.</p></section><section class="stage" id="3-give-each-piece-a-description"><p class="count">Step 3 of 23</p><h2 tabindex="-1">Give each piece a description</h2><p class="places"><span class="place at-chat">You are in: VS Code · the chat with Claude</span></p><p>Under the name goes the description: a sentence or two that you can read without opening the piece. The Fabric search looks there too. A good one answers three questions:</p><table class="stack two">
+<thead>
+<tr>
+<th>What it has to say</th>
+<th>In your report</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>What it is</td>
+<td>Café sales, by day and by product</td>
+</tr>
+<tr>
+<td>Where it comes from</td>
+<td>It comes from the gold table</td>
+</tr>
+<tr>
+<td>How often it changes</td>
+<td>It loads every night</td>
+</tr>
+</tbody>
+</table><p>The one for Sales final is empty. So nobody knows why its total is different.</p><p>You do not have to write them yourself. Did you close the window? <a href="../first-project/index.html#when-you-come-back-another-day">Go back to your folder and your chat</a>. Then paste this in the chat. If Claude does not ask you which project, say it yourself: “with Coffee sales”.</p><pre class="to-chat" data-to="Paste it in the chat with Claude"><code>/fabric-starter:data-rules Give each piece a description</code></pre><p>Claude writes one for each piece, and one for each total, and shows them to you. Yours will be similar to these:</p><table class="stack two">
+<thead>
+<tr>
+<th>Piece</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code class="name">coffee_sales_data</code></td>
+<td>The café's tables, layer by layer: bronze, silver and gold.</td>
+</tr>
+<tr>
+<td><code class="name">coffee_sales_1_bronze</code></td>
+<td>Brings the files of sales and products as they come. Only the new ones.</td>
+</tr>
+<tr>
+<td><code class="name">coffee_sales_2_silver</code></td>
+<td>Cleans the sales and the products: no repeated rows, and each column with its type.</td>
+</tr>
+<tr>
+<td><code class="name">coffee_sales_3_gold</code></td>
+<td>Joins the sales to their products, and works out the totals of each day.</td>
+</tr>
+<tr>
+<td><code class="name">coffee_sales_pipeline</code></td>
+<td>The whole load, in order: bronze, silver, gold and the model.</td>
+</tr>
+<tr>
+<td><code class="name">coffee_sales_model</code></td>
+<td>The café's totals for the reports: sales, units and sales lines.</td>
+</tr>
+<tr>
+<td><code class="name">coffee_sales_report</code></td>
+<td>The café's sales, by day and by product.</td>
+</tr>
+<tr>
+<td>Sales, the total</td>
+<td>What was sold</td>
+</tr>
+<tr>
+<td>Units, the total</td>
+<td>How many units were sold.</td>
+</tr>
+<tr>
+<td>Sales lines, the total</td>
+<td>How many lines there are in the receipts.</td>
+</tr>
+<tr>
+<td><code class="name">sales_summary</code>, the table</td>
+<td>One row for each day and product, with its totals.</td>
+</tr>
+</tbody>
+</table><p>Are there more? That is normal: the four columns of the table have theirs too, and so do the pieces from stages 4 and 5.</p><p>Read them. Claude knows how your project is built. Some things only you know, so tell it: for example, that the sales do not include tax.</p><div class="talk"><p class="tab"><svg class="sign" viewBox="0 0 7 7" width="14" height="14" aria-hidden="true"><path d="M0 0h1v1h-1zM3 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM3 1h1v1h-1zM5 1h1v1h-1zM2 2h3v1h-3zM0 3h7v1h-7zM2 4h3v1h-3zM1 5h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM3 6h1v1h-1zM6 6h1v1h-1z" fill="currentColor"/></svg>Claude Code</p><div class="claude"><p class="who">Claude</p><p>I wrote one for each piece, and one for each total. Read them: nothing has changed yet. Are they right?</p></div><div class="you"><p class="who">You</p><p>For Sales, add: before tax</p></div><div class="claude"><p class="who">Claude</p><p>Changed: “What was sold, before tax”. Shall I put them in?</p></div><div class="you"><p class="who">You</p><p>Yes</p></div><div class="claude"><p class="who">Claude</p><p>Done. They show in the catalog and in the model.</p></div></div><p>It takes a couple of minutes: it uploads the model again, and checks that the totals are still the same.</p><p>Does the one for your report say where it comes from, and how often it changes? If not, ask for it the same way: “in the report, add where it comes from and how often it loads”. No <a href="../loads/index.html#10-give-it-a-schedule">schedule</a> yet? Then it is not every night, and Claude knows that.</p><p><strong>Be careful:</strong> do not put people's names there, or anything sensitive. Some people can read a description even if they cannot open the data.</p><p class="check"><strong>What to check:</strong> ask in the same chat “which pieces have no description?”. It has to answer that none is missing. In Fabric, you read them in <a href="#9-look-for-it-in-the-catalog">step 9</a>.</p><details class="help"><summary>Did you split the report in stage 6?</summary><p>Claude has uploaded the model again: check in Fabric that everyone is still in their role. In your workspace, click the three dots of <code>coffee_sales_model</code>, and <strong>Security</strong>.</p></details></section><section class="stage" id="4-say-who-to-ask"><p class="count">Step 4 of 23</p><h2 tabindex="-1">Say who to ask</h2><p class="places"><span class="place at-fabric">You are in: Fabric</span></p><p>If someone has a question, who do they write to? That is the <strong>contact</strong>, and you set it yourself. First, on the report:</p><ol>
+<li>Open <a target="_blank" rel="noopener" href="https://app.fabric.microsoft.com">app.fabric.microsoft.com</a>. On the left, click <strong>Workspaces</strong>, and open yours, <code>Tests</code>.</li>
+<li>In the list, move the mouse over <code>coffee_sales_report</code>. Click its three dots, <strong>More options (...)</strong>, and choose <strong>Settings</strong>.</li>
+<li>Look for <strong>Contact</strong>, and write who people should ask. Choose just one: a person or, even better, a group, in case someone leaves.</li>
+<li>Click <strong>Save</strong>.</li>
+</ol><p>Do not look for it on the model: the contact is only for reports.</p><p class="check"><strong>What to check:</strong> open the report, and click its name in the bar at the top. The contact is there. If you click it, an email to that person opens.</p><p>Now, the workspace, which has its own list. Only an Admin of the workspace can change it. If you created it, that is you:</p><ol>
+<li>On the left, click <strong>Workspaces</strong> again. Next to <code>Tests</code>, click the three dots, and <strong>Workspace settings</strong>. The gear at the top, inside the workspace, works too.</li>
+<li>Look for <strong>Contact list</strong>. If you created the workspace, you are already on it. Add the people who need to know about the changes, and save.</li>
+</ol><p>The messages from <a href="#13-before-you-change-something-look-at-the-impact">step 13</a> go to that list.</p><details class="help"><summary>Is the contact the same as the owner?</summary><p>No. The owner, <strong>Owner</strong>, is the person who created the piece. Sometimes they are two different people, and sometimes the owner no longer works there. If nobody sets a contact, the one shown is whoever created the report.</p></details></section><section class="stage" id="5-the-three-badges"><p class="count">Step 5 of 23</p><h2 tabindex="-1">The three badges</h2><p class="places"><span class="place at-read">Only to read</span></p><p>Now, the badge: a mark that says, this is the right one. Fabric calls it <strong>Endorsement</strong>. And there are three:</p><ul class="words"><li class="promoted"><svg class="sign" viewBox="0 0 7 7" width="28" height="28" aria-hidden="true"><path d="M0 0h1v1h-1zM3 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM3 1h1v1h-1zM5 1h1v1h-1zM2 2h3v1h-3zM0 3h7v1h-7zM2 4h3v1h-3zM1 5h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM3 6h1v1h-1zM6 6h1v1h-1z" fill="currentColor"/></svg><div><b>Promoted</b><span>You add it yourself, to recommend something of yours.</span><i>Like the shop owner telling you: take this one.</i></div></li><li class="certified"><svg class="sign" viewBox="0 0 10 10" width="40" height="40" aria-hidden="true"><path d="M3 0h4v1h-4zM2 1h6v1h-6zM2 2h6v1h-6zM3 3h4v1h-4zM4 4h2v1h-2zM3 5h4v1h-4zM1 6h8v1h-8zM0 7h10v1h-10zM0 9h10v1h-10z" fill="currentColor"/></svg><div><b>Certified</b><span>Only the people chosen by the administrator can add it.</span><i>Like the inspector's stamp.</i></div></li><li class="master-data"><svg class="sign" viewBox="0 0 10 9" width="40" height="36" aria-hidden="true"><path d="M0 0h10v1h-10zM0 1h2v1h-2zM9 1h1v1h-1zM0 2h2v1h-2zM3 2h5v1h-5zM9 2h1v1h-1zM0 3h2v1h-2zM9 3h1v1h-1zM0 4h2v1h-2zM3 4h5v1h-5zM9 4h1v1h-1zM0 5h2v1h-2zM9 5h1v1h-1zM0 6h2v1h-2zM3 6h3v1h-3zM9 6h1v1h-1zM0 7h2v1h-2zM9 7h1v1h-1zM0 8h10v1h-10z" fill="currentColor"/></svg><div><b>Master data</b><span>It says which one wins, if there are several. It also depends on the administrator.</span><i>Like the official price list: if there are two prices, the one on the list wins.</i></div></li></ul><table class="stack">
+<thead>
+<tr>
+<th>Badge</th>
+<th>What you need to add it</th>
+<th>Where it goes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Promoted</td>
+<td>To be able to edit the piece. Nothing else</td>
+<td>On almost anything you can edit</td>
+</tr>
+<tr>
+<td>Certified</td>
+<td>The administrator has to turn it on and choose you, and you have to be able to edit the piece</td>
+<td>On almost anything you can edit</td>
+</tr>
+<tr>
+<td>Master data</td>
+<td>The same as for Certified</td>
+<td>On pieces that hold data, such as a model or a lakehouse. Not on a report</td>
+</tr>
+</tbody>
+</table><p><strong>Be careful:</strong> none of them checks the numbers, or gives permission to get in. A badge is only as good as the person behind it.</p></section><section class="stage" id="6-add-the-badge"><p class="count">Step 6 of 23</p><h2 tabindex="-1">Add the badge</h2><p class="places"><span class="place at-fabric">You are in: Fabric</span></p><p>Before that, check one thing: that the report says the same as your gold table. Open the report, and look at the total at the top. Then ask Claude in the chat: “what does my gold table add up to?”. In mine, 19,004.1 in both places. Do they match? Then add the badge.</p><p><img src="../art/badge-en.svg" alt="The badge of the model, in four steps. One: the three dots of the model, and Settings. Two: Endorsement. Three: Promoted, which you can add yourself. Certified and Master data depend on an administrator. Four: Apply. Then, the same in the report." width="640" height="662" loading="lazy"></p><ol>
+<li>Go to your workspace. Click the three dots of the model, <code>coffee_sales_model</code>, and choose <strong>Settings</strong>.</li>
+<li>Look for <strong>Endorsement</strong>, and open it. On the model it may be called <strong>Endorsement and discovery</strong>.</li>
+<li>Choose <strong>Promoted</strong>.</li>
+<li>Click <strong>Apply</strong>.</li>
+<li>Do the same with the report, <code>coffee_sales_report</code>.</li>
+</ol><p class="check"><strong>What to check:</strong> open the settings of the model again. <strong>Promoted</strong> is still selected. In <a href="#9-look-for-it-in-the-catalog">step 9</a> you will see the badge next to both.</p><p>Claude does not do this one. You add the badge, because you are the one who answers for it.</p><details class="help"><summary>Is Certified grayed out?</summary><p>That means you are not authorized. Next to it there is a link, <strong>How do I get content certified</strong>, about how to ask. If it tells you nothing, ask the administrator. For the café, Promoted is enough.</p></details><details class="help"><summary>Do you see a checkbox, Make discoverable?</summary><p>It lets people without permission find the model too, and ask for it. The café does not need it: leave it unchecked.</p></details><p>First question, answered: the right one is the one with the badge.</p></section><section class="stage" id="7-a-sign-not-a-lock"><p class="count">Step 7 of 23</p><h2 tabindex="-1">A sign, not a lock</h2><p class="places"><span class="place at-read">Only to read</span></p><p>The accountants ask you for the sales in an Excel file. Can you send it, or is it for internal use only? Its label tells you, if it has one:</p><ul class="words"><li class="sensitivity-label"><svg class="sign" viewBox="0 0 12 10" width="48" height="40" aria-hidden="true"><path d="M5 0h2v1h-2zM3 1h2v1h-2zM7 1h2v1h-2zM1 2h2v1h-2zM9 2h2v1h-2zM0 3h12v1h-12zM0 4h1v1h-1zM11 4h1v1h-1zM0 5h1v1h-1zM2 5h8v1h-8zM11 5h1v1h-1zM0 6h1v1h-1zM11 6h1v1h-1zM0 7h1v1h-1zM2 7h5v1h-5zM11 7h1v1h-1zM0 8h1v1h-1zM11 8h1v1h-1zM0 9h12v1h-12z" fill="currentColor"/></svg><div><b>Sensitivity label</b><span>It says how sensitive a piece is: public, general, confidential.</span><i>Like writing “Private” on the cover of a folder: it warns whoever picks it up, but the folder still opens.</i></div></li></ul><p>Inside Fabric, on its own, it does not keep anyone out. That is what permissions are for, the ones from <a href="../who-sees-what/index.html">stage 6</a>. It is a sign, not a lock.</p><p>Where you do notice it is on the way out: the label goes with the file. And if it comes with encryption, which is like a secret code, only people with permission can open it. If the accountants do not have it, they cannot open the file.</p><table class="stack two">
+<thead>
+<tr>
+<th>What you take out of Fabric</th>
+<th>Does the label go with it?</th>
+</tr>
+</thead>
+<tbody>
+<tr class="yes">
+<td>An Excel file, with the data of a chart</td>
+<td>✓ Yes</td>
+</tr>
+<tr class="yes">
+<td>A PDF</td>
+<td>✓ Yes</td>
+</tr>
+<tr class="yes">
+<td>The Power BI Desktop file (<code class="name">.pbix</code>)</td>
+<td>✓ Yes</td>
+</tr>
+<tr class="yes">
+<td>A PowerPoint, if you export it as images</td>
+<td>✓ Yes</td>
+</tr>
+<tr class="no">
+<td>A CSV or a TXT</td>
+<td>✗ No. It goes out with no label and no encryption, and anyone can open it</td>
+</tr>
+</tbody>
+</table><p>No labels at your company? Write it in the description. Ask Claude, as in <a href="#3-give-each-piece-a-description">step 3</a>: “in the report, add: okay to send to the accountants”, or “internal only”.</p><p>Second question, answered: before you send anything, look at the label. No label? Look at the description. And if it says nothing, ask the contact.</p></section><section class="stage" id="8-add-the-label"><p class="count">Step 8 of 23</p><h2 tabindex="-1">Add the label</h2><p class="places"><span class="place at-read">Only if your company uses sensitivity labels</span></p><p class="places"><span class="place at-fabric">You are in: Fabric</span></p><p>Before you look for the button, see if you have the four things it takes. Most of them are not up to you:</p><table class="stack two">
+<thead>
+<tr>
+<th>What it takes</th>
+<th>Who does it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A license for Purview, the Microsoft tool that protects a company's data</td>
+<td>Your company. It costs extra. Some Microsoft 365 plans already include it</td>
+</tr>
+<tr>
+<td>The labels, created and published for you</td>
+<td>Someone in security</td>
+</tr>
+<tr>
+<td>A setting turned on: <strong>Allow users to apply sensitivity labels for content</strong></td>
+<td>The Fabric administrator</td>
+</tr>
+<tr>
+<td>Power BI Pro or Premium Per User, and permission to edit the piece</td>
+<td>You</td>
+</tr>
+</tbody>
+</table><p>Is it missing, or grayed out? That is normal: one of the four is missing. Ask your IT team: “do we use sensitivity labels in Fabric, and can I add them?”. And go on with the guide: you do not need them for anything else.</p><p>Do you have all of them? Start with the model:</p><ol>
+<li>In your workspace, click the three dots of <code>coffee_sales_model</code>, and choose <strong>Settings</strong>.</li>
+<li>Look for the sensitivity section, and choose the label. If there is a button to save, click it.</li>
+<li>Do the same with the report. You can also do it with the report open: click the label shown at the top, in the header.</li>
+</ol><p>Each new report that you make from that model gets the same label. Check the ones you already have, one by one.</p><p class="check"><strong>What to check:</strong> open the report. Its label is at the top, in the header.</p><p><strong>Be careful:</strong> does your company put one on everything new? What Claude creates may come without it. Check, and add it yourself.</p><details class="help"><summary>Did the piece already have another label?</summary><p>Ask before you change it. Some companies add a lock to the label, and someone could be left out.</p></details></section><section class="stage" id="9-look-for-it-in-the-catalog"><p class="count">Step 9 of 23</p><h2 tabindex="-1">Look for it in the catalog</h2><p class="places"><span class="place at-fabric">You are in: Fabric</span></p><p>The person who runs the kitchen wants to see the report, but does not know which workspace it is in. OneLake is the drive of Fabric, where the data is stored. And it has a catalog:</p><ul class="words"><li class="onelake-catalog"><svg class="sign" viewBox="0 0 12 9" width="48" height="36" aria-hidden="true"><path d="M0 0h9v1h-9zM0 2h4v1h-4zM6 2h3v1h-3zM5 3h1v1h-1zM9 3h1v1h-1zM0 4h3v1h-3zM5 4h1v1h-1zM9 4h1v1h-1zM5 5h1v1h-1zM9 5h1v1h-1zM0 6h4v1h-4zM6 6h4v1h-4zM10 7h1v1h-1zM0 8h7v1h-7zM11 8h1v1h-1z" fill="currentColor"/></svg><div><b>OneLake catalog</b><span>It tells you what there is, and where.</span><i>Like the one in a library: a card for each book.</i></div></li></ul><p>Look for it yourself:</p><ol>
+<li>In the bar on the left, click <strong>OneLake</strong>. <strong>OneLake catalog</strong> opens, on the <strong>Explore</strong> tab.</li>
+<li>In the list, look for <code>coffee_sales_report</code>. Do you have many pieces? Type <code>sales</code> in the search box.</li>
+<li>Look next to each name: there you see its owner (<strong>Owner</strong>), its workspace (<strong>Location</strong>) and its badge (<strong>Endorsement</strong>).</li>
+<li>Click the name of the report. Its card opens: there you read the description, and see who to ask.</li>
+</ol><p class="check"><strong>What to check:</strong> the card has the description from step 3, and the badge from step 6. Look at the one for the model too, <code>coffee_sales_model</code>.</p><p>Do the same before you create a new report. If there is one already, you save yourself a “Sales (2)”.</p><details class="help"><summary>Is the report not there?</summary><p>Check the filters. On the left, choose <strong>All workspaces</strong>. Above the list you choose the type of piece: reports are separate from data. Is it still missing? You may not have permission: the catalog does not hand out keys.</p></details><details class="help"><summary>And the search box at the very top?</summary><p>It works too, and it is on every page of Fabric. It searches the names and the descriptions. That is why it matters to write them well.</p></details><details class="help"><summary>What about the data that never stops arriving?</summary><p>It has its own list, the Real-Time hub. It is in the bar on the left, in <strong>Real-Time</strong>. At the café, you will only find something of yours there if you built the live sales with an Eventstream, in <a href="../live-data/index.html#3-the-three-ways-in">stage 5</a>. If not, nothing will show, and that is fine.</p></details></section><section class="stage" id="10-see-what-is-missing"><p class="count">Step 10 of 23</p><h2 tabindex="-1">See what is missing</h2><p class="places"><span class="place at-fabric">You are in: Fabric</span></p><p>The catalog has another tab that looks at what is yours: it tells you what is missing, and how to fix it. It is like the librarian's check: which books have no card.</p><p>When you open it, it creates a report and a model in your personal workspace, <strong>My workspace</strong>. The tab uses them: leave them as they are.</p><ol>
+<li>In the catalog, click the <strong>Govern</strong> tab. The first time, it takes a while.</li>
+<li>Do you run Fabric at your company? Choose <strong>My data estate</strong>: that is what is yours. If you do not run it, you do not have to choose anything.</li>
+<li>Look for <strong>Recommended actions</strong>. Each card is something that is missing, such as a description or a badge.</li>
+<li>Click a card. It tells you why it matters, how to fix it and which pieces they are.</li>
+</ol><p class="check"><strong>What to check:</strong> no piece of the café shows up without a description. Is there one that you have already fixed? Click <strong>Refresh</strong>.</p><details class="help"><summary>No Govern tab?</summary><p>It arrives region by region: maybe not to yours yet. You do not need it to go on.</p></details><details class="help"><summary>And the third tab?</summary><p>It is <strong>Secure</strong>. It shows who has a key to your workspaces: it is <a href="../who-sees-what/index.html">stage 6</a>, on one screen.</p></details></section><section class="stage" id="11-four-ways-to-keep-things-in-order"><p class="count">Step 11 of 23</p><h2 tabindex="-1">Four ways to keep things in order</h2><p class="places"><span class="place at-read">Only to read</span></p><p>With three reports, you can get by. With three hundred, you need some order. And there are four ways to do it:</p><table class="stack">
+<thead>
+<tr>
+<th>Way</th>
+<th>What for</th>
+<th>Who</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Folders</td>
+<td>To order your workspace inside. They are great for what you make by hand</td>
+<td>You</td>
+</tr>
+<tr>
+<td>Task flow</td>
+<td>A drawing with the steps of your project. You make it yourself: its arrows are not the data</td>
+<td>You</td>
+</tr>
+<tr>
+<td>Domains</td>
+<td>To group whole workspaces. They are like the floors of a department store</td>
+<td>An administrator creates them</td>
+</tr>
+<tr>
+<td>Tags</td>
+<td>Words to filter by, such as kitchen or sales</td>
+<td>An administrator makes the list, and you choose which ones to use</td>
+</tr>
+</tbody>
+</table><p>None of them hides anything: they bring order, not permissions. And do not mix up a tag with the sensitivity label: a tag is only for finding things.</p><details class="help"><summary>How do you make a folder?</summary><p>In your workspace, click <strong>New folder</strong>, and give it a name. To put something in it, click its three dots, and <strong>Move to</strong>. Leave the pieces from the guide where they are.</p></details><details class="help"><summary>How do you make a task flow?</summary><p>It is in your workspace, above the list. Choose one that is already made, <strong>Select a predesigned task flow</strong>, or start your own with <strong>Add a task</strong>. Is it in the way? The arrows next to it hide it.</p></details><details class="help"><summary>How do you add a tag?</summary><p>In the three dots of the piece: <strong>Settings</strong>, <strong>Tags</strong> and <strong>Select tags to apply</strong>. Nothing to choose from? The administrator has not made the list yet.</p></details><p>Third question, answered: it is in the catalog, as long as someone described it well.</p></section><section class="stage" id="12-follow-the-drawing-lineage"><p class="count">Step 12 of 23</p><h2 tabindex="-1">Follow the drawing: lineage</h2><p class="places"><span class="place at-fabric">You are in: Fabric</span></p><p>There is still a mystery. Why does Sales final have a different total? That is what lineage is for:</p><ul class="words"><li class="lineage"><svg class="sign" viewBox="0 0 11 9" width="44" height="36" aria-hidden="true"><path d="M0 0h3v1h-3zM0 1h7v1h-7zM0 2h3v1h-3zM6 2h1v1h-1zM6 3h1v1h-1zM8 3h3v1h-3zM6 4h5v1h-5zM6 5h1v1h-1zM8 5h3v1h-3zM0 6h3v1h-3zM6 6h1v1h-1zM0 7h7v1h-7zM0 8h3v1h-3z" fill="currentColor"/></svg><div><b>Lineage</b><span>A drawing that connects each piece to the one that gives it the data.</span><i>Like tracing a dish back to where each ingredient comes from.</i></div></li></ul><p>There is nothing to turn on:</p><ol>
+<li>Go to your workspace.</li>
+<li>At the top, you can see the workspace in two ways: as a list or as lineage. Click <strong>Lineage</strong>.</li>
+<li>Look for the card of <code>coffee_sales_report</code>, and follow the lines back.</li>
+<li>Are there many cards? Click the arrow at the bottom right of the one for the report. Its path lights up, and the rest goes dim.</li>
+</ol><p class="check"><strong>What to check:</strong> the report comes from the model, <code>coffee_sales_model</code>. And the model, from your lakehouse, <code>coffee_sales_data</code>.</p><p>With the three reports from the beginning, this is how the mystery is solved:</p><table class="stack">
+<thead>
+<tr>
+<th>Report</th>
+<th>Where it comes from</th>
+<th>Its total</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The right one, <code class="name">coffee_sales_report</code></td>
+<td>From the model of the guide, which reads your lakehouse</td>
+<td>19,004.1</td>
+</tr>
+<tr>
+<td>Sales (2)</td>
+<td>From the same model. It is just a copy</td>
+<td>19,004.1</td>
+</tr>
+<tr>
+<td>Sales final</td>
+<td>From a different model, which reads an Excel file that someone saved</td>
+<td>18,751.9</td>
+</tr>
+</tbody>
+</table><p>That total is the one from the first day: nobody has updated that file since. The sum is not wrong: it is old. And it was called final. Does yours show 18,751.9 too? That is fine: you only have the first day.</p></section><section class="stage" id="13-before-you-change-something-look-at-the-impact"><p class="count">Step 13 of 23</p><h2 tabindex="-1">Before you change something, look at the impact</h2><p class="places"><span class="place at-fabric">You are in: Fabric</span></p><p>Now, the other way around. In the gold table, you want to rename a column: category becomes type. Who does that affect?</p><ul class="words"><li class="impact-analysis"><svg class="sign" viewBox="0 0 11 9" width="44" height="36" aria-hidden="true"><path d="M8 0h3v1h-3zM4 1h7v1h-7zM4 2h1v1h-1zM8 2h3v1h-3zM0 3h3v1h-3zM4 3h1v1h-1zM0 4h5v1h-5zM0 5h3v1h-3zM4 5h1v1h-1zM4 6h1v1h-1zM8 6h3v1h-3zM4 7h7v1h-7zM8 8h3v1h-3z" fill="currentColor"/></svg><div><b>Impact analysis</b><span>The list of what depends on a piece.</span><i>Like asking which dishes use an ingredient, before you change it.</i></div></li></ul><p>Looking does not change anything. Try it with the café:</p><ol>
+<li>In the lineage, look for the card of your lakehouse, <code>coffee_sales_data</code>.</li>
+<li>Click its <strong>Impact analysis</strong> button.</li>
+<li>Choose <strong>All downstream items</strong>. The other tab, <strong>Child items</strong>, only shows the first level.</li>
+</ol><p class="check"><strong>What to check:</strong> you see the model, <code>coffee_sales_model</code>, and its report, <code>coffee_sales_report</code>. Those are the ones you would have to check.</p><p>Right from there you can let people know by email, with <strong>Notify contacts</strong>. You write the message, and click <strong>Send</strong>.</p><p><strong>Be careful:</strong> it is a real email. It goes, with your name on it, to the contact lists of all the workspaces that show up, the ones from <a href="#4-say-who-to-ask">step 4</a>. If you are only trying it out, do not send it.</p><p>The drawing helps a lot, but it does not know everything:</p><ul>
+<li><strong>It does not say which column.</strong> It goes piece by piece: it tells you that the model uses your lakehouse, and nothing else.</li>
+<li><strong>Lineage does not show who uses your pieces in other workspaces.</strong> You only see that in the impact analysis. The other way around, it does: if one of your pieces reads from another workspace, you see it in the drawing, with the name of that workspace on its card.</li>
+<li><strong>What you cannot see shows up without its name.</strong> It says <strong>Limited access</strong>. Something there depends on yours, so ask.</li>
+<li><strong>Fabric does not warn you.</strong> Do not count on it when you change a table: check it yourself first.</li>
+</ul><p>My advice: add new columns, and keep the ones you have.</p><p>Fourth question, answered: whatever is on the impact list. So let people know first.</p></section><section class="stage" id="14-your-question-and-where-to-look"><p class="count">Step 14 of 23</p><h2 tabindex="-1">Your question, and where to look</h2><p class="places"><span class="place at-read">Only to read</span></p><p>Did the load fail? Who opens your report? Who shared Sales final? You can find out, but each answer is in a different place. Find your question:</p><table class="stack">
+<thead>
+<tr>
+<th>Your question</th>
+<th>Where to look</th>
+<th>Who looks</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Did anything fail? How long did it take?</td>
+<td>In <strong>Monitor</strong>, <a href="#15-see-if-it-went-well-monitor">step 15</a></td>
+<td>You</td>
+</tr>
+<tr>
+<td>Who opens my report?</td>
+<td>In its usage metrics, <a href="#18-retire-a-report-and-delete-it-later">step 18</a>. They keep 30 days</td>
+<td>You, with Power BI Pro</td>
+</tr>
+<tr>
+<td>Who changed a notebook?</td>
+<td>In its <strong>History</strong>, right there in the notebook</td>
+<td>You</td>
+</tr>
+<tr>
+<td>Which line changed?</td>
+<td>In Git, <a href="../versions/index.html">stage 8</a></td>
+<td>You</td>
+</tr>
+<tr>
+<td>Who read the data?</td>
+<td>In OneLake diagnostics</td>
+<td>You, if it was already on</td>
+</tr>
+<tr>
+<td>What did people ask with SQL?</td>
+<td>In the SQL audit logs</td>
+<td>You, if they were already on</td>
+</tr>
+<tr>
+<td>Why is it slow, and since when?</td>
+<td>In workspace monitoring. It keeps 30 days</td>
+<td>You, if it was already on</td>
+</tr>
+<tr>
+<td>Who shared or deleted a report?</td>
+<td>In the Purview audit. It keeps 180 days</td>
+<td>You ask whoever runs it</td>
+</tr>
+<tr>
+<td>Who is using up the capacity?</td>
+<td>In <strong>Fabric Capacity Metrics</strong>. It keeps 14 days</td>
+<td>You ask whoever runs the capacity</td>
+</tr>
+</tbody>
+</table><p>The three that say “already on” are off by default. You turn them on in <a href="#16-the-cameras-are-off-by-default">step 16</a>.</p><p>When you have to ask someone, give them three things: the day, the time and the name of the piece. Without them, they cannot find it.</p><details class="help"><summary>Did you start the free trial?</summary><p>Then you run the capacity, and the last row is yours too.</p></details></section><section class="stage" id="15-see-if-it-went-well-monitor"><p class="count">Step 15 of 23</p><h2 tabindex="-1">See if it went well: Monitor</h2><p class="places"><span class="place at-fabric">You are in: Fabric</span></p><p>Always start here. There is nothing to turn on, and it does not cost extra.</p><ol>
+<li>In the bar on the left, click <strong>Monitor</strong>.</li>
+<li>Open <strong>Job runs</strong>. Each line is something that ran, like last night's pipeline: with its time, how long it took and how it ended.</li>
+<li>See how it ended in the <strong>Last run status</strong> column: <strong>Succeeded</strong> means that it went well, and <strong>Failed</strong>, that it failed.</li>
+<li>Did one fail? Click it. It opens on one side, and the reason is inside.</li>
+</ol><p class="check"><strong>What to check:</strong> you see <code>coffee_sales_pipeline</code>, and it says <strong>Succeeded</strong>. Has it been days since the last load? Then it will not show up until you change the time filter.</p><details class="help"><summary>Is the one you want missing?</summary><p>Check the time filter, <strong>Time</strong>: maybe it only shows today. Check the one for the workspace too, <strong>Workspace</strong>. And that page does not update by itself: click <strong>Reload</strong>, at the top right.</p></details><details class="help"><summary>Is your screen different?</summary><p>The new one is in preview: Microsoft is still testing it. Look for the same things: the name of the piece, its time and how it ended.</p></details><p>You can also ask Claude, in the chat: “has the load of Coffee sales failed?”. It tells you which piece failed, and why: it is <a href="../loads/index.html#12-if-it-fails-ask-why">step 12 of stage 4</a>. And for Fabric to warn you, even with your computer off, there is <a href="../loads/index.html#11-ask-for-an-email-if-it-fails">the email</a>.</p><details class="help"><summary>Do you want warnings about other things, such as a load that takes too long?</summary><p>For that, Fabric has another piece, <strong>Activator</strong>. It costs extra, and it needs workspace monitoring turned on, the one in the next step. For the café, the email is enough.</p></details></section><section class="stage" id="16-the-cameras-are-off-by-default"><p class="count">Step 16 of 23</p><h2 tabindex="-1">The cameras are off by default</h2><p class="places"><span class="place at-read">Only to read</span></p><p>There are three more logs, and they are like the cameras in a building. All three are off by default, and a camera cannot record the past. If you turn it on after the problem, yesterday is not there.</p><table class="stack">
+<thead>
+<tr>
+<th>The camera</th>
+<th>What it records</th>
+<th>Where you turn it on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>OneLake diagnostics</td>
+<td>Who reads the data</td>
+<td>In <strong>Workspace settings</strong>, <strong>OneLake</strong> and <strong>Add diagnostic events to a lakehouse</strong>. Before that, create a separate lakehouse to store them</td>
+</tr>
+<tr>
+<td>SQL audit logs</td>
+<td>What people ask with SQL</td>
+<td>In your warehouse, if you have one: <strong>Settings</strong> and <strong>SQL audit logs</strong></td>
+</tr>
+<tr>
+<td>Workspace monitoring</td>
+<td>What runs, in great detail</td>
+<td>In <strong>Workspace settings</strong> and <strong>Monitoring</strong>. Before that, the administrator has to turn on three settings. It is in preview</td>
+</tr>
+</tbody>
+</table><p>The first one does not tell you everything. When someone reads the data with a Fabric tool, it writes down that they got in, but not what they looked at: that is in the logs of that tool.</p><p>Do you turn them all on, just in case? No, for two reasons:</p><ol>
+<li>They use capacity or storage, and that costs money.</li>
+<li>They write down what each person does: who, what and when.</li>
+</ol><p>For the café, Monitor is plenty. Is your data sensitive? Decide now, with your security team, and not once something has happened.</p><details class="help"><summary>Has something already happened, and they were off?</summary><p>You still have Monitor and the Purview audit, the ones in the table of <a href="#14-your-question-and-where-to-look">step 14</a>.</p></details><p>Fifth question, answered: you can find out who touched it, if something was writing it down.</p></section><section class="stage" id="17-what-comes-back-and-what-does-not"><p class="count">Step 17 of 23</p><h2 tabindex="-1">What comes back, and what does not</h2><p class="places"><span class="place at-fabric">You are in: Fabric</span></p><p>Sales (2) and Sales final have to go. Just delete them? Wait: first, see what happens if you make a mistake. Your workspace has a recycle bin, but it does not keep everything.</p><table class="stack">
+<thead>
+<tr>
+<th>What you delete</th>
+<th>Who brings it back</th>
+<th>Does it come back?</th>
+</tr>
+</thead>
+<tbody>
+<tr class="yes">
+<td>A notebook, a lakehouse or a pipeline</td>
+<td>You</td>
+<td>✓ For 3 days, unless someone has changed that, or turned the bin off</td>
+</tr>
+<tr class="no">
+<td>A report or a model</td>
+<td>Nobody</td>
+<td>✗ Do not count on it</td>
+</tr>
+<tr class="yes">
+<td>The whole workspace</td>
+<td>Only the Fabric administrator</td>
+<td>✓ For 7 days</td>
+</tr>
+<tr class="yes">
+<td>A file in your lakehouse</td>
+<td>You, with another program: Azure Storage Explorer</td>
+<td>✓ For 7 days</td>
+</tr>
+</tbody>
+</table><p>Try it before you need it, with something you do not need:</p><ol>
+<li>In your workspace, click <strong>New item</strong>, and choose <strong>Notebook</strong>. Name it <code>recycle_test</code>. If it does not ask you, click the name it comes with, at the top.</li>
+<li>Go back to your workspace. Click the three dots of <code>recycle_test</code>, and <strong>Delete</strong>. If it asks you to confirm, say yes.</li>
+<li>In the menu of the workspace, click <strong>Recycle bin</strong>.</li>
+<li>Select <code>recycle_test</code>, and click <strong>Restore</strong>, in the bar at the top.</li>
+</ol><p class="check"><strong>What to check:</strong> <code>recycle_test</code> is in the list of your workspace again. Now you can delete it.</p><p><strong>Be careful:</strong> do this test with that notebook, and never with a piece of the café. And do not click <strong>Delete permanently</strong>: there is no way back from that.</p><p>The recycle bin is in preview: Microsoft says it plans to add more pieces. Had you shared the piece that you bring back? Check it: you may have to share it again.</p><details class="help"><summary>What if you delete the café's report by mistake?</summary><p>It does not come back, but the guide made it: ask Claude to build it again. Then do <a href="#21-the-routine-in-five-steps">the routine</a> again. What if it is the model? Ask for both, the model and the report. If you split it in <a href="../who-sees-what/index.html">stage 6</a>, do its steps in Fabric again too: the roles come back with nobody in them.</p></details></section><section class="stage" id="18-retire-a-report-and-delete-it-later"><p class="count">Step 18 of 23</p><h2 tabindex="-1">Retire a report, and delete it later</h2><p class="places"><span class="place at-read">Only if you have a report that you no longer need</span></p><p class="places"><span class="place at-fabric">You are in: Fabric</span></p><p>With the café just built, there is nothing to retire. Come back here the day you need it. A report does not come back, so you retire it first, and delete it later:</p><ol>
+<li><strong>See if anyone opens it.</strong> In your workspace, click the three dots of the report, and <strong>View usage metrics report</strong>. The first time, it takes a while: when it tells you that they are ready, click <strong>View usage metrics</strong>. You see how many times it was opened, over the last 30 days.</li>
+<li><strong>Ask its contact,</strong> or its owner.</li>
+<li><strong>Say it in the name.</strong> In <strong>Settings</strong>, where you set the contact, call it “DO NOT USE · Sales final”. In the description, say which one is right: “Do not use. The right one is coffee_sales_report”. And save.</li>
+<li><strong>Wait a couple of weeks.</strong></li>
+<li><strong>Nobody misses it? Delete it.</strong> Click its three dots, and <strong>Delete</strong>. But only the report.</li>
+</ol><p class="check"><strong>What to check:</strong> the one you did not need is gone from your workspace, and the good one opens as always.</p><p><strong>Be careful:</strong> if you delete a model, you lose all its reports too. And the model behind Sales (2) is ours. Delete the one behind Sales final once no report uses it.</p><details class="help"><summary>Are the metrics missing, or empty?</summary><p>You need Power BI Pro, or Premium Per User, and to be able to edit the report. And the administrator can turn them off. You do not have them? Go on with point 2. Are they empty? They can take up to a day to fill in. They also create a model, <strong>Usage Metrics Report</strong>: leave it as it is. And they are in preview: that screen can change.</p></details><details class="help"><summary>Did the guide make it?</summary><p>Then do not change its name, or delete it by hand. <a href="../help/index.html#change-it-or-delete-it">Tell Claude</a>.</p></details><p>Sixth question, answered: yes, you can delete it, but retire it first.</p></section><section class="stage" id="19-take-over-the-piece-of-someone-who-is-gone"><p class="count">Step 19 of 23</p><h2 tabindex="-1">Take over the piece of someone who is gone</h2><p class="places"><span class="place at-read">Only if the owner of a piece is gone</span></p><p class="places"><span class="place at-fabric">You are in: Fabric</span></p><p>Who do you ask about Sales final? The catalog shows its owner, and that person no longer works at the café. That is a risk: if the owner leaves, or does not sign in for 90 days, their pieces may stop working. If you can edit a piece, you can make it yours:</p><ol>
+<li>In your workspace, click the three dots of the piece, and <strong>Settings</strong>.</li>
+<li>Open <strong>About</strong>.</li>
+<li>Click <strong>Take over</strong>.</li>
+<li>The schedule and the connections do not come with it. Go over them, and set them up with your account.</li>
+</ol><p class="check"><strong>What to check:</strong> you see the message “Successfully took over the item”. And in the catalog, the owner is now you.</p><p>With some pieces, something changes:</p><table class="stack two">
+<thead>
+<tr>
+<th>The piece</th>
+<th>What changes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A model</td>
+<td>The button is also called <strong>Take over</strong>, but it is on its settings page: the gear at the top, <strong>Settings</strong>, <strong>Semantic models</strong>, and the model</td>
+</tr>
+<tr>
+<td>A report</td>
+<td>It has its own button. It is not the one in <strong>About</strong></td>
+</tr>
+<tr>
+<td>A pipeline</td>
+<td>Then make a small change, and save it. And its notebooks are taken over separately, one by one</td>
+</tr>
+</tbody>
+</table></section><section class="stage" id="20-the-workspace-settings"><p class="count">Step 20 of 23</p><h2 tabindex="-1">The workspace settings</h2><p class="places"><span class="place at-fabric">You are in: Fabric</span></p><p>One last stop: the workspace settings. They are like the electrical panel at home: you hardly ever touch it, but you should know where it is. Only an Admin of the workspace can change them.</p><ol>
+<li>On the left, click <strong>Workspaces</strong>. Next to <code>Tests</code>, click the three dots, and <strong>Workspace settings</strong>.</li>
+<li>Go to <strong>OneLake</strong>, and check that <strong>Enable file-level soft delete</strong> is on. It is another recycle bin, the one for files: it keeps them for 7 days.</li>
+<li>Leave the rest as it is. This is what there is:</li>
+</ol><table class="stack">
+<thead>
+<tr>
+<th>The setting</th>
+<th>Where it is</th>
+<th>Do I touch it?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Shortcut cache</td>
+<td>In <strong>OneLake</strong></td>
+<td>Leave it alone. It is for data in another cloud: the café does not need it</td>
+</tr>
+<tr>
+<td>Domain</td>
+<td>In its own tab</td>
+<td>Only if your company uses them. It says which domain your workspace is in</td>
+</tr>
+<tr>
+<td>Airflow</td>
+<td>In <strong>Data Factory</strong>, <strong>Apache Airflow Runtime Settings</strong></td>
+<td>Leave it alone. It chains tasks, for people who code in Python. If you turn it on, it costs money</td>
+</tr>
+<tr>
+<td>Spark</td>
+<td>In <strong>Data Engineering/Science</strong>, <strong>Spark settings</strong></td>
+<td>Leave it alone. It is the engine that runs your notebooks</td>
+</tr>
+</tbody>
+</table><p class="check"><strong>What to check:</strong> the recycle bin for files is on. You have not changed anything else.</p><details class="help"><summary>Why not choose a Spark of your own?</summary><p>The one that comes with Fabric is like a taxi at the stand: it usually leaves in 5 to 10 seconds. One of your own takes about 3 minutes to arrive. Your notebooks already use the taxi.</p></details></section><section class="stage" id="21-the-routine-in-five-steps"><p class="count">Step 21 of 23</p><h2 tabindex="-1">The routine, in five steps</h2><p class="places"><span class="place at-fabric">You are in: Fabric</span></p><p>Where do you start? It is five steps, and in a few minutes the café is presentable. You do not need to ask anyone.</p><table class="stack">
+<thead>
+<tr>
+<th>What</th>
+<th>Where it goes</th>
+<th>How to do it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The descriptions</td>
+<td>On each piece, with Claude</td>
+<td><a href="#3-give-each-piece-a-description">Step 3</a></td>
+</tr>
+<tr>
+<td>The contact</td>
+<td>On the report and on the workspace</td>
+<td><a href="#4-say-who-to-ask">Step 4</a></td>
+</tr>
+<tr>
+<td>The badge, Promoted</td>
+<td>On the model and on the report</td>
+<td><a href="#6-add-the-badge">Step 6</a></td>
+</tr>
+<tr>
+<td>The email that warns you if the load fails</td>
+<td>On the pipeline</td>
+<td><a href="../loads/index.html#11-ask-for-an-email-if-it-fails">Step 11 of stage 4</a></td>
+</tr>
+<tr>
+<td>A look at what is missing</td>
+<td>In the catalog, in <strong>Govern</strong></td>
+<td><a href="#10-see-what-is-missing">Step 10</a></td>
+</tr>
+</tbody>
+</table><p class="check"><strong>What to check:</strong> search for <code>sales</code> in the catalog again. The right one stands out: it says what it is, where it comes from and who to ask. And it has its badge.</p></section><section class="stage" id="22-three-mistakes-that-are-easy-to-avoid"><p class="count">Step 22 of 23</p><h2 tabindex="-1">Three mistakes that are easy to avoid</h2><p class="places"><span class="place at-read">Only to read</span></p><table class="stack two">
+<thead>
+<tr>
+<th>The mistake</th>
+<th>How to avoid it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Thinking that the sensitivity label locks the door</td>
+<td>Inside Fabric, the label warns people. Permissions lock the door, the ones from <a href="../who-sees-what/index.html">stage 6</a></td>
+</tr>
+<tr>
+<td>Deleting a report because, after all, there is a recycle bin</td>
+<td>With a report, do not count on it. <a href="#18-retire-a-report-and-delete-it-later">Retire it first</a></td>
+</tr>
+<tr>
+<td>Changing a column without checking who uses it</td>
+<td><a href="#13-before-you-change-something-look-at-the-impact">Impact first</a></td>
+</tr>
+</tbody>
+</table></section><section class="stage" id="23-the-cheat-sheet"><p class="count">Step 23 of 23</p><h2 tabindex="-1">The cheat sheet</h2><p class="places"><span class="place at-read">Only to read</span></p><p>What you ask Claude for:</p><table class="stack">
+<thead>
+<tr>
+<th>You want to…</th>
+<th>Say it in your own words</th>
+<th>Or with the command</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Know which pieces have no description</td>
+<td>“Which pieces have no description?”</td>
+<td><code class="name">/fabric-starter:data-rules</code></td>
+</tr>
+<tr>
+<td>Have Claude write them</td>
+<td>“Give each piece a description”</td>
+<td><code class="name">/fabric-starter:data-rules</code></td>
+</tr>
+<tr>
+<td>Know who can see what</td>
+<td>“Who can see what?”</td>
+<td><code class="name">/fabric-starter:data-rules</code></td>
+</tr>
+<tr>
+<td>Know if the load failed</td>
+<td>“Has the load of Coffee sales failed?”</td>
+<td><code class="name">/fabric-starter:table-care</code></td>
+</tr>
+</tbody>
+</table><p>The contact, the badge, the lineage and the recycle bin are yours, in Fabric:</p><table class="stack two">
+<thead>
+<tr>
+<th>Your question</th>
+<th>Where to look</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Which one is right?</td>
+<td>In its badge, and in its description</td>
+</tr>
+<tr>
+<td>Can it leave the company?</td>
+<td>In its label. No label? In the description. And if it says nothing, ask the contact</td>
+</tr>
+<tr>
+<td>Where is it?</td>
+<td>In the OneLake catalog</td>
+</tr>
+<tr>
+<td>What breaks if I change this?</td>
+<td>In the impact analysis</td>
+</tr>
+<tr>
+<td>Who touched it?</td>
+<td>In the <a href="#14-your-question-and-where-to-look">table of step 14</a>. Start with Monitor</td>
+</tr>
+<tr>
+<td>Can I delete the rest?</td>
+<td>In the <a href="#17-what-comes-back-and-what-does-not">table of step 17</a>. With a report, retire it first</td>
+</tr>
+</tbody>
+</table><details class="help"><summary>Who does each thing?</summary><p>Here it is, all together:</p><table class="stack two">
+<thead>
+<tr>
+<th>Who</th>
+<th>What</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>You do it yourself.</strong> Today, at no extra cost</td>
+<td><a href="#2-a-name-that-people-understand">Names</a> and <a href="#3-give-each-piece-a-description">descriptions</a>. <a href="#4-say-who-to-ask">The contact</a>. <a href="#6-add-the-badge">The badge, Promoted</a>. <a href="#9-look-for-it-in-the-catalog">The catalog</a> and <a href="#10-see-what-is-missing">Govern</a>. <a href="#11-four-ways-to-keep-things-in-order">Folders and the task flow</a>. <a href="#12-follow-the-drawing-lineage">Lineage</a> and <a href="#13-before-you-change-something-look-at-the-impact">impact</a>. <a href="#15-see-if-it-went-well-monitor">Monitor</a> and <a href="../loads/index.html#11-ask-for-an-email-if-it-fails">the warning email</a>. <a href="#17-what-comes-back-and-what-does-not">The recycle bin of the workspace</a>. <a href="#19-take-over-the-piece-of-someone-who-is-gone">Taking over the piece of someone who is gone</a></td>
+</tr>
+<tr>
+<td><strong>You ask an administrator</strong></td>
+<td><a href="#5-the-three-badges">The badges Certified and Master data</a>. <a href="#8-add-the-label">Sensitivity labels</a>. <a href="#11-four-ways-to-keep-things-in-order">Domains and tags</a>. <a href="#14-your-question-and-where-to-look">The Purview audit</a>. <a href="#17-what-comes-back-and-what-does-not">Restoring a whole workspace</a></td>
+</tr>
+<tr>
+<td><strong>It costs extra</strong></td>
+<td><a href="#8-add-the-label">The Purview license</a>. <a href="#16-the-cameras-are-off-by-default">OneLake diagnostics, the SQL audit logs and workspace monitoring</a>. <a href="#20-the-workspace-settings">Airflow</a>, if you turn it on</td>
+</tr>
+</tbody>
+</table></details><p>Six questions, and all six have an answer. And if one Monday the report shows a different number? You find the line that changed, and go back. That is Git, <a href="../versions/index.html">stage 8</a>.</p></section><p class="go beside"><a class="back" href="../who-sees-what/index.html"><small>Before: Stage 6</small>Who sees what</a><a class="main" href="../versions/index.html"><small>Next: Stage 8</small>Your versions, with Git</a></p></div></div></main>
+<footer class="band"><p>Made by <a href="https://manuellujanvilchez.onrender.com/">Manuel Luján Vílchez</a>. <a href="https://github.com/LargoLujan/fabric-starter">See it on GitHub</a>. MIT license, except the pixel art and the pixel font. Not affiliated with Microsoft or Anthropic.</p></footer>
+<script src="../guide.js?v=80ab39f9"></script>
+</body>
+</html>

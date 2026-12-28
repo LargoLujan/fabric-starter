@@ -8,7 +8,9 @@ De tus datos a un informe de Power BI que se actualiza solo. Tú dices qué quie
 
 **Qué necesitas:** un ordenador con Windows, una cuenta de Fabric (la prueba es gratuita, y dura 60 días) y un plan de pago de Claude. Los programas son gratuitos. Todo se consigue en la etapa 1.
 
-Son cinco etapas, y van en orden. En la 2 montas un ejemplo: las ventas de un café. En la 3 haces lo mismo con tus datos: con un Excel los pasos son iguales, y con una base de datos hay uno más, la conexión. En la 4 y la 5 vuelves al café, para que se cargue solo y para verlo en directo.
+Son nueve etapas, y van en orden. En las cinco primeras lo montas. En la 2, un ejemplo: las ventas de un café. En la 3 haces lo mismo con tus datos: con un Excel los pasos son iguales, y con una base de datos hay uno más, la conexión. En la 4 y la 5 vuelves al café, para que se cargue solo y para verlo en directo.
+
+En las cuatro últimas lo cuidas, cuando ya lo miran otras personas: quién ve qué, cuál es el bueno, cómo volver atrás, y cómo cambiar algo sin que nadie se lo encuentre a medias.
 
 <!-- web films -->
 <!-- / -->
@@ -20,10 +22,14 @@ Son cinco etapas, y van en orden. En la 2 montas un ejemplo: las ventas de un ca
 | [3. Con tus datos](#3-con-tus-datos) | Traes un Excel, una base de datos, SharePoint o una API | Lo mismo, con lo tuyo |
 | [4. Cargas que se hacen solas](#4-cargas-que-se-hacen-solas) | Lo nuevo entra cada noche, y te llega un correo si algo falla | Un informe que se pone al día cada noche |
 | [5. Datos en directo](#5-datos-en-directo) | Recoges las ventas mientras llegan | Totales que cambian cada pocos minutos, o en vivo |
+| [6. Quién ve qué](#6-quién-ve-qué) | Repartes un solo informe entre varias personas | Cada persona ve lo suyo, y nada más |
+| [7. Orden y confianza](#7-orden-y-confianza) | Dices qué es cada pieza, y cuál es la buena | Nadie tiene que adivinar de dónde sale un número |
+| [8. Tus versiones, con Git](#8-tus-versiones-con-git) | Guardas cómo está tu proyecto, y ves qué ha cambiado | Puedes volver a lo que funcionaba |
+| [9. De pruebas a producción](#9-de-pruebas-a-producción) | Tienes un área para probar y otra para la gente, y llevas los cambios de una a otra | Cambias el informe sin que nadie se lo encuentre a medias |
 
 En cada paso verás qué haces, qué contesta Claude y qué tiene que salir. Y arriba, una etiqueta que te dice dónde estás:
 
-*VS Code · el terminal*, *VS Code · el chat de Claude*, *Fabric*, *Esta página*
+*VS Code · el terminal*, *VS Code · el chat de Claude*, *Fabric*, *GitHub*, *Esta página*
 
 ¿Algo no sale? Ve a la [ayuda](#ayuda).
 
@@ -265,7 +271,7 @@ claude plugin list
 
 <!-- video 1 3:16 -->
 
-> **¿Qué acabas de instalar?** Cuatro comandos, que se escriben en el chat de Claude. `new-project` monta el proyecto: es el del paso 5. `new-data` hace que cargue solo lo nuevo, y `table-care` le pone horario y cuida las tablas: los dos son de la [etapa 4](#4-cargas-que-se-hacen-solas). Y `live-data`, de la [etapa 5](#5-datos-en-directo), es para datos que no paran de llegar. No hace falta que te los aprendas: escribe `/` en el chat, y Claude te los enseña.
+> **¿Qué acabas de instalar?** Siete comandos, que se escriben en el chat de Claude. Cuatro son para montarlo. `new-project` monta el proyecto: es el del paso 5. `new-data` hace que cargue solo lo nuevo, y `table-care` le pone horario y cuida las tablas: los dos son de la [etapa 4](#4-cargas-que-se-hacen-solas). Y `live-data`, de la [etapa 5](#5-datos-en-directo), es para datos que no paran de llegar. Los otros tres son para cuidarlo después: `data-rules`, `save-versions` y `to-production`, de las etapas 6 a 9. No hace falta que te los aprendas: escribe `/` en el chat, y Claude te los enseña.
 
 #### 7. Elige un plan de Claude
 
@@ -647,10 +653,10 @@ En Fabric tienes un lakehouse, tres cuadernos, un modelo, un informe y un pipeli
 
 | Si quieres… | Haz esto |
 |---|---|
-| Enseñárselo a alguien | Con **Share** (Compartir) no basta: el informe lee los datos con la cuenta de quien mira, y esa persona puede verlo vacío. Cómo darle acceso va en la etapa 6, «Quién ve qué», que estoy preparando: hasta entonces, enséñaselo tú en tu pantalla |
+| Enseñárselo a alguien | Con **Share** (Compartir) no basta: el informe lee los datos con la cuenta de quien mira, y esa persona puede verlo vacío. Cómo darle acceso está en la [etapa 6](#6-quién-ve-qué). Hasta entonces, enséñaselo tú en tu pantalla |
 | Cambiar algo | Dile, por ejemplo: «añade un total con las ventas de cada mes» |
 | Entender una pieza | Dile: «explícame qué hace el cuaderno de silver» |
-| Borrarlo todo | Si vas a hacer las etapas 4 y 5, espera: siguen con este café. Si no, dile: «bórralo todo». La guía le pide a Claude que antes te enseñe la lista, y que espere a tu sí. Se va lo que creó, con [todo lo que haya dentro](#cámbialo-o-bórralo) |
+| Borrarlo todo | Si vas a hacer las etapas 4 a 9, espera: siguen con este café. Si no, dile: «bórralo todo». La guía le pide a Claude que antes te enseñe la lista, y que espere a tu sí. Se va lo que creó, con [todo lo que haya dentro](#cámbialo-o-bórralo) |
 
 #### Cuando vuelvas otro día
 
@@ -666,6 +672,7 @@ Abre VS Code: vuelven solas tu carpeta y tu conversación. No pegues otra vez el
 
 - ¿Quieres hacerlo **con tus datos**? Sigue con la [etapa 3](#3-con-tus-datos).
 - ¿Quieres que el café **se cargue solo cada noche**? Ve a la [etapa 4](#4-cargas-que-se-hacen-solas).
+- ¿Lo van a mirar **otras personas**? Ve a la [etapa 6](#6-quién-ve-qué).
 
 ## 3. Con tus datos
 
@@ -1485,7 +1492,7 @@ Con un proyecto recién montado, lo normal es que te diga que todavía no hace f
 >
 > **Claude:** Quitado. Las tablas y el informe siguen ahí.
 
-¿Vas a hacer la [etapa 5](#5-datos-en-directo)? No borres el café todavía: allí sigues con él.
+¿Vas a hacer la [etapa 5](#5-datos-en-directo), o alguna de las siguientes? No borres el café todavía: allí sigues con él.
 
 ¿Ya has terminado, y era solo una prueba? Escribe: «bórralo todo». La guía le pide a Claude que te enseñe la lista de lo que creó, y que espere a tu sí. Es una regla, no una barrera: lee la lista antes de contestar. Claude solo borra lo suyo: lo que ya tenías no lo toca. Y si creaste tú una conexión, esa se queda.
 
@@ -1947,6 +1954,8 @@ El checkpoint sabe por dónde iba: no se repite ni se pierde nada.
 
 ¿No quieres gastar más? Escribe «quita el horario de lo directo». Con un Eventstream, páusalo, y para tu aplicación.
 
+¿Vas a hacer la [etapa 6](#6-quién-ve-qué), o alguna de las siguientes? No borres el café todavía: allí sigues con él.
+
 **Cuidado:** los datos en directo no se borran sueltos. Con «bórralo todo» se va el proyecto entero: el informe, el lakehouse y, si lo tienes, el Eventhouse, con todo lo que haya dentro. La guía le pide a Claude que antes te enseñe la lista, y que espere a tu sí. Después, no cuentes con recuperarlo.
 
 ### 16. La chuleta
@@ -1966,7 +1975,3468 @@ El checkpoint sabe por dónde iba: no se repite ni se pierde nada.
 
 Los tres caminos están probados con el ejemplo del café.
 
-Ya has hecho el camino entero: traer los datos, que se carguen solos, y verlos en directo. Próximamente, dos temas más: **gobernanza**, que es quién puede ver cada dato y de dónde viene, y **CI/CD**, que es pasar los cambios de pruebas a producción sin romper nada.
+Ya lo tienes montado: los datos entran, se cargan solos, y los ves en directo. ¿Lo van a mirar otras personas? Entonces toca cuidarlo. Sigue con la [etapa 6](#6-quién-ve-qué): quién puede ver cada dato.
+
+## 6. Quién ve qué
+
+Compartes el informe del café con la cocina, la barra y la gestoría. Quien lleva la cocina lo abre, y no ve ningún dato. Para salir del paso, le das entrada a tu área de trabajo. Y ahora puede leer todas las tablas, hasta las que no debía. Al acabar esta etapa, cada persona ve lo suyo, y nada más.
+
+Dices quién mira → Claude reparte las filas → Cinco pasos en Fabric → Cada persona ve lo suyo
+
+**Esta etapa todavía no está probada en Fabric.** Los pasos salen de la documentación de Microsoft, y lo que hace Claude solo ha pasado pruebas en mi ordenador. ¿Algo no sale como aquí? [Cuéntamelo](https://github.com/LargoLujan/fabric-starter/issues).
+
+**Antes de empezar,** necesitas el café montado, el de la [etapa 2](#2-tu-primer-proyecto). ¿Tu informe dice 19.004,1? Son los números de aquí. ¿Dice 18.751,9? Es el total del primer día. También vale: los pasos son los mismos, y solo cambian los números.
+
+Al final te hará falta otra persona, con su propia cuenta: la tuya no sirve para probar. ¿No tienes a nadie? Puedes hacerlo todo menos esa última prueba.
+
+No te hacen falta todos los pasos. Mira tu caso:
+
+| Tu caso | Tus pasos |
+|---|---|
+| Quieres que cada persona vea su parte | Del 1 al 11, en su orden |
+| Ya conoces los permisos de Fabric | Ve al grano: el [6](#6-dile-a-claude-quién-mira-el-informe), el [7](#7-lee-el-plan-de-los-roles-y-di-que-sí), el [10](#10-los-cinco-pasos-en-fabric) y el [11](#11-compruébalo-con-otra-persona) |
+| Además, alguien no debe ver una columna | El [12](#12-cierra-una-columna), antes que el 10 |
+| Alguien trabaja con las tablas, no solo con el informe | El [13](#13-da-solo-unas-tablas). Con gold en un warehouse, el [14](#14-en-un-warehouse-los-permisos-con-sql) |
+| Ya lo repartiste, y quieres deshacerlo | El [17](#17-deshazlo-en-su-orden) |
+
+Solo una cosa: el paso 10, siempre después del 7. Primero dices qué ve cada persona, y después lo compartes.
+
+### 1. Actualiza la guía, y abre un chat nuevo
+
+*Solo si ya tenías la guía*
+
+El comando de hoy es nuevo: `/fabric-starter:data-rules`. ¿Has instalado la guía hoy? Ya lo tienes: ve al [paso 2](#2-cuatro-puertas-a-los-mismos-datos).
+
+#### 1. Pega dos líneas en el terminal
+
+*Estás en: VS Code · el terminal*
+
+1. ¿Habías cerrado la ventana? [Vuelve a tu carpeta](#cuando-vuelvas-otro-día).
+2. Arriba, abre el menú **Terminal → New Terminal** (Nuevo terminal). Se abre en la parte de abajo.
+3. Copia estas dos líneas, pégalas en el terminal con **Ctrl+V** y pulsa **Intro**:
+
+```powershell
+claude plugin marketplace update fabric-starter
+claude plugin update fabric-starter@fabric-starter
+```
+
+> **¿VS Code avisa de que pegas varias líneas?** Pulsa **Paste** (Pegar), no **Paste as one line**.
+
+**Qué comprobar:** ha terminado cuando vuelve a salir una línea que empieza por `PS`. ¿Te dice que ya tienes la última? También vale.
+
+#### 2. Abre un chat nuevo
+
+*Estás en: VS Code · el chat de Claude*
+
+El chat que tenías abierto no conoce el comando nuevo. Abre otro:
+
+1. Pulsa **Ctrl+Mayús+P**. Arriba se abre una caja.
+2. Escribe `Open in New Tab`, y elige **Claude Code: Open in New Tab**.
+
+**Qué comprobar:** escribe `/` en el chat nuevo. En la lista sale `data-rules`.
+
+> **¿No sale en la lista?** Cierra VS Code del todo, ábrelo, y prueba otra vez con `/`. ¿Sigue sin salir? Pega otra vez las dos líneas.
+
+### 2. Cuatro puertas a los mismos datos
+
+<!-- group Por dónde se entra -->
+
+*Solo para leer*
+
+A los mismos datos se llega por cuatro puertas:
+
+1. **El informe.** Lo abres, y miras.
+2. **El modelo.** Son tus fórmulas, con nombre. También se le puede preguntar desde Excel.
+3. **SQL.** Es el idioma para preguntar a las tablas.
+4. **Los ficheros.** Por dentro, cada tabla es una carpeta con ficheros. Están en OneLake, el disco de Fabric. Por ahí entran los cuadernos.
+
+Cada puerta tiene su portero, y cada portero, su propia lista. Entre ellos no hablan. Por eso, cerrar una puerta no cierra las demás: hay que mirar las cuatro.
+
+**Cuidado:** el informe y el modelo van juntos. Si compartes el informe, das también su modelo, entero, aunque en la página se vea solo una parte.
+
+### 3. Quién llama, y hasta dónde pasa
+
+*Solo para leer*
+
+El portero mira quién eres. Y tú decides a quién apuntas en su lista:
+
+| Quién llama | Cuándo te conviene |
+|---|---|
+| **Una persona,** con su nombre o su correo | Para una o dos |
+| **Un grupo,** que es una lista de personas | Para más. Si alguien llega o se va, cambia la lista, y en Fabric no tocas nada |
+| **Una aplicación,** que es un programa que entra solo | Para un programa, con su propia cuenta |
+
+¿Van a ser más de dos? Pide a informática un **grupo de seguridad**, sin correo: es el que vale en todas las puertas. Se lo puedes pedir así: «Necesito tres grupos de seguridad, sin correo: Equipo de cocina, Equipo de barra y Gestoría. En cada uno, estas personas: …». Mientras llega, puedes empezar con los correos.
+
+Tú decides también hasta dónde pasa cada uno. De más a menos:
+
+1. El área entera. Es como dejarle todo el local.
+2. Una sola pieza, como el informe. Es una sala.
+3. Una tabla.
+4. Solo unas filas, o unas columnas. Es un solo cajón.
+
+La regla de toda la etapa: da lo mínimo. Si falta algo, te lo piden. Si sobra, no se entera nadie.
+
+### 4. Las cuatro llaves del área
+
+<!-- group Las llaves del área -->
+
+*Solo para leer*
+
+Tu área de trabajo es como un local con cuatro tipos de llave. Fabric los llama roles:
+
+| La llave | Leer todas las tablas | Crear y ejecutar piezas | Añadir personas | Borrar el área |
+|---|---|---|---|---|
+| **Admin** (Administrador). Lo puede todo | Sí | Sí | Sí | Sí |
+| **Member** (Miembro). Trabaja en todo, y mete a más gente | Sí | Sí | Sí | No |
+| **Contributor** (Colaborador). Trabaja en todo, y no mete a nadie | Sí | Sí | No | No |
+| **Viewer.** Solo mira, y no cambia nada | Sí | No | No | No |
+
+La llave es de todo el local: vale para lo que hay hoy, y para lo que pongas mañana.
+
+Mira la última fila. Viewer parece la llave perfecta para quien solo quiere ver el informe. Y no lo es:
+
+- Por la puerta de SQL, lee todas las tablas. También bronze, con los datos tal como llegaron.
+- Abre los cuadernos, y lee el código y los resultados guardados.
+- Y el informe del café, en cambio, le sale sin datos. Lo ves en el [paso 9](#9-por-qué-los-demás-no-ven-datos).
+
+Por eso, al área entra quien trabaja en el proyecto, y nadie más. Con quien solo mira, compartes una pieza: el informe.
+
+> **¿Alguien te ayuda con los cuadernos?** Dale Contributor: con eso le basta. Entra en tu área y pulsa **Manage access** (Administrar acceso): está arriba, o en los tres puntos de arriba. Pulsa **Add people or groups** (Agregar personas o grupos), escribe su correo, elige **Contributor** (Colaborador), y pulsa **Add** (Agregar). Eso sí: verá todos los datos.
+
+### 5. Comparte una pieza, no el área
+
+*Solo para leer*
+
+Compartir es dar una sola pieza, sin llave del área. Hoy lo harás dos veces, en el [paso 10](#10-los-cinco-pasos-en-fabric): con el lakehouse, y con el informe. Siempre con el mismo botón, **Share** (Compartir).
+
+Al compartir salen unas casillas, y cada una abre algo. Las del informe las ves allí. Estas son las de un lakehouse:
+
+| Si marcas… | Qué puede hacer |
+|---|---|
+| Ninguna | Entra, pero no ve datos |
+| **Read all with SQL analytics endpoint** (Leer todo con el endpoint de SQL Analytics) | Lee todas las tablas, por la puerta de SQL |
+| **Read all with Apache Spark** (Leer todo con Apache Spark) | Lee todo, por la puerta de los ficheros. Es lo que usan los cuadernos |
+
+Los permisos se suman: si alguien tiene dos, vale el que más abre. Por eso, quitar uno no siempre cierra. Dejas de compartirle una pieza, pero aún tiene la llave del área, y sigue entrando.
+
+De vez en cuando, repasa las dos listas: la del área, en **Manage access** (Administrar acceso), y la de cada pieza, en sus tres puntos, en **Manage permissions** (Administrar permisos).
+
+**Cuidado:** cuando quitas un permiso, la puerta puede tardar hasta dos horas en cerrarse.
+
+### 6. Dile a Claude quién mira el informe
+
+<!-- group Cada persona, sus filas -->
+
+*Estás en: VS Code · el chat de Claude*
+
+Los tres van a mirar el mismo informe, y cada uno verá solo sus filas. De eso se encarga un rol del modelo:
+
+- **Rol del modelo.** Es un nombre y un filtro: «Cocina, solo las filas de comida». *Como los buzones de un portal: el mueble es el mismo, y cada persona abre el suyo.*
+
+En Fabric se llama seguridad por filas, o RLS. Filtra el informe y el modelo. Por SQL, o por los ficheros, no filtra nada. Y ojo con el nombre: las llaves del área también se llaman roles, pero son otra cosa.
+
+¿Habías cerrado la ventana? [Vuelve a tu carpeta y a tu chat](#cuando-vuelvas-otro-día). Después, pega este comando. Si Claude no te pregunta con qué proyecto, díselo tú: «con Ventas café».
+
+```
+/fabric-starter:data-rules
+```
+
+Primero mira lo que hay, y no cambia nada. Después te lo cuenta, y te pregunta:
+
+> **Claude:** He mirado quién entra y qué ve. En tu área solo estás tú. El informe no tiene reglas: quien vea los datos, ve todas las filas. Y ahora mismo, si lo compartes, a los demás les sale sin datos: el modelo los lee con la cuenta de quien mira, y la suya no tiene permiso en los ficheros. Lo puedo repartir por categoría (Bebida y Comida) o por producto. ¿Quién va a mirar el informe, y qué tiene que ver?
+>
+> **Tú:** La cocina, solo la comida. La barra, solo la bebida. La gestoría, todo.
+
+Contesta así, con tus palabras: quién mira, y qué le toca. Nómbralos a todos. También a quien lo ve todo, como la gestoría.
+
+**Qué comprobar:** Claude te contesta con una tabla, y cada rol tiene su fila.
+
+> **¿Y con tus datos?** Reparte por una columna de tu tabla de gold: la tienda, la región, el departamento. Por ejemplo: «La tienda del centro, lo suyo. La del puerto, lo suyo. Dirección, todo». ¿Esa columna no está en gold? Claude te dice cuáles hay, y puedes pedirle que la añada.
+
+### 7. Lee el plan de los roles, y di que sí
+
+*Estás en: VS Code · el chat de Claude*
+
+> **Claude:** Este es el plan. Todavía no ha cambiado nada:
+>
+> | Rol | Qué ve | Ventas |
+> |---|---|---|
+> | Cocina | Categoría = Comida | 10.849,2 |
+> | Barra | Categoría = Bebida | 8.154,9 |
+> | Gestoría | Todo | 19.004,1 |
+> | Sin ningún rol | Nada | — |
+>
+> - Cocina y Barra suman el total: no se queda nada fuera.
+> - Quien no esté en ningún rol no debería ver nada: que no se quede nadie fuera. Y cada persona, en un solo rol.
+> - Quien tiene la llave de Admin, de Member o de Contributor del área lo ve todo: los roles no le filtran.
+> - Con tu sí, los roles van dentro del modelo, ventas_cafe_model, y se prueban. Nacen vacíos: a las personas las pones tú, en Fabric.
+>
+> ¿Lo pongo así?
+
+Léelo despacio, y mira tres cosas:
+
+1. Están todos. Quien no salga en la tabla no tiene rol.
+2. Cada uno ve lo que le toca, y nada más.
+3. Las ventas suman. La cocina y la barra: 10.849,2 + 8.154,9 = 19.004,1. Es el total de tu informe. Si no sale, hay ventas sin repartir.
+
+¿Hay algo mal? Dilo con tus palabras, y te enseña el plan otra vez. ¿Está bien? Di que sí:
+
+> **Tú:** Sí
+>
+> **Claude:** Puesto. Le he preguntado al modelo como si fuera cada rol: Cocina, 10.849,2. Barra, 8.154,9. Gestoría, 19.004,1. Cocina y Barra suman el total: no se queda nada fuera. Ahora te toca a ti, en Fabric. Son cinco pasos, y te doy los enlaces.
+
+No cierres el chat: los enlaces te hacen falta en el [paso 10](#10-los-cinco-pasos-en-fabric).
+
+**Qué comprobar:** los números de la respuesta son los del plan. Con eso sabes que el filtro está bien. Que esas personas puedan abrir el informe es otra cosa, y viene después.
+
+> **¿Tu informe dice 18.751,9?** Tienes solo el primer día. A ti te salen 10.716,1 en la cocina y 8.035,8 en la barra. Suman tu total.
+
+> **¿Dice que ninguna fila tiene ese valor?** Está escrito de otra manera en tus datos. Claude te dice qué valores hay: elige uno.
+
+> **¿Dice que hay ventas que no ve ningún rol?** Falta repartir algo. Dile a quién le toca. ¿No le toca a nadie? Díselo también, y lo deja así.
+
+> **¿Dice que no ha podido comprobar los roles?** Están puestos, pero faltan por probar. Suele pasar si tu llave del área no es la de Admin. Se hace en Fabric, con **Test as role** (Probar como rol): está en el [paso 11](#11-compruébalo-con-otra-persona).
+
+### 8. Tu cuenta no vale para probar
+
+*Solo para leer*
+
+Abre tú el informe. Lo ves todo, como antes. ¿Se ha roto? No. Los roles del modelo no filtran a quien tiene la llave de Admin, de Member o de Contributor. Y tú eres Admin.
+
+Es como probar una cerradura con la llave maestra: abre siempre, y no te dice nada. De ahí salen cuatro reglas:
+
+1. Con tu cuenta no se prueba. Se lo pides a otra persona, en el [paso 11](#11-compruébalo-con-otra-persona).
+2. A quien tenga que cumplir la regla, no le des ninguna de esas tres llaves.
+3. Que no se quede nadie sin rol. Lo normal es que no vea nada, pero no te fíes. Por eso la gestoría tiene el suyo, aunque lo vea todo: es un rol sin filtro.
+4. Cada persona, en un solo rol. Si está en dos, ve la suma de los dos.
+
+> **¿Y si tienes cincuenta tiendas?** Nadie quiere cuidar cincuenta roles. Un equipo hace uno solo, con una tabla que dice qué le toca a cada persona. El filtro mira quién ha entrado, con la función `USERPRINCIPALNAME()`, y busca su fila. Se llama **regla dinámica**. La guía hace la fija: un rol para cada grupo.
+
+### 9. Por qué los demás no ven datos
+
+<!-- group Que lo vean de verdad -->
+
+*Solo para leer*
+
+Quien lleva la cocina abre el informe, y no ve datos. Pasa esto:
+
+1. El modelo del café no guarda una copia. Lee los ficheros de OneLake, la cuarta puerta.
+2. Llama con la cuenta de quien está mirando. Eso es el inicio de sesión único, o SSO.
+3. El portero mira su lista, y quien lleva la cocina no está.
+
+La llave de Viewer no lo arregla: abre la puerta de SQL, y esta no. ¿Y por qué a ti te funciona? Porque tu llave, la de Admin, las abre todas.
+
+Hay dos arreglos:
+
+| El arreglo | Qué pasa |
+|---|---|
+| Apuntar a cada persona en la lista de los ficheros | El informe funciona, pero le has abierto otra puerta. Ahí los roles del modelo no cuentan: si no pones más reglas, puede leer la tabla entera |
+| Que el modelo entre con su propia tarjeta, mire quien mire | La persona tiene su informe, y los ficheros siguen cerrados para ella. **Este es el que usamos** |
+
+- **Tarjeta.** Es la cuenta del área, y no es de ninguna persona. La crea Fabric, y no hay contraseña que guardar. Allí se llama workspace identity, la identidad del área. *Como la del camarero que va al almacén por ti.*
+
+**Cuidado:** la tarjeta lee los datos para todo el mundo. Con la tarjeta y sin roles, quien tenga el informe lo ve todo. Por eso los roles van antes.
+
+### 10. Los cinco pasos en Fabric
+
+Los roles ya están. Ahora te toca a ti, en la web de Fabric: estos pasos no los puede dar Claude. Son cinco. Hazlos en este orden, y no te saltes ninguno:
+
+Crea la tarjeta → Di qué puede leer → Cada persona, en su rol → El modelo usa la tarjeta → Comparte el informe
+
+Primero la gente, y después la tarjeta en el modelo: así, cuando salgan los datos, cada persona ya tiene su parte. Y compartir, siempre lo último.
+
+Claude te da el enlace de cada pieza, y no tienes que buscarla. ¿Los has perdido? Escribe en el chat «dame los enlaces para compartirlo». Te contesta con estos mismos cinco pasos, y no cambia nada.
+
+> **¿Alguien no debe ver una columna?** Ciérrala antes, en el [paso 12](#12-cierra-una-columna). Para eso se vuelve a subir el modelo, y así pones a las personas una sola vez.
+
+#### 1. Crea la tarjeta del área
+
+*Estás en: Fabric*
+
+Solo puede crearla quien administra el área. Si el área la creaste tú, eres tú. Si no, pídeselo a quien la creó.
+
+![La tarjeta de tu área, en tres pasos. Uno: Configuración del área de trabajo, dentro de tu área. Dos: Workspace identity. Tres: el botón con un más, + Workspace identity. La tarjeta se llama igual que tu área.](../images/identity-es.svg)
+
+1. Abre [app.fabric.microsoft.com](https://app.fabric.microsoft.com). A la izquierda, pulsa **Workspaces** (Áreas de trabajo), y elige la tuya: `Pruebas`.
+2. Arriba, pulsa la rueda: **Workspace settings** (Configuración del área de trabajo). ¿No la ves? Está en los tres puntos de arriba.
+3. Se abre una ventana con varios apartados. Entra en **Workspace identity**.
+4. Pulsa el botón que tiene un más: **+ Workspace identity**.
+
+**Qué comprobar:** sale el nombre de la tarjeta, que es el de tu área: `Pruebas`. Y en **State** pone **Active**.
+
+**Cuidado:** no la borres. No se recupera, y el informe dejaría de funcionar.
+
+> **¿El botón sale apagado?** Tu llave de esa área no es la de Admin. Pídeselo a quien la tenga.
+
+> **¿No encuentras Workspace identity?** Mira en qué área estás. En **My workspace** (Mi área de trabajo), que es la tuya personal, no se puede crear.
+
+> **¿En State pone Failed?** No ha salido bien. Espera una hora, y bórrala: todavía no la usa nadie. Después, espera cinco minutos, y créala otra vez.
+
+#### 2. Dile qué puede leer
+
+*Estás en: Fabric*
+
+Recién hecha, la tarjeta no abre nada. Ni en su propia área. Se arregla en tu lakehouse, y son dos cosas: que entre, y que lea una tabla.
+
+![Lo que puede leer la tarjeta, en seis pasos. Uno: Compartir, en tu lakehouse. Dos: el nombre de la tarjeta, sin marcar ninguna casilla. Tres: Grant. Cuatro: Manage OneLake security, y New. Cinco: un nombre para el rol, Read y Selected data con una sola tabla, gold.ventas_resumen, y la tarjeta. Seis: Create.](../images/access-es.svg)
+
+**Primero, que entre:**
+
+1. En tu área, busca el lakehouse: `ventas_cafe_data`. Pulsa los tres puntos que salen al lado de su nombre, y **Share** (Compartir).
+2. Escribe el nombre de la tarjeta, `Pruebas`, y elígela cuando salga.
+3. No marques ninguna casilla, y pulsa **Grant**.
+
+**Después, que lea una tabla:**
+
+1. Pulsa el nombre del lakehouse, para abrirlo. Arriba, pulsa **Manage OneLake security**. ¿Te pide que lo actives? Di que sí. Se abre un panel con una lista de roles.
+2. Pulsa **New**. De nombre, escribe `LecturaInforme`, sin espacios. Marca **Read**, y pulsa **Next**.
+3. Elige **Selected data**, y pulsa **Edit**. Abre **Tables**, y dentro, `gold`. Marca solo `ventas_resumen`. Pulsa **Add data**, y después **Next**.
+4. Escribe otra vez `Pruebas`, y elige la tarjeta. ¿Te sale una marca al lado? Púlsala, para confirmar.
+5. Pulsa **Create**.
+
+**Qué comprobar:** `LecturaInforme` sale en la lista de roles. Ábrelo: en **Data in role** está tu tabla, y ninguna más. En **Members in role** está la tarjeta.
+
+No es un rol como el de la cocina. Es la lista del portero de los ficheros. ¿Y si te lo saltas? El informe saldrá sin datos para todo el mundo. También para ti.
+
+> **¿Ves un rol que tú no has hecho, DefaultReader?** Viene de serie. Déjalo como está.
+
+> **¿La tarjeta no sale al escribir su nombre?** Mira que en **State** ponga **Active**. Si acabas de crearla, espera unos minutos, y prueba otra vez. ¿Sigue sin salir? Para Fabric, la tarjeta es una aplicación: puede que un administrador tenga que dejarlas entrar. Pregúntaselo a informática.
+
+> **¿Tu resultado está en un warehouse, o en una base de datos SQL?** Ahí no hay roles de OneLake, y es otra cosa. En los tres puntos de esa pieza, pulsa **Share** (Compartir), y escribe `Pruebas`. Marca solo la casilla de leer todos los datos con Apache Spark, y acepta. ¿No admite la tarjeta? Dale a ella, y solo a ella, la llave de Contributor. Se hace en tu área, en **Manage access** (Administrar acceso).
+
+#### 3. Pon a cada persona en su rol
+
+*Estás en: Fabric*
+
+Los roles están vacíos: las personas las pones tú.
+
+![Cada persona en su rol, en tres pasos. Uno: los tres puntos del modelo, y Seguridad. Dos: el rol, como Cocina. Tres: el grupo, y Agregar. Después, lo mismo con cada rol.](../images/role-es.svg)
+
+1. Vuelve a tu área, y busca el modelo: `ventas_cafe_model`. El modelo, no el informe.
+2. Pulsa sus tres puntos, y **Security** (Seguridad). Salen los tres roles.
+3. Elige **Cocina**, escribe el grupo o el correo, y pulsa **Add** (Agregar). ¿Sale también un botón **Save**? Púlsalo.
+4. Haz lo mismo con **Barra**, y después con **Gestoría**.
+
+**Qué comprobar:** al lado de cada rol, entre paréntesis, sale cuántos hay dentro. No hay ninguno a cero. Sal, vuelve a entrar, y mira que siguen ahí.
+
+Cada vez que Claude suba el modelo de nuevo, pasa por aquí: que sigan los tres roles, con toda su gente.
+
+> **¿No te deja poner tu grupo?** Los de Microsoft 365 aquí no valen. Sí valen los de seguridad, los que tienen correo y las listas de distribución.
+
+> **¿Has puesto a alguien donde no era?** Pulsa la **X** que sale al lado de su nombre, y ponlo en su rol.
+
+#### 4. Haz que el modelo use la tarjeta
+
+*Estás en: Fabric*
+
+Este solo puede darlo el dueño del modelo: quien lo montó.
+
+![El modelo usa la tarjeta, en ocho pasos. Uno: los tres puntos del modelo, y Configuración. Dos: Gateway and cloud connections. Tres: Maps to, y Create a connection. Cuatro: un nombre, y Workspace identity como forma de entrar. Cinco: la casilla del inicio de sesión único, SSO, sin marcar. Seis: Crear. Siete: en Maps to, la conexión nueva. Ocho: Aplicar.](../images/model-es.svg)
+
+1. En tu área, pulsa otra vez los tres puntos del modelo, `ventas_cafe_model`. Ahora, **Settings** (Configuración).
+2. Abre **Gateway and cloud connections**. Ahí sale la conexión con la que lee los datos, y un menú al lado: **Maps to**.
+3. Apunta lo que pone ahora en ese menú. Te hará falta si un día quieres [deshacerlo](#17-deshazlo-en-su-orden).
+4. Abre el menú, y elige **Create a connection**. Se abre una ventana, y casi todo viene ya puesto.
+5. Ponle un nombre: `ventas_cafe_tarjeta`.
+6. Donde pregunta cómo entrar, elige **Workspace identity**: es tu tarjeta.
+7. Busca la casilla de SSO, y déjala **sin marcar**.
+8. Pulsa **Create** (Crear).
+9. De vuelta en la configuración, mira que en **Maps to** salga la nueva. Si no sale, elígela. Y pulsa **Apply** (Aplicar).
+
+**Cuidado:** la casilla de SSO lo decide todo. Si la marcas, el modelo vuelve a llamar con la cuenta de cada persona. Y otra vez, sin datos.
+
+Ahora, actualiza el modelo: en sus tres puntos, pulsa **Refresh now** (Actualizar ahora). Cuando termine, abre tú el informe.
+
+**Qué comprobar:** ves datos, y en **Maps to** sale la conexión nueva. La tarjeta funciona. Pero solo eso: de lo que ven los demás, todavía no sabes nada.
+
+> **¿La conexión sale como Offline, o con un aviso?** Es normal. Fabric no puede comprobar las de este tipo. Y el aviso de que solo vale para otras piezas es un fallo conocido. Sigue adelante.
+
+> **¿El informe da un error, o no ves datos?** Espera cinco minutos, y actualiza otra vez. ¿Sigue igual? Vuelve a [Dile qué puede leer](#2-dile-qué-puede-leer): puede que a la tarjeta le falte un permiso. ¿Está todo? Dale tiempo: Microsoft avisa de que un permiso puede tardar hasta dos horas.
+
+> **¿No sale Workspace identity al crear la conexión?** Solo sale si tu área ya tiene la tarjeta. Vuelve a [Crea la tarjeta del área](#1-crea-la-tarjeta-del-área).
+
+#### 5. Comparte el informe
+
+*Estás en: Fabric*
+
+![Compartir el informe, en cinco pasos. Uno: Compartir, en el informe. Dos: personas concretas, y no toda la organización. Tres: la casilla de volver a compartirlo, Reshare, viene marcada: quítala. La de crear contenido, Build, viene sin marcar: déjala así. Cuatro: Aplicar. Cinco: envíalo, o copia el enlace.](../images/share-es.svg)
+
+1. Abre el informe, `ventas_cafe_report`. Arriba, pulsa **Share** (Compartir).
+2. Esa ventana te dice para quién es el enlace. Púlsalo, y elige **Specific people**: personas concretas. Toda la organización, no.
+3. Escribe el grupo, o los correos.
+4. Quita la casilla de volver a compartirlo, **Reshare** (Volver a compartir). Viene marcada, y con ella se lo podrían pasar a otras personas.
+5. La de crear contenido, **Build** (Compilación), viene sin marcar. Déjala así.
+6. Pulsa **Apply** (Aplicar).
+7. ¿Tienen correo? Envíalo desde ahí. ¿Es un grupo sin correo? No le llegaría nada: copia el enlace en esa misma ventana, y pásaselo tú.
+
+Y ninguna llave del área. ¿Ya se la habías dado? Quítasela en tu área, en **Manage access** (Administrar acceso).
+
+**Qué comprobar:** vuelve a tu área, y pulsa los tres puntos del informe. En **Manage permissions** (Administrar permisos), abre **Links**. Sale tu enlace, y es solo para las personas que has puesto.
+
+> **¿Ya lo habías compartido antes?** En esa misma lista, borra los enlaces viejos. Si no, siguen abriendo.
+
+> **¿No te deja compartirlo?** Mira dos cosas. Tu llave del área: tiene que ser la de Admin o la de Member. Y tu licencia: hace falta una de pago, como Pro, o la de prueba. Las capacidades van por tamaños: si la tuya es menor de F64, quien mira el informe también necesita esa licencia.
+
+### 11. Compruébalo con otra persona
+
+*Estás en: Fabric*
+
+Son dos pruebas. La primera la haces tú, y mira solo el filtro. La segunda es la de verdad, y la hace otra persona.
+
+**Primero, el filtro:**
+
+1. En tu área, pulsa los tres puntos del modelo, y **Security** (Seguridad).
+2. Al lado de cada rol hay tres puntos. Pulsa los de **Cocina**, y **Test as role** (Probar como rol).
+3. Se abre el informe, y lo ves como si fueras la cocina: solo la comida, y con el total del plan.
+4. Para salir, pulsa **Back to Row-Level Security**. Después, prueba igual **Barra** y **Gestoría**.
+
+**Después, la de verdad.** Pide a alguien de cada rol que abra el informe con su cuenta, y te diga qué total de ventas ve:
+
+| Quién lo abre | Qué total ve |
+|---|---|
+| Alguien de la cocina | 10.849,2 |
+| Alguien de la barra | 8.154,9 |
+| Alguien de la gestoría | 19.004,1 |
+
+**Qué comprobar:** te dicen los números de tu plan. Ya está: cada persona ve lo suyo, y nada más.
+
+¿Te dicen otra cosa? Busca qué les pasa:
+
+| Qué les pasa | Qué miras |
+|---|---|
+| Lo abren, y no ven datos | Que estén [en un rol](#3-pon-a-cada-persona-en-su-rol). Que la tarjeta [pueda leer la tabla](#2-dile-qué-puede-leer). Y que el modelo [use tu conexión](#4-haz-que-el-modelo-use-la-tarjeta), con la casilla de SSO sin marcar |
+| Lo ven todo, y no deberían | Que estén en su rol, y no en el de Gestoría. Y que no tengan una llave de Admin, de Member o de Contributor: se ve en **Manage access** (Administrar acceso) |
+| No pueden ni abrirlo | Que lo hayas [compartido](#5-comparte-el-informe) con esas personas, o con su grupo. Y su licencia: está contada en ese mismo paso |
+
+¿Acabas de cambiar algo? Dale un rato, y que prueben otra vez.
+
+> **¿Le has cerrado las ventas a la barra?** Entonces no te dirá un total de ventas, sino las unidades que te dijo Claude: 5.138. Y en la primera prueba, elige arriba, en **Viewing**, el informe que hiciste para ella.
+
+> **¿No tienes a quién pedírselo?** Pide a informática una cuenta de prueba. Hasta entonces, solo sabes que el filtro está bien.
+
+> **¿Test as role te abre otro informe?** Arriba, en **Viewing**, elige `ventas_cafe_report`. ¿No te deja probar? Pasa a la segunda prueba: es la que cuenta.
+
+Hasta aquí, lo que le sirve a todo el mundo. Los tres pasos que vienen son solo para algunos. ¿No es tu caso? Salta al [paso 15](#15-qué-cierra-cada-puerta-y-cuál-es-tu-caso).
+
+### 12. Cierra una columna
+
+<!-- group Columnas, tablas y ficheros -->
+
+*Solo si alguien no debe ver una columna*
+
+La barra ya ve solo sus filas. ¿Y si no tiene que ver el dinero, solo las unidades?
+
+**Cuidado:** esconderla no la protege. Puedes quitarla de la página, o marcarla como oculta, y da igual: quien tiene el informe tiene el modelo entero, con esa columna dentro.
+
+Mira quién la necesita:
+
+| Quién la necesita | Cómo se cierra |
+|---|---|
+| Nadie | Que no llegue a gold: pídele a Claude que la quite. Lo que no está en el modelo no sale por el informe |
+| Unas personas sí, y otras no | En su rol. Es lo que haces en este paso |
+
+- **OLS.** Es la seguridad por objetos: le cierra una columna a un rol, y a los demás no. *Para la barra, es como si esa columna no existiera.*
+
+Antes, los roles tienen que estar puestos: es el [paso 7](#7-lee-el-plan-de-los-roles-y-di-que-sí).
+
+#### 1. Pídele a Claude que la cierre
+
+*Estás en: VS Code · el chat de Claude*
+
+> **Tú:** Que la barra no vea las ventas
+>
+> **Claude:** Este es el plan. Todavía no ha cambiado nada:
+>
+> | Rol | Qué ve | Ventas |
+> |---|---|---|
+> | Cocina | Categoría = Comida | 10.849,2 |
+> | Barra | Categoría = Bebida, sin Ventas | oculto |
+> | Gestoría | Todo | 19.004,1 |
+> | Sin ningún rol | Nada | — |
+>
+> - Barra no verá Ventas. En el informe, esto le dará un error: Ventas por categoría, Ventas por fecha, Ventas por producto, los totales de arriba. Lo mejor es hacerle otro informe, sin eso.
+> - El modelo se vuelve a subir. Después, mira en Fabric que cada persona siga en su rol.
+>
+> ¿Lo pongo así?
+>
+> **Tú:** Sí
+>
+> **Claude:** Puesto, y comprobado. La barra ve 5.138 unidades y 185 líneas de venta. Ventas no la ve. He vuelto a subir el modelo: mira en Fabric que cada persona siga en su rol.
+
+Debajo de la tabla te salen también las líneas del otro plan. Aquí van solo las dos nuevas.
+
+**Qué comprobar:** en la respuesta, la barra ve sus unidades, y las ventas no.
+
+> **¿Quieres abrirla otra vez?** Díselo: «Que la barra vea las ventas otra vez». Te enseña el plan, y espera a tu sí.
+
+#### 2. Mira que sigan en su rol
+
+*Estás en: Fabric*
+
+¿Ya habías puesto a la gente en sus roles? En tu área, pulsa los tres puntos del modelo, y **Security** (Seguridad).
+
+**Qué comprobar:** siguen los tres roles, con toda su gente. ¿Falta alguien? Ponlo otra vez.
+
+¿Todavía no has puesto a nadie? Los roles están vacíos, y es normal. Sigue adelante.
+
+#### 3. Hazle otro informe a la barra
+
+*Estás en: Fabric*
+
+En el informe de siempre, casi todo lleva Ventas, y a la barra le daría un error. Haz una copia, y cambia Ventas por Unidades:
+
+1. En tu área, pulsa los tres puntos del informe, `ventas_cafe_report`, y **Save a copy**.
+2. Ponle un nombre que se entienda, como `ventas_cafe_report_barra`. Deja la misma área, y pulsa **Save**.
+3. Abre la copia. Arriba, pulsa **Edit**, que tiene un lápiz.
+4. Pulsa un gráfico. A la derecha, en **Visualizations**, quita Ventas: tiene una **X** al lado. Y en **Data**, marca Unidades.
+5. El título del gráfico aún dice Ventas. Pulsa el pincel, **Format visual**. En **General**, abre **Title**, y cámbialo.
+6. Haz lo mismo con los otros dos gráficos. En las cifras de arriba, basta con quitar Ventas.
+7. Guarda los cambios: **Save**, arriba.
+
+**Qué comprobar:** en la copia no queda nada que diga Ventas. Cuando pruebes el rol de la barra, en el [paso 11](#11-compruébalo-con-otra-persona), elige en **Viewing** la copia: ninguna parte da error.
+
+Con la barra compartes la copia, y no el otro informe. Se hace igual, en [Comparte el informe](#5-comparte-el-informe). ¿Ya tenía el otro? Que abra el nuevo: en el de antes le salen errores, pero las ventas no.
+
+¿Has venido aquí antes del paso 10? Ahora sí: ve a [los cinco pasos](#10-los-cinco-pasos-en-fabric).
+
+### 13. Da solo unas tablas
+
+*Solo para quien comparte las tablas, y no solo el informe*
+
+*Estás en: Fabric*
+
+Esto es para quien trabaja con las tablas de tu lakehouse, por ejemplo con sus propios cuadernos. No le des la llave del área: dale unas tablas.
+
+- **Seguridad de OneLake.** Es la lista del portero de los ficheros: qué tablas o qué carpetas, y quién entra. *Ya la conoces: es lo que hiciste con la tarjeta.*
+
+Los botones son los mismos que en [Dile qué puede leer](#2-dile-qué-puede-leer):
+
+1. En tu área, pulsa los tres puntos del lakehouse, y **Share** (Compartir). Escribe el grupo o el correo, no marques ninguna casilla, y pulsa **Grant**.
+2. Abre el lakehouse, y pulsa **Manage OneLake security**. Después, **New**.
+3. Ponle un nombre al rol, sin espacios. Marca **Read**, y pulsa **Next**.
+4. Elige **Selected data**, y pulsa **Edit**. Marca las tablas o las carpetas que le tocan. Pulsa **Add data**, y **Next**.
+5. Escribe el grupo o el correo, elígelo, y pulsa **Create**.
+
+¿Quieres darle solo unas filas? Abre ese rol. En **Data in role**, pulsa los tres puntos de la tabla, y **Row security**. Escribe la regla con esta forma, con tu tabla, tu columna y tu valor. Después, **Save**:
+
+```sql
+SELECT * FROM gold.ventas_resumen WHERE categoria = 'Comida'
+```
+
+¿O que no vea alguna columna? En los mismos tres puntos, **Column security**. Marca las que no debe ver, ponlas en **Hide**, y pulsa **Save**. ¿Las dos cosas? En el mismo rol: en dos roles distintos, da error.
+
+**Qué comprobar:** en **Manage OneLake security**, abre **All members in roles**, y pulsa esa persona o ese grupo. En **Granted data** salen sus tablas, y ninguna más.
+
+**Cuidado:** este portero tiene dos trampas.
+
+1. **El rol que ya venía, DefaultReader.** Da todos los datos a quien tenga marcado leer todo con Spark. Aunque le hagas un rol pequeño, lo sigue viendo todo. Quítale ese permiso: está en los tres puntos del lakehouse, en **Manage permissions** (Administrar permisos).
+2. **La puerta de SQL.** Tal como viene, no mira estos roles. Quien tenga la llave de Viewer sigue leyéndolo todo por ahí.
+
+> **¿Cómo lo encuentra esa persona?** Tu área no la ve. Que entre en Fabric con su cuenta, y pulse **OneLake**, a la izquierda. Se abre el catálogo, y ahí lo busca por su nombre.
+
+> **¿Y si un día ya no tiene que entrar?** En **Manage OneLake security**, abre su rol. En **Members in role**, pulsa los tres puntos que salen al lado de su nombre, y **Remove from role**. Después, en los tres puntos del lakehouse, abre **Manage permissions**, y quítale también el acceso.
+
+### 14. En un warehouse, los permisos con SQL
+
+*Solo si tu gold está en un warehouse*
+
+¿Elegiste un warehouse para el resultado? Ahí no hay roles de OneLake: los permisos se dan con SQL. Son dos palabras. **GRANT** da. **DENY** niega, y casi siempre gana.
+
+Lo más seguro es esto: compartes el warehouse sin marcar casillas, y la persona entra, pero no ve nada. Con GRANT, le das solo lo suyo. Así, lo que se te olvide se queda cerrado.
+
+Vas a hacer este reparto, para una persona de la cocina y otra de la barra que preguntan a tu tabla con SQL:
+
+| Quién | Qué filas ve | Qué columnas ve |
+|---|---|---|
+| La cocina | Solo la comida | Todas |
+| La barra | Solo la bebida | Todas, menos las ventas |
+| Tú | Todas | Todas |
+
+¿Tus datos son otros? Cambia la tabla, las columnas y los valores por los tuyos.
+
+**Cuidado:** esto solo cierra la puerta de SQL. A tu informe no lo protege, porque entra por los ficheros. Para eso están los roles del [paso 7](#7-lee-el-plan-de-los-roles-y-di-que-sí).
+
+#### 1. Abre el editor, y mira tu nombre
+
+*Estás en: Fabric*
+
+1. En tu área, abre el warehouse: pulsa su nombre, `ventas_cafe_warehouse`.
+2. Arriba, pulsa **New SQL query**. ¿Sale un menú? Pulsa ahí otra vez **New SQL query**. Se abre una hoja en blanco.
+3. Copia esta línea, pégala en la hoja, y pulsa **Run** (Ejecutar):
+
+```sql
+SELECT USER_NAME();
+```
+
+**Qué comprobar:** abajo, en **Results**, sale cómo te llama Fabric. Lo normal es tu correo. Apúntalo tal como sale: te hace falta enseguida.
+
+Los demás bloques se lanzan igual: de uno en uno, y en su orden. Antes de pegar uno, borra el anterior. ¿Algo falla? El error sale en **Messages**.
+
+#### 2. Haz un rol para cada grupo
+
+*Estás en: Fabric*
+
+Son roles de SQL. No tienen que ver con los del modelo, aunque se llamen igual:
+
+```sql
+CREATE ROLE cocina;
+CREATE ROLE barra;
+```
+
+Ahora, mete a cada persona en el suyo. Fabric solo la da de alta cuando le das un permiso: por eso, la primera línea se lo da, y la segunda se lo quita. Con la tercera, entra en su rol. Cambia lo que va entre corchetes por su correo, y deja los corchetes:
+
+```sql
+GRANT SELECT ON gold.ventas_resumen TO [correo de la cocina];
+REVOKE SELECT ON gold.ventas_resumen FROM [correo de la cocina];
+ALTER ROLE cocina ADD MEMBER [correo de la cocina];
+
+GRANT SELECT ON gold.ventas_resumen TO [correo de la barra];
+REVOKE SELECT ON gold.ventas_resumen FROM [correo de la barra];
+ALTER ROLE barra ADD MEMBER [correo de la barra];
+```
+
+¿Sois más? Esas tres líneas, por cada persona. Aquí van correos, y no grupos: más abajo, la regla de las filas mira el correo de quien pregunta.
+
+**Qué comprobar:** en **Messages** no sale ningún error.
+
+> **¿Dice que no encuentra a esa persona?** Mira su correo, letra por letra. Tiene que ser el de la cuenta con la que entra en Fabric.
+
+#### 3. Dale a cada uno su tabla, o sus columnas
+
+*Estás en: Fabric*
+
+```sql
+GRANT SELECT ON gold.ventas_resumen TO cocina;
+
+GRANT SELECT ON gold.ventas_resumen (fecha, producto, categoria, mes, total_unidades, total_lineas_de_venta) TO barra;
+```
+
+La cocina puede leer la tabla entera. La barra, solo las columnas que van entre paréntesis. Falta `total_ventas`, y por eso no la ve.
+
+**Qué comprobar:** otra vez, ningún error. ¿Dice que no encuentra una columna? Mira cómo se llama en tu tabla, y escríbela igual.
+
+#### 4. Y a cada uno, sus filas
+
+*Estás en: Fabric*
+
+Hacen falta tres cosas. Una lista, que dice qué le toca a cada persona. Una función, que mira esa lista. Y una política, que engancha la función a la tabla.
+
+Primero, un sitio aparte para todo eso:
+
+```sql
+CREATE SCHEMA seguridad;
+```
+
+Después, la lista. Escribe los correos entre las comillas. El tuyo, tal como lo apuntaste:
+
+```sql
+CREATE TABLE seguridad.permisos (
+    correo varchar(100) NOT NULL,
+    categoria varchar(50) NOT NULL
+);
+
+INSERT INTO seguridad.permisos (correo, categoria) VALUES
+    ('tu correo', 'Todo'),
+    ('correo de la cocina', 'Comida'),
+    ('correo de la barra', 'Bebida');
+```
+
+Las categorías van escritas igual que en tu tabla, con sus mayúsculas. «Todo» es una palabra nuestra: quien la tiene ve todas las filas.
+
+Ahora, la función. Una fila pasa si, en la lista, tu correo tiene su categoría, o tiene «Todo»:
+
+```sql
+CREATE FUNCTION seguridad.ve_categoria (@categoria AS varchar(50))
+RETURNS TABLE
+WITH SCHEMABINDING
+AS
+RETURN
+    SELECT 1 AS permitido
+    FROM seguridad.permisos AS p
+    WHERE (p.categoria = @categoria OR p.categoria = 'Todo')
+        AND LOWER(p.correo) = LOWER(USER_NAME());
+```
+
+**Cuidado:** la política filtra a todo el mundo. También a ti, aunque seas Admin, y a la cuenta que lanza tu carga. Por eso tú vas en la lista, con «Todo». ¿La carga la lanza otra persona? Ponla también, igual que a ti. Y si de pronto no ves filas, no se ha borrado nada: falta un correo en la lista.
+
+Y por fin, la política:
+
+```sql
+CREATE SECURITY POLICY seguridad.por_categoria
+ADD FILTER PREDICATE seguridad.ve_categoria(categoria) ON gold.ventas_resumen
+WITH (STATE = ON);
+```
+
+Míralo tú primero, con esta consulta:
+
+```sql
+SELECT categoria, ROUND(SUM(total_ventas), 2) AS ventas
+FROM gold.ventas_resumen
+GROUP BY categoria;
+```
+
+**Qué comprobar:** te salen dos filas. Comida, con 10849.2, y Bebida, con 8154.9. Son los números de tu plan, escritos a la manera de SQL: con punto, y sin separar los miles.
+
+#### 5. Compártelo, y compruébalo
+
+*Estás en: Fabric*
+
+Lo último, compartir:
+
+1. En tu área, pulsa los tres puntos del warehouse, y **Share** (Compartir).
+2. Escribe los correos, y no marques ninguna casilla. Pulsa **Grant access**.
+3. En esos mismos tres puntos, abre **Settings** (Configuración), y después **SQL connection string**. Copia esa dirección, y pásasela a las dos personas, con el nombre del warehouse.
+
+Con eso entran desde su programa de SQL, y con su cuenta. Por ejemplo, con SQL Server Management Studio, o con la extensión MSSQL de VS Code. Pide a la cocina que lance la consulta de antes. Y a la barra, esta, con las unidades:
+
+```sql
+SELECT categoria, SUM(total_unidades) AS unidades
+FROM gold.ventas_resumen
+GROUP BY categoria;
+```
+
+**Qué comprobar:** a cada persona le sale esto, y nada más:
+
+| Quién | Qué consulta lanza | Qué le sale |
+|---|---|---|
+| La cocina | La de las ventas | Una fila: Comida, 10849.2 |
+| La barra | La de las unidades | Una fila: Bebida, 5138 |
+| La barra | La de las ventas | Un error: esa columna no la puede leer |
+
+Después, mira dos cosas más. Tu informe, que tiene que abrirse como siempre. Y tu próxima carga: que termine bien, y que después la cocina y la barra sigan viendo lo suyo.
+
+> **¿Algo de eso falla?** ¿Ya no ven la tabla? Lanza otra vez los dos `GRANT` de [antes](#3-dale-a-cada-uno-su-tabla-o-sus-columnas): puede que la carga la haya hecho nueva. ¿Da un error tu informe, o tu carga? Puede pasar: hay cosas que Fabric no hace con una tabla que tiene una regla de filas. Quita la política. Pero antes saca a las dos personas de sus roles, o verán todas las filas. Está un poco más abajo, en «¿Cómo se deshace?».
+
+> **¿Cuándo se usa DENY?** Cuando alguien ya entra viéndolo todo: con la llave de Viewer, o porque marcaste la casilla de SQL al compartir. Entonces, en vez de dar, niegas:
+>
+> ```sql
+> DENY SELECT ON gold.ventas_resumen TO barra;
+> ```
+>
+> Gana casi siempre. Con una excepción: si después le das unas columnas sueltas, con su `GRANT`, esas sí las ve. Para quitarlo, `REVOKE SELECT ON gold.ventas_resumen FROM barra;`.
+
+> **¿Y la máscara?** El dato está entero, pero sale tapado. Como el ticket de la compra, que solo enseña los últimos números de tu tarjeta del banco. Sirve para que nadie lo vea sin querer. Para proteger, no: con paciencia, preguntando, se adivina. Así tapas las ventas a la barra, en vez de cerrárselas:
+>
+> ```sql
+> ALTER TABLE gold.ventas_resumen ALTER COLUMN total_ventas ADD MASKED WITH (FUNCTION = 'default()');
+> GRANT UNMASK ON gold.ventas_resumen TO cocina;
+> GRANT SELECT ON gold.ventas_resumen (total_ventas) TO barra;
+> ```
+>
+> La primera línea tapa la columna. La segunda se la destapa a la cocina. Con la tercera, la barra puede pedirla, y le salen ceros.
+
+> **¿Cómo se deshace?** Primero, que no entren. En los tres puntos del warehouse, abre **Manage permissions** (Administrar permisos), y quita a las dos personas. Después, lanza esto:
+>
+> ```sql
+> ALTER ROLE cocina DROP MEMBER [correo de la cocina];
+> ALTER ROLE barra DROP MEMBER [correo de la barra];
+>
+> DROP SECURITY POLICY seguridad.por_categoria;
+> DROP FUNCTION seguridad.ve_categoria;
+> DROP TABLE seguridad.permisos;
+> DROP SCHEMA seguridad;
+>
+> DROP ROLE cocina;
+> DROP ROLE barra;
+> ```
+>
+> ¿Pusiste la máscara? Se quita con `ALTER TABLE gold.ventas_resumen ALTER COLUMN total_ventas DROP MASKED;`.
+
+### 15. Qué cierra cada puerta, y cuál es tu caso
+
+<!-- group Para acabar -->
+
+*Solo para leer*
+
+Cada permiso cierra su puerta, y ninguna más. Es fácil cerrar una, y dejar abierta la de al lado:
+
+| Con esto | Cierras | En esta puerta |
+|---|---|---|
+| Los roles del modelo | Filas y columnas | El informe y el modelo |
+| Los permisos de SQL: GRANT, DENY, la política y la máscara | Tablas, filas y columnas | SQL, y nada más |
+| Los roles de OneLake | Tablas, carpetas, filas y columnas | Los ficheros |
+
+El informe del café no pasa por la puerta de SQL. Por eso, un permiso de SQL no le cierra nada.
+
+Y ahora, ¿qué le das a cada persona? Busca tu caso:
+
+| Tu caso | Lo que haces |
+|---|---|
+| ¿Solo mira el informe? | Comparte solo el informe, y que el modelo use su tarjeta: son [los cinco pasos](#10-los-cinco-pasos-en-fabric) |
+| ¿Cada persona, su parte? | Además, [un rol del modelo](#6-dile-a-claude-quién-mira-el-informe) |
+| ¿Hay una columna que no debe ver? | Fuera de gold, o [cerrada en su rol](#12-cierra-una-columna) |
+| ¿Trabaja con las tablas? | [Un rol de OneLake](#13-da-solo-unas-tablas). En un warehouse, [GRANT](#14-en-un-warehouse-los-permisos-con-sql) |
+| ¿Te ayuda a montarlo? | La llave de [Contributor](#4-las-cuatro-llaves-del-área). Con ella ve todos los datos |
+| ¿Entra un programa? | Con su propia cuenta de aplicación, y no con la tuya |
+
+- **Entidad de servicio.** Es la cuenta de una aplicación. Se la pides a informática, y le das permisos como a una persona. *Como el pase de un proveedor: entra con el suyo, y no con el tuyo.*
+
+> **¿Preparas un examen de Microsoft?** Lo que cierra cada puerta lo preguntan en el DP-700, y casi todo también en el DP-600.
+
+### 16. Cinco errores fáciles de evitar
+
+*Solo para leer*
+
+| El error | Cómo se evita |
+|---|---|
+| Dar la llave de Viewer para que vean el informe | [Comparte solo el informe](#5-comparte-el-informe). Con Viewer leen también tus tablas |
+| Creer que esconder una columna la protege | Fuera de gold, o [cerrada en su rol](#12-cierra-una-columna) |
+| Probar solo con tu cuenta | [Que lo abra otra persona](#11-compruébalo-con-otra-persona). Tú lo ves todo, y no te enteras |
+| Dejar a alguien sin rol | Quien lo ve todo también lleva el suyo, como la gestoría |
+| Dar los permisos persona a persona | [Un grupo de seguridad](#3-quién-llama-y-hasta-dónde-pasa). El día que alguien se va, nadie se acuerda de quitárselos |
+
+### 17. Deshazlo, en su orden
+
+*Solo si quieres dejar de compartirlo*
+
+Para seguir con la guía no hace falta. Pero si un día lo quitas, el orden importa: los roles, los últimos. Si los quitas con la tarjeta puesta, quien aún tenga el informe lo ve todo.
+
+#### 1. Primero, la tarjeta
+
+*Estás en: Fabric*
+
+Vuelves a dejar el modelo como estaba antes del paso 10:
+
+1. En tu área, pulsa los tres puntos del modelo, `ventas_cafe_model`, y **Settings** (Configuración).
+2. Abre **Gateway and cloud connections**. En **Maps to**, elige la opción que había antes: la apuntaste.
+3. Pulsa **Apply** (Aplicar).
+4. Vuelve a tu área. En los tres puntos del modelo, pulsa **Refresh now** (Actualizar ahora).
+
+**Qué comprobar:** en **Maps to** ya no sale tu conexión. Tú abres el informe, y sigues viendo los datos. A los demás les vuelve a salir sin ellos.
+
+> **¿No apuntaste lo que había?** Lo que viene de serie es el inicio de sesión único. Busca en ese menú la opción que lo nombra: en inglés, single sign-on.
+
+#### 2. Luego, deja de compartir el informe
+
+*Estás en: Fabric*
+
+1. En tu área, pulsa los tres puntos del informe, `ventas_cafe_report`, y **Manage permissions** (Administrar permisos).
+2. Abre **Links**, y borra los enlaces.
+3. Abre **Direct access**. Busca a cada persona o a cada grupo, y en sus tres puntos, pulsa **Remove access**. A ti no te quites.
+4. ¿Te pregunta por el contenido relacionado? Quítaselo también: es el modelo.
+
+**Qué comprobar:** en **Links** no queda ninguno. Y en **Direct access** salís solo quienes tenéis una llave del área. ¿Le hiciste otro informe a la barra? Haz lo mismo con ese.
+
+#### 3. Y solo entonces, los roles
+
+*Estás en: VS Code · el chat de Claude*
+
+> **Tú:** Quita los roles
+>
+> **Claude:** Sin roles, quien pueda abrir el informe, y vea sus datos, ve todas las filas. Por eso importa el orden: primero, la tarjeta. Luego, dejar de compartir el informe. Y solo entonces, los roles. ¿Has hecho ya los dos primeros?
+>
+> **Tú:** Sí, los dos.
+>
+> **Claude:** Hecho. El modelo ya no tiene roles. Quien pueda abrir el informe, y vea sus datos, ve todas las filas.
+
+**Qué comprobar:** en Fabric, en los tres puntos del modelo, abre **Security** (Seguridad). No sale ningún rol.
+
+#### 4. ¿Y el café? Bórralo solo si has terminado
+
+*Estás en: VS Code · el chat de Claude*
+
+¿Vas a hacer la [etapa 7](#7-orden-y-confianza)? No borres el café todavía: allí sigues con él.
+
+¿Ya has terminado, y era solo una prueba? Escribe: «bórralo todo». La guía le pide a Claude que te enseñe la lista de lo que creó, y que espere a tu sí: léela antes de contestar. Lo que no creó él, no lo toca. Por eso se quedan la tarjeta del área y la conexión: las hiciste tú.
+
+**Cuidado:** [lo de dentro también se va](#cámbialo-o-bórralo), y no cuentes con recuperarlo. Saca antes lo que sea tuyo. ¿Y le hiciste otro informe a la barra? Bórralo tú primero, en sus tres puntos, con **Delete**: no sale en esa lista, y sin el modelo no funciona.
+
+**Qué comprobar:** si lo has borrado, en tu área ya no están las piezas de la lista. El área sigue ahí.
+
+### 18. La chuleta de los permisos
+
+*Solo para leer*
+
+Para todo vale el mismo comando, `/fabric-starter:data-rules`. ¿No te acuerdas de él? Díselo con tus palabras: también te entiende.
+
+| Quieres… | Díselo así |
+|---|---|
+| Saber quién puede ver qué | «¿Quién puede ver qué?» |
+| Que cada persona vea su parte | «La cocina, solo la comida. La barra, solo la bebida. La gestoría, todo» |
+| Cerrar una columna | «Que la barra no vea las ventas» |
+| Volver a abrirla | «Que la barra vea las ventas otra vez» |
+| Los cinco pasos en Fabric | «Dame los enlaces para compartirlo» |
+| Quitar los roles | «Quita los roles». Antes, los dos primeros pasos del [17](#17-deshazlo-en-su-orden) |
+
+Quédate con tres cosas:
+
+1. Hay cuatro puertas, y cada una se cierra aparte.
+2. ¿Alguien no ve datos? Mira su rol, y la tarjeta del modelo.
+3. Probar con tu cuenta no vale: pídeselo a otra persona.
+
+Ya sabes quién ve qué. ¿Y si alguien busca tu informe, y no sabe cuál es el bueno, de dónde sale el número, ni a quién preguntar? Sigue con la [etapa 7](#7-orden-y-confianza), con el mismo café.
+
+## 7. Orden y confianza
+
+Buscas ventas en Fabric, y salen tres informes: Ventas, Ventas (2) y Ventas final. Los tres son del café, y dan dos totales distintos. ¿Cuál es el bueno? ¿De dónde sale? ¿Y a quién le preguntas? Al acabar esta etapa, tu informe lo dice él solo, y nadie tiene que adivinarlo.
+
+Dices qué es cada pieza → Marcas la buena → Cualquiera la encuentra
+
+**Esta etapa todavía no está probada en Fabric.** Los pasos salen de la documentación de Microsoft, y lo que hace Claude solo ha pasado pruebas en mi ordenador. ¿Algo no sale como aquí? [Cuéntamelo](https://github.com/LargoLujan/fabric-starter/issues).
+
+**Antes de empezar,** necesitas el café montado, el de la [etapa 2](#2-tu-primer-proyecto). ¿Tu informe dice 19.004,1? Perfecto. ¿Dice 18.751,9? Es el total del primer día, y también vale. Un recordatorio: el lakehouse guarda tus tablas, el modelo tiene los totales, y el informe los enseña. A cada uno lo llamo pieza. Fabric los llama elementos.
+
+Hoy te basta con un comando, `/fabric-starter:data-rules`. Lo demás lo haces tú, en la web de Fabric. ¿Escribes `/` en el chat, y ese comando no sale? Tu guía es antigua: [actualízala](#1-actualiza-la-guía-y-abre-un-chat-nuevo).
+
+Son seis preguntas. Ve a la que quieras:
+
+| Tu pregunta | Dónde se contesta |
+|---|---|
+| ¿Cuál es el bueno? | [Pasos 2 a 6](#2-un-nombre-que-se-entienda) |
+| ¿Se puede mandar fuera? | [Pasos 7 y 8](#7-un-cartel-no-un-candado) |
+| ¿Dónde está? | [Pasos 9 a 11](#9-búscalo-en-el-catálogo) |
+| ¿A quién rompo si cambio esto? | [Pasos 12 y 13](#12-sigue-el-dibujo-el-linaje) |
+| ¿Quién lo ha tocado? | [Pasos 14 a 16](#14-tu-pregunta-y-dónde-se-mira) |
+| ¿Puedo borrar lo que sobra? | [Pasos 17 a 20](#17-lo-que-vuelve-y-lo-que-no) |
+
+> **¿Quieres hacer solo lo imprescindible?** Son cinco cosas, y no hay que pedirle nada a nadie. Están juntas en [la rutina](#21-la-rutina-en-cinco-pasos).
+
+### 1. Qué depende de ti, y qué no
+
+*Solo para leer*
+
+En Fabric, no todo depende de ti. Si un botón no te sale, lo normal es que lo lleve otra persona, o que se pague aparte. No es que lo estés haciendo mal. Hay tres clases de cosas:
+
+| Quién | Por ejemplo |
+|---|---|
+| **Lo pones tú.** Hoy, y sin pagar nada más | Casi todo lo de esta etapa: los nombres, las descripciones, el contacto, el sello y la papelera |
+| **Se lo pides a un administrador** | Lo que vale para toda la empresa, como las etiquetas o los otros dos sellos |
+| **Se paga aparte** | La licencia para poner etiquetas, y los registros que lo apuntan todo |
+
+Administradores hay tres, y cada uno lleva una cosa:
+
+- **El del área de trabajo.** Lleva la carpeta de tu proyecto. Si creaste tú el área, eres tú.
+- **El de la capacidad.** Lleva la potencia de Fabric. Es quien la compró, o quien empezó la prueba gratuita.
+- **El de Fabric.** Lo lleva para toda la organización. Aquí, cuando diga «un administrador», casi siempre es este.
+
+¿La organización es tuya? Entonces, lo de la segunda fila también lo pones tú.
+
+Los pasos que no son para todo el mundo lo dicen debajo del título: empiezan por «Solo si». ¿No es tu caso? Sáltatelos. Y la lista entera, con quién pone cada cosa, está en [la chuleta](#23-la-chuleta).
+
+### 2. Un nombre que se entienda
+
+<!-- group ¿Cuál es el bueno? -->
+
+*Solo para leer*
+
+El bueno se distingue por cuatro cosas: su nombre, su descripción, su contacto y su sello. El nombre es lo primero que se lee. Mira los tres informes del principio:
+
+| El nombre | Lo que le falta |
+|---|---|
+| Ventas | No dice de qué ventas |
+| Ventas (2) | No dice en qué cambia |
+| Ventas final | Deja de ser verdad en cuanto alguien hace otro |
+
+En tu Fabric solo está el primero, y con un nombre mejor, el que le puso la guía: `ventas_cafe_report`. Dice de qué proyecto es, `ventas_cafe`, y qué pieza es, `report`. Es como un táper con el nombre en la tapa: sabes lo que hay sin abrirlo.
+
+Los otros dos son un ejemplo, y no los vas a encontrar en tu área. Los hizo alguien a mano. Cuando hagas algo a mano, ponle un nombre así desde el primer día. Por ejemplo, `ventas_cafe_prueba_colores`.
+
+**Cuidado:** no cambies los nombres que puso la guía. Los usa para encontrar sus piezas.
+
+### 3. Ponle una descripción a cada pieza
+
+*Estás en: VS Code · el chat de Claude*
+
+Debajo del nombre va la descripción: una o dos frases que se leen sin abrir la pieza. El buscador de Fabric también mira ahí. Una buena contesta a tres cosas:
+
+| Lo que tiene que decir | En tu informe |
+|---|---|
+| Qué es | Ventas del café, por día y por producto |
+| De dónde sale | Sale de la tabla gold |
+| Cada cuánto cambia | Se carga cada noche |
+
+La de Ventas final está vacía. Por eso nadie sabe por qué da otro total.
+
+No hace falta que las escribas tú. ¿Habías cerrado la ventana? [Vuelve a tu carpeta y a tu chat](#cuando-vuelvas-otro-día). Después, pega esto en el chat. Si Claude no te pregunta con qué proyecto, díselo tú: «con Ventas café».
+
+```
+/fabric-starter:data-rules Ponle una descripción a cada pieza
+```
+
+Claude escribe una para cada pieza, y otra para cada total, y te las enseña. Las tuyas serán parecidas a estas:
+
+| Pieza | Descripción |
+|---|---|
+| `ventas_cafe_data` | Las tablas del café, por capas: bronze, silver y gold. |
+| `ventas_cafe_1_bronze` | Trae los ficheros de ventas y de productos tal como llegan. Solo los nuevos. |
+| `ventas_cafe_2_silver` | Limpia las ventas y los productos: sin repetidos, y cada columna con su tipo. |
+| `ventas_cafe_3_gold` | Junta las ventas con sus productos, y calcula los totales de cada día. |
+| `ventas_cafe_pipeline` | La carga entera, en orden: bronze, silver, gold y el modelo. |
+| `ventas_cafe_model` | Los totales del café para los informes: ventas, unidades y líneas de venta. |
+| `ventas_cafe_report` | Ventas del café, por día y por producto. |
+| Ventas, el total | Lo vendido |
+| Unidades, el total | Cuántas unidades se han vendido. |
+| Líneas de venta, el total | Cuántas líneas hay en los tiques. |
+| `ventas_resumen`, la tabla | Una fila por cada día y producto, con sus totales. |
+
+¿Te salen más? Es normal: también llevan la suya las cuatro columnas de la tabla, y las piezas de las etapas 4 y 5.
+
+Léelas. Claude sabe cómo está montado tu proyecto. Lo que solo sabes tú, díselo: por ejemplo, que las ventas van sin IVA.
+
+> **Claude:** He escrito una para cada pieza, y otra para cada total. Léelas: todavía no ha cambiado nada. ¿Están bien?
+>
+> **Tú:** En Ventas, añade: sin IVA
+>
+> **Claude:** Cambiada: «Lo vendido, sin IVA». ¿Las pongo?
+>
+> **Tú:** Sí
+>
+> **Claude:** Puestas. Ya salen en el catálogo y en el modelo.
+
+Tarda un par de minutos: vuelve a subir el modelo, y comprueba que los totales siguen iguales.
+
+En la de tu informe, ¿falta de dónde sale, o cada cuánto cambia? Pídeselo igual: «en el informe, añade de dónde sale y cada cuánto se carga». ¿No le pusiste un [horario](#10-ponle-un-horario)? Entonces no es cada noche, y Claude lo sabe.
+
+**Cuidado:** ahí no pongas nombres de personas, ni nada delicado. Una descripción la puede leer gente que no puede abrir los datos.
+
+**Qué comprobar:** pregúntale en el mismo chat «¿qué piezas no tienen descripción?». Tiene que contestar que no falta ninguna. En Fabric las lees en el [paso 9](#9-búscalo-en-el-catálogo).
+
+> **¿Repartiste el informe en la etapa 6?** Claude ha vuelto a subir el modelo: mira en Fabric que cada persona siga en su rol. En tu área, pulsa los tres puntos de `ventas_cafe_model`, y **Security** (Seguridad).
+
+### 4. Pon a quién preguntar
+
+*Estás en: Fabric*
+
+Si alguien tiene una duda, ¿a quién le escribe? Eso es el **contacto**, y lo pones tú. Primero, en el informe:
+
+1. Abre [app.fabric.microsoft.com](https://app.fabric.microsoft.com). A la izquierda, pulsa **Workspaces** (Áreas de trabajo), y entra en la tuya, `Pruebas`.
+2. En la lista, pon el ratón encima de `ventas_cafe_report`. Pulsa sus tres puntos, **More options (...)**, y elige **Settings** (Configuración).
+3. Busca **Contact**, y escribe a quién hay que preguntar. Pon solo uno: una persona o, mejor, un grupo, por si alguien se va.
+4. Pulsa **Save** (Guardar).
+
+En el modelo no lo busques: el contacto es cosa de los informes.
+
+**Qué comprobar:** abre el informe, y pulsa su nombre en la barra de arriba. Ahí sale el contacto. Si lo pulsas, se abre un correo para escribirle.
+
+Ahora, el área de trabajo, que tiene su propia lista. Solo la cambia un Admin del área. Si la creaste tú, lo eres:
+
+1. A la izquierda, pulsa otra vez **Workspaces** (Áreas de trabajo). Al lado de `Pruebas`, pulsa los tres puntos, y **Workspace settings** (Configuración del área de trabajo). También vale la rueda de arriba, dentro del área.
+2. Busca **Contact list** (Lista de contactos). Si creaste tú el área, ya estás en ella. Añade a quien tenga que enterarse de los cambios, y guarda.
+
+A esa lista llegan los avisos del [paso 13](#13-antes-de-cambiar-algo-mira-el-impacto).
+
+> **¿El contacto es lo mismo que el dueño?** No. El dueño, **Owner**, es quien creó la pieza. A veces es otra persona, y a veces ya no está. Si nadie pone un contacto, sale quien creó el informe.
+
+### 5. Los tres sellos
+
+*Solo para leer*
+
+Falta el sello, una marca que dice: este es el bueno. Fabric lo llama **Endorsement** (Aprobación). Y hay tres:
+
+- **Promocionado.** Lo pones tú, para recomendar algo tuyo. En inglés, Promoted. *Como el tendero que te dice: llévate este.*
+- **Certificado.** Solo lo ponen las personas que elige el administrador. En inglés, Certified. *Como el sello del inspector.*
+- **Datos maestros.** Dice cuál manda, si hay varios. También depende del administrador. En inglés, Master data. *Como el libro oficial de precios: si hay dos precios, manda el del libro.*
+
+| Sello | Qué hace falta para ponerlo | Dónde se pone |
+|---|---|---|
+| Promocionado | Poder editar la pieza. Nada más | En casi todo lo que puedas editar |
+| Certificado | Que el administrador lo encienda y te elija a ti, y poder editar la pieza | En casi todo lo que puedas editar |
+| Datos maestros | Lo mismo que para Certificado | En lo que tiene datos, como un modelo o un lakehouse. En un informe, no |
+
+**Cuidado:** ninguno comprueba los números, ni da permiso para entrar. El sello vale lo que vale quien lo pone.
+
+### 6. Pon el sello
+
+*Estás en: Fabric*
+
+Antes, una comprobación: que el informe diga lo mismo que tu tabla gold. Abre el informe, y mira el total de arriba. Después, pregúntale a Claude en el chat: «¿cuánto suma mi tabla gold?». En el mío, 19.004,1 en los dos sitios. ¿Coinciden? Entonces, pon el sello.
+
+![El sello del modelo, en cuatro pasos. Uno: los tres puntos del modelo, y Configuración. Dos: Aprobación. Tres: Promocionado, que lo puedes poner tú. Certificado y Datos maestros dependen de un administrador. Cuatro: Aplicar. Después, lo mismo en el informe.](../images/badge-es.svg)
+
+1. Entra en tu área de trabajo. Pulsa los tres puntos del modelo, `ventas_cafe_model`, y elige **Settings** (Configuración).
+2. Busca **Endorsement** (Aprobación), y ábrelo. En el modelo se puede llamar **Endorsement and discovery**.
+3. Elige **Promoted** (Promocionado).
+4. Pulsa **Apply** (Aplicar).
+5. Haz lo mismo con el informe, `ventas_cafe_report`.
+
+**Qué comprobar:** vuelve a abrir la configuración del modelo. **Promoted** (Promocionado) sigue elegido. En el [paso 9](#9-búscalo-en-el-catálogo) verás el sello al lado de los dos.
+
+Esto no lo hace Claude. El sello lo pones tú, porque eres tú quien da la cara.
+
+> **¿Certified te sale en gris?** Es que no tienes autorización. Al lado hay un enlace, **How do I get content certified**, para saber cómo pedirla. Si no te dice nada, pregunta al administrador. Para el café, con Promoted te basta.
+
+> **¿Sale una casilla, Make discoverable?** Sirve para que encuentre el modelo también quien no tiene permiso, y lo pueda pedir. Para el café no hace falta: déjala sin marcar.
+
+Primera pregunta, contestada: el bueno es el que lleva el sello.
+
+### 7. Un cartel, no un candado
+
+<!-- group ¿Se puede mandar fuera? -->
+
+*Solo para leer*
+
+La gestoría te pide las ventas en un Excel. ¿Se lo puedes mandar, o es algo de puertas adentro? Lo dice su etiqueta, si la tiene:
+
+- **Etiqueta de confidencialidad.** Dice lo delicada que es una pieza: pública, general, confidencial. En inglés, sensitivity label. *Como escribir «Privado» en la tapa de una carpeta: avisa a quien la coge, pero la carpeta se abre igual.*
+
+Dentro de Fabric, por sí sola, no le quita la entrada a nadie. De eso se encargan los permisos, los de la [etapa 6](#6-quién-ve-qué). Es un cartel, no un candado.
+
+Donde sí se nota es al salir: la etiqueta se va con el fichero. Y si lleva cifrado, que es como ir escrito en clave, solo lo abre quien tenga permiso. ¿La gestoría no lo tiene? No podrá abrirlo.
+
+| Lo que sacas de Fabric | ¿Se va con su etiqueta? |
+|---|---|
+| Un Excel, con los datos de un gráfico | ✓ Sí |
+| Un PDF | ✓ Sí |
+| El fichero de Power BI Desktop (`.pbix`) | ✓ Sí |
+| Un PowerPoint, si lo exportas como imagen | ✓ Sí |
+| Un CSV o un TXT | ✗ No. Sale sin etiqueta ni cifrado, y lo abre cualquiera |
+
+¿Tu empresa no usa etiquetas? Escríbelo en la descripción. Pídeselo a Claude, como en el [paso 3](#3-ponle-una-descripción-a-cada-pieza): «en el informe, añade: se puede mandar a la gestoría», o «solo para dentro».
+
+Segunda pregunta, contestada: antes de mandar nada, mira la etiqueta. Si no hay, la descripción. Y si no pone nada, pregunta al contacto.
+
+### 8. Pon la etiqueta
+
+*Solo si tu empresa usa etiquetas de confidencialidad*
+
+*Estás en: Fabric*
+
+Antes de buscar el botón, mira si tienes las cuatro cosas que hacen falta. Casi ninguna depende de ti:
+
+| Qué hace falta | Quién lo pone |
+|---|---|
+| Una licencia de Purview, la herramienta de Microsoft que protege los datos de una empresa | Tu empresa. Se paga aparte. Algunos planes de Microsoft 365 ya la traen |
+| Las etiquetas, creadas y publicadas para ti | Alguien de seguridad |
+| Un ajuste encendido: **Allow users to apply sensitivity labels for content** | El administrador de Fabric |
+| Power BI Pro o Premium por usuario, y permiso para editar la pieza | Tú |
+
+¿No te sale, o te sale en gris? Es normal: falta alguna de las cuatro. Pregunta a informática: «¿usamos etiquetas de confidencialidad en Fabric, y las puedo poner yo?». Y sigue con la guía: para lo demás no las necesitas.
+
+¿Las tienes todas? Empieza por el modelo:
+
+1. En tu área de trabajo, pulsa los tres puntos de `ventas_cafe_model`, y elige **Settings** (Configuración).
+2. Busca el apartado de confidencialidad, y elige la etiqueta. Si hay un botón para guardar, púlsalo.
+3. Haz lo mismo con el informe. También se puede con el informe abierto: pulsa la etiqueta que sale arriba, en la cabecera.
+
+Cada informe nuevo que hagas con ese modelo nace con su misma etiqueta. Los que ya tenías, míralos uno a uno.
+
+**Qué comprobar:** abre el informe. Su etiqueta sale arriba, en la cabecera.
+
+**Cuidado:** ¿tu empresa le pone una a todo lo nuevo? Lo que crea Claude puede salir sin ella. Míralo, y pónsela tú.
+
+> **¿La pieza ya tenía otra etiqueta?** Pregunta antes de cambiarla. Algunas empresas le añaden un candado a la etiqueta, y alguien se puede quedar fuera.
+
+### 9. Búscalo en el catálogo
+
+<!-- group ¿Dónde está? -->
+
+*Estás en: Fabric*
+
+Quien lleva la cocina quiere ver el informe, y no sabe en qué área está. OneLake es el disco de Fabric, donde están los datos. Y tiene un catálogo:
+
+- **Catálogo de OneLake.** Te dice qué hay, y dónde. En inglés, OneLake catalog. *Como el de una biblioteca: una ficha por cada libro.*
+
+Búscalo tú:
+
+1. En la barra de la izquierda, pulsa **OneLake**. Se abre **OneLake catalog** (Catálogo de OneLake), en la pestaña **Explore** (Explorar).
+2. En la lista, busca `ventas_cafe_report`. ¿Tienes muchas piezas? Escribe `ventas` en la caja de buscar.
+3. Mira al lado de cada nombre: ahí salen su dueño (**Owner**), su área (**Location**) y su sello (**Endorsement**).
+4. Pulsa el nombre del informe. Se abre su ficha: ahí lees la descripción, y a quién preguntar.
+
+**Qué comprobar:** la ficha tiene la descripción del paso 3, y el sello del paso 6. Mira también la del modelo, `ventas_cafe_model`.
+
+Haz lo mismo antes de crear un informe nuevo. Si ya hay uno, te ahorras un «Ventas (2)».
+
+> **¿No te sale el informe?** Mira los filtros. A la izquierda, elige todas las áreas, **All workspaces**. Encima de la lista se elige el tipo de pieza: los informes van aparte de los datos. ¿Sigue sin salir? Puede que no tengas permiso: el catálogo no da llaves.
+
+> **¿Y la caja de buscar de arriba del todo?** También vale, y está en todas las páginas de Fabric. Busca en los nombres y en las descripciones. Por eso importa escribirlas bien.
+
+> **¿Y los datos que no paran de llegar?** Tienen su propia lista, el centro de tiempo real (en inglés, Real-Time hub). Está en la barra de la izquierda, en **Real-Time**. En el café, solo verás algo tuyo si montaste las ventas en directo con un Eventstream, en la [etapa 5](#3-los-tres-caminos). Si no, no saldrá nada, y está bien.
+
+### 10. Mira qué te falta
+
+*Estás en: Fabric*
+
+El catálogo tiene otra pestaña que repasa lo tuyo: te dice qué falta, y cómo se arregla. Es como el repaso de la bibliotecaria: qué libros no tienen ficha.
+
+Al abrirla, crea un informe y un modelo en tu área personal, **My workspace**. Los usa la propia pestaña: déjalos como están.
+
+1. En el catálogo, pulsa la pestaña **Govern** (Gobernar). La primera vez tarda un poco.
+2. ¿Llevas tú Fabric en tu empresa? Elige **My data estate** (Mi patrimonio de datos): es lo tuyo. Si no lo llevas, no tienes que elegir nada.
+3. Busca **Recommended actions** (Acciones recomendadas). Cada tarjeta es algo que falta, como una descripción o un sello.
+4. Pulsa una tarjeta. Te dice por qué importa, cómo se arregla y qué piezas son.
+
+**Qué comprobar:** ninguna pieza del café sale sin descripción. ¿Sale alguna que ya has arreglado? Pulsa **Refresh**.
+
+> **¿No te sale Govern?** Llega por regiones: puede que a la tuya, todavía no. No la necesitas para seguir.
+
+> **¿Y la tercera pestaña?** Es **Secure** (Proteger). Enseña quién tiene llave de tus áreas: es la [etapa 6](#6-quién-ve-qué), en una pantalla.
+
+### 11. Cuatro maneras de ordenar
+
+*Solo para leer*
+
+Con tres informes te arreglas. Con trescientos, hay que ordenar. Y hay cuatro maneras:
+
+| Manera | Para qué | Quién |
+|---|---|---|
+| Carpetas | Ordenar tu área por dentro. Van muy bien para lo que haces a mano | Tú |
+| Flujo de tareas | Un dibujo con los pasos de tu proyecto. Lo haces tú: sus flechas no son los datos | Tú |
+| Dominios | Juntar áreas enteras. Son como las plantas de unos grandes almacenes | Los crea un administrador |
+| Tags | Palabras para filtrar, como cocina o ventas | Un administrador hace la lista, y tú eliges cuáles pones |
+
+Ninguna esconde nada: son orden, no permisos. Y no confundas un tag con la etiqueta de confidencialidad, aunque Fabric llame «etiquetas» a los dos.
+
+> **¿Cómo se hace una carpeta?** En tu área, pulsa **New folder** (Nueva carpeta), y ponle un nombre. Para meter algo, pulsa sus tres puntos, y **Move to** (Mover a). Las piezas de la guía, déjalas donde están.
+
+> **¿Cómo se hace un flujo de tareas?** Está en tu área, encima de la lista. Elige uno ya hecho, **Select a predesigned task flow**, o empieza el tuyo con **Add a task**. ¿Te estorba? Las flechas de al lado lo esconden.
+
+> **¿Cómo se pone un tag?** En los tres puntos de la pieza, **Settings** (Configuración), **Tags** (Etiquetas) y **Select tags to apply** (Seleccionar etiquetas para aplicar). ¿No hay ninguno para elegir? El administrador todavía no ha hecho la lista.
+
+Tercera pregunta, contestada: está en el catálogo, si alguien lo dejó bien escrito.
+
+### 12. Sigue el dibujo: el linaje
+
+<!-- group ¿A quién rompo si cambio esto? -->
+
+*Estás en: Fabric*
+
+Queda un misterio. ¿Por qué Ventas final da otro total? Para eso está el linaje:
+
+- **Linaje.** Un dibujo que une cada pieza con la que le da los datos. En inglés, Lineage. *Como seguir un plato hacia atrás, hasta saber de dónde viene cada ingrediente.*
+
+No hay que encender nada:
+
+1. Entra en tu área de trabajo.
+2. Arriba, el área se puede ver de dos maneras: en lista o en linaje. Pulsa **Lineage** (Linaje).
+3. Busca la tarjeta de `ventas_cafe_report`, y sigue las líneas hacia atrás.
+4. ¿Hay muchas tarjetas? Pulsa la flecha de abajo a la derecha de la del informe. Se ilumina su camino, y lo demás se apaga.
+
+**Qué comprobar:** el informe sale del modelo, `ventas_cafe_model`. Y el modelo, de tu lakehouse, `ventas_cafe_data`.
+
+Con los tres informes del principio, así se resuelve el misterio:
+
+| Informe | De dónde sale | Su total |
+|---|---|---|
+| El bueno, `ventas_cafe_report` | Del modelo de la guía, que lee tu lakehouse | 19.004,1 |
+| Ventas (2) | Del mismo modelo. Es una copia, y nada más | 19.004,1 |
+| Ventas final | De otro modelo, que lee un Excel que guardó alguien | 18.751,9 |
+
+Ese total es el del primer día: nadie ha vuelto a tocar ese Excel. No está mal sumado: está viejo. Y se llamaba final. ¿El tuyo da también 18.751,9? Está bien: es que solo tienes el primer día.
+
+### 13. Antes de cambiar algo, mira el impacto
+
+*Estás en: Fabric*
+
+Ahora, hacia delante. En la tabla gold, quieres que la columna categoría pase a llamarse tipo. ¿A quién le afecta?
+
+- **Análisis de impacto.** La lista de lo que cuelga de una pieza. En inglés, Impact analysis. *Como preguntar qué platos llevan un ingrediente, antes de cambiarlo.*
+
+Mirar no cambia nada. Pruébalo con el café:
+
+1. En el linaje, busca la tarjeta de tu lakehouse, `ventas_cafe_data`.
+2. Pulsa su botón de **Impact analysis** (Análisis de impacto).
+3. Elige **All downstream items** (Todos los elementos de nivel inferior). La otra pestaña, **Child items** (Elementos secundarios), solo enseña lo primero que cuelga.
+
+**Qué comprobar:** salen el modelo, `ventas_cafe_model`, y su informe, `ventas_cafe_report`. Eso es lo que habría que revisar.
+
+Desde ahí mismo se puede avisar por correo, con **Notify contacts** (Notificar contactos). Escribes el mensaje, y pulsas **Send**.
+
+**Cuidado:** es un correo de verdad. Llega con tu nombre a las listas de contactos de todas las áreas que salen, las del [paso 4](#4-pon-a-quién-preguntar). Para probar, no lo mandes.
+
+El dibujo ayuda mucho, pero no lo sabe todo:
+
+- **No dice qué columna.** Va por piezas: te dice que el modelo usa tu lakehouse, y nada más.
+- **El linaje no enseña quién usa lo tuyo en otras áreas.** Eso solo sale en el análisis de impacto. Al revés, sí: si una pieza tuya lee de otra área, la ves en el dibujo, con el nombre de esa área en su tarjeta.
+- **Lo que no puedes ver sale sin nombre.** Pone **Limited access** (acceso limitado). Algo depende de lo tuyo, y toca preguntar.
+- **Fabric no te avisa.** No cuentes con ello cuando cambies una tabla: míralo tú antes.
+
+Mi consejo: añade columnas nuevas, y deja las que hay.
+
+Cuarta pregunta, contestada: a quien salga en el impacto. Avísale antes.
+
+### 14. Tu pregunta, y dónde se mira
+
+<!-- group ¿Quién lo ha tocado? -->
+
+*Solo para leer*
+
+¿Ha fallado la carga? ¿Quién abre tu informe? ¿Quién ha compartido Ventas final? Se puede saber, pero cada cosa se mira en un sitio. Busca tu pregunta:
+
+| Tu pregunta | Dónde se mira | Quién lo mira |
+|---|---|---|
+| ¿Ha fallado algo? ¿Cuánto tardó? | En **Monitor**, el [paso 15](#15-mira-si-ha-ido-bien-monitor) | Tú |
+| ¿Quién abre mi informe? | En sus métricas de uso, el [paso 18](#18-retira-un-informe-y-después-bórralo). Guardan 30 días | Tú, con Power BI Pro |
+| ¿Quién ha cambiado un cuaderno? | En su **History** (Historial), dentro del propio cuaderno | Tú |
+| ¿Qué línea ha cambiado? | En Git, la [etapa 8](#8-tus-versiones-con-git) | Tú |
+| ¿Quién ha leído los datos? | En los diagnósticos de OneLake | Tú, si ya estaban encendidos |
+| ¿Qué se ha preguntado por SQL? | En la auditoría de SQL | Tú, si ya estaba encendida |
+| ¿Por qué va lento, y desde cuándo? | En la supervisión del área. Guarda 30 días | Tú, si ya estaba encendida |
+| ¿Quién ha compartido o borrado un informe? | En la auditoría de Purview. Guarda 180 días | Se lo preguntas a quien la lleva |
+| ¿Quién gasta la capacidad? | En **Fabric Capacity Metrics**. Guarda 14 días | Se lo preguntas a quien lleva la capacidad |
+
+Las tres que dicen «si ya estaba» vienen apagadas. Se encienden en el [paso 16](#16-las-cámaras-vienen-apagadas).
+
+Cuando tengas que preguntar, da tres datos: el día, la hora y el nombre de la pieza. Sin ellos, no lo encuentran.
+
+> **¿Empezaste tú la prueba gratuita?** Entonces, la capacidad la llevas tú, y la última fila también es tuya.
+
+### 15. Mira si ha ido bien: Monitor
+
+*Estás en: Fabric*
+
+Empieza siempre por aquí. No hay que encender nada, y no se paga aparte.
+
+1. En la barra de la izquierda, pulsa **Monitor**.
+2. Abre **Job runs** (Ejecuciones de trabajos). Cada línea es algo que se ha ejecutado, como el pipeline de anoche: con su hora, lo que tardó y cómo acabó.
+3. Mira cómo acabó en la columna **Last run status**: **Succeeded** es que ha ido bien, y **Failed**, que ha fallado.
+4. ¿Una ha fallado? Púlsala. Se abre a un lado, y dentro está el motivo.
+
+**Qué comprobar:** sale `ventas_cafe_pipeline`, y pone **Succeeded**. ¿Hace días que no cargas nada? Entonces no saldrá hasta que cambies el filtro de tiempo.
+
+> **¿No ves la que buscas?** Mira el filtro de tiempo, **Time**: a lo mejor solo enseña lo de hoy. Mira también el del área, **Workspace**. Y esa página no se pone al día sola: pulsa **Reload**, arriba a la derecha.
+
+> **¿Tu pantalla es distinta?** La nueva está en vista previa: Microsoft todavía la está probando. Busca lo mismo: el nombre de la pieza, su hora y cómo acabó.
+
+También se lo puedes preguntar a Claude, en el chat: «¿ha fallado la carga de Ventas café?». Te dice qué pieza ha fallado, y por qué: es el [paso 12 de la etapa 4](#12-si-falla-pregunta-por-qué). Y para que te avise Fabric, con tu ordenador apagado, está [el correo](#11-pide-un-correo-si-falla).
+
+> **¿Quieres avisos de otras cosas, como que tarda demasiado?** Para eso Fabric tiene otra pieza, **Activator**. Se paga aparte, y necesita encendida la supervisión del área, la del paso siguiente. Para el café, con el correo te basta.
+
+### 16. Las cámaras vienen apagadas
+
+*Solo para leer*
+
+Hay tres registros más, y son como las cámaras de un edificio. Las tres vienen apagadas, y una cámara no graba el pasado. Si la enciendes después del problema, lo de ayer no está.
+
+| La cámara | Qué graba | Dónde se enciende |
+|---|---|---|
+| Diagnósticos de OneLake | Quién lee los datos | En **Workspace settings** (Configuración del área de trabajo), **OneLake** y **Add diagnostic events to a lakehouse** (Agregar eventos de diagnóstico a una instancia de Lakehouse). Antes, crea un lakehouse aparte para guardarlos |
+| Auditoría de SQL | Lo que se pregunta por SQL | En tu warehouse, si lo tienes: **Settings** (Configuración) y **SQL audit logs** |
+| Supervisión del área | Lo que se ejecuta, con mucho detalle | En **Workspace settings** (Configuración del área de trabajo) y **Monitoring** (Supervisión). Antes, el administrador tiene que encender tres ajustes. Está en vista previa |
+
+La primera no lo cuenta todo. Cuando alguien lee los datos con una herramienta de Fabric, apunta que entró, pero no qué miró: eso está en los registros de esa herramienta.
+
+¿Las enciendes todas, por si acaso? No, por dos cosas:
+
+1. Gastan capacidad o almacenamiento, y eso se paga.
+2. Apuntan lo que hace cada persona: quién, qué y cuándo.
+
+Para el café, con Monitor te sobra. ¿Tus datos son delicados? Decídelo ya, con quien lleva la seguridad, y no cuando haya pasado algo.
+
+> **¿Ya ha pasado algo, y estaban apagadas?** Te quedan Monitor y la auditoría de Purview, los de la tabla del [paso 14](#14-tu-pregunta-y-dónde-se-mira).
+
+Quinta pregunta, contestada: sabrás quién lo tocó, si algo lo estaba apuntando.
+
+### 17. Lo que vuelve, y lo que no
+
+<!-- group ¿Puedo borrar lo que sobra? -->
+
+*Estás en: Fabric*
+
+Sobran Ventas (2) y Ventas final. ¿Los borras y ya está? Espera: mira antes qué pasa si te equivocas. Tu área tiene una papelera, pero no guarda todo.
+
+| Qué borras | Quién lo recupera | ¿Vuelve? |
+|---|---|---|
+| Un cuaderno, un lakehouse o un pipeline | Tú | ✓ Durante 3 días, si nadie ha cambiado el plazo ni ha apagado la papelera |
+| Un informe o un modelo | Nadie | ✗ No cuentes con ello |
+| El área entera | Solo el administrador de Fabric | ✓ Durante 7 días |
+| Un fichero de tu lakehouse | Tú, con otro programa: Azure Storage Explorer | ✓ Durante 7 días |
+
+Pruébala antes de necesitarla, con algo que no te importe:
+
+1. En tu área de trabajo, pulsa **New item** (Nuevo elemento), y elige **Notebook** (Cuaderno). Ponle de nombre `prueba_papelera`. Si no te lo pregunta, pulsa el nombre que trae, arriba.
+2. Vuelve a tu área. Pulsa los tres puntos de `prueba_papelera`, y **Delete**. Si te pide confirmarlo, di que sí.
+3. En el menú del área, pulsa **Recycle bin** (Papelera de reciclaje).
+4. Selecciona `prueba_papelera`, y pulsa **Restore**, en la barra de arriba.
+
+**Qué comprobar:** `prueba_papelera` está otra vez en la lista de tu área. Ya puedes borrarlo.
+
+**Cuidado:** haz la prueba con ese cuaderno, y nunca con una pieza del café. Y no pulses **Delete permanently** (Eliminar permanentemente): eso no tiene vuelta.
+
+La papelera está en vista previa: Microsoft dice que añadirá más piezas. ¿Habías compartido lo que recuperas? Míralo: puede que tengas que compartirlo otra vez.
+
+> **¿Y si borras sin querer el informe del café?** No vuelve, pero lo hizo la guía: pídele a Claude que lo monte otra vez. Después, repite [la rutina](#21-la-rutina-en-cinco-pasos). ¿Y si es el modelo? Pídele los dos, el modelo y el informe. Si lo repartiste en la [etapa 6](#6-quién-ve-qué), repite también sus pasos de Fabric: los roles vuelven sin nadie.
+
+### 18. Retira un informe, y después bórralo
+
+*Solo si tienes un informe que sobra*
+
+*Estás en: Fabric*
+
+Con el café recién montado no te sobra ninguno. Vuelve aquí el día que te pase. Como un informe no vuelve, primero se retira, y después se borra:
+
+1. **Mira si alguien lo abre.** En tu área, pulsa los tres puntos del informe, y **View usage metrics report** (Ver informe de métricas de uso). La primera vez tarda un poco: cuando te avise, pulsa **View usage metrics**. Dice cuántas veces se ha abierto, en los últimos 30 días.
+2. **Pregunta a su contacto,** o a su dueño.
+3. **Avisa en el nombre.** En **Settings** (Configuración), donde pusiste el contacto, llámalo «NO USAR · Ventas final». En la descripción, di cuál es el bueno: «No lo uses. El bueno es ventas_cafe_report». Y guarda.
+4. **Espera un par de semanas.**
+5. **¿Nadie lo echa de menos? Bórralo.** Pulsa sus tres puntos, y **Delete**. Pero solo el informe.
+
+**Qué comprobar:** el que sobraba ya no está en tu área, y el bueno se abre como siempre.
+
+**Cuidado:** si borras un modelo, pierdes también todos sus informes. Y el modelo de Ventas (2) es el nuestro. El de Ventas final, bórralo cuando ya no tenga ningún informe.
+
+> **¿No te salen las métricas, o salen vacías?** Hacen falta Power BI Pro, o Premium por usuario, y poder editar el informe. Y el administrador las puede apagar. ¿No las tienes? Sigue con el punto 2. ¿Salen vacías? Pueden tardar en llenarse hasta un día. También crean un modelo, **Usage Metrics Report**: déjalo como está. Y están en vista previa: esa pantalla puede cambiar.
+
+> **¿Lo montó la guía?** Entonces no le cambies el nombre, ni lo borres a mano. [Díselo a Claude](#cámbialo-o-bórralo).
+
+Sexta pregunta, contestada: se puede borrar, pero primero se retira.
+
+### 19. Quédate con la pieza de quien ya no está
+
+*Solo si el dueño de una pieza se ha ido*
+
+*Estás en: Fabric*
+
+¿A quién preguntas por Ventas final? En el catálogo sale su dueño, y ya no trabaja en el café. Eso es un riesgo: si el dueño se va, o no entra en 90 días, sus piezas pueden dejar de funcionar. Si puedes editar una pieza, te la puedes quedar:
+
+1. En tu área de trabajo, pulsa los tres puntos de la pieza, y **Settings** (Configuración).
+2. Abre **About** (Acerca de).
+3. Pulsa **Take over** (Asumir).
+4. El horario y las conexiones no vienen con ella. Repásalos, y ponlos con tu cuenta.
+
+**Qué comprobar:** sale el aviso «Successfully took over the item». Y en el catálogo, el dueño ya eres tú.
+
+En algunas piezas cambia algo:
+
+| La pieza | Qué cambia |
+|---|---|
+| Un modelo | El botón también se llama **Take over**, pero está en la página de sus ajustes: el engranaje de arriba, **Settings** (Configuración), **Semantic models**, y el modelo |
+| Un informe | Tiene su propio botón. No es el de **About** (Acerca de) |
+| Un pipeline | Después, haz un cambio pequeño y guárdalo. Y sus cuadernos se asumen aparte, uno a uno |
+
+### 20. Los mandos del área
+
+*Estás en: Fabric*
+
+Una última parada: la configuración del área. Es como el cuadro de la luz de casa: casi no se toca, pero hay que saber dónde está. Solo la cambia un Admin del área.
+
+1. A la izquierda, pulsa **Workspaces** (Áreas de trabajo). Al lado de `Pruebas`, pulsa los tres puntos, y **Workspace settings** (Configuración del área de trabajo).
+2. Entra en **OneLake**, y mira que **Enable file-level soft delete** esté encendido. Es otra papelera, la de los ficheros: los guarda 7 días.
+3. Lo demás, déjalo como está. Esto es lo que hay:
+
+| El mando | Dónde está | ¿Lo toco? |
+|---|---|---|
+| Caché de accesos directos | En **OneLake** | Déjala como viene. Es para datos de otra nube: en el café no hace falta |
+| Dominio | En su propia pestaña | Solo si tu empresa los usa. Dice en qué dominio va tu área |
+| Airflow | En **Data Factory**, **Apache Airflow Runtime Settings** | Déjalo como viene. Encadena tareas, para quien programa en Python. Si lo enciendes, gasta |
+| Spark | En **Data Engineering/Science** (Ingeniería/Ciencia de datos), **Spark settings** | Déjalo como viene. Es el motor de tus cuadernos |
+
+**Qué comprobar:** la papelera de los ficheros está encendida. No has cambiado nada más.
+
+> **¿Por qué no elegir un Spark a tu gusto?** El que viene puesto es como un taxi en la parada: casi siempre sale en 5 o 10 segundos. Uno a tu gusto tarda unos 3 minutos en llegar. Tus cuadernos ya usan el taxi.
+
+### 21. La rutina, en cinco pasos
+
+<!-- group Déjalo presentable -->
+
+*Estás en: Fabric*
+
+¿Por dónde empiezas? Son cinco pasos, y en unos minutos el café queda presentable. No hay que pedirle nada a nadie.
+
+| Qué | Dónde se pone | Cómo se hace |
+|---|---|---|
+| Las descripciones | En cada pieza, con Claude | [Paso 3](#3-ponle-una-descripción-a-cada-pieza) |
+| El contacto | En el informe y en el área | [Paso 4](#4-pon-a-quién-preguntar) |
+| El sello, Promocionado | En el modelo y en el informe | [Paso 6](#6-pon-el-sello) |
+| El correo que te avisa si falla la carga | En el pipeline | [Paso 11 de la etapa 4](#11-pide-un-correo-si-falla) |
+| Un repaso, para ver qué falta | En el catálogo, en **Govern** (Gobernar) | [Paso 10](#10-mira-qué-te-falta) |
+
+**Qué comprobar:** busca `ventas` otra vez en el catálogo. El bueno se ve a la primera: dice qué es, de dónde sale y a quién preguntar. Y lleva su sello.
+
+### 22. Tres errores fáciles de evitar
+
+*Solo para leer*
+
+| El error | Cómo se evita |
+|---|---|
+| Creer que la etiqueta de confidencialidad cierra la puerta | Dentro de Fabric, la etiqueta avisa. Quien cierra son los permisos, los de la [etapa 6](#6-quién-ve-qué) |
+| Borrar un informe porque, total, está la papelera | Con un informe, no cuentes con ella. [Primero, retíralo](#18-retira-un-informe-y-después-bórralo) |
+| Cambiar una columna sin mirar quién la usa | [Primero, el impacto](#13-antes-de-cambiar-algo-mira-el-impacto) |
+
+### 23. La chuleta
+
+*Solo para leer*
+
+Lo que le pides a Claude:
+
+| Quieres… | Dilo con tus palabras | O con el comando |
+|---|---|---|
+| Saber qué piezas no tienen descripción | «¿Qué piezas no tienen descripción?» | `/fabric-starter:data-rules` |
+| Que las escriba Claude | «Ponle una descripción a cada pieza» | `/fabric-starter:data-rules` |
+| Saber quién puede ver qué | «¿Quién puede ver qué?» | `/fabric-starter:data-rules` |
+| Saber si ha fallado la carga | «¿Ha fallado la carga de Ventas café?» | `/fabric-starter:table-care` |
+
+El contacto, el sello, el linaje y la papelera son cosa tuya, en Fabric:
+
+| Tu pregunta | Dónde se mira |
+|---|---|
+| ¿Cuál es el bueno? | En su sello, y en su descripción |
+| ¿Se puede mandar fuera? | En su etiqueta. Si no hay, en la descripción. Y si no pone nada, pregunta al contacto |
+| ¿Dónde está? | En el catálogo de OneLake |
+| ¿A quién rompo si cambio esto? | En el análisis de impacto |
+| ¿Quién lo ha tocado? | En la [tabla del paso 14](#14-tu-pregunta-y-dónde-se-mira). Empieza por Monitor |
+| ¿Puedo borrar lo que sobra? | En la [tabla del paso 17](#17-lo-que-vuelve-y-lo-que-no). Un informe, primero se retira |
+
+> **¿Quién pone cada cosa?** Aquí está todo junto:
+>
+> | Quién | Qué cosas |
+> |---|---|
+> | **Lo pones tú.** Hoy, y sin pagar nada más | [Los nombres](#2-un-nombre-que-se-entienda) y [las descripciones](#3-ponle-una-descripción-a-cada-pieza). [El contacto](#4-pon-a-quién-preguntar). [El sello Promocionado](#6-pon-el-sello). [El catálogo](#9-búscalo-en-el-catálogo) y [Gobernar](#10-mira-qué-te-falta). [Las carpetas y el flujo de tareas](#11-cuatro-maneras-de-ordenar). [El linaje](#12-sigue-el-dibujo-el-linaje) y [el impacto](#13-antes-de-cambiar-algo-mira-el-impacto). [Monitor](#15-mira-si-ha-ido-bien-monitor) y [el correo de aviso](#11-pide-un-correo-si-falla). [La papelera del área](#17-lo-que-vuelve-y-lo-que-no). [Quedarte con la pieza de quien se ha ido](#19-quédate-con-la-pieza-de-quien-ya-no-está) |
+> | **Se lo pides a un administrador** | [Los sellos Certificado y Datos maestros](#5-los-tres-sellos). [Las etiquetas de confidencialidad](#8-pon-la-etiqueta). [Los dominios y los tags](#11-cuatro-maneras-de-ordenar). [La auditoría de Purview](#14-tu-pregunta-y-dónde-se-mira). [Recuperar un área entera](#17-lo-que-vuelve-y-lo-que-no) |
+> | **Se paga aparte** | [La licencia de Purview](#8-pon-la-etiqueta). [Los diagnósticos de OneLake, la auditoría de SQL y la supervisión del área](#16-las-cámaras-vienen-apagadas). [Airflow](#20-los-mandos-del-área), si lo enciendes |
+
+Seis preguntas, y las seis tienen respuesta. ¿Y si un lunes el informe da otro número? Buscas la línea que ha cambiado, y vuelves atrás. Eso es Git, la [etapa 8](#8-tus-versiones-con-git).
+
+## 8. Tus versiones, con Git
+
+El viernes, el informe del café decía 19.004,1. El lunes dice 20.904,5, y no se ha vendido nada más: alguien ha tocado algo. Al acabar esta etapa sabes mirar qué ha cambiado, y volver a lo que funcionaba. Y si quieres, tienes una copia fuera de tu ordenador.
+
+Guardas una versión → Miras qué ha cambiado → Vuelves a lo que funcionaba
+
+**Esta etapa todavía no está probada en Fabric.** Los pasos salen de la documentación de Microsoft, y lo que hace Claude solo ha pasado pruebas en mi ordenador. ¿Algo no sale como aquí? [Cuéntamelo](https://github.com/LargoLujan/fabric-starter/issues).
+
+**Antes de empezar,** necesitas un proyecto ya montado. Aquí seguimos con el café, como quedó en la [etapa 4](#4-cargas-que-se-hacen-solas). ¿Solo has hecho la [etapa 2](#2-tu-primer-proyecto)? También te vale, con otro total: 18.751,9 en vez de 19.004,1.
+
+El comando de esta etapa es nuevo: `/fabric-starter:save-versions`. ¿Escribes `/` en el chat, y no sale? Tu guía es antigua: [actualízala](#1-actualiza-la-guía-y-abre-un-chat-nuevo).
+
+No te hacen falta todos los pasos. Depende de con quién trabajas:
+
+| Tu caso | Tus pasos |
+|---|---|
+| Trabajas a solas | Del 1 al 9. No necesitas ninguna cuenta más |
+| Quieres también una copia en la nube | Además, el [10](#10-crea-tu-repositorio-en-github) y el [11](#11-sube-tus-versiones) |
+| Sois un equipo | El 1, el 2 y el 10. Después, del [12](#12-fabric-y-git-para-equipos) al 15 |
+| Usas Power BI Desktop o un warehouse, o preparas un examen | Además, el [16](#16-los-otros-ficheros) |
+
+### 1. Partidas guardadas
+
+<!-- group Entender Git -->
+
+*Solo para leer*
+
+Seguro que tienes una carpeta como esta: `presupuesto`, `presupuesto_2`, `presupuesto_2_este_si`. Con un fichero te apañas. Con un proyecto de Fabric cuesta más: además del lakehouse, que guarda los datos, son seis piezas (tres cuadernos, el modelo, el informe y el pipeline), y cada una puede cambiar por su lado.
+
+Piensa en un videojuego. Antes de la parte difícil, guardas la partida. ¿Sale mal? La recuperas, y vuelves a ese punto: no empiezas de cero. **Git** es eso, para los ficheros de tu proyecto: un programa que guarda partidas. Las guarda todas, porque la nueva no pisa la de antes. Y las compara: te enseña qué línea ha cambiado de una a otra.
+
+Git tiene muchas palabras raras. Con tres te basta:
+
+- **Repositorio.** La carpeta de tu proyecto, con todas sus versiones dentro. *Como la caja donde guardas todas tus partidas.*
+- **Versión (commit).** Cómo estaba tu proyecto en un momento. Lleva su fecha, y un nombre que le pones tú. *Como una partida guardada.*
+- **Historial.** La lista de todas tus versiones, en orden. Ahí buscas la que quieres. *Como la pantalla de «Cargar partida».*
+
+En los botones de Fabric y de GitHub, a una versión la llaman **commit**. Es lo mismo.
+
+### 2. La receta, no el plato
+
+*Solo para leer*
+
+Esto es lo más importante de la etapa. En un juego, la partida lo guarda todo. Aquí, no: Git guarda la receta, y no el plato.
+
+- **Receta.** El código de tus cuadernos, el pipeline, las fórmulas del modelo y cómo está hecho el informe. Esto sí va en la versión, y también tu plan: lo que acordaste con Claude al empezar. *Como la hoja donde pone cuántos huevos lleva.*
+- **Plato.** Tus datos. Las ventas se quedan en sus tablas, en Fabric: no van en la versión. *Como la tortilla que ya está en la mesa.*
+
+Tampoco van los permisos, las personas de cada rol ni los horarios. Siguen en Fabric, como estaban.
+
+De ahí salen dos cosas. Guárdatelas, que luego hacen falta:
+
+1. **No es una copia de seguridad de tus datos.** Si un día se borran tus tablas, Git no las tiene.
+2. **Volver atrás no toca tus datos.** Vuelve la receta. Para que cambie el plato hay que cocinarlo otra vez, y eso es el [paso 8](#8-repite-la-carga-completa).
+
+### 3. Mira que tienes Git
+
+<!-- group Guardar y volver -->
+
+*Estás en: VS Code · el terminal*
+
+Git y GitHub se llaman casi igual, y al principio nos liamos todos:
+
+- **Git** es un programa, y está en tu ordenador. Tus versiones se quedan en la carpeta de tu proyecto: sin otra cuenta, y sin pedir permiso a nadie.
+- **GitHub** es una página web que guarda una copia. Es optativa, y llega en el [paso 10](#10-crea-tu-repositorio-en-github).
+
+Git se instaló con lo demás, en la [etapa 1](#2-instala-lo-que-te-falta). Mira que esté. Abre VS Code y, arriba, **Terminal → New Terminal** (Nuevo terminal). Pega esta línea, y pulsa Enter:
+
+```powershell
+git --version
+```
+
+**Qué comprobar:** sale `git version`, y un número detrás. Da igual cuál.
+
+> **¿Sale en rojo que no lo reconoce?** Te falta Git. Pega esta línea en el mismo terminal, y espera a que acabe:
+>
+> ```powershell
+> winget install Git.Git
+> ```
+>
+> Cierra VS Code del todo, y ábrelo otra vez. Si no, no encuentra lo que acabas de instalar. Después, repite este paso. ¿Tienes un Mac? Tu línea es `xcode-select --install`.
+
+### 4. Guarda la primera versión
+
+*Estás en: VS Code · el chat de Claude*
+
+Antes, abre tu informe en Fabric, `ventas_cafe_report`, y mira el total de Ventas. En el café es 19.004,1. Ese número va a ir en el nombre de la versión: así sabrás que era la buena.
+
+¿Habías cerrado la ventana? [Vuelve a tu carpeta y a tu chat](#cuando-vuelvas-otro-día). Después, pega este comando. Quiere decir «guardar versiones». Si Claude no te pregunta con qué proyecto, díselo tú: «con Ventas café».
+
+```
+/fabric-starter:save-versions
+```
+
+> **Claude:** ¿De qué proyecto? Con el nombre de su carpeta me basta.
+>
+> **Tú:** Ventas café
+>
+> **Claude:** Este proyecto todavía no tiene versiones. Puedo guardar la primera: el código de tus seis piezas y tu plan, aquí, en tu carpeta. Los datos no se guardan. ¿Qué nombre le pongo? Algo que entiendas dentro de unos meses.
+>
+> **Tú:** Todo funciona: 19.004,1
+>
+> **Claude:** Versión 1, guardada: seis piezas y el plan. Tu carpeta ya es un repositorio de Git, y en Fabric no ha cambiado nada. No van en la versión los datos, los permisos, las personas de cada rol ni los horarios: siguen en Fabric, como estaban.
+
+Ya tienes tu primera partida guardada. Claude ha leído cada pieza, como está ahora en Fabric, y ha dejado una copia en la carpeta de tu proyecto, en tu ordenador.
+
+**¿Cuándo guardas la siguiente?** Git no guarda por su cuenta: se lo pides tú, con un «guarda una versión». Hazlo cuando algo funciona, y antes de tocar algo que te dé respeto. Si no ha cambiado nada desde la última, Claude te lo dice, y no guarda otra igual.
+
+**¿Qué nombre le pones?** «Cambios» no te dirá nada. «Añado el total de cada mes», sí.
+
+**Qué comprobar:** Claude dice «Versión 1, guardada», y cuántas piezas lleva.
+
+> **¿Te salen más de seis piezas?** Es normal. Si Claude te cuida las tablas, o tienes datos en directo, sus piezas también cuentan.
+
+> **¿Dice que ha visto una contraseña, una clave o un correo?** No ha guardado nada, y te dice en qué cuaderno está, en qué celda y en qué línea. Quítalo de allí, y pídeselo otra vez. ¿La contraseña era de verdad? Primero cámbiala donde se usa. ¿Es un correo que tiene que estar ahí, como en un pipeline que manda avisos? Entonces, con ese proyecto no puedes guardar versiones. Y no te fíes del todo: puede no verla. Lo seguro es no escribirlas nunca en un cuaderno.
+
+### 5. Cambia una línea, para probar
+
+*Solo si quieres vivirlo en tu proyecto*
+
+Alguien va a meter el IVA dentro de Ventas, y vas a ser tú. Después lo arreglas, en los pasos 6 al 8. ¿Prefieres leerlo? Salta al [paso 6](#6-pregunta-qué-ha-cambiado).
+
+**Cuidado:** hazlo solo con el café, nunca con un proyecto de verdad. Y guarda antes la versión 1, que es la que te va a sacar de aquí.
+
+#### 1. Cambia el cálculo
+
+*Estás en: Fabric*
+
+1. Abre tu área, **Pruebas**, y pulsa el cuaderno `ventas_cafe_3_gold`.
+2. Baja hasta la línea que empieza por `SUMS`. Ahí está cómo se calcula cada total.
+3. En esa línea, busca la palabra `precio`. Detrás de la comilla que la cierra, y antes del paréntesis, escribe `* 1.10`. Con punto, no con coma.
+4. No lo ejecutes. El cuaderno se guarda solo: espera un minuto, y ciérralo.
+
+La línea tiene que quedar así:
+
+```python
+SUMS = [["total_ventas", "(`unidades` * `precio` * 1.10)"], ["total_unidades", "`unidades`"], ["total_lineas_de_venta", "1"]]
+```
+
+> **¿Solo has hecho la etapa 2?** No hay ninguna línea con `SUMS`. Busca la que acaba en `.alias("total_ventas"),` y escribe lo mismo, en el mismo sitio. Y donde aquí dice 20.904,5, a ti te saldrá 20.627,1.
+
+#### 2. Cárgalo todo otra vez
+
+*Estás en: VS Code · el chat de Claude*
+
+El informe todavía no lo sabe: has cambiado la receta, y no el plato. Pídeselo a Claude, como en la [etapa 4](#9-cárgalo-dos-veces-sin-miedo):
+
+> **Tú:** Hazlo todo otra vez, desde el principio
+>
+> **Claude:** Rehago silver y gold con todos los ficheros que guarda bronze. Tarda más que una carga normal. ¿Lo hago?
+>
+> **Tú:** Sí
+
+Al acabar, Claude puede avisarte de que gold no suma lo mismo que silver. Tiene razón: lo has cambiado tú. Déjalo así.
+
+**Qué comprobar:** abre el informe, y recarga la página. Ventas dice 20.904,5. Unidades y Líneas de venta siguen igual: 8.932 y 370.
+
+### 6. Pregunta qué ha cambiado
+
+Llega el lunes, y Ventas dice 20.904,5. Las unidades son las mismas, así que ha cambiado el cálculo. Sin versiones, toca abrir las piezas una a una, y acordarse de cómo estaban. Con versiones, se pregunta.
+
+#### 1. Díselo tal cual
+
+*Estás en: VS Code · el chat de Claude*
+
+> **Tú:** El informe dice 20.904,5, y el viernes decía 19.004,1. ¿Qué ha cambiado?
+>
+> **Claude:** Una pieza, desde la versión 1: `ventas_cafe_3_gold`, el cuaderno de gold. La han cambiado en Fabric, y es una línea. Antes, unidades × precio. Ahora, unidades × precio × 1,10. Parece que alguien ha metido el IVA dentro de Ventas. ¿Guardo este cambio, o vuelvo a la versión 1?
+
+Claude compara lo que hay hoy en Fabric con tu última versión, y te enseña la línea. Multiplicar por 1,10 es sumar un diez por ciento: eso es el IVA.
+
+Todavía no le contestes. Eso es el [paso 7](#7-vuelve-a-la-versión-1).
+
+**Qué comprobar:** Claude nombra una sola pieza, la de gold, y te enseña cómo estaba y cómo está. ¿Te saltaste el paso 5? Entonces te dice que no ha cambiado nada desde la versión 1.
+
+> **¿No ha cambiado nada, y el número es otro?** Entonces no es el código: son los datos. Pregúntale: «¿qué trajo la última carga?».
+
+#### 2. Mira quién ha sido
+
+*Estás en: Fabric*
+
+Eso, Claude no lo sabe: en tus versiones no se ve. Se mira en el propio cuaderno:
+
+1. Abre `ventas_cafe_3_gold`. Claude te da el enlace.
+2. Arriba, pulsa **History**. Es un historial que lleva Fabric, no Git: ahí se van guardando los cambios de todos, cada pocos minutos.
+3. En la lista, cada cambio sale con su hora y con quién lo hizo. Pulsa uno, y te enseña qué era distinto.
+4. Cierra la pestaña del cuaderno: en el paso 7, Claude va a escribir en él.
+
+Y pregunta con calma. A lo mejor ese cambio hacía falta, y solo estaba en el sitio equivocado.
+
+**Qué comprobar:** si hiciste el paso 5, en la lista está tu cambio, con su hora. ¿No sale? Fabric los apunta cada cinco minutos: espera un poco.
+
+### 7. Vuelve a la versión 1
+
+*Estás en: VS Code · el chat de Claude*
+
+Claude te ha dado a elegir: guardar el cambio, o volver. Contéstale:
+
+> **Tú:** Vuelve a la versión 1
+>
+> **Claude:** Hecho. Primero he guardado lo de ahora: es la versión 2, por si lo quieres. Después he puesto en Fabric el código de la versión 1, solo en gold, y eso es la versión 3. El informe sigue diciendo 20.904,5, y no ha fallado nada: ha vuelto la receta, pero los datos se hicieron con la otra. Falta repetir la carga, la completa. ¿La lanzo?
+
+Fíjate en el orden. Primero guarda lo que hay ahora: si te arrepientes, el cambio sigue ahí. Después lleva a Fabric el código de la versión 1. Solo en la pieza que había cambiado: las otras no las toca.
+
+**Qué comprobar:** abre el informe, y recarga la página. Sigue diciendo 20.904,5, y es lo que tiene que pasar. Antes de contestar a Claude, lee el paso 8.
+
+> **¿Tienes el cuaderno abierto en el navegador?** Cierra su pestaña antes de volver. Si se queda abierta, Fabric te pregunta con cuál te quedas, con la de la pestaña o con la de fuera. La buena es la de fuera: la de la pestaña te devolvería el IVA.
+
+> **¿Y si el cambio estaba bien?** Entonces no vuelvas. Dile: «guárdalo», y un nombre que lo explique, como «El IVA, dentro de Ventas».
+
+> **¿Has añadido piezas desde esa versión?** Se quedan como están. Volver no borra ninguna pieza.
+
+> **¿Dice que a esa versión no se puede volver?** Desde entonces ha cambiado algo más que el código: los nombres, dónde se guarda el resultado, cómo se carga o quién ve qué. Claude se para antes de tocar nada, y te dice a cuáles sí.
+
+> **¿Lo que ha vuelto es el modelo, y tienes roles?** No hace falta cargar nada. Pero mira en Fabric que cada persona siga en su rol, como en la [etapa 6](#6-quién-ve-qué).
+
+### 8. Repite la carga completa
+
+*Estás en: VS Code · el chat de Claude*
+
+¿Por qué el informe sigue igual? Ha vuelto la receta. Pero el plato que está en la mesa se cocinó con la otra, la del IVA. Hay que cocinarlo otra vez, y eso es repetir la carga.
+
+Tiene que ser la **completa**, desde el principio. La de cada noche busca ventas nuevas: hoy no hay ninguna, y gold se quedaría como está. ¿Solo has hecho la etapa 2? La tuya es siempre la completa.
+
+**Cuidado:** ¿tus datos vienen de una base de datos que ya no guarda lo antiguo? No digas que sí todavía, y háblalo con Claude. La carga completa solo trae lo que sigue allí, y lo demás se pierde. Si solo ha vuelto gold, Claude puede rehacerlo sin leer esa base de datos. En el café no pasa nada: di que sí.
+
+> **Tú:** Sí
+>
+> **Claude:** Hecho. Ventas: 19.004,1. Como el viernes.
+
+Quédate con la regla: **después de volver, la carga completa.**
+
+**Qué comprobar:** abre el informe, y recarga la página. Ventas dice 19.004,1.
+
+> **¿Se puede pedir todo junto?** Sí. Escribe: «vuelve a la versión 1, y repite la carga completa». Vale como un sí a las dos cosas.
+
+> **¿Lo dejaste a medias?** No pasa nada. Pregúntale «¿qué ha cambiado?», y Claude te recuerda que falta la carga.
+
+### 9. Mira el historial
+
+*Estás en: VS Code · el chat de Claude*
+
+> **Tú:** Enséñame el historial
+>
+> **Claude:** Tienes tres versiones:
+>
+> 1. Todo funciona: 19.004,1
+> 2. Como estaba antes de volver a la versión 1
+> 3. Vuelve a la versión 1
+
+Cada una sale con su fecha, y con las piezas que cambió. Fíjate: volver atrás no ha borrado nada. Ha añadido una partida más. Y el cambio del IVA tampoco se ha perdido: está en la 2. Si un día lo quieres mirar, escribe: «¿qué cambió en la versión 2?».
+
+**Qué comprobar:** salen tres versiones, y la primera es la tuya, con el nombre que le pusiste. ¿Te saltaste el paso 5? Sale solo esa.
+
+**Ya está: esto es Git.** Quédate con tres frases: «guarda una versión», «¿qué ha cambiado?» y «vuelve a la versión 1».
+
+Queda un cabo suelto: tus versiones están en tu ordenador. Si se rompe, se van con él.
+
+- ¿Trabajas a solas, y eso no te preocupa? Puedes parar aquí. Tienes las frases en [la chuleta](#18-la-chuleta).
+- ¿Quieres una copia en la nube? Sigue con el paso 10.
+- ¿Sois un equipo? Lee el paso 10, y ve al [paso 12](#12-fabric-y-git-para-equipos).
+
+### 10. Crea tu repositorio en GitHub
+
+<!-- group Una copia en la nube -->
+
+GitHub es una página web que guarda repositorios. Para ti, una caja fuerte fuera de casa: si tu ordenador se rompe, abres la página desde otro, y ahí está el código de cada versión.
+
+¿Es un proyecto de tu empresa? Pregunta antes dónde se puede guardar su código. Y si sois un equipo, haz solo el punto 1, y lee el 3: vuestro repositorio se crea en el [paso 13](#13-une-tu-área-con-un-repositorio).
+
+#### 1. Crea tu cuenta
+
+*Estás en: GitHub*
+
+¿Ya tienes una? Entra en [github.com](https://github.com), y ve al punto 2. Si no, es gratis:
+
+1. Abre [github.com/signup](https://github.com/signup). La página está en inglés: aquí tienes cada botón como lo vas a ver.
+2. Escribe tu correo, una contraseña nueva y un nombre de usuario. Ese nombre sale en la dirección de tus repositorios.
+3. Confirma tu correo. Te llega un mensaje con un código: escríbelo en la página.
+
+**Un consejo:** protégela con el doble factor, que es la contraseña más un código de tu móvil. Se enciende en tu foto, arriba a la derecha: **Settings**, y **Password and authentication**.
+
+#### 2. Crea el repositorio
+
+*Estás en: GitHub*
+
+Es el gemelo de tu carpeta, en la web. Tiene que ser privado, y nacer vacío:
+
+![Un repositorio nuevo en GitHub, en seis pasos. Uno: el más, arriba a la derecha, y New repository. Dos: su nombre, ventas-cafe. Tres: Private, y no Public. Cuatro: sin README ni nada más, porque tiene que nacer vacío. Cinco: Create repository. Seis: copia la dirección de la página.](../images/repository-es.svg)
+
+1. Arriba a la derecha, pulsa el **+**, y después **New repository**, que es «repositorio nuevo».
+2. En **Repository name**, escribe un nombre corto: `ventas-cafe`.
+3. Marca **Private**, que es «privado». Uno público lo puede leer cualquiera.
+4. No añadas nada más: ni README, ni .gitignore, ni licencia. Lo vas a llenar tú, con tus versiones. ¿Te pregunta por SHA-1 o SHA-256? Deja SHA-1, como viene.
+5. Pulsa **Create repository**.
+6. Copia la dirección de la página. Es parecida a esta: `https://github.com/tu-usuario/ventas-cafe`.
+
+**Cuidado:** ¿por qué privado, si los datos no van? Porque ahí se lee cómo se llaman tus tablas, y de dónde vienen. Y también tu nombre de usuario de Windows: tu plan lleva la ruta de tus ficheros, como `C:/Users/tu-usuario/ventas.csv`.
+
+**Qué comprobar:** al lado del nombre pone **Private**, y no hay ningún fichero. La página te enseña unas líneas para el terminal. No las uses: eso lo hace Claude.
+
+#### 3. Mira qué no se sube nunca
+
+*Solo para leer*
+
+Hay cosas que no se suben ni en privado: contraseñas, claves, y ficheros con datos de personas. Git no olvida: borras un fichero, y sigue en las versiones de antes. ¿Se te ha escapado una contraseña? Cámbiala donde se usa: así, la que quedó guardada ya no abre nada.
+
+### 11. Sube tus versiones
+
+Guardar no es subir. Cuando guardas, la versión se queda en tu ordenador. Subirla lo pides tú.
+
+#### 1. Dale la dirección a Claude
+
+*Estás en: VS Code · el chat de Claude*
+
+Pega la dirección que has copiado, la tuya:
+
+> **Tú:** Sube mis versiones a esta dirección: `https://github.com/tu-usuario/ventas-cafe`
+>
+> **Claude:** Voy. Dos cosas antes. La primera vez puede abrirse una ventana de GitHub, para que entres tú: la contraseña va ahí, no en el chat. Y en las versiones no queda escrito ningún correo tuyo: las firma fabric-starter, con una dirección que no es de nadie.
+
+¿Se abre la ventana? Entra con tu navegador, con la cuenta que acabas de crear, y di que sí. Es Git, que pregunta quién eres. Lo hace una vez, y se acuerda. ¿No se abre? Tu ordenador ya conocía una cuenta de GitHub, y usa esa.
+
+> **¿Claude te pide que pegues una línea en el terminal?** Es normal en Windows, y solo pasa la primera vez: él no puede abrir esa ventana. Pega en el terminal de VS Code la línea que te da, `git credential-manager github login`. Se abre la ventana: entra, y dile a Claude «ya está».
+
+> **Claude:** Subidas: 3 versiones. El repositorio no es público. Recarga la página, y ahí las tienes. No es una copia de seguridad completa: no lleva los datos, ni la lista de lo que hay en Fabric.
+
+> **¿Dice que es público?** No ha subido nada. En la página del repositorio, pulsa **Settings**. Abajo del todo, en **Danger Zone**, pulsa **Change visibility** y **Change to private**. Te pide que lo confirmes: sigue hasta el último botón. Después, pídeselo otra vez a Claude.
+
+> **¿Dice que no está vacío?** Puede que lo crearas con un README. Crea otro sin nada, y dale esa dirección.
+
+#### 2. Mira qué hay allí
+
+*Estás en: GitHub*
+
+Recarga la página del repositorio. Verás esto:
+
+| Lo que ves | Qué es |
+|---|---|
+| `fabric` | La carpeta con el código de cada pieza |
+| `plan.json` | Tu plan: lo que acordaste con Claude al empezar |
+| `.gitignore` y `.gitattributes` | Dos ficheros que usa Git. No los toques |
+| **3 Commits** | Tu historial. Púlsalo: salen tus tres versiones, con su nombre y su fecha |
+
+Al lado de cada cosa sale el nombre de la última versión que la cambió. Por eso `fabric` dice «Vuelve a la versión 1», y `plan.json`, «Todo funciona: 19.004,1».
+
+Desde hoy, cada vez que guardes una versión, Claude te recuerda que falta subirla: «Versión 4, guardada. Falta subirla. ¿La subo?».
+
+**Qué comprobar:** al lado del nombre pone **Private**, y están tus versiones. No hay ningún fichero con tus ventas.
+
+> **¿Con esto puedo seguir en otro ordenador?** No del todo. Ahí está el código de cada versión, pero para seguir con Claude hace falta la carpeta entera de tu proyecto. Tenla también en tu copia de seguridad de siempre.
+
+**¿Trabajas a solas? Ya lo tienes todo.** Los pasos del 12 al 15 son para equipos: sáltatelos sin miedo. El [16](#16-los-otros-ficheros), solo si usas Power BI Desktop o un warehouse, o preparas un examen.
+
+### 12. Fabric y Git, para equipos
+
+<!-- group En equipo, desde Fabric -->
+
+*Solo para equipos*
+
+Fabric trae su propia conexión con Git. Une un área de trabajo entera con un repositorio, y se guarda con un botón, en la web. ¿Qué gana un equipo? Que nadie depende de tu ordenador: cada persona guarda sus cambios, y trae los de los demás.
+
+Es otra manera de hacerlo, no la segunda parte de la primera. Elige una:
+
+| | Con Claude: pasos 4 al 11 | Con Fabric: pasos 12 al 15 |
+|---|---|---|
+| ¿Para quién? | Para una persona | Para un equipo |
+| ¿Quién da los pasos? | Claude, en el chat | Tú, en la web de Fabric |
+| ¿Qué guarda? | Un proyecto | El área de trabajo entera |
+| ¿Dónde? | En tu ordenador y, si quieres, en GitHub | En GitHub o en Azure DevOps |
+| ¿Van los horarios? | No | Sí |
+
+¿Has hecho ya la primera? No pasa nada, pero no las mezcles: Fabric lleva **su propio repositorio**. Si usas el del paso 10, se estorban.
+
+Antes de empezar, hacen falta tres cosas:
+
+1. **Ser administrador del área.** Si la creaste tú, ya lo eres. El área necesita también capacidad, que es la potencia de Fabric: la de la prueba gratuita vale.
+2. **Un ajuste de tu organización.** Para GitHub viene apagado, y lo enciende quien administra Fabric.
+3. **Un token.** Es una llave que haces en GitHub, para que Fabric pueda entrar. La haces en el paso 13.
+
+¿Quién administra Fabric en tu empresa? Suele ser alguien de informática. Mándale esto:
+
+> Hola. ¿Puedes encender un ajuste de Fabric? Está en la configuración del inquilino (Tenant settings), y se llama «Los usuarios pueden sincronizar elementos del área de trabajo con repositorios de GitHub» («Users can sync workspace items with GitHub repositories»). Es para guardar el código de nuestra área en un repositorio privado. Los datos no van.
+
+> **¿Tu empresa usa Azure DevOps?** Es otro sitio donde guardar repositorios, de Microsoft. Ahí el ajuste viene encendido, y no hay token: entras con la misma cuenta que en Fabric. La organización, el proyecto y el repositorio tienen que existir ya. En el paso 13, ve al punto 3, y elige **Azure DevOps** en vez de **GitHub**.
+>
+> ¿Te dice que el repositorio está en otra región? Hace falta otro ajuste, y también lo enciende quien administra: «Los usuarios pueden exportar elementos a repositorios de Git en otras ubicaciones geográficas» («Users can export items to Git repositories in other geographical locations»).
+
+### 13. Une tu área con un repositorio
+
+*Solo para equipos*
+
+Lo hace una persona, una vez. Los demás solo hacen su token, y ponen su cuenta.
+
+Eso sí: tienen que poder trabajar en el área. ¿Aún no entran? Dales la llave de Contributor, como en la [etapa 6](#4-las-cuatro-llaves-del-área): con ella verán todos los datos.
+
+#### 1. Crea el repositorio del equipo
+
+*Estás en: GitHub*
+
+Créalo en una **organización** de GitHub: es una cuenta compartida, y es gratis. En tu cuenta personal, a los demás no les valdría la llave que hacéis en el punto 2.
+
+1. Pulsa tu foto, **Settings**, **Organizations** y **New organization**. Elige la gratuita, y ponle un nombre.
+2. En la organización, abre **People**, y pulsa **Invite member** para invitar a cada persona. Le llega un correo, y tiene que aceptar.
+3. Arriba a la derecha, pulsa el **+** y **New repository**, como en el [paso 10](#10-crea-tu-repositorio-en-github).
+4. En **Owner**, elige la organización. De nombre, uno distinto del otro: `ventas-cafe-fabric`.
+5. Marca **Private**. Y esta vez sí, añade un **README**: es una hoja de presentación, y Fabric necesita que haya algo donde conectarse.
+6. Pulsa **Create repository**, y copia la dirección.
+
+> **¿Te pregunta por SHA-1 o SHA-256?** Deja SHA-1. Fabric no admite el otro.
+
+#### 2. Crea tu token
+
+*Estás en: GitHub*
+
+- **Token.** Una llave para que Fabric entre en ese repositorio, y en ninguno más. *Como la llave de una sola puerta, y con fecha de caducidad.*
+
+1. Pulsa tu foto y **Settings**. A la izquierda, abajo del todo, pulsa **Developer settings**.
+2. Pulsa **Personal access tokens**, **Fine-grained tokens** y **Generate new token**. Es una llave a medida: decides qué abre.
+3. Ponle un nombre, como `fabric`, y elige qué día caduca. Apunta ese día.
+4. En **Resource owner**, elige la organización.
+5. En **Repository access**, marca **Only select repositories**, y elige ese repositorio y ninguno más.
+6. En los permisos, busca **Contents**, y pon **Read and write**: leer y escribir.
+7. Pulsa **Generate token**, y cópialo. Solo te lo enseña esta vez.
+
+**Cuidado:** trátalo como una contraseña. Pégalo en Fabric, y en ningún otro sitio: ni en el chat, ni en un correo. Cada persona hace el suyo. Y el día que caduca, Fabric se queda fuera hasta que pongas otro.
+
+> **¿La organización es de otra persona?** Quien la administra tiene que aprobar tu token. Hasta entonces, no abre nada.
+
+> **¿El repositorio ya estaba en la cuenta de alguien?** Quien no sea esa persona necesita una invitación al repositorio, y otra clase de llave: en **Tokens (classic)**, una con la casilla `repo`.
+
+#### 3. Conecta tu área
+
+*Estás en: Fabric*
+
+![Tu área y su repositorio, en ocho pasos. Uno: Configuración del área de trabajo. Dos: Integración de Git. Tres: GitHub, y Agregar cuenta. Cuatro: un nombre, tu token y la dirección del repositorio. Cinco: Connect. Seis: la rama, main, y la carpeta, workspace. Siete: Conectar y sincronizar. Ocho: como la carpeta es nueva, Create and sync.](../images/git-es.svg)
+
+1. Abre tu área, **Pruebas**, y pulsa **Workspace settings** (Configuración del área de trabajo).
+2. Pulsa **Git integration** (Integración de Git).
+3. Elige **GitHub**, y pulsa **Add account** (Agregar cuenta).
+4. Rellena tres cosas: un nombre en **Display name** (Nombre para mostrar), tu token en **Personal access token** (Token de acceso personal), y la dirección en **Repository URL** (URL del repositorio).
+5. Pulsa **Connect** (Conectar), y elige tu repositorio.
+6. En **Branch** (Rama), elige `main`, que es la principal: las ramas están contadas en el [paso 15](#15-un-área-para-cada-persona). En **Folder** (Carpeta), escribe una que no exista: `workspace`.
+7. Pulsa **Connect and sync** (Conectar y sincronizar).
+8. Te avisa de que esa carpeta no existe todavía. Pulsa **Create and sync**.
+
+La carpeta está vacía, así que Fabric copia ahí las piezas de tu área. En tu área no cambia nada.
+
+**Cuidado:** ¿te pregunta qué lado manda, el área o Git? No sigas. Ahí ya había algo, y uno de los dos se pierde. Pulsa **Cancel**, y empieza otra vez con otra carpeta.
+
+**Qué comprobar:** en tu área hay un botón nuevo, **Source control** (Control de código fuente). Y en GitHub, dentro de `workspace`, están tus piezas.
+
+> **¿No te deja elegir GitHub?** El ajuste de tu organización sigue apagado. Está en el [paso 12](#12-fabric-y-git-para-equipos).
+
+> **¿Otra persona ya la ha conectado?** No la conectes tú otra vez. Haz tu token, y en **Source control** (Control de código fuente), en **Accounts**, pon tu cuenta.
+
+### 14. Guarda, trae y deshaz
+
+*Solo para equipos*
+
+En tu área, el botón **Source control** (Control de código fuente) lleva un número: cuántas piezas son distintas aquí y en Git. Dentro está todo lo de este paso.
+
+#### 1. Guarda lo tuyo
+
+*Estás en: Fabric*
+
+Guardar en Fabric no guarda en Git. Para eso:
+
+1. Pulsa **Source control** (Control de código fuente), y abre **Changes** (Cambios).
+2. Marca las piezas que quieres guardar.
+3. Escribe un comentario. Es el nombre de la versión: uno que entendáis todos.
+4. Pulsa **Commit** (Confirmar).
+
+Ya tienes otra versión, y ya está en GitHub: aquí no hay que subirla después. Una cosa: guardar el modelo en Git está en vista previa, y Microsoft lo puede cambiar.
+
+#### 2. Trae lo de los demás
+
+*Estás en: Fabric*
+
+¿Ha guardado otra persona? Tráelo a tu área:
+
+1. En **Source control** (Control de código fuente), abre **Updates** (Actualizaciones).
+2. Pulsa **Update all** (Actualizar todo), y después **Update** (Actualizar).
+
+Lo trae todo, también lo que hayan borrado. Hasta que no lo hagas, **Commit** sale apagado.
+
+#### 3. Deshaz, con cuidado
+
+*Estás en: Fabric*
+
+En **Changes** (Cambios) hay otro botón: **Undo** (Deshacer). No vuelve a una versión antigua. Solo quita lo que ha cambiado desde la última vez que tu área y Git fueron iguales, también si lo cambió otra persona.
+
+| La pieza que marcas | Qué hace con ella |
+|---|---|
+| Ya estaba en Git | ✓ Vuelve a como estaba |
+| Es nueva, y aún no la has guardado en Git | ✗ La borra entera. En Git no hay ninguna copia a la que volver |
+
+**Cuidado:** antes te hace marcar una casilla que lo avisa: «I understand that workspace items may be deleted and can't be restored». Quiere decir que se pueden borrar piezas, y que no se recuperan. Cuando la veas, párate, y mira qué pieza es.
+
+> **¿Y volver a la versión de hace un mes?** En un cuaderno, abre **History**, elige la de ese día, y pulsa **Restore**. Para el área entera no hay ningún botón. Se hace en el repositorio, con `git revert`, y después se trae con **Update all** (Actualizar todo). La primera vez, mejor con ayuda.
+
+> **¿Has borrado un lakehouse sin querer?** No empieces por **Undo**: lo trae vacío. En tu área, abre **Recycle bin**, que es la papelera. Elige el lakehouse, y pulsa **Restore**: vuelve con sus datos. No lo dejes para luego: de fábrica, son solo tres días. Está contado en la [etapa 7](#17-lo-que-vuelve-y-lo-que-no).
+
+#### 4. Si habéis tocado la misma pieza
+
+*Estás en: Fabric*
+
+Cambias una pieza en tu área y, mientras tanto, alguien cambia la misma en Git. Eso es un **conflicto**. Fabric no sabe cuál es la buena, y al traer los cambios te pregunta, en **Resolve conflicts** (Resolver conflictos). Se elige la pieza entera:
+
+| Eliges | Qué pasa |
+|---|---|
+| **Accept incoming changes** (Aceptar cambios entrantes) | Entra lo de la otra persona. Lo tuyo se pierde |
+| **Keep current content** (Mantener el contenido actual) | Se queda lo tuyo. Al guardarlo, tapas lo de la otra persona |
+
+Antes de elegir, habla con la otra persona, y copia tu código en otro sitio, por si acaso.
+
+¿Cómo se evita? Haz cambios pequeños, guarda a menudo, y trae lo de los demás antes de empezar.
+
+**Qué comprobar:** después de guardar, o de traer, el número de **Source control** baja. A cero, tu área y Git son iguales.
+
+### 15. Un área para cada persona
+
+*Solo para equipos*
+
+Piensa en un documento que ya usa todo el mundo. No pruebas ideas encima: haces un borrador aparte. Y antes de pasarlo a limpio, alguien lo lee. En Git, eso tiene dos nombres:
+
+- **Rama (branch).** Una copia aparte de tus piezas, para probar sin tocar la buena. La principal, la que vale, suele llamarse `main`. *Como un borrador.*
+- **Pull request.** Pides que miren tus cambios, para juntarlos con la principal. Se hace en GitHub, o en Azure DevOps, no en Fabric. *Como pedir que te lean el borrador antes de pasarlo a limpio.*
+
+Un área de Fabric mira a una sola rama. Si dos personas tocan la misma, se pisan. Por eso, **una rama y un área para cada persona**. Son cinco puntos, y el orden importa: en medio hay dos trampas.
+
+#### 1. Crea tu rama y tu área
+
+*Estás en: Fabric*
+
+1. En el área de siempre, guárdalo todo en Git. Tu rama sale de la última versión guardada.
+2. Pulsa **Source control** (Control de código fuente), y después **Branches** (Ramas) y **Branch out**.
+3. Elige que el área sea **nueva**, y pon dos nombres: el de la rama y el del área. Por ejemplo, `prueba-iva` y `Mis pruebas`.
+4. No marques **Select items individually**. Así vienen todas las piezas.
+5. Pulsa **Branch out**. Tarda unos minutos, y Fabric te lleva a tu área nueva.
+
+Llegan las piezas, y no los datos. Tendrás que cargarlos allí también. Pero no lances nada todavía: antes, el punto 2.
+
+**Cuidado:** que sea un área nueva. En una que ya usas, puede borrar lo que no esté en Git.
+
+> **¿No te deja?** Hace falta permiso para crear áreas de trabajo, y una capacidad para la tuya. Pídeselo a quien administra Fabric.
+
+#### 2. Mira dónde escribe cada cuaderno
+
+*Estás en: Fabric*
+
+**Cuidado:** es la trampa más grave de esta etapa. Un cuaderno que hiciste tú, a mano, puede seguir escribiendo en el lakehouse del área de siempre. Lo lanzas en tu área nueva, para probar, y cambias los datos de todos. Y no sale ningún error.
+
+Los cuadernos de esta guía, déjalos como están: buscan el lakehouse de su propia área. Con los que has hecho tú, haz esto antes de lanzarlos:
+
+1. Abre el cuaderno en tu área nueva. A la izquierda está su lakehouse. Se llama igual en las dos áreas: por el nombre no se sabe cuál es.
+2. Quítalo con la **X**. No lo borras: solo lo sueltas de ese cuaderno.
+3. Pulsa **Add lakehouse**, y mira la columna **Location**. Elige el que está en tu área nueva.
+4. Ponle la chincheta. Así, el cuaderno escribe en ese.
+5. ¿El cuaderno estaba en marcha? Reinicia su sesión.
+
+¿Hay en el código alguna dirección que empieza por `abfss`? Esa no cambia sola: corrígela a mano.
+
+Y mira también el horario. Abre el pipeline de tu área nueva, y pulsa **Schedule** (Programación). Puede llegar encendido, y cargaría solo cada noche. Apágalo.
+
+> **¿Tu gold se guarda en un warehouse, en una base de datos SQL o en otro lakehouse?** Entonces el cuaderno de gold de la guía sí lleva escrita la dirección, y es la de siempre. No lances la carga en tu área nueva: escribiría en la tabla de todos.
+
+> **¿Tienes un Dataflow?** Su destino tampoco cambia solo. Ábrelo, y mira dónde escribe.
+
+#### 3. Carga solo el primer día
+
+*Estás en: Fabric*
+
+En tu área nueva no hay datos. Sube los del primer día, y nada más. Es a propósito: así tu total sale distinto del de siempre, y en el punto 4 sabes cuál estás viendo.
+
+No se lo pidas a Claude: él trabaja en el área de siempre, y lo cargaría allí. El primer día son **dos ficheros**, las ventas y los productos. Desde la etapa 4, los cuadernos solo miran los que tienen un nombre especial, así que prepáralos antes, en tu ordenador:
+
+1. Abre la carpeta de tu proyecto, y dentro, la carpeta `batches`. Ahí hay una copia de cada fichero que ha cargado Claude.
+2. Copia `ventas.csv` y `productos.csv` en tu escritorio.
+3. Cambia el nombre a esas dos copias. Tiene que ser este, letra por letra:
+
+| Fichero | Su nombre nuevo |
+|---|---|
+| `ventas.csv` | `ventas__20260901T000000_000000000001.csv` |
+| `productos.csv` | `productos__20260901T000000_000000000001.csv` |
+
+Ahora, en Fabric, en tu área nueva:
+
+1. Abre el lakehouse, `ventas_cafe_data`.
+2. A la izquierda, en **Files** (Archivos), pulsa los tres puntos y **New subfolder**. Llámala `landing`.
+3. Haz lo mismo en `landing`: dentro, una carpeta que se llame `new`.
+4. En `new`, pulsa los tres puntos, **Upload** (Cargar) y **Upload files** (Cargar archivos). Elige tus dos ficheros, y pulsa **Upload**.
+5. Abre el pipeline, `ventas_cafe_pipeline`, y pulsa **Run** (Ejecutar). Si te pregunta por `full`, ponlo en `true`: es tu primera carga, y es la completa.
+
+**Qué comprobar:** el pipeline acaba en verde. ¿Falla en bronze? Mira los nombres de los dos ficheros: detrás de la tabla van dos guiones bajos.
+
+> **¿No tienes la carpeta `batches`?** Está solo en el ordenador de quien montó el proyecto, y solo si hizo la etapa 4. Pídele los ficheros, o bájalos tú: están en el lakehouse del área de siempre. En **Files**, abre `landing` y, en los tres puntos de cada uno, pulsa **Download** (Descargar). El del segundo día está ahí dentro, en la carpeta `loaded`.
+
+> **¿Solo has hecho la etapa 2?** Los nombres se quedan como están, y los dos ficheros van en `landing`, sin la carpeta `new`. Y como tu proyecto solo tiene ese día, tu total saldría igual en las dos áreas. Antes de subir `ventas.csv`, ábrelo, y cambia las unidades de una venta. Así, en el punto 4, si tu informe da 18.751,9, es que lee los datos de siempre.
+
+#### 4. Mira de dónde lee el modelo
+
+*Estás en: Fabric*
+
+Queda otra trampa, y está al leer. El modelo lleva escrita la dirección de sus datos, y esa dirección viaja con él. Así que tu informe nuevo puede seguir leyendo los datos de todos. Tampoco sale ningún error: ves números, y parecen buenos.
+
+Abre el informe de tu área nueva, y mira Ventas:
+
+| Ventas dice | Qué quiere decir |
+|---|---|
+| 18.751,9 | ✓ Lee tus datos: solo hay un día |
+| 19.004,1 | ✗ Lee los del área de siempre. Cambia la dirección |
+
+**Qué comprobar:** tu informe da 18.751,9. Entonces ya puedes subir el resto: es el otro fichero de `batches`, el que ya tiene un nombre largo. Súbelo a `new` tal cual, y pulsa **Run** (Ejecutar).
+
+> **¿Cómo se cambia la dirección?** Se hace en el modelo de tu área nueva, con sus dos códigos. Hazlo despacio:
+>
+> 1. Abre el lakehouse de tu área nueva, y mira la dirección del navegador. Detrás de `groups/` está el código del área, y detrás de `lakehouses/`, el del lakehouse. Copia los dos.
+> 2. Vuelve a tu área. En `ventas_cafe_model`, pulsa los tres puntos y **Open semantic model**.
+> 3. Arriba pone **Viewing**. Cámbialo a **Editing**: si no, no te deja guardar nada.
+> 4. Abre **TMDL view**: es el modelo, escrito como un texto. En la web está en vista previa.
+> 5. A la derecha, en **Data**, abre la pestaña **Model**, y arrastra **Semantic model** al centro. Sale todo el código.
+> 6. Pulsa Ctrl+F, y busca `onelake.dfs`. Es una sola línea, casi al final.
+> 7. Copia esa línea en un fichero aparte: la necesitas cuando juntes tu cambio.
+> 8. Cambia sus dos códigos por los tuyos, y no toques nada más. Pulsa **Preview**, mira la diferencia, y pulsa **Apply**.
+> 9. En **Model view**, pulsa **Refresh**, y abre otra vez el informe.
+>
+> La línea es así. Primero va el código del área, y después el del lakehouse:
+>
+> ```text
+> https://onelake.dfs.fabric.microsoft.com/CODIGO-DEL-AREA/CODIGO-DEL-LAKEHOUSE
+> ```
+
+#### 5. Junta tu cambio
+
+*Estás en: Fabric*, *Estás en: GitHub*
+
+Tu área era para probar. Si el cambio está bien, pásalo al proyecto de todos:
+
+1. Las direcciones que cambiaste eran solo para tu área. ¿En una pieza solo has cambiado eso? No la marques al guardar. ¿Has cambiado algo más? Ponle antes la dirección de siempre: si no, todos acabarían leyendo tus datos.
+2. En **Source control** (Control de código fuente), marca tus piezas y pulsa **Commit** (Confirmar). Va a tu rama, no a `main`.
+3. En GitHub, abre el repositorio. Sale un aviso con tu rama: pulsa **Compare & pull request**. ¿No sale? En **Pull requests**, pulsa **New pull request**, y elige tu rama.
+4. Mira que en **base** ponga `main`. Escribe qué has cambiado, y pulsa **Create pull request**.
+5. Pide a otra persona que lo lea. Cuando dé el visto bueno, pulsad **Merge pull request** y **Confirm merge**: tu rama se junta con `main`.
+6. En Fabric, en el **área de siempre**, abre **Updates** (Actualizaciones), y pulsa **Update all** (Actualizar todo). Sola no se actualiza.
+7. ¿Ha cambiado cómo se calcula algo? Repite allí la [carga completa](#8-repite-la-carga-completa).
+
+**Cuidado:** si has vuelto a poner la dirección de siempre en un cuaderno, no lo lances más en tu área nueva. Escribiría en los datos de todos.
+
+**Qué comprobar:** en el área de siempre está tu cambio, y el total es el que esperabas.
+
+> **¿Qué hago con mi área nueva?** Ya la puedes borrar. Ábrela, mira que es la tuya y, en **Workspace settings** (Configuración del área de trabajo), en **General**, pulsa **Remove this workspace**.
+
+> **¿Usáis Azure DevOps?** La pull request se hace allí, en **Repos** y **Pull requests**. Se junta con el botón **Complete**.
+
+> **¿Se puede obligar a que alguien lo lea?** En un repositorio privado, con la cuenta gratuita, no. Es un acuerdo entre vosotros.
+
+### 16. Los otros ficheros
+
+<!-- group Para acabar -->
+
+*Solo para quien usa Power BI Desktop o un warehouse, o prepara un examen*
+
+No hay que aprenderlos: basta con reconocerlos cuando te salgan. **Power BI Desktop** es el Power BI de tu ordenador, y sus ficheros son estos cuatro:
+
+| Fichero | Qué es |
+|---|---|
+| `.pbix` | El de siempre: todo en un bloque, y casi siempre con los datos dentro. Con él, Git no te enseña qué línea ha cambiado |
+| `.pbip` | Lo mismo, abierto en carpetas y ficheros de texto. Es el bueno para Git |
+| `.pbit` | Una plantilla: el informe montado, sin datos. Un molde de tarta, para empezar siempre igual |
+| `.pbids` | Una tarjeta con la dirección de los datos, pero sin la llave. Quien la abre ya sabe adónde conectarse |
+
+> **¿Cómo se guarda un `.pbip`?** En **File → Save as** (Archivo → Guardar como), y de tipo, `.pbip`. Dentro hay una carpeta, `.pbi`, con una copia de los datos. Git no la sube, pero si le mandas la carpeta entera a alguien, va dentro.
+>
+> ¿Y el informe del café? Su modelo lee los datos de Fabric, sin copiarlos: se llama **Direct Lake**. Con ese, es en **File → Export** (Archivo → Exportar), y ahí, **Power BI Project**. Está en vista previa. Y cuidado: lo que cambias en Desktop cambia en Fabric al momento. Hazlo con un modelo de pruebas.
+
+> **¿Cómo se hace un `.pbit`?** En **File → Export → Power BI template** (Archivo → Exportar → Plantilla de Power BI). No lleva datos, pero un filtro sí guarda su valor: si filtraste por un cliente, su nombre va dentro.
+
+> **¿Cómo se hace un `.pbids`?** En **File → Options and settings → Data source settings** (Archivo → Opciones y configuración → Configuración de origen de datos). Elige el origen, y pulsa **Export PBIDS**. Solo admite un origen, y no lleva ninguna contraseña. Por dentro es así:
+>
+> ```json
+> {
+>   "version": "0.1",
+>   "connections": [
+>     {
+>       "details": {
+>         "protocol": "tds",
+>         "address": { "server": "TU-SERVIDOR", "database": "TU-BASE-DE-DATOS" }
+>       },
+>       "options": {},
+>       "mode": "DirectQuery"
+>     }
+>   ]
+> }
+> ```
+
+Y te van a salir tres nombres más:
+
+| Nombre | Qué es |
+|---|---|
+| Modelo compartido | Un solo modelo para muchos informes. Así, Ventas quiere decir lo mismo en todos |
+| XMLA | La puerta de servicio del modelo. Por ahí entran otros programas, a mirarlo o a cambiarlo |
+| Proyecto de base de datos (`.sqlproj`) | El plano de la casa: dice qué tablas hay, y cómo son. Las filas no van |
+
+> **¿Cómo se comparte un modelo?** En Fabric, pulsa los tres puntos del modelo y **Manage permissions** (Administrar permisos), y dale a la otra persona el permiso **Build**. Ella lo encuentra en Power BI Desktop, en **Home → Get data → Power BI semantic models**. No lo borres después: sus informes dejarían de funcionar.
+
+> **¿Cómo entran otros programas, con XMLA?** Con la dirección de tu área: `powerbi://api.powerbi.com/v1.0/myorg/Pruebas`. La tienes en **Workspace settings** (Configuración del área de trabajo), en **Workspace Connection**. La usan programas como SSMS, Tabular Editor o DAX Studio. El área tiene que tener capacidad.
+
+> **¿Tienes un warehouse, o una base de datos SQL?** Ahí, el plano sirve de mucho: al publicarlo, se compara con la base de datos, y se cambia solo lo distinto. Y no tienes que escribirlo tú. Si unes a Git un área con un warehouse, como en el [paso 13](#13-une-tu-área-con-un-repositorio), lo escribe Fabric. Está en vista previa. El café usa un lakehouse, y no lo necesita.
+
+**¿Preparas un examen?** El control de versiones entra en los dos, el DP-700 y el DP-600. El proyecto de base de datos, en el DP-700. Y los ficheros de Power BI Desktop, el modelo compartido y XMLA, en el DP-600.
+
+### 17. Tu caso, y los seis errores
+
+*Solo para leer*
+
+Si te has perdido entre tantas maneras, busca tu caso:
+
+| Tu caso | Tu camino |
+|---|---|
+| Trabajas a solas | Versiones con Claude, en tu carpeta: [paso 4](#4-guarda-la-primera-versión). Y si quieres, una copia en GitHub: [paso 10](#10-crea-tu-repositorio-en-github) |
+| Trabajas en equipo | Fabric unido a Git, y un área para cada persona: [paso 12](#12-fabric-y-git-para-equipos) |
+| Tu empresa usa Azure DevOps | Lo mismo, con Azure DevOps en vez de GitHub, y sin token |
+| Haces los informes en Power BI Desktop | Guárdalos como `.pbip` |
+| Tienes un warehouse | Fabric unido a Git: el plano lo escribe él |
+
+Y estos son los seis errores típicos:
+
+| El error | Qué pasa, y qué hacer |
+|---|---|
+| Creer que Git guarda los datos | Guarda el código. Los datos vuelven con la carga completa |
+| Un repositorio público | Lo puede leer cualquiera. Privado, desde el primer día |
+| Una contraseña en un cuaderno | Su sitio es la conexión, en Fabric. ¿Ya la has guardado en Git? Cámbiala |
+| Pulsar **Undo** en una pieza nueva | La borra. Antes, guárdala en Git |
+| Dos personas en la misma área y la misma rama | Se pisan. Cada una, en la suya |
+| Cargar en tu área nueva sin mirar dónde escribe | Puedes cambiar los datos de todos. Mira antes en qué lakehouse |
+
+### 18. La chuleta
+
+*Solo para leer*
+
+Para todo vale el mismo comando, `/fabric-starter:save-versions`. ¿No te acuerdas de él? Díselo con tus palabras: también te entiende.
+
+| Quieres… | Díselo así |
+|---|---|
+| Guardar cómo está hoy | «Guarda una versión», y le pones un nombre |
+| Saber qué ha cambiado | «¿Qué ha cambiado desde la última versión?» |
+| Ver todas tus versiones | «Enséñame el historial» |
+| Volver a lo que funcionaba | «Vuelve a la versión 1, y repite la carga completa» |
+| Tener una copia fuera | «Sube mis versiones a GitHub» |
+
+Ya sabes guardar una versión, ver qué ha cambiado y volver atrás. Y recuerda la regla: vuelve el código, pero los datos se cargan otra vez.
+
+¿Y el IVA? Hacía falta, pero en su sitio: un total nuevo, sin tocar Ventas. Y sin romper el informe que todos miran. Eso es la [etapa 9](#9-de-pruebas-a-producción).
+
+## 9. De pruebas a producción
+
+Son las nueve. Estás cambiando gold, y la gestoría abre el informe justo entonces: ve los números a medias. Al acabar esta etapa tienes dos áreas, una para probar y otra para la gente. Y lo que pruebas en una, lo llevas a la otra con una frase.
+
+Cambias en Pruebas → Lo compruebas → Lo llevas a Producción
+
+**Esta etapa todavía no está probada en Fabric.** Los pasos salen de la documentación de Microsoft, y lo que hace Claude solo ha pasado pruebas en mi ordenador. ¿Algo no sale como aquí? [Cuéntamelo](https://github.com/LargoLujan/fabric-starter/issues).
+
+**Antes de empezar,** necesitas un proyecto acabado, con su informe y su pipeline. Aquí seguimos con el café: su informe dice 19.004,1 de Ventas. ¿Solo has hecho la [etapa 2](#2-tu-primer-proyecto)? También te vale, con otro total: 18.751,9. ¿Tu área no se llama Pruebas? Donde ponga Pruebas, piensa en la tuya.
+
+El comando de esta etapa es nuevo: `/fabric-starter:to-production`. ¿Escribes `/` en el chat, y no sale? Tu guía es antigua: [actualízala](#1-actualiza-la-guía-y-abre-un-chat-nuevo).
+
+No te hacen falta todos los pasos. Depende de con quién trabajas:
+
+| Tu caso | Tus pasos |
+|---|---|
+| Trabajas a solas | Del 1 al 13. Después, del [21](#21-vuelve-a-la-última-versión-buena) al 27 |
+| Sois un equipo | Lo mismo, y además del [14](#14-con-botones-la-canalización-de-implementación) al 20: otras maneras de llevar los cambios, con botones o desde Git. En el [23](#23-cuál-es-el-tuyo) eliges la vuestra |
+
+### 1. Qué viaja, y qué no
+
+<!-- group Dos cocinas -->
+
+*Solo para leer*
+
+Hasta ahora has tenido un área, y ahí lo has hecho todo: montar, probar y enseñar. Es como cocinar encima de la mesa del cliente. Cada error lo ve la gente, y a veces antes que tú.
+
+Un restaurante tiene dos cocinas. Tú vas a tener lo mismo:
+
+- **Pruebas.** El área donde cambias cosas, y las miras antes que nadie. Es la que ya tienes. *Como la cocina donde se prueban las recetas.*
+- **Producción.** El área que usa la gente. Ahí solo llega lo que ya has comprobado. *Como la cocina que da de comer a los clientes.*
+- **CI/CD.** Llevar los cambios de pruebas a producción, sin romper nada. Son unas siglas en inglés, y las vas a oír mucho. *Como pasar un plato a la carta cuando ya te sale bien.*
+
+¿Y qué pasa de una a otra? La receta, y no el plato:
+
+| Qué | ¿Viaja? |
+|---|---|
+| Los cuadernos, el modelo, el informe y el pipeline | ✓ sí |
+| Lo que deja ver cada rol, y las descripciones | ✓ sí, van dentro de las piezas |
+| Los datos | ✗ no: cada área tiene su lakehouse, que es su nevera, y se llena aparte |
+| Las personas: quién abre el informe, y quién está en cada rol | ✗ no: las pones tú, allí |
+| El horario, el sello y el contacto | ✗ no: también los pones allí |
+
+> **¿Por qué no se copian los datos?** Porque un error en los datos de Pruebas llegaría a la gente. Cada área carga los suyos, de los mismos ficheros o de la misma conexión.
+
+### 2. ¿Cuántas áreas te hacen falta?
+
+*Solo para leer*
+
+| Tu caso | Cuántas |
+|---|---|
+| El informe solo lo miras tú | Una. Con guardar versiones, como en la [etapa 8](#8-tus-versiones-con-git), te basta |
+| Lo miran otras personas | Dos: Pruebas y Producción. Es lo mínimo que recomienda Microsoft |
+| Alguien tiene que dar el visto bueno antes | Tres: una más en medio, para que esa persona lo mire |
+
+En el café son dos, y es lo que monta Claude. ¿Te hacen falta tres? Mira el [paso 14](#14-con-botones-la-canalización-de-implementación): esa herramienta ya viene con tres paradas.
+
+**¿Pagas el doble?** No tiene por qué. Las dos áreas pueden usar la misma **capacidad**, que es la potencia que pagas. El espacio que ocupan los datos sí va aparte, y hay que contarlo dos veces.
+
+**Cuidado:** si comparten la potencia, una prueba muy grande la nota también Producción. Déjala para cuando nadie esté mirando el informe.
+
+### 3. Crea el área de Producción
+
+<!-- group Monta Producción con Claude -->
+
+*Estás en: Fabric*
+
+Este paso solo lo puedes hacer tú, y es un minuto. Es lo mismo que hiciste para crear Pruebas, en la [etapa 1](#2-crea-tu-área-de-trabajo).
+
+![Un área para Producción, en cuatro pasos. Uno: Áreas de trabajo, a la izquierda, y Nueva área de trabajo. Dos: su nombre, Producción. Tres: Avanzado, con la misma capacidad que Pruebas. Cuatro: Aplicar. Déjala vacía: las piezas las pone Claude.](../images/workspace-es.svg)
+
+1. Entra en [Fabric](https://app.fabric.microsoft.com). A la izquierda, pulsa **Workspaces** (Áreas de trabajo), y después **New workspace** (Nueva área de trabajo).
+2. Ponle un nombre: `Producción`. Si ya lo usa alguien, añade el tuyo, como `Producción Ana`.
+3. Abre **Advanced** (Avanzado), y elige lo mismo que en Pruebas: el mismo tipo, y la misma capacidad. Con la prueba gratuita es **Fabric Trial**.
+4. Pulsa **Apply** (Aplicar).
+
+No metas nada dentro. Las piezas las pone Claude.
+
+**Qué comprobar:** pulsa **Workspaces** otra vez. En la lista salen las dos, Pruebas y Producción, y la nueva está vacía.
+
+> **¿No te acuerdas de qué capacidad usa Pruebas?** Abre el área Pruebas y pulsa **Workspace settings** (Configuración del área de trabajo), arriba a la derecha. Está en **Workspace type** (Tipo de área de trabajo).
+
+> **¿No te deja crearla?** Pregunta a quien lleva Fabric en tu empresa. Puede darte permiso, o crearla y ponerte como **Admin** (Administrador).
+
+> **¿Usas la prueba gratuita?** Para aprender, es perfecta. Pero dura 60 días, y Microsoft dice que no es para producción. Antes de que la gente dependa de este informe, pregunta en tu empresa por una capacidad de pago.
+
+### 4. Pide el plan
+
+*Estás en: VS Code · el chat de Claude*
+
+¿Habías cerrado la ventana? [Vuelve a tu carpeta y a tu chat](#cuando-vuelvas-otro-día). Después, pega este comando. Quiere decir «a producción». Si Claude no te pregunta con qué proyecto, díselo tú: «con Ventas café».
+
+```
+/fabric-starter:to-production
+```
+
+> **Claude:** ¿Con qué proyecto trabajamos?
+>
+> **Tú:** Ventas café
+>
+> **Claude:** ¿A qué área lo llevo? Créala vacía, y dime su nombre.
+>
+> **Tú:** Producción
+
+Con eso te enseña el plan. Primero, una tabla:
+
+| Qué | En Producción |
+|---|---|
+| Las piezas | se crean, con el mismo nombre |
+| Los datos | entran otra vez, de tus ficheros |
+| Quién lo ve, y el horario | los pones tú, allí |
+
+Y debajo, qué piezas son, y qué ficheros entran:
+
+> **Claude:** Las piezas son siete: el lakehouse, el cuaderno de bronze, el cuaderno de silver, el cuaderno de gold, el modelo, el informe y el pipeline.
+>
+> Entran estos ficheros: ventas.csv, ventas_dia_2.csv y productos.csv.
+>
+> Este es el plan. Todavía no ha cambiado nada. ¿Lo monto?
+
+Todavía no le contestes. Léelo despacio.
+
+**Qué comprobar:** el plan nombra el lakehouse, los tres cuadernos, el modelo, el informe y el pipeline. Y están todos tus ficheros.
+
+> **¿Te sale algo más en el plan?** Es normal:
+>
+> | Si además te sale… | Quiere decir |
+> |---|---|
+> | Ocho piezas, y no siete | La octava es el cuaderno que cuida las tablas, el de la [etapa 4](#13-cuida-las-tablas) |
+> | Que lo que deja ver cada rol viaja dentro del modelo | Tienes roles, los de la [etapa 6](#6-quién-ve-qué). Las personas de cada rol las pones tú, allí |
+> | Un aviso de que Pruebas tiene un horario | No viaja. Lo arreglas en el [paso 8](#8-ponla-en-marcha-cada-noche) |
+> | Que los datos en directo se quedan en Pruebas | Las piezas de la [etapa 5](#5-datos-en-directo), de momento, no viajan |
+> | Que los datos entran por la misma conexión | Tus datos no son ficheros. No tienes que hacer nada |
+
+> **¿Tu resultado va a un warehouse que ya tenías?** Claude se para, y no monta nada: las dos áreas escribirían en el mismo sitio. Te pregunta a dónde va lo de Producción. Lo más fácil es contestarle: «a uno nuevo».
+
+> **¿Dice que a Pruebas le falta algo?** Hay un paso sin acabar, o hecho antes del último cambio. Termínalo primero en Pruebas, mira su informe, y vuelve aquí.
+
+### 5. Di que sí, y espera
+
+*Estás en: VS Code · el chat de Claude*
+
+> **Tú:** Sí
+>
+> **Claude:** Va bien. Lleva más de lo que cabe en una orden, así que sigo desde donde estaba.
+
+No es un botón que copia. Claude monta cada pieza otra vez, una a una, en el área nueva. Así, cada una nace ya sabiendo cuál es su cocina.
+
+Es la espera más larga de esta etapa: hace seguido lo que hiciste en las etapas 2 y 4. Deja la ventana abierta, y vuelve en un rato.
+
+Mientras, mira los ficheros de VS Code. Al lado de la carpeta de tu proyecto hay otra: `Ventas café - producción`. Es la de Producción, y la usa Claude. Ahí no toques nada a mano.
+
+**Qué comprobar:** Claude escribe «Producción está montada». El paso siguiente es leer despacio lo que viene detrás.
+
+> **¿Te pide permiso para ejecutar un programa?** Es el de la guía, el que crea las piezas en Fabric. Pulsa el botón que empieza por **Yes, allow**, o por **Yes, and don't ask again**.
+
+> **¿Se ha cortado, o has cerrado la ventana?** Abre el chat, y escribe «llévalo a producción». Sigue por donde iba, y no hace nada dos veces.
+
+### 6. Dos totales iguales no bastan
+
+*Estás en: VS Code · el chat de Claude*
+
+> **Claude:** Producción está montada: siete piezas, con los mismos nombres.
+>
+> Lo primero: **ninguna de Producción lee datos de Pruebas**. Lo he mirado pieza a pieza.
+>
+> Y los totales son iguales en las dos: Ventas 19.004,1, Unidades 8.932 y Líneas de venta 370.
+>
+> De momento solo la ves tú. ¿Te doy los cinco pasos para compartirla?
+
+Fíjate en el orden, que vale también si un día lo miras sin Claude. Primero, de dónde lee cada pieza. Después, los totales, uno a uno. Y solo entonces, compartir. ¿Por qué no bastan los totales?
+
+Imagina que el informe de Producción lee, por error, los datos de Pruebas. Los ficheros son los mismos, así que el total también: 19.004,1 en los dos. No hay ningún error, y nadie se entera. Hasta que un día cambias algo en Pruebas, y sale en el informe de la gente.
+
+Cada área y cada lakehouse tienen un código que no se repite: su **identificador**. Es como la dirección de un sobre: la carta llega a donde dice la dirección, ponga lo que ponga dentro. Claude abre cada pieza de Producción, y busca si alguna lleva la dirección de Pruebas. Tiene que ser así:
+
+| Pieza | De dónde lee |
+|---|---|
+| Los tres cuadernos | Del lakehouse de su propia área. Lo buscan por su nombre |
+| El modelo | De la tabla de gold de Producción |
+| El informe | Del modelo de Producción |
+| El pipeline | No lee nada: lanza los cuadernos de Producción |
+
+¿Dudas otro día? Escribe «compara Pruebas y Producción». Claude lo mira otra vez, y no cambia nada.
+
+**Qué comprobar:** Claude dice que ninguna pieza de Producción lee datos de Pruebas. Después, abre el enlace del informe: Ventas dice 19.004,1.
+
+> **¿Solo has hecho la etapa 2?** Tus totales son 18.751,9, 8.806 y 364. Lo que importa es que sean iguales en las dos.
+
+> **¿Dice que hay un fallo, y los totales cuadran?** Ha encontrado justo lo que buscaba: una pieza de Producción que lee algo de Pruebas. Te propone llevarla otra vez. Dile que sí, y lo vuelve a mirar.
+
+### 7. Ábrela a los demás
+
+Producción ya funciona, pero solo la ves tú. En este paso se la abres a los demás, y pones su sello y su contacto. En el siguiente van el horario, el fichero de cada día y el enlace nuevo.
+
+#### 1. Pide los enlaces
+
+*Estás en: VS Code · el chat de Claude*
+
+Al acabar, Claude te ha preguntado si te da los cinco pasos. Dile que sí. ¿Es otro día? Escribe esto:
+
+> **Tú:** Dame los enlaces para compartir Producción
+
+Claude te escribe cinco pasos, con el nombre de cada pieza y sus enlaces. Son los mismos que diste en la [etapa 6](#10-los-cinco-pasos-en-fabric). Ahora, los enlaces van al área de Producción.
+
+#### 2. Da los cinco pasos, en Producción
+
+*Estás en: Fabric*
+
+Mira arriba, en cada página, que estás en el área **Producción**. Dalos en este orden. ¿No te acuerdas de alguno? Pulsa su nombre: ahí lo tienes entero, con su dibujo.
+
+1. **[Crea la tarjeta](#1-crea-la-tarjeta-del-área).** Es la identidad del área. La de Pruebas no vale aquí: cada área tiene la suya. Se llama igual que el área, `Producción`.
+2. **[Dile qué puede leer](#2-dile-qué-puede-leer).** En el lakehouse de Producción, solo la tabla de gold, `gold.ventas_resumen`.
+3. **[Pon a cada persona en su rol](#3-pon-a-cada-persona-en-su-rol).** Los roles han viajado dentro del modelo, pero están vacíos. ¿No tienes roles? Entonces, quien abra el informe ve todas las filas.
+4. **[Haz que el modelo use la tarjeta](#4-haz-que-el-modelo-use-la-tarjeta).** Crea otra conexión, como `Tarjeta de Producción`, también con la casilla de SSO sin marcar. Elígela en **Maps to**, y actualiza el modelo.
+5. **[Comparte el informe](#5-comparte-el-informe).** Siempre el último.
+
+**Cuidado:** sin la tarjeta, a los demás el informe les sale sin datos. Con tu cuenta no lo notas, porque tú lo ves todo.
+
+**Qué comprobar:** pide a una persona de cada rol que abra el informe de Producción con su cuenta, y te diga qué ve. En el café, a la cocina le salen 10.849,2 de Ventas. A la gestoría, 19.004,1.
+
+> **¿Le hiciste otro informe a la barra, en la etapa 6?** Ese no viaja: el comando solo lleva las piezas que montó la guía. [Hazlo otra vez](#3-hazle-otro-informe-a-la-barra), ahora en Producción, y comparte ese con la barra.
+
+#### 3. Pon el sello, y a quién preguntar
+
+*Estás en: Fabric*
+
+¿Pusiste en Pruebas [el sello](#6-pon-el-sello) y [el contacto](#4-pon-a-quién-preguntar) de la etapa 7? No han viajado. Ponlos ahora en Producción, con los mismos pasos. Y en Pruebas, quita el sello del modelo y del informe, en el mismo sitio donde lo pusiste: el bueno es uno solo.
+
+### 8. Ponla en marcha cada noche
+
+Ya la ve la gente. Falta que se llene sola, y que nadie siga mirando la de antes.
+
+#### 1. Pon el horario allí, y quita el de Pruebas
+
+*Estás en: VS Code · el chat de Claude*
+
+El horario de Pruebas no viaja. Pídele otro a Claude, con el nombre del área:
+
+> **Tú:** Quiero que Producción se cargue sola cada noche
+>
+> **Claude:** Te propongo que Fabric lance el pipeline de Producción cada día a las 03:00. ¿Lo programo así?
+>
+> **Tú:** Sí, a las 03:00
+>
+> **Claude:** Programado: cada día a las 03:00.
+
+¿Pruebas tenía un horario, el de la [etapa 4](#10-ponle-un-horario)? Quítalo. Con los dos encendidos, Fabric hace el mismo trabajo dos veces:
+
+> **Tú:** Quita el horario de Pruebas
+>
+> **Claude:** Quitado. Las tablas y el informe siguen ahí.
+
+#### 2. Pide el correo, también allí
+
+*Estás en: Fabric*
+
+El correo que avisa de un fallo se pone en cada pipeline. El que pusiste en Pruebas no sirve para este:
+
+1. Abre el área **Producción**, y en ella el pipeline, `ventas_cafe_pipeline`.
+2. Pulsa **Schedule** (Programación). Está arriba, en la pestaña **Home** (Inicio).
+3. En **Failure notifications** (Notificaciones de error), escribe quién recibe el correo: tú, y alguien más.
+4. Pulsa **Save** (Guardar).
+
+**Qué comprobar:** en esa página sale el horario, cada día a las 03:00. En la del pipeline de Pruebas, ninguno.
+
+#### 3. Sube a Producción el fichero de cada día
+
+*Estás en: VS Code · el chat de Claude*
+
+¿Tus datos son ficheros? Hasta hoy escribías «sube el fichero de hoy». Desde hoy, di también dónde:
+
+> **Tú:** Sube el fichero de hoy a Producción
+
+Pega detrás su ruta. De noche se carga. En Pruebas ya no hace falta, salvo que quieras probar algo con él. Y si tus datos vienen de una conexión, no tienes que hacer nada.
+
+#### 4. Cambia el enlace
+
+*Estás en: Fabric*
+
+El informe de Producción es otro, así que su enlace también. No cierres el viejo todavía:
+
+1. Manda el enlace nuevo a quien miraba el informe de Pruebas.
+2. Espera a que alguien lo abra con su cuenta, y te diga que ve los datos.
+3. Solo entonces, [deja de compartir](#2-luego-deja-de-compartir-el-informe) el de Pruebas. En el área Pruebas, en los tres puntos del informe, pulsa **Manage permissions** (Administrar permisos), y quita los enlaces y a las personas.
+
+**Cuidado:** los roles de Pruebas, si los tienes, no los quites. Van dentro del modelo. Sin ellos en Pruebas, el siguiente viaje los quita también en Producción, y quien tenga el informe lo ve todo.
+
+**Qué comprobar:** la gente abre el informe de Producción. En Pruebas ya solo entras tú, o quien te ayuda a montarlo.
+
+### 9. Haz el cambio en Pruebas
+
+<!-- group Un cambio que viaja -->
+
+*Estás en: VS Code · el chat de Claude*
+
+La gestoría pide un total más: las ventas con el IVA. Díselo a Claude con el nombre del área delante, Pruebas:
+
+> **Tú:** En Pruebas, añade un total: Ventas con IVA, con el 10 %
+>
+> **Claude:** Ya está, en Pruebas: Ventas con IVA, 20.904,5. Producción no ha cambiado.
+
+Claude cambia tres piezas: el cuaderno de gold, el modelo y el informe. Si te pregunta antes de cada una, dile que sí.
+
+Fíjate: es un total nuevo, al lado. Ventas no se toca. Si metes el IVA dentro de Ventas, cambias un número que la gente ya conoce, y nadie sabe por qué.
+
+**Qué comprobar:** Claude dice 20.904,5, y que Producción no ha cambiado.
+
+### 10. Míralo antes que nadie
+
+*Estás en: Fabric*
+
+Abre el informe de **Pruebas**. El cambio todavía no lo ha visto nadie más, así que este es el momento de encontrar los fallos. Hazte tres preguntas:
+
+1. **¿Se entiende el nombre?** «Ventas con IVA» lo entiende cualquiera. «Total 2», no.
+2. **¿Tiene sentido el número?** 19.004,1, más un 10 %, son 20.904,5. Haz la cuenta.
+3. **¿Lo de antes sigue bien?** Ventas, 19.004,1. Unidades, 8.932. Líneas de venta, 370.
+
+¿Algo no te gusta? Pídeselo a Claude, y vuelve a mirarlo. Las veces que quieras: la gente sigue viendo Producción, como estaba.
+
+**Qué comprobar:** el informe de Pruebas tiene cuatro totales. El de Producción, tres.
+
+### 11. Guarda una versión, y llévalo
+
+*Estás en: VS Code · el chat de Claude*
+
+Antes de llevarlo, elige el momento. A las nueve, no: la gestoría está mirando. Mientras viaja el cambio, al informe de Producción le pueden faltar números. Mejor cuando nadie lo mire.
+
+Y guarda una versión. Es tu vuelta atrás, si algo sale mal:
+
+> **Tú:** Guarda una versión: Ventas con IVA
+>
+> **Claude:** Versión 4, guardada: Ventas con IVA.
+
+Si no hiciste la [etapa 8](#8-tus-versiones-con-git), la tuya es la versión 1. Ahora sí:
+
+> **Tú:** Llévalo a producción
+>
+> **Claude:** Este es el plan. Todavía no ha cambiado nada:
+>
+> - Cambian tres piezas: el cuaderno de gold, el modelo y el informe.
+> - Las otras cuatro piezas se quedan como están.
+> - Totales nuevos: Ventas con IVA.
+>
+> ¿Lo llevo?
+>
+> **Tú:** Sí
+>
+> **Claude:** Llevado. He cambiado tres piezas, y las otras cuatro no se han tocado. Ninguna de Producción lee datos de Pruebas. Y los cuatro totales son iguales en las dos: Ventas con IVA, 20.904,5.
+
+Esta vez es más corto: solo viaja lo que ha cambiado.
+
+**Qué comprobar:** abre el informe de Producción. Hay cuatro totales, y Ventas sigue en 19.004,1.
+
+> **¿Ya la habías compartido?** El modelo se ha escrito otra vez, así que Claude te pregunta si mira que los demás sigan viendo sus datos. Dile que sí. ¿Tienes roles? Míralo también tú: en Fabric, en los tres puntos del modelo de Producción, pulsa **Security** (Seguridad). Cada persona tiene que seguir en el suyo.
+
+> **¿Has cambiado algo a mano en Pruebas?** Un gráfico en el informe, por ejemplo. También viaja, y el plan te lo dice.
+
+> **¿Te dice que no hay nada que llevar?** Producción ya está como Pruebas. ¿Seguro que hiciste el cambio en Pruebas, y no en otro proyecto?
+
+> **¿Pregunta por una pieza que alguien ha cambiado en Producción?** Si llevas la tuya, ese cambio se pierde. ¿Lo quieres guardar? Hazlo también en Pruebas. ¿Se puede perder? Díselo: antes de llevar la tuya, Claude guarda una copia en la carpeta de Producción.
+
+### 12. Llega el fichero de hoy
+
+*Estás en: VS Code · el chat de Claude*
+
+Ahora, un día cualquiera. El café trae el fichero del tercer día, con cuatro ventas. Va a Producción, y solo allí:
+
+> **Tú:** Haz la prueba del tercer día, en Producción
+>
+> **Claude:** Producción ha sumado las cuatro ventas de hoy: 19.092,1. Pruebas sigue en 19.004,1. Si Producción leyera los datos de Pruebas, su número no se habría movido.
+
+Así quedan las dos:
+
+| Total | Pruebas | Producción |
+|---|---|---|
+| Ventas | 19.004,1 | 19.092,1 |
+| Unidades | 8.932 | 8.976 |
+| Líneas de venta | 370 | 374 |
+| Ventas con IVA | 20.904,5 | 21.001,3 |
+
+Esta es la prueba de verdad: cada área tiene sus datos. ¿Y si ahora las comparas?
+
+> **Tú:** Compara Pruebas y Producción
+>
+> **Claude:** Producción tiene un fichero más, `ventas_dia_3.csv`. Los totales ya no son iguales, y está bien: cada área tiene sus datos. Los de Producción cuadran con sus propios ficheros. Si quieres volver a compararlos, carga ese fichero también en Pruebas.
+
+**Qué comprobar:** abre los dos informes. El de Producción dice 19.092,1, y el de Pruebas sigue en 19.004,1.
+
+> **¿Y con tus datos?** Escribe «ha llegado el fichero de hoy, cárgalo en Producción», y pega su ruta.
+
+> **¿Quieres que vuelvan a ser iguales?** Escribe «haz la prueba del tercer día, en Pruebas». Las dos dicen 19.092,1.
+
+> **¿Solo has hecho la etapa 2?** Tu proyecto todavía no sabe cargar solo lo nuevo. Enséñaselo en Pruebas, con la [etapa 4](#4-pídele-que-cargue-solo-lo-nuevo), y llévalo a Producción como en el paso 11.
+
+### 13. Desde hoy, se cambia en Pruebas
+
+*Estás en: VS Code · el chat de Claude*
+
+La regla es corta: se cambia en Pruebas, se mira en Pruebas, y se lleva a Producción. Claude también la sigue:
+
+> **Tú:** En Producción, cambia el nombre de un total
+>
+> **Claude:** Esta es la copia de Producción. Cámbialo en Pruebas, y tráelo aquí. ¿Lo hago en Pruebas?
+
+**Qué comprobar:** Claude no cambia nada en Producción, y se ofrece a hacerlo en Pruebas. Si solo era para verlo, dile que no.
+
+En Producción solo se hacen cuatro cosas:
+
+1. Cargar los datos de cada día.
+2. Ponerle el horario, y su correo.
+3. Compartir el informe, y poner a cada persona en su rol.
+4. Mirar qué ha fallado.
+
+**Cuidado:** es una regla, no un candado. En Fabric, quien tenga permiso puede cambiar una pieza de Producción a mano. Por eso, reparte allí muy pocas llaves. Quien solo mira el informe no necesita ninguna.
+
+**Esto es lo que necesitas a solas.** ¿No trabajas en equipo? Salta al [paso 21](#21-vuelve-a-la-última-versión-buena), que es para el día que algo sale mal. Lo que sigue son otras maneras de llevar los cambios, para equipos.
+
+### 14. Con botones: la canalización de implementación
+
+<!-- group La herramienta de Fabric -->
+
+*Solo para equipos*
+
+Fabric trae su propia herramienta para llevar los cambios, y va con botones. Le va bien a un equipo que quiere ver qué cambia antes de llevarlo.
+
+- **Canalización de implementación (deployment pipeline).** Une dos áreas, o más, y lleva las piezas de una a otra. Los datos no los lleva. *Como un montacargas entre las dos cocinas: sube las recetas, y no los platos.*
+
+Implementar es llevar algo a donde lo usa la gente. El botón se llama **Deploy**, que es lo mismo en inglés. Y no la confundas con el pipeline que ya tienes: aquel mueve los datos, y esta mueve las piezas.
+
+**Cuidado:** no conectes las áreas que montó Claude. El montacargas puede poner en Producción el modelo de Pruebas. Los dos caminos son buenos: lo que da problemas es mezclarlos. Por eso, aquí vas a practicar con otras dos áreas.
+
+Y un aviso más: hoy, llevar modelos con ella está en vista previa. Microsoft todavía puede cambiarlo.
+
+**¿Preparas un examen?** Esta herramienta entra en los dos, el DP-700 y el DP-600.
+
+#### 1. Crea dos áreas para practicar
+
+*Estás en: Fabric*
+
+Haz el [paso 3](#3-crea-el-área-de-producción) otra vez, dos veces:
+
+1. Un área que se llame `Práctica 1`. Hace de Pruebas.
+2. Otra que se llame `Práctica 2`. Hace de Producción.
+
+Las dos, con la misma capacidad que las tuyas. Y las dos, vacías.
+
+#### 2. Monta otro café, en la primera
+
+*Estás en: VS Code · el chat de Claude*
+
+Abre un chat nuevo, y pega esta línea. Monta un proyecto aparte, que se llama Práctica, con los datos del ejemplo:
+
+```
+/fabric-starter:new-project lang=es project="Práctica" workspace="Práctica 1" from=example fresh=ask change=all who=report code=yes
+```
+
+Es la [etapa 2](#2-tu-primer-proyecto) otra vez, y tarda lo mismo. Di que sí al plan, y después a cada paso, hasta el pipeline.
+
+**Qué comprobar:** en el área `Práctica 1` hay siete piezas, y todas empiezan por `practica`. Su informe dice 18.751,9 de Ventas.
+
+#### 3. Crea la canalización
+
+*Estás en: Fabric*
+
+1. A la izquierda, pulsa **Workspaces** (Áreas de trabajo). Abajo del todo, pulsa **Deployment pipelines** (Implementación de canalizaciones).
+2. Pulsa **New pipeline** (Nueva canalización). Ponle un nombre, como `Montacargas de práctica`, y pulsa **Next** (Siguiente).
+3. Fabric te propone tres paradas: **Development** (Desarrollo), **Test** (Prueba) y **Production** (Producción). Las llama fases. Borra la de en medio, y pulsa **Create** (Crear).
+4. En **Development**, donde pone **Add content to this stage** (Agregar contenido a esta fase), elige `Práctica 1`, y pulsa **Assign** (Asignar).
+5. En **Production**, haz lo mismo con `Práctica 2`.
+
+Piensa bien cuántas paradas quieres antes de crearla. Después, el número ya no se puede cambiar.
+
+**Qué comprobar:** cada parada tiene su área. En la primera salen tus siete piezas. En la segunda, ninguna.
+
+> **¿Tu área no sale en la lista?** Tiene que cumplir tres cosas: que tú seas su administrador, que tenga capacidad de Fabric, y que no esté ya en otra canalización.
+
+#### 4. Compara, y sube
+
+*Estás en: Fabric*
+
+Siempre se empieza por el sitio de llegada:
+
+1. Pulsa la parada **Production**. Debajo sale una lista con las piezas de las dos áreas.
+2. Mira la etiqueta de cada pieza. Dice en qué se parecen las dos áreas.
+3. Al lado del botón **Deploy** (Implementar) pone de dónde suben. Tiene que ser **Development**.
+4. Marca tus siete piezas, y pulsa **Deploy**.
+5. Sale una ventana con la lista de lo que va a subir. Si quieres, escribe una nota. Pulsa **Deploy** otra vez, y espera.
+
+Estas son las etiquetas:
+
+| Si pone… | Quiere decir |
+|---|---|
+| **Only in source** (Solo en la fuente) | Es nueva: en Producción todavía no está |
+| **Different from source** (Diferente de la fuente) | Está en las dos, y no es igual |
+| **Same as source** (Igual que la fuente) | Es igual en las dos. No hace falta subirla |
+| **Not in source** (No en la fuente) | Solo está en Producción. Se queda como está |
+
+¿Y qué sube de verdad? Las piezas, y alguna sorpresa:
+
+| Qué | ¿Sube? |
+|---|---|
+| Los cuadernos, el modelo, el informe y el pipeline | ✓ sí |
+| El lakehouse | ✓ sí, pero vacío. Hay que llenarlo allí |
+| El horario del pipeline, y el de los cuadernos | ✓ sí. Con la guía no viajaban |
+| Las contraseñas, los permisos, y las personas de cada rol | ✗ no |
+| El horario del modelo, y el sello | ✗ no |
+
+Así que, después de cada viaje, mira los horarios: encendidos en Producción, y apagados en Pruebas.
+
+**Qué comprobar:** abre el área `Práctica 2`. Están las siete piezas, con los mismos nombres.
+
+> **¿Una pieza no ha subido?** Las demás suben igual. El motivo está en **Deployment history** (Historial de implementación). ¿Es el informe? Puede pasar, por su formato: sigue sin él, que en el paso siguiente hay otra manera de ver el número.
+
+> **¿Va un informe nuevo?** Marca también su modelo: si el modelo no está allí, falla. El botón **Select related** (Seleccionar relacionados) lo marca por ti.
+
+> **¿Hay una pieza que no se deja marcar?** Es el SQL analytics endpoint, que va dentro del lakehouse. Se crea solo.
+
+> **¿Tu pantalla no es así?** Hay una nueva y una antigua. Se cambia de una a otra con un interruptor, arriba a la derecha.
+
+### 15. La trampa: mira de dónde lee el modelo
+
+*Solo para equipos*
+
+Hay modelos que no guardan los datos: los leen directamente del lakehouse. Se llaman **Direct Lake**, y el del café es de esos. Llevan escrita la dirección de su lakehouse, y al subir llegan con la de antes. Vas a verlo, y a arreglarlo.
+
+#### 1. Abre el informe nuevo
+
+*Estás en: Fabric*
+
+1. Abre el área `Práctica 2`. En los tres puntos del modelo, `practica_model`, pulsa **Refresh now** (Actualizar ahora).
+2. Abre el informe. Ventas dice 18.751,9. Parece que todo ha ido bien.
+3. Ahora abre el lakehouse, `practica_data`. Está vacío.
+
+¿De dónde salen entonces esos 18.751,9? De `Práctica 1`. No hay ningún error, ni ningún aviso. Y el número cuadra.
+
+También se ve en el dibujo del linaje, el de la [etapa 7](#12-sigue-el-dibujo-el-linaje). Ábrelo en `Práctica 2`. El lakehouse se llama igual en las dos áreas, así que no te fíes del nombre: mira en qué área está. Si no es `Práctica 2`, lo pone en su tarjeta.
+
+**Qué comprobar:** el informe tiene números, y su lakehouse no tiene datos. Esa es la trampa.
+
+> **¿No tienes informe en la segunda área?** Pregúntale al modelo. En sus tres puntos, pulsa **Create report** (Crear informe), y marca **Ventas** en la lista de la derecha. Sale el mismo número. Al acabar, cierra sin guardar.
+
+#### 2. Llena la segunda área
+
+*Estás en: Fabric*
+
+Para saber de qué cocina viene un número, las dos tienen que dar uno distinto. Primero, prepara los ficheros en tu ordenador:
+
+1. Descarga los dos del ejemplo: [ventas.csv](https://github.com/LargoLujan/fabric-starter/blob/main/skills/new-project/example/es/ventas.csv) y [productos.csv](https://github.com/LargoLujan/fabric-starter/blob/main/skills/new-project/example/es/productos.csv). En cada página, el botón es **Download raw file**, una flecha hacia abajo, arriba a la derecha.
+2. Abre `ventas.csv` con el Bloc de notas: botón derecho, **Abrir con**, y **Bloc de notas**.
+3. La primera venta es `1;01/09/2026;1;29;1,5`. Cambia el 29 por 129, y guarda. Son 150 € más.
+
+Después, súbelos a `Práctica 2`:
+
+1. Abre su lakehouse, `practica_data`. A la izquierda, en los tres puntos de **Files** (Archivos), pulsa **New subfolder** (Nueva subcarpeta). Llámala `landing`.
+2. En los tres puntos de `landing`, pulsa **Upload** (Cargar) y **Upload files** (Cargar archivos). Elige los dos ficheros, y pulsa **Upload**.
+3. Vuelve al área, abre el pipeline, `practica_pipeline`, y pulsa **Run** (Ejecutar). Espera a que acabe.
+
+**Qué comprobar:** el lakehouse de `Práctica 2` ya tiene tablas. Su informe tendría que decir 18.901,9. Pero ábrelo: sigue en 18.751,9. Está leyendo la cocina de al lado.
+
+> **¿El pipeline acaba bien, y no hay tablas?** Puede que haya lanzado los cuadernos de `Práctica 1`. Abre los tres de `Práctica 2`, en su orden: bronze, silver y gold. En cada uno, pulsa **Run all** (Ejecutar todo).
+
+#### 3. Pon la dirección en un parámetro
+
+*Estás en: Fabric*
+
+La trampa se arregla con una regla:
+
+- **Regla de implementación (deployment rule).** Cambia algo de una pieza en cuanto llega. Aquí dice: cuando llegue este modelo, cámbiale la dirección por la de aquí. *Como una nota en la puerta de Producción.*
+
+Pero la regla no busca dentro de un texto. Solo sabe rellenar un **parámetro**, que es un hueco con nombre. Así que, primero, la dirección tiene que ir en uno.
+
+Apunta los códigos de `Práctica 1` y de `Práctica 2`. Son dos de cada área. Abre su lakehouse, y mira la dirección del navegador: detrás de `groups/` está el del área, y detrás de `lakehouses/`, el del lakehouse.
+
+Copia este texto en el Bloc de notas, y pon en la última línea los dos códigos de `Práctica 1`:
+
+```tmdl
+createOrReplace
+
+	expression OneLake =
+			let
+			    Source = AzureStorage.DataLake(OneLakeSourceUrl, [HierarchicalNavigation = true])
+			in
+			    Source
+
+	expression OneLakeSourceUrl = "https://onelake.dfs.fabric.microsoft.com/CODIGO-DEL-AREA/CODIGO-DEL-LAKEHOUSE" meta [IsParameterQuery = true, IsParameterQueryRequired = true, Type = "Text"]
+```
+
+Y ahora, llévalo al modelo:
+
+1. En el área `Práctica 1`, en los tres puntos de `practica_model`, pulsa **Open semantic model**.
+2. Arriba pone **Viewing**. Cámbialo a **Editing**: si no, no te deja guardar nada.
+3. Abre **TMDL view**. Es el modelo, escrito como un texto. En la web está en vista previa.
+4. Pega el texto, ya con tus dos códigos.
+5. Pulsa **Preview**, mira la diferencia, y pulsa **Apply**.
+
+**Qué comprobar:** abre el informe de `Práctica 1`. Sigue diciendo 18.751,9. La dirección es la misma, pero ahora está en un hueco que se puede rellenar.
+
+#### 4. Pon la regla, y sube otra vez
+
+*Estás en: Fabric*
+
+Hay que subir el modelo dos veces. La primera lleva el hueco. La segunda, con la regla ya puesta, lo rellena.
+
+1. Vuelve a tu canalización. Pulsa **Production**, marca solo `practica_model`, y súbelo.
+2. En esa misma parada, pulsa **Deployment rules** (Reglas de la implementación), y elige `practica_model`.
+3. Abre **Parameter rules** (Reglas de parámetros), y pulsa **Add rule** (Agregar regla).
+4. Elige `OneLakeSourceUrl`. Sale la dirección de ahora, la de `Práctica 1`. Cambia sus dos códigos por los de `Práctica 2`: primero va el del área, y después, el del lakehouse. Pulsa **Save** (Guardar).
+5. Sube el modelo otra vez. Hasta el siguiente viaje, la regla no hace nada.
+6. En `Práctica 2`, en los tres puntos del modelo, pulsa **Refresh now** (Actualizar ahora). Después, abre el informe.
+
+**Qué comprobar:** el informe de `Práctica 2` dice 18.901,9, y el de `Práctica 1` sigue en 18.751,9. Cada uno lee ya de su cocina.
+
+La regla se queda puesta para los próximos viajes. Pero después de cada uno, haz siempre dos cosas: actualiza el modelo de Producción, y mira de dónde lee.
+
+> **¿No te deja poner la regla?** Solo puede el dueño del modelo. ¿Es de otra persona? En la [etapa 7](#19-quédate-con-la-pieza-de-quien-ya-no-está) está cómo quedarte con él.
+
+> **¿Antes subía, y ahora falla?** Puede que alguien haya quitado o cambiado el parámetro en la primera área. Entonces la regla deja de valer. Quítala, sube el modelo, y ponla otra vez.
+
+### 16. La biblioteca de variables
+
+<!-- group Lo que cambia en cada sitio -->
+
+*Solo para equipos*
+
+La receta es la misma, pero a veces algo cambia. Por ejemplo, la carpeta de entrada: en Pruebas, unos pocos ficheros. En Producción, los de verdad. Si la escribes dentro del cuaderno, hay que cambiarla en cada viaje. Y un día se te olvida.
+
+Para eso está la biblioteca:
+
+- **Biblioteca de variables (variable library).** Una pieza más del área, con los valores que cambian. El cuaderno ya no lleva la carpeta escrita: la pregunta cada vez. *Como la misma receta, con los ingredientes de cada cocina.*
+- **Conjunto de valores (value set).** Los valores de un sitio. En cada área hay uno activo, y solo uno. *Como la lista de la compra de cada cocina.*
+
+¿En el café? No hace falta. Los cuadernos buscan el lakehouse por su nombre, y en las dos áreas se llama igual. Y hay dos cosas que la biblioteca no hace:
+
+- No arregla la trampa de antes: el modelo y el informe no la leen.
+- No es sitio para contraseñas: quien abre la biblioteca, ve los valores.
+
+#### 1. Crea la biblioteca
+
+*Estás en: Fabric*
+
+1. En `Práctica 1`, pulsa **New item** (Nuevo elemento), y elige **Variable library** (Biblioteca de variables).
+2. Llámala `Ajustes`, y pulsa **Create** (Crear). Los nombres, aquí, sin tildes.
+3. Pulsa **New variable** (Nueva variable). De nombre, `carpeta_entrada`. De tipo, **String**, que es un texto. De valor, la carpeta de Pruebas: `landing/pruebas`.
+4. Pulsa **Add value set** (Agregar conjunto de valores), y llámalo `Produccion`. No marques **Set as active** (Establecer como activo): aquí manda el valor de Pruebas.
+5. En la columna de `Produccion`, escribe la otra carpeta: `landing/diario`.
+6. Pulsa **Save** (Guardar).
+
+**Qué comprobar:** hay una línea, `carpeta_entrada`, con dos valores. Uno para cada sitio.
+
+#### 2. Léela desde un cuaderno
+
+*Estás en: Fabric*
+
+En `Práctica 1`, pulsa **New item** (Nuevo elemento), y elige **Notebook** (Cuaderno). Arriba, a la izquierda, ponle un nombre: `prueba_ajustes`. Pega estas dos líneas, y pulsa **Run all** (Ejecutar todo):
+
+```python
+ajustes = notebookutils.variableLibrary.getLibrary("Ajustes")
+print(ajustes.carpeta_entrada)
+```
+
+**Qué comprobar:** debajo sale `landing/pruebas`.
+
+En un cuaderno de verdad, esa carpeta se usa así, para leer un fichero:
+
+```python
+ventas = spark.read.csv(f"Files/{ajustes.carpeta_entrada}/ventas.csv", header=True, sep=";")
+```
+
+> **¿Y en un pipeline?** También puede leerla. Abajo, en la pestaña **Library variables** (Variables de biblioteca), pulsa **New** (Nuevo), y elige tu variable. Después sale en **Add dynamic content** (Agregar contenido dinámico), en la casilla donde te haga falta.
+
+#### 3. Súbela, y activa su conjunto
+
+*Estás en: Fabric*
+
+1. En tu canalización, pulsa **Production**. Marca las dos piezas nuevas, `Ajustes` y `prueba_ajustes`, y súbelas.
+2. En `Práctica 2`, abre `Ajustes`. En los tres puntos de `Produccion`, pulsa **Set as active** (Establecer como activo), y después **Save** (Guardar).
+3. Abre `prueba_ajustes`, y pulsa **Run all** (Ejecutar todo).
+
+**Qué comprobar:** ahora sale `landing/diario`. El cuaderno es el mismo, y la carpeta es otra.
+
+**Cuidado:** esa elección no viaja. Si se te olvida activarlo allí, Producción usa el valor de Pruebas, y no sale ningún error.
+
+> **¿El cuaderno lo lanza un programa, y no una persona?** Hoy, así no puede leer la biblioteca. Tenlo en cuenta para los pasos que siguen.
+
+### 17. Publica desde Git, con fabric-cicd
+
+<!-- group Que se publique solo -->
+
+*Solo para equipos*
+
+Hasta ahora, alguien pulsa un botón. También se puede pulsar solo. El código del equipo está en un repositorio: llega un cambio, y un ordenador de GitHub lo lleva a Fabric. Es el despertador que enciende la cafetera.
+
+¿Publicas a solas, una vez al mes? No te compensa: cuesta más montarlo que hacerlo a mano. Esto es para un equipo con programadores, y con su código en Git.
+
+Ya van tres nombres que se parecen. Cada uno hace una cosa:
+
+| Se llama… | Y hace esto |
+|---|---|
+| Pipeline de datos | Mueve los datos, cada noche |
+| Canalización de implementación | Mueve las piezas de un área a otra. Alguien pulsa un botón |
+| GitHub Actions. En Azure DevOps, Azure Pipelines | Ejecuta órdenes en un ordenador que no es el tuyo. Aquí, las de publicar |
+
+El trabajo lo hace **fabric-cicd**: un programa de código abierto, con el apoyo de Microsoft. Lee una carpeta de tu repositorio, y publica todas sus piezas en el área de destino. Todas, cada vez.
+
+Antes de empezar, hacen falta tres cosas:
+
+1. **El repositorio del equipo**, `ventas-cafe-fabric`. Es el que llenó Fabric, en la [etapa 8](#13-une-tu-área-con-un-repositorio). El de tus versiones con Claude no es para esto.
+2. **Un área de destino, vacía.** Créala como en el paso 3, y llámala `Práctica 3`. El día que lo hagáis de verdad, será vuestra Producción.
+3. **Un ajuste de tu organización**, el que deja entrar en Fabric a los programas. En muchas empresas ya está encendido.
+
+¿No sabes si lo está? Mándale esto a quien administra Fabric:
+
+> Hola. ¿Puedes mirar si está encendido un ajuste de Fabric? Está en la configuración del inquilino (Tenant settings), y se llama «Los principales de servicio pueden llamar a las API públicas de Fabric» («Service principals can call Fabric public APIs»). Es para publicar nuestras piezas desde GitHub. El programa solo entra en las áreas donde le demos permiso.
+
+**Cuidado:** el destino no puede ser la Producción que montó Claude, ni un área de tu canalización. Cada área, con una sola manera de llevar los cambios.
+
+#### 1. Apunta tres códigos
+
+*Estás en: Fabric*
+
+Vuelve el problema de la dirección: el modelo lleva escrita la de Pruebas. Aquí no hay regla. Se lo dices al programa en un fichero, y para eso necesitas los códigos:
+
+1. Abre el lakehouse de **Pruebas**, y mira la dirección del navegador. Detrás de `groups/` está el código del área, y detrás de `lakehouses/`, el del lakehouse.
+2. Abre el área `Práctica 3`. Detrás de `groups/` está el suyo. Lakehouse todavía no tiene.
+
+**Qué comprobar:** tienes tres códigos en el Bloc de notas, y al lado de cada uno, de quién es.
+
+#### 2. Escribe los tres ficheros
+
+*Estás en: GitHub*
+
+Abre el repositorio del equipo, `ventas-cafe-fabric`. Los tres se crean igual:
+
+1. Pulsa **Add file** y **Create new file**.
+2. Escribe el nombre con su carpeta, tal cual. Al escribir la barra, `/`, GitHub crea la carpeta.
+3. Pega el texto en el hueco grande.
+4. Pulsa **Commit changes**, y otra vez **Commit changes** en la ventana que sale.
+
+El primero dice qué dirección se cambia por cuál. Se llama `workspace/parameter.yml`:
+
+```yaml
+find_replace:
+  - find_value: "CODIGO-DEL-AREA-PRUEBAS"
+    replace_value:
+      PROD: "$workspace.$id"
+    item_type: "SemanticModel"
+  - find_value: "CODIGO-DEL-LAKEHOUSE-DE-PRUEBAS"
+    replace_value:
+      PROD: "$items.Lakehouse.ventas_cafe_data.$id"
+    item_type: "SemanticModel"
+```
+
+Pon tus dos códigos de Pruebas donde pone `CODIGO`, y deja las comillas. Lo que empieza por `$` no se toca: ahí el programa pone solo los códigos del destino. ¿Tu lakehouse no se llama `ventas_cafe_data`? Pon su nombre.
+
+El segundo es la orden de publicar. Se llama `.deploy/fabric_workspace.py`, y se pega tal cual:
+
+```python
+import os
+from pathlib import Path
+
+from azure.identity import AzureCliCredential
+from fabric_cicd import FabricWorkspace, publish_all_items
+
+root = Path(os.getenv("GITHUB_WORKSPACE", ".")).resolve()
+
+production = FabricWorkspace(
+    workspace_id=os.environ["WORKSPACE_ID"],
+    environment="PROD",
+    repository_directory=str(root / "workspace"),
+    item_type_in_scope=["Lakehouse", "Notebook", "DataPipeline", "SemanticModel", "Report"],
+    token_credential=AzureCliCredential(),
+)
+
+publish_all_items(production)
+```
+
+El tercero es el despertador: le dice al ordenador de GitHub qué hacer, y en qué orden. Se llama `.github/workflows/publicar.yml`, y también se pega tal cual:
+
+```yaml
+name: Publicar en Producción
+
+on: workflow_dispatch
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - run: pip install fabric-cicd
+      - uses: azure/login@v3
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          allow-no-subscriptions: true
+      - run: python .deploy/fabric_workspace.py
+        env:
+          WORKSPACE_ID: ${{ vars.WORKSPACE_ID }}
+```
+
+La línea que dice `workflow_dispatch` hace que solo se ponga en marcha si alguien pulsa un botón. Para empezar, mejor así.
+
+**Qué comprobar:** en la página del repositorio hay dos carpetas nuevas, `.deploy` y `.github`. Y dentro de `workspace`, además de tus piezas, está `parameter.yml`.
+
+> **¿Qué es `PROD`?** El nombre del sitio de llegada. Tiene que ser igual en el primer fichero y en el segundo. Si no, las direcciones no se cambian, y no sale ningún error.
+
+### 18. Dale su cuenta al programa
+
+*Solo para equipos*
+
+Ese ordenador tiene que entrar en Fabric. Pero no es una persona: no puede mirar un código en el móvil. Entra con la cuenta de una aplicación, que ya viste en la [etapa 6](#15-qué-cierra-cada-puerta-y-cuál-es-tu-caso). Se llama **entidad de servicio**, en inglés, service principal, y solo entra donde le des permiso.
+
+#### 1. Crea la cuenta
+
+*Estás en: tu navegador · Microsoft Entra*
+
+Microsoft Entra es la página donde tu empresa tiene sus cuentas. Se entra con la misma que usas en Fabric.
+
+1. Abre [Microsoft Entra](https://entra.microsoft.com). A la izquierda, pulsa **Entra ID**, y después **App registrations** (Registros de aplicaciones).
+2. Pulsa **New registration** (Nuevo registro).
+3. Ponle un nombre, como `publicar-en-fabric`. Lo demás, como está. Pulsa **Register** (Registrar).
+4. Se abre su página. Copia dos códigos en el Bloc de notas: **Application (client) ID** (Identificador de aplicación (cliente)) y **Directory (tenant) ID** (Identificador de directorio (inquilino)).
+
+**Qué comprobar:** tienes los dos códigos. El primero es el de la cuenta del programa, y el segundo, el de tu empresa. No son contraseñas.
+
+> **¿No te deja registrarla?** Tu empresa lo ha cerrado. Pide a quien administra las cuentas que la cree, y que te ponga a ti como dueño. Lo necesitas para el paso 19.
+
+#### 2. Dale la llave justa
+
+*Estás en: Fabric*
+
+1. Abre el área `Práctica 3`, y pulsa **Manage access** (Administrar acceso).
+2. Pulsa **Add people or groups** (Agregar personas o grupos), y escribe el nombre de la cuenta, `publicar-en-fabric`. Elígela cuando salga.
+3. En la lista de roles, elige **Contributor** (Colaborador), y pulsa **Add** (Agregar).
+
+Esa llave, y solo en esa área. En Pruebas no necesita ninguna: las piezas las coge de Git.
+
+**Qué comprobar:** en la lista de quién tiene acceso sale `publicar-en-fabric`, y a su lado, **Contributor**.
+
+#### 3. Dile a GitHub quién es
+
+*Estás en: GitHub*
+
+En la página del repositorio del equipo:
+
+1. Pulsa **Settings**, la última pestaña de arriba. A la izquierda, pulsa **Secrets and variables**, y después **Actions**.
+2. Pulsa **New repository secret**. De nombre, `AZURE_CLIENT_ID`. Pega el código de la cuenta, y pulsa **Add secret**.
+3. Haz otro igual. De nombre, `AZURE_TENANT_ID`. Pega el código de tu empresa.
+4. Abre la pestaña **Variables**, y pulsa **New repository variable**. De nombre, `WORKSPACE_ID`. Pega el código del área `Práctica 3`, y pulsa **Add variable**.
+
+**Qué comprobar:** hay dos secretos y una variable, y sus nombres son iguales que aquí, en mayúsculas.
+
+> **¿Y dónde va la contraseña?** No hay. Así es mejor: nadie la puede perder, ni copiar. En el paso siguiente, GitHub y Microsoft aprenden a reconocerse. ¿Algún día otra herramienta te pide una? Va en los secretos de GitHub, o en el almacén de claves de Azure, Azure Key Vault. Nunca en un fichero del repositorio: lo ve todo el equipo, y se queda en el historial para siempre.
+
+### 19. Publica, y mira de dónde lee
+
+*Solo para equipos*
+
+Falta que Microsoft reconozca a tu repositorio. Para eso necesita su nombre exacto, letra por letra. Y la manera más fácil de verlo es lanzarlo una vez, sabiendo que va a fallar.
+
+#### 1. Lánzalo, para que falle
+
+*Estás en: GitHub*
+
+1. En el repositorio, pulsa la pestaña **Actions**. A la izquierda, pulsa **Publicar en Producción**.
+2. A la derecha, pulsa **Run workflow**, y otra vez **Run workflow** en la ventana pequeña.
+3. Espera un minuto. Sale una línea nueva, con una cruz roja. Es lo que buscas.
+4. Ábrela, y pulsa **publicar**. Después, abre el paso que tiene la cruz: es el de `azure/login`.
+5. Busca `subject claim`, y copia lo que va detrás del guion.
+
+Es algo como esto:
+
+```text
+repo:mi-equipo@123456/ventas-cafe-fabric@456789:ref:refs/heads/main
+```
+
+Es el nombre completo de quien llama: tu equipo, tu repositorio y la rama `main`. Los números los pone GitHub. Si tu repositorio es antiguo, puede que no los lleve: cópialo como salga.
+
+#### 2. Preséntaselo a Microsoft
+
+*Estás en: tu navegador · Microsoft Entra*
+
+1. Vuelve a [Microsoft Entra](https://entra.microsoft.com). En **App registrations** (Registros de aplicaciones), abre `publicar-en-fabric`.
+2. A la izquierda, pulsa **Certificates & secrets** (Certificados y secretos). Abre la pestaña **Federated credentials** (Credenciales federadas), y pulsa **Add credential** (Agregar credencial).
+3. En **Federated credential scenario** (Escenario de credencial federada), elige **Other issuer** (Otro emisor).
+4. En **Issuer** (Emisor), pega `https://token.actions.githubusercontent.com`.
+5. En **Subject identifier** (Identificador de sujeto), pega el nombre que copiaste. En algunas pantallas, la casilla se llama **Value** (Valor).
+6. Ponle un nombre, como `github-main`, y pulsa **Add** (Agregar).
+
+Desde ahora, Microsoft se fía de ese repositorio, y solo de su rama principal. Se llama **federación**, y lo verás escrito como OIDC.
+
+**Qué comprobar:** en **Federated credentials** sale `github-main`.
+
+> **En la lista sale también uno para GitHub. ¿Por qué no ese?** Escribe el nombre por ti, pero puede que lo ponga sin los números. Entonces no es igual, y no te deja entrar.
+
+#### 3. Publica
+
+*Estás en: GitHub*
+
+1. Vuelve a **Actions**, y pulsa **Publicar en Producción**.
+2. Pulsa **Run workflow**, y otra vez **Run workflow**. Espera unos minutos.
+
+**Qué comprobar:** sale una marca verde. Y en Fabric, en el área `Práctica 3`, están tus piezas.
+
+La marca verde quiere decir «publicado». No quiere decir que esté bien. Falta lo más importante.
+
+> **¿Falla otra vez en `azure/login`?** El nombre no es igual. Compara lo que pone detrás de `subject claim` con lo que pegaste en Microsoft Entra. También cuentan las mayúsculas.
+
+> **¿Falla en el último paso?** Ábrelo, y lee las líneas del final. Suele ser una de estas dos: la cuenta no tiene **Contributor** en esa área, o el ajuste de tu organización está apagado. ¿Están bien las dos, y no tiene permiso? Prueba con la llave **Member** (Miembro).
+
+#### 4. Mira de dónde lee
+
+*Estás en: Fabric*
+
+El lakehouse ha llegado vacío, y ahora eso te ayuda. En `Práctica 3`, en los tres puntos del modelo, `ventas_cafe_model`, pulsa **Refresh now** (Actualizar ahora). Después, abre el informe:
+
+| El informe… | Quiere decir |
+|---|---|
+| Sale sin números, o con un aviso | ✓ Lee su lakehouse, que está vacío. Es lo que quieres |
+| Dice 19.004,1 | ✗ Lee el de Pruebas. Mira los dos códigos, y que `PROD` esté igual en los dos ficheros |
+
+¿Lee el suyo? Pues llénalo. Es lo mismo que hiciste en la [etapa 8](#3-carga-solo-el-primer-día), con los ficheros del primer día. Después, actualiza el modelo otra vez.
+
+**Qué comprobar:** el informe de `Práctica 3` dice 18.751,9, lo que suma el primer día. El de Pruebas sigue en 19.004,1.
+
+> **¿No te deja actualizar el modelo?** Lo ha creado el programa, así que el dueño es él. En la [etapa 7](#19-quédate-con-la-pieza-de-quien-ya-no-está) está cómo quedártelo.
+
+> **¿El modelo te pide una conexión?** La primera vez se pone a mano. Está en sus ajustes, en **Gateway and cloud connections**, el mismo sitio donde elegiste la tarjeta en la [etapa 6](#4-haz-que-el-modelo-use-la-tarjeta).
+
+### 20. Antes de publicar, que alguien lo mire
+
+*Solo para equipos*
+
+Publicar es fácil. Lo difícil es saber si se debe. Antes de cada viaje hacen falta tres cosas: que una persona diga que sí, que lo haya mirado de verdad, y que sepa qué se va a borrar.
+
+#### 1. Que alguien lo apruebe
+
+*Estás en: GitHub*
+
+Ahora hay que pulsar **Run workflow**, y quien lo pulsa es quien da el visto bueno. Para muchos equipos, con eso basta.
+
+También puede salir solo, con cada cambio que llega a `main`. Pero entonces hace falta una puerta:
+
+- **Entorno (environment).** Una puerta con alguien que revisa. El viaje espera hasta que esa persona diga que sí. *Como el cocinero jefe, que prueba el plato antes de que salga.*
+
+**Cuidado:** si tu repositorio es **privado**, GitHub pide el plan Enterprise para esto. No lo hagas público por eso: tu código lo vería cualquiera. Sin ese plan, quédate con el botón.
+
+> **¿Tenéis ese plan, y queréis la puerta?** Son tres cambios, y en este orden. El primero, crear la puerta:
+>
+> 1. En el repositorio, pulsa **Settings**. A la izquierda, pulsa **Environments**, y después **New environment**.
+> 2. Llámala `Produccion`, sin tilde, y pulsa **Configure environment**.
+> 3. Marca **Required reviewers**, y elige quién revisa. Pueden ser hasta seis personas: basta con que una diga que sí.
+> 4. Marca **Prevent self-review**. Así, nadie aprueba lo suyo.
+> 5. Pulsa **Save protection rules**.
+>
+> El segundo, en Microsoft Entra. Con la puerta, cambia el nombre de quien llama. Añade otra credencial, como en el paso 19, con el mismo nombre y otro final: donde ponía `ref:refs/heads/main`, escribe `environment:Produccion`. Lo de delante se queda igual.
+>
+> Y el tercero, en `publicar.yml`. Ábrelo en GitHub, y pulsa el lápiz. Cambia la línea de `on:` por estas tres:
+>
+> ```yaml
+> on:
+>   push:
+>     branches: [main]
+> ```
+>
+> Y debajo de `runs-on`, a su misma altura, añade una:
+>
+> ```yaml
+>     environment: Produccion
+> ```
+>
+> Guárdalo con **Commit changes**. Ese fichero también es un cambio en `main`, así que el primer viaje sale en ese momento.
+>
+> **Qué comprobar:** en **Actions** hay un viaje esperando. A quien revisa le sale el botón **Review deployments**.
+
+> **¿Usáis Azure DevOps?** Hace lo mismo, con Azure Pipelines, y las aprobaciones van aparte: quien cambia el fichero de los pasos no puede quitarlas. Microsoft tiene un [tutorial entero](https://learn.microsoft.com/es-es/fabric/cicd/tutorial-fabric-cicd-azure-devops). **Cuidado:** su ejemplo, además de publicar, borra. Quita la línea que dice `unpublish_all_orphan_items`.
+
+#### 2. Mira esto, antes de decir que sí
+
+*Solo para leer*
+
+| Mira… | Cómo |
+|---|---|
+| De dónde lee Producción. Siempre lo primero | En el linaje, en qué área está el lakehouse |
+| Que no falten filas, ni haya ventas repetidas | Las filas de la tabla, con las del fichero |
+| Que el informe diga lo mismo que las tablas | El total del informe, con el de gold |
+| A quién le afecta | En el análisis de impacto, el de la [etapa 7](#13-antes-de-cambiar-algo-mira-el-impacto) |
+
+> **¿Y el modelo?** Tiene su propio corrector, como el de los textos: el **analizador de buenas prácticas**, en inglés, Best Practice Analyzer. Busca malas costumbres: un total sin formato, un código que se ve y no hace falta, una fecha guardada como texto. No sabe si un número está bien.
+>
+> Está en Fabric, en la página del modelo, en el menú **Model health**. Abre un cuaderno que ya viene escrito. Pulsa **Run all** (Ejecutar todo), y al final sale la lista.
+
+#### 3. Mira qué se va a borrar
+
+*Solo para leer*
+
+Esta es la trampa de publicar solo: algunas de estas herramientas borran. Por ejemplo, `fab deploy`, que usa fabric-cicd desde el terminal. De fábrica, quita de Producción todo lo que no esté en tu carpeta: informes, modelos, cuadernos y pipelines. El lakehouse no lo toca.
+
+Los tres ficheros de esta guía no borran nada. Pero si copias otros de internet, busca estas dos cosas:
+
+| Si ves… | Haz esto |
+|---|---|
+| `unpublish_all_orphan_items`, en un fichero `.py` | Quita esa línea |
+| Un `config.yml`, y nada que diga `unpublish` | Añade las dos líneas de abajo |
+
+```yaml
+unpublish:
+  skip: true
+```
+
+Y antes de publicar, mira qué hay en Producción que no esté en tu carpeta. Si un informe o un modelo se borra así, hoy no cuentes con la papelera.
+
+### 21. Vuelve a la última versión buena
+
+<!-- group Si sale mal -->
+
+*Estás en: VS Code · el chat de Claude*
+
+Imagina que llevas otro cambio, un total con el precio medio, y está mal. La gente ya lo está viendo. Lo primero que buscas es un botón para deshacer, y no lo hay. Tampoco en la herramienta de Fabric: su historial es solo una lista.
+
+Se arregla igual que se hizo: en Pruebas, y se lleva. Primero, vuelve atrás:
+
+> **Tú:** En Pruebas, vuelve a la última versión buena, y repite la carga completa
+>
+> **Claude:** Tienes cinco versiones. Las dos últimas son la 4, «Ventas con IVA», y la 5, «Precio medio». ¿A cuál vuelvo?
+>
+> **Tú:** A la 4
+>
+> **Claude:** Hecho. He puesto en Pruebas el código de la versión 4, y he repetido la carga completa. Ventas: 19.004,1. Lo de hace un momento no se pierde: es la versión 5.
+
+**¿Cuál es la buena?** La de antes del cambio que ha salido mal. Fíjate: si guardas una versión antes de cada viaje, como en el paso 11, la última es justo la que falla.
+
+¿Por qué la carga completa? Está contado en la [etapa 8](#8-repite-la-carga-completa): ha vuelto la receta, pero no el plato.
+
+Ahora abre el informe de Pruebas, y míralo. ¿Está como antes? Llévalo:
+
+> **Tú:** Llévalo a producción
+
+Claude te enseña el plan, como siempre: qué piezas cambian, y cuáles se quedan. Léelo, y di que sí.
+
+**Qué comprobar:** el informe de Producción vuelve a estar bien. Los totales de las dos áreas no son iguales si el fichero de hoy solo está en Producción. No es un fallo: es lo del paso 12.
+
+> **¿Y arreglarlo a mano en Producción, que es más rápido?** Con prisa, dan ganas. Pero el fallo sigue en Pruebas, y puede volver en el siguiente viaje.
+
+> **¿No tienes ninguna versión de antes?** Entonces no hay a dónde volver. Cuéntale a Claude qué cambiaste, y que lo deshaga en Pruebas. Míralo, y llévalo. Y desde hoy, guarda una antes de cada viaje.
+
+> **¿Las piezas están bien, y lo que falla son los datos?** No vuelvas a ninguna versión. Escribe: «En Producción, hazlo todo otra vez, desde el principio». Claude repite allí la carga completa. **Cuidado** si tus datos vienen de un sitio que ya no guarda lo antiguo: se perdería. Háblalo antes con Claude.
+
+> **¿Alguien ha borrado una pieza de Producción?** Escribe «llévalo a producción». Claude ve que falta, y la crea otra vez. ¿Era el informe? Es uno nuevo, con otro enlace, así que hay que compartirlo de nuevo. ¿Era el lakehouse? Mira antes en la [papelera](#17-lo-que-vuelve-y-lo-que-no): puede volver, con sus datos.
+
+### 22. Si es una tabla, se arregla en la tabla
+
+*Estás en: Fabric*
+
+Una pieza se arregla llevándola otra vez. Una tabla, no: los datos no viajan. En el café, lo más fácil es volver a cargarlo todo, desde el principio.
+
+¿Y si no puedes? Una tabla del lakehouse se acuerda de cómo estaba. Miras su historial, y vuelves a la versión buena. Son dos órdenes, y van de una en una. La primera enseña cómo estaba:
+
+```sql
+DESCRIBE HISTORY gold.ventas_resumen;
+```
+
+Y la segunda vuelve a la versión que le digas:
+
+```sql
+RESTORE TABLE gold.ventas_resumen TO VERSION AS OF 12;
+```
+
+1. Abre el lakehouse donde está la tabla, `ventas_cafe_data`. Mira arriba que es el de Producción.
+2. Pulsa **New SparkSQL Query** (Nueva consulta SparkSQL).
+3. Pega la primera orden, y pulsa **Run** (Ejecutar). Sale una lista. Cada línea es una versión de la tabla: su número está en `version`, y su hora, en `timestamp`.
+4. Busca la última de antes del fallo, y apunta su número.
+5. Borra la orden, y pega la segunda. Cambia el 12 por tu número antes de pulsar **Run** (Ejecutar).
+6. Vuelve al área. En los tres puntos del modelo, pulsa **Refresh now** (Actualizar ahora).
+
+**Cuidado:** vuelve la tabla entera, tal como estaba entonces. Lo que entró después desaparece. ¿Has vuelto al miércoles? El jueves y el viernes ya no están: hay que cargarlos otra vez.
+
+**Qué comprobar:** abre el informe. El total es el de antes del fallo.
+
+> **¿El fallo venía de más atrás, de un fichero o de una tabla de silver?** Arréglalo allí primero. La próxima carga hace gold otra vez con lo que haya en silver, y el error volvería.
+
+> **¿Dice que no puede volver a esa versión?** La limpieza, `VACUUM`, ya ha borrado sus ficheros. De fábrica guarda los de siete días, como viste en la [etapa 4](#13-cuida-las-tablas). Así que no esperes mucho.
+
+> **¿Prefieres hacerlo en un cuaderno?** En el lakehouse, pulsa **Analyze data with** (Analizar datos con), **Notebook** (Cuaderno) y **New** (Nuevo). En la primera línea escribe `%%sql`, y debajo, la orden. Al acabar, borra ese cuaderno: en Producción no pinta nada.
+
+### 23. ¿Cuál es el tuyo?
+
+<!-- group Para acabar -->
+
+*Solo para leer*
+
+Hay varias maneras de llevar los cambios, y todas son buenas. Busca tu caso:
+
+| Tu caso | Con qué | Quién lo lleva |
+|---|---|---|
+| Solo lo miras tú | Una sola área, y tus versiones guardadas: [etapa 8](#8-tus-versiones-con-git) | Nadie: ya está ahí |
+| Trabajas a solas, y lo miran otras personas | Dos áreas, con la guía y Claude: [paso 3](#3-crea-el-área-de-producción) | Claude, con tu sí |
+| Sois un equipo, y preferís botones | La canalización de implementación, con su regla: [paso 14](#14-con-botones-la-canalización-de-implementación) | Una persona, con un botón |
+| Hay programadores, y el código está en Git | GitHub Actions o Azure Pipelines, con fabric-cicd: [paso 17](#17-publica-desde-git-con-fabric-cicd) | Un programa, si alguien lo aprueba |
+
+Empieza por el más sencillo que te sirva. Cuando haga falta, pasas al siguiente.
+
+### 24. Cinco errores muy comunes
+
+*Solo para leer*
+
+Nos pasan a todos:
+
+| El error | Qué hacer |
+|---|---|
+| Creer que los datos viajan | Viaja solo la receta. Los datos se cargan allí: [paso 12](#12-llega-el-fichero-de-hoy) |
+| Fiarse solo de los totales | Primero, de dónde lee cada pieza: [paso 6](#6-dos-totales-iguales-no-bastan) |
+| Dejar el horario en las dos áreas | Solo en Producción: [paso 8](#8-ponla-en-marcha-cada-noche) |
+| Publicar sin ver qué se borra | El borrado, apagado. Y mira antes: [paso 20](#20-antes-de-publicar-que-alguien-lo-mire) |
+| Tocar algo a mano en Producción | Se cambia en Pruebas, y se lleva: [paso 13](#13-desde-hoy-se-cambia-en-pruebas) |
+
+### 25. Bórralo, si era una prueba
+
+¿Has montado Producción solo para aprender? Quítala así, por partes. El café de Pruebas déjalo: te sirve para seguir practicando.
+
+#### 1. Pídeselo a Claude
+
+*Estás en: VS Code · el chat de Claude*
+
+¿La habías compartido? Deja antes de compartir su informe, como en el paso 8. Después, escribe:
+
+> **Tú:** Borra Producción
+>
+> **Claude:** Esto es PRODUCCIÓN: lo que la gente mira cada día, y no una prueba. Voy a borrar siete piezas: el informe, el modelo, el pipeline, los tres cuadernos y el lakehouse, con todos sus datos. El área se queda, vacía. Y de Pruebas no se borra nada. ¿Lo borro?
+
+Lee la lista antes de decir que sí.
+
+¿Hiciste el paso 14? Escribe también «borra el proyecto Práctica».
+
+**Qué comprobar:** el área Producción está vacía. Y el informe de Pruebas sigue diciendo 19.004,1.
+
+> **¿Has cargado allí ficheros tuyos, que no están en ningún otro sitio?** Guarda antes una copia. Están en la carpeta `batches`, dentro de `Ventas café - producción`, y se borran con lo demás.
+
+> **¿Has terminado del todo, y quieres borrar también el café de Pruebas?** Hazlo después, cuando Producción ya no esté. Si lo compartiste en la etapa 6, antes deja de compartirlo, [en su orden](#17-deshazlo-en-su-orden). Después, escribe «bórralo todo», y lee la lista, igual que antes.
+
+#### 2. Quita lo que hiciste tú
+
+*Estás en: Fabric*
+
+Claude solo borra lo que creó él. Lo demás lo pusiste tú, a mano. De esta lista, haz solo lo que tengas, y en este orden:
+
+1. **La canalización.** Ábrela. En cada parada, abajo a la izquierda, pulsa los tres puntos y **Unassign workspace** (Desasignar área de trabajo), y después **Unassign** (Desasignar). Va lo primero: un área que está en una canalización no se deja borrar.
+2. **Las áreas.** Son Producción, y las de práctica. Abre cada una. En **Workspace settings** (Configuración del área de trabajo), en **General**, pulsa **Remove this workspace**.
+3. **La conexión de la tarjeta de Producción.** No se va con el área. Arriba a la derecha, pulsa el engranaje, y **Manage connections and gateways** (Administrar conexiones y puertas de enlace). Marca `Tarjeta de Producción`, y pulsa **Remove** (Quitar).
+
+**Cuidado:** un área se va con todo lo que tenga dentro. Antes de quitarla, lee su nombre dos veces.
+
+**Qué comprobar:** pulsa **Workspaces** (Áreas de trabajo). Quedan solo las que quieres.
+
+#### 3. Quita también lo de GitHub
+
+*Solo para equipos*
+
+¿Hiciste los pasos del 17 al 20? Quedan dos cosas:
+
+1. **En GitHub**, los datos para entrar. Están en **Settings**, **Secrets and variables** y **Actions**: borra los dos secretos y la variable. Y en el repositorio, borra el fichero `publicar.yml`: sin él, nadie puede volver a publicar.
+2. **En [Microsoft Entra](https://entra.microsoft.com)**, la cuenta del programa. En **App registrations** (Registros de aplicaciones), abre `publicar-en-fabric`, y pulsa **Delete** (Eliminar).
+
+**Qué comprobar:** en GitHub no queda ningún secreto ni ninguna variable, y `publicar-en-fabric` ya no está en la lista de Microsoft Entra.
+
+### 26. La chuleta
+
+*Solo para leer*
+
+| Quieres… | Dilo con tus palabras | O con el comando |
+|---|---|---|
+| Montar Producción, o llevar un cambio | «Llévalo a producción» | `/fabric-starter:to-production` |
+| Cargar los datos del día | «Ha llegado el fichero de hoy. Cárgalo en Producción» | `/fabric-starter:new-data` |
+| Salir de dudas | «Compara Pruebas y Producción» | `/fabric-starter:to-production` |
+| Que la vean los demás | «Dame los enlaces para compartir Producción» | `/fabric-starter:data-rules` |
+| Que se cargue sola | «Quiero que Producción se cargue sola cada noche» | `/fabric-starter:table-care` |
+| Volver a lo que funcionaba | «En Pruebas, vuelve a la última versión buena, y repite la carga completa». Después, «llévalo a producción» | `/fabric-starter:save-versions` |
+
+No hacen falta estas palabras exactas. Díselo como te salga: también te entiende.
+
+### 27. Lo que ya tienes
+
+*Solo para leer*
+
+Empezaste cocinando en la mesa del cliente. Ahora tienes dos cocinas. Quédate con dos frases:
+
+- Viaja la receta, y no el plato.
+- Dos totales iguales no bastan: primero, de dónde lee.
+
+Y con esto cierras un bloque entero. Mira lo que ya sabes hacer:
+
+- Que cada persona vea lo suyo, y nada más: [etapa 6](#6-quién-ve-qué).
+- Que se sepa qué informe es el bueno, y a quién preguntar: [etapa 7](#7-orden-y-confianza).
+- Volver a lo que funcionaba, cuando algo se rompe: [etapa 8](#8-tus-versiones-con-git).
+- Probar en un sitio, y llevarlo a otro cuando ya está bien: esta etapa.
+
+Lo que viene ahora son los informes: Power BI, los que se imprimen, y las aplicaciones. Lo tienes contado en [lo que viene](#lo-que-viene). Y si te atascas con algo, mira la [Ayuda](#ayuda).
 
 ## Ayuda
 
@@ -1976,14 +5446,17 @@ Busca aquí lo que necesites. No hace falta leerla entera.
 
 Lo primero, pregúntale a Claude: «¿qué ha pasado?». Lee el aviso, te dice el motivo y qué puedes hacer tú. Si no lo sabe, la guía le pide que te lo diga.
 
+O busca tu caso: [al instalar](#al-instalar), [al montar o cargar](#al-montar-o-cargar), [con una conexión](#con-una-conexión), [al compartir el informe](#al-compartir-el-informe), [al ponerlo en orden](#al-ponerlo-en-orden), [con tus versiones](#con-tus-versiones), [al llevarlo a Producción](#al-llevarlo-a-producción) o [en equipo](#en-equipo-con-git-o-con-botones).
+
 #### Al instalar
 
 | Ves | Qué hacer |
 |---|---|
 | El terminal no conoce `claude`, `git` o `python` | Cierra VS Code del todo y ábrelo otra vez. Si sigue igual, repite el [paso 2](#2-instala-lo-que-te-falta) |
 | El terminal no conoce `fab` | Pega `python -m pip install ms-fabric-cli`, y cierra y abre VS Code |
-| `Command 'git' not found` al instalar la guía | Falta Git. Pega `winget install Git.Git`, cierra y abre VS Code, e instala la guía otra vez |
+| `Command 'git' not found`, o Claude dice que Git no está | Falta Git. Pega `winget install Git.Git` en el terminal, y cierra y abre VS Code. Después, repite lo que estabas haciendo |
 | Escribes `/` en el chat, y no salen los comandos de la guía | La guía no está instalada. [Instálala](#5-instala-la-guía-y-entra-en-fabric), y después cierra VS Code y ábrelo |
+| Escribes `/` en el chat, y falta `data-rules`, `save-versions` o `to-production` | Tu guía no está al día. [Actualízala](#1-actualiza-la-guía-y-abre-un-chat-nuevo), y abre un chat nuevo |
 | Falta `openpyxl` o `pyarrow` | Es para leer un Excel o un Parquet. Claude te da una línea: pégala en el terminal |
 
 #### Al montar o cargar
@@ -2007,11 +5480,79 @@ Lo primero, pregúntale a Claude: «¿qué ha pasado?». Lee el aviso, te dice e
 | La consulta se corta a los pocos minutos | Cada consulta tiene unos cuatro minutos, y tres si pasa por una puerta de enlace. Elige una tabla más pequeña, o dile a Claude que traiga menos filas, como las del último año |
 | La capacidad está llena, o en pausa | Habla con quien la lleva, y prueba más tarde |
 
+#### Al compartir el informe
+
+| Ves | Qué hacer |
+|---|---|
+| Alguien abre el informe, y no ve datos | Mira tres cosas. Que siga [en su rol](#3-pon-a-cada-persona-en-su-rol). Que la tarjeta [pueda leer la tabla](#2-dile-qué-puede-leer). Y que el modelo [use tu conexión](#4-haz-que-el-modelo-use-la-tarjeta), con la casilla de SSO sin marcar. ¿Es el informe de Producción? Repásalo allí, que tiene [su propia tarjeta](#7-ábrela-a-los-demás) |
+| Alguien veía sus datos, y ya no | Claude ha escrito el modelo otra vez: pasa al cambiarlo, al ponerle descripciones y al llevarlo a Producción. En los tres puntos del modelo, abre **Security** (Seguridad). ¿Esa persona ya no está en su rol? Ponla otra vez. Y en **Settings** (Configuración), mira que en **Maps to** siga tu conexión |
+| Alguien lo ve todo, y no debería | Mira que esté en su rol, y no en otro. Y en tu área, en **Manage access** (Administrar acceso), que no tenga la llave de Admin, de Member o de Contributor |
+| Alguien no puede ni abrirlo | Mira que se lo hayas [compartido](#5-comparte-el-informe), a su nombre o a su grupo. Y su licencia |
+| Con la tarjeta puesta, tampoco tú ves datos | A la tarjeta le falta un permiso. [Repasa los dos](#2-dile-qué-puede-leer): que entre en el lakehouse, y que lea la tabla. ¿Están? Puede tardar hasta dos horas |
+| Un gráfico le da un error a un rol, y a los demás no | Usa una columna que ese rol tiene cerrada. [Hazle otro informe](#3-hazle-otro-informe-a-la-barra), sin ella |
+| Le has quitado un permiso a alguien, y sigue entrando | Puede tardar hasta dos horas. ¿Sigue igual? Tiene otro: mira [las dos listas](#5-comparte-una-pieza-no-el-área) |
+| Claude dice que no ha podido comprobar los roles | Están puestos, pero faltan por probar. Lo haces tú en Fabric, con [Test as role](#11-compruébalo-con-otra-persona) (Probar como rol) |
+| Claude dice que un rol no ve lo que decía el plan | No lo compartas todavía. Puede que los datos se estuvieran cargando a la vez: pídele que lo compruebe otra vez. ¿Alguien ha cambiado el modelo en Fabric? Te lo dice, y te pregunta si ese cambio se puede perder. Antes guarda una copia |
+| En tu warehouse, de pronto no ves filas | No se ha borrado nada: la [regla de las filas](#4-y-a-cada-uno-sus-filas) también te filtra a ti. Falta tu nombre en la lista, con «Todo» |
+
+#### Al ponerlo en orden
+
+| Ves | Qué hacer |
+|---|---|
+| Un botón de Fabric no sale, o sale en gris | Lo normal es que lo lleve otra persona, o que se pague aparte. Mira [quién pone cada cosa](#23-la-chuleta) |
+| Claude no cambia la descripción de una pieza | Alguien la escribió en Fabric, y esa se queda. ¿Prefieres la de Claude? Díselo |
+| Algo no sale en el catálogo | ¿Es una pieza? [Mira los filtros](#9-búscalo-en-el-catálogo). Si sigue sin salir, puede que no tengas permiso. ¿Es una descripción? Puede tardar unos minutos: actualiza la página. Si sigue igual, pregúntale a Claude: «¿qué piezas no tienen descripción?» |
+| Ha salido un informe o un modelo que no has hecho tú | En tu área personal, los crea la pestaña [Govern](#10-mira-qué-te-falta). En la de tu proyecto, `Usage Metrics Report` lo crean las [métricas de uso](#18-retira-un-informe-y-después-bórralo). Déjalos como están |
+| Tu pipeline no sale en Monitor | Cambia el filtro de tiempo, **Time**, y pulsa **Reload** |
+| Has borrado una pieza sin querer | ¿Un cuaderno, un lakehouse o un pipeline? Mira en la [papelera](#17-lo-que-vuelve-y-lo-que-no): están allí unos días. ¿El informe? Pídele a Claude que lo monte otra vez. ¿El modelo? Pídele los dos, el modelo y el informe. Si lo repartiste en la [etapa 6](#6-quién-ve-qué), repite sus pasos de Fabric: los roles vuelven sin nadie. ¿Era de Producción? Escribe «llévalo a producción»: Claude ve lo que falta, y te dice qué hacer |
+| Alguien no puede abrir un Excel que salió de Fabric | Lleva una [etiqueta](#7-un-cartel-no-un-candado) con cifrado, y esa persona no tiene permiso. Pregunta a quien lleva las etiquetas en tu empresa |
+
+#### Con tus versiones
+
+| Ves | Qué hacer |
+|---|---|
+| No guarda, porque ha visto una contraseña, una clave o un correo | Te dice la celda y la línea. Quítalo de allí, y pídeselo otra vez. Si era de verdad, cámbiala primero donde se usa |
+| Has vuelto a otra versión, y el informe dice lo mismo | Es normal: ha vuelto el código, y los datos no. Escribe: «repite la carga completa» |
+| Dejaste un cuaderno abierto en el navegador al volver, y Fabric te pregunta con cuál te quedas | Con la de fuera. La de la pestaña te devolvería el cambio. La próxima vez, cierra la pestaña antes de volver |
+| No ha cambiado nada, y el número es otro | No es el código: son los datos. Pregunta: «¿qué trajo la última carga?» |
+| No puede volver a esa versión | Desde entonces ha cambiado algo más que el código. Claude te dice qué, y a cuáles sí puedes |
+| Se cortó a mitad de volver | No se pierde nada. Escribe: «sigue», y acaba lo que faltaba |
+| Dice que tu carpeta ya tenía un repositorio | Lo hiciste tú, o alguien, con otro programa, y no lo toca. Sigue con él, o copia el proyecto a otra carpeta, sin su carpeta `.git` |
+| Al subir, dice que el repositorio es público, o que no está vacío | No ha subido nada. ¿Es público? En GitHub, pulsa **Settings**. Abajo del todo, pulsa **Change visibility** y **Change to private**. ¿No está vacío? Crea otro sin README ni nada más, y dale esa dirección. Después, pídeselo otra vez |
+| Al subir, no se abre la ventana de GitHub, o dice que no puedes entrar | ¿Ha subido? Está bien: tu ordenador ya conocía tu cuenta. Si no, mira que la dirección sea la de tu página. ¿Lo es? Pega en el terminal la línea que te da Claude, `git credential-manager github login`, y entra con la cuenta que creó el repositorio. Después, dile «ya está» |
+
+#### Al llevarlo a Producción
+
+| Ves | Qué hacer |
+|---|---|
+| Claude dice que a Pruebas le falta un paso | Acábalo primero en Pruebas, y mira su informe. Después, escribe: «llévalo a producción» |
+| Claude no monta nada: las dos áreas escribirían en el mismo sitio | Tu resultado va a un warehouse que ya tenías. Dile a dónde va lo de Producción. Lo más fácil: «a uno nuevo» |
+| Alguien ha cambiado una pieza en Producción | Si llevas la tuya, ese cambio se pierde. ¿Lo quieres? Hazlo también en Pruebas. ¿Se puede perder? Díselo a Claude, y antes guarda una copia |
+| Los totales de las dos áreas no son iguales | ¿Una tiene un fichero que la otra no? Es normal: [cada área tiene sus datos](#12-llega-el-fichero-de-hoy). Si no es eso, escribe: «compara Pruebas y Producción» |
+| Claude avisa de que algo ya no se ejecuta solo en Producción | Fabric puede perder un horario al escribir otra vez su pieza. [Ponlo otra vez](#8-ponla-en-marcha-cada-noche), y también su correo |
+| Claude dice que Producción lee Pruebas por un acceso directo (shortcut) | No lo ha hecho la guía, y Claude no lo toca. Pregunta para qué es a quien lo hizo, y que lo quite del lakehouse de Producción |
+
+#### En equipo, con Git o con botones
+
+| Ves | Qué hacer |
+|---|---|
+| No te deja elegir GitHub | Está apagado un ajuste de tu organización. En el [paso 12](#12-fabric-y-git-para-equipos) tienes qué pedir, y a quién |
+| Te pregunta qué lado manda | Ahí ya había algo. Pulsa **Cancel**, y elige otra carpeta |
+| **Commit** sale apagado | Alguien ha guardado antes que tú. Pulsa **Update all** (Actualizar todo), y prueba otra vez |
+| Un día deja de sincronizar | Habrá caducado tu token. [Haz otro](#13-une-tu-área-con-un-repositorio), y ponlo en **Source control** (Control de código fuente), en **Accounts** |
+| En tu área nueva, la carga falla en bronze | Mira los [nombres de los dos ficheros](#15-un-área-para-cada-persona), y la carpeta donde están |
+| Un informe enseña los números de otra área | Su modelo lee de allí: lleva escrita la dirección, y viaja con ella. En tu área nueva, [cámbiala en el modelo](#15-un-área-para-cada-persona). En una canalización, con [un parámetro y una regla](#15-la-trampa-mira-de-dónde-lee-el-modelo). ¿Publicas desde Git? Mira los [dos ficheros](#17-publica-desde-git-con-fabric-cicd): `PROD` tiene que ser igual en los dos, y los códigos, los de Pruebas |
+| Tu área no sale al elegirla en la canalización | Mira tres cosas: que la administras tú, que tiene capacidad de Fabric, y que no está ya en otra canalización |
+| Has puesto la regla, y todo sigue igual | No hace nada hasta el siguiente viaje. Sube el modelo otra vez, y actualízalo |
+| Un cuaderno de Producción usa la carpeta de Pruebas | Allí falta [activar su conjunto de valores](#16-la-biblioteca-de-variables). Esa elección no viaja |
+| El viaje falla en `azure/login` | Microsoft no reconoce a tu repositorio. [El nombre](#19-publica-y-mira-de-dónde-lee) tiene que ser igual, letra por letra |
+| Fabric no te deja borrar un área | Está en una canalización. Ábrela, y en los tres puntos de esa parada, pulsa **Unassign workspace** (Desasignar área de trabajo) |
+
 ¿Sigue sin salir? [Cuéntamelo](https://github.com/LargoLujan/fabric-starter/issues), con el aviso que ves y sin datos tuyos.
 
 ### Qué decirle a Claude
 
-Escribe `/` en el chat, y te enseña los cuatro comandos de la guía:
+Escribe `/` en el chat, y te enseña los siete comandos de la guía:
 
 | Comando | Para qué |
 |---|---|
@@ -2019,6 +5560,9 @@ Escribe `/` en el chat, y te enseña los cuatro comandos de la guía:
 | `/fabric-starter:new-data` | Cargar solo lo nuevo |
 | `/fabric-starter:table-care` | Ponerle un horario, cuidar las tablas y saber qué ha fallado |
 | `/fabric-starter:live-data` | Ver los datos en directo |
+| `/fabric-starter:data-rules` | Que cada persona vea lo suyo, y decir qué es cada pieza |
+| `/fabric-starter:save-versions` | Guardar versiones, ver qué ha cambiado y volver atrás |
+| `/fabric-starter:to-production` | Montar Producción, y llevar allí cada cambio |
 
 No hace falta que te los aprendas. Con tus palabras también te entiende:
 
@@ -2063,74 +5607,151 @@ No hace falta que te los aprendas. Con tus palabras también te entiende:
 | Cerrar la entrada, y abrirla | «pausa el Eventstream», y «reanúdalo» |
 | Sumar también las que llegaron tarde | «haz lo directo otra vez, desde el principio» |
 
+#### Quién ve qué, y qué es cada pieza
+
+| Quieres… | Escribe |
+|---|---|
+| Saber cómo está ahora | «¿quién puede ver qué?» |
+| Que cada persona vea su parte | «la cocina, solo la comida. La barra, solo la bebida. La gestoría, todo» |
+| Cerrarle una columna a un rol, y abrirla | «que la barra no vea las ventas», y «que la barra vea las ventas otra vez» |
+| Los cinco pasos en Fabric, con sus enlaces | «dame los enlaces para compartirlo» |
+| Quitar los roles, [en su orden](#17-deshazlo-en-su-orden) | «quita los roles» |
+| Saber qué piezas no tienen descripción | «¿qué piezas no tienen descripción?» |
+| Que las escriba Claude | «ponle una descripción a cada pieza» |
+
+#### Tus versiones
+
+| Quieres… | Escribe |
+|---|---|
+| Guardar cómo está hoy | «guarda una versión», y su nombre |
+| Saber qué ha cambiado | «¿qué ha cambiado desde la última versión?» |
+| Verlas todas | «enséñame el historial» |
+| Volver a lo que funcionaba | «vuelve a la versión 1, y repite la carga completa» |
+| Tener una copia en otro sitio | «sube mis versiones a GitHub» |
+
+#### Producción
+
+| Quieres… | Escribe |
+|---|---|
+| Montarla, o llevar un cambio | «llévalo a producción» |
+| Cargar los datos del día | «ha llegado el fichero de hoy. Cárgalo en Producción», y su ruta |
+| Quedarte tranquilo | «compara Pruebas y Producción» |
+| Que la vean los demás | «dame los enlaces para compartir Producción» |
+| Que se cargue sola | «quiero que Producción se cargue sola cada noche» |
+| Volver atrás, si sale mal | «en Pruebas, vuelve a la última versión buena, y repite la carga completa». Míralo allí, y después: «llévalo a producción» |
+| Borrarla, y [solo a ella](#cámbialo-o-bórralo) | «borra Producción» |
+
 ### Las palabras
 
 Por orden alfabético. Las que tienen enlace están contadas con un ejemplo.
 
 | Palabra | Qué es |
 |---|---|
+| [Analizador de buenas prácticas (Best Practice Analyzer)](#20-antes-de-publicar-que-alguien-lo-mire) | Busca malas costumbres en tu modelo. Como el corrector de los textos |
 | [API](#una-api) | Una ventanilla donde un programa le pide datos a otro |
 | [Área de trabajo](#1-mira-qué-tienes) | La carpeta de Fabric donde está tu proyecto |
+| [Biblioteca de variables (variable library)](#16-la-biblioteca-de-variables) | Una pieza del área, con los valores que cambian en cada sitio. Los de un sitio son un conjunto de valores (value set) |
 | [Bronze, silver y gold](#2-las-tres-capas-bronze-silver-y-gold) | Las tres capas: lo que llega, lo limpio y lo sumado. También se llama arquitectura medallion |
+| [Canalización de implementación (deployment pipeline)](#14-con-botones-la-canalización-de-implementación) | Lleva las piezas de un área a otra, con botones. Como un montacargas entre dos cocinas: cada parada es una fase (stage), y subir algo es implementarlo (deploy). No es el pipeline que mueve los datos |
 | Capacidad | La potencia de cálculo que tienes en Fabric. Como la potencia de la luz |
 | [Carga completa](#1-cuatro-maneras-de-escribir-en-una-tabla) | Traerlo todo cada vez. Como fotocopiar el libro entero |
 | [Carga incremental](#1-cuatro-maneras-de-escribir-en-una-tabla) | Traer solo lo nuevo. Como fotocopiar la página nueva |
 | [Checkpoint](#7-envía-más-ventas-y-ponte-al-día) | El punto de lectura del cuaderno, en los datos en directo |
-| CI/CD | Pasar los cambios de pruebas a producción sin romper nada. Próximamente |
+| [CI/CD](#1-qué-viaja-y-qué-no) | Pasar los cambios de pruebas a producción sin romper nada |
 | [Clave](#1-cuatro-maneras-de-escribir-en-una-tabla) | La columna que no se repite nunca. Como la matrícula de un coche |
 | CLI de Fabric | El programa del terminal que habla con Fabric. Se escribe `fab` |
+| [Commit e historial](#1-partidas-guardadas) | Una versión guardada, y la lista de todas, en orden. Commit es la palabra que sale en los botones de Fabric y de GitHub |
 | [Conexión](#2-crea-la-conexión-si-te-hace-falta) | Una dirección con su inicio de sesión, guardados en Fabric |
+| [Conflicto](#14-guarda-trae-y-deshaz) | Dos personas han cambiado la misma pieza, y hay que elegir una |
+| [Contacto y dueño (owner)](#4-pon-a-quién-preguntar) | A quién se le pregunta por un informe, y quién creó la pieza |
 | [Copy job](#5-elige-cómo-se-traen) | Una lista de tablas que se copian tal como están |
 | CSV | Una tabla escrita como texto. Se abre con Excel |
 | [Cuaderno (notebook)](#1-cuatro-palabras-que-vas-a-ver) | Una página con código, que se ejecuta de arriba abajo |
 | [Dataflow Gen2](#5-elige-cómo-se-traen) | El Power Query de Excel, dentro de Fabric |
 | [Dimensión](#2-quieres-recordar-cómo-era-antes) | Una tabla que describe cosas: productos, clientes, tiendas |
+| [Direct Lake](#16-los-otros-ficheros) | El modelo lee tus tablas de Fabric, sin copiarlas |
+| [Dominio, tag y flujo de tareas](#11-cuatro-maneras-de-ordenar) | Tres maneras de ordenar. Un grupo de áreas, como una planta de unos grandes almacenes. Una palabra para filtrar, como cocina. Y un dibujo que haces tú, con los pasos de tu proyecto |
+| Elemento (item) | Como llama Fabric a lo que aquí llamo pieza: un cuaderno, un modelo, un informe |
+| [Entidad de servicio (service principal)](#15-qué-cierra-cada-puerta-y-cuál-es-tu-caso) | La cuenta de una aplicación, para que entre con la suya y no con la tuya |
+| [Etiqueta de confidencialidad](#7-un-cartel-no-un-candado) | Dice lo delicada que es una pieza. Es un cartel, no un candado. Viene de [Purview](#8-pon-la-etiqueta), la herramienta de Microsoft que protege los datos de una empresa, y se paga aparte |
 | [Evento](#2-tres-palabras-que-vas-a-ver) | Algo que ha pasado, con su hora. Como un ticket |
 | [Eventhouse](#3-los-tres-caminos) | Una base de datos hecha para eventos, que contesta rápido |
 | [Eventstream](#3-los-tres-caminos) | La puerta de entrada de los eventos. Los recibe de uno en uno |
-| Git | El programa con el que Claude Code descarga esta guía |
-| Gobernanza | Quién puede ver cada dato, y de dónde viene. Próximamente |
+| [fabric-cicd](#17-publica-desde-git-con-fabric-cicd) | Un programa que publica en Fabric lo que hay en una carpeta de Git |
+| [Federación (OIDC)](#19-publica-y-mira-de-dónde-lee) | Dos programas se reconocen entre ellos, sin contraseña |
+| [Git](#1-partidas-guardadas) | El programa que guarda tus versiones, en tu ordenador. Claude Code también lo usa para descargar esta guía |
+| [GitHub](#10-crea-tu-repositorio-en-github) | Una página web que guarda una copia de tus versiones. Como una caja fuerte fuera de casa |
+| [GitHub Actions](#17-publica-desde-git-con-fabric-cicd) | Ejecuta órdenes en un ordenador de GitHub. Con un [entorno (environment)](#20-antes-de-publicar-que-alguien-lo-mire), nada pasa hasta que alguien dice que sí. En Azure DevOps se llama Azure Pipelines |
+| [Gobernanza](#7-orden-y-confianza) | Cuidar los datos: quién puede ver cada uno, de dónde viene y cuál es el bueno |
+| [GRANT, DENY y máscara](#14-en-un-warehouse-los-permisos-con-sql) | Los permisos de un warehouse, con SQL. GRANT da, y DENY niega. La máscara tapa un dato sin quitarlo: como el ticket, que solo enseña los últimos números de tu tarjeta del banco |
+| [Grupo de seguridad](#3-quién-llama-y-hasta-dónde-pasa) | Una lista de personas. Cambias la lista, y en Fabric no tocas nada |
+| [Identificador](#6-dos-totales-iguales-no-bastan) | El código de un área o de una pieza, que no se repite. Como la dirección de un sobre |
+| [Inicio de sesión único (SSO)](#9-por-qué-los-demás-no-ven-datos) | El modelo lee los datos con la cuenta de quien está mirando |
 | Inquilino (tenant) | El espacio de tu empresa en Microsoft. Si trabajas para dos, tienes dos |
 | [JSON](#2-envía-cada-venta-en-json) | Una manera de escribir datos: cada nombre, con su valor |
 | Kafka y AMQP | Otras dos maneras de enviar eventos a un Eventstream |
 | [KQL](#12-mira-las-consultas-del-eventhouse) | El idioma para preguntar a un Eventhouse |
 | [Lakehouse](#1-cuatro-palabras-que-vas-a-ver) | Donde se guardan tus ficheros y tus tablas. Como tu nevera |
+| [Linaje](#12-sigue-el-dibujo-el-linaje) y [análisis de impacto](#13-antes-de-cambiar-algo-mira-el-impacto) | Un dibujo que une cada pieza con la que le da los datos. Y la lista de lo que cuelga de una, para mirarla antes de cambiarla |
+| [Llave del área](#4-las-cuatro-llaves-del-área) | Admin, Member, Contributor o Viewer. Vale para todo lo que hay dentro del área. Fabric lo llama rol |
 | [Marca de agua (watermark)](#9-una-venta-llega-tarde) | Hasta dónde se ha leído. En directo, la hora desde la que ya no se espera a nadie |
+| [Métricas de uso](#18-retira-un-informe-y-después-bórralo) | Cuántas veces se ha abierto un informe, en los últimos 30 días |
 | [Microlote](#2-tres-palabras-que-vas-a-ver) | Recoger de una vez lo que ha llegado. Como el autobús |
-| [Modelo semántico](#1-cuatro-palabras-que-vas-a-ver) | Tus fórmulas, cada una con su nombre |
+| [Modelo semántico](#1-cuatro-palabras-que-vas-a-ver) | Tus fórmulas, cada una con su nombre. Si lo usan muchos informes, es un [modelo compartido](#16-los-otros-ficheros) |
+| [Monitor](#15-mira-si-ha-ido-bien-monitor) | La página de Fabric donde ves qué se ha ejecutado, y cómo acabó |
 | [OData](#ninguno-quiero-practicar-con-una-conexión) | Una manera estándar de pedir tablas por la web |
+| [OneLake y su catálogo](#9-búscalo-en-el-catálogo) | El disco de Fabric, donde están los datos. Su catálogo te dice qué hay, y dónde. Como el de una biblioteca |
+| [Papelera del área (recycle bin)](#17-lo-que-vuelve-y-lo-que-no) | Guarda unos días algunas de las piezas que borras. Un informe, no |
+| [Parámetro y regla de implementación (deployment rule)](#15-la-trampa-mira-de-dónde-lee-el-modelo) | Un hueco con nombre, que se rellena aparte. Y la nota que dice con qué se rellena al llegar a Producción |
 | Parquet | Un fichero que guarda una tabla en poco sitio. No se abre con Excel |
+| [PBIP, PBIT y PBIDS](#16-los-otros-ficheros) | Tres ficheros de Power BI Desktop. El proyecto, abierto en ficheros de texto: es el bueno para Git. La plantilla: el informe montado, sin datos. Y la dirección de los datos, sin la llave |
 | [Pipeline](#1-cuatro-palabras-que-vas-a-ver) | La lista de pasos, con un solo botón. En español, canalización |
 | Power BI | El programa de Microsoft que hace los informes. Está dentro de Fabric |
 | Power Query | La herramienta de Excel para traer y cambiar datos con botones |
+| [Proyecto de base de datos (`.sqlproj`)](#16-los-otros-ficheros) | El plano de una base de datos: qué tablas hay, y cómo son |
+| [Pruebas y Producción](#1-qué-viaja-y-qué-no) | Tus dos áreas. En una cambias cosas, y las miras antes que nadie. La otra es la que usa la gente: ahí solo llega lo que ya has comprobado |
 | [Puerta de enlace (gateway)](#3-pregunta-si-hace-falta-una-puerta-de-enlace) | El programa que deja pasar los datos de tu empresa hasta Fabric |
 | Python | El idioma en que está escrita la guía. Solo hay que instalarlo |
+| [Rama (branch) y pull request](#15-un-área-para-cada-persona) | Una copia aparte, para probar sin tocar la buena. Y pedir que la miren, antes de juntarla. Como dar a leer un borrador |
+| [Repositorio](#1-partidas-guardadas) | La carpeta de tu proyecto, con todas sus versiones dentro. Su hoja de presentación se llama README |
+| [RESTORE](#22-si-es-una-tabla-se-arregla-en-la-tabla) | La orden que deja una tabla como estaba otro día |
+| [Rol del modelo, o seguridad por filas (RLS)](#6-dile-a-claude-quién-mira-el-informe) | Un nombre y un filtro: «Cocina, solo la comida». Cada persona ve solo sus filas. Como los buzones de un portal. ¿Son muchas? Entonces, un solo rol con una [regla dinámica](#8-tu-cuenta-no-vale-para-probar), que mira en una tabla qué le toca a cada una |
 | [SCD tipo 2](#2-quieres-recordar-cómo-era-antes) | Guardar el historial: lo de ahora, y lo de antes con sus fechas |
+| [Seguridad de OneLake](#13-da-solo-unas-tablas) | Qué tablas y qué carpetas puede leer cada persona, por la puerta de los ficheros |
+| [Seguridad por objetos (OLS)](#12-cierra-una-columna) | Le cierra una columna a un rol. Para él, es como si no existiera |
+| [Sello (endorsement)](#5-los-tres-sellos) | Una marca que dice: este es el bueno. En Fabric se llama aprobación |
 | [Spark](#3-los-tres-caminos) | El motor de los cuadernos |
 | [SQL](#6-di-dónde-se-queda-el-resultado) | El idioma para preguntar a las tablas |
 | [Streaming](#2-tres-palabras-que-vas-a-ver) | Tratar los eventos según llegan. Como una cinta que no para |
+| [Tarjeta (workspace identity)](#9-por-qué-los-demás-no-ven-datos) | La cuenta de tu área, que no es de ninguna persona. Con ella, el modelo lee los datos para los demás. Como la del camarero que va al almacén por ti |
 | Terminal | La ventana donde se pegan órdenes. Aquí, solo para instalar |
+| [Token](#13-une-tu-área-con-un-repositorio) | Una llave para que un programa entre en un sitio. Se trata como una contraseña |
 | [Tramo (window)](#5-contesta-a-sus-preguntas) | Un rato que se suma aparte. Como hacer caja cada cinco minutos |
+| Vista previa (preview) | Algo que Microsoft todavía está probando. Puede cambiar |
 | [Warehouse](#6-di-dónde-se-queda-el-resultado) | Un almacén de datos, para quien consulta con SQL. Como una biblioteca |
+| [XMLA](#16-los-otros-ficheros) | La puerta de servicio de un modelo: por ahí entran otros programas |
 
 ### Tus datos y tus contraseñas
 
 - **Las contraseñas se escriben en Fabric,** nunca en el chat. ¿Se te ha escapado una? Cámbiala.
 - **Claude ve los nombres de las columnas, sus tipos, los recuentos y los totales.** En un fichero, los nombres son su primera fila. Si algo falla, ve también el mensaje del error. El programa no enseña tus filas, y la guía le pide a Claude que no las lea. Es una regla, no una barrera: no abras tus ficheros en VS Code ni los arrastres al chat.
+- **Al repartir el informe, Claude ve algo más:** los valores de las columnas por las que puedes repartirlo, como Comida y Bebida, y cuántas personas entran en tu área de trabajo. Cuántas, y no quiénes.
 - **Lo que escribes en el chat, y lo que Claude lee, pasa por Anthropic,** la empresa que lo hace. Por eso, si son datos del trabajo, pide permiso antes.
 - **Tus ficheros van a tu lakehouse,** en tu Fabric. Quien tenga acceso a tu área de trabajo puede ver esos datos. De los que cargas más adelante queda también una copia en la carpeta de tu proyecto, en tu ordenador.
+- **Tus versiones llevan el código y el plan,** y no los datos. No salen de tu ordenador hasta que pides subirlas. Si las subes, que el repositorio sea privado: ahí se lee cómo se llaman tus tablas, y también tu nombre de usuario de Windows.
 - **Lo que escribes en la página web de la guía** no sale de tu navegador, y se borra al cerrar la pestaña.
 
 ### Qué cuesta, y qué gasta
 
-VS Code, Git, Python, la CLI de Fabric y esta guía son gratuitos. Se pagan dos cosas:
+VS Code, Git, Python, la CLI de Fabric y esta guía son gratuitos. Se pagan dos cosas, y una más si compartes el informe:
 
 - **Claude.** Un plan de pago, o una cuenta de Claude Console. El plan Pro cuesta unos 20 dólares al mes, más impuestos, en diciembre de 2026.
 - **Fabric.** La prueba gratuita dura 60 días. Después, lo que no es de Power BI deja de abrirse, y se guarda 14 días más. Para seguir hace falta una capacidad de pago, que normalmente pone tu empresa.
+- **Power BI, para compartir el informe.** Hace falta una licencia de pago, como Pro, o la de prueba. Si tu capacidad es menor de F64, también la necesita quien lo mira.
 
 **Cuidado:** una capacidad de pago nueva viene con el exceso de capacidad encendido (*Capacity overage*). Lo que te pasas se cobra al triple, hasta un tope. Se apaga en sus ajustes.
 
-Cada carga gasta capacidad mientras trabaja. Al terminar, no. Con los datos en directo, mira esto:
+Cada carga gasta capacidad mientras trabaja. Al terminar, no. Con Producción hay cargas en las dos áreas, y los datos ocupan el doble. Con los datos en directo, mira esto:
 
 | Pieza | Cuándo gasta |
 |---|---|
@@ -2140,15 +5761,17 @@ Cada carga gasta capacidad mientras trabaja. Al terminar, no. Con los datos en d
 
 ### Cámbialo, o bórralo
 
-Tu proyecto es una carpeta de tu ordenador, dentro de `proyectos-fabric`. Tiene `plan.json`, que es lo que acordaste, y `fabric`, con los ficheros de cada pieza.
+Tu proyecto es una carpeta de tu ordenador, dentro de `proyectos-fabric`. Tiene `plan.json`, que es lo que acordaste, y `fabric`, con los ficheros de cada pieza. Tus [versiones](#8-tus-versiones-con-git) están ahí mismo. Y [Producción](#9-de-pruebas-a-producción) tiene su carpeta al lado: la del café es `Ventas café - producción`.
 
-**Para cambiarlo,** díselo a Claude: otro total, otra manera de verlo u otro gráfico. Cambia el plan, y vuelve a montar solo los pasos que hacen falta.
+**Para cambiarlo,** díselo a Claude: otro total, otra manera de verlo u otro gráfico. Cambia el plan, y vuelve a montar solo los pasos que hacen falta. ¿Tienes Producción? Cámbialo en Pruebas, y llévalo allí.
 
-**Para borrarlo,** escribe «bórralo todo». La guía le pide a Claude que antes te enseñe la lista, y que espere a tu sí. Solo borra las piezas que creó el proyecto: nunca tu origen, ni una tabla que ya estaba.
+**Para borrarlo,** escribe «bórralo todo». La guía le pide a Claude que antes te enseñe la lista, y que espere a tu sí. Solo borra las piezas que creó el proyecto: nunca tu origen, ni una tabla que ya estaba. ¿Lo has compartido? Deja antes de compartirlo, [en su orden](#17-deshazlo-en-su-orden). ¿Tienes Producción? Va primero, y aparte: «borra Producción».
 
 **Lo que haya dentro también se va.** Si el proyecto creó un lakehouse, un warehouse, una base de datos SQL o un Eventhouse, se borra entero, también lo que hayas puesto tú. Saca antes lo que quieras guardar.
 
-**Cuidado:** no borres por tu cuenta la carpeta del proyecto. En ella está la lista de lo que Claude creó. Sin ella no reconoce sus piezas, y tendrías que borrarlas tú en Fabric, una a una.
+**Lo que pusiste tú se queda.** La tarjeta y su conexión, las áreas de trabajo y el repositorio de GitHub no los creó Claude. Si ya no los quieres, [quítalos tú](#2-quita-lo-que-hiciste-tú).
+
+**Cuidado:** no borres por tu cuenta la carpeta del proyecto. En ella están la lista de lo que Claude creó, y tus versiones. Sin ella no reconoce sus piezas, y tendrías que borrarlas tú en Fabric, una a una.
 
 ### Qué se ha probado
 
@@ -2166,6 +5789,7 @@ Con cada origen, los totales eran iguales en silver, en gold y en el modelo.
 
 **Sin probar todavía:**
 
+- Las etapas 6 a 9: los permisos, el orden, las versiones y Producción. Sus tres comandos pasan sus pruebas en mi ordenador, pero con un Fabric de mentira
 - Los orígenes marcados así en [esa misma lista](#4-qué-he-probado-y-qué-no)
 - Silver con añadir (append) o con reescribir (overwrite), cuando llegan datos nuevos
 - Las cargas de la etapa 4, si tus datos son una tabla de Fabric y la traes con una copia en un pipeline
@@ -2177,9 +5801,27 @@ Con cada origen, los totales eran iguales en silver, en gold y en el modelo.
 
 Funciona mejor con Sonnet o con Opus. Con Haiku, empieza siempre con el comando `/fabric-starter:new-project`.
 
+### Si preparas el DP-700 o el DP-600
+
+Son dos exámenes de Microsoft sobre Fabric: el DP-700, para quien mueve y prepara los datos; el DP-600, para quien monta modelos e informes. Esta guía no es un curso para aprobarlos. Es un proyecto de verdad, y por el camino practicas buena parte de lo que piden:
+
+| Etapa | Qué practicas, con las palabras del examen | DP-700 | DP-600 |
+|---|---|---|---|
+| 2 | Cargar con PySpark, agrupar y sumar, datos repetidos o que faltan, un pipeline, un modelo semántico | Sí | Sí |
+| 3 | Crear una conexión, elegir entre cuaderno, pipeline y Dataflow, elegir dónde se guarda, unir tablas | Sí | Sí |
+| 4 | Cargas completas e incrementales, dimensiones que cambian, horarios, avisos por correo, cuidar las tablas, buscar por qué falla | Sí | |
+| 5 | Datos en directo: Eventstream, Spark, KQL, ventanas y datos que llegan tarde | Sí | Solo KQL |
+| 6 | Permisos del área y de cada pieza; por filas, columnas, objetos y ficheros; máscara de datos; seguridad de OneLake | Sí | Sí |
+| 7 | Etiquetas de confidencialidad, aprobación (*endorsement*), catálogo de OneLake, análisis de impacto, registros de auditoría y ajustes del área | Sí | Sí |
+| 8 | Control de versiones, proyectos de base de datos, ficheros `.pbip`, `.pbit` y `.pbids`, modelos compartidos, Direct Lake y el punto de conexión XMLA | Sí | Sí |
+| 9 | Canalizaciones de implementación | Sí | Sí |
+
+**Lo que piden y aquí no está:** duplicar una base de datos en Fabric (*mirroring*) y los accesos directos de OneLake (*shortcuts*), lanzar algo cuando pasa algo (disparadores por eventos), las alertas de Activator, y afinar a fondo un warehouse o Spark. Del DP-600, casi todo lo del modelo: escribir DAX, relaciones, grupos de cálculo, modelos compuestos y su actualización incremental.
+
+La lista entera y al día es la de Microsoft: [DP-700](https://learn.microsoft.com/es-es/credentials/certifications/resources/study-guides/dp-700) y [DP-600](https://learn.microsoft.com/es-es/credentials/certifications/resources/study-guides/dp-600). Miré la versión del 19 de octubre de 2026.
+
 ### Lo que viene
 
-Faltan dos etapas, y las estoy preparando:
+Queda una etapa, y la estoy preparando:
 
-- **Gobernanza.** Quién puede ver cada dato, y de dónde viene.
-- **CI/CD.** Cómo pasar los cambios de pruebas a producción sin romper nada.
+- **Informes.** Power BI a fondo, informes paginados para imprimir y aplicaciones de Fabric.

@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; media-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>De pruebas a producción · Microsoft Fabric desde cero, paso a paso</title>
+<meta name="description" content="Son las nueve. Estás cambiando gold, y la gestoría abre el informe justo entonces: ve los números a medias. Al acabar esta etapa tienes dos áreas, una para probar y otra para la gente. Y lo que pruebas en una, lo llevas a la otra con una frase.">
+<meta name="author" content="Manuel Luján Vílchez">
+<link rel="canonical" href="https://manuellujanvilchez.onrender.com/fabric-starter/es/produccion/">
+<link rel="alternate" hreflang="en" href="https://manuellujanvilchez.onrender.com/fabric-starter/production/">
+<link rel="alternate" hreflang="es" href="https://manuellujanvilchez.onrender.com/fabric-starter/es/produccion/">
+<meta name="theme-color" content="#0b1020">
+<meta property="og:title" content="De pruebas a producción · Microsoft Fabric desde cero, paso a paso">
+<meta property="og:description" content="Son las nueve. Estás cambiando gold, y la gestoría abre el informe justo entonces: ve los números a medias. Al acabar esta etapa tienes dos áreas, una para probar y otra para la gente. Y lo que pruebas en una, lo llevas a la otra con una frase.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://manuellujanvilchez.onrender.com/fabric-starter/es/produccion/">
+<meta property="og:image" content="https://manuellujanvilchez.onrender.com/fabric-starter/art/cover-es.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../../art/icon.png" type="image/png">
+<link rel="preload" href="../../fonts/pixel.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="../../style.css?v=b0e12a5d">
+</head>
+<body id="top" data-copy="Copiar" data-copied="Copiado" data-close="Cerrar">
+<div class="progress" aria-hidden="true"><span></span></div>
+<header class="bar"><a class="brand" href="https://manuellujanvilchez.onrender.com/" aria-label="Web de Manuel Luján Vílchez"><img src="../../art/icon.png" alt="" width="28" height="28">MLV</a>
+<a class="apart" href="../../es/index.html">Inicio</a><a class="apart" href="../../es/ayuda/index.html">Ayuda</a><nav class="stages" aria-label="Etapas"><a class="before" rel="prev" href="../../es/versiones/index.html"><small>Antes</small> <span>8. Tus versiones, con Git</span></a><details class="all"><summary><span><small>Etapa 9 de 9</small><span class="track" aria-hidden="true"><span><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i></span><span><i class="done"></i><i class="done"></i><i class="done"></i><i class="on"></i></span></span></span> <span><b>De pruebas a producción</b> <i>Todas</i></span></summary><div class="blocks"><div><p>Montarlo</p><ol><li><a href="../../es/index.html#step-1"><b>1</b> <span>Prepáralo todo</span></a></li><li><a href="../../es/primer-proyecto/index.html"><b>2</b> <span>Tu primer proyecto</span></a></li><li><a href="../../es/tus-datos/index.html"><b>3</b> <span>Con tus datos</span></a></li><li><a href="../../es/cargas/index.html"><b>4</b> <span>Cargas que se hacen solas</span></a></li><li><a href="../../es/en-directo/index.html"><b>5</b> <span>Datos en directo</span></a></li></ol></div><div><p>Cuidarlo</p><ol><li><a href="../../es/quien-ve-que/index.html"><b>6</b> <span>Quién ve qué</span></a></li><li><a href="../../es/orden/index.html"><b>7</b> <span>Orden y confianza</span></a></li><li><a href="../../es/versiones/index.html"><b>8</b> <span>Tus versiones, con Git</span></a></li><li><a href="#top" aria-current="page"><b>9</b> <span>De pruebas a producción</span> <em>Estás aquí</em></a></li></ol></div></div></details></nav>
+<div class="lang" role="group" aria-label="Idioma"><a lang="es" href="#top" aria-current="page">ES</a><a lang="en" href="../../production/index.html">EN</a></div></header>
+<div class="band top"><div class="wide text"><p class="count">Etapa 9</p><h1>De pruebas a producción</h1><p class="intro">Son las nueve. Estás cambiando gold, y la gestoría abre el informe justo entonces: ve los números a medias. Al acabar esta etapa tienes dos áreas, una para probar y otra para la gente. Y lo que pruebas en una, lo llevas a la otra con una frase.</p><ol class="flow"><li class="cambias-en-pruebas">Cambias en Pruebas</li><li class="lo-compruebas">Lo compruebas</li><li class="lo-llevas-a-producción">Lo llevas a Producción</li></ol><p><strong>Esta etapa todavía no está probada en Fabric.</strong> Los pasos salen de la documentación de Microsoft, y lo que hace Claude solo ha pasado pruebas en mi ordenador. ¿Algo no sale como aquí? <a target="_blank" rel="noopener" href="https://github.com/LargoLujan/fabric-starter/issues">Cuéntamelo</a>.</p><p><strong>Antes de empezar,</strong> necesitas un proyecto acabado, con su informe y su pipeline. Aquí seguimos con el café: su informe dice 19.004,1 de Ventas. ¿Solo has hecho la <a href="../../es/primer-proyecto/index.html">etapa 2</a>? También te vale, con otro total: 18.751,9. ¿Tu área no se llama Pruebas? Donde ponga Pruebas, piensa en la tuya.</p><p>El comando de esta etapa es nuevo: <code>/fabric-starter:to-production</code>. ¿Escribes <code>/</code> en el chat, y no sale? Tu guía es antigua: <a href="../../es/quien-ve-que/index.html#1-actualiza-la-guía-y-abre-un-chat-nuevo">actualízala</a>.</p><p>No te hacen falta todos los pasos. Depende de con quién trabajas:</p><table class="stack two">
+<thead>
+<tr>
+<th>Tu caso</th>
+<th>Tus pasos</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Trabajas a solas</td>
+<td>Del 1 al 13. Después, del <a href="#21-vuelve-a-la-última-versión-buena">21</a> al 27</td>
+</tr>
+<tr>
+<td>Sois un equipo</td>
+<td>Lo mismo, y además del <a href="#14-con-botones-la-canalización-de-implementación">14</a> al 20: otras maneras de llevar los cambios, con botones o desde Git. En el <a href="#23-cuál-es-el-tuyo">23</a> eliges la vuestra</td>
+</tr>
+</tbody>
+</table></div></div>
+<main class="band"><div class="guide"><nav class="list" id="list"><h2>Los 27 pasos</h2><ol><li class="group">Dos cocinas</li><li><a href="#1-qué-viaja-y-qué-no"><b>1</b><span>Qué viaja, y qué no</span></a></li><li><a href="#2-cuántas-áreas-te-hacen-falta"><b>2</b><span>¿Cuántas áreas te hacen falta?</span></a></li><li class="group">Monta Producción con Claude</li><li><a href="#3-crea-el-área-de-producción"><b>3</b><span>Crea el área de Producción</span></a></li><li><a href="#4-pide-el-plan"><b>4</b><span>Pide el plan</span></a></li><li><a href="#5-di-que-sí-y-espera"><b>5</b><span>Di que sí, y espera</span></a></li><li><a href="#6-dos-totales-iguales-no-bastan"><b>6</b><span>Dos totales iguales no bastan</span></a></li><li><a href="#7-ábrela-a-los-demás"><b>7</b><span>Ábrela a los demás</span></a></li><li><a href="#8-ponla-en-marcha-cada-noche"><b>8</b><span>Ponla en marcha cada noche</span></a></li><li class="group">Un cambio que viaja</li><li><a href="#9-haz-el-cambio-en-pruebas"><b>9</b><span>Haz el cambio en Pruebas</span></a></li><li><a href="#10-míralo-antes-que-nadie"><b>10</b><span>Míralo antes que nadie</span></a></li><li><a href="#11-guarda-una-versión-y-llévalo"><b>11</b><span>Guarda una versión, y llévalo</span></a></li><li><a href="#12-llega-el-fichero-de-hoy"><b>12</b><span>Llega el fichero de hoy</span></a></li><li><a href="#13-desde-hoy-se-cambia-en-pruebas"><b>13</b><span>Desde hoy, se cambia en Pruebas</span></a></li><li class="group">La herramienta de Fabric</li><li><a href="#14-con-botones-la-canalización-de-implementación"><b>14</b><span>Con botones: la canalización de implementación</span></a></li><li><a href="#15-la-trampa-mira-de-dónde-lee-el-modelo"><b>15</b><span>La trampa: mira de dónde lee el modelo</span></a></li><li class="group">Lo que cambia en cada sitio</li><li><a href="#16-la-biblioteca-de-variables"><b>16</b><span>La biblioteca de variables</span></a></li><li class="group">Que se publique solo</li><li><a href="#17-publica-desde-git-con-fabric-cicd"><b>17</b><span>Publica desde Git, con fabric-cicd</span></a></li><li><a href="#18-dale-su-cuenta-al-programa"><b>18</b><span>Dale su cuenta al programa</span></a></li><li><a href="#19-publica-y-mira-de-dónde-lee"><b>19</b><span>Publica, y mira de dónde lee</span></a></li><li><a href="#20-antes-de-publicar-que-alguien-lo-mire"><b>20</b><span>Antes de publicar, que alguien lo mire</span></a></li><li class="group">Si sale mal</li><li><a href="#21-vuelve-a-la-última-versión-buena"><b>21</b><span>Vuelve a la última versión buena</span></a></li><li><a href="#22-si-es-una-tabla-se-arregla-en-la-tabla"><b>22</b><span>Si es una tabla, se arregla en la tabla</span></a></li><li class="group">Para acabar</li><li><a href="#23-cuál-es-el-tuyo"><b>23</b><span>¿Cuál es el tuyo?</span></a></li><li><a href="#24-cinco-errores-muy-comunes"><b>24</b><span>Cinco errores muy comunes</span></a></li><li><a href="#25-bórralo-si-era-una-prueba"><b>25</b><span>Bórralo, si era una prueba</span></a></li><li><a href="#26-la-chuleta"><b>26</b><span>La chuleta</span></a></li><li><a href="#27-lo-que-ya-tienes"><b>27</b><span>Lo que ya tienes</span></a></li></ol></nav>
+<div class="text"><section class="stage" id="1-qué-viaja-y-qué-no"><p class="count">Paso 1 de 27</p><h2 tabindex="-1">Qué viaja, y qué no</h2><p class="places"><span class="place at-read">Solo para leer</span></p><p>Hasta ahora has tenido un área, y ahí lo has hecho todo: montar, probar y enseñar. Es como cocinar encima de la mesa del cliente. Cada error lo ve la gente, y a veces antes que tú.</p><p>Un restaurante tiene dos cocinas. Tú vas a tener lo mismo:</p><ul class="words"><li class="pruebas"><svg class="sign" viewBox="0 0 12 7" width="48" height="28" aria-hidden="true"><path d="M2 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM5 1h1v1h-1zM0 3h12v1h-12zM0 4h8v1h-8zM1 5h6v1h-6zM2 6h4v1h-4z" fill="currentColor"/></svg><div><b>Pruebas</b><span>El área donde cambias cosas, y las miras antes que nadie. Es la que ya tienes.</span><i>Como la cocina donde se prueban las recetas.</i></div></li><li class="producción"><svg class="sign" viewBox="0 0 12 10" width="48" height="40" aria-hidden="true"><path d="M3 0h6v1h-6zM1 1h3v1h-3zM8 1h3v1h-3zM0 2h1v1h-1zM11 2h1v1h-1zM0 3h1v1h-1zM11 3h1v1h-1zM0 4h2v1h-2zM4 4h1v1h-1zM7 4h1v1h-1zM10 4h2v1h-2zM1 5h1v1h-1zM4 5h1v1h-1zM7 5h1v1h-1zM10 5h1v1h-1zM1 6h1v1h-1zM4 6h1v1h-1zM7 6h1v1h-1zM10 6h1v1h-1zM1 7h10v1h-10zM1 8h1v1h-1zM10 8h1v1h-1zM1 9h10v1h-10z" fill="currentColor"/></svg><div><b>Producción</b><span>El área que usa la gente. Ahí solo llega lo que ya has comprobado.</span><i>Como la cocina que da de comer a los clientes.</i></div></li><li class="cicd"><svg class="sign" viewBox="0 0 12 7" width="48" height="28" aria-hidden="true"><path d="M0 0h4v1h-4zM8 0h4v1h-4zM0 1h1v1h-1zM3 1h1v1h-1zM8 1h1v1h-1zM11 1h1v1h-1zM0 2h1v1h-1zM3 2h1v1h-1zM5 2h1v1h-1zM8 2h1v1h-1zM11 2h1v1h-1zM0 3h1v1h-1zM3 3h1v1h-1zM5 3h2v1h-2zM8 3h1v1h-1zM11 3h1v1h-1zM0 4h1v1h-1zM3 4h1v1h-1zM5 4h1v1h-1zM8 4h1v1h-1zM11 4h1v1h-1zM0 5h1v1h-1zM3 5h1v1h-1zM8 5h1v1h-1zM11 5h1v1h-1zM0 6h4v1h-4zM8 6h4v1h-4z" fill="currentColor"/></svg><div><b>CI/CD</b><span>Llevar los cambios de pruebas a producción, sin romper nada. Son unas siglas en inglés, y las vas a oír mucho.</span><i>Como pasar un plato a la carta cuando ya te sale bien.</i></div></li></ul><p>¿Y qué pasa de una a otra? La receta, y no el plato:</p><table class="stack two">
+<thead>
+<tr>
+<th>Qué</th>
+<th>¿Viaja?</th>
+</tr>
+</thead>
+<tbody>
+<tr class="yes">
+<td>Los cuadernos, el modelo, el informe y el pipeline</td>
+<td>✓ sí</td>
+</tr>
+<tr class="yes">
+<td>Lo que deja ver cada rol, y las descripciones</td>
+<td>✓ sí, van dentro de las piezas</td>
+</tr>
+<tr class="no">
+<td>Los datos</td>
+<td>✗ no: cada área tiene su lakehouse, que es su nevera, y se llena aparte</td>
+</tr>
+<tr class="no">
+<td>Las personas: quién abre el informe, y quién está en cada rol</td>
+<td>✗ no: las pones tú, allí</td>
+</tr>
+<tr class="no">
+<td>El horario, el sello y el contacto</td>
+<td>✗ no: también los pones allí</td>
+</tr>
+</tbody>
+</table><details class="help"><summary>¿Por qué no se copian los datos?</summary><p>Porque un error en los datos de Pruebas llegaría a la gente. Cada área carga los suyos, de los mismos ficheros o de la misma conexión.</p></details></section><section class="stage" id="2-cuántas-áreas-te-hacen-falta"><p class="count">Paso 2 de 27</p><h2 tabindex="-1">¿Cuántas áreas te hacen falta?</h2><p class="places"><span class="place at-read">Solo para leer</span></p><table class="stack two">
+<thead>
+<tr>
+<th>Tu caso</th>
+<th>Cuántas</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>El informe solo lo miras tú</td>
+<td>Una. Con guardar versiones, como en la <a href="../../es/versiones/index.html">etapa 8</a>, te basta</td>
+</tr>
+<tr>
+<td>Lo miran otras personas</td>
+<td>Dos: Pruebas y Producción. Es lo mínimo que recomienda Microsoft</td>
+</tr>
+<tr>
+<td>Alguien tiene que dar el visto bueno antes</td>
+<td>Tres: una más en medio, para que esa persona lo mire</td>
+</tr>
+</tbody>
+</table><p>En el café son dos, y es lo que monta Claude. ¿Te hacen falta tres? Mira el <a href="#14-con-botones-la-canalización-de-implementación">paso 14</a>: esa herramienta ya viene con tres paradas.</p><p><strong>¿Pagas el doble?</strong> No tiene por qué. Las dos áreas pueden usar la misma <strong>capacidad</strong>, que es la potencia que pagas. El espacio que ocupan los datos sí va aparte, y hay que contarlo dos veces.</p><p><strong>Cuidado:</strong> si comparten la potencia, una prueba muy grande la nota también Producción. Déjala para cuando nadie esté mirando el informe.</p></section><section class="stage" id="3-crea-el-área-de-producción"><p class="count">Paso 3 de 27</p><h2 tabindex="-1">Crea el área de Producción</h2><p class="places"><span class="place at-fabric">Estás en: Fabric</span></p><p>Este paso solo lo puedes hacer tú, y es un minuto. Es lo mismo que hiciste para crear Pruebas, en la <a href="../../es/index.html#step-2">etapa 1</a>.</p><p><img src="../../art/workspace-es.svg" alt="Un área para Producción, en cuatro pasos. Uno: Áreas de trabajo, a la izquierda, y Nueva área de trabajo. Dos: su nombre, Producción. Tres: Avanzado, con la misma capacidad que Pruebas. Cuatro: Aplicar. Déjala vacía: las piezas las pone Claude." width="640" height="696" loading="lazy"></p><ol>
+<li>Entra en <a target="_blank" rel="noopener" href="https://app.fabric.microsoft.com">Fabric</a>. A la izquierda, pulsa <strong>Workspaces</strong> (Áreas de trabajo), y después <strong>New workspace</strong> (Nueva área de trabajo).</li>
+<li>Ponle un nombre: <code>Producción</code>. Si ya lo usa alguien, añade el tuyo, como <code>Producción Ana</code>.</li>
+<li>Abre <strong>Advanced</strong> (Avanzado), y elige lo mismo que en Pruebas: el mismo tipo, y la misma capacidad. Con la prueba gratuita es <strong>Fabric Trial</strong>.</li>
+<li>Pulsa <strong>Apply</strong> (Aplicar).</li>
+</ol><p>No metas nada dentro. Las piezas las pone Claude.</p><p class="check"><strong>Qué comprobar:</strong> pulsa <strong>Workspaces</strong> otra vez. En la lista salen las dos, Pruebas y Producción, y la nueva está vacía.</p><details class="help"><summary>¿No te acuerdas de qué capacidad usa Pruebas?</summary><p>Abre el área Pruebas y pulsa <strong>Workspace settings</strong> (Configuración del área de trabajo), arriba a la derecha. Está en <strong>Workspace type</strong> (Tipo de área de trabajo).</p></details><details class="help"><summary>¿No te deja crearla?</summary><p>Pregunta a quien lleva Fabric en tu empresa. Puede darte permiso, o crearla y ponerte como <strong>Admin</strong> (Administrador).</p></details><details class="help"><summary>¿Usas la prueba gratuita?</summary><p>Para aprender, es perfecta. Pero dura 60 días, y Microsoft dice que no es para producción. Antes de que la gente dependa de este informe, pregunta en tu empresa por una capacidad de pago.</p></details></section><section class="stage" id="4-pide-el-plan"><p class="count">Paso 4 de 27</p><h2 tabindex="-1">Pide el plan</h2><p class="places"><span class="place at-chat">Estás en: VS Code · el chat de Claude</span></p><p>¿Habías cerrado la ventana? <a href="../../es/primer-proyecto/index.html#cuando-vuelvas-otro-día">Vuelve a tu carpeta y a tu chat</a>. Después, pega este comando. Quiere decir «a producción». Si Claude no te pregunta con qué proyecto, díselo tú: «con Ventas café».</p><pre class="to-chat" data-to="Pégalo en el chat de Claude"><code>/fabric-starter:to-production</code></pre><div class="talk"><p class="tab"><svg class="sign" viewBox="0 0 7 7" width="14" height="14" aria-hidden="true"><path d="M0 0h1v1h-1zM3 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM3 1h1v1h-1zM5 1h1v1h-1zM2 2h3v1h-3zM0 3h7v1h-7zM2 4h3v1h-3zM1 5h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM3 6h1v1h-1zM6 6h1v1h-1z" fill="currentColor"/></svg>Claude Code</p><div class="claude"><p class="who">Claude</p><p>¿Con qué proyecto trabajamos?</p></div><div class="you"><p class="who">Tú</p><p>Ventas café</p></div><div class="claude"><p class="who">Claude</p><p>¿A qué área lo llevo? Créala vacía, y dime su nombre.</p></div><div class="you"><p class="who">Tú</p><p>Producción</p></div></div><p>Con eso te enseña el plan. Primero, una tabla:</p><table class="stack two">
+<thead>
+<tr>
+<th>Qué</th>
+<th>En Producción</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Las piezas</td>
+<td>se crean, con el mismo nombre</td>
+</tr>
+<tr>
+<td>Los datos</td>
+<td>entran otra vez, de tus ficheros</td>
+</tr>
+<tr>
+<td>Quién lo ve, y el horario</td>
+<td>los pones tú, allí</td>
+</tr>
+</tbody>
+</table><p>Y debajo, qué piezas son, y qué ficheros entran:</p><div class="talk"><p class="tab"><svg class="sign" viewBox="0 0 7 7" width="14" height="14" aria-hidden="true"><path d="M0 0h1v1h-1zM3 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM3 1h1v1h-1zM5 1h1v1h-1zM2 2h3v1h-3zM0 3h7v1h-7zM2 4h3v1h-3zM1 5h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM3 6h1v1h-1zM6 6h1v1h-1z" fill="currentColor"/></svg>Claude Code</p><div class="claude"><p class="who">Claude</p><p>Las piezas son siete: el lakehouse, el cuaderno de bronze, el cuaderno de silver, el cuaderno de gold, el modelo, el informe y el pipeline.</p>
+<p>Entran estos ficheros: ventas.csv, ventas_dia_2.csv y productos.csv.</p>
+<p>Este es el plan. Todavía no ha cambiado nada. ¿Lo monto?</p></div></div><p>Todavía no le contestes. Léelo despacio.</p><p class="check"><strong>Qué comprobar:</strong> el plan nombra el lakehouse, los tres cuadernos, el modelo, el informe y el pipeline. Y están todos tus ficheros.</p><details class="help"><summary>¿Te sale algo más en el plan?</summary><p>Es normal:</p><table class="stack two">
+<thead>
+<tr>
+<th>Si además te sale…</th>
+<th>Quiere decir</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ocho piezas, y no siete</td>
+<td>La octava es el cuaderno que cuida las tablas, el de la <a href="../../es/cargas/index.html#13-cuida-las-tablas">etapa 4</a></td>
+</tr>
+<tr>
+<td>Que lo que deja ver cada rol viaja dentro del modelo</td>
+<td>Tienes roles, los de la <a href="../../es/quien-ve-que/index.html">etapa 6</a>. Las personas de cada rol las pones tú, allí</td>
+</tr>
+<tr>
+<td>Un aviso de que Pruebas tiene un horario</td>
+<td>No viaja. Lo arreglas en el <a href="#8-ponla-en-marcha-cada-noche">paso 8</a></td>
+</tr>
+<tr>
+<td>Que los datos en directo se quedan en Pruebas</td>
+<td>Las piezas de la <a href="../../es/en-directo/index.html">etapa 5</a>, de momento, no viajan</td>
+</tr>
+<tr>
+<td>Que los datos entran por la misma conexión</td>
+<td>Tus datos no son ficheros. No tienes que hacer nada</td>
+</tr>
+</tbody>
+</table></details><details class="help"><summary>¿Tu resultado va a un warehouse que ya tenías?</summary><p>Claude se para, y no monta nada: las dos áreas escribirían en el mismo sitio. Te pregunta a dónde va lo de Producción. Lo más fácil es contestarle: «a uno nuevo».</p></details><details class="help"><summary>¿Dice que a Pruebas le falta algo?</summary><p>Hay un paso sin acabar, o hecho antes del último cambio. Termínalo primero en Pruebas, mira su informe, y vuelve aquí.</p></details></section><section class="stage" id="5-di-que-sí-y-espera"><p class="count">Paso 5 de 27</p><h2 tabindex="-1">Di que sí, y espera</h2><p class="places"><span class="place at-chat">Estás en: VS Code · el chat de Claude</span></p><div class="talk"><p class="tab"><svg class="sign" viewBox="0 0 7 7" width="14" height="14" aria-hidden="true"><path d="M0 0h1v1h-1zM3 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM3 1h1v1h-1zM5 1h1v1h-1zM2 2h3v1h-3zM0 3h7v1h-7zM2 4h3v1h-3zM1 5h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM3 6h1v1h-1zM6 6h1v1h-1z" fill="currentColor"/></svg>Claude Code</p><div class="you"><p class="who">Tú</p><p>Sí</p></div><div class="claude"><p class="who">Claude</p><p>Va bien. Lleva más de lo que cabe en una orden, así que sigo desde donde estaba.</p></div></div><p>No es un botón que copia. Claude monta cada pieza otra vez, una a una, en el área nueva. Así, cada una nace ya sabiendo cuál es su cocina.</p><p>Es la espera más larga de esta etapa: hace seguido lo que hiciste en las etapas 2 y 4. Deja la ventana abierta, y vuelve en un rato.</p><p>Mientras, mira los ficheros de VS Code. Al lado de la carpeta de tu proyecto hay otra: <code>Ventas café - producción</code>. Es la de Producción, y la usa Claude. Ahí no toques nada a mano.</p><p class="check"><strong>Qué comprobar:</strong> Claude escribe «Producción está montada». El paso siguiente es leer despacio lo que viene detrás.</p><details class="help"><summary>¿Te pide permiso para ejecutar un programa?</summary><p>Es el de la guía, el que crea las piezas en Fabric. Pulsa el botón que empieza por <strong>Yes, allow</strong>, o por <strong>Yes, and don't ask again</strong>.</p></details><details class="help"><summary>¿Se ha cortado, o has cerrado la ventana?</summary><p>Abre el chat, y escribe «llévalo a producción». Sigue por donde iba, y no hace nada dos veces.</p></details></section><section class="stage" id="6-dos-totales-iguales-no-bastan"><p class="count">Paso 6 de 27</p><h2 tabindex="-1">Dos totales iguales no bastan</h2><p class="places"><span class="place at-chat">Estás en: VS Code · el chat de Claude</span></p><div class="talk"><p class="tab"><svg class="sign" viewBox="0 0 7 7" width="14" height="14" aria-hidden="true"><path d="M0 0h1v1h-1zM3 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM3 1h1v1h-1zM5 1h1v1h-1zM2 2h3v1h-3zM0 3h7v1h-7zM2 4h3v1h-3zM1 5h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM3 6h1v1h-1zM6 6h1v1h-1z" fill="currentColor"/></svg>Claude Code</p><div class="claude"><p class="who">Claude</p><p>Producción está montada: siete piezas, con los mismos nombres.</p>
+<p>Lo primero: <strong>ninguna de Producción lee datos de Pruebas</strong>. Lo he mirado pieza a pieza.</p>
+<p>Y los totales son iguales en las dos: Ventas 19.004,1, Unidades 8.932 y Líneas de venta 370.</p>
+<p>De momento solo la ves tú. ¿Te doy los cinco pasos para compartirla?</p></div></div><p>Fíjate en el orden, que vale también si un día lo miras sin Claude. Primero, de dónde lee cada pieza. Después, los totales, uno a uno. Y solo entonces, compartir. ¿Por qué no bastan los totales?</p><p>Imagina que el informe de Producción lee, por error, los datos de Pruebas. Los ficheros son los mismos, así que el total también: 19.004,1 en los dos. No hay ningún error, y nadie se entera. Hasta que un día cambias algo en Pruebas, y sale en el informe de la gente.</p><p>Cada área y cada lakehouse tienen un código que no se repite: su <strong>identificador</strong>. Es como la dirección de un sobre: la carta llega a donde dice la dirección, ponga lo que ponga dentro. Claude abre cada pieza de Producción, y busca si alguna lleva la dirección de Pruebas. Tiene que ser así:</p><table class="stack two">
+<thead>
+<tr>
+<th>Pieza</th>
+<th>De dónde lee</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Los tres cuadernos</td>
+<td>Del lakehouse de su propia área. Lo buscan por su nombre</td>
+</tr>
+<tr>
+<td>El modelo</td>
+<td>De la tabla de gold de Producción</td>
+</tr>
+<tr>
+<td>El informe</td>
+<td>Del modelo de Producción</td>
+</tr>
+<tr>
+<td>El pipeline</td>
+<td>No lee nada: lanza los cuadernos de Producción</td>
+</tr>
+</tbody>
+</table><p>¿Dudas otro día? Escribe «compara Pruebas y Producción». Claude lo mira otra vez, y no cambia nada.</p><p class="check"><strong>Qué comprobar:</strong> Claude dice que ninguna pieza de Producción lee datos de Pruebas. Después, abre el enlace del informe: Ventas dice 19.004,1.</p><details class="help"><summary>¿Solo has hecho la etapa 2?</summary><p>Tus totales son 18.751,9, 8.806 y 364. Lo que importa es que sean iguales en las dos.</p></details><details class="help"><summary>¿Dice que hay un fallo, y los totales cuadran?</summary><p>Ha encontrado justo lo que buscaba: una pieza de Producción que lee algo de Pruebas. Te propone llevarla otra vez. Dile que sí, y lo vuelve a mirar.</p></details></section><section class="stage" id="7-ábrela-a-los-demás"><p class="count">Paso 7 de 27</p><h2 tabindex="-1">Ábrela a los demás</h2><p>Producción ya funciona, pero solo la ves tú. En este paso se la abres a los demás, y pones su sello y su contacto. En el siguiente van el horario, el fichero de cada día y el enlace nuevo.</p><ol class="open"><li id="1-pide-los-enlaces"><h3>Pide los enlaces</h3><p class="places"><span class="place at-chat">Estás en: VS Code · el chat de Claude</span></p><p>Al acabar, Claude te ha preguntado si te da los cinco pasos. Dile que sí. ¿Es otro día? Escribe esto:</p><div class="talk"><p class="tab"><svg class="sign" viewBox="0 0 7 7" width="14" height="14" aria-hidden="true"><path d="M0 0h1v1h-1zM3 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM3 1h1v1h-1zM5 1h1v1h-1zM2 2h3v1h-3zM0 3h7v1h-7zM2 4h3v1h-3zM1 5h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM3 6h1v1h-1zM6 6h1v1h-1z" fill="currentColor"/></svg>Claude Code</p><div class="you"><p class="who">Tú</p><p>Dame los enlaces para compartir Producción</p></div></div><p>Claude te escribe cinco pasos, con el nombre de cada pieza y sus enlaces. Son los mismos que diste en la <a href="../../es/quien-ve-que/index.html#10-los-cinco-pasos-en-fabric">etapa 6</a>. Ahora, los enlaces van al área de Producción.</p></li><li id="2-da-los-cinco-pasos-en-producción"><h3>Da los cinco pasos, en Producción</h3><p class="places"><span class="place at-fabric">Estás en: Fabric</span></p><p>Mira arriba, en cada página, que estás en el área <strong>Producción</strong>. Dalos en este orden. ¿No te acuerdas de alguno? Pulsa su nombre: ahí lo tienes entero, con su dibujo.</p><ol>
+<li><strong><a href="../../es/quien-ve-que/index.html#1-crea-la-tarjeta-del-área">Crea la tarjeta</a>.</strong> Es la identidad del área. La de Pruebas no vale aquí: cada área tiene la suya. Se llama igual que el área, <code>Producción</code>.</li>
+<li><strong><a href="../../es/quien-ve-que/index.html#2-dile-qué-puede-leer">Dile qué puede leer</a>.</strong> En el lakehouse de Producción, solo la tabla de gold, <code>gold.ventas_resumen</code>.</li>
+<li><strong><a href="../../es/quien-ve-que/index.html#3-pon-a-cada-persona-en-su-rol">Pon a cada persona en su rol</a>.</strong> Los roles han viajado dentro del modelo, pero están vacíos. ¿No tienes roles? Entonces, quien abra el informe ve todas las filas.</li>
+<li><strong><a href="../../es/quien-ve-que/index.html#4-haz-que-el-modelo-use-la-tarjeta">Haz que el modelo use la tarjeta</a>.</strong> Crea otra conexión, como <code>Tarjeta de Producción</code>, también con la casilla de SSO sin marcar. Elígela en <strong>Maps to</strong>, y actualiza el modelo.</li>
+<li><strong><a href="../../es/quien-ve-que/index.html#5-comparte-el-informe">Comparte el informe</a>.</strong> Siempre el último.</li>
+</ol><p><strong>Cuidado:</strong> sin la tarjeta, a los demás el informe les sale sin datos. Con tu cuenta no lo notas, porque tú lo ves todo.</p><p class="check"><strong>Qué comprobar:</strong> pide a una persona de cada rol que abra el informe de Producción con su cuenta, y te diga qué ve. En el café, a la cocina le salen 10.849,2 de Ventas. A la gestoría, 19.004,1.</p><details class="help"><summary>¿Le hiciste otro informe a la barra, en la etapa 6?</summary><p>Ese no viaja: el comando solo lleva las piezas que montó la guía. <a href="../../es/quien-ve-que/index.html#3-hazle-otro-informe-a-la-barra">Hazlo otra vez</a>, ahora en Producción, y comparte ese con la barra.</p></details></li><li id="3-pon-el-sello-y-a-quién-preguntar"><h3>Pon el sello, y a quién preguntar</h3><p class="places"><span class="place at-fabric">Estás en: Fabric</span></p><p>¿Pusiste en Pruebas <a href="../../es/orden/index.html#6-pon-el-sello">el sello</a> y <a href="../../es/orden/index.html#4-pon-a-quién-preguntar">el contacto</a> de la etapa 7? No han viajado. Ponlos ahora en Producción, con los mismos pasos. Y en Pruebas, quita el sello del modelo y del informe, en el mismo sitio donde lo pusiste: el bueno es uno solo.</p></li></ol></section><section class="stage" id="8-ponla-en-marcha-cada-noche"><p class="count">Paso 8 de 27</p><h2 tabindex="-1">Ponla en marcha cada noche</h2><p>Ya la ve la gente. Falta que se llene sola, y que nadie siga mirando la de antes.</p><ol class="open"><li id="1-pon-el-horario-allí-y-quita-el-de-pruebas"><h3>Pon el horario allí, y quita el de Pruebas</h3><p class="places"><span class="place at-chat">Estás en: VS Code · el chat de Claude</span></p><p>El horario de Pruebas no viaja. Pídele otro a Claude, con el nombre del área:</p><div class="talk"><p class="tab"><svg class="sign" viewBox="0 0 7 7" width="14" height="14" aria-hidden="true"><path d="M0 0h1v1h-1zM3 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM3 1h1v1h-1zM5 1h1v1h-1zM2 2h3v1h-3zM0 3h7v1h-7zM2 4h3v1h-3zM1 5h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM3 6h1v1h-1zM6 6h1v1h-1z" fill="currentColor"/></svg>Claude Code</p><div class="you"><p class="who">Tú</p><p>Quiero que Producción se cargue sola cada noche</p></div><div class="claude"><p class="who">Claude</p><p>Te propongo que Fabric lance el pipeline de Producción cada día a las 03:00. ¿Lo programo así?</p></div><div class="you"><p class="who">Tú</p><p>Sí, a las 03:00</p></div><div class="claude"><p class="who">Claude</p><p>Programado: cada día a las 03:00.</p></div></div><p>¿Pruebas tenía un horario, el de la <a href="../../es/cargas/index.html#10-ponle-un-horario">etapa 4</a>? Quítalo. Con los dos encendidos, Fabric hace el mismo trabajo dos veces:</p><div class="talk"><p class="tab"><svg class="sign" viewBox="0 0 7 7" width="14" height="14" aria-hidden="true"><path d="M0 0h1v1h-1zM3 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM3 1h1v1h-1zM5 1h1v1h-1zM2 2h3v1h-3zM0 3h7v1h-7zM2 4h3v1h-3zM1 5h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM3 6h1v1h-1zM6 6h1v1h-1z" fill="currentColor"/></svg>Claude Code</p><div class="you"><p class="who">Tú</p><p>Quita el horario de Pruebas</p></div><div class="claude"><p class="who">Claude</p><p>Quitado. Las tablas y el informe siguen ahí.</p></div></div></li><li id="2-pide-el-correo-también-allí"><h3>Pide el correo, también allí</h3><p class="places"><span class="place at-fabric">Estás en: Fabric</span></p><p>El correo que avisa de un fallo se pone en cada pipeline. El que pusiste en Pruebas no sirve para este:</p><ol>
+<li>Abre el área <strong>Producción</strong>, y en ella el pipeline, <code>ventas_cafe_pipeline</code>.</li>
+<li>Pulsa <strong>Schedule</strong> (Programación). Está arriba, en la pestaña <strong>Home</strong> (Inicio).</li>
+<li>En <strong>Failure notifications</strong> (Notificaciones de error), escribe quién recibe el correo: tú, y alguien más.</li>
+<li>Pulsa <strong>Save</strong> (Guardar).</li>
+</ol><p class="check"><strong>Qué comprobar:</strong> en esa página sale el horario, cada día a las 03:00. En la del pipeline de Pruebas, ninguno.</p></li><li id="3-sube-a-producción-el-fichero-de-cada-día"><h3>Sube a Producción el fichero de cada día</h3><p class="places"><span class="place at-chat">Estás en: VS Code · el chat de Claude</span></p><p>¿Tus datos son ficheros? Hasta hoy escribías «sube el fichero de hoy». Desde hoy, di también dónde:</p><div class="talk"><p class="tab"><svg class="sign" viewBox="0 0 7 7" width="14" height="14" aria-hidden="true"><path d="M0 0h1v1h-1zM3 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM3 1h1v1h-1zM5 1h1v1h-1zM2 2h3v1h-3zM0 3h7v1h-7zM2 4h3v1h-3zM1 5h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM3 6h1v1h-1zM6 6h1v1h-1z" fill="currentColor"/></svg>Claude Code</p><div class="you"><p class="who">Tú</p><p>Sube el fichero de hoy a Producción</p></div></div><p>Pega detrás su ruta. De noche se carga. En Pruebas ya no hace falta, salvo que quieras probar algo con él. Y si tus datos vienen de una conexión, no tienes que hacer nada.</p></li><li id="4-cambia-el-enlace"><h3>Cambia el enlace</h3><p class="places"><span class="place at-fabric">Estás en: Fabric</span></p><p>El informe de Producción es otro, así que su enlace también. No cierres el viejo todavía:</p><ol>
+<li>Manda el enlace nuevo a quien miraba el informe de Pruebas.</li>
+<li>Espera a que alguien lo abra con su cuenta, y te diga que ve los datos.</li>
+<li>Solo entonces, <a href="../../es/quien-ve-que/index.html#2-luego-deja-de-compartir-el-informe">deja de compartir</a> el de Pruebas. En el área Pruebas, en los tres puntos del informe, pulsa <strong>Manage permissions</strong> (Administrar permisos), y quita los enlaces y a las personas.</li>
+</ol><p><strong>Cuidado:</strong> los roles de Pruebas, si los tienes, no los quites. Van dentro del modelo. Sin ellos en Pruebas, el siguiente viaje los quita también en Producción, y quien tenga el informe lo ve todo.</p><p class="check"><strong>Qué comprobar:</strong> la gente abre el informe de Producción. En Pruebas ya solo entras tú, o quien te ayuda a montarlo.</p></li></ol></section><section class="stage" id="9-haz-el-cambio-en-pruebas"><p class="count">Paso 9 de 27</p><h2 tabindex="-1">Haz el cambio en Pruebas</h2><p class="places"><span class="place at-chat">Estás en: VS Code · el chat de Claude</span></p><p>La gestoría pide un total más: las ventas con el IVA. Díselo a Claude con el nombre del área delante, Pruebas:</p><div class="talk"><p class="tab"><svg class="sign" viewBox="0 0 7 7" width="14" height="14" aria-hidden="true"><path d="M0 0h1v1h-1zM3 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM3 1h1v1h-1zM5 1h1v1h-1zM2 2h3v1h-3zM0 3h7v1h-7zM2 4h3v1h-3zM1 5h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM3 6h1v1h-1zM6 6h1v1h-1z" fill="currentColor"/></svg>Claude Code</p><div class="you"><p class="who">Tú</p><p>En Pruebas, añade un total: Ventas con IVA, con el 10 %</p></div><div class="claude"><p class="who">Claude</p><p>Ya está, en Pruebas: Ventas con IVA, 20.904,5. Producción no ha cambiado.</p></div></div><p>Claude cambia tres piezas: el cuaderno de gold, el modelo y el informe. Si te pregunta antes de cada una, dile que sí.</p><p>Fíjate: es un total nuevo, al lado. Ventas no se toca. Si metes el IVA dentro de Ventas, cambias un número que la gente ya conoce, y nadie sabe por qué.</p><p class="check"><strong>Qué comprobar:</strong> Claude dice 20.904,5, y que Producción no ha cambiado.</p></section><section class="stage" id="10-míralo-antes-que-nadie"><p class="count">Paso 10 de 27</p><h2 tabindex="-1">Míralo antes que nadie</h2><p class="places"><span class="place at-fabric">Estás en: Fabric</span></p><p>Abre el informe de <strong>Pruebas</strong>. El cambio todavía no lo ha visto nadie más, así que este es el momento de encontrar los fallos. Hazte tres preguntas:</p><ol>
+<li><strong>¿Se entiende el nombre?</strong> «Ventas con IVA» lo entiende cualquiera. «Total 2», no.</li>
+<li><strong>¿Tiene sentido el número?</strong> 19.004,1, más un 10 %, son 20.904,5. Haz la cuenta.</li>
+<li><strong>¿Lo de antes sigue bien?</strong> Ventas, 19.004,1. Unidades, 8.932. Líneas de venta, 370.</li>
+</ol><p>¿Algo no te gusta? Pídeselo a Claude, y vuelve a mirarlo. Las veces que quieras: la gente sigue viendo Producción, como estaba.</p><p class="check"><strong>Qué comprobar:</strong> el informe de Pruebas tiene cuatro totales. El de Producción, tres.</p></section><section class="stage" id="11-guarda-una-versión-y-llévalo"><p class="count">Paso 11 de 27</p><h2 tabindex="-1">Guarda una versión, y llévalo</h2><p class="places"><span class="place at-chat">Estás en: VS Code · el chat de Claude</span></p><p>Antes de llevarlo, elige el momento. A las nueve, no: la gestoría está mirando. Mientras viaja el cambio, al informe de Producción le pueden faltar números. Mejor cuando nadie lo mire.</p><p>Y guarda una versión. Es tu vuelta atrás, si algo sale mal:</p><div class="talk"><p class="tab"><svg class="sign" viewBox="0 0 7 7" width="14" height="14" aria-hidden="true"><path d="M0 0h1v1h-1zM3 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM3 1h1v1h-1zM5 1h1v1h-1zM2 2h3v1h-3zM0 3h7v1h-7zM2 4h3v1h-3zM1 5h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM3 6h1v1h-1zM6 6h1v1h-1z" fill="currentColor"/></svg>Claude Code</p><div class="you"><p class="who">Tú</p><p>Guarda una versión: Ventas con IVA</p></div><div class="claude"><p class="who">Claude</p><p>Versión 4, guardada: Ventas con IVA.</p></div></div><p>Si no hiciste la <a href="../../es/versiones/index.html">etapa 8</a>, la tuya es la versión 1. Ahora sí:</p><div class="talk"><p class="tab"><svg class="sign" viewBox="0 0 7 7" width="14" height="14" aria-hidden="true"><path d="M0 0h1v1h-1zM3 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM3 1h1v1h-1zM5 1h1v1h-1zM2 2h3v1h-3zM0 3h7v1h-7zM2 4h3v1h-3zM1 5h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM3 6h1v1h-1zM6 6h1v1h-1z" fill="currentColor"/></svg>Claude Code</p><div class="you"><p class="who">Tú</p><p>Llévalo a producción</p></div><div class="claude"><p class="who">Claude</p><p>Este es el plan. Todavía no ha cambiado nada:</p>
+<ul>
+<li>Cambian tres piezas: el cuaderno de gold, el modelo y el informe.</li>
+<li>Las otras cuatro piezas se quedan como están.</li>
+<li>Totales nuevos: Ventas con IVA.</li>
+</ul>
+<p>¿Lo llevo?</p></div><div class="you"><p class="who">Tú</p><p>Sí</p></div><div class="claude"><p class="who">Claude</p><p>Llevado. He cambiado tres piezas, y las otras cuatro no se han tocado. Ninguna de Producción lee datos de Pruebas. Y los cuatro totales son iguales en las dos: Ventas con IVA, 20.904,5.</p></div></div><p>Esta vez es más corto: solo viaja lo que ha cambiado.</p><p class="check"><strong>Qué comprobar:</strong> abre el informe de Producción. Hay cuatro totales, y Ventas sigue en 19.004,1.</p><details class="help"><summary>¿Ya la habías compartido?</summary><p>El modelo se ha escrito otra vez, así que Claude te pregunta si mira que los demás sigan viendo sus datos. Dile que sí. ¿Tienes roles? Míralo también tú: en Fabric, en los tres puntos del modelo de Producción, pulsa <strong>Security</strong> (Seguridad). Cada persona tiene que seguir en el suyo.</p></details><details class="help"><summary>¿Has cambiado algo a mano en Pruebas?</summary><p>Un gráfico en el informe, por ejemplo. También viaja, y el plan te lo dice.</p></details><details class="help"><summary>¿Te dice que no hay nada que llevar?</summary><p>Producción ya está como Pruebas. ¿Seguro que hiciste el cambio en Pruebas, y no en otro proyecto?</p></details><details class="help"><summary>¿Pregunta por una pieza que alguien ha cambiado en Producción?</summary><p>Si llevas la tuya, ese cambio se pierde. ¿Lo quieres guardar? Hazlo también en Pruebas. ¿Se puede perder? Díselo: antes de llevar la tuya, Claude guarda una copia en la carpeta de Producción.</p></details></section><section class="stage" id="12-llega-el-fichero-de-hoy"><p class="count">Paso 12 de 27</p><h2 tabindex="-1">Llega el fichero de hoy</h2><p class="places"><span class="place at-chat">Estás en: VS Code · el chat de Claude</span></p><p>Ahora, un día cualquiera. El café trae el fichero del tercer día, con cuatro ventas. Va a Producción, y solo allí:</p><div class="talk"><p class="tab"><svg class="sign" viewBox="0 0 7 7" width="14" height="14" aria-hidden="true"><path d="M0 0h1v1h-1zM3 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM3 1h1v1h-1zM5 1h1v1h-1zM2 2h3v1h-3zM0 3h7v1h-7zM2 4h3v1h-3zM1 5h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM3 6h1v1h-1zM6 6h1v1h-1z" fill="currentColor"/></svg>Claude Code</p><div class="you"><p class="who">Tú</p><p>Haz la prueba del tercer día, en Producción</p></div><div class="claude"><p class="who">Claude</p><p>Producción ha sumado las cuatro ventas de hoy: 19.092,1. Pruebas sigue en 19.004,1. Si Producción leyera los datos de Pruebas, su número no se habría movido.</p></div></div><p>Así quedan las dos:</p><table class="small">
+<thead>
+<tr>
+<th>Total</th>
+<th>Pruebas</th>
+<th>Producción</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ventas</td>
+<td>19.004,1</td>
+<td>19.092,1</td>
+</tr>
+<tr>
+<td>Unidades</td>
+<td>8.932</td>
+<td>8.976</td>
+</tr>
+<tr>
+<td>Líneas de venta</td>
+<td>370</td>
+<td>374</td>
+</tr>
+<tr>
+<td>Ventas con IVA</td>
+<td>20.904,5</td>
+<td>21.001,3</td>
+</tr>
+</tbody>
+</table><p>Esta es la prueba de verdad: cada área tiene sus datos. ¿Y si ahora las comparas?</p><div class="talk"><p class="tab"><svg class="sign" viewBox="0 0 7 7" width="14" height="14" aria-hidden="true"><path d="M0 0h1v1h-1zM3 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM3 1h1v1h-1zM5 1h1v1h-1zM2 2h3v1h-3zM0 3h7v1h-7zM2 4h3v1h-3zM1 5h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM3 6h1v1h-1zM6 6h1v1h-1z" fill="currentColor"/></svg>Claude Code</p><div class="you"><p class="who">Tú</p><p>Compara Pruebas y Producción</p></div><div class="claude"><p class="who">Claude</p><p>Producción tiene un fichero más, <code>ventas_dia_3.csv</code>. Los totales ya no son iguales, y está bien: cada área tiene sus datos. Los de Producción cuadran con sus propios ficheros. Si quieres volver a compararlos, carga ese fichero también en Pruebas.</p></div></div><p class="check"><strong>Qué comprobar:</strong> abre los dos informes. El de Producción dice 19.092,1, y el de Pruebas sigue en 19.004,1.</p><details class="help"><summary>¿Y con tus datos?</summary><p>Escribe «ha llegado el fichero de hoy, cárgalo en Producción», y pega su ruta.</p></details><details class="help"><summary>¿Quieres que vuelvan a ser iguales?</summary><p>Escribe «haz la prueba del tercer día, en Pruebas». Las dos dicen 19.092,1.</p></details><details class="help"><summary>¿Solo has hecho la etapa 2?</summary><p>Tu proyecto todavía no sabe cargar solo lo nuevo. Enséñaselo en Pruebas, con la <a href="../../es/cargas/index.html#4-pídele-que-cargue-solo-lo-nuevo">etapa 4</a>, y llévalo a Producción como en el paso 11.</p></details></section><section class="stage" id="13-desde-hoy-se-cambia-en-pruebas"><p class="count">Paso 13 de 27</p><h2 tabindex="-1">Desde hoy, se cambia en Pruebas</h2><p class="places"><span class="place at-chat">Estás en: VS Code · el chat de Claude</span></p><p>La regla es corta: se cambia en Pruebas, se mira en Pruebas, y se lleva a Producción. Claude también la sigue:</p><div class="talk"><p class="tab"><svg class="sign" viewBox="0 0 7 7" width="14" height="14" aria-hidden="true"><path d="M0 0h1v1h-1zM3 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM3 1h1v1h-1zM5 1h1v1h-1zM2 2h3v1h-3zM0 3h7v1h-7zM2 4h3v1h-3zM1 5h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM3 6h1v1h-1zM6 6h1v1h-1z" fill="currentColor"/></svg>Claude Code</p><div class="you"><p class="who">Tú</p><p>En Producción, cambia el nombre de un total</p></div><div class="claude"><p class="who">Claude</p><p>Esta es la copia de Producción. Cámbialo en Pruebas, y tráelo aquí. ¿Lo hago en Pruebas?</p></div></div><p class="check"><strong>Qué comprobar:</strong> Claude no cambia nada en Producción, y se ofrece a hacerlo en Pruebas. Si solo era para verlo, dile que no.</p><p>En Producción solo se hacen cuatro cosas:</p><ol>
+<li>Cargar los datos de cada día.</li>
+<li>Ponerle el horario, y su correo.</li>
+<li>Compartir el informe, y poner a cada persona en su rol.</li>
+<li>Mirar qué ha fallado.</li>
+</ol><p><strong>Cuidado:</strong> es una regla, no un candado. En Fabric, quien tenga permiso puede cambiar una pieza de Producción a mano. Por eso, reparte allí muy pocas llaves. Quien solo mira el informe no necesita ninguna.</p><p><strong>Esto es lo que necesitas a solas.</strong> ¿No trabajas en equipo? Salta al <a href="#21-vuelve-a-la-última-versión-buena">paso 21</a>, que es para el día que algo sale mal. Lo que sigue son otras maneras de llevar los cambios, para equipos.</p></section><section class="stage" id="14-con-botones-la-canalización-de-implementación"><p class="count">Paso 14 de 27</p><h2 tabindex="-1">Con botones: la canalización de implementación</h2><p class="places"><span class="place at-read">Solo para equipos</span></p><p>Fabric trae su propia herramienta para llevar los cambios, y va con botones. Le va bien a un equipo que quiere ver qué cambia antes de llevarlo.</p><ul class="words"><li class="canalización-de-implementación-deployment-pipeline"><svg class="sign" viewBox="0 0 12 10" width="48" height="40" aria-hidden="true"><path d="M0 0h8v1h-8zM0 1h1v1h-1zM3 1h2v1h-2zM7 1h1v1h-1zM10 1h1v1h-1zM0 2h1v1h-1zM3 2h2v1h-2zM7 2h1v1h-1zM9 2h3v1h-3zM0 3h1v1h-1zM2 3h4v1h-4zM7 3h1v1h-1zM10 3h1v1h-1zM0 4h1v1h-1zM2 4h1v1h-1zM5 4h1v1h-1zM7 4h1v1h-1zM10 4h1v1h-1zM0 5h1v1h-1zM2 5h1v1h-1zM5 5h1v1h-1zM7 5h1v1h-1zM10 5h1v1h-1zM0 6h1v1h-1zM2 6h4v1h-4zM7 6h1v1h-1zM10 6h1v1h-1zM0 7h1v1h-1zM7 7h1v1h-1zM10 7h1v1h-1zM0 8h1v1h-1zM7 8h1v1h-1zM0 9h8v1h-8z" fill="currentColor"/></svg><div><b>Canalización de implementación (deployment pipeline)</b><span>Une dos áreas, o más, y lleva las piezas de una a otra. Los datos no los lleva.</span><i>Como un montacargas entre las dos cocinas: sube las recetas, y no los platos.</i></div></li></ul><p>Implementar es llevar algo a donde lo usa la gente. El botón se llama <strong>Deploy</strong>, que es lo mismo en inglés. Y no la confundas con el pipeline que ya tienes: aquel mueve los datos, y esta mueve las piezas.</p><p><strong>Cuidado:</strong> no conectes las áreas que montó Claude. El montacargas puede poner en Producción el modelo de Pruebas. Los dos caminos son buenos: lo que da problemas es mezclarlos. Por eso, aquí vas a practicar con otras dos áreas.</p><p>Y un aviso más: hoy, llevar modelos con ella está en vista previa. Microsoft todavía puede cambiarlo.</p><p><strong>¿Preparas un examen?</strong> Esta herramienta entra en los dos, el DP-700 y el DP-600.</p><ol class="open"><li id="1-crea-dos-áreas-para-practicar"><h3>Crea dos áreas para practicar</h3><p class="places"><span class="place at-fabric">Estás en: Fabric</span></p><p>Haz el <a href="#3-crea-el-área-de-producción">paso 3</a> otra vez, dos veces:</p><ol>
+<li>Un área que se llame <code>Práctica 1</code>. Hace de Pruebas.</li>
+<li>Otra que se llame <code>Práctica 2</code>. Hace de Producción.</li>
+</ol><p>Las dos, con la misma capacidad que las tuyas. Y las dos, vacías.</p></li><li id="2-monta-otro-café-en-la-primera"><h3>Monta otro café, en la primera</h3><p class="places"><span class="place at-chat">Estás en: VS Code · el chat de Claude</span></p><p>Abre un chat nuevo, y pega esta línea. Monta un proyecto aparte, que se llama Práctica, con los datos del ejemplo:</p><pre class="to-chat" data-to="Pégalo en el chat de Claude"><code>/fabric-starter:new-project lang=es project="Práctica" workspace="Práctica 1" from=example fresh=ask change=all who=report code=yes</code></pre><p>Es la <a href="../../es/primer-proyecto/index.html">etapa 2</a> otra vez, y tarda lo mismo. Di que sí al plan, y después a cada paso, hasta el pipeline.</p><p class="check"><strong>Qué comprobar:</strong> en el área <code>Práctica 1</code> hay siete piezas, y todas empiezan por <code>practica</code>. Su informe dice 18.751,9 de Ventas.</p></li><li id="3-crea-la-canalización"><h3>Crea la canalización</h3><p class="places"><span class="place at-fabric">Estás en: Fabric</span></p><ol>
+<li>A la izquierda, pulsa <strong>Workspaces</strong> (Áreas de trabajo). Abajo del todo, pulsa <strong>Deployment pipelines</strong> (Implementación de canalizaciones).</li>
+<li>Pulsa <strong>New pipeline</strong> (Nueva canalización). Ponle un nombre, como <code>Montacargas de práctica</code>, y pulsa <strong>Next</strong> (Siguiente).</li>
+<li>Fabric te propone tres paradas: <strong>Development</strong> (Desarrollo), <strong>Test</strong> (Prueba) y <strong>Production</strong> (Producción). Las llama fases. Borra la de en medio, y pulsa <strong>Create</strong> (Crear).</li>
+<li>En <strong>Development</strong>, donde pone <strong>Add content to this stage</strong> (Agregar contenido a esta fase), elige <code>Práctica 1</code>, y pulsa <strong>Assign</strong> (Asignar).</li>
+<li>En <strong>Production</strong>, haz lo mismo con <code>Práctica 2</code>.</li>
+</ol><p>Piensa bien cuántas paradas quieres antes de crearla. Después, el número ya no se puede cambiar.</p><p class="check"><strong>Qué comprobar:</strong> cada parada tiene su área. En la primera salen tus siete piezas. En la segunda, ninguna.</p><details class="help"><summary>¿Tu área no sale en la lista?</summary><p>Tiene que cumplir tres cosas: que tú seas su administrador, que tenga capacidad de Fabric, y que no esté ya en otra canalización.</p></details></li><li id="4-compara-y-sube"><h3>Compara, y sube</h3><p class="places"><span class="place at-fabric">Estás en: Fabric</span></p><p>Siempre se empieza por el sitio de llegada:</p><ol>
+<li>Pulsa la parada <strong>Production</strong>. Debajo sale una lista con las piezas de las dos áreas.</li>
+<li>Mira la etiqueta de cada pieza. Dice en qué se parecen las dos áreas.</li>
+<li>Al lado del botón <strong>Deploy</strong> (Implementar) pone de dónde suben. Tiene que ser <strong>Development</strong>.</li>
+<li>Marca tus siete piezas, y pulsa <strong>Deploy</strong>.</li>
+<li>Sale una ventana con la lista de lo que va a subir. Si quieres, escribe una nota. Pulsa <strong>Deploy</strong> otra vez, y espera.</li>
+</ol><p>Estas son las etiquetas:</p><table class="stack two">
+<thead>
+<tr>
+<th>Si pone…</th>
+<th>Quiere decir</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Only in source</strong> (Solo en la fuente)</td>
+<td>Es nueva: en Producción todavía no está</td>
+</tr>
+<tr>
+<td><strong>Different from source</strong> (Diferente de la fuente)</td>
+<td>Está en las dos, y no es igual</td>
+</tr>
+<tr>
+<td><strong>Same as source</strong> (Igual que la fuente)</td>
+<td>Es igual en las dos. No hace falta subirla</td>
+</tr>
+<tr>
+<td><strong>Not in source</strong> (No en la fuente)</td>
+<td>Solo está en Producción. Se queda como está</td>
+</tr>
+</tbody>
+</table><p>¿Y qué sube de verdad? Las piezas, y alguna sorpresa:</p><table class="stack two">
+<thead>
+<tr>
+<th>Qué</th>
+<th>¿Sube?</th>
+</tr>
+</thead>
+<tbody>
+<tr class="yes">
+<td>Los cuadernos, el modelo, el informe y el pipeline</td>
+<td>✓ sí</td>
+</tr>
+<tr class="yes">
+<td>El lakehouse</td>
+<td>✓ sí, pero vacío. Hay que llenarlo allí</td>
+</tr>
+<tr class="yes">
+<td>El horario del pipeline, y el de los cuadernos</td>
+<td>✓ sí. Con la guía no viajaban</td>
+</tr>
+<tr class="no">
+<td>Las contraseñas, los permisos, y las personas de cada rol</td>
+<td>✗ no</td>
+</tr>
+<tr class="no">
+<td>El horario del modelo, y el sello</td>
+<td>✗ no</td>
+</tr>
+</tbody>
+</table><p>Así que, después de cada viaje, mira los horarios: encendidos en Producción, y apagados en Pruebas.</p><p class="check"><strong>Qué comprobar:</strong> abre el área <code>Práctica 2</code>. Están las siete piezas, con los mismos nombres.</p><details class="help"><summary>¿Una pieza no ha subido?</summary><p>Las demás suben igual. El motivo está en <strong>Deployment history</strong> (Historial de implementación). ¿Es el informe? Puede pasar, por su formato: sigue sin él, que en el paso siguiente hay otra manera de ver el número.</p></details><details class="help"><summary>¿Va un informe nuevo?</summary><p>Marca también su modelo: si el modelo no está allí, falla. El botón <strong>Select related</strong> (Seleccionar relacionados) lo marca por ti.</p></details><details class="help"><summary>¿Hay una pieza que no se deja marcar?</summary><p>Es el SQL analytics endpoint, que va dentro del lakehouse. Se crea solo.</p></details><details class="help"><summary>¿Tu pantalla no es así?</summary><p>Hay una nueva y una antigua. Se cambia de una a otra con un interruptor, arriba a la derecha.</p></details></li></ol></section><section class="stage" id="15-la-trampa-mira-de-dónde-lee-el-modelo"><p class="count">Paso 15 de 27</p><h2 tabindex="-1">La trampa: mira de dónde lee el modelo</h2><p class="places"><span class="place at-read">Solo para equipos</span></p><p>Hay modelos que no guardan los datos: los leen directamente del lakehouse. Se llaman <strong>Direct Lake</strong>, y el del café es de esos. Llevan escrita la dirección de su lakehouse, y al subir llegan con la de antes. Vas a verlo, y a arreglarlo.</p><ol class="open"><li id="1-abre-el-informe-nuevo"><h3>Abre el informe nuevo</h3><p class="places"><span class="place at-fabric">Estás en: Fabric</span></p><ol>
+<li>Abre el área <code>Práctica 2</code>. En los tres puntos del modelo, <code>practica_model</code>, pulsa <strong>Refresh now</strong> (Actualizar ahora).</li>
+<li>Abre el informe. Ventas dice 18.751,9. Parece que todo ha ido bien.</li>
+<li>Ahora abre el lakehouse, <code>practica_data</code>. Está vacío.</li>
+</ol><p>¿De dónde salen entonces esos 18.751,9? De <code>Práctica 1</code>. No hay ningún error, ni ningún aviso. Y el número cuadra.</p><p>También se ve en el dibujo del linaje, el de la <a href="../../es/orden/index.html#12-sigue-el-dibujo-el-linaje">etapa 7</a>. Ábrelo en <code>Práctica 2</code>. El lakehouse se llama igual en las dos áreas, así que no te fíes del nombre: mira en qué área está. Si no es <code>Práctica 2</code>, lo pone en su tarjeta.</p><p class="check"><strong>Qué comprobar:</strong> el informe tiene números, y su lakehouse no tiene datos. Esa es la trampa.</p><details class="help"><summary>¿No tienes informe en la segunda área?</summary><p>Pregúntale al modelo. En sus tres puntos, pulsa <strong>Create report</strong> (Crear informe), y marca <strong>Ventas</strong> en la lista de la derecha. Sale el mismo número. Al acabar, cierra sin guardar.</p></details></li><li id="2-llena-la-segunda-área"><h3>Llena la segunda área</h3><p class="places"><span class="place at-fabric">Estás en: Fabric</span></p><p>Para saber de qué cocina viene un número, las dos tienen que dar uno distinto. Primero, prepara los ficheros en tu ordenador:</p><ol>
+<li>Descarga los dos del ejemplo: <a target="_blank" rel="noopener" href="https://github.com/LargoLujan/fabric-starter/blob/main/skills/new-project/example/es/ventas.csv">ventas.csv</a> y <a target="_blank" rel="noopener" href="https://github.com/LargoLujan/fabric-starter/blob/main/skills/new-project/example/es/productos.csv">productos.csv</a>. En cada página, el botón es <strong>Download raw file</strong>, una flecha hacia abajo, arriba a la derecha.</li>
+<li>Abre <code>ventas.csv</code> con el Bloc de notas: botón derecho, <strong>Abrir con</strong>, y <strong>Bloc de notas</strong>.</li>
+<li>La primera venta es <code>1;01/09/2026;1;29;1,5</code>. Cambia el 29 por 129, y guarda. Son 150 € más.</li>
+</ol><p>Después, súbelos a <code>Práctica 2</code>:</p><ol>
+<li>Abre su lakehouse, <code>practica_data</code>. A la izquierda, en los tres puntos de <strong>Files</strong> (Archivos), pulsa <strong>New subfolder</strong> (Nueva subcarpeta). Llámala <code>landing</code>.</li>
+<li>En los tres puntos de <code>landing</code>, pulsa <strong>Upload</strong> (Cargar) y <strong>Upload files</strong> (Cargar archivos). Elige los dos ficheros, y pulsa <strong>Upload</strong>.</li>
+<li>Vuelve al área, abre el pipeline, <code>practica_pipeline</code>, y pulsa <strong>Run</strong> (Ejecutar). Espera a que acabe.</li>
+</ol><p class="check"><strong>Qué comprobar:</strong> el lakehouse de <code>Práctica 2</code> ya tiene tablas. Su informe tendría que decir 18.901,9. Pero ábrelo: sigue en 18.751,9. Está leyendo la cocina de al lado.</p><details class="help"><summary>¿El pipeline acaba bien, y no hay tablas?</summary><p>Puede que haya lanzado los cuadernos de <code>Práctica 1</code>. Abre los tres de <code>Práctica 2</code>, en su orden: bronze, silver y gold. En cada uno, pulsa <strong>Run all</strong> (Ejecutar todo).</p></details></li><li id="3-pon-la-dirección-en-un-parámetro"><h3>Pon la dirección en un parámetro</h3><p class="places"><span class="place at-fabric">Estás en: Fabric</span></p><p>La trampa se arregla con una regla:</p><ul class="words"><li class="regla-de-implementación-deployment-rule"><svg class="sign" viewBox="0 0 8 10" width="32" height="40" aria-hidden="true"><path d="M0 0h8v1h-8zM0 1h1v1h-1zM7 1h1v1h-1zM0 2h1v1h-1zM2 2h4v1h-4zM7 2h1v1h-1zM0 3h1v1h-1zM7 3h1v1h-1zM0 4h1v1h-1zM2 4h4v1h-4zM7 4h1v1h-1zM0 5h1v1h-1zM7 5h1v1h-1zM0 6h1v1h-1zM2 6h2v1h-2zM7 6h1v1h-1zM0 7h1v1h-1zM7 7h1v1h-1zM0 8h1v1h-1zM2 8h1v1h-1zM5 8h1v1h-1zM7 8h1v1h-1zM0 9h2v1h-2zM3 9h2v1h-2zM6 9h2v1h-2z" fill="currentColor"/></svg><div><b>Regla de implementación (deployment rule)</b><span>Cambia algo de una pieza en cuanto llega. Aquí dice: cuando llegue este modelo, cámbiale la dirección por la de aquí.</span><i>Como una nota en la puerta de Producción.</i></div></li></ul><p>Pero la regla no busca dentro de un texto. Solo sabe rellenar un <strong>parámetro</strong>, que es un hueco con nombre. Así que, primero, la dirección tiene que ir en uno.</p><p>Apunta los códigos de <code>Práctica 1</code> y de <code>Práctica 2</code>. Son dos de cada área. Abre su lakehouse, y mira la dirección del navegador: detrás de <code>groups/</code> está el del área, y detrás de <code>lakehouses/</code>, el del lakehouse.</p><p>Copia este texto en el Bloc de notas, y pon en la última línea los dos códigos de <code>Práctica 1</code>:</p><pre class="to-code" data-to="Código en TMDL"><code>createOrReplace
+
+	expression OneLake =
+			let
+			    Source = AzureStorage.DataLake(OneLakeSourceUrl, [HierarchicalNavigation = true])
+			in
+			    Source
+
+	expression OneLakeSourceUrl = "https://onelake.dfs.fabric.microsoft.com/CODIGO-DEL-AREA/CODIGO-DEL-LAKEHOUSE" meta [IsParameterQuery = true, IsParameterQueryRequired = true, Type = "Text"]</code></pre><p>Y ahora, llévalo al modelo:</p><ol>
+<li>En el área <code>Práctica 1</code>, en los tres puntos de <code>practica_model</code>, pulsa <strong>Open semantic model</strong>.</li>
+<li>Arriba pone <strong>Viewing</strong>. Cámbialo a <strong>Editing</strong>: si no, no te deja guardar nada.</li>
+<li>Abre <strong>TMDL view</strong>. Es el modelo, escrito como un texto. En la web está en vista previa.</li>
+<li>Pega el texto, ya con tus dos códigos.</li>
+<li>Pulsa <strong>Preview</strong>, mira la diferencia, y pulsa <strong>Apply</strong>.</li>
+</ol><p class="check"><strong>Qué comprobar:</strong> abre el informe de <code>Práctica 1</code>. Sigue diciendo 18.751,9. La dirección es la misma, pero ahora está en un hueco que se puede rellenar.</p></li><li id="4-pon-la-regla-y-sube-otra-vez"><h3>Pon la regla, y sube otra vez</h3><p class="places"><span class="place at-fabric">Estás en: Fabric</span></p><p>Hay que subir el modelo dos veces. La primera lleva el hueco. La segunda, con la regla ya puesta, lo rellena.</p><ol>
+<li>Vuelve a tu canalización. Pulsa <strong>Production</strong>, marca solo <code>practica_model</code>, y súbelo.</li>
+<li>En esa misma parada, pulsa <strong>Deployment rules</strong> (Reglas de la implementación), y elige <code>practica_model</code>.</li>
+<li>Abre <strong>Parameter rules</strong> (Reglas de parámetros), y pulsa <strong>Add rule</strong> (Agregar regla).</li>
+<li>Elige <code>OneLakeSourceUrl</code>. Sale la dirección de ahora, la de <code>Práctica 1</code>. Cambia sus dos códigos por los de <code>Práctica 2</code>: primero va el del área, y después, el del lakehouse. Pulsa <strong>Save</strong> (Guardar).</li>
+<li>Sube el modelo otra vez. Hasta el siguiente viaje, la regla no hace nada.</li>
+<li>En <code>Práctica 2</code>, en los tres puntos del modelo, pulsa <strong>Refresh now</strong> (Actualizar ahora). Después, abre el informe.</li>
+</ol><p class="check"><strong>Qué comprobar:</strong> el informe de <code>Práctica 2</code> dice 18.901,9, y el de <code>Práctica 1</code> sigue en 18.751,9. Cada uno lee ya de su cocina.</p><p>La regla se queda puesta para los próximos viajes. Pero después de cada uno, haz siempre dos cosas: actualiza el modelo de Producción, y mira de dónde lee.</p><details class="help"><summary>¿No te deja poner la regla?</summary><p>Solo puede el dueño del modelo. ¿Es de otra persona? En la <a href="../../es/orden/index.html#19-quédate-con-la-pieza-de-quien-ya-no-está">etapa 7</a> está cómo quedarte con él.</p></details><details class="help"><summary>¿Antes subía, y ahora falla?</summary><p>Puede que alguien haya quitado o cambiado el parámetro en la primera área. Entonces la regla deja de valer. Quítala, sube el modelo, y ponla otra vez.</p></details></li></ol></section><section class="stage" id="16-la-biblioteca-de-variables"><p class="count">Paso 16 de 27</p><h2 tabindex="-1">La biblioteca de variables</h2><p class="places"><span class="place at-read">Solo para equipos</span></p><p>La receta es la misma, pero a veces algo cambia. Por ejemplo, la carpeta de entrada: en Pruebas, unos pocos ficheros. En Producción, los de verdad. Si la escribes dentro del cuaderno, hay que cambiarla en cada viaje. Y un día se te olvida.</p><p>Para eso está la biblioteca:</p><ul class="words"><li class="biblioteca-de-variables-variable-library"><svg class="sign" viewBox="0 0 11 9" width="44" height="36" aria-hidden="true"><path d="M1 0h3v1h-3zM7 0h3v1h-3zM0 2h5v1h-5zM6 2h5v1h-5zM0 3h1v1h-1zM4 3h1v1h-1zM6 3h1v1h-1zM10 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM6 4h5v1h-5zM0 5h1v1h-1zM4 5h1v1h-1zM6 5h5v1h-5zM0 6h5v1h-5zM6 6h5v1h-5zM0 7h5v1h-5zM6 7h5v1h-5zM0 8h5v1h-5zM6 8h5v1h-5z" fill="currentColor"/></svg><div><b>Biblioteca de variables (variable library)</b><span>Una pieza más del área, con los valores que cambian. El cuaderno ya no lleva la carpeta escrita: la pregunta cada vez.</span><i>Como la misma receta, con los ingredientes de cada cocina.</i></div></li><li class="conjunto-de-valores-value-set"><svg class="sign" viewBox="0 0 10 11" width="40" height="44" aria-hidden="true"><path d="M0 0h3v1h-3zM0 1h3v1h-3zM4 1h6v1h-6zM0 2h3v1h-3zM0 4h3v1h-3zM0 5h3v1h-3zM4 5h6v1h-6zM0 6h3v1h-3zM0 8h3v1h-3zM0 9h3v1h-3zM4 9h6v1h-6zM0 10h3v1h-3z" fill="currentColor"/></svg><div><b>Conjunto de valores (value set)</b><span>Los valores de un sitio. En cada área hay uno activo, y solo uno.</span><i>Como la lista de la compra de cada cocina.</i></div></li></ul><p>¿En el café? No hace falta. Los cuadernos buscan el lakehouse por su nombre, y en las dos áreas se llama igual. Y hay dos cosas que la biblioteca no hace:</p><ul>
+<li>No arregla la trampa de antes: el modelo y el informe no la leen.</li>
+<li>No es sitio para contraseñas: quien abre la biblioteca, ve los valores.</li>
+</ul><ol class="open"><li id="1-crea-la-biblioteca"><h3>Crea la biblioteca</h3><p class="places"><span class="place at-fabric">Estás en: Fabric</span></p><ol>
+<li>En <code>Práctica 1</code>, pulsa <strong>New item</strong> (Nuevo elemento), y elige <strong>Variable library</strong> (Biblioteca de variables).</li>
+<li>Llámala <code>Ajustes</code>, y pulsa <strong>Create</strong> (Crear). Los nombres, aquí, sin tildes.</li>
+<li>Pulsa <strong>New variable</strong> (Nueva variable). De nombre, <code>carpeta_entrada</code>. De tipo, <strong>String</strong>, que es un texto. De valor, la carpeta de Pruebas: <code>landing/pruebas</code>.</li>
+<li>Pulsa <strong>Add value set</strong> (Agregar conjunto de valores), y llámalo <code>Produccion</code>. No marques <strong>Set as active</strong> (Establecer como activo): aquí manda el valor de Pruebas.</li>
+<li>En la columna de <code>Produccion</code>, escribe la otra carpeta: <code>landing/diario</code>.</li>
+<li>Pulsa <strong>Save</strong> (Guardar).</li>
+</ol><p class="check"><strong>Qué comprobar:</strong> hay una línea, <code>carpeta_entrada</code>, con dos valores. Uno para cada sitio.</p></li><li id="2-léela-desde-un-cuaderno"><h3>Léela desde un cuaderno</h3><p class="places"><span class="place at-fabric">Estás en: Fabric</span></p><p>En <code>Práctica 1</code>, pulsa <strong>New item</strong> (Nuevo elemento), y elige <strong>Notebook</strong> (Cuaderno). Arriba, a la izquierda, ponle un nombre: <code>prueba_ajustes</code>. Pega estas dos líneas, y pulsa <strong>Run all</strong> (Ejecutar todo):</p><pre class="to-code" data-to="Código en Python"><code>ajustes = notebookutils.variableLibrary.getLibrary("Ajustes")
+print(ajustes.carpeta_entrada)</code></pre><p class="check"><strong>Qué comprobar:</strong> debajo sale <code>landing/pruebas</code>.</p><p>En un cuaderno de verdad, esa carpeta se usa así, para leer un fichero:</p><pre class="to-code" data-to="Código en Python"><code>ventas = spark.read.csv(f"Files/{ajustes.carpeta_entrada}/ventas.csv", header=True, sep=";")</code></pre><details class="help"><summary>¿Y en un pipeline?</summary><p>También puede leerla. Abajo, en la pestaña <strong>Library variables</strong> (Variables de biblioteca), pulsa <strong>New</strong> (Nuevo), y elige tu variable. Después sale en <strong>Add dynamic content</strong> (Agregar contenido dinámico), en la casilla donde te haga falta.</p></details></li><li id="3-súbela-y-activa-su-conjunto"><h3>Súbela, y activa su conjunto</h3><p class="places"><span class="place at-fabric">Estás en: Fabric</span></p><ol>
+<li>En tu canalización, pulsa <strong>Production</strong>. Marca las dos piezas nuevas, <code>Ajustes</code> y <code>prueba_ajustes</code>, y súbelas.</li>
+<li>En <code>Práctica 2</code>, abre <code>Ajustes</code>. En los tres puntos de <code>Produccion</code>, pulsa <strong>Set as active</strong> (Establecer como activo), y después <strong>Save</strong> (Guardar).</li>
+<li>Abre <code>prueba_ajustes</code>, y pulsa <strong>Run all</strong> (Ejecutar todo).</li>
+</ol><p class="check"><strong>Qué comprobar:</strong> ahora sale <code>landing/diario</code>. El cuaderno es el mismo, y la carpeta es otra.</p><p><strong>Cuidado:</strong> esa elección no viaja. Si se te olvida activarlo allí, Producción usa el valor de Pruebas, y no sale ningún error.</p><details class="help"><summary>¿El cuaderno lo lanza un programa, y no una persona?</summary><p>Hoy, así no puede leer la biblioteca. Tenlo en cuenta para los pasos que siguen.</p></details></li></ol></section><section class="stage" id="17-publica-desde-git-con-fabric-cicd"><p class="count">Paso 17 de 27</p><h2 tabindex="-1">Publica desde Git, con fabric-cicd</h2><p class="places"><span class="place at-read">Solo para equipos</span></p><p>Hasta ahora, alguien pulsa un botón. También se puede pulsar solo. El código del equipo está en un repositorio: llega un cambio, y un ordenador de GitHub lo lleva a Fabric. Es el despertador que enciende la cafetera.</p><p>¿Publicas a solas, una vez al mes? No te compensa: cuesta más montarlo que hacerlo a mano. Esto es para un equipo con programadores, y con su código en Git.</p><p>Ya van tres nombres que se parecen. Cada uno hace una cosa:</p><table class="stack two">
+<thead>
+<tr>
+<th>Se llama…</th>
+<th>Y hace esto</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pipeline de datos</td>
+<td>Mueve los datos, cada noche</td>
+</tr>
+<tr>
+<td>Canalización de implementación</td>
+<td>Mueve las piezas de un área a otra. Alguien pulsa un botón</td>
+</tr>
+<tr>
+<td>GitHub Actions. En Azure DevOps, Azure Pipelines</td>
+<td>Ejecuta órdenes en un ordenador que no es el tuyo. Aquí, las de publicar</td>
+</tr>
+</tbody>
+</table><p>El trabajo lo hace <strong>fabric-cicd</strong>: un programa de código abierto, con el apoyo de Microsoft. Lee una carpeta de tu repositorio, y publica todas sus piezas en el área de destino. Todas, cada vez.</p><p>Antes de empezar, hacen falta tres cosas:</p><ol>
+<li><strong>El repositorio del equipo</strong>, <code>ventas-cafe-fabric</code>. Es el que llenó Fabric, en la <a href="../../es/versiones/index.html#13-une-tu-área-con-un-repositorio">etapa 8</a>. El de tus versiones con Claude no es para esto.</li>
+<li><strong>Un área de destino, vacía.</strong> Créala como en el paso 3, y llámala <code>Práctica 3</code>. El día que lo hagáis de verdad, será vuestra Producción.</li>
+<li><strong>Un ajuste de tu organización</strong>, el que deja entrar en Fabric a los programas. En muchas empresas ya está encendido.</li>
+</ol><p>¿No sabes si lo está? Mándale esto a quien administra Fabric:</p><blockquote>
+<p>Hola. ¿Puedes mirar si está encendido un ajuste de Fabric? Está en la configuración del inquilino (Tenant settings), y se llama «Los principales de servicio pueden llamar a las API públicas de Fabric» («Service principals can call Fabric public APIs»). Es para publicar nuestras piezas desde GitHub. El programa solo entra en las áreas donde le demos permiso.</p>
+</blockquote><p><strong>Cuidado:</strong> el destino no puede ser la Producción que montó Claude, ni un área de tu canalización. Cada área, con una sola manera de llevar los cambios.</p><ol class="open"><li id="1-apunta-tres-códigos"><h3>Apunta tres códigos</h3><p class="places"><span class="place at-fabric">Estás en: Fabric</span></p><p>Vuelve el problema de la dirección: el modelo lleva escrita la de Pruebas. Aquí no hay regla. Se lo dices al programa en un fichero, y para eso necesitas los códigos:</p><ol>
+<li>Abre el lakehouse de <strong>Pruebas</strong>, y mira la dirección del navegador. Detrás de <code>groups/</code> está el código del área, y detrás de <code>lakehouses/</code>, el del lakehouse.</li>
+<li>Abre el área <code>Práctica 3</code>. Detrás de <code>groups/</code> está el suyo. Lakehouse todavía no tiene.</li>
+</ol><p class="check"><strong>Qué comprobar:</strong> tienes tres códigos en el Bloc de notas, y al lado de cada uno, de quién es.</p></li><li id="2-escribe-los-tres-ficheros"><h3>Escribe los tres ficheros</h3><p class="places"><span class="place at-github">Estás en: GitHub</span></p><p>Abre el repositorio del equipo, <code>ventas-cafe-fabric</code>. Los tres se crean igual:</p><ol>
+<li>Pulsa <strong>Add file</strong> y <strong>Create new file</strong>.</li>
+<li>Escribe el nombre con su carpeta, tal cual. Al escribir la barra, <code>/</code>, GitHub crea la carpeta.</li>
+<li>Pega el texto en el hueco grande.</li>
+<li>Pulsa <strong>Commit changes</strong>, y otra vez <strong>Commit changes</strong> en la ventana que sale.</li>
+</ol><p>El primero dice qué dirección se cambia por cuál. Se llama <code>workspace/parameter.yml</code>:</p><pre class="to-code" data-to="Código en YAML"><code>find_replace:
+  - find_value: "CODIGO-DEL-AREA-PRUEBAS"
+    replace_value:
+      PROD: "$workspace.$id"
+    item_type: "SemanticModel"
+  - find_value: "CODIGO-DEL-LAKEHOUSE-DE-PRUEBAS"
+    replace_value:
+      PROD: "$items.Lakehouse.ventas_cafe_data.$id"
+    item_type: "SemanticModel"</code></pre><p>Pon tus dos códigos de Pruebas donde pone <code>CODIGO</code>, y deja las comillas. Lo que empieza por <code>$</code> no se toca: ahí el programa pone solo los códigos del destino. ¿Tu lakehouse no se llama <code>ventas_cafe_data</code>? Pon su nombre.</p><p>El segundo es la orden de publicar. Se llama <code>.deploy/fabric_workspace.py</code>, y se pega tal cual:</p><pre class="to-code" data-to="Código en Python"><code>import os
+from pathlib import Path
+
+from azure.identity import AzureCliCredential
+from fabric_cicd import FabricWorkspace, publish_all_items
+
+root = Path(os.getenv("GITHUB_WORKSPACE", ".")).resolve()
+
+production = FabricWorkspace(
+    workspace_id=os.environ["WORKSPACE_ID"],
+    environment="PROD",
+    repository_directory=str(root / "workspace"),
+    item_type_in_scope=["Lakehouse", "Notebook", "DataPipeline", "SemanticModel", "Report"],
+    token_credential=AzureCliCredential(),
+)
+
+publish_all_items(production)</code></pre><p>El tercero es el despertador: le dice al ordenador de GitHub qué hacer, y en qué orden. Se llama <code>.github/workflows/publicar.yml</code>, y también se pega tal cual:</p><pre class="to-code" data-to="Código en YAML"><code>name: Publicar en Producción
+
+on: workflow_dispatch
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - run: pip install fabric-cicd
+      - uses: azure/login@v3
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          allow-no-subscriptions: true
+      - run: python .deploy/fabric_workspace.py
+        env:
+          WORKSPACE_ID: ${{ vars.WORKSPACE_ID }}</code></pre><p>La línea que dice <code>workflow_dispatch</code> hace que solo se ponga en marcha si alguien pulsa un botón. Para empezar, mejor así.</p><p class="check"><strong>Qué comprobar:</strong> en la página del repositorio hay dos carpetas nuevas, <code>.deploy</code> y <code>.github</code>. Y dentro de <code>workspace</code>, además de tus piezas, está <code>parameter.yml</code>.</p><details class="help"><summary>¿Qué es <code>PROD</code>?</summary><p>El nombre del sitio de llegada. Tiene que ser igual en el primer fichero y en el segundo. Si no, las direcciones no se cambian, y no sale ningún error.</p></details></li></ol></section><section class="stage" id="18-dale-su-cuenta-al-programa"><p class="count">Paso 18 de 27</p><h2 tabindex="-1">Dale su cuenta al programa</h2><p class="places"><span class="place at-read">Solo para equipos</span></p><p>Ese ordenador tiene que entrar en Fabric. Pero no es una persona: no puede mirar un código en el móvil. Entra con la cuenta de una aplicación, que ya viste en la <a href="../../es/quien-ve-que/index.html#15-qué-cierra-cada-puerta-y-cuál-es-tu-caso">etapa 6</a>. Se llama <strong>entidad de servicio</strong>, en inglés, service principal, y solo entra donde le des permiso.</p><ol class="open"><li id="1-crea-la-cuenta"><h3>Crea la cuenta</h3><p class="places"><span class="place at-page">Estás en: tu navegador · Microsoft Entra</span></p><p>Microsoft Entra es la página donde tu empresa tiene sus cuentas. Se entra con la misma que usas en Fabric.</p><ol>
+<li>Abre <a target="_blank" rel="noopener" href="https://entra.microsoft.com">Microsoft Entra</a>. A la izquierda, pulsa <strong>Entra ID</strong>, y después <strong>App registrations</strong> (Registros de aplicaciones).</li>
+<li>Pulsa <strong>New registration</strong> (Nuevo registro).</li>
+<li>Ponle un nombre, como <code>publicar-en-fabric</code>. Lo demás, como está. Pulsa <strong>Register</strong> (Registrar).</li>
+<li>Se abre su página. Copia dos códigos en el Bloc de notas: <strong>Application (client) ID</strong> (Identificador de aplicación (cliente)) y <strong>Directory (tenant) ID</strong> (Identificador de directorio (inquilino)).</li>
+</ol><p class="check"><strong>Qué comprobar:</strong> tienes los dos códigos. El primero es el de la cuenta del programa, y el segundo, el de tu empresa. No son contraseñas.</p><details class="help"><summary>¿No te deja registrarla?</summary><p>Tu empresa lo ha cerrado. Pide a quien administra las cuentas que la cree, y que te ponga a ti como dueño. Lo necesitas para el paso 19.</p></details></li><li id="2-dale-la-llave-justa"><h3>Dale la llave justa</h3><p class="places"><span class="place at-fabric">Estás en: Fabric</span></p><ol>
+<li>Abre el área <code>Práctica 3</code>, y pulsa <strong>Manage access</strong> (Administrar acceso).</li>
+<li>Pulsa <strong>Add people or groups</strong> (Agregar personas o grupos), y escribe el nombre de la cuenta, <code>publicar-en-fabric</code>. Elígela cuando salga.</li>
+<li>En la lista de roles, elige <strong>Contributor</strong> (Colaborador), y pulsa <strong>Add</strong> (Agregar).</li>
+</ol><p>Esa llave, y solo en esa área. En Pruebas no necesita ninguna: las piezas las coge de Git.</p><p class="check"><strong>Qué comprobar:</strong> en la lista de quién tiene acceso sale <code>publicar-en-fabric</code>, y a su lado, <strong>Contributor</strong>.</p></li><li id="3-dile-a-github-quién-es"><h3>Dile a GitHub quién es</h3><p class="places"><span class="place at-github">Estás en: GitHub</span></p><p>En la página del repositorio del equipo:</p><ol>
+<li>Pulsa <strong>Settings</strong>, la última pestaña de arriba. A la izquierda, pulsa <strong>Secrets and variables</strong>, y después <strong>Actions</strong>.</li>
+<li>Pulsa <strong>New repository secret</strong>. De nombre, <code>AZURE_CLIENT_ID</code>. Pega el código de la cuenta, y pulsa <strong>Add secret</strong>.</li>
+<li>Haz otro igual. De nombre, <code>AZURE_TENANT_ID</code>. Pega el código de tu empresa.</li>
+<li>Abre la pestaña <strong>Variables</strong>, y pulsa <strong>New repository variable</strong>. De nombre, <code>WORKSPACE_ID</code>. Pega el código del área <code>Práctica 3</code>, y pulsa <strong>Add variable</strong>.</li>
+</ol><p class="check"><strong>Qué comprobar:</strong> hay dos secretos y una variable, y sus nombres son iguales que aquí, en mayúsculas.</p><details class="help"><summary>¿Y dónde va la contraseña?</summary><p>No hay. Así es mejor: nadie la puede perder, ni copiar. En el paso siguiente, GitHub y Microsoft aprenden a reconocerse. ¿Algún día otra herramienta te pide una? Va en los secretos de GitHub, o en el almacén de claves de Azure, Azure Key Vault. Nunca en un fichero del repositorio: lo ve todo el equipo, y se queda en el historial para siempre.</p></details></li></ol></section><section class="stage" id="19-publica-y-mira-de-dónde-lee"><p class="count">Paso 19 de 27</p><h2 tabindex="-1">Publica, y mira de dónde lee</h2><p class="places"><span class="place at-read">Solo para equipos</span></p><p>Falta que Microsoft reconozca a tu repositorio. Para eso necesita su nombre exacto, letra por letra. Y la manera más fácil de verlo es lanzarlo una vez, sabiendo que va a fallar.</p><ol class="open"><li id="1-lánzalo-para-que-falle"><h3>Lánzalo, para que falle</h3><p class="places"><span class="place at-github">Estás en: GitHub</span></p><ol>
+<li>En el repositorio, pulsa la pestaña <strong>Actions</strong>. A la izquierda, pulsa <strong>Publicar en Producción</strong>.</li>
+<li>A la derecha, pulsa <strong>Run workflow</strong>, y otra vez <strong>Run workflow</strong> en la ventana pequeña.</li>
+<li>Espera un minuto. Sale una línea nueva, con una cruz roja. Es lo que buscas.</li>
+<li>Ábrela, y pulsa <strong>publicar</strong>. Después, abre el paso que tiene la cruz: es el de <code>azure/login</code>.</li>
+<li>Busca <code>subject claim</code>, y copia lo que va detrás del guion.</li>
+</ol><p>Es algo como esto:</p><pre class="to-out" data-to="Lo que sale"><code>repo:mi-equipo@123456/ventas-cafe-fabric@456789:ref:refs/heads/main</code></pre><p>Es el nombre completo de quien llama: tu equipo, tu repositorio y la rama <code>main</code>. Los números los pone GitHub. Si tu repositorio es antiguo, puede que no los lleve: cópialo como salga.</p></li><li id="2-preséntaselo-a-microsoft"><h3>Preséntaselo a Microsoft</h3><p class="places"><span class="place at-page">Estás en: tu navegador · Microsoft Entra</span></p><ol>
+<li>Vuelve a <a target="_blank" rel="noopener" href="https://entra.microsoft.com">Microsoft Entra</a>. En <strong>App registrations</strong> (Registros de aplicaciones), abre <code>publicar-en-fabric</code>.</li>
+<li>A la izquierda, pulsa <strong>Certificates &amp; secrets</strong> (Certificados y secretos). Abre la pestaña <strong>Federated credentials</strong> (Credenciales federadas), y pulsa <strong>Add credential</strong> (Agregar credencial).</li>
+<li>En <strong>Federated credential scenario</strong> (Escenario de credencial federada), elige <strong>Other issuer</strong> (Otro emisor).</li>
+<li>En <strong>Issuer</strong> (Emisor), pega <code>https://token.actions.githubusercontent.com</code>.</li>
+<li>En <strong>Subject identifier</strong> (Identificador de sujeto), pega el nombre que copiaste. En algunas pantallas, la casilla se llama <strong>Value</strong> (Valor).</li>
+<li>Ponle un nombre, como <code>github-main</code>, y pulsa <strong>Add</strong> (Agregar).</li>
+</ol><p>Desde ahora, Microsoft se fía de ese repositorio, y solo de su rama principal. Se llama <strong>federación</strong>, y lo verás escrito como OIDC.</p><p class="check"><strong>Qué comprobar:</strong> en <strong>Federated credentials</strong> sale <code>github-main</code>.</p><details class="help"><summary>En la lista sale también uno para GitHub. ¿Por qué no ese?</summary><p>Escribe el nombre por ti, pero puede que lo ponga sin los números. Entonces no es igual, y no te deja entrar.</p></details></li><li id="3-publica"><h3>Publica</h3><p class="places"><span class="place at-github">Estás en: GitHub</span></p><ol>
+<li>Vuelve a <strong>Actions</strong>, y pulsa <strong>Publicar en Producción</strong>.</li>
+<li>Pulsa <strong>Run workflow</strong>, y otra vez <strong>Run workflow</strong>. Espera unos minutos.</li>
+</ol><p class="check"><strong>Qué comprobar:</strong> sale una marca verde. Y en Fabric, en el área <code>Práctica 3</code>, están tus piezas.</p><p>La marca verde quiere decir «publicado». No quiere decir que esté bien. Falta lo más importante.</p><details class="help"><summary>¿Falla otra vez en <code>azure/login</code>?</summary><p>El nombre no es igual. Compara lo que pone detrás de <code>subject claim</code> con lo que pegaste en Microsoft Entra. También cuentan las mayúsculas.</p></details><details class="help"><summary>¿Falla en el último paso?</summary><p>Ábrelo, y lee las líneas del final. Suele ser una de estas dos: la cuenta no tiene <strong>Contributor</strong> en esa área, o el ajuste de tu organización está apagado. ¿Están bien las dos, y no tiene permiso? Prueba con la llave <strong>Member</strong> (Miembro).</p></details></li><li id="4-mira-de-dónde-lee"><h3>Mira de dónde lee</h3><p class="places"><span class="place at-fabric">Estás en: Fabric</span></p><p>El lakehouse ha llegado vacío, y ahora eso te ayuda. En <code>Práctica 3</code>, en los tres puntos del modelo, <code>ventas_cafe_model</code>, pulsa <strong>Refresh now</strong> (Actualizar ahora). Después, abre el informe:</p><table class="stack two">
+<thead>
+<tr>
+<th>El informe…</th>
+<th>Quiere decir</th>
+</tr>
+</thead>
+<tbody>
+<tr class="yes">
+<td>Sale sin números, o con un aviso</td>
+<td>✓ Lee su lakehouse, que está vacío. Es lo que quieres</td>
+</tr>
+<tr class="no">
+<td>Dice 19.004,1</td>
+<td>✗ Lee el de Pruebas. Mira los dos códigos, y que <code class="name">PROD</code> esté igual en los dos ficheros</td>
+</tr>
+</tbody>
+</table><p>¿Lee el suyo? Pues llénalo. Es lo mismo que hiciste en la <a href="../../es/versiones/index.html#3-carga-solo-el-primer-día">etapa 8</a>, con los ficheros del primer día. Después, actualiza el modelo otra vez.</p><p class="check"><strong>Qué comprobar:</strong> el informe de <code>Práctica 3</code> dice 18.751,9, lo que suma el primer día. El de Pruebas sigue en 19.004,1.</p><details class="help"><summary>¿No te deja actualizar el modelo?</summary><p>Lo ha creado el programa, así que el dueño es él. En la <a href="../../es/orden/index.html#19-quédate-con-la-pieza-de-quien-ya-no-está">etapa 7</a> está cómo quedártelo.</p></details><details class="help"><summary>¿El modelo te pide una conexión?</summary><p>La primera vez se pone a mano. Está en sus ajustes, en <strong>Gateway and cloud connections</strong>, el mismo sitio donde elegiste la tarjeta en la <a href="../../es/quien-ve-que/index.html#4-haz-que-el-modelo-use-la-tarjeta">etapa 6</a>.</p></details></li></ol></section><section class="stage" id="20-antes-de-publicar-que-alguien-lo-mire"><p class="count">Paso 20 de 27</p><h2 tabindex="-1">Antes de publicar, que alguien lo mire</h2><p class="places"><span class="place at-read">Solo para equipos</span></p><p>Publicar es fácil. Lo difícil es saber si se debe. Antes de cada viaje hacen falta tres cosas: que una persona diga que sí, que lo haya mirado de verdad, y que sepa qué se va a borrar.</p><ol class="open"><li id="1-que-alguien-lo-apruebe"><h3>Que alguien lo apruebe</h3><p class="places"><span class="place at-github">Estás en: GitHub</span></p><p>Ahora hay que pulsar <strong>Run workflow</strong>, y quien lo pulsa es quien da el visto bueno. Para muchos equipos, con eso basta.</p><p>También puede salir solo, con cada cambio que llega a <code>main</code>. Pero entonces hace falta una puerta:</p><ul class="words"><li class="entorno-environment"><svg class="sign" viewBox="0 0 12 7" width="48" height="28" aria-hidden="true"><path d="M0 0h4v1h-4zM8 0h4v1h-4zM0 1h1v1h-1zM3 1h1v1h-1zM8 1h1v1h-1zM11 1h1v1h-1zM0 2h1v1h-1zM3 2h1v1h-1zM5 2h1v1h-1zM8 2h1v1h-1zM11 2h1v1h-1zM0 3h1v1h-1zM3 3h1v1h-1zM5 3h2v1h-2zM8 3h1v1h-1zM11 3h1v1h-1zM0 4h1v1h-1zM3 4h1v1h-1zM5 4h1v1h-1zM8 4h1v1h-1zM11 4h1v1h-1zM0 5h1v1h-1zM3 5h1v1h-1zM8 5h1v1h-1zM11 5h1v1h-1zM0 6h4v1h-4zM8 6h4v1h-4z" fill="currentColor"/></svg><div><b>Entorno (environment)</b><span>Una puerta con alguien que revisa. El viaje espera hasta que esa persona diga que sí.</span><i>Como el cocinero jefe, que prueba el plato antes de que salga.</i></div></li></ul><p><strong>Cuidado:</strong> si tu repositorio es <strong>privado</strong>, GitHub pide el plan Enterprise para esto. No lo hagas público por eso: tu código lo vería cualquiera. Sin ese plan, quédate con el botón.</p><details class="help"><summary>¿Tenéis ese plan, y queréis la puerta?</summary><p>Son tres cambios, y en este orden. El primero, crear la puerta:</p><ol>
+<li>En el repositorio, pulsa <strong>Settings</strong>. A la izquierda, pulsa <strong>Environments</strong>, y después <strong>New environment</strong>.</li>
+<li>Llámala <code>Produccion</code>, sin tilde, y pulsa <strong>Configure environment</strong>.</li>
+<li>Marca <strong>Required reviewers</strong>, y elige quién revisa. Pueden ser hasta seis personas: basta con que una diga que sí.</li>
+<li>Marca <strong>Prevent self-review</strong>. Así, nadie aprueba lo suyo.</li>
+<li>Pulsa <strong>Save protection rules</strong>.</li>
+</ol><p>El segundo, en Microsoft Entra. Con la puerta, cambia el nombre de quien llama. Añade otra credencial, como en el paso 19, con el mismo nombre y otro final: donde ponía <code>ref:refs/heads/main</code>, escribe <code>environment:Produccion</code>. Lo de delante se queda igual.</p><p>Y el tercero, en <code>publicar.yml</code>. Ábrelo en GitHub, y pulsa el lápiz. Cambia la línea de <code>on:</code> por estas tres:</p><pre class="to-code" data-to="Código en YAML"><code>on:
+  push:
+    branches: [main]</code></pre><p>Y debajo de <code>runs-on</code>, a su misma altura, añade una:</p><pre class="to-code" data-to="Código en YAML"><code>    environment: Produccion</code></pre><p>Guárdalo con <strong>Commit changes</strong>. Ese fichero también es un cambio en <code>main</code>, así que el primer viaje sale en ese momento.</p><p class="check"><strong>Qué comprobar:</strong> en <strong>Actions</strong> hay un viaje esperando. A quien revisa le sale el botón <strong>Review deployments</strong>.</p></details><details class="help"><summary>¿Usáis Azure DevOps?</summary><p>Hace lo mismo, con Azure Pipelines, y las aprobaciones van aparte: quien cambia el fichero de los pasos no puede quitarlas. Microsoft tiene un <a target="_blank" rel="noopener" href="https://learn.microsoft.com/es-es/fabric/cicd/tutorial-fabric-cicd-azure-devops">tutorial entero</a>. <strong>Cuidado:</strong> su ejemplo, además de publicar, borra. Quita la línea que dice <code>unpublish_all_orphan_items</code>.</p></details></li><li id="2-mira-esto-antes-de-decir-que-sí"><h3>Mira esto, antes de decir que sí</h3><p class="places"><span class="place at-read">Solo para leer</span></p><table class="stack two">
+<thead>
+<tr>
+<th>Mira…</th>
+<th>Cómo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>De dónde lee Producción. Siempre lo primero</td>
+<td>En el linaje, en qué área está el lakehouse</td>
+</tr>
+<tr>
+<td>Que no falten filas, ni haya ventas repetidas</td>
+<td>Las filas de la tabla, con las del fichero</td>
+</tr>
+<tr>
+<td>Que el informe diga lo mismo que las tablas</td>
+<td>El total del informe, con el de gold</td>
+</tr>
+<tr>
+<td>A quién le afecta</td>
+<td>En el análisis de impacto, el de la <a href="../../es/orden/index.html#13-antes-de-cambiar-algo-mira-el-impacto">etapa 7</a></td>
+</tr>
+</tbody>
+</table><details class="help"><summary>¿Y el modelo?</summary><p>Tiene su propio corrector, como el de los textos: el <strong>analizador de buenas prácticas</strong>, en inglés, Best Practice Analyzer. Busca malas costumbres: un total sin formato, un código que se ve y no hace falta, una fecha guardada como texto. No sabe si un número está bien.</p><p>Está en Fabric, en la página del modelo, en el menú <strong>Model health</strong>. Abre un cuaderno que ya viene escrito. Pulsa <strong>Run all</strong> (Ejecutar todo), y al final sale la lista.</p></details></li><li id="3-mira-qué-se-va-a-borrar"><h3>Mira qué se va a borrar</h3><p class="places"><span class="place at-read">Solo para leer</span></p><p>Esta es la trampa de publicar solo: algunas de estas herramientas borran. Por ejemplo, <code>fab deploy</code>, que usa fabric-cicd desde el terminal. De fábrica, quita de Producción todo lo que no esté en tu carpeta: informes, modelos, cuadernos y pipelines. El lakehouse no lo toca.</p><p>Los tres ficheros de esta guía no borran nada. Pero si copias otros de internet, busca estas dos cosas:</p><table class="stack two">
+<thead>
+<tr>
+<th>Si ves…</th>
+<th>Haz esto</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code class="name">unpublish_all_orphan_items</code>, en un fichero <code class="name">.py</code></td>
+<td>Quita esa línea</td>
+</tr>
+<tr>
+<td>Un <code class="name">config.yml</code>, y nada que diga <code class="name">unpublish</code></td>
+<td>Añade las dos líneas de abajo</td>
+</tr>
+</tbody>
+</table><pre class="to-code" data-to="Código en YAML"><code>unpublish:
+  skip: true</code></pre><p>Y antes de publicar, mira qué hay en Producción que no esté en tu carpeta. Si un informe o un modelo se borra así, hoy no cuentes con la papelera.</p></li></ol></section><section class="stage" id="21-vuelve-a-la-última-versión-buena"><p class="count">Paso 21 de 27</p><h2 tabindex="-1">Vuelve a la última versión buena</h2><p class="places"><span class="place at-chat">Estás en: VS Code · el chat de Claude</span></p><p>Imagina que llevas otro cambio, un total con el precio medio, y está mal. La gente ya lo está viendo. Lo primero que buscas es un botón para deshacer, y no lo hay. Tampoco en la herramienta de Fabric: su historial es solo una lista.</p><p>Se arregla igual que se hizo: en Pruebas, y se lleva. Primero, vuelve atrás:</p><div class="talk"><p class="tab"><svg class="sign" viewBox="0 0 7 7" width="14" height="14" aria-hidden="true"><path d="M0 0h1v1h-1zM3 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM3 1h1v1h-1zM5 1h1v1h-1zM2 2h3v1h-3zM0 3h7v1h-7zM2 4h3v1h-3zM1 5h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM3 6h1v1h-1zM6 6h1v1h-1z" fill="currentColor"/></svg>Claude Code</p><div class="you"><p class="who">Tú</p><p>En Pruebas, vuelve a la última versión buena, y repite la carga completa</p></div><div class="claude"><p class="who">Claude</p><p>Tienes cinco versiones. Las dos últimas son la 4, «Ventas con IVA», y la 5, «Precio medio». ¿A cuál vuelvo?</p></div><div class="you"><p class="who">Tú</p><p>A la 4</p></div><div class="claude"><p class="who">Claude</p><p>Hecho. He puesto en Pruebas el código de la versión 4, y he repetido la carga completa. Ventas: 19.004,1. Lo de hace un momento no se pierde: es la versión 5.</p></div></div><p><strong>¿Cuál es la buena?</strong> La de antes del cambio que ha salido mal. Fíjate: si guardas una versión antes de cada viaje, como en el paso 11, la última es justo la que falla.</p><p>¿Por qué la carga completa? Está contado en la <a href="../../es/versiones/index.html#8-repite-la-carga-completa">etapa 8</a>: ha vuelto la receta, pero no el plato.</p><p>Ahora abre el informe de Pruebas, y míralo. ¿Está como antes? Llévalo:</p><div class="talk"><p class="tab"><svg class="sign" viewBox="0 0 7 7" width="14" height="14" aria-hidden="true"><path d="M0 0h1v1h-1zM3 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM3 1h1v1h-1zM5 1h1v1h-1zM2 2h3v1h-3zM0 3h7v1h-7zM2 4h3v1h-3zM1 5h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM3 6h1v1h-1zM6 6h1v1h-1z" fill="currentColor"/></svg>Claude Code</p><div class="you"><p class="who">Tú</p><p>Llévalo a producción</p></div></div><p>Claude te enseña el plan, como siempre: qué piezas cambian, y cuáles se quedan. Léelo, y di que sí.</p><p class="check"><strong>Qué comprobar:</strong> el informe de Producción vuelve a estar bien. Los totales de las dos áreas no son iguales si el fichero de hoy solo está en Producción. No es un fallo: es lo del paso 12.</p><details class="help"><summary>¿Y arreglarlo a mano en Producción, que es más rápido?</summary><p>Con prisa, dan ganas. Pero el fallo sigue en Pruebas, y puede volver en el siguiente viaje.</p></details><details class="help"><summary>¿No tienes ninguna versión de antes?</summary><p>Entonces no hay a dónde volver. Cuéntale a Claude qué cambiaste, y que lo deshaga en Pruebas. Míralo, y llévalo. Y desde hoy, guarda una antes de cada viaje.</p></details><details class="help"><summary>¿Las piezas están bien, y lo que falla son los datos?</summary><p>No vuelvas a ninguna versión. Escribe: «En Producción, hazlo todo otra vez, desde el principio». Claude repite allí la carga completa. <strong>Cuidado</strong> si tus datos vienen de un sitio que ya no guarda lo antiguo: se perdería. Háblalo antes con Claude.</p></details><details class="help"><summary>¿Alguien ha borrado una pieza de Producción?</summary><p>Escribe «llévalo a producción». Claude ve que falta, y la crea otra vez. ¿Era el informe? Es uno nuevo, con otro enlace, así que hay que compartirlo de nuevo. ¿Era el lakehouse? Mira antes en la <a href="../../es/orden/index.html#17-lo-que-vuelve-y-lo-que-no">papelera</a>: puede volver, con sus datos.</p></details></section><section class="stage" id="22-si-es-una-tabla-se-arregla-en-la-tabla"><p class="count">Paso 22 de 27</p><h2 tabindex="-1">Si es una tabla, se arregla en la tabla</h2><p class="places"><span class="place at-fabric">Estás en: Fabric</span></p><p>Una pieza se arregla llevándola otra vez. Una tabla, no: los datos no viajan. En el café, lo más fácil es volver a cargarlo todo, desde el principio.</p><p>¿Y si no puedes? Una tabla del lakehouse se acuerda de cómo estaba. Miras su historial, y vuelves a la versión buena. Son dos órdenes, y van de una en una. La primera enseña cómo estaba:</p><pre class="to-code" data-to="Código en SQL"><code>DESCRIBE HISTORY gold.ventas_resumen;</code></pre><p>Y la segunda vuelve a la versión que le digas:</p><pre class="to-code" data-to="Código en SQL"><code>RESTORE TABLE gold.ventas_resumen TO VERSION AS OF 12;</code></pre><ol>
+<li>Abre el lakehouse donde está la tabla, <code>ventas_cafe_data</code>. Mira arriba que es el de Producción.</li>
+<li>Pulsa <strong>New SparkSQL Query</strong> (Nueva consulta SparkSQL).</li>
+<li>Pega la primera orden, y pulsa <strong>Run</strong> (Ejecutar). Sale una lista. Cada línea es una versión de la tabla: su número está en <code>version</code>, y su hora, en <code>timestamp</code>.</li>
+<li>Busca la última de antes del fallo, y apunta su número.</li>
+<li>Borra la orden, y pega la segunda. Cambia el 12 por tu número antes de pulsar <strong>Run</strong> (Ejecutar).</li>
+<li>Vuelve al área. En los tres puntos del modelo, pulsa <strong>Refresh now</strong> (Actualizar ahora).</li>
+</ol><p><strong>Cuidado:</strong> vuelve la tabla entera, tal como estaba entonces. Lo que entró después desaparece. ¿Has vuelto al miércoles? El jueves y el viernes ya no están: hay que cargarlos otra vez.</p><p class="check"><strong>Qué comprobar:</strong> abre el informe. El total es el de antes del fallo.</p><details class="help"><summary>¿El fallo venía de más atrás, de un fichero o de una tabla de silver?</summary><p>Arréglalo allí primero. La próxima carga hace gold otra vez con lo que haya en silver, y el error volvería.</p></details><details class="help"><summary>¿Dice que no puede volver a esa versión?</summary><p>La limpieza, <code>VACUUM</code>, ya ha borrado sus ficheros. De fábrica guarda los de siete días, como viste en la <a href="../../es/cargas/index.html#13-cuida-las-tablas">etapa 4</a>. Así que no esperes mucho.</p></details><details class="help"><summary>¿Prefieres hacerlo en un cuaderno?</summary><p>En el lakehouse, pulsa <strong>Analyze data with</strong> (Analizar datos con), <strong>Notebook</strong> (Cuaderno) y <strong>New</strong> (Nuevo). En la primera línea escribe <code>%%sql</code>, y debajo, la orden. Al acabar, borra ese cuaderno: en Producción no pinta nada.</p></details></section><section class="stage" id="23-cuál-es-el-tuyo"><p class="count">Paso 23 de 27</p><h2 tabindex="-1">¿Cuál es el tuyo?</h2><p class="places"><span class="place at-read">Solo para leer</span></p><p>Hay varias maneras de llevar los cambios, y todas son buenas. Busca tu caso:</p><table class="stack">
+<thead>
+<tr>
+<th>Tu caso</th>
+<th>Con qué</th>
+<th>Quién lo lleva</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Solo lo miras tú</td>
+<td>Una sola área, y tus versiones guardadas: <a href="../../es/versiones/index.html">etapa 8</a></td>
+<td>Nadie: ya está ahí</td>
+</tr>
+<tr>
+<td>Trabajas a solas, y lo miran otras personas</td>
+<td>Dos áreas, con la guía y Claude: <a href="#3-crea-el-área-de-producción">paso 3</a></td>
+<td>Claude, con tu sí</td>
+</tr>
+<tr>
+<td>Sois un equipo, y preferís botones</td>
+<td>La canalización de implementación, con su regla: <a href="#14-con-botones-la-canalización-de-implementación">paso 14</a></td>
+<td>Una persona, con un botón</td>
+</tr>
+<tr>
+<td>Hay programadores, y el código está en Git</td>
+<td>GitHub Actions o Azure Pipelines, con fabric-cicd: <a href="#17-publica-desde-git-con-fabric-cicd">paso 17</a></td>
+<td>Un programa, si alguien lo aprueba</td>
+</tr>
+</tbody>
+</table><p>Empieza por el más sencillo que te sirva. Cuando haga falta, pasas al siguiente.</p></section><section class="stage" id="24-cinco-errores-muy-comunes"><p class="count">Paso 24 de 27</p><h2 tabindex="-1">Cinco errores muy comunes</h2><p class="places"><span class="place at-read">Solo para leer</span></p><p>Nos pasan a todos:</p><table class="stack two">
+<thead>
+<tr>
+<th>El error</th>
+<th>Qué hacer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Creer que los datos viajan</td>
+<td>Viaja solo la receta. Los datos se cargan allí: <a href="#12-llega-el-fichero-de-hoy">paso 12</a></td>
+</tr>
+<tr>
+<td>Fiarse solo de los totales</td>
+<td>Primero, de dónde lee cada pieza: <a href="#6-dos-totales-iguales-no-bastan">paso 6</a></td>
+</tr>
+<tr>
+<td>Dejar el horario en las dos áreas</td>
+<td>Solo en Producción: <a href="#8-ponla-en-marcha-cada-noche">paso 8</a></td>
+</tr>
+<tr>
+<td>Publicar sin ver qué se borra</td>
+<td>El borrado, apagado. Y mira antes: <a href="#20-antes-de-publicar-que-alguien-lo-mire">paso 20</a></td>
+</tr>
+<tr>
+<td>Tocar algo a mano en Producción</td>
+<td>Se cambia en Pruebas, y se lleva: <a href="#13-desde-hoy-se-cambia-en-pruebas">paso 13</a></td>
+</tr>
+</tbody>
+</table></section><section class="stage" id="25-bórralo-si-era-una-prueba"><p class="count">Paso 25 de 27</p><h2 tabindex="-1">Bórralo, si era una prueba</h2><p>¿Has montado Producción solo para aprender? Quítala así, por partes. El café de Pruebas déjalo: te sirve para seguir practicando.</p><ol class="open"><li id="1-pídeselo-a-claude"><h3>Pídeselo a Claude</h3><p class="places"><span class="place at-chat">Estás en: VS Code · el chat de Claude</span></p><p>¿La habías compartido? Deja antes de compartir su informe, como en el paso 8. Después, escribe:</p><div class="talk"><p class="tab"><svg class="sign" viewBox="0 0 7 7" width="14" height="14" aria-hidden="true"><path d="M0 0h1v1h-1zM3 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM3 1h1v1h-1zM5 1h1v1h-1zM2 2h3v1h-3zM0 3h7v1h-7zM2 4h3v1h-3zM1 5h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM3 6h1v1h-1zM6 6h1v1h-1z" fill="currentColor"/></svg>Claude Code</p><div class="you"><p class="who">Tú</p><p>Borra Producción</p></div><div class="claude"><p class="who">Claude</p><p>Esto es PRODUCCIÓN: lo que la gente mira cada día, y no una prueba. Voy a borrar siete piezas: el informe, el modelo, el pipeline, los tres cuadernos y el lakehouse, con todos sus datos. El área se queda, vacía. Y de Pruebas no se borra nada. ¿Lo borro?</p></div></div><p>Lee la lista antes de decir que sí.</p><p>¿Hiciste el paso 14? Escribe también «borra el proyecto Práctica».</p><p class="check"><strong>Qué comprobar:</strong> el área Producción está vacía. Y el informe de Pruebas sigue diciendo 19.004,1.</p><details class="help"><summary>¿Has cargado allí ficheros tuyos, que no están en ningún otro sitio?</summary><p>Guarda antes una copia. Están en la carpeta <code>batches</code>, dentro de <code>Ventas café - producción</code>, y se borran con lo demás.</p></details><details class="help"><summary>¿Has terminado del todo, y quieres borrar también el café de Pruebas?</summary><p>Hazlo después, cuando Producción ya no esté. Si lo compartiste en la etapa 6, antes deja de compartirlo, <a href="../../es/quien-ve-que/index.html#17-deshazlo-en-su-orden">en su orden</a>. Después, escribe «bórralo todo», y lee la lista, igual que antes.</p></details></li><li id="2-quita-lo-que-hiciste-tú"><h3>Quita lo que hiciste tú</h3><p class="places"><span class="place at-fabric">Estás en: Fabric</span></p><p>Claude solo borra lo que creó él. Lo demás lo pusiste tú, a mano. De esta lista, haz solo lo que tengas, y en este orden:</p><ol>
+<li><strong>La canalización.</strong> Ábrela. En cada parada, abajo a la izquierda, pulsa los tres puntos y <strong>Unassign workspace</strong> (Desasignar área de trabajo), y después <strong>Unassign</strong> (Desasignar). Va lo primero: un área que está en una canalización no se deja borrar.</li>
+<li><strong>Las áreas.</strong> Son Producción, y las de práctica. Abre cada una. En <strong>Workspace settings</strong> (Configuración del área de trabajo), en <strong>General</strong>, pulsa <strong>Remove this workspace</strong>.</li>
+<li><strong>La conexión de la tarjeta de Producción.</strong> No se va con el área. Arriba a la derecha, pulsa el engranaje, y <strong>Manage connections and gateways</strong> (Administrar conexiones y puertas de enlace). Marca <code>Tarjeta de Producción</code>, y pulsa <strong>Remove</strong> (Quitar).</li>
+</ol><p><strong>Cuidado:</strong> un área se va con todo lo que tenga dentro. Antes de quitarla, lee su nombre dos veces.</p><p class="check"><strong>Qué comprobar:</strong> pulsa <strong>Workspaces</strong> (Áreas de trabajo). Quedan solo las que quieres.</p></li><li id="3-quita-también-lo-de-github"><h3>Quita también lo de GitHub</h3><p class="places"><span class="place at-read">Solo para equipos</span></p><p>¿Hiciste los pasos del 17 al 20? Quedan dos cosas:</p><ol>
+<li><strong>En GitHub</strong>, los datos para entrar. Están en <strong>Settings</strong>, <strong>Secrets and variables</strong> y <strong>Actions</strong>: borra los dos secretos y la variable. Y en el repositorio, borra el fichero <code>publicar.yml</code>: sin él, nadie puede volver a publicar.</li>
+<li><strong>En <a target="_blank" rel="noopener" href="https://entra.microsoft.com">Microsoft Entra</a></strong>, la cuenta del programa. En <strong>App registrations</strong> (Registros de aplicaciones), abre <code>publicar-en-fabric</code>, y pulsa <strong>Delete</strong> (Eliminar).</li>
+</ol><p class="check"><strong>Qué comprobar:</strong> en GitHub no queda ningún secreto ni ninguna variable, y <code>publicar-en-fabric</code> ya no está en la lista de Microsoft Entra.</p></li></ol></section><section class="stage" id="26-la-chuleta"><p class="count">Paso 26 de 27</p><h2 tabindex="-1">La chuleta</h2><p class="places"><span class="place at-read">Solo para leer</span></p><table class="stack">
+<thead>
+<tr>
+<th>Quieres…</th>
+<th>Dilo con tus palabras</th>
+<th>O con el comando</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Montar Producción, o llevar un cambio</td>
+<td>«Llévalo a producción»</td>
+<td><code>/<wbr>fabric-starter:to-production</code></td>
+</tr>
+<tr>
+<td>Cargar los datos del día</td>
+<td>«Ha llegado el fichero de hoy. Cárgalo en Producción»</td>
+<td><code class="name">/fabric-starter:new-data</code></td>
+</tr>
+<tr>
+<td>Salir de dudas</td>
+<td>«Compara Pruebas y Producción»</td>
+<td><code>/<wbr>fabric-starter:to-production</code></td>
+</tr>
+<tr>
+<td>Que la vean los demás</td>
+<td>«Dame los enlaces para compartir Producción»</td>
+<td><code class="name">/fabric-starter:data-rules</code></td>
+</tr>
+<tr>
+<td>Que se cargue sola</td>
+<td>«Quiero que Producción se cargue sola cada noche»</td>
+<td><code class="name">/fabric-starter:table-care</code></td>
+</tr>
+<tr>
+<td>Volver a lo que funcionaba</td>
+<td>«En Pruebas, vuelve a la última versión buena, y repite la carga completa». Después, «llévalo a producción»</td>
+<td><code>/<wbr>fabric-starter:save-versions</code></td>
+</tr>
+</tbody>
+</table><p>No hacen falta estas palabras exactas. Díselo como te salga: también te entiende.</p></section><section class="stage" id="27-lo-que-ya-tienes"><p class="count">Paso 27 de 27</p><h2 tabindex="-1">Lo que ya tienes</h2><p class="places"><span class="place at-read">Solo para leer</span></p><p>Empezaste cocinando en la mesa del cliente. Ahora tienes dos cocinas. Quédate con dos frases:</p><ul>
+<li>Viaja la receta, y no el plato.</li>
+<li>Dos totales iguales no bastan: primero, de dónde lee.</li>
+</ul><p>Y con esto cierras un bloque entero. Mira lo que ya sabes hacer:</p><ul>
+<li>Que cada persona vea lo suyo, y nada más: <a href="../../es/quien-ve-que/index.html">etapa 6</a>.</li>
+<li>Que se sepa qué informe es el bueno, y a quién preguntar: <a href="../../es/orden/index.html">etapa 7</a>.</li>
+<li>Volver a lo que funcionaba, cuando algo se rompe: <a href="../../es/versiones/index.html">etapa 8</a>.</li>
+<li>Probar en un sitio, y llevarlo a otro cuando ya está bien: esta etapa.</li>
+</ul><p>Lo que viene ahora son los informes: Power BI, los que se imprimen, y las aplicaciones. Lo tienes contado en <a href="../../es/ayuda/index.html#lo-que-viene">lo que viene</a>. Y si te atascas con algo, mira la <a href="../../es/ayuda/index.html">Ayuda</a>.</p></section><p class="go beside"><a class="back" href="../../es/versiones/index.html"><small>Antes: Etapa 8</small>Tus versiones, con Git</a><a class="main" href="../../es/ayuda/index.html"><small>Siguiente</small>Ayuda</a></p></div></div></main>
+<footer class="band"><p>Hecho por <a href="https://manuellujanvilchez.onrender.com/">Manuel Luján Vílchez</a>. <a href="https://github.com/LargoLujan/fabric-starter">Ver en GitHub</a>. Licencia MIT, salvo el pixel art y la letra pixel. Sin relación con Microsoft ni Anthropic.</p></footer>
+<script src="../../guide.js?v=80ab39f9"></script>
+</body>
+</html>

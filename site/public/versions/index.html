@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; media-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your versions, with Git · Microsoft Fabric from scratch, step by step</title>
+<meta name="description" content="On Friday, the café report said 19,004.1. On Monday it says 20,904.5, and nothing else was sold: somebody changed something. At the end of this stage you know how to see what has changed, and how to go back to what worked. And if you want, you have a copy outside your computer.">
+<meta name="author" content="Manuel Luján Vílchez">
+<link rel="canonical" href="https://manuellujanvilchez.onrender.com/fabric-starter/versions/">
+<link rel="alternate" hreflang="en" href="https://manuellujanvilchez.onrender.com/fabric-starter/versions/">
+<link rel="alternate" hreflang="es" href="https://manuellujanvilchez.onrender.com/fabric-starter/es/versiones/">
+<meta name="theme-color" content="#0b1020">
+<meta property="og:title" content="Your versions, with Git · Microsoft Fabric from scratch, step by step">
+<meta property="og:description" content="On Friday, the café report said 19,004.1. On Monday it says 20,904.5, and nothing else was sold: somebody changed something. At the end of this stage you know how to see what has changed, and how to go back to what worked. And if you want, you have a copy outside your computer.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://manuellujanvilchez.onrender.com/fabric-starter/versions/">
+<meta property="og:image" content="https://manuellujanvilchez.onrender.com/fabric-starter/art/cover-en.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../art/icon.png" type="image/png">
+<link rel="preload" href="../fonts/pixel.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="../style.css?v=b0e12a5d">
+</head>
+<body id="top" data-copy="Copy" data-copied="Copied" data-close="Close">
+<div class="progress" aria-hidden="true"><span></span></div>
+<header class="bar"><a class="brand" href="https://manuellujanvilchez.onrender.com/" aria-label="Website of Manuel Luján Vílchez"><img src="../art/icon.png" alt="" width="28" height="28">MLV</a>
+<a class="apart" href="../index.html">Start</a><a class="apart" href="../help/index.html">Help</a><nav class="stages" aria-label="Stages"><a class="before" rel="prev" href="../order/index.html"><small>Before</small> <span>7. Order and trust</span></a><details class="all"><summary><span><small>Stage 8 of 9</small><span class="track" aria-hidden="true"><span><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i></span><span><i class="done"></i><i class="done"></i><i class="on"></i><i></i></span></span></span> <span><b>Your versions, with Git</b> <i>All</i></span></summary><div class="blocks"><div><p>Build it</p><ol><li><a href="../index.html#step-1"><b>1</b> <span>Get everything ready</span></a></li><li><a href="../first-project/index.html"><b>2</b> <span>Your first project</span></a></li><li><a href="../your-data/index.html"><b>3</b> <span>With your own data</span></a></li><li><a href="../loads/index.html"><b>4</b> <span>Loads that run by themselves</span></a></li><li><a href="../live-data/index.html"><b>5</b> <span>Live data</span></a></li></ol></div><div><p>Look after it</p><ol><li><a href="../who-sees-what/index.html"><b>6</b> <span>Who sees what</span></a></li><li><a href="../order/index.html"><b>7</b> <span>Order and trust</span></a></li><li><a href="#top" aria-current="page"><b>8</b> <span>Your versions, with Git</span> <em>You are here</em></a></li><li><a href="../production/index.html"><b>9</b> <span>From tests to production</span></a></li></ol></div></div></details><a class="after" rel="next" href="../production/index.html"><small>Next</small> <span>9. From tests to production</span></a></nav>
+<div class="lang" role="group" aria-label="Language"><a lang="es" href="../es/versiones/index.html">ES</a><a lang="en" href="#top" aria-current="page">EN</a></div></header>
+<div class="band top"><div class="wide text"><p class="count">Stage 8</p><h1>Your versions, with Git</h1><p class="intro">On Friday, the café report said 19,004.1. On Monday it says 20,904.5, and nothing else was sold: somebody changed something. At the end of this stage you know how to see what has changed, and how to go back to what worked. And if you want, you have a copy outside your computer.</p><ol class="flow"><li class="you-save-a-version">You save a version</li><li class="you-look-at-what-has-changed">You look at what has changed</li><li class="you-go-back-to-what-worked">You go back to what worked</li></ol><p><strong>This stage has not been tested in Fabric yet.</strong> The steps come from Microsoft's documentation, and what Claude does has only passed tests on my computer. Does something not come out as it does here? <a target="_blank" rel="noopener" href="https://github.com/LargoLujan/fabric-starter/issues">Tell me</a>.</p><p><strong>Before you start,</strong> you need a project that is already built. Here we go on with the café, as we left it in <a href="../loads/index.html">stage 4</a>. Have you only done <a href="../first-project/index.html">stage 2</a>? That works too, with a different total: 18,751.9 instead of 19,004.1.</p><p>The command of this stage is new: <code>/fabric-starter:save-versions</code>. If you type <code>/</code> in the chat and it is missing, your guide is an older version: <a href="../who-sees-what/index.html#1-update-the-guide-and-open-a-new-chat">update it</a>.</p><p>You do not need all the steps. It depends on who you work with:</p><table class="stack two">
+<thead>
+<tr>
+<th>Your case</th>
+<th>Your steps</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>You work alone</td>
+<td>1 to 9. You do not need any other account</td>
+</tr>
+<tr>
+<td>You also want a copy in the cloud</td>
+<td><a href="#10-create-your-repository-on-github">10</a> and <a href="#11-upload-your-versions">11</a> as well</td>
+</tr>
+<tr>
+<td>You are a team</td>
+<td>1, 2 and 10. Then, from <a href="#12-fabric-and-git-for-teams">12</a> to 15</td>
+</tr>
+<tr>
+<td>You use Power BI Desktop or a warehouse, or you are preparing an exam</td>
+<td><a href="#16-the-other-files">16</a> as well</td>
+</tr>
+</tbody>
+</table></div></div>
+<main class="band"><div class="guide"><nav class="list" id="list"><h2>The 18 steps</h2><ol><li class="group">Understand Git</li><li><a href="#1-saved-games"><b>1</b><span>Saved games</span></a></li><li><a href="#2-the-recipe-not-the-dish"><b>2</b><span>The recipe, not the dish</span></a></li><li class="group">Save and go back</li><li><a href="#3-check-that-you-have-git"><b>3</b><span>Check that you have Git</span></a></li><li><a href="#4-save-the-first-version"><b>4</b><span>Save the first version</span></a></li><li><a href="#5-change-one-line-to-try-it"><b>5</b><span>Change one line, to try it</span></a></li><li><a href="#6-ask-what-has-changed"><b>6</b><span>Ask what has changed</span></a></li><li><a href="#7-go-back-to-version-1"><b>7</b><span>Go back to version 1</span></a></li><li><a href="#8-run-the-full-load-again"><b>8</b><span>Run the full load again</span></a></li><li><a href="#9-look-at-the-history"><b>9</b><span>Look at the history</span></a></li><li class="group">A copy in the cloud</li><li><a href="#10-create-your-repository-on-github"><b>10</b><span>Create your repository on GitHub</span></a></li><li><a href="#11-upload-your-versions"><b>11</b><span>Upload your versions</span></a></li><li class="group">As a team, from Fabric</li><li><a href="#12-fabric-and-git-for-teams"><b>12</b><span>Fabric and Git, for teams</span></a></li><li><a href="#13-connect-your-workspace-to-a-repository"><b>13</b><span>Connect your workspace to a repository</span></a></li><li><a href="#14-save-bring-and-undo"><b>14</b><span>Save, bring and undo</span></a></li><li><a href="#15-a-workspace-for-each-person"><b>15</b><span>A workspace for each person</span></a></li><li class="group">To finish</li><li><a href="#16-the-other-files"><b>16</b><span>The other files</span></a></li><li><a href="#17-your-case-and-the-six-mistakes"><b>17</b><span>Your case, and the six mistakes</span></a></li><li><a href="#18-the-cheat-sheet"><b>18</b><span>The cheat sheet</span></a></li></ol></nav>
+<div class="text"><section class="stage" id="1-saved-games"><p class="count">Step 1 of 18</p><h2 tabindex="-1">Saved games</h2><p class="places"><span class="place at-read">Only to read</span></p><p>You probably have a folder like this one: <code>budget</code>, <code>budget_2</code>, <code>budget_2_the_good_one</code>. With one file, you can manage. With a Fabric project it is harder: besides the lakehouse, which keeps the data, there are six pieces (three notebooks, the model, the report and the pipeline), and each one can change on its own.</p><p>Think of a video game. Before the hard part, you save your game. Did it go wrong? You open that save, and you are back at that point: you do not start from scratch. <strong>Git</strong> is that, for the files in your project: a program that keeps your saved games. It keeps them all, because a new one does not replace the last one. And it compares them: it shows you which line changed from one to the next.</p><p>Git has a lot of strange words. Three are enough:</p><ul class="words"><li class="repository"><svg class="sign" viewBox="0 0 10 8" width="40" height="32" aria-hidden="true"><path d="M0 0h10v1h-10zM0 1h10v1h-10zM1 2h1v1h-1zM8 2h1v1h-1zM1 3h1v1h-1zM3 3h4v1h-4zM8 3h1v1h-1zM1 4h1v1h-1zM8 4h1v1h-1zM1 5h1v1h-1zM8 5h1v1h-1zM1 6h1v1h-1zM8 6h1v1h-1zM1 7h8v1h-8z" fill="currentColor"/></svg><div><b>Repository</b><span>Your project folder, with all its versions inside.</span><i>Like the box where you keep all your saved games.</i></div></li><li class="version-commit"><svg class="sign" viewBox="0 0 11 5" width="44" height="20" aria-hidden="true"><path d="M3 0h5v1h-5zM3 1h1v1h-1zM7 1h1v1h-1zM0 2h4v1h-4zM7 2h4v1h-4zM3 3h1v1h-1zM7 3h1v1h-1zM3 4h5v1h-5z" fill="currentColor"/></svg><div><b>Version (commit)</b><span>How your project was at one moment. It has its date, and a name that you give it.</span><i>Like a saved game.</i></div></li><li class="history"><svg class="sign" viewBox="0 0 10 11" width="40" height="44" aria-hidden="true"><path d="M0 0h3v1h-3zM0 1h3v1h-3zM4 1h6v1h-6zM0 2h3v1h-3zM1 3h1v1h-1zM0 4h3v1h-3zM0 5h3v1h-3zM4 5h6v1h-6zM0 6h3v1h-3zM1 7h1v1h-1zM0 8h3v1h-3zM0 9h3v1h-3zM4 9h6v1h-6zM0 10h3v1h-3z" fill="currentColor"/></svg><div><b>History</b><span>The list of all your versions, in order. That is where you find the one you want.</span><i>Like the “Load game” screen.</i></div></li></ul><p>On the buttons of Fabric and GitHub, a version is called a <strong>commit</strong>. It is the same thing.</p></section><section class="stage" id="2-the-recipe-not-the-dish"><p class="count">Step 2 of 18</p><h2 tabindex="-1">The recipe, not the dish</h2><p class="places"><span class="place at-read">Only to read</span></p><p>This is the most important thing in the stage. In a game, a save keeps everything. Here, it does not: Git saves the recipe, and not the dish.</p><ul class="words"><li class="recipe"><svg class="sign" viewBox="0 0 10 9" width="40" height="36" aria-hidden="true"><path d="M0 0h10v1h-10zM0 1h1v1h-1zM2 1h1v1h-1zM9 1h1v1h-1zM0 2h1v1h-1zM2 2h1v1h-1zM4 2h4v1h-4zM9 2h1v1h-1zM0 3h1v1h-1zM2 3h1v1h-1zM9 3h1v1h-1zM0 4h1v1h-1zM2 4h1v1h-1zM4 4h4v1h-4zM9 4h1v1h-1zM0 5h1v1h-1zM2 5h1v1h-1zM9 5h1v1h-1zM0 6h1v1h-1zM2 6h1v1h-1zM4 6h3v1h-3zM9 6h1v1h-1zM0 7h1v1h-1zM2 7h1v1h-1zM9 7h1v1h-1zM0 8h10v1h-10z" fill="currentColor"/></svg><div><b>Recipe</b><span>The code in your notebooks, the pipeline, the formulas in the model and how the report is made. This does go in the version, and so does your plan: what you agreed on with Claude at the start.</span><i>Like the sheet that says how many eggs it takes.</i></div></li><li class="dish"><svg class="sign" viewBox="0 0 12 8" width="48" height="32" aria-hidden="true"><path d="M5 0h2v1h-2zM3 1h6v1h-6zM2 2h2v1h-2zM5 2h5v1h-5zM1 3h2v1h-2zM4 3h7v1h-7zM1 4h10v1h-10zM0 6h12v1h-12zM1 7h10v1h-10z" fill="currentColor"/></svg><div><b>Dish</b><span>Your data. The sales stay in their tables, in Fabric: they do not go in the version.</span><i>Like the omelet that is already on the table.</i></div></li></ul><p>The permissions, the people in each role and the schedules do not go in it either. They stay in Fabric, as they were.</p><p>Two things come out of this. Keep them in mind, because you will need them later:</p><ol>
+<li><strong>It is not a backup of your data.</strong> If your tables are deleted one day, Git does not have them.</li>
+<li><strong>Going back does not touch your data.</strong> The recipe comes back. For the dish to change, you have to cook it again, and that is <a href="#8-run-the-full-load-again">step 8</a>.</li>
+</ol></section><section class="stage" id="3-check-that-you-have-git"><p class="count">Step 3 of 18</p><h2 tabindex="-1">Check that you have Git</h2><p class="places"><span class="place at-terminal">You are in: VS Code · the terminal</span></p><p>Git and GitHub have almost the same name, and at first we all mix them up:</p><ul>
+<li><strong>Git</strong> is a program, and it is on your computer. Your versions stay in your project folder: no other account, and no need to ask for permission.</li>
+<li><strong>GitHub</strong> is a website that keeps a copy. It is optional, and it comes in <a href="#10-create-your-repository-on-github">step 10</a>.</li>
+</ul><p>You installed Git with everything else, in <a href="../index.html#step-2">stage 1</a>. Check that it is there. Open VS Code and, at the top, <strong>Terminal → New Terminal</strong>. Paste this line, and press Enter:</p><pre class="to-terminal" data-to="Paste it in the terminal"><code>git --version</code></pre><p class="check"><strong>What to check:</strong> you see <code>git version</code>, and a number after it. Any number is fine.</p><details class="help"><summary>Does it say in red that it does not know it?</summary><p>Git is missing. Paste this line in the same terminal, and wait until it ends:</p><pre class="to-terminal" data-to="Paste it in the terminal"><code>winget install Git.Git</code></pre><p>Close VS Code completely, and open it again. If you do not, it cannot find what you have just installed. Then do this step again. Do you have a Mac? Your line is <code>xcode-select --install</code>.</p></details></section><section class="stage" id="4-save-the-first-version"><p class="count">Step 4 of 18</p><h2 tabindex="-1">Save the first version</h2><p class="places"><span class="place at-chat">You are in: VS Code · the chat with Claude</span></p><p>First, open your report in Fabric, <code>coffee_sales_report</code>, and look at the total of Sales. For the café it is 19,004.1. That number is going to be in the name of the version: that way, you will know that it was the good one.</p><p>Did you close the window? <a href="../first-project/index.html#when-you-come-back-another-day">Go back to your folder and your chat</a>. Then paste this command. It does what its name says. If Claude does not ask you which project, say it yourself: “with Coffee sales”.</p><pre class="to-chat" data-to="Paste it in the chat with Claude"><code>/fabric-starter:save-versions</code></pre><div class="talk"><p class="tab"><svg class="sign" viewBox="0 0 7 7" width="14" height="14" aria-hidden="true"><path d="M0 0h1v1h-1zM3 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM3 1h1v1h-1zM5 1h1v1h-1zM2 2h3v1h-3zM0 3h7v1h-7zM2 4h3v1h-3zM1 5h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM3 6h1v1h-1zM6 6h1v1h-1z" fill="currentColor"/></svg>Claude Code</p><div class="claude"><p class="who">Claude</p><p>Which project? The name of its folder is enough.</p></div><div class="you"><p class="who">You</p><p>Coffee sales</p></div><div class="claude"><p class="who">Claude</p><p>This project has no versions yet. I can save the first one: the code of your six pieces and your plan, here, in your folder. The data is not saved. What name should it have? Something that you will understand in a few months.</p></div><div class="you"><p class="who">You</p><p>Everything works: 19,004.1</p></div><div class="claude"><p class="who">Claude</p><p>Version 1, saved: six pieces and the plan. Your folder is now a Git repository, and nothing has changed in Fabric. The data, the permissions, the people in each role and the schedules are not in the version: they stay in Fabric, as they were.</p></div></div><p>You have your first saved game. Claude read each piece, as it is now in Fabric, and left a copy in your project folder, on your computer.</p><p><strong>When do you save the next one?</strong> Git does not save on its own: you ask for it, with a “save a version”. Do it when something works, and before you touch something that makes you nervous. If nothing has changed since the last one, Claude tells you, and does not save the same one again.</p><p><strong>What name do you give it?</strong> “Changes” will tell you nothing. “Added a total for each month” will.</p><p class="check"><strong>What to check:</strong> Claude says “Version 1, saved”, and how many pieces it has.</p><details class="help"><summary>Do you get more than six pieces?</summary><p>It is normal. If Claude looks after your tables, or you have live data, their pieces count too.</p></details><details class="help"><summary>Does it say that it has seen a password, a key or an email address?</summary><p>It has not saved anything, and it tells you in which notebook it is, in which cell and in which line. Take it out of there, and ask again. Was the password a real one? First, change it where it is used. Is it an email address that has to be there, as in a pipeline that sends messages? Then you cannot save versions of that project. And do not count on it completely: it can miss one. The safest thing is never to write them in a notebook.</p></details></section><section class="stage" id="5-change-one-line-to-try-it"><p class="count">Step 5 of 18</p><h2 tabindex="-1">Change one line, to try it</h2><p class="places"><span class="place at-read">Only if you want to live it in your project</span></p><p>Somebody is going to put the tax inside Sales, and it is going to be you. Then you fix it, in steps 6 to 8. Would you rather read it? Jump to <a href="#6-ask-what-has-changed">step 6</a>.</p><p><strong>Be careful:</strong> do it only with the café, never with a real project. And save version 1 before, because it is the one that will get you out of here.</p><ol class="open"><li id="1-change-the-calculation"><h3>Change the calculation</h3><p class="places"><span class="place at-fabric">You are in: Fabric</span></p><ol>
+<li>Open your workspace, <strong>Tests</strong>, and click the notebook <code>coffee_sales_3_gold</code>.</li>
+<li>Go down to the line that starts with <code>SUMS</code>. It says how each total is worked out.</li>
+<li>In that line, find the word <code>price</code>. After the quote mark that closes it, and before the parenthesis, write <code>* 1.10</code>.</li>
+<li>Do not run it. The notebook saves itself: wait a minute, and close it.</li>
+</ol><p>The line has to look like this:</p><pre class="to-code" data-to="Python code"><code>SUMS = [["total_sales", "(`units` * `price` * 1.10)"], ["total_units", "`units`"], ["total_sales_lines", "1"]]</code></pre><details class="help"><summary>Have you only done stage 2?</summary><p>There is no line with <code>SUMS</code>. Find the one that ends in <code>.alias("total_sales"),</code> and write the same, in the same place. And where it says 20,904.5 here, you will get 20,627.1.</p></details></li><li id="2-load-it-all-again"><h3>Load it all again</h3><p class="places"><span class="place at-chat">You are in: VS Code · the chat with Claude</span></p><p>The report does not know it yet: you changed the recipe, and not the dish. Ask Claude for it, as in <a href="../loads/index.html#9-load-it-twice-without-fear">stage 4</a>:</p><div class="talk"><p class="tab"><svg class="sign" viewBox="0 0 7 7" width="14" height="14" aria-hidden="true"><path d="M0 0h1v1h-1zM3 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM3 1h1v1h-1zM5 1h1v1h-1zM2 2h3v1h-3zM0 3h7v1h-7zM2 4h3v1h-3zM1 5h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM3 6h1v1h-1zM6 6h1v1h-1z" fill="currentColor"/></svg>Claude Code</p><div class="you"><p class="who">You</p><p>Do it all again, from the beginning</p></div><div class="claude"><p class="who">Claude</p><p>I will build silver and gold again, with all the files that bronze keeps. It takes longer than a normal load. Should I do it?</p></div><div class="you"><p class="who">You</p><p>Yes</p></div></div><p>When it ends, Claude may tell you that gold does not add up to the same as silver. It is right: you changed it. Leave it like that.</p><p class="check"><strong>What to check:</strong> open the report, and refresh the page. Sales says 20,904.5. Units and Sales lines are the same as before: 8,932 and 370.</p></li></ol></section><section class="stage" id="6-ask-what-has-changed"><p class="count">Step 6 of 18</p><h2 tabindex="-1">Ask what has changed</h2><p>Monday comes, and Sales says 20,904.5. The units are the same, so it is the calculation that changed. Without versions, you have to open the pieces one by one, and remember how they were. With versions, you ask.</p><ol class="open"><li id="1-say-it-just-like-that"><h3>Say it just like that</h3><p class="places"><span class="place at-chat">You are in: VS Code · the chat with Claude</span></p><div class="talk"><p class="tab"><svg class="sign" viewBox="0 0 7 7" width="14" height="14" aria-hidden="true"><path d="M0 0h1v1h-1zM3 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM3 1h1v1h-1zM5 1h1v1h-1zM2 2h3v1h-3zM0 3h7v1h-7zM2 4h3v1h-3zM1 5h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM3 6h1v1h-1zM6 6h1v1h-1z" fill="currentColor"/></svg>Claude Code</p><div class="you"><p class="who">You</p><p>The report says 20,904.5, and on Friday it said 19,004.1. What has changed?</p></div><div class="claude"><p class="who">Claude</p><p>One piece, since version 1: <code>coffee_sales_3_gold</code>, the gold notebook. It was changed in Fabric, and it is one line. Before, units × price. Now, units × price × 1.10. It looks like somebody put the tax inside Sales. Should I save this change, or go back to version 1?</p></div></div><p>Claude compares what is in Fabric today with your last version, and shows you the line. Multiplying by 1.10 adds ten percent: that is the tax.</p><p>Do not answer yet. That is <a href="#7-go-back-to-version-1">step 7</a>.</p><p class="check"><strong>What to check:</strong> Claude names only one piece, the gold one, and shows you how it was and how it is. Did you skip step 5? Then it tells you that nothing has changed since version 1.</p><details class="help"><summary>Has nothing changed, and the number is different?</summary><p>Then it is not the code: it is the data. Ask it: “what did the last load bring?”.</p></details></li><li id="2-look-at-who-did-it"><h3>Look at who did it</h3><p class="places"><span class="place at-fabric">You are in: Fabric</span></p><p>Claude does not know that: your versions do not show it. You look for it in the notebook itself:</p><ol>
+<li>Open <code>coffee_sales_3_gold</code>. Claude gives you the link.</li>
+<li>At the top, click <strong>History</strong>. Fabric keeps this history, not Git: everyone's changes are saved there, every few minutes.</li>
+<li>On the list, each change has its time, and who made it. Click one, and it shows you what was different.</li>
+<li>Close the tab of the notebook: in step 7, Claude is going to write to it.</li>
+</ol><p>And ask nicely. Maybe the change was needed, and it was only in the wrong place.</p><p class="check"><strong>What to check:</strong> if you did step 5, your change is on the list, with its time. Is it not there? Fabric writes them down every five minutes: wait a little.</p></li></ol></section><section class="stage" id="7-go-back-to-version-1"><p class="count">Step 7 of 18</p><h2 tabindex="-1">Go back to version 1</h2><p class="places"><span class="place at-chat">You are in: VS Code · the chat with Claude</span></p><p>Claude gave you a choice: save the change, or go back. Answer:</p><div class="talk"><p class="tab"><svg class="sign" viewBox="0 0 7 7" width="14" height="14" aria-hidden="true"><path d="M0 0h1v1h-1zM3 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM3 1h1v1h-1zM5 1h1v1h-1zM2 2h3v1h-3zM0 3h7v1h-7zM2 4h3v1h-3zM1 5h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM3 6h1v1h-1zM6 6h1v1h-1z" fill="currentColor"/></svg>Claude Code</p><div class="you"><p class="who">You</p><p>Go back to version 1</p></div><div class="claude"><p class="who">Claude</p><p>Done. First I saved what is there now: it is version 2, in case you want it. Then I put the code of version 1 back in Fabric, only in gold, and that is version 3. The report still says 20,904.5, and nothing has failed: the recipe is back, but the data was made with the other one. We still have to run the load again, the full one. Should I run it?</p></div></div><p>Look at the order. First, it saves what is there now: if you change your mind, the change is still there. Then it puts the code of version 1 in Fabric. Only in the piece that had changed: it does not touch the others.</p><p class="check"><strong>What to check:</strong> open the report, and refresh the page. It still says 20,904.5, and that is what has to happen. Before you answer Claude, read step 8.</p><details class="help"><summary>Is the notebook open in your browser?</summary><p>Close its tab before you go back. If it stays open, Fabric asks which one you keep, the one in the tab or the one from outside. The right one is the one from outside: the one in the tab would bring the tax back.</p></details><details class="help"><summary>And if the change was right?</summary><p>Then do not go back. Say: “save it”, and a name that explains it, such as “The tax, inside Sales”.</p></details><details class="help"><summary>Have you added pieces since that version?</summary><p>They stay as they are. Going back does not delete any piece.</p></details><details class="help"><summary>Does it say that you cannot go back to that version?</summary><p>Since then, something more than the code has changed: the names, where the result is kept, how it loads or who sees what. Claude stops before it touches anything, and tells you which ones you can go back to.</p></details><details class="help"><summary>Is it the model that came back, and do you have roles?</summary><p>You do not have to load anything. But look in Fabric that each person is still in their role, as in <a href="../who-sees-what/index.html">stage 6</a>.</p></details></section><section class="stage" id="8-run-the-full-load-again"><p class="count">Step 8 of 18</p><h2 tabindex="-1">Run the full load again</h2><p class="places"><span class="place at-chat">You are in: VS Code · the chat with Claude</span></p><p>Why is the report still the same? The recipe is back. But the dish on the table was cooked with the other one, the one with the tax. You have to cook it again, and that means running the load again.</p><p>It has to be the <strong>full</strong> one, from the beginning. The nightly load looks for new sales: today there are none, and gold would stay as it is. Have you only done stage 2? Yours is always the full one.</p><p><strong>Be careful:</strong> does your data come from a database that no longer has the old rows? Do not say yes yet, and talk to Claude. The full load only brings in what is still there, and the rest is lost. If only gold came back, Claude can make it again without reading that database. With the café there is no problem: say yes.</p><div class="talk"><p class="tab"><svg class="sign" viewBox="0 0 7 7" width="14" height="14" aria-hidden="true"><path d="M0 0h1v1h-1zM3 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM3 1h1v1h-1zM5 1h1v1h-1zM2 2h3v1h-3zM0 3h7v1h-7zM2 4h3v1h-3zM1 5h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM3 6h1v1h-1zM6 6h1v1h-1z" fill="currentColor"/></svg>Claude Code</p><div class="you"><p class="who">You</p><p>Yes</p></div><div class="claude"><p class="who">Claude</p><p>Done. Sales: 19,004.1. Like on Friday.</p></div></div><p>Remember the rule: <strong>after going back, run the full load.</strong></p><p class="check"><strong>What to check:</strong> open the report, and refresh the page. Sales says 19,004.1.</p><details class="help"><summary>Can I ask for everything at once?</summary><p>Yes. Write: “go back to version 1, and run the full load again”. It counts as a yes to both things.</p></details><details class="help"><summary>Did you leave it halfway?</summary><p>It is fine. Ask it “what has changed?”, and Claude reminds you that the load is missing.</p></details></section><section class="stage" id="9-look-at-the-history"><p class="count">Step 9 of 18</p><h2 tabindex="-1">Look at the history</h2><p class="places"><span class="place at-chat">You are in: VS Code · the chat with Claude</span></p><div class="talk"><p class="tab"><svg class="sign" viewBox="0 0 7 7" width="14" height="14" aria-hidden="true"><path d="M0 0h1v1h-1zM3 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM3 1h1v1h-1zM5 1h1v1h-1zM2 2h3v1h-3zM0 3h7v1h-7zM2 4h3v1h-3zM1 5h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM3 6h1v1h-1zM6 6h1v1h-1z" fill="currentColor"/></svg>Claude Code</p><div class="you"><p class="who">You</p><p>Show me the history</p></div><div class="claude"><p class="who">Claude</p><p>You have three versions:</p>
+<ol>
+<li>Everything works: 19,004.1</li>
+<li>How it was before going back to version 1</li>
+<li>Back to version 1</li>
+</ol></div></div><p>Each one comes with its date, and with the pieces that it changed. Notice this: going back deleted nothing. It added one more saved game. And the tax change is not lost either: it is in version 2. If you want to look at it one day, write: “what changed in version 2?”.</p><p class="check"><strong>What to check:</strong> you see three versions, and the first one is yours, with the name that you gave it. Did you skip step 5? You only see that one.</p><p><strong>And that is it: this is Git.</strong> Remember three sentences: “save a version”, “what has changed?” and “go back to version 1”.</p><p>There is one loose end: your versions are on your computer. If it breaks, they go with it.</p><ul>
+<li>Do you work alone, and that does not worry you? You can stop here. The sentences are in <a href="#18-the-cheat-sheet">the cheat sheet</a>.</li>
+<li>Do you want a copy in the cloud? Go on with step 10.</li>
+<li>Are you a team? Read step 10, and go to <a href="#12-fabric-and-git-for-teams">step 12</a>.</li>
+</ul></section><section class="stage" id="10-create-your-repository-on-github"><p class="count">Step 10 of 18</p><h2 tabindex="-1">Create your repository on GitHub</h2><p>GitHub is a website that stores repositories. For you, it is a safe outside your home: if your computer breaks, you open the page from another one, and the code of each version is there.</p><p>Is it a project for work? Ask first where you are allowed to keep its code. And if you are a team, do only point 1, and read point 3: you create your repository in <a href="#13-connect-your-workspace-to-a-repository">step 13</a>.</p><ol class="open"><li id="1-create-your-account"><h3>Create your account</h3><p class="places"><span class="place at-github">You are in: GitHub</span></p><p>Do you have one already? Go to <a target="_blank" rel="noopener" href="https://github.com">github.com</a>, sign in, and go to point 2. If not, it is free:</p><ol>
+<li>Open <a target="_blank" rel="noopener" href="https://github.com/signup">github.com/signup</a>.</li>
+<li>Write your email, a new password and a user name. That name is part of the address of your repositories.</li>
+<li>Confirm your email. You get a message with a code: write it on the page.</li>
+</ol><p><strong>A tip:</strong> protect it with two-factor authentication, which is your password plus a code from your phone. You turn it on in your photo, at the top right: <strong>Settings</strong>, and <strong>Password and authentication</strong>.</p></li><li id="2-create-the-repository"><h3>Create the repository</h3><p class="places"><span class="place at-github">You are in: GitHub</span></p><p>It is your folder's twin, on the web. It has to be private, and it has to start empty:</p><p><img src="../art/repository-en.svg" alt="A new repository on GitHub, in six steps. One: the plus sign, at the top right, and New repository. Two: its name, coffee-sales. Three: Private, and not Public. Four: no README, and nothing else, because it has to start empty. Five: Create repository. Six: copy the address of the page." width="640" height="764" loading="lazy"></p><ol>
+<li>At the top right, click the <strong>+</strong>, and then <strong>New repository</strong>.</li>
+<li>In <strong>Repository name</strong>, write a short name: <code>coffee-sales</code>.</li>
+<li>Choose <strong>Private</strong>. Anyone can read a public one.</li>
+<li>Do not add anything else: no README, no .gitignore and no license. You will fill it yourself, with your versions. Does it ask you about SHA-1 or SHA-256? Leave SHA-1, which is already selected.</li>
+<li>Click <strong>Create repository</strong>.</li>
+<li>Copy the address of the page. It looks like this one: <code>https://github.com/your-user/coffee-sales</code>.</li>
+</ol><p><strong>Be careful:</strong> why private, if the data is not there? Because it shows the names of your tables, and where they come from. And also your Windows user name: your plan has the path of your files, such as <code>C:/Users/your-user/sales.csv</code>.</p><p class="check"><strong>What to check:</strong> next to the name it says <strong>Private</strong>, and there are no files. The page shows you some lines for the terminal. Do not use them: Claude does that.</p></li><li id="3-see-what-you-never-upload"><h3>See what you never upload</h3><p class="places"><span class="place at-read">Only to read</span></p><p>Some things should not go there, even if it is private: passwords, keys, and files with personal data. Git does not forget: you delete a file, and it is still in the older versions. Did a password get in? Change it wherever it is used: that way, the one that was saved no longer opens anything.</p></li></ol></section><section class="stage" id="11-upload-your-versions"><p class="count">Step 11 of 18</p><h2 tabindex="-1">Upload your versions</h2><p>Saving is not uploading. When you save, the version stays on your computer. To upload it, you have to ask.</p><ol class="open"><li id="1-give-the-address-to-claude"><h3>Give the address to Claude</h3><p class="places"><span class="place at-chat">You are in: VS Code · the chat with Claude</span></p><p>Paste the address that you copied, your own:</p><div class="talk"><p class="tab"><svg class="sign" viewBox="0 0 7 7" width="14" height="14" aria-hidden="true"><path d="M0 0h1v1h-1zM3 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM3 1h1v1h-1zM5 1h1v1h-1zM2 2h3v1h-3zM0 3h7v1h-7zM2 4h3v1h-3zM1 5h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM3 6h1v1h-1zM6 6h1v1h-1z" fill="currentColor"/></svg>Claude Code</p><div class="you"><p class="who">You</p><p>Upload my versions to this address: <code>https://github.com/your-user/coffee-sales</code></p></div><div class="claude"><p class="who">Claude</p><p>On it. Two things first. The first time, a GitHub window may open, for you to sign in: your password goes there, not in the chat. And no email of yours is written in the versions: fabric-starter signs them, with an address that is nobody's.</p></div></div><p>Does the window open? Sign in with your browser, with the account that you have just created, and say yes. It is Git, asking who you are. It does it once, and it remembers. Does it not open? Your computer already knew a GitHub account, and it uses that one.</p><details class="help"><summary>Does Claude ask you to paste a line in the terminal?</summary><p>That is normal on Windows, and it only happens the first time: it cannot open that window itself. In the terminal in VS Code, paste the line it gives you, <code>git credential-manager github login</code>. The window opens: sign in, and tell Claude “done”.</p></details><div class="talk"><p class="tab"><svg class="sign" viewBox="0 0 7 7" width="14" height="14" aria-hidden="true"><path d="M0 0h1v1h-1zM3 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM3 1h1v1h-1zM5 1h1v1h-1zM2 2h3v1h-3zM0 3h7v1h-7zM2 4h3v1h-3zM1 5h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM3 6h1v1h-1zM6 6h1v1h-1z" fill="currentColor"/></svg>Claude Code</p><div class="claude"><p class="who">Claude</p><p>Uploaded: 3 versions. The repository is not public. Refresh the page, and there they are. It is not a full backup: it does not have the data, or the list of what is in Fabric.</p></div></div><details class="help"><summary>Does it say that it is public?</summary><p>It has not uploaded anything. On the page of the repository, click <strong>Settings</strong>. At the very bottom, in <strong>Danger Zone</strong>, click <strong>Change visibility</strong> and <strong>Change to private</strong>. It asks you to confirm: go on until the last button. Then ask Claude again.</p></details><details class="help"><summary>Does it say that it is not empty?</summary><p>Maybe you created it with a README. Create another one with nothing in it, and give it that address.</p></details></li><li id="2-look-at-what-is-there"><h3>Look at what is there</h3><p class="places"><span class="place at-github">You are in: GitHub</span></p><p>Refresh the page of the repository. You will see this:</p><table class="stack two">
+<thead>
+<tr>
+<th>What you see</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code class="name">fabric</code></td>
+<td>The folder with the code of each piece</td>
+</tr>
+<tr>
+<td><code class="name">plan.json</code></td>
+<td>Your plan: what you agreed on with Claude at the start</td>
+</tr>
+<tr>
+<td><code class="name">.gitignore</code> and <code class="name">.gitattributes</code></td>
+<td>Two files that Git uses. Do not touch them</td>
+</tr>
+<tr>
+<td><strong>3 Commits</strong></td>
+<td>Your history. Click it: you see your three versions, with their name and their date</td>
+</tr>
+</tbody>
+</table><p>Next to each thing, you see the name of the last version that changed it. That is why <code>fabric</code> says “Back to version 1”, and <code>plan.json</code>, “Everything works: 19,004.1”.</p><p>From now on, each time you save a version, Claude reminds you that it is not uploaded yet: “Version 4, saved. Not uploaded yet. Should I upload it?”.</p><p class="check"><strong>What to check:</strong> next to the name it says <strong>Private</strong>, and your versions are there. There is no file with your sales.</p><details class="help"><summary>Can I go on with this on another computer?</summary><p>Not completely. The code of each version is there, but to go on with Claude you need the whole folder of your project. Keep it in your usual backup too.</p></details><p><strong>Do you work alone? Then you have it all.</strong> Steps 12 to 15 are for teams: you can skip them safely. <a href="#16-the-other-files">Step 16</a> is only if you use Power BI Desktop or a warehouse, or if you are preparing an exam.</p></li></ol></section><section class="stage" id="12-fabric-and-git-for-teams"><p class="count">Step 12 of 18</p><h2 tabindex="-1">Fabric and Git, for teams</h2><p class="places"><span class="place at-read">Only for teams</span></p><p>Fabric has its own connection to Git. It joins a whole workspace to a repository, and you save with a button, on the website. What does a team get? Nobody depends on your computer: each person saves their own changes, and brings in everyone else's.</p><p>It is another way to do it, not the second part of the first one. Choose one:</p><table class="stack">
+<thead>
+<tr>
+<th></th>
+<th>With Claude: steps 4 to 11</th>
+<th>With Fabric: steps 12 to 15</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Who is it for?</td>
+<td>For one person</td>
+<td>For a team</td>
+</tr>
+<tr>
+<td>Who does the steps?</td>
+<td>Claude, in the chat</td>
+<td>You, on the Fabric website</td>
+</tr>
+<tr>
+<td>What does it save?</td>
+<td>One project</td>
+<td>The whole workspace</td>
+</tr>
+<tr>
+<td>Where?</td>
+<td>On your computer and, if you want, on GitHub</td>
+<td>On GitHub or in Azure DevOps</td>
+</tr>
+<tr>
+<td>Are the schedules in it?</td>
+<td>No</td>
+<td>Yes</td>
+</tr>
+</tbody>
+</table><p>Have you done the first one already? That is fine, but do not mix them: Fabric has <strong>its own repository</strong>. If you use the one from step 10, they get in each other's way.</p><p>Before you start, you need three things:</p><ol>
+<li><strong>To be an admin of the workspace.</strong> If you created it, you already are. The workspace also needs capacity, which is the power of Fabric: the one of the free trial is fine.</li>
+<li><strong>A setting in your organization.</strong> For GitHub it is off by default, and your Fabric administrator turns it on.</li>
+<li><strong>A token.</strong> It is a key that you make in GitHub, so that Fabric can get in. You make it in step 13.</li>
+</ol><p>Who is the Fabric administrator in your company? It is usually somebody in IT. Send them this:</p><blockquote>
+<p>Hello. Can you turn on a setting in Fabric? It is in Tenant settings, and its name is “Users can sync workspace items with GitHub repositories”. It is to keep the code of our workspace in a private repository. The data does not go there.</p>
+</blockquote><details class="help"><summary>Does your company use Azure DevOps?</summary><p>It is another place to keep repositories, from Microsoft. There, the setting is on by default, and there is no token: you sign in with the same account as in Fabric. The organization, the project and the repository have to exist already. In step 13, go to point 3, and choose <strong>Azure DevOps</strong> instead of <strong>GitHub</strong>.</p><p>Does it say that the repository is in another region? You need another setting, and the administrator turns it on too: “Users can export items to Git repositories in other geographical locations”.</p></details></section><section class="stage" id="13-connect-your-workspace-to-a-repository"><p class="count">Step 13 of 18</p><h2 tabindex="-1">Connect your workspace to a repository</h2><p class="places"><span class="place at-read">Only for teams</span></p><p>One person does it, once. The others only make their token, and add their account.</p><p>But they have to be able to work in the workspace. Can they not get in yet? Give them the Contributor key, as in <a href="../who-sees-what/index.html#4-the-four-keys-to-the-workspace">stage 6</a>: with it, they will see all the data.</p><ol class="open"><li id="1-create-the-teams-repository"><h3>Create the team's repository</h3><p class="places"><span class="place at-github">You are in: GitHub</span></p><p>Create it in a GitHub <strong>organization</strong>: it is a shared account, and it is free. In your personal account, the key that each of you makes in point 2 would not work for the others.</p><ol>
+<li>Click your photo, <strong>Settings</strong>, <strong>Organizations</strong> and <strong>New organization</strong>. Choose the free one, and give it a name.</li>
+<li>In the organization, open <strong>People</strong>, and click <strong>Invite member</strong> to invite each person. They get an email, and they have to accept.</li>
+<li>At the top right, click the <strong>+</strong> and <strong>New repository</strong>, as in <a href="#10-create-your-repository-on-github">step 10</a>.</li>
+<li>In <strong>Owner</strong>, choose the organization. For the name, one that is different from the other: <code>coffee-sales-fabric</code>.</li>
+<li>Choose <strong>Private</strong>. And this time, yes, add a <strong>README</strong>: it is a cover page, and Fabric needs something there to connect to.</li>
+<li>Click <strong>Create repository</strong>, and copy the address.</li>
+</ol><details class="help"><summary>Does it ask you about SHA-1 or SHA-256?</summary><p>Leave SHA-1. Fabric does not support the other one.</p></details></li><li id="2-create-your-token"><h3>Create your token</h3><p class="places"><span class="place at-github">You are in: GitHub</span></p><ul class="words"><li class="token"><svg class="sign" viewBox="0 0 12 5" width="48" height="20" aria-hidden="true"><path d="M1 0h3v1h-3zM0 1h1v1h-1zM4 1h1v1h-1zM0 2h1v1h-1zM4 2h8v1h-8zM0 3h1v1h-1zM4 3h1v1h-1zM7 3h1v1h-1zM10 3h1v1h-1zM1 4h3v1h-3zM7 4h1v1h-1zM10 4h1v1h-1z" fill="currentColor"/></svg><div><b>Token</b><span>A key for Fabric to get into that repository, and into no other.</span><i>Like the key to one single door, with an expiry date.</i></div></li></ul><ol>
+<li>Click your photo and <strong>Settings</strong>. On the left, at the very bottom, click <strong>Developer settings</strong>.</li>
+<li>Click <strong>Personal access tokens</strong>, <strong>Fine-grained tokens</strong> and <strong>Generate new token</strong>. It is a made-to-measure key: you decide what it opens.</li>
+<li>Give it a name, such as <code>fabric</code>, and choose the day when it expires. Write that day down.</li>
+<li>In <strong>Resource owner</strong>, choose the organization.</li>
+<li>In <strong>Repository access</strong>, choose <strong>Only select repositories</strong>, and pick that repository and no other.</li>
+<li>In the permissions, find <strong>Contents</strong>, and set it to <strong>Read and write</strong>.</li>
+<li>Click <strong>Generate token</strong>, and copy it. It only shows it to you this time.</li>
+</ol><p><strong>Be careful:</strong> treat it like a password. Paste it in Fabric, and nowhere else: not in the chat, and not in an email. Each person makes their own. And on the day it expires, Fabric is locked out until you add a new one.</p><details class="help"><summary>Does the organization belong to somebody else?</summary><p>Its administrator has to approve your token. Until then, it does not open anything.</p></details><details class="help"><summary>Was the repository already in somebody's account?</summary><p>Everyone else needs an invitation to the repository, and another kind of key: in <strong>Tokens (classic)</strong>, one with the <code>repo</code> box.</p></details></li><li id="3-connect-your-workspace"><h3>Connect your workspace</h3><p class="places"><span class="place at-fabric">You are in: Fabric</span></p><p><img src="../art/git-en.svg" alt="Your workspace and its repository, in eight steps. One: Workspace settings. Two: Git integration. Three: GitHub, and Add account. Four: a name, your token and the address of the repository. Five: Connect. Six: the branch, main, and the folder, workspace. Seven: Connect and sync. Eight: as the folder is new, Create and sync." width="640" height="1060" loading="lazy"></p><ol>
+<li>Open your workspace, <strong>Tests</strong>, and click <strong>Workspace settings</strong>.</li>
+<li>Click <strong>Git integration</strong>.</li>
+<li>Choose <strong>GitHub</strong>, and click <strong>Add account</strong>.</li>
+<li>Fill in three things: a name in <strong>Display name</strong>, your token in <strong>Personal access token</strong>, and the address in <strong>Repository URL</strong>.</li>
+<li>Click <strong>Connect</strong>, and choose your repository.</li>
+<li>In <strong>Branch</strong>, choose <code>main</code>, which is the main one: branches are explained in <a href="#15-a-workspace-for-each-person">step 15</a>. In <strong>Folder</strong>, write one that does not exist: <code>workspace</code>.</li>
+<li>Click <strong>Connect and sync</strong>.</li>
+<li>It tells you that the folder does not exist yet. Click <strong>Create and sync</strong>.</li>
+</ol><p>The folder is empty, so Fabric copies the pieces of your workspace into it. Nothing changes in your workspace.</p><p><strong>Be careful:</strong> does it ask you which side wins, the workspace or Git? Do not go on. There was something there already, and one of the two will be lost. Click <strong>Cancel</strong>, and start again with another folder.</p><p class="check"><strong>What to check:</strong> your workspace has a new button, <strong>Source control</strong>. And on GitHub, inside <code>workspace</code>, your pieces are there.</p><details class="help"><summary>Can you not choose GitHub?</summary><p>The setting in your organization is still off. It is in <a href="#12-fabric-and-git-for-teams">step 12</a>.</p></details><details class="help"><summary>Has somebody else connected it already?</summary><p>Do not connect it again. Make your token, and in <strong>Source control</strong>, in <strong>Accounts</strong>, add your account.</p></details></li></ol></section><section class="stage" id="14-save-bring-and-undo"><p class="count">Step 14 of 18</p><h2 tabindex="-1">Save, bring and undo</h2><p class="places"><span class="place at-read">Only for teams</span></p><p>In your workspace, the button <strong>Source control</strong> has a number: how many pieces are different here and in Git. Everything in this step is inside it.</p><ol class="open"><li id="1-save-your-changes"><h3>Save your changes</h3><p class="places"><span class="place at-fabric">You are in: Fabric</span></p><p>Saving in Fabric does not save in Git. For that:</p><ol>
+<li>Click <strong>Source control</strong>, and open <strong>Changes</strong>.</li>
+<li>Select the pieces that you want to save.</li>
+<li>Write a comment. It is the name of the version: one that you all understand.</li>
+<li>Click <strong>Commit</strong>.</li>
+</ol><p>You have another version, and it is on GitHub already: here, there is nothing to upload later. One thing: saving the model in Git is in preview, and Microsoft may change it.</p></li><li id="2-bring-in-everyone-elses"><h3>Bring in everyone else's</h3><p class="places"><span class="place at-fabric">You are in: Fabric</span></p><p>Did someone else save? Bring it into your workspace:</p><ol>
+<li>In <strong>Source control</strong>, open <strong>Updates</strong>.</li>
+<li>Click <strong>Update all</strong>, and then <strong>Update</strong>.</li>
+</ol><p>It brings everything, and that includes what they deleted. Until you do it, <strong>Commit</strong> is grayed out.</p></li><li id="3-undo-with-care"><h3>Undo, with care</h3><p class="places"><span class="place at-fabric">You are in: Fabric</span></p><p>In <strong>Changes</strong> there is another button: <strong>Undo</strong>. It does not go back to an old version. It only removes what has changed since the last time that your workspace and Git were the same, and that includes someone else's changes.</p><table class="stack two">
+<thead>
+<tr>
+<th>The piece that you select</th>
+<th>What it does with it</th>
+</tr>
+</thead>
+<tbody>
+<tr class="yes">
+<td>It was already in Git</td>
+<td>✓ It goes back to how it was</td>
+</tr>
+<tr class="no">
+<td>It is new, and you have not saved it in Git yet</td>
+<td>✗ It deletes the whole piece. In Git there is no copy to go back to</td>
+</tr>
+</tbody>
+</table><p><strong>Be careful:</strong> first, it makes you check a box that warns you: “I understand that workspace items may be deleted and can't be restored”. It means that it can delete pieces, and that you cannot get them back. When you see it, stop, and look at which piece it is.</p><details class="help"><summary>And going back to last month's version?</summary><p>In a notebook, open <strong>History</strong>, choose the one from that day, and click <strong>Restore</strong>. For the whole workspace, there is no button. You do it in the repository, with <code>git revert</code>, and then you bring it in with <strong>Update all</strong>. The first time, get some help.</p></details><details class="help"><summary>Did you delete a lakehouse by mistake?</summary><p>Do not start with <strong>Undo</strong>: it brings it back empty. In your workspace, open <strong>Recycle bin</strong>. Choose the lakehouse, and click <strong>Restore</strong>: it comes back with its data. Do not leave it for later: by default, it is only three days. It is explained in <a href="../order/index.html#17-what-comes-back-and-what-does-not">stage 7</a>.</p></details></li><li id="4-if-you-both-changed-the-same-piece"><h3>If you both changed the same piece</h3><p class="places"><span class="place at-fabric">You are in: Fabric</span></p><p>You change a piece in your workspace and, meanwhile, someone changes the same one in Git. That is a <strong>conflict</strong>. Fabric does not know which one is right, and when you bring in the changes it asks you, in <strong>Resolve conflicts</strong>. You choose the whole piece:</p><table class="stack two">
+<thead>
+<tr>
+<th>You choose</th>
+<th>What happens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Accept incoming changes</strong></td>
+<td>The other person's comes in. Yours is lost</td>
+</tr>
+<tr>
+<td><strong>Keep current content</strong></td>
+<td>Yours stays. When you save it, it replaces the other person's</td>
+</tr>
+</tbody>
+</table><p>Before you choose, talk to the other person, and copy your code somewhere else, just in case.</p><p>How do you avoid it? Keep your changes small, save often, and bring in everyone else's before you start.</p><p class="check"><strong>What to check:</strong> after you save, or after you bring changes in, the number of <strong>Source control</strong> goes down. At zero, your workspace and Git are the same.</p></li></ol></section><section class="stage" id="15-a-workspace-for-each-person"><p class="count">Step 15 of 18</p><h2 tabindex="-1">A workspace for each person</h2><p class="places"><span class="place at-read">Only for teams</span></p><p>Think of a document that everyone already uses. You do not try out ideas on it: you make a separate draft. And before it becomes the final copy, somebody reads it. In Git, that has two names:</p><ul class="words"><li class="branch"><svg class="sign" viewBox="0 0 10 11" width="40" height="44" aria-hidden="true"><path d="M0 0h3v1h-3zM7 0h3v1h-3zM0 1h1v1h-1zM2 1h1v1h-1zM7 1h1v1h-1zM9 1h1v1h-1zM0 2h3v1h-3zM7 2h3v1h-3zM1 3h1v1h-1zM8 3h1v1h-1zM1 4h1v1h-1zM8 4h1v1h-1zM1 5h1v1h-1zM7 5h2v1h-2zM1 6h7v1h-7zM1 7h1v1h-1zM0 8h3v1h-3zM0 9h1v1h-1zM2 9h1v1h-1zM0 10h3v1h-3z" fill="currentColor"/></svg><div><b>Branch</b><span>A separate copy of your pieces, to try things without touching the good one. The main one, the one that counts, is usually called <code>main</code>.</span><i>Like a draft.</i></div></li><li class="pull-request"><svg class="sign" viewBox="0 0 11 11" width="44" height="44" aria-hidden="true"><path d="M0 0h3v1h-3zM6 0h1v1h-1zM0 1h1v1h-1zM2 1h1v1h-1zM5 1h2v1h-2zM0 2h3v1h-3zM4 2h5v1h-5zM1 3h1v1h-1zM5 3h2v1h-2zM9 3h1v1h-1zM1 4h1v1h-1zM6 4h1v1h-1zM9 4h1v1h-1zM1 5h1v1h-1zM9 5h1v1h-1zM1 6h1v1h-1zM9 6h1v1h-1zM1 7h1v1h-1zM9 7h1v1h-1zM0 8h3v1h-3zM8 8h3v1h-3zM0 9h1v1h-1zM2 9h1v1h-1zM8 9h1v1h-1zM10 9h1v1h-1zM0 10h3v1h-3zM8 10h3v1h-3z" fill="currentColor"/></svg><div><b>Pull request</b><span>You ask someone to look at your changes, so that they can be added to the main one. You do it in GitHub, or in Azure DevOps, not in Fabric.</span><i>Like asking somebody to read your draft before the final copy.</i></div></li></ul><p>A Fabric workspace looks at one branch only. If two people work in the same one, they overwrite each other. That is why <strong>each person has their own branch and their own workspace</strong>. There are five points, and the order matters: there are two traps on the way.</p><ol class="open"><li id="1-create-your-branch-and-your-workspace"><h3>Create your branch and your workspace</h3><p class="places"><span class="place at-fabric">You are in: Fabric</span></p><ol>
+<li>In the original workspace, save everything in Git. Your branch comes from the last version that was saved.</li>
+<li>Click <strong>Source control</strong>, and then <strong>Branches</strong> and <strong>Branch out</strong>.</li>
+<li>Choose a <strong>new</strong> workspace, and write two names: the one of the branch and the one of the workspace. For example, <code>try-tax</code> and <code>My tests</code>.</li>
+<li>Do not check <strong>Select items individually</strong>. That way, all the pieces come.</li>
+<li>Click <strong>Branch out</strong>. It takes a few minutes, and Fabric takes you to your new workspace.</li>
+</ol><p>The pieces arrive, but not the data. You will have to load the data there too. But do not run anything yet: point 2 goes first.</p><p><strong>Be careful:</strong> make it a new workspace. In one that you already use, it can delete what is not in Git.</p><details class="help"><summary>Does it not let you?</summary><p>You need permission to create workspaces, and a capacity for yours. Ask your Fabric administrator.</p></details></li><li id="2-look-at-where-each-notebook-writes"><h3>Look at where each notebook writes</h3><p class="places"><span class="place at-fabric">You are in: Fabric</span></p><p><strong>Be careful:</strong> it is the most dangerous trap in this stage. A notebook that you made by hand may keep writing to the lakehouse in the original workspace. You run it in your new workspace, just to test it, and you change everyone's data. And there is no error.</p><p>Leave the notebooks of this guide as they are: they look for the lakehouse in their own workspace. With the ones that you made, do this before you run them:</p><ol>
+<li>Open the notebook in your new workspace. Its lakehouse is on the left. It has the same name in both workspaces, so the name does not tell you which one it is.</li>
+<li>Remove it with the <strong>X</strong>. You are not deleting it: you only take it off that notebook.</li>
+<li>Click <strong>Add lakehouse</strong>, and look at the <strong>Location</strong> column. Choose the one that is in your new workspace.</li>
+<li>Pin it. That way, the notebook writes to that one.</li>
+<li>Was the notebook running? Restart its session.</li>
+</ol><p>Is there any address in the code that starts with <code>abfss</code>? That one does not change by itself: fix it by hand.</p><p>And look at the schedule too. Open the pipeline of your new workspace, and click <strong>Schedule</strong>. It may already be on, and it would load by itself every night. Turn it off.</p><details class="help"><summary>Is your gold kept in a warehouse, in a SQL database or in another lakehouse?</summary><p>Then the gold notebook of the guide does have the address written in it, and it is the original one. Do not run the load in your new workspace: it would write to everyone's table.</p></details><details class="help"><summary>Do you have a Dataflow?</summary><p>Its destination does not change by itself either. Open it, and look at where it writes.</p></details></li><li id="3-load-only-the-first-day"><h3>Load only the first day</h3><p class="places"><span class="place at-fabric">You are in: Fabric</span></p><p>There is no data in your new workspace. Upload the first day, and nothing else. It is on purpose: that way your total is different from the original one, and in point 4 you know which one you are looking at.</p><p>Do not ask Claude for it: it works in the original workspace, and it would load it there. The first day is <strong>two files</strong>, the sales and the products. Since stage 4, the notebooks only look at the ones with a special name, so get them ready first, on your computer:</p><ol>
+<li>Open the folder of your project, and inside it, the folder <code>batches</code>. It has a copy of each file that Claude has loaded.</li>
+<li>Copy <code>sales.csv</code> and <code>products.csv</code> to your desktop.</li>
+<li>Change the name of those two copies. It has to be this one, letter by letter:</li>
+</ol><table class="stack two">
+<thead>
+<tr>
+<th>File</th>
+<th>Its new name</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code class="name">sales.csv</code></td>
+<td><code>sales_<wbr>_<wbr>20260901T000000_<wbr>000000000001.csv</code></td>
+</tr>
+<tr>
+<td><code class="name">products.csv</code></td>
+<td><code>products_<wbr>_<wbr>20260901T000000_<wbr>000000000001.csv</code></td>
+</tr>
+</tbody>
+</table><p>Now, in Fabric, in your new workspace:</p><ol>
+<li>Open the lakehouse, <code>coffee_sales_data</code>.</li>
+<li>On the left, in <strong>Files</strong>, click the three dots and <strong>New subfolder</strong>. Call it <code>landing</code>.</li>
+<li>Do the same in <code>landing</code>: inside it, a folder called <code>new</code>.</li>
+<li>In <code>new</code>, click the three dots, <strong>Upload</strong> and <strong>Upload files</strong>. Choose your two files, and click <strong>Upload</strong>.</li>
+<li>Open the pipeline, <code>coffee_sales_pipeline</code>, and click <strong>Run</strong>. If it asks you about <code>full</code>, set it to <code>true</code>: it is your first load, and it is the full one.</li>
+</ol><p class="check"><strong>What to check:</strong> the pipeline ends in green. Does it fail in bronze? Look at the names of the two files: after the table there are two underscores.</p><details class="help"><summary>Do you not have the folder <code>batches</code>?</summary><p>It is only on the computer of the person who built the project, and only if they did stage 4. Ask them for the files, or download them yourself: they are in the lakehouse of the original workspace. In <strong>Files</strong>, open <code>landing</code> and, in the three dots of each one, click <strong>Download</strong>. The one of the second day is inside it, in the folder <code>loaded</code>.</p></details><details class="help"><summary>Have you only done stage 2?</summary><p>The names stay as they are, and the two files go in <code>landing</code>, without the folder <code>new</code>. And as your project only has that day, your total would be the same in both workspaces. Before you upload <code>sales.csv</code>, open it, and change the units of one sale. That way, in point 4, if your report shows 18,751.9, it is reading the original data.</p></details></li><li id="4-look-at-where-the-model-reads"><h3>Look at where the model reads</h3><p class="places"><span class="place at-fabric">You are in: Fabric</span></p><p>There is one more trap, and it is about reading. The model has the address of its data written inside, and that address travels with it. So your new report may keep reading everyone's data. There is no error here either: you see numbers, and they look right.</p><p>Open the report in your new workspace, and look at Sales:</p><table class="stack two">
+<thead>
+<tr>
+<th>Sales says</th>
+<th>What it means</th>
+</tr>
+</thead>
+<tbody>
+<tr class="yes">
+<td>18,751.9</td>
+<td>✓ It reads your data: there is only one day</td>
+</tr>
+<tr class="no">
+<td>19,004.1</td>
+<td>✗ It reads the original workspace. Change the address</td>
+</tr>
+</tbody>
+</table><p class="check"><strong>What to check:</strong> your report shows 18,751.9. Then you can upload the rest: it is the other file in <code>batches</code>, the one that already has a long name. Upload it to <code>new</code> as it is, and click <strong>Run</strong>.</p><details class="help"><summary>How do you change the address?</summary><p>You do it in the model of your new workspace, with its two codes. Take your time:</p><ol>
+<li>Open the lakehouse of your new workspace, and look at the address in the browser. After <code>groups/</code> there is the code of the workspace, and after <code>lakehouses/</code>, the one of the lakehouse. Copy both.</li>
+<li>Go back to your workspace. In <code>coffee_sales_model</code>, click the three dots and <strong>Open semantic model</strong>.</li>
+<li>At the top it says <strong>Viewing</strong>. Change it to <strong>Editing</strong>: if not, it does not let you save anything.</li>
+<li>Open <strong>TMDL view</strong>: it is the model, written as a text. On the web it is in preview.</li>
+<li>On the right, in <strong>Data</strong>, open the tab <strong>Model</strong>, and drag <strong>Semantic model</strong> to the middle. You see all its code.</li>
+<li>Press Ctrl+F, and look for <code>onelake.dfs</code>. It is one single line, almost at the end.</li>
+<li>Copy that line to a separate file: you need it when you merge your change.</li>
+<li>Change its two codes for yours, and do not touch anything else. Click <strong>Preview</strong>, look at the difference, and click <strong>Apply</strong>.</li>
+<li>In <strong>Model view</strong>, click <strong>Refresh</strong>, and open the report again.</li>
+</ol><p>The line is like this. First there is the code of the workspace, and then the one of the lakehouse:</p><pre class="to-out" data-to="What comes out"><code>https://onelake.dfs.fabric.microsoft.com/WORKSPACE-CODE/LAKEHOUSE-CODE</code></pre></details></li><li id="5-merge-your-change"><h3>Merge your change</h3><p class="places"><span class="place at-fabric">You are in: Fabric</span><span class="place at-github">You are in: GitHub</span></p><p>Your workspace was for testing. If the change is right, take it to everyone's project:</p><ol>
+<li>The addresses that you changed were only for your workspace. Is that all you changed in a piece? Do not select it when you save. Did you change something else? Put the original address back first: if not, everyone would end up reading your data.</li>
+<li>In <strong>Source control</strong>, select your pieces and click <strong>Commit</strong>. It goes to your branch, not to <code>main</code>.</li>
+<li>On GitHub, open the repository. You see a message with your branch: click <strong>Compare &amp; pull request</strong>. Is it not there? In <strong>Pull requests</strong>, click <strong>New pull request</strong>, and choose your branch.</li>
+<li>Check that <strong>base</strong> says <code>main</code>. Write what you changed, and click <strong>Create pull request</strong>.</li>
+<li>Ask someone else to read it. Once they approve it, click <strong>Merge pull request</strong> and <strong>Confirm merge</strong>: your branch is merged into <code>main</code>.</li>
+<li>In Fabric, in the <strong>original workspace</strong>, open <strong>Updates</strong>, and click <strong>Update all</strong>. It does not update by itself.</li>
+<li>Did you change how something is worked out? Run the <a href="#8-run-the-full-load-again">full load</a> there.</li>
+</ol><p><strong>Be careful:</strong> if you have put the original address back in a notebook, do not run it again in your new workspace. It would write to everyone's data.</p><p class="check"><strong>What to check:</strong> your change is in the original workspace, and the total is the one that you expected.</p><details class="help"><summary>What do I do with my new workspace?</summary><p>You can delete it now. Open it, check that it is yours and, in <strong>Workspace settings</strong>, in <strong>General</strong>, click <strong>Remove this workspace</strong>.</p></details><details class="help"><summary>Do you use Azure DevOps?</summary><p>You do the pull request there, in <strong>Repos</strong> and <strong>Pull requests</strong>. You merge it with the button <strong>Complete</strong>.</p></details><details class="help"><summary>Can you make a review compulsory?</summary><p>In a private repository, with the free account, no. It is an agreement among you.</p></details></li></ol></section><section class="stage" id="16-the-other-files"><p class="count">Step 16 of 18</p><h2 tabindex="-1">The other files</h2><p class="places"><span class="place at-read">Only for people who use Power BI Desktop or a warehouse, or are preparing an exam</span></p><p>You do not have to learn them: just recognize them when you see them. <strong>Power BI Desktop</strong> is the Power BI on your computer, and its files are these four:</p><table class="stack two">
+<thead>
+<tr>
+<th>File</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code class="name">.pbix</code></td>
+<td>The usual one: everything in one block, usually with the data inside. With it, Git does not show you which line changed</td>
+</tr>
+<tr>
+<td><code class="name">.pbip</code></td>
+<td>The same thing, opened up into folders and text files. It is the right one for Git</td>
+</tr>
+<tr>
+<td><code class="name">.pbit</code></td>
+<td>A template: a report that is already built, with no data. A cake pan, so you start the same way each time</td>
+</tr>
+<tr>
+<td><code class="name">.pbids</code></td>
+<td>A card with the address of the data, but not the key. Whoever opens it knows where to connect</td>
+</tr>
+</tbody>
+</table><details class="help"><summary>How do you save a <code>.pbip</code>?</summary><p>In <strong>File → Save as</strong>, and the type is <code>.pbip</code>. There is a folder inside, <code>.pbi</code>, with a copy of the data. Git does not upload it, but if you send the whole folder to somebody, it goes with it.</p><p>And the café report? Its model reads the data in Fabric, without copying it: it is called <strong>Direct Lake</strong>. With that one, it is in <strong>File → Export</strong>, and there, <strong>Power BI Project</strong>. It is in preview. And careful: what you change in Desktop changes in Fabric right away. Do it with a test model.</p></details><details class="help"><summary>How do you make a <code>.pbit</code>?</summary><p>In <strong>File → Export → Power BI template</strong>. It has no data, but a filter does keep its value: if you filtered by a customer, their name is inside.</p></details><details class="help"><summary>How do you make a <code>.pbids</code>?</summary><p>In <strong>File → Options and settings → Data source settings</strong>. Choose the source, and click <strong>Export PBIDS</strong>. It only takes one source, and it has no password in it. Inside, it is like this:</p><pre class="to-json" data-to="An example"><code>{
+  "version": "0.1",
+  "connections": [
+    {
+      "details": {
+        "protocol": "tds",
+        "address": { "server": "YOUR-SERVER", "database": "YOUR-DATABASE" }
+      },
+      "options": {},
+      "mode": "DirectQuery"
+    }
+  ]
+}</code></pre></details><p>And you will come across three more names:</p><table class="stack two">
+<thead>
+<tr>
+<th>Name</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Shared model</td>
+<td>One model for many reports. That way, Sales means the same thing in all of them</td>
+</tr>
+<tr>
+<td>XMLA</td>
+<td>The service entrance of the model. Other programs come in through it, to look at it or to change it</td>
+</tr>
+<tr>
+<td>Database project (<code class="name">.sqlproj</code>)</td>
+<td>The blueprint of the house: it says which tables there are, and what they look like. The rows are not in it</td>
+</tr>
+</tbody>
+</table><details class="help"><summary>How do you share a model?</summary><p>In Fabric, click the three dots of the model and <strong>Manage permissions</strong>, and give the other person the <strong>Build</strong> permission. They find it in Power BI Desktop, in <strong>Home → Get data → Power BI semantic models</strong>. Do not delete it later: their reports would stop working.</p></details><details class="help"><summary>How do other programs come in, with XMLA?</summary><p>With the address of your workspace: <code>powerbi://api.powerbi.com/v1.0/myorg/Tests</code>. You have it in <strong>Workspace settings</strong>, in <strong>Workspace Connection</strong>. Programs such as SSMS, Tabular Editor or DAX Studio use it. The workspace needs capacity.</p></details><details class="help"><summary>Do you have a warehouse, or a SQL database?</summary><p>There, the blueprint helps a lot: when you publish it, it is compared with the database, and only the differences are changed. And you do not have to write it yourself. If you connect a workspace with a warehouse to Git, as in <a href="#13-connect-your-workspace-to-a-repository">step 13</a>, Fabric writes it. It is in preview. The café uses a lakehouse, and it does not need one.</p></details><p><strong>Are you preparing an exam?</strong> Version control is in both, DP-700 and DP-600. The database project is in DP-700. And the files of Power BI Desktop, the shared model and XMLA are in DP-600.</p></section><section class="stage" id="17-your-case-and-the-six-mistakes"><p class="count">Step 17 of 18</p><h2 tabindex="-1">Your case, and the six mistakes</h2><p class="places"><span class="place at-read">Only to read</span></p><p>If you got lost among so many ways, find your case:</p><table class="stack two">
+<thead>
+<tr>
+<th>Your case</th>
+<th>Your way</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>You work alone</td>
+<td>Versions with Claude, in your folder: <a href="#4-save-the-first-version">step 4</a>. And if you like, a copy on GitHub: <a href="#10-create-your-repository-on-github">step 10</a></td>
+</tr>
+<tr>
+<td>You work in a team</td>
+<td>Fabric connected to Git, and a workspace for each person: <a href="#12-fabric-and-git-for-teams">step 12</a></td>
+</tr>
+<tr>
+<td>Your company uses Azure DevOps</td>
+<td>The same, with Azure DevOps instead of GitHub, and no token</td>
+</tr>
+<tr>
+<td>You build your reports in Power BI Desktop</td>
+<td>Save them as <code class="name">.pbip</code></td>
+</tr>
+<tr>
+<td>You have a warehouse</td>
+<td>Fabric connected to Git: it writes the blueprint for you</td>
+</tr>
+</tbody>
+</table><p>And these are the six common mistakes:</p><table class="stack two">
+<thead>
+<tr>
+<th>The mistake</th>
+<th>What happens, and what to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Thinking that Git saves the data</td>
+<td>It saves the code. The data comes back with the full load</td>
+</tr>
+<tr>
+<td>A public repository</td>
+<td>Anyone can read it. Make it private, from day one</td>
+</tr>
+<tr>
+<td>A password in a notebook</td>
+<td>Its place is the connection, in Fabric. Did you already save it in Git? Change it</td>
+</tr>
+<tr>
+<td>Clicking <strong>Undo</strong> on a new piece</td>
+<td>It deletes it. Save it in Git first</td>
+</tr>
+<tr>
+<td>Two people in the same workspace and the same branch</td>
+<td>They overwrite each other. Each one should have their own</td>
+</tr>
+<tr>
+<td>Running the load in your new workspace without checking where it writes</td>
+<td>You may change everyone's data. Look first at which lakehouse it is</td>
+</tr>
+</tbody>
+</table></section><section class="stage" id="18-the-cheat-sheet"><p class="count">Step 18 of 18</p><h2 tabindex="-1">The cheat sheet</h2><p class="places"><span class="place at-read">Only to read</span></p><p>One command works for all of it, <code>/fabric-starter:save-versions</code>. Did you forget it? Say it in your own words: it understands you too.</p><table class="stack two">
+<thead>
+<tr>
+<th>You want to…</th>
+<th>Say it like this</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Save how it is today</td>
+<td>“Save a version”, and you give it a name</td>
+</tr>
+<tr>
+<td>Know what has changed</td>
+<td>“What has changed since the last version?”</td>
+</tr>
+<tr>
+<td>See all your versions</td>
+<td>“Show me the history”</td>
+</tr>
+<tr>
+<td>Go back to what worked</td>
+<td>“Go back to version 1, and run the full load again”</td>
+</tr>
+<tr>
+<td>Have a copy somewhere else</td>
+<td>“Upload my versions to GitHub”</td>
+</tr>
+</tbody>
+</table><p>Now you know how to save a version, see what has changed and go back. And remember the rule: the code comes back, but the data has to be loaded again.</p><p>And the tax? It was needed, but in its own place: a new total, without touching Sales. And without breaking the report that everyone uses. That is <a href="../production/index.html">stage 9</a>.</p></section><p class="go beside"><a class="back" href="../order/index.html"><small>Before: Stage 7</small>Order and trust</a><a class="main" href="../production/index.html"><small>Next: Stage 9</small>From tests to production</a></p></div></div></main>
+<footer class="band"><p>Made by <a href="https://manuellujanvilchez.onrender.com/">Manuel Luján Vílchez</a>. <a href="https://github.com/LargoLujan/fabric-starter">See it on GitHub</a>. MIT license, except the pixel art and the pixel font. Not affiliated with Microsoft or Anthropic.</p></footer>
+<script src="../guide.js?v=80ab39f9"></script>
+</body>
+</html>

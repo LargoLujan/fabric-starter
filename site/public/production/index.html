@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; media-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>From tests to production · Microsoft Fabric from scratch, step by step</title>
+<meta name="description" content="It is nine in the morning. You are changing the gold table, and just then the accountants open the report: they see the numbers half done. At the end of this stage you have two workspaces, one to try things in and one for people to use. And what you try in one, you take to the other with one sentence.">
+<meta name="author" content="Manuel Luján Vílchez">
+<link rel="canonical" href="https://manuellujanvilchez.onrender.com/fabric-starter/production/">
+<link rel="alternate" hreflang="en" href="https://manuellujanvilchez.onrender.com/fabric-starter/production/">
+<link rel="alternate" hreflang="es" href="https://manuellujanvilchez.onrender.com/fabric-starter/es/produccion/">
+<meta name="theme-color" content="#0b1020">
+<meta property="og:title" content="From tests to production · Microsoft Fabric from scratch, step by step">
+<meta property="og:description" content="It is nine in the morning. You are changing the gold table, and just then the accountants open the report: they see the numbers half done. At the end of this stage you have two workspaces, one to try things in and one for people to use. And what you try in one, you take to the other with one sentence.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://manuellujanvilchez.onrender.com/fabric-starter/production/">
+<meta property="og:image" content="https://manuellujanvilchez.onrender.com/fabric-starter/art/cover-en.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../art/icon.png" type="image/png">
+<link rel="preload" href="../fonts/pixel.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="../style.css?v=b0e12a5d">
+</head>
+<body id="top" data-copy="Copy" data-copied="Copied" data-close="Close">
+<div class="progress" aria-hidden="true"><span></span></div>
+<header class="bar"><a class="brand" href="https://manuellujanvilchez.onrender.com/" aria-label="Website of Manuel Luján Vílchez"><img src="../art/icon.png" alt="" width="28" height="28">MLV</a>
+<a class="apart" href="../index.html">Start</a><a class="apart" href="../help/index.html">Help</a><nav class="stages" aria-label="Stages"><a class="before" rel="prev" href="../versions/index.html"><small>Before</small> <span>8. Your versions, with Git</span></a><details class="all"><summary><span><small>Stage 9 of 9</small><span class="track" aria-hidden="true"><span><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i></span><span><i class="done"></i><i class="done"></i><i class="done"></i><i class="on"></i></span></span></span> <span><b>From tests to production</b> <i>All</i></span></summary><div class="blocks"><div><p>Build it</p><ol><li><a href="../index.html#step-1"><b>1</b> <span>Get everything ready</span></a></li><li><a href="../first-project/index.html"><b>2</b> <span>Your first project</span></a></li><li><a href="../your-data/index.html"><b>3</b> <span>With your own data</span></a></li><li><a href="../loads/index.html"><b>4</b> <span>Loads that run by themselves</span></a></li><li><a href="../live-data/index.html"><b>5</b> <span>Live data</span></a></li></ol></div><div><p>Look after it</p><ol><li><a href="../who-sees-what/index.html"><b>6</b> <span>Who sees what</span></a></li><li><a href="../order/index.html"><b>7</b> <span>Order and trust</span></a></li><li><a href="../versions/index.html"><b>8</b> <span>Your versions, with Git</span></a></li><li><a href="#top" aria-current="page"><b>9</b> <span>From tests to production</span> <em>You are here</em></a></li></ol></div></div></details></nav>
+<div class="lang" role="group" aria-label="Language"><a lang="es" href="../es/produccion/index.html">ES</a><a lang="en" href="#top" aria-current="page">EN</a></div></header>
+<div class="band top"><div class="wide text"><p class="count">Stage 9</p><h1>From tests to production</h1><p class="intro">It is nine in the morning. You are changing the gold table, and just then the accountants open the report: they see the numbers half done. At the end of this stage you have two workspaces, one to try things in and one for people to use. And what you try in one, you take to the other with one sentence.</p><ol class="flow"><li class="you-change-it-in-tests">You change it in Tests</li><li class="you-check-it">You check it</li><li class="you-take-it-to-production">You take it to Production</li></ol><p><strong>This stage has not been tested in Fabric yet.</strong> The steps come from Microsoft's documentation, and what Claude does has only passed tests on my computer. Does something not come out as it does here? <a target="_blank" rel="noopener" href="https://github.com/LargoLujan/fabric-starter/issues">Tell me</a>.</p><p><strong>Before you start,</strong> you need a project that is finished, with its report and its pipeline. Here we go on with the café: its report says 19,004.1 in Sales. Have you only done <a href="../first-project/index.html">stage 2</a>? That works too, with another total: 18,751.9. Is your workspace not called Tests? Where it says Tests, think of yours.</p><p>The command of this stage is new: <code>/fabric-starter:to-production</code>. If you type <code>/</code> in the chat and it is missing, your guide is an older version: <a href="../who-sees-what/index.html#1-update-the-guide-and-open-a-new-chat">update it</a>.</p><p>You do not need all the steps. It depends on who you work with:</p><table class="stack two">
+<thead>
+<tr>
+<th>Your case</th>
+<th>Your steps</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>You work alone</td>
+<td>From 1 to 13. Then, from <a href="#21-go-back-to-the-last-good-version">21</a> to 27</td>
+</tr>
+<tr>
+<td>You are a team</td>
+<td>The same, and also from <a href="#14-with-buttons-the-deployment-pipeline">14</a> to 20: other ways to take the changes, with buttons or from Git. In <a href="#23-which-one-is-yours">23</a> you choose yours</td>
+</tr>
+</tbody>
+</table></div></div>
+<main class="band"><div class="guide"><nav class="list" id="list"><h2>The 27 steps</h2><ol><li class="group">Two kitchens</li><li><a href="#1-what-travels-and-what-does-not"><b>1</b><span>What travels, and what does not</span></a></li><li><a href="#2-how-many-workspaces-do-you-need"><b>2</b><span>How many workspaces do you need?</span></a></li><li class="group">Build Production with Claude</li><li><a href="#3-create-the-production-workspace"><b>3</b><span>Create the Production workspace</span></a></li><li><a href="#4-ask-for-the-plan"><b>4</b><span>Ask for the plan</span></a></li><li><a href="#5-say-yes-and-wait"><b>5</b><span>Say yes, and wait</span></a></li><li><a href="#6-two-matching-totals-are-not-enough"><b>6</b><span>Two matching totals are not enough</span></a></li><li><a href="#7-open-it-to-everyone-else"><b>7</b><span>Open it to everyone else</span></a></li><li><a href="#8-get-it-running-every-night"><b>8</b><span>Get it running every night</span></a></li><li class="group">A change that travels</li><li><a href="#9-make-the-change-in-tests"><b>9</b><span>Make the change in Tests</span></a></li><li><a href="#10-look-at-it-before-anyone-else"><b>10</b><span>Look at it before anyone else</span></a></li><li><a href="#11-save-a-version-and-take-it-there"><b>11</b><span>Save a version, and take it there</span></a></li><li><a href="#12-todays-file-arrives"><b>12</b><span>Today&#x27;s file arrives</span></a></li><li><a href="#13-from-today-you-change-it-in-tests"><b>13</b><span>From today, you change it in Tests</span></a></li><li class="group">The tool in Fabric</li><li><a href="#14-with-buttons-the-deployment-pipeline"><b>14</b><span>With buttons: the deployment pipeline</span></a></li><li><a href="#15-the-trap-look-at-where-the-model-reads-from"><b>15</b><span>The trap: look at where the model reads from</span></a></li><li class="group">What changes in each place</li><li><a href="#16-the-variable-library"><b>16</b><span>The variable library</span></a></li><li class="group">Let it publish by itself</li><li><a href="#17-publish-from-git-with-fabric-cicd"><b>17</b><span>Publish from Git, with fabric-cicd</span></a></li><li><a href="#18-give-the-program-its-own-account"><b>18</b><span>Give the program its own account</span></a></li><li><a href="#19-publish-and-look-at-where-it-reads-from"><b>19</b><span>Publish, and look at where it reads from</span></a></li><li><a href="#20-before-you-publish-have-someone-look-at-it"><b>20</b><span>Before you publish, have someone look at it</span></a></li><li class="group">If it goes wrong</li><li><a href="#21-go-back-to-the-last-good-version"><b>21</b><span>Go back to the last good version</span></a></li><li><a href="#22-if-it-is-a-table-fix-it-in-the-table"><b>22</b><span>If it is a table, fix it in the table</span></a></li><li class="group">To finish</li><li><a href="#23-which-one-is-yours"><b>23</b><span>Which one is yours?</span></a></li><li><a href="#24-five-very-common-mistakes"><b>24</b><span>Five very common mistakes</span></a></li><li><a href="#25-delete-it-if-it-was-a-test"><b>25</b><span>Delete it, if it was a test</span></a></li><li><a href="#26-the-cheat-sheet"><b>26</b><span>The cheat sheet</span></a></li><li><a href="#27-what-you-have-now"><b>27</b><span>What you have now</span></a></li></ol></nav>
+<div class="text"><section class="stage" id="1-what-travels-and-what-does-not"><p class="count">Step 1 of 27</p><h2 tabindex="-1">What travels, and what does not</h2><p class="places"><span class="place at-read">Only to read</span></p><p>So far you have had one workspace, and you have done everything there: build, try and show. It is like cooking right on the customer's table. People see every mistake, and sometimes before you do.</p><p>A restaurant has two kitchens. You are going to have the same:</p><ul class="words"><li class="tests"><svg class="sign" viewBox="0 0 12 7" width="48" height="28" aria-hidden="true"><path d="M2 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM5 1h1v1h-1zM0 3h12v1h-12zM0 4h8v1h-8zM1 5h6v1h-6zM2 6h4v1h-4z" fill="currentColor"/></svg><div><b>Tests</b><span>The workspace where you change things, and look at them before anyone else. It is the one you already have.</span><i>Like the kitchen where recipes are tried.</i></div></li><li class="production"><svg class="sign" viewBox="0 0 12 10" width="48" height="40" aria-hidden="true"><path d="M3 0h6v1h-6zM1 1h3v1h-3zM8 1h3v1h-3zM0 2h1v1h-1zM11 2h1v1h-1zM0 3h1v1h-1zM11 3h1v1h-1zM0 4h2v1h-2zM4 4h1v1h-1zM7 4h1v1h-1zM10 4h2v1h-2zM1 5h1v1h-1zM4 5h1v1h-1zM7 5h1v1h-1zM10 5h1v1h-1zM1 6h1v1h-1zM4 6h1v1h-1zM7 6h1v1h-1zM10 6h1v1h-1zM1 7h10v1h-10zM1 8h1v1h-1zM10 8h1v1h-1zM1 9h10v1h-10z" fill="currentColor"/></svg><div><b>Production</b><span>The workspace that people use. Only what you have already checked gets there.</span><i>Like the kitchen that feeds the customers.</i></div></li><li class="cicd"><svg class="sign" viewBox="0 0 12 7" width="48" height="28" aria-hidden="true"><path d="M0 0h4v1h-4zM8 0h4v1h-4zM0 1h1v1h-1zM3 1h1v1h-1zM8 1h1v1h-1zM11 1h1v1h-1zM0 2h1v1h-1zM3 2h1v1h-1zM5 2h1v1h-1zM8 2h1v1h-1zM11 2h1v1h-1zM0 3h1v1h-1zM3 3h1v1h-1zM5 3h2v1h-2zM8 3h1v1h-1zM11 3h1v1h-1zM0 4h1v1h-1zM3 4h1v1h-1zM5 4h1v1h-1zM8 4h1v1h-1zM11 4h1v1h-1zM0 5h1v1h-1zM3 5h1v1h-1zM8 5h1v1h-1zM11 5h1v1h-1zM0 6h4v1h-4zM8 6h4v1h-4z" fill="currentColor"/></svg><div><b>CI/CD</b><span>Moving your changes from tests to production, without breaking anything. You are going to hear these letters a lot.</span><i>Like putting a dish on the menu once it comes out right.</i></div></li></ul><p>And what goes from one to the other? The recipe, not the dish:</p><table class="stack two">
+<thead>
+<tr>
+<th>What</th>
+<th>Does it travel?</th>
+</tr>
+</thead>
+<tbody>
+<tr class="yes">
+<td>The notebooks, the model, the report and the pipeline</td>
+<td>✓ yes</td>
+</tr>
+<tr class="yes">
+<td>What each role can see, and the descriptions</td>
+<td>✓ yes, they are inside the pieces</td>
+</tr>
+<tr class="no">
+<td>The data</td>
+<td>✗ no: each workspace has its own lakehouse, which is its fridge, and it is filled separately</td>
+</tr>
+<tr class="no">
+<td>The people: who opens the report, and who is in each role</td>
+<td>✗ no: you add them there yourself</td>
+</tr>
+<tr class="no">
+<td>The schedule, the badge and the contact</td>
+<td>✗ no: you set those up there too</td>
+</tr>
+</tbody>
+</table><details class="help"><summary>Why is the data not copied?</summary><p>Because a mistake in the data of Tests would reach people. Each workspace loads its own, from the same files or through the same connection.</p></details></section><section class="stage" id="2-how-many-workspaces-do-you-need"><p class="count">Step 2 of 27</p><h2 tabindex="-1">How many workspaces do you need?</h2><p class="places"><span class="place at-read">Only to read</span></p><table class="stack two">
+<thead>
+<tr>
+<th>Your case</th>
+<th>How many</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Only you look at the report</td>
+<td>One. Saving versions, as in <a href="../versions/index.html">stage 8</a>, is enough for you</td>
+</tr>
+<tr>
+<td>Other people look at it</td>
+<td>Two: Tests and Production. It is the minimum that Microsoft recommends</td>
+</tr>
+<tr>
+<td>Someone has to approve it first</td>
+<td>Three: one more in the middle, so that this person can look at it</td>
+</tr>
+</tbody>
+</table><p>In the café there are two, and that is what Claude builds. Do you need three? Look at <a href="#14-with-buttons-the-deployment-pipeline">step 14</a>: that tool already comes with three stops.</p><p><strong>Do you pay double?</strong> Not necessarily. Both workspaces can use the same <strong>capacity</strong>, which is the computing power you pay for. The storage of the data is separate, and you have to count it twice.</p><p><strong>Be careful:</strong> if they share the power, Production feels a very big test too. Leave it for when nobody is looking at the report.</p></section><section class="stage" id="3-create-the-production-workspace"><p class="count">Step 3 of 27</p><h2 tabindex="-1">Create the Production workspace</h2><p class="places"><span class="place at-fabric">You are in: Fabric</span></p><p>Only you can do this step, and it takes a minute. It is the same thing you did to create Tests, in <a href="../index.html#step-2">stage 1</a>.</p><p><img src="../art/workspace-en.svg" alt="A workspace for Production, in four steps. One: Workspaces, on the left, and New workspace. Two: its name, Production. Three: Advanced, with the same capacity as Tests. Four: Apply. Leave it empty: Claude puts the pieces in it." width="640" height="636" loading="lazy"></p><ol>
+<li>Open <a target="_blank" rel="noopener" href="https://app.fabric.microsoft.com">Fabric</a>. On the left, click <strong>Workspaces</strong>, and then <strong>New workspace</strong>.</li>
+<li>Give it a name: <code>Production</code>. If somebody is using that one, add yours, such as <code>Production Ana</code>.</li>
+<li>Open <strong>Advanced</strong>, and choose the same as in Tests: the same type, and the same capacity. With the free trial it is <strong>Fabric Trial</strong>.</li>
+<li>Click <strong>Apply</strong>.</li>
+</ol><p>Do not put anything in it. Claude puts the pieces there.</p><p class="check"><strong>What to check:</strong> click <strong>Workspaces</strong> again. Both are in the list, Tests and Production, and the new one is empty.</p><details class="help"><summary>Do you not remember which capacity Tests uses?</summary><p>Open the Tests workspace and click <strong>Workspace settings</strong>, at the top right. It is in <strong>Workspace type</strong>.</p></details><details class="help"><summary>Does it not let you create it?</summary><p>Ask whoever manages Fabric in your company. They can give you permission, or create it and make you its <strong>Admin</strong>.</p></details><details class="help"><summary>Are you on the free trial?</summary><p>It is perfect for learning. But it lasts 60 days, and Microsoft says that it is not meant for production. Before people depend on this report, ask in your company for a paid capacity.</p></details></section><section class="stage" id="4-ask-for-the-plan"><p class="count">Step 4 of 27</p><h2 tabindex="-1">Ask for the plan</h2><p class="places"><span class="place at-chat">You are in: VS Code · the chat with Claude</span></p><p>Did you close the window? <a href="../first-project/index.html#when-you-come-back-another-day">Go back to your folder and your chat</a>. Then paste this command. It means what it says, “to production”. If Claude does not ask you which project, say it yourself: “with Coffee sales”.</p><pre class="to-chat" data-to="Paste it in the chat with Claude"><code>/fabric-starter:to-production</code></pre><div class="talk"><p class="tab"><svg class="sign" viewBox="0 0 7 7" width="14" height="14" aria-hidden="true"><path d="M0 0h1v1h-1zM3 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM3 1h1v1h-1zM5 1h1v1h-1zM2 2h3v1h-3zM0 3h7v1h-7zM2 4h3v1h-3zM1 5h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM3 6h1v1h-1zM6 6h1v1h-1z" fill="currentColor"/></svg>Claude Code</p><div class="claude"><p class="who">Claude</p><p>Which project should I use?</p></div><div class="you"><p class="who">You</p><p>Coffee sales</p></div><div class="claude"><p class="who">Claude</p><p>Which workspace do I take it to? Create it empty, and tell me its name.</p></div><div class="you"><p class="who">You</p><p>Production</p></div></div><p>With that, it shows you the plan. First, a table:</p><table class="stack two">
+<thead>
+<tr>
+<th>What</th>
+<th>In Production</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The pieces</td>
+<td>are created, with the same names</td>
+</tr>
+<tr>
+<td>The data</td>
+<td>comes in again, from your files</td>
+</tr>
+<tr>
+<td>Access, and the schedule</td>
+<td>you set them up there</td>
+</tr>
+</tbody>
+</table><p>And below, which pieces they are, and which files come in:</p><div class="talk"><p class="tab"><svg class="sign" viewBox="0 0 7 7" width="14" height="14" aria-hidden="true"><path d="M0 0h1v1h-1zM3 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM3 1h1v1h-1zM5 1h1v1h-1zM2 2h3v1h-3zM0 3h7v1h-7zM2 4h3v1h-3zM1 5h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM3 6h1v1h-1zM6 6h1v1h-1z" fill="currentColor"/></svg>Claude Code</p><div class="claude"><p class="who">Claude</p><p>There are seven pieces: the lakehouse, the bronze notebook, the silver notebook, the gold notebook, the model, the report and the pipeline.</p>
+<p>These files come in: sales.csv, sales_day_2.csv and products.csv.</p>
+<p>This is the plan. Nothing has changed yet. Shall I build it?</p></div></div><p>Do not answer yet. Read it slowly.</p><p class="check"><strong>What to check:</strong> the plan names the lakehouse, the three notebooks, the model, the report and the pipeline. And all your files are there.</p><details class="help"><summary>Is there something else in the plan?</summary><p>That is normal:</p><table class="stack two">
+<thead>
+<tr>
+<th>If you also see…</th>
+<th>It means</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Eight pieces, and not seven</td>
+<td>The eighth is the notebook that looks after the tables, the one from <a href="../loads/index.html#13-look-after-the-tables">stage 4</a></td>
+</tr>
+<tr>
+<td>That what each role lets people see travels inside the model</td>
+<td>You have roles, the ones from <a href="../who-sees-what/index.html">stage 6</a>. You add the people of each role there yourself</td>
+</tr>
+<tr>
+<td>A note that says that Tests has a schedule</td>
+<td>It does not travel. You sort it out in <a href="#8-get-it-running-every-night">step 8</a></td>
+</tr>
+<tr>
+<td>That the live data stays in Tests</td>
+<td>The pieces of <a href="../live-data/index.html">stage 5</a> do not travel for now</td>
+</tr>
+<tr>
+<td>That the data comes in through the same connection</td>
+<td>Your data is not in files. You do not have to do anything</td>
+</tr>
+</tbody>
+</table></details><details class="help"><summary>Does your result go to a warehouse that you already had?</summary><p>Claude stops, and builds nothing: both workspaces would write to the same place. It asks you where Production goes. The easiest answer is: “to a new one”.</p></details><details class="help"><summary>Does it say that Tests is missing something?</summary><p>There is a step that is not finished, or that was done before the last change. Finish it in Tests first, look at its report, and come back here.</p></details></section><section class="stage" id="5-say-yes-and-wait"><p class="count">Step 5 of 27</p><h2 tabindex="-1">Say yes, and wait</h2><p class="places"><span class="place at-chat">You are in: VS Code · the chat with Claude</span></p><div class="talk"><p class="tab"><svg class="sign" viewBox="0 0 7 7" width="14" height="14" aria-hidden="true"><path d="M0 0h1v1h-1zM3 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM3 1h1v1h-1zM5 1h1v1h-1zM2 2h3v1h-3zM0 3h7v1h-7zM2 4h3v1h-3zM1 5h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM3 6h1v1h-1zM6 6h1v1h-1z" fill="currentColor"/></svg>Claude Code</p><div class="you"><p class="who">You</p><p>Yes</p></div><div class="claude"><p class="who">Claude</p><p>It is going well. It takes longer than one command can, so I am going on from where I was.</p></div></div><p>It is not a copy button. Claude builds each piece again, one by one, in the new workspace. That way, each one knows from the start which kitchen it belongs to.</p><p>It is the longest wait of this stage: it does in a row what you did in stages 2 and 4. Leave the window open, and come back in a while.</p><p>Meanwhile, look at the files in VS Code. Next to the folder of your project there is another one: <code>Coffee sales - production</code>. It is the one for Production, and Claude uses it. Do not change anything there by hand.</p><p class="check"><strong>What to check:</strong> Claude writes “Production is ready”. The next step is to read slowly what comes after that.</p><details class="help"><summary>Does it ask for permission to run a program?</summary><p>It is the guide's program, the one that creates the pieces in Fabric. Click the button that starts with <strong>Yes, allow</strong>, or with <strong>Yes, and don't ask again</strong>.</p></details><details class="help"><summary>Did it stop halfway, or did you close the window?</summary><p>Open the chat, and write “take it to production”. It goes on from where it was, and does nothing twice.</p></details></section><section class="stage" id="6-two-matching-totals-are-not-enough"><p class="count">Step 6 of 27</p><h2 tabindex="-1">Two matching totals are not enough</h2><p class="places"><span class="place at-chat">You are in: VS Code · the chat with Claude</span></p><div class="talk"><p class="tab"><svg class="sign" viewBox="0 0 7 7" width="14" height="14" aria-hidden="true"><path d="M0 0h1v1h-1zM3 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM3 1h1v1h-1zM5 1h1v1h-1zM2 2h3v1h-3zM0 3h7v1h-7zM2 4h3v1h-3zM1 5h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM3 6h1v1h-1zM6 6h1v1h-1z" fill="currentColor"/></svg>Claude Code</p><div class="claude"><p class="who">Claude</p><p>Production is ready: seven pieces, with the same names.</p>
+<p>First things first: <strong>no piece of Production reads the data of Tests</strong>. I looked at them one by one.</p>
+<p>And the totals are the same in both: Sales 19,004.1, Units 8,932 and Sales lines 370.</p>
+<p>For now, only you can see it. Shall I give you the five steps to share it?</p></div></div><p>Look at the order, which also works if one day you check it without Claude. First, where each piece reads from. Then, the totals, one by one. And only then, share it. Why are the totals not enough?</p><p>Imagine that the report in Production is reading the data of Tests, by mistake. The files are the same, so the total is the same too: 19,004.1 in both. There is no error, and nobody notices. Until one day you change something in Tests, and it shows up in the report that people use.</p><p>Each workspace and each lakehouse have a code that never repeats: their <strong>ID</strong>. It is like the address on an envelope: the letter goes where the address says, whatever is inside. Claude opens each piece of Production, and looks for the address of Tests. It has to be like this:</p><table class="stack two">
+<thead>
+<tr>
+<th>Piece</th>
+<th>Where it reads from</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The three notebooks</td>
+<td>The lakehouse of their own workspace. They find it by its name</td>
+</tr>
+<tr>
+<td>The model</td>
+<td>The gold table of Production</td>
+</tr>
+<tr>
+<td>The report</td>
+<td>The model of Production</td>
+</tr>
+<tr>
+<td>The pipeline</td>
+<td>It reads nothing: it starts the notebooks of Production</td>
+</tr>
+</tbody>
+</table><p>In doubt some other day? Write “compare Tests and Production”. Claude looks at it again, and changes nothing.</p><p class="check"><strong>What to check:</strong> Claude says that no piece of Production reads the data of Tests. Then open the link to the report: Sales says 19,004.1.</p><details class="help"><summary>Have you only done stage 2?</summary><p>Your totals are 18,751.9, 8,806 and 364. What matters is that they are the same in both.</p></details><details class="help"><summary>Does it say that something is wrong, and the totals match?</summary><p>It has found just what it was looking for: a piece of Production that reads something of Tests. It suggests taking it there again. Say yes, and it checks once more.</p></details></section><section class="stage" id="7-open-it-to-everyone-else"><p class="count">Step 7 of 27</p><h2 tabindex="-1">Open it to everyone else</h2><p>Production already works, but only you can see it. In this step you open it to everyone else, and you add its badge and its contact. The next one has the schedule, each day's file and the new link.</p><ol class="open"><li id="1-ask-for-the-links"><h3>Ask for the links</h3><p class="places"><span class="place at-chat">You are in: VS Code · the chat with Claude</span></p><p>At the end, Claude asked if it should give you the five steps. Say yes. Is it another day? Write this:</p><div class="talk"><p class="tab"><svg class="sign" viewBox="0 0 7 7" width="14" height="14" aria-hidden="true"><path d="M0 0h1v1h-1zM3 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM3 1h1v1h-1zM5 1h1v1h-1zM2 2h3v1h-3zM0 3h7v1h-7zM2 4h3v1h-3zM1 5h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM3 6h1v1h-1zM6 6h1v1h-1z" fill="currentColor"/></svg>Claude Code</p><div class="you"><p class="who">You</p><p>Give me the links to share Production</p></div></div><p>Claude writes five steps for you, with the name of each piece and its links. They are the same ones you did in <a href="../who-sees-what/index.html#10-the-five-steps-in-fabric">stage 6</a>. Now the links go to the Production workspace.</p></li><li id="2-do-the-five-steps-in-production"><h3>Do the five steps, in Production</h3><p class="places"><span class="place at-fabric">You are in: Fabric</span></p><p>On each page, look at the top to see that you are in the <strong>Production</strong> workspace. Do them in this order. Did you forget one of them? Click its name: all of it is there, with its drawing.</p><ol>
+<li><strong><a href="../who-sees-what/index.html#1-create-the-card-of-the-workspace">Create the card</a>.</strong> It is the identity of the workspace. The one from Tests does not work here: each workspace has its own. It has the same name as the workspace, <code>Production</code>.</li>
+<li><strong><a href="../who-sees-what/index.html#2-say-what-it-can-read">Say what it can read</a>.</strong> In the lakehouse of Production, only the gold table, <code>gold.sales_summary</code>.</li>
+<li><strong><a href="../who-sees-what/index.html#3-put-each-person-in-their-role">Put each person in their role</a>.</strong> The roles have traveled inside the model, but they are empty. Do you have no roles? Then whoever opens the report sees every row.</li>
+<li><strong><a href="../who-sees-what/index.html#4-make-the-model-use-the-card">Make the model use the card</a>.</strong> Create another connection, such as <code>Production card</code>, also with the box for SSO unchecked. Choose it in <strong>Maps to</strong>, and refresh the model.</li>
+<li><strong><a href="../who-sees-what/index.html#5-share-the-report">Share the report</a>.</strong> Always the last one.</li>
+</ol><p><strong>Be careful:</strong> without the card, everyone else sees the report without data. You do not notice it with your account, because you see everything.</p><p class="check"><strong>What to check:</strong> ask one person of each role to open the report of Production with their own account, and to tell you what they see. In the café, the kitchen gets 10,849.2 in Sales. The accountants, 19,004.1.</p><details class="help"><summary>Did you make another report for the counter, in stage 6?</summary><p>That one does not travel: the command only takes the pieces that the guide made. <a href="../who-sees-what/index.html#3-make-another-report-for-the-counter">Make it again</a>, now in Production, and share that one with the counter.</p></details></li><li id="3-add-the-badge-and-say-who-to-ask"><h3>Add the badge, and say who to ask</h3><p class="places"><span class="place at-fabric">You are in: Fabric</span></p><p>Did you add in Tests <a href="../order/index.html#6-add-the-badge">the badge</a> and <a href="../order/index.html#4-say-who-to-ask">the contact</a> from stage 7? They have not traveled. Add them in Production now, with the same steps. And in Tests, take the badge off the model and the report, in the same place where you added it: there is only one good one.</p></li></ol></section><section class="stage" id="8-get-it-running-every-night"><p class="count">Step 8 of 27</p><h2 tabindex="-1">Get it running every night</h2><p>People can see it now. It still has to fill up by itself, and nobody should go on looking at the old one.</p><ol class="open"><li id="1-set-the-schedule-there-and-stop-the-one-in-tests"><h3>Set the schedule there, and stop the one in Tests</h3><p class="places"><span class="place at-chat">You are in: VS Code · the chat with Claude</span></p><p>The schedule of Tests does not travel. Ask Claude for another one, with the name of the workspace:</p><div class="talk"><p class="tab"><svg class="sign" viewBox="0 0 7 7" width="14" height="14" aria-hidden="true"><path d="M0 0h1v1h-1zM3 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM3 1h1v1h-1zM5 1h1v1h-1zM2 2h3v1h-3zM0 3h7v1h-7zM2 4h3v1h-3zM1 5h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM3 6h1v1h-1zM6 6h1v1h-1z" fill="currentColor"/></svg>Claude Code</p><div class="you"><p class="who">You</p><p>I want Production to load by itself every night</p></div><div class="claude"><p class="who">Claude</p><p>I suggest that Fabric runs the pipeline of Production every day at 03:00. Shall I schedule it?</p></div><div class="you"><p class="who">You</p><p>Yes, at 03:00</p></div><div class="claude"><p class="who">Claude</p><p>Scheduled: every day at 03:00.</p></div></div><p>Did Tests have a schedule, the one from <a href="../loads/index.html#10-give-it-a-schedule">stage 4</a>? Stop it. With both of them on, Fabric does the same work twice:</p><div class="talk"><p class="tab"><svg class="sign" viewBox="0 0 7 7" width="14" height="14" aria-hidden="true"><path d="M0 0h1v1h-1zM3 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM3 1h1v1h-1zM5 1h1v1h-1zM2 2h3v1h-3zM0 3h7v1h-7zM2 4h3v1h-3zM1 5h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM3 6h1v1h-1zM6 6h1v1h-1z" fill="currentColor"/></svg>Claude Code</p><div class="you"><p class="who">You</p><p>Stop the schedule of Tests</p></div><div class="claude"><p class="who">Claude</p><p>Stopped. The tables and the report are still there.</p></div></div></li><li id="2-ask-for-the-email-there-too"><h3>Ask for the email, there too</h3><p class="places"><span class="place at-fabric">You are in: Fabric</span></p><p>The email that tells you about a failure is set on each pipeline. The one you set in Tests does not work for this one:</p><ol>
+<li>Open the <strong>Production</strong> workspace, and in it the pipeline, <code>coffee_sales_pipeline</code>.</li>
+<li>Click <strong>Schedule</strong>. It is at the top, in the <strong>Home</strong> tab.</li>
+<li>In <strong>Failure notifications</strong>, write who gets the email: you, and somebody else.</li>
+<li>Click <strong>Save</strong>.</li>
+</ol><p class="check"><strong>What to check:</strong> that page shows the schedule, every day at 03:00. The page of the pipeline of Tests shows none.</p></li><li id="3-upload-each-days-file-to-production"><h3>Upload each day's file to Production</h3><p class="places"><span class="place at-chat">You are in: VS Code · the chat with Claude</span></p><p>Is your data in files? Until today you wrote “upload today's file”. From today, say where too:</p><div class="talk"><p class="tab"><svg class="sign" viewBox="0 0 7 7" width="14" height="14" aria-hidden="true"><path d="M0 0h1v1h-1zM3 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM3 1h1v1h-1zM5 1h1v1h-1zM2 2h3v1h-3zM0 3h7v1h-7zM2 4h3v1h-3zM1 5h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM3 6h1v1h-1zM6 6h1v1h-1z" fill="currentColor"/></svg>Claude Code</p><div class="you"><p class="who">You</p><p>Upload today's file to Production</p></div></div><p>Paste its path after that. At night it loads. Tests does not need it any more, unless you want to try something with it. And if your data comes from a connection, you do not have to do anything.</p></li><li id="4-change-the-link"><h3>Change the link</h3><p class="places"><span class="place at-fabric">You are in: Fabric</span></p><p>The report of Production is another one, so its link is another one too. Do not close the old one yet:</p><ol>
+<li>Send the new link to the people who looked at the report of Tests.</li>
+<li>Wait until someone opens it with their own account, and tells you that they see the data.</li>
+<li>Only then, <a href="../who-sees-what/index.html#2-then-stop-sharing-the-report">stop sharing</a> the one of Tests. In the Tests workspace, in the three dots of the report, click <strong>Manage permissions</strong>, and remove the links and the people.</li>
+</ol><p><strong>Be careful:</strong> the roles in Tests, if you have them, stay there. They are inside the model. Without them in Tests, the next trip removes them in Production too, and whoever has the report sees everything.</p><p class="check"><strong>What to check:</strong> people open the report of Production. In Tests, only you get in now, or whoever helps you build it.</p></li></ol></section><section class="stage" id="9-make-the-change-in-tests"><p class="count">Step 9 of 27</p><h2 tabindex="-1">Make the change in Tests</h2><p class="places"><span class="place at-chat">You are in: VS Code · the chat with Claude</span></p><p>The accountants ask for one more total: the sales with tax. Tell Claude, with the name of the workspace first, Tests:</p><div class="talk"><p class="tab"><svg class="sign" viewBox="0 0 7 7" width="14" height="14" aria-hidden="true"><path d="M0 0h1v1h-1zM3 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM3 1h1v1h-1zM5 1h1v1h-1zM2 2h3v1h-3zM0 3h7v1h-7zM2 4h3v1h-3zM1 5h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM3 6h1v1h-1zM6 6h1v1h-1z" fill="currentColor"/></svg>Claude Code</p><div class="you"><p class="who">You</p><p>In Tests, add a total: Sales with tax, at 10%</p></div><div class="claude"><p class="who">Claude</p><p>Done, in Tests: Sales with tax, 20,904.5. Production has not changed.</p></div></div><p>Claude changes three pieces: the gold notebook, the model and the report. If it asks you before each one, say yes.</p><p>Look: it is a new total, next to the others. Sales stays as it is. If you put the tax inside Sales, you change a number that people already know, and nobody knows why.</p><p class="check"><strong>What to check:</strong> Claude says 20,904.5, and that Production has not changed.</p></section><section class="stage" id="10-look-at-it-before-anyone-else"><p class="count">Step 10 of 27</p><h2 tabindex="-1">Look at it before anyone else</h2><p class="places"><span class="place at-fabric">You are in: Fabric</span></p><p>Open the report of <strong>Tests</strong>. Nobody else has seen the change yet, so this is the moment to find the mistakes. Ask yourself three questions:</p><ol>
+<li><strong>Is the name clear?</strong> Anyone understands “Sales with tax”. Nobody understands “Total 2”.</li>
+<li><strong>Does the number make sense?</strong> 19,004.1, plus 10%, is 20,904.5. Do the math.</li>
+<li><strong>Is everything else still right?</strong> Sales, 19,004.1. Units, 8,932. Sales lines, 370.</li>
+</ol><p>Is there something you do not like? Ask Claude, and look at it again. As many times as you want: people still see Production, as it was.</p><p class="check"><strong>What to check:</strong> the report of Tests has four totals. The one of Production, three.</p></section><section class="stage" id="11-save-a-version-and-take-it-there"><p class="count">Step 11 of 27</p><h2 tabindex="-1">Save a version, and take it there</h2><p class="places"><span class="place at-chat">You are in: VS Code · the chat with Claude</span></p><p>Before you take it, pick your moment. Not at nine: the accountants are looking. While the change travels, the report of Production can be missing some numbers. Better when nobody is looking at it.</p><p>And save a version. It is your way back, if something goes wrong:</p><div class="talk"><p class="tab"><svg class="sign" viewBox="0 0 7 7" width="14" height="14" aria-hidden="true"><path d="M0 0h1v1h-1zM3 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM3 1h1v1h-1zM5 1h1v1h-1zM2 2h3v1h-3zM0 3h7v1h-7zM2 4h3v1h-3zM1 5h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM3 6h1v1h-1zM6 6h1v1h-1z" fill="currentColor"/></svg>Claude Code</p><div class="you"><p class="who">You</p><p>Save a version: Sales with tax</p></div><div class="claude"><p class="who">Claude</p><p>Version 4, saved: Sales with tax.</p></div></div><p>If you did not do <a href="../versions/index.html">stage 8</a>, yours is version 1. Now, go ahead:</p><div class="talk"><p class="tab"><svg class="sign" viewBox="0 0 7 7" width="14" height="14" aria-hidden="true"><path d="M0 0h1v1h-1zM3 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM3 1h1v1h-1zM5 1h1v1h-1zM2 2h3v1h-3zM0 3h7v1h-7zM2 4h3v1h-3zM1 5h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM3 6h1v1h-1zM6 6h1v1h-1z" fill="currentColor"/></svg>Claude Code</p><div class="you"><p class="who">You</p><p>Take it to production</p></div><div class="claude"><p class="who">Claude</p><p>This is the plan. Nothing has changed yet:</p>
+<ul>
+<li>Three pieces change: the gold notebook, the model and the report.</li>
+<li>The other four pieces stay as they are.</li>
+<li>New totals: Sales with tax.</li>
+</ul>
+<p>Shall I take it there?</p></div><div class="you"><p class="who">You</p><p>Yes</p></div><div class="claude"><p class="who">Claude</p><p>Done. I have changed three pieces, and I have not touched the other four. No piece of Production reads the data of Tests. And the four totals are the same in both: Sales with tax, 20,904.5.</p></div></div><p>This time it is shorter: only what has changed travels.</p><p class="check"><strong>What to check:</strong> open the report of Production. It has four totals, and Sales is still 19,004.1.</p><details class="help"><summary>Had you already shared it?</summary><p>The model has been written again, so Claude asks you if it should check that the others still see their data. Say yes. Do you have roles? Look at it yourself too: in Fabric, in the three dots of the model of Production, click <strong>Security</strong>. Each person still has to be in theirs.</p></details><details class="help"><summary>Did you change something by hand in Tests?</summary><p>A chart in the report, for example. It travels too, and the plan says so.</p></details><details class="help"><summary>Does it say that there is nothing to take there?</summary><p>Production is already like Tests. Are you sure that you made the change in Tests, and not in another project?</p></details><details class="help"><summary>Does it ask about a piece that someone changed in Production?</summary><p>If you take yours, that change is lost. Do you want to keep it? Make it in Tests too. Is it fine to lose it? Say so: before it takes yours, Claude saves a copy in the folder of Production.</p></details></section><section class="stage" id="12-todays-file-arrives"><p class="count">Step 12 of 27</p><h2 tabindex="-1">Today&#x27;s file arrives</h2><p class="places"><span class="place at-chat">You are in: VS Code · the chat with Claude</span></p><p>Now, a day like any other. The café brings the file of the third day, with four sales. It goes to Production, and only there:</p><div class="talk"><p class="tab"><svg class="sign" viewBox="0 0 7 7" width="14" height="14" aria-hidden="true"><path d="M0 0h1v1h-1zM3 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM3 1h1v1h-1zM5 1h1v1h-1zM2 2h3v1h-3zM0 3h7v1h-7zM2 4h3v1h-3zM1 5h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM3 6h1v1h-1zM6 6h1v1h-1z" fill="currentColor"/></svg>Claude Code</p><div class="you"><p class="who">You</p><p>Do the third day, in Production</p></div><div class="claude"><p class="who">Claude</p><p>Production has added today's four sales: 19,092.1. Tests is still at 19,004.1. If Production were reading the data of Tests, its number would not have moved.</p></div></div><p>This is how both of them are now:</p><table class="small">
+<thead>
+<tr>
+<th>Total</th>
+<th>Tests</th>
+<th>Production</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sales</td>
+<td>19,004.1</td>
+<td>19,092.1</td>
+</tr>
+<tr>
+<td>Units</td>
+<td>8,932</td>
+<td>8,976</td>
+</tr>
+<tr>
+<td>Sales lines</td>
+<td>370</td>
+<td>374</td>
+</tr>
+<tr>
+<td>Sales with tax</td>
+<td>20,904.5</td>
+<td>21,001.3</td>
+</tr>
+</tbody>
+</table><p>This is the test that leaves no doubt: each workspace has its own data. What if you compare them now?</p><div class="talk"><p class="tab"><svg class="sign" viewBox="0 0 7 7" width="14" height="14" aria-hidden="true"><path d="M0 0h1v1h-1zM3 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM3 1h1v1h-1zM5 1h1v1h-1zM2 2h3v1h-3zM0 3h7v1h-7zM2 4h3v1h-3zM1 5h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM3 6h1v1h-1zM6 6h1v1h-1z" fill="currentColor"/></svg>Claude Code</p><div class="you"><p class="who">You</p><p>Compare Tests and Production</p></div><div class="claude"><p class="who">Claude</p><p>Production has one more file, <code>sales_day_3.csv</code>. The totals are not the same any more, and that is right: each workspace has its own data. The ones of Production match its own files. If you want to compare them again, load that file in Tests too.</p></div></div><p class="check"><strong>What to check:</strong> open both reports. The one of Production says 19,092.1, and the one of Tests is still at 19,004.1.</p><details class="help"><summary>And with your own data?</summary><p>Write “today's file has arrived, load it in Production”, and paste its path.</p></details><details class="help"><summary>Do you want them to be the same again?</summary><p>Write “do the third day, in Tests”. Both of them say 19,092.1.</p></details><details class="help"><summary>Have you only done stage 2?</summary><p>Your project does not know yet how to load only what is new. Teach it in Tests, with <a href="../loads/index.html#4-ask-it-to-load-only-what-is-new">stage 4</a>, and take it to Production as in step 11.</p></details></section><section class="stage" id="13-from-today-you-change-it-in-tests"><p class="count">Step 13 of 27</p><h2 tabindex="-1">From today, you change it in Tests</h2><p class="places"><span class="place at-chat">You are in: VS Code · the chat with Claude</span></p><p>The rule is short: you change it in Tests, you look at it in Tests, and you take it to Production. Claude follows it too:</p><div class="talk"><p class="tab"><svg class="sign" viewBox="0 0 7 7" width="14" height="14" aria-hidden="true"><path d="M0 0h1v1h-1zM3 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM3 1h1v1h-1zM5 1h1v1h-1zM2 2h3v1h-3zM0 3h7v1h-7zM2 4h3v1h-3zM1 5h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM3 6h1v1h-1zM6 6h1v1h-1z" fill="currentColor"/></svg>Claude Code</p><div class="you"><p class="who">You</p><p>In Production, change the name of a total</p></div><div class="claude"><p class="who">Claude</p><p>This is the copy in Production. Change it in Tests, and bring it here. Shall I do it in Tests?</p></div></div><p class="check"><strong>What to check:</strong> Claude changes nothing in Production, and offers to do it in Tests. If you only wanted to see it, say no.</p><p>In Production you only do four things:</p><ol>
+<li>Load each day's data.</li>
+<li>Set the schedule, and its email.</li>
+<li>Share the report, and put each person in their role.</li>
+<li>See what has failed.</li>
+</ol><p><strong>Be careful:</strong> it is a rule, not a lock. In Fabric, anyone with permission can change a piece of Production by hand. So give very few keys there. Whoever only looks at the report does not need one.</p><p><strong>This is what you need if you work alone.</strong> Are you not in a team? Go to <a href="#21-go-back-to-the-last-good-version">step 21</a>, which is for the day when something goes wrong. What comes next are other ways to take the changes, for teams.</p></section><section class="stage" id="14-with-buttons-the-deployment-pipeline"><p class="count">Step 14 of 27</p><h2 tabindex="-1">With buttons: the deployment pipeline</h2><p class="places"><span class="place at-read">Only for teams</span></p><p>Fabric has its own tool to take the changes there, and it works with buttons. It suits a team that wants to see what will change before it goes up.</p><ul class="words"><li class="deployment-pipeline"><svg class="sign" viewBox="0 0 12 10" width="48" height="40" aria-hidden="true"><path d="M0 0h8v1h-8zM0 1h1v1h-1zM3 1h2v1h-2zM7 1h1v1h-1zM10 1h1v1h-1zM0 2h1v1h-1zM3 2h2v1h-2zM7 2h1v1h-1zM9 2h3v1h-3zM0 3h1v1h-1zM2 3h4v1h-4zM7 3h1v1h-1zM10 3h1v1h-1zM0 4h1v1h-1zM2 4h1v1h-1zM5 4h1v1h-1zM7 4h1v1h-1zM10 4h1v1h-1zM0 5h1v1h-1zM2 5h1v1h-1zM5 5h1v1h-1zM7 5h1v1h-1zM10 5h1v1h-1zM0 6h1v1h-1zM2 6h4v1h-4zM7 6h1v1h-1zM10 6h1v1h-1zM0 7h1v1h-1zM7 7h1v1h-1zM10 7h1v1h-1zM0 8h1v1h-1zM7 8h1v1h-1zM0 9h8v1h-8z" fill="currentColor"/></svg><div><b>Deployment pipeline</b><span>It joins two workspaces, or more, and takes the pieces from one to another. It does not take the data.</span><i>Like a service elevator between the two kitchens: it takes the recipes up, not the dishes.</i></div></li></ul><p>To deploy is to take something to where people use it. That is the name of the button: <strong>Deploy</strong>. And do not mix it up with the pipeline that you already have: that one moves the data, and this one moves the pieces.</p><p><strong>Be careful:</strong> do not connect the workspaces that Claude built. The elevator can put the model from Tests in Production. Both ways are good: mixing them is what causes trouble. That is why you are going to practice with two other workspaces here.</p><p>And one more warning: for now, moving models with it is in preview. Microsoft can still change it.</p><p><strong>Are you preparing for an exam?</strong> This tool is in both of them, DP-700 and DP-600.</p><ol class="open"><li id="1-create-two-workspaces-to-practice"><h3>Create two workspaces to practice</h3><p class="places"><span class="place at-fabric">You are in: Fabric</span></p><p>Do <a href="#3-create-the-production-workspace">step 3</a> again, twice:</p><ol>
+<li>A workspace called <code>Practice 1</code>. It plays the part of Tests.</li>
+<li>Another one called <code>Practice 2</code>. It plays the part of Production.</li>
+</ol><p>Both of them, with the same capacity as yours. And both of them, empty.</p></li><li id="2-build-another-café-in-the-first-one"><h3>Build another café, in the first one</h3><p class="places"><span class="place at-chat">You are in: VS Code · the chat with Claude</span></p><p>Open a new chat, and paste this line. It builds a separate project, called Practice, with the data of the example:</p><pre class="to-chat" data-to="Paste it in the chat with Claude"><code>/fabric-starter:new-project lang=en project="Practice" workspace="Practice 1" from=example fresh=ask change=all who=report code=yes</code></pre><p>It is <a href="../first-project/index.html">stage 2</a> again, and it takes the same time. Say yes to the plan, and then to each step, up to the pipeline.</p><p class="check"><strong>What to check:</strong> the workspace <code>Practice 1</code> has seven pieces, and all of them start with <code>practice</code>. Its report says 18,751.9 in Sales.</p></li><li id="3-create-the-deployment-pipeline"><h3>Create the deployment pipeline</h3><p class="places"><span class="place at-fabric">You are in: Fabric</span></p><ol>
+<li>On the left, click <strong>Workspaces</strong>. At the very bottom, click <strong>Deployment pipelines</strong>.</li>
+<li>Click <strong>New pipeline</strong>. Give it a name, such as <code>Practice elevator</code>, and click <strong>Next</strong>.</li>
+<li>Fabric suggests three stops: <strong>Development</strong>, <strong>Test</strong> and <strong>Production</strong>. It calls them stages. Delete the one in the middle, and click <strong>Create</strong>.</li>
+<li>In <strong>Development</strong>, where it says <strong>Add content to this stage</strong>, choose <code>Practice 1</code>, and click <strong>Assign</strong>.</li>
+<li>In <strong>Production</strong>, do the same with <code>Practice 2</code>.</li>
+</ol><p>Think carefully about how many stops you want before you create it. After that, you cannot change the number.</p><p class="check"><strong>What to check:</strong> each stop has its workspace. The first one shows your seven pieces. The second one, none.</p><details class="help"><summary>Is your workspace not in the list?</summary><p>It has to meet three conditions: you are its admin, it has a Fabric capacity, and it is not in another deployment pipeline already.</p></details></li><li id="4-compare-and-send-it-up"><h3>Compare, and send it up</h3><p class="places"><span class="place at-fabric">You are in: Fabric</span></p><p>You always start from the place where things arrive:</p><ol>
+<li>Click the stop <strong>Production</strong>. Below it there is a list with the pieces of both workspaces.</li>
+<li>Look at the label of each piece. It tells you how alike the two workspaces are.</li>
+<li>Next to the button <strong>Deploy</strong> it says where they come from. It has to be <strong>Development</strong>.</li>
+<li>Select your seven pieces, and click <strong>Deploy</strong>.</li>
+<li>A window shows the list of what is going up. If you want, write a note. Click <strong>Deploy</strong> again, and wait.</li>
+</ol><p>These are the labels:</p><table class="stack two">
+<thead>
+<tr>
+<th>If it says…</th>
+<th>It means</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Only in source</strong></td>
+<td>It is new: it is not in Production yet</td>
+</tr>
+<tr>
+<td><strong>Different from source</strong></td>
+<td>It is in both, and it is not the same</td>
+</tr>
+<tr>
+<td><strong>Same as source</strong></td>
+<td>It is the same in both. There is no need to send it up</td>
+</tr>
+<tr>
+<td><strong>Not in source</strong></td>
+<td>It is only in Production. It stays as it is</td>
+</tr>
+</tbody>
+</table><p>And what does go up? The pieces, and a surprise or two:</p><table class="stack two">
+<thead>
+<tr>
+<th>What</th>
+<th>Does it go up?</th>
+</tr>
+</thead>
+<tbody>
+<tr class="yes">
+<td>The notebooks, the model, the report and the pipeline</td>
+<td>✓ yes</td>
+</tr>
+<tr class="yes">
+<td>The lakehouse</td>
+<td>✓ yes, but empty. You have to fill it there</td>
+</tr>
+<tr class="yes">
+<td>The schedule of the pipeline, and the ones of the notebooks</td>
+<td>✓ yes. With the guide they did not travel</td>
+</tr>
+<tr class="no">
+<td>The passwords, the permissions, and the people of each role</td>
+<td>✗ no</td>
+</tr>
+<tr class="no">
+<td>The schedule of the model, and the badge</td>
+<td>✗ no</td>
+</tr>
+</tbody>
+</table><p>So, after every trip, check the schedules: on in Production, and off in Tests.</p><p class="check"><strong>What to check:</strong> open the workspace <code>Practice 2</code>. The seven pieces are there, with the same names.</p><details class="help"><summary>Did a piece not go up?</summary><p>The others go up anyway. The reason is in <strong>Deployment history</strong>. Is it the report? It can happen, because of its format: go on without it, because in the next step there is another way to see the number.</p></details><details class="help"><summary>Is there a new report?</summary><p>Select its model too: if the model is not there, the deployment fails. The button <strong>Select related</strong> selects it for you.</p></details><details class="help"><summary>Is there a piece that you cannot select?</summary><p>It is the SQL analytics endpoint, which goes inside the lakehouse. It is created by itself.</p></details><details class="help"><summary>Is your screen not like this?</summary><p>There is a new one and an old one. You go from one to the other with a switch, at the top right.</p></details></li></ol></section><section class="stage" id="15-the-trap-look-at-where-the-model-reads-from"><p class="count">Step 15 of 27</p><h2 tabindex="-1">The trap: look at where the model reads from</h2><p class="places"><span class="place at-read">Only for teams</span></p><p>Some models do not keep the data: they read it straight from the lakehouse. They are called <strong>Direct Lake</strong>, and the café's model is one of them. They have the address of their lakehouse written inside, and when they go up, they arrive with the old one. You are going to see it, and to fix it.</p><ol class="open"><li id="1-open-the-new-report"><h3>Open the new report</h3><p class="places"><span class="place at-fabric">You are in: Fabric</span></p><ol>
+<li>Open the workspace <code>Practice 2</code>. In the three dots of the model, <code>practice_model</code>, click <strong>Refresh now</strong>.</li>
+<li>Open the report. Sales says 18,751.9. It looks as if everything went well.</li>
+<li>Now open the lakehouse, <code>practice_data</code>. It is empty.</li>
+</ol><p>So where do those 18,751.9 come from? From <code>Practice 1</code>. There is no error, and no warning. And the number matches.</p><p>You can also see it in the drawing of the lineage, the one from <a href="../order/index.html#12-follow-the-drawing-lineage">stage 7</a>. Open it in <code>Practice 2</code>. The lakehouse has the same name in both workspaces, so do not trust the name: look at which workspace it is in. If it is not <code>Practice 2</code>, its card says so.</p><p class="check"><strong>What to check:</strong> the report has numbers, and its lakehouse has no data. That is the trap.</p><details class="help"><summary>Is there no report in the second workspace?</summary><p>Ask the model. In its three dots, click <strong>Create report</strong>, and select <strong>Sales</strong> in the list on the right. You get the same number. When you finish, close it without saving.</p></details></li><li id="2-fill-the-second-workspace"><h3>Fill the second workspace</h3><p class="places"><span class="place at-fabric">You are in: Fabric</span></p><p>To know which kitchen a number comes from, the two of them have to give a different one. First, get the files ready on your computer:</p><ol>
+<li>Download the two files of the example: <a target="_blank" rel="noopener" href="https://github.com/LargoLujan/fabric-starter/blob/main/skills/new-project/example/en/sales.csv">sales.csv</a> and <a target="_blank" rel="noopener" href="https://github.com/LargoLujan/fabric-starter/blob/main/skills/new-project/example/en/products.csv">products.csv</a>. On each page, the button is <strong>Download raw file</strong>, an arrow that points down, at the top right.</li>
+<li>Open <code>sales.csv</code> with Notepad: right-click, <strong>Open with</strong>, and <strong>Notepad</strong>.</li>
+<li>The first sale is <code>1,2026-09-01,1,29,1.5</code>. Change the 29 to 129, and save. That is €150 more.</li>
+</ol><p>Then upload them to <code>Practice 2</code>:</p><ol>
+<li>Open its lakehouse, <code>practice_data</code>. On the left, in the three dots of <strong>Files</strong>, click <strong>New subfolder</strong>. Call it <code>landing</code>.</li>
+<li>In the three dots of <code>landing</code>, click <strong>Upload</strong> and <strong>Upload files</strong>. Choose the two files, and click <strong>Upload</strong>.</li>
+<li>Go back to the workspace, open the pipeline, <code>practice_pipeline</code>, and click <strong>Run</strong>. Wait until it ends.</li>
+</ol><p class="check"><strong>What to check:</strong> the lakehouse of <code>Practice 2</code> has tables now. Its report should say 18,901.9. But open it: it still says 18,751.9. It is reading from the kitchen next door.</p><details class="help"><summary>Does the pipeline end well, and there are no tables?</summary><p>It may have run the notebooks of <code>Practice 1</code>. Open the three of <code>Practice 2</code>, in their order: bronze, silver and gold. In each one, click <strong>Run all</strong>.</p></details></li><li id="3-put-the-address-in-a-parameter"><h3>Put the address in a parameter</h3><p class="places"><span class="place at-fabric">You are in: Fabric</span></p><p>You fix the trap with a rule:</p><ul class="words"><li class="deployment-rule"><svg class="sign" viewBox="0 0 8 10" width="32" height="40" aria-hidden="true"><path d="M0 0h8v1h-8zM0 1h1v1h-1zM7 1h1v1h-1zM0 2h1v1h-1zM2 2h4v1h-4zM7 2h1v1h-1zM0 3h1v1h-1zM7 3h1v1h-1zM0 4h1v1h-1zM2 4h4v1h-4zM7 4h1v1h-1zM0 5h1v1h-1zM7 5h1v1h-1zM0 6h1v1h-1zM2 6h2v1h-2zM7 6h1v1h-1zM0 7h1v1h-1zM7 7h1v1h-1zM0 8h1v1h-1zM2 8h1v1h-1zM5 8h1v1h-1zM7 8h1v1h-1zM0 9h2v1h-2zM3 9h2v1h-2zM6 9h2v1h-2z" fill="currentColor"/></svg><div><b>Deployment rule</b><span>It changes something in a piece as soon as it arrives. Here it says: when this model arrives, change its address to the one here.</span><i>Like a note on the door of Production.</i></div></li></ul><p>But the rule does not look inside a text. It only knows how to fill in a <strong>parameter</strong>, which is a blank with a name. So, first, the address has to go into one.</p><p>Write down the codes of <code>Practice 1</code> and of <code>Practice 2</code>. There are two for each workspace. Open its lakehouse, and look at the address in the browser: after <code>groups/</code> there is the one of the workspace, and after <code>lakehouses/</code>, the one of the lakehouse.</p><p>Copy this text into Notepad, and in the last line put the two codes of <code>Practice 1</code>:</p><pre class="to-code" data-to="TMDL code"><code>createOrReplace
+
+	expression OneLake =
+			let
+			    Source = AzureStorage.DataLake(OneLakeSourceUrl, [HierarchicalNavigation = true])
+			in
+			    Source
+
+	expression OneLakeSourceUrl = "https://onelake.dfs.fabric.microsoft.com/WORKSPACE-CODE/LAKEHOUSE-CODE" meta [IsParameterQuery = true, IsParameterQueryRequired = true, Type = "Text"]</code></pre><p>And now, take it to the model:</p><ol>
+<li>In the workspace <code>Practice 1</code>, in the three dots of <code>practice_model</code>, click <strong>Open semantic model</strong>.</li>
+<li>At the top it says <strong>Viewing</strong>. Change it to <strong>Editing</strong>: if not, it does not let you save anything.</li>
+<li>Open <strong>TMDL view</strong>. It is the model, written as a text. On the web it is in preview.</li>
+<li>Paste the text, with your two codes already in it.</li>
+<li>Click <strong>Preview</strong>, look at the difference, and click <strong>Apply</strong>.</li>
+</ol><p class="check"><strong>What to check:</strong> open the report of <code>Practice 1</code>. It still says 18,751.9. The address is the same, but now it is in a blank that can be filled in.</p></li><li id="4-add-the-rule-and-send-it-up-again"><h3>Add the rule, and send it up again</h3><p class="places"><span class="place at-fabric">You are in: Fabric</span></p><p>You have to send the model up twice. The first trip takes the blank. The second one, with the rule already there, fills it in.</p><ol>
+<li>Go back to your deployment pipeline. Click <strong>Production</strong>, select only <code>practice_model</code>, and send it up.</li>
+<li>In that same stop, click <strong>Deployment rules</strong>, and choose <code>practice_model</code>.</li>
+<li>Open <strong>Parameter rules</strong>, and click <strong>Add rule</strong>.</li>
+<li>Choose <code>OneLakeSourceUrl</code>. It shows the address that it has now, the one of <code>Practice 1</code>. Change its two codes to the ones of <code>Practice 2</code>: the one of the workspace goes first, and then the one of the lakehouse. Click <strong>Save</strong>.</li>
+<li>Send the model up again. Until the next trip, the rule does nothing.</li>
+<li>In <code>Practice 2</code>, in the three dots of the model, click <strong>Refresh now</strong>. Then open the report.</li>
+</ol><p class="check"><strong>What to check:</strong> the report of <code>Practice 2</code> says 18,901.9, and the one of <code>Practice 1</code> still says 18,751.9. Each one reads from its own kitchen now.</p><p>The rule stays there for the next trips. But after each one, always do two things: refresh the model of Production, and look at where it reads from.</p><details class="help"><summary>Does it not let you add the rule?</summary><p>Only the owner of the model can. Does it belong to someone else? <a href="../order/index.html#19-take-over-the-piece-of-someone-who-is-gone">Stage 7</a> shows you how to take it over.</p></details><details class="help"><summary>Did it go up before, and now it fails?</summary><p>Someone may have removed or changed the parameter in the first workspace. Then the rule does not work any more. Remove it, send the model up, and add it again.</p></details></li></ol></section><section class="stage" id="16-the-variable-library"><p class="count">Step 16 of 27</p><h2 tabindex="-1">The variable library</h2><p class="places"><span class="place at-read">Only for teams</span></p><p>The recipe is the same, but sometimes one thing changes. For example, the input folder: in Tests, just a few files. In Production, the real ones. If you write it inside the notebook, you have to change it on every trip. And one day, you forget.</p><p>That is what the library is for:</p><ul class="words"><li class="variable-library"><svg class="sign" viewBox="0 0 11 9" width="44" height="36" aria-hidden="true"><path d="M1 0h3v1h-3zM7 0h3v1h-3zM0 2h5v1h-5zM6 2h5v1h-5zM0 3h1v1h-1zM4 3h1v1h-1zM6 3h1v1h-1zM10 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM6 4h5v1h-5zM0 5h1v1h-1zM4 5h1v1h-1zM6 5h5v1h-5zM0 6h5v1h-5zM6 6h5v1h-5zM0 7h5v1h-5zM6 7h5v1h-5zM0 8h5v1h-5zM6 8h5v1h-5z" fill="currentColor"/></svg><div><b>Variable library</b><span>One more piece in the workspace, with the values that change. The notebook no longer has the folder written in it: it asks, every time.</span><i>Like the same recipe, with the ingredients of each kitchen.</i></div></li><li class="value-set"><svg class="sign" viewBox="0 0 10 11" width="40" height="44" aria-hidden="true"><path d="M0 0h3v1h-3zM0 1h3v1h-3zM4 1h6v1h-6zM0 2h3v1h-3zM0 4h3v1h-3zM0 5h3v1h-3zM4 5h6v1h-6zM0 6h3v1h-3zM0 8h3v1h-3zM0 9h3v1h-3zM4 9h6v1h-6zM0 10h3v1h-3z" fill="currentColor"/></svg><div><b>Value set</b><span>The values of one place. In each workspace one is active, and only one.</span><i>Like the shopping list of each kitchen.</i></div></li></ul><p>In the café? You do not need it. The notebooks look for the lakehouse by its name, and it has the same name in both workspaces. And there are two things that the library does not do:</p><ul>
+<li>It does not fix the trap from before: the model and the report do not read it.</li>
+<li>It is not a place for passwords: anyone who opens the library can see the values.</li>
+</ul><ol class="open"><li id="1-create-the-library"><h3>Create the library</h3><p class="places"><span class="place at-fabric">You are in: Fabric</span></p><ol>
+<li>In <code>Practice 1</code>, click <strong>New item</strong>, and choose <strong>Variable library</strong>.</li>
+<li>Call it <code>Settings</code>, and click <strong>Create</strong>. Names here have only plain English letters.</li>
+<li>Click <strong>New variable</strong>. For the name, <code>input_folder</code>. For the type, <strong>String</strong>, which is a text. For the value, the folder of Tests: <code>landing/tests</code>.</li>
+<li>Click <strong>Add value set</strong>, and call it <code>Production</code>. Do not choose <strong>Set as active</strong>: here, the value of Tests is the one that counts.</li>
+<li>In the column of <code>Production</code>, write the other folder: <code>landing/daily</code>.</li>
+<li>Click <strong>Save</strong>.</li>
+</ol><p class="check"><strong>What to check:</strong> there is one line, <code>input_folder</code>, with two values. One for each place.</p></li><li id="2-read-it-from-a-notebook"><h3>Read it from a notebook</h3><p class="places"><span class="place at-fabric">You are in: Fabric</span></p><p>In <code>Practice 1</code>, click <strong>New item</strong>, and choose <strong>Notebook</strong>. At the top left, give it a name: <code>try_settings</code>. Paste these two lines, and click <strong>Run all</strong>:</p><pre class="to-code" data-to="Python code"><code>settings = notebookutils.variableLibrary.getLibrary("Settings")
+print(settings.input_folder)</code></pre><p class="check"><strong>What to check:</strong> below it says <code>landing/tests</code>.</p><p>In a real notebook, you use that folder like this, to read a file:</p><pre class="to-code" data-to="Python code"><code>sales = spark.read.csv(f"Files/{settings.input_folder}/sales.csv", header=True)</code></pre><details class="help"><summary>And in a pipeline?</summary><p>It can read it too. At the bottom, in the tab <strong>Library variables</strong>, click <strong>New</strong>, and choose your variable. Then it is in <strong>Add dynamic content</strong>, in the box where you need it.</p></details></li><li id="3-send-it-up-and-activate-its-set"><h3>Send it up, and activate its set</h3><p class="places"><span class="place at-fabric">You are in: Fabric</span></p><ol>
+<li>In your deployment pipeline, click <strong>Production</strong>. Select the two new pieces, <code>Settings</code> and <code>try_settings</code>, and send them up.</li>
+<li>In <code>Practice 2</code>, open <code>Settings</code>. In the three dots of <code>Production</code>, click <strong>Set as active</strong>, and then <strong>Save</strong>.</li>
+<li>Open <code>try_settings</code>, and click <strong>Run all</strong>.</li>
+</ol><p class="check"><strong>What to check:</strong> now it says <code>landing/daily</code>. The notebook is the same, and the folder is another one.</p><p><strong>Be careful:</strong> that choice does not travel. If you forget to activate it there, Production uses the value for Tests, and there is no error.</p><details class="help"><summary>Is the notebook started by a program, and not by a person?</summary><p>For now, that way it cannot read the library. Keep it in mind for the steps that come next.</p></details></li></ol></section><section class="stage" id="17-publish-from-git-with-fabric-cicd"><p class="count">Step 17 of 27</p><h2 tabindex="-1">Publish from Git, with fabric-cicd</h2><p class="places"><span class="place at-read">Only for teams</span></p><p>So far, someone presses a button. It can also press itself. The team's code is in a repository: a change arrives, and a computer at GitHub takes it to Fabric. It is the alarm clock that turns on the coffee maker.</p><p>Do you publish alone, once a month? It is not worth it: setting it up takes longer than doing it by hand. This is for a team with programmers, and with its code in Git.</p><p>That makes three names that sound alike. Each one does one thing:</p><table class="stack two">
+<thead>
+<tr>
+<th>It is called…</th>
+<th>And it does this</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Data pipeline</td>
+<td>It moves the data, every night</td>
+</tr>
+<tr>
+<td>Deployment pipeline</td>
+<td>It moves the pieces from one workspace to another. Someone presses a button</td>
+</tr>
+<tr>
+<td>GitHub Actions. In Azure DevOps, Azure Pipelines</td>
+<td>It runs commands on a computer that is not yours. Here, the ones that publish</td>
+</tr>
+</tbody>
+</table><p>The work is done by <strong>fabric-cicd</strong>: an open-source program, supported by Microsoft. It reads a folder in your repository, and publishes all of its pieces to the target workspace. All of them, every time.</p><p>Before you start, you need three things:</p><ol>
+<li><strong>The team's repository</strong>, <code>coffee-sales-fabric</code>. It is the one that Fabric filled, in <a href="../versions/index.html#13-connect-your-workspace-to-a-repository">stage 8</a>. The one with your Claude versions is not meant for this.</li>
+<li><strong>A target workspace, empty.</strong> Create it as in step 3, and call it <code>Practice 3</code>. The day you do it for real, it will be your Production.</li>
+<li><strong>A setting in your organization</strong>, the one that lets programs into Fabric. In many companies it is already on.</li>
+</ol><p>Do you not know if it is? Send this to your Fabric administrator:</p><blockquote>
+<p>Hello. Can you check if a setting in Fabric is on? It is in Tenant settings, and its name is “Service principals can call Fabric public APIs”. It is to publish our pieces from GitHub. The program only gets into the workspaces where we give it permission.</p>
+</blockquote><p><strong>Be careful:</strong> the target cannot be the Production that Claude built, or a workspace of your deployment pipeline. Each workspace, with only one way to take the changes there.</p><ol class="open"><li id="1-write-down-three-codes"><h3>Write down three codes</h3><p class="places"><span class="place at-fabric">You are in: Fabric</span></p><p>The problem of the address is back: the model has the one of Tests written inside. There is no rule here. You tell the program in a file, and for that you need the codes:</p><ol>
+<li>Open the lakehouse of <strong>Tests</strong>, and look at the address in the browser. After <code>groups/</code> there is the code of the workspace, and after <code>lakehouses/</code>, the one of the lakehouse.</li>
+<li>Open the workspace <code>Practice 3</code>. Its own code is after <code>groups/</code>. It does not have a lakehouse yet.</li>
+</ol><p class="check"><strong>What to check:</strong> you have three codes in Notepad, and next to each one, whose it is.</p></li><li id="2-write-the-three-files"><h3>Write the three files</h3><p class="places"><span class="place at-github">You are in: GitHub</span></p><p>Open the team's repository, <code>coffee-sales-fabric</code>. You create all three in the same way:</p><ol>
+<li>Click <strong>Add file</strong> and <strong>Create new file</strong>.</li>
+<li>Write the name with its folder, exactly as it is. When you type the slash, <code>/</code>, GitHub creates the folder.</li>
+<li>Paste the text in the big box.</li>
+<li>Click <strong>Commit changes</strong>, and again <strong>Commit changes</strong> in the window that opens.</li>
+</ol><p>The first one says which address to replace with which. It is called <code>workspace/parameter.yml</code>:</p><pre class="to-code" data-to="YAML code"><code>find_replace:
+  - find_value: "TESTS-WORKSPACE-CODE"
+    replace_value:
+      PROD: "$workspace.$id"
+    item_type: "SemanticModel"
+  - find_value: "TESTS-LAKEHOUSE-CODE"
+    replace_value:
+      PROD: "$items.Lakehouse.coffee_sales_data.$id"
+    item_type: "SemanticModel"</code></pre><p>Put your two codes of Tests where it says <code>CODE</code>, and leave the quotes. Do not touch what starts with <code>$</code>: the program puts the codes of the target there by itself. Is your lakehouse not called <code>coffee_sales_data</code>? Write its name.</p><p>The second one is the order to publish. It is called <code>.deploy/fabric_workspace.py</code>, and you paste it exactly as it is:</p><pre class="to-code" data-to="Python code"><code>import os
+from pathlib import Path
+
+from azure.identity import AzureCliCredential
+from fabric_cicd import FabricWorkspace, publish_all_items
+
+root = Path(os.getenv("GITHUB_WORKSPACE", ".")).resolve()
+
+production = FabricWorkspace(
+    workspace_id=os.environ["WORKSPACE_ID"],
+    environment="PROD",
+    repository_directory=str(root / "workspace"),
+    item_type_in_scope=["Lakehouse", "Notebook", "DataPipeline", "SemanticModel", "Report"],
+    token_credential=AzureCliCredential(),
+)
+
+publish_all_items(production)</code></pre><p>The third one is the alarm clock: it tells the computer at GitHub what to do, and in which order. It is called <code>.github/workflows/publish.yml</code>, and you paste it exactly as it is too:</p><pre class="to-code" data-to="YAML code"><code>name: Publish to Production
+
+on: workflow_dispatch
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - run: pip install fabric-cicd
+      - uses: azure/login@v3
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          allow-no-subscriptions: true
+      - run: python .deploy/fabric_workspace.py
+        env:
+          WORKSPACE_ID: ${{ vars.WORKSPACE_ID }}</code></pre><p>The line that says <code>workflow_dispatch</code> makes it start only when someone presses a button. To begin with, it is better that way.</p><p class="check"><strong>What to check:</strong> the page of the repository has two new folders, <code>.deploy</code> and <code>.github</code>. And inside <code>workspace</code>, next to your pieces, there is <code>parameter.yml</code>.</p><details class="help"><summary>What is <code>PROD</code>?</summary><p>The name of the place where things arrive. It has to be the same in the first file and in the second one. If not, the addresses are not replaced, and there is no error.</p></details></li></ol></section><section class="stage" id="18-give-the-program-its-own-account"><p class="count">Step 18 of 27</p><h2 tabindex="-1">Give the program its own account</h2><p class="places"><span class="place at-read">Only for teams</span></p><p>That computer has to sign in to Fabric. But it is not a person: it cannot check a code on a phone. It signs in with the account of an application, which you already saw in <a href="../who-sees-what/index.html#15-what-closes-each-door-and-your-case">stage 6</a>. It is called a <strong>service principal</strong>, and it only gets in where you give it permission.</p><ol class="open"><li id="1-create-the-account"><h3>Create the account</h3><p class="places"><span class="place at-page">You are in: your browser · Microsoft Entra</span></p><p>Microsoft Entra is the page where your company keeps its accounts. You sign in with the same one that you use in Fabric.</p><ol>
+<li>Open <a target="_blank" rel="noopener" href="https://entra.microsoft.com">Microsoft Entra</a>. On the left, click <strong>Entra ID</strong>, and then <strong>App registrations</strong>.</li>
+<li>Click <strong>New registration</strong>.</li>
+<li>Give it a name, such as <code>publish-to-fabric</code>. Leave the rest as it is. Click <strong>Register</strong>.</li>
+<li>Its page opens. Copy two codes into Notepad: <strong>Application (client) ID</strong> and <strong>Directory (tenant) ID</strong>.</li>
+</ol><p class="check"><strong>What to check:</strong> you have both codes. The first one is the one of the program's account, and the second one, the one of your company. They are not passwords.</p><details class="help"><summary>Does it not let you register it?</summary><p>Your company has closed it. Ask whoever manages the accounts to create it, and to make you its owner. You need that for step 19.</p></details></li><li id="2-give-it-a-small-key"><h3>Give it a small key</h3><p class="places"><span class="place at-fabric">You are in: Fabric</span></p><ol>
+<li>Open the workspace <code>Practice 3</code>, and click <strong>Manage access</strong>.</li>
+<li>Click <strong>Add people or groups</strong>, and write the name of the account, <code>publish-to-fabric</code>. Choose it when it comes up.</li>
+<li>In the list of roles, choose <strong>Contributor</strong>, and click <strong>Add</strong>.</li>
+</ol><p>That key, and only in that workspace. It does not need any in Tests: it takes the pieces from Git.</p><p class="check"><strong>What to check:</strong> the list of who has access shows <code>publish-to-fabric</code>, and next to it, <strong>Contributor</strong>.</p></li><li id="3-tell-github-who-it-is"><h3>Tell GitHub who it is</h3><p class="places"><span class="place at-github">You are in: GitHub</span></p><p>On the page of the team's repository:</p><ol>
+<li>Click <strong>Settings</strong>, the last tab at the top. On the left, click <strong>Secrets and variables</strong>, and then <strong>Actions</strong>.</li>
+<li>Click <strong>New repository secret</strong>. For the name, <code>AZURE_CLIENT_ID</code>. Paste the code of the account, and click <strong>Add secret</strong>.</li>
+<li>Make another one like it. For the name, <code>AZURE_TENANT_ID</code>. Paste the code of your company.</li>
+<li>Open the tab <strong>Variables</strong>, and click <strong>New repository variable</strong>. For the name, <code>WORKSPACE_ID</code>. Paste the code of the workspace <code>Practice 3</code>, and click <strong>Add variable</strong>.</li>
+</ol><p class="check"><strong>What to check:</strong> there are two secrets and one variable, and their names are the same as here, in capital letters.</p><details class="help"><summary>And where does the password go?</summary><p>There is none. It is better that way: nobody can lose it, or copy it. In the next step, GitHub and Microsoft learn to recognize each other. Does another tool ask you for one some day? It goes in GitHub's secrets, or in Azure Key Vault. Never in a file in the repository: the whole team can see it, and it stays in the history forever.</p></details></li></ol></section><section class="stage" id="19-publish-and-look-at-where-it-reads-from"><p class="count">Step 19 of 27</p><h2 tabindex="-1">Publish, and look at where it reads from</h2><p class="places"><span class="place at-read">Only for teams</span></p><p>Microsoft still has to recognize your repository. For that, it needs its exact name, letter by letter. And the easiest way to see it is to run it once, knowing that it is going to fail.</p><ol class="open"><li id="1-run-it-so-that-it-fails"><h3>Run it, so that it fails</h3><p class="places"><span class="place at-github">You are in: GitHub</span></p><ol>
+<li>In the repository, click the tab <strong>Actions</strong>. On the left, click <strong>Publish to Production</strong>.</li>
+<li>On the right, click <strong>Run workflow</strong>, and again <strong>Run workflow</strong> in the small window.</li>
+<li>Wait a minute. There is a new line, with a red cross. That is what you are looking for.</li>
+<li>Open it, and click <strong>publish</strong>. Then open the step with the cross: it is the one of <code>azure/login</code>.</li>
+<li>Look for <code>subject claim</code>, and copy what comes after the dash.</li>
+</ol><p>It is something like this:</p><pre class="to-out" data-to="What comes out"><code>repo:my-team@123456/coffee-sales-fabric@456789:ref:refs/heads/main</code></pre><p>It is the full name of who is calling: your team, your repository and the branch <code>main</code>. GitHub adds the numbers. If your repository is old, it may not have them: copy it as it is.</p></li><li id="2-introduce-it-to-microsoft"><h3>Introduce it to Microsoft</h3><p class="places"><span class="place at-page">You are in: your browser · Microsoft Entra</span></p><ol>
+<li>Go back to <a target="_blank" rel="noopener" href="https://entra.microsoft.com">Microsoft Entra</a>. In <strong>App registrations</strong>, open <code>publish-to-fabric</code>.</li>
+<li>On the left, click <strong>Certificates &amp; secrets</strong>. Open the tab <strong>Federated credentials</strong>, and click <strong>Add credential</strong>.</li>
+<li>In <strong>Federated credential scenario</strong>, choose <strong>Other issuer</strong>.</li>
+<li>In <strong>Issuer</strong>, paste <code>https://token.actions.githubusercontent.com</code>.</li>
+<li>In <strong>Subject identifier</strong>, paste the name that you copied. On some screens, the box is called <strong>Value</strong>.</li>
+<li>Give it a name, such as <code>github-main</code>, and click <strong>Add</strong>.</li>
+</ol><p>From now on, Microsoft trusts that repository, and only its main branch. It is called <strong>federation</strong>, and you will see it written as OIDC.</p><p class="check"><strong>What to check:</strong> <strong>Federated credentials</strong> shows <code>github-main</code>.</p><details class="help"><summary>There is also one for GitHub in the list. Why not that one?</summary><p>It writes the name for you, but it may leave out the numbers. Then it is not the same, and it does not let you in.</p></details></li><li id="3-publish"><h3>Publish</h3><p class="places"><span class="place at-github">You are in: GitHub</span></p><ol>
+<li>Go back to <strong>Actions</strong>, and click <strong>Publish to Production</strong>.</li>
+<li>Click <strong>Run workflow</strong>, and again <strong>Run workflow</strong>. Wait a few minutes.</li>
+</ol><p class="check"><strong>What to check:</strong> there is a green check mark. And in Fabric, in the workspace <code>Practice 3</code>, there are your pieces.</p><p>The green mark means “published”. It does not mean that it is right. The most important part is still missing.</p><details class="help"><summary>Does it fail in <code>azure/login</code> again?</summary><p>The name is not the same. Compare what comes after <code>subject claim</code> with what you pasted in Microsoft Entra. Capital letters count too.</p></details><details class="help"><summary>Does it fail in the last step?</summary><p>Open it, and read the lines at the end. It is usually one of these two: the account does not have <strong>Contributor</strong> in that workspace, or the setting in your organization is off. Are both of them fine, and it still has no permission? Try the key <strong>Member</strong>.</p></details></li><li id="4-look-at-where-it-reads-from"><h3>Look at where it reads from</h3><p class="places"><span class="place at-fabric">You are in: Fabric</span></p><p>The lakehouse has arrived empty, and now that helps you. In <code>Practice 3</code>, in the three dots of the model, <code>coffee_sales_model</code>, click <strong>Refresh now</strong>. Then open the report:</p><table class="stack two">
+<thead>
+<tr>
+<th>The report…</th>
+<th>It means</th>
+</tr>
+</thead>
+<tbody>
+<tr class="yes">
+<td>Shows no numbers, or a message</td>
+<td>✓ It reads its own lakehouse, which is empty. That is what you want</td>
+</tr>
+<tr class="no">
+<td>Says 19,004.1</td>
+<td>✗ It reads the one of Tests. Check the two codes, and that <code class="name">PROD</code> is the same in both files</td>
+</tr>
+</tbody>
+</table><p>Does it read its own? Then fill it. It is the same thing that you did in <a href="../versions/index.html#3-load-only-the-first-day">stage 8</a>, with the files of the first day. Then refresh the model again.</p><p class="check"><strong>What to check:</strong> the report of <code>Practice 3</code> says 18,751.9, which is what the first day adds up to. The one of Tests still says 19,004.1.</p><details class="help"><summary>Does it not let you refresh the model?</summary><p>The program created it, so the program is its owner. <a href="../order/index.html#19-take-over-the-piece-of-someone-who-is-gone">Stage 7</a> shows you how to take it over.</p></details><details class="help"><summary>Does the model ask you for a connection?</summary><p>The first time, you set it by hand. It is in its settings, in <strong>Gateway and cloud connections</strong>, the same place where you chose the card in <a href="../who-sees-what/index.html#4-make-the-model-use-the-card">stage 6</a>.</p></details></li></ol></section><section class="stage" id="20-before-you-publish-have-someone-look-at-it"><p class="count">Step 20 of 27</p><h2 tabindex="-1">Before you publish, have someone look at it</h2><p class="places"><span class="place at-read">Only for teams</span></p><p>Publishing is easy. The hard part is knowing if you should. Before every trip, three things are needed: a person who says yes, who has really looked at it, and who knows what is going to be deleted.</p><ol class="open"><li id="1-have-someone-approve-it"><h3>Have someone approve it</h3><p class="places"><span class="place at-github">You are in: GitHub</span></p><p>Right now you have to click <strong>Run workflow</strong>, and whoever clicks it is the one who approves it. For many teams, that is enough.</p><p>It can also start by itself, with every change that arrives in <code>main</code>. But then you need a door:</p><ul class="words"><li class="environment"><svg class="sign" viewBox="0 0 12 7" width="48" height="28" aria-hidden="true"><path d="M0 0h4v1h-4zM8 0h4v1h-4zM0 1h1v1h-1zM3 1h1v1h-1zM8 1h1v1h-1zM11 1h1v1h-1zM0 2h1v1h-1zM3 2h1v1h-1zM5 2h1v1h-1zM8 2h1v1h-1zM11 2h1v1h-1zM0 3h1v1h-1zM3 3h1v1h-1zM5 3h2v1h-2zM8 3h1v1h-1zM11 3h1v1h-1zM0 4h1v1h-1zM3 4h1v1h-1zM5 4h1v1h-1zM8 4h1v1h-1zM11 4h1v1h-1zM0 5h1v1h-1zM3 5h1v1h-1zM8 5h1v1h-1zM11 5h1v1h-1zM0 6h4v1h-4zM8 6h4v1h-4z" fill="currentColor"/></svg><div><b>Environment</b><span>A door with someone who reviews. The trip waits until that person says yes.</span><i>Like the head chef, who tastes the dish before it goes out.</i></div></li></ul><p><strong>Be careful:</strong> if your repository is <strong>private</strong>, GitHub asks for the Enterprise plan for this. Do not make it public just for that: anyone would see your code. Without that plan, stay with the button.</p><details class="help"><summary>Do you have that plan, and do you want the door?</summary><p>There are three changes, in this order. The first one, to create the door:</p><ol>
+<li>In the repository, click <strong>Settings</strong>. On the left, click <strong>Environments</strong>, and then <strong>New environment</strong>.</li>
+<li>Call it <code>Production</code>, and click <strong>Configure environment</strong>.</li>
+<li>Select <strong>Required reviewers</strong>, and choose who reviews. There can be up to six people: one yes is enough.</li>
+<li>Select <strong>Prevent self-review</strong>. That way, nobody approves their own changes.</li>
+<li>Click <strong>Save protection rules</strong>.</li>
+</ol><p>The second one, in Microsoft Entra. With the door, the name of who is calling changes. Add another credential, as in step 19, with the same name and another ending: where it said <code>ref:refs/heads/main</code>, write <code>environment:Production</code>. What comes before that stays the same.</p><p>And the third one, in <code>publish.yml</code>. Open it in GitHub, and click the pencil. Replace the <code>on:</code> line with these three:</p><pre class="to-code" data-to="YAML code"><code>on:
+  push:
+    branches: [main]</code></pre><p>And below <code>runs-on</code>, lined up with it, add one:</p><pre class="to-code" data-to="YAML code"><code>    environment: Production</code></pre><p>Save it with <strong>Commit changes</strong>. That file is a change in <code>main</code> too, so the first trip starts right then.</p><p class="check"><strong>What to check:</strong> in <strong>Actions</strong> there is a trip waiting. Whoever reviews gets the button <strong>Review deployments</strong>.</p></details><details class="help"><summary>Do you use Azure DevOps?</summary><p>It does the same job, with Azure Pipelines, and the approvals are kept apart: whoever changes the file with the steps cannot remove them. Microsoft has a <a target="_blank" rel="noopener" href="https://learn.microsoft.com/en-us/fabric/cicd/tutorial-fabric-cicd-azure-devops">whole tutorial</a>. <strong>Be careful:</strong> its example, besides publishing, deletes. Remove the line that says <code>unpublish_all_orphan_items</code>.</p></details></li><li id="2-look-at-this-before-you-say-yes"><h3>Look at this, before you say yes</h3><p class="places"><span class="place at-read">Only to read</span></p><table class="stack two">
+<thead>
+<tr>
+<th>Look at…</th>
+<th>How</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Where Production reads from. Always the first thing</td>
+<td>In the lineage, which workspace the lakehouse is in</td>
+</tr>
+<tr>
+<td>That no rows are missing, and no sales are repeated</td>
+<td>The rows of the table, with the ones of the file</td>
+</tr>
+<tr>
+<td>That the report says the same as the tables</td>
+<td>The total of the report, with the one of gold</td>
+</tr>
+<tr>
+<td>Who is affected</td>
+<td>In the impact analysis, the one from <a href="../order/index.html#13-before-you-change-something-look-at-the-impact">stage 7</a></td>
+</tr>
+</tbody>
+</table><details class="help"><summary>And the model?</summary><p>It has its own checker, like a spell checker: the <strong>Best Practice Analyzer</strong>. It looks for bad habits: a total with no format, a code that shows and nobody needs, a date saved as text. It does not know if a number is right.</p><p>It is in Fabric, on the page of the model, in the menu <strong>Model health</strong>. It opens a notebook that is already written. Click <strong>Run all</strong>, and at the end you get the list.</p></details></li><li id="3-look-at-what-is-going-to-be-deleted"><h3>Look at what is going to be deleted</h3><p class="places"><span class="place at-read">Only to read</span></p><p>This is the trap of publishing by itself: some of these tools delete things. For example, <code>fab deploy</code>, which runs fabric-cicd from the terminal. By default, it removes from Production everything that is not in your folder: reports, models, notebooks and pipelines. It leaves the lakehouse alone.</p><p>The three files of this guide do not delete anything. But if you copy others from the internet, look for these two things:</p><table class="stack two">
+<thead>
+<tr>
+<th>If you see…</th>
+<th>Do this</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code class="name">unpublish_all_orphan_items</code>, in a <code class="name">.py</code> file</td>
+<td>Remove that line</td>
+</tr>
+<tr>
+<td>A <code class="name">config.yml</code>, and nothing that says <code class="name">unpublish</code></td>
+<td>Add the two lines below</td>
+</tr>
+</tbody>
+</table><pre class="to-code" data-to="YAML code"><code>unpublish:
+  skip: true</code></pre><p>And before you publish, look for anything in Production that is not in your folder. If a report or a model is deleted like that, for now do not count on the recycle bin.</p></li></ol></section><section class="stage" id="21-go-back-to-the-last-good-version"><p class="count">Step 21 of 27</p><h2 tabindex="-1">Go back to the last good version</h2><p class="places"><span class="place at-chat">You are in: VS Code · the chat with Claude</span></p><p>Imagine that you take another change there, a total with the average price, and it is wrong. People are already seeing it. The first thing you look for is a button to undo it, and there is none. Fabric's own tool does not have one either: its history is only a list.</p><p>You fix it the same way you made it: in Tests, and then you take it there. First, go back:</p><div class="talk"><p class="tab"><svg class="sign" viewBox="0 0 7 7" width="14" height="14" aria-hidden="true"><path d="M0 0h1v1h-1zM3 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM3 1h1v1h-1zM5 1h1v1h-1zM2 2h3v1h-3zM0 3h7v1h-7zM2 4h3v1h-3zM1 5h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM3 6h1v1h-1zM6 6h1v1h-1z" fill="currentColor"/></svg>Claude Code</p><div class="you"><p class="who">You</p><p>In Tests, go back to the last good version, and run the full load again</p></div><div class="claude"><p class="who">Claude</p><p>You have five versions. The last two are number 4, “Sales with tax”, and number 5, “Average price”. Which one do I go back to?</p></div><div class="you"><p class="who">You</p><p>Number 4</p></div><div class="claude"><p class="who">Claude</p><p>Done. I put the code of version 4 in Tests, and I ran the full load again. Sales: 19,004.1. What you had a moment ago is not lost: it is version 5.</p></div></div><p><strong>Which one is the good one?</strong> The one from before the change that went wrong. Look: if you save a version before every trip, as in step 11, the last one is the very one that fails.</p><p>Why the full load? It is explained in <a href="../versions/index.html#8-run-the-full-load-again">stage 8</a>: the recipe is back, but not the dish.</p><p>Now open the report of Tests, and look at it. Is it as it was before? Take it there:</p><div class="talk"><p class="tab"><svg class="sign" viewBox="0 0 7 7" width="14" height="14" aria-hidden="true"><path d="M0 0h1v1h-1zM3 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM3 1h1v1h-1zM5 1h1v1h-1zM2 2h3v1h-3zM0 3h7v1h-7zM2 4h3v1h-3zM1 5h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM3 6h1v1h-1zM6 6h1v1h-1z" fill="currentColor"/></svg>Claude Code</p><div class="you"><p class="who">You</p><p>Take it to production</p></div></div><p>Claude shows you the plan, as always: which pieces change, and which ones stay. Read it, and say yes.</p><p class="check"><strong>What to check:</strong> the report of Production is right again. The totals of the two workspaces are not the same if today's file is only in Production. Nothing is wrong: it is the same as in step 12.</p><details class="help"><summary>And to fix it by hand in Production, which is faster?</summary><p>In a hurry, it is tempting. But the mistake is still in Tests, and it can come back on the next trip.</p></details><details class="help"><summary>Do you have no version from before?</summary><p>Then there is nowhere to go back to. Tell Claude what you changed, and ask it to undo it in Tests. Look at it, and take it there. And from today, save one before every trip.</p></details><details class="help"><summary>Are the pieces right, and the data is what is wrong?</summary><p>Do not go back to any version. Write: “In Production, do it all again, from the beginning”. Claude runs the full load there again. <strong>Be careful</strong> if your data comes from a place that no longer keeps the old rows: they would be lost. Talk to Claude about it first.</p></details><details class="help"><summary>Did someone delete a piece in Production?</summary><p>Write “take it to production”. Claude sees that it is missing, and creates it again. Was it the report? It is a new one, with another link, so you have to share it again. Was it the lakehouse? Look first in the <a href="../order/index.html#17-what-comes-back-and-what-does-not">recycle bin</a>: it can come back, with its data.</p></details></section><section class="stage" id="22-if-it-is-a-table-fix-it-in-the-table"><p class="count">Step 22 of 27</p><h2 tabindex="-1">If it is a table, fix it in the table</h2><p class="places"><span class="place at-fabric">You are in: Fabric</span></p><p>You fix a piece by taking it there again. You cannot do that with a table: the data does not travel. In the café, the easiest way is to load everything again, from the beginning.</p><p>And if you cannot? A lakehouse table remembers how it was. You look at its history, and you go back to the good version. There are two orders, and they go one at a time. The first one shows how it was:</p><pre class="to-code" data-to="SQL code"><code>DESCRIBE HISTORY gold.sales_summary;</code></pre><p>And the second one goes back to the version that you tell it:</p><pre class="to-code" data-to="SQL code"><code>RESTORE TABLE gold.sales_summary TO VERSION AS OF 12;</code></pre><ol>
+<li>Open the lakehouse that has the table, <code>coffee_sales_data</code>. Look at the top to see that it is the one of Production.</li>
+<li>Click <strong>New SparkSQL Query</strong>.</li>
+<li>Paste the first order, and click <strong>Run</strong>. You get a list. Each line is a version of the table: its number is in <code>version</code>, and its time, in <code>timestamp</code>.</li>
+<li>Find the last one from before the mistake, and write its number down.</li>
+<li>Delete the order, and paste the second one. Change the 12 to your number before you click <strong>Run</strong>.</li>
+<li>Go back to the workspace. In the three dots of the model, click <strong>Refresh now</strong>.</li>
+</ol><p><strong>Be careful:</strong> the whole table goes back to how it was then. Whatever came in later is gone. Did you go back to Wednesday? Thursday and Friday are not there any more: you have to load them again.</p><p class="check"><strong>What to check:</strong> open the report. The total is the one from before the mistake.</p><details class="help"><summary>Did the mistake come from further back, from a file or from a silver table?</summary><p>Fix it there first. The next load makes gold again with whatever is in silver, and the mistake would come back.</p></details><details class="help"><summary>Does it say that it cannot go back to that version?</summary><p>The cleanup, <code>VACUUM</code>, has already deleted its files. By default it keeps the ones of seven days, as you saw in <a href="../loads/index.html#13-look-after-the-tables">stage 4</a>. So do not wait too long.</p></details><details class="help"><summary>Do you prefer to do it in a notebook?</summary><p>In the lakehouse, click <strong>Analyze data with</strong>, <strong>Notebook</strong> and <strong>New</strong>. In the first line write <code>%%sql</code>, and below it, the order. When you finish, delete that notebook: it has no place in Production.</p></details></section><section class="stage" id="23-which-one-is-yours"><p class="count">Step 23 of 27</p><h2 tabindex="-1">Which one is yours?</h2><p class="places"><span class="place at-read">Only to read</span></p><p>There are several ways to take the changes there, and all of them are good. Find your case:</p><table class="stack">
+<thead>
+<tr>
+<th>Your case</th>
+<th>With what</th>
+<th>Who takes it there</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Only you look at it</td>
+<td>One workspace, and your saved versions: <a href="../versions/index.html">stage 8</a></td>
+<td>Nobody: it is already there</td>
+</tr>
+<tr>
+<td>You work alone, and other people look at it</td>
+<td>Two workspaces, with the guide and Claude: <a href="#3-create-the-production-workspace">step 3</a></td>
+<td>Claude, with your yes</td>
+</tr>
+<tr>
+<td>You are a team, and you prefer buttons</td>
+<td>The deployment pipeline, with its rule: <a href="#14-with-buttons-the-deployment-pipeline">step 14</a></td>
+<td>A person, with a button</td>
+</tr>
+<tr>
+<td>You have programmers, and the code is in Git</td>
+<td>GitHub Actions or Azure Pipelines, with fabric-cicd: <a href="#17-publish-from-git-with-fabric-cicd">step 17</a></td>
+<td>A program, once someone approves it</td>
+</tr>
+</tbody>
+</table><p>Start with the simplest one that works for you. You can move on to the next one when you need it.</p></section><section class="stage" id="24-five-very-common-mistakes"><p class="count">Step 24 of 27</p><h2 tabindex="-1">Five very common mistakes</h2><p class="places"><span class="place at-read">Only to read</span></p><p>They happen to all of us:</p><table class="stack two">
+<thead>
+<tr>
+<th>The mistake</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Thinking that the data travels</td>
+<td>Only the recipe travels. You load the data there: <a href="#12-todays-file-arrives">step 12</a></td>
+</tr>
+<tr>
+<td>Trusting only the totals</td>
+<td>First, where each piece reads from: <a href="#6-two-matching-totals-are-not-enough">step 6</a></td>
+</tr>
+<tr>
+<td>Leaving the schedule on in both workspaces</td>
+<td>Only in Production: <a href="#8-get-it-running-every-night">step 8</a></td>
+</tr>
+<tr>
+<td>Publishing without seeing what gets deleted</td>
+<td>Deletion, turned off. And look first: <a href="#20-before-you-publish-have-someone-look-at-it">step 20</a></td>
+</tr>
+<tr>
+<td>Changing something by hand in Production</td>
+<td>You change it in Tests, and you take it there: <a href="#13-from-today-you-change-it-in-tests">step 13</a></td>
+</tr>
+</tbody>
+</table></section><section class="stage" id="25-delete-it-if-it-was-a-test"><p class="count">Step 25 of 27</p><h2 tabindex="-1">Delete it, if it was a test</h2><p>Did you build Production only to learn? Remove it like this, in parts. Leave the café in Tests: it is useful to go on practicing.</p><ol class="open"><li id="1-ask-claude"><h3>Ask Claude</h3><p class="places"><span class="place at-chat">You are in: VS Code · the chat with Claude</span></p><p>Had you shared it? First stop sharing its report, as in step 8. Then write:</p><div class="talk"><p class="tab"><svg class="sign" viewBox="0 0 7 7" width="14" height="14" aria-hidden="true"><path d="M0 0h1v1h-1zM3 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM3 1h1v1h-1zM5 1h1v1h-1zM2 2h3v1h-3zM0 3h7v1h-7zM2 4h3v1h-3zM1 5h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM3 6h1v1h-1zM6 6h1v1h-1z" fill="currentColor"/></svg>Claude Code</p><div class="you"><p class="who">You</p><p>Delete Production</p></div><div class="claude"><p class="who">Claude</p><p>This is PRODUCTION: what people look at every day, and not a test. I am going to delete seven pieces: the report, the model, the pipeline, the three notebooks and the lakehouse, with all of its data. The workspace stays, empty. And nothing is deleted from Tests. Shall I delete it?</p></div></div><p>Read the list before you say yes.</p><p>Did you do step 14? Write also “delete the project Practice”.</p><p class="check"><strong>What to check:</strong> the Production workspace is empty. And the report of Tests still says 19,004.1.</p><details class="help"><summary>Did you load files of your own there, which are nowhere else?</summary><p>Keep a copy first. They are in the folder <code>batches</code>, inside <code>Coffee sales - production</code>, and they are deleted with the rest.</p></details><details class="help"><summary>Are you completely done, and do you want to delete the café in Tests too?</summary><p>Do it later, when Production is gone. If you shared it in stage 6, stop sharing it first, <a href="../who-sees-what/index.html#17-undo-it-in-the-right-order">in the right order</a>. Then write “delete everything”, and read the list, the same as before.</p></details></li><li id="2-remove-what-you-made-yourself"><h3>Remove what you made yourself</h3><p class="places"><span class="place at-fabric">You are in: Fabric</span></p><p>Claude only deletes what it created. The rest you added yourself, by hand. From this list, do only what you have, and in this order:</p><ol>
+<li><strong>The deployment pipeline.</strong> Open it. In each stop, at the bottom left, click the three dots and <strong>Unassign workspace</strong>, and then <strong>Unassign</strong>. It goes first: a workspace that is in a deployment pipeline cannot be deleted.</li>
+<li><strong>The workspaces.</strong> They are Production, and the ones for practice. Open each one. In <strong>Workspace settings</strong>, in <strong>General</strong>, click <strong>Remove this workspace</strong>.</li>
+<li><strong>The connection of the card of Production.</strong> It does not go with the workspace. At the top right, click the gear, and <strong>Manage connections and gateways</strong>. Select <code>Production card</code>, and click <strong>Remove</strong>.</li>
+</ol><p><strong>Be careful:</strong> a workspace goes with everything that is inside. Before you remove it, read its name twice.</p><p class="check"><strong>What to check:</strong> click <strong>Workspaces</strong>. Only the ones that you want are left.</p></li><li id="3-remove-what-is-in-github-too"><h3>Remove what is in GitHub, too</h3><p class="places"><span class="place at-read">Only for teams</span></p><p>Did you do steps 17 to 20? There are two things left:</p><ol>
+<li><strong>In GitHub</strong>, what the program needs to get in. It is in <strong>Settings</strong>, <strong>Secrets and variables</strong> and <strong>Actions</strong>: delete the two secrets and the variable. And in the repository, delete the file <code>publish.yml</code>: without it, nobody can publish again.</li>
+<li><strong>In <a target="_blank" rel="noopener" href="https://entra.microsoft.com">Microsoft Entra</a></strong>, the program's account. In <strong>App registrations</strong>, open <code>publish-to-fabric</code>, and click <strong>Delete</strong>.</li>
+</ol><p class="check"><strong>What to check:</strong> there are no secrets and no variables left in GitHub, and <code>publish-to-fabric</code> is no longer in the list of Microsoft Entra.</p></li></ol></section><section class="stage" id="26-the-cheat-sheet"><p class="count">Step 26 of 27</p><h2 tabindex="-1">The cheat sheet</h2><p class="places"><span class="place at-read">Only to read</span></p><table class="stack">
+<thead>
+<tr>
+<th>You want to…</th>
+<th>Say it in your own words</th>
+<th>Or with the command</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Build Production, or take a change there</td>
+<td>“Take it to production”</td>
+<td><code>/<wbr>fabric-starter:to-production</code></td>
+</tr>
+<tr>
+<td>Load each day's data</td>
+<td>“Today's file has arrived. Load it in Production”</td>
+<td><code class="name">/fabric-starter:new-data</code></td>
+</tr>
+<tr>
+<td>Be sure</td>
+<td>“Compare Tests and Production”</td>
+<td><code>/<wbr>fabric-starter:to-production</code></td>
+</tr>
+<tr>
+<td>Let everyone else see it</td>
+<td>“Give me the links to share Production”</td>
+<td><code class="name">/fabric-starter:data-rules</code></td>
+</tr>
+<tr>
+<td>Have it load by itself</td>
+<td>“I want Production to load by itself every night”</td>
+<td><code class="name">/fabric-starter:table-care</code></td>
+</tr>
+<tr>
+<td>Go back to what worked</td>
+<td>“In Tests, go back to the last good version, and run the full load again”. Then, “take it to production”</td>
+<td><code>/<wbr>fabric-starter:save-versions</code></td>
+</tr>
+</tbody>
+</table><p>You do not need these exact words. Say it your own way: it understands you too.</p></section><section class="stage" id="27-what-you-have-now"><p class="count">Step 27 of 27</p><h2 tabindex="-1">What you have now</h2><p class="places"><span class="place at-read">Only to read</span></p><p>You started out cooking on the customer's table. Now you have two kitchens. Remember two sentences:</p><ul>
+<li>The recipe travels, not the dish.</li>
+<li>Two matching totals are not enough: first, where it reads from.</li>
+</ul><p>And with this, you have finished a whole block. Look at what you can do now:</p><ul>
+<li>Each person sees what is theirs, and nothing else: <a href="../who-sees-what/index.html">stage 6</a>.</li>
+<li>People know which report is the good one, and who to ask: <a href="../order/index.html">stage 7</a>.</li>
+<li>You go back to what worked, when something breaks: <a href="../versions/index.html">stage 8</a>.</li>
+<li>You try things in one place, and take them to another when they are right: this stage.</li>
+</ul><p>What comes next is reports: Power BI, the ones you print, and apps. You can read about it in <a href="../help/index.html#what-is-coming">what is coming</a>. And if you get stuck, look at the <a href="../help/index.html">Help</a>.</p></section><p class="go beside"><a class="back" href="../versions/index.html"><small>Before: Stage 8</small>Your versions, with Git</a><a class="main" href="../help/index.html"><small>Next</small>Help</a></p></div></div></main>
+<footer class="band"><p>Made by <a href="https://manuellujanvilchez.onrender.com/">Manuel Luján Vílchez</a>. <a href="https://github.com/LargoLujan/fabric-starter">See it on GitHub</a>. MIT license, except the pixel art and the pixel font. Not affiliated with Microsoft or Anthropic.</p></footer>
+<script src="../guide.js?v=80ab39f9"></script>
+</body>
+</html>

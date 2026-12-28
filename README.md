@@ -6,13 +6,17 @@ Build a small data project in Microsoft Fabric with Claude Code, from scratch. Y
 
 It works with your own data. If you do not have any, it comes with the made-up sales of a small café.
 
-**Start here: [the web page](https://manuellujanvilchez.onrender.com/fabric-starter/).** It goes from beginning to end, in five stages, and each step says where you are, what to do, what Claude answers and what to check:
+**Start here: [the web page](https://manuellujanvilchez.onrender.com/fabric-starter/).** It goes from beginning to end, in nine stages, and each step says where you are, what to do, what Claude answers and what to check:
 
 1. **Get everything ready.** You select what you already have, it gives you the commands for what you are missing, and it writes the one that opens your project.
 2. **Your first project**, with the sales of the café.
 3. **With your own data**: files, a database, SharePoint or an API.
 4. **Loads that run by themselves**: only what is new, with a schedule, and an email if it fails.
 5. **Live data**: the sales as they arrive.
+6. **Who sees what**: one report, and each person sees their part.
+7. **Order and trust**: which report is the right one, where it comes from and who to ask.
+8. **Your versions, with Git**: see what has changed, and go back to what worked.
+9. **From tests to production**: change the report without anyone finding it half done.
 
 The same guide is [here on GitHub](guide/en.md).
 
@@ -150,20 +154,48 @@ It looks at each table and says how many files it has, how many are small and ho
 
 It can also have Fabric run this, the pipeline or the live data by itself, at the time you say, and tell you what has failed in the project, since when and why.
 
+## Looking after it: permissions, versions and production
+
+Once it works, and other people look at it, there are three more commands. Each one looks first, shows you a plan and waits for your yes. **They have not been tested in Fabric yet:** they have passed their tests on my computer, with a pretend Fabric.
+
+**Who sees what.** One report, and each person sees their part. Paste it in the chat, like the others:
+
+```
+/fabric-starter:data-rules
+```
+
+Claude puts the roles inside the model, and asks it what each one sees. You share it yourself, in Fabric: it gives you the steps, in order and with their links. It also gives a description to each piece and to each total.
+
+**Your versions.** The code of each piece, saved with Git on your computer. In the chat too:
+
+```
+/fabric-starter:save-versions
+```
+
+It shows you the line that has changed, and goes back to the version that worked. The data does not go in Git: after going back, the load runs again. If you want, it uploads a copy to a private repository on GitHub.
+
+**From tests to production.** The same project in another workspace, for the people who use it. And in the chat too:
+
+```
+/fabric-starter:to-production
+```
+
+The first time, it builds Production. After that, it takes each change there, once you have looked at it. It compares the totals, and checks that no piece in Production reads the data of Tests.
+
 ## Good to know
 
 - Your project is not built until you say yes to the plan.
 - The script does not change or delete any item it did not create, and the guide asks the same of Claude.
-- To delete the project, ask Claude. The guide tells it to show you the list first, and to wait for your yes. Each item is deleted whole, with everything inside it, including anything that you put there.
+- To delete the project, ask Claude. The guide tells it to show you the list first, and to wait for your yes. Each item is deleted whole, with everything inside it, including anything that you put there. Production is deleted separately, and first.
 - In a lakehouse, a warehouse or a database that you already had, it only adds its table. If there is already one with that name, it stops.
 - The script does not ask for passwords, and the guide tells Claude not to ask for them. It does not create gateways, and it only makes a schedule if you ask for it. For a server inside your company, someone must have installed a gateway.
 - To look behind a connection, before the plan, it creates a notebook in your workspace, runs it and deletes it. It uses a part of Fabric that is still in preview, and each query has about four minutes.
 - It is for learning and for small projects: up to 100 MB for each table that comes from files. Each run loads everything again, until you use `/fabric-starter:new-data`.
 - The pipeline button reads the files that are already uploaded. If you have a new one, ask Claude to upload it first.
 - Loading only what is new needs a column that grows when a row changes, such as the date of its last change, in a table in Fabric or behind a connection. Without one, everything is read each time, and merge still writes only what changed.
-- Claude sees the names of your columns, their types, the counts and the totals. If something fails, the message of the error too. The script does not print your rows, and the guide asks Claude not to read them: it is a rule, not a wall. Do not open your files in VS Code or drag them to the chat. And what Claude reads goes through Anthropic: if it is data from work, ask for permission first.
+- Claude sees the names of your columns, their types, the counts and the totals. If something fails, the message of the error too. When you split the report, the values of the columns that you can split it by, and how many people get into your workspace, but not who. The script does not print your rows, and the guide asks Claude not to read them: it is a rule, not a wall. Do not open your files in VS Code or drag them to the chat. And what Claude reads goes through Anthropic: if it is data from work, ask for permission first.
 
-Your project is a folder with `plan.json`, which is what you agreed, and `fabric/`, the files of each piece. You can change them and ask for that step again.
+Your project is a folder with `plan.json`, which is what you agreed, and `fabric/`, the files of each piece. You can change them and ask for that step again. Your versions are right there, and Production has its own folder, next to it.
 
 ## For more
 
