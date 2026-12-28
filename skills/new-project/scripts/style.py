@@ -225,8 +225,8 @@ def strongest(text, strength, hue, least, dark):
 
 
 def make(wanted):
-    """The whole style, from what the plan says: see asked. The color of the person is the one of the band and of what is big. For the letter and the thin lines there is another
-    one, ink, which is the same or its nearest step that is read well. Nothing here is by chance: the same colors give always the same style."""
+    """The whole style, from what the plan says: see asked. The color of the person is the one of the band and of what is big. For the letter and the edge of a table there is
+    another one, ink, which is the same or its nearest step that is read well. Nothing here is by chance: the same colors give always the same style."""
     about = asked(wanted)
     about_it = {"id": about["id"], "mode": about["mode"], "font": about["font"], "contrast": about.get("contrast", "normal")}
     if "power_bi" in about:
@@ -260,11 +260,11 @@ def remarks(own, became, style, dark):
             said["en"].append(f"{color} goes as {style['brand']} in the band, so that its title is read well.")
             said["es"].append(f"{color} va como {style['brand']} en la banda, para que su título se lea bien.")
         elif number == 0 and mark != color:
-            said["en"].append(f"{color} goes as it is in the band. In the charts it goes as {mark}, and in the letter and the thin lines as {style['ink']}: the same color, {more['en']}, so that it is seen well.")
-            said["es"].append(f"{color} va tal cual en la banda. En los gráficos va como {mark}, y en la letra y las líneas finas, como {style['ink']}: el mismo color, {more['es']}, para que se vea bien.")
+            said["en"].append(f"{color} goes as it is in the band. In the charts it goes as {mark}, and in the letter as {style['ink']}: the same color, {more['en']}, so that it is seen well.")
+            said["es"].append(f"{color} va tal cual en la banda. En los gráficos va como {mark}, y en la letra, como {style['ink']}: el mismo color, {more['es']}, para que se vea bien.")
         elif number == 0 and style["ink"] != color:
-            said["en"].append(f"{color} goes as it is in the band and in the charts. In the letter and the thin lines it goes as {style['ink']}: the same color, {more['en']}, so that it is read well.")
-            said["es"].append(f"{color} va tal cual en la banda y en los gráficos. En la letra y las líneas finas va como {style['ink']}: el mismo color, {more['es']}, para que se lea bien.")
+            said["en"].append(f"{color} goes as it is in the band and in the charts. In the letter it goes as {style['ink']}: the same color, {more['en']}, so that it is read well.")
+            said["es"].append(f"{color} va tal cual en la banda y en los gráficos. En la letra va como {style['ink']}: el mismo color, {more['es']}, para que se lea bien.")
         elif number and not mark:
             said["en"].append(f"{color} does not go in the charts: it would be taken for the ones before it.")
             said["es"].append(f"{color} no va en los gráficos: se confundiría con los anteriores.")
