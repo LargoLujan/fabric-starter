@@ -48,7 +48,7 @@ import definitions
 import route
 import sources
 from fabric import BUSY, api, caught, count_rows, definition, fab, goes_on, in_time, is_a_part, moment, or_else, part_of, run, run_once, several, show, speak, start, stop, time_left, together, wait_for
-from sources import SourceError, safe_name
+from sources import SourceError, alike, safe_name
 
 EXAMPLE = pathlib.Path(__file__).resolve().parents[1] / "example"
 EXAMPLES = {
@@ -62,7 +62,7 @@ LINKS = {"Lakehouse": "lakehouses/{}", "Warehouse": "warehouses/{}", "SQLDatabas
 DESTINATIONS = {"lakehouse": "Lakehouse", "warehouse": "Warehouse", "sqldatabase": "SQLDatabase"}
 LOADS = {"notebook": "bronze_notebook", "copy": None, "copyjob": "copy_job", "dataflow": "dataflow"}  # the ways of bringing the data, and the item that each one needs. A copy is part of the pipeline
 FILES = {"Notebook": ["notebook-content.py"], "DataPipeline": ["pipeline-content.json"], "CopyJob": ["copyjob-content.json"], "Dataflow": ["mashup.pq", "queryMetadata.json"], "SemanticModel": [], "Report": []}  # what is read again from Fabric, to see what somebody changed there. Empty: every file
-FABRICS = (".platform", "definition.pbir", "diagramLayout.json")  # of those, the ones that Fabric writes in its own way, or by itself: they say nothing of what a person did
+FABRICS = (".platform", "definition.pbir", "diagramLayout.json", "semanticModelDiagramLayout.json")  # of those, the ones that Fabric writes in its own way, or by itself: they say nothing of what a person did
 LITTER = ("desktop.ini", "Thumbs.db", ".DS_Store")  # what Windows and macOS leave in a folder that somebody opens
 JOBS = {"CopyJob": "Execute", "Dataflow": "Refresh"}  # the items that the Fabric CLI does not know how to run, and the name that their run has in the API
 WAITING = ("NotStarted", "InProgress")
@@ -492,8 +492,8 @@ def wrong_rules(plan):
         if not need(isinstance(name, str) and name.strip(), "Each role needs a name: the one of the people who are in it, such as Kitchen."):
             continue
         need(re.fullmatch(r"[^,\r\n\t]{1,100}", name) and name == name.strip(), f"'{name}' cannot be the name of a role: it has to be in one line, without commas or a space at its ends, and with 100 letters at most.")
-        need(safe_name(name) not in names, f"Two roles have the same name, or almost: '{names.get(safe_name(name))}' and '{name}'.")
-        names[safe_name(name)] = name
+        need(alike(name) not in names, f"Two roles have the same name, or almost: '{names.get(alike(name))}' and '{name}'.")
+        names[alike(name)] = name
         column, values, hidden = role.get("column"), role.get("values") or [], role.get("hide") or []
         if not need(isinstance(values, list) and isinstance(hidden, list), f"The role '{name}' needs its values, and what it hides, in a list: [\"...\"]."):
             continue
@@ -634,10 +634,19 @@ def tests_of(folder):
     return pathlib.Path(os.path.normpath(folder / str(plan["copy_of"]))) if isinstance(plan, dict) and plan.get("copy_of") else None
 
 
-def production_of(folder):
-    """The folder with the copy in Production of a project, which is beside its own. None if it has none."""
+def productions_of(folder):
+    """The folders that say that they are the copy in Production of a project, which are beside its own. There has to be only one."""
     here = folder.resolve()
-    return next((file.parent for file in sorted(here.parent.glob("*/plan.json")) if (tests := tests_of(file.parent)) and tests.resolve() == here), None)
+    return [file.parent for file in sorted(here.parent.glob("*/plan.json")) if (tests := tests_of(file.parent)) and tests.resolve() == here]
+
+
+def production_of(folder):
+    """The folder with the copy in Production of a project. None if it has none."""
+    here, found = folder.resolve(), productions_of(folder)
+    if len(found) > 1:  # somebody copied it, and the copy says the same as the good one, and has the same ids inside
+        stop(f"there are {len(found)} folders that say that they are the copy in Production of {here}: {' and '.join(map(str, found))}. Only one of them can be, and this guide does not know which. Nothing was changed. "
+             f"ASK them which one is the good one, and to move the rest out of {here.parent}, to any other place of this computer. Then do this again.")
+    return found[0] if found else None
 
 
 def example_file(path, columns, language):
@@ -724,7 +733,7 @@ class Project:
 
     going = cut = None  # what an earlier command left: a run of this step that nobody has seen the end of, and an item whose order can arrive late
     replace = False  # if the person said yes to writing over what somebody changed in Fabric
-    deploys, given, theirs = False, {}, {}  # if it is deploy who writes now, the files of the person that it brings from Tests, and the ids of there: see deploying
+    deploys, given, theirs, born = False, {}, {}, ""  # if it is deploy who writes now, the files of the person that it brings from Tests, the ids of there, and where the data are born: see deploying
     data, seen, before, answers = {}, {}, {}, ()  # what a step knows before it begins: the files of this computer and, of Fabric, its piece, the runs that there were and what else it asked
 
     def __init__(self, folder):
@@ -736,10 +745,10 @@ class Project:
         try:
             self.plan = json.loads((self.folder / "plan.json").read_text(encoding="utf-8"))
         except json.JSONDecodeError as error:
-            stop(f"plan.json is not well written: {error}")
+            stop(f"{self.folder / 'plan.json'} is not well written: {error}")
         missing = [part for part in ("workspace", "destination", "names", "layers", "tables", "gold") if not isinstance(self.plan, dict) or part not in self.plan]
         if missing:  # changed by hand
-            stop(f"plan.json is not a plan of this guide: it has no {', '.join(missing)}. Undo the change by hand, or write it again with draft and --again.")
+            stop(f"{self.folder / 'plan.json'} is not a plan of this guide: it has no {', '.join(missing)}. Undo the change by hand, or write it again with draft and --again.")
         if self.plan.get("source") == "file":
             for spec in self.plan["tables"].values():
                 spec["from"] = still_there(spec["from"], spec["columns"], self.plan.get("language", "en"))
@@ -747,7 +756,7 @@ class Project:
         try:
             self.state = json.loads(state.read_text(encoding="utf-8")) if state.exists() else {"items": {}, "done": [], "written": {}}
         except json.JSONDecodeError as error:
-            stop(f"state.json is not well written: {error}. It is the list of what the project created in Fabric: undo the change by hand.")
+            stop(f"{state} is not well written: {error}. It is the list of what the project created in Fabric: undo the change by hand.")
 
     def save(self):
         """The whole file or nothing: if this is cut in the middle, the previous one is still good."""
@@ -983,8 +992,8 @@ class Project:
                     stop(f"{self.name(kind)} was changed in Production{', in its files of this computer' if here else ''}, after deploy put it there. Nothing was changed now. ASK what they want. To keep that change: make it in Tests too. "
                          f"Then, or if it can go: do deploy again with --replace. It saves first a copy of how it is now. It is here: {self.files(kind) if here else self.link(kind)}")
                 continue
-            if mine and not self.replace and self.would_lose(kind, now) == "ask":
-                stop(f"{self.name(kind)} was changed in Fabric, after this guide wrote it. Nothing was changed now. " + (
+            if mine and not self.replace and ((other := self.reads_another(kind, now)) or self.would_lose(kind, now) == "ask"):
+                stop(f"{self.name(kind)} was {'connected to another model' if other else 'changed'} in Fabric, after this guide wrote it. Nothing was changed now. " + (
                     f"Its files here were changed too, in {self.files(kind)}, and only one of the two can stay. ASK which one. The one of Fabric: delete that folder and do this step again, which brings it here. The one of this computer: do this step again with --replace. It saves first a copy of the other one."
                     if FILES[self.type(kind)] else "This step writes it whole, so what they did there would go. ASK what they want. To keep it as they have it: leave this step. To have it written by the guide: do this step again with --replace. It saves first a copy of how it is now.")
                     + f" It is here: {self.link(kind)}")
@@ -1022,17 +1031,38 @@ class Project:
         number = meaning(without_people(plain(files)), self.type(kind)) if files else None
         return number and (number, files)
 
-    def these(self, files, ids):
+    def where_born(self):
+        """The lakehouses of this same workspace that the data come from, and what finds, inside a piece, where it says that a table is in one of them. The project did not make those tables: its copy in
+        Production reads the same ones. If it is the lakehouse of the project too, only the whole address of a table says which of the two things it is."""
+        where, own, houses, ways = self.state.get("workspace_id"), self.state["items"].get("lakehouse"), set(), {}
+        for name, spec in self.plan["tables"].items():
+            source = self.state.get("sources", {}).get(name, {})
+            if "path" in source and source["workspace_id"] == where:
+                house = source["lakehouse_id"]
+                address = f"{where}(?:@onelake.dfs.fabric.microsoft.com)?/{house}"
+                ways |= dict.fromkeys([f"{address}/Tables/{re.escape(source['table'])}(?!\\w)"] if house == own else [address, rf'{where}"[^{{}}]*"artifactId"\s*:\s*"{house}', rf'{house}"[^{{}}]*"\w*(?i:workspace_?id)"\s*:\s*"{where}'])
+                houses.add(house)
+            houses |= {*re.findall(rf'{where}"[^"]*lakehouseId\s*=\s*"({GUID})', spec.get("query") or "")}  # through a connection: nothing finds these, and so they are not clear
+        return houses, "|".join(ways)
+
+    def unclear(self, files):
+        """If a piece that brings the data has the id of one of those lakehouses in another place too. Then nobody can tell which of its ids are of there, and which ones are of the project."""
+        houses, ways = self.where_born()
+        rest = re.sub(ways or "(?!)", "", b"\n".join(files.values()).decode("utf-8", "ignore"))
+        return any(house in rest and (house == self.state["items"].get("lakehouse") or self.state["workspace_id"] in rest) for house in houses)
+
+    def these(self, files, ids, born=""):
         """What writes in a folder these files as they are, {path: content}. Only what is of the project where they were is changed: the ids that they bring (`ids`, as ids() gave them there)
-        are the ones of this project now, a report reads the model of this project, and a piece has the name that it has here."""
+        are the ones of this project now, a report reads the model of this project, and a piece has the name that it has here. born: what finds where the data come from, which does not change."""
         def write(target):
             now = self.ids()
             for path, content in files.items():
+                parts = re.split(f"({born})".encode("utf-8"), content) if born else [content]  # what it finds is in the odd places
                 for what, number in sorted(ids.items(), key=lambda one: -len(one[1])):  # the address goes first: the one of a database has the id of the database inside
-                    content = content.replace(number.encode("utf-8"), now.get(what, number).encode("utf-8"))
-                if path != ".platform":
+                    parts[::2] = [part.replace(number.encode("utf-8"), now.get(what, number).encode("utf-8")) for part in parts[::2]]
+                if path not in (".platform", ".schedules"):  # its schedules are of the place where it was
                     (target / path).parent.mkdir(parents=True, exist_ok=True)
-                    (target / path).write_bytes(content)
+                    (target / path).write_bytes(b"".join(parts))
             if "definition.pbir" in files:
                 definitions.report_reads(now["model"], target)
         return write
@@ -1070,6 +1100,8 @@ class Project:
                 self.keep_copy(kind, files_of(target), f"The files of {self.name(kind)} here had a change that was not in Fabric.")
             if not mine:
                 self.state["items"].pop(kind, None)
+            elif other := self.reads_another(kind, now):
+                self.keep_copy(kind, now[1], f"{self.name(kind)} was connected to another model in Fabric, and it is written again now.")
             elif as_is:
                 pass  # who asks has kept what there is
             elif (lost := self.would_lose(kind, now)) and (lost == "unknown" or self.replace):
@@ -1080,7 +1112,7 @@ class Project:
                 self.changed_in_fabric(kind, now)
             sent = self.sent(kind)
             if kind in self.given:
-                writer = self.these(self.given[kind], self.theirs)
+                writer = self.these(self.given[kind], self.theirs, self.born if kind in (*LOADS.values(), "pipeline") else "")
             if not whole and self.touched(kind):
                 print(f"Using your changes in {target}", flush=True)
             else:
@@ -1096,7 +1128,7 @@ class Project:
             if kind == "report" and not as_is and kind not in self.given:
                 check_layout(target)
             marks[kind] = mark(target)
-            if mine and now and (marks[kind] == sent and now[0] == self.state.get("in_fabric", {}).get(kind) or as_is and now[0] == meaning(files_of(target), self.type(kind)) and self.reads_its_model(kind, now)):
+            if mine and now and not other and (marks[kind] == sent and now[0] == self.state.get("in_fabric", {}).get(kind) or as_is and now[0] == meaning(files_of(target), self.type(kind)) and self.reads_its_model(kind, now)):
                 if as_is:
                     self.keep_mark(kind, now, marks[kind])
                 said(kind, "already as it has to be")
@@ -1129,6 +1161,15 @@ class Project:
     def reads_its_model(self, kind, now):
         """If a report reads the model of the project. If that was deleted, and made again, it has another id. now: how the report is in Fabric, as in_fabric gives it."""
         return kind != "report" or self.state["items"].get("model", "").encode("utf-8") in now[1].get("definition.pbir", b"")
+
+    def reads_another(self, kind, now):
+        """If somebody connected the report to another model, in Fabric. If the one of the project was deleted, and made again, nobody did it: then its files here have the old one too,
+        or the new one if the step was cut while it was writing it, and that one has no mark. In Production it is deploy who looks at it."""
+        here = self.files(kind) / "definition.pbir"
+        if kind != "report" or self.plan.get("copy_of") or not now or not here.exists() or not self.state.get("in_fabric", {}).get(kind) or self.state.get("writing") == kind:
+            return False
+        ours, there = (re.search(rb'semanticmodelid=([^;"]+)', file.lower()) for file in (here.read_bytes(), now[1].get("definition.pbir", b"")))
+        return bool(ours and there) and there.group(1) not in (ours.group(1), self.state["items"].get("model", "").lower().encode("utf-8"))
 
     def upload_as_is(self, pieces, ids=None, by_hand=(), seen=None):
         """Upload these files to their pieces as they are, {kind: {path: content}}, and write down that it is what there is: in the folder fabric, and in the marks of state.json (written,
@@ -1458,11 +1499,11 @@ def deploying(project, replace=False):
     tests = Project(tests_of(project.folder))
     with incremental.one_at_a_time(project, "deploy"), part_of("deploy"):
         project.state["deploying"] = time.time()
-        Project.deploys, Project.given, Project.theirs, Project.replace = True, {}, tests.ids(), replace
+        Project.deploys, Project.given, Project.theirs, Project.born, Project.replace = True, {}, tests.ids(), tests.where_born()[1], replace
         try:
             yield Project.given
         finally:
-            Project.deploys, Project.given, Project.theirs, Project.replace = False, {}, {}, False
+            Project.deploys, Project.given, Project.theirs, Project.born, Project.replace = False, {}, {}, "", False
         project.forget("deploying")
 
 
@@ -1653,28 +1694,54 @@ def gold(project):
         print(f"rows without a match in {name}: {missing}")
     if facts["rows_added_by_the_joins"]:
         print(f"WARNING: the join repeated {facts['rows_added_by_the_joins']} rows. The totals are wrong")
-    outside = sources.totals(plan)
-    project.state["totals"] = {}
-    for measure in plan["gold"]["measures"]:
-        column, name = definitions.measure_column(plan, measure), measure["name"]
-        values = {plan["layers"]["silver"]: facts["totals_in_silver"][column], plan["layers"]["gold"]: facts["totals_in_gold"][column]}
-        if outside:
-            values["the files, worked out here without Fabric"] = outside[name]
-        project.state["totals"][name] = facts["totals_in_gold"][column]
-        compare(name, values)
+    compare_gold(project, facts, sources.totals(plan))
 
 
-def equal(one, other):
-    return math.isclose(one or 0, other or 0, rel_tol=1e-9, abs_tol=1e-6)
+def equal(one, *others):
+    return all(math.isclose(one or 0, other or 0, rel_tol=1e-9, abs_tol=1e-6) for other in others)
+
+
+def shown(total):
+    """A total, as it is said: one with nothing to add up is empty, and not a zero."""
+    return "empty" if total is None else round(total, 2)
 
 
 def compare(name, values):
-    numbers = [value or 0 for value in values.values()]
-    same = all(equal(number, numbers[0]) for number in numbers)
-    print(f"{name}: " + ", ".join(f"{round(number, 2)} in {place}" for place, number in zip(values, numbers)) + f". Match: {'yes' if same else 'NO, something is wrong'}")
+    print(f"{name}: " + ", ".join(f"{shown(total)} in {place}" for place, total in values.items()) + f". Match: {'yes' if equal(*values.values()) else 'NO, something is wrong'}")
+
+
+def compare_gold(project, facts, outside=None, space=""):
+    """Each total of gold next to the one of silver and, if it is known here, to what the files add up to (outside). The model is compared later with these of gold.
+    If somebody changed by hand, in the notebook, how one of them is worked out, the number of the plan is no good for it. It is said, and what can be compared still is."""
+    plan, state, kind = project.plan, project.state, "gold_notebook"
+    silver, gold, files = plan["layers"]["silver"], plan["layers"]["gold"], "the files, worked out here without Fabric"
+    state["totals"], formulas, by_hand, checked = {}, None, [], []
+    for measure in plan["gold"]["measures"]:
+        column, name = definitions.measure_column(plan, measure), measure["name"]
+        values = {silver: facts["totals_in_silver"][column], gold: facts["totals_in_gold"][column]} | ({files: outside[name]} if outside else {})
+        state["totals"][name] = values[gold]
+        if equal(*values.values()):
+            compare(space + name, values)
+            continue
+        if formulas is None:  # only now it is worth reading the notebook. If the plan has changed after the step gold, it has other formulas, and nobody changed them by hand
+            of_now = (state.get("running") or {}).get("step") == "gold" or not project.of_another_plan("gold")
+            there = or_else(functools.partial(project.in_fabric, kind), None) if of_now else None
+            formulas = definitions.worked_out(plan, there[1]["notebook-content.py"].decode("utf-8")) if there else {}
+        own = [place for place, as_planned in zip((silver, gold), formulas.get(column, ())) if not as_planned]
+        rest = [place for place in values if place not in own]
+        groups = [places for places in (rest, own) if len(places) > 1]
+        for places in groups:
+            compare(space + name, {place: values[place] for place in places})
+        if own and rest:
+            checked += [" with ".join(place.partition(",")[0] for place in places) for places in groups]
+            by_hand.append(f"{name} is {shown(values[own[-1]])} in {own[-1]}, and with the plan it is {shown(values[rest[-1]])}. ")
+    if by_hand:
+        print(f"{space}NOTE: {project.name(kind)}, as it is in Fabric, was changed by hand: it does not work out its totals as plan.json says. {''.join(by_hand)}So the two cannot be compared, and only the person who changed it knows if it is right. "
+              f"The rest is compared as always: {', and '.join([*dict.fromkeys(checked), f'the model with {gold}'])}. It is here: {project.link(kind)}")
 
 
 def model(project):
+    import incremental
     plan, state = project.plan, project.state
     before = state.get("running") or {}
     if before.get("step") != "model" or before["of"] != project.seal("model") or not project.seen.get("model", (None, True))[1]:  # if not, an earlier command wrote it, and had to end before the model had its totals
@@ -1685,6 +1752,7 @@ def model(project):
         project.save()
     else:
         print("The model is already written. Asking it for its totals...", flush=True)
+    incremental.totals_now(project)
     names = [measure["name"] for measure in plan["gold"]["measures"]]
     with project.reading("model"):
         found, problem = ask_model(project, names)
@@ -1710,7 +1778,7 @@ def ask_model(project, names):
             problem = f"the model could not read the table: {answer.get('serviceExceptionJson', answer['status'])}"
         else:
             row = api("powerbi", f"{base}/executeQueries", {"queries": [{"query": query}]})["results"][0]["tables"][0]["rows"][0]
-            found = {name: row[f"[m{number}]"] for number, name in enumerate(names)}
+            found = {name: row.get(f"[m{number}]") for number, name in enumerate(names)}  # an empty one does not come in the answer
             state["days"] = row.get("[days]")
         waited = time.time() - state["running"]["started"]  # also the time of the commands before this one: if each one began to count again, it would never say how it ended
         if state["destination"]["type"] == "Lakehouse" or not problem and all(equal(found[name], state["totals"][name]) for name in names) or waited > COPY_TAKES:
@@ -1821,8 +1889,8 @@ def print_later(project):
 
 def print_grow(project):
     """What can come now that the project is built: who sees what, what each thing is, its versions and Production."""
-    rules, copy = project.state.get("rules") or {}, production_of(project.folder)
-    there = {"who-sees": rules.get("roles"), "what-it-is": rules.get("describe"), "versions": (project.folder / ".git").exists(), "production": copy and (copy / "state.json").exists()}
+    rules, copies = project.state.get("rules") or {}, productions_of(project.folder)
+    there = {"who-sees": rules.get("roles"), "what-it-is": rules.get("describe"), "versions": (project.folder / ".git").exists(), "production": any((copy / "state.json").exists() for copy in copies)}
     route.print_grow([name for name, found in there.items() if found], project.plan["language"])
 
 

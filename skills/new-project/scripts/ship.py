@@ -136,6 +136,8 @@ def aim(tests, project):
     tests.plan = {part: about for part, about in tests.plan.items() if part not in ("live", *PARTS)} | built
     names = {kind: name for kind, name in tests.plan["names"].items() if kind != "destination"} | {kind: name for kind, name in project.plan["names"].items() if kind == "destination"}
     tables = dict(tests.plan["tables"])
+    for name in {*tests.state.get("batches", {})} - {*tables}:  # the files of a table that is not in the plan any more do not travel
+        del tests.state["batches"][name]
     for name, batches in tests.state.get("batches", {}).items():  # the first file that Tests loaded: the one of the person can have changed since then
         if mark_of(tables[name]["from"]) != batches[0]["sha"] and (first := tests.folder / "batches" / batches[0]["file"]).exists():
             tables[name] = tables[name] | {"from": str(first.resolve())}
@@ -283,6 +285,8 @@ class Trip:
                 found.append(f"{tests.name(kind)} was changed by hand in Tests, and it only works with the place of the result that there is there: in Production it is another one. ASK them if that change can go. If it can, its step in Tests, with --replace, writes it again without it. If not, Production needs a place of the same kind and with the same name.")
             if what := of_tests(kind, without_ids(files, tests.ids()), self.signs, tests):
                 found.append(f"{tests.name(kind)} was changed by hand in Tests, and it looks at something of that workspace that does not travel: {', '.join(what)}. Production would read it from Tests. ASK them what it is for, and to take it out of there: {tests.link(kind)}")
+            elif kind in BRING and tests.unclear(files):
+                found.append(f"{tests.name(kind)} was changed by hand in Tests, and its data come from a lakehouse of that workspace. In Production that lakehouse is the same one, and the pieces of the project are others. This guide cannot tell, in that change, which ids are of one thing and which of the other. ASK them to write there the whole address of each table, as it was, and no other id of that lakehouse. Or to take the change out of there: {tests.link(kind)}")
         if "lakehouse" in self.gone and "lakehouse" in state["items"]:
             found.append(f"{project.name('lakehouse')} is not in Production any more: somebody deleted it, and its data with it.{self.kept_first()} Delete the rest of Production with remove.py and its folder, {project.folder}. Then deploy builds it again.")
         elif state["items"] and state["workspace"] != plan["workspace"]:
@@ -379,7 +383,7 @@ def print_notes(trip, new):
         print(f"WARNING: {', '.join(dated)} keeps every version of its rows, with the date when each one arrived. In Production, all of them arrive today: what is seen by those dates is not the same as in Tests.")
     if (new or trip.data) and not trip.incremental and plan["source"] == "file" and not loaded(tests):
         print("NOTE: the files that there are now on this computer are not the ones that Tests loaded. Production loads the ones of now. To look at them before: in Tests, its steps again, from bronze.")
-    if "incremental" in state and not trip.first and (more := apart(loaded(tests), loaded(project))):
+    if "incremental" in state and not trip.first and plan["source"] == "file" and (more := apart(loaded(tests), loaded(project) | {name: {mark: name} for name, mark in files_of(plan).items() if name not in state["sources"]})):  # the first file of a new table goes with it
         print(f"NOTE: Tests has loaded files that Production has not: {', '.join(more)}. The files do not travel any more: each workspace has its own. To have them in Production too, load them there, with the new-data guide.")
     for one, what, then in ((tests, "Tests", "A schedule does not travel: it is set in Production, and then the one of Tests is taken away. With the two, Fabric does the same work twice"),
                             *[(project, "Production", "Choose another moment to take the change")] * bool(trip.changes)):
@@ -446,7 +450,6 @@ def deploy(folder, replace):
         for kind in {*trip.gone} & {*texts_of(state)}:  # if this is cut after making it again, the next deploy sees that its description is missing
             del state["rules"]["describe"]["items"][kind]
         project.save()
-        totals_now(project)
         whole = build.STEPS if project.plan["load"] != "notebook" or not trip.incremental else build.STEPS[:-1]  # then the pipeline is only made once, by the new-data guide: it takes some minutes less
         if "incremental" not in state:
             steps(trip, given, *whole)
@@ -472,14 +475,6 @@ def deploy(folder, replace):
     show(open_it=project.link("report"))
     if then:
         print(then)
-
-
-def totals_now(project):
-    """The totals of the gold table of Production, as its last run left them: a schedule can have loaded after the last time that this computer looked, and the model is compared with them."""
-    state = project.state
-    if "gold" in state["done"] and not {"running", "loading"} & set(state) and not isinstance(found := caught(lambda: project.numbers("gold")), SystemExit):
-        columns = {measure["name"]: definitions.measure_column(project.plan, measure) for measure in project.plan["gold"]["measures"]}
-        state["totals"] = {name: found["totals_in_gold"][column] for name, column in columns.items() if column in found["totals_in_gold"]}
 
 
 def steps(trip, given, *names):

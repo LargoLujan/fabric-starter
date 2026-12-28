@@ -115,6 +115,8 @@ def delete(project, yes):
             print(f"The versions that Git keeps in {project.folder} stay too, with the code of each piece")
         changed = [project.files(kind).name for kind in ORDER if kind in items and project.touched(kind)]
         print(f"And, on this computer, the folder {project.folder / 'fabric'}, with the files of each piece" + (f". These were changed by hand, and the changes would go too: {', '.join(changed)}. To keep them, copy that folder somewhere else first" if changed else ""))
+        if (project.folder / "batches").exists():
+            print(f"And the folder {project.folder / 'batches'}, with the copies of the files that arrived. If they do not have those files in another place, copy that folder somewhere else first")
         print("Nothing was deleted. Add --yes to do it.")
         return
     stop_runs(project)

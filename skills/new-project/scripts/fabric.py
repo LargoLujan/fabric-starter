@@ -204,11 +204,12 @@ def fab(*args):
     return text if not code else stop(f"fab {args[0]} failed.\n{text[-1200:]}")
 
 
-def api(audience, path, body=None, method="post", role="Contributor"):
+def api(audience, path, body=None, method="post", role="Contributor", page=None):
     """What the API of Fabric answers, or the one of Power BI (audience: fabric, or powerbi). It is a GET without a body, and a POST with it. method: another one, such as patch.
-    role: the one that the person usually needs in the workspace for this, to say it if Fabric does not let them."""
+    role: the one that the person usually needs in the workspace for this, to say it if Fabric does not let them. page: the token of the next page of a list. It goes apart from the
+    address, because fab writes once more, for an address, each value that it finds in one, and it does not take one with an = inside."""
     with tempfile.TemporaryDirectory() as folder:
-        args = ["api", "-A", audience, path]
+        args = ["api", "-A", audience, path, *(["-P", f"continuationToken={page}"] if page else [])]
         if body is not None:
             file = pathlib.Path(folder, "body.json")
             file.write_text(json.dumps(body), encoding="utf-8")

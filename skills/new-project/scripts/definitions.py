@@ -461,6 +461,15 @@ checks["totals_in_gold"] = saved.agg({after}).first().asDict()
     return notebook(plan, "gold", cells)
 
 
+def worked_out(plan, text):
+    """If a gold notebook works out each total as the plan says, {its column: (the one of silver, the one of gold)}. It has the formula twice: to check the table, and to make it, which in new-data is in SUMS."""
+    found = {}
+    for column, formula in gold_parts(plan)[2]:
+        times = text.count(f'F.sum(F.expr("{formula}")).alias("{column}")')
+        found[column] = (times > 0, times > 1 or json.dumps([column, formula], ensure_ascii=False) in text)
+    return found
+
+
 COPIES = {  # how a copy calls each kind of source: the type of its table, and the one of its connection
     "SqlServer": ("SqlServerTable", "SqlServer"), "AzureSql": ("AzureSqlTable", "AzureSqlDatabase")}
 
@@ -592,8 +601,11 @@ def model(plan, state, folder):
     write(folder / "definition/model.tmdl", f"model Model\n\tculture: {TEXTS[plan['language']]['culture']}\n\tdefaultPowerBIDataSourceVersion: powerBI_V3\n\nref table {table}\n" + "".join(f"ref role {quote(role['name'])}\n" for role in rules.get("roles", [])))
     write(folder / "definition/expressions.tmdl", f'expression OneLake =\n\t\tlet\n\t\t    Source = AzureStorage.DataLake("https://onelake.dfs.fabric.microsoft.com/{state["workspace_id"]}/{state["destination"]["id"]}", [HierarchicalNavigation=true])\n\t\tin\n\t\t    Source\n')
     write(folder / f"definition/tables/{name}.tmdl", "\n".join(lines))
+    files = []
     for role in rules.get("roles", []):
-        write(folder / f"definition/roles/{safe_name(role['name'])}.tmdl", role_file(plan, role))
+        files.append(safe_name(role["name"]))
+        again = f"__{len(files)}" if files.count(files[-1]) > 1 else ""  # two roles in another alphabet can have the same safe_name
+        write(folder / f"definition/roles/{files[-1]}{again}.tmdl", role_file(plan, role))
 
 
 def role_file(plan, role):

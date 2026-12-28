@@ -35,12 +35,14 @@ PORTAL = "https://app.fabric.microsoft.com, the gear at the top on the right, an
 
 def pages(path):
     """Every page of a list that Fabric gives in pages."""
-    found, page = [], path
-    while page:
-        answer = api("fabric", page)
+    found, page = [], None
+    while True:
+        answer = api("fabric", path, page=page)
         found += answer["value"]
-        page = f"{path}{'&' if '?' in path else '?'}continuationToken={urllib.parse.quote(answer['continuationToken'])}" if answer.get("continuationToken") else None
-    return found
+        there = urllib.parse.parse_qs(urllib.parse.urlsplit(answer.get("continuationUri") or "").query)  # the address of the next page, which has to arrive as Fabric gives it
+        page = there.get("continuationToken", [None])[0] or answer.get("continuationToken")  # without an address, as fab does when it follows the pages itself
+        if not page:
+            return found
 
 
 def every():
