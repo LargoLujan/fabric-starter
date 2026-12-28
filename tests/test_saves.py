@@ -969,6 +969,7 @@ def test_a_private_repository_that_their_own_key_opens(say, cloud, tmp_path, mon
     ("fatal: unable to access 'https://ana:S3creta@github.com/tu-usuario/ventas-cafe/': SSL certificate problem: self-signed certificate in certificate chain", None, "STOPPED: nobody could tell if the repository is private")])
 def test_when_the_repository_does_not_answer(say, git, tmp_path, monkeypatch, wrong, public, said):
     folder, *_ = saved(tmp_path, monkeypatch, say)
+    monkeypatch.delenv("GCM_INTERACTIVE", raising=False)  # Claude Code can have it, also when it runs these tests
     real, asked = saves.git, []
 
     def answers(where, *order, **more):
@@ -983,18 +984,25 @@ def test_when_the_repository_does_not_answer(say, git, tmp_path, monkeypatch, wr
     assert ("git credential-manager github login" in found) == ("does not exist" in said)  # with one account already in this computer, no window opens
 
 
-def test_the_window_can_open(say, cloud, tmp_path, monkeypatch):
-    """On Windows, the PowerShell of Claude Code tells the program that signs in to GitHub that it can never open its window. This order says that it opens, and waits for the person."""
+def test_the_window_that_claude_cannot_open(say, cloud, tmp_path, monkeypatch):
+    """On Windows, the PowerShell of Claude Code tells the program that signs in to GitHub not to open its window. That stays as it is: the first time, the person opens it from the terminal."""
     folder, *_ = saved(tmp_path, monkeypatch, say)
-    real, told = subprocess.Popen, []
-
-    def starts(args, **more):
-        if "ls-remote" in args or "push" in args:
-            told.append(more["env"].get("GCM_INTERACTIVE"))
-        return real(args, **more)
     monkeypatch.setenv("GCM_INTERACTIVE", "never")
-    monkeypatch.setattr(saves.subprocess, "Popen", starts)
-    assert "Match: yes" in say(folder, "upload", "--to", ADDRESS) and told == [None] * 3
+    real, told, signed_in = saves.git, [], []
+
+    def answers(where, *order, **more):
+        if not more.get("outside"):
+            return real(where, *order, **more)
+        told.append("GCM_INTERACTIVE" in more)
+        return (128, b"", "fatal: could not read Username for 'https://github.com': terminal prompts disabled") if not signed_in else real(where, *order, **more)
+    monkeypatch.setattr(saves, "is_public", lambda *_: False)
+    monkeypatch.setattr(saves, "git", answers)
+    before = everything(folder)
+    said = say(folder, "upload", "--to", ADDRESS)
+    assert "Not uploaded yet, and nothing is wrong" in said and "ASK them" in said and "STOPPED" not in said and "\ngit credential-manager github login\n" in said and "never in the chat" in said and everything(folder) == before
+    assert "\ngit ls-remote https://dev.azure.com/" in say(folder, "upload", "--to", "https://dev.azure.com/tu-empresa/cafe/_git/ventas-cafe")
+    signed_in.append(True)
+    assert "Match: yes" in say(folder, "upload", "--to", ADDRESS) and not any(told)  # nobody takes that setting away
 
 
 def test_nobody_signs_in(say, cloud, tmp_path, monkeypatch):

@@ -20,6 +20,7 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 import time
 
 import build
@@ -47,8 +48,7 @@ HIDDEN = "(not shown: it looks like it has a password, a key or an email address
 
 SETTINGS = [word for setting in (f"user.name={SIGNED[0]}", f"user.email={SIGNED[1]}", "core.hooksPath=/dev/null", "core.longPaths=true", "core.quotePath=false", "core.protectNTFS=false", "core.fsmonitor=false",
                                  "i18n.logOutputEncoding=UTF-8", "push.gpgSign=false") for word in ("-c", setting)]
-OF_ANOTHER = ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_COMMON_DIR", "GIT_OBJECT_DIRECTORY", "GIT_ALTERNATE_OBJECT_DIRECTORIES", "GIT_NAMESPACE", "GIT_PREFIX",
-              "GCM_INTERACTIVE")  # what a program that uses Git leaves around. The last one, the PowerShell of Claude Code: with it, the window to sign in never opens
+OF_ANOTHER = ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_COMMON_DIR", "GIT_OBJECT_DIRECTORY", "GIT_ALTERNATE_OBJECT_DIRECTORIES", "GIT_NAMESPACE", "GIT_PREFIX")  # what a program that uses Git leaves around
 
 
 def git(folder, *order, given=b"", outside=False, **around):
@@ -749,6 +749,13 @@ def there_now(folder, address):
     if not code:
         return {name: one for one, name in (line.split("\t") for line in said.decode("utf-8", "replace").splitlines())}
     if re.search(r"could not read|terminal prompts disabled", wrong):
+        if os.environ.get("GCM_INTERACTIVE", "").lower() in ("never", "false", "0"):  # the PowerShell of Claude Code sets it: no window can open from there. It is not taken away: the person opens it
+            print("Not uploaded yet, and nothing is wrong: this computer does not know who they are there, and the window to sign in cannot be opened from Claude.\n"
+                  "ASK them to open it themselves, only this time. In the terminal of VS Code, they run this line:\n\n"
+                  f"{'git credential-manager github login' if address.startswith('https://github.com/') else 'git ls-remote ' + address}\n\n"
+                  "A window opens, and they sign in there, with the account that made the repository. The password goes there, and never in the chat. When they say that it is done, do this again. "
+                  "If the terminal does not know that command, they install Git again (winget install Git.Git), which brings it.")
+            sys.exit(0)
         stop("nobody has signed in: the window was closed, or this computer has no program that opens it. Nothing was uploaded. Do this again, and they sign in there. If no window opens: on Windows, they install Git again "
              "(winget install Git.Git), which brings it. On a Mac or on Linux, they install Git Credential Manager, as its page says: https://github.com/git-ecosystem/git-credential-manager (on a Mac with Homebrew: brew install --cask git-credential-manager)")
     if re.search(REFUSED, wrong):
