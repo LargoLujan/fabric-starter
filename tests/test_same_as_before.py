@@ -1,5 +1,5 @@
 """A project that uses nothing of what came later is, byte by byte, the one that version 0.8.1 of the guide made. before.json has the mark of each piece of
-that version, and what it said to the answers of the videos.
+that version, and what it said to the answers of the videos. Only the lines that the page of a model needs are apart (build.TAGS): the guide writes them since 0.9.0.
 
 If a piece has to change, look first at what changed in it, and then write the marks again: WRITE_BEFORE=yes python -m pytest tests/test_same_as_before.py"""
 import hashlib
@@ -37,7 +37,7 @@ def marks(folder, there):
     """The mark of each piece, with the names of the items instead of their numbers, which are others each time. And the one of the plan that each step has inside."""
     found = {}
     for piece in sorted((folder / "fabric").iterdir()):
-        text = json.dumps({file.relative_to(piece).as_posix(): file.read_bytes().decode("utf-8") for file in piece.rglob("*") if file.is_file()}, sort_keys=True)
+        text = json.dumps({file.relative_to(piece).as_posix(): build.without_tags(file.name, file.read_bytes()).decode("utf-8") for file in piece.rglob("*") if file.is_file()}, sort_keys=True)
         for name, item in there.items.items():
             text = text.replace(item["id"], f"<{name}>")
         found[piece.name] = hashlib.sha256(text.encode("utf-8")).hexdigest()[:20]
