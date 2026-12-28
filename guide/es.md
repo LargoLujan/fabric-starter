@@ -178,10 +178,12 @@ Dura 60 días. Se entra con una cuenta de trabajo o de estudios.
 
 1. A la izquierda, pulsa **Workspaces** (Áreas de trabajo), y después **New workspace** (Nueva área de trabajo).
 2. Ponle un nombre, como `Pruebas`. Si ya lo usa alguien, añade el tuyo: `Pruebas Ana`. Acuérdate de él: se lo vas a decir a Claude.
-3. Abre **Advanced** (Avanzado) y elige el tipo **Fabric Trial**, el de la prueba.
+3. Abre **Advanced** (Avanzado) y elige el tipo **Fabric Trial** (Prueba de Fabric).
 4. Pulsa **Apply** (Aplicar).
 
 Quien tenga acceso a tu área de trabajo puede ver los datos que subas a ella. Para probar, lo mejor es una nueva, como esta.
+
+> **¿Te sale un botón que dice Try free (Probar gratis)?** Es otra prueba, la de Power BI: sale si tu cuenta es gratuita. Púlsalo, y con eso aceptas sus condiciones. Es gratis, dura 60 días y no pide la tarjeta del banco. ¿Ya no la quieres? Pulsa tu foto, arriba a la derecha, y después **Cancel trial** (Cancelar prueba).
 
 #### 3. Instala los programas
 
@@ -2110,13 +2112,13 @@ Por eso, al área entra quien trabaja en el proyecto, y nadie más. Con quien so
 
 Compartir es dar una sola pieza, sin llave del área. Hoy lo harás dos veces, en el [paso 10](#10-los-cinco-pasos-en-fabric): con el lakehouse, y con el informe. Siempre con el mismo botón, **Share** (Compartir).
 
-Al compartir salen unas casillas, y cada una abre algo. Las del informe las ves allí. Estas son las de un lakehouse:
+Al compartir salen unas casillas, y cada una abre algo. Las del informe las ves allí. En un lakehouse salen tres, y estas dos son las que abren los datos:
 
 | Si marcas… | Qué puede hacer |
 |---|---|
 | Ninguna | Entra, pero no ve datos |
-| **Read all with SQL analytics endpoint** (Leer todo con el endpoint de SQL Analytics) | Lee todas las tablas, por la puerta de SQL |
-| **Read all with Apache Spark** (Leer todo con Apache Spark) | Lee todo, por la puerta de los ficheros. Es lo que usan los cuadernos |
+| **Read all with SQL analytics endpoint** (Leer todos los datos de punto de conexión de SQL) | Lee todas las tablas, por la puerta de SQL |
+| **Read all with Apache Spark** (Leer todos los Apache Spark y suscribirse a eventos) | Lee todo, por la puerta de los ficheros. Es lo que usan los cuadernos |
 
 Los permisos se suman: si alguien tiene dos, vale el que más abre. Por eso, quitar uno no siempre cierra. Dejas de compartirle una pieza, pero aún tiene la llave del área, y sigue entrando.
 
@@ -2196,7 +2198,7 @@ No cierres el chat: los enlaces te hacen falta en el [paso 10](#10-los-cinco-pas
 
 > **¿Dice que hay ventas que no ve ningún rol?** Falta repartir algo. Dile a quién le toca. ¿No le toca a nadie? Díselo también, y lo deja así.
 
-> **¿Dice que no ha podido comprobar los roles?** Están puestos, pero faltan por probar. Suele pasar si tu llave del área no es la de Admin. Se hace en Fabric, con **Test as role** (Probar como rol): está en el [paso 11](#11-compruébalo-con-otra-persona).
+> **¿Dice que no ha podido comprobar los roles?** Están puestos, pero faltan por probar. Suele pasar si tu llave del área no es la de Admin. Los pruebas tú en Fabric, con **Test as role** (Probar como rol), en el [paso 11](#11-compruébalo-con-otra-persona). Antes del paso 10 no funciona.
 
 ### 8. Tu cuenta no vale para probar
 
@@ -2256,14 +2258,15 @@ Claude te da el enlace de cada pieza, y no tienes que buscarla. ¿Los has perdid
 
 Solo puede crearla quien administra el área. Si el área la creaste tú, eres tú. Si no, pídeselo a quien la creó.
 
-![La tarjeta de tu área, en tres pasos. Uno: Configuración del área de trabajo, dentro de tu área. Dos: Workspace identity. Tres: el botón con un más, + Workspace identity. La tarjeta se llama igual que tu área.](../images/identity-es.svg)
+![La tarjeta de tu área, en cuatro pasos. Uno: Configuración del área de trabajo, dentro de tu área. Dos: Identidad del área de trabajo. Tres: el botón con un más, + Identidad del área de trabajo. Cuatro: copia su Id. de aplicación, un número largo. La tarjeta se llama igual que tu área.](../images/identity-es.svg)
 
 1. Abre [app.fabric.microsoft.com](https://app.fabric.microsoft.com). A la izquierda, pulsa **Workspaces** (Áreas de trabajo), y elige la tuya: `Pruebas`.
 2. Arriba, pulsa la rueda: **Workspace settings** (Configuración del área de trabajo). ¿No la ves? Está en los tres puntos de arriba.
-3. Se abre una ventana con varios apartados. Entra en **Workspace identity**.
-4. Pulsa el botón que tiene un más: **+ Workspace identity**.
+3. Se abre una ventana con varios apartados. Entra en **Workspace identity** (Identidad del área de trabajo).
+4. Pulsa el botón que tiene un más: **+ Workspace identity** (+ Identidad del área de trabajo).
+5. Salen los datos de la tarjeta. Copia su **Application ID** (Id. de aplicación): un número largo, con letras y guiones. Guárdalo a mano: en el paso siguiente lo pegas dos veces.
 
-**Qué comprobar:** sale el nombre de la tarjeta, que es el de tu área: `Pruebas`. Y en **State** pone **Active**.
+**Qué comprobar:** la tarjeta se llama como tu área, `Pruebas`. Y en **State** (Estado) pone **Active** (Activo).
 
 **Cuidado:** no la borres. No se recupera, y el informe dejaría de funcionar.
 
@@ -2279,31 +2282,31 @@ Solo puede crearla quien administra el área. Si el área la creaste tú, eres t
 
 Recién hecha, la tarjeta no abre nada. Ni en su propia área. Se arregla en tu lakehouse, y son dos cosas: que entre, y que lea una tabla.
 
-![Lo que puede leer la tarjeta, en seis pasos. Uno: Compartir, en tu lakehouse. Dos: el nombre de la tarjeta, sin marcar ninguna casilla. Tres: Grant. Cuatro: Manage OneLake security, y New. Cinco: un nombre para el rol, Read y Selected data con una sola tabla, gold.ventas_resumen, y la tarjeta. Seis: Create.](../images/access-es.svg)
+![Lo que puede leer la tarjeta, en seis pasos. Uno: Compartir, en tu lakehouse. Dos: el número de la tarjeta, y no su nombre, sin marcar ninguna casilla. Tres: Conceder. Cuatro: Administrar la seguridad de OneLake, y + Nuevo. Cinco: un nombre para el rol, Datos seleccionados con una sola tabla, gold.ventas_resumen, y otra vez el número de la tarjeta. Seis: Crear.](../images/access-es.svg)
 
 **Primero, que entre:**
 
 1. En tu área, busca el lakehouse: `ventas_cafe_data`. Pulsa los tres puntos que salen al lado de su nombre, y **Share** (Compartir).
-2. Escribe el nombre de la tarjeta, `Pruebas`, y elígela cuando salga.
-3. No marques ninguna casilla, y pulsa **Grant**.
+2. Pega el número de la tarjeta, y no su nombre: por el nombre salen personas. Sale `Pruebas`, con ese mismo número: elígela. Nunca elijas una que tenga un correo debajo.
+3. No marques ninguna casilla. La de avisar por correo ya viene marcada: da igual. Pulsa **Grant** (Conceder), y un aviso te dice que los permisos están concedidos.
 
 **Después, que lea una tabla:**
 
-1. Pulsa el nombre del lakehouse, para abrirlo. Arriba, pulsa **Manage OneLake security**. ¿Te pide que lo actives? Di que sí. Se abre un panel con una lista de roles.
-2. Pulsa **New**. De nombre, escribe `LecturaInforme`, sin espacios. Marca **Read**, y pulsa **Next**.
-3. Elige **Selected data**, y pulsa **Edit**. Abre **Tables**, y dentro, `gold`. Marca solo `ventas_resumen`. Pulsa **Add data**, y después **Next**.
-4. Escribe otra vez `Pruebas`, y elige la tarjeta. ¿Te sale una marca al lado? Púlsala, para confirmar.
-5. Pulsa **Create**.
+1. Pulsa el nombre del lakehouse, para abrirlo. Arriba, pulsa **Manage OneLake security** (Administrar la seguridad de OneLake). Se abre un panel con una lista de roles.
+2. Pulsa **New** (+ Nuevo). De nombre, escribe `LecturaInforme`, sin espacios. **Read** (Leer) ya viene marcado. Pulsa **Next** (Siguiente).
+3. Elige **Selected data** (Datos seleccionados), y pulsa **Edit** (Editar). ¿No lo ves? Mueve hacia la derecha la barra de abajo. Abre **Tables**, y dentro, `gold`. Marca solo `ventas_resumen`. Pulsa **Add data** (Agregar datos), y después **Next** (Siguiente).
+4. Pega otra vez el número de la tarjeta, y elígela.
+5. Pulsa **Create** (Crear).
 
-**Qué comprobar:** `LecturaInforme` sale en la lista de roles. Ábrelo: en **Data in role** está tu tabla, y ninguna más. En **Members in role** está la tarjeta.
+**Qué comprobar:** `LecturaInforme` sale en la lista de roles. Ábrelo. En **Data in role** (Datos en el rol), abre `gold`: está tu tabla, y ninguna más. En **Members in role** (Miembros en el rol) está la tarjeta.
 
-No es un rol como el de la cocina. Es la lista del portero de los ficheros. ¿Y si te lo saltas? El informe saldrá sin datos para todo el mundo. También para ti.
+No es un rol como el de la cocina. Es la lista del portero de los ficheros. Hacen falta las dos cosas: si falta una, todos los gráficos del informe dirán «Hubo un problema con uno o más campos». También a ti.
 
 > **¿Ves un rol que tú no has hecho, DefaultReader?** Viene de serie. Déjalo como está.
 
-> **¿La tarjeta no sale al escribir su nombre?** Mira que en **State** ponga **Active**. Si acabas de crearla, espera unos minutos, y prueba otra vez. ¿Sigue sin salir? Para Fabric, la tarjeta es una aplicación: puede que un administrador tenga que dejarlas entrar. Pregúntaselo a informática.
+> **¿La tarjeta no sale al pegar su número?** Mira que esté entero, y que en **State** (Estado) ponga **Active** (Activo). Si acabas de crearla, espera unos minutos, y prueba otra vez. ¿Sigue sin salir? Para Fabric, la tarjeta es una aplicación: puede que un administrador tenga que dejarlas entrar. Pregúntaselo a informática.
 
-> **¿Tu resultado está en un warehouse, o en una base de datos SQL?** Ahí no hay roles de OneLake, y es otra cosa. En los tres puntos de esa pieza, pulsa **Share** (Compartir), y escribe `Pruebas`. Marca solo la casilla de leer todos los datos con Apache Spark, y acepta. ¿No admite la tarjeta? Dale a ella, y solo a ella, la llave de Contributor. Se hace en tu área, en **Manage access** (Administrar acceso).
+> **¿Tu resultado está en un warehouse, o en una base de datos SQL?** Ahí no hay roles de OneLake, y es otra cosa. En los tres puntos de esa pieza, pulsa **Share** (Compartir), y pega el número de la tarjeta. Marca solo la casilla de leer todos los datos con Apache Spark, y acepta. ¿No admite la tarjeta? Dale a ella, y solo a ella, la llave de Contributor. Se hace en tu área, en **Manage access** (Administrar acceso).
 
 #### 3. Pon a cada persona en su rol
 
@@ -2311,11 +2314,11 @@ No es un rol como el de la cocina. Es la lista del portero de los ficheros. ¿Y 
 
 Los roles están vacíos: las personas las pones tú.
 
-![Cada persona en su rol, en tres pasos. Uno: los tres puntos del modelo, y Seguridad. Dos: el rol, como Cocina. Tres: el grupo, y Agregar. Después, lo mismo con cada rol.](../images/role-es.svg)
+![Cada persona en su rol, en cuatro pasos. Uno: los tres puntos del modelo, y Seguridad. Dos: el rol, como Cocina. Tres: el grupo, y Agregar. Cuatro: Guardar. Después, lo mismo con cada rol.](../images/role-es.svg)
 
 1. Vuelve a tu área, y busca el modelo: `ventas_cafe_model`. El modelo, no el informe.
 2. Pulsa sus tres puntos, y **Security** (Seguridad). Salen los tres roles.
-3. Elige **Cocina**, escribe el grupo o el correo, y pulsa **Add** (Agregar). ¿Sale también un botón **Save**? Púlsalo.
+3. Elige **Cocina**, escribe el grupo o el correo, y pulsa **Add** (Agregar). Después, **Save** (Guardar): sin eso, no se queda.
 4. Haz lo mismo con **Barra**, y después con **Gestoría**.
 
 **Qué comprobar:** al lado de cada rol, entre paréntesis, sale cuántos hay dentro. No hay ninguno a cero. Sal, vuelve a entrar, y mira que siguen ahí.
@@ -2332,27 +2335,29 @@ Cada vez que Claude suba el modelo de nuevo, pasa por aquí: que sigan los tres 
 
 Este solo puede darlo el dueño del modelo: quien lo montó.
 
-![El modelo usa la tarjeta, en ocho pasos. Uno: los tres puntos del modelo, y Configuración. Dos: Gateway and cloud connections. Tres: Maps to, y Create a connection. Cuatro: un nombre, y Workspace identity como forma de entrar. Cinco: la casilla del inicio de sesión único, SSO, sin marcar. Seis: Crear. Siete: en Maps to, la conexión nueva. Ocho: Aplicar.](../images/model-es.svg)
+![El modelo usa la tarjeta, en ocho pasos. Uno: los tres puntos del modelo, y Configuración. Dos: Conexiones de puerta de enlace y nube. Tres: Asignación, y Crear una conexión. Cuatro: un nombre, y la Identidad del área de trabajo como método de autenticación. Cinco: la casilla del inicio de sesión único, SSO, viene sin marcar: déjala así. Seis: Crear. Siete: en Asignación, elige la conexión nueva. Ocho: Aplicar.](../images/model-es.svg)
 
 1. En tu área, pulsa otra vez los tres puntos del modelo, `ventas_cafe_model`. Ahora, **Settings** (Configuración).
-2. Abre **Gateway and cloud connections**. Ahí sale la conexión con la que lee los datos, y un menú al lado: **Maps to**.
-3. Apunta lo que pone ahora en ese menú. Te hará falta si un día quieres [deshacerlo](#17-deshazlo-en-su-orden).
-4. Abre el menú, y elige **Create a connection**. Se abre una ventana, y casi todo viene ya puesto.
+2. Abre **Gateway and cloud connections** (Conexiones de puerta de enlace y nube). Ahí sale la conexión con la que lee los datos, y un menú al lado: **Maps to** (Asignación).
+3. Apunta lo que pone ahora en ese menú: «Valor predeterminado: inicio de sesión único (Entra ID)». Te hará falta si un día quieres [deshacerlo](#17-deshazlo-en-su-orden).
+4. Abre el menú, y elige **Create a connection** (Crear una conexión). Se abre otra página, con un panel a la derecha. Casi todo viene ya puesto.
 5. Ponle un nombre: `ventas_cafe_tarjeta`.
-6. Donde pregunta cómo entrar, elige **Workspace identity**: es tu tarjeta.
-7. Busca la casilla de SSO, y déjala **sin marcar**.
-8. Pulsa **Create** (Crear).
-9. De vuelta en la configuración, mira que en **Maps to** salga la nueva. Si no sale, elígela. Y pulsa **Apply** (Aplicar).
+6. En **Authentication method** (Método de autenticación), elige **Workspace identity** (Identidad del área de trabajo): es tu tarjeta.
+7. La casilla del inicio de sesión único, SSO, viene **sin marcar**. Déjala así.
+8. Pulsa **Create** (Crear). Fabric te devuelve a la configuración del modelo.
+9. La conexión nueva todavía no está elegida. Elígela tú en **Maps to** (Asignación), y pulsa **Apply** (Aplicar).
 
 **Cuidado:** la casilla de SSO lo decide todo. Si la marcas, el modelo vuelve a llamar con la cuenta de cada persona. Y otra vez, sin datos.
 
 Ahora, actualiza el modelo: en sus tres puntos, pulsa **Refresh now** (Actualizar ahora). Cuando termine, abre tú el informe.
 
-**Qué comprobar:** ves datos, y en **Maps to** sale la conexión nueva. La tarjeta funciona. Pero solo eso: de lo que ven los demás, todavía no sabes nada.
+**Qué comprobar:** ves datos, y en **Maps to** (Asignación) sale la conexión nueva. La tarjeta funciona. Pero solo eso: de lo que ven los demás, todavía no sabes nada.
 
-> **¿La conexión sale como Offline, o con un aviso?** Es normal. Fabric no puede comprobar las de este tipo. Y el aviso de que solo vale para otras piezas es un fallo conocido. Sigue adelante.
+> **¿Te sale Try free (Probar gratis)?** Tu cuenta es gratuita, y hace falta la prueba de Power BI. Está contada en la [etapa 1](#2-crea-tu-área-de-trabajo).
 
-> **¿El informe da un error, o no ves datos?** Espera cinco minutos, y actualiza otra vez. ¿Sigue igual? Vuelve a [Dile qué puede leer](#2-dile-qué-puede-leer): puede que a la tarjeta le falte un permiso. ¿Está todo? Dale tiempo: Microsoft avisa de que un permiso puede tardar hasta dos horas.
+> **¿Te sale un aviso amarillo?** Es normal. El de la conexión dice que la tarjeta solo vale para otras piezas: es un fallo conocido. El del modelo te aconseja una conexión propia y sin SSO: es la que estás creando.
+
+> **¿Todos los gráficos dicen «Hubo un problema con uno o más campos»?** A la tarjeta le falta un permiso. Vuelve a [Dile qué puede leer](#2-dile-qué-puede-leer), y mira que estén las dos cosas. ¿Están? Espera cinco minutos, y actualiza otra vez. Microsoft avisa de que un permiso puede tardar hasta dos horas.
 
 > **¿No sale Workspace identity al crear la conexión?** Solo sale si tu área ya tiene la tarjeta. Vuelve a [Crea la tarjeta del área](#1-crea-la-tarjeta-del-área).
 
@@ -2360,19 +2365,19 @@ Ahora, actualiza el modelo: en sus tres puntos, pulsa **Refresh now** (Actualiza
 
 *Estás en: Fabric*
 
-![Compartir el informe, en cinco pasos. Uno: Compartir, en el informe. Dos: personas concretas, y no toda la organización. Tres: la casilla de volver a compartirlo, Reshare, viene marcada: quítala. La de crear contenido, Build, viene sin marcar: déjala así. Cuatro: Aplicar. Cinco: envíalo, o copia el enlace.](../images/share-es.svg)
+![Compartir el informe, en seis pasos. Uno: Compartir, en el informe. Dos: Personas específicas, y no toda la organización. Tres: la casilla de volver a compartirlo viene marcada: quítala. La de crear contenido viene sin marcar: déjala así. Cuatro: Aplicar. Cinco: ahora sí, el grupo, o los correos. Seis: Enviar, o Copiar vínculo.](../images/share-es.svg)
 
-1. Abre el informe, `ventas_cafe_report`. Arriba, pulsa **Share** (Compartir).
-2. Esa ventana te dice para quién es el enlace. Púlsalo, y elige **Specific people**: personas concretas. Toda la organización, no.
-3. Escribe el grupo, o los correos.
-4. Quita la casilla de volver a compartirlo, **Reshare** (Volver a compartir). Viene marcada, y con ella se lo podrían pasar a otras personas.
-5. La de crear contenido, **Build** (Compilación), viene sin marcar. Déjala así.
-6. Pulsa **Apply** (Aplicar).
-7. ¿Tienen correo? Envíalo desde ahí. ¿Es un grupo sin correo? No le llegaría nada: copia el enlace en esa misma ventana, y pásaselo tú.
+1. Abre el informe, `ventas_cafe_report`. Arriba a la derecha, pulsa **Share** (Compartir). ¿Se abre un menú? Pulsa ahí otra vez **Share** (Compartir).
+2. Sale la ventana **Send link** (Enviar vínculo). La primera fila dice para quién es el enlace. Púlsala, y elige **Specific people** (Personas específicas). Toda la organización, no.
+3. Debajo hay dos casillas. La primera viene marcada, y con ella se lo podrían pasar a otras personas: quítala.
+4. La segunda deja crear contenido con tus datos, y viene sin marcar. Déjala así.
+5. Pulsa **Apply** (Aplicar). Vuelves a la ventana de antes.
+6. Ahora sí: escribe el grupo, o los correos.
+7. ¿Tienen correo? Pulsa **Send** (Enviar). ¿Es un grupo sin correo? No le llegaría nada: pulsa **Copy link** (Copiar vínculo), y pásaselo tú.
 
 Y ninguna llave del área. ¿Ya se la habías dado? Quítasela en tu área, en **Manage access** (Administrar acceso).
 
-**Qué comprobar:** vuelve a tu área, y pulsa los tres puntos del informe. En **Manage permissions** (Administrar permisos), abre **Links**. Sale tu enlace, y es solo para las personas que has puesto.
+**Qué comprobar:** vuelve a tu área, y pulsa los tres puntos del informe. En **Manage permissions** (Administrar permisos), abre **Links** (Vínculos). Sale tu enlace, y es solo para las personas que has puesto.
 
 > **¿Ya lo habías compartido antes?** En esa misma lista, borra los enlaces viejos. Si no, siguen abriendo.
 
@@ -2389,7 +2394,8 @@ Son dos pruebas. La primera la haces tú, y mira solo el filtro. La segunda es l
 1. En tu área, pulsa los tres puntos del modelo, y **Security** (Seguridad).
 2. Al lado de cada rol hay tres puntos. Pulsa los de **Cocina**, y **Test as role** (Probar como rol).
 3. Se abre el informe, y lo ves como si fueras la cocina: solo la comida, y con el total del plan.
-4. Para salir, pulsa **Back to Row-Level Security**. Después, prueba igual **Barra** y **Gestoría**.
+4. Arriba, en **Now viewing as** (Ahora se muestra como), cambia de rol: deja marcado solo **Barra**, y acepta. Después, solo **Gestoría**. Si marcas dos, se suman.
+5. Para salir, pulsa **Back to Row-Level Security** (Atrás).
 
 **Después, la de verdad.** Pide a alguien de cada rol que abra el informe con su cuenta, y te diga qué total de ventas ve:
 
@@ -2406,16 +2412,17 @@ Son dos pruebas. La primera la haces tú, y mira solo el filtro. La segunda es l
 | Qué les pasa | Qué miras |
 |---|---|
 | Lo abren, y no ven datos | Que estén [en un rol](#3-pon-a-cada-persona-en-su-rol). Que la tarjeta [pueda leer la tabla](#2-dile-qué-puede-leer). Y que el modelo [use tu conexión](#4-haz-que-el-modelo-use-la-tarjeta), con la casilla de SSO sin marcar |
+| Lo abren, y todos los gráficos dicen «Hubo un problema con uno o más campos» | Los permisos de la tarjeta: [le falta uno de los dos](#2-dile-qué-puede-leer). A ti te sale igual |
 | Lo ven todo, y no deberían | Que estén en su rol, y no en el de Gestoría. Y que no tengan una llave de Admin, de Member o de Contributor: se ve en **Manage access** (Administrar acceso) |
 | No pueden ni abrirlo | Que lo hayas [compartido](#5-comparte-el-informe) con esas personas, o con su grupo. Y su licencia: está contada en ese mismo paso |
 
 ¿Acabas de cambiar algo? Dale un rato, y que prueben otra vez.
 
-> **¿Le has cerrado las ventas a la barra?** Entonces no te dirá un total de ventas, sino las unidades que te dijo Claude: 5.138. Y en la primera prueba, elige arriba, en **Viewing**, el informe que hiciste para ella.
+> **¿Le has cerrado las ventas a la barra?** Entonces no te dirá un total de ventas, sino las unidades que te dijo Claude: 5.138. Y en la primera prueba, elige arriba, en **Viewing** (Visualización), el informe que hiciste para ella.
 
 > **¿No tienes a quién pedírselo?** Pide a informática una cuenta de prueba. Hasta entonces, solo sabes que el filtro está bien.
 
-> **¿Test as role te abre otro informe?** Arriba, en **Viewing**, elige `ventas_cafe_report`. ¿No te deja probar? Pasa a la segunda prueba: es la que cuenta.
+> **¿Test as role no te deja probar?** ¿Habla del inicio de sesión único, SSO? El modelo todavía no usa la tarjeta: [te falta ese paso](#4-haz-que-el-modelo-use-la-tarjeta). ¿Se abre otro informe? Arriba, en **Viewing** (Visualización), elige `ventas_cafe_report`. ¿La página sale vacía? Vuelve a tu área, y entra otra vez por los tres puntos del modelo.
 
 Hasta aquí, lo que le sirve a todo el mundo. Los tres pasos que vienen son solo para algunos. ¿No es tu caso? Salta al [paso 15](#15-qué-cierra-cada-puerta-y-cuál-es-tu-caso).
 
@@ -2488,13 +2495,13 @@ En el informe de siempre, casi todo lleva Ventas, y a la barra le daría un erro
 
 1. En tu área, pulsa los tres puntos del informe, `ventas_cafe_report`, y **Save a copy**.
 2. Ponle un nombre que se entienda, como `ventas_cafe_report_barra`. Deja la misma área, y pulsa **Save**.
-3. Abre la copia. Arriba, pulsa **Edit**, que tiene un lápiz.
+3. Abre la copia. Arriba a la derecha pone **Viewing** (Visualización): cámbialo a **Editing** (Edición). ¿Tu cuenta es gratuita? Al hacerlo empieza sola la [prueba de Power BI](#2-crea-tu-área-de-trabajo), que no cuesta nada.
 4. Pulsa un gráfico. A la derecha, en **Visualizations**, quita Ventas: tiene una **X** al lado. Y en **Data**, marca Unidades.
 5. El título del gráfico aún dice Ventas. Pulsa el pincel, **Format visual**. En **General**, abre **Title**, y cámbialo.
 6. Haz lo mismo con los otros dos gráficos. En las cifras de arriba, basta con quitar Ventas.
 7. Guarda los cambios: **Save**, arriba.
 
-**Qué comprobar:** en la copia no queda nada que diga Ventas. Cuando pruebes el rol de la barra, en el [paso 11](#11-compruébalo-con-otra-persona), elige en **Viewing** la copia: ninguna parte da error.
+**Qué comprobar:** en la copia no queda nada que diga Ventas. Cuando pruebes el rol de la barra, en el [paso 11](#11-compruébalo-con-otra-persona), elige en **Viewing** (Visualización) la copia: ninguna parte da error.
 
 Con la barra compartes la copia, y no el otro informe. Se hace igual, en [Comparte el informe](#5-comparte-el-informe). ¿Ya tenía el otro? Que abra el nuevo: en el de antes le salen errores, pero las ventas no.
 
@@ -2512,13 +2519,13 @@ Esto es para quien trabaja con las tablas de tu lakehouse, por ejemplo con sus p
 
 Los botones son los mismos que en [Dile qué puede leer](#2-dile-qué-puede-leer):
 
-1. En tu área, pulsa los tres puntos del lakehouse, y **Share** (Compartir). Escribe el grupo o el correo, no marques ninguna casilla, y pulsa **Grant**.
-2. Abre el lakehouse, y pulsa **Manage OneLake security**. Después, **New**.
-3. Ponle un nombre al rol, sin espacios. Marca **Read**, y pulsa **Next**.
-4. Elige **Selected data**, y pulsa **Edit**. Marca las tablas o las carpetas que le tocan. Pulsa **Add data**, y **Next**.
-5. Escribe el grupo o el correo, elígelo, y pulsa **Create**.
+1. En tu área, pulsa los tres puntos del lakehouse, y **Share** (Compartir). Escribe el grupo o el correo, no marques ninguna casilla, y pulsa **Grant** (Conceder).
+2. Abre el lakehouse, y pulsa **Manage OneLake security** (Administrar la seguridad de OneLake). Después, **New** (+ Nuevo).
+3. Ponle un nombre al rol, sin espacios. **Read** (Leer) ya viene marcado. Pulsa **Next** (Siguiente).
+4. Elige **Selected data** (Datos seleccionados), y pulsa **Edit** (Editar). Marca las tablas o las carpetas que le tocan. Pulsa **Add data** (Agregar datos), y **Next** (Siguiente).
+5. Escribe el grupo o el correo, elígelo, y pulsa **Create** (Crear).
 
-¿Quieres darle solo unas filas? Abre ese rol. En **Data in role**, pulsa los tres puntos de la tabla, y **Row security**. Escribe la regla con esta forma, con tu tabla, tu columna y tu valor. Después, **Save**:
+¿Quieres darle solo unas filas? Abre ese rol. En **Data in role** (Datos en el rol), pulsa los tres puntos de la tabla, y **Row security**. Escribe la regla con esta forma, con tu tabla, tu columna y tu valor. Después, **Save**:
 
 ```sql
 SELECT * FROM gold.ventas_resumen WHERE categoria = 'Comida'
@@ -2535,7 +2542,7 @@ SELECT * FROM gold.ventas_resumen WHERE categoria = 'Comida'
 
 > **¿Cómo lo encuentra esa persona?** Tu área no la ve. Que entre en Fabric con su cuenta, y pulse **OneLake**, a la izquierda. Se abre el catálogo, y ahí lo busca por su nombre.
 
-> **¿Y si un día ya no tiene que entrar?** En **Manage OneLake security**, abre su rol. En **Members in role**, pulsa los tres puntos que salen al lado de su nombre, y **Remove from role**. Después, en los tres puntos del lakehouse, abre **Manage permissions**, y quítale también el acceso.
+> **¿Y si un día ya no tiene que entrar?** En **Manage OneLake security**, abre su rol. En **Members in role** (Miembros en el rol), pulsa los tres puntos que salen al lado de su nombre, y **Remove from role**. Después, en los tres puntos del lakehouse, abre **Manage permissions**, y quítale también el acceso.
 
 ### 14. En un warehouse, los permisos con SQL
 
@@ -2562,16 +2569,16 @@ Vas a hacer este reparto, para una persona de la cocina y otra de la barra que p
 *Estás en: Fabric*
 
 1. En tu área, abre el warehouse: pulsa su nombre, `ventas_cafe_warehouse`.
-2. Arriba, pulsa **New SQL query**. ¿Sale un menú? Pulsa ahí otra vez **New SQL query**. Se abre una hoja en blanco.
+2. Arriba, pulsa **New SQL query** (Nueva consulta de SQL). ¿Sale un menú? Pulsa ahí otra vez **New SQL query**. Se abre una hoja en blanco.
 3. Copia esta línea, pégala en la hoja, y pulsa **Run** (Ejecutar):
 
 ```sql
 SELECT USER_NAME();
 ```
 
-**Qué comprobar:** abajo, en **Results**, sale cómo te llama Fabric. Lo normal es tu correo. Apúntalo tal como sale: te hace falta enseguida.
+**Qué comprobar:** abajo, en **Results** (Resultados), sale cómo te llama Fabric. Lo normal es tu correo. Apúntalo tal como sale: te hace falta enseguida.
 
-Los demás bloques se lanzan igual: de uno en uno, y en su orden. Antes de pegar uno, borra el anterior. ¿Algo falla? El error sale en **Messages**.
+Los demás bloques se lanzan igual: de uno en uno, y en su orden. Antes de pegar uno, borra el anterior. ¿Algo falla? El error sale en **Messages** (Mensajes).
 
 #### 2. Haz un rol para cada grupo
 
@@ -2799,24 +2806,24 @@ Para seguir con la guía no hace falta. Pero si un día lo quitas, el orden impo
 Vuelves a dejar el modelo como estaba antes del paso 10:
 
 1. En tu área, pulsa los tres puntos del modelo, `ventas_cafe_model`, y **Settings** (Configuración).
-2. Abre **Gateway and cloud connections**. En **Maps to**, elige la opción que había antes: la apuntaste.
+2. Abre **Gateway and cloud connections** (Conexiones de puerta de enlace y nube). En **Maps to** (Asignación), elige la opción que había antes: la apuntaste.
 3. Pulsa **Apply** (Aplicar).
 4. Vuelve a tu área. En los tres puntos del modelo, pulsa **Refresh now** (Actualizar ahora).
 
-**Qué comprobar:** en **Maps to** ya no sale tu conexión. Tú abres el informe, y sigues viendo los datos. A los demás les vuelve a salir sin ellos.
+**Qué comprobar:** en **Maps to** (Asignación) ya no sale tu conexión. Tú abres el informe, y sigues viendo los datos. A los demás les vuelve a salir sin ellos.
 
-> **¿No apuntaste lo que había?** Lo que viene de serie es el inicio de sesión único. Busca en ese menú la opción que lo nombra: en inglés, single sign-on.
+> **¿No apuntaste lo que había?** Lo que viene de serie es el inicio de sesión único. En ese menú se llama «Valor predeterminado: inicio de sesión único (Entra ID)». En inglés, single sign-on.
 
 #### 2. Luego, deja de compartir el informe
 
 *Estás en: Fabric*
 
 1. En tu área, pulsa los tres puntos del informe, `ventas_cafe_report`, y **Manage permissions** (Administrar permisos).
-2. Abre **Links**, y borra los enlaces.
-3. Abre **Direct access**. Busca a cada persona o a cada grupo, y en sus tres puntos, pulsa **Remove access**. A ti no te quites.
+2. Abre **Links** (Vínculos), y borra los enlaces.
+3. Abre **Direct access** (Acceso directo). Busca a cada persona o a cada grupo, y en sus tres puntos, pulsa **Remove access**. A ti no te quites.
 4. ¿Te pregunta por el contenido relacionado? Quítaselo también: es el modelo.
 
-**Qué comprobar:** en **Links** no queda ninguno. Y en **Direct access** salís solo quienes tenéis una llave del área. ¿Le hiciste otro informe a la barra? Haz lo mismo con ese.
+**Qué comprobar:** en **Links** (Vínculos) no queda ninguno. Y en **Direct access** (Acceso directo) salís solo quienes tenéis una llave del área. ¿Le hiciste otro informe a la barra? Haz lo mismo con ese.
 
 #### 3. Y solo entonces, los roles
 
@@ -3480,7 +3487,7 @@ Seis preguntas, y las seis tienen respuesta. ¿Y si un lunes el informe da otro 
 
 ## 8. Tus versiones, con Git
 
-El viernes, el informe del café decía 19.004,1. El lunes dice 20.904,5, y no se ha vendido nada más: alguien ha tocado algo. Al acabar esta etapa sabes mirar qué ha cambiado, y volver a lo que funcionaba. Y si quieres, tienes una copia fuera de tu ordenador.
+El viernes, el informe del café decía 19.004,1. El lunes dice 20.904,51, y no se ha vendido nada más: alguien ha tocado algo. Al acabar esta etapa sabes mirar qué ha cambiado, y volver a lo que funcionaba. Y si quieres, tienes una copia fuera de tu ordenador.
 
 Guardas una versión → Miras qué ha cambiado → Vuelves a lo que funcionaba
 
@@ -3617,7 +3624,7 @@ La línea tiene que quedar así:
 SUMS = [["total_ventas", "(`unidades` * `precio` * 1.10)"], ["total_unidades", "`unidades`"], ["total_lineas_de_venta", "1"]]
 ```
 
-> **¿Solo has hecho la etapa 2?** No hay ninguna línea con `SUMS`. Busca la que acaba en `.alias("total_ventas"),` y escribe lo mismo, en el mismo sitio. Y donde aquí dice 20.904,5, a ti te saldrá 20.627,1.
+> **¿Solo has hecho la etapa 2?** No hay ninguna línea con `SUMS`. Busca la que acaba en `.alias("total_ventas"),` y escribe lo mismo, en el mismo sitio. Y donde aquí dice 20.904,51, a ti te saldrá 20.627,09.
 
 #### 2. Cárgalo todo otra vez
 
@@ -3633,17 +3640,17 @@ El informe todavía no lo sabe: has cambiado la receta, y no el plato. Pídeselo
 
 Al acabar, Claude puede avisarte de que gold no suma lo mismo que silver. Tiene razón: lo has cambiado tú. Déjalo así.
 
-**Qué comprobar:** abre el informe, y recarga la página. Ventas dice 20.904,5. Unidades y Líneas de venta siguen igual: 8.932 y 370.
+**Qué comprobar:** abre el informe, y recarga la página. Ventas dice 20.904,51. Unidades y Líneas de venta siguen igual: 8.932 y 370.
 
 ### 6. Pregunta qué ha cambiado
 
-Llega el lunes, y Ventas dice 20.904,5. Las unidades son las mismas, así que ha cambiado el cálculo. Sin versiones, toca abrir las piezas una a una, y acordarse de cómo estaban. Con versiones, se pregunta.
+Llega el lunes, y Ventas dice 20.904,51. Las unidades son las mismas, así que ha cambiado el cálculo. Sin versiones, toca abrir las piezas una a una, y acordarse de cómo estaban. Con versiones, se pregunta.
 
 #### 1. Díselo tal cual
 
 *Estás en: VS Code · el chat de Claude*
 
-> **Tú:** El informe dice 20.904,5, y el viernes decía 19.004,1. ¿Qué ha cambiado?
+> **Tú:** El informe dice 20.904,51, y el viernes decía 19.004,1. ¿Qué ha cambiado?
 >
 > **Claude:** Una pieza, desde la versión 1: `ventas_cafe_3_gold`, el cuaderno de gold. La han cambiado en Fabric, y es una línea. Antes, unidades × precio. Ahora, unidades × precio × 1,10. Parece que alguien ha metido el IVA dentro de Ventas. ¿Guardo este cambio, o vuelvo a la versión 1?
 
@@ -3678,11 +3685,11 @@ Claude te ha dado a elegir: guardar el cambio, o volver. Contéstale:
 
 > **Tú:** Vuelve a la versión 1
 >
-> **Claude:** Hecho. Primero he guardado lo de ahora: es la versión 2, por si lo quieres. Después he puesto en Fabric el código de la versión 1, solo en gold, y eso es la versión 3. El informe sigue diciendo 20.904,5, y no ha fallado nada: ha vuelto la receta, pero los datos se hicieron con la otra. Falta repetir la carga, la completa. ¿La lanzo?
+> **Claude:** Hecho. Primero he guardado lo de ahora: es la versión 2, por si lo quieres. Después he puesto en Fabric el código de la versión 1, solo en gold, y eso es la versión 3. El informe sigue diciendo 20.904,51, y no ha fallado nada: ha vuelto la receta, pero los datos se hicieron con la otra. Falta repetir la carga, la completa. ¿La lanzo?
 
 Fíjate en el orden. Primero guarda lo que hay ahora: si te arrepientes, el cambio sigue ahí. Después lleva a Fabric el código de la versión 1. Solo en la pieza que había cambiado: las otras no las toca.
 
-**Qué comprobar:** abre el informe, y recarga la página. Sigue diciendo 20.904,5, y es lo que tiene que pasar. Antes de contestar a Claude, lee el paso 8.
+**Qué comprobar:** abre el informe, y recarga la página. Sigue diciendo 20.904,51, y es lo que tiene que pasar. Antes de contestar a Claude, lee el paso 8.
 
 > **¿Tienes el cuaderno abierto en el navegador?** Cierra su pestaña antes de volver. Si se queda abierta, Fabric te pregunta con cuál te quedas, con la de la pestaña o con la de fuera. La buena es la de fuera: la de la pestaña te devolvería el IVA.
 
@@ -4444,10 +4451,10 @@ Claude te escribe cinco pasos, con el nombre de cada pieza y sus enlaces. Son lo
 
 Mira arriba, en cada página, que estás en el área **Producción**. Dalos en este orden. ¿No te acuerdas de alguno? Pulsa su nombre: ahí lo tienes entero, con su dibujo.
 
-1. **[Crea la tarjeta](#1-crea-la-tarjeta-del-área).** Es la identidad del área. La de Pruebas no vale aquí: cada área tiene la suya. Se llama igual que el área, `Producción`.
-2. **[Dile qué puede leer](#2-dile-qué-puede-leer).** En el lakehouse de Producción, solo la tabla de gold, `gold.ventas_resumen`.
+1. **[Crea la tarjeta](#1-crea-la-tarjeta-del-área).** Es la identidad del área. La de Pruebas no vale aquí: cada área tiene la suya. Se llama igual que el área, `Producción`, y su número es otro. Cópialo.
+2. **[Dile qué puede leer](#2-dile-qué-puede-leer).** Con ese número, las mismas dos cosas: que entre en el lakehouse de Producción, y que lea solo la tabla de gold, `gold.ventas_resumen`.
 3. **[Pon a cada persona en su rol](#3-pon-a-cada-persona-en-su-rol).** Los roles han viajado dentro del modelo, pero están vacíos. ¿No tienes roles? Entonces, quien abra el informe ve todas las filas.
-4. **[Haz que el modelo use la tarjeta](#4-haz-que-el-modelo-use-la-tarjeta).** Crea otra conexión, como `Tarjeta de Producción`, también con la casilla de SSO sin marcar. Elígela en **Maps to**, y actualiza el modelo.
+4. **[Haz que el modelo use la tarjeta](#4-haz-que-el-modelo-use-la-tarjeta).** Crea otra conexión, como `Tarjeta de Producción`, también con la casilla de SSO sin marcar. Elígela en **Maps to** (Asignación), pulsa **Apply** (Aplicar), y actualiza el modelo.
 5. **[Comparte el informe](#5-comparte-el-informe).** Siempre el último.
 
 **Cuidado:** sin la tarjeta, a los demás el informe les sale sin datos. Con tu cuenta no lo notas, porque tú lo ves todo.
@@ -4533,13 +4540,13 @@ La gestoría pide un total más: las ventas con el IVA. Díselo a Claude con el 
 
 > **Tú:** En Pruebas, añade un total: Ventas con IVA, con el 10 %
 >
-> **Claude:** Ya está, en Pruebas: Ventas con IVA, 20.904,5. Producción no ha cambiado.
+> **Claude:** Ya está, en Pruebas: Ventas con IVA, 20.904,51. Producción no ha cambiado.
 
 Claude cambia tres piezas: el cuaderno de gold, el modelo y el informe. Si te pregunta antes de cada una, dile que sí.
 
 Fíjate: es un total nuevo, al lado. Ventas no se toca. Si metes el IVA dentro de Ventas, cambias un número que la gente ya conoce, y nadie sabe por qué.
 
-**Qué comprobar:** Claude dice 20.904,5, y que Producción no ha cambiado.
+**Qué comprobar:** Claude dice 20.904,51, y que Producción no ha cambiado.
 
 ### 10. Míralo antes que nadie
 
@@ -4548,7 +4555,7 @@ Fíjate: es un total nuevo, al lado. Ventas no se toca. Si metes el IVA dentro d
 Abre el informe de **Pruebas**. El cambio todavía no lo ha visto nadie más, así que este es el momento de encontrar los fallos. Hazte tres preguntas:
 
 1. **¿Se entiende el nombre?** «Ventas con IVA» lo entiende cualquiera. «Total 2», no.
-2. **¿Tiene sentido el número?** 19.004,1, más un 10 %, son 20.904,5. Haz la cuenta.
+2. **¿Tiene sentido el número?** 19.004,1, más un 10 %, son 20.904,51. Haz la cuenta.
 3. **¿Lo de antes sigue bien?** Ventas, 19.004,1. Unidades, 8.932. Líneas de venta, 370.
 
 ¿Algo no te gusta? Pídeselo a Claude, y vuelve a mirarlo. Las veces que quieras: la gente sigue viendo Producción, como estaba.
@@ -4581,7 +4588,7 @@ Si no hiciste la [etapa 8](#8-tus-versiones-con-git), la tuya es la versión 1. 
 >
 > **Tú:** Sí
 >
-> **Claude:** Llevado. He cambiado tres piezas, y las otras cuatro no se han tocado. Ninguna de Producción lee datos de Pruebas. Y los cuatro totales son iguales en las dos: Ventas con IVA, 20.904,5.
+> **Claude:** Llevado. He cambiado tres piezas, y las otras cuatro no se han tocado. Ninguna de Producción lee datos de Pruebas. Y los cuatro totales son iguales en las dos: Ventas con IVA, 20.904,51.
 
 Esta vez es más corto: solo viaja lo que ha cambiado.
 
@@ -4612,7 +4619,7 @@ Así quedan las dos:
 | Ventas | 19.004,1 | 19.092,1 |
 | Unidades | 8.932 | 8.976 |
 | Líneas de venta | 370 | 374 |
-| Ventas con IVA | 20.904,5 | 21.001,3 |
+| Ventas con IVA | 20.904,51 | 21.001,31 |
 
 Esta es la prueba de verdad: cada área tiene sus datos. ¿Y si ahora las comparas?
 
@@ -5484,14 +5491,15 @@ O busca tu caso: [al instalar](#al-instalar), [al montar o cargar](#al-montar-o-
 
 | Ves | Qué hacer |
 |---|---|
+| Te sale un botón que dice Try free (Probar gratis) | Tu cuenta es gratuita, y hace falta la prueba de Power BI. No cuesta nada, y [está contada aquí](#2-crea-tu-área-de-trabajo) |
 | Alguien abre el informe, y no ve datos | Mira tres cosas. Que siga [en su rol](#3-pon-a-cada-persona-en-su-rol). Que la tarjeta [pueda leer la tabla](#2-dile-qué-puede-leer). Y que el modelo [use tu conexión](#4-haz-que-el-modelo-use-la-tarjeta), con la casilla de SSO sin marcar. ¿Es el informe de Producción? Repásalo allí, que tiene [su propia tarjeta](#7-ábrela-a-los-demás) |
-| Alguien veía sus datos, y ya no | Claude ha escrito el modelo otra vez: pasa al cambiarlo, al ponerle descripciones y al llevarlo a Producción. En los tres puntos del modelo, abre **Security** (Seguridad). ¿Esa persona ya no está en su rol? Ponla otra vez. Y en **Settings** (Configuración), mira que en **Maps to** siga tu conexión |
+| Alguien veía sus datos, y ya no | Claude ha escrito el modelo otra vez: pasa al cambiarlo, al ponerle descripciones y al llevarlo a Producción. En los tres puntos del modelo, abre **Security** (Seguridad). ¿Esa persona ya no está en su rol? Ponla otra vez. Y en **Settings** (Configuración), mira que en **Maps to** (Asignación) siga tu conexión |
 | Alguien lo ve todo, y no debería | Mira que esté en su rol, y no en otro. Y en tu área, en **Manage access** (Administrar acceso), que no tenga la llave de Admin, de Member o de Contributor |
 | Alguien no puede ni abrirlo | Mira que se lo hayas [compartido](#5-comparte-el-informe), a su nombre o a su grupo. Y su licencia |
-| Con la tarjeta puesta, tampoco tú ves datos | A la tarjeta le falta un permiso. [Repasa los dos](#2-dile-qué-puede-leer): que entre en el lakehouse, y que lea la tabla. ¿Están? Puede tardar hasta dos horas |
+| Todos los gráficos dicen «Hubo un problema con uno o más campos», también a ti | A la tarjeta le falta un permiso. [Repasa los dos](#2-dile-qué-puede-leer): que entre en el lakehouse, y que lea la tabla. ¿Están? Puede tardar hasta dos horas |
 | Un gráfico le da un error a un rol, y a los demás no | Usa una columna que ese rol tiene cerrada. [Hazle otro informe](#3-hazle-otro-informe-a-la-barra), sin ella |
 | Le has quitado un permiso a alguien, y sigue entrando | Puede tardar hasta dos horas. ¿Sigue igual? Tiene otro: mira [las dos listas](#5-comparte-una-pieza-no-el-área) |
-| Claude dice que no ha podido comprobar los roles | Están puestos, pero faltan por probar. Lo haces tú en Fabric, con [Test as role](#11-compruébalo-con-otra-persona) (Probar como rol) |
+| Claude dice que no ha podido comprobar los roles | Están puestos, pero faltan por probar. Lo haces tú en Fabric, con [Test as role](#11-compruébalo-con-otra-persona) (Probar como rol). Solo funciona si el modelo ya [usa la tarjeta](#4-haz-que-el-modelo-use-la-tarjeta) |
 | Claude dice que un rol no ve lo que decía el plan | No lo compartas todavía. Puede que los datos se estuvieran cargando a la vez: pídele que lo compruebe otra vez. ¿Alguien ha cambiado el modelo en Fabric? Te lo dice, y te pregunta si ese cambio se puede perder. Antes guarda una copia |
 | En tu warehouse, de pronto no ves filas | No se ha borrado nada: la [regla de las filas](#4-y-a-cada-uno-sus-filas) también te filtra a ti. Falta tu nombre en la lista, con «Todo» |
 
@@ -5748,6 +5756,8 @@ VS Code, Git, Python, la CLI de Fabric y esta guía son gratuitos. Se pagan dos 
 - **Claude.** Un plan de pago, o una cuenta de Claude Console. El plan Pro cuesta unos 20 dólares al mes, más impuestos, en diciembre de 2026.
 - **Fabric.** La prueba gratuita dura 60 días. Después, lo que no es de Power BI deja de abrirse, y se guarda 14 días más. Para seguir hace falta una capacidad de pago, que normalmente pone tu empresa.
 - **Power BI, para compartir el informe.** Hace falta una licencia de pago, como Pro, o la de prueba. Si tu capacidad es menor de F64, también la necesita quien lo mira.
+
+> **¿Ha empezado sola una prueba de Power BI?** Pasa con una cuenta gratuita, al editar un informe. Dura 60 días, y no pide la tarjeta del banco. [Así se quita](#2-crea-tu-área-de-trabajo).
 
 **Cuidado:** una capacidad de pago nueva viene con el exceso de capacidad encendido (*Capacity overage*). Lo que te pasas se cobra al triple, hasta un tope. Se apaga en sus ajustes.
 
