@@ -272,6 +272,9 @@ class Trip:
     def wrong(self):
         """What has to be put right before, and the one thing to do. Production gets what is finished in Tests, which is what the person has looked at."""
         tests, project, plan, state, found = self.tests, self.project, self.project.plan, self.project.state, []
+        if any(role.get("list") for role in definitions.rules_in_model(tests.state).get("roles", [])):  # each workspace has its own one, and no load of Production makes that table: the model would be born looking for something that is not there
+            return ["In Tests, who sees what comes from a list of people, and that does not travel to Production yet: neither the list, nor the table with it. With roles, it does. ASK if roles are enough: draft --role of the data-rules guide (/fabric-starter:data-rules), with the folder of "
+                    f"Tests, {tests.folder}. If not, Production waits."]
         old = [step for step in tests.out_of_date() if not (step == "report" and "report" in self.given)]  # they left it as they had it, instead of writing it again
         made = {step: {build.item_of(plan, step), {"bronze": "lakehouse", "gold": "destination"}.get(step)} for step in build.STEPS}
         again = [step for step in build.STEPS if step not in tests.state["done"] or step in old or any(not mine for kind, (_, mine) in self.there.items() if kind in made[step])]

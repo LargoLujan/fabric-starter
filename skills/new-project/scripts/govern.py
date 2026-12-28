@@ -3,11 +3,16 @@
   govern.py look FOLDER      who is in the workspace, what the report lets them see, if it says the same as gold, and what has no description yet (changes nothing)
   govern.py draft FOLDER --role "Kitchen: Category = Food" "Counter: Category = Drinks" "Accounting: all" [--hide "Counter: Sales"]
                              write the roles in plan.json, in its part "rules": all of them, each time. Several values: "Category = Food / Drinks". --no-roles: none
+  govern.py draft FOLDER --by-person Category --list people.xlsx
+                             one rule for everybody instead of the roles, and a list with two columns, a CSV or an Excel: the account of each person, and what they see (* is everything). See access.py
+  govern.py draft FOLDER --export none   what can be taken out of the report, to Excel for example: none, shown (what is seen) or all (the rows below too)
   govern.py draft FOLDER --describe   write there a first description of each thing that has none
   govern.py plan FOLDER      check that part, and show what it will do and what each role would see (changes nothing)
   govern.py apply FOLDER     put the roles and the descriptions in Fabric. --replace: also over what somebody changed there
+  govern.py people FOLDER --list people.xlsx   what would change in the list, without uploading the model (changes nothing). --yes: change it
   govern.py check FOLDER     ask the model as if it were each role, and compare (changes nothing)
   govern.py share FOLDER     the five steps in Fabric that only the person can do, with their links (changes nothing)
+  govern.py closed FOLDER    is it really closed? Some questions, with a yes, a no, or where to look at it in Fabric (changes nothing)
 """
 import argparse
 import collections
@@ -16,6 +21,7 @@ import json
 import re
 import sys
 
+import access
 import build
 import connections
 import definitions
@@ -107,7 +113,12 @@ In this order. Only you can do them, on the Fabric website.
    - Choose the role, type the group or the email, and click **Add** and then **Save**. The roles: {roles}.
    - A security group is best. Microsoft 365 groups do not work here.
    - Leave nobody without a role, and put each person in only one.
-""", "no roles": """
+""", "one role": """
+3. **Put everybody in the role.** In your workspace, the three dots of the model, {model}: **Security**.
+   - Choose the role, {roles}, type the group or the emails, and click **Add** and then **Save**. It is the same one for everybody: the list says what each person sees.
+   - A security group with all of them is best. Microsoft 365 groups do not work here.
+   - In the role and not in the list, or in the list and not in the role: that person sees nothing.
+""", "and the list": "{table}, and the one of the list, {listed}", "no roles": """
 3. **There are no roles.** Whoever has the report will see every row. If that is not what you want, stop here, and say who has to see what.
 """, "end": """
 4. **Make the model use the card.** Only its owner can: whoever built it. In the three dots of the model, {model}: **Settings** > **Gateway and cloud connections**.
@@ -151,7 +162,12 @@ En este orden. Solo puedes darlos tú, en la web de Fabric.
    - Elige el rol, escribe el grupo o el correo, y pulsa **Add** (Agregar) y después **Save** (Guardar). Los roles: {roles}.
    - Lo mejor es un grupo de seguridad. Los de Microsoft 365 aquí no valen.
    - Que no se quede nadie sin rol, y cada persona en uno solo.
-""", "no roles": """
+""", "one role": """
+3. **Pon a todas las personas en el rol.** En tu área, los tres puntos del modelo, {model}: **Security** (Seguridad).
+   - Elige el rol, {roles}, escribe el grupo o los correos, y pulsa **Add** (Agregar) y después **Save** (Guardar). Es el mismo para todas: la lista dice qué ve cada una.
+   - Lo mejor es un grupo de seguridad con todas. Los de Microsoft 365 aquí no valen.
+   - En el rol y no en la lista, o en la lista y no en el rol: esa persona no ve nada.
+""", "and the list": "{table}, y la de la lista, {listed}", "no roles": """
 3. **No hay roles.** Quien tenga el informe verá todas las filas. Si no es lo que quieres, para aquí, y di quién tiene que ver qué.
 """, "end": """
 4. **Haz que el modelo use la tarjeta.** Solo puede su dueño: quien lo montó. En los tres puntos del modelo, {model}: **Settings** (Configuración) > **Gateway and cloud connections** (Conexiones de puerta de enlace y nube).
@@ -296,6 +312,8 @@ def shared_out(project, roles, found, words):
 
 def sees(plan, role, words):
     """What somebody of a role sees: Categoría = Comida, sin Ventas."""
+    if role.get("list"):
+        return f"{definitions.label(plan, role['column']) if role['column'] in definitions.groups_of(plan) else role['column']} = what the list of people says, in the table {role['list']}"
     what = f"{definitions.label(plan, role['column'])} = {' / '.join(map(str, role['values']))}" if role["column"] else words["all"]
     return what + (f", {words['without']} {in_words(hidden_by(plan, role), words)}" if role["hide"] else "")
 
@@ -355,8 +373,12 @@ def look(folder):
         if not (there.get(name, "") if part == "items" else about.get((part, name))):
             missing[part].append({"items": functools.partial(piece, project), "columns": functools.partial(definitions.label, plan)}.get(part, str)(name or plan["gold"]["table"]))
     print("\nWITHOUT A DESCRIPTION: " + ("; ".join(f"{called} {', '.join(missing[part])}" for part, called in (("items", "the pieces"), ("measures", "the totals"), ("table", "the table"), ("columns", "the columns")) if missing[part]) or "none, everything has one"))
+    if tables := access.left_over(project):
+        print(f"\nNOTE: {', '.join(tables)} has a list of people that nothing uses any more. apply deletes it")
     if waiting := project.rules_wait():
         print(f"\nNOTE: {waiting}")
+    elif access.rule_of(plan) and not access.problems_of(project) and access.is_other(project):
+        print("\nNOTE: the list of people of this computer is not the one that Fabric has. Show it with people, and put it with people --yes after their yes")
     elif not there_are and not plan.get("copy_of"):
         print("\nASK: who is going to look at the report, and what does each one have to see?")
 
@@ -468,17 +490,25 @@ def print_totals(project, gold, model):
 
 # ---------------------------------------------------------------- the plan
 
-def draft(folder, roles=None, hide=None, no_roles=False, describe=False):
+def draft(folder, roles=None, hide=None, no_roles=False, describe=False, by_person=None, people=None, export=None):
     project = project_of(folder)
     project.stop_if_production()
     plan = project.plan
-    if not (roles or hide or no_roles or describe):
-        stop('draft needs to know what to write: --role "Kitchen: Category = Food" "Accounting: all", --hide "Counter: Sales", --no-roles or --describe. Nothing was changed.')
-    rules = dict(part_in(plan, "rules"))
+    if not (roles or hide or no_roles or describe or by_person or people or export):
+        stop('draft needs to know what to write: --role "Kitchen: Category = Food" "Accounting: all", --hide "Counter: Sales", --no-roles, --by-person Category --list people.xlsx, --export none or --describe. Nothing was changed.')
+    if bool(by_person) != bool(people):
+        stop("one rule for everybody needs two things: --by-person, with the column that says what each person sees, and --list, with the file of the people. To change only the people of a list that is in Fabric already, it is people, and not draft. Nothing was changed.")
+    rules = access.draft(project, by_person, people) if by_person else dict(part_in(plan, "rules"))
+    if no_roles or roles:
+        rules.pop("by_person", None)  # roles, or a list: the plan says what goes away
     if no_roles:
         rules.pop("roles", None)
     if roles:
         rules["roles"] = [read_role(plan, text, by_name(rules)) for text in roles]
+    if export:
+        rules["export"] = export
+    if hide and rules.get("by_person"):
+        stop("with a list of people, everybody sees the same totals and columns, so --hide does not go with it: it goes with roles. Nothing was changed.")
     known = by_name(rules)
     for text in hide or []:
         name, _, what = text.partition(":")
@@ -556,7 +586,7 @@ def wrong(project):
     if not project.plan.get("rules") and not project.state.get("rules"):
         return ["plan.json has no rules: its part with who sees what, and what each thing is. Run draft first."]
     return build.validate(project.plan) or [f"rules.describe.items has '{kind}', and this project has no such piece in Fabric. Take it out, or make the piece first with its guide."
-                                            for part, kind in said(project.plan) if part == "items" and kind not in {"model", *project.state["items"]}]  # apply makes the model again, if it is not there
+                                            for part, kind in said(project.plan) if part == "items" and kind not in {"model", *project.state["items"]}] or access.problems_of(project)  # apply makes the model again, if it is not there
 
 
 def news(project, there, replace=False):
@@ -582,19 +612,25 @@ def print_plan(project):
     plan, state = project.plan, project.state
     words, wanted, had, (there, now) = WORDS[plan["language"]], roles_in(plan), roles_in(state), together(lambda: descriptions_there(project), lambda: project.in_fabric("model"))
     (changed, theirs), touched = news(project, there), project.would_lose("model", now) == "ask"
-    names, texts, same, lines = things(project, words), said(plan), wanted == had and not changed, []
+    names, texts, more, lines = things(project, words), said(plan), access.print_export(project), []
+    other = access.is_other(project)  # the list of people, in its file
+    same = wanted == had and not changed and not other and not more
     again = [words["again"]] if had and wanted and definitions.rules_in_model(plan) != definitions.rules_in_model(state) else []
-    if wanted and (wanted != had or same):
-        print_roles(project, wanted, had, words, again)
+    if access.listed(wanted) and (wanted != had or same or other):
+        access.print_rule(project, had, again)
+    elif wanted and (wanted != had or same):
+        print_roles(project, wanted, had, words, [*again, *access.gone_with_it(project)])
     elif wanted != had:
         how = reads_with(project)
         print("\n" + words["goodbye"].format(project=plan["project"], area=page_of(project), model=project.name("model"), report=project.name("report") if "report" in state["items"] else "", card=words["card is out"] if how == "who" else words["card is in"] if how else ""))
+        lines += access.gone_with_it(project)
     elif had:
         lines += [words["stay"].format(roles=in_words([role["name"] for role in had], words)), *again]
     if shown := {what: text for what, text in (texts if same else changed).items() if text}:
         print("\n" + words["texts"].format(project=plan["project"]))
         print("\n".join(f"| {cell(name)} | {cell(shown[what])} |" for what, name in names.items() if what in shown))
         lines = [words["public"], *([words["rest"]] if len(shown) < len(texts) else []), *lines]
+    lines += more
     if taken := [names.get(what, what[1]) for what, text in changed.items() if not text]:
         lines.append(words["taken"].format(names=", ".join(taken)))
     if theirs := [piece(project, kind) for kind in theirs if ("items", kind) in texts]:
@@ -664,7 +700,7 @@ def used_in(part):
 # ---------------------------------------------------------------- in Fabric
 
 def apply(folder, replace=False):
-    project = project_of(folder, asks=False)
+    project = access.project_of(folder)
     project.stop_if_production()
     with incremental.one_at_a_time(project, "apply"):
         if problems := wrong(project):
@@ -672,6 +708,8 @@ def apply(folder, replace=False):
         project.begin()
         project.replace, had, was, wrote = replace, roles_in(project.state), project.state["items"].get("model"), False
         cut = (project.state.get("running") or {}).get("step") == "model"  # the last apply wrote the model, and did not see its totals
+        if not access.before_the_model(project):
+            return
         if definitions.rules_in_model(project.plan) or definitions.rules_in_model(project.state):
             now = None if cut or not was or project.rules_wait() else project.in_fabric("model")
             touched = project.would_lose("model", now) == "ask"
@@ -685,6 +723,8 @@ def apply(folder, replace=False):
                 print(f"WARNING: somebody changed {project.name('model')} in Fabric, after this guide wrote it. It was not touched, so its roles may not be the ones of the plan. ASK if that change can go. Only then: apply with --replace, which saves first a copy of how it is")
             else:
                 print(f"{project.name('model')} already has its part of the plan")
+        access.clear(project)
+        access.carry_export(project, replace)
         describe(project, replace)
     roles = roles_in(project.state)
     if roles and (roles != had or cut or wrote and (replace or project.state["items"]["model"] != was)):  # with other words in it, and the same roles, there is nothing new to ask
@@ -763,6 +803,8 @@ def check(folder):
         stop("the model has no roles, so there is nothing to check. Nothing was changed.")
     if waiting := project.rules_wait():
         print(f"NOTE: {waiting}. This checks the ones that the model has now")
+    if one := access.listed(roles):
+        return access.check(project, one)
     if problems := build.wrong_rules({**plan, "rules": {"roles": roles}}):  # the columns or the totals of the plan are not the ones of these roles
         stop(f"plan.json has changed since these roles were put in the model, so there is nothing to compare with. {problems[0]} Nothing was changed. Do plan: it says what goes now.")
     found = caught(lambda: numbers(project, roles))
@@ -828,32 +870,41 @@ def share(folder):
     roles, lakehouse = roles_in(state), state["destination"]["type"] == "Lakehouse"
     facts = {"project": plan["project"], "area": page_of(project), "workspace": state["workspace"], "place": state["destination"]["name"], "place_link": project.link("lakehouse" if lakehouse and state["destination"]["ours"] else "destination"),
              "table": f"{plan['layers']['gold']}.{plan['gold']['table']}", "door": words["door"], "model": project.name("model"), "report": project.link("report"), "roles": ", ".join(role["name"] for role in roles)}
-    print("\n" + "".join(words[part] for part in ("start", "lakehouse" if lakehouse else "other", "roles" if roles else "no roles", "end")).format(**facts))
+    if one := access.listed(roles):  # the card reads the list too: without it, the rule cannot work
+        facts["table"] = words["and the list"].format(table=facts["table"], listed=access.table_in(plan, one["list"]))
+    print("\n" + "".join(words[part] for part in ("start", "lakehouse" if lakehouse else "other", "one role" if one else "roles" if roles else "no roles", "end")).format(**facts))
     print("\nNothing was changed. Next: copy the steps to the person word for word. This guide cannot see if they are done: look says how the model reads the data now")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     commands = parser.add_subparsers(dest="command", required=True)
-    for name in ("look", "draft", "plan", "apply", "check", "share"):
+    for name in ("look", "draft", "plan", "apply", "people", "check", "share", "closed"):
         commands.add_parser(name).add_argument("folder")
     one = commands.choices["draft"].add_mutually_exclusive_group()
     one.add_argument("--role", nargs="+")
     one.add_argument("--no-roles", action="store_true")
+    one.add_argument("--by-person")
+    for name in ("draft", "people"):
+        commands.choices[name].add_argument("--list")
+    commands.choices["people"].add_argument("--yes", action="store_true")
     commands.choices["draft"].add_argument("--hide", nargs="+")
+    commands.choices["draft"].add_argument("--export", choices=list(definitions.EXPORT))
     commands.choices["draft"].add_argument("--describe", action="store_true")
     commands.choices["apply"].add_argument("--replace", action="store_true")
     args = parser.parse_args()
     if args.command == "draft":
-        draft(args.folder, args.role, args.hide, args.no_roles, args.describe)
+        draft(args.folder, args.role, args.hide, args.no_roles, args.describe, args.by_person, args.list, args.export)
     elif args.command == "plan":
         project = project_of(args.folder)
         project.stop_if_production()
         sys.exit(not print_plan(project))
     elif args.command == "apply":
         apply(args.folder, args.replace)
+    elif args.command == "people":
+        access.people(args.folder, args.list, args.yes)
     else:
-        {"look": look, "check": check, "share": share}[args.command](args.folder)
+        {"look": look, "check": check, "share": share, "closed": access.closed}[args.command](args.folder)
 
 
 if __name__ == "__main__":

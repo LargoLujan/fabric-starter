@@ -25,6 +25,9 @@ TEXTS = {
            "care": ("Cuidado de las tablas", "Junta los ficheros pequeños de cada tabla, da a gold el orden que mejor lee Power BI y borra los ficheros que ninguna versión de los últimos días usa. No cambia ninguna fila.")},
 }
 TYPES = {"integer": "int64", "decimal": "double", "date": "dateTime", "datetime": "dateTime", "text": "string"}
+PEOPLE = {"en": ("account", "sees"), "es": ("cuenta", "ve")}  # the table with the list of people of a project: who signs in, and what they see. One row for each thing
+EVERYTHING = "*"  # what the list says of whoever sees every row
+EXPORT = {"none": "None", "shown": "AllowSummarized", "all": "AllowSummarizedAndUnderlying"}  # what can be taken out of the report, to Excel for example, and how its settings call it: exportDataMode
 START = '''import json
 
 from pyspark.sql import functions as F
@@ -156,6 +159,14 @@ def dax_filter(plan, column, values):
     """Only the rows with one of these values in a column of gold, written for DAX: 'ventas_resumen'[Categoría] = "Comida". It is what a role of the model sees."""
     written = [dax_value(gold_columns(plan)[column], value) for value in values]
     return f"{dax_column(plan, column)} = {written[0]}" if len(written) == 1 else f"{dax_column(plan, column)} IN {{{', '.join(written)}}}"
+
+
+def list_filter(plan, role):
+    """The rule of a list of people, written for DAX: a row is seen by whoever has, in the list, what that row is of, or *. Whoever is not in it sees nothing, and nobody sees a row without anything in
+    that column but who has *: the list has no empty ones. Everything in small letters, in the list too: a company writes its accounts as it likes, and a person writes them in another way."""
+    column, people, (account, sees) = dax_column(plan, role["column"]), quote(role["list"]), PEOPLE[plan["language"]]
+    value = f"LOWER({column})" if gold_columns(plan)[role["column"]] == "text" else f'{column} & ""'  # a number, as a text
+    return " || ".join(f"CONTAINS({people}, {people}[{account}], LOWER(USERPRINCIPALNAME()), {people}[{sees}], {one})" for one in (value, f'"{EVERYTHING}"'))
 
 
 def day_column(plan):
@@ -353,12 +364,15 @@ def to_hide(plan, name):
 
 def rules_in_model(plan):
     """The part of the rules that goes inside the model: its roles, and what its table, its columns and its totals are. With only what there is, and nothing if there is none.
-    The descriptions of the items are not in it. It is the same for what is wanted (the plan) and for what is there (state.json)."""
+    The descriptions of the items are not in it. It is the same for what is wanted (the plan) and for what is there (state.json).
+    A list of people (by_person) is one role, and "list" is the table that says what each one sees. Where its file is stays out: that is not of the model."""
     def kept(about, kind):
         return about if isinstance(about, kind) else kind()
 
     rules = kept(plan.get("rules"), dict)
-    roles = [{"name": role.get("name"), "column": role.get("column"), "values": role.get("values") or [], "hide": role.get("hide") or []} for role in kept(rules.get("roles"), list) if isinstance(role, dict)]
+    roles = [{"name": role.get("name"), "column": role.get("column"), "values": role.get("values") or [], "hide": role.get("hide") or [], **({"list": role["list"]} if role.get("list") else {})} for role in kept(rules.get("roles"), list) if isinstance(role, dict)]
+    if one := kept(rules.get("by_person"), dict):
+        roles.append({"name": one.get("role"), "column": one.get("column"), "values": [], "hide": [], "list": one.get("table")})
     texts = {part: {name: text for name, text in about.items() if text} if isinstance(about, dict) else about for part, about in kept(rules.get("describe"), dict).items() if part != "items"}
     found = {"roles": roles, "describe": {part: about for part, about in texts.items() if about}}
     return {part: about for part, about in found.items() if about}
@@ -604,9 +618,15 @@ def model(plan, state, folder):
     write(folder / "definition/database.tmdl", "database\n\tcompatibilityLevel: 1604\n")
     culture = TEXTS[plan["language"]]["culture"]
     own = f"\tsourceQueryCulture: {culture}\n\tdataAccessOptions\n\t\tlegacyRedirects\n\t\treturnErrorValuesAsNull\n"  # Power BI writes them in every model. Without them, the TMDL view of its page says that there are pending changes, and it applies nothing
-    write(folder / "definition/model.tmdl", f"model Model\n\tculture: {culture}\n\tdefaultPowerBIDataSourceVersion: powerBI_V3\n{own}\nref table {table}\n" + "".join(f"ref role {quote(role['name'])}\n" for role in rules.get("roles", [])))
+    people = [role["list"] for role in rules.get("roles", []) if role.get("list")]
+    if [one for one in people if f"{plan['layers']['gold']}.{one}" not in state.get("tables", [])]:  # a project that is built again: with a table that is not there, the model would give an error to everybody
+        from fabric import stop
+        stop("the rules of the plan look at a list of people, and its table is not in Fabric yet. Do apply, of the data-rules guide (/fabric-starter:data-rules): it saves the list, and makes the model with its rule. Then, go on with the step report.")
+    write(folder / "definition/model.tmdl", f"model Model\n\tculture: {culture}\n\tdefaultPowerBIDataSourceVersion: powerBI_V3\n{own}\n" + "".join(f"ref table {quote(one)}\n" for one in (name, *people)) + "".join(f"ref role {quote(role['name'])}\n" for role in rules.get("roles", [])))
     write(folder / "definition/expressions.tmdl", f'expression OneLake =\n\t\tlet\n\t\t    Source = AzureStorage.DataLake("https://onelake.dfs.fabric.microsoft.com/{state["workspace_id"]}/{state["destination"]["id"]}", [HierarchicalNavigation=true])\n\t\tin\n\t\t    Source\n')
     write(folder / f"definition/tables/{name}.tmdl", "\n".join(lines))
+    for one in people:
+        write(folder / f"definition/tables/{one}.tmdl", list_file(plan, one))
     files = []
     for role in rules.get("roles", []):
         files.append(safe_name(role["name"]))
@@ -614,10 +634,20 @@ def model(plan, state, folder):
         write(folder / f"definition/roles/{files[-1]}{again}.tmdl", role_file(plan, role))
 
 
+def list_file(plan, name):
+    """The table of the list of people, in the model: hidden, with nothing to add up. The role that uses it closes it too."""
+    lines = [f"table {quote(name)}", "\tisHidden", f"\tsourceLineageTag: [{plan['layers']['gold']}].[{name}]", ""]
+    for column in PEOPLE[plan["language"]]:
+        lines += [f"\tcolumn {column}", "\t\tdataType: string", "\t\tisHidden", "\t\tsummarizeBy: none", f"\t\tsourceLineageTag: {column}", f"\t\tsourceColumn: {column}", ""]
+    return "\n".join([*lines, f"\tpartition {quote(name)} = entity", "\t\tmode: directLake", "\t\tsource", f"\t\t\tentityName: {name}", f"\t\t\tschemaName: {plan['layers']['gold']}", "\t\t\texpressionSource: OneLake", ""])
+
+
 def role_file(plan, role):
     """A role of the model: the rows that its people see, all of them if it has no column, and what is hidden from them as if it did not exist. Rows and columns go
-    in the same role: from two different ones, Power BI gives an error."""
+    in the same role: from two different ones, Power BI gives an error. With a list of people, nobody sees the list: only the rule looks at it."""
     lines = [f"role {quote(role['name'])}", "\tmodelPermission: read", ""]
+    if role.get("list"):
+        return "\n".join([*lines, f"\ttablePermission {quote(plan['gold']['table'])} = {list_filter(plan, role)}", "", f"\ttablePermission {quote(role['list'])} = FALSE()", ""])
     hidden = dict.fromkeys(to_hide(plan, name) for name in role["hide"])
     if role["column"] or hidden:
         lines += [f"\ttablePermission {quote(plan['gold']['table'])}" + (f" = {dax_filter(plan, role['column'], role['values'])}" if role["column"] else ""), ""]

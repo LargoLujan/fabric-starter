@@ -495,11 +495,15 @@ def wrong_rules(plan):
 
     if not need(isinstance(rules, dict) and isinstance(rules.get("roles") or [], list) and isinstance(rules.get("describe") or {}, dict), 'rules has to be {"roles": [...], "describe": {...}}, or only one of the two.'):
         return problems
+    need(rules.get("export") in (None, *definitions.EXPORT), f"rules.export says if the data can be taken out of the report. It can be: {', '.join(definitions.EXPORT)}.")
+    problems += wrong_list(plan, rules)
     for role in rules.get("roles") or []:
         name = role.get("name") if isinstance(role, dict) else None
         if not need(isinstance(name, str) and name.strip(), "Each role needs a name: the one of the people who are in it, such as Kitchen."):
             continue
-        need(re.fullmatch(r"[^,\r\n\t]{1,100}", name) and name == name.strip(), f"'{name}' cannot be the name of a role: it has to be in one line, without commas or a space at its ends, and with 100 letters at most.")
+        need(re.fullmatch(ROLE, name) and name == name.strip(), f"'{name}' cannot be the name of a role: it has to be in one line, without commas or a space at its ends, and with 100 letters at most.")
+        if not need(not role.get("list"), f"The role '{name}' looks at a list of people, and that is not written here. Do it with draft --by-person."):
+            continue
         need(alike(name) not in names, f"Two roles have the same name, or almost: '{names.get(alike(name))}' and '{name}'.")
         names[alike(name)] = name
         column, values, hidden = role.get("column"), role.get("values") or [], role.get("hide") or []
@@ -530,6 +534,25 @@ def wrong_rules(plan):
     return problems
 
 
+def wrong_list(plan, rules):
+    """What cannot be in the rule of a list of people. The accounts are in the file of the person, and nowhere else: plan.json goes in the versions, and Git never forgets."""
+    people, groups = rules.get("by_person"), definitions.groups_of(plan)
+    if people is None:
+        return []
+    if not isinstance(people, dict) or set(people) != {"column", "table", "role", "from"} or not all(isinstance(one, str) and one.strip() for one in people.values()):
+        return ["rules.by_person has to have four texts, and nothing else: column, table, role and from, which is where the file is. No account goes in it. Write it with draft --by-person and --list."]
+    column, table, name, by = people["column"], people["table"], people["role"], [one for one, kind in groups.items() if kind in ("text", "integer")]
+    return [problem for right, problem in (
+        (not rules.get("roles"), "The plan has roles and a list of people, and it can only have one of the two. Write again the one that they want, with draft."),
+        (column in groups, f"The list of people looks at '{column}', which is not a column of gold with groups. It can be: {', '.join(by)}."),
+        (column not in groups or column in by, f"The list of people cannot look at '{column}', because it has {'dates' if groups.get(column) in ('date', 'datetime') else 'numbers with decimals'}. " + (f"It can be: {', '.join(by)}." if by else "Make roles instead: draft --role.")),
+        (re.fullmatch(r"[A-Za-z][A-Za-z0-9_]{0,99}", table) and table.lower() != plan["gold"]["table"].lower(), f"'{table}' cannot be the name of the table with the list: it has to begin with a letter, have only letters without accents, numbers and _, and not be the one of gold."),
+        (re.fullmatch(ROLE, name) and name == name.strip(), f"'{name}' cannot be the name of a role: it has to be in one line, without commas or a space at its ends, and with 100 letters at most."),
+        ("@" not in people["from"], "The place of the list has an @, and that can be the account of somebody: plan.json goes in the versions. Move the file to another folder, or give it another name."),
+        (not re.match(r"\w{2,}:/", people["from"]), "The list of people has to be a file of this computer, a CSV or an Excel, and not an address of the web.")) if not right]
+
+
+ROLE = r"[^,\r\n\t]{1,100}"  # the name of a role, as Fabric takes it
 BRINGS = {"en": "Brings the data as it is, with a {}", "es": "Trae los datos tal como están, con un {}"}
 PLAN = {
     "en": ["PLAN: {project}, in the workspace {workspace}", "| Step | What it does | What is created, and its name |",
