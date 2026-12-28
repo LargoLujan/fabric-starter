@@ -561,13 +561,20 @@ def back(folder, number):
         now, seen, running = as_it_is(project, lambda: running_now(project))
         pieces = {kind: piece for kind, piece in there["pieces"].items() if kind in (going or {"pieces": state["items"]})["pieces"] or kind in state["items"]}
         closed = [kind for kind in pieces if kind in now["not_read"] or project.type(kind) not in build.FILES]  # nobody can read them, so nobody knows what would be lost
-        changed = going["pieces"] if going else [kind for kind, how in different(there, now).items() if how != "new" and kind in pieces and kind not in closed]
+        changed = [kind for kind, how in different(there, now).items() if how != "new" and kind in pieces and kind not in closed]
+        if going:  # since the cut, somebody can have changed a piece: how it is now is not in the last version, nor in the one that they go back to
+            later = {kind: found for kind in changed if (found := (seen.get(kind) or [None])[0]) and (kind not in last["pieces"] or found[0] != build.meaning(last["pieces"][kind]["files"], project.type(kind)))}
+            changed = list(dict.fromkeys([*going["pieces"], *later]))
         if running and (running not in LATER or running in changed):
             stop(f"{project.name(running)} is running now in Fabric, and a piece cannot change in the middle of it. Nothing was changed. Wait for it to end, some minutes, and do this again. It is here: {project.link(running)}")
-        if not going:
-            if not changed and not parts(there, now):
-                return print(f"\nIt is already as in version {number}: nothing was changed, and nothing was saved.")
-            check(project, now)
+        if not going and not changed and not parts(there, now):
+            return print(f"\nIt is already as in version {number}: nothing was changed, and nothing was saved.")
+        check(project, now)
+        if going:
+            for kind, found in later.items():
+                project.keep_copy(kind, found[1], f"NOTE: {project.name(kind)} is not as it was when this was cut.")
+            going["pieces"] = changed
+        else:
             last, new = kept(project, now, MESSAGES[project.plan["language"]][0].format(number), last)
             print("\n" + (f"Version {last['number']}, saved: how it is now, before going back." if new else f"How it is now is already saved: it is version {last['number']}."), flush=True)
             going = state["back"] = {"to": number, "before": last["number"], "pieces": changed, "gone": [kind for kind in changed if not seen[kind][1]], "rules": state.get("rules", {})}

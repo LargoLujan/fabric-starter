@@ -214,7 +214,7 @@ def test_cut_at_any_moment_the_same_back_goes_on(say, tmp_path, monkeypatch, how
             where = f"cut {how} its question {when} of {len(asked)}: {said}"
             assert names(folder) == ["One", *SAID["es"][1:]] and "Version 3, saved: back to version 1." in said and "STOPPED" not in said and not (folder / "loading.lock").exists(), where
             assert there.items["cafe_3_gold.Notebook"]["text"] == right and state["first_load"] == {"full": True, "started": False} and set(there.said("import")) == {"cafe_3_gold.Notebook"}, where
-            assert build.Project(folder).out_of_date() == [] and not {"back", "writing", "creating"} & set(state), where
+            assert build.Project(folder).out_of_date() == [] and not {"back", "writing", "creating"} & set(state) and not (folder / "copies").exists(), where
 
 
 @pytest.mark.parametrize("order, count", [(("save", "--message", "One"), 1), (("back", "--to", "1"), 3)])
@@ -267,6 +267,33 @@ def test_what_waits_for_a_back_that_was_cut(say, tmp_path, monkeypatch, capsys):
     assert f"next step: going back to version 1 did not finish: some pieces are as that day, and others are not. Do {goes}\n" in said and "What can come" not in said
 
 
+def test_what_somebody_did_after_the_cut_is_not_lost(say, tmp_path, monkeypatch):
+    """Between the cut and the same order again there can be days, and people. No version has what they did: there is a copy of it before anything is written over it. And what would go in the last version is looked at too."""
+    folder, there, _ = ready(tmp_path, monkeypatch)
+    say(folder, "save", "--message", "One")
+    of_the_care(folder, there)
+    changed(there)
+    with monkeypatch.context() as cutting:
+        cutting.setattr(build.Project, "upload_as_is", lambda *words: (_ for _ in ()).throw(Cut()))
+        with pytest.raises(Cut):
+            say(folder, "back", "--to", "1")
+    (folder / "loading.lock").unlink(missing_ok=True)
+    there.orders.clear()
+    notebook = there.items[next(name for name in there.items if name.startswith("cafe_") and name.split(".")[0] not in SIX and name.endswith(".Notebook"))]
+    good, notebook["text"] = notebook["text"], notebook["text"] + '\nclave_api = "Caf3-Solo-1"\n'
+    said = say(folder, "back", "--to", "1")
+    assert "STOPPED: nothing was saved, and nothing was changed." in said and "Caf3" not in said and not there.said("import") and len(names(folder)) == 2, said
+    notebook["text"] = good
+    theirs = {name: there.items[name]["text"].replace(old, new, 1) for name, old, new in (("cafe_2_silver.Notebook", "\nimport json", "\nimport json, time"), ("cafe_3_gold.Notebook", "1.10", "1.21"))}
+    for name, now in theirs.items():
+        assert there.items[name]["text"] != now
+        there.items[name]["text"] = now
+    said = say(folder, "back", "--to", "1")
+    copies = {place.parent.name.split(" ")[0]: place.read_text(encoding="utf-8") for place in (folder / "copies").glob("*/notebook-content.py")}
+    assert copies == theirs and "Version 3, saved: back to version 1." in said and names(folder) == ["One", *SAID["es"][1:]] and set(there.said("import")) == set(theirs), said
+    assert all(f"NOTE: {name.split('.')[0]} is not as it was when this was cut." in said for name in theirs), said
+
+
 def test_two_windows(say, tmp_path, monkeypatch):
     folder, there, _ = ready(tmp_path, monkeypatch)
     say(folder, "save", "--message", "One")
@@ -294,6 +321,8 @@ def test_a_piece_that_somebody_deleted(say, tmp_path, monkeypatch, gone, again):
     old = there.items.pop(gone)["id"]
     said, name = say(folder, "look"), gone.split(".")[0]
     assert "1 piece of 6 is different" in said and f"{name} ({gone.split('.')[1]}): it is not in Fabric any more: somebody deleted it" in said
+    there.failing[again[-1]], again = "[Forbidden] The caller is not authenticated to access this resource", [*again, again[-1]]
+    assert "STOPPED" in say(folder, "back", "--to", "1")
     with monkeypatch.context() as patch:
         patch.setattr(saves, "finish", lambda *words: (_ for _ in ()).throw(Cut()))
         with pytest.raises(Cut):
@@ -303,9 +332,9 @@ def test_a_piece_that_somebody_deleted(say, tmp_path, monkeypatch, gone, again):
     assert ("pipeline" in state_of(folder)["schedules"]) == (gone != "cafe_pipeline.DataPipeline")
     assert there.said("import") == again and f"NOTE: somebody had deleted this in Fabric, and it is made again. What a version does not have is not back: its permissions and, if it had one, its schedule: {name} (" in said, said
     new = there.items[gone]["id"]
-    assert new != old and not [name for name, item in there.items.items() if old in json.dumps({path: content.decode("utf-8") for path, content in item.get("sent", {}).items()})] and all(new in str(there.items[name]["sent"]).replace("\\", "") for name in again[1:])
+    assert new != old and not [name for name, item in there.items.items() if old in json.dumps({path: content.decode("utf-8") for path, content in item.get("sent", {}).items()})] and all(new in str(there.items[name]["sent"]).replace("\\", "") for name in {*again} - {gone})
     assert "Nothing has changed since version 3" in say(folder, "look") and "It is already as in version 1" in say(folder, "back", "--to", "1") and names(folder) == ["One", *SAID["es"][1:]]
-    assert build.Project(folder).out_of_date() == [] and there.said("import") == again
+    assert build.Project(folder).out_of_date() == [] and there.said("import") == again and not (folder / "copies").exists()
 
 
 def test_when_fabric_does_not_let_read_or_write(say, tmp_path, monkeypatch):
