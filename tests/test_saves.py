@@ -1021,6 +1021,21 @@ def test_what_another_program_saved_does_not_go_to_the_cloud(say, cloud, tmp_pat
     assert "To begin again, they take the folder .git out of the folder of the project, keep it in another place, and save a new first version." in said and not gitted(cloud, "for-each-ref") and not saves.home(folder)
 
 
+def test_the_name_that_another_program_gave_is_looked_at_too(say, cloud, tmp_path, monkeypatch):
+    """The one of a version, in what is shown here, and the one of a file, which would be seen in the cloud."""
+    folder, there, _ = saved(tmp_path, monkeypatch, say)
+    gitted(folder, "commit", "--quiet", "--allow-empty", "-m", "Lo que pide ana@example.com")
+    for order in (("history",), ("show", "--version", "2"), ("look",), ("save", "--message", "Three")):
+        said = say(folder, *order)
+        assert "(not shown: it looks like it has a password, a key or an email address)" in said and "ana@" not in said, said
+    (folder / "fabric" / "ana@example.com.txt").write_text("hola", encoding="utf-8")
+    (folder / "ventas de ana@example.com.csv").write_text("1", encoding="utf-8")
+    gitted(folder, "add", "-f", "fabric/ana@example.com.txt", "ventas de ana@example.com.csv")
+    gitted(folder, "commit", "--quiet", "-m", "Mine")
+    said = say(folder, "upload", "--to", ADDRESS)
+    assert "FIX: the name of a file has an email address" in said and "ana@" not in said and not gitted(cloud, "for-each-ref"), said
+
+
 def test_an_upload_that_was_cut(say, cloud, tmp_path, monkeypatch):
     folder, there, _ = saved(tmp_path, monkeypatch, say)
     real, asked = saves.git, []

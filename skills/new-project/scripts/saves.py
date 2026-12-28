@@ -41,6 +41,7 @@ PARTS = {"gold": "its totals, and how they are grouped", "tables": "its tables: 
 LATER = ("live_notebook", "care_notebook")  # they run by themselves, and no load needs them
 LAYERS = {"bronze_notebook": "bronze", "copy_job": "bronze", "dataflow": "bronze", "silver_notebook": "silver", "gold_notebook": "gold"}  # the pieces that make the data, and what each one makes
 SHOWN, WIDE = 20, 160  # the lines of a piece that are shown, and the letters of a line: of a longer one, only around what is different
+HIDDEN = "(not shown: it looks like it has a password, a key or an email address)"
 
 
 # ---------------------------------------------------------------- Git
@@ -89,7 +90,7 @@ def versions(folder):
     if code or listed == [None]:
         stop(f"{folder} already has a repository of Git, and this guide did not make it. It was not touched. Its versions go on with Git, as until now. To have versions of this guide too: copy the project, without its folder .git, to another folder.")
     found = [record.strip("\n").split("\0") for record in said.decode("utf-8", "replace").split("\x01")[:-1]]
-    return [{"number": number, "id": one, "when": int(when), "message": " ".join(message.split())} for number, (one, when, message) in enumerate(found, 1)]
+    return [{"number": number, "id": one, "when": int(when), "message": HIDDEN if leaks(name := " ".join(message.split())) else name} for number, (one, when, message) in enumerate(found, 1)]  # another program gives any name
 
 
 def opened(folder, *some):
@@ -301,7 +302,7 @@ def short(line, start=0):
     """A line, or only its part from a place, if it is long. Never one with something that cannot be shown."""
     line = line.rstrip().expandtabs(4)
     if leaks(line):
-        return "(not shown: it looks like it has a password, a key or an email address)"
+        return HIDDEN
     return f"{'...' * bool(start)}{line[start:start + WIDE]}{'...' * (len(line) > start + WIDE)}" if len(line) > WIDE else line
 
 
@@ -748,8 +749,9 @@ def not_ours(folder, new):
     if set(lines("log", "--format=%an%x00%ae%n%cn%x00%ce")) != {"\0".join(SIGNED)}:
         found.append("some version was saved with another program, and it is signed with the name and the email address of a person")
     files = [one.split(" ", 1) for one in lines("rev-list", "--objects") if not one.endswith(" ") and " " in one]  # also the folders, which have nothing to read
+    found += [f"the name of a file has {what}" for _, path in files if (what := leaks(path))]
     if others := sorted({path for _, path in files if path not in (*IN_FOLDER, "plan.json") and path.partition("/")[0] != "fabric"}):
-        found.append(f"some version has files that this guide does not save: {', '.join(others[:5])}")
+        found.append(f"some version has files that this guide does not save: {', '.join(map(short, others[:5]))}")
     for (_, path), content in zip(files, read(folder, [number for number, _ in files])):
         found += [f"{path}, {place or 'a line that is not seen in Fabric'}: it looks like {what}" for place, line in lines_of(path, content or b"") if (what := leaks(line))]
     return list(dict.fromkeys(found))
