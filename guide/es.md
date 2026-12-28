@@ -4783,7 +4783,7 @@ Para saber de qué cocina viene un número, las dos tienen que dar uno distinto.
 
 1. Descarga los dos del ejemplo: [ventas.csv](https://github.com/LargoLujan/fabric-starter/blob/main/skills/new-project/example/es/ventas.csv) y [productos.csv](https://github.com/LargoLujan/fabric-starter/blob/main/skills/new-project/example/es/productos.csv). En cada página, el botón es **Download raw file**, una flecha hacia abajo, arriba a la derecha.
 2. Abre `ventas.csv` con el Bloc de notas: botón derecho, **Abrir con**, y **Bloc de notas**.
-3. La primera venta es `1;01/09/2026;1;29;1,5`. Cambia el 29 por 129, y guarda. Son 150 € más.
+3. La primera venta es `1;01/09/2026;1;29;1,5`. Cambia el 29 por 129, y guarda. Son 150 más en las ventas.
 
 Después, súbelos a `Práctica 2`:
 

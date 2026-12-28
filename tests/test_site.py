@@ -300,6 +300,12 @@ def test_the_numbers_of_the_café_are_the_ones_of_the_example(lang):
 
 
 @in_both
+def test_the_café_has_no_currency(lang):
+    """18.751,9 goes without a sign in the report, in the videos and in every stage. An amount with one looks like another number, or like a price."""
+    assert not re.search(r"[€$£]\s?\d|\d\s?[€£]|\beuros?\b", read(f"guide/{lang}.md"))
+
+
+@in_both
 def test_the_café_is_there_until_the_last_stage(lang, site):
     """From stage 4, all of them go on with it. Before the last one, who is told how to delete everything is told first to wait. And stage 4 says its name: stage 3 has built another project in the same chat."""
     delete, name = {"en": ("“delete everything”", "“with Coffee sales”"), "es": ("«bórralo todo»", "«con Ventas café»")}[lang]

@@ -4781,7 +4781,7 @@ To know which kitchen a number comes from, the two of them have to give a differ
 
 1. Download the two files of the example: [sales.csv](https://github.com/LargoLujan/fabric-starter/blob/main/skills/new-project/example/en/sales.csv) and [products.csv](https://github.com/LargoLujan/fabric-starter/blob/main/skills/new-project/example/en/products.csv). On each page, the button is **Download raw file**, an arrow that points down, at the top right.
 2. Open `sales.csv` with Notepad: right-click, **Open with**, and **Notepad**.
-3. The first sale is `1,2026-09-01,1,29,1.5`. Change the 29 to 129, and save. That is €150 more.
+3. The first sale is `1,2026-09-01,1,29,1.5`. Change the 29 to 129, and save. That is 150 more in the sales.
 
 Then upload them to `Practice 2`:
 
