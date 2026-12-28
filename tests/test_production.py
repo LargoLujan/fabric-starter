@@ -13,6 +13,7 @@ import fabric
 import incremental
 import live
 import remove
+import route
 from conftest import begin
 from test_apply_run import leaves
 from test_same_as_before import whole
@@ -355,10 +356,11 @@ def test_status_says_what_can_come_after_a_project_that_is_built(tmp_path, monke
         capsys.readouterr()
         build.status(build.Project(folder))
         return [line.removeprefix("from here, ").partition(".")[0] for line in capsys.readouterr().out.splitlines() if line.startswith("from here, ")]
-    assert after(folder) == ["if they want it: Quién ve qué", "done: Orden y confianza", "if they want it: Tus versiones", "if they want it: De pruebas a producción"] and not after(copy)
+    better = [f"if they want it: {piece['es']['name']}" for piece in route.ROUTE["grow"][4:]]  # what makes it better goes after what looks after it
+    assert better and after(folder) == ["if they want it: Quién ve qué", "done: Orden y confianza", "if they want it: Tus versiones", "if they want it: De pruebas a producción", *better] and not after(copy)
     deploy(folder, copy)
     definitions.write(folder / ".git" / "HEAD", {"ref": "main"})
-    assert after(folder) == ["if they want it: Quién ve qué", "done: Orden y confianza", "done: Tus versiones", "done: De pruebas a producción"] and not after(copy)
+    assert after(folder) == ["if they want it: Quién ve qué", "done: Orden y confianza", "done: Tus versiones", "done: De pruebas a producción", *better] and not after(copy)
     another_total(folder)
     assert not after(folder)  # first, what is not finished
     assert build.production_of(folder) == copy and build.tests_of(copy) == folder and build.tests_of(folder) is build.production_of(copy) is None
