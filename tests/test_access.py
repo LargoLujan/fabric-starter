@@ -148,7 +148,7 @@ class Listed(Model):
     def __init__(self, coffee, monkeypatch):
         super().__init__(coffee, monkeypatch)
         self.framed, self.status, self.late, self.members, self.keys, self.nobody, self.spark = {}, "Completed", 0, set(), {ME.lower()}, None, Spark(self.there)
-        self.usual, self.done = self.there.says, self.there.does
+        self.usual, self.done, coffee.known = self.there.says, self.there.does, self.known
         self.there.says, self.there.does = self.says, self.does
         for name in ("com", "com.microsoft", "com.microsoft.spark", "com.microsoft.spark.fabric"):
             monkeypatch.setitem(sys.modules, name, types.ModuleType(name))
@@ -185,7 +185,23 @@ class Listed(Model):
         self.framed = found
 
     def files(self):
-        return dict(sorted(super().files().items()))
+        """The table of gold goes first, as the others expect: the only one, until there was a list."""
+        return dict(sorted(super().files().items(), key=lambda one: ("\tmeasure " not in one[1], one[0])))
+
+    def known(self):
+        """The totals that the model has now, name -> column of gold: what the coffee looks for in the first table."""
+        return {name.replace("''", "'"): column for name, column in re.findall(r"^\tmeasure '?(.+?)'? = SUM\('?.+?'?\[(.+)\]\)$", next(iter(self.files().values())), re.MULTILINE)}
+
+    def rows(self):
+        """Also the ones of a gold without a date, which has no months."""
+        plan = self.coffee.written("plan")
+        if "date" in definitions.gold_columns(plan).values():
+            return super().rows()
+        self.coffee.catch_up()
+        table = next(text for text in self.files().values() if "\tmeasure " in text)
+        names = {source: (quoted.replace("''", "'") or plain) for quoted, plain, source in re.findall(rf"^\tcolumn (?:{QUOTED}|(\w+))\n(?:\t\t.+\n)*?\t\tsourceColumn: (\w+)$", table, re.M)}
+        assert list(names) == list(definitions.gold_columns(plan))
+        return [{names[name]: Text(value) if isinstance(value, str) else value for name, value in row.items()} for row in self.coffee.gold]
 
     def only(self, rows, condition, closed=()):
         """With the rule of a list, the rows of whoever is asking. A rule that is not written like the one of the guide is not understood here."""
@@ -229,7 +245,7 @@ class Listed(Model):
 
     def evaluate_dax(self, dataset, dax_string, workspace=None, role=None, effective_user_name=None):
         """As the library does it: a role or a person, and not the two of them. What a person sees is what lets see the role that they are in, if they are in it."""
-        assert not (role and effective_user_name) and (str(dataset), str(workspace)) == (self.there.items["cafe_model.SemanticModel"]["id"], self.there.number)
+        assert not (role and effective_user_name) and (str(dataset), str(workspace)) == (next(item["id"] for name, item in self.there.items.items() if name.endswith(".SemanticModel")), self.there.number)
         if effective_user_name:
             if self.nobody:
                 raise RuntimeError(self.nobody.format(effective_user_name))
@@ -373,10 +389,10 @@ def test_what_each_person_sees_is_checked(tmp_path, monkeypatch, says):
     assert "People of the list asked for one by one: 4 of 4. They see what the list says: 4\n" in said and "NOTE" not in said
     model.members = set(ACCOUNTS[:3])
     said = says(folder, there, "check")
-    assert "They see what the list says: 3\nNOTE: 1 person of the list see less than it says. Most likely they are not in the role yet: step 3 of share" in said and "Match: yes" in said
+    assert "They see what the list says: 3\nNOTE: 1 person of the list with less than it says. Most likely they are not in the role yet: step 3 of share" in said and "Match: yes" in said
     model.keys = {ME.lower(), ACCOUNTS[0]}
     said = says(folder, there, "check")
-    assert "STOPPED: 1 person of the list see more than it says: they have a key of the workspace, or they are in another role. Do not share the report yet." in said
+    assert "STOPPED: 1 person of the list with more than it says: they have a key of the workspace, or they are in another role. Do not share the report yet." in said
     model.keys, model.nobody = {ME.lower()}, "The user {} cannot be impersonated, and neither can persona@ejemplo.com"
     said = says(folder, there, "check")
     assert "NOTE: Fabric did not let this account ask as the people of the list (RuntimeError: the user (an account) cannot be impersonated, and neither can (an account)). So what each one sees is not proved: ask one person of each kind" in said
@@ -511,7 +527,7 @@ def test_what_the_list_says_and_is_not_in_the_data(tmp_path, monkeypatch, says):
     # the values can be people too: neither the ones of the data nor the ones of the list are said
     monkeypatch.setattr(govern, "personal", lambda table, column: column == "categoria")
     said = says(folder, there, "plan")
-    assert "- En la lista hay 2 cosas que ver que no están en los datos. No se dicen aquí" in said and "| Lo suyo: 3 cosas distintas | 2 |  |" in said and not re.search("(?i)postres|cafe,|comida|bebida", said)
+    assert "- Cosas de la lista que no están en los datos: 2. No se dicen aquí" in said and "| Lo suyo: 3 cosas distintas | 2 |  |" in said and not re.search("(?i)postres|cafe,|comida|bebida", said)
 
 
 # ---------------------------------------------------------------- only the list changes
@@ -521,10 +537,10 @@ def test_the_list_changes_and_the_model_does_not(tmp_path, monkeypatch, says):
     food, new = govern.number(model.coffee.total("Ventas", categoria=["Comida"]), "es"), [("Cuenta", "Ve"), ("nueva@ejemplo.com", "Comida"), ("persona@ejemplo.com", "Bebida"), ("ana.perez@ejemplo.com", "Comida"), ("ana.perez@ejemplo.com", "Bebida")]
     before, sent = everything(folder), there.items["cafe_model.SemanticModel"]["sent"]
     said = says(folder, there, "people")
-    assert "It is already like this in Fabric: there is nothing to change." in said and "0 que entran, 0 que ya no están y 0 que ven otra cosa" in said
+    assert "It is already like this in Fabric: there is nothing to change." in said and "personas que entran: 0. Que ya no están: 0. Que ven otra cosa: 0." in said
     file = a_list(tmp_path, new, "otra lista.csv")
     said = says(folder, there, "people", "--list", file)
-    assert "- Desde la última vez: 1 que entran, 2 que ya no están y 1 que ven otra cosa." in said and f"| Categoría = Comida | 2 | {food} |" in said and "with --yes and the same --list" in said
+    assert "- Desde la última vez, personas que entran: 1. Que ya no están: 2. Que ven otra cosa: 1." in said and f"| Categoría = Comida | 2 | {food} |" in said and "with --yes and the same --list" in said
     assert everything(folder) == before and changed(there) == ([], []) and not there.said("job") and model.answers('EVALUATE ROW("m", [Ventas] + 0)', ROLE, "nueva@ejemplo.com") == {"[m]": 0}
     said = says(folder, there, "people", "--list", file, "--yes")
     assert "The model was not changed." in said and changed(there) == ([], []) and there.items["cafe_model.SemanticModel"]["sent"] is sent and "next step: check" in said
@@ -880,3 +896,314 @@ def test_a_place_with_an_account_in_it_is_not_written(tmp_path, monkeypatch, say
     before = (folder / "plan.json").read_bytes()
     said = says(folder, there, "draft", "--by-person", "categoria", "--list", a_list(place))
     assert "has an @" in said and "Nothing was changed" in said and (folder / "plan.json").read_bytes() == before
+
+
+def test_the_people_of_the_role_are_not_a_change(tmp_path, monkeypatch, says):
+    """They are put in Fabric, and Fabric gives them back inside the model."""
+    folder, there, model = listed(tmp_path, monkeypatch, says)
+    item, before = there.items["cafe_model.SemanticModel"], everything(folder)
+    role = next(path for path in item["files"] if path.startswith("definition/roles/"))
+    kept = item["files"][role]
+    item["files"][role] = kept + b"\n\tmember 'Persona@Ejemplo.com' = auto\n\n\tmember 'All of them' = group\n"
+    project = build.Project(folder)
+    now = project.in_fabric("model")
+    assert not project.changed_by_hand("model", now) and now[1][role] == kept.rstrip() + b"\n" and project.is_ours("model")
+    there.orders.clear(), there.calls.clear()
+    do(folder, "apply", monkeypatch=monkeypatch)
+    assert changed(there) == ([], []) and everything(folder) == before
+
+
+# ---------------------------------------------------------------- taking the data to Excel
+
+def the_report_has_it(monkeypatch):
+    """The two changes that this needs in what is not of this part: the report has its choice inside, and with another one it is out of date."""
+    report, made = definitions.report, build.made_of
+
+    def written(plan, state, folder):
+        report(plan, state, folder)
+        if choice := (plan.get("rules") or {}).get("export"):
+            now = json.loads((folder / "definition/report.json").read_text(encoding="utf-8"))
+            now["settings"]["exportDataMode"] = definitions.EXPORT[choice]
+            definitions.write(folder / "definition/report.json", now)
+    monkeypatch.setattr(definitions, "report", written)
+    monkeypatch.setattr(build, "made_of", lambda plan, name: made(plan, name) + ((plan.get("rules") or {}).get("export", "") if name == "report" else ""))
+
+
+def test_what_can_be_taken_out_of_the_report(tmp_path, monkeypatch, says):
+    folder, there, model = coffee_with(tmp_path, monkeypatch)
+    the_report_has_it(monkeypatch)
+    settings = lambda: json.loads(there.items["cafe_report.Report"]["sent"]["definition/report.json"])["settings"].get("exportDataMode")
+    assert settings() is None and not build.Project(folder).out_of_date()
+    for choice, words, mode in (("none", "Llevarse los datos a Excel: **no**.", "None"), ("shown", "Llevarse los datos a Excel: **solo lo que se ve** en cada gráfico.", "AllowSummarized"), ("all", "Llevarse los datos a Excel: **sí**, también las filas", "AllowSummarizedAndUnderlying")):
+        said = says(folder, there, "draft", "--export", choice)
+        assert f"\n- {words}" in said and "\n- Esto no es un candado: quien ve un número lo puede copiar." in said and "The plan is ready." in said and changed(there) == ([], []) and build.Project(folder).out_of_date() == ["report"]
+        said = says(folder, there, "apply")
+        assert changed(there)[0] == ["cafe_report.Report"] and settings() == mode and f"is in it now: {choice}. It is not a lock" in said
+        before = everything(folder)
+        assert "The report already has what can be taken out of it" in says(folder, there, "apply") and changed(there) == ([], []) and everything(folder) == before and not build.Project(folder).out_of_date()
+        assert "It is already like this in Fabric: there is nothing to apply." in says(folder, there, "plan")
+    assert json.loads((folder / "plan.json").read_text(encoding="utf-8"))["rules"] == {"export": "all"} and not model.roles()
+
+    # it goes with the rest, and it stays when the rest changes
+    says(folder, there, "draft", "--by-person", "categoria", "--list", a_list(tmp_path), "--export", "none")
+    said = says(folder, there, "apply")
+    assert changed(there)[0] == ["cafe_model.SemanticModel", "cafe_report.Report"] and settings() == "None" and "next step: check" in said
+    says(folder, there, "draft", "--no-roles")
+    says(folder, there, "apply")
+    assert changed(there)[0] == ["cafe_model.SemanticModel", f"cafe_data.Lakehouse/Tables/gold/{TABLE}"] and settings() == "None" and json.loads((folder / "plan.json").read_text(encoding="utf-8"))["rules"] == {"export": "none"}
+
+
+def test_the_report_that_somebody_changed_is_not_written_again(tmp_path, monkeypatch, says):
+    folder, there, model = coffee_with(tmp_path, monkeypatch)
+    the_report_has_it(monkeypatch)
+    files, page = there.items["cafe_report.Report"]["files"], "definition/pages/main/page.json"
+    files[page] = files[page].replace(b"1280", b"1400")
+    assert "- Alguien cambió el informe, y al escribirlo otra vez se perdería. Es mejor hacerlo a mano: en el informe, **Edit** (Editar) >" in says(folder, there, "draft", "--export", "none")
+    said = says(folder, there, "apply")
+    assert "NOTE: somebody changed cafe_report, so it was not written again. ASK them to choose it there" in said and changed(there) == ([], []) and b"1400" in there.items["cafe_report.Report"]["files"][page]
+    # they do it by hand, and it is seen
+    report = json.loads(files["definition/report.json"])
+    report["settings"]["exportDataMode"] = "None"
+    files["definition/report.json"] = json.dumps(report).encode("utf-8")
+    assert "The report already has what can be taken out of it" in says(folder, there, "apply") and "It is already like this in Fabric" in says(folder, there, "plan")
+    # or it can go
+    assert "Llevarse los datos a Excel: **sí**" in says(folder, there, "draft", "--export", "all")
+    assert "is in it now: all" in says(folder, there, "apply", "--replace") and changed(there)[0] == ["cafe_report.Report"] and b"1400" not in there.items["cafe_report.Report"]["sent"][page]
+
+
+def test_a_report_that_does_not_carry_it_yet(tmp_path, monkeypatch, says):
+    """Without those two changes, nobody is told that it is closed when it is not."""
+    if "exportDataMode" in pathlib.Path(definitions.__file__).read_text(encoding="utf-8").replace("# what can be taken out of the report, to Excel for example, and how its settings call it: exportDataMode", ""):
+        pytest.skip("the report has it inside now")
+    folder, there, model = coffee_with(tmp_path, monkeypatch)
+    says(folder, there, "draft", "--export", "none")
+    said = says(folder, there, "apply")
+    assert "WARNING: cafe_report still does not say what can be taken out of it, so as Fabric does it by itself, whoever looks can take the data. ASK them to choose it there: Edit > File > Settings > Export data." in said and "is in it now" not in said
+
+
+# ---------------------------------------------------------------- is it really closed?
+
+def rows_of(said):
+    """The table of closed, {question: [answer, why]}."""
+    return {question: [answer, why] for question, answer, why in re.findall(r"^\| (¿.+?|[A-Z].+?\?) \| (.+?) \| (.*?) ?\|$", said, re.M)}
+
+
+def test_is_it_really_closed(tmp_path, monkeypatch, says):
+    folder, there, model = coffee_with(tmp_path, monkeypatch)
+    the_report_has_it(monkeypatch)
+    before = everything(folder)
+
+    def asked():
+        kept = everything(folder)
+        said = says(folder, there, "closed")
+        assert everything(folder) == kept and changed(there, wrote=("PATCH", "PUT", "DELETE")) == ([], []) and not there.said("job") and "¿ESTÁ CERRADO DE VERDAD?: Cafe" in said and "Nothing was changed." in said
+        return said, rows_of(said)
+
+    def answers(found):
+        return [answer for answer, _ in list(found.values())[:6]]
+
+    # as the first guide leaves it: the person alone, and nothing closed
+    said, found = asked()
+    questions = list(found)
+    assert questions[:6] == ["¿Solo tú tienes una llave del área?", "¿Nadie entra como Viewer?", "¿El modelo lee con una cuenta suya?", "¿Hay roles?", "¿Está cerrado llevarse los datos a Excel?", "¿Es el único informe de ese modelo?"] and len(questions) == 11
+    assert answers(found) == ["Sí", "Sí", "**No**", "**No**", "**No**", "Sí"] and all(answer == "Míralo en Fabric" and why for answer, why in list(found.values())[6:]) and all(bool(why) == (answer != "Sí") for answer, why in found.values())
+    assert "Son los pasos 1, 2 y 4 de compartir" in found[questions[2]][1] and "porque nadie ha elegido" in found[questions[4]][1] and "con llave" not in said
+
+    # with a list, the card, and the report closed
+    says(folder, there, "draft", "--by-person", "categoria", "--list", a_list(tmp_path), "--export", "none")
+    says(folder, there, "apply")
+    with_the_card(there)
+    said, found = asked()
+    assert answers(found) == ["Sí"] * 6
+    with_the_card(there, {"credentialType": "OAuth2", "singleSignOnType": "MicrosoftEntraID"})
+    assert answers(asked()[1]) == ["Sí", "Sí", "**No**", "Sí", "Sí", "Sí"]
+
+    # and other people with a key, one of them only to look, an app, another report, and somebody who took the roles away in Fabric
+    there.reply("/roleAssignments", {"value": [{"role": role, "principal": {"id": str(number), "type": kind, "displayName": "Persona Ejemplo", "userDetails": {"userPrincipalName": "persona@ejemplo.com"}}}
+                                               for number, (role, kind) in enumerate([("Admin", "User"), ("Member", "User"), ("Contributor", "User"), ("Contributor", "Group"), ("Viewer", "User"), ("Viewer", "EntireTenant"), ("Admin", "ServicePrincipal")])]}, method="GET")
+    there.reply("/reports", {"value": [{"name": "Otro", "id": "r9", "datasetId": there.items["cafe_model.SemanticModel"]["id"]}, {"name": "cafe_report", "id": there.items["cafe_report.Report"]["id"], "datasetId": there.items["cafe_model.SemanticModel"]["id"]}, {"name": "De otra cosa", "id": "r8", "datasetId": "another"}]}, method="GET")
+    files = there.items["cafe_model.SemanticModel"]["files"]
+    role = files.pop(next(path for path in files if path.startswith("definition/roles/")))
+    said, found = asked()
+    assert answers(found) == ["**No**", "**No**", "**No**", "**No**", "Sí", "**No**"]
+    assert "Además de ti, 2 personas y 1 grupo con una que lo ve todo: los roles no les filtran." in found[questions[0]][1] and found[questions[1]][1].startswith("1 persona y 1 organización entera. Con esa llave se leen todas las tablas con SQL") and found[questions[5]][1].startswith("1 informe más con ese modelo.")
+    assert "- También hay 1 aplicación con llave." in said and "Ejemplo" not in said and "Otro" not in said
+    files["definition/roles/x.tmdl"] = role
+
+    # what Fabric does not say is never a yes
+    there.reply("/roleAssignments", None, method="GET", status=403)
+    there.reply("/connections", None, method="GET", status=403)
+    there.reply("/reports", None, method="GET", status=403)
+    there.reply("/getDefinition", None, status=403)
+    said, found = asked()
+    assert all(answer == "Míralo en Fabric" and why for answer, why in found.values()) and len(found) == 11 and "persona" not in found[questions[0]][1]
+
+
+def test_closed_in_english_and_in_production(tmp_path, monkeypatch, says):
+    folder, copy, there, other = two(tmp_path, monkeypatch, lang="en")
+    deploy(folder, copy)
+    other.reply("/roleAssignments", {"value": [{"role": "Admin", "principal": {"id": "1", "type": "User"}}, {"role": "Viewer", "principal": {"id": "2", "type": "User"}}]}, method="GET")
+    other.reply("/connections", {"value": [{"connectivityType": "Automatic"}]}, method="GET")
+    said = says(copy, other, "closed")
+    found = rows_of(said)
+    assert "IS IT REALLY CLOSED?: Cafe" in said and found["Only you have a key of the workspace?"] == ["Yes", ""] and found["Nobody comes in as Viewer?"][0] == "**No**" and found["Nobody comes in as Viewer?"][1].startswith("1 person. With that key, every table can be read with SQL")
+    assert len(found) == 11 and "This is the copy in Production: its roles change in Tests, and come with deploy" in said
+
+
+# ---------------------------------------------------------------- the words, and other projects
+
+def test_the_words_are_the_same_in_the_two_languages():
+    def shape(words):
+        return {name: shape(text) if isinstance(text, dict) else len(text) if isinstance(text, tuple) else sorted(re.findall(r"\{(\w+)\}", text)) for name, text in words.items()}
+    assert shape(access.WORDS["en"]) == shape(access.WORDS["es"]) and all(shape(govern.SHARE["en"])[part] == shape(govern.SHARE["es"])[part] for part in ("one role", "and the list"))
+    english = json.dumps(access.WORDS["en"])
+    assert not re.search(r"\w'(t|s|re|ll|ve|d)\b|\bRLS\b|\bUPN\b|\bSSO\b(?! has)", english) and definitions.PEOPLE.keys() == access.WORDS.keys()
+
+
+def another(tmp_path, monkeypatch, *more, to="lakehouse"):
+    """A shop with other names: accents, quotes, spaces and a column of whole numbers. Without a date, and without other tables."""
+    file = tmp_path / "Ventas de l'any.csv"
+    file.write_text("Nº;Sección d'Art;Tienda;importe\n" + "".join(f"{number};{('Pà i dolços', 'Té, cafè', '')[number % 3]};{number % 4 + 1};{number}\n" for number in range(1, 25)), encoding="utf-8")
+    plan, there = draft(tmp_path, monkeypatch, [str(file)], "--lang", "es", "--total", "Venta d'avui=importe", "--by", *more, "--to", to), FakeFabric(monkeypatch)
+    folder, there.number, there.answer = tmp_path / "p", str(uuid.uuid4()), lambda code: [None, None]
+    coffee = Coffee(folder, there)
+    monkeypatch.setattr(build.shutil, "which", lambda name: name)
+    for name in build.STEPS:
+        step(folder, name, monkeypatch=monkeypatch)
+    with_a_model(folder, there, coffee, monkeypatch)
+    return folder, there, Listed(coffee, monkeypatch)
+
+
+def total_of(model, account):
+    """What somebody of the role sees of the first total."""
+    measure = model.coffee.written("plan")["gold"]["measures"][0]["name"]
+    return model.answers(f'EVALUATE ROW("m", [{measure}] + 0)', next(iter(model.roles())), account)["[m]"]
+
+
+@pytest.mark.parametrize("to", ["lakehouse", "warehouse"])
+def test_another_shop_by_a_text_with_quotes(tmp_path, monkeypatch, says, to):
+    """Rows without a section are only for whoever sees everything."""
+    folder, there, model = another(tmp_path, monkeypatch, "seccion_d_art", "tienda", to=to)
+    people = [("Quién", "Qué"), ("Persona@ejemplo.com", "PÀ I DOLÇOS"), ("ana.perez@ejemplo.com", "Té, cafè"), ("ana.perez@ejemplo.com", "Pà i dolços"), ("jefa@ejemplo.com", "*")]
+    said = says(folder, there, "draft", "--by-person", "Sección d'Art", "--list", a_list(tmp_path, people))
+    parts = {section: sum(number for number in range(1, 25) if number % 3 == place) for place, section in enumerate(("Pà i dolços", "Té, cafè", ""))}
+    assert f"| Sección d'Art = Pà i dolços | 2 | {parts['Pà i dolços']} |\n| Sección d'Art = Té, cafè | 1 | {parts['Té, cafè']} |\n| Todo | 1 | 300 |" in said and "- Filas sin Sección d'Art: solo las ve quien lo ve todo." in said and "Esto está en la lista" not in said
+    said = says(folder, there, "apply")
+    assert "next step: check" in said and "'[Sección d''Art]" not in "".join(model.files().values())
+    assert [total_of(model, account) for account in ("persona@ejemplo.com", "ANA.PEREZ@ejemplo.com", "jefa@ejemplo.com", "nadie@ejemplo.org")] == [parts["Pà i dolços"], parts["Pà i dolços"] + parts["Té, cafè"], 300, 0]
+    assert "Match: yes" in says(folder, there, "check")
+    said = says(folder, there, "share")  # in a warehouse, the card reads everything that there is in it
+    assert ("y la de la lista, gold." in said) == (to == "lakehouse") and "3. **Pon a todas las personas en el rol.**" in said
+
+
+def test_another_shop_by_whole_numbers(tmp_path, monkeypatch, says):
+    """In an Excel or in a CSV, the number of a shop is a text or a number: here it is the same."""
+    folder, there, model = another(tmp_path, monkeypatch, "tienda", "seccion_d_art")
+    said = says(folder, there, "draft", "--by-person", "tienda", "--list", a_list(tmp_path, [("persona@ejemplo.com", "1"), ("ana.perez@ejemplo.com", " 2 "), ("ana.perez@ejemplo.com", "3"), ("jefa@ejemplo.com", "*"), ("luis_otra.com#EXT#@ejemplo.onmicrosoft.com", "9")]))
+    shops = {shop: sum(number for number in range(1, 25) if number % 4 + 1 == shop) for shop in range(1, 5)}
+    assert f"| Tienda = 1 | 1 | {shops[1]} |" in said and "Tienda = 9. ¿Está escrito igual?" in said and "Nadie de la lista tiene esto, y solo lo ve quien lo ve todo: 4." in said
+    says(folder, there, "apply")
+    role = next(text for name, text in model.files().items() if name.startswith("definition/roles/"))
+    assert role.count('[Tienda] & ""') == 1 and [total_of(model, account) for account in ("persona@ejemplo.com", "ana.perez@ejemplo.com", "luis_otra.com#ext#@ejemplo.onmicrosoft.com", "jefa@ejemplo.com")] == [shops[1], shops[2] + shops[3], 0, 300]
+    assert "Match: yes" in says(folder, there, "check")
+
+
+def test_a_column_that_a_list_cannot_look_at(tmp_path, monkeypatch, says):
+    """A date is not written in the same way twice: it stops, and it says what to do."""
+    folder, there, _ = coffee_with(tmp_path, monkeypatch)
+    said = says(folder, there, "draft", "--by-person", "fecha", "--list", a_list(tmp_path))
+    assert "The list of people cannot look at 'fecha', because it has dates. It can be: producto, categoria, mes." in said and "The plan is ready" not in said
+    assert "STOPPED: the plan is not ready." in says(folder, there, "apply") and changed(there) == ([], []) and not there.asked
+    assert "looks at 'Tienda', which is not a column of gold with groups. It can be: producto, categoria, mes." in says(folder, there, "draft", "--by-person", "Tienda", "--list", a_list(tmp_path))
+
+
+def test_with_descriptions_too(tmp_path, monkeypatch, says):
+    """The table of the list is not one of the things that need a description, and the two parts of the plan go in the same model."""
+    folder, there, model = listed(tmp_path, monkeypatch, says)
+    says(folder, there, "draft", "--describe")
+    said = says(folder, there, "plan")
+    assert "- Quién ve qué se queda como está" in said or ROLE in said
+    said = says(folder, there, "apply")
+    assert "cafe_model.SemanticModel" in changed(there)[0] and there.there[PATH] and list(model.lists()) == [TABLE] and "WITHOUT A DESCRIPTION: none, everything has one" in says(folder, there, "look")
+    assert "It is already like this in Fabric" in says(folder, there, "plan")
+
+
+# ---------------------------------------------------------------- a project that is not whole
+
+def test_a_project_that_is_built_again(tmp_path, monkeypatch, says, capsys):
+    """Its plan has the list, and there is nothing in Fabric: the model waits for it, and says how. Without its table, it would give an error to everybody."""
+    folder, there, model = listed(tmp_path, monkeypatch, says)
+    monkeypatch.setattr(sys, "argv", ["remove.py", str(folder), "--yes"])
+    remove.main()
+    for path in [path for path in there.there if "/Tables/" in path]:
+        there.there.pop(path)
+    assert not there.items and not (folder / "state.json").exists()
+    for name in ("bronze", "silver", "gold"):
+        step(folder, name, monkeypatch=monkeypatch)
+    there.orders.clear()
+    with pytest.raises(SystemExit) as ending:
+        step(folder, "model", monkeypatch=monkeypatch)
+    assert re.search("STOPPED: .*apply.*data-rules", str(ending.value)) and not there.said("import") and not SECRET.search(str(ending.value))
+    said = says(folder, there, "apply")
+    assert changed(there)[0] == ["cafe_model.SemanticModel"] and there.there[PATH] and "Match: yes" in said and list(model.roles()) == [ROLE] and model.status == "Completed"
+    step(folder, "report", monkeypatch=monkeypatch)
+    step(folder, "pipeline", monkeypatch=monkeypatch)
+    assert build.Project(folder).state["done"] == list(build.STEPS) and "It is already like this in Fabric" in says(folder, there, "plan")
+
+
+def test_without_a_model_there_is_no_list(tmp_path, monkeypatch, says):
+    folder, there = new_project(tmp_path, monkeypatch)
+    for command, *more in (("draft", "--by-person", "categoria", "--list", a_list(tmp_path)), ("people", "--yes"), ("closed",)):
+        assert "it was not built yet, or it was deleted. Build it with the new-project guide" in says(folder, there, command, *more)
+
+
+def test_a_group_that_leaves_gold(tmp_path, monkeypatch, says):
+    """The list looks at a column that is not in the plan any more: nothing is written, and it says which ones there are."""
+    folder, there, model = listed(tmp_path, monkeypatch, says)
+    plan = json.loads((folder / "plan.json").read_text(encoding="utf-8"))
+    plan["gold"]["by"].remove("categoria")
+    definitions.write(folder / "plan.json", plan)
+    assert "looks at 'categoria', which is not a column of gold with groups. It can be: producto, mes." in says(folder, there, "plan") and "looks at 'categoria'" in says(folder, there, "apply")
+    assert "looks at 'categoria'" in says(folder, there, "people", "--yes") and "STOPPED: plan.json has changed since the list was put in the model" in says(folder, there, "check")
+    assert govern.sees(plan, build.Project(folder).state["rules"]["roles"][0], govern.WORDS["es"]) == f"categoria = what the list of people says, in the table {TABLE}" and changed(there) == ([], [])
+
+
+def test_two_windows_at_once(tmp_path, monkeypatch, says):
+    folder, there, model = listed(tmp_path, monkeypatch, says)
+    file, before = a_list(tmp_path, [("nueva@ejemplo.com", "*")], "otra.csv"), there.there[PATH]
+    (folder / "loading.lock").write_text(f"{build.os.getpid()} apply\n", encoding="utf-8")
+    kept = everything(folder)
+    said = says(folder, there, "people", "--list", file, "--yes")
+    assert "STOPPED" in said and there.there[PATH] == before and everything(folder) == kept and not there.said("import")
+
+
+def test_the_model_deleted_in_fabric(tmp_path, monkeypatch, says):
+    """apply makes it again, with its rule: the list is still there. The people of the role went away with it."""
+    folder, there, model = listed(tmp_path, monkeypatch, says)
+    there.items.pop("cafe_model.SemanticModel")
+    said = says(folder, there, "apply")
+    assert "cafe_model.SemanticModel" in there.items and list(model.roles()) == [ROLE] and "already in gold.ventas_resumen_permisos: 4 people" in said
+
+
+def test_the_table_deleted_in_fabric(tmp_path, monkeypatch, says):
+    """Somebody deleted it by hand: it is written again."""
+    folder, there, model = listed(tmp_path, monkeypatch, says)
+    there.there.pop(PATH)
+    model.frame()
+    assert model.status == "Failed"
+    said = says(folder, there, "people", "--yes")
+    assert "It has the list of now" in said and there.there.get(PATH) and model.status == "Completed", said
+    there.there.pop(PATH)
+    model.frame()
+    assert "The list of people is in gold.ventas_resumen_permisos: 4 people" in says(folder, there, "apply") and there.there.get(PATH) and model.status == "Completed" and changed(there) == ([], [])
+
+
+def test_the_table_deleted_in_a_warehouse(tmp_path, monkeypatch, says):
+    """There, looking if it is there takes a minute, and nobody does it each time: the model says it, and the next time it is written again."""
+    folder, there, model = in_a_place(tmp_path, monkeypatch, says, "warehouse")
+    now, path = fabric.time.time, PLACES["warehouse"][1]
+    monkeypatch.setattr(fabric.time, "time", lambda: now() + there.clock)
+    there.there.pop(path)
+    there.clock += 1000
+    assert "STOPPED: the list is saved, and the model does not have it yet: it could not read its tables." in says(folder, there, "people", "--yes") and path not in there.there
+    assert "It has the list of now" in says(folder, there, "people", "--yes") and there.there[path] and model.status == "Completed"

@@ -37,65 +37,69 @@ WORDS = {
            "nobody": "| Whoever is not in the list | — | Nothing |",
            "how": "There is only one role, {role}, and the list says what each person sees. To give or take access, you change the list, and not the model.",
            "people": ("person", "people"), "several": "{people} with more than one thing: they see all of theirs.", "strange": "This is in the list, and not in the data: {values}. Is it written as it is there? Each person needs one row for each thing that they see.",
-           "hidden strange": "In the list there are {number} things to see that are not in the data. They are not said here, because they look personal. Are they written as they are there?",
+           "hidden strange": "Things of the list that are not in the data: {number}. They are not said here, because they look personal. Are they written as they are there?",
            "alone": "Nobody in the list has this one, and only whoever sees everything sees it: {values}.", "left": "Rows without {column}: only whoever sees everything sees them.",
            "kept": "The list is saved in a table, {table}, in {place}. It is hidden in the report. Whoever has a key of the workspace can read it, and change it.",
            "notebook": "It goes there inside a temporary notebook, which is deleted at the end. The recycle bin of the workspace keeps it for some days.",
            "in the role": "Each person has to be in the role too, in Fabric: a group with all of them is best. In the role and not in the list, or in the list and not in the role: they see nothing.",
            "card": "The model already reads the data with the card, and the card cannot read that table yet. So this goes in two times: first the list, then a step of yours in Fabric, and then the model.",
            "gone": "The list of people is deleted too: the table {table}, in {place}.", "same": "The list stays as it is: {people}.", "missing": "The file of the list is not on this computer any more. The one of Fabric stays as it is.",
-           "changes": "Since the last time: {came} new, {left} that are not in it any more, and {others} who see another thing.", "unknown changes": "What changes could not be compared with the list of now.",
+           "changes": "Since the last time, people who come in: {came}. Who are not in it any more: {left}. Who see another thing: {others}.", "unknown changes": "What changes could not be compared with the list of now.",
            "export": {"none": "Taking the data to Excel: **no**. The report does not let anybody export.", "shown": "Taking the data to Excel: **only what is seen** in each chart.", "all": "Taking the data to Excel: **yes**, also the rows below each chart."},
            "not a lock": "This is not a lock: whoever sees a number can copy it. What each person can see is closed by the roles.",
            "by hand": "Somebody changed the report, and writing it again would take that away. It is better by hand: in the report, **Edit** > **File** > **Settings** > **Export data**.",
            "closed": "IS IT REALLY CLOSED?: {project}", "closed head": "| | | |\n|---|---|---|", "yes": "Yes", "no": "**No**", "look": "Look at it in Fabric",
            "questions": {
-               "keys": "Only you have a key of the workspace?", "keys no": "{who} more have one that sees every row: the roles do not filter them. Whoever only looks does not need a key: take it back in **Manage access**, and share the report with them.",
-               "viewers": "Nobody comes in as Viewer?", "viewers no": "{who} can read every table with SQL, whatever the roles say. Take that key back in **Manage access**, and share the report with them.",
+               "keys": "Only you have a key of the workspace?", "keys no": "Besides you, {who} with one that sees every row: the roles do not filter them. Whoever only looks does not need a key: take it back in **Manage access**, and share the report with them.",
+               "viewers": "Nobody comes in as Viewer?", "viewers no": "{who}. With that key, every table can be read with SQL, whatever the roles say. Take it back in **Manage access**, and share the report with them.",
                "keys look": "In your workspace, **Manage access**: whoever is Admin, Member or Contributor sees everything, and a Viewer can read the tables.",
                "card": "Does the model read with an account of its own?", "card no": "It reads with the account of whoever looks. For them to see data they need a permission on the tables, and with it they can jump over the roles. Steps 1, 2 and 4 of sharing.",
                "card look": "The three dots of the model, **Settings** > **Gateway and cloud connections**: it has to use the card, and SSO has to be off.",
                "roles": "Are there roles?", "roles no": "Whoever has the report sees every row. If that is not what you want, say who has to see what.", "roles look": "The three dots of the model, **Security**.",
                "export": "Is it closed to take the data to Excel?", "export no": "The report lets them take {what}. It is a choice, and not a lock: say if you want it another way.", "export what": {"shown": "what is seen in each chart", "all": "also the rows below each chart", "": "also the rows below each chart, because nobody has chosen"},
                "export look": "In the report, **Edit** > **File** > **Settings** > **Export data**.",
-               "others": "Is this the only report of that model?", "others no": "{who} more use it. The roles filter there too, but what they show and who has them is another matter: look at each one.", "others look": "In your workspace, the three dots of the model, **View lineage**.",
+               "others": "Is this the only report of that model?", "others no": "{who} more with that model. The roles filter there too, but what is shown and who has it is another matter: look at each one.", "others look": "In your workspace, the three dots of the model, **View lineage**.",
                "one role": "Is each person in the role, and only in one?", "one role look": "The three dots of the model, **Security**. Whoever is in two sees what the two of them let see.",
                "rights": "Does nobody have more permissions than looking?", "rights look": "The three dots of the model and of the report, **Manage permissions**: nobody with Build, Reshare or Write who does not need it. And in the lakehouse, only the card.",
                "mail": "Do no emails go out with everything?", "mail look": "In the report, **Subscribe**: a subscription that you make for others carries what you see, which is everything. Each person makes their own.",
                "web": "Is it not on the Internet?", "web look": "**Settings** (the gear) > **Manage embed codes**. There has to be none of this report: anybody could see it, without an account.",
                "filters": "Is there no name left in a filter?", "filters look": "Open the report in edit mode, and look at the filters and at what is chosen in them: it is saved in the report, and everybody reads it."},
+           "who": {"User": ("person", "people"), "Group": ("group", "groups"), "EntireTenant": ("whole organization", "whole organizations")}, "app": ("app", "apps"), "report": ("report", "reports"),
+           "apps": "There is {apps} with a key too. An app looks at no report, but whoever runs it can read everything. The card of the workspace can be one: look in **Manage access** whose it is.",
            "closed end": "A Yes is what Fabric says now. This guide does not change anything here."},
     "es": {"table": "{table}_permisos", "role": "Cada cual lo suyo", "title": "QUIÉN VE QUÉ: {project}", "head": "| Qué ve | Personas | {total} |", "all": "Todo", "own": "Lo suyo: {things}", "thing": ("cosa", "cosas distintas"), "more": "Y {number} más",
            "nobody": "| Quien no está en la lista | — | Nada |",
            "how": "Hay un solo rol, {role}, y la lista dice qué ve cada persona. Para dar o quitar acceso se cambia la lista, y no el modelo.",
-           "people": ("persona", "personas"), "several": "{people} con más de una cosa: ven todas las suyas.", "strange": "Esto está en la lista, y no en los datos: {values}. ¿Está escrito igual? Cada persona necesita una fila por cada cosa que ve.",
-           "hidden strange": "En la lista hay {number} cosas que ver que no están en los datos. No se dicen aquí, porque parecen personales. ¿Están escritas igual?",
+           "people": ("persona", "personas"), "several": "{people} con más de una cosa: se ven todas.", "strange": "Esto está en la lista, y no en los datos: {values}. ¿Está escrito igual? Cada persona necesita una fila por cada cosa que ve.",
+           "hidden strange": "Cosas de la lista que no están en los datos: {number}. No se dicen aquí, porque parecen personales. ¿Están escritas igual?",
            "alone": "Nadie de la lista tiene esto, y solo lo ve quien lo ve todo: {values}.", "left": "Filas sin {column}: solo las ve quien lo ve todo.",
            "kept": "La lista se guarda en una tabla, {table}, en {place}. En el informe está oculta. Quien tenga una llave del área puede leerla, y cambiarla.",
            "notebook": "Llega ahí dentro de un cuaderno temporal, que se borra al acabar. La papelera del área lo guarda unos días.",
            "in the role": "Cada persona tiene que estar también en el rol, en Fabric: lo mejor es un grupo con todas. En el rol y no en la lista, o en la lista y no en el rol: no ve nada.",
            "card": "El modelo ya lee los datos con la tarjeta, y la tarjeta todavía no puede leer esa tabla. Por eso va en dos veces: primero la lista, después un paso tuyo en Fabric, y luego el modelo.",
            "gone": "Se borra también la lista de personas: la tabla {table}, en {place}.", "same": "La lista se queda como está: {people}.", "missing": "El fichero de la lista ya no está en este ordenador. La de Fabric se queda como está.",
-           "changes": "Desde la última vez: {came} que entran, {left} que ya no están y {others} que ven otra cosa.", "unknown changes": "No se ha podido comparar con la lista de ahora.",
+           "changes": "Desde la última vez, personas que entran: {came}. Que ya no están: {left}. Que ven otra cosa: {others}.", "unknown changes": "No se ha podido comparar con la lista de ahora.",
            "export": {"none": "Llevarse los datos a Excel: **no**. El informe no deja exportar a nadie.", "shown": "Llevarse los datos a Excel: **solo lo que se ve** en cada gráfico.", "all": "Llevarse los datos a Excel: **sí**, también las filas que hay debajo de cada gráfico."},
            "not a lock": "Esto no es un candado: quien ve un número lo puede copiar. Lo que ve cada persona lo cierran los roles.",
            "by hand": "Alguien cambió el informe, y al escribirlo otra vez se perdería. Es mejor hacerlo a mano: en el informe, **Edit** (Editar) > **File** (Archivo) > **Settings** (Configuración) > **Export data** (Exportar datos).",
            "closed": "¿ESTÁ CERRADO DE VERDAD?: {project}", "closed head": "| | | |\n|---|---|---|", "yes": "Sí", "no": "**No**", "look": "Míralo en Fabric",
            "questions": {
-               "keys": "¿Solo tú tienes una llave del área?", "keys no": "{who} más tienen una que lo ve todo: los roles no les filtran. Quien solo mira no necesita llave: quítasela en **Manage access** (Administrar acceso), y compártele el informe.",
-               "viewers": "¿Nadie entra como Viewer?", "viewers no": "{who} pueden leer todas las tablas con SQL, digan lo que digan los roles. Quita esa llave en **Manage access** (Administrar acceso), y comparte el informe.",
+               "keys": "¿Solo tú tienes una llave del área?", "keys no": "Además de ti, {who} con una que lo ve todo: los roles no les filtran. Quien solo mira no necesita llave: quítasela en **Manage access** (Administrar acceso), y compártele el informe.",
+               "viewers": "¿Nadie entra como Viewer?", "viewers no": "{who}. Con esa llave se leen todas las tablas con SQL, digan lo que digan los roles. Quítala en **Manage access** (Administrar acceso), y comparte el informe.",
                "keys look": "En tu área, **Manage access** (Administrar acceso): quien es Admin, Member o Contributor lo ve todo, y un Viewer puede leer las tablas.",
                "card": "¿El modelo lee con una cuenta suya?", "card no": "Lee con la cuenta de quien mira. Para que vean datos necesitan permiso en las tablas, y con él se pueden saltar los roles. Son los pasos 1, 2 y 4 de compartir.",
                "card look": "Los tres puntos del modelo, **Settings** (Configuración) > **Gateway and cloud connections** (Conexiones de puerta de enlace y nube): tiene que usar la tarjeta, y el SSO apagado.",
                "roles": "¿Hay roles?", "roles no": "Quien tenga el informe ve todas las filas. Si no es lo que quieres, di quién tiene que ver qué.", "roles look": "Los tres puntos del modelo, **Security** (Seguridad).",
                "export": "¿Está cerrado llevarse los datos a Excel?", "export no": "El informe deja llevarse {what}. Es una elección, y no un candado: si lo quieres de otra forma, dilo.", "export what": {"shown": "lo que se ve en cada gráfico", "all": "también las filas que hay debajo de cada gráfico", "": "también las filas que hay debajo de cada gráfico, porque nadie ha elegido"},
                "export look": "En el informe, **Edit** (Editar) > **File** (Archivo) > **Settings** (Configuración) > **Export data** (Exportar datos).",
-               "others": "¿Es el único informe de ese modelo?", "others no": "{who} más lo usan. Ahí también filtran los roles, pero lo que enseñan y quién los tiene es otra cosa: mira cada uno.", "others look": "En tu área, los tres puntos del modelo, **View lineage** (Ver linaje).",
+               "others": "¿Es el único informe de ese modelo?", "others no": "{who} más con ese modelo. Ahí también filtran los roles, pero qué se enseña y quién lo tiene es otra cosa: mira cada uno.", "others look": "En tu área, los tres puntos del modelo, **View lineage** (Ver linaje).",
                "one role": "¿Está cada persona en el rol, y solo en uno?", "one role look": "Los tres puntos del modelo, **Security** (Seguridad). Quien está en dos ve lo que dejan ver los dos.",
                "rights": "¿Nadie tiene más permisos que mirar?", "rights look": "Los tres puntos del modelo y del informe, **Manage permissions** (Administrar permisos): nadie con crear, volver a compartir o escribir si no le hace falta. Y en el lakehouse, solo la tarjeta.",
                "mail": "¿No sale ningún correo con todo?", "mail look": "En el informe, **Subscribe** (Suscribirse): una suscripción que haces tú para otros lleva lo que ves tú, que es todo. Que cada persona se haga la suya.",
                "web": "¿No está en Internet?", "web look": "**Settings** (la rueda, Configuración) > **Manage embed codes** (Administrar códigos para insertar). No tiene que haber ninguno de este informe: lo vería cualquiera, sin cuenta.",
                "filters": "¿No ha quedado un nombre en un filtro?", "filters look": "Abre el informe para editarlo, y mira los filtros y lo que está elegido en ellos: se guarda en el informe, y lo lee todo el mundo."},
+           "who": {"User": ("persona", "personas"), "Group": ("grupo", "grupos"), "EntireTenant": ("organización entera", "organizaciones enteras")}, "app": ("aplicación", "aplicaciones"), "report": ("informe", "informes"),
+           "apps": "También hay {apps} con llave. Una aplicación no mira informes, pero quien la maneja puede leerlo todo. La tarjeta del área puede ser una: mira en **Manage access** (Administrar acceso) de quién es.",
            "closed end": "Un Sí es lo que dice Fabric ahora. Esta guía no cambia nada aquí."},
 }
 CHECK = '''
@@ -413,7 +417,7 @@ def put(project):
             stop(f"{state['destination']['name']} already has {table}, and this project did not create it. Nothing was changed. Choose another name in plan.json, in rules.by_person.table.")
         tables.append(table)  # written down before it exists: remove.py deletes what is here
         project.save()
-    if state.setdefault("people", {}).get(table, {}).get("sha") == mark(rows):
+    if state.setdefault("people", {}).get(table, {}).get("sha") == mark(rows) and (state["destination"]["type"] != "Lakehouse" or build.is_there(project, table)[0]):  # somebody can have deleted it. In a warehouse, asking takes a minute: see settle
         print(f"The list of people is already in {table}: {about}")
         return False
     state["people"][table] = {}  # until it is seen there whole, nobody knows which one it has
@@ -448,6 +452,9 @@ def settle(project):
         if answer["status"] == "Completed" and mark(in_model(project, table)) == there["sha"]:
             return
         if state["destination"]["type"] == "Lakehouse" or time.time() - there["written"] > build.COPY_TAKES:  # also the time of the commands before this one, as in the step of the model
+            if answer["status"] != "Completed":  # the table can be missing: the same order writes it again
+                state["people"][table] = {}
+                project.save()
             stop(f"the list is saved, and the model does not have it yet{'' if answer['status'] == 'Completed' else ': it could not read its tables'}. Until it does, it lets people see what the list of before said. In the workspace, the three dots of {project.name('model')}, Refresh now. "
                  f"And do the same again in a few minutes. It is here: {govern.page_of(project)}")
         print(f"The copy of {state['destination']['name']} that the model reads is not ready yet. Waiting...", flush=True)
@@ -561,9 +568,9 @@ def check(project, role):
     else:
         print(f"People of the list asked for one by one: {done} of {answer['people']}. They see what the list says: {others['same']}" + (f". Fabric did not answer for {others['failed']}" if others["failed"] else ""))
         if others["less"]:
-            print(f"NOTE: {several(others['less'], 'person', 'people')} of the list see less than it says. Most likely they are not in the role yet: step 3 of share")
+            print(f"NOTE: {several(others['less'], 'person', 'people')} of the list with less than it says. Most likely they are not in the role yet: step 3 of share")
         if others["more"]:
-            wrong.append(f"{several(others['more'], 'person', 'people')} of the list see more than it says: they have a key of the workspace, or they are in another role")
+            wrong.append(f"{several(others['more'], 'person', 'people')} of the list with more than it says: they have a key of the workspace, or they are in another role")
     if wrong:
         touched = project.would_lose("model", project.in_fabric("model")) == "ask"
         stop(f"{', and '.join(wrong)}. Do not share the report yet. " + (f"Somebody changed the model in Fabric, after this guide wrote it. ASK if that change can go. Only then: {govern.write_again(project)}, and check." if touched
@@ -622,25 +629,24 @@ def closed(folder):
     ask, them = words["questions"], govern.WORDS[plan["language"]]["and"]
     keys, how, now, export, others = together(lambda: caught(lambda: connections.pages(f"workspaces/{state['workspace_id']}/roleAssignments")), lambda: or_else(lambda: govern.reads_with(project), None),
                                               lambda: or_else(lambda: project.in_fabric("model"), None), lambda: or_else(functools.partial(exports, project), None), lambda: remove.made_by_hand(project, "model"))
-    names = {"User": words["people"], "Group": ("group", "groups") if plan["language"] == "en" else ("grupo", "grupos")}
 
     def who(*roles, but=0):
         """How many people and groups have one of these keys, in words. but: how many of them are the person who is asking."""
         count = collections.Counter(one["principal"]["type"] for one in keys if one["role"] in roles)
         count["User"] -= but
-        return f" {them} ".join(several(count[kind], *names[kind]) for kind in names if count[kind] > 0)
+        return f" {them} ".join(several(count[kind], *names) for kind, names in words["who"].items() if count[kind] > 0)
 
     there = re.findall(r"(?m)^role ", "\n".join(content.decode("utf-8", "replace") for path, content in now[1].items() if path.startswith("definition/roles/"))) if now else None
     hidden = isinstance(keys, SystemExit)
-    report = ("report", "reports") if plan["language"] == "en" else ("informe", "informes")
+    apps = 0 if hidden else sum(one["principal"]["type"] not in words["who"] for one in keys)
     rows = [("keys", None if hidden else who("Admin", "Member", "Contributor", but=1)), ("viewers", None if hidden else who("Viewer")), ("card", None if how is None else "" if how in ("card", "fixed") else "no"),
-            ("roles", None if there is None else "" if there else "no"), ("export", None if export is None else "" if export == "none" else ask["export what"][export]), ("others", None if others is None else several(len(others), *report) if others else ""),
+            ("roles", None if there is None else "" if there else "no"), ("export", None if export is None else "" if export == "none" else ask["export what"][export]), ("others", None if others is None else several(len(others), *words["report"]) if others else ""),
             *((name, None) for name in ("one role", "rights", "mail", "web", "filters"))]
     print("\n" + words["closed"].format(project=plan["project"]) + "\n\n" + words["closed head"])
     for name, found in rows:
         why = ask["keys look" if name == "viewers" else f"{name} look"] if found is None else "" if not found else ask[f"{name} no"].format(who=found, what=found)
         print(f"| {ask[name]} | {words['look' if found is None else 'no' if found else 'yes']} | {why} |")
-    print(f"\n{words['closed end']}")
+    print("\n" + "\n".join(f"- {line}" for line in [*([words["apps"].format(apps=several(apps, *words["app"]))] if apps else []), words["closed end"]]))
     print("\nNothing was changed. Next: copy the table to the person word for word, and help them first with each No")
     if plan.get("copy_of"):
         print("This is the copy in Production: its roles change in Tests, and come with deploy")
