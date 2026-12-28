@@ -409,7 +409,7 @@ def look(folder):
         if one:
             totals, alone = asked(one) if "model" in one.state["done"] else {}, schedules(one)
             print("\n".join([f"{name}: the workspace {one.plan['workspace']}. Its folder: {one.folder}", f"  built: {', '.join(one.state['done']) or 'nothing yet'}" + (f". The last deploy ended at {moment(one.state['deployed'])}" if "deployed" in one.state else ""),
-                             *([f"  its model did not say its totals. {str(totals).removeprefix('STOPPED: ').splitlines()[0]}"] if isinstance(totals, SystemExit) else [f"  {total}: {'empty' if value is None else round(value, 2)}" for total, value in totals.items()]),
+                             *([f"  its model did not say its totals. {str(totals).removeprefix('STOPPED: ').splitlines()[0]}"] if isinstance(totals, SystemExit) else [f"  {total}: {shown(value)}" for total, value in totals.items()]),
                              *([f"  it runs by itself: {alone}"] if alone else [])]) + "\n")
     if not project:
         return print(f"PRODUCTION: there is none yet. ASK which workspace it goes to. {CREATE}\nNext: draft, with its name")
@@ -623,6 +623,11 @@ def asked(project):
     return answer if isinstance(answer, SystemExit) else {name: answer["results"][0]["tables"][0]["rows"][0].get(f"[m{number}]") for number, name in enumerate(names)}
 
 
+def shown(total):
+    """A total, as it is said. One that has nothing to add up is empty."""
+    return "empty" if total is None else round(total, 2)
+
+
 def name_of(origin):
     """The name of a file of the person, without its folder and, if it is an Excel one, without its sheet."""
     return pathlib.Path(origin.partition("#")[0]).name
@@ -668,8 +673,6 @@ def same_totals(tests, project):
             print(f"The model of {name} did not say its totals, so nobody knows if they are the same. " + (f"Tests is in the middle of a change: its step {step} is missing. Finish it, and do this again." if step
                                                                                                            else f"Do this again in a minute. {str(answer).removeprefix('STOPPED: ').splitlines()[0]}"))
             return False
-        if empty := [total for total, value in answer.items() if value is None]:
-            print(f"NOTE: empty in the report of {name}, because there is nothing to add up: {', '.join(empty)}. Here it counts as 0")
     plan, state, reasons, good, files = project.plan, project.state, [], True, {"Tests": loaded(tests), "Production": loaded(project)}
     for one, other in (("Production", "Tests"), ("Tests", "Production")):
         if names := apart(files[one], files[other]):
@@ -694,7 +697,7 @@ def same_totals(tests, project):
             build.compare(name, {"Tests": there[name], "Production": here[name]})
             good &= same[name]
         else:
-            print(f"{name}: {round(there[name] or 0, 2)} in Tests, {round(here[name] or 0, 2)} in Production")
+            print(f"{name}: {shown(there[name])} in Tests, {shown(here[name])} in Production")
     if all(same.values()) or not reasons:
         if not good:
             print("With the same files, they have to be the same. If somebody changed something in Tests after the last deploy, look says what. If not, deploy looks at everything again")

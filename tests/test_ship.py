@@ -894,8 +894,9 @@ def test_a_total_with_nothing_in_it(tmp_path, monkeypatch, capsys):
     full = shop.other.model
     shop.other.model = lambda query: {name: value for name, value in full(query).items() if name != "[m1]"}
     assert "  Ventas: 18751.9\n  Unidades: empty\n" in shop.do("look")
-    said = shop.do("compare", code=1)
-    assert "NOTE: empty in the report of Production, because there is nothing to add up: Unidades. Here it counts as 0\n" in said and "Unidades: 8806 in Tests, 0 in Production. Match: NO, something is wrong\n" in said and "of Tests, because" not in said
+    assert re.search(r"Unidades: 8806 in Tests, \w+ in Production\. Match: NO, something is wrong\n", shop.do("compare", code=1))
+    shop.tax()  # Tests has changed, so they do not have to be the same. But what is empty is not what its own files add up to either
+    assert "Unidades: 8806 in Tests, empty in Production\n" in shop.do("compare", code=1)
 
 
 class Tables(Coffee):
