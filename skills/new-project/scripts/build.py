@@ -1840,7 +1840,11 @@ def report(project):
     print(f"Writing the report, {project.name('report')}. It takes about half a minute...", flush=True)
     in_time()
     project.publish("report", lambda target: definitions.report(project.plan, project.state, target))
-    show(created=f"a report with {', '.join(measure['name'] for measure in project.plan['gold']['measures'][:4])}")
+    names = [measure["name"] for measure in project.plan["gold"]["measures"]]
+    show(created=f"a report with {', '.join(names[:4])}")
+    if names[4:]:  # they are in gold and in the model, and match: without this line, nobody would know that the report does not show them
+        print(f"NOTE: the report has room for four totals, the first ones in gold.measures. Not in it: {', '.join(names[4:])}. The model has them, for other reports. "
+              "Say it, and ASK which four they want to see. To change them, put those first in gold.measures, and do gold, model and report again.")
 
 
 def check_layout(target):

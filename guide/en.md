@@ -5322,7 +5322,7 @@ Claude shows you the plan, as always: which pieces change, and which ones stay. 
 
 > **Are the pieces right, and the data is what is wrong?** Do not go back to any version. Write: “In Production, do it all again, from the beginning”. Claude runs the full load there again. **Be careful** if your data comes from a place that no longer keeps the old rows: they would be lost. Talk to Claude about it first.
 
-> **Did someone delete a piece in Production?** Write “take it to production”. Claude sees that it is missing, and creates it again. Was it the report? It is a new one, with another link, so you have to share it again. Was it the lakehouse? Look first in the [recycle bin](#17-what-comes-back-and-what-does-not): if it is there, it comes back with its data, but you have to share it again.
+> **Did someone delete a piece in Production?** Write “take it to production”. Claude sees that it is missing, and creates it again. Was it the report? It is a new one, with another link: share it again, and give it the badge and the contact again. Was it the lakehouse? Look first in the [recycle bin](#17-what-comes-back-and-what-does-not): if it is there, it comes back with its data, but you have to share it again.
 
 ### 22. If it is a table, fix it in the table
 

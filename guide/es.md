@@ -5324,7 +5324,7 @@ Claude te enseña el plan, como siempre: qué piezas cambian, y cuáles se queda
 
 > **¿Las piezas están bien, y lo que falla son los datos?** No vuelvas a ninguna versión. Escribe: «En Producción, hazlo todo otra vez, desde el principio». Claude repite allí la carga completa. **Cuidado** si tus datos vienen de un sitio que ya no guarda lo antiguo: se perdería. Háblalo antes con Claude.
 
-> **¿Alguien ha borrado una pieza de Producción?** Escribe «llévalo a producción». Claude ve que falta, y la crea otra vez. ¿Era el informe? Es uno nuevo, con otro enlace, así que hay que compartirlo de nuevo. ¿Era el lakehouse? Mira antes en la [papelera](#17-lo-que-vuelve-y-lo-que-no): si está, vuelve con sus datos, pero hay que compartirlo otra vez.
+> **¿Alguien ha borrado una pieza de Producción?** Escribe «llévalo a producción». Claude ve que falta, y la crea otra vez. ¿Era el informe? Es uno nuevo, con otro enlace: compártelo de nuevo, y ponle otra vez el sello y el contacto. ¿Era el lakehouse? Mira antes en la [papelera](#17-lo-que-vuelve-y-lo-que-no): si está, vuelve con sus datos, pero hay que compartirlo otra vez.
 
 ### 22. Si es una tabla, se arregla en la tabla
 

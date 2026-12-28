@@ -550,6 +550,32 @@ def test_what_somebody_did_in_the_report_or_the_model_is_not_lost(tmp_path, monk
         assert CHART in there.items[item]["files"] and b"Ventas netas" in b"".join(there.items[item]["files"].values()) and "Using your changes" in capsys.readouterr().out
 
 
+@pytest.mark.parametrize("more", [0, 1, 2])
+def test_a_report_says_the_totals_that_it_does_not_show(tmp_path, monkeypatch, capsys, more):
+    """It shows four. The fifth was in gold and in the model, everything matched, and nobody saw it."""
+    folder, there = built(tmp_path, monkeypatch, "report")
+    plan = json.loads((folder / "plan.json").read_text(encoding="utf-8"))
+    plan["gold"]["measures"] += [{"name": name, "sum": "precio"} for name in ("Con IVA", "Precio medio", "Otro")[:1 + more]]
+    definitions.write(folder / "plan.json", plan)
+    there.leaves["gold"]["totals_in_gold"] = there.leaves["gold"]["totals_in_silver"] = {definitions.measure_column(plan, measure): 7 for measure in plan["gold"]["measures"]}
+    there.model = {f"[m{number}]": 7 for number in range(len(plan["gold"]["measures"]))} | {"[days]": 90}
+    for name in ("gold", "model"):
+        step(folder, name, monkeypatch=monkeypatch)
+    capsys.readouterr()
+    step(folder, "report", monkeypatch=monkeypatch)
+    said, page = capsys.readouterr().out, b"".join(there.items[REPORT]["files"].values()).decode("utf-8")
+    assert "a report with Ventas, Unidades, Líneas de venta, Con IVA" in said
+    assert ("Not in it: " + ", ".join(("Precio medio", "Otro")[:more]) + ". The model has them" in said) == bool(more) and ("NOTE: the report has room for four" in said) == bool(more)
+    assert "Con IVA" in page and "Precio medio" not in page and "Otro" not in page
+    if more == 1:  # and what it says to do, does it
+        plan["gold"]["measures"].insert(0, plan["gold"]["measures"].pop())
+        definitions.write(folder / "plan.json", plan)
+        for name in ("gold", "model", "report"):
+            step(folder, name, monkeypatch=monkeypatch)
+        said, page = capsys.readouterr().out, b"".join(there.items[REPORT]["files"].values()).decode("utf-8")
+        assert "a report with Precio medio, Ventas, Unidades, Líneas de venta\n" in said and "Not in it: Con IVA. " in said and "Precio medio" in page and "Con IVA" not in page
+
+
 def test_a_report_that_fabric_gives_in_its_own_way_is_asked_about_only_once(tmp_path, monkeypatch):
     """Today it gives them as they were sent. If that changes some day, one --replace is enough."""
     folder, there = built(tmp_path, monkeypatch, "pipeline")
