@@ -239,6 +239,32 @@ def definition(item):
     return {part["path"]: base64.b64decode(part["payload"]) for part in answer["text"]["definition"]["parts"]} if answer["status_code"] == 200 else None
 
 
+def ended(path, body):
+    """Give an order to the API of Fabric, and wait for it if it takes its time: then it does not answer with the result, but with where to ask for it. If it went wrong, it stops and says why."""
+    def ask(path, *more):
+        code, text = run("api", "-A", "fabric", path, *more)
+        try:
+            answer = json.loads(text)
+        except ValueError:
+            answer = {"status_code": 500, "text": text[-600:]}
+        if code or answer["status_code"] >= 400:
+            stop(f"Fabric answered {answer['status_code']}." + (f" {without_permission('Contributor')}" if answer["status_code"] == 403 else "") + f"\n{json.dumps(answer.get('text'))[:1000]}")
+        return answer
+    with tempfile.TemporaryDirectory() as folder:
+        file = pathlib.Path(folder, "body.json")
+        file.write_text(json.dumps(body), encoding="utf-8")
+        answer = ask(path, "-X", "post", "-i", str(file), "--show_headers")
+    if answer["status_code"] != 202:
+        return
+    place, until = "operations/" + {name.lower(): value for name, value in answer["headers"].items()}["x-ms-operation-id"], time.time() + 180
+    while (now := ask(place)["text"])["status"] in ("NotStarted", "Running"):
+        if time.time() > until:
+            stop("Fabric is still working on it, after three minutes. Do this step again: it looks first at what there is.")
+        time.sleep(2)
+    if now["status"] != "Succeeded":
+        stop(f"Fabric could not do it.\n{json.dumps(now.get('error') or now)[:1000]}")
+
+
 def together(*questions):
     """The answers to several questions, asked at the same time: almost all of each one is waiting for Fabric. None of them writes in state.json."""
     with ThreadPoolExecutor(max(1, len(questions))) as pool:

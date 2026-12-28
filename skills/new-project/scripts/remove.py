@@ -13,17 +13,17 @@ import time
 
 import definitions
 import incremental
-from build import WAITING, Project, is_there, production_of, tests_of
+from build import BY_API, WAITING, Project, is_there, production_of, tests_of
 from connections import every
 from fabric import api, caught, fab, in_time, or_else, run, run_once, speak, stop, together
 
-ORDER = ["care_notebook", "live_stream", "live_queries", "live_house", "live_notebook", "report", "model", "pipeline", "gold_notebook", "silver_notebook", "bronze_notebook", "copy_job", "dataflow", "destination", "lakehouse"]
+ORDER = ["paper", "star_report", "star_model", "star_notebook", "care_notebook", "live_stream", "live_queries", "live_house", "live_notebook", "report", "model", "pipeline", "gold_notebook", "silver_notebook", "bronze_notebook", "copy_job", "dataflow", "destination", "lakehouse"]
 
 
 def stop_runs(project):
     """Cancel what is running of this project, and wait for it to end: a notebook that goes on would write its table again, after it was deleted.
     The pipeline goes first: it is the one that starts the others."""
-    for kinds in (["pipeline"], ["live_notebook", "care_notebook", "bronze_notebook", "copy_job", "dataflow", "silver_notebook", "gold_notebook"]):
+    for kinds in (["pipeline"], ["star_notebook", "live_notebook", "care_notebook", "bronze_notebook", "copy_job", "dataflow", "silver_notebook", "gold_notebook"]):
         kinds = [kind for kind in kinds if kind in project.state["items"]]
         found = together(*[functools.partial(project.runs_there, kind) for kind in kinds])
         running = [(kind, run["id"]) for kind, runs in zip(kinds, found) for run in runs if run["status"] in WAITING]
@@ -43,14 +43,21 @@ def let_go(project, target):
         fab("import", target, "-i", str(folder), "-f")
 
 
-def made_by_hand(project):
-    """The names of the reports of the workspace that use the model of this project, and that it did not make. Fabric deletes them with the model, and it does not keep them in the
-    recycle bin. None: it could not be asked."""
+def made_by_hand(project, *models):
+    """The names of the reports of the workspace that use a model of this project, and that it did not make. Fabric deletes them with the model, and it does not keep them in the
+    recycle bin. models: only these ones. None: it could not be asked."""
     items = project.state["items"]
-    if "model" not in items:
+    models = [items[kind] for kind in models or ("model", "star_model") if kind in items]
+    if not models:
         return []
     found = or_else(lambda: api("powerbi", f"groups/{project.state['workspace_id']}/reports")["value"], None)
-    return found if found is None else sorted(" ".join(one["name"].split()) for one in found if one.get("datasetId") == items["model"] and one["id"] != items.get("report"))
+    return found if found is None else sorted(" ".join(one["name"].split()) for one in found if one.get("datasetId") in models and one["id"] not in items.values())
+
+
+def away(project, kind):
+    """Delete an item that fab does not know. How it ended, as run gives it."""
+    answer = caught(lambda: api("fabric", project.item(kind), method="delete"))
+    return (1, str(answer)) if isinstance(answer, SystemExit) else (0, "")
 
 
 def empty_destination(project):
@@ -142,14 +149,14 @@ def delete(project, yes):
         project.save()
     for kind in [kind for kind in ORDER if kind in items]:
         in_time()
-        target, known, others = project.path(kind), items[kind], made_by_hand(project) if kind == "model" else []
+        target, known, others = project.path(kind), items[kind], made_by_hand(project, kind) if kind in ("model", "star_model") else []
         if not project.ours(kind):
             if kind == "pipeline":
                 project.state["deleted_by_hand"] = known
         else:
             if kind == "pipeline" and "dataflow" in items:
                 let_go(project, target)
-            code, text = run("rm", target, "-f")
+            code, text = away(project, kind) if project.type(kind) in BY_API else run("rm", target, "-f")
             if code and "ItemHasAssociations" in text:
                 stop(f"Fabric does not delete {target}: something else uses it, or used it and is still in the recycle bin of the workspace. "
                      "If you deleted the pipeline of this project by hand, restore it from there and run this again: it goes on from here.")

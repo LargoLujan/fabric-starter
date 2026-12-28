@@ -33,6 +33,7 @@ from fabric import api, caught, fab, in_time, moment, show, speak, stop, togethe
 from sources import SourceError
 
 PARTS = {"rules": "who sees what, or what each thing is (data-rules)", "incremental": "loading only what is new (new-data)", "care": "the care of the tables (table-care)"}  # what other guides add to a plan. state.json has each one as it is in Fabric
+HERE = {"star": {"en": "the model in a star, with its report", "es": "el modelo en estrella, con su informe"}, "paper": {"en": "the report to print", "es": "el informe para imprimir"}}  # what this guide does not take to Production yet
 OF_LOADS = ("bronze_notebook", "silver_notebook", "gold_notebook", "pipeline")  # in a project that loads only what is new, the new-data guide writes them
 BRING = ("bronze_notebook", "copy_job", "dataflow", "pipeline")  # they say where the data come from
 RUN_ALONE = ("pipeline", "care_notebook")  # the ones that can have a schedule. If somebody deletes one, its schedule goes with it, and comes back with it from the recycle bin
@@ -51,14 +52,14 @@ PLAN = {
            "connection": "comes in again, through the same connection", "fabric": "comes in again, from the same tables of Fabric", "you": ("Access, and the schedule", "you set them up there"),
            "all": ("There is one piece: {1}.", "There are {0} pieces: {1}."), "files": ("This file comes in: {1}.", "These files come in: {1}."), "new": ("One piece is created: {1}.", "{0} pieces are created: {1}."),
            "change": ("One piece changes: {1}.", "{0} pieces change: {1}."), "about": ("This piece gets another description: {1}.", "These pieces get another description: {1}."), "stay": ("The other piece stays as it is.", "The other {0} pieces stay as they are."), "nothing": "Production is already like Tests. There is nothing to take there.",
-           "hand": "What you changed by hand in Tests travels too: {1}.", "roles": "What each role lets people see travels inside the model: {1}. The people of each role do not.", "live": "The live data stays in Tests for now: its pieces do not travel.",
+           "hand": "What you changed by hand in Tests travels too: {1}.", "roles": "What each role lets people see travels inside the model: {1}. The people of each role do not.", "live": "The live data stays in Tests for now: its pieces do not travel.", "here": "In Tests for now, because this guide does not take it to Production yet: {1}.",
            "totals": "New totals: {1}.", "sums": "These totals are worked out in another way: {1}.", "without": "These totals go away: {1}.", "again": "Everything is loaded again there, because the way of loading has changed."},
     "es": {"folder": "producción", "and": "y", "numbers": "Cero Una Dos Tres Cuatro Cinco Seis Siete Ocho Nueve Diez Once", "title": "DE PRUEBAS A PRODUCCIÓN: {project}", "head": "| Qué | En {workspace} |",
            "pieces": ("Las piezas", "se crean, con el mismo nombre"), "data": "Los datos", "file": "entran otra vez, de tus ficheros", "web": "entran otra vez, de la misma dirección",
            "connection": "entran otra vez, por la misma conexión", "fabric": "entran otra vez, de las mismas tablas de Fabric", "you": ("Quién lo ve, y el horario", "los pones tú, allí"),
            "all": ("Hay una pieza: {1}.", "Las piezas son {0}: {1}."), "files": ("Entra este fichero: {1}.", "Entran estos ficheros: {1}."), "new": ("Se crea una pieza: {1}.", "Se crean {0} piezas: {1}."),
            "change": ("Cambia una pieza: {1}.", "Cambian {0} piezas: {1}."), "about": ("Esta pieza tiene otra descripción: {1}.", "Estas piezas tienen otra descripción: {1}."), "stay": ("La otra pieza se queda como está.", "Las otras {0} piezas se quedan como están."), "nothing": "Producción ya está como Pruebas. No hay nada que llevar.",
-           "hand": "También viaja lo que cambiaste a mano en Pruebas: {1}.", "roles": "Lo que deja ver cada rol viaja dentro del modelo: {1}. Las personas de cada rol, no.", "live": "Los datos en directo se quedan en Pruebas, de momento: sus piezas no viajan.",
+           "hand": "También viaja lo que cambiaste a mano en Pruebas: {1}.", "roles": "Lo que deja ver cada rol viaja dentro del modelo: {1}. Las personas de cada rol, no.", "live": "Los datos en directo se quedan en Pruebas, de momento: sus piezas no viajan.", "here": "En Pruebas de momento, porque esta guía todavía no lo lleva a Producción: {1}.",
            "totals": "Totales nuevos: {1}.", "sums": "Estos totales se calculan de otra manera: {1}.", "without": "Estos totales se van: {1}.", "again": "Allí se carga todo otra vez, porque ha cambiado la forma de cargar."},
 }
 CREATE = "They create it in Fabric (https://app.fabric.microsoft.com): Workspaces, New workspace, its name and, in Advanced, the same capacity as the one of Tests. Then, Apply. It stays empty: deploy makes what goes inside."
@@ -134,7 +135,7 @@ def aim(tests, project):
     its workspace and the place of its result. It returns the parts that wait for a yes."""
     waiting = [part for part in PARTS if tests.plan.get(part) and (tests.rules_wait() if part == "rules" else tests.plan[part] != tests.state.get(part))]
     built = {part: tests.state[part] for part in PARTS if part in tests.state and (part != "care" or "care_notebook" in tests.state["items"])}
-    tests.plan = {part: about for part, about in tests.plan.items() if part not in ("live", *PARTS)} | built
+    tests.plan = {part: about for part, about in tests.plan.items() if part not in ("live", *HERE, *PARTS)} | built
     names = {kind: name for kind, name in tests.plan["names"].items() if kind != "destination"} | {kind: name for kind, name in project.plan["names"].items() if kind == "destination"}
     tables = dict(tests.plan["tables"])
     for name in {*tests.state.get("batches", {})} - {*tables}:  # the files of a table that is not in the plan any more do not travel
@@ -343,7 +344,8 @@ def plan(folder, replace):
         print(text["head"].format(**now) + "\n|---|---|\n" + "\n".join(f"| {one} | {other} |" for one, other in (text["pieces"], (text["data"], text[now["source"]]), text["you"])) + "\n")
     said, problems = [words(text, name, things) for name, things in lines.items() if things], trip.wrong()
     nothing = text["nothing"].partition(". ")[2] if trip.by_hand else text["nothing"]  # what somebody changed in Production is not like Tests, and a note says it
-    print("\n".join(f"- {line}" for line in (said or [nothing] * (not problems)) + [text["live"]] * ("live" in tests.state)) + "\n")
+    print("\n".join(f"- {line}" for line in (said or [nothing] * (not problems)) + [text["live"]] * ("live" in tests.state)
+                    + [text["here"].format("", f" {text['and']} ".join(HERE[part][now["language"] if now["language"] in PLAN else "en"] for part in HERE if part in tests.state))] * bool({*HERE} & {*tests.state})) + "\n")
     print_notes(trip, new)
     if problems:
         print("\n".join(f"FIX: {problem}" for problem in problems))

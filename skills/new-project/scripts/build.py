@@ -26,6 +26,7 @@ or a file that ends in .pq with a Power Query query. To delete everything there 
 Needs the Fabric CLI (fab), already signed in.
 """
 import argparse
+import base64
 import contextlib
 import datetime
 import functools
@@ -47,7 +48,7 @@ import connections
 import definitions
 import route
 import sources
-from fabric import BUSY, api, caught, count_rows, definition, fab, goes_on, in_time, is_a_part, moment, or_else, part_of, run, run_once, several, show, speak, start, stop, time_left, together, wait_for
+from fabric import BUSY, api, caught, count_rows, definition, ended, fab, goes_on, in_time, is_a_part, moment, or_else, part_of, run, run_once, several, show, speak, start, stop, time_left, together, wait_for
 from sources import SourceError, alike, safe_name
 
 EXAMPLE = pathlib.Path(__file__).resolve().parents[1] / "example"
@@ -56,12 +57,15 @@ EXAMPLES = {
     "es": {"files": ["ventas.csv", "productos.csv"], "by": ["fecha", "producto", "categoria"], "measures": [{"name": "Ventas", "sum": "unidades * precio"}, {"name": "Unidades", "sum": "unidades"}, {"name": "Líneas de venta", "count": True}]},
 }
 STEPS = ["bronze", "silver", "gold", "model", "report", "pipeline"]
-KINDS = {"lakehouse": "Lakehouse", "destination": None, "bronze_notebook": "Notebook", "copy_job": "CopyJob", "dataflow": "Dataflow", "silver_notebook": "Notebook", "gold_notebook": "Notebook", "pipeline": "DataPipeline", "model": "SemanticModel", "report": "Report", "care_notebook": "Notebook", "live_notebook": "Notebook", "live_stream": "Eventstream", "live_house": "Eventhouse", "live_base": "KQLDatabase", "live_queries": "KQLQueryset"}
+KINDS = {"lakehouse": "Lakehouse", "destination": None, "bronze_notebook": "Notebook", "copy_job": "CopyJob", "dataflow": "Dataflow", "silver_notebook": "Notebook", "gold_notebook": "Notebook", "pipeline": "DataPipeline", "model": "SemanticModel", "report": "Report", "care_notebook": "Notebook", "live_notebook": "Notebook", "live_stream": "Eventstream", "live_house": "Eventhouse", "live_base": "KQLDatabase", "live_queries": "KQLQueryset",
+         "star_notebook": "Notebook", "star_model": "SemanticModel", "star_report": "Report", "paper": "PaginatedReport"}
 LIVE = {"live_notebook": "notebook", "live_stream": "stream", "live_house": "house", "live_base": "house", "live_queries": "queries"}  # the items of the live data, and the part of state["live"] with the name of each one
-LINKS = {"Lakehouse": "lakehouses/{}", "Warehouse": "warehouses/{}", "SQLDatabase": "sqldatabases/{}", "Notebook": "synapsenotebooks/{}", "DataPipeline": "pipelines/{}", "CopyJob": "copyjobs/{}", "Dataflow": "dataflows-gen2/{}", "SemanticModel": "datasets/{}/details", "Report": "reports/{}", "Eventstream": "eventstreams/{}", "Eventhouse": "eventhouses/{}", "KQLDatabase": "databases/{}", "KQLQueryset": "queryworkbenches/{}"}
+MORE = {"star_notebook": ("star", "notebook"), "star_model": ("star", "model"), "star_report": ("star", "report"), "paper": ("paper", "name")}  # the items of the model in a star and of the report to print, and where state.json has the name of each one
+BY_API = ("PaginatedReport",)  # fab does not know how to make, read or delete these items: it is done with the API
+LINKS = {"Lakehouse": "lakehouses/{}", "Warehouse": "warehouses/{}", "SQLDatabase": "sqldatabases/{}", "Notebook": "synapsenotebooks/{}", "DataPipeline": "pipelines/{}", "CopyJob": "copyjobs/{}", "Dataflow": "dataflows-gen2/{}", "SemanticModel": "datasets/{}/details", "Report": "reports/{}", "Eventstream": "eventstreams/{}", "Eventhouse": "eventhouses/{}", "KQLDatabase": "databases/{}", "KQLQueryset": "queryworkbenches/{}", "PaginatedReport": "rdlreports/{}"}
 DESTINATIONS = {"lakehouse": "Lakehouse", "warehouse": "Warehouse", "sqldatabase": "SQLDatabase"}
 LOADS = {"notebook": "bronze_notebook", "copy": None, "copyjob": "copy_job", "dataflow": "dataflow"}  # the ways of bringing the data, and the item that each one needs. A copy is part of the pipeline
-FILES = {"Notebook": ["notebook-content.py"], "DataPipeline": ["pipeline-content.json"], "CopyJob": ["copyjob-content.json"], "Dataflow": ["mashup.pq", "queryMetadata.json"], "SemanticModel": [], "Report": []}  # what is read again from Fabric, to see what somebody changed there. Empty: every file
+FILES = {"Notebook": ["notebook-content.py"], "DataPipeline": ["pipeline-content.json"], "CopyJob": ["copyjob-content.json"], "Dataflow": ["mashup.pq", "queryMetadata.json"], "SemanticModel": [], "Report": [], "PaginatedReport": []}  # what is read again from Fabric, to see what somebody changed there. Empty: every file
 FABRICS = (".platform", "definition.pbir", "diagramLayout.json", "semanticModelDiagramLayout.json")  # of those, the ones that Fabric writes in its own way, or by itself: they say nothing of what a person did
 TAGS = r"[ \t]*(?:(?:sourceL|l)ineageTag:|changedProperty\b|annotation (?:(?:__)?PBI_|SummarizationSetBy\b)|sourceQueryCulture:|dataAccessOptions\b|legacyRedirects\b|returnErrorValuesAsNull\b)"  # and in the files of a model, the lines that it writes by itself, or that this guide writes for its page: they say nothing of what a person did either
 LITTER = ("desktop.ini", "Thumbs.db", ".DS_Store")  # what Windows and macOS leave in a folder that somebody opens
@@ -423,7 +427,7 @@ def validate(plan):
         for name, table in plan["tables"].items():
             need(isinstance(table.get("opens"), dict), f"'{name}' cannot come with a copy: {table.get('opens') or 'write the plan again with draft and --again'}. It is a limit of this guide or of the copies, and a notebook can bring it: load = notebook.")
     need(plan["destination"]["type"] in DESTINATIONS.values(), f"destination.type has to be one of: {', '.join(DESTINATIONS.values())}.")
-    expected = set(KINDS) - {*LIVE, "care_notebook"} - ({item for item in LOADS.values() if item} - {LOADS.get(plan["load"])}) - (set() if is_new(plan) else {"destination"})
+    expected = set(KINDS) - {*LIVE, "care_notebook", *MORE} - ({item for item in LOADS.values() if item} - {LOADS.get(plan["load"])}) - (set() if is_new(plan) else {"destination"})
     need(set(names) == expected, f"names has to have exactly: {', '.join(sorted(expected))}.")
     for kind, name in names.items():
         need(simple.fullmatch(name) if kind in ("lakehouse", "destination") else re.fullmatch(r"\w[\w -]{0,99}", name), f"'{name}' is not a valid name for the {kind}. Use letters, numbers and _.")
@@ -732,6 +736,8 @@ def made_of(plan, step):
         part = [plan.get("language"), plan["gold"], {name: {column: [about.get("type"), about.get("original")] for column, about in spec["columns"].items()} for name, spec in plan["tables"].items()}]
         if step == "model" and (rules := definitions.rules_in_model(plan)):
             part.append(rules)
+        if step == "report" and plan.get("style"):  # a plan without it gives the same mark as before
+            part.append(plan["style"])
     return hashlib.sha256(json.dumps([plan["layers"], part], sort_keys=True).encode("utf-8")).hexdigest()
 
 
@@ -784,7 +790,10 @@ class Project:
         return KINDS[kind] or self.plan["destination"]["type"]
 
     def name(self, kind):
-        """The name of an item. The ones of the live data and of the care are not in the plan of always: live.py and care.py give them their names."""
+        """The name of an item. The ones of the live data, of the care, of the star and of the report to print are not in the plan of always: live.py, care.py, star.py and paper.py give them their names."""
+        if kind in MORE:
+            part, field = MORE[kind]
+            return self.state[part][field]
         if kind == "care_notebook":
             return self.state["care"]["notebook"]
         return self.state["live"][LIVE[kind]] if kind in LIVE else self.state["names"][kind]
@@ -807,7 +816,17 @@ class Project:
         """The same item, for the API."""
         return f"workspaces/{self.state['workspace_id']}/items/{self.state['items'][kind]}"
 
+    def number(self, kind):
+        """The id that Fabric gives to the item with this name."""
+        if self.type(kind) not in BY_API:
+            return fab("get", self.path(kind), "-q", "id")
+        return next((one["id"] for one in connections.pages(f"workspaces/{self.state['workspace_id']}/items") if one["type"] == self.type(kind) and one["displayName"] == self.name(kind)), None)
+
     def exists(self, kind):
+        if self.type(kind) in BY_API:
+            there = self.number(kind)
+            self.asked[kind] = time.time()
+            return bool(there)
         answer = fab("exists", self.path(kind)).lower()
         if not answer.startswith(("true", "false")):  # any other answer is not a no: without a clear one, nothing is touched or forgotten
             stop(f"Fabric did not say if {self.path(kind)} exists. Nothing was changed. Try again.\n{answer[-600:]}")
@@ -857,7 +876,7 @@ class Project:
     def is_ours(self, kind):
         """True if the item exists and this project created it, False if it does not exist. If it is of somebody else, stop. It only asks."""
         mine = self.state["items"].get(kind)
-        there, number = together(lambda: self.exists(kind), lambda: caught(lambda: fab("get", self.path(kind), "-q", "id")) if mine else None)
+        there, number = together(lambda: self.exists(kind), lambda: caught(lambda: self.number(kind)) if mine else None)
         if not there:
             if mine:
                 self.not_renamed(kind)
@@ -898,7 +917,7 @@ class Project:
             time.sleep(10)
             there, rounds = self.exists(kind), rounds - 1
         if there:
-            self.state["items"][kind] = fab("get", self.path(kind), "-q", "id")
+            self.state["items"][kind] = self.number(kind)
         else:
             self.cut = kind
         self.state.pop("creating", None)
@@ -933,7 +952,7 @@ class Project:
         self.state |= {"creating": kind, "creating_since": time.time()}
         self.save()
         for attempt in range(20):
-            code, text = run(*args)
+            code, text = self.send(kind, *args)
             taken = re.search("AlreadyExists|ItemDisplayNameAlreadyInUse", text)
             if not code or taken and kind == self.cut:  # the order of the command that was cut has arrived in the meantime
                 break
@@ -951,7 +970,7 @@ class Project:
         else:
             self.recover(0)
             stop(f"Fabric has not freed the name {target} yet. Try again in a few minutes.")
-        self.state["items"][kind] = fab("get", target, "-q", "id")
+        self.state["items"][kind] = self.number(kind)
         self.asked.clear()  # making one takes its time: what Fabric said before about the next one is old
         self.state.pop("creating", None)
         self.state.pop("creating_since", None)
@@ -1220,11 +1239,25 @@ class Project:
         self.state.setdefault("made", {}).update({step: made_of(self.plan, step) for step in steps if step in self.state["done"]})
         self.save()
 
+    def send(self, kind, *order):
+        """Run the order that makes or writes an item. How it ended and what Fabric said, as run gives it. The same words of an import, for an item that fab does not know, are a call to the API:
+        its answer can come later, and then it waits for it."""
+        if order[0] != "import" or self.type(kind) not in BY_API:
+            return run(*order)
+        target, mine = pathlib.Path(order[3]), self.state["items"].get(kind)
+        parts = [{"path": name, "payload": base64.b64encode(content).decode(), "payloadType": "InlineBase64"} for name, content in files_of(target).items() if name != ".platform"]
+        words = {"definition": {"parts": parts}} | ({} if mine else {"displayName": self.name(kind), "type": self.type(kind)})
+        try:
+            ended(f"{self.item(kind)}/updateDefinition" if mine else f"workspaces/{self.state['workspace_id']}/items", words)
+        except SystemExit as error:
+            return 1, str(error).removeprefix("STOPPED: ")
+        return 0, ""
+
     def upload(self, kind, order, read=True):
         """Write on an item that already exists, and read it again. What went wrong, if something did, and what Fabric has now. It does not touch state.json."""
         for wait in (10, 20, 0):  # with several fab at once, one can find its sign-in busy. The same content twice leaves the same, so it can be sent again
             try:
-                code, text = run(*order)
+                code, text = self.send(kind, *order)
                 if not code:
                     return "", self.just_written(kind, read)
             except SystemExit as error:  # there is no connection. It is said when the others end
@@ -1297,7 +1330,7 @@ class Project:
         kind = item_of(self.plan, name)
         target = self.files(kind)
         data = {table: hashlib.sha256(found["content"]).hexdigest() for table, found in self.data.items()} if self.plan["source"] == "file" else {}
-        plan = {part: about for part, about in self.plan.items() if part != "rules" or name == "model"}  # the rules are only of the model
+        plan = {part: about for part, about in self.plan.items() if part not in ("rules", "style", *(where for where, _ in MORE.values())) or (part, name) in (("rules", "model"), ("style", "report"))}  # each one is only of its step, or of another guide
         return hashlib.sha256(json.dumps([plan, mark(target) if target.exists() else "", data], sort_keys=True).encode("utf-8")).hexdigest()
 
     def left(self, runs):

@@ -164,6 +164,8 @@ class FakeFabric:
                 text = area.says(method, words[2], path, body)
             except KeyError:
                 status, text = 404, REFUSED[404]
+            except ValueError as error:
+                status, text = 400, {"errorCode": str(error)}
             except IndexError:
                 raise AssertionError(f"this Fabric does not know what to answer to {method} {path}: tell it with reply") from None
         return 0, json.dumps({"status_code": status, **({"headers": headers} if "--show_headers" in words else {}), "text": text})
@@ -173,9 +175,20 @@ class FakeFabric:
         if callable(self.model) and path.endswith("executeQueries"):
             rows = self.model(body["queries"][0]["query"])
             return {"results": [{"tables": [{"rows": [{name: value for name, value in row.items() if value is not None} for row in (rows if isinstance(rows, list) else [rows])]}]}]}  # what is empty does not come
-        if "/schedules" not in path and method not in ("PATCH", "DELETE"):
+        if method == "POST" and re.fullmatch("workspaces/[^/]+/items", path):  # an item that fab does not know, made with its files
+            name = f"{body['displayName']}.{body['type']}"
+            if name in self.items:
+                raise ValueError("ItemDisplayNameAlreadyInUse")
+            self.make(name)
+            return self.written(name, body)
+        if "/schedules" not in path and method not in ("PATCH", "DELETE") and not path.endswith("/updateDefinition"):
             return self.api(audience, path)
         name = {item["id"]: name for name, item in self.items.items()}[path.split("/")[3]]
+        if path.endswith("/updateDefinition"):
+            return self.written(name, body)
+        if method == "DELETE" and "/schedules" not in path:
+            self.orders.append(("delete", name))
+            return "(Empty)" if self.items.pop(name) else None
         if "/schedules" not in path:
             assert method == "PATCH" and list(body) == ["description"], f"this Fabric does not know how to do {method} {path} {body}: tell it with reply"
             self.items[name] |= body
@@ -188,6 +201,12 @@ class FakeFabric:
         number = number or str(uuid.uuid4())
         there[number] = there.get(number, {}) | body | {"id": number}
         return there[number]
+
+    def written(self, name, body):
+        """The files that somebody gives to the API for an item stay in it, as the ones of an import. Fabric gives a paginated report back as it came."""
+        self.orders.append(("definition", name))
+        self.items[name]["sent"] = self.items[name]["files"] = {part["path"]: base64.b64decode(part["payload"]) for part in body["definition"]["parts"]}
+        return self.about(name)
 
     def reports_of(self, model):
         """The names of the reports that use this model. Each one has its number in its own files or, if a test made it by hand, in "model"."""

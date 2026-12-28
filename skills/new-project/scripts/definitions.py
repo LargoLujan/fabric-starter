@@ -96,7 +96,10 @@ END = 'notebookutils.fs.put(f"{base}/Files/checks/%s.json", json.dumps(checks), 
 
 
 def write(file, content):
+    """Write a file, and its folder if it is not there: a text, something for a JSON, or the bytes of an image."""
     file.parent.mkdir(parents=True, exist_ok=True)
+    if isinstance(content, bytes):
+        return file.write_bytes(content)
     file.write_text(content if isinstance(content, str) else json.dumps(content, indent=2, ensure_ascii=False), encoding="utf-8", newline="\n")
 
 

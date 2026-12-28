@@ -37,7 +37,7 @@ IN_FOLDER = {  # two files that Git needs in the folder of the project
     ".gitattributes": b"# Git does not change how the lines end\n* -text\n"}
 MESSAGES = {"en": ("How it was before going back to version {}", "Back to version {}"), "es": ("Como estaba antes de volver a la versión {}", "Vuelve a la versión {}")}
 PARTS = {"gold": "its totals, and how they are grouped", "tables": "its tables: where they come from, their columns and their keys", "rules": "who sees what, and what each thing is", "incremental": "how only what is new is loaded",
-         "live": "the live data", "care": "the care of the tables", "needs": "what they asked for at the beginning", "destination": "where gold is", "names": "the names of the pieces", "load": "how the data is brought"}
+         "live": "the live data", "care": "the care of the tables", "style": "the colors of the report", "star": "the model in a star", "paper": "the report to print", "needs": "what they asked for at the beginning", "destination": "where gold is", "names": "the names of the pieces", "load": "how the data is brought"}
 LATER = ("live_notebook", "care_notebook")  # they run by themselves, and no load needs them
 LAYERS = {"bronze_notebook": "bronze", "copy_job": "bronze", "dataflow": "bronze", "silver_notebook": "silver", "gold_notebook": "gold"}  # the pieces that make the data, and what each one makes
 SHOWN, WIDE = 20, 160  # the lines of a piece that are shown, and the letters of a line: of a longer one, only around what is different
@@ -262,7 +262,7 @@ def as_it_is(project, *more):
 
 def applied(state):
     """A mark of what each one of the other guides has put in Fabric. The plan cannot say it: it can have something that waits for their yes."""
-    return {part: hashlib.sha256(json.dumps(content, sort_keys=True).encode("utf-8")).hexdigest()[:20] for part, content in {"rules": definitions.rules_in_model(state), **{part: state.get(part) for part in ("incremental", "live", "care")}}.items() if content}
+    return {part: hashlib.sha256(json.dumps(content, sort_keys=True).encode("utf-8")).hexdigest()[:20] for part, content in {"rules": definitions.rules_in_model(state), **{part: state.get(part) for part in ("incremental", "live", "care", "star", "paper")}}.items() if content}
 
 
 def piece_of(project, kind, found):
@@ -532,10 +532,10 @@ def other_way(project, one):
     """What that day was not as it is now, and going back cannot change: each thing has its own order. The live data and the care are not one of them if they did not exist that day: they stay."""
     state, now, plan, then, there = project.state, project.plan, inside(one["plan"]), one["applied"], applied(project.state)
     different = {"incremental": then.get("incremental") != there.get("incremental"), "rules": then.get("rules") != there.get("rules") or items_of(plan) not in (items_of(state), items_of(now)),
-                 **{part: part in then and then[part] != there.get(part) for part in ("live", "care")},
+                 **{part: part in then and then[part] != there.get(part) for part in ("live", "care", "star", "paper")},
                  "names": plan["layers"] != state["layers"] or any(plan["names"].get(kind) != state["names"].get(kind) for kind in state["items"]),
                  "destination": plan["workspace"] != state["workspace"] or plan["destination"] != state["goes_to"], "load": any(plan.get(part) != now.get(part) for part in ("source", "load", "connection"))}
-    guides = {"incremental": "new-data", "rules": "data-rules", "live": "live-data", "care": "table-care"}
+    guides = {"incremental": "new-data", "rules": "data-rules", "live": "live-data", "care": "table-care", "star": "better-model", "paper": "print-report"}
     return [PARTS[part] + (f" (/fabric-starter:{guides[part]})" if part in guides else "") for part, other in different.items() if other]
 
 
@@ -591,7 +591,7 @@ def back(folder, number):
             print("\n" + (f"Version {last['number']}, saved: how it is now, before going back." if new else f"How it is now is already saved: it is version {last['number']}."), flush=True)
             going = state["back"] = {"to": number, "before": last["number"], "pieces": changed, "gone": [kind for kind in changed if not seen[kind][1]], "rules": state.get("rules", {})}
             project.save()
-        write_plan(project, there["plan"], {part: project.plan[part] for part in ("live", "care", "second_connection") if part in project.plan and (part not in plan or part in applied(state) and part not in there["applied"])})
+        write_plan(project, there["plan"], {part: project.plan[part] for part in ("live", "care", "star", "paper", "second_connection") if part in project.plan and (part not in plan or part in applied(state) and part not in there["applied"])})
         print(f"Putting the code of version {number} back in Fabric. Only what is different is written. It takes about half a minute for each piece...", flush=True)
         by_hand = [kind for kind in pieces if kind not in closed and pieces[kind]["by_hand"] in ("in Fabric", "here")]
         project.upload_as_is({kind: piece["files"] for kind, piece in pieces.items() if kind not in closed}, there["ids"], by_hand, seen)

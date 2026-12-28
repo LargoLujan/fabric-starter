@@ -55,7 +55,9 @@ WORDS = {
            "theirs": "Already with another description, written in Fabric: {names}. That one stays. If you prefer the new one, say so.", "taken": "Without a description from now on: {names}.",
            "items": {"lakehouse": "The tables of {project}, layer by layer: {layers}.", "destination": "The result of {project}: the table {table}, which the report reads.", "copy_job": "Brings the data of {project} as it is.", "dataflow": "Brings the data of {project} as it is.",
                      "pipeline": "Does the whole load of {project}, step by step.", "model": "The totals of {project} for the reports: {totals}. By {groups}.", "report": "{project}: {totals}, by {groups}.", "live_stream": "Receives the live data of {project}.",
-                     "live_house": "Keeps the live data of {project}.", "live_base": "The tables with the live data of {project}.", "live_queries": "Questions about the live data of {project}, already written."},
+                     "live_house": "Keeps the live data of {project}.", "live_base": "The tables with the live data of {project}.", "live_queries": "Questions about the live data of {project}, already written.",
+                     "star_notebook": "Makes the tables of the model in a star of {project}, from silver.", "star_model": "{project}, in a star: compares {totals} with the months before. By {groups}.",
+                     "star_report": "{project}, page by page: {totals}, by {groups}.", "paper": "{project}, to print or to keep as a PDF: {totals}, by {groups}."},
            "one row": "One row for each {groups}, with its totals.", "comes": "It comes from {column}, in {table}.", "month of": "The month of {column}.", "sum": "{what}, added up, from {table}.", "count": "How many rows there are in {table}."},
     "es": {"roles": "QUIÉN VE QUÉ: {project}", "head": "| Rol | Qué ve | {total} |", "all": "Todo", "without": "sin", "hidden": "oculto", "none": "| Sin ningún rol | Nada | — |", "and": "y", "row": "fila", "rows": "filas",
            "whole": "{roles} suman el total: no se queda nada fuera.", "left": "Se queda algo fuera: ningún rol con filtro ve {number} de {total}, en {rows} de la tabla.", "twice": "Hay filas que están en más de un rol. Si es lo que quieres, está bien.",
@@ -76,7 +78,9 @@ WORDS = {
            "theirs": "Ya tienen otra descripción, escrita en Fabric: {names}. Esa se queda. Si prefieres la nueva, dilo.", "taken": "Se quedan sin descripción: {names}.",
            "items": {"lakehouse": "Las tablas de {project}, por capas: {layers}.", "destination": "El resultado de {project}: la tabla {table}, que es la que lee el informe.", "copy_job": "Trae los datos de {project} tal como están.", "dataflow": "Trae los datos de {project} tal como están.",
                      "pipeline": "Hace toda la carga de {project}, paso a paso.", "model": "Los totales de {project} para los informes: {totals}. Por {groups}.", "report": "{project}: {totals}, por {groups}.", "live_stream": "Recibe los datos en directo de {project}.",
-                     "live_house": "Guarda los datos en directo de {project}.", "live_base": "Las tablas con los datos en directo de {project}.", "live_queries": "Preguntas ya escritas sobre los datos en directo de {project}."},
+                     "live_house": "Guarda los datos en directo de {project}.", "live_base": "Las tablas con los datos en directo de {project}.", "live_queries": "Preguntas ya escritas sobre los datos en directo de {project}.",
+                     "star_notebook": "Hace las tablas del modelo en estrella de {project}, a partir de silver.", "star_model": "{project}, en estrella: compara {totals} con los meses de antes. Por {groups}.",
+                     "star_report": "{project}, página a página: {totals}, por {groups}.", "paper": "{project}, para imprimir o guardar en PDF: {totals}, por {groups}."},
            "one row": "Una fila por cada {groups}, con sus totales.", "comes": "Viene de {column}, en {table}.", "month of": "El mes de {column}.", "sum": "La suma de {what}, de {table}.", "count": "Cuántas filas hay en {table}."},
 }
 SHARE = {  # the names of the buttons in Fabric, and how Fabric in Spanish calls the ones that are known
