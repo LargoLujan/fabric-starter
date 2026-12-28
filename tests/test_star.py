@@ -1,9 +1,13 @@
 """The model in a star, without Fabric: its names, its tables, what prevents it, its notebook, its model with the roles of always, and the numbers that each new total has to say."""
+import datetime
 import json
 import pathlib
+import re
 import sys
 
 import pytest
+
+import tiny_spark
 
 import build
 import definitions
@@ -13,7 +17,7 @@ import sources
 import star
 from conftest import begin
 from fake_fabric import FakeFabric
-from test_incremental import DESTINATIONS, example
+from test_incremental import DAY_2, DESTINATIONS, compiles, example
 from test_sources import chain, draft
 from test_steps import built, state_of, step
 
@@ -52,6 +56,131 @@ def clinic(tmp_path, monkeypatch, *by, totals=("Cobrado=importe * 1.1", "Visitas
     for name, text in texts.items():
         (tmp_path / f"{name}.csv").write_text(text, encoding="utf-8")
     return draft(tmp_path, monkeypatch, [str(tmp_path / f"{name}.csv") for name in texts], "--lang", "es", "--by", *(by or ("fecha", "nombre_medico", "especialidad", "planta", "tipo_d_urgencia")), "--total", *totals)
+
+
+def cleaned(plan, *more):
+    """The rows of silver, worked out here. more: other files of the main table, that arrived later."""
+    main = plan["gold"]["main"]
+    return {name: sources.clean([spec["from"], *more] if name == main else spec["from"], spec) for name, spec in plan["tables"].items()}
+
+
+def made(plan, rows, state=None):
+    """The notebook of the star, run here with these rows of silver."""
+    kinds = {name: {column: tiny_spark.KINDS[about["type"]] for column, about in spec["columns"].items()} for name, spec in plan["tables"].items()}
+    notebook = compiles(star.notebook(plan, state or {"destination": DESTINATIONS["lakehouse"]}))
+    return tiny_spark.run(notebook, {f"{plan['layers']['silver']}/{name}": (kinds[name], found) for name, found in rows.items()})
+
+
+def in_gold(spark, name):
+    return next(table for path, table in spark.tables.items() if path.endswith(f"/Tables/gold/{name}")).rows
+
+
+def month_back(days):
+    """The days that DATEADD gives, one month before these. Each one goes to the same day, or to the last one if that month is shorter. And with the two last days of a month, all of the month before."""
+    found = set()
+    for day in days:
+        last = day.replace(day=1) - datetime.timedelta(days=1)
+        found.add(last.replace(day=min(day.day, last.day)))
+        if (day + datetime.timedelta(days=1)).day == 1 and day - datetime.timedelta(days=1) in days:
+            found |= {last.replace(day=number) for number in range(day.day - 1, last.day + 1)}
+    return found
+
+
+class Models:
+    """What the two models answer. The one of always, from the rows of silver, joined and added up here. The star, from the tables that its own notebook made, following its relationships.
+    Each new total is worked out as DAX does it, day by day, and not as star.py does: if not, that one would only be compared with itself. wrong: a total for which the star says something else."""
+
+    def __init__(self, plan, rows, spark):
+        self.plan, self.rows, self.wrong, self.asked = plan, rows, None, []
+        shape, self.names = star.tables(plan), star.fields(plan)
+        fact, days = shape["fact"], shape["calendar"]
+        self.columns = {measure["name"]: definitions.measure_column(plan, measure) for measure in plan["gold"]["measures"]}
+        self.new = {measure[one]: (measure["name"], one) for measure in self.names["measures"] for one in COMPARED if measure[one]} | {name: (name, "now") for name in self.columns}
+        self.always, self.star, self.fact = [self.joined(row) for row in rows[plan["gold"]["main"]]], [], fact
+        around = []
+        for table, own, key in [(dim, dim["key"], dim["key"]) for dim in shape["dims"]] + [(days, fact["day"], days["columns"][0]["column"])]:
+            there = {row[key]: {(table["name"], column["name"]): row[column["column"]] for column in table["columns"]} for row in in_gold(spark, table["table"])}
+            assert len(there) == len(in_gold(spark, table["table"])) and None not in there, f"{table['table']} has a repeated or an empty key: a relationship would fail"
+            around.append((own, there))
+        self.calendar = around[-1][1]
+        for row in in_gold(spark, fact["table"]):
+            found = {column["column"] if column["hidden"] else (fact["name"], column["name"]): row[column["column"]] for column in fact["columns"]}
+            for own, there in around:
+                assert row[own] is None and own == fact["day"] or row[own] in there, f"{row[own]} is not in the table that {own} goes to"
+                found |= there.get(row[own], {})
+            self.star.append(found)
+
+    def joined(self, row):
+        """A row of the main table, as the model of always has it: with what the other tables say of it, and its totals."""
+        plan, found = self.plan, dict(row)
+        for join in plan["gold"]["joins"]:
+            other = next((one for one in self.rows[join["table"]] if found[join["main_column"]] is not None and one[join["lookup_column"]] == found[join["main_column"]]), {})
+            found = {name: other.get(name) for name in plan["tables"][join["table"]]["columns"] if name != join["lookup_column"]} | found
+        columns = sources.all_columns(plan)
+        totals = {definitions.measure_column(plan, measure): sources.value_of(sources.parse(measure["sum"], columns), found) if "sum" in measure else 1 for measure in plan["gold"]["measures"]}
+        day = next(name for name in plan["gold"]["by"] if columns[name]["type"] == "date")
+        groups = {definitions.label(plan, name): (definitions.TEXTS[plan["language"]]["none"] if found[name] is None and columns[name]["type"] == "text" else found[name]) for name in plan["gold"]["by"]}
+        return groups | totals | {definitions.label(plan, day): found[day] and f"{found[day]:%Y-%m-%d}T00:00:00"}
+
+    def add(self, name, rows):
+        found = [value for row in rows if (value := row[self.columns[name]]) is not None]
+        return sum(found) if found else None
+
+    def said(self, name, one, group=None, member=None):
+        """What the star says of a total, for one value of a column, or for everything."""
+        if name == self.wrong:
+            return 7
+        name, one = self.new[name] if one is None else (name, one)
+        in_time, last = group and group[0] == self.names["date"]["table"], max(row[self.fact["day"]] for row in self.star if row[self.fact["day"]])
+        days = {day for day, about in self.calendar.items() if not in_time or about[group] == member}
+        inside = [row for row in self.star if group is None or row.get(group) == member]
+        now, of = self.add(name, inside), lambda days: self.add(name, [row for row in self.star if row[self.fact["day"]] in days])
+        if one in ("previous", "change"):
+            known = {day for day in days if day <= last}
+            before = of(month_back(known)) if known and group == (self.names["month"]["table"], self.names["month"]["column"]) else None
+            return before if one == "previous" else None if None in (now, before) or not before else (now - before) / before
+        if one == "year":
+            return of({day for day in self.calendar if day.year == max(days).year and day <= max(days)}) if min(days) <= last else None
+        if one == "average":
+            week = [total for back in range(7) if (total := of({min(max(days), last) - datetime.timedelta(days=back)})) is not None]
+            return sum(week) / len(week) if now is not None else None
+        if one == "share":
+            return None if now is None else now / self.add(name, self.star)
+        if one == "rank":
+            return 1 + len({total for other in {row[group] for row in self.star} if (total := self.add(name, [row for row in self.star if row[group] == other])) is not None and total > now}) if group and not in_time else None
+        return now
+
+    def answer(self, star_asked, query):
+        """The rows of a question: a total for everything, or some of them for each value of a column."""
+        self.asked.append((star_asked, query))
+        wanted = [(alias, name, None) for alias, name in re.findall(r'"(\w+)", \[([^\]]+)\]', query)]
+        items = {"Mes anterior": "previous", "Cambio": "change", "Previous month": "previous", "Change": "change"}
+        wanted += [(alias, name, items[item]) for alias, name, item in re.findall(r"\"(\w+)\", CALCULATE\(\[([^\]]+)\], '[^']+'\[[^\]]+\] = \"([^\"]+)\"\)", query)]
+        if query.startswith("EVALUATE ROW("):
+            found = [{f"[{alias}]": self.said(name, one) if star_asked else self.add(name, self.always) for alias, name, one in wanted}]
+        else:
+            table, column = (part.replace("''", "'") for part in re.match(r"EVALUATE SUMMARIZECOLUMNS\('((?:[^']|'')+)'\[([^\]]+)\]", query).groups())
+            if star_asked:
+                members = {about[table, column] for about in self.calendar.values()} | {None} if table == self.names["date"]["table"] else {row[table, column] for row in self.star}
+                found = [{f"{table}[{column}]": member} | {f"[{alias}]": self.said(name, one, (table, column), member) for alias, name, one in wanted} for member in members]
+            else:
+                found = []
+                for member in {row[column] for row in self.always}:
+                    inside = [row for row in self.always if row[column] == member]
+                    found.append({f"{table}[{column}]": member} | ({"[rows]": len(inside)} if '"rows", COUNTROWS(' in query else {}) | {f"[{alias}]": self.add(name, inside) for alias, name, _ in wanted})
+            found = [row for row in found if any(value is not None for name, value in row.items() if name.startswith("["))]  # one with nothing in it does not come
+        return [{name: value for name, value in row.items() if value is not None} for row in found]  # and what is empty neither
+
+    def listen(self, there, monkeypatch):
+        """From now on, the models of this Fabric answer this."""
+        usual = there.says
+
+        def says(method, audience, path, body):
+            if not path.endswith("/executeQueries"):
+                return usual(method, audience, path, body)
+            name = next(name for name, item in there.items.items() if item["id"] == path.split("/")[3])
+            return {"results": [{"tables": [{"rows": self.answer(name == f"{self.plan['star']['model']}.SemanticModel", body["queries"][0]["query"])}]}]}
+        monkeypatch.setattr(there, "says", says)
 
 
 # ---------------------------------------------------------------- the names and the tables
@@ -270,3 +399,88 @@ def test_two_totals_with_the_same_name(tmp_path, monkeypatch):
     project.plan["star"] = star.propose(project.plan)
     monkeypatch.setattr(star, "obstacles", lambda project: [])
     assert star.validate(project)[0].startswith("Two totals of the star, or a total and a column, would have the same name")
+
+
+# ---------------------------------------------------------------- the notebook, run here
+
+@pytest.mark.parametrize("lang", ["es", "en"])
+def test_the_notebook_makes_the_tables(tmp_path, monkeypatch, lang):
+    plan = the_plan(tmp_path, monkeypatch, lang=lang)
+    spark = made(plan, cleaned(plan))
+    fact, products, days = star.named_in(plan)[-1], star.named_in(plan)[0], star.named_in(plan)[1]
+    assert [path.rpartition("/")[2] for path in spark.saved] == [products, days, fact]  # the facts at the end: what they point to is already there
+    assert spark.checks["rows"] == {products: 4, days: 365, fact: 364} and spark.checks["without_match"] == {products: 0} and spark.checks["rows_added_by_the_joins"] == 0 == spark.checks["without_date"]
+    assert spark.checks["days"] == ["2026-09-01", "2026-11-30"]
+    outside = sources.totals(plan)
+    for measure in plan["gold"]["measures"]:
+        column = definitions.measure_column(plan, measure)
+        assert build.equal(outside[measure["name"]], spark.checks["totals"][column], spark.checks["totals_in_silver"][column], sum(row[column] for row in in_gold(spark, fact)))
+    [key] = [name for name in in_gold(spark, products)[0] if name.startswith(("clave", "key"))]
+    assert {row[key] for row in in_gold(spark, fact)} == {row[key] for row in in_gold(spark, products)} == {1, 2, 3, 4}
+    calendar = in_gold(spark, days)
+    assert [list(calendar[place].values()) for place in (0, 243, -1)] == [[datetime.date(2026, 1, 1), 2026, "2026-01", *(("enero", 1) if lang == "es" else ("January", 1))], [datetime.date(2026, 9, 1), 2026, "2026-09", *(("septiembre", 9) if lang == "es" else ("September", 9))],
+                                                                          [datetime.date(2026, 12, 31), 2026, "2026-12", *(("diciembre", 12) if lang == "es" else ("December", 12))]]  # whole years: without them, a year has no beginning to count from
+
+
+def test_the_columns_of_the_tables_are_the_ones_of_the_model(tmp_path, monkeypatch):
+    """The model asks for each column by its name in the table and with a type: with another one, it does not open."""
+    (tmp_path / "chain").mkdir()
+    plans = [the_plan(tmp_path, monkeypatch), clinic(tmp_path, monkeypatch), draft(tmp_path / "chain", monkeypatch, chain(tmp_path / "chain"), "--lang", "en", "--by", "date", "category_name", "product_name", "--total", "Sales=units * price", "Lines=count")]
+    for number, plan in enumerate(plans):
+        spark, folder = made(plan, cleaned(plan)), tmp_path / f"model{number}"
+        star.model(plan, {"workspace_id": "W", "destination": DESTINATIONS["lakehouse"]}, folder)
+        seen = set()
+        for file in (folder / "definition/tables").glob("*.tmdl"):
+            text = file.read_text(encoding="utf-8")
+            table = re.search(r"entityName: (\w+)", text).group(1)
+            wanted = {column: kind for kind, column in re.findall(r"dataType: (\w+)(?:\n\t\t(?!sourceColumn).*)*\n\t\tsourceColumn: (\w+)", text)}
+            there = next(found for path, found in spark.tables.items() if path.endswith(f"/gold/{table}"))
+            assert wanted == {name: {"bigint": "int64", "double": "double", "string": "string", "date": "dateTime"}[kind] for name, kind in there.kinds.items()}, table
+            assert f"sourceLineageTag: [gold].[{table}]" in text
+            seen.add(table)
+        assert seen == set(star.named_in(plan))
+
+
+def test_nothing_is_lost_in_the_star(tmp_path, monkeypatch):
+    """A sale of a product that is not in its table, or without product, goes to a row that says that nobody knows it. Two keys that are the same for Power BI, a1 and A1, are two."""
+    plan = clinic(tmp_path, monkeypatch)
+    spark = made(plan, cleaned(plan))
+    doctors, rooms, visits = in_gold(spark, "dim_medicos"), in_gold(spark, "dim_salas"), in_gold(spark, "fact_visitas_del_dia")
+    assert doctors[-1] == {"clave_medicos": -1, "nombre_medico": "(sin dato)", "especialidad": "(sin dato)"} and [row["clave_medicos"] for row in visits] == [7, 7, 8, -1, -1] and spark.checks["without_match"] == {"dim_medicos": 2, "dim_salas": 0}
+    assert len(rooms) == 3 and len({row["clave_salas"] for row in rooms}) == 3 and visits[0]["clave_salas"] != visits[1]["clave_salas"] and all(isinstance(row["clave_salas"], int) for row in rooms)
+    assert [row["tipo_d_urgencia"] for row in visits] == ["Leve", "Grave", "Leve", "(sin dato)", "Leve"] and build.equal(sum(row["total_cobrado"] for row in visits), 42.35) and {row["fecha"].year for row in in_gold(spark, "dim_calendario")} == {2025, 2026}
+    rows = cleaned(plan)
+    rows["medicos"][0]["id_medico"] = -1  # somebody uses that number already
+    spark = made(plan, rows)
+    assert {row["clave_medicos"]: row["nombre_medico"] for row in in_gold(spark, "dim_medicos")} == {-1: "Eva", 8: "Iris", -2: "(sin dato)"} and [row["clave_medicos"] for row in in_gold(spark, "fact_visitas_del_dia")] == [-2, -2, 8, -2, -2]
+
+
+def test_a_chain_is_flattened(tmp_path, monkeypatch):
+    plan = draft(tmp_path, monkeypatch, chain(tmp_path), "--lang", "en", "--by", "date", "category_name", "product_name", "--total", "Sales=units * price", "Lines=count")
+    assert [tuple(row.values()) for row in in_gold(made(plan, cleaned(plan)), "dim_products")] == [(1, "Drinks", "Coffee"), (2, "Food", "Cake"), (3, "Drinks", "Tea"), (-1, "(none)", "(none)")]
+    plan["gold"]["by"] = ["date", "category_name"]
+    assert [tuple(row.values()) for row in in_gold(made(plan, cleaned(plan)), "dim_products")] == [(1, "Drinks"), (2, "Food"), (3, "Drinks"), (-1, "(none)")]
+
+
+def test_a_repeated_key_stops_the_notebook(tmp_path, monkeypatch):
+    """With it, the relationship fails each time that somebody looks, and the totals would not be the same."""
+    plan = the_plan(tmp_path, monkeypatch)
+    rows = cleaned(plan)
+    rows["productos"].append(rows["productos"][0] | {"producto": "Café solo"})
+    with pytest.raises(AssertionError, match="dim_productos would have 1 rows with an empty or a repeated key. In silver, each key has to be there only once"):
+        made(plan, rows)
+
+
+def test_dates_that_are_not_there_or_cannot_be(tmp_path, monkeypatch):
+    plan = the_plan(tmp_path, monkeypatch)
+    rows = cleaned(plan)
+    rows["ventas"][0]["fecha"] = None
+    spark = made(plan, rows)
+    assert spark.checks["without_date"] == 1 and spark.checks["totals"]["total_ventas"] == pytest.approx(18751.9) and len(in_gold(spark, "fact_ventas")) == 364  # it counts in the total, and in no day
+    rows["ventas"][0]["fecha"] = datetime.datetime(1026, 9, 1)
+    with pytest.raises(AssertionError, match="the dates go from 1026-09-01 to 2026-11-30. One of them is wrong in the source"):
+        made(plan, rows)
+    for row in rows["ventas"]:
+        row["fecha"] = None
+    with pytest.raises(AssertionError, match="no row has a date"):
+        made(plan, rows)

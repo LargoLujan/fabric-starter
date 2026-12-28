@@ -67,7 +67,7 @@ PLAN = {
            "last year": "Compared with last year, not yet: this guide does not work that out, and it would need the data of both years.", "choice": "In {name}, whoever looks chooses what a chart goes by: {columns}.", "period": "In {name}, any total can be seen as it is now, as it was the month before, or how much it has changed.",
            "no report": "The report with several pages is not in this version of the guide: with the model, you can make one in Fabric.",
            "people": "**The people.** {model} is born with the roles {roles}, and nobody is in them. Put each person in their own, as in the model of always: in your workspace, the three dots of {model} > **Security**. Whoever is in none of them sees nothing.",
-           "share": "**For others to see it.** Today only whoever has a key to the workspace sees it. The steps are the same as with the report of always, now with {model}. In step 2, the card also has to be able to read these tables: {tables}.",
+           "to share": "**For others to see it.** Today only whoever has a key to the workspace sees it. The steps are the same as with the report of always, now with {model}. In step 2, the card also has to be able to read these tables: {tables}.",
            "questions": "| Question | Today | With the star |\n|---|---|---|", "yes": "yes", "no": "no", "sum": "How much is {total}, {ways}?", "ways": ("by day", "by month"), "ask last year": "How does it compare with the same month of last year?", "later": "not yet", "join": "and", "or": "or"},
     "es": {"title": "EL MODELO EN ESTRELLA: {project}", "first": "Un segundo modelo, al lado del de siempre. El de siempre, su informe y sus roles se quedan como están.",
            "fact": "una fila por cada {row}", "dim": "una fila por cada {row}", "days": "una fila por cada día", "by": "por {column}",
@@ -82,7 +82,7 @@ PLAN = {
            "last year": "Contra el año pasado, todavía no: esta guía no hace esa cuenta, y harían falta los datos de los dos años.", "choice": "En {name}, quien mira elige por qué va un gráfico: {columns}.", "period": "En {name}, cualquier total se puede ver como está ahora, como estaba el mes anterior, o cuánto ha cambiado.",
            "no report": "El informe con varias páginas no está en esta versión de la guía: con el modelo, puedes hacer uno en Fabric.",
            "people": "**Las personas.** {model} nace con los roles {roles}, y sin nadie dentro. Pon a cada persona en el suyo, como en el modelo de siempre: en tu área de trabajo, los tres puntos de {model} > **Security**. Quien no esté en ninguno no ve nada.",
-           "share": "**Para que lo vean otros.** Hoy solo lo ve quien tiene una llave del área de trabajo. Los pasos son los mismos que con el informe de siempre, ahora con {model}. En el paso 2, la tarjeta tiene que poder leer también estas tablas: {tables}.",
+           "to share": "**Para que lo vean otros.** Hoy solo lo ve quien tiene una llave del área de trabajo. Los pasos son los mismos que con el informe de siempre, ahora con {model}. En el paso 2, la tarjeta tiene que poder leer también estas tablas: {tables}.",
            "questions": "| Pregunta | Hoy | Con la estrella |\n|---|---|---|", "yes": "sí", "no": "no", "sum": "¿Cuánto suma {total}, {ways}?", "ways": ("por día", "por mes"), "ask last year": "¿Y contra el mismo mes del año pasado?", "later": "todavía no", "join": "y", "or": "o"},
 }
 
@@ -906,7 +906,7 @@ def print_end(project):
     print("\nWHO SEES IT, for the person, word for word\n")
     if roles:
         print("- " + words["people"].format(roles=joined_by(roles, words["join"]), **facts))
-    print("- " + words["share"].format(**facts) + "\n")
+    print("- " + words["to share"].format(**facts) + "\n")
     show(model=project.link("star_model"), **({"report": project.link("star_report")} if "star_report" in project.state["items"] else {}),
          next_step="say in one sentence what they can ask now, and give them the link" + ("" if pages else ". There is no report yet: in the page of the model, Create a report") + ". To see each new total next to the same sum done apart: check")
 
