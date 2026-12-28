@@ -1681,8 +1681,13 @@ def equal(one, *others):
     return all(math.isclose(one or 0, other or 0, rel_tol=1e-9, abs_tol=1e-6) for other in others)
 
 
+def shown(total):
+    """A total, as it is said: one with nothing to add up is empty, and not a zero."""
+    return "empty" if total is None else round(total, 2)
+
+
 def compare(name, values):
-    print(f"{name}: " + ", ".join(f"{round(number or 0, 2)} in {place}" for place, number in values.items()) + f". Match: {'yes' if equal(*values.values()) else 'NO, something is wrong'}")
+    print(f"{name}: " + ", ".join(f"{shown(total)} in {place}" for place, total in values.items()) + f". Match: {'yes' if equal(*values.values()) else 'NO, something is wrong'}")
 
 
 def compare_gold(project, facts, outside=None, space=""):
@@ -1709,7 +1714,7 @@ def compare_gold(project, facts, outside=None, space=""):
             compare(space + name, {place: values[place] for place in places})
         if own and rest:
             checked += [" with ".join(place.partition(",")[0] for place in places) for places in groups]
-            by_hand.append(f"{name} is {round(values[own[-1]] or 0, 2)} in {own[-1]}, and with the plan it is {round(values[rest[-1]] or 0, 2)}. ")
+            by_hand.append(f"{name} is {shown(values[own[-1]])} in {own[-1]}, and with the plan it is {shown(values[rest[-1]])}. ")
     if by_hand:
         print(f"{space}NOTE: {project.name(kind)}, as it is in Fabric, was changed by hand: it does not work out its totals as plan.json says. {''.join(by_hand)}So the two cannot be compared, and only the person who changed it knows if it is right. "
               f"The rest is compared as always: {', and '.join([*dict.fromkeys(checked), f'the model with {gold}'])}. It is here: {project.link(kind)}")
@@ -1753,7 +1758,7 @@ def ask_model(project, names):
             problem = f"the model could not read the table: {answer.get('serviceExceptionJson', answer['status'])}"
         else:
             row = api("powerbi", f"{base}/executeQueries", {"queries": [{"query": query}]})["results"][0]["tables"][0]["rows"][0]
-            found = {name: row[f"[m{number}]"] for number, name in enumerate(names)}
+            found = {name: row.get(f"[m{number}]") for number, name in enumerate(names)}  # an empty one does not come in the answer
             state["days"] = row.get("[days]")
         waited = time.time() - state["running"]["started"]  # also the time of the commands before this one: if each one began to count again, it would never say how it ended
         if state["destination"]["type"] == "Lakehouse" or not problem and all(equal(found[name], state["totals"][name]) for name in names) or waited > COPY_TAKES:

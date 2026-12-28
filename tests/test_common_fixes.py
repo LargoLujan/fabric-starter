@@ -436,3 +436,30 @@ def test_a_list_with_more_than_one_page(monkeypatch, token, sent):
     asked = {"workspaces/W/items": {"value": [1], "continuationToken": token}, f"workspaces/W/items?continuationToken={sent}": {"value": [2]}}
     monkeypatch.setattr(connections, "api", lambda audience, path: asked[path])
     assert connections.pages("workspaces/W/items") == [1, 2]
+
+
+def test_a_total_that_is_empty(tmp_path, monkeypatch, capsys):
+    """Fabric leaves what is empty out of its answer. That was an error of this program, and it is only a total with nothing to add up."""
+    folder, there, coffee = until_the_second_day(tmp_path, monkeypatch)
+    count, ask = there.leaves["gold"], there.model
+    there.leaves["gold"] = lambda: (facts := count()) | {part: facts[part] | {"total_ventas": None} for part in ("totals_in_silver", "totals_in_gold")}
+    there.model = lambda query: ask(query) | {"[m0]": None}
+    monkeypatch.setattr(incremental, "expected", lambda project: None)
+    for order in (lambda: load(folder, "--full", monkeypatch=monkeypatch), lambda: step(folder, "model", monkeypatch=monkeypatch)):
+        said = said_by(capsys, order)
+        assert "Ventas: empty in the model, empty in gold. Match: yes" in said and "Unidades: 8932 in the model, 8932 in gold. Match: yes" in said and "NO, something is wrong" not in said, said
+    there.model = lambda query: {}
+    assert "Ventas: empty in the model, empty in gold. Match: yes\nUnidades: empty in the model, 8932 in gold. Match: NO, something is wrong" in said_by(capsys, order)
+    with_tax(there.items["cafe_3_gold.Notebook"], IN_SUMS)
+    there.leaves["gold"] = lambda: (facts := count()) | {"totals_in_gold": facts["totals_in_gold"] | {"total_ventas": None}}
+    assert "  " + by_hand("", "empty") in said_by(capsys, lambda: load(folder, "--full", monkeypatch=monkeypatch))
+
+
+def test_a_model_that_has_no_rows_yet(tmp_path, monkeypatch, capsys):
+    """What is written in a warehouse takes a moment to reach the model. Until then all its totals are empty, and they are waited for."""
+    folder, there, coffee = until_the_second_day(tmp_path, monkeypatch, to="warehouse")
+    ask, asked = there.model, []
+    there.model = lambda query: asked.append(query) or (ask(query) if len(asked) % 2 == 0 else {})
+    for order, wait in ((lambda: step(folder, "model", monkeypatch=monkeypatch), "that the model reads is not ready yet. Waiting..."), (lambda: load(folder, "--full", monkeypatch=monkeypatch), "it does not have the new totals yet. Asking again in 30 seconds...")):
+        said = said_by(capsys, order)
+        assert wait in said and "Ventas: 19004.1 in the model, 19004.1 in gold. Match: yes" in said and "empty in" not in said, said

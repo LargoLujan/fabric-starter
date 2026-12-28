@@ -172,7 +172,7 @@ class FakeFabric:
         """The usual answer. What only needs the address is in api, and here is the rest: a question to the model, when the test has a function for it, the description of an item and its schedules."""
         if callable(self.model) and path.endswith("executeQueries"):
             rows = self.model(body["queries"][0]["query"])
-            return {"results": [{"tables": [{"rows": rows if isinstance(rows, list) else [rows]}]}]}
+            return {"results": [{"tables": [{"rows": [{name: value for name, value in row.items() if value is not None} for row in (rows if isinstance(rows, list) else [rows])]}]}]}  # what is empty does not come
         if "/schedules" not in path and method not in ("PATCH", "DELETE"):
             return self.api(audience, path)
         name = {item["id"]: name for name, item in self.items.items()}[path.split("/")[3]]

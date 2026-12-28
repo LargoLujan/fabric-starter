@@ -889,7 +889,7 @@ def check_model(project, seen=False):
         if build.refresh(base, lambda: time_left() < 30)["status"] != "Completed":
             continue
         row = api("powerbi", f"{base}/executeQueries", {"queries": [{"query": query}]})["results"][0]["tables"][0]["rows"][0]
-        found = {name: row[f"[m{number}]"] for number, name in enumerate(names)}
+        found = {name: row.get(f"[m{number}]") for number, name in enumerate(names)}  # an empty one does not come in the answer
         if all(build.equal(found[name], state["totals"][name]) for name in names):
             break
     else:
