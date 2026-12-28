@@ -343,7 +343,7 @@ def about_report(plan, look, logo, folder):
     """report.json: the theme, if the style has one, the logo, and who can take the numbers away in a file. The name of a file has 8 digits that come from its content: with the same name, a browser could go on showing the old one."""
     base, kept = {"name": "CY25SU12", "reportVersionAtImport": {"visual": "2.5.0", "report": "3.1.0", "page": "2.3.0"}, "type": "SharedResources"}, []
     about = {"$schema": SCHEMA + "report/3.1.0/schema.json", "themeCollection": {"baseTheme": base}, "objects": {"outspacePane": [card(expanded=False)]}, "settings": definitions.report_settings(plan)}
-    if theme := style.theme(look, plan["project"]):
+    if theme := style.theme(look, style.called_as(look, plan)):
         name = f"theme-{hashlib.sha256(json.dumps(theme, sort_keys=True).encode('utf-8')).hexdigest()[:8]}.json"
         about["themeCollection"]["customTheme"] = {"name": name, "reportVersionAtImport": base["reportVersionAtImport"], "type": "RegisteredResources"}
         kept.append((name, theme, "CustomTheme"))

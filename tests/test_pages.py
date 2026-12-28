@@ -290,18 +290,18 @@ def test_no_card_says_if_it_is_good_to_go_up(tmp_path, monkeypatch):
 
 
 def test_the_theme_has_its_own_name(tmp_path, monkeypatch):
-    names = {}
-    for look in ("corporate-blue", "night", "corporate-blue", None):
-        folder = tmp_path / str(len(names)) / str(look)
-        write(folder, monkeypatch, style=look, project="Ventas café")
+    names, called = {}, {"corporate-blue": style.GALLERY["corporate-blue"]["es"]["name"], "night": style.GALLERY["night"]["es"]["name"], "#8A1538": "Ventas café"}
+    for look in ("corporate-blue", "night", "corporate-blue", None, "#8A1538"):
+        folder, wanted = tmp_path / str(len(names)) / str(look), {"colors": [look]} if look == "#8A1538" else look
+        write(folder, monkeypatch, style=wanted, project="Ventas café")
         about = read(folder / "definition/report.json")
         if look:
             name = about["themeCollection"]["customTheme"]["name"]
-            assert re.fullmatch(r"theme-[0-9a-f]{8}\.json", name) and read(folder / "StaticResources/RegisteredResources" / name) == json.loads(json.dumps(style.theme(style.make(look), "Ventas café")))
+            assert re.fullmatch(r"theme-[0-9a-f]{8}\.json", name) and read(folder / "StaticResources/RegisteredResources" / name) == json.loads(json.dumps(style.theme(style.make(wanted), called[look])))
             assert names.setdefault(look, name) == name  # the same content has always the same name
         else:
             assert "customTheme" not in about["themeCollection"] and "resourcePackages" not in about and not (folder / "StaticResources").exists()
-    assert len(set(names.values())) == 2
+    assert len(set(names.values())) == 3
 
 
 def picture(width, height):
