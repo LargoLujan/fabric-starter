@@ -688,6 +688,8 @@ def check(folder):
         stop("the model has no roles, so there is nothing to check. Nothing was changed.")
     if waiting := project.rules_wait():
         print(f"NOTE: {waiting}. This checks the ones that the model has now")
+    if problems := build.wrong_rules({**plan, "rules": {"roles": roles}}):  # the columns or the totals of the plan are not the ones of these roles
+        stop(f"plan.json has changed since these roles were put in the model, so there is nothing to compare with. {problems[0]} Nothing was changed. Do plan: it says what goes now.")
     found = caught(lambda: numbers(project, roles))
     if isinstance(found, SystemExit):
         stop(f"the model did not say its numbers, so there is nothing to compare with. Nothing was changed. {why(found)}")

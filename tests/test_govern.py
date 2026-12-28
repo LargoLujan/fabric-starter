@@ -882,6 +882,19 @@ def test_a_value_that_is_not_there_yet(tmp_path, monkeypatch, capsys):
     assert "Postres: Ventas 0, Unidades 0, Líneas de venta 0. Match: yes" in said
 
 
+def test_a_plan_that_changed_after_the_roles_were_put(tmp_path, monkeypatch, capsys):
+    """The report is going to have other columns or other totals, and the model is still the one of before: check says it, instead of failing."""
+    folder, there, model = with_rules(tmp_path, monkeypatch)
+    plan = model.coffee.written("plan")
+    for gold, says in (({"by": ["fecha", "producto"]}, "The role 'Cocina' looks at 'categoria', which is not a column of gold"),
+                       ({"measures": [one | {"name": one["name"].replace("Ventas", "Importe")} for one in plan["gold"]["measures"]]}, "The role 'Barra' hides 'Ventas', which is not a total or a column of gold")):
+        definitions.write(folder / "plan.json", {**plan, "gold": plan["gold"] | gold})
+        before = everything(folder)
+        capsys.readouterr()
+        said = refused(folder, "check", monkeypatch=monkeypatch, says=f"plan.json has changed since these roles were put in the model, so there is nothing to compare with. {says}")
+        assert "Nothing was changed" in said and everything(folder) == before and "Match" not in capsys.readouterr().out
+
+
 def test_another_apply_is_another_question(tmp_path, monkeypatch, capsys):
     """A check that ended before its notebook, a change of the roles, and the same check: the answer to the first one is about the model of before."""
     folder, there, model = with_rules(tmp_path, monkeypatch)
