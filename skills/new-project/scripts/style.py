@@ -189,7 +189,7 @@ def ramp(first, papers, least, dark):
 
 def eight(colors, papers, least, dark):
     """The eight colors of the charts, in the order in which they are used, and what each color of the person became. First theirs, as they are or in a step that is seen well.
-    Then the ones of the wheel that look most different from the ones before. A dark one and a light one take turns: it is what tells them apart with any eyes, and on paper."""
+    Then the ones of the wheel that look most different from the ones before. A dark one and a light one take turns: it is what tells them apart with any eyes, and what helps in a print without colors."""
     found, became = [], []
     for color in colors:
         mark = readable(color, papers, least, dark)
