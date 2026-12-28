@@ -3625,7 +3625,7 @@ Somebody is going to put the tax inside Sales, and it is going to be you. Then y
 1. Open your workspace, **Tests**, and click the notebook `coffee_sales_3_gold`.
 2. The code comes in boxes, which are called cells. Go down to about the sixth one, and find the line that starts with `SUMS`. It says how each total is worked out.
 3. In that line, find the word `price`. After the quote mark that closes it, and before the parenthesis, write `* 1.10`.
-4. Do not run it. The notebook saves itself: wait half a minute, check at the top that it is saved, and close it.
+4. Do not run it. The notebook saves itself: wait 20 seconds, check at the top that it is saved, and close it.
 
 The line has to look like this:
 
@@ -3896,7 +3896,7 @@ Who is the Fabric administrator in your company? It is usually somebody in IT. S
 
 One person does it, once. The others only make their token, and add their account.
 
-Everyone needs a GitHub account. Do you not have one? Create it as in [step 10](#1-create-your-account). And the others have to be able to work in the workspace. Can they not get in yet? Give them the Contributor key, as in [stage 6](#4-the-four-keys-to-the-workspace): with it, they will see all the data.
+With GitHub, each person needs an account. Do you not have one? Create it as in [step 10](#1-create-your-account). And the others have to be able to work in the workspace. Can they not get in yet? Give them the Contributor key, as in [stage 6](#4-the-four-keys-to-the-workspace): with it, they will see all the data.
 
 #### 1. Create the team's repository
 

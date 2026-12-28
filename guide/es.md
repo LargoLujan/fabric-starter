@@ -3627,7 +3627,7 @@ Alguien va a meter el IVA dentro de Ventas, y vas a ser tú. Después lo arregla
 1. Abre tu área, **Pruebas**, y pulsa el cuaderno `ventas_cafe_3_gold`.
 2. El código va en recuadros, que se llaman celdas. Baja más o menos hasta la sexta, y busca la línea que empieza por `SUMS`. Ahí está cómo se calcula cada total.
 3. En esa línea, busca la palabra `precio`. Detrás de la comilla que la cierra, y antes del paréntesis, escribe `* 1.10`. Con punto, no con coma.
-4. No lo ejecutes. El cuaderno se guarda solo: espera medio minuto, mira que arriba ponga «Guardado», y ciérralo.
+4. No lo ejecutes. El cuaderno se guarda solo: espera 20 segundos, mira que arriba ponga «Guardado», y ciérralo.
 
 La línea tiene que quedar así:
 
@@ -3898,7 +3898,7 @@ Antes de empezar, hacen falta tres cosas:
 
 Lo hace una persona, una vez. Los demás solo hacen su token, y ponen su cuenta.
 
-Todos necesitáis una cuenta de GitHub. ¿No la tienes? Créala como en el [paso 10](#1-crea-tu-cuenta). Y los demás tienen que poder trabajar en el área. ¿Aún no entran? Dales la llave de Contributor, como en la [etapa 6](#4-las-cuatro-llaves-del-área): con ella verán todos los datos.
+Con GitHub, cada persona necesita su cuenta. ¿No la tienes? Créala como en el [paso 10](#1-crea-tu-cuenta). Y los demás tienen que poder trabajar en el área. ¿Aún no entran? Dales la llave de Contributor, como en la [etapa 6](#4-las-cuatro-llaves-del-área): con ella verán todos los datos.
 
 #### 1. Crea el repositorio del equipo
 
