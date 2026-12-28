@@ -92,7 +92,8 @@ class Coffee:
         return found
 
     def make_silver(self, plan, state, new, full):
-        found = {}
+        found, text = {}, self.area.items[f"{state['names']['silver_notebook']}.Notebook"]["text"]
+        inside = re.search(r", compare=(\{.*?\})(?:, copied=True)?, columns=", text)  # the totals that it adds up to compare the three ways: the ones that the plan had when it was written
         for name, spec in plan["tables"].items():
             assert not new or plan["incremental"]["tables"][name]["silver"] == "merge", "this coffee only knows the merge that the guide proposes"
             before, rows = self.silver.get(name, []), sources.clean(list(self.files[name].values()), spec)
@@ -113,6 +114,9 @@ class Coffee:
                 if plan["load"] == "copy":  # bronze has no notebook, and it is silver that says which files the copy brought
                     brought = [file for file in self.files[name] if file.startswith(f"{name}__")]
                     found[name] |= {"files_copied": [file for file in brought if file in fresh], "in_bronze": brought}
+                if inside and not first and name == plan["gold"]["main"]:
+                    sums = json.loads(inside.group(1))
+                    found[name]["compare"] = {when: {"rows": len(those), **add_up(worked_out(those, sums, spec["columns"]), sums)} for when, those in (("before", before), ("arrived", list(arrived.values())), ("after", rows))}
                 self.read[name] = list(self.files[name])
             self.changed |= first or bool(came.get("inserted") or came.get("updated"))
             self.silver[name] = rows
@@ -128,8 +132,7 @@ class Coffee:
             rows = [there.get(row[join["main_column"]], {}) | row for row in rows]
 
         def added(sums):
-            trees = {name: sources.parse(calculation.replace("`", ""), columns) for name, calculation in sums.items()}
-            return [{**{column: row.get(column) for column in gold["by"]}, **{name: sources.value_of(tree, row) or 0 for name, tree in trees.items()}} for row in rows]
+            return [{column: row.get(column) for column in gold["by"]} | one for row, one in zip(rows, worked_out(rows, sums, columns))]
         written = re.search(r"^SUMS = (.+)$", text, re.MULTILINE)
         sums = dict(json.loads(written.group(1))) if written else {name: calculation for calculation, name in re.findall(r'^    F\.sum\(F\.expr\("(.+)"\)\)\.alias\("(.+)"\),$', text, re.MULTILINE)}
         compared = {name: calculation for calculation, name in re.findall(r'F\.sum\(F\.expr\("([^"]+)"\)\)\.alias\("([^"]+)"\)', re.search(r'^checks\["totals_in_silver"\] = (.+)$', text, re.MULTILINE).group(1))}
@@ -144,6 +147,12 @@ class Coffee:
 def rows_in(files):
     """How many rows some files have, the repeated ones too."""
     return sum(len(sources.read(str(path))["rows"]) for path in files.values())
+
+
+def worked_out(rows, sums, columns):
+    """What the calculations that a notebook has inside, {name: calculation}, give in each row."""
+    trees = {name: sources.parse(calculation.replace("`", ""), columns) for name, calculation in sums.items()}
+    return [{name: sources.value_of(tree, row) or 0 for name, tree in trees.items()} for row in rows]
 
 
 def add_up(rows, names):

@@ -821,7 +821,7 @@ def report(project, checks, full):
     if main.get("compare") and main["rows_read"]:
         compare = main["compare"]
         print(f"\nTHE THREE WAYS, with {plan['gold']['main']}: what each one would leave in silver, starting from what was there just before this load")
-        for measure in [None, *changes.main_sums(plan)]:
+        for measure in [None, *(name for name in changes.main_sums(plan) if name in compare["before"])]:  # silver adds up the totals that the plan had when apply wrote its notebook
             field = "rows" if measure is None else measure
             label = "rows" if measure is None else measure
             before, arrived, after = (compare[part][field] or 0 for part in ("before", "arrived", "after"))

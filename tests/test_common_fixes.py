@@ -21,6 +21,7 @@ from fake_fabric import FakeFabric
 from test_apply_run import built, load
 from test_coffee import until_the_second_day
 from test_govern import cafe, do
+from test_production import another_total
 from test_ship import DAY_1, DAY_2, GOLD, Shop, Tables
 from test_steps import ROOT, deletes, every_cut, new_project, state_of, step
 
@@ -596,3 +597,17 @@ def test_two_folders_of_production(tmp_path, monkeypatch, capsys):
     assert "No piece of Production reads the data of Tests." in shop.do("compare", folder=shop.copy)  # they say which one
     shutil.move(spare, tmp_path / "safe" / spare.name)
     assert "No piece of Production reads the data of Tests." in shop.do("compare")
+
+
+def test_the_three_ways_after_a_new_total(tmp_path, monkeypatch, capsys):
+    """Its three steps were done, and all was right. But the notebook of silver only adds up the totals that the plan had when apply wrote it, so the next file that arrived broke its load."""
+    folder, there, coffee = until_the_second_day(tmp_path, monkeypatch)
+    another_total(folder)
+    for name in ("gold", "model", "report"):
+        step(folder, name, monkeypatch=monkeypatch)
+    incremental.arrive(folder, None, None, 3)
+    said = said_by(capsys, lambda: load(folder, monkeypatch=monkeypatch))
+    ways = said.partition("\nTHE THREE WAYS, ")[2].partition("  Overwrite from all of bronze")[0].splitlines()[1:]
+    assert ways == ["  rows: append 374 · merge (what was done) 374 · overwrite with what arrived 4", "  Ventas: append 19092.1 · merge (what was done) 19092.1 · overwrite with what arrived 88.0",
+                    "  Unidades: append 8976 · merge (what was done) 8976 · overwrite with what arrived 44"], said
+    assert "  Ventas con IVA: 21001.31 in the model, 21001.31 in gold. Match: yes\n" in said and all(batch["loaded"] for batch in state_of(folder)["batches"]["ventas"])
