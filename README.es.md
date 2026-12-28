@@ -6,7 +6,7 @@ Monta un proyecto de datos pequeño en Microsoft Fabric con Claude Code, desde c
 
 Funciona con tus datos. Si no tienes, trae las ventas de un café pequeño, que son inventadas.
 
-**Empieza aquí: [la página web](https://manuellujanvilchez.onrender.com/fabric-starter/es/).** Va de principio a fin, en nueve etapas, y cada paso dice dónde estás, qué haces, qué contesta Claude y qué comprobar:
+**Empieza aquí: [la página web](https://manuellujanvilchez.onrender.com/fabric-starter/es/).** Va de principio a fin, en diez etapas, y cada paso dice dónde estás, qué haces, qué contesta Claude y qué comprobar:
 
 1. **Prepáralo todo.** Marcas lo que ya tienes, te da los comandos para instalar lo que te falta y te escribe el que abre tu proyecto.
 2. **Tu primer proyecto**, con las ventas del café.
@@ -17,6 +17,7 @@ Funciona con tus datos. Si no tienes, trae las ventas de un café pequeño, que 
 7. **Orden y confianza**: cuál es el informe bueno, de dónde sale y a quién preguntar.
 8. **Tus versiones, con Git**: ver qué ha cambiado, y volver a lo que funcionaba.
 9. **De pruebas a producción**: cambiar el informe sin que nadie se lo encuentre a medias.
+10. **Un informe con tu estilo**: uno de doce, los colores de tu marca o los de tu logo.
 
 La misma guía está [aquí en GitHub](guide/es.md).
 
@@ -182,6 +183,20 @@ Te enseña la línea que ha cambiado, y vuelve a la versión que funcionaba. Los
 ```
 
 La primera vez monta Producción. Después lleva allí cada cambio, cuando ya lo has mirado. Compara los totales, y comprueba que ninguna pieza de Producción lea los datos de Pruebas.
+
+## Mejorarlo: tu estilo
+
+**Esto es nuevo, y todavía está sin probar en Fabric.** Funciona en mi ordenador, con un Fabric de mentira. Si algo no sale, [abre una incidencia](https://github.com/LargoLujan/fabric-starter/issues).
+
+**Un informe con tu estilo.** Dibuja tu informe en doce estilos, y eliges uno. O le das los colores de tu marca, o tu logo. Se pega en el chat, como los otros:
+
+```
+/fabric-starter:report-style
+```
+
+Los números no cambian: solo el aspecto. Mide que la letra se lea y que los colores se distingan, también con daltonismo.
+
+<img src="images/styles-es.svg" width="480" alt="El informe del café en los doce estilos de la guía: Azul corporativo, Marino y dorado, Verde bosque, Burdeos, Grafito y naranja, Turquesa, Violeta, Tierra, Un solo color, Alto contraste, Noche y Limpio.">
 
 ## Conviene saber
 

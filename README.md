@@ -6,7 +6,7 @@ Build a small data project in Microsoft Fabric with Claude Code, from scratch. Y
 
 It works with your own data. If you do not have any, it comes with the made-up sales of a small café.
 
-**Start here: [the web page](https://manuellujanvilchez.onrender.com/fabric-starter/).** It goes from beginning to end, in nine stages, and each step says where you are, what to do, what Claude answers and what to check:
+**Start here: [the web page](https://manuellujanvilchez.onrender.com/fabric-starter/).** It goes from beginning to end, in ten stages, and each step says where you are, what to do, what Claude answers and what to check:
 
 1. **Get everything ready.** You select what you already have, it gives you the commands for what you are missing, and it writes the one that opens your project.
 2. **Your first project**, with the sales of the café.
@@ -17,6 +17,7 @@ It works with your own data. If you do not have any, it comes with the made-up s
 7. **Order and trust**: which report is the right one, where it comes from and who to ask.
 8. **Your versions, with Git**: see what has changed, and go back to what worked.
 9. **From tests to production**: change the report without anyone finding it half done.
+10. **A report in your style**: one of twelve, the colors of your brand or the ones of your logo.
 
 The same guide is [here on GitHub](guide/en.md).
 
@@ -182,6 +183,20 @@ It shows you the line that has changed, and goes back to the version that worked
 ```
 
 The first time, it builds Production. After that, it takes each change there, once you have looked at it. It compares the totals, and checks that no piece in Production reads the data of Tests.
+
+## Making it better: your style
+
+**This is new, and it has not been tried in Fabric yet.** It works on my computer, with a pretend Fabric. If something does not come out, [open an issue](https://github.com/LargoLujan/fabric-starter/issues).
+
+**A report in your style.** It draws your report in twelve styles, and you choose one. Or you give it the colors of your brand, or your logo. Paste it in the chat, like the others:
+
+```
+/fabric-starter:report-style
+```
+
+The numbers do not change: only the look. It measures that the letter is read well and that the colors are told apart, also with color blindness.
+
+<img src="images/styles-en.svg" width="480" alt="The report of the café in the twelve styles of the guide: Corporate blue, Navy and gold, Forest green, Burgundy, Graphite and orange, Turquoise, Violet, Earth, One color, High contrast, Night and Clean.">
 
 ## Good to know
 

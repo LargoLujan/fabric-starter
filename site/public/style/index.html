@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; media-src 'self'; base-uri 'none'; form-action 'none'; frame-src https://www.youtube-nocookie.com">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A report in your style · Microsoft Fabric from scratch, step by step</title>
+<meta name="description" content="Your report works, but it is white and blue, like every report that comes out of Power BI. At the end of this stage it has its name at the top, in a band, and your colors: the ones of one of twelve styles, the ones of your brand or the ones of your logo. The numbers do not change.">
+<meta name="author" content="Manuel Luján Vílchez">
+<link rel="canonical" href="https://manuellujanvilchez.onrender.com/fabric-starter/style/">
+<link rel="alternate" hreflang="en" href="https://manuellujanvilchez.onrender.com/fabric-starter/style/">
+<link rel="alternate" hreflang="es" href="https://manuellujanvilchez.onrender.com/fabric-starter/es/estilo/">
+<meta name="theme-color" content="#0b1020">
+<meta property="og:title" content="A report in your style · Microsoft Fabric from scratch, step by step">
+<meta property="og:description" content="Your report works, but it is white and blue, like every report that comes out of Power BI. At the end of this stage it has its name at the top, in a band, and your colors: the ones of one of twelve styles, the ones of your brand or the ones of your logo. The numbers do not change.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://manuellujanvilchez.onrender.com/fabric-starter/style/">
+<meta property="og:image" content="https://manuellujanvilchez.onrender.com/fabric-starter/art/cover-en.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../art/icon.png" type="image/png">
+<link rel="preload" href="../fonts/pixel.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="../style.css?v=f1357421">
+</head>
+<body id="top" data-copy="Copy" data-copied="Copied" data-close="Close">
+<div class="progress" aria-hidden="true"><span></span></div>
+<header class="bar"><a class="brand" href="https://manuellujanvilchez.onrender.com/" aria-label="Website of Manuel Luján Vílchez"><img src="../art/icon.png" alt="" width="28" height="28">MLV</a>
+<a class="apart" href="../index.html">Start</a><a class="apart" href="../help/index.html">Help</a><nav class="stages" aria-label="Stages"><a class="before" rel="prev" href="../production/index.html"><small>Before</small> <span>9. From tests to production</span></a><details class="all"><summary><span><small>Stage 10 of 10</small><span class="track" aria-hidden="true"><span><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i></span><span><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i></span><span><i class="on"></i></span></span></span> <span><b>A report in your style</b> <i>All</i></span></summary><div class="blocks"><div><p>Build it</p><ol><li><a href="../index.html#step-1"><b>1</b> <span>Get everything ready</span></a></li><li><a href="../first-project/index.html"><b>2</b> <span>Your first project</span></a></li><li><a href="../your-data/index.html"><b>3</b> <span>With your own data</span></a></li><li><a href="../loads/index.html"><b>4</b> <span>Loads that run by themselves</span></a></li><li><a href="../live-data/index.html"><b>5</b> <span>Live data</span></a></li></ol></div><div><p>Look after it</p><ol><li><a href="../who-sees-what/index.html"><b>6</b> <span>Who sees what</span></a></li><li><a href="../order/index.html"><b>7</b> <span>Order and trust</span></a></li><li><a href="../versions/index.html"><b>8</b> <span>Your versions, with Git</span></a></li><li><a href="../production/index.html"><b>9</b> <span>From tests to production</span></a></li></ol></div><div><p>Make it better</p><ol><li><a href="#top" aria-current="page"><b>10</b> <span>A report in your style</span> <em>You are here</em></a></li></ol></div></div></details></nav>
+<div class="lang" role="group" aria-label="Language"><a lang="es" href="../es/estilo/index.html">ES</a><a lang="en" href="#top" aria-current="page">EN</a></div></header>
+<div class="band top"><div class="wide text"><p class="count">Stage 10</p><h1>A report in your style</h1><p class="intro">Your report works, but it is white and blue, like every report that comes out of Power BI. At the end of this stage it has its name at the top, in a band, and your colors: the ones of one of twelve styles, the ones of your brand or the ones of your logo. The numbers do not change.</p><ol class="flow"><li class="you-look-at-twelve-styles">You look at twelve styles</li><li class="you-choose-your-colors">You choose your colors</li><li class="your-report-looks-like-yours">Your report looks like yours</li></ol><p><strong>Not tried in Fabric yet.</strong> It works on my computer, with a pretend Fabric, and the files of the report follow the rules that Microsoft publishes. What is missing is to open it there. Does something not come out as it does here? <a target="_blank" rel="noopener" href="https://github.com/LargoLujan/fabric-starter/issues">Tell me</a>.</p><p><strong>Before you begin,</strong> you need a report built with the guide. Here we go on with the café. Does it say 19,004.1? Perfect. Does it say 18,751.9? That is the total of the first day, and it is fine too.</p><p>The command of this stage is new: <code>/fabric-starter:report-style</code>. You type <code>/</code> in the chat, and it is not there? Your guide is old: <a href="../who-sees-what/index.html#1-update-the-guide-and-open-a-new-chat">update it</a>.</p><table class="stack two">
+<thead>
+<tr>
+<th>What you have</th>
+<th>Your steps</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Nothing: you only want it to look good</td>
+<td>From 1 to 5. You choose from a list</td>
+</tr>
+<tr>
+<td>The colors of your company, or its logo</td>
+<td>The same ones. You give them in <a href="#3-choose-a-style-your-brand-or-your-logo">step 3</a></td>
+</tr>
+<tr>
+<td>A report that you have already changed by hand</td>
+<td>Before you begin, read <a href="#8-if-you-have-changed-it-by-hand">step 8</a></td>
+</tr>
+<tr>
+<td>Other reports, made without the guide</td>
+<td>Also <a href="#9-take-your-style-to-other-reports">step 9</a></td>
+</tr>
+</tbody>
+</table></div></div>
+<main class="band"><div class="guide"><nav class="list" id="list"><h2>The 11 steps</h2><ol><li><a href="#1-what-changes-and-what-does-not"><b>1</b><span>What changes, and what does not</span></a></li><li><a href="#2-see-your-report-in-twelve-styles"><b>2</b><span>See your report in twelve styles</span></a></li><li><a href="#3-choose-a-style-your-brand-or-your-logo"><b>3</b><span>Choose: a style, your brand or your logo</span></a></li><li><a href="#4-read-the-plan-of-the-style-and-say-yes"><b>4</b><span>Read the plan of the style, and say yes</span></a></li><li><a href="#5-open-it-and-look-at-the-numbers"><b>5</b><span>Open it, and look at the numbers</span></a></li><li><a href="#6-do-not-trust-only-your-eyes"><b>6</b><span>Do not trust only your eyes</span></a></li><li><a href="#7-change-it-as-many-times-as-you-want"><b>7</b><span>Change it as many times as you want</span></a></li><li><a href="#8-if-you-have-changed-it-by-hand"><b>8</b><span>If you have changed it by hand</span></a></li><li><a href="#9-take-your-style-to-other-reports"><b>9</b><span>Take your style to other reports</span></a></li><li><a href="#10-if-you-have-production"><b>10</b><span>If you have Production</span></a></li><li><a href="#11-the-cheat-sheet-of-the-style"><b>11</b><span>The cheat sheet of the style</span></a></li></ol></nav>
+<div class="text"><section class="stage" id="1-what-changes-and-what-does-not"><p class="count">Step 1 of 11</p><h2 tabindex="-1">What changes, and what does not</h2><p class="places"><span class="place at-read">Only to read</span></p><p>The style is the clothes of your report. Underneath, it is the same one: the same page, the same charts and the same numbers. The colors, the background and the letter change:</p><p><img src="../art/colors-en.svg" alt="The report of the café in the style Earth, with three numbers. One, the main color, brown: the band at the top, the line and the bars. Two, the accent color, orange: a thin line next to each total. Three, the background and the letter." width="639" height="590" loading="lazy"></p><p>The main color is seen a lot, and the accent color, very little. That is on purpose: if everything stands out, nothing does.</p><p>Three words that you are going to see:</p><ul class="words"><li class="theme"><svg class="sign" viewBox="0 0 10 7" width="40" height="28" aria-hidden="true"><path d="M1 0h2v1h-2zM7 0h2v1h-2zM0 1h4v1h-4zM6 1h4v1h-4zM0 2h10v1h-10zM0 3h2v1h-2zM3 3h4v1h-4zM8 3h2v1h-2zM3 4h4v1h-4zM3 5h4v1h-4zM3 6h4v1h-4z" fill="currentColor"/></svg><div><b>Theme</b><span>The file where Power BI keeps the colors and the letter of a report. It works for more than one.</span><i>Like a uniform: whoever needs it puts it on.</i></div></li><li class="color-code"><svg class="sign" viewBox="0 0 12 9" width="48" height="36" aria-hidden="true"><path d="M1 0h10v1h-10zM0 1h12v1h-12zM1 2h4v1h-4zM6 2h3v1h-3zM10 2h1v1h-1zM1 3h4v1h-4zM6 3h3v1h-3zM10 3h1v1h-1zM1 4h4v1h-4zM7 4h1v1h-1zM10 4h1v1h-1zM1 5h1v1h-1zM3 5h1v1h-1zM10 5h1v1h-1zM1 6h1v1h-1zM10 6h1v1h-1zM1 7h1v1h-1zM10 7h1v1h-1zM1 8h10v1h-10z" fill="currentColor"/></svg><div><b>Color code</b><span>A hash sign and six letters or numbers, such as <code>#6B4226</code>. It says one exact color.</span><i>Like the reference on a can of paint.</i></div></li><li class="contrast"><svg class="sign" viewBox="0 0 9 9" width="36" height="36" aria-hidden="true"><path d="M2 0h5v1h-5zM1 1h4v1h-4zM7 1h1v1h-1zM0 2h5v1h-5zM8 2h1v1h-1zM0 3h5v1h-5zM8 3h1v1h-1zM0 4h5v1h-5zM8 4h1v1h-1zM0 5h5v1h-5zM8 5h1v1h-1zM0 6h5v1h-5zM8 6h1v1h-1zM1 7h4v1h-4zM7 7h1v1h-1zM2 8h5v1h-5z" fill="currentColor"/></svg><div><b>Contrast</b><span>How much the letter stands out from what is behind it.</span><i>Like a yellow pencil on white paper: it is there, but nobody can read it.</i></div></li></ul></section><section class="stage" id="2-see-your-report-in-twelve-styles"><p class="count">Step 2 of 11</p><h2 tabindex="-1">See your report in twelve styles</h2><p class="places"><span class="place at-chat">You are in: VS Code · the chat with Claude</span></p><p>Had you closed the window? <a href="../first-project/index.html#when-you-come-back-another-day">Go back to your folder and your chat</a>. Then, paste this command.</p><pre class="to-chat" data-to="Paste it in the chat with Claude"><code>/fabric-starter:report-style</code></pre><div class="talk"><p class="tab"><svg class="sign" viewBox="0 0 7 7" width="14" height="14" aria-hidden="true"><path d="M0 0h1v1h-1zM3 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM3 1h1v1h-1zM5 1h1v1h-1zM2 2h3v1h-3zM0 3h7v1h-7zM2 4h3v1h-3zM1 5h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM3 6h1v1h-1zM6 6h1v1h-1z" fill="currentColor"/></svg>Claude Code</p><div class="claude"><p class="who">Claude</p><p>Which project is it? The name of its folder is enough.</p></div><div class="you"><p class="who">You</p><p>Coffee sales</p></div><div class="claude"><p class="who">Claude</p><p>Your report has no style yet: it is as Power BI makes it. I have drawn it in twelve, on a page that is in the folder of your project: <code>styles.html</code>. Look at it, and tell me which one you like. You can also give me the colors of your brand, or your logo.</p></div></div><p>Open that page with a double click, from the File Explorer of Windows. It opens in your browser. It is like this one, which has the numbers of the café:</p><p><img src="../art/styles-en.svg" alt="The report of the café in the twelve styles of the guide, two in each row: Corporate blue, Navy and gold, Forest green, Burgundy, Graphite and orange, Turquoise, Violet, Earth, One color, High contrast, Night and Clean. All of them have the same numbers: Sales, 19,004.1. Night is the only dark one, and Clean is white, with the colors of Microsoft." width="639" height="1357" loading="lazy"></p><table class="stack two">
+<thead>
+<tr>
+<th>Style</th>
+<th>Good for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Corporate blue</td>
+<td>Almost everybody: offices, services, public bodies. If you do not know which one, this one</td>
+</tr>
+<tr>
+<td>Navy and gold</td>
+<td>Finance, law and boards: serious, like a printed annual report</td>
+</tr>
+<tr>
+<td>Forest green</td>
+<td>Farming, food, nature and sustainability</td>
+</tr>
+<tr>
+<td>Burgundy</td>
+<td>Wine, hotels, culture and universities</td>
+</tr>
+<tr>
+<td>Graphite and orange</td>
+<td>Industry, building work, logistics and workshops</td>
+</tr>
+<tr>
+<td>Turquoise</td>
+<td>Health, sport, travel and care for people</td>
+</tr>
+<tr>
+<td>Violet</td>
+<td>Education, marketing, design and new companies</td>
+</tr>
+<tr>
+<td>Earth</td>
+<td>Cafés, bakeries, crafts and small shops: warm, like coffee</td>
+</tr>
+<tr>
+<td>One color</td>
+<td>Reports that are printed in black and white: each color is also lighter or darker than the next one</td>
+</tr>
+<tr>
+<td>High contrast</td>
+<td>People who see little, old projectors and rooms with a lot of light</td>
+</tr>
+<tr>
+<td>Night</td>
+<td>Screens on a wall and rooms with little light. It is not for printing</td>
+</tr>
+<tr>
+<td>Clean</td>
+<td>Whoever wants Power BI as it comes: white, with the colors of Microsoft. The report has no theme of its own</td>
+</tr>
+</tbody>
+</table><p class="check"><strong>What to check:</strong> each drawing has the name of your project, and your totals have their usual names. The numbers on your page are made up, and it says so: to draw it, nobody needs to read your data.</p><details class="help"><summary>Did you open the page in VS Code, and you see code?</summary><p>That is normal: VS Code shows how it is written. Click its name with the right button, and choose <strong>Reveal in File Explorer</strong>. There, double click.</p></details></section><section class="stage" id="3-choose-a-style-your-brand-or-your-logo"><p class="count">Step 3 of 11</p><h2 tabindex="-1">Choose: a style, your brand or your logo</h2><p class="places"><span class="place at-chat">You are in: VS Code · the chat with Claude</span></p><p>You tell Claude in one sentence. There are three ways:</p><table class="stack two">
+<thead>
+<tr>
+<th>If you have…</th>
+<th>Say…</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A style that you like</td>
+<td>“Use Earth”</td>
+</tr>
+<tr>
+<td>The colors of your brand</td>
+<td>“With the colors of my company: #1F5FA8 and #E07B26”</td>
+</tr>
+<tr>
+<td>Your logo, in a PNG or SVG file</td>
+<td>“Take the colors from my logo. It is in the folder of the project, and it is called logo.png”</td>
+</tr>
+</tbody>
+</table><p>One color is enough. Two are better: the first one is the main color, and the second one, the accent.</p><p>If you want, ask for two more things. <strong>The background:</strong> any of the twelve can be dark. <strong>The letter:</strong> there are eight, Segoe UI, Arial, Verdana, Tahoma, Trebuchet MS, Georgia, Calibri and Cambria. You do not know which one? Say nothing: each style brings its own.</p><details class="help"><summary>What are the codes of your brand?</summary><p>Whoever made your logo or your web page knows them. Do you have the logo in a file? Then you do not need them: copy it to the folder of your project, and tell Claude its name. It is read on your computer, and it goes nowhere.</p></details><details class="help"><summary>Is your logo a JPG?</summary><p>Its colors cannot be taken well: they get mixed when it is saved. Open it in Paint, save it as PNG, and give that one.</p></details></section><section class="stage" id="4-read-the-plan-of-the-style-and-say-yes"><p class="count">Step 4 of 11</p><h2 tabindex="-1">Read the plan of the style, and say yes</h2><p class="places"><span class="place at-chat">You are in: VS Code · the chat with Claude</span></p><p>Earth suits the café. Claude shows you how it is going to be, and nothing has changed yet:</p><table class="stack two">
+<thead>
+<tr>
+<th>What</th>
+<th>How it is going to be</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Style</td>
+<td>Earth. Cafés, bakeries, crafts and small shops: warm, like coffee</td>
+</tr>
+<tr>
+<td>Colors</td>
+<td>#6B4226, in the band of the title and in the bars; #C4782C, to mark what matters</td>
+</tr>
+<tr>
+<td>Letter</td>
+<td>Trebuchet MS</td>
+</tr>
+<tr>
+<td>Background</td>
+<td>Light</td>
+</tr>
+<tr>
+<td>Measured</td>
+<td>It is read well, and its colors are told apart, also with color blindness</td>
+</tr>
+</tbody>
+</table><div class="talk"><p class="tab"><svg class="sign" viewBox="0 0 7 7" width="14" height="14" aria-hidden="true"><path d="M0 0h1v1h-1zM3 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM3 1h1v1h-1zM5 1h1v1h-1zM2 2h3v1h-3zM0 3h7v1h-7zM2 4h3v1h-3zM1 5h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM3 6h1v1h-1zM6 6h1v1h-1z" fill="currentColor"/></svg>Claude Code</p><div class="claude"><p class="who">Claude</p><p>Only the look changes: the same page, with the same totals and the same numbers. Nothing new is created: <code>coffee_sales_report</code> is written again. Do I do it?</p></div><div class="you"><p class="who">You</p><p>Yes</p></div><div class="claude"><p class="who">Claude</p><p>Done. Your report has the style Earth, and its numbers are the same. If you had it open, reload the page.</p></div></div><p>You are not convinced? Do not say yes: ask for another one. Claude shows you the plan again, and puts the one that you have chosen first in <code>styles.html</code>, so that you see it before. Do it as many times as you want.</p></section><section class="stage" id="5-open-it-and-look-at-the-numbers"><p class="count">Step 5 of 11</p><h2 tabindex="-1">Open it, and look at the numbers</h2><p class="places"><span class="place at-fabric">You are in: Fabric</span></p><p>Open the link that Claude gives you, or go into your workspace, <strong>Tests</strong>, and click <code>coffee_sales_report</code>. Did you have it open? Press the <strong>F5</strong> key, which reloads the page.</p><p>At the top there is a brown band with the name of your project. The line and the bars are the same brown, and each total has a thin orange line.</p><p class="check"><strong>What to check:</strong> the total of Sales is the one of before, 19,004.1. You have changed the clothes, and not the number.</p><details class="help"><summary>Do you see it white and blue, as before?</summary><p>Press <strong>F5</strong> again. If it is still the same, tell Claude: “the report still has no style”.</p></details></section><section class="stage" id="6-do-not-trust-only-your-eyes"><p class="count">Step 6 of 11</p><h2 tabindex="-1">Do not trust only your eyes</h2><p class="places"><span class="place at-read">Only to read</span></p><p>A nice color can be hard to read. On your screen it is fine, and on the projector of the meeting room, it is not. And some people cannot tell red from green: more or less, one in twelve men, and one in two hundred women.</p><p>That is why the plan has a row called <strong>Measured</strong>. The colors are not chosen by eye: they are measured, and they have to pass five checks.</p><table class="stack two">
+<thead>
+<tr>
+<th>What is measured</th>
+<th>What for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The letter is read well</td>
+<td>So that nobody has to get close to the screen</td>
+</tr>
+<tr>
+<td>Bars and lines stand out from the background</td>
+<td>So that the chart is clear on a projector</td>
+</tr>
+<tr>
+<td>Two colors side by side are told apart</td>
+<td>So that two bars in a row do not look like one</td>
+</tr>
+<tr>
+<td>They are told apart with color blindness too</td>
+<td>So that nobody is left out</td>
+</tr>
+<tr>
+<td>Good and bad do not depend on red and green</td>
+<td>So that a warning is seen even if its color is not</td>
+</tr>
+</tbody>
+</table><p>And if the color of your brand does not pass them? In the band it goes as it is: it is your brand. In the charts and in the letter goes the same color, a little darker, and the plan tells you. For example, with a yellow:</p><h1>FFE600 goes as it is in the band. In the charts it goes as #BA7D00, and in the letter as #946200: the same color, darker, so that it is seen well.</h1><p>Of the twelve, only one does not pass them all: Clean, which has the colors of Power BI as they come. The plan says that too.</p></section><section class="stage" id="7-change-it-as-many-times-as-you-want"><p class="count">Step 7 of 11</p><h2 tabindex="-1">Change it as many times as you want</h2><p class="places"><span class="place at-chat">You are in: VS Code · the chat with Claude</span></p><p>There is no need to paste the command again. In the same chat, say it in your own words:</p><table class="stack two">
+<thead>
+<tr>
+<th>If you want…</th>
+<th>Say…</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>To have it on a screen on the wall</td>
+<td>“Make it dark”</td>
+</tr>
+<tr>
+<td>To print it in black and white</td>
+<td>“Use One color”</td>
+</tr>
+<tr>
+<td>To read it on an old projector</td>
+<td>“Use High contrast”</td>
+</tr>
+<tr>
+<td>Another letter</td>
+<td>“The same one, with the letter Georgia”</td>
+</tr>
+<tr>
+<td>To leave it as it was at the beginning</td>
+<td>“Take the style off”</td>
+</tr>
+</tbody>
+</table><p>Each time, Claude shows you the plan and waits for your yes.</p><p>Do you save versions, as in <a href="../versions/index.html">stage 8</a>? Save one before you change it: the style goes inside the report, and it comes back with it.</p></section><section class="stage" id="8-if-you-have-changed-it-by-hand"><p class="count">Step 8 of 11</p><h2 tabindex="-1">If you have changed it by hand</h2><p class="places"><span class="place at-read">Only if you have changed something of the report in Fabric</span></p><p>Claude writes the whole report. If you have moved a chart, or added a page, it sees it and stops before touching anything:</p><div class="talk"><p class="tab"><svg class="sign" viewBox="0 0 7 7" width="14" height="14" aria-hidden="true"><path d="M0 0h1v1h-1zM3 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM3 1h1v1h-1zM5 1h1v1h-1zM2 2h3v1h-3zM0 3h7v1h-7zM2 4h3v1h-3zM1 5h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM3 6h1v1h-1zM6 6h1v1h-1z" fill="currentColor"/></svg>Claude Code</p><div class="claude"><p class="who">Claude</p><p>Somebody has changed the report in Fabric since the last time. Do I leave it as it is, or write it again with the style? If I write it, I save a copy of yours first.</p></div></div><table class="stack two">
+<thead>
+<tr>
+<th>If you choose…</th>
+<th>What happens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>To leave it</td>
+<td>Nothing is touched</td>
+</tr>
+<tr>
+<td>To write it again</td>
+<td>Your changes leave the report. There is a copy in the folder of your project, inside <code class="name">copies</code></td>
+</tr>
+<tr>
+<td>Only the colors</td>
+<td>Your changes stay. You ask for the theme in a file and put it there yourself, as in <a href="#9-take-your-style-to-other-reports">step 9</a></td>
+</tr>
+</tbody>
+</table></section><section class="stage" id="9-take-your-style-to-other-reports"><p class="count">Step 9 of 11</p><h2 tabindex="-1">Take your style to other reports</h2><p class="places"><span class="place at-read">Only if you use Power BI Desktop</span></p><p><strong>Power BI Desktop</strong> is the Power BI of your computer: a free program to make reports. Your style works there too, even if the guide did not make the report.</p><ol class="open"><li id="1-ask-for-the-file"><h3>Ask for the file</h3><p class="places"><span class="place at-chat">You are in: VS Code · the chat with Claude</span></p><p>Say: “give me the theme in a file”. It leaves it in the folder of your project, with a name such as <code>theme-earth.json</code>.</p></li><li id="2-put-it-in-the-other-report"><h3>Put it in the other report</h3><p class="places"><span class="place at-code">You are in: Power BI Desktop</span></p><ol>
+<li>Open the report and, at the top, click <strong>View</strong>.</li>
+<li>In <strong>Themes</strong>, click the small arrow, and choose <strong>Browse for themes</strong>.</li>
+<li>Find the file in the folder of your project, and click <strong>Open</strong>.</li>
+</ol><p class="check"><strong>What to check:</strong> the charts change color right away. The band at the top is not there: it is a piece of your report, and it does not go in the theme.</p></li></ol></section><section class="stage" id="10-if-you-have-production"><p class="count">Step 10 of 11</p><h2 tabindex="-1">If you have Production</h2><p class="places"><span class="place at-read">Only if you have done stage 9</span></p><p>The style is changed in Tests, like everything else. Look at it there, and take it like any other change: with <a href="../production/index.html#11-save-a-version-and-take-it-there">step 11 of stage 9</a>. The plan will say that one piece changes, the report.</p><p>Do you ask for it with the folder of Production? Claude says no, and sends you to Tests.</p></section><section class="stage" id="11-the-cheat-sheet-of-the-style"><p class="count">Step 11 of 11</p><h2 tabindex="-1">The cheat sheet of the style</h2><p class="places"><span class="place at-read">Only to read</span></p><table class="stack two">
+<thead>
+<tr>
+<th>I want…</th>
+<th>What I do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>To see my report in the twelve styles</td>
+<td><code>/<wbr>fabric-starter:report-style</code>, and I open <code class="name">styles.html</code></td>
+</tr>
+<tr>
+<td>To choose one</td>
+<td>“Use Forest green”</td>
+</tr>
+<tr>
+<td>The colors of my brand</td>
+<td>“With these colors: #1F5FA8 and #E07B26”</td>
+</tr>
+<tr>
+<td>The ones of my logo</td>
+<td>“Take the colors from my logo, logo.png”</td>
+</tr>
+<tr>
+<td>To see it dark, or with another letter</td>
+<td>“In dark”, “with the letter Georgia”</td>
+</tr>
+<tr>
+<td>The same style in another report</td>
+<td>“Give me the theme in a file”</td>
+</tr>
+<tr>
+<td>To leave it as it was at the beginning</td>
+<td>“Take the style off”</td>
+</tr>
+</tbody>
+</table><p>Keep two sentences:</p><ul>
+<li>The clothes change, and not the number.</li>
+<li>Do not trust only your eyes: measure it.</li>
+</ul></section><p class="go beside"><a class="back" href="../production/index.html"><small>Before: Stage 9</small>From tests to production</a><a class="main" href="../help/index.html"><small>Next</small>Help</a></p></div></div></main>
+<footer class="band"><p>Made by <a href="https://manuellujanvilchez.onrender.com/">Manuel Luján Vílchez</a>. <a href="https://github.com/LargoLujan/fabric-starter">See it on GitHub</a>. MIT license, except the pixel art and the pixel font. Not affiliated with Microsoft or Anthropic.</p></footer>
+<script src="../guide.js?v=80ab39f9"></script>
+</body>
+</html>

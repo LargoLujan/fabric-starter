@@ -221,3 +221,19 @@ def test_what_can_be_taken_to_excel_is_a_setting_of_the_report(cafe, tmp_path, m
     assert build.Project(folder).out_of_date() == ["report"]
     step(folder, "report", monkeypatch=monkeypatch)
     assert not build.Project(folder).out_of_date() and json.loads(there.items[REPORT]["sent"]["definition/report.json"])["settings"]["exportDataMode"] == mode
+
+
+@pytest.mark.parametrize("lang, say, note", [("en", "earth", "#FFE600"), ("es", "Tierra", "#FFE600")])
+def test_the_guide_shows_what_the_person_sees(tmp_path, monkeypatch, capsys, lang, say, note):
+    """Stage 10: its list of styles, its plan and what it says of a yellow are copied from here, and nobody has to remember to change them."""
+    folder, there = built(tmp_path, monkeypatch, "report", lang=lang)
+    guide = (build.EXAMPLE.parents[2] / f"guide/{lang}.md").read_text(encoding="utf-8")
+    capsys.readouterr()
+    order(monkeypatch, "look", folder)
+    styles = [line.rpartition(" | ")[0] + " |" for line in capsys.readouterr().out.splitlines() if line.startswith("| ")]
+    order(monkeypatch, "draft", folder, "--style", say)
+    plan = [line for line in capsys.readouterr().out.splitlines() if line.startswith("| ")]
+    order(monkeypatch, "draft", folder, "--color", note)
+    yellow = next(line for line in capsys.readouterr().out.splitlines() if line.startswith(f"- {note}")).removeprefix("- ")
+    assert len(styles) == 13 and len(plan) == 6 and "\n".join(plan[1:]) in guide and yellow in guide
+    assert "\n".join(styles[1:]) in guide

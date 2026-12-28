@@ -3,9 +3,12 @@ import collections
 import csv
 import pathlib
 import re
+import sys
 from xml.sax.saxutils import escape
 
 HERE = pathlib.Path(__file__).parent
+sys.path.insert(0, str(HERE.parent / "skills/new-project/scripts"))
+import style as looks  # noqa: E402  the report in each style is drawn here as the guide draws it for each person
 INK, MUTED, LINE, NIGHT, PANEL = "#e9eef8", "#b8c3dc", "#4a5f96", "#0b1020", "#141c33"
 GREEN, YELLOW, BLUE, ROSE = "#3ddc97", "#ffcc4d", "#7cb8ff", "#ff8fa3"
 STYLE = ('<style>text{font:600 19px "Segoe UI",system-ui,sans-serif;fill:#e9eef8}'
@@ -37,6 +40,9 @@ TEXT = {
                    "tree": ["fabric-projects", "Coffee sales"], "command": ["/fabric-starter:new-project", 'lang=en project="Coffee sales" …'], "answer": ["This is the plan, with every name.", "Is this OK, or do you want others?"]},
         "window": {"closed": "closed", "open": "open", "late": "A sale from 9:03 arrives now", "mark": ("watermark", "9:06"), "newest": ("newest event", "9:16"), "wait": "10 minutes", "end": ["silver keeps it", "gold does not add it up"]},
         "cover": ("STEP BY STEP", "YOUR FIRST PROJECT", "IN MICROSOFT FABRIC", "From a source to a Power BI report", "> With Claude Code, for people starting with Fabric", ["Bronze", "Silver", "Gold", "Model", "Report", "Pipeline"]),
+        "styles_label": "The report of the café in the twelve styles of the guide, two in each row: Corporate blue, Navy and gold, Forest green, Burgundy, Graphite and orange, Turquoise, Violet, Earth, One color, High contrast, Night and Clean. All of them have the same numbers: Sales, 19,004.1. Night is the only dark one, and Clean is white, with the colors of Microsoft.",
+        "colors": [("Main color", "the band at the top, the line and the bars", [(580, 21), (450, 255)]), ("Accent color", "a thin line: it points at what matters", [(166, 62)]), ("Background and letter", "light or dark, with one of eight letters", [(580, 330)])],
+        "colors_label": "The report of the café in the style Earth, with three numbers. One, the main color, brown: the band at the top, the line and the bars. Two, the accent color, orange: a thin line next to each total. Three, the background and the letter.",
         "report": (("Sales", "Units", "Sales lines"), ("Sales by day", "By product", "By category")),
         "report_label": "The report of the café. At the top, three numbers: Sales, 18,751.9; Units, 8,806; Sales lines, 364. Below, a line with the sales of each day. And two bar charts: by product, with the croissant first, and by category, with food first.",
         "screens": {  # what to click in a window, in order: its title, what it says for who cannot see it, and its rows
@@ -110,6 +116,9 @@ TEXT = {
                    "tree": ["proyectos-fabric", "Ventas café"], "command": ["/fabric-starter:new-project", 'lang=es project="Ventas café" …'], "answer": ["Este es el plan, con cada nombre.", "¿Está bien, o quieres otros?"]},
         "window": {"closed": "cerrado", "open": "abierto", "late": "Llega ahora una venta de las 9:03", "mark": ("marca de agua", "9:06"), "newest": ("evento más nuevo", "9:16"), "wait": "10 minutos", "end": ["silver la guarda", "gold no la suma"]},
         "cover": ("PASO A PASO", "TU PRIMER PROYECTO", "EN MICROSOFT FABRIC", "De un origen a un informe de Power BI", "> Con Claude Code, para quien empieza con Fabric", ["Bronze", "Silver", "Gold", "Modelo", "Informe", "Pipeline"]),
+        "styles_label": "El informe del café en los doce estilos de la guía, dos en cada fila: Azul corporativo, Marino y dorado, Verde bosque, Burdeos, Grafito y naranja, Turquesa, Violeta, Tierra, Un solo color, Alto contraste, Noche y Limpio. Todos llevan los mismos números: Ventas, 19.004,1. Noche es el único oscuro, y Limpio es blanco, con los colores de Microsoft.",
+        "colors": [("Color principal", "la banda de arriba, la línea y las barras", [(580, 21), (450, 255)]), ("Color de acento", "una raya fina: señala lo importante", [(166, 62)]), ("Fondo y letra", "claro u oscuro, con una de ocho letras", [(580, 330)])],
+        "colors_label": "El informe del café con el estilo Tierra, y tres números. Uno, el color principal, marrón: la banda de arriba, la línea y las barras. Dos, el color de acento, naranja: una raya fina al lado de cada total. Tres, el fondo y la letra.",
         "report": (("Ventas", "Unidades", "Líneas de venta"), ("Ventas por día", "Por producto", "Por categoría")),
         "report_label": "El informe del café. Arriba, tres números: Ventas, 18.751,9; Unidades, 8.806; Líneas de venta, 364. Debajo, una línea con las ventas de cada día. Y dos gráficos de barras: por producto, con el cruasán el primero, y por categoría, con la comida la primera.",
         "screens": {
@@ -199,6 +208,9 @@ SIGNS = {  # the small signs, one square for each #. First, the ones of the new 
     "kitchens": ["####....####", "#..#....#..#", "#..#.#..#..#", "#..#.##.#..#", "#..#.#..#..#", "#..#....#..#", "####....####"],
     "lift": ["########....", "#..##..#..#.", "#..##..#.###", "#.####.#..#.", "#.#..#.#..#.", "#.#..#.#..#.", "#.####.#..#.", "#......#..#.", "#......#....", "########...."],
     "jars": [".###...###.", "...........", "#####.#####", "#...#.#...#", "#...#.#####", "#...#.#####", "#####.#####", "#####.#####", "#####.#####"],
+    # the style: a can of paint, and the same circle on dark and on light
+    "paint": [".##########.", "############", ".####.###.#.", ".####.###.#.", ".####..#..#.", ".#.#......#.", ".#........#.", ".#........#.", ".##########."],
+    "contrast": ["..#####..", ".####..#.", "#####...#", "#####...#", "#####...#", "#####...#", "#####...#", ".####..#.", "..#####.."],
     # and the ones of the windows
     "files": ["..#####", "..#...#", "###...#", "#.#...#", "#.#####", "#...#..", "#####.."],
     "search": [".###...", "#...#..", "#...#..", "#...#..", ".####..", "....##.", ".....##"],
@@ -277,9 +289,9 @@ def bars(x, y):
     return "".join(f'<rect x="{x + 14 * n}" y="{y - h}" width="10" height="{h}" fill="{[GREEN, YELLOW, BLUE][n % 3]}"/>' for n, h in enumerate(heights)) + f'<rect x="{x - 4}" y="{y}" width="104" height="3" fill="{LINE}"/>'
 
 
-def svg(width, height, label, body):
+def svg(width, height, label, body, style=STYLE):
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}" role="img" aria-label="{escape(label)}">'
-            f'{STYLE}<rect width="{width}" height="{height}" fill="{NIGHT}"/>{body}</svg>\n')
+            f'{style}<rect width="{width}" height="{height}" fill="{NIGHT}"/>{body}</svg>\n')
 
 
 def flow(t):
@@ -537,6 +549,35 @@ def report(t, lang):
     return svg(639, 672, t["report_label"], "".join(parts))
 
 
+def dressed(name, lang, x, y, width):
+    """The report of the example in one style, at a place of a picture: the same drawing that the report-style guide makes of the report of each person."""
+    return re.sub(r'<svg viewBox="0 0 (\d+) (\d+)" role="img" aria-label="[^"]*"', lambda page: f'<svg x="{x}" y="{y}" width="{width}" height="{width * int(page[2]) / int(page[1]):g}" viewBox="0 0 {page[1]} {page[2]}"',
+                  looks.drawing(looks.make(name), looks.coffee(lang), lang), count=1)
+
+
+NAMES = '<style>.name{font:600 23px "Segoe UI",system-ui,sans-serif;fill:#e9eef8}.soft{font:600 21px "Segoe UI",system-ui,sans-serif;fill:#b8c3dc}.number{font:700 26px "Segoe UI",system-ui,sans-serif;fill:#06281a}</style>'  # only for the names: the letters of the report are of its style
+
+
+def styles(t, lang):
+    """The twelve styles of the report-style guide, on the report of the example. Two in each row, so that a phone shows them too."""
+    parts = []
+    for n, (name, about) in enumerate(looks.GALLERY.items()):
+        x, y = 13 + n % 2 * 313, 13 + n // 2 * 224
+        parts += [dressed(name, lang, x, y, 300), text(x, y + 197, about[lang]["name"], "name")]
+    return svg(639, 13 + (len(looks.GALLERY) + 1) // 2 * 224, t["styles_label"], "".join(parts), NAMES)
+
+
+def colors(t, lang):
+    """Where each color of a style goes, with a number for each one."""
+    parts, y = [dressed("earth", lang, 13, 13, 613), arrow_right(202, 79, 3, GREEN)], 384  # the arrow goes from the number to the thin line of the next total
+    for number, (name, what, places) in enumerate(t["colors"], 1):
+        for a, b in [*places, (13, y)]:
+            parts += [f'<rect x="{a}" y="{b}" width="34" height="34" fill="{GREEN}" stroke="{NIGHT}" stroke-width="3"/>', text(a + 17, b + 26, str(number), "number").replace("<text", '<text text-anchor="middle"')]
+        parts += [text(62, y + 18, name, "name"), text(62, y + 46, what, "soft")]
+        y += 68
+    return svg(639, y + 2, t["colors_label"], "".join(parts), NAMES)
+
+
 def cover(t):
     """The picture for social networks and for the card on the author's website, with the night scene of his website.
     It is turned into site/public/art/cover-<lang>.png by hand, with a browser: see site/README.md."""
@@ -562,7 +603,8 @@ if __name__ == "__main__":
     for lang, words in TEXT.items():
         for name, draw in (("flow", flow), ("connection", connection), ("live", live), ("window", window), ("vscode", vscode), ("conversation", conversation), ("cover", cover)):
             (HERE / f"{name}-{lang}.svg").write_text(draw(words), encoding="utf-8", newline="\n")
-        (HERE / f"report-{lang}.svg").write_text(report(words, lang), encoding="utf-8", newline="\n")
+        for name, draw in (("report", report), ("styles", styles), ("colors", colors)):
+            (HERE / f"{name}-{lang}.svg").write_text(draw(words, lang), encoding="utf-8", newline="\n")
         for name in words["screens"]:
             (HERE / f"{name}-{lang}.svg").write_text(screen(words, name), encoding="utf-8", newline="\n")
     print("done:", ", ".join(sorted(path.name for path in HERE.glob("*.svg"))))

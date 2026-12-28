@@ -175,6 +175,8 @@ If they ask for everything at once, do the steps in a row, and at the end go thr
 
 **Another total, or another way to see it.** Change `plan.json` and run again `gold`, `model` and `report`. After any change, `next step` and `status` name the first step that was done before it, and say "again": do that one, and then the ones that it names. The names cannot change once the pieces exist.
 
+**Another look.** Other colors, the ones of their brand or of their logo, a title above, or a dark background: that is the report-style guide (`/fabric-starter:report-style`). Do not write colors by hand in the files of the report: that guide measures that they can be read, and the same step writes them again each time.
+
 **Changes by hand.** The files of each piece are in `fabric/`, in the project folder. Edit them and run that step again: the script respects files changed by hand. A notebook, the pipeline, the Copy job or the dataflow changed in Fabric itself is brought here first, so the change is not lost. If its files here were changed too, the step stops: only one of the two can stay, so ask which. To add a chart, write `fabric/*.Report/definition/pages/main/visuals/<name>/visual.json` with the Write tool: take a similar chart and change its `name`, position, title and fields. Make the page taller in `page.json` and put the chart in the new space. For values by month use columns, not a line.
 
 **The report or the model, changed in Fabric.** People add their charts there, and that is fine. But the guide writes these two whole, so if somebody changed one, its step stops before it touches anything. Ask what they want:

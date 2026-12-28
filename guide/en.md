@@ -8,9 +8,11 @@ From your data to a Power BI report that updates by itself. You say what you wan
 
 **What you need:** a computer with Windows, a Fabric account (the trial is free, and lasts 60 days) and a paid Claude plan. The programs are free. You get everything in stage 1. To share the report, in stage 6, you also need a Power BI license: a paid one, or [its free trial](#2-create-your-workspace).
 
-There are nine stages, and they go in order. In the first five, you build it. In stage 2, an example: the sales of a café. In stage 3 you do the same with your own data: with an Excel file the steps are the same, and with a database there is one more, the connection. In stages 4 and 5 you go back to the café, to make it load by itself and to see it live.
+There are ten stages, and they go in order. In the first five, you build it. In stage 2, an example: the sales of a café. In stage 3 you do the same with your own data: with an Excel file the steps are the same, and with a database there is one more, the connection. In stages 4 and 5 you go back to the café, to make it load by itself and to see it live.
 
-In the last four, you look after it, once other people look at it: who sees what, which one is right, how to go back, and how to change something without anyone finding it half done.
+In the next four, you look after it, once other people look at it: who sees what, which one is right, how to go back, and how to change something without anyone finding it half done.
+
+In the last one, you make it better: you put your colors on the report. It is new, and it has not been tried in Fabric yet.
 
 <!-- web films -->
 <!-- / -->
@@ -26,6 +28,7 @@ In the last four, you look after it, once other people look at it: who sees what
 | [7. Order and trust](#7-order-and-trust) | You say what each piece is, and which one is right | Nobody has to guess where a number comes from |
 | [8. Your versions, with Git](#8-your-versions-with-git) | You save how your project is, and see what has changed | You can go back to what worked |
 | [9. From tests to production](#9-from-tests-to-production) | You have one workspace to try things out and another one for people, and you take the changes from one to the other | You change the report without anyone finding it half done |
+| [10. A report in your style](#10-a-report-in-your-style) | You choose one of twelve styles, or the colors of your brand | A report that looks like yours, with the same numbers |
 
 At each step you see what you do, what Claude answers and what you should get. And at the top, a label that tells you where you are:
 
@@ -271,7 +274,7 @@ claude plugin list
 
 <!-- video 1 3:34 -->
 
-> **What have you just installed?** Seven commands, which you type in the chat with Claude. Four are for building it. `new-project` builds the project: it is the one in step 5. `new-data` makes it load only what is new, and `table-care` puts it on a schedule and looks after the tables: both are in [stage 4](#4-loads-that-run-by-themselves). And `live-data`, in [stage 5](#5-live-data), is for data that never stops arriving. The other three are for looking after it later: `data-rules`, `save-versions` and `to-production`, in stages 6 to 9. You do not have to learn them: type `/` in the chat, and Claude shows them to you.
+> **What have you just installed?** Eight commands, which you type in the chat with Claude. Four are for building it. `new-project` builds the project: it is the one in step 5. `new-data` makes it load only what is new, and `table-care` puts it on a schedule and looks after the tables: both are in [stage 4](#4-loads-that-run-by-themselves). And `live-data`, in [stage 5](#5-live-data), is for data that never stops arriving. Three are for looking after it later: `data-rules`, `save-versions` and `to-production`, in stages 6 to 9. And `report-style` is for making it better: it puts your colors on the report, in stage 10. You do not have to learn them: type `/` in the chat, and Claude shows them to you.
 
 #### 7. Choose a Claude plan
 
@@ -656,7 +659,7 @@ In Fabric you have a lakehouse, three notebooks, a model, a report and a pipelin
 | Show it to somebody | **Share** is not enough: the report reads the data with the account of whoever looks at it, and that person may see it empty. How to give them access is in [stage 6](#6-who-sees-what). Until then, show it on your own screen |
 | Change something | Say, for example: “add a total with the sales of each month” |
 | Understand a piece | Say: “explain what the silver notebook does” |
-| Delete it all | If you are going to do stages 4 to 9, wait: they go on with this café. If not, say: “delete everything”. The guide asks Claude to show you the list first, and to wait for your yes. What it created goes, with [everything inside](#change-it-or-delete-it) |
+| Delete it all | If you are going to do stages 4 to 10, wait: they go on with this café. If not, say: “delete everything”. The guide asks Claude to show you the list first, and to wait for your yes. What it created goes, with [everything inside](#change-it-or-delete-it) |
 
 #### When you come back another day
 
@@ -5683,7 +5686,7 @@ Did you do step 14? Write also “delete the project Practice”.
 
 > **Are you going to keep using the report of Tests?** In steps 7 and 8 you removed its badge, its schedule and its people. If you need them, add them again.
 
-> **Are you completely done, and do you want to delete the café in Tests too?** Do it later, when Production is gone. If you shared it in stage 6, stop sharing it first, [in the right order](#17-undo-it-in-the-right-order). Then write “delete everything”, and read the list, the same as before.
+> **Are you completely done, and do you want to delete the café in Tests too?** If you are going on to [stage 10](#10-a-report-in-your-style), wait: it goes on with this café. And always do it later, when Production is gone. If you shared it in stage 6, stop sharing it first, [in the right order](#17-undo-it-in-the-right-order). Then write “delete everything”, and read the list, the same as before.
 
 #### 2. Remove what you made yourself
 
@@ -5746,7 +5749,238 @@ And with this, you have finished a whole block. Look at what you can do now:
 - You go back to what worked, when something breaks: [stage 8](#8-your-versions-with-git).
 - You try things in one place, and take them to another when they are right: this stage.
 
-What comes next is reports: Power BI, the ones you print, and apps. You can read about it in [what is coming](#what-is-coming). And if you get stuck, look at the [Help](#help).
+What comes next is making it better. Begin with what people see: [your colors](#10-a-report-in-your-style). And if you get stuck, look at the [Help](#help).
+
+## 10. A report in your style
+
+Your report works, but it is white and blue, like every report that comes out of Power BI. At the end of this stage it has its name at the top, in a band, and your colors: the ones of one of twelve styles, the ones of your brand or the ones of your logo. The numbers do not change.
+
+You look at twelve styles → You choose your colors → Your report looks like yours
+
+**Not tried in Fabric yet.** It works on my computer, with a pretend Fabric, and the files of the report follow the rules that Microsoft publishes. What is missing is to open it there. Does something not come out as it does here? [Tell me](https://github.com/LargoLujan/fabric-starter/issues).
+
+**Before you begin,** you need a report built with the guide. Here we go on with the café. Does it say 19,004.1? Perfect. Does it say 18,751.9? That is the total of the first day, and it is fine too.
+
+The command of this stage is new: `/fabric-starter:report-style`. You type `/` in the chat, and it is not there? Your guide is old: [update it](#1-update-the-guide-and-open-a-new-chat).
+
+| What you have | Your steps |
+|---|---|
+| Nothing: you only want it to look good | From 1 to 5. You choose from a list |
+| The colors of your company, or its logo | The same ones. You give them in [step 3](#3-choose-a-style-your-brand-or-your-logo) |
+| A report that you have already changed by hand | Before you begin, read [step 8](#8-if-you-have-changed-it-by-hand) |
+| Other reports, made without the guide | Also [step 9](#9-take-your-style-to-other-reports) |
+
+### 1. What changes, and what does not
+
+*Only to read*
+
+The style is the clothes of your report. Underneath, it is the same one: the same page, the same charts and the same numbers. The colors, the background and the letter change:
+
+![The report of the café in the style Earth, with three numbers. One, the main color, brown: the band at the top, the line and the bars. Two, the accent color, orange: a thin line next to each total. Three, the background and the letter.](../images/colors-en.svg)
+
+The main color is seen a lot, and the accent color, very little. That is on purpose: if everything stands out, nothing does.
+
+Three words that you are going to see:
+
+- **Theme.** The file where Power BI keeps the colors and the letter of a report. It works for more than one. *Like a uniform: whoever needs it puts it on.*
+- **Color code.** A hash sign and six letters or numbers, such as `#6B4226`. It says one exact color. *Like the reference on a can of paint.*
+- **Contrast.** How much the letter stands out from what is behind it. *Like a yellow pencil on white paper: it is there, but nobody can read it.*
+
+### 2. See your report in twelve styles
+
+*You are in: VS Code · the chat with Claude*
+
+Had you closed the window? [Go back to your folder and your chat](#when-you-come-back-another-day). Then, paste this command.
+
+```
+/fabric-starter:report-style
+```
+
+> **Claude:** Which project is it? The name of its folder is enough.
+>
+> **You:** Coffee sales
+>
+> **Claude:** Your report has no style yet: it is as Power BI makes it. I have drawn it in twelve, on a page that is in the folder of your project: `styles.html`. Look at it, and tell me which one you like. You can also give me the colors of your brand, or your logo.
+
+Open that page with a double click, from the File Explorer of Windows. It opens in your browser. It is like this one, which has the numbers of the café:
+
+![The report of the café in the twelve styles of the guide, two in each row: Corporate blue, Navy and gold, Forest green, Burgundy, Graphite and orange, Turquoise, Violet, Earth, One color, High contrast, Night and Clean. All of them have the same numbers: Sales, 19,004.1. Night is the only dark one, and Clean is white, with the colors of Microsoft.](../images/styles-en.svg)
+
+| Style | Good for |
+|---|---|
+| Corporate blue | Almost everybody: offices, services, public bodies. If you do not know which one, this one |
+| Navy and gold | Finance, law and boards: serious, like a printed annual report |
+| Forest green | Farming, food, nature and sustainability |
+| Burgundy | Wine, hotels, culture and universities |
+| Graphite and orange | Industry, building work, logistics and workshops |
+| Turquoise | Health, sport, travel and care for people |
+| Violet | Education, marketing, design and new companies |
+| Earth | Cafés, bakeries, crafts and small shops: warm, like coffee |
+| One color | Reports that are printed in black and white: each color is also lighter or darker than the next one |
+| High contrast | People who see little, old projectors and rooms with a lot of light |
+| Night | Screens on a wall and rooms with little light. It is not for printing |
+| Clean | Whoever wants Power BI as it comes: white, with the colors of Microsoft. The report has no theme of its own |
+
+**What to check:** each drawing has the name of your project, and your totals have their usual names. The numbers on your page are made up, and it says so: to draw it, nobody needs to read your data.
+
+> **Did you open the page in VS Code, and you see code?** That is normal: VS Code shows how it is written. Click its name with the right button, and choose **Reveal in File Explorer**. There, double click.
+
+### 3. Choose: a style, your brand or your logo
+
+*You are in: VS Code · the chat with Claude*
+
+You tell Claude in one sentence. There are three ways:
+
+| If you have… | Say… |
+|---|---|
+| A style that you like | “Use Earth” |
+| The colors of your brand | “With the colors of my company: #1F5FA8 and #E07B26” |
+| Your logo, in a PNG or SVG file | “Take the colors from my logo. It is in the folder of the project, and it is called logo.png” |
+
+One color is enough. Two are better: the first one is the main color, and the second one, the accent.
+
+If you want, ask for two more things. **The background:** any of the twelve can be dark. **The letter:** there are eight, Segoe UI, Arial, Verdana, Tahoma, Trebuchet MS, Georgia, Calibri and Cambria. You do not know which one? Say nothing: each style brings its own.
+
+> **What are the codes of your brand?** Whoever made your logo or your web page knows them. Do you have the logo in a file? Then you do not need them: copy it to the folder of your project, and tell Claude its name. It is read on your computer, and it goes nowhere.
+
+> **Is your logo a JPG?** Its colors cannot be taken well: they get mixed when it is saved. Open it in Paint, save it as PNG, and give that one.
+
+### 4. Read the plan of the style, and say yes
+
+*You are in: VS Code · the chat with Claude*
+
+Earth suits the café. Claude shows you how it is going to be, and nothing has changed yet:
+
+| What | How it is going to be |
+|---|---|
+| Style | Earth. Cafés, bakeries, crafts and small shops: warm, like coffee |
+| Colors | #6B4226, in the band of the title and in the bars; #C4782C, to mark what matters |
+| Letter | Trebuchet MS |
+| Background | Light |
+| Measured | It is read well, and its colors are told apart, also with color blindness |
+
+> **Claude:** Only the look changes: the same page, with the same totals and the same numbers. Nothing new is created: `coffee_sales_report` is written again. Do I do it?
+>
+> **You:** Yes
+>
+> **Claude:** Done. Your report has the style Earth, and its numbers are the same. If you had it open, reload the page.
+
+You are not convinced? Do not say yes: ask for another one. Claude shows you the plan again, and puts the one that you have chosen first in `styles.html`, so that you see it before. Do it as many times as you want.
+
+### 5. Open it, and look at the numbers
+
+*You are in: Fabric*
+
+Open the link that Claude gives you, or go into your workspace, **Tests**, and click `coffee_sales_report`. Did you have it open? Press the **F5** key, which reloads the page.
+
+At the top there is a brown band with the name of your project. The line and the bars are the same brown, and each total has a thin orange line.
+
+**What to check:** the total of Sales is the one of before, 19,004.1. You have changed the clothes, and not the number.
+
+> **Do you see it white and blue, as before?** Press **F5** again. If it is still the same, tell Claude: “the report still has no style”.
+
+### 6. Do not trust only your eyes
+
+*Only to read*
+
+A nice color can be hard to read. On your screen it is fine, and on the projector of the meeting room, it is not. And some people cannot tell red from green: more or less, one in twelve men, and one in two hundred women.
+
+That is why the plan has a row called **Measured**. The colors are not chosen by eye: they are measured, and they have to pass five checks.
+
+| What is measured | What for |
+|---|---|
+| The letter is read well | So that nobody has to get close to the screen |
+| Bars and lines stand out from the background | So that the chart is clear on a projector |
+| Two colors side by side are told apart | So that two bars in a row do not look like one |
+| They are told apart with color blindness too | So that nobody is left out |
+| Good and bad do not depend on red and green | So that a warning is seen even if its color is not |
+
+And if the color of your brand does not pass them? In the band it goes as it is: it is your brand. In the charts and in the letter goes the same color, a little darker, and the plan tells you. For example, with a yellow:
+
+#FFE600 goes as it is in the band. In the charts it goes as #BA7D00, and in the letter as #946200: the same color, darker, so that it is seen well.
+
+Of the twelve, only one does not pass them all: Clean, which has the colors of Power BI as they come. The plan says that too.
+
+### 7. Change it as many times as you want
+
+*You are in: VS Code · the chat with Claude*
+
+There is no need to paste the command again. In the same chat, say it in your own words:
+
+| If you want… | Say… |
+|---|---|
+| To have it on a screen on the wall | “Make it dark” |
+| To print it in black and white | “Use One color” |
+| To read it on an old projector | “Use High contrast” |
+| Another letter | “The same one, with the letter Georgia” |
+| To leave it as it was at the beginning | “Take the style off” |
+
+Each time, Claude shows you the plan and waits for your yes.
+
+Do you save versions, as in [stage 8](#8-your-versions-with-git)? Save one before you change it: the style goes inside the report, and it comes back with it.
+
+### 8. If you have changed it by hand
+
+*Only if you have changed something of the report in Fabric*
+
+Claude writes the whole report. If you have moved a chart, or added a page, it sees it and stops before touching anything:
+
+> **Claude:** Somebody has changed the report in Fabric since the last time. Do I leave it as it is, or write it again with the style? If I write it, I save a copy of yours first.
+
+| If you choose… | What happens |
+|---|---|
+| To leave it | Nothing is touched |
+| To write it again | Your changes leave the report. There is a copy in the folder of your project, inside `copies` |
+| Only the colors | Your changes stay. You ask for the theme in a file and put it there yourself, as in [step 9](#9-take-your-style-to-other-reports) |
+
+### 9. Take your style to other reports
+
+*Only if you use Power BI Desktop*
+
+**Power BI Desktop** is the Power BI of your computer: a free program to make reports. Your style works there too, even if the guide did not make the report.
+
+#### 1. Ask for the file
+
+*You are in: VS Code · the chat with Claude*
+
+Say: “give me the theme in a file”. It leaves it in the folder of your project, with a name such as `theme-earth.json`.
+
+#### 2. Put it in the other report
+
+*You are in: Power BI Desktop*
+
+1. Open the report and, at the top, click **View**.
+2. In **Themes**, click the small arrow, and choose **Browse for themes**.
+3. Find the file in the folder of your project, and click **Open**.
+
+**What to check:** the charts change color right away. The band at the top is not there: it is a piece of your report, and it does not go in the theme.
+
+### 10. If you have Production
+
+*Only if you have done stage 9*
+
+The style is changed in Tests, like everything else. Look at it there, and take it like any other change: with [step 11 of stage 9](#11-save-a-version-and-take-it-there). The plan will say that one piece changes, the report.
+
+Do you ask for it with the folder of Production? Claude says no, and sends you to Tests.
+
+### 11. The cheat sheet of the style
+
+*Only to read*
+
+| I want… | What I do |
+|---|---|
+| To see my report in the twelve styles | `/fabric-starter:report-style`, and I open `styles.html` |
+| To choose one | “Use Forest green” |
+| The colors of my brand | “With these colors: #1F5FA8 and #E07B26” |
+| The ones of my logo | “Take the colors from my logo, logo.png” |
+| To see it dark, or with another letter | “In dark”, “with the letter Georgia” |
+| The same style in another report | “Give me the theme in a file” |
+| To leave it as it was at the beginning | “Take the style off” |
+
+Keep two sentences:
+
+- The clothes change, and not the number.
+- Do not trust only your eyes: measure it.
 
 ## Help
 
@@ -5873,7 +6107,7 @@ Still not working? [Tell me](https://github.com/LargoLujan/fabric-starter/issues
 
 ### What to say to Claude
 
-Type `/` in the chat, and it shows you the seven commands of the guide:
+Type `/` in the chat, and it shows you the eight commands of the guide:
 
 | Command | What it is for |
 |---|---|
@@ -5884,6 +6118,7 @@ Type `/` in the chat, and it shows you the seven commands of the guide:
 | `/fabric-starter:data-rules` | Letting each person see their part, and saying what each piece is |
 | `/fabric-starter:save-versions` | Saving versions, seeing what has changed and going back |
 | `/fabric-starter:to-production` | Building Production, and taking each change there |
+| `/fabric-starter:report-style` | Putting your colors on the report |
 
 You do not have to learn them. It understands your own words too:
 
@@ -5964,6 +6199,18 @@ You do not have to learn them. It understands your own words too:
 | Fix the data, if the pieces are right. [Look at this first](#22-if-it-is-a-table-fix-it-in-the-table) | “in Production, run the full load again” |
 | Delete it, and [nothing else](#change-it-or-delete-it) | “delete Production” |
 
+#### The style of the report
+
+| You want to… | Write |
+|---|---|
+| See it in the twelve styles | “show me my report in the twelve styles”, and open `styles.html` |
+| Choose one | “use Forest green” |
+| Use the colors of your brand | “with these colors: #1F5FA8 and #E07B26” |
+| Use the ones of your logo | “take the colors from my logo”, and the name of the file |
+| See it dark, or with another letter | “make it dark”, and “with the letter Georgia” |
+| Have the same style in another report | “give me the theme in a file” |
+| Leave it as it was at the beginning | “take the style off” |
+
 ### The words
 
 In alphabetical order. The ones with a link are explained with an example.
@@ -5979,10 +6226,12 @@ In alphabetical order. The ones with a link are explained with an example.
 | [Card (workspace identity)](#9-why-the-others-see-no-data) | The account of your workspace, which does not belong to any person. With it, the model reads the data for everyone else. Like the one that the waiter uses to go to the storeroom for you |
 | [Checkpoint](#7-send-more-sales-and-catch-up) | The bookmark of the notebook, in the live data |
 | [CI/CD](#1-what-travels-and-what-does-not) | Moving your changes from tests to production without breaking anything |
+| [Color code](#1-what-changes-and-what-does-not) | Six letters or numbers that say one exact color, such as #6B4226. Like the reference on a can of paint |
 | [Commit and history](#1-saved-games) | A saved version, and the list of all of them, in order. Commit is the word on the buttons of Fabric and GitHub |
 | [Conflict](#14-save-bring-and-undo) | Two people changed the same piece, and you have to choose one |
 | [Connection](#2-create-the-connection-if-you-need-one) | An address and a way to sign in, saved in Fabric |
 | [Contact and owner](#4-say-who-to-ask) | Who to ask about a report, and who created the piece |
+| [Contrast](#6-do-not-trust-only-your-eyes) | How much the letter stands out from what is behind it |
 | [Copy job](#5-choose-how-to-bring-it-in) | A list of tables that are copied just as they are |
 | CSV | A table saved as text. You can open it with Excel |
 | [Database project (`.sqlproj`)](#16-the-other-files) | The blueprint of a database: which tables there are, and what they look like |
@@ -6045,6 +6294,7 @@ In alphabetical order. The ones with a link are explained with an example.
 | Tenant | Your company's space in Microsoft. If you work for two, you have two |
 | Terminal | The window where you paste commands. Here, only to install |
 | [Tests and Production](#1-what-travels-and-what-does-not) | Your two workspaces. In one, you change things, and look at them before anyone else. The other is the one that people use: only what you have already checked gets there |
+| [Theme](#1-what-changes-and-what-does-not) | The file where Power BI keeps the colors and the letter of a report. Like a uniform |
 | [Token](#13-connect-your-workspace-to-a-repository) | A key for a program to get into a place. You treat it like a password |
 | [Usage metrics](#18-retire-a-report-and-delete-it-later) | How many times a report was opened, over the last 30 days |
 | [Variable library](#16-the-variable-library) | A piece of the workspace, with the values that change in each place. The ones of one place are a value set |
@@ -6116,6 +6366,7 @@ With each source, the totals were the same in silver, in gold and in the model. 
 
 **Not tested yet:**
 
+- Stage 10, all of it. I have checked the files on my computer, with a pretend Fabric. What is missing is to open them in the real one
 - Another person opening your report with their own account (stages 6 and 9). I have looked at it with mine, and with **Test as role**
 - Adding a sensitivity label, and taking over the piece of someone who is gone (stage 7)
 - Creating the account and the repository on GitHub, signing in there for the first time, working as a team with Git, and the other files of step 16 (stage 8)
@@ -6151,6 +6402,8 @@ The whole list, always up to date, is Microsoft's: [DP-700](https://learn.micros
 
 ### What is coming
 
-One stage is missing, and I am working on it:
+This is what comes next, and I am already working on it:
 
-- **Reports.** Power BI in depth, paginated reports for printing, and Fabric apps.
+- **A model that answers more.** Comparing a month with the one before, and seeing the total of the year.
+- **Reports to print.** They are called paginated reports.
+- **Fabric apps.** To share several reports together.

@@ -8,9 +8,11 @@ De tus datos a un informe de Power BI que se actualiza solo. Tú dices qué quie
 
 **Qué necesitas:** un ordenador con Windows, una cuenta de Fabric (la prueba es gratuita, y dura 60 días) y un plan de pago de Claude. Los programas son gratuitos. Todo se consigue en la etapa 1. Para compartir el informe, en la etapa 6, hace falta también una licencia de Power BI: de pago, o [su prueba gratuita](#2-crea-tu-área-de-trabajo).
 
-Son nueve etapas, y van en orden. En las cinco primeras lo montas. En la 2, un ejemplo: las ventas de un café. En la 3 haces lo mismo con tus datos: con un Excel los pasos son iguales, y con una base de datos hay uno más, la conexión. En la 4 y la 5 vuelves al café, para que se cargue solo y para verlo en directo.
+Son diez etapas, y van en orden. En las cinco primeras lo montas. En la 2, un ejemplo: las ventas de un café. En la 3 haces lo mismo con tus datos: con un Excel los pasos son iguales, y con una base de datos hay uno más, la conexión. En la 4 y la 5 vuelves al café, para que se cargue solo y para verlo en directo.
 
-En las cuatro últimas lo cuidas, cuando ya lo miran otras personas: quién ve qué, cuál es el bueno, cómo volver atrás, y cómo cambiar algo sin que nadie se lo encuentre a medias.
+En las cuatro siguientes lo cuidas, cuando ya lo miran otras personas: quién ve qué, cuál es el bueno, cómo volver atrás, y cómo cambiar algo sin que nadie se lo encuentre a medias.
+
+En la última lo mejoras: le pones tus colores al informe. Es nueva, y todavía está sin probar en Fabric.
 
 <!-- web films -->
 <!-- / -->
@@ -26,6 +28,7 @@ En las cuatro últimas lo cuidas, cuando ya lo miran otras personas: quién ve q
 | [7. Orden y confianza](#7-orden-y-confianza) | Dices qué es cada pieza, y cuál es la buena | Nadie tiene que adivinar de dónde sale un número |
 | [8. Tus versiones, con Git](#8-tus-versiones-con-git) | Guardas cómo está tu proyecto, y ves qué ha cambiado | Puedes volver a lo que funcionaba |
 | [9. De pruebas a producción](#9-de-pruebas-a-producción) | Tienes un área para probar y otra para la gente, y llevas los cambios de una a otra | Cambias el informe sin que nadie se lo encuentre a medias |
+| [10. Un informe con tu estilo](#10-un-informe-con-tu-estilo) | Eliges uno de doce estilos, o los colores de tu marca | Un informe que se ve tuyo, con los mismos números |
 
 En cada paso verás qué haces, qué contesta Claude y qué tiene que salir. Y arriba, una etiqueta que te dice dónde estás:
 
@@ -273,7 +276,7 @@ claude plugin list
 
 <!-- video 1 3:16 -->
 
-> **¿Qué acabas de instalar?** Siete comandos, que se escriben en el chat de Claude. Cuatro son para montarlo. `new-project` monta el proyecto: es el del paso 5. `new-data` hace que cargue solo lo nuevo, y `table-care` le pone horario y cuida las tablas: los dos son de la [etapa 4](#4-cargas-que-se-hacen-solas). Y `live-data`, de la [etapa 5](#5-datos-en-directo), es para datos que no paran de llegar. Los otros tres son para cuidarlo después: `data-rules`, `save-versions` y `to-production`, de las etapas 6 a 9. No hace falta que te los aprendas: escribe `/` en el chat, y Claude te los enseña.
+> **¿Qué acabas de instalar?** Ocho comandos, que se escriben en el chat de Claude. Cuatro son para montarlo. `new-project` monta el proyecto: es el del paso 5. `new-data` hace que cargue solo lo nuevo, y `table-care` le pone horario y cuida las tablas: los dos son de la [etapa 4](#4-cargas-que-se-hacen-solas). Y `live-data`, de la [etapa 5](#5-datos-en-directo), es para datos que no paran de llegar. Tres son para cuidarlo después: `data-rules`, `save-versions` y `to-production`, de las etapas 6 a 9. Y `report-style` es para mejorarlo: le pone tus colores al informe, en la etapa 10. No hace falta que te los aprendas: escribe `/` en el chat, y Claude te los enseña.
 
 #### 7. Elige un plan de Claude
 
@@ -658,7 +661,7 @@ En Fabric tienes un lakehouse, tres cuadernos, un modelo, un informe y un pipeli
 | Enseñárselo a alguien | Con **Share** (Compartir) no basta: el informe lee los datos con la cuenta de quien mira, y esa persona puede verlo vacío. Cómo darle acceso está en la [etapa 6](#6-quién-ve-qué). Hasta entonces, enséñaselo tú en tu pantalla |
 | Cambiar algo | Dile, por ejemplo: «añade un total con las ventas de cada mes» |
 | Entender una pieza | Dile: «explícame qué hace el cuaderno de silver» |
-| Borrarlo todo | Si vas a hacer las etapas 4 a 9, espera: siguen con este café. Si no, dile: «bórralo todo». La guía le pide a Claude que antes te enseñe la lista, y que espere a tu sí. Se va lo que creó, con [todo lo que haya dentro](#cámbialo-o-bórralo) |
+| Borrarlo todo | Si vas a hacer las etapas 4 a 10, espera: siguen con este café. Si no, dile: «bórralo todo». La guía le pide a Claude que antes te enseñe la lista, y que espere a tu sí. Se va lo que creó, con [todo lo que haya dentro](#cámbialo-o-bórralo) |
 
 #### Cuando vuelvas otro día
 
@@ -5685,7 +5688,7 @@ Lee la lista antes de decir que sí. ¿Has cargado allí ficheros tuyos, que no 
 
 > **¿Vas a seguir usando el informe de Pruebas?** En los pasos 7 y 8 le quitaste el sello, el horario y a las personas. Si te hacen falta, ponlos otra vez.
 
-> **¿Has terminado del todo, y quieres borrar también el café de Pruebas?** Hazlo después, cuando Producción ya no esté. Si lo compartiste en la etapa 6, antes deja de compartirlo, [en su orden](#17-deshazlo-en-su-orden). Después, escribe «bórralo todo», y lee la lista, igual que antes.
+> **¿Has terminado del todo, y quieres borrar también el café de Pruebas?** Si vas a seguir con la [etapa 10](#10-un-informe-con-tu-estilo), espera: sigue con este café. Y hazlo siempre después, cuando Producción ya no esté. Si lo compartiste en la etapa 6, antes deja de compartirlo, [en su orden](#17-deshazlo-en-su-orden). Después, escribe «bórralo todo», y lee la lista, igual que antes.
 
 #### 2. Quita lo que hiciste tú
 
@@ -5748,7 +5751,238 @@ Y con esto cierras un bloque entero. Mira lo que ya sabes hacer:
 - Volver a lo que funcionaba, cuando algo se rompe: [etapa 8](#8-tus-versiones-con-git).
 - Probar en un sitio, y llevarlo a otro cuando ya está bien: esta etapa.
 
-Lo que viene ahora son los informes: Power BI, los que se imprimen, y las aplicaciones. Lo tienes contado en [lo que viene](#lo-que-viene). Y si te atascas con algo, mira la [Ayuda](#ayuda).
+Lo que viene ahora es mejorarlo. Empieza por lo que se ve: [tus colores](#10-un-informe-con-tu-estilo). Y si te atascas con algo, mira la [Ayuda](#ayuda).
+
+## 10. Un informe con tu estilo
+
+Tu informe funciona, pero es blanco y azul, como todos los que salen de Power BI. Al acabar esta etapa lleva su nombre arriba, en una banda, y tus colores: los de uno de doce estilos, los de tu marca o los de tu logo. Los números no cambian.
+
+Miras doce estilos → Eliges tus colores → Tu informe se ve tuyo
+
+**Todavía sin probar en Fabric.** Funciona en mi ordenador, con un Fabric de mentira, y los ficheros del informe cumplen las reglas que publica Microsoft. Falta abrirlo allí. ¿Algo no sale como aquí? [Cuéntamelo](https://github.com/LargoLujan/fabric-starter/issues).
+
+**Antes de empezar,** necesitas un informe montado con la guía. Aquí seguimos con el café. ¿Dice 19.004,1? Perfecto. ¿Dice 18.751,9? Es el total del primer día, y también vale.
+
+El comando de esta etapa es nuevo: `/fabric-starter:report-style`. ¿Escribes `/` en el chat, y no sale? Tu guía es antigua: [actualízala](#1-actualiza-la-guía-y-abre-un-chat-nuevo).
+
+| Lo que tienes | Tus pasos |
+|---|---|
+| Nada: solo quieres que se vea bien | Del 1 al 5. Eliges de una lista |
+| Los colores de tu empresa, o su logo | Los mismos. Se los das en el [paso 3](#3-elige-un-estilo-tu-marca-o-tu-logo) |
+| Un informe que ya has retocado a mano | Antes de empezar, lee el [paso 8](#8-si-lo-has-retocado-a-mano) |
+| Otros informes, hechos sin la guía | Además, el [paso 9](#9-lleva-tu-estilo-a-otros-informes) |
+
+### 1. Qué cambia, y qué no
+
+*Solo para leer*
+
+El estilo es la ropa de tu informe. Debajo es el mismo: la misma página, los mismos gráficos y los mismos números. Cambian los colores, el fondo y la letra:
+
+![El informe del café con el estilo Tierra, y tres números. Uno, el color principal, marrón: la banda de arriba, la línea y las barras. Dos, el color de acento, naranja: una raya fina al lado de cada total. Tres, el fondo y la letra.](../images/colors-es.svg)
+
+El color principal se ve mucho, y el de acento, poco. Es a propósito: si todo destaca, no destaca nada.
+
+Tres palabras que vas a ver:
+
+- **Tema.** El fichero donde Power BI guarda los colores y la letra de un informe. Vale para más de uno. *Como un uniforme: se lo pone quien lo necesita.*
+- **Código de color.** Una almohadilla y seis letras o números, como `#6B4226`. Dice un color exacto. *Como la referencia de un bote de pintura.*
+- **Contraste.** Cuánto se distingue la letra de lo que tiene detrás. *Como el lápiz amarillo en un folio blanco: está, pero no se lee.*
+
+### 2. Mira tu informe en doce estilos
+
+*Estás en: VS Code · el chat de Claude*
+
+¿Habías cerrado la ventana? [Vuelve a tu carpeta y a tu chat](#cuando-vuelvas-otro-día). Después, pega este comando. Quiere decir «estilo del informe».
+
+```
+/fabric-starter:report-style
+```
+
+> **Claude:** ¿De qué proyecto? Con el nombre de su carpeta me basta.
+>
+> **Tú:** Ventas café
+>
+> **Claude:** Tu informe todavía no tiene estilo: está como lo hace Power BI. Te lo he dibujado en doce, en una página que está en la carpeta de tu proyecto: `styles.html`. Mírala, y dime cuál te gusta. También puedes darme los colores de tu marca, o tu logo.
+
+Abre esa página con doble clic, desde el Explorador de archivos de Windows. Sale en tu navegador. Es como esta, que lleva los números del café:
+
+![El informe del café en los doce estilos de la guía, dos en cada fila: Azul corporativo, Marino y dorado, Verde bosque, Burdeos, Grafito y naranja, Turquesa, Violeta, Tierra, Un solo color, Alto contraste, Noche y Limpio. Todos llevan los mismos números: Ventas, 19.004,1. Noche es el único oscuro, y Limpio es blanco, con los colores de Microsoft.](../images/styles-es.svg)
+
+| Estilo | Va bien para |
+|---|---|
+| Azul corporativo | Casi todo el mundo: oficinas, servicios, administración. Si no sabes cuál, este |
+| Marino y dorado | Finanzas, abogados y dirección: serio, como una memoria anual impresa |
+| Verde bosque | Campo, alimentación, naturaleza y sostenibilidad |
+| Burdeos | Vino, hoteles, cultura y universidades |
+| Grafito y naranja | Industria, obras, logística y talleres |
+| Turquesa | Salud, deporte, viajes y cuidado de personas |
+| Violeta | Educación, marketing, diseño y empresas nuevas |
+| Tierra | Cafeterías, panaderías, artesanía y tiendas pequeñas: cálido, como el café |
+| Un solo color | Informes que se imprimen en blanco y negro: cada color es también más claro o más oscuro que el de al lado |
+| Alto contraste | Personas que ven poco, proyectores viejos y salas con mucha luz |
+| Noche | Pantallas en la pared y salas con poca luz. No es para imprimir |
+| Limpio | Quien quiere Power BI tal como viene: blanco y con los colores de Microsoft. El informe no lleva tema propio |
+
+**Qué comprobar:** en cada dibujo sale el nombre de tu proyecto, y tus totales se llaman como siempre. Los números de tu página son inventados, y ella lo dice: para dibujarla no hace falta leer tus datos.
+
+> **¿Has abierto la página en VS Code, y sale código?** Es normal: VS Code enseña cómo está escrita. Pulsa sobre su nombre con el botón derecho, y elige **Reveal in File Explorer** (Mostrar en el Explorador de archivos). Allí, doble clic.
+
+### 3. Elige: un estilo, tu marca o tu logo
+
+*Estás en: VS Code · el chat de Claude*
+
+Se lo dices a Claude con una frase. Hay tres maneras:
+
+| Si tienes… | Dile… |
+|---|---|
+| Un estilo que te gusta | «Ponle el de Tierra» |
+| Los colores de tu marca | «Con los colores de mi empresa: #1F5FA8 y #E07B26» |
+| Tu logo, en un fichero PNG o SVG | «Saca los colores de mi logo. Está en la carpeta del proyecto, y se llama logo.png» |
+
+Con un color basta. Con dos queda mejor: el primero es el principal, y el segundo, el de acento.
+
+Si quieres, pide también dos cosas más. **El fondo:** cualquiera de los doce se puede pedir en oscuro. **La letra:** hay ocho, Segoe UI, Arial, Verdana, Tahoma, Trebuchet MS, Georgia, Calibri y Cambria. ¿No sabes cuál? No digas nada: cada estilo trae la suya.
+
+> **¿No sabes los códigos de tu marca?** Los sabe quien hizo tu logo o tu página web. ¿Tienes el logo en un fichero? Entonces no te hacen falta: cópialo en la carpeta de tu proyecto, y dile a Claude cómo se llama. Lo lee en tu ordenador, y no va a ningún sitio.
+
+> **¿Tu logo es un JPG?** De ese no se pueden sacar bien los colores: al guardarlo, se mezclan. Ábrelo con Paint, guárdalo como PNG, y dale ese.
+
+### 4. Lee el plan del estilo, y di que sí
+
+*Estás en: VS Code · el chat de Claude*
+
+Al café le va bien Tierra. Claude te enseña cómo va a quedar, y todavía no ha cambiado nada:
+
+| Qué | Cómo va a quedar |
+|---|---|
+| Estilo | Tierra. Cafeterías, panaderías, artesanía y tiendas pequeñas: cálido, como el café |
+| Colores | #6B4226, en la banda del título y en las barras; #C4782C, para señalar lo importante |
+| Letra | Trebuchet MS |
+| Fondo | Claro |
+| Medido | Se lee bien, y sus colores se distinguen, también con daltonismo |
+
+> **Claude:** Solo cambia el aspecto: la misma página, con los mismos totales y los mismos números. No se crea nada nuevo: se vuelve a escribir `ventas_cafe_report`. ¿Lo pongo?
+>
+> **Tú:** Sí
+>
+> **Claude:** Hecho. Tu informe lleva el estilo Tierra, y sus números son los mismos. Si lo tenías abierto, recarga la página.
+
+¿No te convence? No digas que sí: pide otro. Claude te enseña otra vez el plan, y pone el que has elegido el primero en `styles.html`, para que lo veas antes. Hazlo las veces que quieras.
+
+### 5. Ábrelo, y mira los números
+
+*Estás en: Fabric*
+
+Abre el enlace que te da Claude, o entra en tu área, **Pruebas**, y pulsa `ventas_cafe_report`. ¿Lo tenías abierto? Pulsa la tecla **F5**, que recarga la página.
+
+Arriba hay una banda marrón con el nombre de tu proyecto. La línea y las barras son del mismo marrón, y cada total lleva una raya naranja.
+
+**Qué comprobar:** el total de Ventas es el de antes, 19.004,1. Has cambiado la ropa, y no el número.
+
+> **¿Lo ves blanco y azul, como antes?** Pulsa otra vez **F5**. Si sigue igual, díselo a Claude: «el informe sigue sin estilo».
+
+### 6. No te fíes solo del ojo
+
+*Solo para leer*
+
+Un color bonito puede no leerse bien. En tu pantalla sí, y en el proyector de la sala, no. Y hay quien confunde el rojo con el verde: más o menos, uno de cada doce hombres, y una de cada doscientas mujeres.
+
+Por eso el plan tiene una fila que se llama **Medido**. Los colores no se eligen a ojo: se miden, y tienen que pasar cinco pruebas.
+
+| Qué se mide | Para qué |
+|---|---|
+| La letra se lee bien | Que nadie tenga que acercarse a la pantalla |
+| Las barras y las líneas destacan del fondo | Que el gráfico se entienda en el proyector |
+| Dos colores juntos se distinguen | Que dos barras seguidas no parezcan una |
+| También los distingue quien tiene daltonismo | Que nadie se quede sin entenderlo |
+| Lo bueno y lo malo no dependen del rojo y el verde | Que un aviso se vea aunque no se vea el color |
+
+¿Y si el color de tu marca no las pasa? En la banda va tal cual: es tu marca. En los gráficos y en la letra va el mismo color, un poco más oscuro, y el plan te lo dice. Por ejemplo, con un amarillo:
+
+#FFE600 va tal cual en la banda. En los gráficos va como #BA7D00, y en la letra, como #946200: el mismo color, más oscuro, para que se vea bien.
+
+De los doce, solo uno no las pasa todas: Limpio, que son los colores de Power BI tal como vienen. El plan también lo dice.
+
+### 7. Cámbialo las veces que quieras
+
+*Estás en: VS Code · el chat de Claude*
+
+No hace falta pegar otra vez el comando. En el mismo chat, díselo con tus palabras:
+
+| Si quieres… | Dile… |
+|---|---|
+| Ponerlo en una pantalla de la pared | «Ponlo en oscuro» |
+| Imprimirlo en blanco y negro | «Ponle Un solo color» |
+| Que se lea en un proyector viejo | «Ponle Alto contraste» |
+| Otra letra | «El mismo, con la letra Georgia» |
+| Dejarlo como estaba al principio | «Quítale el estilo» |
+
+Cada vez, Claude te enseña el plan y espera a tu sí.
+
+¿Guardas versiones, como en la [etapa 8](#8-tus-versiones-con-git)? Guarda una antes de cambiarlo: el estilo va dentro del informe, y vuelve con él.
+
+### 8. Si lo has retocado a mano
+
+*Solo si has cambiado algo del informe en Fabric*
+
+Claude escribe el informe entero. Si has movido un gráfico, o has añadido una página, lo ve y se para antes de tocar nada:
+
+> **Claude:** Alguien ha cambiado el informe en Fabric desde la última vez. ¿Lo dejo como está, o lo escribo otra vez con el estilo? Si lo escribo, guardo antes una copia del tuyo.
+
+| Si eliges… | Qué pasa |
+|---|---|
+| Dejarlo | No se toca nada |
+| Escribirlo otra vez | Tus cambios salen del informe. Queda una copia en la carpeta de tu proyecto, dentro de `copies` |
+| Solo los colores | Se quedan tus cambios. Pides el tema en un fichero y lo pones tú, como en el [paso 9](#9-lleva-tu-estilo-a-otros-informes) |
+
+### 9. Lleva tu estilo a otros informes
+
+*Solo si usas Power BI Desktop*
+
+**Power BI Desktop** es el Power BI de tu ordenador: un programa gratuito para hacer informes. Allí también vale tu estilo, aunque el informe no lo haya hecho la guía.
+
+#### 1. Pide el fichero
+
+*Estás en: VS Code · el chat de Claude*
+
+Dile: «dame el tema en un fichero». Lo deja en la carpeta de tu proyecto, con un nombre como `theme-earth.json`.
+
+#### 2. Ponlo en el otro informe
+
+*Estás en: Power BI Desktop*
+
+1. Abre el informe y, arriba, pulsa **View** (Ver).
+2. En **Themes** (Temas), pulsa la flecha pequeña, y elige **Browse for themes** (Buscar temas).
+3. Busca el fichero en la carpeta de tu proyecto, y pulsa **Open** (Abrir).
+
+**Qué comprobar:** los gráficos cambian de color al momento. La banda de arriba no sale: es una pieza de tu informe, y no va en el tema.
+
+### 10. Si tienes Producción
+
+*Solo si has hecho la etapa 9*
+
+El estilo se cambia en Pruebas, como todo lo demás. Míralo allí, y llévalo como cualquier otro cambio: con el [paso 11 de la etapa 9](#11-guarda-una-versión-y-llévalo). El plan dirá que cambia una pieza, el informe.
+
+¿Se lo pides a la carpeta de Producción? Claude te dice que no, y te manda a Pruebas.
+
+### 11. La chuleta del estilo
+
+*Solo para leer*
+
+| Quiero… | Qué hago |
+|---|---|
+| Ver mi informe en los doce estilos | `/fabric-starter:report-style`, y abro `styles.html` |
+| Elegir uno | «Ponle el de Verde bosque» |
+| Los colores de mi marca | «Con estos colores: #1F5FA8 y #E07B26» |
+| Los de mi logo | «Saca los colores de mi logo, logo.png» |
+| Verlo en oscuro, o con otra letra | «En oscuro», «con la letra Georgia» |
+| El mismo estilo en otro informe | «Dame el tema en un fichero» |
+| Dejarlo como al principio | «Quítale el estilo» |
+
+Quédate con dos frases:
+
+- Cambia la ropa, y no el número.
+- No te fíes solo del ojo: mídelo.
 
 ## Ayuda
 
@@ -5875,7 +6109,7 @@ O busca tu caso: [al instalar](#al-instalar), [al montar o cargar](#al-montar-o-
 
 ### Qué decirle a Claude
 
-Escribe `/` en el chat, y te enseña los siete comandos de la guía:
+Escribe `/` en el chat, y te enseña los ocho comandos de la guía:
 
 | Comando | Para qué |
 |---|---|
@@ -5886,6 +6120,7 @@ Escribe `/` en el chat, y te enseña los siete comandos de la guía:
 | `/fabric-starter:data-rules` | Que cada persona vea lo suyo, y decir qué es cada pieza |
 | `/fabric-starter:save-versions` | Guardar versiones, ver qué ha cambiado y volver atrás |
 | `/fabric-starter:to-production` | Montar Producción, y llevar allí cada cambio |
+| `/fabric-starter:report-style` | Ponerle tus colores al informe |
 
 No hace falta que te los aprendas. Con tus palabras también te entiende:
 
@@ -5966,6 +6201,18 @@ No hace falta que te los aprendas. Con tus palabras también te entiende:
 | Arreglar los datos, si las piezas están bien. [Mira antes esto](#22-si-es-una-tabla-se-arregla-en-la-tabla) | «en Producción, repite la carga completa» |
 | Borrarla, y [solo a ella](#cámbialo-o-bórralo) | «borra Producción» |
 
+#### El estilo del informe
+
+| Quieres… | Escribe |
+|---|---|
+| Verlo en los doce estilos | «enséñame mi informe en los doce estilos», y abre `styles.html` |
+| Elegir uno | «ponle el de Verde bosque» |
+| Los colores de tu marca | «con estos colores: #1F5FA8 y #E07B26» |
+| Los de tu logo | «saca los colores de mi logo», y el nombre del fichero |
+| Verlo en oscuro, o con otra letra | «ponlo en oscuro», y «con la letra Georgia» |
+| El mismo estilo en otro informe | «dame el tema en un fichero» |
+| Dejarlo como al principio | «quítale el estilo» |
+
 ### Las palabras
 
 Por orden alfabético. Las que tienen enlace están contadas con un ejemplo.
@@ -5985,10 +6232,12 @@ Por orden alfabético. Las que tienen enlace están contadas con un ejemplo.
 | [CI/CD](#1-qué-viaja-y-qué-no) | Pasar los cambios de pruebas a producción sin romper nada |
 | [Clave](#1-cuatro-maneras-de-escribir-en-una-tabla) | La columna que no se repite nunca. Como la matrícula de un coche |
 | CLI de Fabric | El programa del terminal que habla con Fabric. Se escribe `fab` |
+| [Código de color](#1-qué-cambia-y-qué-no) | Seis letras o números que dicen un color exacto, como #6B4226. Como la referencia de un bote de pintura |
 | [Commit e historial](#1-partidas-guardadas) | Una versión guardada, y la lista de todas, en orden. Commit es la palabra que sale en los botones de Fabric y de GitHub |
 | [Conexión](#2-crea-la-conexión-si-te-hace-falta) | Una dirección con su inicio de sesión, guardados en Fabric |
 | [Conflicto](#14-guarda-trae-y-deshaz) | Dos personas han cambiado la misma pieza, y hay que elegir una |
 | [Contacto y dueño (owner)](#4-pon-a-quién-preguntar) | A quién se le pregunta por un informe, y quién creó la pieza |
+| [Contraste](#6-no-te-fíes-solo-del-ojo) | Cuánto se distingue la letra de lo que tiene detrás |
 | [Copy job](#5-elige-cómo-se-traen) | Una lista de tablas que se copian tal como están |
 | CSV | Una tabla escrita como texto. Se abre con Excel |
 | [Cuaderno (notebook)](#1-cuatro-palabras-que-vas-a-ver) | Una página con código, que se ejecuta de arriba abajo |
@@ -6049,6 +6298,7 @@ Por orden alfabético. Las que tienen enlace están contadas con un ejemplo.
 | [SQL](#6-di-dónde-se-queda-el-resultado) | El idioma para preguntar a las tablas |
 | [Streaming](#2-tres-palabras-que-vas-a-ver) | Tratar los eventos según llegan. Como una cinta que no para |
 | [Tarjeta (workspace identity)](#9-por-qué-los-demás-no-ven-datos) | La cuenta de tu área, que no es de ninguna persona. Con ella, el modelo lee los datos para los demás. Como la del camarero que va al almacén por ti |
+| [Tema](#1-qué-cambia-y-qué-no) | El fichero donde Power BI guarda los colores y la letra de un informe. Como un uniforme |
 | Terminal | La ventana donde se pegan órdenes. Aquí, solo para instalar |
 | [Token](#13-une-tu-área-con-un-repositorio) | Una llave para que un programa entre en un sitio. Se trata como una contraseña |
 | [Tramo (window)](#5-contesta-a-sus-preguntas) | Un rato que se suma aparte. Como hacer caja cada cinco minutos |
@@ -6118,6 +6368,7 @@ Con cada origen, los totales eran iguales en silver, en gold y en el modelo. Las
 
 **Sin probar todavía:**
 
+- La etapa 10, entera. He comprobado los ficheros en mi ordenador, con un Fabric de mentira. Falta abrirlos en el de verdad
 - Que otra persona abra tu informe con su cuenta (etapas 6 y 9). Lo he mirado con la mía, y con **Test as role** (Probar como rol)
 - Poner una etiqueta de confidencialidad, y quedarse con la pieza de quien ya no está (etapa 7)
 - Crear la cuenta y el repositorio en GitHub, entrar allí por primera vez, el trabajo en equipo con Git, y los otros ficheros del paso 16 (etapa 8)
@@ -6153,6 +6404,8 @@ La lista entera y al día es la de Microsoft: [DP-700](https://learn.microsoft.c
 
 ### Lo que viene
 
-Queda una etapa, y la estoy preparando:
+Esto es lo siguiente, y ya lo estoy preparando:
 
-- **Informes.** Power BI a fondo, informes paginados para imprimir y aplicaciones de Fabric.
+- **Un modelo que contesta más.** Comparar un mes con el anterior, y ver el total del año.
+- **Informes para imprimir.** Se llaman paginados.
+- **Las aplicaciones de Fabric.** Para repartir varios informes juntos.
