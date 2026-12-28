@@ -17,7 +17,6 @@ import functools
 import hashlib
 import json
 import os
-import pathlib
 import re
 import shutil
 import subprocess
@@ -70,7 +69,7 @@ def read(folder, names):
     """Several files of the versions, asked at once: "version:path". Each one as it was saved, or None if it is not there."""
     code, said, wrong = git(folder, "cat-file", "--batch", given="".join(f"{name}\n" for name in names).encode("utf-8"))
     if code:
-        stop(f"Git cannot read the versions of this project, in {folder}. Nothing was changed.\n{wrong[-600:]}")
+        stop(f"Git cannot read the versions of this project, in {folder}. Nothing was changed. If that folder is still arriving, such as with OneDrive, wait for it, and do this again. Git says:\n{wrong[-600:]}")
     found, at = [], 0
     for _ in names:
         end = said.index(b"\n", at)
@@ -124,7 +123,7 @@ def commit(folder, now, message, first):
 
     if first:
         for order in (("init", "--quiet", "--template="), ("symbolic-ref", "HEAD", BRANCH), ("config", "user.name", SIGNED[0]), ("config", "user.email", SIGNED[1])):  # also for a version that the person saves with another program
-            code, _, wrong = git(folder, *order, GIT_DEFAULT_HASH="sha1", GIT_DEFAULT_REF_FORMAT="files")  # as until now, with any Git: an empty repository of GitHub is of the same kind, and settle reads HEAD
+            code, _, wrong = git(folder, *order, GIT_DEFAULT_HASH="sha1", GIT_DEFAULT_REF_FORMAT="files", GIT_DEFAULT_REF_STORAGE_FORMAT="files")  # as until now, with any Git (the last two are the same, before and now): an empty repository of GitHub is of the same kind, and settle reads HEAD
             if code:
                 stop(f"Git could not begin in {folder}. Nothing was saved.\n{wrong[-600:]}")
     for name, content in IN_FOLDER.items():
@@ -751,11 +750,11 @@ def there_now(folder, address):
         return {name: one for one, name in (line.split("\t") for line in said.decode("utf-8", "replace").splitlines())}
     if re.search(r"could not read|terminal prompts disabled", wrong):
         stop("nobody has signed in: the window was closed, or this computer has no program that opens it. Nothing was uploaded. Do this again, and they sign in there. If no window opens: on Windows, they install Git again "
-             "(winget install Git.Git), which brings it. On a Mac or on Linux, they install Git Credential Manager: on a Mac, with brew install --cask git-credential-manager. On Linux, as its page says: https://github.com/git-ecosystem/git-credential-manager")
+             "(winget install Git.Git), which brings it. On a Mac or on Linux, they install Git Credential Manager, as its page says: https://github.com/git-ecosystem/git-credential-manager (on a Mac with Homebrew: brew install --cask git-credential-manager)")
     if re.search(REFUSED, wrong):
         stop("that repository does not exist, or the account that signed in cannot use it. Nothing was uploaded. Two things to look at: that the address is the one of the page of the repository, and that the account of the window is the one that made it."
              + (" If no window opened, this computer already had an account of GitHub, and Git uses it without asking. To add the right one, they run this in the terminal of VS Code, and sign in: git credential-manager github login. "
-                "Then, do this again: a window asks which one to use." if address.startswith("https://github.com/") else ""))
+                "Then, do this again: a window asks which one to use, up to three times." if address.startswith("https://github.com/") else ""))
     stop(f"the repository did not answer. Nothing was uploaded. Look at the connection, and do this again.\n{shown(wrong)}")
 
 
