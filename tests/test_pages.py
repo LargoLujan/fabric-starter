@@ -364,7 +364,7 @@ def test_what_they_did_not_ask_to_compare(tmp_path, monkeypatch, asked, groups):
     assert problems(tmp_path, model) == []
     there, compared = pages_of(tmp_path), "previous" in asked  # a change without the month before is not possible here, and neither is in star.py
     line, table = (piece["visual"]["visualContainerObjects"].get("subTitle") for piece in (there["summary"][1]["trend"], there["item"][1]["history"] if groups else there["detail"][1]["by_month"]))
-    assert said(line, "text") == ("Un mes a medias se compara con los mismos días del mes anterior." if compared else None)  # by day, there is no month to be explained
+    assert said(line, "text") == ("Arriba, un mes a medias se compara con los mismos días del mes anterior." if compared else None)  # by day, there is no month to be explained
     assert said(table, "text") == ("Un mes a medias se compara con los mismos días del mes anterior." if compared else "El último mes puede estar a medias.")
     first = there["summary"][1]["total_1"]["visual"]
     assert ("Goal" in first["query"]["queryState"]) == ("previous" in asked) == ("mes anterior" in said(first["visualContainerObjects"]["general"], "altText"))

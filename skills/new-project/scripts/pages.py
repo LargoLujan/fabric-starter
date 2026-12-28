@@ -21,7 +21,7 @@ SCHEMA = definitions.SCHEMA + "item/report/definition/"
 WORDS = {
     "en": {"summary": "Summary", "detail": "Detail", "item": "{group} profile", "tip": "Over a bar", "project": "{project}: {page}",
            "day": "{total} by day", "month": "{total} by month", "group": "{total} by {group}", "matrix": "{total} by {group} and month", "others": "More numbers by {group}", "history": "Month by month", "all": "All the totals by month",
-           "last": "{total}, latest month", "before": "One month before", "half": "The latest month may not be over yet.", "same": "An unfinished month is compared with the same days of the month before.",
+           "last": "{total}, latest month", "before": "One month before", "half": "The latest month may not be over yet.", "same": "An unfinished month is compared with the same days of the month before.", "above": "Above, an unfinished month is compared with the same days of the month before.",
            "point": "Point at a bar to see how it has changed.", "choose": "Choose one, and everything else follows it.", "months": "Month",
            "see": "See its profile", "first": ("Choose a bar to see its profile", "Choose a bar on the left to see its profile"), "back": "Back", "clear": "See everything again",
            "alt": {"strip": "Line of color under the title. It is only decoration.", "title": "Title of the page: {title}.", "logo": "Logo of {project}.",
@@ -33,7 +33,7 @@ WORDS = {
                    "columns": "Columns: {total} in each month, from the first one to the last one.", "history": "Table: how each month went, with a month in each row. The last one is at the top."}},
     "es": {"summary": "Resumen", "detail": "Detalle", "item": "Ficha de {group}", "tip": "Al pasar por una barra", "project": "{project}: {page}",
            "day": "{total} por día", "month": "{total} por mes", "group": "{total} por {group}", "matrix": "{total} por {group} y mes", "others": "Más cifras por {group}", "history": "Mes a mes", "all": "Todos los totales por mes",
-           "last": "{total}, último mes", "before": "Un mes antes", "half": "El último mes puede estar a medias.", "same": "Un mes a medias se compara con los mismos días del mes anterior.",
+           "last": "{total}, último mes", "before": "Un mes antes", "half": "El último mes puede estar a medias.", "same": "Un mes a medias se compara con los mismos días del mes anterior.", "above": "Arriba, un mes a medias se compara con los mismos días del mes anterior.",
            "point": "Señala una barra y verás cómo ha cambiado.", "choose": "Elige una, y todo lo demás la sigue.", "months": "Mes",
            "see": "Ver su ficha", "first": ("Elige una barra para ver su ficha", "Elige una barra de la izquierda para ver su ficha"), "back": "Volver", "clear": "Volver a verlo todo",
            "alt": {"strip": "Raya de color debajo del título. Es solo un adorno.", "title": "Título de la página: {title}.", "logo": "Logotipo de {project}.",
@@ -136,9 +136,11 @@ class Pages:
         """A total, and the ones that go with it. In star.fields there is None in the ones that they did not ask for."""
         return [total(measure, name) for name in names if measure[name]]
 
-    def unfinished(self, by_month=True):
-        """The line under a title that says how a month that is not over is looked at. Without it, the end of a line would look like a fall, and the month before of a card would not be the one of the table: it is only its same days."""
-        text = "same" if any(self.asked(one, "previous", "change") for one in self.totals) else "half" if by_month else None
+    def unfinished(self, line=False):
+        """The line under a title that says how a month that is not over is looked at. Without it, the end of a line would look like a fall, and the month before of a card would not be the one of the table: it is only its same days.
+        line: it goes in the one of the summary, which compares nothing. It is about the cards, and they are above it, in a phone too."""
+        compared = any(self.asked(one, "previous", "change") for one in self.totals)
+        text = ("above" if line else "same") if compared else "half" if self.by_month or not line else None
         return {"subTitle": [card(show=True, text=self.words[text])]} if text else {}
 
     # what is repeated in several pages
@@ -234,7 +236,7 @@ class Pages:
         way, below = "month" if self.by_month else "day", len(self.totals) * (CARD + 8)
         points = self.by_month or self.few_days  # with a few points, each one is seen. And an axis of dates would show hours between them
         pieces.append(visual("trend", "lineChart", (EDGE, top, PAGE[0] - 2 * EDGE, height), self.say(way), self.say(way, alt=True), {"Category": [self.month if self.by_month else self.date], "Y": [total(self.first)]}, (self.month if self.by_month else self.date, "Ascending"),
-                             {"categoryAxis": [card(showAxisTitle=False, **({"axisType": "Categorical"} if points else {}))], "valueAxis": [card(showAxisTitle=False)], "lineStyles": [card(showMarker=points)]}, self.unfinished(self.by_month), (0, below, PHONE, 240)))
+                             {"categoryAxis": [card(showAxisTitle=False, **({"axisType": "Categorical"} if points else {}))], "valueAxis": [card(showAxisTitle=False)], "lineStyles": [card(showMarker=points)]}, self.unfinished(line=True), (0, below, PHONE, 240)))
         hints = [self.words["point"] + " " + self.words["choose"]] if len(self.groups) == 1 else [self.words["point"], self.words["choose"]]
         for number, (group, hint, place) in enumerate(zip(self.groups, hints, row(max(len(self.groups), 1), top + height + GAP, low - top - height - GAP)), 1):
             pieces.append(visual(f"by_group_{number}", "clusteredBarChart", place, self.say("group", group=group), self.say("group", group=group, alt=True), {"Category": [group], "Y": [total(self.first)]}, (total(self.first), "Descending"),
