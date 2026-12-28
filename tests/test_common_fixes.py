@@ -19,7 +19,7 @@ from test_apply_run import built, load
 from test_coffee import until_the_second_day
 from test_govern import cafe, do
 from test_ship import DAY_1, DAY_2, GOLD, Shop, Tables
-from test_steps import ROOT, every_cut, new_project, state_of, step
+from test_steps import ROOT, deletes, every_cut, new_project, state_of, step
 
 
 @pytest.mark.parametrize("name, text, said", [
@@ -541,3 +541,13 @@ def test_the_report_of_a_model_that_was_made_again_cut_anywhere(tmp_path, monkey
     step(folder, "model", monkeypatch=monkeypatch)
     for said, where in every_cut(folder, there, how, lambda: step(folder, "report", monkeypatch=monkeypatch), monkeypatch, capsys):
         assert "another model" not in said and state_of(folder)["items"]["model"].encode() in there.items["cafe_report.Report"]["files"]["definition.pbir"], where
+
+
+def test_the_files_that_arrived_are_named_before_they_go(tmp_path, monkeypatch, capsys):
+    """Their folder goes with the project, and the list that the person says yes to did not name it. It can be the only place where a file still is."""
+    folder, there, coffee = until_the_second_day(tmp_path, monkeypatch)
+    said = said_by(capsys, deletes, folder, monkeypatch)
+    assert f"And the folder {folder / 'batches'}, with the copies of the files that arrived. If they do not have those files in another place, copy that folder somewhere else first\nNothing was deleted." in said, said
+    assert list((folder / "batches").iterdir())
+    deletes(folder, monkeypatch, "--yes")
+    assert not (folder / "batches").exists()
