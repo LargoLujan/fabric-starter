@@ -85,17 +85,17 @@ def parts(color):
 def mixed(light, strength, hue):
     """The color with that lightness, strength and hue. If a screen cannot show it, with all the strength that it can: the lightness and the hue stay."""
     def seen(strength):
-        turn = math.radians(hue)
-        return times(FROM_CONES, [cone ** 3 for cone in times(FROM_LAB, (light, strength * math.cos(turn), strength * math.sin(turn)))])
+        angle = math.radians(hue)
+        return times(FROM_CONES, [cone ** 3 for cone in times(FROM_LAB, (light, strength * math.cos(angle), strength * math.sin(angle)))])
 
     def fits(strength):
         return all(-0.0005 <= one <= 1.0005 for one in seen(strength))
     if not fits(strength):
-        least, most = 0, strength
+        weak, strong = 0, strength
         for _ in range(16):
-            middle = (least + most) / 2
-            least, most = (middle, most) if fits(middle) else (least, middle)
-        strength = least
+            middle = (weak + strong) / 2
+            weak, strong = (middle, strong) if fits(middle) else (weak, middle)
+        strength = weak
     values = [min(1, max(0, one)) for one in seen(strength)]
     return "#" + "".join(f"{round(255 * (12.92 * one if one <= 0.0031308 else 1.055 * one ** (1 / 2.4) - 0.055)):02X}" for one in values)
 
@@ -132,8 +132,11 @@ def called(text):
 
 
 def asked(wanted):
-    """What the plan says about the style, always with the same parts: a name of the gallery, a color or some of them, or a dictionary with name, colors, mode and font."""
-    said = dict(wanted) if isinstance(wanted, dict) else {"colors": list(wanted)} if isinstance(wanted, (list, tuple)) else {"colors": [wanted]} if str(wanted).startswith("#") else {"name": wanted}
+    """What the plan says about the style, always with the same parts: a name of the gallery, a color or some of them, or a dictionary with name, colors, mode and font.
+    None is a plan that says nothing, as the ones from before the styles: Power BI as it comes."""
+    if isinstance(wanted, str):
+        wanted = [wanted] if re.match(r"\s*#|\s*[0-9A-Fa-f]{6}\s*$", wanted) else {"name": wanted}
+    said = {"name": "clean"} if wanted is None else dict(wanted) if isinstance(wanted, dict) else {"colors": list(wanted)}
     base = called(said["name"]) if said.get("name") else None
     if said.get("name") and not base and not said.get("colors"):
         raise ValueError(f"There is no style called '{said['name']}'. They are: {', '.join(GALLERY)}. Or give from one to four colors, such as #1F5FA8.")
@@ -195,12 +198,12 @@ def eight(colors, papers, least, dark):
             mark = next((one for one in near if min(contrast(one, paper) for paper in papers) >= least and told_apart(one, found[-1]) >= SPARE and all(apart(one, other) >= 5 for other in found)), None)
         became.append(mark)
         found += [mark] if mark else []
-    edge, vigor = limit(papers, least, dark), min(1, max(0.62, parts(colors[0])[1] / 0.13))  # a grey or a quiet color of the person asks for quiet colors beside it
-    tiers = (edge + 0.03, edge + 0.22) if dark else (edge - 0.02, edge - 0.23)
+    edge, vigor = limit(papers, least, dark), min(1, max(0.76, parts(colors[0])[1] / 0.13))  # a grey or a quiet color of the person asks for quiet colors beside it, but not for more greys
+    tiers = (edge + 0.02, edge + 0.2) if dark else (edge - 0.01, edge - 0.2)
     while len(found) < 8:
         before = parts(found[-1])
         tier = max(tiers, key=lambda light: abs(light - before[0]))
-        options = [readable(mixed(tier + more, strength * vigor, hue), papers, least, dark) for more in (0, 0.04, -0.04) for hue, strength in WHEEL]
+        options = [readable(mixed(tier + more, strength * vigor, hue), papers, least, dark) for more in (0, 0.03, -0.01) for hue, strength in WHEEL]
         options = [one for one in options if told_apart(one, found[-1]) >= SPARE]
         if not options:
             return ramp(colors[0], papers, least, dark), became
@@ -229,7 +232,7 @@ def make(wanted):
     if "power_bi" in about:
         return {**about_it, **about["power_bi"], "theme": False, "notes": {"en": [], "es": []}}
     dark, high, colors = about["mode"] == "dark", about.get("contrast") == "high", about["colors"]
-    letter, marks = least(about_it)
+    letter, marks = how_much(about_it)
     first = brand = colors[0]
     if max(contrast(brand, "#FFFFFF"), contrast(brand, "#000000")) < letter:  # it only happens in high contrast: in a grey of the middle neither white nor black are read well enough
         brand = min((moved(first, steps * side) for steps in range(60) for side in (1, -1)), key=lambda one: (max(contrast(one, "#FFFFFF"), contrast(one, "#000000")) < letter * SPARE, apart(one, first)))
@@ -270,7 +273,7 @@ def remarks(own, became, style, dark):
     return said
 
 
-def least(style):
+def how_much(style):
     """How much the letter, and the bars and the lines, have to stand out in a style."""
     return (HIGH["letter"], HIGH["marks"]) if style["contrast"] == "high" else (LETTER, MARKS)
 
@@ -278,7 +281,7 @@ def least(style):
 def checks(style):
     """What makes a style be read well, with numbers: how much there is in its worst case, how much is asked for, and between which two colors. The letter and the marks are measured
     in times (4.5 to 1), and the difference between two colors from 0 to 100."""
-    letter, marks = least(style)
+    letter, marks = how_much(style)
     papers, neighbors = ("card", "page"), list(zip(style["data"], style["data"][1:]))
     behind = [("on_brand", "brand"), *((name, back) for name in ("text", "soft", "ink") for back in papers), *(("text", back) for back in ("low", "middle", "high"))]
     measured = {
@@ -515,11 +518,11 @@ COFFEE = {
 MONTHS = {"en": "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(), "es": "ene feb mar abr may jun jul ago sep oct nov dic".split()}
 WORDS = {
     "en": {"title": "Choose the style of your report", "intro": "This is how the first page of {} would look with each style. Tell Claude the name of the one that you like, or give your own colors.",
-           "made_up": "The numbers are made up: here only the look counts. It is a drawing, and Power BI can show it a little differently.", "drawing": "It is a drawing: Power BI can show it a little differently.",
+           "dark": "Any of them can be asked for in dark too.", "made_up": "The numbers are made up: here only the look counts. It is a drawing, and Power BI can show it a little differently.", "drawing": "It is a drawing: Power BI can show it a little differently.",
            "own": "Your colors", "own_for": "What comes out of {}", "charts": "The colors of the charts, in this order", "others": "To say if something goes well or badly, and from less to more", "good": "Good", "neutral": "Neither", "bad": "Bad", "low": "Less", "high": "More",
            "passes": "It passes the checks", "fails": "It does not pass all the checks", "least": "at least", "by": "by", "shows": "The first page of the report in this style"},
     "es": {"title": "Elige el estilo de tu informe", "intro": "Así quedaría la primera página de {} con cada estilo. Dile a Claude el nombre del que te guste, o dale tus colores.",
-           "made_up": "Las cifras son inventadas: aquí solo cuenta el aspecto. Es un dibujo, y Power BI puede enseñarlo un poco distinto.", "drawing": "Es un dibujo: Power BI puede enseñarlo un poco distinto.",
+           "dark": "Cualquiera se puede pedir también en oscuro.", "made_up": "Las cifras son inventadas: aquí solo cuenta el aspecto. Es un dibujo, y Power BI puede enseñarlo un poco distinto.", "drawing": "Es un dibujo: Power BI puede enseñarlo un poco distinto.",
            "own": "Tus colores", "own_for": "Lo que sale de {}", "charts": "Los colores de los gráficos, en este orden", "others": "Para decir si algo va bien o mal, y de menos a más", "good": "Bien", "neutral": "Ni bien ni mal", "bad": "Mal", "low": "Menos", "high": "Más",
            "passes": "Pasa las comprobaciones", "fails": "No pasa todas las comprobaciones", "least": "mínimo", "by": "por", "shows": "La primera página del informe con este estilo"},
 }
@@ -693,7 +696,7 @@ def preview(styles, plan, file, language=None):
     definitions.write(pathlib.Path(file), f"""<!DOCTYPE html>
 <html lang="{language}">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{words["title"]}</title><style>{LOOK}</style></head>
-<body><main><h1>{words["title"]}</h1><p>{say(title)}</p><p class="small">{words["made_up"] if page["made_up"] else words["drawing"]}</p>
+<body><main><h1>{words["title"]}</h1><p>{say(title)} {words["dark"]}</p><p class="small">{words["made_up"] if page["made_up"] else words["drawing"]}</p>
 <div class="all">{"".join(map(article, chosen))}</div></main></body></html>
 """)
     return file

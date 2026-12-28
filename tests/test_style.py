@@ -63,7 +63,17 @@ def test_the_gallery_is_in_the_two_languages():
 
 def test_the_same_colors_give_always_the_same_style():
     assert style.make(["#1F5FA8", "#E07B26"]) == style.make({"colors": ["1f5fa8", "#e07b26"]}) == json.loads(json.dumps(style.make(["#1F5FA8", "#E07B26"])))
-    assert style.make("#ABC")["brand"] == "#AABBCC"
+    assert style.make("#ABC")["brand"] == "#AABBCC" and style.make("1F5FA8") == style.make("#1F5FA8")
+
+
+def test_a_plan_from_before_the_styles_stays_as_it_was():
+    assert style.make(None) == style.make("clean") and style.theme(style.make(None), "x") is None
+
+
+def test_one_color_is_told_apart_on_paper():
+    """Printed in black and white, there is only light and dark: each color is quite lighter or quite darker than the one before."""
+    lightness = [style.parts(color)[0] for color in style.make("one-color")["data"]]
+    assert all(abs(one - other) > 0.14 for one, other in zip(lightness, lightness[1:]))
 
 
 def test_a_yellow_stays_in_the_band_and_says_where_it_does_not():
