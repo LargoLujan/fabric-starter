@@ -1,6 +1,6 @@
 ---
 name: data-rules
-description: Use it to decide who sees what in the report of a project made with the new-project guide in Microsoft Fabric - each person only their rows, a total that some people do not see, who has a key to the workspace, sharing the report so that others see its data - to write what each piece, column and total is, and to know what the gold table adds up to, read in Fabric, and if the report says the same. "Quién puede ver qué", "que la cocina solo vea la comida", "que la barra no vea las ventas", "dame los enlaces para compartirlo", "lo comparto y les sale sin datos", "quita los roles", "ponle una descripción a cada pieza", "¿qué piezas no tienen descripción?", "¿cuánto suma mi tabla gold?", "row-level security", "roles", "share the report", "remove the roles", "add descriptions", "does my report match my gold table". It looks, shows a plan they approve, puts it in Fabric, and asks the model as if it were each role. Not for projects that were not made with new-project.
+description: Use it to decide who sees what in the report of a project made with the new-project guide in Microsoft Fabric - each person only their rows, with roles or a list of people, a total that some do not see, who has a key to the workspace, sharing the report so that others see its data - to write what each piece, column and total is, and to know what the gold table adds up to, read in Fabric, and if the report says the same. "Quién puede ver qué", "que la cocina solo vea la comida", "que la barra no vea las ventas", "dame los enlaces para compartirlo", "lo comparto y les sale sin datos", "quita los roles", "¿está cerrado de verdad?", "ponle una descripción a cada pieza", "¿qué piezas no tienen descripción?", "¿cuánto suma mi tabla gold?", "row-level security", "share the report", "remove the roles", "add descriptions", "does my report match my gold table". It looks, shows a plan they approve, puts it in Fabric, and asks the model as if it were each role. Not for projects that were not made with new-project.
 allowed-tools: Bash(python "${CLAUDE_SKILL_DIR}/scripts/rules.py" *), PowerShell(python "${CLAUDE_SKILL_DIR}/scripts/rules.py" *)
 ---
 
@@ -19,7 +19,7 @@ Run it exactly like that, with that path and those quotes: no `cd` before, and n
 ## How to talk
 
 - Use the language of the project (`language` in `plan.json`), from the first message to the last. Short sentences, everyday words. Translate what the script prints.
-- The rows are theirs: never open or print the data files. Give the numbers the script prints; never invent or round one.
+- The rows are theirs: never open or print the data files, and their list of people neither. Give the numbers the script prints; never invent or round one.
 - Of the people, only how many. Never ask for their names or their emails, and never write them in a role, in a description or in `plan.json`: they put the people in, in Fabric.
 - Every line with ASK is a question for the person, not for you.
 
@@ -28,6 +28,9 @@ What they ask for says where to start, also when it comes in the same line as th
 - Nothing else, or "who can see what?": in 1.
 - What each one sees, already decided ("the kitchen, only the food"): `look`, only to know the columns and their values, and then 2. Do not ask again who is going to look at it.
 - "The counter should not see the sales": in 2, with `--hide`. It goes in a role: if there are none yet, ask first which rows each one sees.
+- "We are many", "the people change", "I have it in an Excel": in 2, with a list of people. If there is a list already, and somebody comes in or leaves: in 3, `people`.
+- "Can they take the data to Excel?": in 2, with `--export`.
+- "Is it really closed?": in 4, `closed`.
 - "How much does my gold table add up to?", or "does the report say the same as gold?": `look`, and answer only that, with the lines of WHAT IT ADDS UP TO: they are read in Fabric now. Not from `state.json` or from their files: that would check nothing.
 - "Which pieces have no description?": `look`, and answer only that, with its last lines. Then offer to write them, as in 5.
 - "Write a description of each piece": in 5. Do not ask who sees what.
@@ -57,9 +60,19 @@ rules.py draft "<project folder>" --role "Kitchen: Category = Food" "Counter: Ca
 
 `--role` writes the whole list: give all the roles each time, also the ones that were there. The one that is not in it goes away. Several values go like this: `"Kitchen: Category = Food / Drinks"`. With `all`, the role sees every row. `--hide "Counter: Sales / Units"` hides them from that role, and `--hide "Counter: none"` shows them again: it can go alone, and the rest stays. The columns and the values are the ones that `look` prints. A role has the name of a job or of a group, and never the one of a person.
 
+**With many people, or people who change**, there can be only one rule, and a list that says what each one sees: to give or take access, they change the list. Offer it only then.
+
+```
+rules.py draft "<project folder>" --by-person "Category" --list "C:/lists/people.xlsx"
+```
+
+The list is a file of theirs, a CSV or an Excel (`people.xlsx#Sheet`, if it has more than one). It has two columns: the account that each person signs in with, and what they see, written as in the data, or `*` for everything. Whoever sees two things has two rows. Ask one thing at a time: by which column, and then where the file is. Whoever is not in the list sees nothing. It is roles or a list, and not both: the plan says what goes away.
+
+**Taking the data to Excel.** Once it is decided who sees what, ask it, and only once: can whoever looks take the data out of the report? `--export none` is no, `--export shown` is only what is seen in each chart, and `--export all` is also the rows below it. It can go alone: `draft "<project folder>" --export none`. It is not a lock: say it with those words.
+
 `draft` only writes the part `rules` of `plan.json`, on this computer, and shows the plan. After any change by hand in that part, run `plan "<project folder>"`, and repeat until there is no FIX.
 
-Show the plan **word for word as the script prints it**, the table and the lines below. Say that nothing has changed yet, and how to check it: the roles with a filter have to add up to the total of their report. If they do not, there are rows that nobody has. Ask if you put it like this. **End your message there.**
+Show the plan **word for word as the script prints it**, the table and the lines below. Say that nothing has changed yet, and how to check it: the roles with a filter have to add up to the total of their report. If they do not, there are rows that nobody has. (With a list they do not have to: several people see the same.) Ask if you put it like this. **End your message there.**
 
 - A value that no row has is almost always written in another way in the data: look at the values of `look`, and ask.
 - If a chart is going to give an error to a role, say it before their yes. The best thing is another report without it, which they make in Fabric.
@@ -74,6 +87,8 @@ With their yes, `apply "<project folder>"`. Then, without another yes, `check "<
 - If somebody changed the model in Fabric, or wrote another description there, it stays, and the script asks. `apply "<project folder>" --replace` is only for when they say that it can go: a copy of how it was stays in the folder `copies`.
 - Each time that the model is uploaded again, here or in another guide, say that they look in Fabric that each person is still in their role.
 
+**With a list of people**, if the model already reads with the card, `apply` saves the list and stops: before the model, the card has to read that table too, and that is a step of theirs. When they say that it is done, `apply` again. After that, a change of people does not touch the model: `people "<project folder>"` says how many come in and how many leave, and changes nothing (`--list` if it is another file). With their yes, the same with `--yes`, and then `check`. Whoever comes in has to be in the role too.
+
 ## 4. What only they can do
 
 `share "<project folder>"` changes nothing. It writes the five steps in their language, in order, with the names of their pieces and their links. Copy them word for word, and stay with them, one step at a time if they want. **The order matters**: the people go in their roles (3) before the model begins to show data to everybody (4), and the report is shared the last (5).
@@ -81,6 +96,8 @@ With their yes, `apply "<project folder>"`. Then, without another yes, `check "<
 You cannot see if a step is done. After the fourth, `look` says how the model reads the data now: it has to be with the identity of the workspace. If it is still with the account of whoever looks, one of the two parts of that step is missing: to choose the connection in **Maps to**, and to click **Apply**. If Fabric does not say it, they look at it there. An error, or no data, in the first minutes is normal: the permissions take a while to arrive, and Microsoft says that some can take up to two hours.
 
 It is not proved until somebody of each role opens the report with their own account and says which total they see. It has to be the one of the plan. The person's own account is no good for this: it sees everything.
+
+**Is it really closed?** `closed "<project folder>"` changes nothing. It answers some questions with a yes, a no, or where to look at it in Fabric. Copy its table word for word, and help them with each No, one at a time. What Fabric does not say is not a yes.
 
 ## 5. What each thing is
 
@@ -100,7 +117,7 @@ If there are roles, the model is uploaded again: say that they look that each pe
 rules.py draft "<project folder>" --no-roles
 ```
 
-Without roles, whoever can open the report, and sees its data, sees every row. The plan gives the safe order, and the first two steps are theirs, in Fabric: the card out of the model, and then to stop sharing the report. Show it word for word, and ask if they have done both. `apply` only after they say so.
+Without roles, whoever can open the report, and sees its data, sees every row. The plan gives the safe order, and the first two steps are theirs, in Fabric: the card out of the model, and then to stop sharing the report. Show it word for word, and ask if they have done both. `apply` only after they say so. With a list of people, its table is deleted too, because it keeps accounts.
 
 ## What this guide does not do
 
@@ -108,7 +125,9 @@ It does not give a permission to anybody, share a lakehouse, or write the roles 
 
 With gold in a warehouse or in a SQL database there are no roles of OneLake: `share` gives the second step in another way.
 
-In the folder of a copy in Production, `look`, `check` and `share` work the same. The roles and the descriptions change in Tests, and they go to Production with it (`/fabric-starter:to-production`). The people do not: the steps of `share` are done there too.
+The list of people and `--export` have not been tried in Fabric yet: say it before their yes, and look well at what `check` says.
+
+In the folder of a copy in Production, `look`, `check` and `share` work the same. The roles and the descriptions change in Tests, and they go to Production with it (`/fabric-starter:to-production`). The people do not: the steps of `share` are done there too. With a list of people it does not travel yet: `deploy` stops, and says why.
 
 ## When it is finished
 

@@ -282,6 +282,8 @@ def draft(project, column, origin):
         place = str(sources.files_of(origin)[0][0].resolve()) + (f"#{origin.partition('#')[2]}" if "#" in origin and not re.search(r"#[^/\\]*\.\w+$", origin) else "")
     except SourceError as error:
         stop(f"{error} --list says where the file with the list of people is. Nothing was changed.")
+    if "@" in place:  # the plan is written before anybody looks at it
+        stop("the place of that file has an @, and that can be the account of somebody: plan.json goes in the versions. Move the file to another folder, or give it another name. Nothing was changed.")
     rules.pop("roles", None)  # one of the two: the plan says that they go away
     rules["by_person"] = {"column": govern.called(plan, column), "table": before.get("table") or words["table"].format(table=plan["gold"]["table"])[:100], "role": before.get("role") or words["role"], "from": place}
     return rules
@@ -419,9 +421,10 @@ def put(project):
     in_time()
     print(f"Saving the list of people in {table}, with a temporary notebook. It takes about one minute...", flush=True)
     answer = run_once(state["workspace"], writer(project, table, rows))
+    fabric.clear_old()  # the notebook of an order that was cut can reach Fabric later than its command, and it has the accounts inside
     if answer != len(rows):
         stop(f"the list of people was not saved whole in {table}{f' ({answer})' if isinstance(answer, str) else ''}. Whoever is missing in it sees nothing. Do the same again. If it says this again, look if {state['destination']['name']} can be written: {project.link('destination' if 'destination' in state['items'] or not state['destination']['ours'] else 'lakehouse')}")
-    state["people"][table] = {"sha": mark(rows), "people": len(by_account(rows)), "rows": len(rows)}
+    state["people"][table] = {"sha": mark(rows), "people": len(by_account(rows)), "rows": len(rows), "written": time.time()}
     project.save()
     print(f"The list of people is in {table}: {about}")
     return True
@@ -436,15 +439,15 @@ def in_model(project, table):
 
 def settle(project):
     """Make the model look at its tables again, and wait until it has the list of now: what is written in a warehouse, or in a database, takes a moment to reach the copy that a model reads."""
-    state, table, began = project.state, table_in(project.plan), time.time()
-    wanted, base = state["people"][table]["sha"], f"groups/{state['workspace_id']}/datasets/{state['items']['model']}"
+    state, table = project.state, table_in(project.plan)
+    there, base = state["people"][table], f"groups/{state['workspace_id']}/datasets/{state['items']['model']}"
     while True:
         answer = build.refresh(base, lambda: fabric.time_left() <= 0)
         if answer["status"] == "Unknown":
             in_time()
-        if answer["status"] == "Completed" and mark(in_model(project, table)) == wanted:
+        if answer["status"] == "Completed" and mark(in_model(project, table)) == there["sha"]:
             return
-        if state["destination"]["type"] == "Lakehouse" or time.time() - began > build.COPY_TAKES:
+        if state["destination"]["type"] == "Lakehouse" or time.time() - there["written"] > build.COPY_TAKES:  # also the time of the commands before this one, as in the step of the model
             stop(f"the list is saved, and the model does not have it yet{'' if answer['status'] == 'Completed' else ': it could not read its tables'}. Until it does, it lets people see what the list of before said. In the workspace, the three dots of {project.name('model')}, Refresh now. "
                  f"And do the same again in a few minutes. It is here: {govern.page_of(project)}")
         print(f"The copy of {state['destination']['name']} that the model reads is not ready yet. Waiting...", flush=True)
