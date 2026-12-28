@@ -484,3 +484,10 @@ def test_two_roles_written_in_another_alphabet(tmp_path, monkeypatch, capsys):
     assert "Two roles have the same name, or almost: 'Кухня' and 'КУХНЯ'." in say("draft", "--role", "Кухня: todo", "КУХНЯ: todo")
     plan["gold"]["measures"][0]["name"] = "Выручка"
     assert [govern.called(plan, name) for name in ("выручка", "Магазин", "CATEGORIA")] == ["Выручка", "Магазин", "categoria"]
+
+
+def test_a_schedule_does_not_go_with_its_piece(tmp_path):
+    """Fabric can give the schedules of a pipeline among its files. In Production they would load at the hours of Tests, and nobody would have asked for it."""
+    definitions.write(tmp_path / "plan.json", dict.fromkeys(("workspace", "destination", "names", "layers", "tables", "gold"), {}))
+    build.Project(tmp_path).these({"pipeline-content.json": b"{}", ".schedules": b'{"schedules": []}', ".platform": b"{}"}, {})(tmp_path / "piece")
+    assert [file.name for file in (tmp_path / "piece").iterdir()] == ["pipeline-content.json"]

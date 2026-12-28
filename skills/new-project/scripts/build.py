@@ -1051,7 +1051,7 @@ class Project:
                 parts = re.split(f"({born})".encode("utf-8"), content) if born else [content]  # what it finds is in the odd places
                 for what, number in sorted(ids.items(), key=lambda one: -len(one[1])):  # the address goes first: the one of a database has the id of the database inside
                     parts[::2] = [part.replace(number.encode("utf-8"), now.get(what, number).encode("utf-8")) for part in parts[::2]]
-                if path != ".platform":
+                if path not in (".platform", ".schedules"):  # its schedules are of the place where it was
                     (target / path).parent.mkdir(parents=True, exist_ok=True)
                     (target / path).write_bytes(b"".join(parts))
             if "definition.pbir" in files:
