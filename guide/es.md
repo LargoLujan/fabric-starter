@@ -3520,7 +3520,7 @@ El viernes, el informe del café decía 19.004,1. El lunes dice 20.904,51, y no 
 
 Guardas una versión → Miras qué ha cambiado → Vuelves a lo que funcionaba
 
-**Probado en Fabric,** menos subir tus versiones a GitHub (pasos 10 y 11), lo de los equipos (13 a 15: pide un ajuste que no he podido encender) y los otros ficheros (16). ¿Algo no sale como aquí? [Cuéntamelo](https://github.com/LargoLujan/fabric-starter/issues).
+**Probado en Fabric,** menos crear la cuenta y el repositorio en GitHub, y entrar por primera vez (pasos 10 y 11), lo de los equipos (13 a 15: pide un ajuste que no he podido encender) y los otros ficheros (16). ¿Algo no sale como aquí? [Cuéntamelo](https://github.com/LargoLujan/fabric-starter/issues).
 
 **Antes de empezar,** necesitas un proyecto ya montado. Aquí seguimos con el café, como quedó en la [etapa 4](#4-cargas-que-se-hacen-solas). ¿Solo has hecho la [etapa 2](#2-tu-primer-proyecto)? También te vale, con otro total: 18.751,9 en vez de 19.004,1.
 
@@ -3825,7 +3825,7 @@ Hay cosas que no se suben ni en privado: contraseñas, claves, y ficheros con da
 
 ### 11. Sube tus versiones
 
-Guardar no es subir. Cuando guardas, la versión se queda en tu ordenador. Subirla lo pides tú.
+Guardar no es subir. Cuando guardas, la versión se queda en tu ordenador. Subirla lo pides tú, y tarda unos segundos.
 
 #### 1. Dale la dirección a Claude
 
@@ -3841,8 +3841,8 @@ La primera vez, Git pregunta quién eres. Después se acuerda. Puede pasar una d
 
 | Qué pasa | Qué haces |
 |---|---|
-| Claude te da una línea para pegar. Es lo normal en Windows: él no puede abrir la ventana | Pégala en el terminal de VS Code: es `git credential-manager github login`. Se abre una ventana de GitHub. Entra con la cuenta que acabas de crear, y dile a Claude «ya está» |
-| La ventana de GitHub se abre sola | Entra con la cuenta que acabas de crear, y di que sí |
+| Claude te da una línea para pegar. Es lo normal en Windows: él no puede abrir la ventana | Pégala en el terminal de VS Code: es `git credential-manager github login`. Se abre una ventana de GitHub. Entra con la cuenta que creó el repositorio, y dile a Claude «ya está» |
+| La ventana de GitHub se abre sola | Entra con la cuenta que creó el repositorio, y di que sí |
 | No sale nada, y sube | Nada. Tu ordenador ya conocía una cuenta de GitHub, y usa esa |
 
 > **Claude:** Subidas: 3 versiones. El repositorio no es público. Recarga la página, y ahí las tienes. No es una copia de seguridad completa: no lleva los datos, ni la lista de lo que hay en Fabric.
@@ -3913,6 +3913,8 @@ Antes de empezar, hacen falta tres cosas:
 ### 13. Une tu área con un repositorio
 
 *Solo para equipos*
+
+> **Los pasos 13 a 15 no los he podido probar.** Salen de la documentación de Microsoft. ¿Algo no sale como aquí? [Cuéntamelo](https://github.com/LargoLujan/fabric-starter/issues).
 
 Lo hace una persona, una vez. Los demás solo hacen su token, y ponen su cuenta.
 
@@ -4061,7 +4063,7 @@ Un área de Fabric mira a una sola rama. Si dos personas tocan la misma, se pisa
 
 1. En el área de siempre, guárdalo todo en Git. Tu rama sale de la última versión guardada.
 2. Pulsa **Source control** (Control de código fuente), y después **Branches** (Ramas) y **Branch out**.
-3. Elige que el área sea **nueva**, y pon dos nombres: el de la rama y el del área. Por ejemplo, `prueba-iva` y `Mis pruebas`.
+3. Elige que el área sea **nueva**, y pon dos nombres: el de la rama y el del área. Por ejemplo, `total-por-mes` y `Mis pruebas`.
 4. No marques **Select items individually**. Así vienen todas las piezas.
 5. Pulsa **Branch out**. Tarda unos minutos, y Fabric te lleva a tu área nueva.
 
@@ -4089,7 +4091,7 @@ Los cuadernos de esta guía, déjalos como están: buscan el lakehouse de su pro
 
 Y mira también el horario. Abre el pipeline de tu área nueva, y pulsa **Schedule** (Programación). Puede llegar encendido, y cargaría solo cada noche. ¿Lo está? Pulsa **Desactivar**, y mira que ponga «Inactivo». Y después, no guardes en Git ese pipeline: podrías apagar también el de todos.
 
-> **¿Tu gold se guarda en un warehouse, en una base de datos SQL o en otro lakehouse?** Entonces el cuaderno de gold de la guía sí lleva escrita la dirección, y es la de siempre. No lances la carga en tu área nueva: escribiría en la tabla de todos.
+> **¿Tu gold se guarda en un warehouse, en una base de datos SQL o en otro lakehouse?** Entonces el cuaderno de gold de la guía sí lleva escrita la dirección, y es la de siempre. No lances la carga en tu área nueva, aunque lo pidan los puntos 3, 4 y 5: puede escribir en la tabla de todos.
 
 > **¿Tienes un Dataflow?** Su destino tampoco cambia solo. Ábrelo, y mira dónde escribe.
 
@@ -4130,7 +4132,7 @@ Ahora, en Fabric, en tu área nueva:
 
 Queda otra trampa, y está al leer. El modelo lleva escrita la dirección de sus datos, y esa dirección viaja con él. Así que tu informe nuevo puede seguir leyendo los datos de todos. Tampoco sale ningún error: ves números, y parecen buenos.
 
-Abre el informe de tu área nueva, y mira Ventas:
+Primero, actualiza el modelo, porque acaba de llegar. En tu área nueva, en los tres puntos de `ventas_cafe_model`, pulsa **Refresh now** (Actualizar ahora). Sin eso, el informe puede dar un error. Después, abre el informe, y mira Ventas:
 
 | Ventas dice | Qué quiere decir |
 |---|---|
@@ -4164,7 +4166,7 @@ Abre el informe de tu área nueva, y mira Ventas:
 
 *Estás en: Fabric*
 
-Tu área ya está lista, y lee tus datos. Haz ahora tu cambio, aquí y a mano: en el informe, en el modelo o en un cuaderno, como en el [paso 5](#1-cambia-el-cálculo). No se lo pidas a Claude: lo cambiaría en el área de siempre.
+Tu área ya está lista, y lee tus datos. Haz ahora tu cambio, aquí y a mano: en el informe, en el modelo o en un cuaderno. No se lo pidas a Claude: lo cambiaría en el área de siempre. ¿Es un cuaderno? Se cambia como en el [paso 5](#1-cambia-el-cálculo), pero no repitas aquel cambio: metía el IVA dentro de Ventas, y desde aquí acabaría en el proyecto de todos.
 
 ¿Has cambiado un cuaderno? Abre otra vez el pipeline, y pulsa **Run** (Ejecutar). ¿Te pregunta por `full`? Ponlo en `true`, y pulsa **Aceptar**: si no, el informe no se entera.
 
@@ -5006,6 +5008,8 @@ ventas = spark.read.csv(f"Files/{ajustes.carpeta_entrada}/ventas.csv", header=Tr
 <!-- group Que se publique solo -->
 
 *Solo para equipos*
+
+> **Los pasos 17 a 20 no los he podido probar.** Salen de la documentación de Microsoft y de GitHub. ¿Algo no sale como aquí? [Cuéntamelo](https://github.com/LargoLujan/fabric-starter/issues).
 
 Hasta ahora, alguien pulsa un botón. También se puede pulsar solo. El código del equipo está en un repositorio: llega un cambio, y un ordenador de GitHub lo lleva a Fabric. Es el despertador que enciende la cafetera.
 
@@ -5867,7 +5871,7 @@ Tu proyecto es una carpeta de tu ordenador, dentro de `proyectos-fabric`. Tiene 
 
 **Lo que haya dentro también se va.** Si el proyecto creó un lakehouse, un warehouse, una base de datos SQL o un Eventhouse, se borra entero, también lo que hayas puesto tú. Saca antes lo que quieras guardar.
 
-**Lo que pusiste tú se queda.** La tarjeta y su conexión, las áreas de trabajo y el repositorio de GitHub no los creó Claude. Si ya no los quieres, [quítalos tú](#2-quita-lo-que-hiciste-tú).
+**Lo que pusiste tú se queda.** La tarjeta y su conexión, las áreas de trabajo y el repositorio de GitHub no los creó Claude. Si ya no los quieres, [quítalos tú](#2-quita-lo-que-hiciste-tú). El repositorio se borra en su página de GitHub: en **Settings**, abajo del todo, **Delete this repository**.
 
 **Cuidado:** no borres por tu cuenta la carpeta del proyecto. En ella están la lista de lo que Claude creó, y tus versiones. Sin ella no reconoce sus piezas, y tendrías que borrarlas tú en Fabric, una a una.
 
@@ -5891,7 +5895,7 @@ Con cada origen, los totales eran iguales en silver, en gold y en el modelo. Las
 
 - Que otra persona abra tu informe con su cuenta (etapas 6 y 9). Lo he mirado con la mía, y con **Test as role** (Probar como rol)
 - Poner una etiqueta de confidencialidad, mirar quién abre un informe, y quedarse con la pieza de quien ya no está (etapa 7)
-- Subir tus versiones a GitHub, y el trabajo en equipo con Git (etapa 8)
+- Crear la cuenta y el repositorio en GitHub, entrar allí por primera vez, el trabajo en equipo con Git, y los otros ficheros del paso 16 (etapa 8)
 - Publicar desde Git (etapa 9)
 - Dejar de compartir, y borrar Producción (etapas 6 y 9)
 - Que el modelo lea con la tarjeta, si tu resultado está en un warehouse o en una base de datos SQL (etapas 6 y 9)

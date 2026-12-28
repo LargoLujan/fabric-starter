@@ -3518,7 +3518,7 @@ On Friday, the café report said 19,004.1. On Monday it says 20,904.51, and noth
 
 You save a version → You look at what has changed → You go back to what worked
 
-**Tested in Fabric,** except for uploading to GitHub (steps 10 and 11), the part for teams (13 to 15: it needs a setting that I could not turn on) and the other files (16). Does something not come out as it does here? [Tell me](https://github.com/LargoLujan/fabric-starter/issues).
+**Tested in Fabric,** except for creating the account and the repository on GitHub, and signing in for the first time (steps 10 and 11), the part for teams (13 to 15: it needs a setting that I could not turn on) and the other files (16). Does something not come out as it does here? [Tell me](https://github.com/LargoLujan/fabric-starter/issues).
 
 **Before you start,** you need a project that is already built. Here we go on with the café, as we left it in [stage 4](#4-loads-that-run-by-themselves). Have you only done [stage 2](#2-your-first-project)? That works too, with a different total: 18,751.9 instead of 19,004.1.
 
@@ -3823,7 +3823,7 @@ Some things should not go there, even if it is private: passwords, keys, and fil
 
 ### 11. Upload your versions
 
-Saving is not uploading. When you save, the version stays on your computer. To upload it, you have to ask.
+Saving is not uploading. When you save, the version stays on your computer. To upload it, you have to ask, and it takes a few seconds.
 
 #### 1. Give the address to Claude
 
@@ -3839,8 +3839,8 @@ The first time, Git asks who you are. After that, it remembers. One of these thr
 
 | What happens | What you do |
 |---|---|
-| Claude gives you a line to paste. That is normal on Windows: it cannot open the window itself | Paste it in the terminal in VS Code: it is `git credential-manager github login`. A GitHub window opens. Sign in with the account that you have just created, and tell Claude “done” |
-| The GitHub window opens by itself | Sign in with the account that you have just created, and say yes |
+| Claude gives you a line to paste. That is normal on Windows: it cannot open the window itself | Paste it in the terminal in VS Code: it is `git credential-manager github login`. A GitHub window opens. Sign in with the account that created the repository, and tell Claude “done” |
+| The GitHub window opens by itself | Sign in with the account that created the repository, and say yes |
 | Nothing appears, and it uploads | Nothing. Your computer already knew a GitHub account, and it uses that one |
 
 > **Claude:** Uploaded: 3 versions. The repository is not public. Refresh the page, and there they are. It is not a full backup: it does not have the data, or the list of what is in Fabric.
@@ -3911,6 +3911,8 @@ Who is the Fabric administrator in your company? It is usually somebody in IT. S
 ### 13. Connect your workspace to a repository
 
 *Only for teams*
+
+> **I have not been able to test steps 13 to 15.** They come from the documentation of Microsoft. Does something not come out as it does here? [Tell me](https://github.com/LargoLujan/fabric-starter/issues).
 
 One person does it, once. The others only make their token, and add their account.
 
@@ -4059,7 +4061,7 @@ A Fabric workspace looks at one branch only. If two people work in the same one,
 
 1. In the original workspace, save everything in Git. Your branch comes from the last version that was saved.
 2. Click **Source control**, and then **Branches** and **Branch out**.
-3. Choose a **new** workspace, and write two names: the one of the branch and the one of the workspace. For example, `try-tax` and `My tests`.
+3. Choose a **new** workspace, and write two names: the one of the branch and the one of the workspace. For example, `total-by-month` and `My tests`.
 4. Do not check **Select items individually**. That way, all the pieces come.
 5. Click **Branch out**. It takes a few minutes, and Fabric takes you to your new workspace.
 
@@ -4087,7 +4089,7 @@ Is there any address in the code that starts with `abfss`? That one does not cha
 
 And look at the schedule too. Open the pipeline of your new workspace, and click **Schedule**. It may already be on, and it would load by itself every night. Is it on? Turn it off with its switch, and check that it is off. And then, do not save that pipeline to Git: you could turn off everyone's schedule too.
 
-> **Is your gold kept in a warehouse, in a SQL database or in another lakehouse?** Then the gold notebook of the guide does have the address written in it, and it is the original one. Do not run the load in your new workspace: it would write to everyone's table.
+> **Is your gold kept in a warehouse, in a SQL database or in another lakehouse?** Then the gold notebook of the guide does have the address written in it, and it is the original one. Do not run the load in your new workspace, even if points 3, 4 and 5 ask you to: it may write to everyone's table.
 
 > **Do you have a Dataflow?** Its destination does not change by itself either. Open it, and look at where it writes.
 
@@ -4128,7 +4130,7 @@ Now, in Fabric, in your new workspace:
 
 There is one more trap, and it is about reading. The model has the address of its data written inside, and that address travels with it. So your new report may keep reading everyone's data. There is no error here either: you see numbers, and they look right.
 
-Open the report in your new workspace, and look at Sales:
+First, refresh the model, because it has just arrived. In your new workspace, in the three dots of `coffee_sales_model`, click **Refresh now**. Without that, the report may give an error. Then open the report, and look at Sales:
 
 | Sales says | What it means |
 |---|---|
@@ -4162,7 +4164,7 @@ Is that what you see? Then you can upload the second day: it is the other file i
 
 *You are in: Fabric*
 
-Your workspace is ready, and it reads your data. Make your change now, here and by hand: in the report, in the model or in a notebook, as in [step 5](#1-change-the-calculation). Do not ask Claude for it: it would change the original workspace.
+Your workspace is ready, and it reads your data. Make your change now, here and by hand: in the report, in the model or in a notebook. Do not ask Claude for it: it would change the original workspace. Is it a notebook? You change it as in [step 5](#1-change-the-calculation), but do not repeat that change: it put the tax inside Sales, and from here it would end up in everyone's project.
 
 Did you change a notebook? Open the pipeline again, and click **Run**. Does it ask you about `full`? Set it to `true`, and click the button to accept: if not, the report will not know about it.
 
@@ -5004,6 +5006,8 @@ sales = spark.read.csv(f"Files/{settings.input_folder}/sales.csv", header=True)
 <!-- group Let it publish by itself -->
 
 *Only for teams*
+
+> **I have not been able to test steps 17 to 20.** They come from the documentation of Microsoft and of GitHub. Does something not come out as it does here? [Tell me](https://github.com/LargoLujan/fabric-starter/issues).
 
 So far, someone presses a button. It can also press itself. The team's code is in a repository: a change arrives, and a computer at GitHub takes it to Fabric. It is the alarm clock that turns on the coffee maker.
 
@@ -5865,7 +5869,7 @@ Your project is a folder on your computer, inside `fabric-projects`. It has `pla
 
 **What is inside goes too.** If the project created a lakehouse, a warehouse, a SQL database or an Eventhouse, it is deleted whole, including anything that you put there. First, take out what you want to keep.
 
-**What you made yourself stays.** Claude did not create the card and its connection, the workspaces or the repository on GitHub. If you no longer want them, [remove them yourself](#2-remove-what-you-made-yourself).
+**What you made yourself stays.** Claude did not create the card and its connection, the workspaces or the repository on GitHub. If you no longer want them, [remove them yourself](#2-remove-what-you-made-yourself). You delete the repository on its page on GitHub: in **Settings**, at the very bottom, **Delete this repository**.
 
 **Be careful:** do not delete the folder of the project yourself. It has the list of what Claude created, and your versions. Without it, Claude does not recognize its pieces, and you would have to delete them yourself in Fabric, one by one.
 
@@ -5889,7 +5893,7 @@ With each source, the totals were the same in silver, in gold and in the model. 
 
 - Another person opening your report with their own account (stages 6 and 9). I have looked at it with mine, and with **Test as role**
 - Adding a sensitivity label, seeing who opens a report, and taking over the piece of someone who is gone (stage 7)
-- Uploading your versions to GitHub, and working as a team with Git (stage 8)
+- Creating the account and the repository on GitHub, signing in there for the first time, working as a team with Git, and the other files of step 16 (stage 8)
 - Publishing from Git (stage 9)
 - Stopping sharing, and deleting Production (stages 6 and 9)
 - The model reading with the card, if your result is in a warehouse or in a SQL database (stages 6 and 9)
