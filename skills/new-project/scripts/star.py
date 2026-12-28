@@ -14,6 +14,7 @@ import argparse
 import datetime
 import functools
 import hashlib
+import itertools
 import json
 import pathlib
 import re
@@ -27,7 +28,7 @@ import definitions
 import incremental
 import sources
 from definitions import quote
-from fabric import api, in_time, moment, show, speak, stop, time_left, together, wait_for
+from fabric import api, caught, in_time, moment, show, speak, stop, time_left, together, wait_for
 from govern import number
 
 try:
@@ -66,7 +67,7 @@ PLAN = {
            "pipeline": "From then on, the pipeline, {name}, makes these tables too, at the end of each load.", "no pipeline": "There is no pipeline yet. Until there is one, these tables are made again with an order after each load: say it here, and I do it.",
            "last year": "Compared with last year, not yet: this guide does not work that out, and it would need the data of both years.", "choice": "In {name}, whoever looks chooses what a chart goes by: {columns}.", "period": "In {name}, any total can be seen as it is now, as it was the month before, or how much it has changed.",
            "no report": "The report with several pages is not in this version of the guide: with the model, you can make one in Fabric.",
-           "people": "**The people.** {model} is born with the roles {roles}, and nobody is in them. Put each person in their own, as in the model of always: in your workspace, the three dots of {model} > **Security**. Whoever is in none of them sees nothing.",
+           "people": "**The people.** {model} has the roles {roles}, and whoever is in none of them sees nothing. The ones that you put in the model of always are not here. Put each person in their own or, if you did it before, look that they are still there: in your workspace, the three dots of {model} > **Security**.",
            "to share": "**For others to see it.** Today only whoever has a key to the workspace sees it. The steps are the same as with the report of always, now with {model}. In step 2, the card also has to be able to read these tables: {tables}.",
            "questions": "| Question | Today | With the star |\n|---|---|---|", "yes": "yes", "no": "no", "sum": "How much is {total}, {ways}?", "ways": ("by day", "by month"), "ask last year": "How does it compare with the same month of last year?", "later": "not yet", "join": "and", "or": "or"},
     "es": {"title": "EL MODELO EN ESTRELLA: {project}", "first": "Un segundo modelo, al lado del de siempre. El de siempre, su informe y sus roles se quedan como están.",
@@ -81,7 +82,7 @@ PLAN = {
            "pipeline": "Desde entonces, el pipeline, {name}, hace también estas tablas, al final de cada carga.", "no pipeline": "Todavía no hay pipeline. Hasta que lo haya, estas tablas se vuelven a hacer con una orden después de cada carga: dilo aquí, y lo hago yo.",
            "last year": "Contra el año pasado, todavía no: esta guía no hace esa cuenta, y harían falta los datos de los dos años.", "choice": "En {name}, quien mira elige por qué va un gráfico: {columns}.", "period": "En {name}, cualquier total se puede ver como está ahora, como estaba el mes anterior, o cuánto ha cambiado.",
            "no report": "El informe con varias páginas no está en esta versión de la guía: con el modelo, puedes hacer uno en Fabric.",
-           "people": "**Las personas.** {model} nace con los roles {roles}, y sin nadie dentro. Pon a cada persona en el suyo, como en el modelo de siempre: en tu área de trabajo, los tres puntos de {model} > **Security**. Quien no esté en ninguno no ve nada.",
+           "people": "**Las personas.** {model} tiene los roles {roles}, y quien no esté en ninguno no ve nada. Las que pusiste en el modelo de siempre aquí no están. Pon a cada una en el suyo o, si ya lo hiciste, mira que siga ahí: en tu área de trabajo, los tres puntos de {model} > **Security**.",
            "to share": "**Para que lo vean otros.** Hoy solo lo ve quien tiene una llave del área de trabajo. Los pasos son los mismos que con el informe de siempre, ahora con {model}. En el paso 2, la tarjeta tiene que poder leer también estas tablas: {tables}.",
            "questions": "| Pregunta | Hoy | Con la estrella |\n|---|---|---|", "yes": "sí", "no": "no", "sum": "¿Cuánto suma {total}, {ways}?", "ways": ("por día", "por mes"), "ask last year": "¿Y contra el mismo mes del año pasado?", "later": "todavía no", "join": "y", "or": "o"},
 }
@@ -598,12 +599,13 @@ def look(folder):
     asked.append((words["ask last year"], words["no"], words["later"]))
     print("\n".join(f"| {cell(question)} | {today} | {then} |" for question, today, then in asked))
     print("\nWHICH TABLES IT WOULD HAVE\n\n" + drawing(plan))
-    if "star" in project.state:
-        there = [kind for kind in PIECES.values() if kind in project.state["items"]]
-        print("\nWHAT THERE IS ALREADY: " + (", ".join(project.name(kind) for kind in there) or "nothing yet"))
-        if old := changed_roles(project):
-            print(old)
-    show(next_step="draft, if they want one of the questions that say no today")
+    there = [kind for kind in PIECES.values() if kind in project.state["items"]]
+    if there:
+        print("\nWHAT THERE IS ALREADY: " + ", ".join(project.name(kind) for kind in there))
+    if old := changed_roles(project):
+        print(old)
+    show(next_step="apply again: the last one was cut before it ended, and it goes on from where it was" if project.state.get("star_left") else "check, to see each new total next to the same sum done apart. To change something: draft --again" if there
+         else "draft, if they want one of the questions that say no today")
 
 
 def changed_roles(project):
@@ -729,13 +731,21 @@ def make(project, mine):
         mine = project.launch("star_run", kind, of=seal(project))
     with project.reading(kind):  # how Fabric has kept the notebook: a change that somebody makes there later is seen against it
         one = wait_for(project.item(kind), mine["id"], mine["started"], later)
-    project.forget("star_run")  # if it went wrong, or if its numbers are not there, the next command begins again
     if one["status"] != "Completed":
+        project.forget("star_run")
         stop(f"{project.name(kind)} did not finish well.\n{project.reason(kind) or (one.get('failureReason') or {}).get('message') or one['status']}\nIt is here: {project.link(kind)}")
-    facts = project.numbers("star")
-    project.forget("star_run", mine)
+    facts = caught(functools.partial(project.numbers, "star"))
+    if isinstance(facts, SystemExit):
+        if "without leaving its numbers" in str(facts):  # there is nothing to wait for: the next command makes them again. With any other problem, it only reads them again
+            project.forget("star_run")
+        raise facts
     print_facts(project, facts)
     return facts
+
+
+def whole(value):
+    """A number without decimals, as a whole one: Spark and DAX say 8932.0 on one side and 8932 on the other, and it is the same."""
+    return int(value) if isinstance(value, float) and value.is_integer() else value
 
 
 def print_facts(project, facts):
@@ -758,7 +768,7 @@ def print_facts(project, facts):
     for measure in plan["gold"]["measures"]:
         column = definitions.measure_column(plan, measure)
         before, after = facts["totals_in_silver"][column], facts["totals"][column]
-        build.compare(measure["name"], {schema["silver"]: before, "the star": after})
+        build.compare(measure["name"], {schema["silver"]: whole(before), "the star": whole(after)})
         different += [] if build.equal(before, after) else [measure["name"]]
     if different:
         project.forget("star_run")
@@ -798,7 +808,7 @@ def compare_models(project):
         look_at_its_tables(project, "model")
         (star, always), different = ask()
     for name in names:
-        build.compare(name, {"the star": star[name], wide: always[name]})
+        build.compare(name, {"the star": whole(star[name]), wide: whole(always[name])})
     if different:
         stop(f"the two models do not say the same. The usual reason: {plan['layers']['silver']} has data that {plan['layers']['gold']}.{plan['gold']['table']} does not have yet. Do gold again, with its guide or with the pipeline, and then this again. "
              "The report and the pipeline were not touched. Until they say the same, nobody should look at the star.")
@@ -820,7 +830,7 @@ def other_roles(project, now):
     """If somebody changed the roles of the model of always in Fabric, after the guide wrote them: the star is born with the ones of the plan. now: how that model is there, as look_at gives it."""
     if not now or not project.would_lose("model", now):
         return False
-    written = lambda files: sorted(re.sub(rb"[\s']", b"", content) for name, content in files.items() if name.startswith("definition/roles/"))  # Fabric writes them in its own way
+    written = lambda files: sorted(re.sub(rb"[\s']", b"", build.without_tags(name, content)).replace(b"metadataPermission:none", b"=none") for name, content in files.items() if name.startswith("definition/roles/"))  # Fabric writes them in its own way: without some quotes, and with a hidden column in one line
     with tempfile.TemporaryDirectory() as temporary:
         definitions.model(project.plan, project.state, pathlib.Path(temporary))
         return written(now[1]) != written(build.files_of(pathlib.Path(temporary)))
@@ -1024,10 +1034,10 @@ def check(folder):
 
 
 def print_table(title, measure, ones, found, language):
-    """The numbers of the star, for the person: one row for each month, or for each group."""
+    """The numbers of the star, for the person: one row for each month, or for each group. It begins at the first one that has a number: the calendar has whole years, and the months before the first sale are empty."""
     head = [title, measure["name"], *(measure[one].removeprefix(f"{measure['name']}, ") for one in ones)]
     print(f"| {' | '.join(map(cell, head))} |\n|{'---|' * len(head)}")
-    for name, row in found.items():
+    for name, row in itertools.dropwhile(lambda one: all(value is None for value in one[1].values()), found.items()):
         print(f"| {cell('—' if name is None else name)} | {' | '.join(said_as(row[one], one, language) for one in ('now', *ones))} |")
 
 
