@@ -6654,7 +6654,7 @@ Claude answers with eleven questions. It looks at the first six in Fabric, and s
 |---|---|
 | Only you have a key of the workspace? | Claude |
 | Nobody comes in as Viewer? | Claude |
-| Does the model read with an account of its own, the card? | Claude |
+| Does the model read with an account of its own? | Claude |
 | Are there roles? | Claude |
 | Is it closed to take the data to Excel? | Claude |
 | Is this the only report of that model? | Claude |
@@ -6663,6 +6663,8 @@ Claude answers with eleven questions. It looks at the first six in Fabric, and s
 | Do no emails go out with everything? | You, in Fabric |
 | Is it not on the Internet? | You, in Fabric |
 | Is there no name left in a filter? | You, in Fabric |
+
+The model's “account of its own” is the card. And if you have the second model, or the sheet to print, below that it tells you what happens with them.
 
 **What to check:** begin with each **No**. An “I do not know” is not a yes: look at it.
 

@@ -1190,3 +1190,23 @@ def test_the_table_deleted_in_a_warehouse(tmp_path, monkeypatch, says):
     there.clock += 1000
     assert "STOPPED: the list is saved, and the model does not have it yet: it could not read its tables." in says(folder, there, "people", "--yes") and path not in there.there
     assert "It has the list of now" in says(folder, there, "people", "--yes") and there.there[path] and model.status == "Completed"
+
+
+@pytest.mark.parametrize("lang", ["es", "en"])
+def test_the_guide_shows_what_the_person_sees(tmp_path, monkeypatch, says, lang):
+    """Stage 13: its table of who sees what, with its people, and its eleven questions are copied from here, and nobody has to remember to change them. Its totals are the ones of the two days of the example."""
+    text = (build.EXAMPLE.parents[2] / f"guide/{lang}.md").read_text(encoding="utf-8")
+    start = text.index("\n## 13. ") + 1
+    guide = text[start:text.index("\n## ", start)]
+    # the list of the guide is the one of the test: the block that begins with its two titles
+    rows = [tuple(cell.strip() for cell in line.strip("|").split("|")) for line in re.search(r"^\| (?:Cuenta|Account) \|.*\n\|[-|]+\n((?:\| .*\n)+)", guide, re.M)[1].strip().split("\n")]
+    people, by = [tuple(PEOPLE[0]), *rows], {"es": "Categoría", "en": "Category"}[lang]
+    folder, there, model = coffee_with(tmp_path, monkeypatch, lang=lang)
+    said = says(folder, there, "draft", "--by-person", by, "--list", a_list(tmp_path, people))
+    printed = re.search(r"^\| (?:Qué ve|What they see) \|.*\n\|[-|]+\n(?:\| .*\n)+", said, re.M)[0].strip()
+    shown = re.search(r"^\| (?:Qué ve|What they see) \|.*\n\|[-|]+\n(?:\| .*\n)+", guide, re.M)[0].strip()
+    without = lambda table: [line.rpartition(" | ")[0] for line in table.split("\n")]  # noqa: E731  without its totals, which are the ones of one day more
+    assert without(printed) == without(shown), printed
+    says(folder, there, "apply")
+    asked = [line.split("|")[1].strip() for line in says(folder, there, "closed").splitlines() if line.startswith("| ") and line.split("|")[1].strip()]
+    assert len(asked) == 11 and [line.split("|")[1].strip() for line in re.search(r"^\| (?:La pregunta|The question) \|.*\n\|[-|]+\n((?:\| .*\n)+)", guide, re.M)[1].strip().split("\n")] == asked

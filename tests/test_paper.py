@@ -1090,3 +1090,22 @@ def test_each_word_is_in_the_two_languages():
     places = lambda words: {name: set(re.findall(r"\{(\w+)\}", " ".join(text) if isinstance(text, tuple) else text)) for name, text in words.items()}  # noqa: E731
     for words in (paper.WORDS, rdl.WORDS):
         assert set(words) == set(definitions.TEXTS) and places(words["es"]) == places(words["en"])
+
+
+@pytest.mark.parametrize("lang", ["es", "en"])
+def test_the_guide_shows_what_the_person_sees(tmp_path, monkeypatch, capsys, lang):
+    """Stage 12: the plan of the sheet, what it asks before opening and its numbers are copied from here, and nobody has to remember to change them."""
+    folder, there, model = cafe(tmp_path, monkeypatch, lang=lang)
+    text = (ROOT / f"guide/{lang}.md").read_text(encoding="utf-8")
+    start = text.index("\n## 12. ") + 1
+    guide = text[start:text.index("\n## ", start)]
+    do(folder, "draft", monkeypatch=monkeypatch)
+    capsys.readouterr()
+    do(folder, "plan", monkeypatch=monkeypatch)
+    said = capsys.readouterr().out
+    table = re.search(r"(?:^\|.*\n)+", said, re.M)[0].strip()
+    assert len(table.split("\n")) == 8 and table in guide, said
+    do(folder, "apply", monkeypatch=monkeypatch)
+    root = ET.fromstring(next(content for path, content in there.items["cafe_para_imprimir.PaginatedReport" if lang == "es" else "cafe_to_print.PaginatedReport"]["sent"].items() if path.endswith(".rdl")))
+    prompts = [found.text for found in root.iter() if found.tag.endswith("}Prompt")]
+    assert len(prompts) == 3 and all(f"**{one}**" in guide for one in prompts), prompts

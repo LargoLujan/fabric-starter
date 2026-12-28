@@ -15,6 +15,7 @@ import build
 import definitions
 import fabric
 import incremental
+import pages
 import sources
 import star
 from conftest import begin
@@ -1055,3 +1056,35 @@ def test_the_launcher_opens_the_script():
     """As a program of its own, as Claude runs it."""
     done = subprocess.run([sys.executable, "-X", "utf8", str(GUIDE / "scripts" / "better_model.py"), "--help"], capture_output=True, text=True, encoding="utf-8")
     assert done.returncode == 0 and "star.py apply FOLDER" in done.stdout and not done.stderr
+
+
+def stage(lang, number):
+    """A stage of the guide, from its title to the next one."""
+    text = (build.EXAMPLE.parents[2] / f"guide/{lang}.md").read_text(encoding="utf-8")
+    start = text.index(f"\n## {number}. ") + 1
+    return text[start:text.index("\n## ", start)]
+
+
+def tables_in(said):
+    """The tables that a command prints, each one whole."""
+    return [found[0].strip() for found in re.finditer(r"(?:^\|.*\n)+", said, re.M)]
+
+
+@pytest.mark.parametrize("lang", ["es", "en"])
+def test_the_guide_shows_what_the_person_sees(tmp_path, monkeypatch, capsys, lang):
+    """Stage 11: its questions, its new totals, its months and the total that it reads in DAX are copied from here, and nobody has to remember to change them."""
+    folder, there, _ = star_of(tmp_path, monkeypatch, lang=lang, steps=build.STEPS)
+    capsys.readouterr()
+    for name in ("look", "plan", "apply", "check"):
+        do(folder, name, monkeypatch=monkeypatch)
+    said, guide, plan = capsys.readouterr().out, stage(lang, 11), written(folder, "plan")
+    shown, names = [table for table in tables_in(said) if table in guide], star.fields(plan)
+    assert [table.split("\n")[0] for table in shown] == {"es": ["| Pregunta | Hoy | Con la estrella |", "| Total nuevo | Qué contesta |", "| Año y mes | Ventas | mes anterior | cambio | en el año | media de 7 días |"],
+                                                         "en": ["| Question | Today | With the star |", "| New total | What it answers |", "| Year and month | Sales | previous month | change | in the year | 7-day average |"]}[lang], tables_in(said)
+    before = next(one for one in star.totals_in(plan) if one["name"] == names["measures"][0]["previous"])
+    plain = lambda text: re.sub(r"\s", "", text)  # noqa: E731  the guide has more line breaks, to be read
+    assert before["name"] in guide and plain("".join(before["dax"])) in plain(guide)
+    words = pages.WORDS[lang]
+    assert all(f"**{words[button]}**" in guide for button in ("see", "back", "detail"))
+    project = {"es": "ventas_cafe", "en": "coffee_sales"}[lang]  # the name that the guide gives to the project of the example
+    assert all(f"`{plan['star'][piece].replace(sources.safe_name(plan['project']).lower(), project, 1)}`" in guide for piece in ("model", "report"))

@@ -6656,7 +6656,7 @@ Claude contesta con once preguntas. Las seis primeras las mira él en Fabric, y 
 |---|---|
 | ¿Solo tú tienes una llave del área? | Claude |
 | ¿Nadie entra como Viewer? | Claude |
-| ¿El modelo lee con una cuenta suya, la tarjeta? | Claude |
+| ¿El modelo lee con una cuenta suya? | Claude |
 | ¿Hay roles? | Claude |
 | ¿Está cerrado llevarse los datos a Excel? | Claude |
 | ¿Es el único informe de ese modelo? | Claude |
@@ -6664,7 +6664,9 @@ Claude contesta con once preguntas. Las seis primeras las mira él en Fabric, y 
 | ¿Nadie tiene más permisos que mirar? | Tú, en Fabric |
 | ¿No sale ningún correo con todo? | Tú, en Fabric |
 | ¿No está en Internet? | Tú, en Fabric |
-| ¿No ha quedado el nombre de alguien en un filtro? | Tú, en Fabric |
+| ¿No ha quedado un nombre en un filtro? | Tú, en Fabric |
+
+La «cuenta suya» del modelo es la tarjeta. Y si tienes el segundo modelo, o la hoja para imprimir, debajo te dice qué pasa con ellos.
 
 **Qué comprobar:** empieza por cada **No**. Un «no lo sé» no es un sí: míralo.
 
