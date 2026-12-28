@@ -106,7 +106,7 @@ def test_from_the_first_look_to_the_report_in_fabric(tmp_path, monkeypatch, caps
     assert not there.orders  # nothing is asked of Fabric to choose
     assert not any("RegisteredResources" in name for name in there.items[REPORT]["files"])
     order(monkeypatch, "apply", folder)
-    assert "its numbers are the same" in capsys.readouterr().out
+    assert "the numbers are the same" in capsys.readouterr().out
     assert any("RegisteredResources/forest-green-" in name for name in there.items[REPORT]["files"])  # its file goes up with the report
     step(folder, "status", monkeypatch=monkeypatch)
     assert "report, " not in capsys.readouterr().out.split("next step:")[1].splitlines()[0]
