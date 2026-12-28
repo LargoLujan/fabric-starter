@@ -1963,9 +1963,10 @@ def print_later(project):
 
 
 def print_grow(project):
-    """What can come now that the project is built: who sees what, what each thing is, its versions and Production."""
-    rules, copies = project.state.get("rules") or {}, productions_of(project.folder)
-    there = {"who-sees": rules.get("roles"), "what-it-is": rules.get("describe"), "versions": (project.folder / ".git").exists(), "production": any((copy / "state.json").exists() for copy in copies)}
+    """What can come now that the project is built: who sees what, what each thing is, its versions, Production, and other ways to look at the data."""
+    rules, copies, items = project.state.get("rules") or {}, productions_of(project.folder), project.state["items"]
+    there = {"who-sees": rules.get("roles"), "what-it-is": rules.get("describe"), "versions": (project.folder / ".git").exists(), "production": any((copy / "state.json").exists() for copy in copies),
+             "style": project.plan.get("style"), "better-model": "star_model" in items, "print": "paper" in items}
     route.print_grow([name for name, found in there.items() if found], project.plan["language"])
 
 

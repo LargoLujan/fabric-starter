@@ -39,7 +39,8 @@ def test_every_text_is_in_the_two_languages():
 
 def test_what_can_come_later_is_apart_from_the_pieces():
     grow = route.ROUTE["grow"]
-    assert [(piece["id"], piece["guide"]) for piece in grow] == [("who-sees", "data-rules"), ("what-it-is", "data-rules"), ("versions", "save-versions"), ("production", "to-production")]
+    assert [(piece["id"], piece["guide"]) for piece in grow] == [("who-sees", "data-rules"), ("what-it-is", "data-rules"), ("versions", "save-versions"), ("production", "to-production"),
+                                                              ("style", "report-style"), ("better-model", "better-model"), ("print", "print-report")]
     assert all(piece[lang][part] for piece in grow for lang in ("en", "es") for part in ("name", "need", "tech")) and not {piece["id"] for piece in grow} & {piece["id"] for piece in route.ROUTE["pieces"]}
 
 

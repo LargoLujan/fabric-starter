@@ -189,6 +189,21 @@
       "id": "production", "guide": "to-production",
       "en": {"name": "From tests to production", "need": "Try a change without touching what people look at", "tech": "Another workspace, with the same project"},
       "es": {"name": "De pruebas a producción", "need": "Probar un cambio sin tocar lo que mira la gente", "tech": "Otra área de trabajo, con el mismo proyecto"}
+    },
+    {
+      "id": "style", "guide": "report-style",
+      "en": {"name": "A report with your style", "need": "Your colors, your letter and a title above", "tech": "A theme of Power BI"},
+      "es": {"name": "Un informe con tu estilo", "need": "Tus colores, tu letra y un título arriba", "tech": "Un tema de Power BI"}
+    },
+    {
+      "id": "better-model", "guide": "better-model",
+      "en": {"name": "A model that answers more", "need": "Compare with the month before, and see the total of the year", "tech": "A star: a table of sales, and one for each thing that you look them up by"},
+      "es": {"name": "Un modelo que contesta más", "need": "Comparar con el mes anterior y ver el total del año", "tech": "Una estrella: una tabla de ventas, y otra por cada cosa por la que las miras"}
+    },
+    {
+      "id": "print", "guide": "print-report",
+      "en": {"name": "A report to print", "need": "Pages for a meeting, or a PDF that is the same each time", "tech": "A paginated report"},
+      "es": {"name": "Un informe para imprimir", "need": "Hojas para una reunión, o un PDF igual cada vez", "tech": "Un informe paginado"}
     }
   ],
   "words": {
