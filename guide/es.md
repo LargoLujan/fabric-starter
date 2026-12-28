@@ -2422,7 +2422,7 @@ Son dos pruebas. La primera la haces tú, y mira solo el filtro. La segunda es l
 
 > **¿No tienes a quién pedírselo?** Pide a informática una cuenta de prueba. Hasta entonces, solo sabes que el filtro está bien.
 
-> **¿Test as role no te deja probar?** ¿Habla del inicio de sesión único, SSO? El modelo todavía no usa la tarjeta: [te falta ese paso](#4-haz-que-el-modelo-use-la-tarjeta). ¿Se abre otro informe? Arriba, en **Viewing** (Visualización), elige `ventas_cafe_report`. ¿La página sale vacía? Vuelve a tu área, y entra otra vez por los tres puntos del modelo.
+> **¿Test as role no te deja probar?** ¿Habla del inicio de sesión único, SSO? El modelo todavía no usa la tarjeta: [te falta ese paso](#4-haz-que-el-modelo-use-la-tarjeta). ¿Se abre otro informe? Arriba, en **Viewing** (Visualización), marca el círculo de `ventas_cafe_report`, y pulsa **Confirmar**. ¿La página sale vacía? Vuelve a tu área, y entra otra vez por los tres puntos del modelo.
 
 Hasta aquí, lo que le sirve a todo el mundo. Los tres pasos que vienen son solo para algunos. ¿No es tu caso? Salta al [paso 15](#15-qué-cierra-cada-puerta-y-cuál-es-tu-caso).
 
@@ -2491,17 +2491,17 @@ Debajo de la tabla te salen también las líneas del otro plan. Aquí van solo l
 
 *Estás en: Fabric*
 
-En el informe de siempre, casi todo lleva Ventas, y a la barra le daría un error. Haz una copia, y cambia Ventas por Unidades:
+En el informe de siempre, casi todo lleva Ventas. En cada uno de esos gráficos, la barra vería «Error al capturar los datos de este objeto visual». Haz una copia, y cambia Ventas por Unidades:
 
-1. En tu área, pulsa los tres puntos del informe, `ventas_cafe_report`, y **Save a copy**.
-2. Ponle un nombre que se entienda, como `ventas_cafe_report_barra`. Deja la misma área, y pulsa **Save**.
+1. En tu área, pulsa los tres puntos del informe, `ventas_cafe_report`, y **Save a copy** (Guardar una copia). Si el menú sale cortado por abajo, mueve la rueda del ratón dentro de él.
+2. Ponle un nombre que se entienda, como `ventas_cafe_report_barra`. Deja la misma área, y pulsa **Save** (Guardar).
 3. Abre la copia. Arriba a la derecha pone **Viewing** (Visualización): cámbialo a **Editing** (Edición). ¿Tu cuenta es gratuita? Al hacerlo empieza sola la [prueba de Power BI](#2-crea-tu-área-de-trabajo), que no cuesta nada.
-4. Pulsa un gráfico. A la derecha, en **Visualizations**, quita Ventas: tiene una **X** al lado. Y en **Data**, marca Unidades.
-5. El título del gráfico aún dice Ventas. Pulsa el pincel, **Format visual**. En **General**, abre **Title**, y cámbialo.
+4. Pulsa un gráfico. A la derecha, en **Visualizations** (Visualizaciones), quita Ventas: tiene una **X** al lado. Y en **Data** (Datos), marca Unidades.
+5. El título del gráfico aún dice Ventas. Pulsa el pincel, **Format visual** (Dar formato a su objeto visual). En **General**, abre **Title** (Título), y cámbialo.
 6. Haz lo mismo con los otros dos gráficos. En las cifras de arriba, basta con quitar Ventas.
 7. Guarda los cambios: **Save**, arriba.
 
-**Qué comprobar:** en la copia no queda nada que diga Ventas. Cuando pruebes el rol de la barra, en el [paso 11](#11-compruébalo-con-otra-persona), elige en **Viewing** (Visualización) la copia: ninguna parte da error.
+**Qué comprobar:** en la copia no queda nada que diga Ventas. Cuando pruebes el rol de la barra, en el [paso 11](#11-compruébalo-con-otra-persona), pulsa arriba **Viewing** (Visualización), marca el círculo que hay a la izquierda de la copia, y pulsa **Confirmar**. Pulsar su nombre no la elige. Ninguna parte da error.
 
 Con la barra compartes la copia, y no el otro informe. Se hace igual, en [Comparte el informe](#5-comparte-el-informe). ¿Ya tenía el otro? Que abra el nuevo: en el de antes le salen errores, pero las ventas no.
 
@@ -4718,8 +4718,8 @@ Es la [etapa 2](#2-tu-primer-proyecto) otra vez, y tarda lo mismo. Di que sí al
 
 1. A la izquierda, pulsa **Workspaces** (Áreas de trabajo). Abajo del todo, pulsa **Deployment pipelines** (Canalizaciones de implementación).
 2. Pulsa **New pipeline** (Nueva canalización). Ponle un nombre, como `Montacargas de práctica`, y pulsa **Next** (Siguiente).
-3. Fabric te propone tres paradas, con el nombre en inglés: **Development**, **Test** y **Production**. Las llama fases. Borra la de en medio, y pulsa **Create and continue** (Crear y continuar).
-4. En **Development**, donde pone **Add content to this stage** (Agregar contenido a esta fase), elige `Práctica 1`, y pulsa **Assign** (Asignar).
+3. Fabric te propone tres paradas, con el nombre en inglés: **Development**, **Test** y **Production**. Las llama fases. Borra la de en medio, con su papelera, y pulsa **Create and continue** (Crear y continuar).
+4. En **Development**, donde pone **Add content to this stage** (Agregar contenido a esta fase), elige `Práctica 1`, y pulsa **Assign** (Asignar), que es una marca ✓.
 5. En **Production**, haz lo mismo con `Práctica 2`.
 
 Piensa bien cuántas paradas quieres antes de crearla. Después, el número ya no se puede cambiar.
@@ -4738,15 +4738,17 @@ Siempre se empieza por el sitio de llegada:
 2. Mira la etiqueta de cada pieza. Dice en qué se parecen las dos áreas.
 3. Al lado del botón **Deploy** (Implementar) pone de dónde suben. Tiene que ser **Development**.
 4. Marca tus siete piezas, y pulsa **Deploy**.
-5. Sale una ventana con la lista de lo que va a subir. Si quieres, escribe una nota. Pulsa **Deploy** otra vez, y espera.
+5. Sale una ventana, **Deploy to this stage** (Implementar en esta fase), con la lista de lo que va a subir. Hoy pone «Nuevos (7)». Otro día, lo que hayas cambiado sale en otra pestaña, «Diferente».
+6. La casilla que habla de continuar si algo falla viene **marcada**. Déjala así: si una pieza falla, las demás suben.
+7. Si quieres, escribe algo en **Add a note** (Agregar una nota). Pulsa **Deploy** otra vez, y espera: suele tardar menos de un minuto. Al acabar sale «Contenido implementado correctamente».
 
 Estas son las etiquetas:
 
 | Si pone… | Quiere decir |
 |---|---|
 | **Only in source** (Solo en el origen) | Es nueva: en Producción todavía no está |
-| **Different from source** (Diferente del origen) | Está en las dos, y no es igual |
-| **Same as source** (Igual que el origen) | Es igual en las dos. No hace falta subirla |
+| **Different from source** (Diferente del origen) | Está en las dos, y no es igual. Sale cuando cambias algo en la primera área |
+| **Same as source** (Igual que el origen) | Es igual en las dos: así queda cuando la subes. No hace falta hacerlo otra vez |
 | **Not in source** (que no está en el origen) | Solo está en Producción. Se queda como está |
 
 ¿Y qué sube de verdad? Las piezas, y alguna sorpresa:
@@ -4759,15 +4761,20 @@ Estas son las etiquetas:
 | Las contraseñas, los permisos, y las personas de cada rol | ✗ no |
 | El horario del modelo, y el sello | ✗ no |
 
-Así que, después de cada viaje, mira los horarios: encendidos en Producción, y apagados en Pruebas.
+**Cuidado:** el horario del pipeline llega a Producción como esté en Pruebas. ¿Allí está apagado? El de Producción se apaga también, y nadie te avisa: a la mañana siguiente no hay datos nuevos. El día que uses la canalización de verdad, haz dos cosas:
 
-**Qué comprobar:** abre el área `Práctica 2`. Están las siete piezas, con los mismos nombres.
+1. Pon el horario solo en Producción. En Pruebas no dejes ninguno, ni apagado: quítalo. Así, el de Producción se queda como estaba.
+2. Después de cada viaje en el que suba el pipeline, abre el de Producción, pulsa **Schedule** (Programación), y mira que su horario sigue encendido.
 
-> **¿Una pieza no ha subido?** Las demás suben igual. El motivo está en **Deployment history** (Historial de implementación). ¿Es el informe? Puede pasar, por su formato: sigue sin él, que en el paso siguiente hay otra manera de ver el número.
+> **¿Cómo se quita un horario?** Abre el pipeline, y pulsa **Schedule** (Programación). En ese horario, pulsa el lápiz, **Edit** (Editar). Abajo del todo, pulsa **Delete schedule** (Eliminar programación). El botón de desactivar no lo quita: solo lo apaga.
+
+**Qué comprobar:** la parada **Production** dice «Implementación correcta», con su hora. Y en el área `Práctica 2` están las siete piezas, con los mismos nombres.
+
+> **¿Una pieza no ha subido?** El motivo está en **Deployment history** (Historial de implementación). Las demás sí han subido.
 
 > **¿Va un informe nuevo?** Marca también su modelo: si el modelo no está allí, falla. El botón **Select related** (Seleccionar relacionados) lo marca por ti.
 
-> **¿Hay una pieza que no se deja marcar?** Es el SQL analytics endpoint, que va dentro del lakehouse. Se crea solo.
+> **¿Hay una pieza que no se deja marcar?** Es el SQL analytics endpoint, que va dentro del lakehouse. Se crea solo. Microsoft anuncia que se podrá subir desde febrero de 2027.
 
 > **¿Tu pantalla no es así?** Hay una nueva y una antigua. Se cambia de una a otra con un interruptor, arriba a la derecha.
 
@@ -4791,8 +4798,6 @@ También se ve en el dibujo del linaje, el de la [etapa 7](#12-sigue-el-dibujo-e
 
 **Qué comprobar:** el informe tiene números, y su lakehouse no tiene datos. Esa es la trampa.
 
-> **¿No tienes informe en la segunda área?** Pregúntale al modelo. En sus tres puntos, pulsa **Create report** (Crear informe), y marca **Ventas** en la lista de la derecha. Sale el mismo número. Al acabar, cierra sin guardar.
-
 #### 2. Llena la segunda área
 
 *Estás en: Fabric*
@@ -4805,13 +4810,11 @@ Para saber de qué cocina viene un número, las dos tienen que dar uno distinto.
 
 Después, súbelos a `Práctica 2`:
 
-1. Abre su lakehouse, `practica_data`. A la izquierda, en los tres puntos de **Files** (Archivos), pulsa **New subfolder** (Nueva subcarpeta). Llámala `landing`.
+1. Abre su lakehouse, `practica_data`. A la izquierda, en los tres puntos de **Files**, pulsa **New subfolder** (Nueva subcarpeta). Llámala `landing`, y pulsa **Create** (Crear).
 2. En los tres puntos de `landing`, pulsa **Upload** (Cargar) y **Upload files** (Cargar archivos). Elige los dos ficheros, y pulsa **Upload**.
-3. Vuelve al área, abre el pipeline, `practica_pipeline`, y pulsa **Run** (Ejecutar). Espera a que acabe.
+3. Vuelve al área, abre el pipeline, `practica_pipeline`, y pulsa **Run** (Ejecutar). Espera a que acabe. Este pipeline ya usa los cuadernos de aquí, y no los de `Práctica 1`.
 
 **Qué comprobar:** el lakehouse de `Práctica 2` ya tiene tablas. Su informe tendría que decir 18.901,9. Pero ábrelo: sigue en 18.751,9. Está leyendo la cocina de al lado.
-
-> **¿El pipeline acaba bien, y no hay tablas?** Puede que haya lanzado los cuadernos de `Práctica 1`. Abre los tres de `Práctica 2`, en su orden: bronze, silver y gold. En cada uno, pulsa **Run all** (Ejecutar todo).
 
 #### 3. Pon la dirección en un parámetro
 
@@ -4841,13 +4844,19 @@ createOrReplace
 
 Y ahora, llévalo al modelo:
 
-1. En el área `Práctica 1`, en los tres puntos de `practica_model`, pulsa **Open semantic model**.
-2. Arriba pone **Viewing**. Cámbialo a **Editing**: si no, no te deja guardar nada.
-3. Abre **TMDL view**. Es el modelo, escrito como un texto. En la web está en vista previa.
-4. Pega el texto, ya con tus dos códigos.
-5. Pulsa **Preview**, mira la diferencia, y pulsa **Apply**.
+1. En el área `Práctica 1`, en los tres puntos de `practica_model`, pulsa **Open semantic model** (Abrir modelo semántico).
+2. Arriba a la derecha pone **Viewing** (Visualización). Cámbialo a **Editing** (Edición): si no, no te deja guardar nada. Sale un aviso verde: Fabric cambia el formato del modelo, y empieza a guardar sus versiones. Es normal.
+3. Abajo hay tres pestañas. Pulsa la tercera, **TMDL view** (Vista TMDL). Es el modelo, escrito como un texto. Microsoft todavía la está probando. La primera vez, una ventana te la presenta: pulsa **Probar ahora**.
+4. Borra el ejemplo que trae, y pega tu texto, ya con tus dos códigos. Pégalo tal cual: los huecos del principio de cada línea también cuentan.
+5. Pulsa **Preview** (Vista previa). A la izquierda está el modelo de antes, y a la derecha, el de después, con lo nuevo en verde. Si hay líneas que no son tuyas, como `lineageTag`, las pone Fabric.
+6. Mira que tus dos códigos están bien: lo que viene no se puede deshacer. Pulsa **Apply** (Aplicar), y espera a que salga «Cambios aplicados al modelo».
+7. Vuelve al área y, en los tres puntos del modelo, pulsa **Refresh now** (Actualizar ahora).
 
 **Qué comprobar:** abre el informe de `Práctica 1`. Sigue diciendo 18.751,9. La dirección es la misma, pero ahora está en un hueco que se puede rellenar.
+
+> **¿La tabla sale con un triángulo rojo?** Es normal después de aplicar. Se quita al actualizar el modelo.
+
+> **¿Sale «Cambios pendientes»?** El modelo se montó con una guía anterior a esta. [Actualiza la guía](#1-actualiza-la-guía-y-abre-un-chat-nuevo), abre un chat nuevo, y escribe: «vuelve a montar el modelo de Práctica». Después, repite este paso.
 
 #### 4. Pon la regla, y sube otra vez
 
@@ -4855,16 +4864,22 @@ Y ahora, llévalo al modelo:
 
 Hay que subir el modelo dos veces. La primera lleva el hueco. La segunda, con la regla ya puesta, lo rellena.
 
-1. Vuelve a tu canalización. Pulsa **Production**, marca solo `practica_model`, y súbelo.
-2. En esa misma parada, pulsa **Deployment rules** (Reglas de la implementación), y elige `practica_model`.
-3. Abre **Parameter rules** (Reglas de parámetros), y pulsa **Add rule** (Agregar regla).
-4. Elige `OneLakeSourceUrl`. Sale la dirección de ahora, la de `Práctica 1`. Cambia sus dos códigos por los de `Práctica 2`: primero va el del área, y después, el del lakehouse. Pulsa **Save** (Guardar).
-5. Sube el modelo otra vez. Hasta el siguiente viaje, la regla no hace nada.
-6. En `Práctica 2`, en los tres puntos del modelo, pulsa **Refresh now** (Actualizar ahora). Después, abre el informe.
+1. Vuelve a tu canalización. Está en el mismo sitio donde la creaste. Pulsa **Production**, marca solo `practica_model`, y súbelo.
+2. En la caja de esa misma parada, pulsa el icono de las reglas, **Deployment rules** (Reglas de implementación). Sale una lista: elige `practica_model`.
+3. Abre **Parameter rules** (Reglas de los parámetros), y pulsa **Add rule** (Agregar regla).
+4. En **From** (De), elige `OneLakeSourceUrl`. En **To** (Hasta) hay una lista, con la dirección de ahora, la de `Práctica 1`. Ábrela, y elige **Other** (Otros).
+5. Sale una casilla con la dirección. Cambia sus dos códigos por los de `Práctica 2`: primero va el del área, y después, el del lakehouse.
+6. Pulsa **Save** (Guardar). Para salir, pulsa **Cerrar** dos veces: la primera te devuelve a la lista.
+7. Sube el modelo otra vez. Hasta el siguiente viaje, la regla no hace nada.
+8. En `Práctica 2`, en los tres puntos del modelo, pulsa **Refresh now** (Actualizar ahora). Después, abre el informe.
 
 **Qué comprobar:** el informe de `Práctica 2` dice 18.901,9, y el de `Práctica 1` sigue en 18.751,9. Cada uno lee ya de su cocina.
 
 La regla se queda puesta para los próximos viajes. Pero después de cada uno, haz siempre dos cosas: actualiza el modelo de Producción, y mira de dónde lee.
+
+> **¿El modelo dice «Diferente del origen», y no lo has tocado?** Es por la regla: la etiqueta cambia al guardarla. Se quita al subir el modelo otra vez.
+
+> **¿El informe de `Práctica 2` da un error?** Falta el último punto: hasta que lo actualizas, el modelo no ha leído su lakehouse.
 
 > **¿No te deja poner la regla?** Solo puede el dueño del modelo. ¿Es de otra persona? En la [etapa 7](#19-quédate-con-la-pieza-de-quien-ya-no-está) está cómo quedarte con él.
 
@@ -4892,12 +4907,13 @@ Para eso está la biblioteca:
 
 *Estás en: Fabric*
 
-1. En `Práctica 1`, pulsa **New item** (Nuevo elemento), y elige **Variable library** (Biblioteca de variables).
+1. En `Práctica 1`, pulsa **New item** (Nuevo elemento), y elige **Variable library** (Biblioteca variable).
 2. Llámala `Ajustes`, y pulsa **Create** (Crear). Los nombres, aquí, sin tildes.
-3. Pulsa **New variable** (Nueva variable). De nombre, `carpeta_entrada`. De tipo, **String**, que es un texto. De valor, la carpeta de Pruebas: `landing/pruebas`.
-4. Pulsa **Add value set** (Agregar conjunto de valores), y llámalo `Produccion`. No marques **Set as active** (Establecer como activo): aquí manda el valor de Pruebas.
-5. En la columna de `Produccion`, escribe la otra carpeta: `landing/diario`.
-6. Pulsa **Save** (Guardar).
+3. Pulsa **New variable** (Nueva variable). De nombre, `carpeta_entrada`. De tipo, **String**, que es un texto.
+4. En esa misma línea, en **Default value set** (Conjunto de valores predeterminado), escribe la carpeta de Pruebas: `landing/pruebas`.
+5. Pulsa **Add value set** (Agregar conjunto de valores), y llámalo `Produccion`. No marques **Set as active** (Establecer como activo): aquí manda el valor de Pruebas. Pulsa **Create** (Crear).
+6. Sale otra columna, `Produccion`, ya rellena con el valor de Pruebas. Cámbialo por la otra carpeta: `landing/diario`.
+7. Pulsa **Save** (Guardar).
 
 **Qué comprobar:** hay una línea, `carpeta_entrada`, con dos valores. Uno para cada sitio.
 
@@ -4905,7 +4921,7 @@ Para eso está la biblioteca:
 
 *Estás en: Fabric*
 
-En `Práctica 1`, pulsa **New item** (Nuevo elemento), y elige **Notebook** (Cuaderno). Arriba, a la izquierda, ponle un nombre: `prueba_ajustes`. Pega estas dos líneas, y pulsa **Run all** (Ejecutar todo):
+En `Práctica 1`, pulsa **New item** (Nuevo elemento), y elige **Notebook** (Cuaderno). Te pide un nombre: ponle `prueba_ajustes`. Pega estas dos líneas, y pulsa **Run all** (Ejecutar todo):
 
 ```python
 ajustes = notebookutils.variableLibrary.getLibrary("Ajustes")
@@ -4927,8 +4943,9 @@ ventas = spark.read.csv(f"Files/{ajustes.carpeta_entrada}/ventas.csv", header=Tr
 *Estás en: Fabric*
 
 1. En tu canalización, pulsa **Production**. Marca las dos piezas nuevas, `Ajustes` y `prueba_ajustes`, y súbelas.
-2. En `Práctica 2`, abre `Ajustes`. En los tres puntos de `Produccion`, pulsa **Set as active** (Establecer como activo), y después **Save** (Guardar).
-3. Abre `prueba_ajustes`, y pulsa **Run all** (Ejecutar todo).
+2. En `Práctica 2`, abre `Ajustes`. En los tres puntos de `Produccion`, pulsa **Set as active** (Establecer como activo). Sale una ventana para confirmarlo: pulsa otra vez **Set as active**.
+3. Pulsa **Save** (Guardar).
+4. Abre `prueba_ajustes`, y pulsa **Run all** (Ejecutar todo).
 
 **Qué comprobar:** ahora sale `landing/diario`. El cuaderno es el mismo, y la carpeta es otra.
 
@@ -5508,7 +5525,7 @@ O busca tu caso: [al instalar](#al-instalar), [al montar o cargar](#al-montar-o-
 | Alguien lo ve todo, y no debería | Mira que esté en su rol, y no en otro. Y en tu área, en **Manage access** (Administrar acceso), que no tenga la llave de Admin, de Member o de Contributor |
 | Alguien no puede ni abrirlo | Mira que se lo hayas [compartido](#5-comparte-el-informe), a su nombre o a su grupo. Y su licencia |
 | Todos los gráficos dicen «Hubo un problema con uno o más campos», también a ti | A la tarjeta le falta un permiso. [Repasa los dos](#2-dile-qué-puede-leer): que entre en el lakehouse, y que lea la tabla. ¿Están? Puede tardar hasta dos horas |
-| Un gráfico le da un error a un rol, y a los demás no | Usa una columna que ese rol tiene cerrada. [Hazle otro informe](#3-hazle-otro-informe-a-la-barra), sin ella |
+| Un gráfico le dice a un rol «Error al capturar los datos de este objeto visual», y a los demás no | Usa una columna que ese rol tiene cerrada. [Hazle otro informe](#3-hazle-otro-informe-a-la-barra), sin ella |
 | Le has quitado un permiso a alguien, y sigue entrando | Puede tardar hasta dos horas. ¿Sigue igual? Tiene otro: mira [las dos listas](#5-comparte-una-pieza-no-el-área) |
 | Claude dice que no ha podido comprobar los roles | Están puestos, pero faltan por probar. Lo haces tú en Fabric, con [Test as role](#11-compruébalo-con-otra-persona) (Probar como rol). Solo funciona si el modelo ya [usa la tarjeta](#4-haz-que-el-modelo-use-la-tarjeta) |
 | Claude dice que un rol no ve lo que decía el plan | No lo compartas todavía. Puede que los datos se estuvieran cargando a la vez: pídele que lo compruebe otra vez. ¿Alguien ha cambiado el modelo en Fabric? Te lo dice, y te pregunta si ese cambio se puede perder. Antes guarda una copia |
@@ -5565,6 +5582,7 @@ O busca tu caso: [al instalar](#al-instalar), [al montar o cargar](#al-montar-o-
 | Has puesto la regla, y todo sigue igual | No hace nada hasta el siguiente viaje. Sube el modelo otra vez, y actualízalo |
 | Un cuaderno de Producción usa la carpeta de Pruebas | Allí falta [activar su conjunto de valores](#16-la-biblioteca-de-variables). Esa elección no viaja |
 | El viaje falla en `azure/login` | Microsoft no reconoce a tu repositorio. [El nombre](#19-publica-y-mira-de-dónde-lee) tiene que ser igual, letra por letra |
+| Fabric no te deja crear una pieza, y dice que solo se pueden abrir unos cuantos elementos al mismo tiempo | Tienes demasiadas pestañas abiertas dentro de Fabric, en la fila de arriba. Cierra alguna, y prueba otra vez |
 | Fabric no te deja borrar un área | Está en una canalización. Ábrela, y en los tres puntos de esa parada, pulsa **Unassign workspace** (Desasignar área de trabajo) |
 
 ¿Sigue sin salir? [Cuéntamelo](https://github.com/LargoLujan/fabric-starter/issues), con el aviso que ves y sin datos tuyos.
