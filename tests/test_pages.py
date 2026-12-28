@@ -282,6 +282,13 @@ def test_the_colors_come_from_the_theme(tmp_path, monkeypatch):
     assert "linearGradient2" in rule and style.make("clean")["middle"] not in rule and "objects" not in pages_of(tmp_path / "clean")["summary"][0]
 
 
+def test_no_card_says_if_it_is_good_to_go_up(tmp_path, monkeypatch):
+    """Nobody has said it in the plan. With the colors that Power BI puts by itself, a cost that grows would be in green."""
+    write(tmp_path, monkeypatch, style="corporate-blue")
+    cards = [piece["visual"]["objects"]["status"] for _, pieces in pages_of(tmp_path).values() for piece in pieces.values() if piece["visual"]["visualType"] == "kpi"]
+    assert len(cards) == 7 and all(card == [{"properties": {name: pages.TEXT for name in ("goodColor", "neutralColor", "badColor")}}] for card in cards)
+
+
 def test_the_theme_has_its_own_name(tmp_path, monkeypatch):
     names = {}
     for look in ("corporate-blue", "night", "corporate-blue", None):

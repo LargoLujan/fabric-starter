@@ -57,6 +57,9 @@ def color(code):
     return {"solid": {"color": literal(code)}}
 
 
+TEXT = {"solid": {"color": {"expr": {"ThemeDataColor": {"ColorId": 1, "Percent": 0}}}}}  # the color of the texts of the theme, whichever it is: 0 would be the one of the background, and from 2 on, the ones of the charts
+
+
 def card(state=None, **properties):
     """One entry of a card of the format. state: "default", "hover", "disabled"..., in the pieces that look different in each one."""
     entry = {"properties": {name: value if isinstance(value, dict) else literal(value) for name, value in properties.items()}}
@@ -189,12 +192,13 @@ class Pages:
         return piece
 
     def compared(self, name, measure, place, phone=None):
-        """A total in the last month, beside the month before. It is a KPI because that one looks at the months one by one: the model leaves the month before empty when there are several, and in another card nothing would be seen."""
+        """A total in the last month, beside the month before. It is a KPI because that one looks at the months one by one: the model leaves the month before empty when there are several, and in another card nothing would be seen.
+        Its number has always the same color. Power BI would put it in green when it goes up, and the plan does not say if that is good: a cost that grows would look like good news."""
         title, before = self.say("last", measure), self.asked(measure, "previous")
         if self.wide(title, 14) > 1.7 * (place[2] - 24):  # in three lines, there would be no room for the number. The card has the month in it, too
             title = measure["name"]
         return visual(name, "kpi", place, title, self.say("total" if before else "alone", measure, alt=True), {"Indicator": [total(measure)], "TrendLine": [self.month], **({"Goal": before} if before else {})}, (self.month, "Ascending"), {
-            "indicator": [card(indicatorDisplayUnits=1, fontSize=24, showIcon=False, horizontalAlignment="left", verticalAlignment="middle")], "trendline": [card(show=False)], "lastDate": [card(show=True)],
+            "indicator": [card(indicatorDisplayUnits=1, fontSize=24, showIcon=False, horizontalAlignment="left", verticalAlignment="middle")], "trendline": [card(show=False)], "lastDate": [card(show=True)], "status": [card(goodColor=TEXT, neutralColor=TEXT, badColor=TEXT)],
             "goals": [card(showGoal=True, goalText=self.words["before"], showDistance=True, distanceLabel="Percent") if before else card(showGoal=False, showDistance=False)],
         }, phone=phone)
 
