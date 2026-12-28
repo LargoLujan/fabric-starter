@@ -5343,13 +5343,13 @@ RESTORE TABLE gold.ventas_resumen TO VERSION AS OF 12;
 ```
 
 1. Abre el lakehouse donde está la tabla, `ventas_cafe_data`. Mira arriba que es el de Producción.
-2. Pulsa **New SparkSQL Query** (Nueva consulta SparkSQL).
-3. Pega la primera orden, y pulsa **Run** (Ejecutar). Sale una lista. Cada línea es una versión de la tabla: su número está en `version`, y su hora, en `timestamp`.
-4. Busca la última de antes del fallo, y apunta su número.
+2. Pulsa **New SparkSQL Query** (Nueva consulta de SQL de Spark).
+3. Pega la primera orden, y pulsa **Run** (Ejecutar). La primera vez tarda alrededor de un minuto. Sale una lista. Cada línea es una versión de la tabla: su número está en `version`, y su hora, en `timestamp`. ¿No se ve entera? Arrastra el borde derecho de esa columna.
+4. Busca la última de antes del fallo, y apunta su número. **Ojo con la hora:** acaba en Z, y no es la de tu reloj. Es la hora UTC: en la España peninsular, súmale una hora en invierno y dos en verano.
 5. Borra la orden, y pega la segunda. Cambia el 12 por tu número antes de pulsar **Run** (Ejecutar).
 6. Vuelve al área. En los tres puntos del modelo, pulsa **Refresh now** (Actualizar ahora).
 
-**Cuidado:** vuelve la tabla entera, tal como estaba entonces. Lo que entró después desaparece. ¿Has vuelto al miércoles? El jueves y el viernes ya no están: hay que cargarlos otra vez.
+**Cuidado:** vuelve la tabla entera, tal como estaba entonces. Lo que entró después desaparece. ¿Has vuelto al miércoles? El jueves y el viernes ya no están. Y la carga de cada noche no los trae: busca ventas nuevas, y esas ya las tiene silver. Pide la completa: «En Producción, hazlo todo otra vez, desde el principio».
 
 **Qué comprobar:** abre el informe. El total es el de antes del fallo.
 
@@ -5357,7 +5357,7 @@ RESTORE TABLE gold.ventas_resumen TO VERSION AS OF 12;
 
 > **¿Dice que no puede volver a esa versión?** La limpieza, `VACUUM`, ya ha borrado sus ficheros. De fábrica guarda los de siete días, como viste en la [etapa 4](#13-cuida-las-tablas). Así que no esperes mucho.
 
-> **¿Prefieres hacerlo en un cuaderno?** En el lakehouse, pulsa **Analyze data with** (Analizar datos con), **Notebook** (Cuaderno) y **New** (Nuevo). En la primera línea escribe `%%sql`, y debajo, la orden. Al acabar, borra ese cuaderno: en Producción no pinta nada.
+> **¿Prefieres hacerlo en un cuaderno?** En el lakehouse, pulsa **Analyze data with** (Análisis de datos con), **Notebook** y **New notebook** (Nuevo cuaderno). Borra lo que trae la celda. En la primera línea escribe `%%sql`, y debajo, la orden. Ejecútala con el triángulo de la izquierda. Al acabar, borra ese cuaderno: en Producción no pinta nada.
 
 ### 23. ¿Cuál es el tuyo?
 

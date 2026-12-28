@@ -5342,12 +5342,12 @@ RESTORE TABLE gold.sales_summary TO VERSION AS OF 12;
 
 1. Open the lakehouse that has the table, `coffee_sales_data`. Look at the top to see that it is the one of Production.
 2. Click **New SparkSQL Query**.
-3. Paste the first order, and click **Run**. You get a list. Each line is a version of the table: its number is in `version`, and its time, in `timestamp`.
-4. Find the last one from before the mistake, and write its number down.
+3. Paste the first order, and click **Run**. The first time it takes about one minute. You get a list. Each line is a version of the table: its number is in `version`, and its time, in `timestamp`. Is it cut off? Drag the right edge of that column.
+4. Find the last one from before the mistake, and write its number down. **Be careful with the time:** it ends in Z, and it is not the one on your clock. It is UTC: in New York, take away five hours in winter and four in summer.
 5. Delete the order, and paste the second one. Change the 12 to your number before you click **Run**.
 6. Go back to the workspace. In the three dots of the model, click **Refresh now**.
 
-**Be careful:** the whole table goes back to how it was then. Whatever came in later is gone. Did you go back to Wednesday? Thursday and Friday are not there any more: you have to load them again.
+**Be careful:** the whole table goes back to how it was then. Whatever came in later is gone. Did you go back to Wednesday? Thursday and Friday are not there any more. And the load of every night does not bring them: it looks for new sales, and silver already has those. Ask for the full one: “In Production, do it all again, from the beginning”.
 
 **What to check:** open the report. The total is the one from before the mistake.
 
@@ -5355,7 +5355,7 @@ RESTORE TABLE gold.sales_summary TO VERSION AS OF 12;
 
 > **Does it say that it cannot go back to that version?** The cleanup, `VACUUM`, has already deleted its files. By default it keeps the ones of seven days, as you saw in [stage 4](#13-look-after-the-tables). So do not wait too long.
 
-> **Do you prefer to do it in a notebook?** In the lakehouse, click **Analyze data with**, **Notebook** and **New**. In the first line write `%%sql`, and below it, the order. When you finish, delete that notebook: it has no place in Production.
+> **Do you prefer to do it in a notebook?** In the lakehouse, click **Analyze data with**, **Notebook** and **New notebook**. Delete what the cell brings. In the first line write `%%sql`, and below it, the order. Run it with the triangle on the left. When you finish, delete that notebook: it has no place in Production.
 
 ### 23. Which one is yours?
 
