@@ -1004,6 +1004,19 @@ class Project:
             if kind == "model" and self.touched(kind) and definitions.rules_in_model(self.plan) != definitions.rules_in_model(self.state):  # they would stay out, and everybody would see everything
                 stop(f"the files of {self.name(kind)} were changed by hand, in {self.files(kind)}, and the rules of the plan are not in them. Nothing was changed. "
                      "ASK what they want. To have the model written by the guide, with its rules: keep a copy of what they changed, delete that folder, and do this again.")
+            if kind == "gold_notebook" and (lacks := self.not_in_gold()) and (self.touched(kind) or not self.replace and self.would_lose(kind, now) == "bring"):  # theirs is the one that runs, and what came to the plan after their change is not in it
+                theirs = (files_of(self.files(kind)) if self.touched(kind) else now[1]).get("notebook-content.py", b"").decode("utf-8")
+                if lacks := [name for name in lacks if definitions.measure_column(self.plan, {"name": name}) not in re.findall(r"\w+", theirs)]:
+                    self.changed_in_fabric(kind, now)
+                    self.left_out(lacks, "in them. Nothing was changed in Fabric")
+
+    def left_out(self, lacks, how):
+        """Stop the step gold: its notebook was changed by hand, and it does not have some totals of the plan. how: where they are not, and what was done."""
+        name, there = self.name("gold_notebook"), f"{', '.join(lacks)} {'is' if len(lacks) == 1 else 'are'} not {how}. "
+        if self.plan.get("copy_of"):
+            stop(f"the files of {name} were changed by hand in Tests, and {there}Do first its step gold in Tests, with the new-project guide (/fabric-starter:new-project): it says what to do. The project of Tests is in {tests_of(self.folder)}")
+        stop(f"the files of {name} were changed by hand, in {self.files('gold_notebook')}, and {there}ASK what they want. To have the notebook written by the guide, with every total of plan.json: "
+             "keep a copy of what they changed, delete that folder, and do this again. If they want their change too, put it then in the new files, and do this once more. To keep it as they have it: leave in plan.json only the totals that it has.")
 
     def changed_in_fabric(self, kind, *given):
         """A notebook or the pipeline that the person changed in Fabric itself, after the guide wrote it, is brought here.
@@ -1968,6 +1981,9 @@ def step(project, name):
         if failed := next((answer for answer in project.answers if isinstance(answer, SystemExit)), None):
             raise failed
         globals()[name](project)
+        if name == "gold" and (lacks := project.not_in_gold()):
+            project.forget()  # the next command begins again
+            project.left_out(lacks, "in the numbers that they leave, in their last cell. Gold was written again with them")
         state["done"] = [other for other in STEPS if other in state["done"] or other == name]
         state["old"] = [other for other in state.get("old", []) if other != name and not (name == "pipeline" and other in ("silver", "gold"))]
         if name in ("silver", "gold", "model", "report"):
