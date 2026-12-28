@@ -3502,7 +3502,7 @@ El viernes, el informe del café decía 19.004,1. El lunes dice 20.904,51, y no 
 
 Guardas una versión → Miras qué ha cambiado → Vuelves a lo que funcionaba
 
-**Esta etapa todavía no está probada en Fabric.** Los pasos salen de la documentación de Microsoft, y lo que hace Claude solo ha pasado pruebas en mi ordenador. ¿Algo no sale como aquí? [Cuéntamelo](https://github.com/LargoLujan/fabric-starter/issues).
+**Probado en Fabric,** menos subir tus versiones a GitHub (pasos 10 y 11), lo de los equipos (13 a 15: pide un ajuste que no he podido encender) y los otros ficheros (16). ¿Algo no sale como aquí? [Cuéntamelo](https://github.com/LargoLujan/fabric-starter/issues).
 
 **Antes de empezar,** necesitas un proyecto ya montado. Aquí seguimos con el café, como quedó en la [etapa 4](#4-cargas-que-se-hacen-solas). ¿Solo has hecho la [etapa 2](#2-tu-primer-proyecto)? También te vale, con otro total: 18.751,9 en vez de 19.004,1.
 
@@ -3544,7 +3544,7 @@ Esto es lo más importante de la etapa. En un juego, la partida lo guarda todo. 
 - **Receta.** El código de tus cuadernos, el pipeline, las fórmulas del modelo y cómo está hecho el informe. Esto sí va en la versión, y también tu plan: lo que acordaste con Claude al empezar. *Como la hoja donde pone cuántos huevos lleva.*
 - **Plato.** Tus datos. Las ventas se quedan en sus tablas, en Fabric: no van en la versión. *Como la tortilla que ya está en la mesa.*
 
-Tampoco van los permisos, las personas de cada rol ni los horarios. Siguen en Fabric, como estaban.
+Tampoco van los permisos, los horarios, ni las personas de cada rol. Un rol dice quién ve qué filas, y es de la [etapa 6](#6-quién-ve-qué). Todo eso sigue en Fabric, como estaba.
 
 De ahí salen dos cosas. Guárdatelas, que luego hacen falta:
 
@@ -3562,7 +3562,7 @@ Git y GitHub se llaman casi igual, y al principio nos liamos todos:
 - **Git** es un programa, y está en tu ordenador. Tus versiones se quedan en la carpeta de tu proyecto: sin otra cuenta, y sin pedir permiso a nadie.
 - **GitHub** es una página web que guarda una copia. Es optativa, y llega en el [paso 10](#10-crea-tu-repositorio-en-github).
 
-Git se instaló con lo demás, en la [etapa 1](#2-instala-lo-que-te-falta). Mira que esté. Abre VS Code y, arriba, **Terminal → New Terminal** (Nuevo terminal). Pega esta línea, y pulsa Enter:
+Git se instaló con lo demás, en la [etapa 1](#2-instala-lo-que-te-falta). Mira que esté. Abre VS Code y, arriba, **Terminal → New Terminal** (Nuevo terminal). Pega esta línea, y pulsa **Intro**:
 
 ```powershell
 git --version
@@ -3582,7 +3582,7 @@ git --version
 
 *Estás en: VS Code · el chat de Claude*
 
-Antes, abre tu informe en Fabric, `ventas_cafe_report`, y mira el total de Ventas. En el café es 19.004,1. Ese número va a ir en el nombre de la versión: así sabrás que era la buena.
+Antes, mira tu informe. En Fabric, abre tu área, **Pruebas**, y pulsa `ventas_cafe_report`. El total de Ventas, en el café, es 19.004,1. Ese número va a ir en el nombre de la versión: así sabrás que era la buena.
 
 ¿Habías cerrado la ventana? [Vuelve a tu carpeta y a tu chat](#cuando-vuelvas-otro-día). Después, pega este comando. Quiere decir «guardar versiones». Si Claude no te pregunta con qué proyecto, díselo tú: «con Ventas café».
 
@@ -3600,7 +3600,7 @@ Antes, abre tu informe en Fabric, `ventas_cafe_report`, y mira el total de Venta
 >
 > **Claude:** Versión 1, guardada: seis piezas y el plan. Tu carpeta ya es un repositorio de Git, y en Fabric no ha cambiado nada. No van en la versión los datos, los permisos, las personas de cada rol ni los horarios: siguen en Fabric, como estaban.
 
-Ya tienes tu primera partida guardada. Claude ha leído cada pieza, como está ahora en Fabric, y ha dejado una copia en la carpeta de tu proyecto, en tu ordenador.
+Ya tienes tu primera partida guardada. Claude ha leído cada pieza, como está ahora en Fabric, y ha dejado una copia en la carpeta de tu proyecto, en tu ordenador. Tarda menos de un minuto.
 
 **¿Cuándo guardas la siguiente?** Git no guarda por su cuenta: se lo pides tú, con un «guarda una versión». Hazlo cuando algo funciona, y antes de tocar algo que te dé respeto. Si no ha cambiado nada desde la última, Claude te lo dice, y no guarda otra igual.
 
@@ -3625,9 +3625,9 @@ Alguien va a meter el IVA dentro de Ventas, y vas a ser tú. Después lo arregla
 *Estás en: Fabric*
 
 1. Abre tu área, **Pruebas**, y pulsa el cuaderno `ventas_cafe_3_gold`.
-2. Baja hasta la línea que empieza por `SUMS`. Ahí está cómo se calcula cada total.
+2. El código va en recuadros, que se llaman celdas. Baja más o menos hasta la sexta, y busca la línea que empieza por `SUMS`. Ahí está cómo se calcula cada total.
 3. En esa línea, busca la palabra `precio`. Detrás de la comilla que la cierra, y antes del paréntesis, escribe `* 1.10`. Con punto, no con coma.
-4. No lo ejecutes. El cuaderno se guarda solo: espera un minuto, y ciérralo.
+4. No lo ejecutes. El cuaderno se guarda solo: espera medio minuto, mira que arriba ponga «Guardado», y ciérralo.
 
 La línea tiene que quedar así:
 
@@ -3635,7 +3635,7 @@ La línea tiene que quedar así:
 SUMS = [["total_ventas", "(`unidades` * `precio` * 1.10)"], ["total_unidades", "`unidades`"], ["total_lineas_de_venta", "1"]]
 ```
 
-> **¿Solo has hecho la etapa 2?** No hay ninguna línea con `SUMS`. Busca la que acaba en `.alias("total_ventas"),` y escribe lo mismo, en el mismo sitio. Y donde aquí dice 20.904,51, a ti te saldrá 20.627,09.
+> **¿Solo has hecho la etapa 2?** No hay ninguna línea con `SUMS`. Un poco más abajo, busca la que acaba en `.alias("total_ventas"),` y escribe lo mismo, en el mismo sitio. Y tus números serán otros: 20.627,09 donde aquí dice 20.904,51, y 8.806 y 364 donde dice 8.932 y 370.
 
 #### 2. Cárgalo todo otra vez
 
@@ -3649,7 +3649,7 @@ El informe todavía no lo sabe: has cambiado la receta, y no el plato. Pídeselo
 >
 > **Tú:** Sí
 
-Al acabar, Claude puede avisarte de que gold no suma lo mismo que silver. Tiene razón: lo has cambiado tú. Déjalo así.
+La carga completa tarda unos cuatro minutos. Al acabar, Claude te avisa de que alguien ha cambiado gold a mano, y de que con tu plan saldría 19.004,1. Tiene razón: has sido tú. Déjalo así: lo arreglas en el paso 7.
 
 **Qué comprobar:** abre el informe, y recarga la página. Ventas dice 20.904,51. Unidades y Líneas de venta siguen igual: 8.932 y 370.
 
@@ -3681,8 +3681,8 @@ Eso, Claude no lo sabe: en tus versiones no se ve. Se mira en el propio cuaderno
 
 1. Abre `ventas_cafe_3_gold`. Claude te da el enlace.
 2. Arriba a la derecha, pulsa **History** (Historial). Es un historial que lleva Fabric, no Git: ahí se van guardando los cambios de todos, cada pocos minutos.
-3. En la lista, cada cambio sale con su hora y con quién lo hizo. Pulsa uno, y te enseña qué era distinto.
-4. Cierra la pestaña del cuaderno: en el paso 7, Claude va a escribir en él.
+3. En la lista, cada cambio sale con su hora y con quién lo hizo. ¿Pone «Guardado desde API pública»? Fue Claude. Pulsa un cambio, y te enseña las dos versiones, una al lado de la otra.
+4. Solo mira. Encima de la versión vieja hay un botón, **Restore** (Restaurar). No lo pulses: de volver se encarga Claude, en el paso 7. Después, cierra la pestaña del cuaderno, porque va a escribir en él.
 
 Y pregunta con calma. A lo mejor ese cambio hacía falta, y solo estaba en el sitio equivocado.
 
@@ -3692,13 +3692,15 @@ Y pregunta con calma. A lo mejor ese cambio hacía falta, y solo estaba en el si
 
 *Estás en: VS Code · el chat de Claude*
 
+¿Te saltaste el paso 5? Entonces no hay nada que deshacer. Lee este paso y el 8, para saber cómo es, y sigue en el [paso 9](#9-mira-el-historial).
+
 Claude te ha dado a elegir: guardar el cambio, o volver. Contéstale:
 
 > **Tú:** Vuelve a la versión 1
 >
 > **Claude:** Hecho. Primero he guardado lo de ahora: es la versión 2, por si lo quieres. Después he puesto en Fabric el código de la versión 1, solo en gold, y eso es la versión 3. El informe sigue diciendo 20.904,51, y no ha fallado nada: ha vuelto la receta, pero los datos se hicieron con la otra. Falta repetir la carga, la completa. ¿La lanzo?
 
-Fíjate en el orden. Primero guarda lo que hay ahora: si te arrepientes, el cambio sigue ahí. Después lleva a Fabric el código de la versión 1. Solo en la pieza que había cambiado: las otras no las toca.
+Fíjate en el orden. Primero guarda lo que hay ahora: si te arrepientes, el cambio sigue ahí. Después lleva a Fabric el código de la versión 1. Solo en la pieza que había cambiado: las otras no las toca. Tarda unos dos minutos.
 
 **Qué comprobar:** abre el informe, y recarga la página. Sigue diciendo 20.904,51, y es lo que tiene que pasar. Antes de contestar a Claude, lee el paso 8.
 
@@ -3764,7 +3766,7 @@ Queda un cabo suelto: tus versiones están en tu ordenador. Si se rompe, se van 
 
 GitHub es una página web que guarda repositorios. Para ti, una caja fuerte fuera de casa: si tu ordenador se rompe, abres la página desde otro, y ahí está el código de cada versión.
 
-¿Es un proyecto de tu empresa? Pregunta antes dónde se puede guardar su código. Y si sois un equipo, haz solo el punto 1, y lee el 3: vuestro repositorio se crea en el [paso 13](#13-une-tu-área-con-un-repositorio).
+¿Es un proyecto de tu empresa? Pregunta antes dónde se puede guardar su código. ¿Sois un equipo? Este paso, solo léelo, y no crees nada todavía: en el [paso 12](#12-fabric-y-git-para-equipos) miras antes si Fabric os deja usar GitHub. Vuestro repositorio se crea después, casi igual, en el [paso 13](#13-une-tu-área-con-un-repositorio).
 
 #### 1. Crea tu cuenta
 
@@ -3817,9 +3819,13 @@ Pega la dirección que has copiado, la tuya:
 >
 > **Claude:** Voy. Dos cosas antes. La primera vez puede abrirse una ventana de GitHub, para que entres tú: la contraseña va ahí, no en el chat. Y en las versiones no queda escrito ningún correo tuyo: las firma fabric-starter, con una dirección que no es de nadie.
 
-¿Se abre la ventana? Entra con tu navegador, con la cuenta que acabas de crear, y di que sí. Es Git, que pregunta quién eres. Lo hace una vez, y se acuerda. ¿No se abre? Tu ordenador ya conocía una cuenta de GitHub, y usa esa.
+La primera vez, Git pregunta quién eres. Después se acuerda. Puede pasar una de estas tres cosas:
 
-> **¿Claude te pide que pegues una línea en el terminal?** Es normal en Windows, y solo pasa la primera vez: él no puede abrir esa ventana. Pega en el terminal de VS Code la línea que te da, `git credential-manager github login`. Se abre la ventana: entra, y dile a Claude «ya está».
+| Qué pasa | Qué haces |
+|---|---|
+| Claude te da una línea para pegar. Es lo normal en Windows: él no puede abrir la ventana | Pégala en el terminal de VS Code: es `git credential-manager github login`. Se abre una ventana de GitHub. Entra con la cuenta que acabas de crear, y dile a Claude «ya está» |
+| La ventana de GitHub se abre sola | Entra con la cuenta que acabas de crear, y di que sí |
+| No sale nada, y sube | Nada. Tu ordenador ya conocía una cuenta de GitHub, y usa esa |
 
 > **Claude:** Subidas: 3 versiones. El repositorio no es público. Recarga la página, y ahí las tienes. No es una copia de seguridad completa: no lleva los datos, ni la lista de lo que hay en Fabric.
 
@@ -3840,7 +3846,7 @@ Recarga la página del repositorio. Verás esto:
 | `.gitignore` y `.gitattributes` | Dos ficheros que usa Git. No los toques |
 | **3 Commits** | Tu historial. Púlsalo: salen tus tres versiones, con su nombre y su fecha |
 
-Al lado de cada cosa sale el nombre de la última versión que la cambió. Por eso `fabric` dice «Vuelve a la versión 1», y `plan.json`, «Todo funciona: 19.004,1».
+Al lado de cada cosa sale el nombre de la última versión que la cambió. Por eso `fabric` dice «Vuelve a la versión 1», y `plan.json`, «Todo funciona: 19.004,1». ¿Te saltaste el paso 5? Entonces solo tienes una versión, y las dos cosas dicen «Todo funciona: 19.004,1».
 
 Desde hoy, cada vez que guardes una versión, Claude te recuerda que falta subirla: «Versión 4, guardada. Falta subirla. ¿La subo?».
 
@@ -3876,6 +3882,8 @@ Antes de empezar, hacen falta tres cosas:
 2. **Un ajuste de tu organización.** Para GitHub viene apagado, y lo enciende quien administra Fabric.
 3. **Un token.** Es una llave que haces en GitHub, para que Fabric pueda entrar. La haces en el paso 13.
 
+**Qué comprobar:** antes de preparar nada, mira si el ajuste está encendido. En Fabric, abre tu área, y pulsa **Workspace settings** (Configuración del área de trabajo) y **Git integration** (Integración con Git). ¿Se puede elegir **GitHub**? Ve al [paso 13](#13-une-tu-área-con-un-repositorio). ¿Sale en gris? Está apagado: pídelo, y espera a que lo enciendan. Hasta entonces, no prepares nada en GitHub: no te serviría.
+
 ¿Quién administra Fabric en tu empresa? Suele ser alguien de informática. Mándale esto:
 
 > Hola. ¿Puedes encender un ajuste de Fabric? Está en la configuración del inquilino (Tenant settings), y se llama «Los usuarios pueden sincronizar elementos del área de trabajo con repositorios de GitHub» («Users can sync workspace items with GitHub repositories»). Es para guardar el código de nuestra área en un repositorio privado. Los datos no van.
@@ -3898,12 +3906,13 @@ Eso sí: tienen que poder trabajar en el área. ¿Aún no entran? Dales la llave
 
 Créalo en una **organización** de GitHub: es una cuenta compartida, y es gratis. En tu cuenta personal, a los demás no les valdría la llave que hacéis en el punto 2.
 
-1. Pulsa tu foto, **Settings**, **Organizations** y **New organization**. Elige la gratuita, y ponle un nombre.
-2. En la organización, abre **People**, y pulsa **Invite member** para invitar a cada persona. Le llega un correo, y tiene que aceptar.
-3. Arriba a la derecha, pulsa el **+** y **New repository**, como en el [paso 10](#10-crea-tu-repositorio-en-github).
-4. En **Owner**, elige la organización. De nombre, uno distinto del otro: `ventas-cafe-fabric`.
-5. Marca **Private**. Y esta vez sí, añade un **README**: es una hoja de presentación, y Fabric necesita que haya algo donde conectarse.
-6. Pulsa **Create repository**, y copia la dirección.
+1. Entra en [github.com](https://github.com). ¿No tienes cuenta? Créala como en el [paso 10](#1-crea-tu-cuenta).
+2. Pulsa tu foto, **Settings**, **Organizations** y **New organization**. Elige la gratuita, y ponle un nombre.
+3. En la organización, abre **People**, y pulsa **Invite member** para invitar a cada persona. Le llega un correo, y tiene que aceptar.
+4. Arriba a la derecha, pulsa el **+** y **New repository**, como en el [paso 10](#2-crea-el-repositorio).
+5. En **Owner**, elige la organización. De nombre, uno distinto del otro: `ventas-cafe-fabric`.
+6. Marca **Private**. Y esta vez sí, añade un **README**: es una hoja de presentación, y Fabric necesita que haya algo donde conectarse.
+7. Pulsa **Create repository**, y copia la dirección.
 
 > **¿Te pregunta por SHA-1 o SHA-256?** Deja SHA-1. Fabric no admite el otro.
 
@@ -3997,7 +4006,7 @@ En **Changes** (Cambios) hay otro botón: **Undo** (Deshacer). No vuelve a una v
 
 > **¿Y volver a la versión de hace un mes?** En un cuaderno, abre **History** (Historial), elige la de ese día, y pulsa **Restore** (Restaurar). Para el área entera no hay ningún botón. Se hace en el repositorio, con `git revert`, y después se trae con **Update all** (Actualizar todo). La primera vez, mejor con ayuda.
 
-> **¿Has borrado un lakehouse sin querer?** No empieces por **Undo**: lo trae vacío. En tu área, abre **Recycle bin** (Papelera de reciclaje). Elige el lakehouse, y pulsa **Restore** (Restaurar): vuelve con sus datos. ¿Lo habías compartido? Compártelo otra vez. No lo dejes para luego: de fábrica, son solo tres días. Está contado en la [etapa 7](#17-lo-que-vuelve-y-lo-que-no).
+> **¿Has borrado un lakehouse sin querer?** No empieces por **Undo**: lo trae vacío. En tu área, arriba a la derecha, abre **Recycle bin** (Papelera de reciclaje). Elige el lakehouse, y pulsa **Restore** (Restaurar): vuelve con sus datos. ¿Lo habías compartido? Compártelo otra vez. No lo dejes para luego: de fábrica, son solo tres días. Está contado en la [etapa 7](#17-lo-que-vuelve-y-lo-que-no).
 
 #### 4. Si habéis tocado la misma pieza
 
@@ -4025,11 +4034,13 @@ Piensa en un documento que ya usa todo el mundo. No pruebas ideas encima: haces 
 - **Rama (branch).** Una copia aparte de tus piezas, para probar sin tocar la buena. La principal, la que vale, suele llamarse `main`. *Como un borrador.*
 - **Pull request.** Pides que miren tus cambios, para juntarlos con la principal. Se hace en GitHub, o en Azure DevOps, no en Fabric. *Como pedir que te lean el borrador antes de pasarlo a limpio.*
 
-Un área de Fabric mira a una sola rama. Si dos personas tocan la misma, se pisan. Por eso, **una rama y un área para cada persona**. Son cinco puntos, y el orden importa: en medio hay dos trampas.
+Un área de Fabric mira a una sola rama. Si dos personas tocan la misma, se pisan. Por eso, **una rama y un área para cada persona**. Son seis puntos, y el orden importa: en medio hay dos trampas.
 
 #### 1. Crea tu rama y tu área
 
 *Estás en: Fabric*
+
+> **¿Tu proyecto se montó con una guía más antigua?** Es tu caso si has tenido que actualizarla para llegar aquí. Antes de empezar, quien lo montó tiene que escribir a Claude: «vuelve a montar el modelo de Ventas café». Si no, en el punto 4 puede salir «Cambios pendientes», y no podrás cambiar la dirección.
 
 1. En el área de siempre, guárdalo todo en Git. Tu rama sale de la última versión guardada.
 2. Pulsa **Source control** (Control de código fuente), y después **Branches** (Ramas) y **Branch out**.
@@ -4059,7 +4070,7 @@ Los cuadernos de esta guía, déjalos como están: buscan el lakehouse de su pro
 
 ¿Hay en el código alguna dirección que empieza por `abfss`? Esa no cambia sola: corrígela a mano.
 
-Y mira también el horario. Abre el pipeline de tu área nueva, y pulsa **Schedule** (Programación). Puede llegar encendido, y cargaría solo cada noche. Apágalo. Y después, no guardes en Git ese pipeline: podrías apagar también el de todos.
+Y mira también el horario. Abre el pipeline de tu área nueva, y pulsa **Schedule** (Programación). Puede llegar encendido, y cargaría solo cada noche. ¿Lo está? Pulsa **Desactivar**, y mira que ponga «Inactivo». Y después, no guardes en Git ese pipeline: podrías apagar también el de todos.
 
 > **¿Tu gold se guarda en un warehouse, en una base de datos SQL o en otro lakehouse?** Entonces el cuaderno de gold de la guía sí lleva escrita la dirección, y es la de siempre. No lances la carga en tu área nueva: escribiría en la tabla de todos.
 
@@ -4075,7 +4086,7 @@ No se lo pidas a Claude: él trabaja en el área de siempre, y lo cargaría all�
 
 1. Abre la carpeta de tu proyecto, y dentro, la carpeta `batches`. Ahí hay una copia de cada fichero que ha cargado Claude.
 2. Copia `ventas.csv` y `productos.csv` en tu escritorio.
-3. Cambia el nombre a esas dos copias. Tiene que ser este, letra por letra:
+3. Cambia el nombre a esas dos copias. ¿En tu ordenador no se ve el `.csv` del final? Está escondido: no lo escribas, o saldría dos veces. El nombre tiene que ser este, letra por letra:
 
 | Fichero | Su nombre nuevo |
 |---|---|
@@ -4088,9 +4099,9 @@ Ahora, en Fabric, en tu área nueva:
 2. A la izquierda, en los tres puntos de **Files**, pulsa **New subfolder** (Nueva subcarpeta). Llámala `landing`, y pulsa **Create** (Crear).
 3. Haz lo mismo en `landing`: dentro, una carpeta que se llame `new`.
 4. En `new`, pulsa los tres puntos, **Upload** (Cargar) y **Upload files** (Cargar archivos). Elige tus dos ficheros, y pulsa **Upload**.
-5. Abre el pipeline, `ventas_cafe_pipeline`, y pulsa **Run** (Ejecutar). Si te pregunta por `full`, ponlo en `true`: es tu primera carga, y es la completa.
+5. Abre el pipeline, `ventas_cafe_pipeline`, y pulsa **Run** (Ejecutar). ¿Se abre un panel que pregunta por `full`? Ponlo en `true`, porque es tu primera carga, y pulsa **Aceptar**.
 
-**Qué comprobar:** el pipeline acaba en verde. ¿Falla en bronze? Mira los nombres de los dos ficheros: detrás de la tabla van dos guiones bajos.
+**Qué comprobar:** el pipeline acaba en verde. ¿Falla en bronze? Mira los nombres de los dos ficheros: detrás de la tabla van dos guiones bajos, y `.csv` sale una sola vez.
 
 > **¿No tienes la carpeta `batches`?** Está solo en el ordenador de quien montó el proyecto, y solo si hizo la etapa 4. Pídele los ficheros, o bájalos tú: están en el lakehouse del área de siempre. En **Files**, abre `landing` y, en los tres puntos de cada uno, pulsa **Download** (Descargar). El del segundo día está ahí dentro, en la carpeta `loaded`.
 
@@ -4109,7 +4120,9 @@ Abre el informe de tu área nueva, y mira Ventas:
 | 18.751,9 | ✓ Lee tus datos: solo hay un día |
 | 19.004,1 | ✗ Lee los del área de siempre. Cambia la dirección |
 
-**Qué comprobar:** tu informe da 18.751,9. Entonces ya puedes subir el resto: es el otro fichero de `batches`, el que ya tiene un nombre largo. Súbelo a `new` tal cual, y pulsa **Run** (Ejecutar).
+**Qué comprobar:** tu informe da 18.751,9.
+
+¿Te sale? Entonces ya puedes subir el segundo día: es el otro fichero de `batches`, el que ya tiene un nombre largo. Súbelo a `new` tal cual, y pulsa **Run** (Ejecutar) en el pipeline. Esta vez, deja `full` en `false`, y pulsa **Aceptar**. Al acabar, recarga la página del informe: tiene que decir 19.004,1. Ahora sí está bien, porque ya tienes los dos días.
 
 > **¿Cómo se cambia la dirección?** Se hace en el modelo de tu área nueva, con sus dos códigos. Hazlo despacio:
 >
@@ -4128,25 +4141,37 @@ Abre el informe de tu área nueva, y mira Ventas:
 > https://onelake.dfs.fabric.microsoft.com/CODIGO-DEL-AREA/CODIGO-DEL-LAKEHOUSE
 > ```
 
-#### 5. Junta tu cambio
+> **¿Sale «Cambios pendientes»?** Seguramente, el modelo se montó con una guía más antigua. Quien lo montó tiene que [actualizar la guía](#1-actualiza-la-guía-y-abre-un-chat-nuevo), abrir un chat nuevo, y escribir: «vuelve a montar el modelo de Ventas café». Claude lo monta en el área de siempre. Después, guárdalo allí en Git, y vuelve al punto 1, con otra rama y otra área.
+
+#### 5. Haz tu cambio
+
+*Estás en: Fabric*
+
+Tu área ya está lista, y lee tus datos. Haz ahora tu cambio, aquí y a mano: en un cuaderno, como en el [paso 5](#1-cambia-el-cálculo), en el modelo o en el informe. No se lo pidas a Claude: él trabaja en el área de siempre.
+
+¿Has cambiado un cuaderno? Abre otra vez el pipeline, y pulsa **Run** (Ejecutar). ¿Te pregunta por `full`? Ponlo en `true`, o el informe no se entera, y pulsa **Aceptar**.
+
+**Qué comprobar:** abre el informe de tu área nueva, y recarga la página: ahí tiene que estar tu cambio. Los demás siguen con el suyo, el de siempre.
+
+#### 6. Junta tu cambio
 
 *Estás en: Fabric*, *Estás en: GitHub*
 
-Tu área era para probar. Si el cambio está bien, pásalo al proyecto de todos:
+Tu área era para probar. ¿El cambio está bien? Pásalo al proyecto de todos:
 
-1. Las direcciones que cambiaste eran solo para tu área. ¿En una pieza solo has cambiado eso? No la marques al guardar. ¿Has cambiado algo más? Ponle antes la dirección de siempre: si no, todos acabarían leyendo tus datos.
+1. Las direcciones que cambiaste eran solo para tu área, y el horario que apagaste, también. ¿En una pieza solo has cambiado eso? No la marques al guardar. ¿Has cambiado algo más? Ponle antes la dirección de siempre: si no, todos acabarían leyendo tus datos.
 2. En **Source control** (Control de código fuente), marca tus piezas y pulsa **Commit** (Confirmar). Va a tu rama, no a `main`.
 3. En GitHub, abre el repositorio. Sale un aviso con tu rama: pulsa **Compare & pull request**. ¿No sale? En **Pull requests**, pulsa **New pull request**, y elige tu rama.
 4. Mira que en **base** ponga `main`. Escribe qué has cambiado, y pulsa **Create pull request**.
 5. Pide a otra persona que lo lea. Cuando dé el visto bueno, pulsad **Merge pull request** y **Confirm merge**: tu rama se junta con `main`.
-6. En Fabric, en el **área de siempre**, abre **Updates** (Actualizaciones), y pulsa **Update all** (Actualizar todo). Sola no se actualiza.
-7. ¿Ha cambiado cómo se calcula algo? Repite allí la [carga completa](#8-repite-la-carga-completa).
+6. En Fabric, en el **área de siempre**, pulsa **Source control** (Control de código fuente), y abre **Updates** (Actualizaciones). Pulsa **Update all** (Actualizar todo), y después **Update** (Actualizar). Sola no se actualiza.
+7. ¿Ha cambiado cómo se calcula algo? Repite allí la [carga completa](#8-repite-la-carga-completa): abre su pipeline, y pulsa **Run** (Ejecutar). ¿Te pregunta por `full`? Ponlo en `true`, y pulsa **Aceptar**.
 
 **Cuidado:** si has vuelto a poner la dirección de siempre en un cuaderno, no lo lances más en tu área nueva. Escribiría en los datos de todos.
 
 **Qué comprobar:** en el área de siempre está tu cambio, y el total es el que esperabas.
 
-> **¿Qué hago con mi área nueva?** Ya la puedes borrar. Ábrela, mira que es la tuya y, en **Workspace settings** (Configuración del área de trabajo), en **General**, pulsa **Remove this workspace** (Quitar esta área de trabajo).
+> **¿Qué hago con mi área nueva?** Ya la puedes borrar. Ábrela, mira que es la tuya y, en **Workspace settings** (Configuración del área de trabajo), en **General**, abajo del todo, pulsa **Remove this workspace** (Quitar esta área de trabajo).
 
 > **¿Usáis Azure DevOps?** La pull request se hace allí, en **Repos** y **Pull requests**. Se junta con el botón **Complete**.
 
