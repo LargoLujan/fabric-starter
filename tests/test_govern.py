@@ -410,6 +410,10 @@ def test_a_model_that_somebody_changed_in_fabric(tmp_path, monkeypatch, capsys):
     there.orders.clear()
     do(folder, "apply", "--replace", monkeypatch=monkeypatch)  # there is nothing to write over
     assert changed(there) == ([], []) and "next step" not in capsys.readouterr().out
+    there.items["cafe_report.Report"]["description"] = "El de siempre"  # with a change in the model and another one here, --replace writes over the two
+    in_fabric_now(there, "definition/roles/cocina.tmdl", '"Comida"', '"Bebida"')
+    do(folder, "plan", monkeypatch=monkeypatch)
+    assert "saves first a copy of how it was. It writes too the description of cafe_report: say it\n" in capsys.readouterr().out
 
 
 def test_a_role_that_somebody_took_away_or_made_in_fabric(tmp_path, monkeypatch, capsys):
@@ -442,6 +446,9 @@ def test_a_description_that_somebody_wrote_in_fabric(tmp_path, monkeypatch, caps
     there.orders.clear(), there.calls.clear()
     do(folder, "apply", "--replace", monkeypatch=monkeypatch)
     assert changed(there) == ([], ["cafe_report"])  # the model is as it was left: it is not written again for this
+    copy = next((folder / "copies").iterdir())
+    assert copy.name.startswith("cafe_report.Report ") and {file.name: file.read_text(encoding="utf-8") for file in copy.iterdir()} == {"description.txt": "El de siempre"}
+    assert f"cafe_report had another description in Fabric. A copy of how it was is in {copy}\n" in capsys.readouterr().out
     as_it_was_asked(folder, there, model)
     there.items["cafe_data.Lakehouse"]["description"] = "Otra cosa"  # and one that this guide had written
     write_rules(folder, {**WANTED, "describe": {**DESCRIBED, "items": {"model": "Los totales del café"}}})
