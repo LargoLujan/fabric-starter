@@ -73,7 +73,7 @@ Say its number, how many pieces it has, and what is not in it: the data, the per
 - Then it writes in Fabric the code of version N, only in the pieces that are not the same, and reads them again there.
 - It never deletes a piece. One that came after version N stays as it was.
 
-Say it in that order, and in which version is how it was a moment ago. If the model was written again, copy its NOTE: they look in Fabric that the people are still in their roles. Then comes what nobody expects: **the report still says the same number**. It has not failed. The recipe is back, but the data was made with the other one: it has to be loaded again, and complete. The load of every night only looks for what is new. Do what the script says in NEXT:
+Say it in that order, and in which version is how it was a moment ago. If the model was written again, copy its NOTE: they look in Fabric that the people are still in their roles. If a notebook that is back was open in the browser, such as to look at its **History**, Fabric warns there that it was changed from outside: with **View changes**, they keep the one from outside. The one of the tab would undo the way back. Then comes what nobody expects: **the report still says the same number**. It has not failed. The recipe is back, but the data was made with the other one: it has to be loaded again, and complete. The load of every night only looks for what is new. Do what the script says in NEXT:
 
 - `python "${CLAUDE_SKILL_DIR}/../new-data/scripts/load.py" run "<project folder>" --full`, if it says run --full.
 - `python "${CLAUDE_SKILL_DIR}/../new-project/scripts/build.py" <step> "<project folder>"`, if it says a step, such as pipeline or gold.
@@ -86,11 +86,11 @@ It stops, without touching anything, if more than the code has changed since tha
 
 ## 4. A copy in the cloud
 
-The versions are only on this computer until they ask to upload them. `upload "<project folder>"`, without an address, changes nothing and gives the steps to make the repository in GitHub, which has to be **private** and **empty**. Show them in the language of the project, with the names of the buttons in English, as they are there. If the project is of a company, they ask first where its code can be kept. A repository of Azure DevOps is good too. Ask for the address of its page, and **end your message there.**
+The versions are only on this computer until they ask to upload them. `upload "<project folder>"`, without an address, changes nothing and gives the steps to make the repository in GitHub, which has to be **private** and **empty**. Show them in the language of the project, with the names of the buttons in English, as they are there. If GitHub asks about SHA-1 or SHA-256, they leave SHA-1, which is already chosen: it cannot be changed later. If the project is of a company, they ask first where its code can be kept. A repository of Azure DevOps is good too. Ask for the address of its page, and **end your message there.**
 
 When they give it, say two things **before** you run the command, because it waits for them:
 
-- A window may open the first time, and they sign in there, with the account that made the repository. The password goes there, and never in the chat.
+- A window may open the first time, and they sign in there, with the account that made the repository. The password goes there, and never in the chat. If the script says that it cannot be opened from Claude, give them its line, to paste in the terminal of VS Code, only this time, and **end your message there.** Do not look for another way to open it.
 - Which email goes in the versions: none of theirs. Each version is signed by fabric-starter, with an address that is nobody's (fabric-starter@localhost).
 
 Then `upload "<project folder>" --to "<address>"`. The next times, without the address. If anybody can read the repository without an account, it stops, and says how to make it private. It only adds what is missing, and never writes over anything: if there is something of others, even a README, it stops. If the address that they paste has a password or a key inside, it stops too, and they have to change it: it has been written in the chat.

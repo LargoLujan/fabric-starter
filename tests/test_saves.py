@@ -214,7 +214,7 @@ def test_cut_at_any_moment_the_same_back_goes_on(say, tmp_path, monkeypatch, how
             where = f"cut {how} its question {when} of {len(asked)}: {said}"
             assert names(folder) == ["One", *SAID["es"][1:]] and "Version 3, saved: back to version 1." in said and "STOPPED" not in said and not (folder / "loading.lock").exists(), where
             assert there.items["cafe_3_gold.Notebook"]["text"] == right and state["first_load"] == {"full": True, "started": False} and set(there.said("import")) == {"cafe_3_gold.Notebook"}, where
-            assert build.Project(folder).out_of_date() == [] and not {"back", "writing", "creating"} & set(state), where
+            assert build.Project(folder).out_of_date() == [] and not {"back", "writing", "creating"} & set(state) and not (folder / "copies").exists(), where
 
 
 @pytest.mark.parametrize("order, count", [(("save", "--message", "One"), 1), (("back", "--to", "1"), 3)])
@@ -267,6 +267,50 @@ def test_what_waits_for_a_back_that_was_cut(say, tmp_path, monkeypatch, capsys):
     assert f"next step: going back to version 1 did not finish: some pieces are as that day, and others are not. Do {goes}\n" in said and "What can come" not in said
 
 
+def test_what_somebody_did_after_the_cut_is_not_lost(say, tmp_path, monkeypatch):
+    """Between the cut and the same order again there can be days, and people. No version has what they did: there is a copy of it before anything is written over it. And what would go in the last version is looked at too."""
+    folder, there, _ = ready(tmp_path, monkeypatch)
+    say(folder, "save", "--message", "One")
+    of_the_care(folder, there)
+    changed(there)
+    with monkeypatch.context() as cutting:
+        cutting.setattr(build.Project, "upload_as_is", lambda *words: (_ for _ in ()).throw(Cut()))
+        with pytest.raises(Cut):
+            say(folder, "back", "--to", "1")
+    (folder / "loading.lock").unlink(missing_ok=True)
+    there.orders.clear()
+    notebook = there.items[next(name for name in there.items if name.startswith("cafe_") and name.split(".")[0] not in SIX and name.endswith(".Notebook"))]
+    good, notebook["text"] = notebook["text"], notebook["text"] + '\nclave_api = "Caf3-Solo-1"\n'
+    said = say(folder, "back", "--to", "1")
+    assert "STOPPED: nothing was saved, and nothing was changed." in said and "Caf3" not in said and not there.said("import") and len(names(folder)) == 2, said
+    notebook["text"] = good
+    theirs = {name: there.items[name]["text"].replace(old, new, 1) for name, old, new in (("cafe_2_silver.Notebook", "\nimport json", "\nimport json, time"), ("cafe_3_gold.Notebook", "1.10", "1.21"))}
+    for name, now in theirs.items():
+        assert there.items[name]["text"] != now
+        there.items[name]["text"] = now
+    said = say(folder, "back", "--to", "1")
+    copies = {place.parent.name.split(" ")[0]: place.read_text(encoding="utf-8") for place in (folder / "copies").glob("*/notebook-content.py")}
+    assert copies == theirs and "Version 3, saved: back to version 1." in said and names(folder) == ["One", *SAID["es"][1:]] and set(there.said("import")) == set(theirs), said
+    assert all(f"NOTE: {name.split('.')[0]} is not as it was when this was cut." in said for name in theirs), said
+
+
+def test_another_program_has_the_plan_open(say, tmp_path, monkeypatch):
+    """OneDrive, or an antivirus: for a moment, or until somebody closes it. Nothing is lost, and the same order goes on."""
+    folder, there, _ = ready(tmp_path, monkeypatch)
+    say(folder, "save", "--message", "One")
+    changed(there)
+    waits, real, left = [], pathlib.Path.replace, [PermissionError(13, "in use")] * 5
+
+    def replace(self, target):
+        if pathlib.Path(target).name == "plan.json" and left:
+            raise left.pop()
+        return real(self, target)
+    monkeypatch.setattr(pathlib.Path, "replace", replace)
+    monkeypatch.setattr(saves.time, "sleep", waits.append)
+    assert "STOPPED: plan.json could not be written: another program of this computer has it open. Close it, and do this again" in say(folder, "back", "--to", "1") and len(waits) == 3
+    assert "Version 3, saved: back to version 1." in say(folder, "back", "--to", "1") and not left and names(folder) == ["One", *SAID["es"][1:]]
+
+
 def test_two_windows(say, tmp_path, monkeypatch):
     folder, there, _ = ready(tmp_path, monkeypatch)
     say(folder, "save", "--message", "One")
@@ -294,6 +338,8 @@ def test_a_piece_that_somebody_deleted(say, tmp_path, monkeypatch, gone, again):
     old = there.items.pop(gone)["id"]
     said, name = say(folder, "look"), gone.split(".")[0]
     assert "1 piece of 6 is different" in said and f"{name} ({gone.split('.')[1]}): it is not in Fabric any more: somebody deleted it" in said
+    there.failing[again[-1]], again = "[Forbidden] The caller is not authenticated to access this resource", [*again, again[-1]]
+    assert "STOPPED" in say(folder, "back", "--to", "1")
     with monkeypatch.context() as patch:
         patch.setattr(saves, "finish", lambda *words: (_ for _ in ()).throw(Cut()))
         with pytest.raises(Cut):
@@ -301,11 +347,11 @@ def test_a_piece_that_somebody_deleted(say, tmp_path, monkeypatch, gone, again):
     (folder / "loading.lock").unlink(missing_ok=True)
     said = say(folder, "back", "--to", "1")
     assert ("pipeline" in state_of(folder)["schedules"]) == (gone != "cafe_pipeline.DataPipeline")
-    assert there.said("import") == again and f"NOTE: somebody had deleted this in Fabric, and it is made again. What a version does not have is not back: its permissions and, if it had one, its schedule: {name} (" in said, said
+    assert there.said("import") == again and f"NOTE: somebody had deleted this in Fabric, and it is made again. This is not back: its permissions and, if it had them, its description and its schedule: {name} (" in said, said
     new = there.items[gone]["id"]
-    assert new != old and not [name for name, item in there.items.items() if old in json.dumps({path: content.decode("utf-8") for path, content in item.get("sent", {}).items()})] and all(new in str(there.items[name]["sent"]).replace("\\", "") for name in again[1:])
+    assert new != old and not [name for name, item in there.items.items() if old in json.dumps({path: content.decode("utf-8") for path, content in item.get("sent", {}).items()})] and all(new in str(there.items[name]["sent"]).replace("\\", "") for name in {*again} - {gone})
     assert "Nothing has changed since version 3" in say(folder, "look") and "It is already as in version 1" in say(folder, "back", "--to", "1") and names(folder) == ["One", *SAID["es"][1:]]
-    assert build.Project(folder).out_of_date() == [] and there.said("import") == again
+    assert build.Project(folder).out_of_date() == [] and there.said("import") == again and not (folder / "copies").exists()
 
 
 def test_when_fabric_does_not_let_read_or_write(say, tmp_path, monkeypatch):
@@ -746,6 +792,44 @@ def test_the_git_of_this_computer_has_other_customs(say, git, tmp_path, monkeypa
     assert not list(git.rglob("ran.txt")) and not (folder / ".git" / "hooks").exists()
 
 
+def test_a_mistake_in_the_settings_of_git(say, git, tmp_path, monkeypatch):
+    """Git does nothing then. That is not the same as a project without versions."""
+    folder, there, _ = ready(tmp_path, monkeypatch)
+    say(folder, "save", "--message", "One")
+    before = everything(folder)
+    (git / "git settings").write_text("[user\n", encoding="utf-8")
+    for order in (("look",), ("save", "--message", "Two"), ("history",), ("show", "--version", "1"), ("back", "--to", "1"), ("upload", "--to", ADDRESS)):
+        said = say(folder, *order)
+        assert "STOPPED: Git cannot read the versions of this project" in said and "bad config line 1" in said and "no versions yet" not in said, said
+    assert everything(folder) == before
+    (git / "git settings").write_text("", encoding="utf-8")
+    (folder / ".git" / "HEAD").unlink()  # OneDrive has not brought everything yet
+    assert "STOPPED: Git cannot read the versions of this project" in say(folder, "look")
+    (folder / ".git").rename(tmp_path / "before")
+    (folder / ".git").mkdir()  # the first version was cut just when Git began
+    assert "Version 1, saved" in say(folder, "save", "--message", "One")
+
+
+def test_the_next_git_makes_repositories_in_another_way(say, cloud, tmp_path, monkeypatch):
+    """Git 3.0 changes how it calls the versions, and how it writes down where each branch is. The empty repository of the person is as until now, and VS Code finds nothing to save."""
+    monkeypatch.setenv("GIT_DEFAULT_HASH", "sha256")
+    monkeypatch.setenv("GIT_DEFAULT_REF_FORMAT", "reftable")
+    folder, *_ = saved(tmp_path, monkeypatch, say)
+    assert not gitted(folder, "status", "--porcelain")
+    assert "Match: yes" in say(folder, "upload", "--to", ADDRESS)
+
+
+def test_the_folder_is_of_another_user(git, monkeypatch):
+    """An external disk, or a folder that an administrator made. Git does nothing there by itself, and this guide tells it which repository it is."""
+    folder = git / "cafe"
+    folder.mkdir()
+    monkeypatch.setenv("GIT_TEST_ASSUME_DIFFERENT_OWNER", "1")
+    saves.commit(folder, {"ids": {}, "pending": [], "applied": {}, "pieces": {}, "plan": b"{}"}, "One", True)
+    assert names(folder) == ["One"] and (folder / ".git" / "index").exists()
+    with pytest.raises(subprocess.CalledProcessError):
+        gitted(folder, "status")
+
+
 def test_without_git_on_this_computer(say, tmp_path, monkeypatch):
     folder, there, _ = ready(tmp_path, monkeypatch)
     before = everything(folder)
@@ -863,6 +947,20 @@ def test_a_public_repository_is_not_for_this(say, cloud, tmp_path, monkeypatch):
     assert not gitted(cloud, "for-each-ref") and not saves.home(folder)
 
 
+def test_a_private_repository_that_their_own_key_opens(say, cloud, tmp_path, monkeypatch):
+    """Many people tell their Git to go to GitHub in another way, with a key of theirs. In that way a private repository answers too, and that does not make it public: the question goes to its
+    address, and without the key that some of them send in a header."""
+    folder, *_ = saved(tmp_path, monkeypatch, say)
+    (tmp_path / "git settings").write_text(f'[url "{cloud.parent.as_uri()}/"]\n\tinsteadOf = https://github.com/tu-usuario/\n[http "https://github.com/"]\n\textraHeader = "AUTHORIZATION: basic eA=="\n', encoding="utf-8")
+    real, asked = saves.git, []
+    monkeypatch.setattr(saves, "is_public", IS_PUBLIC)
+    monkeypatch.setattr(saves, "git", lambda *words, **more: asked.append(words[1:]) or real(*words, **more))
+    said = say(folder, "upload", "--to", ADDRESS)
+    assert "is public" not in said and "transport 'https' not allowed" in said  # the tests cannot go out: it was going to the address itself
+    question = next(words for words in asked if "ls-remote" in words)
+    assert not gitted(folder, *question[:question.index("ls-remote")], "config", "--get-urlmatch", "http.extraHeader", ADDRESS).strip()
+
+
 @pytest.mark.parametrize("wrong, public, said", [
     ("fatal: could not read Username for 'https://github.com': terminal prompts disabled", False, "STOPPED: nobody has signed in: the window was closed"),
     ("remote: Repository not found.\nfatal: repository 'https://github.com/tu-usuario/ventas-cafe/' not found", False, "STOPPED: that repository does not exist, or the account that signed in cannot use it."),
@@ -871,6 +969,7 @@ def test_a_public_repository_is_not_for_this(say, cloud, tmp_path, monkeypatch):
     ("fatal: unable to access 'https://ana:S3creta@github.com/tu-usuario/ventas-cafe/': SSL certificate problem: self-signed certificate in certificate chain", None, "STOPPED: nobody could tell if the repository is private")])
 def test_when_the_repository_does_not_answer(say, git, tmp_path, monkeypatch, wrong, public, said):
     folder, *_ = saved(tmp_path, monkeypatch, say)
+    monkeypatch.delenv("GCM_INTERACTIVE", raising=False)  # Claude Code can have it, also when it runs these tests
     real, asked = saves.git, []
 
     def answers(where, *order, **more):
@@ -882,6 +981,28 @@ def test_when_the_repository_does_not_answer(say, git, tmp_path, monkeypatch, wr
     before = everything(folder)
     found = say(folder, "upload", "--to", ADDRESS)
     assert said in found and not re.search("S3creta|ana:|@", found) and len(asked) == (1 if public is None else 2) and everything(folder) == before
+    assert ("git credential-manager github login" in found) == ("does not exist" in said)  # with one account already in this computer, no window opens
+
+
+def test_the_window_that_claude_cannot_open(say, cloud, tmp_path, monkeypatch):
+    """On Windows, the PowerShell of Claude Code tells the program that signs in to GitHub not to open its window. That stays as it is: the first time, the person opens it from the terminal."""
+    folder, *_ = saved(tmp_path, monkeypatch, say)
+    monkeypatch.setenv("GCM_INTERACTIVE", "never")
+    real, told, signed_in = saves.git, [], []
+
+    def answers(where, *order, **more):
+        if not more.get("outside"):
+            return real(where, *order, **more)
+        told.append("GCM_INTERACTIVE" in more)
+        return (128, b"", "fatal: could not read Username for 'https://github.com': terminal prompts disabled") if not signed_in else real(where, *order, **more)
+    monkeypatch.setattr(saves, "is_public", lambda *_: False)
+    monkeypatch.setattr(saves, "git", answers)
+    before = everything(folder)
+    said = say(folder, "upload", "--to", ADDRESS)
+    assert "Not uploaded yet, and nothing is wrong" in said and "ASK them" in said and "STOPPED" not in said and "\ngit credential-manager github login\n" in said and "never in the chat" in said and everything(folder) == before
+    assert "\ngit ls-remote https://dev.azure.com/" in say(folder, "upload", "--to", "https://dev.azure.com/tu-empresa/cafe/_git/ventas-cafe")
+    signed_in.append(True)
+    assert "Match: yes" in say(folder, "upload", "--to", ADDRESS) and not any(told)  # nobody takes that setting away
 
 
 def test_nobody_signs_in(say, cloud, tmp_path, monkeypatch):
@@ -958,6 +1079,21 @@ def test_what_another_program_saved_does_not_go_to_the_cloud(say, cloud, tmp_pat
     assert "To begin again, they take the folder .git out of the folder of the project, keep it in another place, and save a new first version." in said and not gitted(cloud, "for-each-ref") and not saves.home(folder)
 
 
+def test_the_name_that_another_program_gave_is_looked_at_too(say, cloud, tmp_path, monkeypatch):
+    """The one of a version, in what is shown here, and the one of a file, which would be seen in the cloud."""
+    folder, there, _ = saved(tmp_path, monkeypatch, say)
+    gitted(folder, "commit", "--quiet", "--allow-empty", "-m", "Lo que pide ana@example.com")
+    for order in (("history",), ("show", "--version", "2"), ("look",), ("save", "--message", "Three")):
+        said = say(folder, *order)
+        assert "(not shown: it looks like it has a password, a key or an email address)" in said and "ana@" not in said, said
+    (folder / "fabric" / "ana@example.com.txt").write_text("hola", encoding="utf-8")
+    (folder / "ventas de ana@example.com.csv").write_text("1", encoding="utf-8")
+    gitted(folder, "add", "-f", "fabric/ana@example.com.txt", "ventas de ana@example.com.csv")
+    gitted(folder, "commit", "--quiet", "-m", "Mine")
+    said = say(folder, "upload", "--to", ADDRESS)
+    assert "FIX: the name of a file has an email address" in said and "ana@" not in said and not gitted(cloud, "for-each-ref"), said
+
+
 def test_an_upload_that_was_cut(say, cloud, tmp_path, monkeypatch):
     folder, there, _ = saved(tmp_path, monkeypatch, say)
     real, asked = saves.git, []
@@ -1001,6 +1137,15 @@ def test_another_repository(say, cloud, tmp_path, monkeypatch):
     assert "Uploaded: 1 version." in say(folder, "upload") and gitted(second, "log", "--format=%s", "main").strip() == SAID["es"][0] and "ASK" not in say(folder, "history")
 
 
+def test_a_repository_with_the_other_algorithm(say, cloud, tmp_path, monkeypatch):
+    """GitHub lets them choose it, and it cannot be changed later: the same order, again, would never end well."""
+    folder, *_ = saved(tmp_path, monkeypatch, say)
+    cloud.rename(cloud.with_name("before.git"))
+    gitted(tmp_path, "init", "--quiet", "--bare", "--initial-branch=main", "--object-format=sha256", str(cloud))
+    said = say(folder, "upload", "--to", ADDRESS)
+    assert "STOPPED: " in said and "They make another repository" in said and "SHA-1" in said and "Uploaded" not in said and not gitted(cloud, "for-each-ref")
+
+
 @pytest.mark.parametrize("launcher", ORDERS)
 def test_each_launcher_only_knows_its_orders(tmp_path, monkeypatch, launcher):
     """Claude Code asks before it runs restore.py and upload.py, so nothing of theirs can be done with versions.py."""
@@ -1022,10 +1167,11 @@ def test_each_launcher_only_knows_its_orders(tmp_path, monkeypatch, launcher):
 LEAKED = ['password = "Caf3-Solo!"', 'df.option("password", "Caf3-Solo!")', '{"password": "Caf3-Solo!"}', "contraseña = 'Caf3-Solo!'", 'clave = "Caf3Solo2026"', 'api_key="Caf3-Solo!"', 'url = "Server=s;Database=d;User Id=u;Password=Caf3-Solo!;"',
           'dbutils.fs.mount("x", extra_configs={"fs.azure.account.key.x": "' + "Caf3" * 21 + 'So=="})', 'link = "https://cuenta.blob.core.windows.net/c?sv=2024&sig=Caf3Solo%2B"', 'headers = {"Authorization": "Bearer Caf3Solo.Caf3Solo.Caf3"}',
           'token = "ghp_Caf3SoloCaf3SoloCaf3SoloCaf3SoloCaf3"', 'x = "AKIACAF3SOLOCAF3SOLO"', 'address = "https://ana:Caf3-Solo!@example.com/cafe"', "-----BEGIN RSA PRIVATE KEY-----", 'secret_id = "Caf8Q~Caf3SoloCaf3SoloCaf3SoloCaf3Solo_"',
-          "# usuario ana, contraseña: Caf3-Solo!", "PWD=Caf3-Solo!;", 'to = "ana.cafe@example.com"', "# preguntar a ana@example.co.uk", 'client_secret="Caf3-Solo!"', 'w = "https://api.example.com/v1?api_key=Caf3Solo99"']
+          "# usuario ana, contraseña: Caf3-Solo!", "PWD=Caf3-Solo!;", 'to = "ana.cafe@example.com"', "# preguntar a ana@example.co.uk", 'client_secret="Caf3-Solo!"', 'w = "https://api.example.com/v1?api_key=Caf3Solo99"',
+          r'"body": "{\"client_secret\": \"Caf3-Solo!\"}"', '"from": "https://api.example.com/v1/orders?user=ana%40example.com"', '"api_key": {"type": "string", "defaultValue": "Caf3-Solo!"}']
 CLEAN = ["password = config.password2", "password = get_password2()", "password = password", 'password = notebookutils.credentials.getSecret("https://cafe.vault.azure.net/", "sql-password")', 'key = "id_producto"', 'clave = "id_producto"', '"key": ["id_venta"],', 'token = notebookutils.credentials.getToken("pbi")', 'df.option("accessToken", token)',
          'abfss://11111111-2222-3333-4444-555555555555@onelake.dfs.fabric.microsoft.com/a', 'base = f"abfss://{workspace}@onelake.dfs.fabric.microsoft.com/{lakehouse}"', '"password": ""', 'Password={password};', '@pytest.fixture', 'F.col("a") @ b', "tokens = 3", "SELECT 'a@b'",
-         '{"name": "pageToken", "field": ["nextPageToken"], "start": "*"}', "Contraseña: la escribe la persona en Fabric", '"value": {"value": "@utcnow()", "type": "Expression"}', "\\tformatString: #,0.00"]
+         '{"name": "pageToken", "field": ["nextPageToken"], "start": "*"}', "Contraseña: la escribe la persona en Fabric", '"value": {"value": "@utcnow()", "type": "Expression"}', "\\tformatString: #,0.00", '"clave_api": {"value": "@pipeline().parameters.clave_api", "type": "Expression"}']
 
 
 @pytest.mark.parametrize("line", LEAKED)
@@ -1060,6 +1206,20 @@ def test_it_stops_before_saving_a_password(say, tmp_path, monkeypatch):
     assert "nothing was saved, and nothing was changed" in (said := say(folder, "back", "--to", "1")) and "Caf3" not in said and names(folder) == ["One"] and not there.said("import")
 
 
+def test_the_value_of_a_step_is_below_its_name(say, tmp_path, monkeypatch):
+    """Fabric writes a pipeline with each thing in its own line. What a step takes from another place is not a password."""
+    folder, there, _ = ready(tmp_path, monkeypatch)
+    pipeline = there.items["cafe_pipeline.DataPipeline"]
+    found = json.loads(pipeline["text"])
+    given = found["properties"]["activities"][0]["typeProperties"]["parameters"] = {"api_key": {"value": "Caf3-Solo-1", "type": "string"}}
+    pipeline["text"] = json.dumps(found, indent=2)
+    said = say(folder, "save", "--message", "One")
+    assert re.search(r"FIX: cafe_pipeline, pipeline-content\.json, line \d+: it looks like a password or a key\n", said) and "Caf3" not in said and not (folder / ".git").exists(), said
+    given["api_key"] = {"value": "@pipeline().parameters.api_key", "type": "Expression"}
+    pipeline["text"] = json.dumps(found, indent=2)
+    assert "Version 1, saved" in say(folder, "save", "--message", "One")
+
+
 def test_the_people_of_a_role_are_not_saved(say, tmp_path, monkeypatch):
     """They are put in Fabric, and they are not a change of the model."""
     folder, there = whole(tmp_path, monkeypatch, RULES)
@@ -1070,6 +1230,21 @@ def test_the_people_of_a_role_are_not_saved(say, tmp_path, monkeypatch):
     changed(there, first=True)
     assert "Version 2, saved" in say(folder, "save", "--message", "Two")
     assert "ana" not in gitted(folder, "log", "-p", "--format=%an").replace("fabric-starter", "") and "member" not in gitted(folder, "show", f"HEAD:fabric/cafe_model.SemanticModel/{role}")
+
+
+def test_a_schedule_is_not_in_a_version(say, tmp_path, monkeypatch):
+    """Fabric can give it with the pipeline, in a file of its own. If it went back with the code, the load would run again at the hours of that day."""
+    folder, there, _ = ready(tmp_path, monkeypatch)
+    pipeline = there.items["cafe_pipeline.DataPipeline"]
+    good = pipeline["text"]
+
+    def now(text, hour):
+        pipeline["files"] = {".platform": b"{}\n", "pipeline-content.json": text.encode("utf-8"), ".schedules": json.dumps({"schedules": [{"enabled": True, "jobType": "Execute", "configuration": {"type": "Daily", "times": [hour]}}]}).encode("utf-8")}
+    now(good, "06:00")
+    say(folder, "save", "--message", "One")
+    now(good.replace('"concurrency": 1', '"concurrency": 2'), "21:00")
+    assert "cafe_pipeline, written" in say(folder, "back", "--to", "1")
+    assert sorted(pipeline["sent"]) == [".platform", "pipeline-content.json"] and "schedules" not in gitted(folder, "log", "--name-only", "--format=%s")
 
 
 # ---------------------------------------------------------------- what Claude reads

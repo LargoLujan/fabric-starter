@@ -17,10 +17,10 @@ import functools
 import hashlib
 import json
 import os
-import pathlib
 import re
 import shutil
 import subprocess
+import sys
 import time
 
 import build
@@ -41,6 +41,7 @@ PARTS = {"gold": "its totals, and how they are grouped", "tables": "its tables: 
 LATER = ("live_notebook", "care_notebook")  # they run by themselves, and no load needs them
 LAYERS = {"bronze_notebook": "bronze", "copy_job": "bronze", "dataflow": "bronze", "silver_notebook": "silver", "gold_notebook": "gold"}  # the pieces that make the data, and what each one makes
 SHOWN, WIDE = 20, 160  # the lines of a piece that are shown, and the letters of a line: of a longer one, only around what is different
+HIDDEN = "(not shown: it looks like it has a password, a key or an email address)"
 
 
 # ---------------------------------------------------------------- Git
@@ -68,7 +69,7 @@ def read(folder, names):
     """Several files of the versions, asked at once: "version:path". Each one as it was saved, or None if it is not there."""
     code, said, wrong = git(folder, "cat-file", "--batch", given="".join(f"{name}\n" for name in names).encode("utf-8"))
     if code:
-        stop(f"Git cannot read the versions of this project, in {folder}. Nothing was changed.\n{wrong[-600:]}")
+        stop(f"Git cannot read the versions of this project, in {folder}. Nothing was changed. If that folder is still arriving, such as with OneDrive, wait for it, and do this again. Git says:\n{wrong[-600:]}")
     found, at = [], 0
     for _ in names:
         end = said.index(b"\n", at)
@@ -80,15 +81,16 @@ def read(folder, names):
 
 def versions(folder):
     """The versions of a project, from the first one, each with its number. Nothing if there are none. It stops if its folder has a repository that this guide did not make: that one is of the person."""
-    if not (folder / ".git").exists():
+    if not (place := folder / ".git").exists() or place.is_dir() and not (place / "HEAD").exists() and not [*place.glob("refs/heads/*")]:  # the second one, of a first version that was cut
         return []
+    listed = read(folder, [f"{BRANCH}:{LIST}"])  # if Git cannot do anything here, such as with a mistake in its settings, it stops
     code, said, _ = git(folder, "log", "--first-parent", "--reverse", "--format=%H%x00%ct%x00%B%x01", BRANCH)
-    if code and not git(folder, "for-each-ref", "--count=1")[1]:  # Git was put here, and nothing was saved with it: also a first version that was cut
+    if code and not git(folder, "for-each-ref", "--count=1")[1]:  # Git was put here, and nothing was saved with it
         return []
-    if code or read(folder, [f"{BRANCH}:{LIST}"]) == [None]:
+    if code or listed == [None]:
         stop(f"{folder} already has a repository of Git, and this guide did not make it. It was not touched. Its versions go on with Git, as until now. To have versions of this guide too: copy the project, without its folder .git, to another folder.")
     found = [record.strip("\n").split("\0") for record in said.decode("utf-8", "replace").split("\x01")[:-1]]
-    return [{"number": number, "id": one, "when": int(when), "message": " ".join(message.split())} for number, (one, when, message) in enumerate(found, 1)]
+    return [{"number": number, "id": one, "when": int(when), "message": HIDDEN if leaks(name := " ".join(message.split())) else name} for number, (one, when, message) in enumerate(found, 1)]  # another program gives any name
 
 
 def opened(folder, *some):
@@ -121,7 +123,7 @@ def commit(folder, now, message, first):
 
     if first:
         for order in (("init", "--quiet", "--template="), ("symbolic-ref", "HEAD", BRANCH), ("config", "user.name", SIGNED[0]), ("config", "user.email", SIGNED[1])):  # also for a version that the person saves with another program
-            code, _, wrong = git(folder, *order)
+            code, _, wrong = git(folder, *order, GIT_DEFAULT_HASH="sha1", GIT_DEFAULT_REF_FORMAT="files", GIT_DEFAULT_REF_STORAGE_FORMAT="files")  # as until now, with any Git (the last two are the same, before and now): an empty repository of GitHub is of the same kind, and settle reads HEAD
             if code:
                 stop(f"Git could not begin in {folder}. Nothing was saved.\n{wrong[-600:]}")
     for name, content in IN_FOLDER.items():
@@ -160,21 +162,23 @@ def settle(folder, last):
 
 NAMES = r"(?:password|passwd|pwd|contrase[ñn]a|secret|clave[_-]?(?:api|secreta|acceso)|(?:api|access|account|shared|subscription)[_-]?key|token)"
 VALUE = r"""[rbfu]?(["'])(?!\s*\1)[^"'{}<>]{3,}\1"""  # a text that is written there. With braces it is only the place of one
+INSIDE = r"""\{\s*(?:"type"\s*:\s*"\w+"\s*,\s*)?"(?:value|defaultValue)"\s*:\s*(?!"@)"""  # what a parameter of a pipeline has before its value. With @, it is taken from another place
 LEAKS = [(what, re.compile(pattern, re.IGNORECASE if any_case else 0)) for what, any_case, pattern in (
     ("a private key", False, r"-----BEGIN [A-Z ]*PRIVATE KEY"),
     ("a key", False, r"\b(?:AKIA|ASIA)[0-9A-Z]{16}\b|\bgh[pousr]_\w{20,}|\bgithub_pat_\w{20,}|\bglpat-[\w-]{20,}|\bxox[abprs]-[\w-]{10,}|\bsk-[\w-]{20,}|\bsk_(?:live|test)_\w{16,}|\bAIza[\w-]{30,}|\beyJ[\w-]{10,}\.eyJ[\w-]{10,}"
                      r"|[\w~.-]{3}\dQ~[\w~.-]{30,}|\w{76}AZDO\w{4}|(?<![A-Za-z0-9+/=])[A-Za-z0-9+/]{86}=="),
-    ("a password or a key", True, rf"""{NAMES}\d*["']?\s*[:=]\s*{VALUE}"""),  # password = "..." and "password": "..."
+    ("a password or a key", True, rf"""{NAMES}\d*["']?\s*[:=]\s*(?:{INSIDE})?{VALUE}"""),  # password = "..." and "password": "..."
     ("a password or a key", True, rf"""\b(?:option|set\w*|put|add)\(\s*["'][\w. -]{{0,40}}{NAMES}["']\s*,\s*{VALUE}"""),  # .option("password", "...")
     ("a password or a key", True, r"""\bclave\w*\s*=\s*["'](?=[^"']*\d)(?=[^"']*[a-z])[^"'\s{}<>]{6,}["']"""),  # in Spanish it is a password too, and the key of a table: that one has no numbers
     ("a password or a key", True, r"""(?:password|passwd|pwd|contrase[ñn]a)\s*[:=]\s*(?=\S*\d)(?=\S*[a-z])[^\s"'(){}\[\].]{6,}(?=[\s,;"']|$)"""),  # in a comment, or in a text: password: ...
     ("a password or a key", True, rf"""[;?&"'][\w. -]{{0,40}}(?:{NAMES}|\bsig)=[^;&"'\s{{}}<>]{{4,}}|[?&](?:key|code)=[^;&"'\s{{}}<>]{{16,}}"""),  # the ones of a connection and of an address
     ("a password or a key", False, r"""://[^/\s:@"'{}]+:[^/\s@"'{}]+@|\bBearer [\w.~+/=-]{16,}|["']Basic [A-Za-z0-9+/]{8,}={0,2}["']"""),
-    ("an email address", False, r"(?<![\w.%+/@-])[\w.%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}\b"))]
+    ("an email address", False, r"(?<![\w.%+/@-])[\w.%+-]+(?:@|%40)[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}\b"))]
 
 
 def leaks(text):
     """What a line has that cannot be in a version, or be shown. Nothing if it is clean."""
+    text = re.sub(r'\\+"', '"', text)  # a JSON inside another one, such as what a step of the pipeline sends
     return next((what for what, pattern in LEAKS if pattern.search(text)), None)
 
 
@@ -200,6 +204,14 @@ def lines_of(name, content):
     return list(zip(cells(text), text.split("\n"))) if name.endswith("notebook-content.py") else [(f"line {number}", line) for number, line in enumerate(text.split("\n"), 1)]
 
 
+def leaks_in(name, content):
+    """What a file has that cannot be in a version: the number of each line, its place and what it looks like. In a JSON, the value of a parameter is in the lines below its name."""
+    lines = lines_of(name, content)
+    for number, (place, line) in enumerate(lines, 1):
+        if what := leaks(line + "".join(below for _, below in lines[number:number + 2] if name.endswith(".json") and line.endswith("{"))):
+            yield number, place, what
+
+
 def check(project, now, message=""):
     """Stop if something that would be saved looks like a password, a key or an email address: Git never forgets. It says where, and never what."""
     found = [f"the name of the version: it has {what}. Give it another name"] if (what := leaks(message)) else []
@@ -207,12 +219,11 @@ def check(project, now, message=""):
     links = {}
     for kind, (piece, files) in places.items():
         for path, content in files.items():
-            for number, (place, line) in enumerate(lines_of(path, content), 1):
-                if what := leaks(line):
-                    where = [piece, *([] if path.endswith(("notebook-content.py", piece)) else [path]), place or f"line {number} of its file"]
-                    found.append(f"{', '.join(where)}: it looks like {what}")
-                    if kind in project.state["items"]:
-                        links[piece] = project.link(kind)
+            for number, place, what in leaks_in(path, content):
+                where = [piece, *([] if path.endswith(("notebook-content.py", piece)) else [path]), place or f"line {number} of its file"]
+                found.append(f"{', '.join(where)}: it looks like {what}")
+                if kind in project.state["items"]:
+                    links[piece] = project.link(kind)
     if found:
         stop("nothing was saved, and nothing was changed. There is something that cannot be in a version, because Git never forgets it. It is not shown here.\n" + "\n".join(f"FIX: {one}" for one in found[:20])
              + (f"\nAnd {len(found) - 20} more." if len(found) > 20 else "") + "".join(f"\n{piece} is here: {link}" for piece, link in links.items())
@@ -256,10 +267,11 @@ def applied(state):
 
 def piece_of(project, kind, found):
     """A piece as a version has it: its folder, its files and who wrote it. found: how it is in Fabric, as in_fabric gives it. An Eventstream, a KQL database, or a notebook with a sensitivity
-    label cannot be read, and they go as this guide wrote them."""
+    label cannot be read, and they go as this guide wrote them. Fabric can give a schedule with the code, and it stays out: going back would put the one of that day."""
     lost = found and project.would_lose(kind, found)
     by_hand = "in Fabric" if lost in ("bring", "ask") else "unknown" if lost else "here" if found and project.sent(kind) != project.state["written"].get(kind) else ""
-    return {"folder": f"{project.name(kind)}.{project.type(kind)}", "files": found[1] if found else build.files_of(project.files(kind)) if project.files(kind).exists() else {}, "by_hand": by_hand}
+    files = found[1] if found else build.files_of(project.files(kind)) if project.files(kind).exists() else {}
+    return {"folder": f"{project.name(kind)}.{project.type(kind)}", "files": {path: content for path, content in files.items() if path != ".schedules"}, "by_hand": by_hand}
 
 
 def name_of(piece):
@@ -299,7 +311,7 @@ def short(line, start=0):
     """A line, or only its part from a place, if it is long. Never one with something that cannot be shown."""
     line = line.rstrip().expandtabs(4)
     if leaks(line):
-        return "(not shown: it looks like it has a password, a key or an email address)"
+        return HIDDEN
     return f"{'...' * bool(start)}{line[start:start + WIDE]}{'...' * (len(line) > start + WIDE)}" if len(line) > WIDE else line
 
 
@@ -560,13 +572,20 @@ def back(folder, number):
         now, seen, running = as_it_is(project, lambda: running_now(project))
         pieces = {kind: piece for kind, piece in there["pieces"].items() if kind in (going or {"pieces": state["items"]})["pieces"] or kind in state["items"]}
         closed = [kind for kind in pieces if kind in now["not_read"] or project.type(kind) not in build.FILES]  # nobody can read them, so nobody knows what would be lost
-        changed = going["pieces"] if going else [kind for kind, how in different(there, now).items() if how != "new" and kind in pieces and kind not in closed]
+        changed = [kind for kind, how in different(there, now).items() if how != "new" and kind in pieces and kind not in closed]
+        if going:  # since the cut, somebody can have changed a piece: how it is now is not in the last version, nor in the one that they go back to
+            later = {kind: found for kind in changed if (found := (seen.get(kind) or [None])[0]) and (kind not in last["pieces"] or found[0] != build.meaning(last["pieces"][kind]["files"], project.type(kind)))}
+            changed = list(dict.fromkeys([*going["pieces"], *later]))
         if running and (running not in LATER or running in changed):
             stop(f"{project.name(running)} is running now in Fabric, and a piece cannot change in the middle of it. Nothing was changed. Wait for it to end, some minutes, and do this again. It is here: {project.link(running)}")
-        if not going:
-            if not changed and not parts(there, now):
-                return print(f"\nIt is already as in version {number}: nothing was changed, and nothing was saved.")
-            check(project, now)
+        if not going and not changed and not parts(there, now):
+            return print(f"\nIt is already as in version {number}: nothing was changed, and nothing was saved.")
+        check(project, now)
+        if going:
+            for kind, found in later.items():
+                project.keep_copy(kind, found[1], f"NOTE: {project.name(kind)} is not as it was when this was cut.")
+            going["pieces"] = changed
+        else:
             last, new = kept(project, now, MESSAGES[project.plan["language"]][0].format(number), last)
             print("\n" + (f"Version {last['number']}, saved: how it is now, before going back." if new else f"How it is now is already saved: it is version {last['number']}."), flush=True)
             going = state["back"] = {"to": number, "before": last["number"], "pieces": changed, "gone": [kind for kind in changed if not seen[kind][1]], "rules": state.get("rules", {})}
@@ -589,7 +608,14 @@ def write_plan(project, content, later):
         definitions.write(new, json.loads(content) | later)
     else:
         new.write_bytes(content)
-    new.replace(project.folder / "plan.json")
+    for wait in (0.2, 1, 3, None):
+        try:
+            new.replace(project.folder / "plan.json")
+            break
+        except PermissionError:  # in Windows, while another program reads it, such as OneDrive
+            if wait is None:
+                stop("plan.json could not be written: another program of this computer has it open. Close it, and do this again: it goes on from where it was.")
+            time.sleep(wait)
     project.plan = build.Project(project.folder).plan
     project.begin()
 
@@ -619,7 +645,7 @@ def finish(project, there, last, now, seen, by_hand, closed):
             (wrong, "WARNING: Fabric does not give this back as it was sent, so it is not the same as that day. Look at it there"),
             ([kind for kind in closed if kind in different(there, now)], f"NOTE: this was not touched, and it is not as in version {number}: Fabric does not let this guide read it, so nobody knows what would be lost"),
             ([kind for kind in now["pieces"] if kind not in before], f"NOTE: newer than version {number}, and still there as it was"),
-            (going["gone"], "NOTE: somebody had deleted this in Fabric, and it is made again. What a version does not have is not back: its permissions and, if it had one, its schedule"),
+            (going["gone"], "NOTE: somebody had deleted this in Fabric, and it is made again. This is not back: its permissions and, if it had them, its description and its schedule"),
             ([kind for kind in by_hand if kind in going["pieces"]], f"NOTE: in version {number}, a person had changed this by hand, and it is back with that change")):
         if kinds:
             print(f"{text}: " + ", ".join(f"{project.name(kind)} ({project.link(kind)})" for kind in kinds))
@@ -709,8 +735,9 @@ def address_of(text):
 
 
 def is_public(folder, address):
-    """If anybody can read a repository: it is asked without any account, as somebody from outside. It stops if nobody can tell."""
-    code, _, wrong = git(folder, "-c", "credential.helper=", "-c", "http.extraHeader=", "ls-remote", address, outside=True, GIT_ASKPASS="", GIT_TERMINAL_PROMPT="0", GCM_INTERACTIVE="never")
+    """If anybody can read a repository: it is asked without any account, as somebody from outside, and in its address: many people tell their Git to go to GitHub with a key of theirs
+    instead (insteadOf), which opens the private ones too. It stops if nobody can tell."""
+    code, _, wrong = git(folder, "-c", "credential.helper=", "-c", f"http.{address}.extraHeader=", "-c", f"url.{address}.insteadOf={address}", "ls-remote", address, outside=True, GIT_ASKPASS="", GIT_TERMINAL_PROMPT="0", GCM_INTERACTIVE="never")
     if code and not re.search(REFUSED, wrong):
         stop(f"nobody could tell if the repository is private, so nothing was uploaded. Look at the connection, and do this again.\n{shown(wrong)}")
     return not code
@@ -722,10 +749,19 @@ def there_now(folder, address):
     if not code:
         return {name: one for one, name in (line.split("\t") for line in said.decode("utf-8", "replace").splitlines())}
     if re.search(r"could not read|terminal prompts disabled", wrong):
+        if os.environ.get("GCM_INTERACTIVE", "").lower() in ("never", "false", "0"):  # the PowerShell of Claude Code sets it: no window can open from there. It is not taken away: the person opens it
+            print("Not uploaded yet, and nothing is wrong: this computer does not know who they are there, and the window to sign in cannot be opened from Claude.\n"
+                  "ASK them to open it themselves, only this time. In the terminal of VS Code, they run this line:\n\n"
+                  f"{'git credential-manager github login' if address.startswith('https://github.com/') else 'git ls-remote ' + address}\n\n"
+                  "A window opens, and they sign in there, with the account that made the repository. The password goes there, and never in the chat. When they say that it is done, do this again. "
+                  "If the terminal does not know that command, they install Git again (winget install Git.Git), which brings it.")
+            sys.exit(0)
         stop("nobody has signed in: the window was closed, or this computer has no program that opens it. Nothing was uploaded. Do this again, and they sign in there. If no window opens: on Windows, they install Git again "
-             "(winget install Git.Git), which brings it. On a Mac or on Linux, they install Git Credential Manager.")
+             "(winget install Git.Git), which brings it. On a Mac or on Linux, they install Git Credential Manager, as its page says: https://github.com/git-ecosystem/git-credential-manager (on a Mac with Homebrew: brew install --cask git-credential-manager)")
     if re.search(REFUSED, wrong):
-        stop("that repository does not exist, or the account that signed in cannot use it. Nothing was uploaded. Two things to look at: that the address is the one of the page of the repository, and that the account of the window is the one that made it.")
+        stop("that repository does not exist, or the account that signed in cannot use it. Nothing was uploaded. Two things to look at: that the address is the one of the page of the repository, and that the account of the window is the one that made it."
+             + (" If no window opened, this computer already had an account of GitHub, and Git uses it without asking. To add the right one, they run this in the terminal of VS Code, and sign in: git credential-manager github login. "
+                "Then, do this again: a window asks which one to use, up to three times." if address.startswith("https://github.com/") else ""))
     stop(f"the repository did not answer. Nothing was uploaded. Look at the connection, and do this again.\n{shown(wrong)}")
 
 
@@ -738,10 +774,11 @@ def not_ours(folder, new):
     if set(lines("log", "--format=%an%x00%ae%n%cn%x00%ce")) != {"\0".join(SIGNED)}:
         found.append("some version was saved with another program, and it is signed with the name and the email address of a person")
     files = [one.split(" ", 1) for one in lines("rev-list", "--objects") if not one.endswith(" ") and " " in one]  # also the folders, which have nothing to read
+    found += [f"the name of a file has {what}" for _, path in files if (what := leaks(path))]
     if others := sorted({path for _, path in files if path not in (*IN_FOLDER, "plan.json") and path.partition("/")[0] != "fabric"}):
-        found.append(f"some version has files that this guide does not save: {', '.join(others[:5])}")
+        found.append(f"some version has files that this guide does not save: {', '.join(map(short, others[:5]))}")
     for (_, path), content in zip(files, read(folder, [number for number, _ in files])):
-        found += [f"{path}, {place or 'a line that is not seen in Fabric'}: it looks like {what}" for place, line in lines_of(path, content or b"") if (what := leaks(line))]
+        found += [f"{path}, {place or 'a line that is not seen in Fabric'}: it looks like {what}" for _, place, what in leaks_in(path, content or b"")]
     return list(dict.fromkeys(found))
 
 
@@ -782,6 +819,8 @@ def upload(folder, to):
         print(signed, flush=True)
         if last != known:
             code, _, wrong = git(where, "push", "--quiet", "--no-follow-tags", address, f"{BRANCH}:{BRANCH}", outside=True, GIT_TERMINAL_PROMPT="0")
+            if code and re.search("algorithm|object format", wrong):  # GitHub lets them choose it
+                stop(f"{address} was made with SHA-256, and these versions need SHA-1, the one that GitHub leaves chosen. It cannot be changed later. Nothing was uploaded. They make another repository, empty, and leave SHA-1. Then, do this again with its address.")
             if code:
                 stop("the account that signed in can see that repository, and it cannot write in it. Nothing was uploaded. The one who made the repository gives it permission to write (in its page, Settings > Collaborators), or they sign in with the account that made it."
                      if re.search(REFUSED, wrong) else f"the versions could not be uploaded. The ones of this computer are as they were. Do this again.\n{shown(wrong)}")
