@@ -169,6 +169,12 @@ def test_the_menu_says_where_you_are_and_what_comes_before_and_after(lang, site)
         assert len(apart) == 2 and apart[1][2] == names[-1] and ["aria-current" in mark for _, mark, _ in apart] == [not here, here > many]
 
 
+def test_the_keyboard_goes_through_the_bar_and_the_page_stays_still():
+    """The bar is always at the top. With the room for it as a padding of the window, each Tab moved the page up, and the list of the stages closed half way."""
+    style = read("site/public/style.css")
+    assert "scroll-padding" not in style and style.count("main,main *{scroll-margin-top:") == 2
+
+
 @in_both
 def test_a_stage_is_one_line_in_the_list_of_the_web(lang, site, monkeypatch):
     """The ones that are still to come too. Each one has a folder that no other one has, and a video with its title; and each block of the menu has its name."""
