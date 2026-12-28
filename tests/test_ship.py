@@ -590,7 +590,7 @@ def test_without_its_lakehouse_production_begins_again(tmp_path, monkeypatch, ca
     shop.to_production()
     del shop.other.items["ventas_cafe_data.Lakehouse"]
     said = shop.do("plan", code=1)
-    assert "FIX: ventas_cafe_data is not in Production any more: somebody deleted it, and its data with it. Delete the rest of Production with remove.py" in said
+    assert "FIX: ventas_cafe_data is not in Production any more: somebody deleted it, and its data with it." in said and " Delete the rest of Production with remove.py" in said and (keep in said) == (day == 3)
     assert "nothing was changed" in shop.do("deploy", code="stops")
     deletes(shop.copy, monkeypatch, "--yes")
     assert not shop.other.items and not (shop.copy / "state.json").exists() and len(shop.there.items) == 7
@@ -615,6 +615,13 @@ def deploys(shop):
     def command():
         if not shop.other.orders:
             vars(shop.production).update(copy.deepcopy(before))
+    if day == 3:
+        shop.arrives(shop.copy, 3)
+    keep = f"First, keep in another place a copy of {shop.copy / 'batches'}, because remove.py deletes it: ventas_dia_3.csv arrived only in Production, and has to be loaded there again after deploy, with the new-data guide"
+    shop.write(lambda plan: plan["layers"].update(gold="oro"))
+    said = shop.do("plan", code=1)
+    assert "FIX: Production was built with other layers." in said and " To take the change there, delete Production with remove.py and its folder" in said and (keep in said) == (day == 3)
+    shop.write(lambda plan: plan["layers"].update(gold="gold"))
         begin(shop.monkeypatch)
         shop.monkeypatch.setattr(sys, "argv", ["deploy.py", "deploy", str(shop.copy)])
         ship.main("deploy")
@@ -895,6 +902,9 @@ def test_a_plan_that_somebody_wrote_by_hand(tmp_path, monkeypatch, capsys):
         shop.trip()
     wrong(lambda plan: plan.update(workspace="Otra"), "FIX: Production is in the workspace Producción, and its plan.json says Otra. Write the first one back in")
     wrong(lambda plan: plan["destination"].update(type="Warehouse"), "FIX: Production was built with another place of the result. To take the change there, delete Production with remove.py and its folder")
+    shop.write(lambda plan: plan["layers"].update(gold="oro"))
+    assert ("First, ASK if the source still has all its old rows: the ones that it does not keep are lost with Production." in shop.do("plan", code=1)) == bool(days)
+    shop.write(lambda plan: plan["layers"].update(gold="gold"))
     wrong(lambda plan: plan["layers"].update(gold="oro"), "FIX: Production was built with other layers. To take the change there, delete Production with remove.py and its folder", folder=shop.folder)
     changed = shop.state(name="plan")
     changed["gold"]["measures"].pop()

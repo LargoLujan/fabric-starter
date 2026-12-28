@@ -256,6 +256,14 @@ class Trip:
             self.changes.pop(kind, None)
         self.project.save()
 
+    def kept_first(self):
+        """What the person would lose if Production is deleted to build it again: deploy only brings back what Tests has."""
+        project = self.project
+        if more := [*apart(loaded(project), loaded(self.tests)), *waiting(project)]:
+            return (f" First, keep in another place a copy of {project.folder / 'batches'}, because remove.py deletes it: {', '.join(more)} arrived only in Production, and {'has' if len(more) == 1 else 'have'} to be loaded there again after deploy, "
+                    "with the new-data guide (/fabric-starter:new-data).")
+        return " First, ASK if the source still has all its old rows: the ones that it does not keep are lost with Production." if "incremental" in project.state and project.plan["source"] != "file" else ""
+
     def wrong(self):
         """What has to be put right before, and the one thing to do. Production gets what is finished in Tests, which is what the person has looked at."""
         tests, project, plan, state, found = self.tests, self.project, self.project.plan, self.project.state, []
@@ -275,14 +283,14 @@ class Trip:
             if what := of_tests(kind, without_ids(files, tests.ids()), self.signs, tests):
                 found.append(f"{tests.name(kind)} was changed by hand in Tests, and it looks at something of that workspace that does not travel: {', '.join(what)}. Production would read it from Tests. ASK them what it is for, and to take it out of there: {tests.link(kind)}")
         if "lakehouse" in self.gone and "lakehouse" in state["items"]:
-            found.append(f"{project.name('lakehouse')} is not in Production any more: somebody deleted it, and its data with it. Delete the rest of Production with remove.py and its folder, {project.folder}. Then deploy builds it again. The files that arrived there are still in that folder, in batches.")
+            found.append(f"{project.name('lakehouse')} is not in Production any more: somebody deleted it, and its data with it.{self.kept_first()} Delete the rest of Production with remove.py and its folder, {project.folder}. Then deploy builds it again.")
         elif state["items"] and state["workspace"] != plan["workspace"]:
-            found.append(f"Production is in the workspace {state['workspace']}, and its plan.json says {plan['workspace']}. Write the first one back in {project.folder / 'plan.json'}. To have it in another one: delete Production first, with remove.py and its folder.")
+            found.append(f"Production is in the workspace {state['workspace']}, and its plan.json says {plan['workspace']}. Write the first one back in {project.folder / 'plan.json'}. To have it in another one: delete Production, with remove.py and its folder.{self.kept_first()}")
         elif state["items"]:
             names = [{kind: name for kind, name in one["names"].items() if kind in state["items"]} for one in (plan, state)]
             was = {"other names": names[0] != names[1], "other layers": plan["layers"] != state["layers"], "another place of the result": plan["destination"] != state["goes_to"]}
             if any(was.values()):
-                found.append(f"Production was built with {' and '.join(what for what in was if was[what])}. To take the change there, delete Production with remove.py and its folder, {project.folder}. Then deploy builds it again.")
+                found.append(f"Production was built with {' and '.join(what for what in was if was[what])}.{self.kept_first()} To take the change there, delete Production with remove.py and its folder, {project.folder}. Then deploy builds it again.")
             if "incremental" in state and "incremental" not in plan:
                 found.append(f"Production loads only what is new, and Tests does not yet. Do the same in Tests first, with the new-data guide (/fabric-starter:new-data) and its folder, {tests.folder}.")
         if self.first or "bronze" not in state["done"]:
