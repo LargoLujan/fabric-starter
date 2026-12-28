@@ -436,6 +436,8 @@ def deploy(folder, replace):
         definitions.write(project.folder / "plan.json", project.plan)
         if "report" in trip.changes and trip.seen["report"][0] and not project.reads_its_model("report", trip.seen["report"][0]):
             state.get("in_fabric", {}).pop("report", None)  # somebody gave it another model, and that is not seen in its files. Without this mark it is written again, and a copy is kept
+        if {"model", "report"} & {*trip.gone}:
+            state.pop("deployed", None)  # another report, or another model behind it: nobody else sees it until it is shared again. What goes after the first deploy is said again
         for kind in {*trip.gone} & {*texts_of(state)}:  # if this is cut after making it again, the next deploy sees that its description is missing
             del state["rules"]["describe"]["items"][kind]
         if {"pipeline", "care_notebook"} & set(trip.changes) or trip.loads_again():  # nobody says if Fabric keeps the schedule of a piece that is written again

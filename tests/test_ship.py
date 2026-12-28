@@ -572,21 +572,22 @@ def test_a_shortcut_of_production_to_the_data_of_tests(tmp_path, monkeypatch, ca
 @pytest.mark.parametrize("piece, more, created, changed", [("report.Report", [], "el informe", None), ("model.SemanticModel", ["report.Report"], "el modelo", "el informe"), ("3_gold.Notebook", ["pipeline.DataPipeline"], "el cuaderno de gold", "el pipeline"),
                                                            ("1_bronze.Notebook", ["pipeline.DataPipeline"], "el cuaderno de bronze", "el pipeline"), ("pipeline.DataPipeline", [], "el pipeline", None)])
 def test_a_piece_that_somebody_deleted_in_production(tmp_path, monkeypatch, capsys, piece, more, created, changed):
-    """It is made again, with what it is in words, and so are the ones that had its number inside."""
+    """It is made again, with what it is in words, and so are the ones that had its number inside. Whoever saw the report does not see it any more: deploy says again how to share it."""
     shop = Shop(tmp_path, monkeypatch, capsys)
     shop.described(about := {kind: f"La pieza {kind}" for kind in ("bronze_notebook", "gold_notebook", "model", "report", "pipeline")})
     shop.to_production()
     shop.arrives(shop.copy, 3)
     del shop.other.items[f"ventas_cafe_{piece}"]
     assert "Do deploy again" in shop.do("compare", code=1)
-    plan, _ = shop.trip()
+    plan, said = shop.trip()
+    assert ("NEXT, one thing at a time and in this order. Until the first one is done, nobody else sees the report of Production" in said) == (created in ("el informe", "el modelo")) and "\nNEXT" not in shop.do("deploy")
     assert f"- Se crea una pieza: {created}." in plan and (f"- Cambia una pieza: {changed}." in plan) == bool(changed) and "otra descripción" not in plan, plan
     assert shop.other.said("import").count(f"ventas_cafe_{piece}") == 1 and shop.production.totals() == DAY_3 and "No hay nada que llevar" in shop.do("plan")
     assert {kind: shop.other.items[f"{name}.{build.KINDS[kind]}"].get("description") for kind, name in shop.state()["names"].items() if kind in about} == about
 
 
 def test_a_deploy_cut_before_the_description_of_a_piece(tmp_path, monkeypatch, capsys):
-    """The report that somebody deleted is there again, and still without its description. The next deploy writes it."""
+    """The report that somebody deleted is there again, and still without its description. The next deploy writes it, and says that it has to be shared again."""
     shop = Shop(tmp_path, monkeypatch, capsys)
     shop.described({"report": "Las ventas de cada día"})
     shop.to_production()
@@ -604,7 +605,7 @@ def test_a_deploy_cut_before_the_description_of_a_piece(tmp_path, monkeypatch, c
         shop.do("deploy")
     monkeypatch.setattr(incremental, "alive", lambda process: False)
     assert "description" not in shop.other.items[REPORT] and "- Se crea una pieza: el informe." in shop.do("plan")
-    shop.do("deploy")
+    assert "NEXT, one thing at a time and in this order." in shop.do("deploy")
     assert shop.other.items[REPORT]["description"] == "Las ventas de cada día" and "No hay nada que llevar" in shop.do("plan")
 
 
