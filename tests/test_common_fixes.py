@@ -12,6 +12,7 @@ import definitions
 import govern
 import incremental
 import sources
+import test_steps
 from coffee import Coffee
 from fake_fabric import FakeFabric
 from test_apply_run import built, load
@@ -491,3 +492,13 @@ def test_a_schedule_does_not_go_with_its_piece(tmp_path):
     definitions.write(tmp_path / "plan.json", dict.fromkeys(("workspace", "destination", "names", "layers", "tables", "gold"), {}))
     build.Project(tmp_path).these({"pipeline-content.json": b"{}", ".schedules": b'{"schedules": []}', ".platform": b"{}"}, {})(tmp_path / "piece")
     assert [file.name for file in (tmp_path / "piece").iterdir()] == ["pipeline-content.json"]
+
+
+def test_the_drawing_that_fabric_keeps_in_a_report(tmp_path, monkeypatch, capsys):
+    """It is the one of the tables of its model, and it says nothing of the report: nobody has changed it."""
+    folder, there = test_steps.built(tmp_path, monkeypatch, "pipeline")
+    report = there.items["cafe_report.Report"]["files"]
+    report["semanticModelDiagramLayout.json"] = b'{"version": "1.1.0", "diagrams": []}'
+    assert "was changed in Fabric" not in said_by(capsys, lambda: step(folder, "report", monkeypatch=monkeypatch))
+    report["definition/report.json"] = report["definition/report.json"].replace(b"{", b'{"mine": 1,', 1)
+    assert "STOPPED: cafe_report was changed in Fabric, after this guide wrote it. Nothing was changed now." in said_by(capsys, lambda: step(folder, "report", monkeypatch=monkeypatch))
