@@ -543,7 +543,7 @@ def print_plan(project):
         print("\nNOTE: the model is not in Fabric any more: somebody deleted it. apply makes it again, with its roles empty. After it, the step report of the new-project guide goes again")
     elif touched:
         print("\nWARNING: somebody changed the model in Fabric, after this guide wrote it, so what its roles let them see can be another thing now\nASK: can that change go? Only then, apply with --replace: it writes the model as this plan says, and saves first a copy of how it was"
-              + (f". It writes too the description of {', '.join(theirs)}: say it" if theirs else ""))
+              + (f". It also writes over the description of {', '.join(theirs)}: say it" if theirs else ""))
     print("\nIt is already like this in Fabric: there is nothing to apply." if same and now and not touched
           else "\nThe plan is ready. Nothing has been changed yet.\nNext: copy to the person the table and the lines above word for word, and ask if it is right.")
     return True

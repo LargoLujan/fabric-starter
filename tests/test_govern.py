@@ -413,7 +413,7 @@ def test_a_model_that_somebody_changed_in_fabric(tmp_path, monkeypatch, capsys):
     there.items["cafe_report.Report"]["description"] = "El de siempre"  # with a change in the model and another one here, --replace writes over the two
     in_fabric_now(there, "definition/roles/cocina.tmdl", '"Comida"', '"Bebida"')
     do(folder, "plan", monkeypatch=monkeypatch)
-    assert "saves first a copy of how it was. It writes too the description of cafe_report: say it\n" in capsys.readouterr().out
+    assert "saves first a copy of how it was. It also writes over the description of cafe_report: say it\n" in capsys.readouterr().out
 
 
 def test_a_role_that_somebody_took_away_or_made_in_fabric(tmp_path, monkeypatch, capsys):
