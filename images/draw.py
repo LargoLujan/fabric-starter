@@ -48,8 +48,8 @@ TEXT = {
                        [(1, "sign", "gear", "The gear, at the top right", "Manage connections and gateways"), (2, "choice", "New", ("On-premises", "Cloud"), 1),
                         (3, "form", (("Connection name", "the one Claude gave you"), ("Connection type", "SQL Server"), ("Server", "server-cafe"), ("Database", "store"))),
                         (4, "form", (("Authentication method", "Basic"), ("Password", "* * * * * * * *"))), (5, "main", "Create")]),
-            "email": ("Fabric", "The email that tells you about a failure, in three steps. One: Schedule, at the top of the pipeline. Two: Failure notifications, with who gets the email. Three: Save.",
-                      [(1, "sign", "clock", "Schedule", "at the top of the pipeline, in Home"), (2, "form", (("Failure notifications", "you, and someone else"),)), (3, "main", "Save")]),
+            "email": ("Fabric", "The email that tells you about a failure, in two steps. One: Schedule, at the top of the pipeline. Two: Failure notifications, with who gets the email. It saves by itself.",
+                      [(1, "sign", "clock", "Schedule", "at the top of the pipeline, in Home"), (2, "form", (("Failure notifications", "you, and someone else"),)), (0, "end", "It saves by itself", "as soon as you choose the person")]),
             # Stages 6 to 9. A name with a capital letter is in the portal, or in its documentation. The rest, in small letters, says what the thing is for:
             # the boxes of "share" and of SSO, and what goes in a field. The number of the card is only an example.
             "identity": ("Fabric", "The card of your workspace, in four steps. One: Workspace settings, inside your workspace. Two: Workspace identity. Three: the button with a plus sign, + Workspace identity. Four: copy its Application ID, a long number. The card has the same name as your workspace.",
@@ -121,8 +121,8 @@ TEXT = {
                        [(1, "sign", "gear", "El engranaje, arriba a la derecha", "Administrar conexiones", "y puertas de enlace"), (2, "choice", "Nuevo", ("Local", "Nube"), 1),
                         (3, "form", (("Nombre de la conexión", "el que te ha dado Claude"), ("Tipo de conexión", "SQL Server"), ("Servidor", "servidor-cafe"), ("Base de datos", "tienda"))),
                         (4, "form", (("Método de autenticación", "Básica"), ("Contraseña", "* * * * * * * *"))), (5, "main", "Crear")]),
-            "email": ("Fabric", "El correo que te avisa de un fallo, en tres pasos. Uno: Programación, arriba en el pipeline. Dos: Notificaciones de error, con quién recibe el correo. Tres: Guardar.",
-                      [(1, "sign", "clock", "Programación", "arriba en el pipeline, en Inicio"), (2, "form", (("Notificaciones de error", "tú, y alguien más"),)), (3, "main", "Guardar")]),
+            "email": ("Fabric", "El correo que te avisa de un fallo, en dos pasos. Uno: Programación, arriba en el pipeline. Dos: Notificaciones de error, con quién recibe el correo. Se guarda solo.",
+                      [(1, "sign", "clock", "Programación", "arriba en el pipeline, en Inicio"), (2, "form", (("Notificaciones de error", "tú, y alguien más"),)), (0, "end", "Se guarda solo", "en cuanto eliges a la persona")]),
             # Las etapas 6 a 9. Cada botón, con su nombre en inglés, y debajo el español si la documentación lo da
             "identity": ("Fabric", "La tarjeta de tu área, en cuatro pasos. Uno: Configuración del área de trabajo, dentro de tu área. Dos: Identidad del área de trabajo. Tres: el botón con un más, + Identidad del área de trabajo. Cuatro: copia su Id. de aplicación, un número largo. La tarjeta se llama igual que tu área.",
                          [(1, "sign", "gear", "Workspace settings", "(Configuración del área de trabajo)", "dentro de tu área"), (2, "sign", "card", "Workspace identity", "(Identidad del área de trabajo)"), (3, "main", ("+ Workspace identity", "+ Identidad del área de trabajo")), (4, "form", (("Application ID (Id. de aplicación): cópialo", "11112222-bbbb-3333-cccc-…"),)), (0, "end", "Se llama Pruebas", "la tarjeta se llama igual que tu área")]),

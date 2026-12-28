@@ -1409,11 +1409,11 @@ A schedule has four surprises. It is better to know them today:
 
 Only you can do this step, and it takes a minute. Claude gives you the link to the pipeline.
 
-![The email that tells you about a failure, in three steps. One: Schedule, at the top of the pipeline. Two: Failure notifications, with who gets the email. Three: Save.](../images/email-en.svg)
+![The email that tells you about a failure, in two steps. One: Schedule, at the top of the pipeline. Two: Failure notifications, with who gets the email. It saves by itself.](../images/email-en.svg)
 
 1. Open the pipeline and click **Schedule**. It is at the top, in the **Home** tab.
-2. In **Failure notifications**, write who gets the email: you, and somebody else, in case you are on vacation. They have to be people or groups that are already in your organization.
-3. Click **Save**.
+2. In **Failure notifications**, write who gets the email, and choose them: you, and somebody else, in case you are on vacation. They have to be people or groups that are already in your organization.
+3. It saves by itself, as soon as you choose the person. Do you see a **Save** button? Then click it.
 
 It only tells you about the scheduled loads. Not about the ones you start by hand.
 
@@ -5746,7 +5746,7 @@ In alphabetical order. The ones with a link are explained with an example.
 | Python | The language that the guide is written in. You only have to install it |
 | [Recycle bin](#17-what-comes-back-and-what-does-not) | It keeps some of the pieces that you delete, for a few days. Not a report: the delete window tells you |
 | [Repository](#1-saved-games) | Your project folder, with all its versions inside. Its cover page is called README |
-| [RESTORE](#22-if-it-is-a-table-fix-it-in-the-table) | The order that leaves a table as it was some other day |
+| [RESTORE](#22-if-it-is-a-table-fix-it-in-the-table) | The command that leaves a table as it was some other day |
 | [Role in the model, or row-level security (RLS)](#6-tell-claude-who-looks-at-the-report) | A name and a filter: “Kitchen, only the food rows”. Each person sees only their own rows. Like the mailboxes in an apartment building. Are there many people? Then, a single role with a [dynamic rule](#8-your-account-is-no-good-for-testing), which looks in a table for what each one gets |
 | [SCD type 2](#2-do-you-want-to-remember-how-it-was) | Keeping the history: what is true now, and what was true before, with its dates |
 | [Security group](#3-who-is-at-the-door-and-how-far-in-they-get) | A list of people. You change the list, and you touch nothing in Fabric |

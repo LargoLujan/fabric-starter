@@ -1411,11 +1411,11 @@ Un horario tiene cuatro sorpresas. Mejor saberlas hoy:
 
 Este paso solo lo puedes hacer tú, y es un minuto. Claude te da el enlace del pipeline.
 
-![El correo que te avisa de un fallo, en tres pasos. Uno: Programación, arriba en el pipeline. Dos: Notificaciones de error, con quién recibe el correo. Tres: Guardar.](../images/email-es.svg)
+![El correo que te avisa de un fallo, en dos pasos. Uno: Programación, arriba en el pipeline. Dos: Notificaciones de error, con quién recibe el correo. Se guarda solo.](../images/email-es.svg)
 
 1. Abre el pipeline y pulsa **Schedule** (Programación). Está arriba, en la pestaña **Home** (Inicio).
-2. En **Failure notifications** (Notificaciones de error), escribe quién recibe el correo: tú, y alguien más, por si estás de vacaciones. Tienen que ser personas o grupos que ya estén en tu organización.
-3. Pulsa **Save** (Guardar).
+2. En **Failure notifications** (Notificaciones de error), escribe quién recibe el correo, y elígelo: tú, y alguien más, por si estás de vacaciones. Tienen que ser personas o grupos que ya estén en tu organización.
+3. Se guarda solo, en cuanto eliges a la persona. ¿Ves un botón **Save** (Guardar)? Entonces, púlsalo.
 
 Solo avisa de las cargas del horario. Si la lanzas tú a mano, no.
 
