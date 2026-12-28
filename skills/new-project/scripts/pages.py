@@ -47,6 +47,7 @@ WORDS = {
 
 
 # ---------------------------------------------------------------- how a report is written
+# What each piece has inside, and how each thing is called, is as in the public schemas of Microsoft and in the examples of its skill powerbi-report-cli (github.com/microsoft/skills-for-fabric, MIT).
 
 def literal(value):
     """A fixed value, as the files of a report write it: 12D is a number, and a text goes between single quotes."""
@@ -100,7 +101,7 @@ def visual(name, kind, place, title, alt, roles=None, sort=None, objects=None, a
                 one["nativeQueryRef"] += str(names[one["nativeQueryRef"]] - 1)
     if sort:
         body["query"]["sortDefinition"] = {"sort": [{"field": field(sort[0])["field"], "direction": sort[1]}]}
-    body |= {"objects": objects or {}, "visualContainerObjects": {"title": [card(show=True, text=title) if title else card(show=False)], "general": [card(altText=alt[:250])], **(around or {})}, "drillFilterOtherVisuals": True}
+    body |= {"objects": objects or {}, "visualContainerObjects": {"title": [card(show=True, text=title, titleWrap=True) if title else card(show=False)], "general": [card(altText=alt[:250])], **(around or {})}, "drillFilterOtherVisuals": True}
     return {"name": name, "place": place, "phone": phone, "visual": body, **more}
 
 
@@ -141,7 +142,7 @@ class Pages:
         line: it goes in the one of the summary, which compares nothing. It is about the cards, and they are above it, in a phone too."""
         compared = any(self.asked(one, "previous", "change") for one in self.totals)
         text = ("above" if line else "same") if compared else "half" if self.by_month or not line else None
-        return {"subTitle": [card(show=True, text=self.words[text])]} if text else {}
+        return {"subTitle": [card(show=True, text=self.words[text], titleWrap=True)]} if text else {}
 
     # what is repeated in several pages
 
@@ -241,7 +242,7 @@ class Pages:
         for number, (group, hint, place) in enumerate(zip(self.groups, hints, row(max(len(self.groups), 1), top + height + GAP, low - top - height - GAP)), 1):
             pieces.append(visual(f"by_group_{number}", "clusteredBarChart", place, self.say("group", group=group), self.say("group", group=group, alt=True), {"Category": [group], "Y": [total(self.first)]}, (total(self.first), "Descending"),
                                  {"categoryAxis": [card(showAxisTitle=False)], "valueAxis": [card(show=False, gridlineShow=False)], "labels": [card(show=True, labelDisplayUnits=1)]},
-                                 {"subTitle": [card(show=True, text=hint)], "visualTooltip": [card(show=True, type="Canvas", section="tip")]}, (0, below + 248 + (number - 1) * 268, PHONE, 260)))
+                                 {"subTitle": [card(show=True, text=hint, titleWrap=True)], "visualTooltip": [card(show=True, type="Canvas", section="tip")]}, (0, below + 248 + (number - 1) * 268, PHONE, 260)))
         return self.page("summary", self.words["summary"], self.header("summary") + pieces)
 
     def detail(self):

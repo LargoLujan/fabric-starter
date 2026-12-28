@@ -131,6 +131,8 @@ def problems(folder, fields):
                 found.append(f"{where}: it has no alternative text")
             if kind not in BARE and kind not in ("slicer", "cardVisual") and not said(around["title"], "text"):
                 found.append(f"{where}: it has no title")
+            if any(said(around.get(part), "text") and said(around[part], "titleWrap") != "true" for part in ("title", "subTitle")):
+                found.append(f"{where}: its title is cut if it does not fit in one line")
             if kind not in BARE and set(body["query"]["queryState"]) != roles[kind]:
                 found.append(f"{where}: its data is not where a {kind} looks for it")
             asked = [one for role in body.get("query", {}).get("queryState", {}).values() for one in role["projections"]]
@@ -217,6 +219,7 @@ def broken(folder, page, piece, change):
     ("summary", "to_item", lambda one: one["visual"]["objects"]["text"][3]["properties"].update(text=pages.literal("Elige una de las barras del gráfico de la izquierda, y entonces")), "do not fit"),
     ("detail", "to_summary", lambda one: one["visual"]["visualContainerObjects"]["visualLink"][0]["properties"].pop("show"), "does nothing"),
     ("summary", "trend", lambda one: one["visual"]["visualContainerObjects"].update(general=[]), "no alternative text"),
+    ("summary", "by_group_1", lambda one: one["visual"]["visualContainerObjects"]["subTitle"][0]["properties"].pop("titleWrap"), "is cut if it does not fit"),
     ("summary", "by_group_1", lambda one: one["visual"]["visualContainerObjects"]["visualTooltip"][0]["properties"].update(section=pages.literal("item")), "when the mouse is over"),
     ("detail", "matrix", lambda one: one["visual"]["objects"]["values"][0]["selector"].update(metadata="Ventas.Importe"), "something that it does not have"),
     ("detail", "pick", lambda one: one["filterConfig"]["filters"][0]["filter"]["From"][0].update(Entity="Compras"), "the model has no measure"),
