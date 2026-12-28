@@ -242,11 +242,12 @@ def make(wanted):
     one_color = about.get("range") == "one"
     data, became = (ramp(brand, papers, marks * SPARE, dark), []) if one_color else eight(colors, papers, marks * SPARE, dark)
     top, base = strongest(style["text"], strength, hue, letter * SPARE, dark), parts(style["card"])[0]
+    low = mixed(base + 0.05 if dark else 0.965, min(strength, 0.025), hue)  # it is also what is behind the heads of a table
     style |= {"brand": brand, "on_brand": "#FFFFFF" if contrast(brand, "#FFFFFF") >= letter else max("#000000", "#FFFFFF", key=lambda one: contrast(brand, one)),
               "accent": became[1] if became[1:] and became[1] else readable(moved(brand, 20 if lab(brand)[0] < 0.45 else -20), papers, marks * SPARE, dark),  # with only one color, another step of it: nobody asked for a second one
-              "ink": readable(brand, papers, letter * SPARE, dark), "data": data,
+              "ink": readable(brand, (*papers, low), letter * SPARE, dark), "data": data,
               **{name: readable(mixed(*color), papers, letter * SPARE, dark) for name, color in zip(("good", "bad", "neutral"), GOOD_BAD_DARK if dark else GOOD_BAD_HIGH if high else GOOD_BAD_LIGHT)},
-              "low": mixed(base + 0.05 if dark else 0.965, min(strength, 0.025), hue), "middle": mixed((parts(top)[0] + base + (0.05 if dark else -0.035)) / 2, min(strength, 0.1) * 0.7, parts(top)[2]), "high": top}
+              "low": low, "middle": mixed((parts(top)[0] + base + (0.05 if dark else -0.035)) / 2, min(strength, 0.1) * 0.7, parts(top)[2]), "high": top}
     return {**about_it, **style, "theme": True, "notes": remarks(about["own"], became, style, dark)}
 
 
@@ -283,10 +284,10 @@ def checks(style):
     in times (4.5 to 1), and the difference between two colors from 0 to 100."""
     letter, marks = how_much(style)
     papers, neighbors = ("card", "page"), list(zip(style["data"], style["data"][1:]))
-    behind = [("on_brand", "brand"), *((name, back) for name in ("text", "soft", "ink") for back in papers), *(("text", back) for back in ("low", "middle", "high"))]
+    behind = [("on_brand", "brand"), *((name, back) for name in ("text", "soft", "ink") for back in papers), *(("text", back) for back in ("low", "middle", "high")), ("ink", "low")]
     measured = {
         "letter": (letter, [(contrast(style[name], style[back]), style[name], style[back]) for name, back in behind]),
-        "marks": (marks, [(contrast(color, style[back]), color, style[back]) for color in (*style["data"], style["good"], style["bad"], style["neutral"]) for back in papers]),
+        "marks": (marks, [(contrast(color, style[back]), color, style[back]) for color in (*style["data"], style["accent"], style["good"], style["bad"], style["neutral"]) for back in papers]),
         "neighbors": (NEIGHBORS, [(apart(*pair), *pair) for pair in neighbors]),
         "blind": (BLIND, [(apart(*pair, eyes), *pair) for pair in neighbors for eyes in EYES]),
         "good_bad": (GOOD_BAD, [(apart(style["good"], style["bad"], eyes), style["good"], style["bad"]) for eyes in (None, *EYES)]),
@@ -315,7 +316,7 @@ def theme(style, name):
     axis = {"show": True, "fontFamily": style["font"], "fontSize": 11, "labelColor": color("soft"), "titleColor": color("soft"), "showAxisTitle": False}
     lines = {"gridlineShow": True, "gridlineColor": color("line"), "gridlineStyle": "solid", "gridlineThickness": 1}
     legend = {"position": "Top", "fontFamily": style["font"], "fontSize": 11, "labelColor": color("text")}
-    numbers = {"fontFamily": style["font"], "fontSize": 11}  # without a color: inside a dark bar, Power BI writes them in white by itself
+    numbers = {"fontFamily": style["font"], "fontSize": 11}  # without a color: the one that is read beside a bar is not read inside a dark one
     bars = {"categoryAxis": [{**axis, "gridlineShow": False, "innerPadding": 35}], "valueAxis": [{**axis, **lines}], "legend": [legend], "labels": [numbers]}
     beside = {**bars, "valueAxis": [{**axis, "show": False, "gridlineShow": False}], "labels": [{**numbers, "show": True, "labelPosition": "OutsideEnd", "labelDisplayUnits": 1, "color": color("text")}]}  # each bar with its number, whole, so no axis is needed
     grid = {"gridHorizontal": True, "gridHorizontalColor": color("line"), "gridHorizontalWeight": 1, "gridVertical": False, "rowPadding": 4, "outlineColor": color("ink"), "outlineWeight": 1}

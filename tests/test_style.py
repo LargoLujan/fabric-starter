@@ -123,6 +123,18 @@ def test_the_theme_is_dressed_with_its_style_and_nothing_else(name):
     assert all(8 <= one["fontSize"] <= 60 for one in theme["textClasses"].values())
 
 
+@pytest.mark.parametrize("mode", ["light", "dark"])
+def test_every_letter_of_the_theme_is_read_on_what_is_behind_it(mode):
+    """What is measured are the colors of the style, two by two. Here, the pairs that the theme really makes: a new one, such as the head of a table, has to be read too."""
+    pairs = (("fontColor", "backColor"), ("fontColor", "background"), ("fontColorPrimary", "backColorPrimary"), ("fontColorSecondary", "backColorSecondary"), ("foregroundColor", "backgroundColor"), ("foreground", "background"))
+    for wanted in [*({"name": name} for name in style.GALLERY), *({"colors": [color]} for color in HARD)]:
+        if not (theme := style.theme(style.make({**wanted, "mode": mode}), "x")):
+            continue
+        cards = [card for kinds in theme["visualStyles"].values() for parts in kinds.values() for cards in parts.values() for card in cards]
+        together = [(card[letter]["solid"]["color"], card[back]["solid"]["color"]) for card in cards for letter, back in pairs if letter in card and back in card]
+        assert len(together) > 10 and not [pair for pair in together if style.contrast(*pair) < 4.5], wanted
+
+
 def test_the_background_of_the_page_is_seen():
     """In Power BI the background of a page is transparent until somebody says that it is not: with the color alone, a dark style would have white letters on white."""
     page = style.theme(style.make("night"), "x")["visualStyles"]["page"]["*"]
