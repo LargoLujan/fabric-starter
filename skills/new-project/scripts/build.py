@@ -1653,25 +1653,45 @@ def gold(project):
         print(f"rows without a match in {name}: {missing}")
     if facts["rows_added_by_the_joins"]:
         print(f"WARNING: the join repeated {facts['rows_added_by_the_joins']} rows. The totals are wrong")
-    outside = sources.totals(plan)
-    project.state["totals"] = {}
-    for measure in plan["gold"]["measures"]:
-        column, name = definitions.measure_column(plan, measure), measure["name"]
-        values = {plan["layers"]["silver"]: facts["totals_in_silver"][column], plan["layers"]["gold"]: facts["totals_in_gold"][column]}
-        if outside:
-            values["the files, worked out here without Fabric"] = outside[name]
-        project.state["totals"][name] = facts["totals_in_gold"][column]
-        compare(name, values)
+    compare_gold(project, facts, sources.totals(plan))
 
 
-def equal(one, other):
-    return math.isclose(one or 0, other or 0, rel_tol=1e-9, abs_tol=1e-6)
+def equal(one, *others):
+    return all(math.isclose(one or 0, other or 0, rel_tol=1e-9, abs_tol=1e-6) for other in others)
 
 
 def compare(name, values):
-    numbers = [value or 0 for value in values.values()]
-    same = all(equal(number, numbers[0]) for number in numbers)
-    print(f"{name}: " + ", ".join(f"{round(number, 2)} in {place}" for place, number in zip(values, numbers)) + f". Match: {'yes' if same else 'NO, something is wrong'}")
+    print(f"{name}: " + ", ".join(f"{round(number or 0, 2)} in {place}" for place, number in values.items()) + f". Match: {'yes' if equal(*values.values()) else 'NO, something is wrong'}")
+
+
+def compare_gold(project, facts, outside=None, space=""):
+    """Each total of gold next to the one of silver and, if it is known here, to what the files add up to (outside). The model is compared later with these of gold.
+    If somebody changed by hand, in the notebook, how one of them is worked out, the number of the plan is no good for it. It is said, and what can be compared still is."""
+    plan, state, kind = project.plan, project.state, "gold_notebook"
+    silver, gold, files = plan["layers"]["silver"], plan["layers"]["gold"], "the files, worked out here without Fabric"
+    state["totals"], formulas, by_hand, checked = {}, None, [], []
+    for measure in plan["gold"]["measures"]:
+        column, name = definitions.measure_column(plan, measure), measure["name"]
+        values = {silver: facts["totals_in_silver"][column], gold: facts["totals_in_gold"][column]} | ({files: outside[name]} if outside else {})
+        state["totals"][name] = values[gold]
+        if equal(*values.values()):
+            compare(space + name, values)
+            continue
+        if formulas is None:  # only now it is worth reading the notebook. If the plan has changed after the step gold, it has other formulas, and nobody changed them by hand
+            of_now = (state.get("running") or {}).get("step") == "gold" or not project.of_another_plan("gold")
+            there = or_else(functools.partial(project.in_fabric, kind), None) if of_now else None
+            formulas = definitions.worked_out(plan, there[1]["notebook-content.py"].decode("utf-8")) if there else {}
+        own = [place for place, as_planned in zip((silver, gold), formulas.get(column, ())) if not as_planned]
+        rest = [place for place in values if place not in own]
+        groups = [places for places in (rest, own) if len(places) > 1]
+        for places in groups:
+            compare(space + name, {place: values[place] for place in places})
+        if own and rest:
+            checked += [" with ".join(place.partition(",")[0] for place in places) for places in groups]
+            by_hand.append(f"{name} is {round(values[own[-1]] or 0, 2)} in {own[-1]}, and with the plan it is {round(values[rest[-1]] or 0, 2)}. ")
+    if by_hand:
+        print(f"{space}NOTE: {project.name(kind)}, as it is in Fabric, was changed by hand: it does not work out its totals as plan.json says. {''.join(by_hand)}So the two cannot be compared, and only the person who changed it knows if it is right. "
+              f"The rest is compared as always: {', and '.join([*dict.fromkeys(checked), f'the model with {gold}'])}. It is here: {project.link(kind)}")
 
 
 def model(project):

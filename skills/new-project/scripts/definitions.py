@@ -461,6 +461,15 @@ checks["totals_in_gold"] = saved.agg({after}).first().asDict()
     return notebook(plan, "gold", cells)
 
 
+def worked_out(plan, text):
+    """If a gold notebook works out each total as the plan says, {its column: (the one of silver, the one of gold)}. It has the formula twice: to check the table, and to make it, which in new-data is in SUMS."""
+    found = {}
+    for column, formula in gold_parts(plan)[2]:
+        times = text.count(f'F.sum(F.expr("{formula}")).alias("{column}")')
+        found[column] = (times > 0, times > 1 or json.dumps([column, formula], ensure_ascii=False) in text)
+    return found
+
+
 COPIES = {  # how a copy calls each kind of source: the type of its table, and the one of its connection
     "SqlServer": ("SqlServerTable", "SqlServer"), "AzureSql": ("AzureSqlTable", "AzureSqlDatabase")}
 

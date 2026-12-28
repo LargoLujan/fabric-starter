@@ -8,9 +8,10 @@ import build
 import definitions
 import incremental
 import sources
+from coffee import Coffee
 from test_apply_run import built, load
 from test_coffee import until_the_second_day
-from test_ship import DAY_2, Shop
+from test_ship import DAY_2, GOLD, Shop
 from test_steps import ROOT, every_cut, new_project, state_of, step
 
 
@@ -254,3 +255,84 @@ def test_the_model_after_the_load_of_a_schedule(tmp_path, monkeypatch, capsys, t
     for order in (lambda: step(folder, "model", monkeypatch=monkeypatch), lambda: incremental.check_model(build.Project(folder))):
         said = said_by(capsys, order)
         assert "Ventas: 19092.1 in the model, 19092.1 in gold. Match: yes" in said and said.count("Match: yes") == 3 and "yet" not in said, said
+
+
+SALES, TAX = "(`unidades` * `precio`)", "(`unidades` * `precio` * 1.10)"  # the formula of the example, and the one of somebody who puts the tax inside, in Fabric itself
+IN_SUMS, IN_CHECK = '["total_ventas", "{}"]', 'F.sum(F.expr("{}")).alias("total_ventas")'  # the gold notebook has it twice: to make the table, and to check it
+IN_AGG = IN_CHECK + ",\n"  # the one of the first guide has no SUMS
+
+
+def with_tax(gold, *places):
+    for place in places:
+        assert gold["text"].count(place.format(SALES)) == 1
+        gold["text"] = gold["text"].replace(place.format(SALES), place.format(TAX))
+
+
+def by_hand(checked, gold=20904.51, plan=19004.1, name="cafe_3_gold"):
+    return (f"NOTE: {name}, as it is in Fabric, was changed by hand: it does not work out its totals as plan.json says. Ventas is {gold} in gold, and with the plan it is {plan}. "
+            f"So the two cannot be compared, and only the person who changed it knows if it is right. The rest is compared as always: {checked}the model with gold. It is here: https://")
+
+
+@pytest.mark.parametrize("places, line, checked", [
+    ([IN_SUMS], "Ventas: 19004.1 in silver, 19004.1 in the files, worked out here without Fabric. Match: yes", "silver with the files, and "),
+    ([IN_SUMS, IN_CHECK], "Ventas: 20904.51 in silver, 20904.51 in gold. Match: yes", "silver with gold, and "),
+], ids=["in the table", "everywhere"])
+def test_a_formula_of_gold_that_somebody_changed_by_hand(tmp_path, monkeypatch, capsys, places, line, checked):
+    """Each load said NO, which stops the work, and nothing was wrong: what is worked out here has the formula of the plan. The rest is compared as always."""
+    folder, there, coffee = until_the_second_day(tmp_path, monkeypatch)
+    with_tax(there.items["cafe_3_gold.Notebook"], *places)
+    for more in (["--full"], []):  # and the next one, which finds nothing new
+        said = said_by(capsys, lambda: load(folder, *more, monkeypatch=monkeypatch))
+        assert "NO, something is wrong" not in said and f"  {line}\n" in said and "  " + by_hand(checked) in said, said
+        assert "  Unidades: 8932 in silver, 8932 in gold, 8932 in the files, worked out here without Fabric. Match: yes\n" in said and "  Ventas: 20904.51 in the model, 20904.51 in gold. Match: yes\n" in said
+
+
+@pytest.mark.parametrize("new", [False, True], ids=["the first guide", "only what is new"])
+def test_the_step_gold_with_a_formula_changed_by_hand(tmp_path, monkeypatch, capsys, new):
+    """It keeps the change, and then it said that it was a failure."""
+    if new:
+        folder, there, coffee = until_the_second_day(tmp_path, monkeypatch)
+    else:
+        folder, there = new_project(tmp_path, monkeypatch)
+        coffee = Coffee(folder, there)
+        for name in build.STEPS:
+            step(folder, name, monkeypatch=monkeypatch)
+    with_tax(there.items["cafe_3_gold.Notebook"], IN_SUMS if new else IN_AGG)
+    said = said_by(capsys, lambda: step(folder, "gold", monkeypatch=monkeypatch))
+    assert "cafe_3_gold was changed in Fabric itself. The change is kept" in said and "NO, something is wrong" not in said, said
+    assert by_hand("") in said if new else by_hand("silver with the files, and ", 20627.09, 18751.9) in said, said
+
+
+def test_production_with_a_formula_changed_by_hand(tmp_path, monkeypatch, capsys):
+    """It was changed in Tests, and it has travelled: here nobody sees it as a change by hand."""
+    shop = Shop(tmp_path, monkeypatch, capsys)
+    with_tax(shop.there.items[GOLD], IN_SUMS)
+    shop.tests.run(full=True)
+    shop.to_production()
+    said = said_by(capsys, shop.arrives, shop.copy, 3)
+    assert "NO, something is wrong" not in said and by_hand("silver with the files, and ", 21001.31, 19092.1, "ventas_cafe_3_gold") in said, said
+
+
+def test_a_real_failure_is_still_a_no(tmp_path, monkeypatch, capsys):
+    folder, there, coffee = until_the_second_day(tmp_path, monkeypatch)
+    gold, count = there.items["cafe_3_gold.Notebook"], there.leaves["gold"]
+    right = gold["text"]
+
+    def loaded(part="totals_in_gold", **wrong):
+        """A load whose gold counts something that is not so."""
+        there.leaves["gold"] = lambda: (facts := count()) | {part: facts[part] | wrong}
+        return said_by(capsys, lambda: load(folder, "--full", monkeypatch=monkeypatch))
+    with_tax(gold, IN_SUMS)
+    said = loaded(total_unidades=1)  # another total, whose formula is the one of the plan
+    assert "Unidades: 8932 in silver, 1 in gold, 8932 in the files, worked out here without Fabric. Match: NO, something is wrong" in said and by_hand("silver with the files, and ") in said, said
+    assert "Ventas: 1 in silver, 19004.1 in the files, worked out here without Fabric. Match: NO, something is wrong" in loaded("totals_in_silver", total_ventas=1)
+    there.reply("/getDefinition", status=403)
+    said = loaded()  # nobody can read the notebook, so nobody knows it
+    assert "Ventas: 19004.1 in silver, 20904.51 in gold, 19004.1 in the files, worked out here without Fabric. Match: NO, something is wrong" in said and "by hand" not in said, said
+    gold["text"] = right + "\n# mine\n"
+    said = loaded(total_ventas=1)  # the change has nothing to do with it
+    assert "Ventas: 19004.1 in silver, 1 in gold, 19004.1 in the files, worked out here without Fabric. Match: NO, something is wrong" in said and "by hand" not in said, said
+    gold["text"] = right
+    change(folder, lambda plan: plan["gold"]["measures"][0].update(sum="unidades * precio * 1.10"))
+    said = loaded()  # the plan has changed, and nobody has done the step gold yet
+    assert "Ventas: 19004.1 in silver, 19004.1 in gold, 20904.51 in the files, worked out here without Fabric. Match: NO, something is wrong" in said and "by hand" not in said, said

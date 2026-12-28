@@ -816,15 +816,7 @@ def report(project, checks, full):
             kept = plan["incremental"]["tables"].get(name, {}).get("silver") == "history"
             print(f"  {several(missing, 'row')} of {plan['gold']['main']} without a match in {name}: {'it is' if missing == 1 else 'they are'} added up without its columns"
                   + (". With history, that includes the rows dated after theirs was deleted in the source" if kept else ""))
-    outside = expected(project)
-    state["totals"] = {}
-    for measure in plan["gold"]["measures"]:
-        column, name = definitions.measure_column(plan, measure), measure["name"]
-        values = {plan["layers"]["silver"]: gold["totals_in_silver"][column], plan["layers"]["gold"]: gold["totals_in_gold"][column]}
-        if outside:
-            values["the files, worked out here without Fabric"] = outside[name]
-        state["totals"][name] = gold["totals_in_gold"][column]
-        build.compare(f"  {name}", values)
+    build.compare_gold(project, gold, expected(project), "  ")
     main = checks["silver"].get(plan["gold"]["main"], {})
     if main.get("compare") and main["rows_read"]:
         compare = main["compare"]
@@ -934,11 +926,7 @@ def step(project, name):
     if not project.going:
         register_stage(project)
     facts = project.notebook("gold", changes.gold_notebook(project.plan, project.state["destination"]), "-P", "full:bool=true")
-    project.state["totals"] = {}
-    for measure in project.plan["gold"]["measures"]:
-        column, name = definitions.measure_column(project.plan, measure), measure["name"]
-        project.state["totals"][name] = facts["totals_in_gold"][column]
-        build.compare(name, {project.plan["layers"]["silver"]: facts["totals_in_silver"][column], project.plan["layers"]["gold"]: facts["totals_in_gold"][column]})
+    build.compare_gold(project, facts)
 
 
 def status(folder):
