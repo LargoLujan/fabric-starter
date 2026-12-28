@@ -4256,7 +4256,7 @@ Son las nueve. Estás cambiando gold, y la gestoría abre el informe justo enton
 
 Cambias en Pruebas → Lo compruebas → Lo llevas a Producción
 
-**Esta etapa todavía no está probada en Fabric.** Los pasos salen de la documentación de Microsoft, y lo que hace Claude solo ha pasado pruebas en mi ordenador. ¿Algo no sale como aquí? [Cuéntamelo](https://github.com/LargoLujan/fabric-starter/issues).
+**Probado en Fabric,** menos crear el área en la web (paso 3), abrirla a los demás y el correo de los fallos (en el 7 y el 8), publicar desde Git (17 a 20) y borrarlo todo (25). ¿Algo no sale como aquí? [Cuéntamelo](https://github.com/LargoLujan/fabric-starter/issues).
 
 **Antes de empezar,** necesitas un proyecto acabado, con su informe y su pipeline. Aquí seguimos con el café: su informe dice 19.004,1 de Ventas. ¿Solo has hecho la [etapa 2](#2-tu-primer-proyecto)? También te vale, con otro total: 18.751,9. ¿Tu área no se llama Pruebas? Donde ponga Pruebas, piensa en la tuya.
 
@@ -4291,7 +4291,7 @@ Un restaurante tiene dos cocinas. Tú vas a tener lo mismo:
 | Lo que deja ver cada rol, y las descripciones | ✓ sí, van dentro de las piezas |
 | Los datos | ✗ no: cada área tiene su lakehouse, que es su nevera, y se llena aparte |
 | Las personas: quién abre el informe, y quién está en cada rol | ✗ no: las pones tú, allí |
-| El horario, el sello y el contacto | ✗ no: también los pones allí |
+| El horario, el sello (la marca que dice: este es el bueno) y el contacto (a quién preguntar) | ✗ no: también los pones allí |
 
 > **¿Por qué no se copian los datos?** Porque un error en los datos de Pruebas llegaría a la gente. Cada área carga los suyos, de los mismos ficheros o de la misma conexión.
 
@@ -4323,7 +4323,7 @@ Este paso solo lo puedes hacer tú, y es un minuto. Es lo mismo que hiciste para
 
 1. Entra en [Fabric](https://app.fabric.microsoft.com). A la izquierda, pulsa **Workspaces** (Áreas de trabajo), y después **New workspace** (Nueva área de trabajo).
 2. Ponle un nombre: `Producción`. Si ya lo usa alguien, añade el tuyo, como `Producción Ana`.
-3. Abre **Advanced** (Avanzado), y elige lo mismo que en Pruebas: el mismo tipo, y la misma capacidad. Con la prueba gratuita es **Fabric Trial**.
+3. Abre **Advanced** (Avanzado), y elige lo mismo que en Pruebas: el mismo tipo, y la misma capacidad. Viene marcado **Power BI Pro**, así que cámbialo: con la prueba gratuita es **Fabric Trial** (Prueba de Fabric).
 4. Pulsa **Apply** (Aplicar).
 
 No metas nada dentro. Las piezas las pone Claude.
@@ -4435,7 +4435,7 @@ Cada área y cada lakehouse tienen un código que no se repite: su **identificad
 
 ¿Dudas otro día? Escribe «compara Pruebas y Producción». Claude lo mira otra vez, y no cambia nada.
 
-**Qué comprobar:** Claude dice que ninguna pieza de Producción lee datos de Pruebas. Después, abre el enlace del informe: Ventas dice 19.004,1.
+**Qué comprobar:** Claude dice que ninguna pieza de Producción lee datos de Pruebas. Después, abre el enlace del informe, que Claude te da al final: Ventas dice 19.004,1.
 
 > **¿Solo has hecho la etapa 2?** Tus totales son 18.751,9, 8.806 y 364. Lo que importa es que sean iguales en las dos.
 
@@ -4443,7 +4443,7 @@ Cada área y cada lakehouse tienen un código que no se repite: su **identificad
 
 ### 7. Ábrela a los demás
 
-Producción ya funciona, pero solo la ves tú. En este paso se la abres a los demás, y pones su sello y su contacto. En el siguiente van el horario, el fichero de cada día y el enlace nuevo.
+Producción ya funciona, pero solo la ves tú. En este paso se la abres a los demás, y pones su sello y su contacto. En el siguiente van el horario, el fichero de cada día, y cerrar el enlace de Pruebas.
 
 #### 1. Pide los enlaces
 
@@ -4455,6 +4455,8 @@ Al acabar, Claude te ha preguntado si te da los cinco pasos. Dile que sí. ¿Es 
 
 Claude te escribe cinco pasos, con el nombre de cada pieza y sus enlaces. Son los mismos que diste en la [etapa 6](#10-los-cinco-pasos-en-fabric). Ahora, los enlaces van al área de Producción.
 
+> **¿Te pregunta de qué proyecto?** Puede pasar en un chat nuevo, con cualquier frase de esta etapa. Contesta «Ventas café».
+
 #### 2. Da los cinco pasos, en Producción
 
 *Estás en: Fabric*
@@ -4464,10 +4466,10 @@ Mira arriba, en cada página, que estás en el área **Producción**. Dalos en e
 1. **[Crea la tarjeta](#1-crea-la-tarjeta-del-área).** Es la identidad del área. La de Pruebas no vale aquí: cada área tiene la suya. Se llama igual que el área, `Producción`, y su número es otro. Cópialo.
 2. **[Dile qué puede leer](#2-dile-qué-puede-leer).** Con ese número, las mismas dos cosas: que entre en el lakehouse de Producción, y que lea solo la tabla de gold, `gold.ventas_resumen`.
 3. **[Pon a cada persona en su rol](#3-pon-a-cada-persona-en-su-rol).** Los roles han viajado dentro del modelo, pero están vacíos. ¿No tienes roles? Entonces, quien abra el informe ve todas las filas.
-4. **[Haz que el modelo use la tarjeta](#4-haz-que-el-modelo-use-la-tarjeta).** Crea otra conexión, como `Tarjeta de Producción`, también con la casilla de SSO sin marcar. Elígela en **Maps to** (Asignación), pulsa **Apply** (Aplicar), y actualiza el modelo.
+4. **[Haz que el modelo use la tarjeta](#4-haz-que-el-modelo-use-la-tarjeta).** Crea otra conexión, como `Tarjeta de Producción`. La casilla del inicio de sesión único (SSO), déjala también sin marcar: si la marcas, el modelo lee con la cuenta de cada persona, y no con la tarjeta. Elige esa conexión en **Maps to** (Asignación), pulsa **Apply** (Aplicar), y actualiza el modelo.
 5. **[Comparte el informe](#5-comparte-el-informe).** Siempre el último.
 
-**Cuidado:** sin la tarjeta, a los demás el informe les sale sin datos. Con tu cuenta no lo notas, porque tú lo ves todo.
+**Cuidado:** si el modelo no usa la tarjeta, a los demás el informe les sale vacío, o con un error en cada gráfico. Con tu cuenta no lo notas: tú lo ves todo. ¿Ya la usa, y el error te sale también a ti? A la tarjeta le falta un permiso: vuelve a [Dile qué puede leer](#2-dile-qué-puede-leer), y mira que en Producción estén las dos cosas.
 
 **Qué comprobar:** pide a una persona de cada rol que abra el informe de Producción con su cuenta, y te diga qué ve. En el café, a la cocina le salen 10.849,2 de Ventas. A la gestoría, 19.004,1.
 
@@ -4511,8 +4513,7 @@ El correo que avisa de un fallo se pone en cada pipeline. El que pusiste en Prue
 
 1. Abre el área **Producción**, y en ella el pipeline, `ventas_cafe_pipeline`.
 2. Pulsa **Schedule** (Programación). Está arriba, en la pestaña **Home** (Inicio).
-3. En **Failure notifications** (Notificaciones de error), escribe quién recibe el correo: tú, y alguien más.
-4. Pulsa **Save** (Guardar).
+3. En **Failure notifications** (Notificaciones de error), escribe quién recibe el correo, y elígelo: tú, y alguien más. Se guarda solo, sin ningún botón: si recargas la página, sigue ahí.
 
 **Qué comprobar:** en la lista de Producción, la columna **Next refresh** (Próxima actualización) dice cuándo le toca al pipeline: a las 03:00. En la de Pruebas, al lado de su pipeline no pone nada.
 
@@ -4526,14 +4527,14 @@ El correo que avisa de un fallo se pone en cada pipeline. El que pusiste en Prue
 
 Pega detrás su ruta. De noche se carga. En Pruebas ya no hace falta, salvo que quieras probar algo con él. Y si tus datos vienen de una conexión, no tienes que hacer nada.
 
-#### 4. Cambia el enlace
+#### 4. Cierra el enlace de Pruebas
 
 *Estás en: Fabric*
 
-El informe de Producción es otro, así que su enlace también. No cierres el viejo todavía:
+La gente ya tiene el enlace de Producción: se lo mandaste en el paso 7, al compartir el informe. ¿Tenías compartido también el de Pruebas? Falta cerrarlo, y sin prisa:
 
-1. Manda el enlace nuevo a quien miraba el informe de Pruebas.
-2. Espera a que alguien lo abra con su cuenta, y te diga que ve los datos.
+1. Mira que no se te olvida nadie: quien miraba el informe de Pruebas tiene que tener el de Producción.
+2. ¿Alguien te ha dicho ya que lo abre con su cuenta, y que ve los datos? Si no, espera.
 3. Solo entonces, [deja de compartir](#2-luego-deja-de-compartir-el-informe) el de Pruebas. En el área Pruebas, en los tres puntos del informe, pulsa **Manage permissions** (Administrar permisos), y quita los enlaces y a las personas.
 
 **Cuidado:** los roles de Pruebas, si los tienes, no los quites. Van dentro del modelo. Sin ellos en Pruebas, el siguiente viaje los quita también en Producción, y quien tenga el informe lo ve todo.
@@ -4557,6 +4558,8 @@ Claude cambia tres piezas: el cuaderno de gold, el modelo y el informe. Si te pr
 Fíjate: es un total nuevo, al lado. Ventas no se toca. Si metes el IVA dentro de Ventas, cambias un número que la gente ya conoce, y nadie sabe por qué.
 
 **Qué comprobar:** Claude dice 20.904,51, y que Producción no ha cambiado.
+
+> **¿Solo has hecho la etapa 2?** Donde aquí dice 20.904,51, a ti te sale 20.627,09.
 
 ### 10. Míralo antes que nadie
 
@@ -4602,7 +4605,7 @@ Si no hiciste la [etapa 8](#8-tus-versiones-con-git), la tuya es la versión 1. 
 >
 > **Claude:** Llevado. He cambiado tres piezas, y las otras cuatro no se han tocado. Ninguna de Producción lee datos de Pruebas. Y los cuatro totales son iguales en las dos: Ventas con IVA, 20.904,51.
 
-Esta vez es más corto: solo viaja lo que ha cambiado. Una pieza sola tarda entre dos y cuatro minutos.
+Esta vez es más corto: solo viaja lo que ha cambiado. Estas tres piezas tardan entre seis y siete minutos. Una sola, entre tres y cinco.
 
 **Qué comprobar:** abre el informe de Producción. Hay cuatro totales, y Ventas sigue en 19.004,1.
 
@@ -4641,7 +4644,7 @@ Esta es la prueba de verdad: cada área tiene sus datos. ¿Y si ahora las compar
 
 **Qué comprobar:** abre los dos informes. El de Producción dice 19.092,1, y el de Pruebas sigue en 19.004,1.
 
-> **¿Y con tus datos?** Escribe «ha llegado el fichero de hoy, cárgalo en Producción», y pega su ruta.
+> **¿Y con tus datos?** Escribe «ha llegado el fichero de hoy, cárgalo en Producción», y pega su ruta: entra en ese momento. ¿Puede esperar a la noche? Escribe «sube el fichero de hoy a Producción», como en el [paso 8](#8-ponla-en-marcha-cada-noche).
 
 > **¿Quieres que vuelvan a ser iguales?** Escribe «haz la prueba del tercer día, en Pruebas». Las dos dicen 19.092,1.
 
@@ -4719,11 +4722,9 @@ Es la [etapa 2](#2-tu-primer-proyecto) otra vez, y tarda lo mismo. Di que sí al
 
 1. A la izquierda, pulsa **Workspaces** (Áreas de trabajo). Abajo del todo, pulsa **Deployment pipelines** (Canalizaciones de implementación).
 2. Pulsa **New pipeline** (Nueva canalización). Ponle un nombre, como `Montacargas de práctica`, y pulsa **Next** (Siguiente).
-3. Fabric te propone tres paradas, con el nombre en inglés: **Development**, **Test** y **Production**. Las llama fases. Borra la de en medio, con su papelera, y pulsa **Create and continue** (Crear y continuar).
+3. Fabric te propone tres paradas, con el nombre en inglés: **Development**, **Test** y **Production**. Las llama fases. Decide ahora cuántas quieres: después, el número ya no se puede cambiar. Aquí son dos. Borra la de en medio, con su papelera, y pulsa **Create and continue** (Crear y continuar).
 4. En **Development**, donde pone **Add content to this stage** (Agregar contenido a esta fase), elige `Práctica 1`, y pulsa **Assign** (Asignar), que es una marca ✓.
 5. En **Production**, haz lo mismo con `Práctica 2`.
-
-Piensa bien cuántas paradas quieres antes de crearla. Después, el número ya no se puede cambiar.
 
 **Qué comprobar:** cada parada tiene su área. En la primera salen tus siete piezas. En la segunda, ninguna.
 
@@ -4760,7 +4761,7 @@ Estas son las etiquetas:
 | El lakehouse | ✓ sí, pero vacío. Hay que llenarlo allí |
 | El horario del pipeline, y el de los cuadernos | ✓ sí. Con la guía no viajaban |
 | Las contraseñas, los permisos, y las personas de cada rol | ✗ no |
-| El horario del modelo, y el sello | ✗ no |
+| El horario del modelo, el sello y el contacto | ✗ no |
 
 **Cuidado:** el horario del pipeline llega a Producción como esté en Pruebas. ¿Allí está apagado? El de Producción se apaga también, y nadie te avisa: a la mañana siguiente no hay datos nuevos. El día que uses la canalización de verdad, haz dos cosas:
 
@@ -5203,7 +5204,7 @@ El lakehouse ha llegado vacío, y ahora eso te ayuda. En `Práctica 3`, en los t
 
 > **¿No te deja actualizar el modelo?** Lo ha creado el programa, así que el dueño es él. En la [etapa 7](#19-quédate-con-la-pieza-de-quien-ya-no-está) está cómo quedártelo.
 
-> **¿El modelo te pide una conexión?** La primera vez se pone a mano. Está en sus ajustes, en **Gateway and cloud connections**, el mismo sitio donde elegiste la tarjeta en la [etapa 6](#4-haz-que-el-modelo-use-la-tarjeta).
+> **¿El modelo te pide una conexión?** La primera vez se pone a mano. Está en sus ajustes, en **Gateway and cloud connections** (Conexiones de puerta de enlace y nube), el mismo sitio donde elegiste la tarjeta en la [etapa 6](#4-haz-que-el-modelo-use-la-tarjeta).
 
 ### 20. Antes de publicar, que alguien lo mire
 
@@ -5292,6 +5293,8 @@ Y antes de publicar, mira qué hay en Producción que no esté en tu carpeta. Si
 
 <!-- group Si sale mal -->
 
+*Solo si algo ha salido mal*
+
 *Estás en: VS Code · el chat de Claude*
 
 Imagina que llevas otro cambio, y está mal: el IVA del café es el 10 %, y alguien ha puesto el 21 %. La gente ya lo está viendo. Lo primero que buscas es un botón para deshacer, y no lo hay. Tampoco en la herramienta de Fabric: su historial es solo una lista.
@@ -5322,17 +5325,23 @@ Claude te enseña el plan, como siempre: qué piezas cambian, y cuáles se queda
 
 > **¿No tienes ninguna versión de antes?** Entonces no hay a dónde volver. Cuéntale a Claude qué cambiaste, y que lo deshaga en Pruebas. Míralo, y llévalo. Y desde hoy, guarda una antes de cada viaje.
 
-> **¿Las piezas están bien, y lo que falla son los datos?** No vuelvas a ninguna versión. Escribe: «En Producción, hazlo todo otra vez, desde el principio». Claude repite allí la carga completa. **Cuidado** si tus datos vienen de un sitio que ya no guarda lo antiguo: se perdería. Háblalo antes con Claude.
+> **¿Las piezas están bien, y lo que falla son los datos?** No vuelvas a ninguna versión. Eso se arregla en el [paso 22](#22-si-es-una-tabla-se-arregla-en-la-tabla).
 
-> **¿Alguien ha borrado una pieza de Producción?** Escribe «llévalo a producción». Claude ve que falta, y la crea otra vez. ¿Era el informe? Es uno nuevo, con otro enlace: compártelo de nuevo, y ponle otra vez el sello y el contacto. ¿Era el lakehouse? Mira antes en la [papelera](#17-lo-que-vuelve-y-lo-que-no): si está, vuelve con sus datos, pero hay que compartirlo otra vez.
+> **¿Alguien ha borrado una pieza de Producción?** Escribe «llévalo a producción». Claude ve que falta, y la crea otra vez. ¿Era el informe? Es uno nuevo, con otro enlace: compártelo de nuevo, y ponle otra vez el sello y el contacto. ¿Era el modelo? Su informe se borró con él. Claude crea los dos: haz otra vez el [paso 7](#7-ábrela-a-los-demás). ¿Era el lakehouse? Mira antes en la [papelera](#17-lo-que-vuelve-y-lo-que-no): si está, vuelve con sus datos, pero hay que compartirlo otra vez.
 
 ### 22. Si es una tabla, se arregla en la tabla
 
+*Solo si los datos de Producción están mal*
+
 *Estás en: Fabric*
 
-Una pieza se arregla llevándola otra vez. Una tabla, no: los datos no viajan. En el café, lo más fácil es volver a cargarlo todo, desde el principio.
+Una pieza se arregla llevándola otra vez. Una tabla, no: los datos no viajan. Lo más fácil es volver a cargarlo todo.
 
-¿Y si no puedes? Una tabla del lakehouse se acuerda de cómo estaba. Miras su historial, y vuelves a la versión buena. Son dos órdenes, y van de una en una. La primera enseña cómo estaba:
+**Cuidado:** ¿tus datos vienen de un sitio que ya no guarda lo antiguo? Háblalo antes con Claude. La carga completa solo trae lo que sigue allí, y lo demás se pierde.
+
+Si no es tu caso, escribe en el chat de Claude: «En Producción, repite la carga completa». Las piezas se quedan como están: solo entran otra vez los datos. En el café tarda unos cuatro minutos.
+
+¿Y si ahora no puedes? Por ejemplo, porque son muchos datos, y la gente está esperando. Una tabla del lakehouse se acuerda de cómo estaba. Miras su historial, y vuelves a la versión buena. Son dos órdenes, y van de una en una. La primera enseña cómo estaba:
 
 ```sql
 DESCRIBE HISTORY gold.ventas_resumen;
@@ -5351,7 +5360,7 @@ RESTORE TABLE gold.ventas_resumen TO VERSION AS OF 12;
 5. Borra la orden, y pega la segunda. Cambia el 12 por tu número antes de pulsar **Run** (Ejecutar).
 6. Vuelve al área. En los tres puntos del modelo, pulsa **Refresh now** (Actualizar ahora).
 
-**Cuidado:** vuelve la tabla entera, tal como estaba entonces. Lo que entró después desaparece. ¿Has vuelto al miércoles? El jueves y el viernes ya no están. Y la carga de cada noche no los trae: busca ventas nuevas, y esas ya las tiene silver. Pide la completa: «En Producción, hazlo todo otra vez, desde el principio».
+**Cuidado:** vuelve la tabla entera, tal como estaba entonces. Lo que entró después desaparece. ¿Has vuelto al miércoles? El jueves y el viernes ya no están. Y la carga de cada noche no los trae: busca ventas nuevas, y esas ya las tiene silver. En cuanto puedas, pide la carga completa.
 
 **Qué comprobar:** abre el informe. El total es el de antes del fallo.
 
@@ -5406,13 +5415,13 @@ Nos pasan a todos:
 >
 > **Claude:** Esto es PRODUCCIÓN: lo que la gente mira cada día, y no una prueba. Voy a borrar siete piezas: el informe, el modelo, el pipeline, los tres cuadernos y el lakehouse, con todos sus datos. El área se queda, vacía. Y de Pruebas no se borra nada. ¿Lo borro?
 
-Lee la lista antes de decir que sí.
+Lee la lista antes de decir que sí. ¿Has cargado allí ficheros tuyos, que no están en ningún otro sitio? Guarda antes una copia: están en la carpeta `batches`, dentro de `Ventas café - producción`, y se borran con lo demás.
 
 ¿Hiciste el paso 14? Escribe también «borra el proyecto Práctica».
 
 **Qué comprobar:** el área Producción está vacía. Y el informe de Pruebas sigue diciendo 19.004,1.
 
-> **¿Has cargado allí ficheros tuyos, que no están en ningún otro sitio?** Guarda antes una copia. Están en la carpeta `batches`, dentro de `Ventas café - producción`, y se borran con lo demás.
+> **¿Vas a seguir usando el informe de Pruebas?** En los pasos 7 y 8 le quitaste el sello, el horario y a las personas. Si te hacen falta, ponlos otra vez.
 
 > **¿Has terminado del todo, y quieres borrar también el café de Pruebas?** Hazlo después, cuando Producción ya no esté. Si lo compartiste en la etapa 6, antes deja de compartirlo, [en su orden](#17-deshazlo-en-su-orden). Después, escribe «bórralo todo», y lee la lista, igual que antes.
 
@@ -5423,7 +5432,7 @@ Lee la lista antes de decir que sí.
 Claude solo borra lo que creó él. Lo demás lo pusiste tú, a mano. De esta lista, haz solo lo que tengas, y en este orden:
 
 1. **La canalización.** Ábrela. En cada parada, abajo a la izquierda, pulsa los tres puntos y **Unassign workspace** (Desasignar área de trabajo), y después **Unassign** (Desasignar). Va lo primero: un área que está en una canalización no se deja borrar.
-2. **Las áreas.** Son Producción, y las de práctica. Abre cada una. En **Workspace settings** (Configuración del área de trabajo), en **General**, pulsa **Remove this workspace** (Quitar esta área de trabajo).
+2. **Las áreas.** Son Producción, y las de práctica. Abre cada una. En **Workspace settings** (Configuración del área de trabajo), en **General**, abajo del todo, pulsa **Remove this workspace** (Quitar esta área de trabajo).
 3. **La conexión de la tarjeta de Producción.** No se va con el área. Arriba a la derecha, pulsa el engranaje, y **Manage connections and gateways** (Administrar conexiones y puertas de enlace). Marca `Tarjeta de Producción`, y pulsa **Remove** (Quitar).
 
 **Cuidado:** un área se va con todo lo que tenga dentro. Antes de quitarla, lee su nombre dos veces.
@@ -5449,6 +5458,7 @@ Claude solo borra lo que creó él. Lo demás lo pusiste tú, a mano. De esta li
 |---|---|---|
 | Montar Producción, o llevar un cambio | «Llévalo a producción» | `/fabric-starter:to-production` |
 | Cargar los datos del día | «Ha llegado el fichero de hoy. Cárgalo en Producción» | `/fabric-starter:new-data` |
+| Dejarlos subidos para la noche | «Sube el fichero de hoy a Producción» | `/fabric-starter:new-data` |
 | Salir de dudas | «Compara Pruebas y Producción» | `/fabric-starter:to-production` |
 | Que la vean los demás | «Dame los enlaces para compartir Producción» | `/fabric-starter:data-rules` |
 | Que se cargue sola | «Quiero que Producción se cargue sola cada noche» | `/fabric-starter:table-care` |

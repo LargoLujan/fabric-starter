@@ -4254,7 +4254,7 @@ It is nine in the morning. You are changing the gold table, and just then the ac
 
 You change it in Tests → You check it → You take it to Production
 
-**This stage has not been tested in Fabric yet.** The steps come from Microsoft's documentation, and what Claude does has only passed tests on my computer. Does something not come out as it does here? [Tell me](https://github.com/LargoLujan/fabric-starter/issues).
+**Tested in Fabric,** except for creating the workspace on the web (step 3), opening it to others and failure emails (in 7 and 8), publishing from Git (17 to 20) and deleting it (25). Does something not come out as it does here? [Tell me](https://github.com/LargoLujan/fabric-starter/issues).
 
 **Before you start,** you need a project that is finished, with its report and its pipeline. Here we go on with the café: its report says 19,004.1 in Sales. Have you only done [stage 2](#2-your-first-project)? That works too, with another total: 18,751.9. Is your workspace not called Tests? Where it says Tests, think of yours.
 
@@ -4289,7 +4289,7 @@ And what goes from one to the other? The recipe, not the dish:
 | What each role can see, and the descriptions | ✓ yes, they are inside the pieces |
 | The data | ✗ no: each workspace has its own lakehouse, which is its fridge, and it is filled separately |
 | The people: who opens the report, and who is in each role | ✗ no: you add them there yourself |
-| The schedule, the badge and the contact | ✗ no: you set those up there too |
+| The schedule, the badge (the mark that says: this is the right one) and the contact (who to ask) | ✗ no: you set those up there too |
 
 > **Why is the data not copied?** Because a mistake in the data of Tests would reach people. Each workspace loads its own, from the same files or through the same connection.
 
@@ -4321,7 +4321,7 @@ Only you can do this step, and it takes a minute. It is the same thing you did t
 
 1. Open [Fabric](https://app.fabric.microsoft.com). On the left, click **Workspaces**, and then **New workspace**.
 2. Give it a name: `Production`. If somebody is using that one, add yours, such as `Production Ana`.
-3. Open **Advanced**, and choose the same as in Tests: the same type, and the same capacity. With the free trial it is **Fabric Trial**.
+3. Open **Advanced**, and choose the same as in Tests: the same type, and the same capacity. **Power BI Pro** comes selected, so change it: with the free trial it is **Fabric Trial**.
 4. Click **Apply**.
 
 Do not put anything in it. Claude puts the pieces there.
@@ -4433,7 +4433,7 @@ Each workspace and each lakehouse have a code that never repeats: their **ID**. 
 
 In doubt some other day? Write “compare Tests and Production”. Claude looks at it again, and changes nothing.
 
-**What to check:** Claude says that no piece of Production reads the data of Tests. Then open the link to the report: Sales says 19,004.1.
+**What to check:** Claude says that no piece of Production reads the data of Tests. Then open the link to the report, which Claude gives you at the end: Sales says 19,004.1.
 
 > **Have you only done stage 2?** Your totals are 18,751.9, 8,806 and 364. What matters is that they are the same in both.
 
@@ -4441,7 +4441,7 @@ In doubt some other day? Write “compare Tests and Production”. Claude looks 
 
 ### 7. Open it to everyone else
 
-Production already works, but only you can see it. In this step you open it to everyone else, and you add its badge and its contact. The next one has the schedule, each day's file and the new link.
+Production already works, but only you can see it. In this step you open it to everyone else, and you add its badge and its contact. The next one has the schedule, each day's file, and closing the link to Tests.
 
 #### 1. Ask for the links
 
@@ -4453,6 +4453,8 @@ At the end, Claude asked if it should give you the five steps. Say yes. Is it an
 
 Claude writes five steps for you, with the name of each piece and its links. They are the same ones you did in [stage 6](#10-the-five-steps-in-fabric). Now the links go to the Production workspace.
 
+> **Does it ask you which project?** It can happen in a new chat, with any sentence of this stage. Answer “Coffee sales”.
+
 #### 2. Do the five steps, in Production
 
 *You are in: Fabric*
@@ -4462,10 +4464,10 @@ On each page, look at the top to see that you are in the **Production** workspac
 1. **[Create the card](#1-create-the-card-of-the-workspace).** It is the identity of the workspace. The one from Tests does not work here: each workspace has its own. It has the same name as the workspace, `Production`, and another number. Copy it.
 2. **[Say what it can read](#2-say-what-it-can-read).** With that number, the same two parts: that it gets into the lakehouse of Production, and that it reads only the gold table, `gold.sales_summary`.
 3. **[Put each person in their role](#3-put-each-person-in-their-role).** The roles have traveled inside the model, but they are empty. Do you have no roles? Then whoever opens the report sees every row.
-4. **[Make the model use the card](#4-make-the-model-use-the-card).** Create another connection, such as `Production card`, also with the box for SSO unchecked. Choose it in **Maps to**, click **Apply**, and refresh the model.
+4. **[Make the model use the card](#4-make-the-model-use-the-card).** Create another connection, such as `Production card`. Leave the box for single sign-on (SSO) unchecked here too: if you check it, the model reads with the account of each person, and not with the card. Choose that connection in **Maps to**, click **Apply**, and refresh the model.
 5. **[Share the report](#5-share-the-report).** Always the last one.
 
-**Be careful:** without the card, everyone else sees the report without data. You do not notice it with your account, because you see everything.
+**Be careful:** if the model does not use the card, everyone else sees the report empty, or with an error in every chart. You do not notice it with your account: you see everything. Does it use the card now, and you get the error too? The card is missing a permission: go back to [Say what it can read](#2-say-what-it-can-read), and check that both parts are there in Production.
 
 **What to check:** ask one person of each role to open the report of Production with their own account, and to tell you what they see. In the café, the kitchen gets 10,849.2 in Sales. The accountants, 19,004.1.
 
@@ -4509,8 +4511,7 @@ The email that tells you about a failure is set on each pipeline. The one you se
 
 1. Open the **Production** workspace, and in it the pipeline, `coffee_sales_pipeline`.
 2. Click **Schedule**. It is at the top, in the **Home** tab.
-3. In **Failure notifications**, write who gets the email: you, and somebody else.
-4. Click **Save**.
+3. In **Failure notifications**, write who gets the email, and choose them: you, and somebody else. It saves by itself, with no button: if you reload the page, it is still there.
 
 **What to check:** in the list of Production, the **Next refresh** column says when the pipeline is due: at 03:00. In the list of Tests, there is nothing next to its pipeline.
 
@@ -4524,14 +4525,14 @@ Is your data in files? Until today you wrote “upload today's file”. From tod
 
 Paste its path after that. At night it loads. Tests does not need it any more, unless you want to try something with it. And if your data comes from a connection, you do not have to do anything.
 
-#### 4. Change the link
+#### 4. Close the link to Tests
 
 *You are in: Fabric*
 
-The report of Production is another one, so its link is another one too. Do not close the old one yet:
+People already have the link to Production: you sent it in step 7, when you shared the report. Had you shared the one of Tests too? What is left is to close it, and there is no hurry:
 
-1. Send the new link to the people who looked at the report of Tests.
-2. Wait until someone opens it with their own account, and tells you that they see the data.
+1. Check that you did not forget anyone: whoever looked at the report of Tests needs the one of Production.
+2. Has someone told you that they open it with their own account, and see the data? If not, wait.
 3. Only then, [stop sharing](#2-then-stop-sharing-the-report) the one of Tests. In the Tests workspace, in the three dots of the report, click **Manage permissions**, and remove the links and the people.
 
 **Be careful:** the roles in Tests, if you have them, stay there. They are inside the model. Without them in Tests, the next trip removes them in Production too, and whoever has the report sees everything.
@@ -4555,6 +4556,8 @@ Claude changes three pieces: the gold notebook, the model and the report. If it 
 Look: it is a new total, next to the others. Sales stays as it is. If you put the tax inside Sales, you change a number that people already know, and nobody knows why.
 
 **What to check:** Claude says 20,904.51, and that Production has not changed.
+
+> **Have you only done stage 2?** Where it says 20,904.51 here, you get 20,627.09.
 
 ### 10. Look at it before anyone else
 
@@ -4600,7 +4603,7 @@ If you did not do [stage 8](#8-your-versions-with-git), yours is version 1. Now,
 >
 > **Claude:** Done. I have changed three pieces, and I have not touched the other four. No piece of Production reads the data of Tests. And the four totals are the same in both: Sales with tax, 20,904.51.
 
-This time it is shorter: only what has changed travels. One piece alone takes between two and four minutes.
+This time it is shorter: only what has changed travels. These three pieces take between six and seven minutes. One alone, between three and five.
 
 **What to check:** open the report of Production. It has four totals, and Sales is still 19,004.1.
 
@@ -4639,7 +4642,7 @@ This is the test that leaves no doubt: each workspace has its own data. What if 
 
 **What to check:** open both reports. The one of Production says 19,092.1, and the one of Tests is still at 19,004.1.
 
-> **And with your own data?** Write “today's file has arrived, load it in Production”, and paste its path.
+> **And with your own data?** Write “today's file has arrived, load it in Production”, and paste its path: it loads right away. Can it wait until night? Write “upload today's file to Production”, as in [step 8](#8-get-it-running-every-night).
 
 > **Do you want them to be the same again?** Write “do the third day, in Tests”. Both of them say 19,092.1.
 
@@ -4717,11 +4720,9 @@ It is [stage 2](#2-your-first-project) again, and it takes the same time. Say ye
 
 1. On the left, click **Workspaces**. At the very bottom, click **Deployment pipelines**.
 2. Click **New pipeline**. Give it a name, such as `Practice elevator`, and click **Next**.
-3. Fabric suggests three stops: **Development**, **Test** and **Production**. It calls them stages. Delete the one in the middle, with its trash can, and click **Create and continue**.
+3. Fabric suggests three stops: **Development**, **Test** and **Production**. It calls them stages. Decide now how many you want: after this, you cannot change the number. Here there are two. Delete the one in the middle, with its trash can, and click **Create and continue**.
 4. In **Development**, where it says **Add content to this stage**, choose `Practice 1`, and click **Assign**, which is a check mark ✓.
 5. In **Production**, do the same with `Practice 2`.
-
-Think carefully about how many stops you want before you create it. After that, you cannot change the number.
 
 **What to check:** each stop has its workspace. The first one shows your seven pieces. The second one, none.
 
@@ -4758,7 +4759,7 @@ And what does go up? The pieces, and a surprise or two:
 | The lakehouse | ✓ yes, but empty. You have to fill it there |
 | The schedule of the pipeline, and the ones of the notebooks | ✓ yes. With the guide they did not travel |
 | The passwords, the permissions, and the people of each role | ✗ no |
-| The schedule of the model, and the badge | ✗ no |
+| The schedule of the model, the badge and the contact | ✗ no |
 
 **Be careful:** the schedule of the pipeline arrives in Production just as it is in Tests. Is it off there? The one in Production turns off too, and nobody tells you: the next morning there is no new data. The day you use the deployment pipeline for real, do two things:
 
@@ -5022,7 +5023,7 @@ find_replace:
 
 Put your two codes of Tests where it says `CODE`, and leave the quotes. Do not touch what starts with `$`: the program puts the codes of the target there by itself. Is your lakehouse not called `coffee_sales_data`? Write its name.
 
-The second one is the order to publish. It is called `.deploy/fabric_workspace.py`, and you paste it exactly as it is:
+The second one is the command to publish. It is called `.deploy/fabric_workspace.py`, and you paste it exactly as it is:
 
 ```python
 import os
@@ -5290,6 +5291,8 @@ And before you publish, look for anything in Production that is not in your fold
 
 <!-- group If it goes wrong -->
 
+*Only if something has gone wrong*
+
 *You are in: VS Code · the chat with Claude*
 
 Imagine that you take another change there, and it is wrong: the tax of the café is 10%, and someone typed 21%. People are already seeing it. The first thing you look for is a button to undo it, and there is none. Fabric's own tool does not have one either: its history is only a list.
@@ -5320,17 +5323,23 @@ Claude shows you the plan, as always: which pieces change, and which ones stay. 
 
 > **Do you have no version from before?** Then there is nowhere to go back to. Tell Claude what you changed, and ask it to undo it in Tests. Look at it, and take it there. And from today, save one before every trip.
 
-> **Are the pieces right, and the data is what is wrong?** Do not go back to any version. Write: “In Production, do it all again, from the beginning”. Claude runs the full load there again. **Be careful** if your data comes from a place that no longer keeps the old rows: they would be lost. Talk to Claude about it first.
+> **Are the pieces right, and the data is what is wrong?** Do not go back to any version. You fix that in [step 22](#22-if-it-is-a-table-fix-it-in-the-table).
 
-> **Did someone delete a piece in Production?** Write “take it to production”. Claude sees that it is missing, and creates it again. Was it the report? It is a new one, with another link: share it again, and give it the badge and the contact again. Was it the lakehouse? Look first in the [recycle bin](#17-what-comes-back-and-what-does-not): if it is there, it comes back with its data, but you have to share it again.
+> **Did someone delete a piece in Production?** Write “take it to production”. Claude sees that it is missing, and creates it again. Was it the report? It is a new one, with another link: share it again, and give it the badge and the contact again. Was it the model? Its report was deleted with it. Claude creates both: do [step 7](#7-open-it-to-everyone-else) again. Was it the lakehouse? Look first in the [recycle bin](#17-what-comes-back-and-what-does-not): if it is there, it comes back with its data, but you have to share it again.
 
 ### 22. If it is a table, fix it in the table
 
+*Only if the data in Production is wrong*
+
 *You are in: Fabric*
 
-You fix a piece by taking it there again. You cannot do that with a table: the data does not travel. In the café, the easiest way is to load everything again, from the beginning.
+You fix a piece by taking it there again. You cannot do that with a table: the data does not travel. The easiest way is to load everything again.
 
-And if you cannot? A lakehouse table remembers how it was. You look at its history, and you go back to the good version. There are two orders, and they go one at a time. The first one shows how it was:
+**Be careful:** does your data come from a place that no longer keeps the old rows? Talk to Claude about it first. The full load only brings in what is still there, and the rest is lost.
+
+If that is not your case, write in the chat with Claude: “In Production, run the full load again”. The pieces stay as they are: only the data comes in again. In the café it takes about four minutes.
+
+And if you cannot do it now? For example, because there is a lot of data, and people are waiting. A lakehouse table remembers how it was. You look at its history, and you go back to the good version. There are two commands, and they go one at a time. The first one shows how it was:
 
 ```sql
 DESCRIBE HISTORY gold.sales_summary;
@@ -5344,12 +5353,12 @@ RESTORE TABLE gold.sales_summary TO VERSION AS OF 12;
 
 1. Open the lakehouse that has the table, `coffee_sales_data`. Look at the top to see that it is the one of Production.
 2. Click **New SparkSQL Query**.
-3. Paste the first order, and click **Run**. The first time it takes about one minute. You get a list. Each line is a version of the table: its number is in `version`, and its time, in `timestamp`. Is it cut off? Drag the right edge of that column.
+3. Paste the first command, and click **Run**. The first time it takes about one minute. You get a list. Each line is a version of the table: its number is in `version`, and its time, in `timestamp`. Is it cut off? Drag the right edge of that column.
 4. Find the last one from before the mistake, and write its number down. **Be careful with the time:** it ends in Z, and it is not the one on your clock. It is UTC: in New York, take away five hours in winter and four in summer.
-5. Delete the order, and paste the second one. Change the 12 to your number before you click **Run**.
+5. Delete the command, and paste the second one. Change the 12 to your number before you click **Run**.
 6. Go back to the workspace. In the three dots of the model, click **Refresh now**.
 
-**Be careful:** the whole table goes back to how it was then. Whatever came in later is gone. Did you go back to Wednesday? Thursday and Friday are not there any more. And the load of every night does not bring them: it looks for new sales, and silver already has those. Ask for the full one: “In Production, do it all again, from the beginning”.
+**Be careful:** the whole table goes back to how it was then. Whatever came in later is gone. Did you go back to Wednesday? Thursday and Friday are not there any more. And the load of every night does not bring them: it looks for new sales, and silver already has those. As soon as you can, ask for the full load.
 
 **What to check:** open the report. The total is the one from before the mistake.
 
@@ -5357,7 +5366,7 @@ RESTORE TABLE gold.sales_summary TO VERSION AS OF 12;
 
 > **Does it say that it cannot go back to that version?** The cleanup, `VACUUM`, has already deleted its files. By default it keeps the ones of seven days, as you saw in [stage 4](#13-look-after-the-tables). So do not wait too long.
 
-> **Do you prefer to do it in a notebook?** In the lakehouse, click **Analyze data with**, **Notebook** and **New notebook**. Delete what the cell brings. In the first line write `%%sql`, and below it, the order. Run it with the triangle on the left. When you finish, delete that notebook: it has no place in Production.
+> **Do you prefer to do it in a notebook?** In the lakehouse, click **Analyze data with**, **Notebook** and **New notebook**. Delete what the cell brings. In the first line write `%%sql`, and below it, the command. Run it with the triangle on the left. When you finish, delete that notebook: it has no place in Production.
 
 ### 23. Which one is yours?
 
@@ -5404,13 +5413,13 @@ Had you shared it? First stop sharing its report, as in step 8. Then write:
 >
 > **Claude:** This is PRODUCTION: what people look at every day, and not a test. I am going to delete seven pieces: the report, the model, the pipeline, the three notebooks and the lakehouse, with all of its data. The workspace stays, empty. And nothing is deleted from Tests. Shall I delete it?
 
-Read the list before you say yes.
+Read the list before you say yes. Did you load files of your own there, which are nowhere else? Keep a copy first: they are in the folder `batches`, inside `Coffee sales - production`, and they are deleted with the rest.
 
 Did you do step 14? Write also “delete the project Practice”.
 
 **What to check:** the Production workspace is empty. And the report of Tests still says 19,004.1.
 
-> **Did you load files of your own there, which are nowhere else?** Keep a copy first. They are in the folder `batches`, inside `Coffee sales - production`, and they are deleted with the rest.
+> **Are you going to keep using the report of Tests?** In steps 7 and 8 you removed its badge, its schedule and its people. If you need them, add them again.
 
 > **Are you completely done, and do you want to delete the café in Tests too?** Do it later, when Production is gone. If you shared it in stage 6, stop sharing it first, [in the right order](#17-undo-it-in-the-right-order). Then write “delete everything”, and read the list, the same as before.
 
@@ -5421,7 +5430,7 @@ Did you do step 14? Write also “delete the project Practice”.
 Claude only deletes what it created. The rest you added yourself, by hand. From this list, do only what you have, and in this order:
 
 1. **The deployment pipeline.** Open it. In each stop, at the bottom left, click the three dots and **Unassign workspace**, and then **Unassign**. It goes first: a workspace that is in a deployment pipeline cannot be deleted.
-2. **The workspaces.** They are Production, and the ones for practice. Open each one. In **Workspace settings**, in **General**, click **Remove this workspace**.
+2. **The workspaces.** They are Production, and the ones for practice. Open each one. In **Workspace settings**, in **General**, at the very bottom, click **Remove this workspace**.
 3. **The connection of the card of Production.** It does not go with the workspace. At the top right, click the gear, and **Manage connections and gateways**. Select `Production card`, and click **Remove**.
 
 **Be careful:** a workspace goes with everything that is inside. Before you remove it, read its name twice.
@@ -5447,6 +5456,7 @@ Did you do steps 17 to 20? There are two things left:
 |---|---|---|
 | Build Production, or take a change there | “Take it to production” | `/fabric-starter:to-production` |
 | Load each day's data | “Today's file has arrived. Load it in Production” | `/fabric-starter:new-data` |
+| Leave it uploaded for the night | “Upload today's file to Production” | `/fabric-starter:new-data` |
 | Be sure | “Compare Tests and Production” | `/fabric-starter:to-production` |
 | Let everyone else see it | “Give me the links to share Production” | `/fabric-starter:data-rules` |
 | Have it load by itself | “I want Production to load by itself every night” | `/fabric-starter:table-care` |
