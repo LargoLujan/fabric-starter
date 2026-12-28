@@ -4057,7 +4057,7 @@ Leave the notebooks of this guide as they are: they look for the lakehouse in th
 
 Is there any address in the code that starts with `abfss`? That one does not change by itself: fix it by hand.
 
-And look at the schedule too. Open the pipeline of your new workspace, and click **Schedule**. It may already be on, and it would load by itself every night. Turn it off.
+And look at the schedule too. Open the pipeline of your new workspace, and click **Schedule**. It may already be on, and it would load by itself every night. Turn it off. And then, do not save that pipeline to Git: you could turn off everyone's schedule too.
 
 > **Is your gold kept in a warehouse, in a SQL database or in another lakehouse?** Then the gold notebook of the guide does have the address written in it, and it is the original one. Do not run the load in your new workspace: it would write to everyone's table.
 
@@ -4083,7 +4083,7 @@ Do not ask Claude for it: it works in the original workspace, and it would load 
 Now, in Fabric, in your new workspace:
 
 1. Open the lakehouse, `coffee_sales_data`.
-2. On the left, in **Files**, click the three dots and **New subfolder**. Call it `landing`.
+2. On the left, in the three dots of **Files**, click **New subfolder**. Call it `landing`, and click **Create**.
 3. Do the same in `landing`: inside it, a folder called `new`.
 4. In `new`, click the three dots, **Upload** and **Upload files**. Choose your two files, and click **Upload**.
 5. Open the pipeline, `coffee_sales_pipeline`, and click **Run**. If it asks you about `full`, set it to `true`: it is your first load, and it is the full one.
@@ -4112,16 +4112,15 @@ Open the report in your new workspace, and look at Sales:
 > **How do you change the address?** You do it in the model of your new workspace, with its two codes. Take your time:
 >
 > 1. Open the lakehouse of your new workspace, and look at the address in the browser. After `groups/` there is the code of the workspace, and after `lakehouses/`, the one of the lakehouse. Copy both.
-> 2. Go back to your workspace. In `coffee_sales_model`, click the three dots and **Open semantic model**.
-> 3. At the top it says **Viewing**. Change it to **Editing**: if not, it does not let you save anything.
-> 4. Open **TMDL view**: it is the model, written as a text. On the web it is in preview.
-> 5. On the right, in **Data**, open the tab **Model**, and drag **Semantic model** to the middle. You see all its code.
-> 6. Press Ctrl+F, and look for `onelake.dfs`. It is one single line, almost at the end.
-> 7. Copy that line to a separate file: you need it when you merge your change.
-> 8. Change its two codes for yours, and do not touch anything else. Click **Preview**, look at the difference, and click **Apply**.
-> 9. In **Model view**, click **Refresh**, and open the report again.
+> 2. Go back to your workspace. In the three dots of `coffee_sales_model`, click **Open semantic model**.
+> 3. At the top, on the right, it says **Viewing**. Change it to **Editing** now: if not, it does not let you save anything.
+> 4. At the bottom, open **TMDL view**: it is the model, written as a text. Microsoft is still testing it. The first time, a window introduces it: click the button to try it.
+> 5. On the right, in **Data**, open the tab **Model**. Open the group of the expressions, and drag `OneLake` to the middle. You see a short text, with the address inside.
+> 6. Copy that address to a separate file: you need it when you merge your change.
+> 7. Change its two codes for yours, and do not touch anything else. Click **Preview**, look at the difference, and click **Apply**.
+> 8. Go back to the workspace and, in the three dots of the model, click **Refresh now**. Then open the report again.
 >
-> The line is like this. First there is the code of the workspace, and then the one of the lakehouse:
+> The address is like this. First there is the code of the workspace, and then the one of the lakehouse:
 >
 > ```text
 > https://onelake.dfs.fabric.microsoft.com/WORKSPACE-CODE/LAKEHOUSE-CODE

@@ -4059,7 +4059,7 @@ Los cuadernos de esta guía, déjalos como están: buscan el lakehouse de su pro
 
 ¿Hay en el código alguna dirección que empieza por `abfss`? Esa no cambia sola: corrígela a mano.
 
-Y mira también el horario. Abre el pipeline de tu área nueva, y pulsa **Schedule** (Programación). Puede llegar encendido, y cargaría solo cada noche. Apágalo.
+Y mira también el horario. Abre el pipeline de tu área nueva, y pulsa **Schedule** (Programación). Puede llegar encendido, y cargaría solo cada noche. Apágalo. Y después, no guardes en Git ese pipeline: podrías apagar también el de todos.
 
 > **¿Tu gold se guarda en un warehouse, en una base de datos SQL o en otro lakehouse?** Entonces el cuaderno de gold de la guía sí lleva escrita la dirección, y es la de siempre. No lances la carga en tu área nueva: escribiría en la tabla de todos.
 
@@ -4085,7 +4085,7 @@ No se lo pidas a Claude: él trabaja en el área de siempre, y lo cargaría all�
 Ahora, en Fabric, en tu área nueva:
 
 1. Abre el lakehouse, `ventas_cafe_data`.
-2. A la izquierda, en **Files** (Archivos), pulsa los tres puntos y **New subfolder**. Llámala `landing`.
+2. A la izquierda, en los tres puntos de **Files**, pulsa **New subfolder** (Nueva subcarpeta). Llámala `landing`, y pulsa **Create** (Crear).
 3. Haz lo mismo en `landing`: dentro, una carpeta que se llame `new`.
 4. En `new`, pulsa los tres puntos, **Upload** (Cargar) y **Upload files** (Cargar archivos). Elige tus dos ficheros, y pulsa **Upload**.
 5. Abre el pipeline, `ventas_cafe_pipeline`, y pulsa **Run** (Ejecutar). Si te pregunta por `full`, ponlo en `true`: es tu primera carga, y es la completa.
@@ -4114,16 +4114,15 @@ Abre el informe de tu área nueva, y mira Ventas:
 > **¿Cómo se cambia la dirección?** Se hace en el modelo de tu área nueva, con sus dos códigos. Hazlo despacio:
 >
 > 1. Abre el lakehouse de tu área nueva, y mira la dirección del navegador. Detrás de `groups/` está el código del área, y detrás de `lakehouses/`, el del lakehouse. Copia los dos.
-> 2. Vuelve a tu área. En `ventas_cafe_model`, pulsa los tres puntos y **Open semantic model**.
-> 3. Arriba pone **Viewing**. Cámbialo a **Editing**: si no, no te deja guardar nada.
-> 4. Abre **TMDL view**: es el modelo, escrito como un texto. En la web está en vista previa.
-> 5. A la derecha, en **Data**, abre la pestaña **Model**, y arrastra **Semantic model** al centro. Sale todo el código.
-> 6. Pulsa Ctrl+F, y busca `onelake.dfs`. Es una sola línea, casi al final.
-> 7. Copia esa línea en un fichero aparte: la necesitas cuando juntes tu cambio.
-> 8. Cambia sus dos códigos por los tuyos, y no toques nada más. Pulsa **Preview**, mira la diferencia, y pulsa **Apply**.
-> 9. En **Model view**, pulsa **Refresh**, y abre otra vez el informe.
+> 2. Vuelve a tu área. En los tres puntos de `ventas_cafe_model`, pulsa **Open semantic model** (Abrir modelo semántico).
+> 3. Arriba a la derecha pone **Viewing** (Visualización). Cámbialo ahora a **Editing** (Edición): si no, no te deja guardar nada.
+> 4. Abajo, abre **TMDL view** (Vista TMDL): es el modelo, escrito como un texto. Microsoft todavía la está probando. La primera vez, una ventana te la presenta: pulsa **Probar ahora**.
+> 5. A la derecha, en **Data** (Datos), abre la pestaña **Model** (Modelo). Despliega Expresiones, y arrastra `OneLake` al centro. Sale un texto corto, con la dirección dentro.
+> 6. Copia esa dirección en un fichero aparte: la necesitas cuando juntes tu cambio.
+> 7. Cambia sus dos códigos por los tuyos, y no toques nada más. Pulsa **Preview** (Vista previa), mira la diferencia, y pulsa **Apply** (Aplicar).
+> 8. Vuelve al área y, en los tres puntos del modelo, pulsa **Refresh now** (Actualizar ahora). Después, abre otra vez el informe.
 >
-> La línea es así. Primero va el código del área, y después el del lakehouse:
+> La dirección es así. Primero va el código del área, y después el del lakehouse:
 >
 > ```text
 > https://onelake.dfs.fabric.microsoft.com/CODIGO-DEL-AREA/CODIGO-DEL-LAKEHOUSE
