@@ -140,7 +140,8 @@ def asked(wanted):
     base = called(said["name"]) if said.get("name") else None
     if said.get("name") and not base and not said.get("colors"):
         raise ValueError(f"There is no style called '{said['name']}'. They are: {', '.join(GALLERY)}. Or give from one to four colors, such as #1F5FA8.")
-    own = list(dict.fromkeys(hexadecimal(color) for color in said.get("colors") or []))  # the same color twice is one color
+    given = said.get("colors") or []
+    own = list(dict.fromkeys(hexadecimal(color) for color in ([given] if isinstance(given, str) else given)))  # the same color twice is one color
     if not base and not own or len(own) > 4:
         raise ValueError("A style needs a name of the gallery, or from one to four colors.")
     if (said.get("mode") or "light") not in ("light", "dark"):
@@ -475,7 +476,7 @@ def pixels(content):
     try:
         width, height, depth, kind, _, _, woven = struct.unpack(">IIBBBBB", pieces[b"IHDR"][:13])
         channels = {0: 1, 2: 3, 3: 1, 4: 2, 6: 4}[kind]
-        if woven or depth not in (1, 2, 4, 8, 16) or width * height > BIG:
+        if woven or depth not in (1, 2, 4, 8, 16) or not 0 < width * height <= BIG:
             raise ValueError("this PNG is too big, or it is saved in a way that is not read here. Open it with Paint, make it smaller (1,000 pixels are enough) and save it again as PNG. Or write the code of the color, such as #1F5FA8.")
         row, step = (width * channels * depth + 7) // 8, max(1, channels * depth // 8)
         data = zlib.decompressobj().decompress(pieces[b"IDAT"], (row + 1) * height)

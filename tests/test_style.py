@@ -70,7 +70,7 @@ def test_the_gallery_is_in_the_two_languages():
 
 def test_the_same_colors_give_always_the_same_style():
     assert style.make(["#1F5FA8", "#E07B26"]) == style.make({"colors": ["1f5fa8", "#e07b26"]}) == json.loads(json.dumps(style.make(["#1F5FA8", "#E07B26"])))
-    assert style.make("#ABC")["brand"] == "#AABBCC" and style.make("1F5FA8") == style.make("#1F5FA8") == style.make({"colors": ["#1F5FA8"], "mode": None, "font": None})
+    assert style.make("#ABC")["brand"] == "#AABBCC" and style.make("1F5FA8") == style.make("#1F5FA8") == style.make({"colors": ["#1F5FA8"], "mode": None, "font": None}) == style.make({"colors": "#1F5FA8"})
 
 
 def test_a_plan_from_before_the_styles_stays_as_it_was():
@@ -282,8 +282,8 @@ def test_the_colors_of_a_drawing(tmp_path):
 
 
 @pytest.mark.parametrize("content, words", [
-    (b"\xff\xd8\xff\xe0 a photo", "save it as PNG"), (b"GIF89a", "is not a PNG or an SVG"), (png([BLUE * 4] * 4, woven=1), "Open it with Paint"), (png([BLUE * 4] * 4)[:50], "broken"),
-    (png([WHITE * 4] * 4), "has no colors besides"), (b"<svg><path fill='white'/></svg>", "has no colors besides")], ids=["jpg", "gif", "woven", "cut", "white", "white svg"])
+    (b"\xff\xd8\xff\xe0 a photo", "save it as PNG"), (b"GIF89a", "is not a PNG or an SVG"), (png([BLUE * 4] * 4, woven=1), "Open it with Paint"), (png([BLUE * 4] * 4)[:50], "broken"), (png([BLUE * 4] * 4).replace(b"\x00\x00\x00\x04\x08", b"\x00\x00\x00\x00\x08", 1), "Open it with Paint"),
+    (png([WHITE * 4] * 4), "has no colors besides"), (b"<svg><path fill='white'/></svg>", "has no colors besides")], ids=["jpg", "gif", "woven", "cut", "of no height", "white", "white svg"])
 def test_what_cannot_be_read_says_what_to_do(tmp_path, content, words):
     with pytest.raises(ValueError, match=words) as error:
         style.colors_in(logo(tmp_path, content))
