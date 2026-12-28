@@ -39,7 +39,8 @@ def pages(path):
     while page:
         answer = api("fabric", page)
         found += answer["value"]
-        page = f"{path}{'&' if '?' in path else '?'}continuationToken={urllib.parse.quote(answer['continuationToken'])}" if answer.get("continuationToken") else None
+        token = urllib.parse.unquote(answer.get("continuationToken") or "")  # Fabric gives it already written for an address
+        page = token and f"{path}{'&' if '?' in path else '?'}continuationToken={urllib.parse.quote(token)}"
     return found
 
 

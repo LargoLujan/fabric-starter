@@ -6,6 +6,7 @@ import uuid
 import pytest
 
 import build
+import connections
 import definitions
 import incremental
 import sources
@@ -427,3 +428,11 @@ def test_what_a_piece_says_of_where_the_data_are_born(tmp_path, house, text, now
     assert tests.unclear(files) == (now == "not clear")
     if now != "not clear":
         assert (tmp_path / "notebook-content.py").read_text(encoding="utf-8") == with_ids(text if now == "stays" else text.replace("AREA", "NEW_AREA").replace("OWN", "NEW_OWN"))
+
+
+@pytest.mark.parametrize("token, sent", [("ABCsMTAwMDAwLDA%3D", "ABCsMTAwMDAwLDA%3D"), ("ABC+MTAw/LDA=", "ABC%2BMTAw/LDA%3D")], ids=["as Fabric gives it", "as it is"])
+def test_a_list_with_more_than_one_page(monkeypatch, token, sent):
+    """Fabric gives its token already written for an address. Written once more, it is not that token, and the second page never arrives."""
+    asked = {"workspaces/W/items": {"value": [1], "continuationToken": token}, f"workspaces/W/items?continuationToken={sent}": {"value": [2]}}
+    monkeypatch.setattr(connections, "api", lambda audience, path: asked[path])
+    assert connections.pages("workspaces/W/items") == [1, 2]
