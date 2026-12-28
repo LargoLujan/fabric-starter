@@ -3766,7 +3766,7 @@ Queda un cabo suelto: tus versiones están en tu ordenador. Si se rompe, se van 
 
 GitHub es una página web que guarda repositorios. Para ti, una caja fuerte fuera de casa: si tu ordenador se rompe, abres la página desde otro, y ahí está el código de cada versión.
 
-¿Es un proyecto de tu empresa? Pregunta antes dónde se puede guardar su código. ¿Sois un equipo? Este paso, solo léelo, y no crees nada todavía: en el [paso 12](#12-fabric-y-git-para-equipos) miras antes si Fabric os deja usar GitHub. Vuestro repositorio se crea después, casi igual, en el [paso 13](#13-une-tu-área-con-un-repositorio).
+¿Es un proyecto de tu empresa? Pregunta antes dónde se puede guardar su código. ¿Sois un equipo? Este paso, solo léelo, y no crees nada. En el [paso 12](#12-fabric-y-git-para-equipos) miras si Fabric os deja usar GitHub, y vuestro repositorio se crea en el [paso 13](#13-une-tu-área-con-un-repositorio), casi igual.
 
 #### 1. Crea tu cuenta
 
@@ -3898,7 +3898,7 @@ Antes de empezar, hacen falta tres cosas:
 
 Lo hace una persona, una vez. Los demás solo hacen su token, y ponen su cuenta.
 
-Eso sí: tienen que poder trabajar en el área. ¿Aún no entran? Dales la llave de Contributor, como en la [etapa 6](#4-las-cuatro-llaves-del-área): con ella verán todos los datos.
+Todos necesitáis una cuenta de GitHub. ¿No la tienes? Créala como en el [paso 10](#1-crea-tu-cuenta). Y los demás tienen que poder trabajar en el área. ¿Aún no entran? Dales la llave de Contributor, como en la [etapa 6](#4-las-cuatro-llaves-del-área): con ella verán todos los datos.
 
 #### 1. Crea el repositorio del equipo
 
@@ -3906,13 +3906,12 @@ Eso sí: tienen que poder trabajar en el área. ¿Aún no entran? Dales la llave
 
 Créalo en una **organización** de GitHub: es una cuenta compartida, y es gratis. En tu cuenta personal, a los demás no les valdría la llave que hacéis en el punto 2.
 
-1. Entra en [github.com](https://github.com). ¿No tienes cuenta? Créala como en el [paso 10](#1-crea-tu-cuenta).
-2. Pulsa tu foto, **Settings**, **Organizations** y **New organization**. Elige la gratuita, y ponle un nombre.
-3. En la organización, abre **People**, y pulsa **Invite member** para invitar a cada persona. Le llega un correo, y tiene que aceptar.
-4. Arriba a la derecha, pulsa el **+** y **New repository**, como en el [paso 10](#2-crea-el-repositorio).
-5. En **Owner**, elige la organización. De nombre, uno distinto del otro: `ventas-cafe-fabric`.
-6. Marca **Private**. Y esta vez sí, añade un **README**: es una hoja de presentación, y Fabric necesita que haya algo donde conectarse.
-7. Pulsa **Create repository**, y copia la dirección.
+1. En [github.com](https://github.com), pulsa tu foto, **Settings**, **Organizations** y **New organization**. Elige la gratuita, y ponle un nombre.
+2. En la organización, abre **People**, y pulsa **Invite member** para invitar a cada persona. Le llega un correo, y tiene que aceptar.
+3. Arriba a la derecha, pulsa el **+** y **New repository**, como en el [paso 10](#2-crea-el-repositorio).
+4. En **Owner**, elige la organización. De nombre, uno distinto del otro: `ventas-cafe-fabric`.
+5. Marca **Private**. Y esta vez sí, añade un **README**: es una hoja de presentación, y Fabric necesita que haya algo donde conectarse.
+6. Pulsa **Create repository**, y copia la dirección.
 
 > **¿Te pregunta por SHA-1 o SHA-256?** Deja SHA-1. Fabric no admite el otro.
 
@@ -4147,9 +4146,9 @@ Abre el informe de tu área nueva, y mira Ventas:
 
 *Estás en: Fabric*
 
-Tu área ya está lista, y lee tus datos. Haz ahora tu cambio, aquí y a mano: en un cuaderno, como en el [paso 5](#1-cambia-el-cálculo), en el modelo o en el informe. No se lo pidas a Claude: él trabaja en el área de siempre.
+Tu área ya está lista, y lee tus datos. Haz ahora tu cambio, aquí y a mano: en el informe, en el modelo o en un cuaderno, como en el [paso 5](#1-cambia-el-cálculo). No se lo pidas a Claude: lo cambiaría en el área de siempre.
 
-¿Has cambiado un cuaderno? Abre otra vez el pipeline, y pulsa **Run** (Ejecutar). ¿Te pregunta por `full`? Ponlo en `true`, o el informe no se entera, y pulsa **Aceptar**.
+¿Has cambiado un cuaderno? Abre otra vez el pipeline, y pulsa **Run** (Ejecutar). ¿Te pregunta por `full`? Ponlo en `true`, y pulsa **Aceptar**: si no, el informe no se entera.
 
 **Qué comprobar:** abre el informe de tu área nueva, y recarga la página: ahí tiene que estar tu cambio. Los demás siguen con el suyo, el de siempre.
 

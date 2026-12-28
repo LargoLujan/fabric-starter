@@ -3764,7 +3764,7 @@ There is one loose end: your versions are on your computer. If it breaks, they g
 
 GitHub is a website that stores repositories. For you, it is a safe outside your home: if your computer breaks, you open the page from another one, and the code of each version is there.
 
-Is it a project for work? Ask first where you are allowed to keep its code. Are you a team? Only read this step, and do not create anything yet: in [step 12](#12-fabric-and-git-for-teams) you check first if Fabric lets you use GitHub. You create your repository later, in almost the same way, in [step 13](#13-connect-your-workspace-to-a-repository).
+Is it a project for work? Ask first where you are allowed to keep its code. Are you a team? Only read this step, and do not create anything. In [step 12](#12-fabric-and-git-for-teams) you check if Fabric lets you use GitHub, and you create your repository in [step 13](#13-connect-your-workspace-to-a-repository), in almost the same way.
 
 #### 1. Create your account
 
@@ -3896,7 +3896,7 @@ Who is the Fabric administrator in your company? It is usually somebody in IT. S
 
 One person does it, once. The others only make their token, and add their account.
 
-But they have to be able to work in the workspace. Can they not get in yet? Give them the Contributor key, as in [stage 6](#4-the-four-keys-to-the-workspace): with it, they will see all the data.
+Everyone needs a GitHub account. Do you not have one? Create it as in [step 10](#1-create-your-account). And the others have to be able to work in the workspace. Can they not get in yet? Give them the Contributor key, as in [stage 6](#4-the-four-keys-to-the-workspace): with it, they will see all the data.
 
 #### 1. Create the team's repository
 
@@ -3904,13 +3904,12 @@ But they have to be able to work in the workspace. Can they not get in yet? Give
 
 Create it in a GitHub **organization**: it is a shared account, and it is free. In your personal account, the key that each of you makes in point 2 would not work for the others.
 
-1. Go to [github.com](https://github.com), and sign in. Do you not have an account? Create it as in [step 10](#1-create-your-account).
-2. Click your photo, **Settings**, **Organizations** and **New organization**. Choose the free one, and give it a name.
-3. In the organization, open **People**, and click **Invite member** to invite each person. They get an email, and they have to accept.
-4. At the top right, click the **+** and **New repository**, as in [step 10](#2-create-the-repository).
-5. In **Owner**, choose the organization. For the name, one that is different from the other: `coffee-sales-fabric`.
-6. Choose **Private**. And this time, yes, add a **README**: it is a cover page, and Fabric needs something there to connect to.
-7. Click **Create repository**, and copy the address.
+1. On [github.com](https://github.com), click your photo, **Settings**, **Organizations** and **New organization**. Choose the free one, and give it a name.
+2. In the organization, open **People**, and click **Invite member** to invite each person. They get an email, and they have to accept.
+3. At the top right, click the **+** and **New repository**, as in [step 10](#2-create-the-repository).
+4. In **Owner**, choose the organization. For the name, one that is different from the other: `coffee-sales-fabric`.
+5. Choose **Private**. And this time, yes, add a **README**: it is a cover page, and Fabric needs something there to connect to.
+6. Click **Create repository**, and copy the address.
 
 > **Does it ask you about SHA-1 or SHA-256?** Leave SHA-1. Fabric does not support the other one.
 
@@ -4120,7 +4119,7 @@ Open the report in your new workspace, and look at Sales:
 
 **What to check:** your report shows 18,751.9.
 
-Do you get it? Then you can upload the second day: it is the other file in `batches`, the one that already has a long name. Upload it to `new` as it is, and click **Run** in the pipeline. This time, leave `full` set to `false`, and click the button to accept. When it ends, refresh the page of the report: it has to say 19,004.1. Now that is right, because you have both days.
+Is that what you see? Then you can upload the second day: it is the other file in `batches`, the one that already has a long name. Upload it to `new` as it is, and click **Run** in the pipeline. This time, leave `full` set to `false`, and click the button to accept. When it ends, refresh the page of the report: it has to say 19,004.1. Now that is right, because you have both days.
 
 > **How do you change the address?** You do it in the model of your new workspace, with its two codes. Take your time:
 >
@@ -4145,9 +4144,9 @@ Do you get it? Then you can upload the second day: it is the other file in `batc
 
 *You are in: Fabric*
 
-Your workspace is ready, and it reads your data. Make your change now, here and by hand: in a notebook, as in [step 5](#1-change-the-calculation), in the model or in the report. Do not ask Claude for it: it works in the original workspace.
+Your workspace is ready, and it reads your data. Make your change now, here and by hand: in the report, in the model or in a notebook, as in [step 5](#1-change-the-calculation). Do not ask Claude for it: it would change the original workspace.
 
-Did you change a notebook? Open the pipeline again, and click **Run**. Does it ask you about `full`? Set it to `true`, or the report will not know about it, and click the button to accept.
+Did you change a notebook? Open the pipeline again, and click **Run**. Does it ask you about `full`? Set it to `true`, and click the button to accept: if not, the report will not know about it.
 
 **What to check:** open the report in your new workspace, and refresh the page: your change has to be there. Everyone else still has theirs, the original one.
 
