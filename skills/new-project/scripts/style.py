@@ -143,7 +143,7 @@ def asked(wanted):
     own = list(dict.fromkeys(hexadecimal(color) for color in said.get("colors") or []))  # the same color twice is one color
     if not base and not own or len(own) > 4:
         raise ValueError("A style needs a name of the gallery, or from one to four colors.")
-    if said.get("mode", "light") not in ("light", "dark"):
+    if (said.get("mode") or "light") not in ("light", "dark"):
         raise ValueError(f"The mode of a style is light or dark, and not '{said['mode']}'.")
     about = {**(base or {"mode": "light", "font": "Segoe UI"}), **{part: said[part] for part in ("mode", "font", "range", "contrast") if said.get(part)}}
     if own or base and about["mode"] != base["mode"]:
@@ -402,7 +402,10 @@ def colors_in(file):
     """The main colors of a logo, from the one that takes most room to the one that takes least: four at most, without white, black or what is transparent. It is read here, on this computer."""
     content = pathlib.Path(file).read_bytes()
     if content.startswith(b"\x89PNG\r\n\x1a\n"):
-        counted = pixels(content)
+        try:
+            counted = pixels(content)
+        except ValueError as error:
+            raise ValueError(f"{file}: {error}") from None
     elif content.startswith(b"\xff\xd8\xff"):
         raise ValueError(f"{file} is a JPG, and its colors are mixed when it is saved. Open it, save it as PNG and give that one. Or write the code of the color, such as #1F5FA8.")
     elif b"<svg" in content[:20000].lower():
