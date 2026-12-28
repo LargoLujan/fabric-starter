@@ -135,6 +135,8 @@ def aim(tests, project):
     tests.plan = {part: about for part, about in tests.plan.items() if part not in ("live", *PARTS)} | built
     names = {kind: name for kind, name in tests.plan["names"].items() if kind != "destination"} | {kind: name for kind, name in project.plan["names"].items() if kind == "destination"}
     tables = dict(tests.plan["tables"])
+    for name in {*tests.state.get("batches", {})} - {*tables}:  # the files of a table that is not in the plan any more do not travel
+        del tests.state["batches"][name]
     for name, batches in tests.state.get("batches", {}).items():  # the first file that Tests loaded: the one of the person can have changed since then
         if mark_of(tables[name]["from"]) != batches[0]["sha"] and (first := tests.folder / "batches" / batches[0]["file"]).exists():
             tables[name] = tables[name] | {"from": str(first.resolve())}
@@ -359,7 +361,7 @@ def print_notes(trip, new):
         print(f"WARNING: {', '.join(dated)} keeps every version of its rows, with the date when each one arrived. In Production, all of them arrive today: what is seen by those dates is not the same as in Tests.")
     if (new or trip.data) and not trip.incremental and plan["source"] == "file" and not loaded(tests):
         print("NOTE: the files that there are now on this computer are not the ones that Tests loaded. Production loads the ones of now. To look at them before: in Tests, its steps again, from bronze.")
-    if "incremental" in state and not trip.first and (more := apart(loaded(tests), loaded(project))):
+    if "incremental" in state and not trip.first and plan["source"] == "file" and (more := apart(loaded(tests), loaded(project) | {name: {mark: name} for name, mark in files_of(plan).items() if name not in state["sources"]})):  # the first file of a new table goes with it
         print(f"NOTE: Tests has loaded files that Production has not: {', '.join(more)}. The files do not travel any more: each workspace has its own. To have them in Production too, load them there, with the new-data guide.")
     for one, what, then in ((tests, "Tests", "A schedule does not travel: it is set in Production, and then the one of Tests is taken away. With the two, Fabric does the same work twice"),
                             *[(project, "Production", "Choose another moment to take the change")] * bool(trip.changes)):

@@ -83,7 +83,7 @@ PLAN = {
 def date_column(plan):
     """The column of dates that gold is grouped by, if it is in the main table: the one that says which days changed."""
     columns, main = sources.all_columns(plan), plan["tables"][plan["gold"]["main"]]["columns"]
-    return next((name for name in plan["gold"]["by"] if columns[name]["type"] in ("date", "datetime") and name in main), None)
+    return next((name for name in plan["gold"]["by"] if name in main and columns[name]["type"] in ("date", "datetime")), None)
 
 
 def candidates(spec):
@@ -125,8 +125,8 @@ def validate(plan):
     need(plan["load"] != "copyjob", "This project brings its data with a Copy job, and this guide only loads what is new with a notebook, or with a copy in the pipeline that brings everything each time. "
          "The Copy job itself can bring only what is new: it is set in Fabric, in its page, with 'Incremental copy'. To do it with this guide, make the project again with load = notebook.")
     need(set(inc["tables"]) == set(plan["tables"]), f"incremental.tables has to have exactly: {', '.join(plan['tables'])}.")
-    for name, choice in inc["tables"].items():
-        spec = plan["tables"].get(name, {"columns": {}, "key": []})
+    for name in [name for name in inc["tables"] if name in plan["tables"]]:
+        spec, choice = plan["tables"][name], inc["tables"][name]
         for field, allowed in FIELDS.items():
             need(choice.get(field) in allowed, f"{name}.{field} has to be one of: {', '.join(allowed)}.")
         new, bronze, silver, deletes = (choice.get(field) for field in ("new", "bronze", "silver", "deletes"))
@@ -177,14 +177,15 @@ def print_plan(plan, done=False):
     """What each layer will do, in the language of the project, with every name. done: the project already works like this."""
     words, inc = PLAN.get(plan["language"], PLAN["en"]), plan["incremental"]
     print(f"\n{words['title'].format(**plan)}\n\n{words['head']}\n|---|---|---|---|---|")
-    for name, choice in inc["tables"].items():
+    tables = {name: choice for name, choice in inc["tables"].items() if name in plan["tables"]}  # validate says which ones are not there any more
+    for name, choice in tables.items():
         spec = plan["tables"][name]
         new = words[choice["new"]].format(choice.get("watermark"))
         silver = (words[choice["silver"]].format(" + ".join(spec["key"])) if choice["silver"] in ("merge", "history")
                   else words["silver_append" if choice["silver"] == "append" else "overwrite"])
         deletes = words[f"kept_{choice['deletes']}" if choice["silver"] == "history" and choice["deletes"] != "none" else choice["deletes"]].format(choice.get("flag"))
         print(f"| {name} | {new} | {words[choice['bronze']]} | {silver} | {deletes} |")
-    for name, choice in inc["tables"].items():
+    for name, choice in tables.items():
         spec, mark = plan["tables"][name], choice.get("watermark") if choice["new"] == "watermark" else None
         kind = spec["columns"].get(mark, {}).get("type")
         if choice["silver"] == "history":
@@ -214,11 +215,20 @@ def project_of(folder, applied=False):
     project = build.Project(folder)
     if missing := [step for step in ("bronze", "silver", "gold") if step not in project.state.get("done", [])]:
         stop(f"this project does not have its {missing[0]} in Fabric: it was not built yet, or it was deleted. Build it with the new-project guide, at least until gold.")
+    gold = project.plan["gold"]
+    if gone := next((name for name in (gold["main"], *(join["table"] for join in gold["joins"])) if name not in project.plan["tables"]), None):
+        stop(f"in plan.json, gold uses {gone}, which is not in tables any more. Nothing was changed. If it has another name now, write it in gold too. If they do not want it, take out of gold its join and its columns.")
     if applied and project.state.get("applying"):
         stop("the last apply was cut before it ended: some pieces are written and others are not. Run apply again: it goes on with the ones that are missing.")
     if applied and "incremental" not in project.state:
         stop("the notebooks still rewrite everything. Run apply first, and then run.")
     return project
+
+
+def changed_since_apply(project):
+    """If the notebooks do not do what plan.json says now: other choices, or a table that came, went or has another name."""
+    applied = project.state["incremental"]
+    return project.plan.get("incremental") != applied or set(project.plan["tables"]) != set(applied["tables"])
 
 
 def look(folder):
@@ -351,6 +361,28 @@ def first_batches(project):
             batches[name] = [{"file": f"{name}.csv", "sha": hashlib.sha256(content).hexdigest()[:12], "local": keep_copy(project, f"{name}.csv", content), "loaded": True}]
 
 
+def new_tables(plan, known):
+    """The tables that came to the plan after the step bronze, which wrote down where each one comes from (known): it is found out here, before anything is changed. A connection needs nothing."""
+    found = {}
+    for name, spec in plan["tables"].items():
+        if name in known or plan["source"] == "connection":
+            continue
+        found[name] = build.read_there(spec)[0] if plan["source"] == "fabric" else sources.read(spec["from"])
+        if plan["source"] != "fabric" and found[name]["header"] != (names := [column.get("original", "?") for column in spec["columns"].values()]):
+            stop(f"{spec['from']} does not have the columns that plan.json says for {name}. It has: {', '.join(found[name]['header'])}. The plan says: {', '.join(names)}. Nothing was changed. "
+                 f"Write in tables.{name}.columns the ones of the file, in their order, each one with its name there as original. Then do apply again.")
+    return found
+
+
+def print_left_behind(project):
+    """A table with another name in the plan is a new one, and only its first file comes with it. If its other files do not arrive again, the totals go down, and everything seems right."""
+    tables, batches = project.plan["tables"], project.state.get("batches", {})
+    for old, name in [(old, name) for old in batches if old not in tables for name in tables if name in batches and batches[name][0]["sha"] == batches[old][0]["sha"]]:
+        if missing := [batch["local"] for batch in batches[old] if batch["sha"] not in {one["sha"] for one in batches[name]}]:
+            print(f"NOTE: {name} begins with the same file as {old}, which is not in plan.json any more. If it is the same table with another name, {several(len(missing), 'more file')} of it {'is' if len(missing) == 1 else 'are'} missing. "
+                  f"Before run, do arrive with {'it' if len(missing) == 1 else 'each one, in this order'}, for {name}: {', '.join(missing)}")
+
+
 def apply(folder):
     """Write the notebooks and the pipeline. It loads nothing: the first load is of run, and so neither of them passes the ten minutes that a command has."""
     project = project_of(folder)
@@ -361,17 +393,25 @@ def apply(folder):
             stop("the plan is not ready.\n" + "\n".join(f"FIX: {problem}" for problem in problems))
         if plan["load"] != "notebook" and "pipeline" not in state["done"]:
             stop("with a copy or a dataflow, the new data goes to bronze in the pipeline, and this project has no pipeline yet. Build it first with the new-project guide: the step pipeline.")
+        came = new_tables(plan, state.setdefault("sources", {}))
         pieces = writers(project)
         kinds = list(pieces)
         project.begin()
         print(f"Looking at the {len(kinds)} pieces that are in Fabric now, to not lose any change made there. It takes about one minute...", flush=True)
-        seen, running, where, _ = together(lambda: project.look_at(kinds), lambda: busy(project), lambda: build.place(project, create=False),
-                                           lambda: waiting_folder(project) if plan["source"] in ("file", "web") else None)
+        seen, running, where, landing = together(lambda: project.look_at(kinds), lambda: busy(project), lambda: build.place(project, create=False),
+                                                 lambda: waiting_folder(project) if plan["source"] in ("file", "web") else None)
         if running:
             stop(f"{project.name(running)} is running now in Fabric, and its notebooks cannot change in the middle of a load. Nothing was changed. Wait for it to end, some minutes, and apply again. It is here: {project.link(running)}")
         if changed := by_hand(project, kinds, seen):
             stop("these pieces were changed by hand, and loading only what is new has to write them again: " + ", ".join(changed)
                  + ". Keep a copy of your changes somewhere else and delete that folder, or leave the project as it is.")
+        for name, found in came.items():
+            state["sources"][name] = found if plan["source"] == "fabric" else {"file": f"{name}.csv", "delimiter": found["delimiter"], "encoding": found["encoding"]}
+            if plan["source"] == "file":  # its first file waits there, as any other that arrives
+                state.setdefault("batches", {})[name] = [arrival(project, name, plan["tables"][name]["from"], found["content"])]
+        while half := halfway(project):  # also the one of an apply, or of an arrive, that was cut
+            print(f"Uploading {pathlib.Path(half['from']).name}. The next load takes it...", flush=True)
+            put_whole(project, half, landing)
         if plan["source"] == "file":
             first_batches(project)
         # everything again if something was loaded with the notebooks that apply wrote before: with other choices, those rows are not the ones that these would leave
@@ -393,6 +433,7 @@ def apply(folder):
         return show(open_it=project.link("silver_notebook"), next_step="run, when something new arrives. To load everything again: run --full")
     print("\nThe notebooks now load only what is new. Nothing has been loaded with them yet.")
     show(open_it=project.link("silver_notebook"), next_step="run. " + ("It loads everything again, because the notebooks have changed" if everything else "It makes the first load, which is complete: it is the starting point") + ". It takes between three and five minutes")
+    print_left_behind(project)
 
 
 def keep_copy(project, name, content):
@@ -401,6 +442,13 @@ def keep_copy(project, name, content):
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_bytes(content)
     return str(target.resolve())
+
+
+def arrival(project, table, file, content):
+    """What state.json says of a file of a table before it goes to the lakehouse. Its name there says when it came, which is the order in which the files are loaded."""
+    sha = hashlib.sha256(content).hexdigest()[:12]
+    name = f"{table}__{datetime.datetime.now(datetime.timezone.utc):%Y%m%dT%H%M%S}_{sha}.csv"
+    return {"file": name, "sha": sha, "local": keep_copy(project, name, content), "from": file, "loaded": False, "left": True}  # until it is whole there
 
 
 def put_whole(project, record, place):
@@ -445,6 +493,8 @@ def arrive(folder, table, file, example):
         table, file = plan["gold"]["main"], str(build.EXAMPLE / plan["language"] / (DAY_3 if example == 3 else DAY_2)[plan["language"]])
     if table not in plan["tables"] or not file:
         stop(f"say the table, one of: {', '.join(plan['tables'])}, and the file that arrives.")
+    if table not in project.state["sources"]:
+        stop(f"{table} is new in plan.json, and the notebooks do not know it yet. Nothing was uploaded. Run plan, and then apply, which uploads its first file.")
     found = sources.read(file)
     spec = plan["tables"][table]
     expected = [column.get("original", name) for name, column in spec["columns"].items()]  # by the names in the file: the plan can give them others
@@ -473,8 +523,7 @@ def arrive(folder, table, file, example):
             if batches and batches[-1]["sha"] == sha:
                 return print(f"{file} is the same as the last file of {table}, {batches[-1]['file']}. It was not uploaded again: there is nothing new.")
             older, place = [batch["file"] for batch in batches if batch["sha"] == sha], waiting_folder(project)
-            name = f"{table}__{datetime.datetime.now(datetime.timezone.utc):%Y%m%dT%H%M%S}_{sha}.csv"
-            batches.append({"file": name, "sha": sha, "local": keep_copy(project, name, content), "from": str(pathlib.Path(file).resolve()), "loaded": False, "left": True})  # until it is whole there
+            batches.append(arrival(project, table, str(pathlib.Path(file).resolve()), content))
             put_whole(project, batches[-1], place)
     show(uploaded=f"{batches[-1]['file']}, with {several(len(found['rows']), 'row')}, to Files/landing/new of {project.state['names']['lakehouse']}", next_step="nothing is loaded yet: run")
     if older:  # right if the source sent the same again; if not, its rows put back what newer files changed
@@ -898,7 +947,7 @@ def status(folder):
         print(f"{name}: " + ", ".join(f"{batch['file']}{'' if batch.get('loaded') else ' (not uploaded whole)' if batch.get('left') else ' (waiting)'}" for batch in batches))
     if half := halfway(project):
         print(f"WARNING: {half['from']} was not uploaded whole, because that arrive was cut. Do an arrive again, of that file or of another one: it finishes it first.")
-    if plan.get("incremental") != state["incremental"]:
+    if changed_since_apply(project):
         print("WARNING: plan.json has changed since apply. Run plan, and apply again to use it.")
     build.print_later(project)
 
@@ -938,7 +987,7 @@ def main():
         if args.command == "status":
             return status(args.folder)
         project = project_of(args.folder, applied=True)
-        if project.plan.get("incremental") != project.state["incremental"]:
+        if changed_since_apply(project):
             stop("plan.json has changed since apply. Run plan, and then apply, to use the new choices.")
         with one_at_a_time(project, "load"):
             project.begin()
