@@ -1,6 +1,6 @@
 """Who sees what in a project made with new-project, and what each thing is: roles inside its model, and descriptions in the model and in its pieces.
 
-  govern.py look FOLDER      who is in the workspace, what the report lets them see, and what has no description yet (changes nothing)
+  govern.py look FOLDER      who is in the workspace, what the report lets them see, if it says the same as gold, and what has no description yet (changes nothing)
   govern.py draft FOLDER --role "Kitchen: Category = Food" "Counter: Category = Drinks" "Accounting: all" [--hide "Counter: Sales"]
                              write the roles in plan.json, in its part "rules": all of them, each time. Several values: "Category = Food / Drinks". --no-roles: none
   govern.py draft FOLDER --describe   write there a first description of each thing that has none
@@ -320,8 +320,9 @@ def look(folder):
     project = project_of(folder)
     plan, state = project.plan, project.state
     groups = definitions.groups_of(plan)
-    keys, how, there, now, *values = together(lambda: caught(lambda: connections.pages(f"workspaces/{state['workspace_id']}/roleAssignments")), lambda: reads_with(project), lambda: descriptions_there(project),
-                                              lambda: project.in_fabric("model"), *[functools.partial(values_of, project, column) for column in groups])
+    keys, how, there, now, gold, model, *values = together(lambda: caught(lambda: connections.pages(f"workspaces/{state['workspace_id']}/roleAssignments")), lambda: reads_with(project), lambda: descriptions_there(project),
+                                                           lambda: project.in_fabric("model"), lambda: caught(lambda: totals_in_gold(project)), lambda: caught(lambda: totals_in_model(project)),
+                                                           *[functools.partial(values_of, project, column) for column in groups])
     print(f"Project {plan['project']}, in the workspace {state['workspace']}. Language: {plan['language']}" + (". This is the copy in Production: its roles change in Tests, and come with deploy" if plan.get("copy_of") else ""))
     print("\nWHO IS IN THE WORKSPACE")
     print_keys(keys)
@@ -338,6 +339,7 @@ def look(folder):
     print("\n".join(f"- by {definitions.label(plan, column)}: {found}" for column, found in zip(groups, values)))
     theirs = [f"{table}.{column}" for table, spec in plan["tables"].items() for column in spec["columns"] if personal(table, column)]
     print("\nCOLUMNS THAT LOOK PERSONAL, only by their names: " + (f"{', '.join(theirs)}. In gold, and so in the report: {', '.join(column for column in groups if personal(table_of(plan, column), column)) or 'none'}" if theirs else "none"))
+    print_totals(project, gold, model)
     missing, about = collections.defaultdict(list), said(state)
     for part, name in things(project, WORDS["en"]):
         if not (there.get(name, "") if part == "items" else about.get((part, name))):
@@ -352,6 +354,11 @@ def look(folder):
 def write_again(project):
     """The command that writes the model over what somebody changed in it. In the copy in Production, only deploy can."""
     return ("deploy, with the to-production guide (/fabric-starter:to-production)," if project.plan.get("copy_of") else "apply") + " with --replace"
+
+
+def goes_now(project, step):
+    """What brings to Fabric a change of the plan that it does not have yet. To the copy in Production, only deploy brings it."""
+    return "What goes now is " + ("deploy, with the to-production guide (/fabric-starter:to-production)" if project.plan.get("copy_of") else f"the step {step}, of the new-project guide (/fabric-starter:new-project)")
 
 
 def page_of(project):
@@ -401,6 +408,52 @@ def values_of(project, column):
         return f"its values are not known now. {why(found)}"
     values = sorted(str(value) for one in found for value in one.values() if value is not None)
     return "its values are not shown, because there are email addresses in them" if any("@" in value for value in values) else ", ".join(values) if len(found) <= FEW else f"it has more than {FEW} values"
+
+
+def totals_in_gold(project):
+    """What each total of the gold table adds up to, {name: number}, as the notebook of its last load left it in the lakehouse: only the ones that gold has. None if its numbers are not there, because
+    that load has not ended. They are not kept in state.json, as incremental.totals_now does: look changes nothing."""
+    try:
+        found = (incremental.read_checks(project, ["gold"])["gold"] or {}).get("totals_in_gold")
+    except ValueError:  # the notebook is writing it at this moment
+        found = None
+    return found and {measure["name"]: found[column] for column, measure in definitions.totals_of(project.plan).items() if column in found}
+
+
+def totals_in_model(project):
+    """What each total adds up to in the model, {name: number}, which is what the report shows. Not the ones that gold does not have yet: the model does not know them either, and with one of those in the
+    question it answers none."""
+    lacks = project.not_in_gold()
+    names = [measure["name"] for measure in project.plan["gold"]["measures"] if measure["name"] not in lacks]
+    row = rows(project, "EVALUATE ROW(" + ", ".join(f'"c{place}", [{name}]' for place, name in enumerate(names)) + ")")[0] if names else {}
+    return {name: row.get(f"[c{place}]") for place, name in enumerate(names)}  # an empty one does not come in the answer
+
+
+def print_totals(project, gold, model):
+    """If the report says the same as the gold table, total by total. What is not known is said, with its reason: nothing of this stops look."""
+    plan, known, matches = project.plan, [found if isinstance(found, dict) else {} for found in (gold, model)], set()
+    names = [measure["name"] for measure in plan["gold"]["measures"]]
+    print("\nWHAT IT ADDS UP TO, read in Fabric now")
+    for name in names:
+        in_gold, in_report = (number(found[name], plan["language"]) if name in found else "not known" for found in known)
+        match = "not known" if any(name not in found for found in known) else "yes" if build.equal(*(found[name] for found in known)) else "NO"
+        print(f"- {name}: {in_gold} in gold, and {in_report} in the report. Match: {match}")
+        matches.add(match)
+    if "NO" in matches:
+        print(f"WARNING: the report does not say the same as gold. If a load is running, wait for it to end, some minutes. If not, refresh the model, {project.name('model')}, in its three dots: Refresh now. Then do look again. "
+              f"It is here: {page_of(project)}")
+    if isinstance(gold, SystemExit):
+        print(f"NOTE: the numbers of gold could not be read now. {why(gold)}")
+    elif gold is None:
+        print("NOTE: the last load has not left the numbers of gold. If it is running, wait for it to end, some minutes, and do look again. If not, it did not end well: the table-care guide (/fabric-starter:table-care) says why")
+    for where, found in (("gold", gold), ("the model", model)):
+        if isinstance(found, dict) and (lacks := [name for name in names if name not in found]):
+            print(f"NOTE: {where} is not as plan.json says: it does not have {', '.join(lacks)}. {goes_now(project, 'gold')}")
+            break  # one thing at a time: gold goes first, and the model after it
+    if isinstance(model, SystemExit):
+        step, again = project.following()
+        print("NOTE: the model did not answer now, and that is why its numbers are missing. "
+              + (f"This project is in the middle of a change. {goes_now(project, step)}" if again and step in ("gold", "model") else why(model)))
 
 
 # ---------------------------------------------------------------- the plan
