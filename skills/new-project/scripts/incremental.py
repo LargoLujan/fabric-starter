@@ -714,6 +714,11 @@ def load_once(project, full, going=None):
     if missing := [layer for layer, found in checks.items() if found is None]:
         stop(f"the numbers of {', '.join(missing)} are not there: the load did not finish. Look at the notebooks.")
     report(project, checks, going["full"])
+    lacks, behind = project.not_in_gold(), project.of_another_plan("gold")
+    if (lacks or behind) and not is_a_part():
+        print(f"\nNOTE: gold is not as plan.json says{': it does not have ' + ', '.join(lacks) if lacks else ''}.{' Its step was done before the last change, and what it has is from then.' if behind else ''} "
+              "This load is done, and it does not have to be repeated.\nNEXT: "
+              + ("deploy, with the to-production guide (/fabric-starter:to-production)." if plan.get("copy_of") else "ASK if they want to do it now: the step gold, of the new-project guide (/fabric-starter:new-project)."))
 
 
 def report_history(name, facts, full):
@@ -831,7 +836,7 @@ def report(project, checks, full):
         else:
             print("  Overwrite from all of bronze would leave the same as merge, but going through every row again.")
     project.save()
-    if "model" in state["done"] and not project.of_another_plan("model"):  # if not, it does not know the totals of now: its step goes after this
+    if "model" in state["done"] and not project.of_another_plan("model") and not project.not_in_gold():  # if not, it does not know the totals of now, or gold does not: their steps go after this
         check_model(project, seen=True)
     if nothing:
         print("\nNOTHING CHANGED: this load found nothing new, and nothing was written again.")

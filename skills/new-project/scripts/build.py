@@ -810,7 +810,11 @@ class Project:
 
     def out_of_date(self):
         """The steps that were done before something that they need changed: the data of an earlier step (old), or the plan."""
-        return [step for step in STEPS if step in self.state["done"] and (step in self.state.get("old", []) or self.of_another_plan(step))]
+        return [step for step in STEPS if step in self.state["done"] and (step in self.state.get("old", []) or self.of_another_plan(step) or step == "gold" and "first_load" not in self.state and self.not_in_gold())]
+
+    def not_in_gold(self):
+        """The totals of the plan that gold did not have the last time that its numbers were read: they came later, or somebody took them out of its notebook."""
+        return [measure["name"] for measure in self.plan["gold"]["measures"] if "totals" in self.state and measure["name"] not in self.state["totals"]]
 
     def following(self):
         """The step that goes now, and why, if it was already done. None if the project is built."""
@@ -1712,12 +1716,15 @@ def compare(name, values):
 
 def compare_gold(project, facts, outside=None, space=""):
     """Each total of gold next to the one of silver and, if it is known here, to what the files add up to (outside). The model is compared later with these of gold.
-    If somebody changed by hand, in the notebook, how one of them is worked out, the number of the plan is no good for it. It is said, and what can be compared still is."""
+    If somebody changed by hand, in the notebook, how one of them is worked out, the number of the plan is no good for it. It is said, and what can be compared still is.
+    A total that the notebook does not have is not compared: see not_in_gold."""
     plan, state, kind = project.plan, project.state, "gold_notebook"
     silver, gold, files = plan["layers"]["silver"], plan["layers"]["gold"], "the files, worked out here without Fabric"
     state["totals"], formulas, by_hand, checked = {}, None, [], []
     for measure in plan["gold"]["measures"]:
         column, name = definitions.measure_column(plan, measure), measure["name"]
+        if column not in facts["totals_in_silver"] or column not in facts["totals_in_gold"]:
+            continue
         values = {silver: facts["totals_in_silver"][column], gold: facts["totals_in_gold"][column]} | ({files: outside[name]} if outside else {})
         state["totals"][name] = values[gold]
         if equal(*values.values()):
@@ -1854,7 +1861,7 @@ def pipeline(project):
     project.do("pipeline", publish, f"Running the whole chain from the beginning. {whole_chain(project.plan)}")
     if "gold" in project.state.get("old", []):  # it has added up other data: the step model compares with these
         sums = project.numbers("gold")["totals_in_gold"]
-        project.state["totals"] = {measure["name"]: sums[definitions.measure_column(project.plan, measure)] for measure in project.plan["gold"]["measures"]}
+        project.state["totals"] = {measure["name"]: sums[column] for column, measure in definitions.totals_of(project.plan).items() if column in sums}  # the others: see not_in_gold
     show(finished="the pipeline ran all its steps. It has no schedule: it runs only when somebody starts it"
          + (f". It reads the files that are already uploaded: {'a new one comes with deploy' if project.plan.get('copy_of') else 'for a new file, run bronze first'}" if project.plan["source"] == "file" else ""))
 
@@ -1938,7 +1945,7 @@ def step(project, name):
             stop("the plan is not ready.\n" + "\n".join(f"FIX: {problem}" for problem in problems))
         if name in ("model", "report") and (left := unfinished(state)):  # gold can still be as it was before the last apply
             stop(f"the new-data guide (/fabric-starter:new-data) goes first: {left}. Nothing was changed.")
-        old = [other for other in STEPS if project.of_another_plan(other)] if name == "pipeline" else project.out_of_date()  # the pipeline makes the data of the others again, but with the notebooks that there are
+        old = [other for other in project.out_of_date() if name != "pipeline" or project.of_another_plan(other) or other not in state.get("old", [])]  # the pipeline makes the data of the others again, but with the notebooks that there are
         if first := next((other for other in needed if other in old), None):
             if first == "model" and (waiting := project.rules_wait()):
                 stop(f"the data-rules guide (/fabric-starter:data-rules) goes first: {waiting}. Nothing was changed.")
