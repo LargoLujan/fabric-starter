@@ -5785,7 +5785,7 @@ VS Code, Git, Python, the Fabric CLI and this guide are free. You pay for two th
 
 - **Claude.** A paid plan, or a Claude Console account. The Pro plan costs about 20 dollars a month, plus tax, in December 2026.
 - **Fabric.** The free trial lasts 60 days. After that, what is not from Power BI stops opening, and it is kept for 14 more days. To go on you need a paid capacity, which your company usually provides.
-- **Power BI, to share the report.** You need a paid license, such as Pro, or a trial. If your capacity is smaller than F64, whoever looks at it needs one too.
+- **Power BI, to share the report.** You need a paid license, such as Pro, or a trial. If your capacity is smaller than F64, whoever looks at it needs one too. The one of the free trial can be F4 or F64.
 
 > **Did a Power BI trial start by itself?** It happens with a free account, when you edit a report. It lasts 60 days, and it does not ask for a credit card. [This is how you end it](#2-create-your-workspace).
 

@@ -5787,7 +5787,7 @@ VS Code, Git, Python, la CLI de Fabric y esta guía son gratuitos. Se pagan dos 
 
 - **Claude.** Un plan de pago, o una cuenta de Claude Console. El plan Pro cuesta unos 20 dólares al mes, más impuestos, en diciembre de 2026.
 - **Fabric.** La prueba gratuita dura 60 días. Después, lo que no es de Power BI deja de abrirse, y se guarda 14 días más. Para seguir hace falta una capacidad de pago, que normalmente pone tu empresa.
-- **Power BI, para compartir el informe.** Hace falta una licencia de pago, como Pro, o la de prueba. Si tu capacidad es menor de F64, también la necesita quien lo mira.
+- **Power BI, para compartir el informe.** Hace falta una licencia de pago, como Pro, o la de prueba. Si tu capacidad es menor de F64, también la necesita quien lo mira. La de la prueba gratuita puede ser F4 o F64.
 
 > **¿Ha empezado sola una prueba de Power BI?** Pasa con una cuenta gratuita, al editar un informe. Dura 60 días, y no pide la tarjeta del banco. [Así se quita](#2-crea-tu-área-de-trabajo).
 
