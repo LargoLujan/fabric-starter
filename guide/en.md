@@ -2878,13 +2878,13 @@ You search for sales in Fabric, and three reports come up: Sales, Sales (2) and 
 
 You say what each piece is → You mark the right one → Anyone can find it
 
-**This stage has not been tested in Fabric yet.** The steps come from Microsoft's documentation, and what Claude does has only passed tests on my computer. Does something not come out as it does here? [Tell me](https://github.com/LargoLujan/fabric-starter/issues).
+**Tested in Fabric,** except for the label (step 8), who opens a report (in 18) and the piece of someone who is gone (19). Does something not come out as it does here? [Tell me](https://github.com/LargoLujan/fabric-starter/issues).
 
-**Before you start,** you need the café already built, the one from [stage 2](#2-your-first-project). Does your report say 19,004.1? Perfect. Does it say 18,751.9? That is the total of the first day, and it works too. A quick reminder: the lakehouse stores your tables, the model has the totals, and the report shows them. I call each one a piece. Fabric calls them items.
+**Before you start,** you need the café already built, the one from [stage 2](#2-your-first-project). Does your report say 19,004.1? Perfect. Does it say 18,751.9? That is the total of the first day, and it works too. A quick reminder: the lakehouse stores your tables, and the last one, gold, is already added up. The model has the totals, and the report shows them. And the pipeline does it all again, with one button. I call each one a piece. Fabric calls them items.
 
 Today you only need one command, `/fabric-starter:data-rules`. The rest you do yourself, on the Fabric website. If you type `/` in the chat and that command is missing, your guide is an older version: [update it](#1-update-the-guide-and-open-a-new-chat).
 
-There are six questions. Go to the one you want:
+There are six questions. Is it your first time? Go in order: what you add in steps 3, 4 and 6 is what you look for later, in step 9. Is it all in place already? Go to the question you want:
 
 | Your question | Where it is answered |
 |---|---|
@@ -2905,9 +2905,9 @@ In Fabric, not everything is up to you. If a button is missing, most likely some
 
 | Who | For example |
 |---|---|
-| **You do it yourself.** Today, at no extra cost | Almost everything in this stage: the names, the descriptions, the contact, the badge and the recycle bin |
-| **You ask an administrator** | What applies to the whole company, such as the labels or the other two badges |
-| **It costs extra** | The license for the labels, and the logs that write everything down |
+| **You do it yourself.** Today, at no extra cost | Almost everything in this stage: the names, the descriptions, the contact, the recycle bin and the badge, the mark that says which one is right |
+| **You ask an administrator** | What applies to the whole company: two other badges, and the labels, which say how sensitive each piece is |
+| **It costs extra** | The license for those labels, and the logs, which write down who does what |
 
 There are three administrators, and each one runs one thing:
 
@@ -2979,6 +2979,8 @@ Are there more? That is normal: the four columns of the table have theirs too, a
 
 Read them. Claude knows how your project is built. Some things only you know, so tell it: for example, that the sales do not include tax.
 
+Look at the one for your report too. Does it say where it comes from, and how often it changes? If not, ask for it now, before you say yes: “in the report, add where it comes from and how often it loads”. Does Claude ask you how often? Answer “every night”, if you gave it a [schedule](#10-give-it-a-schedule), or “when I start the load”, if you did not.
+
 > **Claude:** I wrote one for each piece, and one for each total. Read them: nothing has changed yet. Are they right?
 >
 > **You:** For Sales, add: before tax
@@ -2991,13 +2993,11 @@ Read them. Claude knows how your project is built. Some things only you know, so
 
 It takes a couple of minutes: it uploads the model again, and checks that the totals are still the same.
 
-Does the one for your report say where it comes from, and how often it changes? If not, ask for it the same way: “in the report, add where it comes from and how often it loads”. No [schedule](#10-give-it-a-schedule) yet? Then it is not every night, and Claude knows that.
-
-**Be careful:** do not put people's names there, or anything sensitive. Some people can read a description even if they cannot open the data.
+**Be careful:** do not put people's names in a description, or anything sensitive. Some people can read it even if they cannot open the data.
 
 **What to check:** ask in the same chat “which pieces have no description?”. It has to answer that none is missing. In Fabric, you read them in [step 9](#9-look-for-it-in-the-catalog).
 
-> **Did you split the report in stage 6?** Claude has uploaded the model again: check in Fabric that everyone is still in their role. In your workspace, click the three dots of `coffee_sales_model`, and **Security**.
+> **Did you split the report in stage 6?** Claude has uploaded the model again: check in Fabric that everyone is still in their role. In your workspace, click the three dots of `coffee_sales_model`, and **Security**. Next to each role, in parentheses, you see how many people are in it. Is someone missing? [Put them in again](#3-put-each-person-in-their-role).
 
 ### 4. Say who to ask
 
@@ -3012,12 +3012,12 @@ If someone has a question, who do they write to? That is the **contact**, and yo
 
 Do not look for it on the model: the contact is only for reports.
 
-**What to check:** open the report, and click its name in the bar at the top. The contact is there. If you click it, an email to that person opens.
+**What to check:** open the report. At the top, to the right of the tabs, there is a small arrow: click it. The contact is there. If you click it, an email to that person opens.
 
 Now, the workspace, which has its own list. Only an Admin of the workspace can change it. If you created it, that is you:
 
 1. On the left, click **Workspaces** again. Next to `Tests`, click the three dots, and **Workspace settings**. The gear at the top, inside the workspace, works too.
-2. Look for **Contact list**. If you created the workspace, you are already on it. Add the people who need to know about the changes, and save.
+2. Go to **General**, and scroll down to the notifications. **Contact list** is there. If you created the workspace, with the buttons, you are already on it. Add the people who need to know about the changes, and save.
 
 The messages from [step 13](#13-before-you-change-something-look-at-the-impact) go to that list.
 
@@ -3045,7 +3045,7 @@ Now, the badge: a mark that says, this is the right one. Fabric calls it **Endor
 
 *You are in: Fabric*
 
-Before that, check one thing: that the report says the same as your gold table. Open the report, and look at the total at the top. Then ask Claude in the chat: “what does my gold table add up to?”. In mine, 19,004.1 in both places. Do they match? Then add the badge.
+Before that, check one thing: that the report says the same as your gold table. Open the report, and look at the total at the top. Then go back to VS Code, and ask Claude in the chat: “what does my gold table add up to?”. If it asks you which project, say “with Coffee sales”. In mine, 19,004.1 in both places. Do they match? Go back to Fabric, and add the badge. Are they different? Do not add it yet: ask Claude why.
 
 ![The badge of the model, in five steps. One: the three dots of the model, and Settings. Two: Endorsement and discovery. Three: Promoted, which you can add yourself. Certified and Master data depend on an administrator. Four: the box Make discoverable gets checked by itself: clear it. Five: Apply. Then, the same in the report.](../images/badge-en.svg)
 
@@ -3058,7 +3058,9 @@ Before that, check one thing: that the report says the same as your gold table. 
 
 **What to check:** in the list of your workspace, both have their badge, in the **Endorsement** column.
 
-Claude does not do this one. You add the badge, because you are the one who answers for it.
+Claude does not do this one. You add the badge, because you are the one who answers for it. And it stays: even if Claude uploads the report or the model again, the badge and the contact are still there.
+
+> **Do you get Try free?** Your account is a free one, and you need the Power BI trial. It is explained in [stage 1](#2-create-your-workspace).
 
 > **Is Certified grayed out?** That means you are not authorized. Next to it there is a link, **How do I get content certified**, about how to ask. If it tells you nothing, ask the administrator. For the café, Promoted is enough.
 
@@ -3119,7 +3121,7 @@ Each new report that you make from that model gets the same label. Check the one
 
 **What to check:** open the report. Its label is at the top, in the header.
 
-**Be careful:** does your company put one on everything new? What Claude creates may come without it. Check, and add it yourself.
+Does your company put one on everything new? In my test, what Claude created came with it. Check if it does in yours too.
 
 > **Did the piece already have another label?** Ask before you change it. Some companies add a lock to the label, and someone could be left out.
 
@@ -3136,18 +3138,22 @@ The person who runs the kitchen wants to see the report, but does not know which
 Look for it yourself:
 
 1. In the bar on the left, click **OneLake**. **OneLake catalog** opens, on the **Explore** tab.
-2. The list starts with the data only. Above it is the filter for the type of piece: open it, and change it to see the reports too.
-3. Look for `coffee_sales_report`. Do you have many pieces? Type `sales` in the search box.
-4. Look next to each name: there you see its owner (**Owner**), its workspace (**Location**) and its badge (**Endorsement**).
-5. Click the name of the report. Its card opens: there you read the description, and see who to ask.
+2. The list starts with the data only. Above it is the filter for the type of piece: open it, go to the group for insights, **Insight types**, and check **Report**. Now you see only the reports.
+3. In the search box of the catalog, type `sales`. Do it after the filter: when you change the group, the box is cleared.
+4. Look next to each name: there you see its workspace, in **Location**, and its badge, in **Endorsement**. The owner, **Owner**, is empty: that is normal for reports.
+5. Click `coffee_sales_report`. Its card opens, and in **Contact** you see who to ask.
+6. And the description? The card of a report does not show it. The search at the very top does: on the right, click the magnifying glass, **Search**. On some screens it is a box, in the center.
+7. Type `coffee_sales_report`, and press **Enter**. A list opens, and under each name you see its workspace, its description and its badge.
 
-**What to check:** the card has the description from step 3, and the badge from step 6. Look at the one for the model too, `coffee_sales_model`.
+**What to check:** the card has the contact from step 4, and the badge from step 6. And the search at the top shows the description from step 3. Did you just add it, and it is not there? Wait a couple of minutes, and search again.
 
-Do the same before you create a new report. If there is one already, you save yourself a “Sales (2)”. Do you want to see only what has a badge? On the left, click **Endorsed items**.
+That search is on every page of Fabric, and it looks in the names and in the descriptions. That is why it matters to write them well. The box in the catalog only looks in the names.
 
-> **Is the report not there?** Check the filter for the type again. And on the left, choose **All workspaces**. Is it still missing? You may not have permission: the catalog does not hand out keys.
+Do the same before you create a new report. If there is one already, you save yourself a “Sales (2)”. Do you want to see only what has a badge? In the catalog, on the left, click **Endorsed items**.
 
-> **And the search box at the very top?** It works too, and it is on every page of Fabric. It searches the names and the descriptions. That is why it matters to write them well.
+> **Is the report not there?** Check the filter again: it has to be on the reports. And on the left, choose **All workspaces**. Is it still missing? You may not have permission: the catalog does not hand out keys.
+
+> **What about the model?** It is in the other group, the one with the data, which is how the list starts. Its card does show the description, and its owner and its tables too.
 
 > **What about the data that never stops arriving?** It has its own list, the Real-Time hub. It is in the bar on the left, in **Real-Time**. At the café, you will only find something of yours there if you built the live sales with an Eventstream, in [stage 5](#3-the-three-ways-in). If not, nothing will show, and that is fine.
 
@@ -3159,12 +3165,12 @@ The catalog has another tab that looks at what is yours: it tells you what is mi
 
 When you open it, it creates a report and a model in your personal workspace, **My workspace**. The tab uses them: leave them as they are.
 
-1. In the catalog, click the **Govern** tab. The first time, it takes a while.
+1. On the left, click **OneLake**, and then the **Govern** tab. The first time, it takes a while, and a window comes up to introduce it: close it.
 2. Do you run Fabric at your company? Choose **My data estate**: that is what is yours. If you do not run it, you do not have to choose anything.
 3. Look for **Recommended actions**. Each card is something that is missing, such as a description or a badge.
-4. Click a card. It tells you why it matters, how to fix it and which pieces they are.
+4. Click a card. A page opens, and it tells you why it matters, how to fix it and which pieces they are.
 
-**What to check:** no piece of the café shows up without a description. Is there one that you have already fixed? Click **Refresh**.
+**What to check:** no piece of the café shows up without a description. Is there one that you have already fixed? Click **Refresh**, next to where it says when the data was last updated.
 
 > **No Govern tab?** It arrives region by region: maybe not to yours yet. You do not need it to go on.
 
@@ -3233,10 +3239,10 @@ Now, the other way around. In the gold table, you want to rename a column: categ
 Looking does not change anything. Try it with the café:
 
 1. In the lineage, look for the card of your lakehouse, `coffee_sales_data`.
-2. On that card, click the icon for the impact analysis.
+2. That card has two icons. One is the arrow that lights up its path, the one from step 12. Click the other one: it opens the impact analysis.
 3. Choose **All downstream items**. The other tab, **Child items**, only shows the first level.
 
-**What to check:** you see the model, `coffee_sales_model`, and its report, `coffee_sales_report`. Those are the ones you would have to check. The SQL analytics endpoint shows up too: it comes with the lakehouse.
+**What to check:** you see the model, `coffee_sales_model`, and its report, `coffee_sales_report`. Those are the ones you would have to check. The SQL analytics endpoint shows up too: it is another door to read your tables, and it comes with the lakehouse.
 
 Right from there you can let people know by email, with **Notify contacts**. You write the message, and click **Send**.
 
@@ -3264,13 +3270,13 @@ Did the load fail? Who opens your report? Who shared Sales final? You can find o
 | Your question | Where to look | Who looks |
 |---|---|---|
 | Did anything fail? How long did it take? | In **Monitor**, [step 15](#15-see-if-it-went-well-monitor) | You |
-| Who opens my report? | In its usage metrics, [step 18](#18-retire-a-report-and-delete-it-later). They keep 30 days | You, with Power BI Pro |
+| Who opens my report? | In its usage metrics: they are point 1 of [step 18](#18-retire-a-report-and-delete-it-later), and they work for any report. They keep 30 days | You, with Power BI Pro |
 | Who changed a notebook? | In its **History**, right there in the notebook | You |
 | Which line changed? | In Git, [stage 8](#8-your-versions-with-git) | You |
 | Who read the data? | In OneLake diagnostics | You, if it was already on |
 | What did people ask with SQL? | In the SQL audit logs | You, if they were already on |
 | Why is it slow, and since when? | In workspace monitoring. It keeps 30 days | You, if it was already on |
-| Who shared or deleted a report? | In the Purview audit. It keeps 180 days | You ask whoever runs it |
+| Who shared or deleted a report? | In the audit of Purview, the Microsoft tool that protects a company's data. It keeps 180 days | You ask whoever runs it |
 | Who is using up the capacity? | In **Fabric Capacity Metrics**. It keeps 14 days | You ask whoever runs the capacity |
 
 The three that say “already on” are off by default. You turn them on in [step 16](#16-the-cameras-are-off-by-default).
@@ -3291,13 +3297,13 @@ Always start here. There is nothing to turn on, and it does not cost extra.
 
 **What to check:** you see `coffee_sales_pipeline`, and it says **Succeeded**.
 
-> **Is your page the new one, or the usual one?** On the usual one, each line is a load, with its time. To see how long it took, check that column in **Column options**. The new one is in preview, and it is called **Job runs**. There, each line is a piece: how it ended the last time, and how long it takes on average. The other times, and the reason if it failed, are inside, in **Run history**. You go in with **Try it now**, and you go back with **Back to legacy Monitor hub**.
+> **Is your page the new one, or the usual one?** On the usual one, each line is a load, with its time. To see how long it took, check that column in **Column options**. The new one is in preview, which means that it is still being tested, and it is called **Job runs**. There, each line is a piece: how it ended the last time, and how long it takes on average. The other times, and the reason if it failed, are inside, in **Run history**. You go in with **Try it now**, and you go back with **Back to legacy Monitor hub**.
 
 > **Is the one you want missing?** The new page starts with the last 24 hours: change it in **Time**. On the usual one, check **Filter**. And neither of them updates by itself: click **Refresh** or **Reload**.
 
 > **And without leaving your workspace?** In its list, the **Next refresh** column says when your pipeline is due. If the load of the model fails, there is a red warning next to its date. Did the pipeline fail when you started it from inside? At the bottom, in **Output**, click the icon next to **Failed**: the reason is there.
 
-You can also ask Claude, in the chat: “has the load of Coffee sales failed?”. It tells you which piece failed, and why: it is [step 12 of stage 4](#12-if-it-fails-ask-why). And for Fabric to warn you, even with your computer off, there is [the email](#11-ask-for-an-email-if-it-fails).
+You can also ask Claude, in the chat: “has the load of Coffee sales failed?”. It tells you which piece failed, and why: it is [step 12 of stage 4](#12-if-it-fails-ask-why). And if the load has a [schedule](#10-give-it-a-schedule), Fabric can warn you even with your computer off: that is [the email](#11-ask-for-an-email-if-it-fails).
 
 > **Do you want warnings about other things, such as a load that takes too long?** For that, Fabric has another piece, **Activator**. It costs extra, and it needs workspace monitoring turned on, the one in the next step. For the café, the email is enough.
 
@@ -3349,7 +3355,7 @@ Try the recycle bin before you need it, with a piece that does not matter:
 
 1. In your workspace, click **New item**, and choose **Notebook**. Name it `recycle_test`. If it does not ask you, click the name it comes with, at the top.
 2. Go back to your workspace. Click the three dots of `recycle_test`, and **Delete**. Read the window: it talks about the recycle bin. Then say yes.
-3. In the menu of the workspace, click **Recycle bin**. There it is, with the days that it has left.
+3. On the page of your workspace, at the top right, next to **Manage access**, click **Recycle bin**. Your notebook is there, with the days that it has left.
 4. Select it with the circle on its left, and click **Restore**, in the bar at the top.
 
 **What to check:** `recycle_test` is in the list of your workspace again. Now you can delete it.
@@ -3373,7 +3379,7 @@ The recycle bin is in preview: Microsoft says it plans to add more pieces. So tr
 With the café just built, there is nothing to retire. Come back here the day you need it. A report does not come back, so you retire it first, and delete it later:
 
 1. **See if anyone opens it.** In your workspace, click the three dots of the report, and **View usage metrics report**. The first time, it takes a while: when it tells you that they are ready, click **View usage metrics**. You see how many times it was opened, over the last 30 days.
-2. **Ask its contact,** or its owner.
+2. **Ask its contact.** If nobody set one, you see whoever created the report.
 3. **Say it in the name.** In **Settings**, where you set the contact, call it “DO NOT USE · Sales final”. In the description, say which one is right: “Do not use. The right one is coffee_sales_report”. And save.
 4. **Wait a couple of weeks.**
 5. **Nobody misses it? Delete it.** Click its three dots, and **Delete**. But only the report.
@@ -3394,7 +3400,7 @@ Sixth question, answered: yes, you can delete it, but retire it first.
 
 *You are in: Fabric*
 
-Who do you ask about Sales final? The catalog shows its owner, and that person no longer works at the café. That is a risk: if the owner leaves, or does not sign in for 90 days, their pieces may stop working. If you can edit a piece, you can make it yours:
+Who do you ask about Sales final? Nobody set a contact, so you see whoever created it, and that person no longer works at the café. That is a risk: if the owner leaves, or does not sign in for 90 days, their pieces may stop working. If you can edit a piece, you can make it yours. Is it a report, like Sales final, or a model? With those, it is different: go to the table below. With the rest:
 
 1. In your workspace, click the three dots of the piece, and **Settings**.
 2. Open **About**.
@@ -3408,7 +3414,7 @@ With some pieces, something changes:
 | The piece | What changes |
 |---|---|
 | A model | The button is also called **Take over**, but it is on its settings page: the gear at the top, **Settings**, **Semantic models**, and the model |
-| A report | It has its own button. It is not the one in **About** |
+| A report | These points do not work: the button in **About** is not for reports, and Microsoft does not say where theirs is. Make its model yours, as in the row above: it is the one that reads the data, and the one that may stop loading. And on the report, set a contact who still works there, as in [step 4](#4-say-who-to-ask) |
 | A pipeline | Then make a small change, and save it. And its notebooks are taken over separately, one by one |
 
 ### 20. The workspace settings
@@ -3418,13 +3424,13 @@ With some pieces, something changes:
 One last stop: the workspace settings. They are like the electrical panel at home: you hardly ever touch it, but you should know where it is. Only an Admin of the workspace can change them.
 
 1. On the left, click **Workspaces**. Next to `Tests`, click the three dots, and **Workspace settings**.
-2. Go to **OneLake**, and check that **Enable file-level soft delete** is on. It is another recycle bin, the one for files: it keeps them for 7 days. You bring them back with another program, Azure Storage Explorer.
+2. Go to **OneLake**, and there, to **General**. Check that **Enable file-level soft delete** is on. Is it off? Turn it on. It is another recycle bin, the one for files: it keeps them for 7 days. You bring them back with another program, Azure Storage Explorer.
 3. Leave the rest as it is. This is what there is:
 
 | The setting | Where it is | Do I touch it? |
 |---|---|---|
-| Shortcut cache | In **OneLake** | Leave it alone. It is for data in another cloud: the café does not need it |
-| Domain | In its own tab | Only if your company uses them. It says which domain your workspace is in |
+| Shortcut cache | In **OneLake**, in **General** | Leave it alone. It is for data in another cloud: the café does not need it |
+| Domain | In **General**, where the name of the workspace is | Only if your company uses them. It says which domain your workspace is in |
 | Airflow | In **Data Factory**, **Apache Airflow Runtime Settings** | Leave it alone. It chains tasks, for people who code in Python. If you turn it on, it costs money |
 | Spark | In **Data Engineering/Science**, **Spark settings** | Leave it alone. It is the engine that runs your notebooks |
 
@@ -3438,17 +3444,17 @@ One last stop: the workspace settings. They are like the electrical panel at hom
 
 *You are in: Fabric*
 
-Where do you start? It is five steps, and in a few minutes the café is presentable. You do not need to ask anyone.
+Where do you start? It is five steps, and in a few minutes the café is presentable. You do not need to ask anyone. Did you come here in order? Then you have almost everything: only the one about the email is left.
 
 | What | Where it goes | How to do it |
 |---|---|---|
 | The descriptions | On each piece, with Claude | [Step 3](#3-give-each-piece-a-description) |
 | The contact | On the report and on the workspace | [Step 4](#4-say-who-to-ask) |
 | The badge, Promoted | On the model and on the report | [Step 6](#6-add-the-badge) |
-| The email that warns you if the load fails | On the pipeline | [Step 11 of stage 4](#11-ask-for-an-email-if-it-fails) |
+| The email that warns you if the load fails. It only works if the load has a [schedule](#10-give-it-a-schedule) | On the pipeline | [Step 11 of stage 4](#11-ask-for-an-email-if-it-fails) |
 | A look at what is missing | In the catalog, in **Govern** | [Step 10](#10-see-what-is-missing) |
 
-**What to check:** search for `sales` in the catalog again. The right one stands out: it says what it is, where it comes from and who to ask. And it has its badge.
+**What to check:** search for `sales` again, with the search at the very top. Your report stands out: it has its badge, and under its name it says what it is and where it comes from. And who to ask? That is on its card in the catalog.
 
 ### 22. Three mistakes that are easy to avoid
 

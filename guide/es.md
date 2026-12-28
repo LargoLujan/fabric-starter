@@ -2880,13 +2880,13 @@ Buscas ventas en Fabric, y salen tres informes: Ventas, Ventas (2) y Ventas fina
 
 Dices qué es cada pieza → Marcas la buena → Cualquiera la encuentra
 
-**Esta etapa todavía no está probada en Fabric.** Los pasos salen de la documentación de Microsoft, y lo que hace Claude solo ha pasado pruebas en mi ordenador. ¿Algo no sale como aquí? [Cuéntamelo](https://github.com/LargoLujan/fabric-starter/issues).
+**Probado en Fabric,** menos la etiqueta (paso 8), quién abre un informe (en el 18) y la pieza de quien ya no está (19). ¿Algo no sale como aquí? [Cuéntamelo](https://github.com/LargoLujan/fabric-starter/issues).
 
-**Antes de empezar,** necesitas el café montado, el de la [etapa 2](#2-tu-primer-proyecto). ¿Tu informe dice 19.004,1? Perfecto. ¿Dice 18.751,9? Es el total del primer día, y también vale. Un recordatorio: el lakehouse guarda tus tablas, el modelo tiene los totales, y el informe los enseña. A cada uno lo llamo pieza. Fabric los llama elementos.
+**Antes de empezar,** necesitas el café montado, el de la [etapa 2](#2-tu-primer-proyecto). ¿Tu informe dice 19.004,1? Perfecto. ¿Dice 18.751,9? Es el total del primer día, y también vale. Un recordatorio: el lakehouse guarda tus tablas, y la última, gold, ya viene sumada. El modelo tiene los totales, y el informe los enseña. Y el pipeline lo repite todo, con un botón. A cada uno lo llamo pieza. Fabric los llama elementos.
 
 Hoy te basta con un comando, `/fabric-starter:data-rules`. Lo demás lo haces tú, en la web de Fabric. ¿Escribes `/` en el chat, y ese comando no sale? Tu guía es antigua: [actualízala](#1-actualiza-la-guía-y-abre-un-chat-nuevo).
 
-Son seis preguntas. Ve a la que quieras:
+Son seis preguntas. ¿Es tu primera vez? Ve en orden: lo que pones en los pasos 3, 4 y 6 es lo que buscas después, en el 9. ¿Ya lo tienes puesto? Ve a la pregunta que quieras:
 
 | Tu pregunta | Dónde se contesta |
 |---|---|
@@ -2907,9 +2907,9 @@ En Fabric, no todo depende de ti. Si un botón no te sale, lo normal es que lo l
 
 | Quién | Por ejemplo |
 |---|---|
-| **Lo pones tú.** Hoy, y sin pagar nada más | Casi todo lo de esta etapa: los nombres, las descripciones, el contacto, el sello y la papelera |
-| **Se lo pides a un administrador** | Lo que vale para toda la empresa, como las etiquetas o los otros dos sellos |
-| **Se paga aparte** | La licencia para poner etiquetas, y los registros que lo apuntan todo |
+| **Lo pones tú.** Hoy, y sin pagar nada más | Casi todo lo de esta etapa: los nombres, las descripciones, el contacto, la papelera y el sello, la marca que dice cuál es el bueno |
+| **Se lo pides a un administrador** | Lo que vale para toda la empresa: otros dos sellos, y las etiquetas, que dicen lo delicada que es cada pieza |
+| **Se paga aparte** | La licencia para poner esas etiquetas, y los registros, que apuntan quién hace qué |
 
 Administradores hay tres, y cada uno lleva una cosa:
 
@@ -2981,6 +2981,8 @@ Claude escribe una para cada pieza, y otra para cada total, y te las enseña. La
 
 Léelas. Claude sabe cómo está montado tu proyecto. Lo que solo sabes tú, díselo: por ejemplo, que las ventas van sin IVA.
 
+Mira también la de tu informe. ¿Dice de dónde sale, y cada cuánto cambia? Si no, pídelo ahora, antes de decir que sí: «en el informe, añade de dónde sale y cada cuánto se carga». ¿Claude te pregunta cada cuánto? Contéstale «cada noche», si le pusiste un [horario](#10-ponle-un-horario), o «cuando yo lanzo la carga», si no.
+
 > **Claude:** He escrito una para cada pieza, y otra para cada total. Léelas: todavía no ha cambiado nada. ¿Están bien?
 >
 > **Tú:** En Ventas, añade: sin IVA
@@ -2993,13 +2995,11 @@ Léelas. Claude sabe cómo está montado tu proyecto. Lo que solo sabes tú, dí
 
 Tarda un par de minutos: vuelve a subir el modelo, y comprueba que los totales siguen iguales.
 
-En la de tu informe, ¿falta de dónde sale, o cada cuánto cambia? Pídeselo igual: «en el informe, añade de dónde sale y cada cuánto se carga». ¿No le pusiste un [horario](#10-ponle-un-horario)? Entonces no es cada noche, y Claude lo sabe.
-
-**Cuidado:** ahí no pongas nombres de personas, ni nada delicado. Una descripción la puede leer gente que no puede abrir los datos.
+**Cuidado:** en una descripción no pongas nombres de personas, ni nada delicado. La puede leer gente que no puede abrir los datos.
 
 **Qué comprobar:** pregúntale en el mismo chat «¿qué piezas no tienen descripción?». Tiene que contestar que no falta ninguna. En Fabric las lees en el [paso 9](#9-búscalo-en-el-catálogo).
 
-> **¿Repartiste el informe en la etapa 6?** Claude ha vuelto a subir el modelo: mira en Fabric que cada persona siga en su rol. En tu área, pulsa los tres puntos de `ventas_cafe_model`, y **Security** (Seguridad).
+> **¿Repartiste el informe en la etapa 6?** Claude ha vuelto a subir el modelo: mira en Fabric que cada persona siga en su rol. En tu área, pulsa los tres puntos de `ventas_cafe_model`, y **Security** (Seguridad). Al lado de cada rol, entre paréntesis, sale cuánta gente hay dentro. ¿Falta alguien? [Ponlo otra vez](#3-pon-a-cada-persona-en-su-rol).
 
 ### 4. Pon a quién preguntar
 
@@ -3014,16 +3014,16 @@ Si alguien tiene una duda, ¿a quién le escribe? Eso es el **contacto**, y lo p
 
 En el modelo no lo busques: el contacto es cosa de los informes.
 
-**Qué comprobar:** abre el informe, y pulsa su nombre en la barra de arriba. Ahí sale el contacto. Si lo pulsas, se abre un correo para escribirle.
+**Qué comprobar:** abre el informe. Arriba, a la derecha de las pestañas, hay una flecha pequeña: púlsala. Ahí sale el contacto. Si lo pulsas, se abre un correo para escribirle.
 
 Ahora, el área de trabajo, que tiene su propia lista. Solo la cambia un Admin del área. Si la creaste tú, lo eres:
 
 1. A la izquierda, pulsa otra vez **Workspaces** (Áreas de trabajo). Al lado de `Pruebas`, pulsa los tres puntos, y **Workspace settings** (Configuración del área de trabajo). También vale la rueda de arriba, dentro del área.
-2. Busca **Contact list** (Lista de contactos). Si creaste tú el área, ya estás en ella. Añade a quien tenga que enterarse de los cambios, y guarda.
+2. Entra en **General**, y baja hasta «Notificaciones». Ahí está **Contact list** (Contactos del área de trabajo). Si creaste tú el área, con los botones, ya estás en ella. Añade a quien tenga que enterarse de los cambios, y guarda.
 
 A esa lista llegan los avisos del [paso 13](#13-antes-de-cambiar-algo-mira-el-impacto).
 
-> **¿El contacto es lo mismo que el dueño?** No. El dueño, **Owner**, es quien creó la pieza. A veces es otra persona, y a veces ya no está. Si nadie pone un contacto, sale quien creó el informe.
+> **¿El contacto es lo mismo que el dueño?** No. El dueño, **Owner** (Propietario), es quien creó la pieza. A veces es otra persona, y a veces ya no está. Si nadie pone un contacto, sale quien creó el informe.
 
 ### 5. Los tres sellos
 
@@ -3032,14 +3032,14 @@ A esa lista llegan los avisos del [paso 13](#13-antes-de-cambiar-algo-mira-el-im
 Falta el sello, una marca que dice: este es el bueno. Fabric lo llama **Endorsement** (Aprobación). Y hay tres:
 
 - **Promocionada.** Lo pones tú, para recomendar algo tuyo. En inglés, Promoted. *Como el tendero que te dice: llévate este.*
-- **Certificada.** Solo lo ponen las personas que elige el administrador. En inglés, Certified. *Como el sello del inspector.*
+- **Certificado.** Solo lo ponen las personas que elige el administrador. En inglés, Certified. *Como el sello del inspector.*
 - **Datos maestros.** Dice cuál manda, si hay varios. También depende del administrador. En inglés, Master data. *Como el libro oficial de precios: si hay dos precios, manda el del libro.*
 
 | Sello | Qué hace falta para ponerlo | Dónde se pone |
 |---|---|---|
 | Promocionada | Poder editar la pieza. Nada más | En casi todo lo que puedas editar |
-| Certificada | Que el administrador lo encienda y te elija a ti, y poder editar la pieza | En casi todo lo que puedas editar |
-| Datos maestros | Lo mismo que para Certificada | En lo que tiene datos, como un modelo o un lakehouse. En un informe, no |
+| Certificado | Que el administrador lo encienda y te elija a ti, y poder editar la pieza | En casi todo lo que puedas editar |
+| Datos maestros | Lo mismo que para Certificado | En lo que tiene datos, como un modelo o un lakehouse. En un informe, no |
 
 **Cuidado:** ninguno comprueba los números, ni da permiso para entrar. El sello vale lo que vale quien lo pone.
 
@@ -3047,9 +3047,9 @@ Falta el sello, una marca que dice: este es el bueno. Fabric lo llama **Endorsem
 
 *Estás en: Fabric*
 
-Antes, una comprobación: que el informe diga lo mismo que tu tabla gold. Abre el informe, y mira el total de arriba. Después, pregúntale a Claude en el chat: «¿cuánto suma mi tabla gold?». En el mío, 19.004,1 en los dos sitios. ¿Coinciden? Entonces, pon el sello.
+Antes, una comprobación: que el informe diga lo mismo que tu tabla gold. Abre el informe, y mira el total de arriba. Después, vuelve a VS Code, y pregúntale a Claude en el chat: «¿cuánto suma mi tabla gold?». Si te pregunta con qué proyecto, dile «con Ventas café». En el mío, 19.004,1 en los dos sitios. ¿Coinciden? Vuelve a Fabric, y pon el sello. ¿No coinciden? Todavía no lo pongas: pregúntale a Claude por qué.
 
-![El sello del modelo, en cinco pasos. Uno: los tres puntos del modelo, y Configuración. Dos: Aprobación y detección. Tres: Promocionada, que la puedes poner tú. Certificada y Datos maestros dependen de un administrador. Cuatro: la casilla Active la visibilidad se marca sola: quítala. Cinco: Aplicar. Después, lo mismo en el informe.](../images/badge-es.svg)
+![El sello del modelo, en cinco pasos. Uno: los tres puntos del modelo, y Configuración. Dos: Aprobación y detección. Tres: Promocionada, que la puedes poner tú. Certificado y Datos maestros dependen de un administrador. Cuatro: la casilla Active la visibilidad se marca sola: quítala. Cinco: Aplicar. Después, lo mismo en el informe.](../images/badge-es.svg)
 
 1. Entra en tu área de trabajo. Pulsa los tres puntos del modelo, `ventas_cafe_model`, y elige **Settings** (Configuración).
 2. Busca **Endorsement and discovery** (Aprobación y detección), y ábrelo.
@@ -3060,9 +3060,11 @@ Antes, una comprobación: que el informe diga lo mismo que tu tabla gold. Abre e
 
 **Qué comprobar:** en la lista de tu área, los dos llevan su sello, en la columna **Endorsement** (Aprobación).
 
-Esto no lo hace Claude. El sello lo pones tú, porque eres tú quien da la cara.
+Esto no lo hace Claude. El sello lo pones tú, porque eres tú quien da la cara. Y se queda: aunque Claude suba otra vez el informe o el modelo, siguen ahí el sello y el contacto.
 
-> **¿Certified (Certificada) te sale en gris?** Es que no tienes autorización. Al lado hay un enlace, **How do I get content certified**, para saber cómo pedirla. Si no te dice nada, pregunta al administrador. Para el café, con Promocionada te basta.
+> **¿Te sale Try free (Probar gratis)?** Tu cuenta es gratuita, y hace falta la prueba de Power BI. Está contada en la [etapa 1](#2-crea-tu-área-de-trabajo).
+
+> **¿Certified (Certificado) te sale en gris?** Es que no tienes autorización. Al lado hay un enlace, **How do I get content certified**, para saber cómo pedirla. Si no te dice nada, pregunta al administrador. Para el café, con Promocionada te basta.
 
 > **¿Por qué quitar esas dos marcas?** Con la primera, el modelo lo encuentra toda tu empresa, también quien no tiene permiso. Con la segunda, el informe sale en la página de inicio de quien puede verlo. Para el café no hacen falta. ¿No te salen? Mejor: no hay nada que quitar.
 
@@ -3121,7 +3123,7 @@ Cada informe nuevo que hagas con ese modelo nace con su misma etiqueta. Los que 
 
 **Qué comprobar:** abre el informe. Su etiqueta sale arriba, en la cabecera.
 
-**Cuidado:** ¿tu empresa le pone una a todo lo nuevo? Lo que crea Claude puede salir sin ella. Míralo, y pónsela tú.
+¿Tu empresa le pone una a todo lo nuevo? En mi prueba, lo que creó Claude salió con ella. Mira si en la tuya también.
 
 > **¿La pieza ya tenía otra etiqueta?** Pregunta antes de cambiarla. Algunas empresas le añaden un candado a la etiqueta, y alguien se puede quedar fuera.
 
@@ -3138,18 +3140,22 @@ Quien lleva la cocina quiere ver el informe, y no sabe en qué área está. OneL
 Búscalo tú:
 
 1. En la barra de la izquierda, pulsa **OneLake**. Se abre **OneLake catalog** (Catálogo de OneLake), en la pestaña **Explore** (Explorar).
-2. La lista empieza solo con los datos. Encima está el filtro del tipo de pieza: ábrelo, y cámbialo para que salgan también los informes.
-3. Busca `ventas_cafe_report`. ¿Tienes muchas piezas? Escribe `ventas` en la caja de buscar.
-4. Mira al lado de cada nombre: ahí salen su dueño (**Owner**), su área (**Location**) y su sello (**Endorsement**).
-5. Pulsa el nombre del informe. Se abre su ficha: ahí lees la descripción, y a quién preguntar.
+2. La lista empieza solo con los datos. Encima está el filtro del tipo de pieza: ábrelo, entra en el grupo **Insight types** (Conclusiones), y marca **Report** (Informe). Ahora salen solo los informes.
+3. En la caja de buscar del catálogo, escribe `ventas`. Hazlo después del filtro: al cambiar de grupo, la caja se vacía.
+4. Mira al lado de cada nombre: ahí salen su área, en **Location** (Ubicación), y su sello, en **Endorsement** (Aprobación). El dueño, **Owner** (Propietario), sale vacío: en los informes es normal.
+5. Pulsa `ventas_cafe_report`. Se abre su ficha, y en **Contact** (Contacto) ves a quién preguntar.
+6. ¿Y la descripción? La ficha de un informe no la enseña. Para eso está el buscador de arriba del todo: a la derecha, pulsa la lupa, **Search** (Buscar). En algunas pantallas es una caja, en el centro.
+7. Escribe `ventas_cafe_report`, y pulsa **Intro**. Sale una lista, y debajo de cada nombre están su área, su descripción y su sello.
 
-**Qué comprobar:** la ficha tiene la descripción del paso 3, y el sello del paso 6. Mira también la del modelo, `ventas_cafe_model`.
+**Qué comprobar:** la ficha tiene el contacto del paso 4, y el sello del paso 6. Y el buscador de arriba enseña la descripción del paso 3. ¿La acabas de poner, y no sale? Espera un par de minutos, y busca otra vez.
 
-Haz lo mismo antes de crear un informe nuevo. Si ya hay uno, te ahorras un «Ventas (2)». ¿Quieres ver solo lo que lleva sello? A la izquierda, pulsa **Endorsed items** (Elementos aprobados).
+Ese buscador está en todas las páginas de Fabric, y mira en los nombres y en las descripciones. Por eso importa escribirlas bien. La caja del catálogo solo mira en los nombres.
 
-> **¿No te sale el informe?** Mira otra vez el filtro del tipo. Y a la izquierda, elige todas las áreas, **All workspaces**. ¿Sigue sin salir? Puede que no tengas permiso: el catálogo no da llaves.
+Haz lo mismo antes de crear un informe nuevo. Si ya hay uno, te ahorras un «Ventas (2)». ¿Quieres ver solo lo que lleva sello? En el catálogo, a la izquierda, pulsa **Endorsed items** (Elementos aprobados).
 
-> **¿Y la caja de buscar de arriba del todo?** También vale, y está en todas las páginas de Fabric. Busca en los nombres y en las descripciones. Por eso importa escribirlas bien.
+> **¿No te sale el informe?** Mira otra vez el filtro: tiene que estar en los informes. Y a la izquierda, elige **All workspaces** (Todas las áreas de trabajo). ¿Sigue sin salir? Puede que no tengas permiso: el catálogo no da llaves.
+
+> **¿Y el modelo?** Está en el otro grupo, el de los datos, que es como empieza la lista. Su ficha sí enseña la descripción, y también su dueño y sus tablas.
 
 > **¿Y los datos que no paran de llegar?** Tienen su propia lista, el centro de tiempo real (en inglés, Real-Time hub). Está en la barra de la izquierda, en **Real-Time**. En el café, solo verás algo tuyo si montaste las ventas en directo con un Eventstream, en la [etapa 5](#3-los-tres-caminos). Si no, no saldrá nada, y está bien.
 
@@ -3161,12 +3167,12 @@ El catálogo tiene otra pestaña que repasa lo tuyo: te dice qué falta, y cómo
 
 Al abrirla, crea un informe y un modelo en tu área personal, **My workspace** (Mi área de trabajo). Los usa la propia pestaña: déjalos como están.
 
-1. En el catálogo, pulsa la pestaña **Govern** (Administrar). La primera vez tarda un poco.
+1. A la izquierda, pulsa **OneLake**, y después la pestaña **Govern** (Administrar). La primera vez tarda un poco, y sale una ventana que te la presenta: ciérrala.
 2. ¿Llevas tú Fabric en tu empresa? Elige **My data estate** (Mi patrimonio de datos): es lo tuyo. Si no lo llevas, no tienes que elegir nada.
 3. Busca **Recommended actions** (Acciones recomendadas). Cada tarjeta es algo que falta, como una descripción o un sello.
-4. Pulsa una tarjeta. Te dice por qué importa, cómo se arregla y qué piezas son.
+4. Pulsa una tarjeta. Se abre una página que te dice por qué importa, cómo se arregla y qué piezas son.
 
-**Qué comprobar:** ninguna pieza del café sale sin descripción. ¿Sale alguna que ya has arreglado? Pulsa **Refresh**.
+**Qué comprobar:** ninguna pieza del café sale sin descripción. ¿Sale alguna que ya has arreglado? Pulsa **Refresh** (Actualizar), al lado de donde pone cuándo se actualizaron los datos.
 
 > **¿No te sale Govern (Administrar)?** Llega por regiones: puede que a la tuya, todavía no. No la necesitas para seguir.
 
@@ -3238,9 +3244,9 @@ Mirar no cambia nada. Pruébalo con el café:
 2. En ella, pulsa el icono del impacto, «Mostrar impacto en las áreas de trabajo».
 3. Elige **All downstream items** (Todos los elementos descendientes). La otra pestaña, **Child items** (Elementos secundarios), solo enseña lo primero que cuelga.
 
-**Qué comprobar:** salen el modelo, `ventas_cafe_model`, y su informe, `ventas_cafe_report`. Eso es lo que habría que revisar. Sale también el punto de conexión de SQL: viene solo con el lakehouse.
+**Qué comprobar:** salen el modelo, `ventas_cafe_model`, y su informe, `ventas_cafe_report`. Eso es lo que habría que revisar. Sale también el punto de conexión de SQL: es otra puerta para leer tus tablas, y viene sola con el lakehouse.
 
-Desde ahí mismo se puede avisar por correo, con **Notify contacts** (Notificar contactos). Escribes el mensaje, y pulsas **Send**.
+Desde ahí mismo se puede avisar por correo, con **Notify contacts** (Notificar contactos). Escribes el mensaje, y pulsas **Send** (Enviar).
 
 **Cuidado:** es un correo de verdad. Llega con tu nombre a las listas de contactos de todas las áreas que salen, las del [paso 4](#4-pon-a-quién-preguntar). Para probar, no lo mandes.
 
@@ -3266,13 +3272,13 @@ Cuarta pregunta, contestada: a quien salga en el impacto. Avísale antes.
 | Tu pregunta | Dónde se mira | Quién lo mira |
 |---|---|---|
 | ¿Ha fallado algo? ¿Cuánto tardó? | En **Monitor** (Supervisión), el [paso 15](#15-mira-si-ha-ido-bien-monitor) | Tú |
-| ¿Quién abre mi informe? | En sus métricas de uso, el [paso 18](#18-retira-un-informe-y-después-bórralo). Guardan 30 días | Tú, con Power BI Pro |
+| ¿Quién abre mi informe? | En sus métricas de uso: son el punto 1 del [paso 18](#18-retira-un-informe-y-después-bórralo), y valen para cualquier informe. Guardan 30 días | Tú, con Power BI Pro |
 | ¿Quién ha cambiado un cuaderno? | En su **History** (Historial), dentro del propio cuaderno | Tú |
 | ¿Qué línea ha cambiado? | En Git, la [etapa 8](#8-tus-versiones-con-git) | Tú |
 | ¿Quién ha leído los datos? | En los diagnósticos de OneLake | Tú, si ya estaban encendidos |
 | ¿Qué se ha preguntado por SQL? | En la auditoría de SQL | Tú, si ya estaba encendida |
 | ¿Por qué va lento, y desde cuándo? | En la supervisión del área. Guarda 30 días | Tú, si ya estaba encendida |
-| ¿Quién ha compartido o borrado un informe? | En la auditoría de Purview. Guarda 180 días | Se lo preguntas a quien la lleva |
+| ¿Quién ha compartido o borrado un informe? | En la auditoría de Purview, la herramienta de Microsoft que protege los datos de una empresa. Guarda 180 días | Se lo preguntas a quien la lleva |
 | ¿Quién gasta la capacidad? | En **Fabric Capacity Metrics**. Guarda 14 días | Se lo preguntas a quien lleva la capacidad |
 
 Las tres que dicen «si ya estaba» vienen apagadas. Se encienden en el [paso 16](#16-las-cámaras-vienen-apagadas).
@@ -3293,13 +3299,13 @@ Empieza siempre por aquí. No hay que encender nada, y no se paga aparte.
 
 **Qué comprobar:** sale `ventas_cafe_pipeline`, y pone **Succeeded** (Correcto).
 
-> **¿Tu página es la nueva, o la de siempre?** En la de siempre, cada línea es una carga, con su hora. Para ver lo que tardó, marca esa columna en **Column options** (Opciones de columna). La nueva está en vista previa, y se llama **Job runs** (Ejecuciones de trabajos). Ahí cada línea es una pieza: cómo acabó la última vez, y cuánto tarda de media. Las demás veces, y el motivo si falló, están dentro, en **Run history** (Historial de ejecución). Se entra con **Try it now** (Probar ahora), y se sale con **Back to legacy Monitor hub** (Volver al centro de supervisión heredado).
+> **¿Tu página es la nueva, o la de siempre?** En la de siempre, cada línea es una carga, con su hora. Para ver lo que tardó, marca esa columna en **Column options** (Opciones de columna). La nueva está en vista previa, es decir, todavía a prueba, y se llama **Job runs** (Ejecuciones de trabajos). Ahí cada línea es una pieza: cómo acabó la última vez, y cuánto tarda de media. Las demás veces, y el motivo si falló, están dentro, en **Run history** (Historial de ejecución). Se entra con **Try it now** (Probar ahora), y se sale con **Back to legacy Monitor hub** (Volver al centro de supervisión heredado).
 
 > **¿No ves la que buscas?** La página nueva empieza por las últimas 24 horas: cámbialo en **Time** (Hora). En la de siempre, mira **Filter** (Filtro). Y ninguna se pone al día sola: pulsa **Refresh** o **Reload** (Actualizar).
 
 > **¿Y sin salir de tu área?** En su lista, la columna **Next refresh** (Próxima actualización) dice cuándo le toca a tu pipeline. Si falla la carga del modelo, sale un aviso rojo al lado de su fecha. ¿Ha fallado el pipeline al lanzarlo tú desde dentro? Abajo, en **Output** (Salida), pulsa el icono que hay al lado de **Failed** (Error): ahí está el motivo.
 
-También se lo puedes preguntar a Claude, en el chat: «¿ha fallado la carga de Ventas café?». Te dice qué pieza ha fallado, y por qué: es el [paso 12 de la etapa 4](#12-si-falla-pregunta-por-qué). Y para que te avise Fabric, con tu ordenador apagado, está [el correo](#11-pide-un-correo-si-falla).
+También se lo puedes preguntar a Claude, en el chat: «¿ha fallado la carga de Ventas café?». Te dice qué pieza ha fallado, y por qué: es el [paso 12 de la etapa 4](#12-si-falla-pregunta-por-qué). Y si la carga tiene [horario](#10-ponle-un-horario), Fabric te puede avisar con tu ordenador apagado: es [el correo](#11-pide-un-correo-si-falla).
 
 > **¿Quieres avisos de otras cosas, como que tarda demasiado?** Para eso Fabric tiene otra pieza, **Activator**. Se paga aparte, y necesita encendida la supervisión del área, la del paso siguiente. Para el café, con el correo te basta.
 
@@ -3351,7 +3357,7 @@ Prueba la papelera antes de necesitarla, con algo que no te importe:
 
 1. En tu área de trabajo, pulsa **New item** (Nuevo elemento), y elige **Notebook** (Cuaderno). Ponle de nombre `prueba_papelera`. Si no te lo pregunta, pulsa el nombre que trae, arriba.
 2. Vuelve a tu área. Pulsa los tres puntos de `prueba_papelera`, y **Delete** (Eliminar). Lee la ventana: habla de la papelera. Entonces, di que sí.
-3. En el menú del área, pulsa **Recycle bin** (Papelera de reciclaje). Ahí está, y en «Expira en» pone los días que le quedan.
+3. En la página de tu área, arriba a la derecha, al lado de **Manage access** (Administrar acceso), pulsa **Recycle bin** (Papelera de reciclaje). Ahí está tu cuaderno, y en «Expira en» pone los días que le quedan.
 4. Márcalo con el círculo de su izquierda, y pulsa **Restore** (Restaurar), en la barra de arriba.
 
 **Qué comprobar:** sale el aviso «Elemento restaurado», y `prueba_papelera` está otra vez en la lista de tu área. Ya puedes borrarlo.
@@ -3375,7 +3381,7 @@ La papelera está en vista previa: Microsoft dice que añadirá más piezas. Por
 Con el café recién montado no te sobra ninguno. Vuelve aquí el día que te pase. Como un informe no vuelve, primero se retira, y después se borra:
 
 1. **Mira si alguien lo abre.** En tu área, pulsa los tres puntos del informe, y **View usage metrics report** (Ver informe de métricas de uso). La primera vez tarda un poco: cuando te avise, pulsa **View usage metrics**. Dice cuántas veces se ha abierto, en los últimos 30 días.
-2. **Pregunta a su contacto,** o a su dueño.
+2. **Pregunta a su contacto.** Si nadie puso uno, sale quien creó el informe.
 3. **Avisa en el nombre.** En **Settings** (Configuración), donde pusiste el contacto, llámalo «NO USAR · Ventas final». En la descripción, di cuál es el bueno: «No lo uses. El bueno es ventas_cafe_report». Y guarda.
 4. **Espera un par de semanas.**
 5. **¿Nadie lo echa de menos? Bórralo.** Pulsa sus tres puntos, y **Delete** (Eliminar). Pero solo el informe.
@@ -3396,7 +3402,7 @@ Sexta pregunta, contestada: se puede borrar, pero primero se retira.
 
 *Estás en: Fabric*
 
-¿A quién preguntas por Ventas final? En el catálogo sale su dueño, y ya no trabaja en el café. Eso es un riesgo: si el dueño se va, o no entra en 90 días, sus piezas pueden dejar de funcionar. Si puedes editar una pieza, te la puedes quedar:
+¿A quién preguntas por Ventas final? Nadie le puso un contacto, y sale quien lo creó, que ya no trabaja en el café. Eso es un riesgo: si el dueño se va, o no entra en 90 días, sus piezas pueden dejar de funcionar. Si puedes editar una pieza, te la puedes quedar. ¿Es un informe, como Ventas final, o un modelo? Con esos no es así: ve a la tabla de abajo. Con las demás:
 
 1. En tu área de trabajo, pulsa los tres puntos de la pieza, y **Settings** (Configuración).
 2. Abre **About** (Acerca de).
@@ -3410,7 +3416,7 @@ En algunas piezas cambia algo:
 | La pieza | Qué cambia |
 |---|---|
 | Un modelo | El botón también se llama **Take over**, pero está en la página de sus ajustes: el engranaje de arriba, **Settings** (Configuración), **Semantic models**, y el modelo |
-| Un informe | Tiene su propio botón. No es el de **About** (Acerca de) |
+| Un informe | Estos puntos no valen: el botón de **About** (Acerca de) no es para los informes, y Microsoft no dice dónde está el suyo. Quédate con su modelo, como en la fila de arriba: es el que lee los datos, y el que puede dejar de cargar. Y en el informe, pon un contacto que siga ahí, como en el [paso 4](#4-pon-a-quién-preguntar) |
 | Un pipeline | Después, haz un cambio pequeño y guárdalo. Y sus cuadernos se asumen aparte, uno a uno |
 
 ### 20. Los mandos del área
@@ -3420,15 +3426,15 @@ En algunas piezas cambia algo:
 Una última parada: la configuración del área. Es como el cuadro de la luz de casa: casi no se toca, pero hay que saber dónde está. Solo la cambia un Admin del área.
 
 1. A la izquierda, pulsa **Workspaces** (Áreas de trabajo). Al lado de `Pruebas`, pulsa los tres puntos, y **Workspace settings** (Configuración del área de trabajo).
-2. Entra en **OneLake**, y mira que **Enable file-level soft delete** esté encendido. Es otra papelera, la de los ficheros: los guarda 7 días. Se recuperan con otro programa, Azure Storage Explorer.
+2. Entra en **OneLake**, y ahí, en **General**. Mira que **Enable file-level soft delete** (Habilitar la eliminación temporal en el nivel de archivo) esté encendido. ¿Está apagado? Enciéndelo. Es otra papelera, la de los ficheros: los guarda 7 días. Se recuperan con otro programa, Azure Storage Explorer.
 3. Lo demás, déjalo como está. Esto es lo que hay:
 
 | El mando | Dónde está | ¿Lo toco? |
 |---|---|---|
-| Caché de accesos directos | En **OneLake** | Déjala como viene. Es para datos de otra nube: en el café no hace falta |
-| Dominio | En su propia pestaña | Solo si tu empresa los usa. Dice en qué dominio va tu área |
-| Airflow | En **Data Factory**, **Apache Airflow Runtime Settings** | Déjalo como viene. Encadena tareas, para quien programa en Python. Si lo enciendes, gasta |
-| Spark | En **Data Engineering/Science** (Ingeniería/Ciencia de datos), **Spark settings** | Déjalo como viene. Es el motor de tus cuadernos |
+| Caché de accesos directos | En **OneLake**, en **General** | Déjala como viene. Es para datos de otra nube: en el café no hace falta |
+| Dominio | En **General**, donde está el nombre del área | Solo si tu empresa los usa. Dice en qué dominio va tu área |
+| Airflow | En **Data Factory**, **Apache Airflow Runtime Settings** (Configuración del trabajo de Apache Airflow) | Déjalo como viene. Encadena tareas, para quien programa en Python. Si lo enciendes, gasta |
+| Spark | En **Data Engineering/Science** (Ciencia/Ingeniería de datos), **Spark settings** (Configuración de Spark) | Déjalo como viene. Es el motor de tus cuadernos |
 
 **Qué comprobar:** la papelera de los ficheros está encendida. No has cambiado nada más.
 
@@ -3440,17 +3446,17 @@ Una última parada: la configuración del área. Es como el cuadro de la luz de 
 
 *Estás en: Fabric*
 
-¿Por dónde empiezas? Son cinco pasos, y en unos minutos el café queda presentable. No hay que pedirle nada a nadie.
+¿Por dónde empiezas? Son cinco pasos, y en unos minutos el café queda presentable. No hay que pedirle nada a nadie. ¿Has venido en orden? Ya tienes casi todo: solo te queda el del correo.
 
 | Qué | Dónde se pone | Cómo se hace |
 |---|---|---|
 | Las descripciones | En cada pieza, con Claude | [Paso 3](#3-ponle-una-descripción-a-cada-pieza) |
 | El contacto | En el informe y en el área | [Paso 4](#4-pon-a-quién-preguntar) |
 | El sello, Promocionada | En el modelo y en el informe | [Paso 6](#6-pon-el-sello) |
-| El correo que te avisa si falla la carga | En el pipeline | [Paso 11 de la etapa 4](#11-pide-un-correo-si-falla) |
+| El correo que te avisa si falla la carga. Solo sirve si la carga tiene [horario](#10-ponle-un-horario) | En el pipeline | [Paso 11 de la etapa 4](#11-pide-un-correo-si-falla) |
 | Un repaso, para ver qué falta | En el catálogo, en **Govern** (Administrar) | [Paso 10](#10-mira-qué-te-falta) |
 
-**Qué comprobar:** busca `ventas` otra vez en el catálogo. El bueno se ve a la primera: dice qué es, de dónde sale y a quién preguntar. Y lleva su sello.
+**Qué comprobar:** busca `ventas` otra vez, con el buscador de arriba del todo. Tu informe se ve a la primera: lleva su sello, y debajo de su nombre dice qué es y de dónde sale. ¿Y a quién preguntar? Sale en su ficha del catálogo.
 
 ### 22. Tres errores fáciles de evitar
 
@@ -3491,7 +3497,7 @@ El contacto, el sello, el linaje y la papelera son cosa tuya, en Fabric:
 > | Quién | Qué cosas |
 > |---|---|
 > | **Lo pones tú.** Hoy, y sin pagar nada más | [Los nombres](#2-un-nombre-que-se-entienda) y [las descripciones](#3-ponle-una-descripción-a-cada-pieza). [El contacto](#4-pon-a-quién-preguntar). [El sello Promocionada](#6-pon-el-sello). [El catálogo](#9-búscalo-en-el-catálogo) y [su pestaña Administrar](#10-mira-qué-te-falta). [Las carpetas y el flujo de tareas](#11-cuatro-maneras-de-ordenar). [El linaje](#12-sigue-el-dibujo-el-linaje) y [el impacto](#13-antes-de-cambiar-algo-mira-el-impacto). [Monitor (Supervisión)](#15-mira-si-ha-ido-bien-monitor) y [el correo de aviso](#11-pide-un-correo-si-falla). [La papelera del área](#17-lo-que-vuelve-y-lo-que-no). [Quedarte con la pieza de quien se ha ido](#19-quédate-con-la-pieza-de-quien-ya-no-está) |
-> | **Se lo pides a un administrador** | [Los sellos Certificada y Datos maestros](#5-los-tres-sellos). [Las etiquetas de confidencialidad](#8-pon-la-etiqueta). [Los dominios y los tags](#11-cuatro-maneras-de-ordenar). [La auditoría de Purview](#14-tu-pregunta-y-dónde-se-mira). [Recuperar un área entera](#17-lo-que-vuelve-y-lo-que-no) |
+> | **Se lo pides a un administrador** | [Los sellos Certificado y Datos maestros](#5-los-tres-sellos). [Las etiquetas de confidencialidad](#8-pon-la-etiqueta). [Los dominios y los tags](#11-cuatro-maneras-de-ordenar). [La auditoría de Purview](#14-tu-pregunta-y-dónde-se-mira). [Recuperar un área entera](#17-lo-que-vuelve-y-lo-que-no) |
 > | **Se paga aparte** | [La licencia de Purview](#8-pon-la-etiqueta). [Los diagnósticos de OneLake, la auditoría de SQL y la supervisión del área](#16-las-cámaras-vienen-apagadas). [Airflow](#20-los-mandos-del-área), si lo enciendes |
 
 Seis preguntas, y las seis tienen respuesta. ¿Y si un lunes el informe da otro número? Buscas la línea que ha cambiado, y vuelves atrás. Eso es Git, la [etapa 8](#8-tus-versiones-con-git).
