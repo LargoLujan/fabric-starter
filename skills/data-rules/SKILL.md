@@ -66,7 +66,7 @@ rules.py draft "<project folder>" --role "Kitchen: Category = Food" "Counter: Ca
 rules.py draft "<project folder>" --by-person "Category" --list "C:/lists/people.xlsx"
 ```
 
-The list is a file of theirs, a CSV or an Excel (`people.xlsx#Sheet`, if it has more than one). It has two columns: the account that each person signs in with, and what they see, written as in the data, or `*` for everything. Whoever sees two things has two rows. Ask one thing at a time: by which column, and then where the file is. Whoever is not in the list sees nothing. It is roles or a list, and not both: the plan says what goes away.
+The list is a file of theirs, a CSV or an Excel (`people.xlsx#Sheet`, if it has more than one). It has two columns: the account that each person signs in with, and what they see, written as in the data, or `*` for everything. Whoever sees two things has two rows. Ask one thing at a time: by which column, and then where the file is. If they have none, they make it themselves in Excel: who is in it is not said here. Whoever is not in the list sees nothing. It is roles or a list, and not both: the plan says what goes away.
 
 **Taking the data to Excel.** Once it is decided who sees what, ask it, and only once: can whoever looks take the data out of the report? `--export none` is no, `--export shown` is only what is seen in each chart, and `--export all` is also the rows below it. It can go alone: `draft "<project folder>" --export none`. It is not a lock: say it with those words.
 
@@ -87,7 +87,7 @@ With their yes, `apply "<project folder>"`. Then, without another yes, `check "<
 - If somebody changed the model in Fabric, or wrote another description there, it stays, and the script asks. `apply "<project folder>" --replace` is only for when they say that it can go: a copy of how it was stays in the folder `copies`.
 - Each time that the model is uploaded again, here or in another guide, say that they look in Fabric that each person is still in their role.
 
-**With a list of people**, if the model already reads with the card, `apply` saves the list and stops: before the model, the card has to read that table too, and that is a step of theirs. When they say that it is done, `apply` again. After that, a change of people does not touch the model: `people "<project folder>"` says how many come in and how many leave, and changes nothing (`--list` if it is another file). With their yes, the same with `--yes`, and then `check`. Whoever comes in has to be in the role too.
+**With a list of people**, if the model already reads with the card, `apply` saves the list and stops: before the model, the card has to read that table too, and that is a step of theirs. When they say that it is done, `apply` again. After that, a change of people does not touch the model: `people "<project folder>"` says how many come in and how many leave, and changes nothing (`--list` if it is another file). With their yes, the same with `--yes`, and then `check`. Whoever comes in has to be in the role too. **Test as role** only shows what the list says of their own account.
 
 ## 4. What only they can do
 
@@ -127,7 +127,7 @@ With gold in a warehouse or in a SQL database there are no roles of OneLake: `sh
 
 The list of people and `--export` have not been tried in Fabric yet: say it before their yes, and look well at what `check` says.
 
-In the folder of a copy in Production, `look`, `check` and `share` work the same. The roles and the descriptions change in Tests, and they go to Production with it (`/fabric-starter:to-production`). The people do not: the steps of `share` are done there too. With a list of people it does not travel yet: `deploy` stops, and says why.
+In the folder of a copy in Production, `look`, `check`, `share` and `closed` work the same. The roles and the descriptions change in Tests, and they go to Production with it (`/fabric-starter:to-production`). The people do not: the steps of `share` are done there too. With a list of people it does not travel yet: `deploy` stops, and says why.
 
 ## When it is finished
 

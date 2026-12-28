@@ -139,7 +139,8 @@ In this order. Only you can do them, on the Fabric website.
 
 **Check it**
    - The filter: in **Security**, the three dots of each role > **Test as role**. It only works once the model uses the card: that is step 4.
-   - And for real: ask somebody of each role to open the report with their own account, and to tell you which total they see. Yours is no good: it sees everything.""", "door": "ReportReader"},
+   - And for real: ask somebody of each role to open the report with their own account, and to tell you which total they see. Yours is no good: it sees everything.""", "one check": """
+   - Here there is only one role: ask one person of each kind in the list. And **Test as role** shows what the list says of you: if you are not in it, nothing.""", "door": "ReportReader"},
     "es": {"start": """LOS CINCO PASOS, EN FABRIC: {project}
 
 En este orden. Solo puedes darlos tú, en la web de Fabric.
@@ -188,7 +189,8 @@ En este orden. Solo puedes darlos tú, en la web de Fabric.
 
 **Compruébalo**
    - El filtro: en **Security** (Seguridad), los tres puntos de cada rol > **Test as role** (Probar como rol). Solo funciona cuando el modelo ya usa la tarjeta: es el paso 4.
-   - Y de verdad: pide a alguien de cada rol que abra el informe con su cuenta, y te diga qué total ve. Con la tuya no vale: lo ve todo.""", "door": "LecturaInforme"},
+   - Y de verdad: pide a alguien de cada rol que abra el informe con su cuenta, y te diga qué total ve. Con la tuya no vale: lo ve todo.""", "one check": """
+   - Aquí hay un solo rol: pídeselo a una persona de cada tipo de la lista. Y **Test as role** (Probar como rol) enseña lo que la lista dice de ti: si no estás en ella, nada.""", "door": "LecturaInforme"},
 }
 CHECK = '''
 import json
@@ -875,7 +877,7 @@ def share(folder):
              "table": f"{plan['layers']['gold']}.{plan['gold']['table']}", "door": words["door"], "model": project.name("model"), "report": project.link("report"), "roles": ", ".join(role["name"] for role in roles)}
     if one := access.listed(roles):  # the card reads the list too: without it, the rule cannot work
         facts["table"] = words["and the list"].format(table=facts["table"], listed=access.table_in(plan, one["list"]))
-    print("\n" + "".join(words[part] for part in ("start", "lakehouse" if lakehouse else "other", "one role" if one else "roles" if roles else "no roles", "end")).format(**facts))
+    print("\n" + "".join(words[part] for part in ("start", "lakehouse" if lakehouse else "other", "one role" if one else "roles" if roles else "no roles", "end", *(["one check"] if one else []))).format(**facts))
     print("\nNothing was changed. Next: copy the steps to the person word for word. This guide cannot see if they are done: look says how the model reads the data now")
 
 

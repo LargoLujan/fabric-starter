@@ -781,7 +781,7 @@ def test_the_card_has_to_read_the_list_first(tmp_path, monkeypatch, says):
     said = says(folder, there, "apply")
     assert changed(there)[0] == ["cafe_model.SemanticModel"] and list(model.roles()) == [ROLE] and "next step: check" in said
     said = says(folder, there, "share")
-    assert "solo la tabla gold.ventas_resumen, y la de la lista, gold.ventas_resumen_permisos." in said and "3. **Pon a todas las personas en el rol.**" in said and f"Elige el rol, {ROLE}," in said and not there.said("import")
+    assert "solo la tabla gold.ventas_resumen, y la de la lista, gold.ventas_resumen_permisos." in said and "3. **Pon a todas las personas en el rol.**" in said and f"Elige el rol, {ROLE}," in said and said.count("enseña lo que la lista dice de ti: si no estás en ella, nada.\n") == 1 and not there.said("import")
 
 
 def test_a_place_without_roles_of_onelake_does_not_stop(tmp_path, monkeypatch, says):
@@ -1038,7 +1038,7 @@ def test_closed_in_english_and_in_production(tmp_path, monkeypatch, says):
 def test_the_words_are_the_same_in_the_two_languages():
     def shape(words):
         return {name: shape(text) if isinstance(text, dict) else len(text) if isinstance(text, tuple) else sorted(re.findall(r"\{(\w+)\}", text)) for name, text in words.items()}
-    assert shape(access.WORDS["en"]) == shape(access.WORDS["es"]) and all(shape(govern.SHARE["en"])[part] == shape(govern.SHARE["es"])[part] for part in ("one role", "and the list"))
+    assert shape(access.WORDS["en"]) == shape(access.WORDS["es"]) and all(shape(govern.SHARE["en"])[part] == shape(govern.SHARE["es"])[part] for part in ("one role", "and the list", "one check"))
     english = json.dumps(access.WORDS["en"])
     assert not re.search(r"\w'(t|s|re|ll|ve|d)\b|\bRLS\b|\bUPN\b|\bSSO\b(?! has)", english) and definitions.PEOPLE.keys() == access.WORDS.keys()
 
