@@ -346,12 +346,13 @@ def theme(style, name):
                 "subTitle": [letter(11, "soft")],
                 "visualHeader": [{"background": color("card"), "foreground": color("soft"), "border": color("line"), "transparency": 0}],
                 "visualTooltip": [{"background": color("card"), "titleFontColor": color("text"), "valueFontColor": color("text"), "fontFamily": style["font"], "fontSize": 10}],
+                # The filters pane goes here, as Microsoft says, and not in "page", which is only for the pages that are made later
+                "outspacePane": [{"backgroundColor": color("card"), "foregroundColor": color("text"), "inputBoxColor": color("card"), "checkboxAndApplyColor": color("ink"), "border": True, "borderColor": color("line"), "fontFamily": style["font"], "transparency": 0}],
+                "filterCard": [{"$id": used, "backgroundColor": color(back), "foregroundColor": color("text"), "inputBoxColor": color("card"), "border": True, "borderColor": color("line"), "fontFamily": style["font"], "transparency": 0} for used, back in (("Applied", "low"), ("Available", "card"))],
             }},
             "page": {"*": {
                 "background": [{"color": color("page"), "transparency": 0}],  # without the 0 it is there, but nobody sees it
                 "outspace": [{"color": color("page"), "transparency": 0}],
-                "outspacePane": [{"backgroundColor": color("card"), "foregroundColor": color("text"), "inputBoxColor": color("card"), "checkboxAndApplyColor": color("ink"), "border": True, "borderColor": color("line"), "fontFamily": style["font"], "transparency": 0}],
-                "filterCard": [{"$id": used, "backgroundColor": color(back), "foregroundColor": color("text"), "inputBoxColor": color("card"), "border": True, "borderColor": color("line"), "fontFamily": style["font"], "transparency": 0} for used, back in (("Applied", "low"), ("Available", "card"))],
             }},
             "cardVisual": {"*": {  # each total is a card of its own, so the box around all of them goes away
                 **bare["*"],
@@ -371,7 +372,8 @@ def theme(style, name):
                 "header": [field_letter(12, "text", bold=True, background=color("card"))], "items": [field_letter(11, "text", background=color("card"))],
                 "date": [field_letter(11, "text", background=color("card"))], "slider": [{"color": color("ink")}],
             }},
-            **{kind: bare for kind in ("textbox", "shape", "image", "actionButton", "pageNavigator", "bookmarkNavigator")},
+            **{kind: bare for kind in ("textbox", "image", "actionButton", "pageNavigator", "bookmarkNavigator")},
+            "shape": {"*": {**bare["*"], "visualHeader": [{"show": False}], "general": [{"keepLayerOrder": True}]}},  # the band stays behind its title, also when somebody clicks on it
             "group": {"*": {"background": [{"show": False}]}},
         },
     }

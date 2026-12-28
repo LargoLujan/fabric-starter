@@ -142,6 +142,14 @@ def test_every_letter_of_the_theme_is_read_on_what_is_behind_it(mode):
         assert len(together) > 10 and not [pair for pair in together if style.contrast(*pair) < 4.5], wanted
 
 
+def test_the_filters_pane_and_the_band_are_dressed_too():
+    """The pane goes where Microsoft says, for all the pages: in "page" it would be only for the ones that are made later. And a band that comes to the front when it is clicked would cover the title that it has on it."""
+    made = style.make("night")
+    kinds = style.theme(made, "x")["visualStyles"]
+    assert kinds["*"]["*"]["outspacePane"][0]["backgroundColor"] == {"solid": {"color": made["card"]}} and [card["$id"] for card in kinds["*"]["*"]["filterCard"]] == ["Applied", "Available"]
+    assert not {"outspacePane", "filterCard"} & set(kinds["page"]["*"]) and kinds["shape"]["*"]["general"] == [{"keepLayerOrder": True}]
+
+
 def test_the_background_of_the_page_is_seen():
     """In Power BI the background of a page is transparent until somebody says that it is not: with the color alone, a dark style would have white letters on white."""
     page = style.theme(style.make("night"), "x")["visualStyles"]["page"]["*"]
