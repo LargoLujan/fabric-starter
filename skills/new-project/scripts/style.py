@@ -131,12 +131,17 @@ def called(text):
     return next((style for style in GALLERY.values() if word in (style["id"], style["en"]["name"].lower(), style["es"]["name"].lower())), None)
 
 
-def asked(wanted):
-    """What the plan says about the style, always with the same parts: a name of the gallery, a color or some of them, or a dictionary with name, colors, mode and font.
+def written_so(wanted):
+    """What the plan says about the style, as a dictionary: it can be a name of the gallery, a color or some of them, or a dictionary with name, colors, mode and font.
     None is a plan that says nothing, as the ones from before the styles: Power BI as it comes."""
     if isinstance(wanted, str):
         wanted = [wanted] if re.match(r"\s*#|\s*[0-9A-Fa-f]{6}\s*$", wanted) else {"name": wanted}
-    said = {"name": "clean"} if wanted is None else dict(wanted) if isinstance(wanted, dict) else {"colors": list(wanted)}
+    return {"name": "clean"} if wanted is None else dict(wanted) if isinstance(wanted, dict) else {"colors": list(wanted)}
+
+
+def asked(wanted):
+    """What the plan says about the style, always with the same parts."""
+    said = written_so(wanted)
     base = called(said["name"]) if said.get("name") else None
     if said.get("name") and not base and not said.get("colors"):
         raise ValueError(f"There is no style called '{said['name']}'. They are: {', '.join(GALLERY)}. Or give from one to four colors, such as #1F5FA8.")

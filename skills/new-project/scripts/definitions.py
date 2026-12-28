@@ -656,13 +656,10 @@ def role_file(plan, role):
     return "\n".join(lines)
 
 
-EXPORTS = {"none": "None", "shown": "AllowSummarized", "all": "AllowSummarizedAndUnderlying"}  # what somebody can take to Excel from a report: nothing, what is seen, or also the rows below
-
-
 def report_settings(plan):
     """The settings of a report of the project. What can be taken to Excel is in them only if they chose it, with the data-rules guide: it is not a lock, who can ask the model still can."""
     export = (plan.get("rules") or {}).get("export")
-    return {"useStylableVisualContainerHeader": True, "defaultDrillFilterOtherVisuals": True, "useEnhancedTooltips": True, **({"exportDataMode": EXPORTS[export]} if export else {})}
+    return {"useStylableVisualContainerHeader": True, "defaultDrillFilterOtherVisuals": True, "useEnhancedTooltips": True, **({"exportDataMode": EXPORT[export]} if export else {})}
 
 
 def report(plan, state, folder):

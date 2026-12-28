@@ -6,7 +6,6 @@ import re
 import shutil
 import subprocess
 import sys
-import types
 
 import pytest
 
@@ -642,15 +641,15 @@ def test_check_with_the_totals_that_they_chose(tmp_path, monkeypatch, capsys):
 @pytest.mark.parametrize("lang, others, ask", [("es", "**Para que lo vean otros.** Hoy solo lo ve quien tiene una llave", "gold.dim_productos, gold.dim_calendario, gold.fact_ventas"),
                                                 ("en", "**For others to see it.** Today only whoever has a key", "gold.dim_products, gold.dim_calendar, gold.fact_sales")])
 def test_apply(tmp_path, monkeypatch, capsys, lang, others, ask):
-    """Two new pieces beside the ones that there are, which stay as they were. And its totals next to the ones of the model of always."""
+    """Three new pieces beside the ones that there are, which stay as they were. And its totals next to the ones of the model of always."""
     folder, there, _ = star_of(tmp_path, monkeypatch, lang=lang)
-    notebook, model, _ = pieces(folder)
+    notebook, model, report = pieces(folder)
     before = {name: dict(item) for name, item in there.items.items()}
     capsys.readouterr()
     assert do(folder, "apply", monkeypatch=monkeypatch)
     said, state, plan = capsys.readouterr().out, written(folder, "state"), written(folder, "plan")
-    assert there.said("import") == [notebook, model] and there.said("job") == [notebook] and all("/Files/checks/" in name for name in there.said("rm"))
-    assert {name: item for name, item in there.items.items() if name in before} == before and set(there.items) == {*before, notebook, model}
+    assert there.said("import") == [notebook, model, report] and there.said("job") == [notebook] and all("/Files/checks/" in name for name in there.said("rm"))
+    assert {name: item for name, item in there.items.items() if name in before} == before and set(there.items) == {*before, notebook, model, report}
     units = "Unidades" if lang == "es" else "Units"
     assert f"{units}: 8932 in silver, 8932 in the star. Match: yes" in said and f"{units}: 8932 in the star, 8932 in the model of always. Match: yes" in said
     assert said.count("Match: yes") == 6 and "NO, something is wrong" not in said and others in said and ask in said and "**Las personas.**" not in said and "**The people.**" not in said
@@ -660,7 +659,7 @@ def test_apply(tmp_path, monkeypatch, capsys, lang, others, ask):
     there.orders.clear()
     assert do(folder, "look", monkeypatch=monkeypatch) and not there.orders
     said = capsys.readouterr().out
-    assert f"WHAT THERE IS ALREADY: {notebook.rpartition('.')[0]}, {model.rpartition('.')[0]}" in said and "next step: check" in said and "WARNING" not in said
+    assert f"WHAT THERE IS ALREADY: {notebook.rpartition('.')[0]}, {model.rpartition('.')[0]}, {report.rpartition('.')[0]}" in said and "next step: check" in said and "WARNING" not in said
     assert do(folder, "apply", monkeypatch=monkeypatch) and there.said("job") == [notebook] and not there.said("import")  # nothing has changed: its tables are made again, and nothing is uploaded
 
 
@@ -668,7 +667,7 @@ def test_apply(tmp_path, monkeypatch, capsys, lang, others, ask):
 def test_the_pipeline_ends_with_the_star(tmp_path, monkeypatch, capsys, new_data):
     """After gold, and only if gold went well. If the project loads only what is new, its pipeline is the one of that guide, and the star goes at the end too."""
     folder, there, _ = star_of(tmp_path, monkeypatch, steps=build.STEPS)
-    notebook, model, _ = pieces(folder)
+    notebook, model, report = pieces(folder)
     if new_data:
         choices = incremental.propose(written(folder, "plan"))
         for name in ("plan", "state"):
@@ -677,7 +676,7 @@ def test_the_pipeline_ends_with_the_star(tmp_path, monkeypatch, capsys, new_data
     before = steps()["activities"]
     assert do(folder, "apply", monkeypatch=monkeypatch)
     after, state = steps(), written(folder, "state")
-    assert there.said("import") == [notebook, model, "cafe_pipeline.DataPipeline"] and there.said("job") == [notebook]  # the pipeline, the last one: only if everything went well
+    assert there.said("import") == [notebook, model, report, "cafe_pipeline.DataPipeline"] and there.said("job") == [notebook]  # the pipeline, the last one: only if everything went well
     *others, last = after["activities"]
     assert [one["name"] for one in others] == [one["name"] for one in before] and last["dependsOn"] == [{"activity": others[-1]["name"], "dependencyConditions": ["Succeeded"]}] and last["typeProperties"]["notebookId"] == state["items"]["star_notebook"] and others[-1]["typeProperties"]["notebookId"] == state["items"]["gold_notebook"]
     assert (after.get("parameters") == {"full": {"type": "bool", "defaultValue": False}}) == new_data
@@ -697,9 +696,9 @@ def test_a_pipeline_that_somebody_changed_stays_as_it_is(tmp_path, monkeypatch, 
 def ends_well(folder, there, said, where):
     """After an apply that was left in the middle and done again: everything is there, once, and its numbers have been seen."""
     state = written(folder, "state")
-    notebook, model, _ = pieces(folder)
+    notebook, model, report = pieces(folder)
     assert not {"star_run", "star_left", "running", "creating", "creating_since", "writing"} & set(state), where
-    assert set(there.items) == {f"{name}.{build.KINDS[kind]}" for kind, name in {**state["names"], "star_notebook": state["star"]["notebook"], "star_model": state["star"]["model"]}.items() if kind in state["items"]} and {notebook, model} <= set(there.items), where
+    assert set(there.items) == {f"{name}.{build.KINDS[kind]}" for kind, name in {**state["names"], "star_notebook": state["star"]["notebook"], "star_model": state["star"]["model"], "star_report": state["star"]["report"]}.items() if kind in state["items"]} and {notebook, model, report} <= set(there.items), where
     assert {kind: number for kind, number in state["items"].items()} == {kind: there.items[f"{state['names'].get(kind) or state['star'][kind.removeprefix('star_')]}.{build.KINDS[kind]}"]["id"] for kind in state["items"]}, where
     assert len(there.runs[there.items[notebook]["id"]]) == 1 == sum(map(len, there.runs.values())), where  # one run, and not two
     assert there.items[notebook]["id"] in there.items["cafe_pipeline.DataPipeline"]["text"] and set(star.named_in(written(folder, "plan"))) <= {name.partition(".")[2] for name in state["tables"]}, where
@@ -730,7 +729,7 @@ def stopped(folder, name, *more, monkeypatch):
 def test_the_two_models_have_to_say_the_same(tmp_path, monkeypatch, capsys):
     """If not, the pipeline is not touched, and nobody is told that it is finished. When they do, it goes on from there, without making the tables again."""
     folder, there, models = star_of(tmp_path, monkeypatch, steps=build.STEPS)
-    notebook, model, _ = pieces(folder)
+    notebook, model, report = pieces(folder)
     models.wrong = "Unidades"
     why = stopped(folder, "apply", monkeypatch=monkeypatch)
     said = capsys.readouterr().out
@@ -739,7 +738,7 @@ def test_the_two_models_have_to_say_the_same(tmp_path, monkeypatch, capsys):
         assert "the last apply was cut before it ended. Do apply again" in stopped(folder, name, monkeypatch=monkeypatch)
     assert do(folder, "look", monkeypatch=monkeypatch) and "next step: apply again" in capsys.readouterr().out
     models.wrong = None
-    assert do(folder, "apply", monkeypatch=monkeypatch) and there.said("import") == [notebook, model, "cafe_pipeline.DataPipeline"] and there.said("job") == [notebook]
+    assert do(folder, "apply", monkeypatch=monkeypatch) and there.said("import") == [notebook, model, report, "cafe_pipeline.DataPipeline"] and there.said("job") == [notebook]
 
 
 @pytest.mark.parametrize("change, said", [({"totals": {"total_ventas": 1, "total_unidades": 8932, "total_lineas_de_venta": 370}}, "the tables of the star do not add up to what silver has. The model was not touched"),
@@ -755,13 +754,13 @@ def test_tables_that_do_not_add_up_stop_before_the_model(tmp_path, monkeypatch, 
 
 def test_a_notebook_that_fails(tmp_path, monkeypatch, capsys):
     folder, there, _ = star_of(tmp_path, monkeypatch)
-    notebook, model, _ = pieces(folder)
+    notebook, model, report = pieces(folder)
     there.story = ["InProgress", "Failed"]
     assert f"{notebook.rpartition('.')[0]} did not finish well" in stopped(folder, "apply", monkeypatch=monkeypatch) and there.said("import") == [notebook]
     there.story, right = ["Completed"], there.leaves.pop("star")  # it ends, and it does not say what it counted
     assert "ended without leaving its numbers" in stopped(folder, "apply", monkeypatch=monkeypatch) and there.said("import") == [notebook]
     there.leaves["star"] = right
-    assert do(folder, "apply", monkeypatch=monkeypatch) and there.said("import") == [notebook, model] and there.said("job") == [notebook] * 3
+    assert do(folder, "apply", monkeypatch=monkeypatch) and there.said("import") == [notebook, model, report] and there.said("job") == [notebook] * 3
 
 
 def test_nothing_is_made_while_something_loads(tmp_path, monkeypatch, capsys):
@@ -919,22 +918,15 @@ def test_in_a_lakehouse_that_was_there_before(tmp_path, monkeypatch, capsys):
 
 
 def test_the_report_of_several_pages(tmp_path, monkeypatch, capsys):
-    """Another module writes it, if this version of the guide has it. It comes after the numbers of the model are right, and it reads that model."""
+    """It comes after the numbers of the model are right, and it reads that model."""
     folder, there, models = star_of(tmp_path, monkeypatch, steps=build.STEPS)
-    assert "| cafe_informe_estrella |" not in (first := capsys.readouterr().out) and "El informe con varias páginas no está en esta versión de la guía" in first
-
-    def report(plan, state, target):
-        definitions.report(plan, state | {"items": state["items"] | {"model": state["items"]["star_model"]}}, target)
-    monkeypatch.setattr(star, "pages", types.SimpleNamespace(report=report))
-    assert do(folder, "plan", monkeypatch=monkeypatch)
-    said = capsys.readouterr().out
-    assert "| cafe_informe_estrella | El informe de este modelo, con varias páginas |" in said and "no está en esta versión" not in said
-    notebook, model, pages = pieces(folder)
+    assert do(folder, "plan", monkeypatch=monkeypatch) and "| cafe_informe_estrella | El informe de este modelo, con varias páginas |" in capsys.readouterr().out
+    notebook, model, report = pieces(folder)
     models.wrong = "Ventas"
     assert "The report and the pipeline were not touched" in stopped(folder, "apply", monkeypatch=monkeypatch) and there.said("import") == [notebook, model]
     models.wrong = None
-    assert do(folder, "apply", monkeypatch=monkeypatch) and there.said("import") == [notebook, model, pages, "cafe_pipeline.DataPipeline"]
-    assert there.items[model]["id"] in there.items[pages]["sent"]["definition.pbir"].decode("utf-8") and f"reports/{there.items[pages]['id']}" in capsys.readouterr().out
+    assert do(folder, "apply", monkeypatch=monkeypatch) and there.said("import") == [notebook, model, report, "cafe_pipeline.DataPipeline"]
+    assert there.items[model]["id"] in there.items[report]["sent"]["definition.pbir"].decode("utf-8") and f"reports/{there.items[report]['id']}" in capsys.readouterr().out
 
 
 def test_the_whole_guide_with_another_example(tmp_path, monkeypatch, capsys):

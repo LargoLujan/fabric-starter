@@ -25,6 +25,7 @@ import govern
 import incremental
 import remove
 import sources
+import star
 from fabric import caught, in_time, or_else, part_of, run_once, several, show, stop, together
 from sources import SourceError
 
@@ -66,6 +67,8 @@ WORDS = {
                "filters": "Is there no name left in a filter?", "filters look": "Open the report in edit mode, and look at the filters and at what is chosen in them: it is saved in the report, and everybody reads it."},
            "who": {"User": ("person", "people"), "Group": ("group", "groups"), "EntireTenant": ("whole organization", "whole organizations")}, "app": ("app", "apps"), "report": ("report", "reports"),
            "apps": "There is {apps} with a key too. An app looks at no report, but whoever runs it can read everything. The card of the workspace can be one: look in **Manage access** whose it is.",
+           "closed star_model": "All this is of {model} and its report. The second model, {name}, has its own people and its own card: look at it in the same way.",
+           "closed paper": "The report to print, {name}, can always be saved as a PDF or an Excel: it is made for that. It has what your model lets each person see, and nothing else.",
            "closed end": "A Yes is what Fabric says now. This guide does not change anything here."},
     "es": {"table": "{table}_permisos", "role": "Cada cual lo suyo", "title": "QUIÉN VE QUÉ: {project}", "head": "| Qué ve | Personas | {total} |", "all": "Todo", "own": "Lo suyo: {things}", "thing": ("cosa", "cosas distintas"), "more": "Y {number} más",
            "nobody": "| Quien no está en la lista | — | Nada |",
@@ -100,6 +103,8 @@ WORDS = {
                "filters": "¿No ha quedado un nombre en un filtro?", "filters look": "Abre el informe para editarlo, y mira los filtros y lo que está elegido en ellos: se guarda en el informe, y lo lee todo el mundo."},
            "who": {"User": ("persona", "personas"), "Group": ("grupo", "grupos"), "EntireTenant": ("organización entera", "organizaciones enteras")}, "app": ("aplicación", "aplicaciones"), "report": ("informe", "informes"),
            "apps": "También hay {apps} con llave. Una aplicación no mira informes, pero quien la maneja puede leerlo todo. La tarjeta del área puede ser una: mira en **Manage access** (Administrar acceso) de quién es.",
+           "closed star_model": "Todo esto es de {model} y su informe. El segundo modelo, {name}, tiene sus propias personas y su propia tarjeta: míralo igual.",
+           "closed paper": "El informe para imprimir, {name}, siempre se puede guardar en PDF o en Excel: está hecho para eso. Lleva lo que tu modelo deja ver a cada persona, y nada más.",
            "closed end": "Un Sí es lo que dice Fabric ahora. Esta guía no cambia nada aquí."},
 }
 CHECK = '''
@@ -583,9 +588,12 @@ def check(project, role):
 
 # ---------------------------------------------------------------- taking the data to Excel
 
-def exports(project):
-    """What the report of Fabric lets people take out: none, shown or all, "" if nobody has chosen, and None if it could not be read."""
-    now = project.in_fabric("report") if "report" in project.state["items"] else None
+REPORTS = ("report", "star_report")  # the ones with that setting. The one to print does not have it: it is made to be taken
+
+
+def exports(project, kind="report"):
+    """What a report of Fabric lets people take out: none, shown or all, "" if nobody has chosen, and None if it could not be read."""
+    now = project.in_fabric(kind) if kind in project.state["items"] else None
     try:
         found = json.loads(now[1]["definition/report.json"]).get("settings", {}).get("exportDataMode") if now else None
     except (KeyError, ValueError):
@@ -596,30 +604,46 @@ def exports(project):
 def print_export(project):
     """What the plan says about taking the data to Excel. Nothing if nobody has chosen, or if the report has it already."""
     wanted, words = govern.part_in(project.plan, "rules").get("export"), WORDS[project.plan["language"]]
-    if not wanted or exports(project) == wanted:
+    there = [kind for kind in REPORTS if kind in project.state["items"]]
+    if not wanted or there and all(exports(project, kind) == wanted for kind in there):
         return []
-    by_hand = "report" in project.state["items"] and project.changed_by_hand("report", project.in_fabric("report"))
+    by_hand = [kind for kind in there if project.changed_by_hand(kind, project.in_fabric(kind))]
     return [words["export"][wanted], words["not a lock"], *([words["by hand"]] if by_hand else [])]
 
 
 def carry_export(project, replace=False):
-    """Write the report again, if what it lets people take out is not what the plan says."""
+    """Write again each report that lets people take out something else than what the plan says."""
     wanted = govern.part_in(project.plan, "rules").get("export")
     if not wanted:
         return
     if "report" not in project.state["items"]:
         return print("What can be taken out of the report goes with it: this project has no report yet")
-    if (there := exports(project)) == wanted:
-        return print("The report already has what can be taken out of it")
-    if there is not None and not replace and project.changed_by_hand("report", project.in_fabric("report")):
-        return print(f"NOTE: somebody changed {project.name('report')}, so it was not written again. ASK them to choose it there: Edit > File > Settings > Export data. It is here: {project.link('report')}")
-    with part_of("apply"):
-        build.step(project, "report")
-    print(f"What can be taken out of the report is in it now: {wanted}. It is not a lock: whoever sees a number can copy it" if exports(project) == wanted
-          else f"WARNING: {project.name('report')} still does not say what can be taken out of it, so as Fabric does it by itself, whoever looks can take the data. ASK them to choose it there: Edit > File > Settings > Export data. It is here: {project.link('report')}")
+    for kind in REPORTS:
+        if kind not in project.state["items"]:
+            continue
+        name, there = project.name(kind), f"ASK them to choose it there: Edit > File > Settings > Export data. It is here: {project.link(kind)}"
+        if (now := exports(project, kind)) == wanted:
+            print(f"{name} already has what can be taken out of it")
+            continue
+        if now is not None and not replace and project.changed_by_hand(kind, project.in_fabric(kind)):
+            print(f"NOTE: somebody changed {name}, so it was not written again. {there}")
+            continue
+        if kind == "report":
+            with part_of("apply"):
+                build.step(project, kind)
+        else:
+            star.dressed(project)
+        print(f"What can be taken out of {name} is in it now: {wanted}. It is not a lock: whoever sees a number can copy it" if exports(project, kind) == wanted
+              else f"WARNING: {name} still does not say what can be taken out of it, so as Fabric does it by itself, whoever looks can take the data. {there}")
 
 
 # ---------------------------------------------------------------- is it really closed?
+
+def most_exported(project):
+    """Of the reports of the project, the one that lets people take more. None if one of them could not be read: a question without an answer is never a yes."""
+    found = [exports(project, kind) for kind in REPORTS if kind in project.state["items"]]
+    return None if None in found else max(found, key=("none", "shown", "all", "").index, default=None)
+
 
 def closed(folder):
     """The questions that say if what each person sees is really closed, with what can be seen from here. It only looks. What Fabric does not say is never a yes."""
@@ -628,7 +652,7 @@ def closed(folder):
     words = WORDS[plan["language"]]
     ask, them = words["questions"], govern.WORDS[plan["language"]]["and"]
     keys, how, now, export, others = together(lambda: caught(lambda: connections.pages(f"workspaces/{state['workspace_id']}/roleAssignments")), lambda: or_else(lambda: govern.reads_with(project), None),
-                                              lambda: or_else(lambda: project.in_fabric("model"), None), lambda: or_else(functools.partial(exports, project), None), lambda: remove.made_by_hand(project, "model"))
+                                              lambda: or_else(lambda: project.in_fabric("model"), None), lambda: or_else(functools.partial(most_exported, project), None), lambda: remove.made_by_hand(project, "model"))
 
     def who(*roles, but=0):
         """How many people and groups have one of these keys, in words. but: how many of them are the person who is asking."""
@@ -646,7 +670,10 @@ def closed(folder):
     for name, found in rows:
         why = ask["keys look" if name == "viewers" else f"{name} look"] if found is None else "" if not found else ask[f"{name} no"].format(who=found, what=found)
         print(f"| {ask[name]} | {words['look' if found is None else 'no' if found else 'yes']} | {why} |")
-    print("\n" + "\n".join(f"- {line}" for line in [*([words["apps"].format(apps=several(apps, *words["app"]))] if apps else []), words["closed end"]]))
+    print("\n" + "\n".join(f"- {line}" for line in [*([words["apps"].format(apps=several(apps, *words["app"]))] if apps else []),
+                                                          *(words[f"closed {kind}"].format(name=project.name(kind), model=project.name("model")) for kind in ("star_model", "paper") if kind in state["items"]), words["closed end"]]))
+    if old := star.changed_roles(project):
+        print("\n" + old)
     print("\nNothing was changed. Next: copy the table to the person word for word, and help them first with each No")
     if plan.get("copy_of"):
         print("This is the copy in Production: its roles change in Tests, and come with deploy")

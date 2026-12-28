@@ -915,23 +915,8 @@ def test_the_people_of_the_role_are_not_a_change(tmp_path, monkeypatch, says):
 
 # ---------------------------------------------------------------- taking the data to Excel
 
-def the_report_has_it(monkeypatch):
-    """The two changes that this needs in what is not of this part: the report has its choice inside, and with another one it is out of date."""
-    report, made = definitions.report, build.made_of
-
-    def written(plan, state, folder):
-        report(plan, state, folder)
-        if choice := (plan.get("rules") or {}).get("export"):
-            now = json.loads((folder / "definition/report.json").read_text(encoding="utf-8"))
-            now["settings"]["exportDataMode"] = definitions.EXPORT[choice]
-            definitions.write(folder / "definition/report.json", now)
-    monkeypatch.setattr(definitions, "report", written)
-    monkeypatch.setattr(build, "made_of", lambda plan, name: made(plan, name) + ((plan.get("rules") or {}).get("export", "") if name == "report" else ""))
-
-
 def test_what_can_be_taken_out_of_the_report(tmp_path, monkeypatch, says):
     folder, there, model = coffee_with(tmp_path, monkeypatch)
-    the_report_has_it(monkeypatch)
     settings = lambda: json.loads(there.items["cafe_report.Report"]["sent"]["definition/report.json"])["settings"].get("exportDataMode")
     assert settings() is None and not build.Project(folder).out_of_date()
     for choice, words, mode in (("none", "Llevarse los datos a Excel: **no**.", "None"), ("shown", "Llevarse los datos a Excel: **solo lo que se ve** en cada gráfico.", "AllowSummarized"), ("all", "Llevarse los datos a Excel: **sí**, también las filas", "AllowSummarizedAndUnderlying")):
@@ -940,7 +925,7 @@ def test_what_can_be_taken_out_of_the_report(tmp_path, monkeypatch, says):
         said = says(folder, there, "apply")
         assert changed(there)[0] == ["cafe_report.Report"] and settings() == mode and f"is in it now: {choice}. It is not a lock" in said
         before = everything(folder)
-        assert "The report already has what can be taken out of it" in says(folder, there, "apply") and changed(there) == ([], []) and everything(folder) == before and not build.Project(folder).out_of_date()
+        assert "cafe_report already has what can be taken out of it" in says(folder, there, "apply") and changed(there) == ([], []) and everything(folder) == before and not build.Project(folder).out_of_date()
         assert "It is already like this in Fabric: there is nothing to apply." in says(folder, there, "plan")
     assert json.loads((folder / "plan.json").read_text(encoding="utf-8"))["rules"] == {"export": "all"} and not model.roles()
 
@@ -955,7 +940,6 @@ def test_what_can_be_taken_out_of_the_report(tmp_path, monkeypatch, says):
 
 def test_the_report_that_somebody_changed_is_not_written_again(tmp_path, monkeypatch, says):
     folder, there, model = coffee_with(tmp_path, monkeypatch)
-    the_report_has_it(monkeypatch)
     files, page = there.items["cafe_report.Report"]["files"], "definition/pages/main/page.json"
     files[page] = files[page].replace(b"1280", b"1400")
     assert "- Alguien cambió el informe, y al escribirlo otra vez se perdería. Es mejor hacerlo a mano: en el informe, **Edit** (Editar) >" in says(folder, there, "draft", "--export", "none")
@@ -965,17 +949,17 @@ def test_the_report_that_somebody_changed_is_not_written_again(tmp_path, monkeyp
     report = json.loads(files["definition/report.json"])
     report["settings"]["exportDataMode"] = "None"
     files["definition/report.json"] = json.dumps(report).encode("utf-8")
-    assert "The report already has what can be taken out of it" in says(folder, there, "apply") and "It is already like this in Fabric" in says(folder, there, "plan")
+    assert "cafe_report already has what can be taken out of it" in says(folder, there, "apply") and "It is already like this in Fabric" in says(folder, there, "plan")
     # or it can go
     assert "Llevarse los datos a Excel: **sí**" in says(folder, there, "draft", "--export", "all")
     assert "is in it now: all" in says(folder, there, "apply", "--replace") and changed(there)[0] == ["cafe_report.Report"] and b"1400" not in there.items["cafe_report.Report"]["sent"][page]
 
 
-def test_a_report_that_does_not_carry_it_yet(tmp_path, monkeypatch, says):
-    """Without those two changes, nobody is told that it is closed when it is not."""
-    if "exportDataMode" in pathlib.Path(definitions.__file__).read_text(encoding="utf-8").replace("# what can be taken out of the report, to Excel for example, and how its settings call it: exportDataMode", ""):
-        pytest.skip("the report has it inside now")
+def test_a_report_that_does_not_carry_it(tmp_path, monkeypatch, says):
+    """If what they chose is not in the report of Fabric, whatever the reason, nobody is told that it is closed."""
     folder, there, model = coffee_with(tmp_path, monkeypatch)
+    settings = definitions.report_settings({})
+    monkeypatch.setattr(definitions, "report_settings", lambda plan: settings)
     says(folder, there, "draft", "--export", "none")
     said = says(folder, there, "apply")
     assert "WARNING: cafe_report still does not say what can be taken out of it, so as Fabric does it by itself, whoever looks can take the data. ASK them to choose it there: Edit > File > Settings > Export data." in said and "is in it now" not in said
@@ -990,7 +974,6 @@ def rows_of(said):
 
 def test_is_it_really_closed(tmp_path, monkeypatch, says):
     folder, there, model = coffee_with(tmp_path, monkeypatch)
-    the_report_has_it(monkeypatch)
     before = everything(folder)
 
     def asked():

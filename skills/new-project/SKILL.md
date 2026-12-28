@@ -177,6 +177,10 @@ If they ask for everything at once, do the steps in a row, and at the end go thr
 
 **Another look.** Other colors, the ones of their brand or of their logo, a title above, or a dark background: that is the report-style guide (`/fabric-starter:report-style`). Do not write colors by hand in the files of the report: that guide measures that they can be read, and the same step writes them again each time.
 
+**To compare with the month before, or what goes in the year.** One table that is already added up cannot say it. The better-model guide (`/fabric-starter:better-model`) puts a second model beside this one, a star, with those totals and a report of several pages. What there is stays as it is.
+
+**On paper, or as a PDF.** The report is for a screen. For a sheet whose table goes on in the next one with its titles, and a PDF that comes out the same each time, the print-report guide (`/fabric-starter:print-report`) adds a paginated report that reads the same model.
+
 **Changes by hand.** The files of each piece are in `fabric/`, in the project folder. Edit them and run that step again: the script respects files changed by hand. A notebook, the pipeline, the Copy job or the dataflow changed in Fabric itself is brought here first, so the change is not lost. If its files here were changed too, the step stops: only one of the two can stay, so ask which. To add a chart, write `fabric/*.Report/definition/pages/main/visuals/<name>/visual.json` with the Write tool: take a similar chart and change its `name`, position, title and fields. Make the page taller in `page.json` and put the chart in the new space. For values by month use columns, not a line.
 
 **The report or the model, changed in Fabric.** People add their charts there, and that is fine. But the guide writes these two whole, so if somebody changed one, its step stops before it touches anything. Ask what they want:

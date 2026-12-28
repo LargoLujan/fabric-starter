@@ -12,6 +12,8 @@ import sys
 
 import build
 import definitions
+import paper
+import star
 import style
 from fabric import show, speak, stop
 
@@ -31,8 +33,8 @@ WORDS = {
 
 
 def reports(project):
-    """The pieces that have the style, of the ones that are in Fabric."""
-    return [kind for kind in ("report",) if kind in project.state.get("items", {})]
+    """The pieces that have the style, of the ones that are in Fabric: the report, the one of the star and the one to print."""
+    return [kind for kind in ("report", "star_report", "paper") if kind in project.state.get("items", {})]
 
 
 def page(project, first=None):
@@ -136,8 +138,13 @@ def apply(project, replace):
     if "model" not in project.state.get("done", []):
         stop("the report comes after the step model of the new-project guide (/fabric-starter:new-project). The style is written down: the step report makes the report with it.")
     project.replace = replace
+    others = {kind: guide.dressed for kind, guide in (("star_report", star), ("paper", paper)) if kind in reports(project)}
+    if others:  # before the first one is written: all of them, or none
+        project.ask_first(project.look_at(others))
     build.step(project, "report")
-    print("Say it: the look of the report is new, and its numbers are the same. If they had it open, they have to reload the page.")
+    for dressed in others.values():
+        dressed(project)
+    print("Say it: the look is new, and the numbers are the same. If they had a report open, they have to reload the page.")
 
 
 def theme(project, to):

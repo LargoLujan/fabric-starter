@@ -26,6 +26,7 @@ import build
 import connections
 import definitions
 import incremental
+import star
 from fabric import api, caught, in_time, or_else, part_of, run_once, several, show, speak, stop, together
 from sources import alike, all_columns
 
@@ -732,6 +733,8 @@ def apply(folder, replace=False):
         show(next_step="check. It asks the model as if it were each role, and it needs no other yes")
     elif had and not roles:
         print("WARNING: the model has no roles now. Whoever can open the report, and sees its data, sees every row")
+    if old := star.changed_roles(project):
+        print(old)
 
 
 def describe(project, replace=False):

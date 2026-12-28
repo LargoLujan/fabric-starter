@@ -2022,6 +2022,14 @@ def status(project):
     if state.get("live_shut"):
         import door
         print(f"\n{door.CLOSED}, with the live-data guide (/fabric-starter:live-data)")
+    if "paper" in state["items"]:
+        import paper
+        if waiting := paper.waits(project):
+            print(f"\n{waiting}, with the print-report guide (/fabric-starter:print-report)")
+    if "star_model" in state["items"]:
+        import star
+        if waiting := star.changed_roles(project):
+            print(f"\n{waiting}, with the better-model guide (/fabric-starter:better-model)")
 
 
 def step(project, name):

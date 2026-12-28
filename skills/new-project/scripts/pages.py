@@ -16,7 +16,6 @@ PAGE, TIP, PHONE = (1280, 720), (320, 240), 324  # the page, what appears over a
 BAND, EDGE, GAP = 72, 24, 16  # how high the band of the title is, and the air around the pieces and between them
 CARD = 136  # how high the card of a total is: its name in two lines, its number, and the one of the month before
 MANY_DAYS = 186  # with more than half a year, a line by day is only noise: it goes by month
-EXPORT = {"none": "None", "shown": "AllowSummarized", "all": "AllowSummarizedAndUnderlying"}
 SCHEMA = definitions.SCHEMA + "item/report/definition/"
 
 WORDS = {
@@ -334,7 +333,7 @@ def logo_of(plan, folder):
 def about_report(plan, look, logo, folder):
     """report.json: the theme, if the style has one, the logo, and who can take the numbers away in a file. The name of a file has 8 digits that come from its content: with the same name, a browser could go on showing the old one."""
     base, kept = {"name": "CY25SU12", "reportVersionAtImport": {"visual": "2.5.0", "report": "3.1.0", "page": "2.3.0"}, "type": "SharedResources"}, []
-    about = {"$schema": SCHEMA + "report/3.1.0/schema.json", "themeCollection": {"baseTheme": base}, "objects": {"outspacePane": [card(expanded=False)]}, "settings": {"useStylableVisualContainerHeader": True, "defaultDrillFilterOtherVisuals": True, "useEnhancedTooltips": True}}
+    about = {"$schema": SCHEMA + "report/3.1.0/schema.json", "themeCollection": {"baseTheme": base}, "objects": {"outspacePane": [card(expanded=False)]}, "settings": definitions.report_settings(plan)}
     if theme := style.theme(look, plan["project"]):
         name = f"theme-{hashlib.sha256(json.dumps(theme, sort_keys=True).encode('utf-8')).hexdigest()[:8]}.json"
         about["themeCollection"]["customTheme"] = {"name": name, "reportVersionAtImport": base["reportVersionAtImport"], "type": "RegisteredResources"}
@@ -346,8 +345,6 @@ def about_report(plan, look, logo, folder):
                                      {"name": "RegisteredResources", "type": "RegisteredResources", "items": [{"name": name, "path": name, "type": kind} for name, _, kind in kept]}]
     for name, content, _ in kept:
         definitions.write(folder / "StaticResources/RegisteredResources" / name, content)
-    if export := (plan.get("rules") or {}).get("export"):
-        about["settings"]["exportDataMode"] = EXPORT[export]
     definitions.write(folder / "definition/report.json", about)
 
 
@@ -361,8 +358,8 @@ def report(plan, state, folder):
         stop("the gold table has no total, so these pages would have nothing to show. Add one to gold.measures in plan.json, such as the sum of a column, and do the step gold again.")
     if not fields.get("month") or not fields.get("date"):
         stop("the gold table has no date. These pages compare each month with the one before, and without a date there are no months. Add the column of the date to gold.by in plan.json, or stay with the report that the project has, which does not need it.")
-    if export and export not in EXPORT:
-        stop(f"rules.export says {export!r} in plan.json, and it can only be: {', '.join(EXPORT)}.")
+    if export and export not in definitions.EXPORT:
+        stop(f"rules.export says {export!r} in plan.json, and it can only be: {', '.join(definitions.EXPORT)}.")
     try:
         look = style.make(plan.get("style") or "clean")
     except ValueError as problem:

@@ -23,6 +23,7 @@ import definitions
 import govern
 import incremental
 import rdl
+import style
 from fabric import caught, in_time, or_else, run_once, show, speak, stop
 from sources import alike, safe_name
 
@@ -76,8 +77,8 @@ def applied(folder):
 
 
 def colors(plan):
-    """The colors and the letter of the paper: dark ones on white, whatever the report on the screen has. A ValueError if what the plan says of them is not right."""
-    return {"ink": "#252423", "text": "#252423", "soft": "#605E5C", "line": "#E1DFDD", "low": "#DEEFFF", "accent": "#118DFF", "font": "Segoe UI"}
+    """The colors and the letter of the paper: the ones of the style of the report, but always on white, also if the one of the screen is dark. A ValueError if what the plan says of them is not right."""
+    return style.make({**style.written_so(plan.get("style")), "mode": "light"})
 
 
 def written(project, paper):
@@ -343,6 +344,17 @@ def apply(folder, replace=False):
         wrote = upload(project, lambda target: definitions.write(target / f"{paper['name']}.rdl", text), seen)
     show(**{"written" if wrote else "already in Fabric as the plan says": f"{project.name('paper')}, a report to print: {rdl.said(project.plan, paper, 'what')}"}, open_it=project.link("paper"),
          next_step="check. It says if the paper adds up to the same as the model, and it needs no other yes")
+
+
+def dressed(project):
+    """The paper that is in Fabric, with the colors that the plan has now. What it adds up and what it asks stay as they are."""
+    paper = project.state["paper"]
+    if project.touched("paper"):
+        return print(f"NOTE: {project.name('paper')} was changed by hand, so it stays as they have it: its colors too")
+    if wrong(project) or project.plan["paper"] != paper:
+        return print(f"NOTE: {project.name('paper')} was not written again: what the plan says of it is not what Fabric has. With the print-report guide (/fabric-starter:print-report): plan, and apply after their yes. It puts the colors too")
+    print(f"Writing {project.name('paper')}. It takes less than one minute...", flush=True)
+    upload(project, lambda target: definitions.write(target / f"{paper['name']}.rdl", written(project, paper)), None)
 
 
 def upload(project, writer, seen):

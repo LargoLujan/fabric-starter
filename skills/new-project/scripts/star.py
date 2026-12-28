@@ -25,16 +25,12 @@ import time
 import build
 import changes
 import definitions
+import govern
 import incremental
+import pages
 import sources
 from definitions import quote
 from fabric import api, caught, in_time, moment, show, speak, stop, time_left, together, wait_for
-from govern import number
-
-try:
-    import pages  # the report of several pages is another module, and without it the model is made all the same
-except ImportError:
-    pages = None
 
 COMPARE = ("previous", "change", "year", "average", "share", "rank")  # what each total can be compared with, in the order in which the plan says it
 PIECES = {"notebook": "star_notebook", "model": "star_model", "report": "star_report"}  # each name of plan["star"], and its item
@@ -66,7 +62,6 @@ PLAN = {
            "roles": "It is born with the same roles as the model of always: {roles}. What they do not see there, they do not see here either. Those roles are born empty: you put the people in them again, in Fabric.",
            "pipeline": "From then on, the pipeline, {name}, makes these tables too, at the end of each load.", "no pipeline": "There is no pipeline yet. Until there is one, these tables are made again with an order after each load: say it here, and I do it.",
            "last year": "Compared with last year, not yet: this guide does not work that out, and it would need the data of both years.", "choice": "In {name}, whoever looks chooses what a chart goes by: {columns}.", "period": "In {name}, any total can be seen as it is now, as it was the month before, or how much it has changed.",
-           "no report": "The report with several pages is not in this version of the guide: with the model, you can make one in Fabric.",
            "people": "**The people.** {model} has the roles {roles}, and whoever is in none of them sees nothing. The ones that you put in the model of always are not here. Put each person in their own or, if you did it before, look that they are still there: in your workspace, the three dots of {model} > **Security**.",
            "to share": "**For others to see it.** Today only whoever has a key to the workspace sees it. The steps are the same as with the report of always, now with {model}. In step 2, the card also has to be able to read these tables: {tables}.",
            "questions": "| Question | Today | With the star |\n|---|---|---|", "yes": "yes", "no": "no", "sum": "How much is {total}, {ways}?", "ways": ("by day", "by month"), "ask last year": "How does it compare with the same month of last year?", "later": "not yet", "join": "and", "or": "or"},
@@ -81,7 +76,6 @@ PLAN = {
            "roles": "Nace con los mismos roles que el modelo de siempre: {roles}. Lo que no ven allí, aquí tampoco lo ven. Esos roles nacen vacíos: a las personas las pones otra vez tú, en Fabric.",
            "pipeline": "Desde entonces, el pipeline, {name}, hace también estas tablas, al final de cada carga.", "no pipeline": "Todavía no hay pipeline. Hasta que lo haya, estas tablas se vuelven a hacer con una orden después de cada carga: dilo aquí, y lo hago yo.",
            "last year": "Contra el año pasado, todavía no: esta guía no hace esa cuenta, y harían falta los datos de los dos años.", "choice": "En {name}, quien mira elige por qué va un gráfico: {columns}.", "period": "En {name}, cualquier total se puede ver como está ahora, como estaba el mes anterior, o cuánto ha cambiado.",
-           "no report": "El informe con varias páginas no está en esta versión de la guía: con el modelo, puedes hacer uno en Fabric.",
            "people": "**Las personas.** {model} tiene los roles {roles}, y quien no esté en ninguno no ve nada. Las que pusiste en el modelo de siempre aquí no están. Pon a cada una en el suyo o, si ya lo hiciste, mira que siga ahí: en tu área de trabajo, los tres puntos de {model} > **Security**.",
            "to share": "**Para que lo vean otros.** Hoy solo lo ve quien tiene una llave del área de trabajo. Los pasos son los mismos que con el informe de siempre, ahora con {model}. En el paso 2, la tarjeta tiene que poder leer también estas tablas: {tables}.",
            "questions": "| Pregunta | Hoy | Con la estrella |\n|---|---|---|", "yes": "sí", "no": "no", "sum": "¿Cuánto suma {total}, {ways}?", "ways": ("por día", "por mes"), "ask last year": "¿Y contra el mismo mes del año pasado?", "later": "todavía no", "join": "y", "or": "o"},
@@ -660,7 +654,7 @@ def print_plan(project):
     if others:
         print("\n" + words["same"].format(names=joined_by([one["name"] for one in others], words["join"])))
     print("\n" + words["pieces"])
-    print("\n".join(f"| {star[field]} | {words[field].format(silver=plan['layers']['silver'])} |" for field in PIECES if field != "report" or pages))
+    print("\n".join(f"| {star[field]} | {words[field].format(silver=plan['layers']['silver'])} |" for field in PIECES))
     lines = [words["compared"]]
     if star["choice"]:
         lines.append(words["choice"].format(name=extra["choice"], columns=", ".join([*groups, texts["month"]])))
@@ -668,7 +662,7 @@ def print_plan(project):
         lines.append(words["period"].format(name=extra["period"]))
     if roles := definitions.rules_in_model(plan).get("roles"):
         lines.append(words["roles"].format(roles=joined_by([role["name"] for role in roles], words["join"])))
-    lines += [words["pipeline"].format(name=project.name("pipeline")) if "pipeline" in project.state["items"] else words["no pipeline"], *([] if pages else [words["no report"]]), words["last year"]]
+    lines += [words["pipeline"].format(name=project.name("pipeline")) if "pipeline" in project.state["items"] else words["no pipeline"], words["last year"]]
     print("\n" + "\n".join(f"- {line}" for line in lines))
     if left := left_behind(project):
         print(f"\nNOTE: {', '.join(left)} was made before, and the star does not use it any more. It stays there until the project is deleted")
@@ -845,7 +839,7 @@ def other_roles(project, now):
 def look_first(project):
     """How its pieces are now in Fabric, before anything is written: what somebody changed in them is not lost, and neither are the roles of the model of always."""
     print("Looking at what there is in Fabric now, to not lose any change made there. It takes less than half a minute...", flush=True)
-    kinds = [kind for kind in PIECES.values() if kind != "star_report" or pages]
+    kinds = list(PIECES.values())
     seen = project.look_at([*kinds, "model"])
     now, mine = seen.pop("model")
     if not mine:
@@ -885,10 +879,9 @@ def apply(folder, replace=False):
         state["star_rules"] = definitions.rules_in_model(plan)
         project.save()
         compare_models(project)
-        if pages:
-            in_time()
-            print(f"Writing its report, {project.name('star_report')}. It takes about half a minute...", flush=True)
-            project.publish("star_report", functools.partial(report, project), seen["star_report"])
+        in_time()
+        print(f"Writing its report, {project.name('star_report')}. It takes about half a minute...", flush=True)
+        project.publish("star_report", functools.partial(report, project), seen["star_report"])
         in_time()
         in_the_pipeline(project)
         for mark in ("star_run", "star_left"):
@@ -899,8 +892,21 @@ def apply(folder, replace=False):
 
 def report(project, target):
     """The files of its report, with several pages. Fabric takes one chart on top of another without a word, so it is looked at before."""
-    pages.report(project.plan, project.state, target)
+    pages.report(project.plan | {"star": project.state["star"]}, project.state, target)  # the star that is in Fabric, and not the one that somebody is thinking of
     build.check_layout(target)
+
+
+def dressed(project):
+    """Its report again, with the look and the settings that the plan has now. Its tables and its model stay as they are, so this only goes if they are the ones of the plan: if not, an apply is missing, and it writes the report too."""
+    if old := changed_roles(project):
+        return print(old)
+    with tempfile.TemporaryDirectory() as empty:
+        model(project.plan | {"star": project.state["star"]}, project.state, pathlib.Path(empty))
+        now = build.files_of(pathlib.Path(empty))
+    if project.state.get("star_left") or not project.touched("star_model") and now != {name: content for name, content in build.files_of(project.files("star_model")).items() if name != ".platform"}:
+        return print(f"NOTE: {project.name('star_report')} was not written again: its model is from before the last change of the plan. With the better-model guide (/fabric-starter:better-model): plan, and apply after their yes. It writes that report too")
+    print(f"Writing {project.name('star_report')}. It takes about half a minute...", flush=True)
+    project.publish("star_report", functools.partial(report, project))
 
 
 def in_the_pipeline(project):
@@ -925,7 +931,7 @@ def print_end(project):
         print("- " + words["people"].format(roles=joined_by(roles, words["join"]), **facts))
     print("- " + words["to share"].format(**facts) + "\n")
     show(model=project.link("star_model"), **({"report": project.link("star_report")} if "star_report" in project.state["items"] else {}),
-         next_step="say in one sentence what they can ask now, and give them the link" + ("" if pages else ". There is no report yet: in the page of the model, Create a report") + ". To see each new total next to the same sum done apart: check")
+         next_step="say in one sentence what they can ask now, and give them the link. To see each new total next to the same sum done apart: check")
 
 
 def applied(folder):
@@ -987,7 +993,7 @@ def said_as(value, one, language):
     """A number, as the person reads it in a table."""
     if value is None:
         return "—"
-    return str(round(value)) if one == "rank" else f"{number(value * 100, language)} %" if one in ("change", "share") else number(value, language)
+    return str(round(value)) if one == "rank" else f"{govern.number(value * 100, language)} %" if one in ("change", "share") else govern.number(value, language)
 
 
 def check(folder):

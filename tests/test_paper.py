@@ -671,6 +671,28 @@ def test_a_plan_that_changed_after_the_paper(tmp_path, monkeypatch, capsys):
     assert "FIX: paper.totals has 'Ventas', which is not a total of the plan now. They are: Unidades, Líneas de venta." in str(ended.value)
 
 
+def test_the_state_of_the_project_says_it_too(tmp_path, monkeypatch, capsys):
+    """Status offers a paper to who has none, and says when the one that is there is from before."""
+    folder, there, model = cafe(tmp_path, monkeypatch)
+
+    def status():
+        capsys.readouterr()
+        step(folder, "status", monkeypatch=monkeypatch)
+        return capsys.readouterr().out
+    offer = "Un informe para imprimir. Hojas para una reunión, o un PDF igual cada vez (Un informe paginado), with /fabric-starter:print-report\n"
+    assert f"from here, if they want it: {offer}" in status()
+    do(folder, "draft", monkeypatch=monkeypatch)
+    do(folder, "apply", monkeypatch=monkeypatch)
+    said = status()
+    assert f"from here, done: {offer}" in said and "cafe_para_imprimir (PaginatedReport): https://" in said and "the paper in Fabric" not in said
+    definitions.write(folder / "plan.json", json.loads((folder / "plan.json").read_text(encoding="utf-8")) | {"project": "Café Luna"})
+    assert "\nthe paper in Fabric is from before the last changes of plan.json, or of this guide. Show it with plan, and write it again with apply after their yes, with the print-report guide (/fabric-starter:print-report)\n" in status()
+    state = state_of(folder)
+    del state["items"]["model"]
+    definitions.write(folder / "state.json", state)
+    assert "the paper in Fabric" not in status(), "the model goes first, and status does not fail"
+
+
 def test_colors_that_are_not_right_are_said(tmp_path, monkeypatch, capsys):
     """The paper has the colors of the plan. If somebody wrote them wrong there, plan says it, and no command ends in an error of Python."""
     folder, there, model = with_paper(tmp_path, monkeypatch)
