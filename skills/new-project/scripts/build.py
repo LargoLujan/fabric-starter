@@ -1888,8 +1888,10 @@ def unfinished(state):
         return f"{'the first' if first else 'a'} load started at {moment(going['started'])}, and its numbers have not been seen yet. Do run: it waits for it if it goes on, and shows its numbers"
     if first and first["started"]:
         return "the first load did not finish, and the tables can be half done. Do run: " + ("it loads everything again" if first["full"] else "it goes on with what is missing, and then the first load is complete")
+    if first and first["full"]:  # it is not the first one: they went back to a version, for example, or they changed the choices
+        return "a full load is missing. The notebooks have changed, and nothing has been loaded with them yet. Do run: it loads everything again"
     if first:
-        return "the first load is missing. The notebooks are ready, but nothing has been loaded with them yet. Do run: " + ("it loads everything again, because the notebooks have changed" if first["full"] else "it makes the first load, which is complete")
+        return "the first load is missing. The notebooks are ready, but nothing has been loaded with them yet. Do run: it makes the first load, which is complete"
 
 
 def go_back(going):

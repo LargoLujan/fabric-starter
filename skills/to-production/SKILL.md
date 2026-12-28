@@ -72,7 +72,7 @@ Say "This is the plan. Nothing has changed yet" («Este es el plan. Todavía no 
 
 ## 3. Take it
 
-With their yes, `deploy "<project folder>"`. It does what the plan says, step by step, and ends by comparing the two workspaces. The first time it does all the steps, so it needs several commands: NOT FINISHED YET is what is expected there.
+With their yes, `deploy "<project folder>"`. It does what the plan says, step by step, and ends by comparing the two workspaces. The first time it does all the steps, so it needs several commands: NOT FINISHED YET is what is expected there. With the example it is about 18 minutes, in two commands. Later, one piece alone takes between two and four minutes.
 
 This command is not one of the allowed ones, on purpose. In automatic mode Claude Code may not ask for permission: their yes to the plan is what counts. `--replace` is only for when the plan speaks of a piece, or of a description, that somebody changed in Production, and they have said that the change can go: `plan` with it first, and then `deploy` with it. It is one yes for all of them: say each one. A copy of how each one was is saved in the folder of Production.
 

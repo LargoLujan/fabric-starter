@@ -2937,7 +2937,7 @@ In your own Fabric there is only the first one, and it has a better name, the on
 
 The other two are an example, and you will not find them in your workspace. Someone made them by hand. When you make something by hand, give it a name like that from day one. For example, `coffee_sales_color_test`.
 
-**Be careful:** do not change the names that the guide gave. It uses them to find its pieces.
+**Be careful:** do not change the names that the guide gave. It uses them to find its pieces. Did you change one? Claude stops, and tells you the name that it had: put it back in Fabric.
 
 ### 3. Give each piece a description
 
@@ -3047,21 +3047,22 @@ Now, the badge: a mark that says, this is the right one. Fabric calls it **Endor
 
 Before that, check one thing: that the report says the same as your gold table. Open the report, and look at the total at the top. Then ask Claude in the chat: “what does my gold table add up to?”. In mine, 19,004.1 in both places. Do they match? Then add the badge.
 
-![The badge of the model, in four steps. One: the three dots of the model, and Settings. Two: Endorsement. Three: Promoted, which you can add yourself. Certified and Master data depend on an administrator. Four: Apply. Then, the same in the report.](../images/badge-en.svg)
+![The badge of the model, in five steps. One: the three dots of the model, and Settings. Two: Endorsement and discovery. Three: Promoted, which you can add yourself. Certified and Master data depend on an administrator. Four: the box Make discoverable gets checked by itself: clear it. Five: Apply. Then, the same in the report.](../images/badge-en.svg)
 
 1. Go to your workspace. Click the three dots of the model, `coffee_sales_model`, and choose **Settings**.
-2. Look for **Endorsement**, and open it. On the model it may be called **Endorsement and discovery**.
+2. Look for **Endorsement and discovery**, and open it.
 3. Choose **Promoted**.
-4. Click **Apply**.
-5. Do the same with the report, `coffee_sales_report`.
+4. A box gets checked by itself, **Make discoverable**. Clear it.
+5. Click **Apply**.
+6. Now, the report, `coffee_sales_report`. In its **Settings**, look for **Endorsement**, and choose **Promoted**. Here another box gets checked by itself, **Feature on Home**: clear it too. And click **Save**.
 
-**What to check:** open the settings of the model again. **Promoted** is still selected. In [step 9](#9-look-for-it-in-the-catalog) you will see the badge next to both.
+**What to check:** in the list of your workspace, both have their badge, in the **Endorsement** column.
 
 Claude does not do this one. You add the badge, because you are the one who answers for it.
 
 > **Is Certified grayed out?** That means you are not authorized. Next to it there is a link, **How do I get content certified**, about how to ask. If it tells you nothing, ask the administrator. For the café, Promoted is enough.
 
-> **Do you see a checkbox, Make discoverable?** It lets people without permission find the model too, and ask for it. The café does not need it: leave it unchecked.
+> **Why clear those two boxes?** With the first one, your whole company finds the model, even people without permission. With the second one, the report shows up on the home page of the people who can see it. The café needs neither. Are they not there? Even better: there is nothing to clear.
 
 First question, answered: the right one is the one with the badge.
 
@@ -3135,15 +3136,16 @@ The person who runs the kitchen wants to see the report, but does not know which
 Look for it yourself:
 
 1. In the bar on the left, click **OneLake**. **OneLake catalog** opens, on the **Explore** tab.
-2. In the list, look for `coffee_sales_report`. Do you have many pieces? Type `sales` in the search box.
-3. Look next to each name: there you see its owner (**Owner**), its workspace (**Location**) and its badge (**Endorsement**).
-4. Click the name of the report. Its card opens: there you read the description, and see who to ask.
+2. The list starts with the data only. Above it is the filter for the type of piece: open it, and change it to see the reports too.
+3. Look for `coffee_sales_report`. Do you have many pieces? Type `sales` in the search box.
+4. Look next to each name: there you see its owner (**Owner**), its workspace (**Location**) and its badge (**Endorsement**).
+5. Click the name of the report. Its card opens: there you read the description, and see who to ask.
 
 **What to check:** the card has the description from step 3, and the badge from step 6. Look at the one for the model too, `coffee_sales_model`.
 
-Do the same before you create a new report. If there is one already, you save yourself a “Sales (2)”.
+Do the same before you create a new report. If there is one already, you save yourself a “Sales (2)”. Do you want to see only what has a badge? On the left, click **Endorsed items**.
 
-> **Is the report not there?** Check the filters. On the left, choose **All workspaces**. Above the list you choose the type of piece: reports are separate from data. Is it still missing? You may not have permission: the catalog does not hand out keys.
+> **Is the report not there?** Check the filter for the type again. And on the left, choose **All workspaces**. Is it still missing? You may not have permission: the catalog does not hand out keys.
 
 > **And the search box at the very top?** It works too, and it is on every page of Fabric. It searches the names and the descriptions. That is why it matters to write them well.
 
@@ -3183,7 +3185,7 @@ With three reports, you can get by. With three hundred, you need some order. And
 
 None of them hides anything: they bring order, not permissions. And do not mix up a tag with the sensitivity label: a tag is only for finding things.
 
-> **How do you make a folder?** In your workspace, click **New folder**, and give it a name. To put something in it, click its three dots, and **Move to**. Leave the pieces from the guide where they are.
+> **How do you make a folder?** In the three dots of the piece that you want to put away, click **Move to**. There, click **New folder**, give it a name and create it. Go into it, and click **Move here**. It works with the pieces from the guide too: Claude still finds them.
 
 > **How do you make a task flow?** It is in your workspace, above the list. Choose one that is already made, **Select a predesigned task flow**, or start your own with **Add a task**. Is it in the way? The arrows next to it hide it.
 
@@ -3204,7 +3206,7 @@ There is still a mystery. Why does Sales final have a different total? That is w
 There is nothing to turn on:
 
 1. Go to your workspace.
-2. At the top, you can see the workspace in two ways: as a list or as lineage. Click **Lineage**.
+2. Click the three dots of any piece, and **View workspace lineage**.
 3. Look for the card of `coffee_sales_report`, and follow the lines back.
 4. Are there many cards? Click the arrow at the bottom right of the one for the report. Its path lights up, and the rest goes dim.
 
@@ -3231,10 +3233,10 @@ Now, the other way around. In the gold table, you want to rename a column: categ
 Looking does not change anything. Try it with the café:
 
 1. In the lineage, look for the card of your lakehouse, `coffee_sales_data`.
-2. Click its **Impact analysis** button.
+2. On that card, click the icon for the impact analysis.
 3. Choose **All downstream items**. The other tab, **Child items**, only shows the first level.
 
-**What to check:** you see the model, `coffee_sales_model`, and its report, `coffee_sales_report`. Those are the ones you would have to check.
+**What to check:** you see the model, `coffee_sales_model`, and its report, `coffee_sales_report`. Those are the ones you would have to check. The SQL analytics endpoint shows up too: it comes with the lakehouse.
 
 Right from there you can let people know by email, with **Notify contacts**. You write the message, and click **Send**.
 
@@ -3283,16 +3285,17 @@ When you have to ask someone, give them three things: the day, the time and the 
 
 Always start here. There is nothing to turn on, and it does not cost extra.
 
-1. In the bar on the left, click **Monitor**.
-2. Open **Job runs**. Each line is something that ran, like last night's pipeline: with its time, how long it took and how it ended.
-3. See how it ended in the **Last run status** column: **Succeeded** means that it went well, and **Failed**, that it failed.
-4. Did one fail? Click it. It opens on one side, and the reason is inside.
+1. In the bar on the left, click **Monitor**. You see a list of what ran, like last night's pipeline.
+2. Look for `coffee_sales_pipeline`, and see how it ended. **Succeeded** means that it went well, and **Failed**, that it failed.
+3. Did it fail? Click its name. Inside you see its steps, and the reason.
 
-**What to check:** you see `coffee_sales_pipeline`, and it says **Succeeded**. Has it been days since the last load? Then it will not show up until you change the time filter.
+**What to check:** you see `coffee_sales_pipeline`, and it says **Succeeded**.
 
-> **Is the one you want missing?** Check the time filter, **Time**: maybe it only shows today. Check the one for the workspace too, **Workspace**. And that page does not update by itself: click **Reload**, at the top right.
+> **Is your page the new one, or the usual one?** On the usual one, each line is a load, with its time. To see how long it took, check that column in **Column options**. The new one is in preview, and it is called **Job runs**. There, each line is a piece: how it ended the last time, and how long it takes on average. The other times, and the reason if it failed, are inside, in **Run history**. You go in with **Try it now**, and you go back with **Back to legacy Monitor hub**.
 
-> **Is your screen different?** The new one is in preview: Microsoft is still testing it. Look for the same things: the name of the piece, its time and how it ended.
+> **Is the one you want missing?** The new page starts with the last 24 hours: change it in **Time**. On the usual one, check **Filter**. And neither of them updates by itself: click **Refresh** or **Reload**.
+
+> **And without leaving your workspace?** In its list, the **Next refresh** column says when your pipeline is due. If the load of the model fails, there is a red warning next to its date. Did the pipeline fail when you started it from inside? At the bottom, in **Output**, click the icon next to **Failed**: the reason is there.
 
 You can also ask Claude, in the chat: “has the load of Coffee sales failed?”. It tells you which piece failed, and why: it is [step 12 of stage 4](#12-if-it-fails-ask-why). And for Fabric to warn you, even with your computer off, there is [the email](#11-ask-for-an-email-if-it-fails).
 
@@ -3308,7 +3311,7 @@ There are three more logs, and they are like the cameras in a building. All thre
 |---|---|---|
 | OneLake diagnostics | Who reads the data | In **Workspace settings**, **OneLake** and **Add diagnostic events to a lakehouse**. Before that, create a separate lakehouse to store them |
 | SQL audit logs | What people ask with SQL | In your warehouse, if you have one: **Settings** and **SQL audit logs** |
-| Workspace monitoring | What runs, in great detail | In **Workspace settings** and **Monitoring**. Before that, the administrator has to turn on three settings. It is in preview |
+| Workspace monitoring | What runs, in much more detail than the page in step 15 | In **Workspace settings** and **Monitoring**. Before that, the administrator has to turn on three settings. It is in preview |
 
 The first one does not tell you everything. When someone reads the data with a Fabric tool, it writes down that they got in, but not what they looked at: that is in the logs of that tool.
 
@@ -3331,27 +3334,35 @@ Fifth question, answered: you can find out who touched it, if something was writ
 
 Sales (2) and Sales final have to go. Just delete them? Wait: first, see what happens if you make a mistake. Your workspace has a recycle bin, but it does not keep everything.
 
-| What you delete | Who brings it back | Does it come back? |
-|---|---|---|
-| A notebook, a lakehouse or a pipeline | You | ✓ For 3 days, unless someone has changed that, or turned the bin off |
-| A report or a model | Nobody | ✗ Do not count on it |
-| The whole workspace | Only the Fabric administrator | ✓ For 7 days |
-| A file in your lakehouse | You, with another program: Azure Storage Explorer | ✓ For 7 days |
+**The delete window itself tells you whether it comes back.** Read it before you say yes. Does it talk about the recycle bin? It comes back. Does it say that it is deleted permanently? It does not.
 
-Try it before you need it, with something you do not need:
+| What you delete | What the window says | Does it come back? |
+|---|---|---|
+| A notebook, a lakehouse or a pipeline | That it goes to the recycle bin | ✓ For 3 days, and you bring it back yourself |
+| A report | That it is deleted permanently | ✗ No |
+| A model | That it is deleted permanently, with all its reports | ✗ No, and neither do its reports |
+| The whole workspace | That it is deleted permanently, but after 7 days | ✓ For those 7 days, and only the Fabric administrator can bring it back |
+
+The administrator can change those days, and turn the bin off. The files of a lakehouse have a bin of their own: it is in [step 20](#20-the-workspace-settings).
+
+Try the recycle bin before you need it, with a piece that does not matter:
 
 1. In your workspace, click **New item**, and choose **Notebook**. Name it `recycle_test`. If it does not ask you, click the name it comes with, at the top.
-2. Go back to your workspace. Click the three dots of `recycle_test`, and **Delete**. If it asks you to confirm, say yes.
-3. In the menu of the workspace, click **Recycle bin**.
-4. Select `recycle_test`, and click **Restore**, in the bar at the top.
+2. Go back to your workspace. Click the three dots of `recycle_test`, and **Delete**. Read the window: it talks about the recycle bin. Then say yes.
+3. In the menu of the workspace, click **Recycle bin**. There it is, with the days that it has left.
+4. Select it with the circle on its left, and click **Restore**, in the bar at the top.
 
 **What to check:** `recycle_test` is in the list of your workspace again. Now you can delete it.
 
 **Be careful:** do this test with that notebook, and never with a piece of the café. And do not click **Delete permanently**: there is no way back from that.
 
-The recycle bin is in preview: Microsoft says it plans to add more pieces. Had you shared the piece that you bring back? Check it: you may have to share it again.
+The recycle bin is in preview: Microsoft says it plans to add more pieces. So trust what the window says.
 
-> **What if you delete the café's report by mistake?** It does not come back, but the guide made it: ask Claude to build it again. Then do [the routine](#21-the-routine-in-five-steps) again. What if it is the model? Ask for both, the model and the report. If you split it in [stage 6](#6-who-sees-what), do its steps in Fabric again too: the roles come back with nobody in them.
+**What you had shared does not come back.** A lakehouse comes back whole, with its tables and its files. But you have to share it again, also with the card from [stage 6](#6-who-sees-what).
+
+> **Are there notebooks in the bin that are not yours?** The ones that start with `fabric_starter_look_` belong to Claude: it looks at your tables with them. They go away by themselves, after 3 days.
+
+> **What if you delete the café's report by mistake?** It does not come back, but the guide made it: ask Claude to build it again. The new one has another link. Then do [the routine](#21-the-routine-in-five-steps) again. What if it is the model? Ask for both, the model and the report. If you split it in [stage 6](#6-who-sees-what), do its steps in Fabric again too: the roles come back with nobody in them.
 
 ### 18. Retire a report, and delete it later
 
@@ -3407,7 +3418,7 @@ With some pieces, something changes:
 One last stop: the workspace settings. They are like the electrical panel at home: you hardly ever touch it, but you should know where it is. Only an Admin of the workspace can change them.
 
 1. On the left, click **Workspaces**. Next to `Tests`, click the three dots, and **Workspace settings**.
-2. Go to **OneLake**, and check that **Enable file-level soft delete** is on. It is another recycle bin, the one for files: it keeps them for 7 days.
+2. Go to **OneLake**, and check that **Enable file-level soft delete** is on. It is another recycle bin, the one for files: it keeps them for 7 days. You bring them back with another program, Azure Storage Explorer.
 3. Leave the rest as it is. This is what there is:
 
 | The setting | Where it is | Do I touch it? |
@@ -3446,7 +3457,7 @@ Where do you start? It is five steps, and in a few minutes the café is presenta
 | The mistake | How to avoid it |
 |---|---|
 | Thinking that the sensitivity label locks the door | Inside Fabric, the label warns people. Permissions lock the door, the ones from [stage 6](#6-who-sees-what) |
-| Deleting a report because, after all, there is a recycle bin | With a report, do not count on it. [Retire it first](#18-retire-a-report-and-delete-it-later) |
+| Deleting a report because, after all, there is a recycle bin | A report does not go to the bin, and the delete window says so. [Retire it first](#18-retire-a-report-and-delete-it-later) |
 | Changing a column without checking who uses it | [Impact first](#13-before-you-change-something-look-at-the-impact) |
 
 ### 23. The cheat sheet
@@ -3471,7 +3482,7 @@ The contact, the badge, the lineage and the recycle bin are yours, in Fabric:
 | Where is it? | In the OneLake catalog |
 | What breaks if I change this? | In the impact analysis |
 | Who touched it? | In the [table of step 14](#14-your-question-and-where-to-look). Start with Monitor |
-| Can I delete the rest? | In the [table of step 17](#17-what-comes-back-and-what-does-not). With a report, retire it first |
+| Can I delete the rest? | The [delete window](#17-what-comes-back-and-what-does-not) tells you whether it comes back. With a report, retire it first |
 
 > **Who does each thing?** Here it is, all together:
 >
@@ -3667,7 +3678,7 @@ Do not answer yet. That is [step 7](#7-go-back-to-version-1).
 Claude does not know that: your versions do not show it. You look for it in the notebook itself:
 
 1. Open `coffee_sales_3_gold`. Claude gives you the link.
-2. At the top, click **History**. Fabric keeps this history, not Git: everyone's changes are saved there, every few minutes.
+2. At the top right, click **History**. Fabric keeps this history, not Git: everyone's changes are saved there, every few minutes.
 3. On the list, each change has its time, and who made it. Click one, and it shows you what was different.
 4. Close the tab of the notebook: in step 7, Claude is going to write to it.
 
@@ -3689,7 +3700,7 @@ Look at the order. First, it saves what is there now: if you change your mind, t
 
 **What to check:** open the report, and refresh the page. It still says 20,904.51, and that is what has to happen. Before you answer Claude, read step 8.
 
-> **Is the notebook open in your browser?** Close its tab before you go back. If it stays open, Fabric asks which one you keep, the one in the tab or the one from outside. The right one is the one from outside: the one in the tab would bring the tax back.
+> **Is the notebook open in your browser?** Close its tab before you go back. If it stays open, and you type in it, Fabric warns you: another user has saved changes. Click **View changes**. Keep the **Saved version**: it is the one that Claude has just put there. The other one would bring the tax back.
 
 > **And if the change was right?** Then do not go back. Say: “save it”, and a name that explains it, such as “The tax, inside Sales”.
 
@@ -3935,7 +3946,7 @@ The folder is empty, so Fabric copies the pieces of your workspace into it. Noth
 
 **What to check:** your workspace has a new button, **Source control**. And on GitHub, inside `workspace`, your pieces are there.
 
-> **Can you not choose GitHub?** The setting in your organization is still off. It is in [step 12](#12-fabric-and-git-for-teams).
+> **Is GitHub grayed out?** You did nothing wrong: the setting in your organization is still off, and your Fabric administrator turns it on. It is in [step 12](#12-fabric-and-git-for-teams).
 
 > **Has somebody else connected it already?** Do not connect it again. Make your token, and in **Source control**, in **Accounts**, add your account.
 
@@ -3984,7 +3995,7 @@ In **Changes** there is another button: **Undo**. It does not go back to an old 
 
 > **And going back to last month's version?** In a notebook, open **History**, choose the one from that day, and click **Restore**. For the whole workspace, there is no button. You do it in the repository, with `git revert`, and then you bring it in with **Update all**. The first time, get some help.
 
-> **Did you delete a lakehouse by mistake?** Do not start with **Undo**: it brings it back empty. In your workspace, open **Recycle bin**. Choose the lakehouse, and click **Restore**: it comes back with its data. Do not leave it for later: by default, it is only three days. It is explained in [stage 7](#17-what-comes-back-and-what-does-not).
+> **Did you delete a lakehouse by mistake?** Do not start with **Undo**: it brings it back empty. In your workspace, open **Recycle bin**. Choose the lakehouse, and click **Restore**: it comes back with its data. Had you shared it? Share it again. Do not leave it for later: by default, it is only three days. It is explained in [stage 7](#17-what-comes-back-and-what-does-not).
 
 #### 4. If you both changed the same piece
 
@@ -4386,7 +4397,7 @@ Do not answer yet. Read it slowly.
 
 It is not a copy button. Claude builds each piece again, one by one, in the new workspace. That way, each one knows from the start which kitchen it belongs to.
 
-It is the longest wait of this stage: it does in a row what you did in stages 2 and 4. Leave the window open, and come back in a while.
+It is the longest wait of this stage: it does in a row what you did in stages 2 and 4. With the café it takes about 18 minutes, in two commands. Leave the window open, and come back in a while.
 
 Meanwhile, look at the files in VS Code. Next to the folder of your project there is another one: `Coffee sales - production`. It is the one for Production, and Claude uses it. Do not change anything there by hand.
 
@@ -4410,7 +4421,7 @@ Meanwhile, look at the files in VS Code. Next to the folder of your project ther
 
 Look at the order, which also works if one day you check it without Claude. First, where each piece reads from. Then, the totals, one by one. And only then, share it. Why are the totals not enough?
 
-Imagine that the report in Production is reading the data of Tests, by mistake. The files are the same, so the total is the same too: 19,004.1 in both. There is no error, and nobody notices. Until one day you change something in Tests, and it shows up in the report that people use.
+An example. Someone opens the report of Production and, by mistake, connects it to the model of Tests. The files are the same, so the total is the same too: 19,004.1 in both. In Fabric you notice nothing, and there is no warning. Until one day you change something in Tests, and it shows up in the report that people use.
 
 Each workspace and each lakehouse have a code that never repeats: their **ID**. It is like the address on an envelope: the letter goes where the address says, whatever is inside. Claude opens each piece of Production, and looks for the address of Tests. It has to be like this:
 
@@ -4427,7 +4438,7 @@ In doubt some other day? Write “compare Tests and Production”. Claude looks 
 
 > **Have you only done stage 2?** Your totals are 18,751.9, 8,806 and 364. What matters is that they are the same in both.
 
-> **Does it say that something is wrong, and the totals match?** It has found just what it was looking for: a piece of Production that reads something of Tests. It suggests taking it there again. Say yes, and it checks once more.
+> **Does it say that something is wrong, and the totals match?** It has found just what it was looking for: a piece of Production that reads something of Tests, like the report of the example. It tells you which one, and suggests taking it there again. Say yes, and it checks once more.
 
 ### 7. Open it to everyone else
 
@@ -4502,7 +4513,7 @@ The email that tells you about a failure is set on each pipeline. The one you se
 3. In **Failure notifications**, write who gets the email: you, and somebody else.
 4. Click **Save**.
 
-**What to check:** that page shows the schedule, every day at 03:00. The page of the pipeline of Tests shows none.
+**What to check:** in the list of Production, the **Next refresh** column says when the pipeline is due: at 03:00. In the list of Tests, there is nothing next to its pipeline.
 
 #### 3. Upload each day's file to Production
 
@@ -4588,7 +4599,7 @@ If you did not do [stage 8](#8-your-versions-with-git), yours is version 1. Now,
 >
 > **Claude:** Done. I have changed three pieces, and I have not touched the other four. No piece of Production reads the data of Tests. And the four totals are the same in both: Sales with tax, 20,904.51.
 
-This time it is shorter: only what has changed travels.
+This time it is shorter: only what has changed travels. One piece alone takes between two and four minutes.
 
 **What to check:** open the report of Production. It has four totals, and Sales is still 19,004.1.
 
@@ -4705,7 +4716,7 @@ It is [stage 2](#2-your-first-project) again, and it takes the same time. Say ye
 
 1. On the left, click **Workspaces**. At the very bottom, click **Deployment pipelines**.
 2. Click **New pipeline**. Give it a name, such as `Practice elevator`, and click **Next**.
-3. Fabric suggests three stops: **Development**, **Test** and **Production**. It calls them stages. Delete the one in the middle, and click **Create**.
+3. Fabric suggests three stops: **Development**, **Test** and **Production**. It calls them stages. Delete the one in the middle, and click **Create and continue**.
 4. In **Development**, where it says **Add content to this stage**, choose `Practice 1`, and click **Assign**.
 5. In **Production**, do the same with `Practice 2`.
 
@@ -5293,7 +5304,7 @@ Claude shows you the plan, as always: which pieces change, and which ones stay. 
 
 > **Are the pieces right, and the data is what is wrong?** Do not go back to any version. Write: “In Production, do it all again, from the beginning”. Claude runs the full load there again. **Be careful** if your data comes from a place that no longer keeps the old rows: they would be lost. Talk to Claude about it first.
 
-> **Did someone delete a piece in Production?** Write “take it to production”. Claude sees that it is missing, and creates it again. Was it the report? It is a new one, with another link, so you have to share it again. Was it the lakehouse? Look first in the [recycle bin](#17-what-comes-back-and-what-does-not): it can come back, with its data.
+> **Did someone delete a piece in Production?** Write “take it to production”. Claude sees that it is missing, and creates it again. Was it the report? It is a new one, with another link, so you have to share it again. Was it the lakehouse? Look first in the [recycle bin](#17-what-comes-back-and-what-does-not): if it is there, it comes back with its data, but you have to share it again.
 
 ### 22. If it is a table, fix it in the table
 
@@ -5507,10 +5518,10 @@ Or look for your case: [when you install](#when-you-install), [when you build or
 |---|---|
 | A button in Fabric is missing, or grayed out | Most likely someone else runs that part, or it costs extra. See [who does each thing](#23-the-cheat-sheet) |
 | Claude does not change the description of a piece | Someone wrote it in Fabric, and that one stays. Do you prefer the one from Claude? Say so |
-| Something is not in the catalog | Is it a piece? [Check the filters](#9-look-for-it-in-the-catalog). If it is still missing, you may not have permission. Is it a description? It can take a few minutes: refresh the page. If it is still the same, ask Claude: “which pieces have no description?” |
+| Something is not in the catalog | Is it a piece? [Check the filters](#9-look-for-it-in-the-catalog): the list starts without the reports. If it is still missing, you may not have permission. Is it a description? It can take a few minutes: refresh the page. If it is still the same, ask Claude: “which pieces have no description?” |
 | There is a report or a model that you did not make | In your personal workspace, the [Govern](#10-see-what-is-missing) tab creates them. In the one of your project, the [usage metrics](#18-retire-a-report-and-delete-it-later) create `Usage Metrics Report`. Leave them as they are |
-| Your pipeline is not in Monitor | Change the time filter, **Time**, and click **Reload** |
-| You deleted a piece by mistake | A notebook, a lakehouse or a pipeline? Look in the [recycle bin](#17-what-comes-back-and-what-does-not): it is there for a few days. The report? Ask Claude to build it again. The model? Ask for both, the model and the report. If you split it in [stage 6](#6-who-sees-what), do its steps in Fabric again: the roles come back with nobody in them. Was it in Production? Write “take it to production”: Claude sees what is missing, and tells you what to do |
+| Your pipeline is not in Monitor | Change the time in **Time** or, on the usual page, in **Filter**. And click **Refresh** or **Reload** |
+| You deleted a piece by mistake | A notebook, a lakehouse or a pipeline? Look in the [recycle bin](#17-what-comes-back-and-what-does-not): it is there for a few days. If you had shared the lakehouse, share it again. The report? Ask Claude to build it again. The model? Ask for both, the model and the report. If you split it in [stage 6](#6-who-sees-what), do its steps in Fabric again: the roles come back with nobody in them. Was it in Production? Write “take it to production”: Claude sees what is missing, and tells you what to do |
 | Someone cannot open an Excel file that came out of Fabric | It has a [label](#7-a-sign-not-a-lock) with encryption, and that person does not have permission. Ask whoever runs the labels at your company |
 
 #### With your versions
@@ -5519,7 +5530,7 @@ Or look for your case: [when you install](#when-you-install), [when you build or
 |---|---|
 | It does not save, because it has seen a password, a key or an email address | It tells you the cell and the line. Take it out of there, and ask again. If it was a real one, first change it where it is used |
 | You went back to another version, and the report says the same | It is normal: the code is back, and the data is not. Write: “run the full load again” |
-| You left a notebook open in your browser when you went back, and Fabric asks which one you keep | The one from outside. The one in the tab would bring the change back. Next time, close the tab before you go back |
+| You left a notebook open in your browser when you went back, and Fabric warns you that another user has saved changes | Click **View changes**, and keep the **Saved version**. The other one would bring the change back. Next time, close the tab before you go back |
 | Nothing has changed, and the number is different | It is not the code: it is the data. Ask: “what did the last load bring?” |
 | It cannot go back to that version | Since then, something more than the code has changed. Claude tells you what, and which ones you can go back to |
 | It was cut off while it was going back | Nothing is lost. Write: “go on”, and it finishes what was missing |
@@ -5542,7 +5553,7 @@ Or look for your case: [when you install](#when-you-install), [when you build or
 
 | You see | What to do |
 |---|---|
-| You cannot choose GitHub | A setting in your organization is off. In [step 12](#12-fabric-and-git-for-teams) you have what to ask for, and who to ask |
+| GitHub is grayed out | A setting in your organization is off. In [step 12](#12-fabric-and-git-for-teams) you have what to ask for, and who to ask |
 | It asks you which side wins | There was something there already. Click **Cancel**, and choose another folder |
 | **Commit** is grayed out | Someone saved before you. Click **Update all**, and try again |
 | One day it stops syncing | Your token has probably expired. [Make another one](#13-connect-your-workspace-to-a-repository), and add it in **Source control**, in **Accounts** |
@@ -5712,7 +5723,7 @@ In alphabetical order. The ones with a link are explained with an example.
 | Power Query | The Excel tool to bring in and change data with buttons |
 | Preview | Something that Microsoft is still testing. It can change |
 | Python | The language that the guide is written in. You only have to install it |
-| [Recycle bin](#17-what-comes-back-and-what-does-not) | It keeps some of the pieces that you delete, for a few days. Not a report |
+| [Recycle bin](#17-what-comes-back-and-what-does-not) | It keeps some of the pieces that you delete, for a few days. Not a report: the delete window tells you |
 | [Repository](#1-saved-games) | Your project folder, with all its versions inside. Its cover page is called README |
 | [RESTORE](#22-if-it-is-a-table-fix-it-in-the-table) | The order that leaves a table as it was some other day |
 | [Role in the model, or row-level security (RLS)](#6-tell-claude-who-looks-at-the-report) | A name and a filter: “Kitchen, only the food rows”. Each person sees only their own rows. Like the mailboxes in an apartment building. Are there many people? Then, a single role with a [dynamic rule](#8-your-account-is-no-good-for-testing), which looks in a table for what each one gets |

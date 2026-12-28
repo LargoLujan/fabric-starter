@@ -131,7 +131,7 @@ def test_apply_with_other_choices_after_a_load_brings_everything_again(tmp_path,
     assert there.said("import") == ["cafe_3_gold.Notebook"] and "It loads everything again, because the notebooks have changed" in capsys.readouterr().out
     assert state_of(folder)["first_load"] == {"full": True, "started": False}
     incremental.status(folder)
-    assert "NEXT: the first load is missing" in capsys.readouterr().out
+    assert "NEXT: a full load is missing. The notebooks have changed, and nothing has been loaded with them yet. Do run: it loads everything again" in capsys.readouterr().out  # it is not the first one
     load(folder, monkeypatch=monkeypatch)
     assert ("job", "cafe_pipeline.DataPipeline", "-P", "full:bool=true") in there.orders
     assert "it is the new starting point" in capsys.readouterr().out and "first_load" not in state_of(folder)
