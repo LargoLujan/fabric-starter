@@ -3,7 +3,10 @@ import datetime
 import json
 import pathlib
 import re
+import shutil
+import subprocess
 import sys
+import types
 
 import pytest
 
@@ -19,7 +22,7 @@ from conftest import begin
 from fake_fabric import FakeFabric
 from test_incremental import DAY_2, DESTINATIONS, compiles, example
 from test_sources import chain, draft
-from test_steps import built, every_cut, every_end, new_project, state_of, step
+from test_steps import built, deletes, every_cut, every_end, new_project, state_of, step
 
 COMPARED = {"previous": "{}, mes anterior", "change": "{}, cambio", "year": "{}, en el año", "average": "{}, media de 7 días", "share": "{}, parte del total", "rank": "{}, puesto"}
 CONTRACT = {  # what whoever writes the report of several pages counts on, for the coffee shop in Spanish
@@ -308,7 +311,8 @@ def test_what_prevents_a_star(tmp_path, monkeypatch, capsys):
         "the data-rules guide (/fabric-starter:data-rules) goes first": lambda: project.plan.update(rules={"roles": [kitchen]}),
         "The role Cocina does not see Fecha": lambda: rules([kitchen | {"hide": ["fecha"]}]),
         "The role Cocina does not see Mes": lambda: rules([kitchen | {"hide": ["mes"]}]),
-        "The rules of the plan have something that this guide does not know how to take to the star yet: by_person": lambda: rules([], by_person={"column": "categoria"}),
+        "Each person sees only their part, by a list of people, and this guide does not know how to take that list to the star yet": lambda: rules([], by_person={"column": "categoria"}),
+        "The rules of the plan have something that this guide does not know how to take to the star yet: only_mornings": lambda: rules([kitchen], only_mornings=True),
         "The role Cocina has something that this guide does not know how to take to the star yet: only_mornings": lambda: rules([kitchen | {"only_mornings": True}]),
     }
     seen = {}
@@ -320,6 +324,9 @@ def test_what_prevents_a_star(tmp_path, monkeypatch, capsys):
         seen[problem] = found[0]
     project.plan, project.state = json.loads(plan), json.loads(state)
     assert star.obstacles(project) == [] and len(set(seen.values())) == len(cases) and not there.orders
+    rules([kitchen], export="none")  # if the data can be taken out of the report: the model has nothing to do with it
+    project.state["made"]["model"] = build.made_of(project.plan, "model")
+    assert star.obstacles(project) == []
 
 
 @pytest.mark.parametrize("name", ["look", "draft", "plan"])
@@ -504,9 +511,29 @@ def star_of(tmp_path, monkeypatch, *options, day_2=True, rules=None, steps=("bro
         definitions.write(folder / "plan.json", written(folder, "plan") | {"rules": rules})
     for name in steps:
         step(folder, name, monkeypatch=monkeypatch)
+    return with_star(folder, there, monkeypatch, options, [str(build.EXAMPLE / (lang := more.get("lang", "es")) / DAY_2[lang])] if day_2 else [])
+
+
+def clinic_star(tmp_path, monkeypatch, *options):
+    """The same with the clinic, built with the first guide."""
+    plan, there = clinic(tmp_path, monkeypatch), FakeFabric(monkeypatch)
+    monkeypatch.setattr(build.shutil, "which", lambda name: name)
+    rows, totals = {name: len(found) for name, found in cleaned(plan).items()}, sources.totals(plan)
+    sums = {definitions.measure_column(plan, measure): totals[measure["name"]] for measure in plan["gold"]["measures"]}
+    there.leaves = {"bronze": {name: {"rows": number} for name, number in rows.items()},
+                    "silver": {name: {"rows_read": number, "rows_saved": number, "repeated_removed": 0, "empty_removed": 0, "of_them_same_key_but_different": 0, "values_not_readable": {}} for name, number in rows.items()},
+                    "gold": {"rows_read": 5, "rows_saved": 5, "without_match": {"medicos": 2, "salas": 0}, "rows_added_by_the_joins": 0, "totals_in_silver": sums, "totals_in_gold": sums}}
+    there.rows, there.model = {f"bronze/{name}": number for name, number in rows.items()}, {"[days]": 4} | {f"[m{number}]": total for number, total in enumerate(totals.values())}
+    for name in ("bronze", "silver", "gold", "model"):
+        step(tmp_path / "p", name, monkeypatch=monkeypatch)
+    return with_star(tmp_path / "p", there, monkeypatch, options)
+
+
+def with_star(folder, there, monkeypatch, options=(), files=()):
+    """Its star in the plan, and what the two models answer when its notebook has run. files: the ones that arrived later."""
     assert do(folder, "draft", *options, monkeypatch=monkeypatch)
     project = build.Project(folder)
-    rows = cleaned(project.plan, *([str(build.EXAMPLE / project.plan["language"] / DAY_2[project.plan["language"]])] if day_2 else []))
+    rows = cleaned(project.plan, *files)
     spark = made(project.plan, rows, project.state)
     there.leaves["star"], models = spark.checks, Models(project.plan, rows, spark)
     models.listen(there, monkeypatch)
@@ -828,3 +855,155 @@ def test_the_roles_that_somebody_changed_in_fabric(tmp_path, monkeypatch, capsys
     why = stopped(folder, "apply", monkeypatch=monkeypatch)
     assert "somebody changed in Fabric the roles of cafe_model, after this guide wrote them, and the star would be born with the ones of the plan. Nothing was changed. ASK which ones are right" in why and not there.orders
     assert do(folder, "apply", "--replace", monkeypatch=monkeypatch) and "[Categoría] = \"Comida\"" in roles_in(there, pieces(folder)[1])["Cocina"] and "somebody@example.com" not in "".join(file.read_text(encoding="utf-8") for file in folder.rglob("*") if file.is_file())
+
+
+def test_a_list_of_people_that_came_after_the_star(tmp_path, monkeypatch, capsys):
+    """Another guide puts it in the model of always. The star cannot have it, and it goes on showing everything: that is what has to be said, and not only that there is no star."""
+    folder, there, _ = star_of(tmp_path, monkeypatch)
+    assert do(folder, "apply", monkeypatch=monkeypatch)
+    for name in ("plan", "state"):
+        definitions.write(folder / f"{name}.json", written(folder, name) | {"rules": {"by_person": {"column": "categoria", "table": "quien_ve_que", "role": "Personas"}}})
+    monkeypatch.setattr(build, "validate", lambda plan: [])
+    there.orders.clear()
+    capsys.readouterr()
+    assert do(folder, "look", monkeypatch=monkeypatch)
+    said = capsys.readouterr().out
+    assert "- Each person sees only their part, by a list of people" in said and "cafe_modelo_estrella still has what there was before. This guide cannot put it there. Until it can, nobody else should open it" in said and "Do apply again" not in said
+    assert "Each person sees only their part" in stopped(folder, "apply", monkeypatch=monkeypatch) and not there.orders
+
+
+# ---------------------------------------------------------------- what is of somebody else, and the pieces of the other guides
+
+def test_what_somebody_changed_in_its_pieces_is_not_lost(tmp_path, monkeypatch, capsys):
+    folder, there, _ = star_of(tmp_path, monkeypatch)
+    assert do(folder, "apply", monkeypatch=monkeypatch)
+    notebook, model, _ = pieces(folder)
+    there.orders.clear()
+    there.items[model]["files"]["definition/tables/Ventas.tmdl"] += b"\n\tmeasure Mine = 1\n"
+    assert "cafe_modelo_estrella was changed in Fabric, after this guide wrote it. Nothing was changed now" in stopped(folder, "apply", monkeypatch=monkeypatch) and not there.orders
+    capsys.readouterr()
+    assert do(folder, "apply", "--replace", monkeypatch=monkeypatch) and there.said("import") == [model]
+    [copy] = (folder / "copies").iterdir()
+    assert f"A copy of how it was is in {copy}" in capsys.readouterr().out and "measure Mine = 1" in (copy / "definition/tables/Ventas.tmdl").read_text(encoding="utf-8")
+    there.orders.clear()
+    there.items[notebook]["text"] += "# mine\n"
+    for more in ([], ["--replace"]):  # a notebook that they changed in Fabric comes to this computer, and here it is theirs
+        assert f"the files of the star were changed by hand, and this has to write them again: {folder / 'fabric' / notebook}. Nothing was changed in Fabric" in stopped(folder, "apply", *more, monkeypatch=monkeypatch) and not there.orders
+    assert (folder / "fabric" / notebook / "notebook-content.py").read_text(encoding="utf-8").endswith("# mine\n")
+    assert do(folder, "run", monkeypatch=monkeypatch) and there.said("job") == [notebook] and not there.said("import")  # and with their change, it runs
+    shutil.rmtree(folder / "fabric" / notebook)
+    assert do(folder, "apply", monkeypatch=monkeypatch) and there.said("import") == [notebook] and "# mine" not in there.items[notebook]["text"]
+
+
+def test_in_a_lakehouse_that_was_there_before(tmp_path, monkeypatch, capsys):
+    """A table with the same name, which the project did not make, is not touched. The ones of the star are written down before they are made: they go away with the project, and nothing else does."""
+    folder, there, _ = star_of(tmp_path, monkeypatch, to="mine.Lakehouse")
+    place, before = "w.Workspace/mine.Lakehouse/Tables/gold", written(folder, "state")["tables"]
+    there.there |= {place: True, f"{place}/fact_ventas": True}
+    assert "mine already has gold.fact_ventas, and this project did not make it. Nothing was changed. Choose another name in star.tables, in plan.json." in stopped(folder, "apply", monkeypatch=monkeypatch)
+    assert not there.orders and written(folder, "state")["tables"] == before == ["gold.ventas_resumen"]
+    plan = written(folder, "plan")
+    plan["star"]["tables"]["fact"] = "fact_ventas_cafe"
+    definitions.write(folder / "plan.json", plan)
+    assert do(folder, "apply", monkeypatch=monkeypatch)
+    ours = ["ventas_resumen", "dim_productos", "dim_calendario", "fact_ventas_cafe"]
+    assert written(folder, "state")["tables"] == [f"gold.{name}" for name in ours] and "entityName: fact_ventas_cafe" in there.items[pieces(folder)[1]]["sent"]["definition/tables/Ventas.tmdl"].decode("utf-8")
+    there.there |= {f"{place}/{name}": True for name in ours}
+    there.orders.clear()
+    capsys.readouterr()
+    deletes(folder, monkeypatch)
+    said = capsys.readouterr().out
+    assert all(f"w.Workspace/{name}" in said for name in pieces(folder)[:2]) and "gold.dim_calendario, gold.fact_ventas_cafe, inside w.Workspace/mine.Lakehouse. The rest of it is not touched" in said and not there.orders
+    deletes(folder, monkeypatch, "--yes")
+    assert [name for name in there.said("rm") if "/Tables/" in name] == [f"mine.Lakehouse/Tables/gold/{name}" for name in ours] and list(there.items) == ["mine.Lakehouse"]
+
+
+def test_the_report_of_several_pages(tmp_path, monkeypatch, capsys):
+    """Another module writes it, if this version of the guide has it. It comes after the numbers of the model are right, and it reads that model."""
+    folder, there, models = star_of(tmp_path, monkeypatch, steps=build.STEPS)
+    assert "| cafe_informe_estrella |" not in (first := capsys.readouterr().out) and "El informe con varias páginas no está en esta versión de la guía" in first
+
+    def report(plan, state, target):
+        definitions.report(plan, state | {"items": state["items"] | {"model": state["items"]["star_model"]}}, target)
+    monkeypatch.setattr(star, "pages", types.SimpleNamespace(report=report))
+    assert do(folder, "plan", monkeypatch=monkeypatch)
+    said = capsys.readouterr().out
+    assert "| cafe_informe_estrella | El informe de este modelo, con varias páginas |" in said and "no está en esta versión" not in said
+    notebook, model, pages = pieces(folder)
+    models.wrong = "Ventas"
+    assert "The report and the pipeline were not touched" in stopped(folder, "apply", monkeypatch=monkeypatch) and there.said("import") == [notebook, model]
+    models.wrong = None
+    assert do(folder, "apply", monkeypatch=monkeypatch) and there.said("import") == [notebook, model, pages, "cafe_pipeline.DataPipeline"]
+    assert there.items[model]["id"] in there.items[pages]["sent"]["definition.pbir"].decode("utf-8") and f"reports/{there.items[pages]['id']}" in capsys.readouterr().out
+
+
+def test_the_whole_guide_with_another_example(tmp_path, monkeypatch, capsys):
+    """The clinic, with everything that the coffee shop does not have, and with the two things that have to be asked for."""
+    folder, there, _ = clinic_star(tmp_path, monkeypatch, "--by-choice", "--period")
+    capsys.readouterr()
+    assert do(folder, "apply", monkeypatch=monkeypatch)
+    said = capsys.readouterr().out
+    assert "NOTE: 2 of visitas_del_dia have no match in medicos. They are not lost: in gold.dim_medicos there is one more row for them, (sin dato)" in said and said.count("Match: yes") == 4 and "NO, something is wrong" not in said
+    assert do(folder, "check", monkeypatch=monkeypatch)
+    said = capsys.readouterr().out
+    assert said.count("Match: yes") == 2 * 5 + 2 + 4 * 2 * 2 and "NO, something is wrong" not in said
+    assert [line for line in said.splitlines() if line.startswith("BY ")] == ["BY Nombre medico", "BY Especialidad", "BY Planta", "BY Tipo d'urgencia"] and "| (sin dato) | 3,3 | 7,79 % | 3 |" in said
+
+
+# ---------------------------------------------------------------- the names inside the DAX, and the guide that Claude reads
+
+def test_every_name_in_the_dax_is_in_the_model(tmp_path, monkeypatch):
+    """The library of Microsoft reads the files of a model, and it does not look inside the DAX: a column with another name is only seen when somebody opens the report."""
+    (tmp_path / "chain").mkdir()
+    rules = {"roles": [{"name": "L'équipe", "column": "tipo_d_urgencia", "values": ["Leve"], "hide": []}, {"name": "Huesos", "column": "especialidad", "values": ["Huesos", "Piel"], "hide": ["planta", "Cobrado"]}]}
+    plans = [the_plan(tmp_path, monkeypatch) | {"rules": RULES}, clinic(tmp_path, monkeypatch) | {"rules": rules}, draft(tmp_path / "chain", monkeypatch, chain(tmp_path / "chain"), "--lang", "en", "--by", "date", "category_name", "product_name", "--total", "Sales=units * price", "Lines=count")]
+    for number, plan in enumerate(plans):
+        plan["star"] = star.propose(plan, choice=True, period=True)
+        assert build.validate(plan) == [], build.validate(plan)
+        folder = tmp_path / f"model{number}"
+        star.model(plan, {"workspace_id": "W", "destination": DESTINATIONS["lakehouse"]}, folder)
+        there, totals = {}, set()
+        for path in (folder / "definition/tables").glob("*.tmdl"):
+            text = path.read_text(encoding="utf-8")
+            there[re.search("^table '(.+)'$", text, re.M).group(1).replace("''", "'")] = {name.replace("''", "'") for name in re.findall("^\tcolumn '(.+)'$", text, re.M)}
+            totals |= {name.replace("''", "'") for name in re.findall("^\tmeasure '(.+)' =", text, re.M)}
+        names, written_ones = star.fields(plan), star.totals_in(plan)
+        assert {one["name"] for one in written_ones} == totals == {value for measure in names["measures"] for one, value in measure.items() if one in ("name", *COMPARED)} - {None}
+        dax = ["\n".join(one["dax"]) for one in written_ones] + [star.period_file(plan, names["period"]["table"]).partition("\tcolumn ")[0], star.choice_file(plan, names["choice"]["table"]).partition("source =")[2], *star.role_files(plan).values()]
+        for piece in dax:
+            for table, column in re.findall(r"'((?:[^']|'')+)'\[((?:[^\]]|\]\])+)\]", piece):
+                assert column.replace("]]", "]") in there[table.replace("''", "'")], (table, column)
+            assert set(re.findall(r"(?<!')\[([^\]]+)\]", piece)) <= totals, piece  # without a table before it, it is a total
+            assert set(re.findall(r"\b__\w+", piece)) == set(re.findall(r"VAR (__\w+) =", piece)), piece  # and no name is used without giving it, or given for nothing
+            plain = re.sub(r'"[^"]*"', "", piece)
+            assert plain.count("(") == plain.count(")") and plain.count("{") == plain.count("}"), piece
+        hidden = {column for role in plan.get("rules", {}).get("roles", []) for column in role["hide"]}
+        joined = (folder / "definition/relationships.tmdl").read_text(encoding="utf-8")
+        assert all(column in there[table] for table, column in re.findall(r"Column: '([^']+)'\.'([^']+)'", joined)) and joined.count("relationship ") == len(star.tables(plan)["dims"]) + 1
+        assert hidden or not list(folder.glob("definition/roles/*"))
+
+
+GUIDE = pathlib.Path(__file__).resolve().parents[1] / "skills" / "better-model"
+
+
+def test_the_guide_only_says_what_the_script_does(monkeypatch, capsys):
+    """Each order and each option that it writes exists, and none is missing. It waits for a slow order with the words of all the guides, and only what this script does is allowed without asking."""
+    guide, care = ((folder / "SKILL.md").read_text(encoding="utf-8") for folder in (GUIDE, GUIDE.parent / "table-care"))
+    waits = lambda text: next(line for line in text.splitlines() if line.startswith("Run it exactly like that"))  # noqa: E731
+    assert waits(guide) == waits(care) and len(re.search("^description: (.*)$", guide, re.M).group(1)) <= 1024 and re.findall("^name: (.+)$", guide, re.M) == ["better-model"]
+    assert re.search("^allowed-tools: (.+)$", guide, re.M).group(1) == ", ".join(f'{tool}(python "${{CLAUDE_SKILL_DIR}}/scripts/better_model.py" *)' for tool in ("Bash", "PowerShell"))
+    options = {}
+    for name in ("look", "draft", "plan", "apply", "check", "run"):
+        monkeypatch.setattr(sys, "argv", ["star.py", name, "--help"])
+        with pytest.raises(SystemExit):
+            star.main()
+        options[name] = set(re.findall(r"--[a-z-]+", capsys.readouterr().out)) - {"--help"}
+    said = re.findall(r'(?:`|better_model\.py )([a-z]+) "<project folder>"([^`\n]*)', guide)
+    assert {name for name, _ in said} == set(options) and all(set(re.findall(r"--[a-z-]+", more)) <= options[name] for name, more in said) and set().union(*options.values()) <= set(re.findall(r"--[a-z-]+", guide))
+    assert f"[--compare {' '.join(star.COMPARE)}]" in guide and all((GUIDE / other).resolve().is_file() for other in re.findall(r'\$\{CLAUDE_SKILL_DIR\}/(\S+?\.py)"', guide)) and set(re.findall(r"/fabric-starter:([\w-]+)", guide)) <= {folder.name for folder in GUIDE.parent.iterdir()}
+
+
+def test_the_launcher_opens_the_script():
+    """As a program of its own, as Claude runs it."""
+    done = subprocess.run([sys.executable, "-X", "utf8", str(GUIDE / "scripts" / "better_model.py"), "--help"], capture_output=True, text=True, encoding="utf-8")
+    assert done.returncode == 0 and "star.py apply FOLDER" in done.stdout and not done.stderr

@@ -491,7 +491,9 @@ def propose(plan, compare=None, choice=False, period=False):
 def strange_rules(plan):
     """What the roles of the model of always have that the star cannot have too. It would be born without it, and people would see there what they cannot see here."""
     rules, day, found = plan.get("rules") or {}, main_date(plan), []
-    if not isinstance(rules, dict) or (other := set(rules) - {"roles", "describe"}):
+    if isinstance(rules, dict) and rules.get("by_person"):
+        return ["Each person sees only their part, by a list of people, and this guide does not know how to take that list to the star yet. Without it, everybody would see everything there. The model of always and its report work the same: the star can wait."]
+    if not isinstance(rules, dict) or (other := set(rules) - {"roles", "describe", "export", "by_person"}):  # export says if the data can be taken out of a report: that is not of the model
         return [f"The rules of the plan have something that this guide does not know how to take to the star yet: {', '.join(sorted(other)) if isinstance(rules, dict) else 'they are not as the guide writes them'}."]
     where, month = places(plan), definitions.TEXTS[plan["language"]]["month"]
     for role in rules.get("roles") or []:
@@ -590,6 +592,8 @@ def look(folder):
     problems = build.validate(plan) or obstacles(project)
     if problems:
         print("\nWHAT PREVENTS THE STAR\n" + "\n".join(f"- {problem}" for problem in problems))
+        if old := changed_roles(project):  # there is one already, and what prevents it can be the rule that it does not have
+            print(f"\n{old}")
         print("\nNothing was changed. Say it in their words, with what to do.")
         return
     total, seen = gold["measures"][0]["name"], [definitions.label(plan, name) for name in groups_seen(plan)]
@@ -610,9 +614,11 @@ def look(folder):
 
 def changed_roles(project):
     """What to say if the roles of the model of always are not the ones that the star was made with."""
-    if "star_model" in project.state["items"] and project.state.get("star_rules", {}) != definitions.rules_in_model(project.state):
-        return f"WARNING: who sees what, or what each thing is, has changed in the model of always, and {project.name('star_model')} still has what there was before. Do apply again: until then, somebody could see there what they do not see here"
-    return ""
+    state = project.state
+    if "star_model" not in state["items"] or state.get("star_rules", {}) == definitions.rules_in_model(state) and not strange_rules(project.plan):
+        return ""
+    then = f"This guide cannot put it there. Until it can, nobody else should open it: look at who it is shared with, and take them out. In the workspace, More options (...) of that model, Manage permissions: {project.link('star_model')}" if strange_rules(project.plan) else "Do apply again: until then, somebody could see there what they do not see here"
+    return f"WARNING: who sees what, or what each thing is, has changed in the model of always, and {project.name('star_model')} still has what there was before. {then}"
 
 
 def cell(text):
