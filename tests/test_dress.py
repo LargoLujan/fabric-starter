@@ -206,3 +206,18 @@ def test_a_file_for_other_reports(cafe, monkeypatch, capsys):
     with pytest.raises(SystemExit) as stopped:
         order(monkeypatch, "theme", folder)
     assert "there is no file to take" in str(stopped.value)
+
+
+@pytest.mark.parametrize("export, mode", [("none", "None"), ("shown", "AllowSummarized"), ("all", "AllowSummarizedAndUnderlying")])
+def test_what_can_be_taken_to_excel_is_a_setting_of_the_report(cafe, tmp_path, monkeypatch, export, mode):
+    """The data-rules guide asks it. It is only in the report if they chose it, and it does not change the model. After choosing it, the step report is the one that is missing."""
+    folder, there, plan = cafe
+    before, chosen = json.loads(written(plan, tmp_path / "before")["definition/report.json"]), plan | {"rules": {"export": export}}
+    after = json.loads(written(chosen, tmp_path / "after")["definition/report.json"])
+    assert "exportDataMode" not in before["settings"] and after == before | {"settings": before["settings"] | {"exportDataMode": mode}}
+    assert build.made_of(plan, "model") == build.made_of(chosen, "model") and build.made_of(plan, "report") != build.made_of(chosen, "report")
+    step(folder, "report", monkeypatch=monkeypatch)
+    definitions.write(folder / "plan.json", chosen)
+    assert build.Project(folder).out_of_date() == ["report"]
+    step(folder, "report", monkeypatch=monkeypatch)
+    assert not build.Project(folder).out_of_date() and json.loads(there.items[REPORT]["sent"]["definition/report.json"])["settings"]["exportDataMode"] == mode

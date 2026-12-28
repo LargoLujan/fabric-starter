@@ -928,6 +928,26 @@ def test_who_sees_what_and_what_each_thing_is(tmp_path, monkeypatch, capsys):
     assert "- Cambia una pieza: el modelo.\n- Esta pieza tiene otra descripción: el informe.\n- Las otras cinco piezas se quedan como están.\n" in plan
 
 
+def test_the_style_of_the_report_travels(tmp_path, monkeypatch, capsys):
+    """The colors go inside the report, with the file of its theme. While they are only written in the plan of Tests, Tests is not finished. And without a style again, Production is without it too."""
+    shop = Shop(tmp_path, monkeypatch, capsys)
+    shop.to_production()
+
+    def themes(area=None):
+        return {path.rpartition("/")[2] for path in shop.pieces(area)[REPORT] if "RegisteredResources" in path}
+
+    for change, there in ((lambda plan: plan.update(style="forest-green"), 1), (lambda plan: plan.update(style={"colors": ["#6B1F2A"], "mode": "dark"}), 1), (lambda plan: plan.pop("style"), 0)):
+        before = themes()
+        shop.write(change)
+        assert "FIX: Tests is not finished: its step report is missing, or it was done before the last change." in shop.do("plan", code=1) and themes() == before
+        shop.steps("report")
+        plan, _ = shop.trip()
+        assert "- Cambia una pieza: el informe.\n- Las otras seis piezas se quedan como están.\n" in plan
+        assert len(themes()) == there and themes() == themes(shop.there) != before
+        assert shop.state(name="plan").get("style") == shop.state(shop.folder, "plan").get("style") and "No hay nada que llevar" in shop.do("plan")
+    assert shop.production.totals() == shop.tests.totals() == DAY_2
+
+
 def test_a_total_with_nothing_in_it(tmp_path, monkeypatch, capsys):
     """Power BI leaves out of its answer a total that is empty. That is said, and it is not a failure of the program."""
     shop = Shop(tmp_path, monkeypatch, capsys, days=0)

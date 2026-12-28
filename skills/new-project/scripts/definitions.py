@@ -626,6 +626,15 @@ def role_file(plan, role):
     return "\n".join(lines)
 
 
+EXPORTS = {"none": "None", "shown": "AllowSummarized", "all": "AllowSummarizedAndUnderlying"}  # what somebody can take to Excel from a report: nothing, what is seen, or also the rows below
+
+
+def report_settings(plan):
+    """The settings of a report of the project. What can be taken to Excel is in them only if they chose it, with the data-rules guide: it is not a lock, who can ask the model still can."""
+    export = (plan.get("rules") or {}).get("export")
+    return {"useStylableVisualContainerHeader": True, "defaultDrillFilterOtherVisuals": True, "useEnhancedTooltips": True, **({"exportDataMode": EXPORTS[export]} if export else {})}
+
+
 def report(plan, state, folder):
     """One page: the totals, a chart by day or by month and bars for the first two groups. Only what the plan has. With a style, the same page in its colors and its letter, with the name of the project in a band."""
     import style  # here: it takes the groups and the totals from this file
@@ -690,7 +699,7 @@ def report(plan, state, folder):
         resources = {"resourcePackages": [{"name": "SharedResources", "type": "SharedResources", "items": [{"name": "CY25SU12", "path": "BaseThemes/CY25SU12.json", "type": "BaseTheme"}]},
                                           {"name": "RegisteredResources", "type": "RegisteredResources", "items": [{"name": file, "path": file, "type": "CustomTheme"}]}]}
         page = {"objects": {part: [{"properties": {"color": color(look["page"]), "transparency": literal("0D")}}] for part in ("background", "outspace")}}  # a theme only gives its color to the pages that somebody adds later
-    write(folder / "definition/report.json", {"$schema": schema + "definition/report/3.1.0/schema.json", "themeCollection": themes, **resources, "settings": {"useStylableVisualContainerHeader": True, "defaultDrillFilterOtherVisuals": True, "useEnhancedTooltips": True}})
+    write(folder / "definition/report.json", {"$schema": schema + "definition/report/3.1.0/schema.json", "themeCollection": themes, **resources, "settings": report_settings(plan)})
     write(folder / "definition/pages/pages.json", {"$schema": schema + "definition/pagesMetadata/1.0.0/schema.json", "pageOrder": ["main"], "activePageName": "main"})
     if look:
         places = {}

@@ -339,7 +339,7 @@ def in_places(type, before, now):
             continue
         how, page = "gone" if path not in now else "new" if path not in before else "changed", re.match(r"definition/pages/([^/]+)/", path)
         if not page:
-            found.append(f"{path.rsplit('/', 1)[1].rsplit('.', 1)[0]}: {how}")
+            found.append(f"{'its colors, ' * ('/RegisteredResources/' in path and path.endswith('.json'))}{path.rsplit('/', 1)[1].rsplit('.', 1)[0]}: {how}")
             continue
         title = next((inside(files[name]).get("displayName") for files in (now, before) if (name := f"definition/pages/{page.group(1)}/page.json") in files), page.group(1))
         chart = inside(now.get(path) or before[path]).get("visual", {}).get("visualType") if "/visuals/" in path else None

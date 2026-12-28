@@ -739,8 +739,8 @@ def made_of(plan, step):
         part = [plan.get("language"), plan["gold"], {name: {column: [about.get("type"), about.get("original")] for column, about in spec["columns"].items()} for name, spec in plan["tables"].items()}]
         if step == "model" and (rules := definitions.rules_in_model(plan)):
             part.append(rules)
-        if step == "report" and plan.get("style"):  # a plan without it gives the same mark as before
-            part.append(plan["style"])
+        if step == "report":  # a plan without them gives the same mark as before
+            part += [[name, value] for name, value in (("style", plan.get("style")), ("export", (plan.get("rules") or {}).get("export"))) if value]
     return hashlib.sha256(json.dumps([plan["layers"], part], sort_keys=True).encode("utf-8")).hexdigest()
 
 

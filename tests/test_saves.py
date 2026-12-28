@@ -16,6 +16,7 @@ import pytest
 import build
 import care
 import definitions
+import dress
 import fabric
 import fake_fabric
 import incremental
@@ -507,6 +508,29 @@ def test_what_the_other_guides_had_not_put_yet(say, tmp_path, monkeypatch):
     for number in (1, 3):
         assert f"STOPPED: since version {number}, more than the code has changed: who sees what, and what each thing is (/fabric-starter:data-rules)." in (said := say(folder, "back", "--to", str(number))) and "They can go back to: 4." in said
     assert not there.said("import") and "saved: back to version 4." in say(folder, "back", "--to", "4") and there.said("import") == ["cafe_3_gold.Notebook"] and state_of(folder)["rules"]
+
+
+def test_the_style_of_the_report_goes_back_too(say, tmp_path, monkeypatch):
+    """The theme is a file of the report: the version has it, and the page to choose stays out. To go back takes it away or brings it back, and the plan says the same."""
+    folder, there, coffee = ready(tmp_path, monkeypatch)
+    say(folder, "save", "--message", "Sin estilo")
+
+    def themes():
+        return [path.rpartition("/")[2] for path in there.items["cafe_report.Report"]["sent"] if "RegisteredResources" in path]
+
+    definitions.write(folder / "plan.json", json.loads((folder / "plan.json").read_text(encoding="utf-8")) | {"style": "forest-green"})
+    dress.page(build.Project(folder), "forest-green")
+    step(folder, "report", monkeypatch=monkeypatch)
+    said, (green,) = say(folder, "look"), themes()
+    assert "1 piece of 6 and the plan are different" in said and f"cafe_report (Report): this guide wrote it again\n  its colors, {green.removesuffix('.json')}: new\n" in said and "The plan is different too: the colors of the report" in said
+    say(folder, "save", "--message", "Verde bosque")
+    kept = gitted(folder, "ls-tree", "-r", "--name-only", "HEAD").splitlines()
+    assert [name for name in kept if name.endswith(green)] and not [name for name in kept if "styles" in name] and (folder / "styles.html").exists()
+    for number, there_are, wanted in (("1", [], None), ("2", [green], "forest-green")):
+        assert f"Back to version {number}" in say(folder, "back", "--to", number) or names(folder)[-1] == f"Vuelve a la versión {number}"
+        assert themes() == there_are and json.loads((folder / "plan.json").read_text(encoding="utf-8")).get("style") == wanted
+        assert not build.Project(folder).out_of_date()
+    assert coffee.totals() == [19004.1, 8932, 370]
 
 
 def test_the_plan_goes_back_too(say, tmp_path, monkeypatch):
