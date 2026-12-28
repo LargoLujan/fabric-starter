@@ -536,11 +536,11 @@ MONTHS = {"en": "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(), "es":
 WORDS = {
     "en": {"title": "Choose the style of your report", "intro": "This is how the first page of {} would look with each style. Tell Claude the name of the one that you like, or give your own colors.",
            "dark": "Any of them can be asked for in dark too.", "made_up": "The numbers are made up: here only the look counts. It is a drawing, and Power BI can show it a little differently.", "drawing": "It is a drawing: Power BI can show it a little differently.",
-           "own": "Your colors", "own_for": "What comes out of {}", "charts": "The colors of the charts, in this order", "others": "To say if something goes well or badly, and from less to more", "good": "Good", "neutral": "Neither", "bad": "Bad", "low": "Less", "high": "More",
+           "own": "Your colors", "in": {"light": "in light", "dark": "in dark"}, "own_for": "What comes out of {}", "charts": "The colors of the charts, in this order", "others": "To say if something goes well or badly, and from less to more", "good": "Good", "neutral": "Neither", "bad": "Bad", "low": "Less", "high": "More",
            "passes": "It passes the checks", "fails": "It does not pass all the checks", "least": "at least", "by": "by", "shows": "The first page of the report in this style"},
     "es": {"title": "Elige el estilo de tu informe", "intro": "Así quedaría la primera página de {} con cada estilo. Dile a Claude el nombre del que te guste, o dale tus colores.",
            "dark": "Cualquiera se puede pedir también en oscuro.", "made_up": "Las cifras son inventadas: aquí solo cuenta el aspecto. Es un dibujo, y Power BI puede enseñarlo un poco distinto.", "drawing": "Es un dibujo: Power BI puede enseñarlo un poco distinto.",
-           "own": "Tus colores", "own_for": "Lo que sale de {}", "charts": "Los colores de los gráficos, en este orden", "others": "Para decir si algo va bien o mal, y de menos a más", "good": "Bien", "neutral": "Ni bien ni mal", "bad": "Mal", "low": "Menos", "high": "Más",
+           "own": "Tus colores", "in": {"light": "en claro", "dark": "en oscuro"}, "own_for": "Lo que sale de {}", "charts": "Los colores de los gráficos, en este orden", "others": "Para decir si algo va bien o mal, y de menos a más", "good": "Bien", "neutral": "Ni bien ni mal", "bad": "Mal", "low": "Menos", "high": "Más",
            "passes": "Pasa las comprobaciones", "fails": "No pasa todas las comprobaciones", "least": "mínimo", "by": "por", "shows": "La primera página del informe con este estilo"},
 }
 
@@ -678,7 +678,7 @@ def drawing(style, page, language):
 LOOK = """:root{color-scheme:light}*{box-sizing:border-box}body{margin:0;background:#F3F4F6;color:#22262B;font:16px/1.5 "Segoe UI",system-ui,sans-serif}main{max-width:1320px;margin:0 auto;padding:36px 20px 60px}
 h1{font-size:30px;line-height:1.2;margin:0 0 10px}h2{font-size:21px;line-height:1.25;margin:0}p{margin:0 0 6px;max-width:75ch}.small{color:#565C64;font-size:14px}.all{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,560px),1fr));gap:26px;margin-top:26px}
 article{background:#fff;border:1px solid #D9DCE1;border-radius:12px;overflow:hidden}header,.about{padding:16px 18px}.about{padding-top:14px}svg{display:block;width:100%;height:auto;border-block:1px solid #D9DCE1}
-.strip{display:flex;margin:4px 0 14px;border-radius:6px;overflow:hidden}.strip span{flex:1;min-width:0;padding:16px 2px 4px;font-size:11px;line-height:1.3;text-align:center;overflow:hidden}ul{list-style:none;margin:6px 0 0;padding:0;font-size:14px}li{display:flex;gap:8px;padding:2px 0}li b{margin-left:auto;font-weight:400;color:#565C64;white-space:nowrap}
+.strip{display:flex;margin:4px 0 14px;border:1px solid #D9DCE1;border-radius:6px;overflow:hidden}.strip span{flex:1;min-width:0;padding:16px 2px 4px;font-size:11px;line-height:1.3;text-align:center;overflow:hidden}ul{list-style:none;margin:6px 0 0;padding:0;font-size:14px}li{display:flex;gap:8px;padding:2px 0}li b{margin-left:auto;font-weight:400;color:#565C64;white-space:nowrap}
 .yes{color:#0B6B4F}.no{color:#A03000}.note{border-left:4px solid #D9DCE1;padding-left:10px;font-size:14px}"""
 
 
@@ -701,6 +701,7 @@ def preview(styles, plan, file, language=None):
         style = make(wanted)
         about, measured = GALLERY.get(style["id"]), checks(style)
         name, used = (about[language]["name"], about[language]["for"]) if about else (words["own"], words["own_for"].format(", ".join(asked(wanted)["own"])))
+        name += "" if style["mode"] == (about["mode"] if about else "light") else ", " + words["in"][style["mode"]]
         good = all(one["ok"] for one in measured)
         return f"""<article><header><h2>{say(name)}</h2><p class="small">{say(used)}.</p></header>
 {drawing(style, page, language)}

@@ -174,6 +174,11 @@ def test_by_months_it_has_columns_and_one_style_can_go_alone(tmp_path, plan):
     assert "<polyline" not in page and page.count("<svg") == 1 and "por mes<" in page and ">ene<" in page
 
 
+def test_the_page_says_which_ones_are_in_dark(tmp_path):
+    page = seen(style.preview(["earth", {"name": "earth", "mode": "dark"}, "night", {"colors": ["#14284B"], "mode": "dark"}], None, tmp_path / "styles.html", "es"))
+    assert re.findall("<h2>(.*?)</h2>", page) == ["Tierra", "Tierra, en oscuro", "Noche", "Tus colores, en oscuro"]
+
+
 def test_only_what_the_plan_has_is_drawn(tmp_path, plan):
     plan["gold"] |= {"by": ["tienda"], "measures": plan["gold"]["measures"][:1]}
     page = seen(style.preview("earth", plan, tmp_path / "styles.html"))
