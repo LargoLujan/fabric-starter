@@ -81,7 +81,7 @@ def read(folder, names):
 
 def versions(folder):
     """The versions of a project, from the first one, each with its number. Nothing if there are none. It stops if its folder has a repository that this guide did not make: that one is of the person."""
-    if not (place := folder / ".git").exists() or place.is_dir() and not (place / "HEAD").exists():  # the second one, of a first version that was cut
+    if not (place := folder / ".git").exists() or place.is_dir() and not (place / "HEAD").exists() and not [*place.glob("refs/heads/*")]:  # the second one, of a first version that was cut
         return []
     listed = read(folder, [f"{BRANCH}:{LIST}"])  # if Git cannot do anything here, such as with a mistake in its settings, it stops
     code, said, _ = git(folder, "log", "--first-parent", "--reverse", "--format=%H%x00%ct%x00%B%x01", BRANCH)

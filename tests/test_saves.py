@@ -803,6 +803,8 @@ def test_a_mistake_in_the_settings_of_git(say, git, tmp_path, monkeypatch):
         assert "STOPPED: Git cannot read the versions of this project" in said and "bad config line 1" in said and "no versions yet" not in said, said
     assert everything(folder) == before
     (git / "git settings").write_text("", encoding="utf-8")
+    (folder / ".git" / "HEAD").unlink()  # OneDrive has not brought everything yet
+    assert "STOPPED: Git cannot read the versions of this project" in say(folder, "look")
     (folder / ".git").rename(tmp_path / "before")
     (folder / ".git").mkdir()  # the first version was cut just when Git began
     assert "Version 1, saved" in say(folder, "save", "--message", "One")
