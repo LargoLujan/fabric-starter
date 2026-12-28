@@ -389,7 +389,7 @@ def test_a_project_that_brings_its_data_with_a_copy(tmp_path, monkeypatch, capsy
         assert "- Allí se carga todo otra vez" in shop.trip()[0] and shop.production.totals() == shop.tests.totals() == [*DAY_2, 20904.51]
 
 
-GOLD, MODEL, REPORT, PAGE = "ventas_cafe_3_gold.Notebook", "ventas_cafe_model.SemanticModel", "ventas_cafe_report.Report", "definition/pages/main/page.json"
+GOLD, MODEL, REPORT, PIPELINE, PAGE = "ventas_cafe_3_gold.Notebook", "ventas_cafe_model.SemanticModel", "ventas_cafe_report.Report", "ventas_cafe_pipeline.DataPipeline", "definition/pages/main/page.json"
 
 
 def test_what_they_changed_by_hand_in_tests_travels(tmp_path, monkeypatch, capsys):
@@ -449,6 +449,17 @@ def test_a_model_that_they_changed_by_hand_in_tests(tmp_path, monkeypatch, capsy
     assert b"Ticket medio" in sent and b"role Barra" in sent and b"ana@example.com" not in sent and shop.other.number.encode() in sent and shop.there.number.encode() not in sent
     assert "ventas_cafe_model: it reads the gold table of Production. It has nothing of Tests inside. Match: yes" in said and "ana@" not in plan + said and shop.production.totals() == DAY_2
     assert "No hay nada que llevar" in shop.do("plan")
+
+
+@pytest.mark.parametrize("days", [0, 2])
+def test_a_schedule_does_not_travel_inside_its_piece(tmp_path, monkeypatch, capsys, days):
+    """Fabric keeps the schedules of a pipeline in a file of its definition, .schedules. What they changed by hand travels, but not with that file: Production would load by itself, and at the hour of Tests."""
+    shop = Shop(tmp_path, monkeypatch, capsys, days=days)
+    pipeline = shop.there.items[PIPELINE]
+    pipeline["files"] = {"pipeline-content.json": pipeline["text"].replace('"properties": {', '"properties": {"description": "mine", ', 1).encode("utf-8"), ".schedules": b'{"schedules": [{"enabled": true, "jobType": "Execute"}]}'}
+    plan, _ = shop.to_production()
+    sent = shop.other.items[PIPELINE]["sent"]
+    assert "- También viaja lo que cambiaste a mano en Pruebas: el pipeline." in plan and b'"mine"' in sent["pipeline-content.json"] and sorted(sent) == [".platform", "pipeline-content.json"]
 
 
 @pytest.mark.parametrize("text, what", [("spark.read.load('abfss://Pruebas@onelake.dfs.fabric.microsoft.com/otro.Lakehouse/Tables/dbo/a')", "the name of its workspace"),

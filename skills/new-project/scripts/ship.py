@@ -204,6 +204,8 @@ class Trip:
         print("Looking at the pieces of the two workspaces. It takes about one minute...", flush=True)
         there, seen, self.signs = together(lambda: tests.look_at([kind for kind in PIECES if kind in tests.state["items"]]), lambda: project.look_at([kind for kind in kinds if kind != state.get("creating")]),
                                            lambda: signs_of(tests, project))
+        for files in [now[1] for now, _ in there.values() if now]:
+            files.pop(".schedules", None)  # Fabric keeps the schedules of a piece in its definition, and they do not travel
         self.there, self.seen, ids = there, dict.fromkeys(kinds, (None, False)) | seen, tests.ids()  # one that was being made when a deploy was cut: only the next deploy knows if it arrived
         self.given = {kind: now[1] for kind, (now, _) in there.items() if now and (tests.changed_by_hand(kind, now) or tests.sent(kind) != tests.state["written"].get(kind))}
         self.marks = {kind: now and build.meaning(without_ids(now[1], ids), tests.type(kind)) for kind, (now, _) in there.items()}
