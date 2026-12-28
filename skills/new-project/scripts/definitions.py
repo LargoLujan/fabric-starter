@@ -557,7 +557,7 @@ in
 
 
 def pipeline(plan, state, with_notebooks):
-    """The copies, if the plan uses them, and then the notebooks one after the other."""
+    """The copies, if the plan uses them, and then the notebooks one after the other. The one of the star goes last, if there is a star: see star.py."""
     policy = {"timeout": "0.01:00:00", "retry": 1, "retryIntervalInSeconds": 30, "secureOutput": False, "secureInput": False}
     activities, before = [], []
 
@@ -590,7 +590,7 @@ def pipeline(plan, state, with_notebooks):
                 "sink": {"type": "LakehouseTableSink", "tableActionOption": "Overwrite", "datasetSettings": {"annotations": [], "type": "LakehouseTable", "schema": [], "typeProperties": {"schema": plan["layers"]["bronze"], "table": name}, "linkedService": lakehouse(state["workspace_id"], state["items"]["lakehouse"], "Tables")}},
                 "translator": {"type": "TabularTranslator", "mappings": mappings, "typeConversion": True, "typeConversionSettings": {"allowDataTruncation": True, "treatBooleanAsNumber": False}}}})
             before.append(activities[-1]["name"])
-    for layer in ("bronze", "silver", "gold") if with_notebooks else ():
+    for layer in ("bronze", "silver", "gold", "star") if with_notebooks else ():
         if f"{layer}_notebook" in state["items"]:
             activities.append({"name": layer.capitalize(), "type": "TridentNotebook", "dependsOn": [{"activity": name, "dependencyConditions": ["Succeeded"]} for name in before], "policy": policy, "typeProperties": {"notebookId": state["items"][f"{layer}_notebook"], "workspaceId": state["workspace_id"]}})
             before = [layer.capitalize()]
