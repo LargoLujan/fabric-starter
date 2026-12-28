@@ -812,7 +812,7 @@ def test_gold_changes_after_the_star(tmp_path, monkeypatch, capsys):
     """They take a total away, or work one out in another way. The star still has the ones of before: its orders say it, instead of asking the model for what it does not have, or saying that everything is the same."""
     folder, there, _ = star_of(tmp_path, monkeypatch, steps=build.STEPS)
     assert do(folder, "apply", monkeypatch=monkeypatch)
-    notebook, model, _ = pieces(folder)
+    notebook, model, report = pieces(folder)
     old = "plan.json has other totals or other columns since cafe_modelo_estrella was made, and the star still has the ones of before."
     capsys.readouterr()
     assert do(folder, "look", monkeypatch=monkeypatch) and old not in (said := capsys.readouterr().out) and "check, to see each new total" in said
@@ -828,7 +828,7 @@ def test_gold_changes_after_the_star(tmp_path, monkeypatch, capsys):
     capsys.readouterr()
     assert do(folder, "look", monkeypatch=monkeypatch) and f"NOTE: {old}" in (said := capsys.readouterr().out) and "next step: plan, and with their yes apply again" in said and not there.orders
     assert do(folder, "plan", monkeypatch=monkeypatch) and do(folder, "apply", monkeypatch=monkeypatch)
-    assert there.said("import") == [notebook, model] and "total_unidades" not in there.items[notebook]["text"] and b"Unidades" not in there.items[model]["sent"]["definition/tables/Ventas.tmdl"]
+    assert there.said("import") == [notebook, model, report] and "total_unidades" not in there.items[notebook]["text"] and b"Unidades" not in there.items[model]["sent"]["definition/tables/Ventas.tmdl"]
     assert do(folder, "run", monkeypatch=monkeypatch) and do(folder, "check", monkeypatch=monkeypatch)
 
 
