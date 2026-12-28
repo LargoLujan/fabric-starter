@@ -791,6 +791,15 @@ def test_a_mistake_in_the_settings_of_git(say, git, tmp_path, monkeypatch):
     assert "Version 1, saved" in say(folder, "save", "--message", "One")
 
 
+def test_the_next_git_makes_repositories_in_another_way(say, cloud, tmp_path, monkeypatch):
+    """Git 3.0 changes how it calls the versions, and how it writes down where each branch is. The empty repository of the person is as until now, and VS Code finds nothing to save."""
+    monkeypatch.setenv("GIT_DEFAULT_HASH", "sha256")
+    monkeypatch.setenv("GIT_DEFAULT_REF_FORMAT", "reftable")
+    folder, *_ = saved(tmp_path, monkeypatch, say)
+    assert not gitted(folder, "status", "--porcelain")
+    assert "Match: yes" in say(folder, "upload", "--to", ADDRESS)
+
+
 def test_without_git_on_this_computer(say, tmp_path, monkeypatch):
     folder, there, _ = ready(tmp_path, monkeypatch)
     before = everything(folder)

@@ -122,7 +122,7 @@ def commit(folder, now, message, first):
 
     if first:
         for order in (("init", "--quiet", "--template="), ("symbolic-ref", "HEAD", BRANCH), ("config", "user.name", SIGNED[0]), ("config", "user.email", SIGNED[1])):  # also for a version that the person saves with another program
-            code, _, wrong = git(folder, *order)
+            code, _, wrong = git(folder, *order, GIT_DEFAULT_HASH="sha1", GIT_DEFAULT_REF_FORMAT="files")  # as until now, with any Git: an empty repository of GitHub is of the same kind, and settle reads HEAD
             if code:
                 stop(f"Git could not begin in {folder}. Nothing was saved.\n{wrong[-600:]}")
     for name, content in IN_FOLDER.items():
