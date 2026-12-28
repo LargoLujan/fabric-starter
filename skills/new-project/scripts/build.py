@@ -736,10 +736,10 @@ class Project:
         try:
             self.plan = json.loads((self.folder / "plan.json").read_text(encoding="utf-8"))
         except json.JSONDecodeError as error:
-            stop(f"plan.json is not well written: {error}")
+            stop(f"{self.folder / 'plan.json'} is not well written: {error}")
         missing = [part for part in ("workspace", "destination", "names", "layers", "tables", "gold") if not isinstance(self.plan, dict) or part not in self.plan]
         if missing:  # changed by hand
-            stop(f"plan.json is not a plan of this guide: it has no {', '.join(missing)}. Undo the change by hand, or write it again with draft and --again.")
+            stop(f"{self.folder / 'plan.json'} is not a plan of this guide: it has no {', '.join(missing)}. Undo the change by hand, or write it again with draft and --again.")
         if self.plan.get("source") == "file":
             for spec in self.plan["tables"].values():
                 spec["from"] = still_there(spec["from"], spec["columns"], self.plan.get("language", "en"))
@@ -747,7 +747,7 @@ class Project:
         try:
             self.state = json.loads(state.read_text(encoding="utf-8")) if state.exists() else {"items": {}, "done": [], "written": {}}
         except json.JSONDecodeError as error:
-            stop(f"state.json is not well written: {error}. It is the list of what the project created in Fabric: undo the change by hand.")
+            stop(f"{state} is not well written: {error}. It is the list of what the project created in Fabric: undo the change by hand.")
 
     def save(self):
         """The whole file or nothing: if this is cut in the middle, the previous one is still good."""
