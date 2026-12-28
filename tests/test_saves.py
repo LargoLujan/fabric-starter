@@ -347,7 +347,7 @@ def test_a_piece_that_somebody_deleted(say, tmp_path, monkeypatch, gone, again):
     (folder / "loading.lock").unlink(missing_ok=True)
     said = say(folder, "back", "--to", "1")
     assert ("pipeline" in state_of(folder)["schedules"]) == (gone != "cafe_pipeline.DataPipeline")
-    assert there.said("import") == again and f"NOTE: somebody had deleted this in Fabric, and it is made again. What a version does not have is not back: its permissions and, if it had one, its schedule: {name} (" in said, said
+    assert there.said("import") == again and f"NOTE: somebody had deleted this in Fabric, and it is made again. This is not back: its permissions and, if it had them, its description and its schedule: {name} (" in said, said
     new = there.items[gone]["id"]
     assert new != old and not [name for name, item in there.items.items() if old in json.dumps({path: content.decode("utf-8") for path, content in item.get("sent", {}).items()})] and all(new in str(there.items[name]["sent"]).replace("\\", "") for name in {*again} - {gone})
     assert "Nothing has changed since version 3" in say(folder, "look") and "It is already as in version 1" in say(folder, "back", "--to", "1") and names(folder) == ["One", *SAID["es"][1:]]
