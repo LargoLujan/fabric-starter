@@ -608,7 +608,14 @@ def write_plan(project, content, later):
         definitions.write(new, json.loads(content) | later)
     else:
         new.write_bytes(content)
-    new.replace(project.folder / "plan.json")
+    for wait in (0.2, 1, 3, None):
+        try:
+            new.replace(project.folder / "plan.json")
+            break
+        except PermissionError:  # in Windows, while another program reads it, such as OneDrive
+            if wait is None:
+                stop("plan.json could not be written: another program of this computer has it open. Close it, and do this again: it goes on from where it was.")
+            time.sleep(wait)
     project.plan = build.Project(project.folder).plan
     project.begin()
 

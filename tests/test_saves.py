@@ -294,6 +294,23 @@ def test_what_somebody_did_after_the_cut_is_not_lost(say, tmp_path, monkeypatch)
     assert all(f"NOTE: {name.split('.')[0]} is not as it was when this was cut." in said for name in theirs), said
 
 
+def test_another_program_has_the_plan_open(say, tmp_path, monkeypatch):
+    """OneDrive, or an antivirus: for a moment, or until somebody closes it. Nothing is lost, and the same order goes on."""
+    folder, there, _ = ready(tmp_path, monkeypatch)
+    say(folder, "save", "--message", "One")
+    changed(there)
+    waits, real, left = [], pathlib.Path.replace, [PermissionError(13, "in use")] * 5
+
+    def replace(self, target):
+        if pathlib.Path(target).name == "plan.json" and left:
+            raise left.pop()
+        return real(self, target)
+    monkeypatch.setattr(pathlib.Path, "replace", replace)
+    monkeypatch.setattr(saves.time, "sleep", waits.append)
+    assert "STOPPED: plan.json could not be written: another program of this computer has it open. Close it, and do this again" in say(folder, "back", "--to", "1") and len(waits) == 3
+    assert "Version 3, saved: back to version 1." in say(folder, "back", "--to", "1") and not left and names(folder) == ["One", *SAID["es"][1:]]
+
+
 def test_two_windows(say, tmp_path, monkeypatch):
     folder, there, _ = ready(tmp_path, monkeypatch)
     say(folder, "save", "--message", "One")
