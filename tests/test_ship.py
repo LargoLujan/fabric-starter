@@ -828,7 +828,7 @@ def test_fabric_says_no(tmp_path, monkeypatch, capsys, status, where, method, wh
     halfway = "datasets" in where  # the pieces are there, and only their totals are missing
     assert halfway or shop.pieces() == before and ("Nothing was changed" in said or not what)
     assert ("deploying" in shop.state()) == halfway == ("NOTE: the last deploy did not finish" in shop.do("plan", code=None))
-    shop.there.replies.clear()
+    shop.there.replies.pop(0)  # only that no: what this Fabric always answers stays
     shop.do("deploy")
     assert shop.production.totals() == [*DAY_1, 20627.09] and "No hay nada que llevar" in shop.do("plan") and "deploying" not in shop.state()
 
