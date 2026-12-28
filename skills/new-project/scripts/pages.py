@@ -21,7 +21,8 @@ SCHEMA = definitions.SCHEMA + "item/report/definition/"
 WORDS = {
     "en": {"summary": "Summary", "detail": "Detail", "item": "{group} profile", "tip": "Over a bar", "project": "{project}: {page}",
            "day": "{total} by day", "month": "{total} by month", "group": "{total} by {group}", "matrix": "{total} by {group} and month", "others": "More numbers by {group}", "history": "Month by month", "all": "All the totals by month",
-           "last": "{total}, latest month", "before": "One month before", "point": "Point at a bar to see how it has changed.", "choose": "Choose one, and everything else follows it.", "months": "Month",
+           "last": "{total}, latest month", "before": "One month before", "half": "The latest month may not be over yet.", "same": "An unfinished month is compared with the same days of the month before.",
+           "point": "Point at a bar to see how it has changed.", "choose": "Choose one, and everything else follows it.", "months": "Month",
            "see": "See its profile", "first": ("Choose a bar to see its profile", "Choose a bar on the left to see its profile"), "back": "Back", "clear": "See everything again",
            "alt": {"strip": "Line of color under the title. It is only decoration.", "title": "Title of the page: {title}.", "logo": "Logo of {project}.",
                    "go": "Button that goes to the page {page}.", "here": "Button of the page {page}, which is this one.", "see": "Button that goes to the profile of one {group}. A bar has to be chosen first.", "back": "Button that goes back to the page before.", "clear": "Button that takes the filters of this page away.",
@@ -32,7 +33,8 @@ WORDS = {
                    "columns": "Columns: {total} in each month, from the first one to the last one.", "history": "Table: how each month went, with a month in each row. The last one is at the top."}},
     "es": {"summary": "Resumen", "detail": "Detalle", "item": "Ficha de {group}", "tip": "Al pasar por una barra", "project": "{project}: {page}",
            "day": "{total} por día", "month": "{total} por mes", "group": "{total} por {group}", "matrix": "{total} por {group} y mes", "others": "Más cifras por {group}", "history": "Mes a mes", "all": "Todos los totales por mes",
-           "last": "{total}, último mes", "before": "Un mes antes", "point": "Señala una barra y verás cómo ha cambiado.", "choose": "Elige una, y todo lo demás la sigue.", "months": "Mes",
+           "last": "{total}, último mes", "before": "Un mes antes", "half": "El último mes puede estar a medias.", "same": "Un mes a medias se compara con los mismos días del mes anterior.",
+           "point": "Señala una barra y verás cómo ha cambiado.", "choose": "Elige una, y todo lo demás la sigue.", "months": "Mes",
            "see": "Ver su ficha", "first": ("Elige una barra para ver su ficha", "Elige una barra de la izquierda para ver su ficha"), "back": "Volver", "clear": "Volver a verlo todo",
            "alt": {"strip": "Raya de color debajo del título. Es solo un adorno.", "title": "Título de la página: {title}.", "logo": "Logotipo de {project}.",
                    "go": "Botón que va a la página {page}.", "here": "Botón de la página {page}, que es esta.", "see": "Botón que va a la ficha de {group}. Antes hay que elegir una barra.", "back": "Botón que vuelve a la página de antes.", "clear": "Botón que quita los filtros de esta página.",
@@ -134,6 +136,11 @@ class Pages:
         """A total, and the ones that go with it. In star.fields there is None in the ones that they did not ask for."""
         return [total(measure, name) for name in names if measure[name]]
 
+    def unfinished(self, by_month=True):
+        """The line under a title that says how a month that is not over is looked at. Without it, the end of a line would look like a fall, and the month before of a card would not be the one of the table: it is only its same days."""
+        text = "same" if any(self.asked(one, "previous", "change") for one in self.totals) else "half" if by_month else None
+        return {"subTitle": [card(show=True, text=self.words[text])]} if text else {}
+
     # what is repeated in several pages
 
     def band(self, title, left, right, height):
@@ -227,12 +234,12 @@ class Pages:
         way, below = "month" if self.by_month else "day", len(self.totals) * (CARD + 8)
         points = self.by_month or self.few_days  # with a few points, each one is seen. And an axis of dates would show hours between them
         pieces.append(visual("trend", "lineChart", (EDGE, top, PAGE[0] - 2 * EDGE, height), self.say(way), self.say(way, alt=True), {"Category": [self.month if self.by_month else self.date], "Y": [total(self.first)]}, (self.month if self.by_month else self.date, "Ascending"),
-                             {"categoryAxis": [card(showAxisTitle=False, **({"axisType": "Categorical"} if points else {}))], "valueAxis": [card(showAxisTitle=False)], "lineStyles": [card(showMarker=points)]}, phone=(0, below, PHONE, 208)))
+                             {"categoryAxis": [card(showAxisTitle=False, **({"axisType": "Categorical"} if points else {}))], "valueAxis": [card(showAxisTitle=False)], "lineStyles": [card(showMarker=points)]}, self.unfinished(self.by_month), (0, below, PHONE, 240)))
         hints = [self.words["point"] + " " + self.words["choose"]] if len(self.groups) == 1 else [self.words["point"], self.words["choose"]]
         for number, (group, hint, place) in enumerate(zip(self.groups, hints, row(max(len(self.groups), 1), top + height + GAP, low - top - height - GAP)), 1):
             pieces.append(visual(f"by_group_{number}", "clusteredBarChart", place, self.say("group", group=group), self.say("group", group=group, alt=True), {"Category": [group], "Y": [total(self.first)]}, (total(self.first), "Descending"),
                                  {"categoryAxis": [card(showAxisTitle=False)], "valueAxis": [card(show=False, gridlineShow=False)], "labels": [card(show=True, labelDisplayUnits=1)]},
-                                 {"subTitle": [card(show=True, text=hint)], "visualTooltip": [card(show=True, type="Canvas", section="tip")]}, (0, below + 216 + (number - 1) * 268, PHONE, 260)))
+                                 {"subTitle": [card(show=True, text=hint)], "visualTooltip": [card(show=True, type="Canvas", section="tip")]}, (0, below + 248 + (number - 1) * 268, PHONE, 260)))
         return self.page("summary", self.words["summary"], self.header("summary") + pieces)
 
     def detail(self):
@@ -247,7 +254,7 @@ class Pages:
         fit = [card(autoSizeColumnWidth=True, columnAdjustment="growToFit")]
         if not group:
             shown = [one for measure in self.totals for one in self.asked(measure, "name", "change")]
-            pieces.append(visual("by_month", "tableEx", (EDGE, top, PAGE[0] - 2 * EDGE, low - top), self.words["all"], self.say("all", alt=True), {"Values": [self.month, *shown]}, (self.month, "Descending"), {"columnHeaders": fit, "values": self.shades(self.totals)}))
+            pieces.append(visual("by_month", "tableEx", (EDGE, top, PAGE[0] - 2 * EDGE, low - top), self.words["all"], self.say("all", alt=True), {"Values": [self.month, *shown]}, (self.month, "Descending"), {"columnHeaders": fit, "values": self.shades(self.totals)}, self.unfinished()))
             return self.page("detail", self.words["detail"], self.header("detail") + pieces)
         others = [*self.asked(self.first, "share"), *[total(measure) for measure in self.totals[1:]]] if self.totals[1:] else []
         split = EDGE + (PAGE[0] - 2 * EDGE) * 6 // 10 if others else PAGE[0] - EDGE
@@ -267,7 +274,7 @@ class Pages:
         top += 64 + CARD + 2 * GAP
         split = EDGE + (PAGE[0] - 2 * EDGE) * 4 // 10
         shown = [*self.asked(self.first, "name", "previous", "change"), *[total(measure) for measure in self.totals[1:]]]
-        pieces += [self.columns("by_month", (EDGE, top, split - EDGE, low - top), self.say("month")), visual("history", "tableEx", (split + GAP, top, PAGE[0] - EDGE - split - GAP, low - top), self.words["history"], self.say("history", alt=True), {"Values": [self.month, *shown]}, (self.month, "Descending"), {"columnHeaders": [card(autoSizeColumnWidth=True, columnAdjustment="growToFit")]})]
+        pieces += [self.columns("by_month", (EDGE, top, split - EDGE, low - top), self.say("month")), visual("history", "tableEx", (split + GAP, top, PAGE[0] - EDGE - split - GAP, low - top), self.words["history"], self.say("history", alt=True), {"Values": [self.month, *shown]}, (self.month, "Descending"), {"columnHeaders": [card(autoSizeColumnWidth=True, columnAdjustment="growToFit")]}, self.unfinished())]
         title = self.say("item", group=group)
         return self.page("item", title[:1].upper() + title[1:], self.header("item") + pieces, "Drillthrough", self.groups[:1])
 
@@ -348,6 +355,25 @@ def about_report(plan, look, logo, folder):
     definitions.write(folder / "definition/report.json", about)
 
 
+def names_in(part):
+    """The columns and the totals that a part of a report asks for, each one with its table."""
+    if isinstance(part, dict):
+        found = {(part["Expression"]["SourceRef"].get("Entity"), part["Property"])} if "Property" in part else set()
+        return found.union(*map(names_in, part.values()))
+    return set().union(*map(names_in, part)) if isinstance(part, list) else set()
+
+
+def errors_for(role, fields, found):
+    """What gives an error to the people of a role: the pieces that ask for something that is hidden from them, by their titles. For them it is not empty: Power BI says that something went wrong."""
+    hidden = {(one["table"], name) for one in fields["measures"] if one["name"] in role["hide"] for part, name in one.items() if part not in ("table", "format") and name}
+    hidden |= {(one["table"], one["column"]) for one in fields["groups"] if one["from"] in role["hide"]}
+    titles = []
+    for piece in [piece for page in found for piece in page["pieces"] if names_in(piece) & hidden]:
+        shown = piece["visual"]["visualContainerObjects"]["title"][0]["properties"].get("text") or piece["visual"]["objects"].get("header", [{"properties": {}}])[0]["properties"].get("text")
+        titles.append(shown["expr"]["Literal"]["Value"][1:-1].replace("''", "'") if shown else piece["name"])
+    return list(dict.fromkeys(titles))
+
+
 def report(plan, state, folder):
     """The whole report. What it cannot do well, it says before writing anything."""
     import star  # it is star.py that asks for this file: at the top, each one would wait for the other
@@ -375,3 +401,6 @@ def report(plan, state, folder):
     if out := [one["name"] for one in fields["measures"][4:]] + [one["column"] for one in fields["groups"][2:]]:  # they are in the model, and match: without this line, nobody would know that the report does not show them
         print(f"NOTE: the report has room for four totals and two groups, the first ones of gold in plan.json. Not in it: {', '.join(out)}. The model has them, for other reports. "
               "Say it, and ASK which ones they want to see. To change them, put those first in gold.measures and in gold.by, and do gold, model, report and star.py apply again.")
+    for role in definitions.rules_in_model(plan).get("roles", []):
+        if titles := errors_for(role, fields, found):
+            print(f"NOTE: the role {role['name']} does not see {', '.join(role['hide'])}, so in this report its people would find an error in: {', '.join(titles)}. Say it before anybody shares it. The best thing for them is another report, without it: they make it in Fabric.")

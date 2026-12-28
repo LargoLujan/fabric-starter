@@ -362,7 +362,11 @@ def test_what_they_did_not_ask_to_compare(tmp_path, monkeypatch, asked, groups):
     fields = {**COFFEE, "measures": [{key: value if key in ("name", "table", "format", *asked) else None for key, value in one.items()} for one in COFFEE["measures"]]}
     model = write(tmp_path, monkeypatch, fields, groups=groups)
     assert problems(tmp_path, model) == []
-    first = pages_of(tmp_path)["summary"][1]["total_1"]["visual"]
+    there, compared = pages_of(tmp_path), "previous" in asked  # a change without the month before is not possible here, and neither is in star.py
+    line, table = (piece["visual"]["visualContainerObjects"].get("subTitle") for piece in (there["summary"][1]["trend"], there["item"][1]["history"] if groups else there["detail"][1]["by_month"]))
+    assert said(line, "text") == ("Un mes a medias se compara con los mismos días del mes anterior." if compared else None)  # by day, there is no month to be explained
+    assert said(table, "text") == ("Un mes a medias se compara con los mismos días del mes anterior." if compared else "El último mes puede estar a medias.")
+    first = there["summary"][1]["total_1"]["visual"]
     assert ("Goal" in first["query"]["queryState"]) == ("previous" in asked) == ("mes anterior" in said(first["visualContainerObjects"]["general"], "altText"))
     assert said(first["objects"]["goals"], "showGoal") == str("previous" in asked).lower()
 
@@ -377,6 +381,17 @@ def test_what_has_no_room_is_said(tmp_path, monkeypatch, capsys, totals, groups,
     assert problems(tmp_path, fields) == []
     said_now = capsys.readouterr().out
     assert (f"Not in it: {out}. " in said_now and said_now.startswith("NOTE: ")) if out else not said_now
+
+
+@pytest.mark.parametrize("hide, titles", [
+    ([], None), (["Unidades"], "Unidades, último mes, Más cifras por producto, Mes a mes"), (["categoria"], "Ventas por categoría, Categoría"), (["turno"], None),
+    (["Ventas"], "Ventas, último mes, Ventas por día, Ventas por producto, Ventas por categoría, Mes, Categoría, Ventas por producto y mes, Más cifras por producto, Ventas por mes, Mes a mes"),
+])
+def test_what_is_an_error_for_a_role_is_said(tmp_path, monkeypatch, capsys, hide, titles):
+    """Who cannot see a total, or a column, does not find a gap in its place: they find an error. The plan of the rules says it of the report of always, and this one is another report."""
+    write(tmp_path, monkeypatch, rules={"roles": [{"name": "Cocina", "column": "categoria", "values": ["Comida"], "hide": []}, {"name": "Barra", "column": "categoria", "values": ["Bebida"], "hide": hide}]})
+    said_now = capsys.readouterr().out
+    assert said_now.startswith(f"NOTE: the role Barra does not see {hide[0]}, so in this report its people would find an error in: {titles}. ") and said_now.count("NOTE") == 1 if titles else not said_now
 
 
 def test_long_names_do_not_break_it(tmp_path, monkeypatch):
