@@ -33,6 +33,7 @@ from definitions import quote
 from fabric import api, caught, in_time, moment, show, speak, stop, time_left, together, wait_for
 
 COMPARE = ("previous", "change", "year", "average", "share", "rank")  # what each total can be compared with, in the order in which the plan says it
+MOST = 24  # the rows of a table that check shows. It compares all of them: a shop can have thousands of customers
 PIECES = {"notebook": "star_notebook", "model": "star_model", "report": "star_report"}  # each name of plan["star"], and its item
 WORDS = {
     "en": {"calendar": "Calendar", "choice": "See by", "period": "Period", "key": "key", "day": "Date", "year": "Year", "month": "Year and month", "month_name": "Month", "month_number": "Month number",
@@ -602,7 +603,9 @@ def look(folder):
         print("\nWHAT THERE IS ALREADY: " + ", ".join(project.name(kind) for kind in there))
     if old := changed_roles(project):
         print(old)
-    show(next_step="apply again: the last one was cut before it ended, and it goes on from where it was" if project.state.get("star_left") else "check, to see each new total next to the same sum done apart. To change something: draft --again" if there
+    if another := there and another_gold(project):
+        print(f"NOTE: {another}")
+    show(next_step="apply again: the last one was cut before it ended, and it goes on from where it was" if project.state.get("star_left") else "plan, and with their yes apply again" if another else "check, to see each new total next to the same sum done apart. To change something: draft --again" if there
          else "draft, if they want one of the questions that say no today")
 
 
@@ -613,6 +616,13 @@ def changed_roles(project):
         return ""
     then = f"This guide cannot put it there. Until it can, nobody else should open it: look at who it is shared with, and take them out. In the workspace, More options (...) of that model, Manage permissions: {project.link('star_model')}" if strange_rules(project.plan) else "Do apply again: until then, somebody could see there what they do not see here"
     return f"WARNING: who sees what, or what each thing is, has changed in the model of always, and {project.name('star_model')} still has what there was before. {then}"
+
+
+def another_gold(project):
+    """What to say if the totals of gold, what they go by or what they are worked out from are others since the star was made. It goes on with the ones of before, and nobody would know it."""
+    if "star_model" not in project.state["items"] or project.state.get("star_of") == build.made_of(project.plan, "gold"):
+        return ""
+    return f"plan.json has other totals or other columns since {project.name('star_model')} was made, and the star still has the ones of before."
 
 
 def cell(text):
@@ -876,7 +886,7 @@ def apply(folder, replace=False):
         in_time()
         print(f"Writing its model, {project.name('star_model')}. It takes about half a minute...", flush=True)
         project.publish("star_model", lambda target: model(plan, state, target), seen["star_model"])
-        state["star_rules"] = definitions.rules_in_model(plan)
+        state |= {"star_rules": definitions.rules_in_model(plan), "star_of": build.made_of(plan, "gold")}
         project.save()
         compare_models(project)
         in_time()
@@ -939,6 +949,8 @@ def applied(folder):
     project = project_of(folder)
     if "star_model" not in project.state["items"] or project.state.get("star_left"):
         stop("the star is not in Fabric yet" + (": the last apply was cut before it ended. Do apply again: it goes on from where it was." if project.state.get("star_left") else ". Do draft, plan and apply first.") + " Nothing was done.")
+    if another := another_gold(project):
+        stop(f"{another} Nothing was done. " + (f"Before doing plan and apply again: {first[0]}" if (first := obstacles(project)) else "Do plan and, with their yes, apply again."))
     return project
 
 
@@ -1025,7 +1037,7 @@ def check(folder):
         here = month_by_month({day: row[f"[m{place}]"] for day, row in dated.items() if row.get(f"[m{place}]") is not None}, max(dated))
         there = {name: {"now": star.get(name, {}).get(f"[m{place}_name]"), **{one: star.get(name, {}).get(f"[m{place}_{one}]") for one in over_time}} for name in here}
         if place == 0:
-            print_table(month["column"], measure, over_time, there, language)
+            print_table(month["column"], measure, over_time, there, language, last=True)
         wrong += sum(not matches(measure["name"] if one == "now" else measure[one], one, here, there, language) for one in ("now", *over_time))
         if place == 0 and period:
             there = {name: {one: star.get(name, {}).get(f"[p_{one}]") for one in ("previous", "change")} for name in here}
@@ -1045,12 +1057,16 @@ def check(folder):
     return not wrong
 
 
-def print_table(title, measure, ones, found, language):
-    """The numbers of the star, for the person: one row for each month, or for each group. It begins at the first one that has a number: the calendar has whole years, and the months before the first sale are empty."""
+def print_table(title, measure, ones, found, language, last=False):
+    """The numbers of the star, for the person: one row for each month, or for each group. It begins at the first one that has a number: the calendar has whole years, and the months before the first sale are empty.
+    last: of a long one, its last rows, and not the first ones."""
     head = [title, measure["name"], *(measure[one].removeprefix(f"{measure['name']}, ") for one in ones)]
     print(f"| {' | '.join(map(cell, head))} |\n|{'---|' * len(head)}")
-    for name, row in itertools.dropwhile(lambda one: all(value is None for value in one[1].values()), found.items()):
+    rows = list(itertools.dropwhile(lambda one: all(value is None for value in one[1].values()), found.items()))
+    for name, row in rows[-MOST:] if last else rows[:MOST]:
         print(f"| {cell('—' if name is None else name)} | {' | '.join(said_as(row[one], one, language) for one in ('now', *ones))} |")
+    if len(rows) > MOST:
+        print(f"({len(rows) - MOST} rows more. They are not shown, and they are compared all the same)")
 
 
 def matches(name, one, here, there, language):

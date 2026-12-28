@@ -617,6 +617,20 @@ def test_check_says_which_number_is_wrong(tmp_path, monkeypatch, capsys):
     assert said.count("NO, something is wrong") == 1 and "WARNING: 1 of them do not say the same" in said
 
 
+def test_check_does_not_fill_the_screen(capsys):
+    """A shop can have thousands of customers, and years of data. All of them are compared, and the person sees the first customers and the last months."""
+    measure = {"name": "Ventas", "share": "Ventas, parte del total", "year": "Ventas, en el año"}
+    months = {f"{2020 + number // 12}-{number % 12 + 1:02}": {"now": number if number > 5 else None, "year": None} for number in range(60)}
+    star.print_table("Año y mes", measure, ["year"], months, "es", last=True)
+    head, _, *rows, more = capsys.readouterr().out.splitlines()
+    assert head == "| Año y mes | Ventas | en el año |" and [row.split(" | ")[0] for row in rows] == [f"| {name}" for name in list(months)[-star.MOST:]] and more == f"({54 - star.MOST} rows more. They are not shown, and they are compared all the same)"
+    star.print_table("Cliente", measure, ["share"], {f"C{number}": {"now": 5000 - number, "share": 0} for number in range(5000)}, "es")
+    _, _, *rows, more = capsys.readouterr().out.splitlines()
+    assert [row.split(" | ")[0] for row in rows] == [f"| C{number}" for number in range(star.MOST)] and more.startswith(f"({5000 - star.MOST} rows more.")
+    star.print_table("Cliente", measure, ["share"], {f"C{number}": {"now": 1, "share": 0} for number in range(star.MOST)}, "es")
+    assert len(capsys.readouterr().out.splitlines()) == star.MOST + 2
+
+
 def test_check_with_the_totals_that_they_chose(tmp_path, monkeypatch, capsys):
     """Only what was asked for, and the table of periods too, in the clinic, which has two years, facts without a match and one more table to look by."""
     folder, there, models = star_of(tmp_path, monkeypatch, "--compare", "change", "--period")
@@ -792,6 +806,30 @@ def test_run(tmp_path, monkeypatch, capsys):
     plan["star"]["compare"] = ["previous"]
     definitions.write(folder / "plan.json", plan)
     assert do(folder, "run", monkeypatch=monkeypatch) and "NOTE: plan.json has other choices for the star, and they are not in Fabric yet" in capsys.readouterr().out
+
+
+def test_gold_changes_after_the_star(tmp_path, monkeypatch, capsys):
+    """They take a total away, or work one out in another way. The star still has the ones of before: its orders say it, instead of asking the model for what it does not have, or saying that everything is the same."""
+    folder, there, _ = star_of(tmp_path, monkeypatch, steps=build.STEPS)
+    assert do(folder, "apply", monkeypatch=monkeypatch)
+    notebook, model, _ = pieces(folder)
+    old = "plan.json has other totals or other columns since cafe_modelo_estrella was made, and the star still has the ones of before."
+    capsys.readouterr()
+    assert do(folder, "look", monkeypatch=monkeypatch) and old not in (said := capsys.readouterr().out) and "check, to see each new total" in said
+    plan, state = written(folder, "plan"), written(folder, "state")
+    assert plan["gold"]["measures"].pop(1)["name"] == "Unidades" and b"measure 'Unidades'" in there.items[model]["sent"]["definition/tables/Ventas.tmdl"]
+    definitions.write(folder / "plan.json", plan)
+    there.orders.clear()
+    for name in ("run", "check"):  # it is only in the plan
+        assert f"{old} Nothing was done. Before doing plan and apply again: the step 'gold' of the new-project guide (/fabric-starter:new-project) goes first, again" in stopped(folder, name, monkeypatch=monkeypatch)
+    definitions.write(folder / "state.json", state | {"made": {step: build.made_of(plan, step) for step in state["made"]}})  # and now they have done gold, the model and the report
+    for name in ("run", "check"):
+        assert f"{old} Nothing was done. Do plan and, with their yes, apply again." in stopped(folder, name, monkeypatch=monkeypatch)
+    capsys.readouterr()
+    assert do(folder, "look", monkeypatch=monkeypatch) and f"NOTE: {old}" in (said := capsys.readouterr().out) and "next step: plan, and with their yes apply again" in said and not there.orders
+    assert do(folder, "plan", monkeypatch=monkeypatch) and do(folder, "apply", monkeypatch=monkeypatch)
+    assert there.said("import") == [notebook, model] and "total_unidades" not in there.items[notebook]["text"] and b"Unidades" not in there.items[model]["sent"]["definition/tables/Ventas.tmdl"]
+    assert do(folder, "run", monkeypatch=monkeypatch) and do(folder, "check", monkeypatch=monkeypatch)
 
 
 # ---------------------------------------------------------------- who sees what
