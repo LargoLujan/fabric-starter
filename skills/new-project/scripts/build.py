@@ -1675,6 +1675,7 @@ def compare(name, values):
 
 
 def model(project):
+    import incremental
     plan, state = project.plan, project.state
     before = state.get("running") or {}
     if before.get("step") != "model" or before["of"] != project.seal("model") or not project.seen.get("model", (None, True))[1]:  # if not, an earlier command wrote it, and had to end before the model had its totals
@@ -1685,6 +1686,7 @@ def model(project):
         project.save()
     else:
         print("The model is already written. Asking it for its totals...", flush=True)
+    incremental.totals_now(project)
     names = [measure["name"] for measure in plan["gold"]["measures"]]
     with project.reading("model"):
         found, problem = ask_model(project, names)

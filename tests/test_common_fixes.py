@@ -242,3 +242,15 @@ def test_the_tables_that_come_and_go_travel_to_production(tmp_path, monkeypatch,
     shop.steps("model", "report")
     plan, said = shop.trip()
     assert "secciones" not in plan + said and "NO, something is wrong" not in said and shop.production.totals() == shop.tests.totals() == DAY_2
+
+
+@pytest.mark.parametrize("to", ["lakehouse", "warehouse"])
+def test_the_model_after_the_load_of_a_schedule(tmp_path, monkeypatch, capsys, to):
+    """Fabric loaded by itself last night, and this computer has not seen it. The model is right, and the totals that state.json has are the ones of before."""
+    folder, there, coffee = until_the_second_day(tmp_path, monkeypatch, to=to)
+    incremental.arrive(folder, None, None, 3)
+    coffee.run()
+    there.checks |= {f"{layer}.json": json.dumps(facts) for layer, facts in coffee.facts.items()}  # each notebook leaves its numbers in the lakehouse, whoever runs it
+    for order in (lambda: step(folder, "model", monkeypatch=monkeypatch), lambda: incremental.check_model(build.Project(folder))):
+        said = said_by(capsys, order)
+        assert "Ventas: 19092.1 in the model, 19092.1 in gold. Match: yes" in said and said.count("Match: yes") == 3 and "yet" not in said, said

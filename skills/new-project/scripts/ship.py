@@ -420,7 +420,6 @@ def deploy(folder, replace):
         if "report" in trip.changes and trip.seen["report"][0] and not project.reads_its_model("report", trip.seen["report"][0]):
             state.get("in_fabric", {}).pop("report", None)  # somebody gave it another model, and that is not seen in its files. Without this mark it is written again, and a copy is kept
         project.save()
-        totals_now(project)
         whole = build.STEPS if project.plan["load"] != "notebook" or not trip.incremental else build.STEPS[:-1]  # then the pipeline is only made once, by the new-data guide: it takes some minutes less
         if "incremental" not in state:
             steps(trip, given, *whole)
@@ -442,14 +441,6 @@ def deploy(folder, replace):
     show(open_it=project.link("report"))
     if then:
         print(then)
-
-
-def totals_now(project):
-    """The totals of the gold table of Production, as its last run left them: a schedule can have loaded after the last time that this computer looked, and the model is compared with them."""
-    state = project.state
-    if "gold" in state["done"] and not {"running", "loading"} & set(state) and not isinstance(found := caught(lambda: project.numbers("gold")), SystemExit):
-        columns = {measure["name"]: definitions.measure_column(project.plan, measure) for measure in project.plan["gold"]["measures"]}
-        state["totals"] = {name: found["totals_in_gold"][column] for name, column in columns.items() if column in found["totals_in_gold"]}
 
 
 def steps(trip, given, *names):

@@ -540,6 +540,13 @@ def read_checks(project, layers):
         return dict(zip(layers, together(*[functools.partial(read, layer) for layer in layers])))
 
 
+def totals_now(project):
+    """The totals of the gold table, as its last run left them: a schedule can have loaded after the last time that this computer looked, and the model is compared with them."""
+    if found := read_checks(project, ["gold"])["gold"]:
+        columns = {measure["name"]: definitions.measure_column(project.plan, measure) for measure in project.plan["gold"]["measures"]}
+        project.state["totals"] = project.state.get("totals", {}) | {name: found["totals_in_gold"][column] for name, column in columns.items() if column in found["totals_in_gold"]}
+
+
 def busy(project):
     """The piece of the load that is running now in Fabric: a load that was cut here goes on there, and a schedule starts its own."""
     kinds = [kind for kind in ("pipeline", "bronze_notebook", "silver_notebook", "gold_notebook") if kind in project.state["items"]]
@@ -833,7 +840,7 @@ def report(project, checks, full):
             print("  Overwrite from all of bronze would leave the same as merge, but going through every row again.")
     project.save()
     if "model" in state["done"] and not project.of_another_plan("model"):  # if not, it does not know the totals of now: its step goes after this
-        check_model(project)
+        check_model(project, seen=True)
     if nothing:
         print("\nNOTHING CHANGED: this load found nothing new, and nothing was written again.")
 
@@ -873,8 +880,10 @@ def expected(project):
     return sources.totals(plan, tables)
 
 
-def check_model(project):
-    """The report reads the model: ask it for its totals after the load."""
+def check_model(project, seen=False):
+    """The report reads the model: ask it for its totals after the load. seen: the ones of gold were read a moment ago."""
+    if not seen:
+        totals_now(project)
     state, names = project.state, [measure["name"] for measure in project.plan["gold"]["measures"]]
     base = f"groups/{state['workspace_id']}/datasets/{state['items']['model']}"
     query = "EVALUATE ROW(" + ", ".join(f'"m{number}", [{name}]' for number, name in enumerate(names)) + ")"
