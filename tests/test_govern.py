@@ -841,7 +841,7 @@ def test_a_role_that_could_not_be_asked(tmp_path, monkeypatch, capsys):
 
 
 OTHER_ERRORS = ("XML for Analysis: the request of somebody@example.com timed out before it was completed", "You do not have permission to do this", "It took too long: EVALUATE ROW(\"hidden\", [Ventas] + 0)",
-                "The operation was cancelled.\r\n\r\nTechnical Details:\r\nVentas\r\nDate (UTC): 12/28/2026 9:00:00 AM")
+                "Calculation error in measure 'ventas_resumen'[Ventas]: The operation has timed out", "The operation was cancelled.\r\n\r\nTechnical Details:\r\nVentas\r\nDate (UTC): 12/28/2026 9:00:00 AM")
 
 
 def test_an_error_of_another_thing_is_not_something_hidden(tmp_path, monkeypatch, capsys):
@@ -870,7 +870,8 @@ def test_a_name_that_the_model_does_not_know_is_not_something_hidden(tmp_path, m
     ("Query (1, 24) The value for 'Ventas' cannot be determined. Either the column doesn't exist, or there is no current row for this column.", True),
     ("Column 'ventas' in table 'ventas_resumen' cannot be found or may not be used in this expression.", True), ("Failed to resolve name 'VENTAS'. It is not a valid table, variable, or function name.", True),
     ("No se puede determinar el valor de 'Ventas'. La columna no existe, o no hay una fila actual para ella.", True), ("Calculation error in measure 'ventas_resumen'[Ventas]: it is not there", True), ("Can't find table", True),
-    ("The Ventas server is busy", False), ("It took too long: EVALUATE ROW(\"hidden\", [Ventas] + 0)", False), ("", False)])
+    ("Calculation error in measure 'ventas_resumen'[Ventas]: The operation has timed out.", False), ("Error in 'Ventas': it was canceled because there wasn't enough memory to finish running it", False),
+    ("You do not have permission to read 'Ventas'", False), ("No tienes permiso para leer 'Ventas'", False), ("The Ventas server is busy", False), ("It took too long: EVALUATE ROW(\"hidden\", [Ventas] + 0)", False), ("", False)])
 def test_what_a_model_says_of_something_hidden(says, hidden):
     """The texts of the documentation, and the same thing in another language: they name what is not there."""
     names, query = {"Ventas", "ventas"}, 'EVALUATE ROW("hidden", [Ventas] + 0)'

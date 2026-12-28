@@ -180,6 +180,7 @@ def ask(role, query):
 
 notebookutils.notebook.exit(json.dumps([ask(*one) for one in json.loads(QUESTIONS)]))'''
 NOT_THERE = re.compile(r"(cannot|can't) (be found|find|be determined)|failed to resolve name|not a valid table", re.IGNORECASE)  # what a model says of what somebody cannot see: that there is no such thing
+ANOTHER = re.compile(r"time[d -]*out|cancel|memory|memoria|tiempo|too (long|many)|permission|permiso|capacity|capacidad|busy", re.IGNORECASE)  # and what it says when the problem is another one, even if it names it
 
 
 # ---------------------------------------------------------------- what there is
@@ -680,13 +681,15 @@ def write_down(project, kind, text):
 
 def is_hidden(names, query, answer, everybody):
     """If a role cannot see something, by what the model answers to its question: True, False or, if nobody knows, why. An error is not enough: without time, or without a permission, there is one too.
-    It has to say that there is no such thing, and whoever has no role has to see it. names: the ones that it can have in the model. everybody: the answer to the same question without a role."""
+    It has to say that there is no such thing or, in other words or in another language, name it and no other problem. And whoever has no role has to see it.
+    names: the ones that it can have in the model. everybody: the answer to the same question without a role."""
     if not isinstance(answer, str):
         return False
     if isinstance(everybody, str):
         return everybody
     told = answer.replace(query, "").replace("''", "'").replace("]]", "]").casefold()
-    return True if NOT_THERE.search(told) or any(one in told for name in names for one in (f"'{name.casefold()}'", f"[{name.casefold()}]")) else answer
+    named = any(one in told for name in names for one in (f"'{name.casefold()}'", f"[{name.casefold()}]"))
+    return True if NOT_THERE.search(told) or named and not ANOTHER.search(told) else answer
 
 
 def check(folder):
