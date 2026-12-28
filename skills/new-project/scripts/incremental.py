@@ -650,9 +650,6 @@ def load(project, full):
                       else "This first load is complete: it is the starting point.", flush=True)
         load_once(project, full or bool(first and first["full"]), going)
         if first:
-            state.pop("first_load", None)
-            state.pop("old", None)  # it is complete: silver and gold have what bronze has
-            project.save()
             show(open_it=project.link("silver_notebook"))
         if going and full and not going["full"]:
             print("\nNOTE: these are the numbers of the load that was already running, which brought only what is new. To load everything again: run --full, once more.")
@@ -835,6 +832,8 @@ def report(project, checks, full):
             print("  Here each batch is the whole source: overwrite with what arrived leaves the same as merge.")
         else:
             print("  Overwrite from all of bronze would leave the same as merge, but going through every row again.")
+    if state.pop("first_load", None):  # it is complete, also if nobody can ask the model now: silver and gold have what bronze has
+        state.pop("old", None)
     project.save()
     if "model" in state["done"] and not project.of_another_plan("model") and not project.not_in_gold():  # if not, it does not know the totals of now, or gold does not: their steps go after this
         check_model(project, seen=True)

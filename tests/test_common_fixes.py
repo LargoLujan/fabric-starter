@@ -781,6 +781,27 @@ def test_the_first_load_does_not_begin_again_because_of_a_total(tmp_path, monkey
     assert "NOTHING CHANGED" in said_by(capsys, lambda: load(folder, monkeypatch=monkeypatch))
 
 
+@pytest.mark.parametrize("why", ["the model was deleted", "another total, in a project of an earlier version"])
+def test_the_first_load_ends_when_nobody_can_ask_the_model(tmp_path, monkeypatch, capsys, why):
+    """The data were right, and it was not complete because the model did not answer. So each run loaded everything again, and the step model waited for it: nobody could go on."""
+    folder, there, coffee = until_the_second_day(tmp_path, monkeypatch)
+    change(folder, lambda plan: plan["incremental"].update(gold="merge"))
+    if why == "the model was deleted":
+        del there.items["cafe_model.SemanticModel"]
+    else:
+        state = state_of(folder)
+        del state["made"]
+        definitions.write(folder / "state.json", state)
+        change(folder, comes)
+    incremental.apply(folder)
+    said = said_by(capsys, lambda: load(folder, monkeypatch=monkeypatch))
+    assert "This load brings everything again" in said and "Líneas de venta: 370 in silver, 370 in gold" in said and "STOPPED: Fabric answered 404" in said and "first_load" not in state_of(folder), said
+    for name in ("model", "report"):
+        assert "STOPPED" not in (said := said_by(capsys, lambda: step(folder, name, monkeypatch=monkeypatch))), said
+    said = said_by(capsys, lambda: load(folder, monkeypatch=monkeypatch))
+    assert "NOTHING CHANGED" in said and "Ventas: 19004.1 in the model, 19004.1 in gold. Match: yes" in said and "NOTE" not in said, said
+
+
 @pytest.mark.parametrize("new", [False, True], ids=["the first guide", "only what is new"])
 @pytest.mark.parametrize("how, lacks", [(comes, "Ventas con IVA"), (is_called, "Piezas"), (goes, None)], ids=["comes", "another name", "goes"])
 def test_the_totals_of_a_project_of_an_earlier_version(tmp_path, monkeypatch, capsys, how, lacks, new):
