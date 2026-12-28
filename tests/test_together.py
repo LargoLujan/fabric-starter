@@ -10,6 +10,7 @@ import definitions
 import dress
 import fabric
 import paper
+import remove
 import star
 import style
 import test_access
@@ -22,9 +23,9 @@ from test_access import a_list, says  # noqa: F401
 THREE = ["cafe_report.Report", "cafe_informe_estrella.Report", "cafe_para_imprimir.PaginatedReport"]
 
 
-def all_of_them(tmp_path, monkeypatch):
+def all_of_them(tmp_path, monkeypatch, **more):
     """The coffee with everything in Fabric."""
-    folder, there, _ = test_star.star_of(tmp_path, monkeypatch, steps=build.STEPS)
+    folder, there, _ = test_star.star_of(tmp_path, monkeypatch, steps=build.STEPS, **more)
     test_star.do(folder, "apply", monkeypatch=monkeypatch)
     plan = json.loads((folder / "plan.json").read_text(encoding="utf-8"))
     definitions.write(folder / "plan.json", plan | {"paper": paper.propose(plan, {})})
@@ -156,3 +157,31 @@ def test_the_paper_has_the_style_and_it_is_always_light():
         look = paper.colors(plan | {"style": wanted})
         assert look["mode"] == "light" and look["card"].upper() == "#FFFFFF" and all(style.contrast(look[one], other) >= 4.5 for one, other in (("ink", look["low"]), ("ink", "#FFFFFF"), ("text", look["low"]), ("soft", "#FFFFFF"))), wanted
     assert paper.colors(plan | {"style": {"name": "earth", "mode": "dark", "font": "Verdana"}})["font"] == "Verdana"
+
+
+def deleted(folder, *more, monkeypatch):
+    begin(monkeypatch, fabric.PATIENCE)
+    monkeypatch.setattr("sys.argv", ["remove.py", str(folder), *more])
+    remove.main()
+
+
+@pytest.mark.parametrize("to", ["lakehouse", "mine.Lakehouse"])
+def test_nothing_is_left_when_it_is_deleted(tmp_path, monkeypatch, capsys, to):
+    """Every piece is said before, and every one goes: what reads a model goes before it. In a lakehouse of somebody else, only the tables of the project."""
+    folder, there = all_of_them(tmp_path, monkeypatch, to=to)
+    ours, tables = [name for name in there.items if name != "mine.Lakehouse"], json.loads((folder / "state.json").read_text(encoding="utf-8"))["tables"]
+    assert len(ours) == 11 and len(tables) == (4 if to == "mine.Lakehouse" else len(tables)), (ours, tables)
+    capsys.readouterr()
+    deleted(folder, monkeypatch=monkeypatch)
+    said = capsys.readouterr().out
+    assert all(f"w.Workspace/{name}\n" in said for name in ours) and "Nothing was deleted" in said and not there.orders and "WARNING" not in said, said
+    if to == "mine.Lakehouse":
+        assert all(table in said for table in tables) and "The rest of it is not touched" in said
+    deleted(folder, "--yes", monkeypatch=monkeypatch)
+    gone = [order[1] for order in there.orders if order[0] in ("rm", "delete") and "/Tables/" not in order[1]]  # the one to print goes by the API
+    assert sorted(gone) == sorted(ours) and list(there.items) == (["mine.Lakehouse"] if to == "mine.Lakehouse" else []) and not (folder / "state.json").exists()
+    at = {name: place for place, name in enumerate(gone)}
+    assert at[THREE[2]] < at["cafe_model.SemanticModel"] and at[THREE[0]] < at["cafe_model.SemanticModel"] and at[THREE[1]] < at["cafe_modelo_estrella.SemanticModel"]
+    if to == "mine.Lakehouse":
+        assert sorted(name.rpartition("/Tables/")[2].replace("/", ".") for name in there.said("rm") if "/Tables/" in name) == sorted(tables)
+
