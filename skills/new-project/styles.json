@@ -26,7 +26,7 @@
       "es": {"name": "Grafito y naranja", "for": "Industria, obras, logística y talleres"}
     },
     {
-      "id": "turquoise", "colors": ["#007A83", "#E2574C"], "mode": "light", "font": "Trebuchet MS",
+      "id": "turquoise", "colors": ["#00727B", "#E5633F"], "mode": "light", "font": "Trebuchet MS",
       "en": {"name": "Turquoise", "for": "Health, sport, travel and care for people"},
       "es": {"name": "Turquesa", "for": "Salud, deporte, viajes y cuidado de personas"}
     },
