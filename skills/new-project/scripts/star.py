@@ -616,7 +616,7 @@ def changed_roles(project):
     state = project.state
     if "star_model" not in state["items"] or state.get("star_rules", {}) == definitions.rules_in_model(state) and not strange_rules(project.plan):
         return ""
-    then = f"This guide cannot put it there. Until it can, nobody else should open it: look at who it is shared with, and take them out. In the workspace, More options (...) of that model, Manage permissions: {project.link('star_model')}" if strange_rules(project.plan) else "Do apply again: until then, somebody could see there what they do not see here"
+    then = f"This guide cannot put it there. Until it can, nobody else should open it: look at who it is shared with, and take them out. In the workspace, More options (...) of that model, Manage permissions: {project.link('star_model')}" if strange_rules(project.plan) else "Do apply again, of the better-model guide (/fabric-starter:better-model): until then, somebody could see there what they do not see here"
     return f"WARNING: who sees what, or what each thing is, has changed in the model of always, and {project.name('star_model')} still has what there was before. {then}"
 
 

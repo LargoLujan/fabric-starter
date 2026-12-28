@@ -790,7 +790,13 @@ def test_a_notebook_that_fails(tmp_path, monkeypatch, capsys):
     folder, there, _ = star_of(tmp_path, monkeypatch)
     notebook, model, report = pieces(folder)
     there.story = ["InProgress", "Failed"]
-    assert f"{notebook.rpartition('.')[0]} did not finish well" in stopped(folder, "apply", monkeypatch=monkeypatch) and there.said("import") == [notebook]
+
+    def fails(audience, path, api=there.api):
+        there.checks["error_star.txt"] = "AssertionError: dim_productos would have 1 rows with an empty or a repeated key"  # what the notebook leaves written
+        return api(audience, path)
+    with monkeypatch.context() as now:
+        now.setattr(there, "api", fails)
+        assert f"{notebook.rpartition('.')[0]} did not finish well.\nReason in star: AssertionError: dim_productos would have 1 rows" in stopped(folder, "apply", monkeypatch=monkeypatch) and there.said("import") == [notebook]
     there.story, right = ["Completed"], there.leaves.pop("star")  # it ends, and it does not say what it counted
     assert "ended without leaving its numbers" in stopped(folder, "apply", monkeypatch=monkeypatch) and there.said("import") == [notebook]
     there.leaves["star"] = right
