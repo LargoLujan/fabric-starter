@@ -260,6 +260,17 @@ def test_an_hour_is_written_as_an_hour():
     assert focus.Dax(plan).sentence(piece).count('& ":00"') == 1
 
 
+def test_the_days_of_the_week_are_read_whole(tmp_path):
+    """Power BI turns the names under the columns, and cuts them («Wed…»), as soon as one of them does not fit in its place. With little room, they are written smaller."""
+    letters = {}
+    for wide in (5, 12):
+        day = {"piece": "months", "of": ["people"], "over": ["weekday"], "en": "Which days?", "es": "¿Qué días?"}
+        plan = plan_of({"down": [[1, LEAVES["cards"]], [2, {"across": [[7, LEAVES["bars"]], [5, day]]} if wide == 5 else day]]})
+        piece = focus_page.pieces(plan)[-1]
+        letters[wide] = write(plan, tmp_path / str(wide) / "choir.Report")["main"][1][piece["name"]]["visual"]["objects"]["categoryAxis"][0]["properties"]["fontSize"]["expr"]["Literal"]["Value"]
+    assert letters == {5: "8D", 12: "9D"}
+
+
 def test_only_how_it_goes_with_time_says_how_it_is_now():
     """Beside the name of each town, the number of the last month. By hours there is none: the last hour of the day is not how it is now."""
     last = lambda over: re.findall(r'text-anchor="end"[^>]*>([\d,]+)<', focus_drawing.drawing(plan := plan_of({"piece": "multiples", "of": ["people"], "by": ["voice"], "over": [over], "en": "And each one?", "es": "¿Y cada una?"}), focus.Numbers(plan, rows()), style.make("violet")))

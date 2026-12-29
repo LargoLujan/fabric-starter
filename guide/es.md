@@ -12,7 +12,7 @@ Son diecisiete etapas. Las nueve primeras van en orden. En las cinco primeras lo
 
 En las cuatro siguientes lo cuidas, cuando ya lo miran otras personas: quién ve qué, cuál es el bueno, cómo volver atrás, y cómo cambiar algo sin que nadie se lo encuentre a medias.
 
-Y en las ocho últimas lo mejoras: haces que el informe cuente lo tuyo, con tus colores, haces que conteste más preguntas, sacas uno para imprimir, haces una sola regla para todos, le preguntas tú a tus datos, lo repartes todo con una aplicación, sabes qué mirar cuando tu modelo crece y lees datos de otro sitio sin copiarlos. Estas no van en orden: haz solo la que te haga falta. La 15 necesita la 6. Y no juntes la 11 con la 13: el segundo modelo todavía no sabe leer la lista. Son nuevas, y todavía están sin probar en Fabric.
+Y en las ocho últimas lo mejoras: haces que el informe cuente lo tuyo, con tus colores, haces que conteste más preguntas, sacas uno para imprimir, haces una sola regla para todos, le preguntas tú a tus datos, lo repartes todo con una aplicación, sabes qué mirar cuando tu modelo crece y lees datos de otro sitio sin copiarlos. Estas no van en orden: haz solo la que te haga falta. La 15 necesita la 6. Y no juntes la 11 con la 13: el segundo modelo todavía no sabe leer la lista. Son nuevas, y cada una dice al principio qué está probado en Fabric.
 
 <!-- web films -->
 <!-- / -->
@@ -3465,7 +3465,7 @@ El administrador puede cambiar esos plazos, y apagar la papelera. Los ficheros d
 
 Prueba la papelera antes de necesitarla, con algo que no te importe:
 
-1. En tu área de trabajo, pulsa **New item** (Nuevo elemento), y elige **Notebook** (Cuaderno). Ponle de nombre `prueba_papelera`. Si no te lo pregunta, pulsa el nombre que trae, arriba.
+1. En tu área de trabajo, pulsa **New item** (Nuevo elemento), y elige **Notebook** (Cuaderno). Ponle de nombre `prueba_papelera`. Si no te lo pregunta, pulsa la rueda, arriba, **Settings** (Configuración), y cámbialo en **Name** (Nombre).
 2. Vuelve a tu área. Pulsa los tres puntos de `prueba_papelera`, y **Delete** (Eliminar). Lee la ventana: habla de la papelera. Entonces, di que sí.
 3. En la página de tu área, arriba a la derecha, al lado de **Manage access** (Administrar acceso), pulsa **Recycle bin** (Papelera de reciclaje). Ahí está tu cuaderno, y en «Expira en» pone los días que le quedan.
 4. Márcalo con el círculo de su izquierda, y pulsa **Restore** (Restaurar), en la barra de arriba.
@@ -5770,7 +5770,7 @@ Tu informe funciona, pero es el mismo para cualquiera: unos totales, una línea 
 
 Eliges qué cuenta → Eliges cómo se ve → Tu informe se ve tuyo
 
-**Todavía casi sin probar en Fabric.** Allí he montado dos de los diez enfoques, el de Atención al cliente y el de Riesgos laborales, y sus números salen bien.
+**Probada en Fabric.** Allí he montado tres de los diez enfoques a partir de un fichero: Ventas en tienda, Atención al cliente y Riesgos laborales. Los diez informes los he abierto allí con datos inventados, y Power BI da los mismos números que la guía.
 
 **Antes de empezar,** necesitas un informe montado con la guía. Aquí seguimos con el café. ¿Dice 19.004,1? Perfecto. ¿Dice 18.751,9? Es el total del primer día, y también vale. ¿Son tus datos, y no el café? Los pasos son los mismos: donde ponga `ventas_cafe`, piensa en el nombre de tu proyecto.
 
@@ -5870,7 +5870,7 @@ Contesta con calma a lo que te pregunte. Hay cosas que los datos no dicen, y sol
 
 Eso ya es media ayuda: sabes qué apuntar. Si el café añade a su fichero lo que le cuesta cada producto, le sale el margen.
 
-> **¿Tus datos hablan de personas?** Ningún enfoque saca nombres en el informe. En Personas y en Alumnado, si un grupo tiene menos de cinco, tampoco sale su número: así no se reconoce a nadie. Pero quien abre el informe lo ve entero. Si no todos deben verlo, haz también la [etapa 6](#6-quién-ve-qué).
+> **¿Tus datos hablan de personas?** Ningún enfoque saca nombres en el informe. En Personas y en Alumnado, de un grupo con menos de cinco solo sale cuántos son, y ningún otro número suyo: así no se reconoce a nadie. Pero quien abre el informe lo ve entero. Si no todos deben verlo, haz también la [etapa 6](#6-quién-ve-qué).
 
 ### 4. Quédate con pocos KPIs
 
@@ -6262,7 +6262,7 @@ Tu informe dice cuánto has vendido. No dice si es mucho. ¿Es más que el mes p
 
 Haces una pregunta → Lees el plan → Dices que sí → Abres el informe nuevo
 
-**Todavía sin probar en Fabric.** Funciona en mi ordenador, con un programa que imita a Fabric, y allí sus cuentas salen bien. Falta verlas en el de verdad. ¿Algo no sale como aquí? [Cuéntamelo](https://github.com/LargoLujan/fabric-starter/issues).
+**Probada en Fabric casi entera.** Allí he montado el modelo y su informe, las cuentas salen bien, y he pulsado los botones del informe. Las preguntas en DAX (paso 7) las he lanzado en Power BI Desktop. Falta verlo en un móvil. ¿Algo no sale como aquí? [Cuéntamelo](https://github.com/LargoLujan/fabric-starter/issues).
 
 **Antes de empezar,** necesitas un proyecto montado con la guía, por lo menos hasta su modelo. Sus totales tienen que llevar una fecha, y gold tiene que estar en un lakehouse, que es lo que propone la guía. ¿No es tu caso? Claude lo ve al mirar, te lo dice, y no crea nada. Aquí seguimos con el café. ¿Dice 19.004,1? Perfecto. ¿Dice 18.751,9? Es el total del primer día: también vale, y algún número te saldrá distinto. ¿Son tus datos, y no el café? Los pasos son los mismos: donde ponga `ventas_cafe`, piensa en el nombre de tu proyecto.
 
@@ -6439,7 +6439,7 @@ Un porcentaje bonito no prueba nada. Pídele que te lo demuestre:
 
 *Estás en: Fabric*
 
-1. Vuelve a tu área, pulsa otra vez los tres puntos, y elige **Write DAX queries** (Escribir consultas DAX). ¿Sale en gris? [Enciéndelo en tu área](#9-a-tu-modelo-con-dax).
+1. Vuelve a tu área, pulsa otra vez los tres puntos, y elige **Write DAX queries**. En español está dentro de **Open** (Abrir): **Abrir en la vista de consulta DAX**. ¿Sale en gris? [Enciéndelo en tu área](#9-a-tu-modelo-con-dax).
 2. Borra lo que haya, pega lo de aquí abajo, y pulsa **Run** (Ejecutar).
 
 ```dax
@@ -6794,7 +6794,7 @@ En la [etapa 6](#6-quién-ve-qué) hiciste tres roles: la cocina, la barra y la 
 
 Escribes la lista → Lees el plan → Dices que sí → Cambias la lista cuando quieras
 
-**Todavía sin probar en Fabric.** Funciona en mi ordenador, con un programa que imita a Fabric, y allí cada persona ve lo que dice la lista. Aquí hay que fiarse poco: si lo usas, no te saltes el [paso 7](#7-compruébalo-antes-de-repartirlo). ¿Algo no sale como aquí? [Cuéntamelo](https://github.com/LargoLujan/fabric-starter/issues).
+**Probada en Fabric, menos con otra persona.** Allí he puesto una lista de cuatro, y he preguntado al modelo con mi cuenta: sale justo su parte. Falta que lo abra alguien con la suya. Aquí hay que fiarse poco: si lo usas, no te saltes el [paso 7](#7-compruébalo-antes-de-repartirlo). ¿Algo no sale como aquí? [Cuéntamelo](https://github.com/LargoLujan/fabric-starter/issues).
 
 **Antes de empezar,** necesitas un proyecto montado con la guía, por lo menos hasta su modelo. Aquí seguimos con el café. ¿Ya hiciste los roles de la etapa 6? No los quites tú: se van solos cuando llega la lista. Es una cosa o la otra. ¿Son tus datos, y no el café? Los pasos son los mismos: donde ponga `ventas_cafe`, piensa en el nombre de tu proyecto.
 
@@ -7059,7 +7059,7 @@ Hasta ahora, las cuentas las hacía Claude, y tú mirabas el informe. Pero un d�
 
 Abres una hoja en blanco → Escribes la pregunta → La lanzas → La guardas con un nombre
 
-**Todavía sin probar en Fabric.** Las preguntas en SQL las he lanzado en mi ordenador, y dan los números que vas a ver. Las de KQL y las de DAX, no: ahí he hecho la cuenta aparte. ¿Algo no sale como aquí? [Cuéntamelo](https://github.com/LargoLujan/fabric-starter/issues).
+**Probada en Fabric casi entera.** Los pasos del 2 al 7 los he hecho allí, con un lakehouse. Las preguntas en DAX (paso 9) las he lanzado en Power BI Desktop, y los botones de ese paso no los he pulsado. El de KQL (paso 8) está sin probar: ahí he hecho la cuenta aparte. ¿Algo no sale como aquí? [Cuéntamelo](https://github.com/LargoLujan/fabric-starter/issues).
 
 **Antes de empezar,** necesitas las ventas del café en Fabric, de la [etapa 2](#2-tu-primer-proyecto). Abre tu informe, y mira el total. ¿Dice 19.004,1? Perfecto. ¿Dice 18.751,9? Es el total del primer día: también vale, y algún número te saldrá distinto. ¿Es otro proyecto? Cambia los nombres de las tablas y de las columnas por los tuyos.
 
@@ -7101,7 +7101,7 @@ De las cuatro puertas de la [etapa 6](#6-quién-ve-qué), dos son de tu lakehous
 3. Elige **SQL analytics endpoint**.
 4. Arriba, pulsa **New SQL query** (Nueva consulta de SQL). ¿Sale un menú? Pulsa ahí otra vez **New SQL query**.
 
-**Qué comprobar:** se abre una hoja en blanco. A la izquierda está el **Explorer** (Explorador), con tus tablas. Dentro de `gold` está `ventas_resumen`.
+**Qué comprobar:** se abre una hoja en blanco. A la izquierda está el **Explorer** (Explorador). Abre **Schemas**, `gold` y **Tables**: ahí está `ventas_resumen`.
 
 > **¿No ves ese menú?** Vuelve a tu área. Hay otra pieza con el mismo nombre que tu lakehouse, de tipo SQL analytics endpoint, o «punto de conexión de análisis SQL». Es la misma puerta.
 
@@ -7208,10 +7208,10 @@ ORDER BY ventas DESC;
 
 En el **editor visual** no escribes: arrastras la tabla, y pulsas botones. Se parece a Power Query. Por debajo, Fabric escribe el SQL.
 
-1. Arriba, pulsa **New visual query** (Nueva consulta visual).
+1. Arriba, al lado de **New SQL query** (Nueva consulta de SQL), pulsa la flecha, y elige **New visual query** (Nueva consulta visual).
 2. En el **Explorer** (Explorador), busca `ventas_resumen`, la de gold, y arrástrala hasta el centro.
-3. En el cuadro de la tabla, pulsa **+**.
-4. Elige **Group by** (Agrupar por).
+3. En el cuadro de la tabla, pulsa **+**. Sale una lista larga, con un buscador arriba.
+4. Escribe `agrupar` en el buscador, y elige **Group by** (Agrupar por).
 5. Elige la columna `categoria`.
 6. En **New column name** (Nuevo nombre de columna), escribe `ventas`.
 7. En **Operation** (Operación), elige **Sum** (Suma).
@@ -7220,13 +7220,15 @@ En el **editor visual** no escribes: arrastras la tabla, y pulsas botones. Se pa
 
 **Qué comprobar:** debajo salen las dos filas de siempre, 10849.2 y 8154.9. ¿Con muchos más decimales? Es el mismo número: aquí nadie lo ha redondeado.
 
+> **¿No se deja arrastrar?** Pulsa la tabla con el botón derecho, y elige **Insert into canvas** (Insertar en el lienzo).
+
 > **¿Solo noviembre?** Fíltralo antes de agrupar. En la tabla de abajo, pulsa la flecha que hay en el título `mes`, y deja marcado solo `2026-11`.
 
 ### 7. Guárdala con un nombre
 
 *Solo si vas a hacer la misma pregunta más veces*
 
-Tus hojas se guardan solas, en **My queries** (Mis consultas). Guardar una con nombre es otra cosa: queda al lado de tus tablas, y se le puede preguntar. Hay tres maneras:
+Tus hojas se guardan solas, en **My queries**. Guardar una con nombre es otra cosa: queda al lado de tus tablas, y se le puede preguntar. Hay tres maneras:
 
 - **Vista.** Una consulta con nombre, que se usa como una tabla. No guarda copia: cada vez que la miras, pregunta otra vez. *Como un canal de la tele: sale lo que hay ahora.*
 - **Función.** Una consulta con un hueco, que rellenas al preguntar. *Como una fórmula de Excel: le das un dato, y te contesta.*
@@ -7256,7 +7258,7 @@ SELECT * FROM dbo.v_por_categoria
 ORDER BY ventas DESC;
 ```
 
-**Qué comprobar:** otra vez, 10849.2 y 8154.9.
+**Qué comprobar:** otra vez, 10849.2 y 8154.9. Y a la izquierda, dentro de `dbo`, tu vista está en **Views**.
 
 #### 2. Una función, con un hueco
 
@@ -7376,7 +7378,7 @@ silver_ventas_directo
 Tu informe no pregunta a las tablas: le pregunta al modelo. Ahí el total ya está hecho, y tiene nombre, `[Ventas]`. Por eso aquí no escribes ninguna suma.
 
 1. En tu área, busca el modelo, `ventas_cafe_model`. El modelo, no el informe.
-2. Pulsa sus tres puntos, y elige **Write DAX queries** (Escribir consultas DAX).
+2. Pulsa sus tres puntos, y elige **Write DAX queries**. En español está dentro de **Open** (Abrir): **Abrir en la vista de consulta DAX**.
 3. Borra lo que haya, pega esto, y pulsa **Run** (Ejecutar).
 
 ```dax
@@ -7827,7 +7829,7 @@ El café tiene 370 ventas, y su informe va rápido. ¿Y si fueran 300 millones? 
 
 Sabes dónde están los datos → Mides qué tarda → Pruebas los remedios baratos → Y si no basta, los grandes
 
-**Todavía sin probar en Fabric.** Aquí no hay ningún programa mío: se lee, se mira y se pregunta. Los nombres de los botones, y lo que hace cada uno, salen de las páginas de Microsoft, leídas en diciembre de 2026. Falta pulsarlos. Y no doy ningún tiempo, porque no lo he medido. ¿Algo no sale como aquí? [Cuéntamelo](https://github.com/LargoLujan/fabric-starter/issues).
+**Probada en Fabric solo en parte.** Allí he mirado el interruptor del paso 2, y cumple: lo que carga el pipeline sale en el informe sin pulsar nada. Las dos preguntas del paso 6 las he lanzado en Power BI Desktop. Los demás botones están sin pulsar: sus nombres salen de las páginas de Microsoft, leídas en diciembre de 2026. Y no doy ningún tiempo, porque no lo he medido. ¿Algo no sale como aquí? [Cuéntamelo](https://github.com/LargoLujan/fabric-starter/issues).
 
 **Antes de empezar,** necesitas el café de la [etapa 2](#2-tu-primer-proyecto). ¿Tu informe dice 19.004,1? Perfecto. ¿Dice 18.751,9? Es el total del primer día: también vale, y algún número te saldrá distinto.
 
@@ -7871,7 +7873,7 @@ Por eso a veces ves el número viejo: el informe enseña lo que había la últim
 1. En tu área, pulsa los tres puntos de `ventas_cafe_model`, y elige **Settings** (Configuración).
 2. Abre **Refresh** (Actualizar).
 
-**Qué comprobar:** **Keep your Direct Lake data up to date** (Mantener actualizados tus datos de Direct Lake) está encendido. Viene así, y Microsoft aconseja dejarlo.
+**Qué comprobar:** **Keep your Direct Lake data up to date** (Mantener actualizados los datos de Direct Lake) está encendido. Viene así, y Microsoft aconseja dejarlo.
 
 ¿Y si el número sigue siendo el de ayer?
 
@@ -7960,7 +7962,7 @@ Van antes que pagar una capacidad más grande. Prueba uno, y mide otra vez:
 
 Dos fórmulas pueden dar el mismo número, y una costar más. Pregúntaselo a tu modelo, como en la [etapa 14](#9-a-tu-modelo-con-dax): no cambia nada.
 
-1. En tu área, pulsa los tres puntos de `ventas_cafe_model`, y elige **Write DAX queries** (Escribir consultas DAX). ¿Sale en gris? [Enciéndelo en tu área](#9-a-tu-modelo-con-dax).
+1. En tu área, pulsa los tres puntos de `ventas_cafe_model`, y elige **Write DAX queries**. En español está dentro de **Open** (Abrir): **Abrir en la vista de consulta DAX**. ¿Sale en gris? [Enciéndelo en tu área](#9-a-tu-modelo-con-dax).
 2. Borra lo que haya, pega esto, y pulsa **Run** (Ejecutar).
 
 ```dax
@@ -8023,7 +8025,7 @@ Un modelo de importación tiene un tope. Para pasarlo, hasta lo que dé tu capac
 | Pregunta | Respuesta |
 |---|---|
 | ¿Cuándo hace falta? | [Microsoft](https://learn.microsoft.com/es-es/fabric/enterprise/powerbi/service-premium-large-models) da dos cifras, con los datos ya comprimidos: el tope normal es 1 GB, y para pasar de 10 GB es obligatorio. También ayuda si otros programas escriben en el modelo, por [XMLA](#10-la-puerta-para-otros-programas) |
-| ¿Dónde se pone? | En **Settings** (Configuración) del modelo: **Large semantic model storage format** (Formato de almacenamiento de modelos semánticos de gran tamaño) |
+| ¿Dónde se pone? | En **Settings** (Configuración) del modelo: **Large semantic model storage format** (Formato de almacenamiento de modelo semántico grande) |
 | ¿Qué cuesta? | Mientras esté puesto, tu área no se puede pasar a una capacidad de otra región |
 | ¿Qué no tiene vuelta atrás? | Quitarlo: se borran las versiones que Fabric guarda de ese modelo |
 | ¿Lo tiene ya el tuyo? | Puede ser. Fabric lo pone solo cuando abres el modelo para cambiarlo: es el aviso verde de la [etapa 9](#15-la-trampa-mira-de-dónde-lee-el-modelo) |
@@ -8074,7 +8076,7 @@ Con las ventas del café, saldría esto:
 |---|---|
 | Un modelo lento de verdad | El del café no lo es. Falta montar uno con una tabla muy grande, y medirlo |
 | Que Claude mida, o te monte los pasos 7 a 10 | La guía no tiene comando para eso. Para cuidar las tablas sí: `/fabric-starter:table-care` |
-| Lo primero que voy a mirar | El interruptor del paso 2 y el analizador del paso 4, con el café delante |
+| Lo primero que voy a mirar | El analizador del paso 4, con el café delante |
 
 ### 12. La chuleta de un modelo que crece
 
@@ -8103,7 +8105,7 @@ El café va a abrir una tienda web, y necesita la lista de productos. Esa lista 
 
 Eliges entre copiar y apuntar → Haces un acceso directo → Cuentas las filas → Pones una regla → Lo quitas
 
-**Todavía sin probar en Fabric.** Son botones, y los pulsas tú. Sus nombres salen de las páginas de Microsoft, leídas en diciembre de 2026. Los números sí están comprobados, con los ficheros del ejemplo. ¿Algo no sale como aquí? [Cuéntamelo](https://github.com/LargoLujan/fabric-starter/issues).
+**Probada en Fabric solo en parte.** Los pasos 3 y 4, y quitar el acceso directo (paso 11), los he hecho allí. Los demás botones están sin pulsar: sus nombres salen de las páginas de Microsoft, leídas en diciembre de 2026. Los números están comprobados, con los ficheros del ejemplo. ¿Algo no sale como aquí? [Cuéntamelo](https://github.com/LargoLujan/fabric-starter/issues).
 
 **Antes de empezar,** necesitas el café de la [etapa 2](#2-tu-primer-proyecto), en tu área Pruebas. ¿Tu informe dice 19.004,1? Perfecto. ¿Dice 18.751,9? Es el total del primer día: también vale, y algún número te saldrá distinto. Lo que hagas va aparte, y al final lo quitas. ¿Habías cerrado la ventana? [Vuelve a tu carpeta y a tu chat](#cuando-vuelvas-otro-día).
 
@@ -8156,7 +8158,7 @@ La última es la peligrosa. Por eso aquí apuntas a una sola tabla, y no a un es
 
 1. En tu área, **Pruebas**, pulsa **New item** (Nuevo elemento).
 2. Elige **Lakehouse**, y llámalo `tienda_web`.
-3. Deja marcada la casilla **Lakehouse schemas** (Esquemas de Lakehouse).
+3. Deja marcada la casilla **Lakehouse schemas** (Esquemas de almacén de lago de datos).
 4. Pulsa **Create** (Crear).
 
 **Qué comprobar:** se abre vacío. A la izquierda, en el **Explorer** (Explorador), dentro de **Tables** (Tablas), está `dbo`.
@@ -8168,11 +8170,11 @@ La última es la peligrosa. Por eso aquí apuntas a una sola tabla, y no a un es
 1. Pulsa los tres puntos de `dbo`, y **New table shortcut** (Nuevo acceso directo de tabla).
 2. En **Internal sources** (Orígenes internos), elige **Microsoft OneLake**.
 3. Elige el lakehouse del café, `ventas_cafe_data`, y pulsa **Next** (Siguiente).
-4. ¿Te pregunta por el método de conexión? Deja **Pass-through**.
+4. ¿Te pregunta por el método de conexión? Deja **Pass-through** (Identidad de paso a través), y pulsa **Connect** (Conectar).
 5. Abre **Tables** (Tablas), abre `silver`, y marca `productos`.
 6. Pulsa **Next** (Siguiente), y después, **Create** (Crear).
 
-**Qué comprobar:** dentro de `dbo` está `productos`. Púlsala: son los cuatro productos del café. En sus propiedades pone **Shortcut Type** (Tipo de acceso directo): no es una copia.
+**Qué comprobar:** dentro de `dbo` está `productos`. Púlsala: son los cuatro productos del café. En sus tres puntos, abre **Properties** (Propiedades). Abajo pone **Shortcut Type** (Tipo de acceso directo): no es una copia.
 
 ### 4. Míralo desde SQL y desde un cuaderno
 
@@ -8182,7 +8184,7 @@ Se usa como una tabla más.
 
 *Estás en: Fabric*
 
-1. En `tienda_web`, arriba a la derecha, pulsa **Analyze data with** (Análisis de datos con), y elige **SQL analytics endpoint**.
+1. En `tienda_web`, arriba a la derecha, pulsa **Analyze data with** (Análisis de datos con), y elige **SQL analytics endpoint** (Punto de conexión de análisis SQL).
 2. Pulsa **New SQL query** (Nueva consulta de SQL).
 3. Pega esto, y pulsa **Run** (Ejecutar).
 
@@ -8210,7 +8212,7 @@ ORDER BY ventas DESC;
 *Estás en: Fabric*
 
 1. Vuelve a `tienda_web`. Pulsa **Analyze data with** (Análisis de datos con), **Notebook** y **New notebook** (Nuevo cuaderno).
-2. Arriba, pulsa el nombre que trae, y llámalo `prueba_tienda`.
+2. Arriba, pulsa la rueda, **Settings** (Configuración). En **Name** (Nombre), escribe `prueba_tienda`, y cierra ese panel.
 3. Borra lo que trae la celda, y pega esto.
 4. Ejecútala con el triángulo de la izquierda. La primera vez tarda alrededor de un minuto.
 
@@ -8309,15 +8311,15 @@ El modelo del café no lo necesita: lee tus tablas donde están. Esto es para un
 
 Lo que pasa ahora mismo tiene su propia página, que ya salió en la [etapa 7](#9-búscalo-en-el-catálogo). En inglés, *Real-Time hub*.
 
-1. En la barra de la izquierda, pulsa **Real-Time**.
-2. Mira **Streaming data** (Datos de streaming), la primera página.
+1. En la barra de la izquierda, pulsa **Real-Time** (Tiempo real).
+2. Mira **Streaming data** (Datos de transmisión), la primera página.
 3. En la columna **Source item** (Elemento de origen), busca `ventas_cafe_5_eventos`: es tu Eventstream.
 
 **Qué comprobar:** está ahí, si montaste lo directo con un Eventstream. Con ficheros, no sale nada tuyo, y está bien.
 
 | La página | Qué hay |
 |---|---|
-| **Streaming data** (Datos de streaming) | Los flujos y las tablas KQL que puedes ver |
+| **Streaming data** (Datos de transmisión) | Los flujos y las tablas KQL que puedes ver |
 | **Fabric events** (Eventos de Fabric) | Lo que pasa en tus piezas: una carga acaba, o llega un fichero |
 | **Azure events** (Eventos de Azure) | Lo que pasa en tus ficheros de Azure |
 | **Rules** (Reglas) | Los avisos que has puesto. Está en vista previa |
@@ -8354,7 +8356,7 @@ El correo de la [etapa 4](#11-pide-un-correo-si-falla) solo avisa si falla una c
 
 Antes de borrar cada pieza, lee la ventana: te dice [si vuelve o no](#17-lo-que-vuelve-y-lo-que-no).
 
-1. En `tienda_web`, pulsa los tres puntos de `productos`, y **Delete** (Eliminar).
+1. En `tienda_web`, pulsa los tres puntos de `productos`, y **Delete** (Eliminar). La ventana tiene que hablar de un **acceso directo**. Si es así, confirma.
 2. Abre `ventas_cafe_data`, y en `silver` pulsa `productos`. Siguen los cuatro.
 3. En tu área, borra `prueba_tienda`, y después, `tienda_web`.
 4. En el centro de tiempo real, abre **Rules** (Reglas). En los tres puntos de `Carga terminada`, pulsa **Delete** (Eliminar).
@@ -8507,7 +8509,7 @@ O busca tu caso: [al instalar](#al-instalar), [al montar o cargar](#al-montar-o-
 | Alguien abre el informe nuevo, y todos los gráficos dan error | La tarjeta no puede leer las tablas nuevas. [Dale permiso](#8-si-lo-van-a-ver-otros) |
 | La hoja sale en blanco | Pulsa **View report** (Ver informe), arriba |
 | Con la lista puesta, alguien no ve nada | Le falta su fila en la lista, o su sitio en el rol. [Hacen falta las dos cosas](#6-entra-alguien-y-otra-persona-se-va). ¿Es de otra empresa? [Mira su caso](#7-compruébalo-antes-de-repartirlo) |
-| **Write DAX queries** (Escribir consultas DAX) sale en gris | Es un ajuste de tu área. [Está contado aquí](#9-a-tu-modelo-con-dax) |
+| **Write DAX queries** no está, o sale en gris | En español está dentro de **Open** (Abrir): **Abrir en la vista de consulta DAX**. Si sale en gris, es un ajuste de tu área. [Está contado aquí](#9-a-tu-modelo-con-dax) |
 | No sale **Org app** (Aplicación de la organización) | Puede estar apagado en tu empresa. [Está contado aquí](#2-monta-la-aplicación) |
 | El informe va lento | No toques nada todavía. Primero, [mide qué gráfico tarda](#4-mide-antes-de-tocar) |
 | Un acceso directo ha dejado de funcionar | Puede que alguien haya borrado el original, o que le haya cambiado el nombre. [Está contado aquí](#2-si-alguien-borra-el-original) |
@@ -8878,13 +8880,14 @@ Tu proyecto es una carpeta de tu ordenador, dentro de `proyectos-fabric`. Tiene 
 - Volver a encender un horario apagado. El mío lo había apagado yo, a mano
 - Los tres caminos de la etapa 5
 - Las etapas 6 a 9, menos lo que dice cada una al principio
+- Las etapas 10, 11, 13 y 14, menos lo que dice cada una al principio
 - Lo que se puede torcer: un paso a medias, quedarse sin red, y una pieza que alguien cambió en Fabric
 
-Con cada origen, los totales eran iguales en silver, en gold y en el modelo. Las etapas 6 a 9 las he probado con la versión 1.6.1 de `fab`. Y con la 1.9.0, la última en diciembre de 2026, lo principal: montar un café entero, cargar, guardar una versión, llevarla a Producción y borrarlo todo.
+Con cada origen, los totales eran iguales en silver, en gold y en el modelo. Lo que he probado de la etapa 6 en adelante ha sido con la versión 1.6.1 de `fab`. Y con la 1.9.0, la última en diciembre de 2026, lo principal: montar un café entero, cargar, guardar una versión, llevarla a Producción y borrarlo todo.
 
 **Sin probar todavía:**
 
-- Las etapas 10 a 17, enteras. He comprobado los ficheros en mi ordenador, con un programa que imita a Fabric. Falta abrirlos en el de verdad. Desde la 14 no hay ficheros. En esa, el SQL lo he lanzado en mi ordenador; el KQL y el DAX, no. En las siguientes son botones, y falta pulsarlos
+- La hoja para imprimir (etapa 12) y la aplicación (etapa 15), enteras. De las etapas 16 y 17, casi todos los botones: al principio de cada una pone cuáles he pulsado
 - Que otra persona abra tu informe con su cuenta (etapas 6 y 9). Lo he mirado con la mía, y con **Test as role** (Probar como rol)
 - Poner una etiqueta de confidencialidad, y quedarse con la pieza de quien ya no está (etapa 7)
 - Crear la cuenta y el repositorio en GitHub, entrar allí por primera vez, el trabajo en equipo con Git, y los otros ficheros del paso 16 (etapa 8)

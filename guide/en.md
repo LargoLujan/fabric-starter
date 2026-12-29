@@ -12,7 +12,7 @@ There are seventeen stages. The first nine go in order. In the first five, you b
 
 In the next four, you look after it, once other people look at it: who sees what, which one is right, how to go back, and how to change something without anyone finding it half done.
 
-And in the last eight, you make it better: you make the report tell what you need, in your colors, you have it answer more questions, you get one to print, you make one rule for everybody, you ask your data yourself, you share it all with one app, you know where to look when your model grows and you read data from somewhere else without copying it. These do not go in order: do only the one that you need. Stage 15 needs stage 6. And do not put stages 11 and 13 together: the second model cannot read the list yet. They are new, and they have not been tried in Fabric yet.
+And in the last eight, you make it better: you make the report tell what you need, in your colors, you have it answer more questions, you get one to print, you make one rule for everybody, you ask your data yourself, you share it all with one app, you know where to look when your model grows and you read data from somewhere else without copying it. These do not go in order: do only the one that you need. Stage 15 needs stage 6. And do not put stages 11 and 13 together: the second model cannot read the list yet. They are new, and each one says at its beginning what has been tried in Fabric.
 
 <!-- web films -->
 <!-- / -->
@@ -3463,7 +3463,7 @@ The administrator can change those days, and turn the bin off. The files of a la
 
 Try the recycle bin before you need it, with a piece that does not matter:
 
-1. In your workspace, click **New item**, and choose **Notebook**. Name it `recycle_test`. If it does not ask you, click the name it comes with, at the top.
+1. In your workspace, click **New item**, and choose **Notebook**. Name it `recycle_test`. If it does not ask you, click the gear at the top, **Settings**, and change it in **Name**.
 2. Go back to your workspace. Click the three dots of `recycle_test`, and **Delete**. Read the window: it talks about the recycle bin. Then say yes.
 3. On the page of your workspace, at the top right, next to **Manage access**, click **Recycle bin**. Your notebook is there, with the days that it has left.
 4. Select it with the circle on its left, and click **Restore**, in the bar at the top.
@@ -5768,7 +5768,7 @@ Your report works, but it is the same one for anybody: some totals, a line and s
 
 You choose what it tells → You choose how it looks → Your report looks like yours
 
-**Hardly tried in Fabric yet.** I have built two of the ten approaches there, Customer support and Safety at work, and their numbers are right.
+**Tried in Fabric.** I have built three of the ten approaches there from a file: In-store sales, Customer support and Safety at work. I have opened the ten reports there with made-up data, and Power BI gives the same numbers as the guide.
 
 **Before you begin,** you need a report built with the guide. Here we go on with the café. Does it say 19,004.1? Perfect. Does it say 18,751.9? That is the total of the first day, and it is fine too. Is it your data, and not the café? The steps are the same: where it says `coffee_sales`, think of the name of your project.
 
@@ -5868,7 +5868,7 @@ And the other five? It tells you what they need too:
 
 That is already half of the help: you know what to write down. If the café adds to its file what each product costs, it gets the margin.
 
-> **Is your data about people?** No approach puts names in the report. In People and in Students, a group with fewer than five does not get its number either: that way, nobody is recognized. But whoever opens the report sees all of it. If not everybody should, do [stage 6](#6-who-sees-what) too.
+> **Is your data about people?** No approach puts names in the report. In People and in Students, of a group with fewer than five you only see how many they are, and none of its other numbers: that way, nobody is recognized. But whoever opens the report sees all of it. If not everybody should, do [stage 6](#6-who-sees-what) too.
 
 ### 4. Keep only a few KPIs
 
@@ -6178,9 +6178,9 @@ The name of each KPI goes to the page that its definition comes from. Some of th
 >
 > | KPI | What it answers | What it needs |
 > |---|---|---|
-> | [Course success rate](https://www.ciencia.gob.es/dam/jcr:c97a27d7-06aa-4e5b-bde6-1b04ee488a08/Metodologia_IRA.pdf) | Out of every 100 enrollments, how many end in a pass? | How many passed and how many enrolled |
+> | [Success rate](https://www.ciencia.gob.es/dam/jcr:c97a27d7-06aa-4e5b-bde6-1b04ee488a08/Metodologia_IRA.pdf) | Out of every 100 enrollments, how many end in a pass? | How many passed and how many enrolled |
 > | [Exam pass rate](https://www.ciencia.gob.es/dam/jcr:c97a27d7-06aa-4e5b-bde6-1b04ee488a08/Metodologia_IRA.pdf) | Out of every 100 who take the exam, how many pass? | How many passed, how many took the exam and how many enrolled |
-> | [Course completion rate](https://www.ciencia.gob.es/dam/jcr:c97a27d7-06aa-4e5b-bde6-1b04ee488a08/Metodologia_IRA.pdf) | Out of every 100 enrollments, how many reach the final exam? | How many took the exam and how many enrolled |
+> | [Completion rate](https://www.ciencia.gob.es/dam/jcr:c97a27d7-06aa-4e5b-bde6-1b04ee488a08/Metodologia_IRA.pdf) | Out of every 100 enrollments, how many reach the final exam? | How many took the exam and how many enrolled |
 > | [Attendance rate](https://edsight.ct.gov/relatedreports/ReportNotes_AttendanceDashboard.pdf) | Out of every 100 possible classes, how many are attended? | How many classes were attended, how many classes could be attended and how many enrolled |
 > | [Withdrawal rate](https://www.ciencia.gob.es/dam/jcr:c97a27d7-06aa-4e5b-bde6-1b04ee488a08/Metodologia_IRA.pdf) | Out of every 100 enrollments, how many are dropped? | How many withdrew and how many enrolled |
 > | [Average grade](https://web-pro3.uhu.es/unidad-calidad/sites/unidad-calidad/files/2024-02/catalogo-indicadores-siiu.pdf) | What is the average grade? | The final grade (out of 10) and how many enrolled |
@@ -6260,7 +6260,7 @@ Your report says how much you have sold. It does not say if that is a lot. Is it
 
 You ask a question → You read the plan → You say yes → You open the new report
 
-**Not tried in Fabric yet.** It works on my computer, with a program that imitates Fabric, and there its numbers come out right. What is missing is to see them in the real one. Does something not come out as it does here? [Tell me](https://github.com/LargoLujan/fabric-starter/issues).
+**Tried in Fabric almost whole.** I have built the model and its report there, the numbers come out right, and I have clicked the buttons of the report. The questions in DAX (step 7) I have run in Power BI Desktop. What is missing is to see it on a phone. Does something not come out as it does here? [Tell me](https://github.com/LargoLujan/fabric-starter/issues).
 
 **Before you begin,** you need a project built with the guide, at least until its model. Its totals have to have a date, and gold has to be in a lakehouse, which is what the guide proposes. Is that not your case? Claude sees it when it looks, tells you, and creates nothing. Here we go on with the café. Does it say 19,004.1? Perfect. Does it say 18,751.9? That is the total of the first day: it is fine too, and some of your numbers will be different. Is it your data, and not the café? The steps are the same: where it says `coffee_sales`, think of the name of your project.
 
@@ -6437,7 +6437,7 @@ Are you taking the exam? Your usual table is *denormalized*: it has everything t
 
 *You are in: Fabric*
 
-1. Go back to your workspace, click the three dots again, and choose **Write DAX queries**. Is it grayed out? [Turn it on in your workspace](#9-your-model-with-dax).
+1. Go back to your workspace, click the three dots again, and choose **Write DAX queries**. Is it not in the list? Look inside **Open**. Is it grayed out? [Turn it on in your workspace](#9-your-model-with-dax).
 2. Delete what is there, paste what is below, and click **Run**.
 
 ```dax
@@ -6792,7 +6792,7 @@ In [stage 6](#6-who-sees-what) you made three roles: the kitchen, the counter an
 
 You write the list → You read the plan → You say yes → You change the list when you want
 
-**Not tried in Fabric yet.** It works on my computer, with a program that imitates Fabric, and there each person sees what the list says. This is no place for trust: if you use it, do not skip [step 7](#7-check-it-before-you-share-it). Does something not come out as it does here? [Tell me](https://github.com/LargoLujan/fabric-starter/issues).
+**Tried in Fabric, but not with another person.** I have put a list of four there, and I have asked the model with my account: exactly its part comes out. What is missing is for someone to open it with theirs. This is no place for trust: if you use it, do not skip [step 7](#7-check-it-before-you-share-it). Does something not come out as it does here? [Tell me](https://github.com/LargoLujan/fabric-starter/issues).
 
 **Before you begin,** you need a project built with the guide, at least until its model. Here we go on with the café. Did you make the roles of stage 6? Do not take them out yourself: they leave when the list arrives. It is one thing or the other. Is it your data, and not the café? The steps are the same: where it says `coffee_sales`, think of the name of your project.
 
@@ -7057,7 +7057,7 @@ Until now, Claude did the sums, and you looked at the report. But one day somebo
 
 You open a blank sheet → You write the question → You run it → You save it with a name
 
-**Not tried in Fabric yet.** I have run the questions in SQL on my computer, and they give the numbers that you are going to see. The ones in KQL and in DAX, I have not: there I have worked out the numbers separately. Does something not come out as it does here? [Tell me](https://github.com/LargoLujan/fabric-starter/issues).
+**Tried in Fabric almost whole.** I have done steps 2 to 7 there, with a lakehouse. The questions in DAX (step 9) I have run in Power BI Desktop, and I have not clicked the buttons of that step. The one in KQL (step 8) has not been tried: there I have worked out the numbers separately. Does something not come out as it does here? [Tell me](https://github.com/LargoLujan/fabric-starter/issues).
 
 **Before you begin,** you need the café's sales in Fabric, from [stage 2](#2-your-first-project). Open your report, and look at the total. Does it say 19,004.1? Perfect. Does it say 18,751.9? That is the total of the first day: it is fine too, and some numbers will be different for you. Is it another project? Change the names of the tables and of the columns for yours.
 
@@ -7099,7 +7099,7 @@ Of the four doors of [stage 6](#6-who-sees-what), two belong to your lakehouse. 
 3. Choose **SQL analytics endpoint**.
 4. At the top, click **New SQL query**. Does a menu come out? Click **New SQL query** again there.
 
-**What to check:** a blank sheet opens. On the left is the **Explorer**, with your tables. Inside `gold` is `sales_summary`.
+**What to check:** a blank sheet opens. On the left is the **Explorer**. Open **Schemas**, `gold` and **Tables**: `sales_summary` is there.
 
 > **Do you not see that menu?** Go back to your workspace. There is another item with the same name as your lakehouse, and its type is SQL analytics endpoint. It is the same door.
 
@@ -7206,10 +7206,10 @@ ORDER BY sales DESC;
 
 In the **visual editor** you do not write: you drag the table, and click buttons. It is like Power Query. Underneath, Fabric writes the SQL.
 
-1. At the top, click **New visual query**.
+1. At the top, beside **New SQL query**, click the arrow, and choose **New visual query**.
 2. In the **Explorer**, find `sales_summary`, the one in gold, and drag it to the middle.
-3. In the box of the table, click **+**.
-4. Choose **Group by**.
+3. In the box of the table, click **+**. A long list comes out, with a search box at the top.
+4. Write `group` in the search box, and choose **Group by**.
 5. Choose the column `category`.
 6. In **New column name**, write `sales`.
 7. In **Operation**, choose **Sum**.
@@ -7217,6 +7217,8 @@ In the **visual editor** you do not write: you drag the table, and click buttons
 9. Click **OK**.
 
 **What to check:** the usual two rows come out underneath, 10849.2 and 8154.9. Do they have many more decimals? It is the same number: nobody has rounded it here.
+
+> **It cannot be dragged?** Right-click the table, and choose **Insert into canvas**.
 
 > **Only November?** Filter it before you group. In the table underneath, click the arrow in the heading `month`, and leave only `2026-11` ticked.
 
@@ -7254,7 +7256,7 @@ SELECT * FROM dbo.v_by_category
 ORDER BY sales DESC;
 ```
 
-**What to check:** again, 10849.2 and 8154.9.
+**What to check:** again, 10849.2 and 8154.9. And on the left, inside `dbo`, your view is in **Views**.
 
 #### 2. A function, with a gap
 
@@ -7374,7 +7376,7 @@ silver_live_sales
 Your report does not ask the tables: it asks the model. There the total is already made, and it has a name, `[Sales]`. That is why you do not write any sum here.
 
 1. In your workspace, find the model, `coffee_sales_model`. The model, not the report.
-2. Click its three dots, and choose **Write DAX queries**.
+2. Click its three dots, and choose **Write DAX queries**. Is it not in the list? Look inside **Open**.
 3. Delete what is there, paste this, and click **Run**.
 
 ```dax
@@ -7825,7 +7827,7 @@ The café has 370 sales, and its report is fast. What if there were 300 million?
 
 You know where the data is → You measure what takes long → You try the cheap remedies → And if that is not enough, the big ones
 
-**Not tried in Fabric yet.** There is no program of mine here: you read, you look and you ask. The names of the buttons, and what each one does, come from the pages of Microsoft, read in December 2026. What is missing is to click them. And I do not give any times, because I have not measured them. Does something not come out as it does here? [Tell me](https://github.com/LargoLujan/fabric-starter/issues).
+**Tried in Fabric only in part.** I have looked at the switch of step 2 there, and it keeps its word: what the pipeline loads shows in the report without clicking anything. The two questions of step 6 I have run in Power BI Desktop. The other buttons I have not clicked: their names come from the pages of Microsoft, read in December 2026. And I do not give any times, because I have not measured them. Does something not come out as it does here? [Tell me](https://github.com/LargoLujan/fabric-starter/issues).
 
 **Before you begin,** you need the café of [stage 2](#2-your-first-project). Does your report say 19,004.1? Perfect. Does it say 18,751.9? That is the total of the first day: it is fine too, and some numbers will be different for you.
 
@@ -7958,7 +7960,7 @@ They go before paying for a larger capacity. Try one, and measure again:
 
 Two formulas can give the same number, and one can cost more. Ask your model, as in [stage 14](#9-your-model-with-dax): it does not change anything.
 
-1. In your workspace, click the three dots of `coffee_sales_model`, and choose **Write DAX queries**. Is it grayed out? [Turn it on in your workspace](#9-your-model-with-dax).
+1. In your workspace, click the three dots of `coffee_sales_model`, and choose **Write DAX queries**. Is it not in the list? Look inside **Open**. Is it grayed out? [Turn it on in your workspace](#9-your-model-with-dax).
 2. Delete what is there, paste this, and click **Run**.
 
 ```dax
@@ -8072,7 +8074,7 @@ With the sales of the café, this would come out:
 |---|---|
 | A model that is really slow | The one of the café is not. What is missing is to build one with a very large table, and to measure it |
 | Having Claude measure, or build steps 7 to 10 for you | The guide has no command for that. To look after the tables it does: `/fabric-starter:table-care` |
-| The first thing that I am going to look at | The switch of step 2 and the analyzer of step 4, with the café in front of me |
+| The first thing that I am going to look at | The analyzer of step 4, with the café in front of me |
 
 ### 12. The cheat sheet of a model that grows
 
@@ -8101,7 +8103,7 @@ The café is going to open a web store, and it needs the list of products. That 
 
 You choose between copying and pointing → You make a shortcut → You count the rows → You set a rule → You remove it
 
-**Not tried in Fabric yet.** These are buttons, and you click them. Their names come from the pages of Microsoft, read in December 2026. The numbers are checked, with the files of the example. Does something not come out as it does here? [Tell me](https://github.com/LargoLujan/fabric-starter/issues).
+**Tried in Fabric only in part.** Steps 3 and 4, and removing the shortcut (step 11), I have done there. The other buttons I have not clicked: their names come from the pages of Microsoft, read in December 2026. The numbers are checked, with the files of the example. Does something not come out as it does here? [Tell me](https://github.com/LargoLujan/fabric-starter/issues).
 
 **Before you begin,** you need the café of [stage 2](#2-your-first-project), in your Tests workspace. Does your report say 19,004.1? Perfect. Does it say 18,751.9? That is the total of the first day: it is fine too, and some numbers will be different for you. What you make is separate, and at the end you remove it. Had you closed the window? [Go back to your folder and your chat](#when-you-come-back-another-day).
 
@@ -8166,11 +8168,11 @@ The last one is the dangerous one. That is why here you point to only one table,
 1. Click the three dots of `dbo`, and **New table shortcut**.
 2. In **Internal sources**, choose **Microsoft OneLake**.
 3. Choose the lakehouse of the café, `coffee_sales_data`, and click **Next**.
-4. Does it ask you for the connection method? Leave **Pass-through**.
+4. Does it ask you for the connection method? Leave **Pass-through**, and click **Connect**.
 5. Open **Tables**, open `silver`, and check `products`.
 6. Click **Next**, and then, **Create**.
 
-**What to check:** inside `dbo` is `products`. Click it: they are the four products of the café. In its properties it says **Shortcut Type**: it is not a copy.
+**What to check:** inside `dbo` is `products`. Click it: they are the four products of the café. In its three dots, open **Properties**. At the bottom it says **Shortcut Type**: it is not a copy.
 
 ### 4. See it from SQL and from a notebook
 
@@ -8208,7 +8210,7 @@ ORDER BY sales DESC;
 *You are in: Fabric*
 
 1. Go back to `web_store`. Click **Analyze data with**, **Notebook** and **New notebook**.
-2. At the top, click the name that it brings, and name it `store_test`.
+2. At the top, click the gear, **Settings**. In **Name**, write `store_test`, and close that panel.
 3. Delete what the cell brings, and paste this.
 4. Run it with the triangle on the left. The first time it takes about a minute.
 
@@ -8352,7 +8354,7 @@ The email of [stage 4](#11-ask-for-an-email-if-it-fails) only tells you if a loa
 
 Before you delete each piece, read the window: it tells you [if it comes back or not](#17-what-comes-back-and-what-does-not).
 
-1. In `web_store`, click the three dots of `products`, and **Delete**.
+1. In `web_store`, click the three dots of `products`, and **Delete**. The window has to talk about a **shortcut**. If it does, confirm.
 2. Open `coffee_sales_data`, and in `silver` click `products`. The four are still there.
 3. In your workspace, delete `store_test`, and then, `web_store`.
 4. In the Real-Time hub, open **Rules**. In the three dots of `Load finished`, click **Delete**.
@@ -8505,7 +8507,7 @@ Or look for your case: [when you install](#when-you-install), [when you build or
 | Somebody opens the new report, and all the charts give an error | The card cannot read the new tables. [Give it permission](#8-if-others-are-going-to-see-it) |
 | The sheet comes out blank | Click **View report**, at the top |
 | With the list in place, somebody sees nothing | Their row in the list is missing, or their place in the role. [It takes both things](#6-somebody-comes-in-and-another-person-leaves). Are they from another company? [Look at their case](#7-check-it-before-you-share-it) |
-| **Write DAX queries** is grayed out | It is a setting of your workspace. [It is explained here](#9-your-model-with-dax) |
+| **Write DAX queries** is not there, or is grayed out | Look inside **Open**. If it is grayed out, it is a setting of your workspace. [It is explained here](#9-your-model-with-dax) |
 | **Org app** is not there | It may be turned off in your company. [It is explained here](#2-build-the-app) |
 | The report is slow | Do not touch anything yet. First, [measure which chart takes long](#4-measure-before-you-touch) |
 | A shortcut has stopped working | Somebody may have deleted the original, or changed its name. [It is explained here](#2-if-somebody-deletes-the-original) |
@@ -8876,13 +8878,14 @@ Your project is a folder on your computer, inside `fabric-projects`. It has `pla
 - Turning a schedule back on. I had turned mine off myself, by hand
 - The three ways in of stage 5
 - Stages 6 to 9, except for what each one says at the start
+- Stages 10, 11, 13 and 14, except for what each one says at the start
 - What can go wrong: a step left halfway, losing the network, and a piece that somebody changed in Fabric
 
-With each source, the totals were the same in silver, in gold and in the model. I tested stages 6 to 9 with version 1.6.1 of `fab`. And with 1.9.0, the latest one in December 2026, the main things: building a whole café, loading, saving a version, taking it to Production and deleting everything.
+With each source, the totals were the same in silver, in gold and in the model. What I have tested from stage 6 on was with version 1.6.1 of `fab`. And with 1.9.0, the latest one in December 2026, the main things: building a whole café, loading, saving a version, taking it to Production and deleting everything.
 
 **Not tested yet:**
 
-- Stages 10 to 17, all of them. I have checked the files on my computer, with a program that imitates Fabric. What is missing is to open them in the real one. From stage 14 on there are no files. In that one, I have run the SQL on my computer; the KQL and the DAX, I have not. In the next ones it is buttons, and what is missing is to click them
+- The sheet to print (stage 12) and the app (stage 15), all of them. Of stages 16 and 17, almost all the buttons: the beginning of each one says which ones I have clicked
 - Another person opening your report with their own account (stages 6 and 9). I have looked at it with mine, and with **Test as role**
 - Adding a sensitivity label, and taking over the piece of someone who is gone (stage 7)
 - Creating the account and the repository on GitHub, signing in there for the first time, working as a team with Git, and the other files of step 16 (stage 8)

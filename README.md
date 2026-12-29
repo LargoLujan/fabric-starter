@@ -193,7 +193,7 @@ The first time, it builds Production. After that, it takes each change there, on
 
 ## Making it better: your style, a model that answers more, a sheet to print, one rule for everybody, your own questions, an app to share it, what to do when your model grows and data from somewhere else without a copy
 
-**This is new, and it has not been tried in Fabric yet.** What Claude does works on my computer, with a program that imitates Fabric. What you do with buttons comes from the pages of Microsoft, and what is missing is to click them. If something does not come out, [open an issue](https://github.com/LargoLujan/fabric-starter/issues).
+**This is new, and a part of it has not been tried in Fabric.** Each stage says which one, at its beginning. If something does not come out, [open an issue](https://github.com/LargoLujan/fabric-starter/issues).
 
 **A report in your style.** It looks at your data, and tells you which numbers are worth it. There are ten approaches: in-store sales, online sales, marketing, finance, people, safety at work, students, operations, customer support and inventory. Each one brings its charts. Then you choose how it looks: twelve styles, the colors of your brand or the ones of your logo. Paste it in the chat, like the others:
 

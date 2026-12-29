@@ -326,18 +326,22 @@ class Drawing:
     def grid(self, found, room, head, rows, paint=None):
         """A table: its heads, and its rows, each one as (its letter, its cells). A column is as wide as what it has inside asks for, as Power BI makes it. paint: what is behind and in the letter of a cell."""
         x, y, width, height = room
-        first = min(width * 0.42, max(style.wide(str(cells[0]), SUB, self.look["font"]) for _, cells in [(400, head), *rows]) * 1.1 + 24)
-        high, asked = min(34, max(19, (height - 28) / max(len(rows), 1))), [0, *(max(style.wide(cells[number], SUB, self.look["font"]) * (1.08 if weight > 400 else 1) for weight, cells in [(600, head), *rows]) + 10 for number in range(1, len(head)))]
+        text = [max(style.wide(str(cells[number]), SUB, self.look["font"]) * (1.08 if weight > 400 and number else 1) for weight, cells in [(600, head), *rows]) for number in range(len(head))]
+        first, air, high = min(width * 0.42, text[0] * 1.1 + 24), 10, min(34, max(19, (height - 28) / max(len(rows), 1)))
+        if paint and first + sum(text[1:]) + air * len(text[1:]) > width:  # a tight table: the air between the columns gives way, and their names are still whole
+            first = text[0] * 1.1 + 12
+            air = max(0, (width - first - sum(text[1:])) / len(text[1:]))
+        asked = [0, *(one + air for one in text[1:])]
         wide = [(width - first) * one / (sum(asked) or 1) for one in asked]
         place = lambda number: x + first + sum(wide[:number + 1]) - 8
         found += self.box(x, y, width, 28, self.look["low"]) + self.text(x + 6, y + 19, head[0], SUB, self.look["ink"], first - 10, 600)
-        found += "".join(self.text(place(number), y + 19, said, SUB, self.look["ink"], wide[number] - 8, 600, "end") for number, said in enumerate(head[1:], 1))
+        found += "".join(self.text(place(number), y + 19, said, SUB, self.look["ink"], wide[number] - min(8, air * 0.9), 600, "end") for number, said in enumerate(head[1:], 1))
         for line, (weight, cells) in enumerate(rows[:max(1, lines_in(height - 28, high))]):
             top = y + 28 + line * high
-            found += self.rule(x, top + high, x + width, top + high, self.look["line"]) + self.text(x + (6 if weight > 400 or paint else 22), top + high / 2 + 5, cells[0], SUB, self.look["text"], first - 24, weight)
+            found += self.rule(x, top + high, x + width, top + high, self.look["line"]) + self.text(x + (6 if weight > 400 or paint else 22), top + high / 2 + 5, cells[0], SUB, self.look["text"], first - (10 if paint else 24), weight)
             for number, said in enumerate(cells[1:], 1):
                 behind, ink = paint(line, number) if paint else (None, None)
-                found += (self.box(place(number) - wide[number] + 9, top + 1, wide[number] - 2, high - 2, behind) if behind else "") + self.text(place(number), top + high / 2 + 5, said, SUB, ink or self.look["text"], wide[number] - 8, weight, "end")
+                found += (self.box(place(number) - wide[number] + 9, top + 1, wide[number] - 2, high - 2, behind) if behind else "") + self.text(place(number), top + high / 2 + 5, said, SUB, ink or self.look["text"], wide[number] - min(8, air * 0.9), weight, "end")
         return found
 
     def details(self, one):
