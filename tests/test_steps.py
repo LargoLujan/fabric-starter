@@ -908,9 +908,9 @@ def test_a_model_is_not_written_twice_to_ask_it_again(tmp_path, monkeypatch, cap
 
 
 @pytest.mark.parametrize("to, how, orders, asked", [
-    ("warehouse", "ready at once", 1, 1), ("warehouse", "ready later", 1, 4), ("sqldatabase", "never the same", 2, 11), ("warehouse", "it fails", 2, 11), ("lakehouse", "never the same", 1, 1), ("lakehouse", "it fails", 1, 1)])
+    ("warehouse", "ready at once", 1, 1), ("warehouse", "ready later", 1, 4), ("sqldatabase", "never the same", 2, 11), ("warehouse", "it fails", 2, 11), ("lakehouse", "never the same", 1, 1), ("lakehouse", "it fails", 1, 1), ("lakehouse", "seen later", 1, 4), ("lakehouse", "never seen", 2, 11)])
 def test_the_model_always_ends_with_its_answer(tmp_path, monkeypatch, capsys, to, how, orders, asked):
-    """The model reads a copy of the warehouse, and it can be late. But it is waited for only some minutes, whatever number of commands they take."""
+    """The model reads a copy of the warehouse, and it can be late. In a lakehouse, a table that has just been made takes some minutes to be seen. But both are waited for only some minutes, whatever number of commands they take."""
     monkeypatch.setattr(build, "is_there", lambda project, table: (False, False))
     folder, there = built(tmp_path, monkeypatch, "model", to=to)
     capsys.readouterr()
@@ -924,7 +924,9 @@ def test_the_model_always_ends_with_its_answer(tmp_path, monkeypatch, capsys, to
     def answers(audience, path):
         if path.endswith("/refreshes"):
             refreshes.append(path)
-            there.model = right if how == "ready at once" or how == "ready later" and len(refreshes) > 3 else right | {"[m0]": 20000.0}
+            there.model = right if how in ("ready at once", "seen later") or how == "ready later" and len(refreshes) > 3 else right | {"[m0]": 20000.0}
+        if "$top=1" in path and (how == "never seen" or how == "seen later" and len(refreshes) < 4):
+            return {"value": [{"status": "Failed", "serviceExceptionJson": json.dumps({"errorDescription": "We cannot refresh this semantic model because one or multiple source tables either do not exist or access was denied."})}]}
         if "$top=1" in path and how == "it fails":
             return {"value": [{"status": "Failed", "serviceExceptionJson": "ModelRefreshFailed"}]}
         return api(audience, path)
@@ -941,10 +943,10 @@ def test_the_model_always_ends_with_its_answer(tmp_path, monkeypatch, capsys, to
         assert fabric.time.time() - began < 520
         if ending != 0:
             break
-        assert "NOT FINISHED YET, and nothing is wrong: the copy that the model reads is not ready yet." in said
+        assert f"NOT FINISHED YET, and nothing is wrong: {'the model does not see its new table yet' if how == 'never seen' else 'the copy that the model reads is not ready yet'}." in said
     assert order == orders and len(refreshes) <= asked and there.said("import") == [MAKES["model"]]
-    if how == "it fails":
-        assert "the model could not read the table: ModelRefreshFailed" in ending and "running" not in state_of(folder)
+    if how in ("it fails", "never seen"):
+        assert f"the model could not read the table: {'ModelRefreshFailed' if how == 'it fails' else ''}" in ending and "running" not in state_of(folder)
     else:
         assert not ending and said.count("Match: yes") == (2 if how == "never the same" else 3) and said.count("Match: NO, something is wrong") == (how == "never the same")
         assert state_of(folder)["done"][-1] == "model" and "running" not in state_of(folder)

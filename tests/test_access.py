@@ -899,6 +899,7 @@ def test_the_step_of_the_card_is_not_forgotten(tmp_path, monkeypatch, says):
     model.card = None
     said = says(folder, there, "apply")
     assert "STOPPED" not in said and "WARNING" not in said and model.framed[TABLE] == there.there[PATH] and "It is already like this in Fabric" in says(folder, there, "plan")
+    assert build.Project(folder).out_of_date() == []  # the step of the model ended this time: if not, what comes after it, such as the report, would never begin
 
 
 def test_the_file_can_go_away_between_the_two_times(tmp_path, monkeypatch, says):

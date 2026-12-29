@@ -862,10 +862,20 @@ def rows_of(project, kind, query):
 
 
 def look_at_its_tables(project, kind):
-    """Have a model look again at its tables. Without a first time, it answers that it cannot find them. Nothing changes in it."""
-    answer = build.refresh(f"groups/{project.state['workspace_id']}/datasets/{project.state['items'][kind]}", lambda: time_left() <= 0)
-    if answer["status"] == "Unknown":
-        in_time(what="the model is still looking at its tables")
+    """Have a model look again at its tables. Without a first time, it answers that it cannot find them. Nothing changes in it. A table that has just been made takes some minutes to be seen."""
+    state = project.state
+    while True:
+        answer = build.refresh(f"groups/{state['workspace_id']}/datasets/{state['items'][kind]}", lambda: time_left() <= 0)
+        if answer["status"] == "Unknown":
+            in_time(what="the model is still looking at its tables")
+        if build.UNSEEN not in str(answer.get("serviceExceptionJson")) or time.time() - state.setdefault("unseen", time.time()) > build.COPY_TAKES:  # also the time of the commands before this one
+            break
+        project.save()
+        print(build.NOT_YET, flush=True)
+        in_time(30, "the model does not see its new tables yet")
+        time.sleep(30)
+    if state.pop("unseen", None):
+        project.save()
     if answer["status"] != "Completed":
         stop(f"{project.name(kind)} could not read its tables: {answer.get('serviceExceptionJson', answer['status'])}\nThe tables are made. Do this again: it goes on from here. If it says the same, look at them in {project.state['destination']['name']}. The model is here: {project.link(kind)}")
 

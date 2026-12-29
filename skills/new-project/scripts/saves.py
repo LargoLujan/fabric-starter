@@ -335,7 +335,7 @@ def in_places(type, before, now):
         return found or ["its settings"]
     found = []
     for path in sorted({*before, *now}):
-        if path in build.FABRICS or before.get(path) == now.get(path) or path in before and path in now and path.endswith((".json", ".pbism")) and inside(before[path]) == inside(now[path]):
+        if build.of_fabric(path) or before.get(path) == now.get(path) or path in before and path in now and path.endswith((".json", ".pbism")) and inside(before[path]) == inside(now[path]):
             continue
         how, page = "gone" if path not in now else "new" if path not in before else "changed", re.match(r"definition/pages/([^/]+)/", path)
         if not page:
@@ -361,7 +361,7 @@ def print_changes(before, now):
         if type in ("DataPipeline", "Report", "CopyJob"):
             print(f"\n{name} ({type}): {who}\n" + "\n".join(f"  {short(place)}" for place in in_places(type, old, new)[:SHOWN]))
             continue
-        lines = [(path, *one) for path in sorted({*old, *new} - set(build.FABRICS)) if old.get(path) != new.get(path) for one in in_lines(path, old.get(path, b""), new.get(path, b""))]
+        lines = [(path, *one) for path in sorted({*old, *new}) if not build.of_fabric(path) and old.get(path) != new.get(path) for one in in_lines(path, old.get(path, b""), new.get(path, b""))]
         print(f"\n{name} ({type}): {who}. " + (several(len(lines), "line") if lines else "Not its code: only what Fabric keeps about it, such as its lakehouse or its environment"))
         for path, place, was, is_now in lines[:SHOWN]:
             start = max(0, len(os.path.commonprefix([was, is_now])) - WIDE // 2) if was and is_now else 0

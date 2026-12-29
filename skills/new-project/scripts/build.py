@@ -68,13 +68,16 @@ DESTINATIONS = {"lakehouse": "Lakehouse", "warehouse": "Warehouse", "sqldatabase
 LOADS = {"notebook": "bronze_notebook", "copy": None, "copyjob": "copy_job", "dataflow": "dataflow"}  # the ways of bringing the data, and the item that each one needs. A copy is part of the pipeline
 FILES = {"Notebook": ["notebook-content.py"], "DataPipeline": ["pipeline-content.json"], "CopyJob": ["copyjob-content.json"], "Dataflow": ["mashup.pq", "queryMetadata.json"], "SemanticModel": [], "Report": [], "PaginatedReport": []}  # what is read again from Fabric, to see what somebody changed there. Empty: every file
 FABRICS = (".platform", "definition.pbir", "diagramLayout.json", "semanticModelDiagramLayout.json")  # of those, the ones that Fabric writes in its own way, or by itself: they say nothing of what a person did
+BASE_THEME = "StaticResources/SharedResources/BaseThemes/"  # and the colors of Microsoft, which it adds to a report that has other ones the first time that somebody opens it
 TAGS = r"[ \t]*(?:(?:sourceL|l)ineageTag:|changedProperty\b|annotation (?:(?:__)?PBI_|SummarizationSetBy\b)|sourceQueryCulture:|dataAccessOptions\b|legacyRedirects\b|returnErrorValuesAsNull\b)"  # and in the files of a model, the lines that it writes by itself, or that this guide writes for its page: they say nothing of what a person did either
 LITTER = ("desktop.ini", "Thumbs.db", ".DS_Store")  # what Windows and macOS leave in a folder that somebody opens
 JOBS = {"CopyJob": "Execute", "Dataflow": "Refresh"}  # the items that the Fabric CLI does not know how to run, and the name that their run has in the API
 WAITING = ("NotStarted", "InProgress")
 SECOND = {"copyjob": "CopyJob", "dataflow": "Lakehouse"}  # the type of the other connection that they need, and it has the sign-in of the person
 RECENT = 5  # seconds: the oldest answer that says if a name is free, just before making an item with it
+NOT_YET = "Fabric does not let the model see its new table yet. It can take some minutes. Waiting..."
 COPY_TAKES = 480  # seconds since the model is written: the longest that it waits for the copy of a warehouse or a database, which is what a model reads
+UNSEEN = "tables either do not exist or access was denied"  # what Fabric says of a table that has just been made, until it lets a model see it. Seen: up to four minutes
 ONE_NOTEBOOK = "It takes between one and two minutes, and longer if Fabric is busy..."  # measured: between 23 and 76 seconds of its own, and between 78 and 95 until its numbers are here
 CODES = re.compile(r"(id|cod|code|codigo|number|numero|no)_.*|.*_(id|cod|code|codigo|number|numero|no)|id|code|codigo")  # columns that say which row it is, and are not something to add up
 DELTA_TYPES = {"byte": "integer", "short": "integer", "integer": "integer", "long": "integer", "float": "decimal", "double": "decimal", "date": "date", "timestamp": "datetime", "timestamp_ntz": "datetime"}
@@ -747,10 +750,15 @@ def without_tags(name, content):
     return re.sub(rb"(?m)^(\s*compatibilityLevel: )\d+", rb"\g<1>1604", re.sub(rf"(?m)^(?:[ \t]*\n)?{TAGS}.*\n?".encode("utf-8"), b"", content))
 
 
+def of_fabric(name):
+    """If a file of a piece is one that Fabric writes in its own way, or by itself: it says nothing of what a person did."""
+    return name in FABRICS or name.startswith(BASE_THEME)
+
+
 def meaning(files, type, whole=False):
     """What a piece does, here or in Fabric: a JSON is the same in any order, and so are the files. None if one of them is missing. whole: with the lines that Fabric writes by itself in a model too,
     as the versions before 0.9.0 did it."""
-    names = FILES[type] or sorted(name for name in files if name not in FABRICS)
+    names = FILES[type] or sorted(name for name in files if not of_fabric(name))
     if any(name not in files for name in names):
         return None
     return hashlib.sha256(b"".join(json.dumps(json.loads(files[name]), sort_keys=True).encode("utf-8") if name.endswith((".json", ".pbism")) else files[name] if whole else without_tags(name, files[name]) for name in names)).hexdigest()
@@ -1877,7 +1885,7 @@ def ask_model(project, names):
     query = "EVALUATE ROW(" + ", ".join(f'"m{number}", [{name}]' for number, name in enumerate(names)) + ")"
     if day := definitions.day_column(plan):  # how many days the report draws: a few, one point for each day
         query = query[:-1] + f', "days", DISTINCTCOUNT({day}))'
-    while True:  # what is written in a warehouse or a database takes a moment to reach the copy that the model reads
+    while True:  # what is written in a warehouse or a database takes a moment to reach the copy that the model reads, and a new table, to be seen
         answer, found, problem = refresh(base, lambda: time_left() <= 0), {}, None
         if answer["status"] == "Unknown":
             in_time()
@@ -1888,11 +1896,12 @@ def ask_model(project, names):
             found = {name: row.get(f"[m{number}]") for number, name in enumerate(names)}  # an empty one does not come in the answer
             state["days"] = row.get("[days]")
         waited = time.time() - state["running"]["started"]  # also the time of the commands before this one: if each one began to count again, it would never say how it ended
-        if state["destination"]["type"] == "Lakehouse" or not problem and all(equal(found[name], state["totals"][name]) for name in names) or waited > COPY_TAKES:
+        unseen = UNSEEN in (problem or "")
+        if state["destination"]["type"] == "Lakehouse" and not unseen or not problem and all(equal(found[name], state["totals"][name]) for name in names) or waited > COPY_TAKES:
             return found, problem
-        print(f"The copy of {state['destination']['name']} that the model reads is not ready yet. Waiting...", flush=True)
+        print(NOT_YET if unseen else f"The copy of {state['destination']['name']} that the model reads is not ready yet. Waiting...", flush=True)
         wait = 30 if waited < 120 else 60
-        in_time(wait, "the copy that the model reads is not ready yet")
+        in_time(wait, "the model does not see its new table yet" if unseen else "the copy that the model reads is not ready yet")
         time.sleep(wait)
 
 

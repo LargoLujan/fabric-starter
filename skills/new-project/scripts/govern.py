@@ -737,6 +737,9 @@ def apply(folder, replace=False):
             else:
                 print(f"{project.name('model')} already has its part of the plan")
         access.settle(project)
+        if project.of_another_plan("model") and not project.of_another_plan("gold") and not project.rules_wait():  # an apply before this one wrote it, and the model could not read a new table yet. Without its totals, that step did not end, and nothing that comes after it would begin
+            with part_of("apply"), access.with_its_list(project):
+                build.step(project, "model")
         access.clear(project)
         access.carry_export(project, replace)
         describe(project, replace)

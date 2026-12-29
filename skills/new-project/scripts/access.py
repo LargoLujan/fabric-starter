@@ -494,14 +494,15 @@ def settle(project, again=False):
         if answer["status"] == "Completed" and mark(in_model(project, table)) == there["sha"]:
             there["settled"] = there["sha"]
             return project.save()
-        if state["destination"]["type"] == "Lakehouse" or time.time() - there["written"] > build.COPY_TAKES:  # also the time of the commands before this one, as in the step of the model
+        unseen = build.UNSEEN in str(answer.get("serviceExceptionJson"))
+        if state["destination"]["type"] == "Lakehouse" and not unseen or time.time() - there["written"] > build.COPY_TAKES:  # also the time of the commands before this one, as in the step of the model
             if failed := answer["status"] != "Completed":  # the table can be missing: the same order writes it again
                 del there["sha"]
                 project.save()
             stop(f"the list is saved, and the model does not have it yet{': it could not read its tables' if failed else ''}. Until it does, people see what the list of before said or, if there was none, an error. In the workspace, the three dots of {project.name('model')}, Refresh now. "
                  f"And do the same again in a few minutes. It is here: {govern.page_of(project)}{or_else(lambda: of_the_card(project), '') if failed else ''}")
-        print(f"The copy of {state['destination']['name']} that the model reads is not ready yet. Waiting...", flush=True)
-        in_time(30, "the list is saved, and the copy that the model reads is not ready yet")
+        print(build.NOT_YET if unseen else f"The copy of {state['destination']['name']} that the model reads is not ready yet. Waiting...", flush=True)
+        in_time(30, "the list is saved, and the model does not see it yet" if unseen else "the list is saved, and the copy that the model reads is not ready yet")
         time.sleep(30)
 
 

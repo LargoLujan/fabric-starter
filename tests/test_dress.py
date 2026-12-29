@@ -8,6 +8,7 @@ import pytest
 import build
 import definitions
 import dress
+import saves
 import style
 from test_steps import CHART, REPORT, built, draws, step
 
@@ -126,6 +127,24 @@ def test_the_charts_that_somebody_added_are_not_lost(tmp_path, monkeypatch, caps
     assert "cafe_report was changed in Fabric" in str(stopped.value) and CHART in there.items[REPORT]["files"]
     order(monkeypatch, "apply", folder, "--replace")
     assert CHART not in there.items[REPORT]["files"] and list((folder / "copies").rglob("mine/visual.json"))  # with their yes, and with a copy of theirs
+
+
+def test_to_open_the_report_is_not_to_change_it(tmp_path, monkeypatch, capsys):
+    """The first time that somebody opens a report with its own colors, Fabric puts there the ones of Microsoft too: seen in Fabric. Nobody changed it, and what a person does change is still seen."""
+    folder, there = built(tmp_path, monkeypatch, "pipeline")
+    order(monkeypatch, "draft", folder, "--style", "violet")
+    order(monkeypatch, "apply", folder)
+    files = there.items[REPORT]["files"]
+    before = dict(files)
+    files["StaticResources/SharedResources/BaseThemes/CY25SU12.json"] = b'{"name": "CY25SU12"}'
+    project = build.Project(folder)
+    assert project.would_lose("report", project.in_fabric("report")) is None
+    assert saves.in_places("Report", before, files) == []
+    order(monkeypatch, "draft", folder, "--style", "earth")
+    order(monkeypatch, "apply", folder)
+    assert "the numbers are the same" in capsys.readouterr().out
+    draws(there)
+    assert build.Project(folder).would_lose("report", project.in_fabric("report")) == "ask"
 
 
 def test_without_a_style_again(tmp_path, monkeypatch, capsys):
