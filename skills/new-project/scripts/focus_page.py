@@ -1,4 +1,4 @@
-"""The page of an approach: which pieces this project can have, where each one goes, and the question that each one answers. Each area has its own shape, and it comes from focus.json.
+"""The page of an approach: which pieces this project can have, where each one goes, and the question that each one answers. Each area has its own shape, and it comes from its file in approaches/.
 
   pieces(plan, days)              what the page shows, each thing with its place. The report and the drawing come from here, so they always say the same
   measures(plan)                  the KPIs, and the texts that change with the data, for the model

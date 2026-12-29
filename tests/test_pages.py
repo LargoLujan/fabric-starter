@@ -278,7 +278,7 @@ def test_the_colors_come_from_the_theme(tmp_path, monkeypatch):
     """What has its color written inside wins over the theme: whoever changed the style later would see it as it was. Only what the theme cannot give has it."""
     write(tmp_path, monkeypatch, style="night")
     look = style.make("night")
-    with_color = {f"{name}/{file}" for name, (_, pieces) in pages_of(tmp_path).items() for file, piece in pieces.items() if re.search(r"#[0-9A-Fa-f]{6}", json.dumps(piece))}
+    with_color = {f"{name}/{file}" for name, (_, pieces) in pages_of(tmp_path).items() for file, piece in pieces.items() if re.search(r"#[0-9A-Fa-f]{6}", json.dumps(piece)) and piece["visual"]["visualType"] != "kpi"}  # the number of a KPI: see the next test
     assert with_color == {f"{page}/{piece}" for page in ("summary", "detail", "item") for piece in ("strip", "title")} | {"summary/to_summary", "summary/to_detail", "summary/to_item", "detail/to_summary", "detail/to_detail", "detail/clear", "item/back", "detail/matrix"}
     for name, (page, _) in pages_of(tmp_path).items():
         assert [page["objects"][part][0]["properties"]["color"]["solid"]["color"]["expr"]["Literal"]["Value"] for part in ("background", "outspace")] == [f"'{look['page']}'"] * 2, name
@@ -290,10 +290,12 @@ def test_the_colors_come_from_the_theme(tmp_path, monkeypatch):
 
 
 def test_no_card_says_if_it_is_good_to_go_up(tmp_path, monkeypatch):
-    """Nobody has said it in the plan. With the colors that Power BI puts by itself, a cost that grows would be in green."""
-    write(tmp_path, monkeypatch, style="corporate-blue")
-    cards = [piece["visual"]["objects"]["status"] for _, pieces in pages_of(tmp_path).values() for piece in pieces.values() if piece["visual"]["visualType"] == "kpi"]
-    assert len(cards) == 7 and all(card == [{"properties": {name: pages.TEXT for name in ("goodColor", "neutralColor", "badColor")}}] for card in cards)
+    """Nobody has said it in the plan. With the colors that Power BI puts by itself, a cost that grows would be in green. And the number is read over a dark card too: the color of the theme gets there in black."""
+    for name, ink in (("corporate-blue", None), ("night", None), ("clean", pages.TEXT)):
+        folder = tmp_path / name
+        write(folder, monkeypatch, style=name)
+        cards = [piece["visual"]["objects"]["status"] for _, pieces in pages_of(folder).values() for piece in pieces.values() if piece["visual"]["visualType"] == "kpi"]
+        assert len(cards) == 7 and all(card == [{"properties": {name: ink or pages.color(style.make(folder.name)["ink"]) for name in ("goodColor", "neutralColor", "badColor")}}] for card in cards)
 
 
 def test_the_theme_has_its_own_name(tmp_path, monkeypatch):

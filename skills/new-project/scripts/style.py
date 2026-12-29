@@ -362,6 +362,7 @@ def theme(style, name):
             }},
             "cardVisual": {"*": {  # each total is a card of its own, so the box around all of them goes away
                 **bare["*"],
+                "layout": [{**one, "backgroundShow": False}],  # without this, a box of the color of the cards is seen behind them, bigger than all of them together
                 "fillCustom": [{**one, "show": True, "fillColor": color("card"), "transparency": 0}],
                 "outline": [{**one, "show": True, "lineColor": color("line"), "weight": 1, "transparency": 0}],
                 "shapeCustomRectangle": [{**one, "tileShape": "rectangleRoundedByPixel", "rectangleRoundedCurve": 0 if high else 8}],

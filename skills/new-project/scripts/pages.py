@@ -208,8 +208,9 @@ class Pages:
         title, before = self.say("last", measure), self.asked(measure, "previous")
         if self.wide(title, 14) > 1.7 * (place[2] - 24):  # in three lines, there would be no room for the number. The card has the month in it, too
             title = measure["name"]
+        ink = color(self.look["ink"]) if self.look["theme"] else TEXT  # the color of the texts of a theme gets here in black, whatever the theme says: over a dark card nobody could read the number
         return visual(name, "kpi", place, title, self.say("total" if before else "alone", measure, alt=True), {"Indicator": [total(measure)], "TrendLine": [self.month], **({"Goal": before} if before else {})}, (self.month, "Ascending"), {
-            "indicator": [card(indicatorDisplayUnits=1, fontSize=24, showIcon=False, horizontalAlignment="left", verticalAlignment="middle")], "trendline": [card(show=False)], "lastDate": [card(show=True)], "status": [card(goodColor=TEXT, neutralColor=TEXT, badColor=TEXT)],
+            "indicator": [card(indicatorDisplayUnits=1, fontSize=24, showIcon=False, horizontalAlignment="left", verticalAlignment="middle")], "trendline": [card(show=False)], "lastDate": [card(show=True)], "status": [card(goodColor=ink, neutralColor=ink, badColor=ink)],
             "goals": [card(showGoal=True, goalText=self.words["before"], showDistance=True, distanceLabel="Percent") if before else card(showGoal=False, showDistance=False)],
         }, phone=phone)
 
