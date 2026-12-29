@@ -152,6 +152,45 @@ def test_each_kind_of_piece(tmp_path, leaf, lang, look):
         assert float(one.get("x")) >= 0 and float(one.get("x")) + float(one.get("width")) <= pages.PAGE[0] + 1 and float(one.get("y")) + float(one.get("height")) <= pages.PAGE[1] + 1, one.attrib
 
 
+def test_the_lists_on_top(tmp_path):
+    """The month, and what the approach says or, if not, the first thing that its page shares the numbers out by. The drawing has the same ones as the report."""
+    plan = plan_of(LEAVES["statement"], more={"gold": {"table": "choir_summary", "main": "choir", "joins": [], "by": ["date", "town"], "time": "month", "measures": []}})
+    lists = lambda: [column for _, column in focus_page.picks(plan)]
+    first = lists()
+    assert first[0] == "month" and first[1] in ("part", "entry")
+    focus.ALL["choir"]["pick"] = ["voice", "entry"]
+    assert lists() == ["month", "entry"]  # there is no voice in this page
+    there = write(plan, tmp_path / "choir.Report")
+    assert {("Column", "choir_summary", "Month"), ("Column", "choir_summary", "Entry")} == {one for name in ("pick_month", "pick_group") for one in fields_asked(there["main"][1][name])}
+    drawn = focus_drawing.drawing(plan, focus.Numbers(plan, rows()), style.make("violet"))
+    assert ">Entry<" in drawn and ">Month<" in drawn
+
+
+def test_every_card_has_a_line_under_its_number(tmp_path):
+    """The ones that are compared, and the ones that are not. If one did not have it, its number would be lower than the ones beside it."""
+    plan = plan_of(LEAVES["cards"])
+    kpis = {kpi["id"]: kpi for kpi in focus.kpis(plan)}
+    assert {kpi["compare"] for kpi in kpis.values()} == {"month", "year", "none"}
+    known = {one["name"] for one in focus_page.measures(plan)}
+    assert all(focus_page.helper(plan, kpi, "change") in known for kpi in kpis.values())
+    assert focus_page.helper(plan, kpis["since"], "better") not in known  # there is no better or worse in it
+
+
+def test_an_hour_is_written_as_an_hour():
+    """10 is a number. 10:00 is an hour, in the line under the title, in the report and in the drawing."""
+    leaf = {"piece": "heat", "of": ["people"], "rows": ["weekday"], "columns": ["hour"], "en": "When?", "es": "¿Cuándo?"}
+    plan = plan_of(leaf)
+    numbers, piece = focus.Numbers(plan, rows()), focus_page.pieces(plan)[-1]
+    assert re.fullmatch(r"People\. Highest: \w+day, \d\d:00 \([\d,]+\)", numbers.sentence(piece)), numbers.sentence(piece)
+    assert focus.Dax(plan).sentence(piece).count('& ":00"') == 1
+
+
+def test_only_how_it_goes_with_time_says_how_it_is_now():
+    """Beside the name of each town, the number of the last month. By hours there is none: the last hour of the day is not how it is now."""
+    last = lambda over: re.findall(r'text-anchor="end"[^>]*>([\d,]+)<', focus_drawing.drawing(plan := plan_of({"piece": "multiples", "of": ["people"], "by": ["voice"], "over": [over], "en": "And each one?", "es": "¿Y cada una?"}), focus.Numbers(plan, rows()), style.make("violet")))
+    assert len(last("month")) >= 2 and not last("hour")
+
+
 @pytest.mark.parametrize("look", ["violet", "clean"])
 def test_the_schemas_of_microsoft_take_every_piece(tmp_path, look):
     """The public schemas say if each file has the shape that Power BI reads, and if each option of the format exists. All the reports at the same time: it takes a while to start."""

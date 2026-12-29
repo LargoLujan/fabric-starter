@@ -287,6 +287,86 @@ def safety(chance, say):
                 yield [day, place, shift, kind, chance.one(places[place][1]), int(2 + 26 * chance.next() ** 2) if kind == lost else None, None]
 
 
+def students(chance, say):
+    """One row for each group that had an exam: a course, in the morning, in the evening or online, with how many started it and how many got to each step. Nobody is in it, and no group is small."""
+    yield say(["Exam date", "Course", "Mode", "Enrolled", "Active", "Withdrawn", "Took the exam", "Passed", "Average grade", "Classes attended", "Possible classes"],
+              ["Fecha del examen", "Curso", "Modalidad", "Matriculados", "Activos", "Bajas", "Presentados", "Aprobados", "Nota media", "Asistencias", "Asistencias posibles"])
+    courses = [  # how many want it, how many of the ones who take the exam pass, before and after March 2026, how many classes it has, and how much of that is left online
+        (say("Basic barista", "Barista inicial"), 1.25, 0.90, 0.91, 12, 0.94),
+        (say("Advanced barista", "Barista avanzado"), 0.95, 0.80, 0.79, 16, 0.90),
+        (say("Latte art", "Arte latte"), 1.05, 0.84, 0.85, 10, 0.82),
+        (say("Baking", "Panadería"), 1.0, 0.59, 0.92, 14, 0.92),  # since then, half of its classes are with the hands in the dough
+        (say("Coffee tasting", "Cata de café"), 0.9, 0.56, 0.54, 8, 0.88),
+        (say("Food safety", "Higiene alimentaria"), 1.15, 0.94, 0.95, 6, 1.0),
+    ]
+    ways = [  # how many people there are in a group, how many leave it, how many of the rest do not take the exam, and how many of the classes they go to
+        (say("Morning", "Mañana"), 15, 0.05, 0.03, 0.93),
+        (say("Evening", "Tarde"), 17, 0.09, 0.05, 0.88),
+        (say("Online", "Por internet"), 22, 0.23, 0.10, 0.71),
+    ]
+    some = lambda people, part: sum(chance.next() < part for _ in range(people))  # how many of them, one by one
+    for first in days():
+        if first.day > 1 or first.month == 8:  # an exam each month, and none in August: the school is closed
+            continue
+        season = {1: 1.15, 2: 1.1, 6: 0.9, 7: 0.75, 9: 1.25, 10: 1.3, 12: 0.85}.get(first.month, 1)
+        for order, (course, wanted, before, after, classes, far) in enumerate(courses):
+            for number, (way, people, leave, miss, come) in enumerate(ways):
+                online = number == 2
+                if chance.next() < (0.12 if first.month == 7 else 0.03):  # too few people wanted it, and it did not open
+                    continue
+                enrolled = max(12, round(chance.around(people * wanted * season * (1.15 if online and first.year == 2026 else 1), 0.18)))
+                withdrawn = some(enrolled, leave)
+                active = enrolled - withdrawn
+                examined = active - some(active, miss)
+                passed = some(examined, (before if first < datetime.date(2026, 3, 1) else after) * (far if online else 1))
+                possible = active * classes + withdrawn * round(classes * 0.35)
+                attended = round(possible * min(0.99, chance.around(come, 0.05)))
+                lost = chance.next() < 0.03  # a list that nobody handed in
+                exam = first + datetime.timedelta(6 + 3 * order + number)
+                yield [exam + datetime.timedelta(exam.weekday() == 6), course, way, enrolled, active, withdrawn, examined, passed,
+                       round(3.2 + 4.8 * passed / examined + 0.7 * (chance.next() - 0.5), 2) if chance.next() > 0.02 else None, None if lost else attended, None if lost else possible]
+
+
+def operations(chance, say):
+    """One row for each order, by the day it was promised for: where it was made, when it went out, why it was late, how many units it had and how much time it took. Nobody is in it."""
+    yield say(["Promised date", "Order date", "Delivered at", "Station", "Delay reason", "Units", "Units redone", "Hours worked", "Prep minutes", "Planned minutes", "Minutes stopped", "Minutes per unit"],
+              ["Fecha prometida", "Fecha de pedido", "Fecha de entrega", "Puesto", "Causa del retraso", "Unidades", "Unidades repetidas", "Horas trabajadas", "Minutos de preparación", "Minutos previstos", "Minutos parados", "Minutos por unidad"])
+    stations = [  # its part of the orders, how many are late before and after March 2026, how many units an order has, the minutes of each one, and how many people work there
+        (say("Oven", "Horno"), 28, 0.33, 0.10, 58, 0.8, 2),
+        (say("Pastry", "Pastelería"), 18, 0.14, 0.09, 17, 2.4, 2),
+        (say("Grill", "Plancha"), 21, 0.12, 0.08, 31, 1.5, 2),
+        (say("Salads", "Ensaladas"), 19, 0.08, 0.06, 36, 1.1, 1),
+        (say("Packing", "Envasado"), 14, 0.06, 0.04, 85, 0.4, 1),
+    ]
+    missing, full, broken, changed, short, road = 0, 1, 2, 3, 4, 5
+    reasons = [say("Missing ingredient", "Sin ingredientes"), say("Oven was full", "El horno no daba abasto"), say("Breakdown", "Avería"), say("Order changed", "Cambió el pedido"), say("Short of hands", "Faltaban manos"), say("Traffic", "Tráfico")]
+    second = datetime.date(2026, 3, 2)  # the day of the second oven
+    season = {1: 0.88, 2: 0.94, 7: 0.93, 8: 0.76, 11: 1.06, 12: 1.27}
+    week = [1.08, 0.96, 0.97, 1.02, 1.17, 1.12, 0.7]
+    for day in days():
+        for _ in range(round(chance.around(14.8 * season.get(day.month, 1) * week[day.weekday()] * (1.06 if day.year == 2026 else 1), 0.22))):
+            number = chance.one({place: one[1] for place, one in enumerate(stations)})
+            station, _, before, after, size, ideal, people = stations[number]
+            monday, asked = day.weekday() == 0, day - datetime.timedelta(1 + int(6 * chance.next() ** 2) + (7 if chance.next() < 0.06 else 0))
+            risk = (before if day < second else (before + 2 * after) / 3 if day < datetime.date(2026, 4, 1) else after) * (1.9 if monday else 0.9) * {8: 1.15, 12: 1.4}.get(day.month, 1)
+            late = chance.next() < risk
+            why = chance.one({missing: 9 if monday else 2.2, full: (6.5 if day < second else 0.4) if number == 0 else 0, broken: 1.2, changed: 0.8, short: 3.6 if day.month in (8, 12) else 1.4, road: 0.5}) if late else None
+            out = day + datetime.timedelta((1 + (chance.next() < 0.24) + (chance.next() < 0.07) * 2) if late else -(chance.next() < 0.12))
+            out = datetime.datetime(max(out, asked).year, max(out, asked).month, max(out, asked).day, 6 + int(8 * chance.next()), int(60 * chance.next()))
+            units, each = max(4, round(chance.around(size, 0.55))), round(ideal * chance.one({0.9: 1, 1.0: 2, 1.15: 1}), 2)
+            planned = round(units * each * 1.16 + 9)
+            stopped = int(28 + 55 * chance.next()) if why == broken else int(12 + 25 * chance.next()) if why in (missing, full) else int(3 + 16 * chance.next()) if chance.next() < 0.22 else 0
+            took = round(units * each * chance.around(1.08, 0.12) + 7 + stopped)
+            redone = max(1, round(units * 0.14 * chance.next())) if chance.next() < (0.42 if number == 0 and day < second else 0.24) else 0
+            told = chance.next() > 0.07  # sometimes nobody writes why
+            hours = round(took * people / 60, 2) if chance.next() > 0.02 else None
+            stuck = (LAST - day).days < 12 and chance.next() < 0.05
+            if stuck or out.date() > LAST:  # on the last day of the file, it has not gone out yet. In English the hour goes with its seconds: without them, the guide takes it for a text
+                yield [day, asked, None, station, None, units, None, None, None, planned, None, each]
+            else:
+                yield [day, asked, say(f"{out:%Y-%m-%d %H:%M}:00", out), station, reasons[why] if late and told else None, units, redone, hours, took, planned, stopped, each]
+
+
 def support(chance, say):
     """One row for each case: somebody who calls or writes because something went wrong, or only to ask. What had not happened yet when the file was made is empty: the reply, the solution, the rating."""
     phone, mail, chat, form, social = say("Phone", "Teléfono"), say("Email", "Correo"), "Chat", say("Web form", "Formulario web"), say("Social media", "Redes sociales")
@@ -396,6 +476,8 @@ MADE = {  # who makes the rows, the name that chance starts from, and the one of
     "finance": (finance, "money", ("finance", "finanzas")),
     "people": (people, "team", ("people", "personas")),
     "safety": (safety, "accidents", ("safety", "seguridad")),
+    "students": (students, "exams", ("course_results", "resultados_cursos")),
+    "operations": (operations, "orders", ("kitchen_orders", "pedidos_cocina")),
     "support": (support, "cases", ("support_cases", "casos_clientes")),
     "stock": (stock, "shelves", ("daily_stock", "existencias_diarias")),
 }

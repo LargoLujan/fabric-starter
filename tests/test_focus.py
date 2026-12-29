@@ -2,6 +2,7 @@
 answered is what Numbers gives here."""
 import copy
 import datetime
+import json
 import pathlib
 import re
 import sys
@@ -108,6 +109,23 @@ def test_a_month_is_compared_with_the_same_days_of_the_one_before():
     assert late.change(kpi) is None  # the data begins on February 9: it is not a whole month, and it is not compared
     end, kpi, _ = choir("people", [(DAY(2026, 2, 1), "High", 10, 1), (DAY(2026, 2, 28), "High", 5, 1), (DAY(2026, 3, 31), "High", 15, 1)], good="down", few=["people", 0])
     assert end.two(kpi)[1:] == (15, 15) and end.better(kpi) == 0 and end.change(kpi) == "= The same: Feb 15 → Mar 15"  # a whole month, with a whole month
+
+
+def test_what_is_read_the_same_is_the_same():
+    """From 33.31% to 33.33% there is no better or worse for whoever sees 33.3% twice. The model compares the two texts too."""
+    almost = [(DAY(2026, 2, 1), "High", 10000, 3331), (DAY(2026, 2, 28), "High", 0, 0), (DAY(2026, 3, 31), "High", 10000, 3333)]
+    numbers, kpi, plan = choir("songs / people", almost, good="up", percent=True)
+    assert numbers.two(kpi)[1:] == (0.3333, 0.3331) and numbers.change(kpi) == "= The same: Feb 33.3% → Mar 33.3%" and numbers.better(kpi) == 0
+    dax = focus.Dax(plan)
+    assert "__is = __was, " in dax.change(kpi) and "IF(__is = __was, 0, " in dax.better(kpi) and dax.change(kpi).count('FORMAT(__new, "0.0%", "en-US")') == 1
+
+
+@pytest.mark.parametrize("language, said", [("en", "Data up to Mar 25, 2026"), ("es", "Con datos hasta el 25 mar 2026")])
+def test_a_number_that_is_not_compared_says_until_when(language, said):
+    """How many are late today says nothing beside how many were late a month ago. Its card has a line too, or its number would be lower than the ones beside it."""
+    numbers, kpi, plan = choir("past(people)", SUNG, language)
+    assert kpi["compare"] == "none" and numbers.change(kpi) == numbers.change(kpi, {"month": "2026-02"}) == said and numbers.better(kpi) is None
+    assert focus.Dax(plan).change(kpi).splitlines()[0] == "VAR __one = CALCULATE(MAX('t_summary'[Day]), REMOVEFILTERS('t_summary'))"
 
 
 def test_a_row_for_each_month_is_compared_too():
@@ -249,6 +267,96 @@ def test_a_column_has_only_one_role():
     assert focus.find(focus.ALL["safety"], plan, {"hours": None}).get("hours") is None  # the person says that it is not that
 
 
+HEADERS = json.loads((pathlib.Path(__file__).parent / "headers.json").read_text(encoding="utf-8"))
+
+
+@pytest.mark.parametrize("area, program", [(area, program) for area, programs in HEADERS.items() for program in programs])
+def test_the_files_of_other_programs(area, program):
+    """The names of the columns that each program writes, from its own help or from public data, and what each one of them is."""
+    about = HEADERS[area][program]
+    plan = project(about["columns"], about["lang"])
+    columns = sources.all_columns(plan)
+    assert {role: columns[column]["original"] for role, column in focus.find(focus.ALL[area], plan).items()} == about["roles"]
+
+
+def test_a_date_that_no_name_explains():
+    """It is the first one that is not another thing: not the deadline, not a birthday, and not the day on which the file was made, which is the same in every row."""
+    plan = project({"Born on": "date", "Due date": "date", "Exported": "date", "Moment": "datetime", "Reason": "text"})
+    rows = [{"born_on": DAY(1990, 1, day), "due_date": DAY(2026, 5, day), "exported": DAY(2026, 6, 1), "moment": datetime.datetime(2026, 4, day, 9), "reason": "Late"} for day in (1, 2, 3)]
+    support = focus.ALL["support"]
+    assert "date" not in focus.find(support, plan) and focus.private_in(support, sources.all_columns(plan)) == ["born_on"]
+    assert focus.possible(support, plan, rows=rows)["found"]["date"] == "moment"
+    assert focus.possible(support, plan)["found"]["date"] == "exported"  # without the rows, nobody knows it
+    assert "date" not in focus.possible(support, plan, {"date": None}, rows)["found"]
+
+
+def test_each_value_keeps_its_kind():
+    """A 1 that is a number is compared with a number. What no word explains is asked, and what the person answers wins."""
+    roles = {"loss": {"is": "group", "en": {"name": "loss", "words": ["loss"]}, "es": {"name": "baja", "words": ["baja"]}, "values": {"yes": ["yes", "1"], "no": ["no", "0"]}}}
+    rows = [{"loss": one} for one in (1, 0, 1, None, 7)]
+    known, others = focus.values_of({"roles": roles}, {"loss": "loss"}, rows, columns={"loss": {"type": "integer"}})
+    assert known == {"loss": {"yes": [1], "no": [0]}} and others == {"loss": [7]}
+    assert focus.filled("1 if loss == 'yes' else 0", {"loss": "loss"}, known) == "1 if loss == 1 else 0"
+    known, others = focus.values_of({"roles": roles}, {"loss": "loss"}, [{"loss": str(row["loss"])} for row in rows if row["loss"] is not None], {"loss.yes": ["7"]}, {"loss": {"type": "text"}})
+    assert known == {"loss": {"yes": ["1", "7"], "no": ["0"]}} and not others
+    assert focus.values_of({"roles": roles}, {"loss": "loss"}, None, {"loss.no": ["2"]}, {"loss": {"type": "integer"}}) == ({"loss": {"yes": [], "no": [2]}}, {})  # the rows are not here: only what they say
+
+
+def test_what_nobody_understood_is_told():
+    plan = project({"Date": "date", "Place": "text", "What happened": "text", "Color of the wall": "text"})
+    rows = [{"date": DAY(2026, 1, day), "place": "Bar", "what_happened": what, "color_of_the_wall": "White"} for day, what in enumerate(("With days off", "On the way to work", "Something strange"), 1)]
+    able = focus.possible(focus.ALL["safety"], plan, rows=rows)
+    assert able["others"] == {"kind": ["Something strange"]} and able["left"] == ["color_of_the_wall"]
+    told = focus.possible(focus.ALL["safety"], plan, {"kind.lost": ["Something strange"]}, rows)
+    assert not told["others"] and "Something strange" in told["totals"]["lost_time"] and "On the way to work" not in told["totals"]["lost_time"]
+
+
+@pytest.mark.parametrize("name", list(focus.ALL))
+def test_who_somebody_is_never_goes_in(name):
+    """Any approach knows the usual ones, and adds its own: here there is one of each. No approach has a role for them either."""
+    one = focus.ALL[name]
+    columns = {sources.safe_name(header): {"original": header, "type": "text"} for header in ("Full name", "Email address", "Teléfono", "Fecha de nacimiento", "IBAN", "DNI", "Product", "Fecha")}
+    assert focus.private_in(one, columns) == ["full_name", "email_address", "telefono", "fecha_de_nacimiento", "iban", "dni"]
+    assert not set(one["private"]) & set(focus.PRIVATE)
+
+
+def test_a_recipe_that_the_columns_do_not_allow_is_left():
+    """There are no hours between two dates without their time: the next recipe counts the days."""
+    for kind, wanted in (("datetime", "hours("), ("date", "days(")):
+        plan = project({"Order date": kind, "Promised date": "date", "Delivered at": kind, "Station": "text"})
+        assert wanted in focus.possible(focus.ALL["operations"], plan)["totals"]["wait"]
+
+
+def test_a_name_that_is_a_column_and_a_total():
+    """units is what a column has, and what is added up. With a column, it is the first one. With a calculation, the second one."""
+    plan = project({"Date": "date", "Product": "text", "Amount": "decimal", "Pieces of it": "integer", "Tickets": "integer"})
+    shop = focus.ALL["shop"]
+    assert "units" in shop["roles"] and "units" in shop["totals"]
+    assert focus.possible(shop, plan, {"units": "pieces_of_it"})["found"]["units"] == "pieces_of_it"
+    able = focus.possible(shop, plan, {"units": "pieces_of_it * 2"})
+    assert able["totals"]["units"] == "pieces_of_it * 2" and able["found"].get("units") != "pieces_of_it * 2"
+
+
+def test_a_scale_that_only_the_person_knows():
+    """A 4 is good from 1 to 5, and bad from 0 to 10. The ratings are counted, and they are not judged until the person says from which one they are good."""
+    plan = project({"Created": "date", "Reason": "text", "Rating": "integer"})
+    rows = lambda most: [{"created": DAY(2026, 1, day), "reason": "Late", "rating": one} for day, one in enumerate((1, 4, most), 1)]
+    support = focus.ALL["support"]
+    five, ten = (focus.possible(support, plan, rows=rows(most)) for most in (5, 10))
+    assert not five["beyond"] and "satisfaction" in five["kpis"] and ten["beyond"] == {"rating": 10} and "satisfaction" in ten["missing"]
+    assert "satisfaction" in focus.possible(support, plan, {"good_ratings": "1 if rating >= 8 else 0"}, rows(10))["kpis"]
+
+
+def test_how_many_different_things_there_are():
+    """With one row for each month, the day of the week says nothing. And in a date without its time, all the hours are the same one."""
+    shop, found = focus.ALL["shop"], {"date": "day", "product": "product"}
+    each = [{"day": datetime.datetime(2026, 3, 1 + number, 9 + number % 4), "product": "ABC"[number % 3]} for number in range(20)]
+    assert {name: focus.counted(shop, found, each)[name] for name in ("weekday", "season", "hour", "product")} == {"weekday": 7, "season": 1, "hour": 4, "product": 3}
+    monthly = [{"day": DAY(2026, month, 1), "product": "A"} for month in range(1, 9)]
+    assert {name: focus.counted(shop, found, monthly)[name] for name in ("weekday", "season", "hour", "product")} == {"weekday": 0, "season": 8, "hour": 1, "product": 1}
+    assert focus.counted(shop, found, []) == {} == focus.counted(shop, found, None)
+
+
 def test_what_is_missing_is_said():
     """Without the hours there are no rates, and the person knows which column would give them."""
     plan = project({"Date": "date", "Place": "text", "What happened": "text", "Days off": "integer"})
@@ -266,6 +374,12 @@ def test_what_the_person_already_had_stays():
     assert plan["gold"]["measures"][0] == before["measures"][0] and plan["gold"]["by"][:2] == ["date", "boss"] and "place" in plan["gold"]["by"]
     assert plan["focus"]["totals"]["hours"] == "My hours" and [one["name"] for one in plan["gold"]["measures"]].count("Hours worked") == 0
     assert not focus.wrong(plan)
+    assert plan["focus"]["added"]["by"] == ["place"] and "My hours" not in plan["focus"]["added"]["measures"]
+    assert focus.take_out(plan)["gold"] == before and "focus" not in plan  # and without it, all is as it was
+    alone = project({"Date": "date", "Place": "text", "Lost time accidents": "integer", "Hours worked": "decimal"})
+    focus.add(alone, "safety", focus.possible(focus.ALL["safety"], alone, rows=[]))
+    there = copy.deepcopy(alone["gold"])
+    assert there["measures"] and focus.take_out(alone)["gold"] == there and "focus" not in alone  # its totals are the only ones there are: gold cannot be without any
 
 
 @pytest.mark.parametrize("change, said", [

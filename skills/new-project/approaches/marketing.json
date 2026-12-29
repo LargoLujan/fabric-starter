@@ -3,7 +3,7 @@
   "own": ["campaign", "spend", "clicks", "impressions"],
   "en": {"name": "Marketing", "for": "Which ads bring back more than they cost, and which ones only spend", "by": "Everything goes by the day of the ad, even if the sale came later"},
   "es": {"name": "Marketing", "for": "Qué anuncios devuelven más de lo que cuestan, y cuáles solo gastan", "by": "Todo va por el día del anuncio, aunque la venta llegue después"},
-  "private": ["first name", "last name", "surname", "full name", "nombre completo", "nombre y apellidos", "apellido", "apellidos", "customer name", "nombre del cliente", "customer id", "id de cliente", "user id", "id de usuario", "device id", "cookie", "ip", "email", "correo", "phone", "telefono", "mobile", "movil", "address", "direccion", "dni", "nie", "nif", "passport", "pasaporte", "birth", "nacimiento"],
+  "private": ["customer id", "id de cliente", "user id", "id de usuario", "device id", "cookie", "ip", "mobile", "movil", "birth"],
   "roles": {
     "spend_micros": {"is": "number", "en": {"name": "what the ads cost, in millionths", "words": ["cost micros", "spend micros"]}, "es": {"name": "lo que cuestan los anuncios, en millonésimas", "words": ["coste micros"]}},
     "per_conversion": {"is": "number", "en": {"name": "what each conversion costs", "words": ["cost conv", "cost per conv", "cost per conversion", "cost per result", "cost per purchase", "cost per lead"]}, "es": {"name": "lo que cuesta cada conversión", "words": ["coste conv", "coste por conversion", "coste por resultado", "costo por resultado", "coste por compra", "coste por contacto"]}},

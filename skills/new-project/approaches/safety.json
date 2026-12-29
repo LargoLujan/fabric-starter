@@ -3,7 +3,7 @@
   "own": ["lost", "light", "scare", "days_off", "kind", "with_leave", "leave_from"],
   "en": {"name": "Safety at work", "for": "Where people get hurt, why, and if it is getting better", "by": "Everything goes by the day it happened"},
   "es": {"name": "Riesgos laborales", "for": "Dónde se hace daño la gente, por qué, y si va a mejor", "by": "Todo va por el día en que pasó"},
-  "private": ["name", "surname", "nombre", "apellido", "apellidos", "dni", "nie", "nif", "passport", "pasaporte", "birth", "nacimiento", "age", "edad", "sex", "sexo", "gender", "nationality", "nacionalidad", "diagnosis", "diagnostico", "injury description", "descripcion de la lesion", "body part", "parte del cuerpo", "witness", "testigo", "email", "correo", "phone", "telefono"],
+  "private": ["name", "nombre", "birth", "age", "edad", "sex", "sexo", "gender", "nationality", "nacionalidad", "diagnosis", "diagnostico", "injury description", "descripcion de la lesion", "body part", "parte del cuerpo", "witness", "testigo"],
   "roles": {
     "date": {"is": "date", "en": {"name": "the day it happened", "words": ["date of incident", "date of injury", "incident date", "accident date", "event date", "date", "day"]}, "es": {"name": "el día en que pasó", "words": ["fecha del accidente", "fecha accidente", "f accidente", "fecha del suceso", "fecha del parte", "fecha", "dia"]}},
     "place": {"is": "group", "en": {"name": "the place", "words": ["place", "site", "establishment", "location", "where the event occurred", "department", "area", "zone", "section"]}, "es": {"name": "el lugar", "words": ["lugar", "lugar del accidente", "centro", "seccion", "zona", "area", "departamento", "planta", "sitio"]}},
@@ -19,7 +19,7 @@
     "leave_to": {"is": "date", "en": {"name": "the last day off", "words": ["last day away"]}, "es": {"name": "el día del alta", "words": ["fecha de alta medica", "fecha de alta", "fecha del alta", "fecha de la alta", "fecha alta"]}},
     "kind": {"is": "group", "en": {"name": "what happened", "words": ["event type", "incident type", "what happened", "event", "type", "outcome"]}, "es": {"name": "qué pasó", "words": ["tipo de suceso", "suceso", "que paso", "tipo de accidente", "clase", "tipo"]},
       "values": {"lost": ["with days off", "with days away", "lost time", "con baja"], "light": ["without days off", "first aid", "no lost time", "sin baja"], "scare": ["near miss", "close call", "casi accidente", "cuasi accidente", "accidente blanco", "incidente", "susto"],
-                 "deadly": ["fatal", "fatality", "death", "mortal", "fallecimiento", "fallecido"], "apart": ["commuting", "relapse", "in itinere", "recaida"]}},
+                 "deadly": ["fatal", "fatality", "death", "mortal", "fallecimiento", "fallecido"], "apart": ["commuting", "on the way to work", "on the way home", "way to work", "de camino al trabajo", "trayecto", "relapse", "in itinere", "recaida"]}},
     "with_leave": {"is": "group", "en": {"name": "if it had days off", "words": ["lost time", "lti", "days away", "with days off"]}, "es": {"name": "si fue con baja", "words": ["con baja", "baja"]}, "values": {"yes": ["yes", "y", "true", "1", "x", "si", "s", "verdadero"], "no": ["no", "n", "false", "0", "falso"]}}
   },
   "totals": {

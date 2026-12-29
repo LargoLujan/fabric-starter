@@ -4,7 +4,7 @@
   "until": ["income", "expense"],
   "en": {"name": "Finance", "for": "How much we make, where the money goes, and if it all goes as planned", "by": "Everything goes by the month it belongs to, and not by the day it is paid"},
   "es": {"name": "Finanzas", "for": "Cuánto ganamos, en qué se va el dinero y si vamos como estaba previsto", "by": "Todo va por el mes al que corresponde, no por el día en que se cobra o se paga"},
-  "private": ["customer", "client", "supplier", "vendor", "payee", "employee", "cliente", "proveedor", "destinatario", "expedidor", "empleado", "trabajador", "nif", "cif", "dni", "nie", "tax id", "ssn", "passport", "pasaporte", "bank account", "account number", "cuenta bancaria", "numero de cuenta", "iban", "card number", "tarjeta", "address", "direccion", "email", "correo", "phone", "telefono"],
+  "private": ["customer", "client", "supplier", "vendor", "payee", "employee", "cliente", "proveedor", "destinatario", "expedidor", "empleado", "trabajador", "cif", "tax id", "account number", "numero de cuenta", "tarjeta"],
   "roles": {
     "date": {"is": "date", "en": {"name": "the month", "words": ["posting date", "invoice date", "transaction date", "date", "month", "period"]}, "es": {"name": "el mes", "words": ["fecha de operacion", "fecha operacion", "fecha de expedicion", "fecha expedicion", "fecha de factura", "fecha contable", "fecha", "mes", "periodo"]}},
     "type": {"is": "group", "en": {"name": "if it comes in or goes out", "words": ["income or expense", "income expense", "category type", "entry type", "type"]}, "es": {"name": "si entra o sale", "words": ["ingreso o gasto", "ingreso gasto", "tipo de movimiento", "tipo"]},

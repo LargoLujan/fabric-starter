@@ -3,7 +3,7 @@
   "own": ["stock", "min_stock", "units_in", "counted"],
   "en": {"name": "Inventory", "for": "What to order now, what there is too much of, and how much money is in the warehouse", "by": "Everything goes by the day when somebody looked at what there was"},
   "es": {"name": "Almacén", "for": "Qué hay que pedir ya, de qué sobra, y cuánto dinero hay guardado", "by": "Todo va por el día en que se miró lo que había"},
-  "private": ["first name", "last name", "surname", "full name", "nombre completo", "nombre y apellidos", "apellido", "apellidos", "customer name", "nombre del cliente", "employee", "empleado", "counted by", "contado por", "contact", "contacto", "email", "correo", "phone", "telefono", "mobile", "movil", "address", "direccion", "dni", "nie", "nif", "passport", "pasaporte"],
+  "private": ["employee", "empleado", "counted by", "contado por", "contact", "contacto", "mobile", "movil"],
   "roles": {
     "date": {"is": "date", "en": {"name": "the day of the count", "words": ["date", "day", "snapshot date", "inventory date", "count date", "week", "month"]}, "es": {"name": "el día en que se miró", "words": ["fecha", "dia", "fecha del inventario", "fecha del recuento", "semana", "mes"]}},
     "product": {"is": "group", "en": {"name": "the product", "words": ["product", "product name", "item", "item name", "title", "article", "description", "name"]}, "es": {"name": "el producto", "words": ["producto", "nombre del producto", "articulo", "nombre del articulo", "material", "descripcion", "nombre"]}},

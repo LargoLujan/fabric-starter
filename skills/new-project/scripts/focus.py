@@ -29,6 +29,10 @@ import sources
 AREAS = ("shop", "online", "marketing", "finance", "people", "safety", "students", "operations", "support", "stock")
 ALL = {name: json.loads(file.read_text(encoding="utf-8")) for name in AREAS if (file := pathlib.Path(__file__).parent.parent / "approaches" / f"{name}.json").exists()}
 SPECIAL = ("last", "mean", "since", "past")
+PRIVATE = ("first name", "last name", "surname", "full name", "customer name", "client name", "contact name", "email", "email address", "phone", "phone number", "mobile phone", "address", "birth date", "date of birth", "born on", "birthday",
+           "passport", "id card", "national id", "social security number", "ssn", "iban", "bank account", "credit card", "card number", "signature", "photo", "ip address",
+           "nombre y apellidos", "nombre completo", "apellido", "apellidos", "nombre del cliente", "nombre cliente", "persona de contacto", "correo", "correo electronico", "telefono", "telefono movil", "direccion", "domicilio", "fecha de nacimiento",
+           "nacimiento", "dni", "nie", "nif", "pasaporte", "documento de identidad", "numero de la seguridad social", "cuenta bancaria", "tarjeta de credito", "numero de tarjeta", "firma", "foto", "direccion ip")  # who somebody is, in any approach. Each one adds its own
 A_WEEK = 7  # a month, or a year, is only compared with the one before if the data reaches its first week, or its first month when there is only one day in each month: then that day is the whole month
 OWN = "own"  # the id of a KPI that the person wrote
 WHOLE = "whole"  # what is missing, instead of a column, when the last day does not have all of the list
@@ -102,7 +106,7 @@ def find(approach, plan, given=None):
 
 def private_in(approach, columns):
     """The columns that say who somebody is, or something that only they should know. An approach never needs them, and they are better out of the file before it goes up to Fabric."""
-    return [name for name, about in columns.items() if any(match(phrase, words_of(about["original"])) >= 0.4 for phrase in approach["private"])]
+    return [name for name, about in columns.items() if any(match(phrase, words_of(about["original"])) >= 0.4 for phrase in (*PRIVATE, *approach["private"]))]
 
 
 def rows_of(plan):
@@ -251,8 +255,9 @@ def possible(approach, plan, given=None, rows=None):
     mine = {name: one for name, one in (given or {}).items() if name in approach["roles"] and (not one or one in columns)}
     theirs = {name: one for name, one in (given or {}).items() if name in approach["totals"] and name not in mine}
     found = find(approach, plan, mine)
-    if "date" in approach["roles"] and "date" not in {**mine, **found}:  # no name says which one it is: the first date that there is, if it is not another thing, such as a deadline or a birthday
-        found |= {"date": day for day in [name for name, about in columns.items() if about["type"] in ("date", "datetime") and name not in (*found.values(), *private_in(approach, columns))][:1]}
+    if "date" in approach["roles"] and "date" not in {**mine, **found}:  # no name says which one it is: the first date that there is, if it is not another thing, such as a deadline or a birthday, nor the same day in every row
+        moves = lambda name: not rows or len({row.get(name) for row in rows} - {None}) > 1
+        found |= {"date": day for day in [name for name, about in columns.items() if about["type"] in ("date", "datetime") and name not in (*found.values(), *private_in(approach, columns)) and moves(name)][:1]}
     values, others = values_of(approach, found, rows, given, columns)
     found |= signed_in(approach, found, values, rows)
     sums, whole, scales = {}, is_whole(approach, found, rows), beyond(approach, found, rows)
