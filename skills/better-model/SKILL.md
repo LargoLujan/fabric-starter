@@ -16,7 +16,7 @@ python "${CLAUDE_SKILL_DIR}/scripts/better_model.py" <command> "<project folder>
 
 Run it exactly like that, with that path and those quotes: no `cd` before, and nothing else on the line. Fabric is slow: always set the timeout of the tool to 600000 (ten minutes), wait for the result and never run it in the background. A command that needs more time ends by itself a little before, and says NOT FINISHED YET. Nothing is wrong and nothing is lost: say it in one line, and do what its NEXT says, which is almost always the same command again, as many times as it takes. It waits for the same work, does nothing twice, and needs no new yes. A command that was cut in the middle goes on in the same way. If a permission is refused, say what you wanted to run and wait. Never change the permission settings.
 
-**For you, Claude:** this guide is new, and its notebook and its totals have not run in Fabric yet. If something fails the first time, say it as it is, with what the script says, and stop there. Do not correct it in Fabric.
+**For you, Claude:** this guide is new: its notebook and its totals have not run in Fabric yet, and nobody has seen its report in Power BI. If something fails the first time, say it as it is, with what the script says, and stop there. Do not correct it in Fabric. When the report is made, ask them to open it, and to tell you if something is cut, empty or over something else.
 
 ## How to talk
 
@@ -55,6 +55,8 @@ Two more, **only if they ask for them**, because each one is one more thing to l
 
 - `--by-choice`: whoever looks chooses what a chart goes by, the product or the category, with a button. Power BI calls it a field parameter.
 - `--period`: any total can be seen as it is now, as it was the month before, or how much it has changed, without another total for each one. Power BI calls it a calculation group.
+
+Both go in the model, for the reports that they make. The report of this guide does not use them: say it before they choose.
 
 `draft` only writes the part `star` of `plan.json`, on this computer. After any change by hand in that part, run `plan "<project folder>"`, and repeat until there is no FIX. `draft --again` writes the proposal again, and the names of what is already made stay.
 

@@ -726,7 +726,7 @@ def summary(t, lang):
     now, then = added([row for row in rows if row[0] == last], lambda row: 0)[0], added([row for row in rows if row[0] == before], lambda row: 0)[0]
     for n, (name, value, old) in enumerate(zip(names, now, then)):
         x, change = 23 + 200 * n, (value - old) / old * 100
-        parts += [white(x, 88, 193, 126), put(x + 13, 114, name, 19, bold=True), put(x + 13, 151, said(value, 0 if n else 2, lang), 32, "good" if change >= 0 else "bad"), put(x + 13, 178, f"{words['before']}:", 17, "soft"),
+        parts += [white(x, 88, 193, 126), put(x + 13, 114, name, 19, bold=True), put(x + 13, 151, said(value, 0 if n else 2, lang), 32), put(x + 13, 178, f"{words['before']}:", 17, "soft"),
                   put(x + 13, 201, f"{said(old, 0 if n else 2, lang)} ({'+' if change > 0 else ''}{said(change, 1, lang)} %)", 17, "soft")]
     days = [value[0] for _, value in sorted(added(rows, lambda row: row[0]).items())]
     points = "".join(f"{'L' if n else 'M'}{40 + 560 * n / (len(days) - 1):.1f} {338 - 74 * day / max(days):.1f}" for n, day in enumerate(days))
