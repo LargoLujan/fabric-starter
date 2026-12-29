@@ -14,6 +14,7 @@ import pathlib
 import re
 import unicodedata
 import urllib.request
+import warnings
 
 MAX_BYTES = 100_000_000
 SPACES = " \t\r\n\f\v\u00a0\u202f"  # the same ones that the silver notebook removes
@@ -74,6 +75,9 @@ NUMBERS = {
     ",": re.compile(r"-?(\d+|\d{1,3}(\.\d{3})+)(,\d+)?"),
 }
 OPERATORS = {ast.Add: (operator.add, "+"), ast.Sub: (operator.sub, "-"), ast.Mult: (operator.mul, "*"), ast.Div: (operator.truediv, "/")}
+COMPARES = {ast.Eq: (operator.eq, "="), ast.NotEq: (operator.ne, "!="), ast.Lt: (operator.lt, "<"), ast.LtE: (operator.le, "<="), ast.Gt: (operator.gt, ">"), ast.GtE: (operator.ge, ">=")}
+ROOM = 2 ** 31  # what does not fit in 32 bits
+SIDES = {"integer": "a number", "decimal": "a number", "text": "a text", "date": "a date", "datetime": "a date"}  # what a column is when it is compared
 
 
 class SourceError(Exception):
@@ -458,50 +462,267 @@ def clean(origin, spec):
     return [{name: convert(row[place(name)], details) for name, details in spec["columns"].items()} for row in rows]
 
 
-def parse(expression, columns):
-    """A calculation with columns, numbers and + - * /. Anything else is refused."""
-    def visit(node):
-        if isinstance(node, ast.BinOp) and type(node.op) in OPERATORS:
-            return visit(node.left) and visit(node.right)
-        if isinstance(node, ast.UnaryOp) and isinstance(node.op, ast.USub):
-            return visit(node.operand)
-        if isinstance(node, ast.Name):
-            if columns.get(node.id, {}).get("type") not in ("integer", "decimal"):
-                raise SourceError(f"'{node.id}' in '{expression}' is not a column with numbers.")
-            return True
-        if isinstance(node, ast.Constant) and type(node.value) in (int, float):
-            return True
-        raise SourceError(f"'{expression}' can only have columns, numbers and + - * /.")
+def tree_of(expression):
+    """A calculation in its parts, as Python reads them. Nothing of it is run."""
     try:
-        tree = ast.parse(expression, mode="eval").body
-    except SyntaxError:
-        raise SourceError(f"'{expression}' is not a calculation.") from None
-    visit(tree)
+        with warnings.catch_warnings():  # Python complains aloud about some texts with a \, and here they are not code
+            warnings.simplefilter("ignore")
+            return ast.parse(expression, mode="eval").body
+    except (SyntaxError, ValueError, RecursionError, MemoryError):
+        raise SourceError(f"'{expression}' is not a calculation. One is written like units * price, 1 if kind == 'Lost time' else 0, or days(opened, closed)."
+                          + " Inside a text, a \\ is written twice." * ("\\" in expression)) from None
+
+
+def conditional(expression):
+    """If a total has more than columns, numbers and + - * /: a condition, or the time between two dates."""
+    return any(isinstance(node, (ast.IfExp, ast.Call)) for node in ast.walk(tree_of(expression)))
+
+
+def parts_of(tree, added=False):
+    """A calculation and everything inside it, from the outside in, but for the names days and hours: they are words of this language, and not columns.
+    added: only what is added up, without the conditions and without the dates."""
+    found = [tree]
+    for node in found:  # it grows while it is read
+        if isinstance(node, ast.Call):
+            found += [] if added else node.args
+        elif isinstance(node, ast.IfExp) and added:
+            found += [node.body, node.orelse]
+        else:
+            found += ast.iter_child_nodes(node)
+    return found
+
+
+def parse(expression, columns):
+    """A calculation with columns, numbers and + - * /, with conditions, and with the time between two dates. Anything else is refused, and the reason says how it is written.
+    What to_sql and value_of have to know stays in the kind of each part: a column has its type, and a comparison of dates says if it looks only at their days."""
+    tree = tree_of(expression)
+
+    def said(node):
+        return ast.get_source_segment(expression, node)
+
+    def kind_of(node):
+        node.kind = columns.get(node.id, {}).get("type")
+        return node.kind
+
+    def number(node):
+        """What gives a number: what is added up, or one side of a comparison."""
+        if isinstance(node, ast.BinOp) and type(node.op) in OPERATORS:
+            number(node.left)
+            number(node.right)
+        elif isinstance(node, ast.UnaryOp) and isinstance(node.op, ast.USub):
+            number(node.operand)
+        elif isinstance(node, ast.IfExp):
+            condition(node.test)
+            number(node.body)
+            number(node.orelse)
+        elif isinstance(node, ast.Call):
+            between(node)
+        elif isinstance(node, ast.Name):
+            if kind_of(node) not in ("integer", "decimal"):
+                raise SourceError(f"'{node.id}' in '{expression}' is not a column with numbers.")
+        elif isinstance(node, (ast.Compare, ast.BoolOp)):
+            raise SourceError(f"'{said(node)}' is a condition, and a total adds up numbers. Write 1 if {said(node)} else 0.")
+        elif isinstance(node, ast.Constant) and isinstance(node.value, str):
+            raise SourceError(f"{said(node)} in '{expression}' is a text, and a total adds up numbers.")
+        elif not isinstance(node, ast.Constant) or type(node.value) not in (int, float):
+            raise SourceError(f"'{expression}' can only have columns, numbers and + - * /, conditions such as 1 if kind == 'Lost time' else 0, days(opened, closed) and hours(opened, closed).")
+
+    def between(node):
+        """days(opened, closed) or hours(opened, closed)."""
+        name = getattr(node.func, "id", None)
+        if name not in ("days", "hours"):
+            raise SourceError(f"'{said(node.func)}' in '{expression}' cannot be used in a total. Only these two can: days(opened, closed) and hours(opened, closed).")
+        if node.keywords or len(node.args) != 2 or not all(isinstance(one, ast.Name) for one in node.args):
+            raise SourceError(f"'{said(node)}' needs two columns with dates, first the one where it begins: {name}(opened, closed).")
+        for one in node.args:
+            if SIDES.get(kind_of(one)) != "a date":
+                raise SourceError(f"'{one.id}' in '{expression}' is not a column with dates.")
+        if short := [one.id for one in node.args if name == "hours" and one.kind == "date"]:
+            raise SourceError(f"'{short[0]}' has only the day, and hours needs the time too. Write days({', '.join(one.id for one in node.args)}).")
+
+    def side(node):
+        """What there is at one side of a comparison."""
+        if isinstance(node, ast.Constant) and isinstance(node.value, str):
+            return "a text"
+        if not isinstance(node, ast.Name):
+            number(node)
+            return "a number"
+        if not kind_of(node):
+            raise SourceError(f"'{node.id}' in '{expression}' is not a column. If it is a text, it goes in quotes: '{node.id}'.")
+        return SIDES.get(node.kind, "something else")
+
+    def condition(node):
+        """One comparison, or several of them with and / or."""
+        if isinstance(node, ast.BoolOp):
+            for one in node.values:
+                condition(one)
+            return
+        if not isinstance(node, ast.Compare):
+            name = said(node) if isinstance(node, (ast.Name, ast.BinOp, ast.Call)) else "units"
+            raise SourceError(f"'{said(node)}' in '{expression}' does not compare anything. Write what it has to be, such as {name} {'is not None' if isinstance(node, ast.Name) and side(node) != 'a number' else '> 0'}.")
+        sides = [node.left, *node.comparators]
+        if len(sides) > 2:
+            apart = " and ".join(ast.unparse(ast.Compare(one, [op], [two])) for one, op, two in zip(sides, node.ops, sides[1:]))
+            raise SourceError(f"'{said(node)}' compares more than two things. Write it in parts: {apart}.")
+        (left, right), op, listed = sides, node.ops[0], isinstance(node.ops[0], (ast.In, ast.NotIn))
+        same = "!=" if isinstance(op, (ast.IsNot, ast.NotIn, ast.NotEq)) else "=="
+        if isinstance(op, (ast.Is, ast.IsNot)):
+            if not isinstance(right, ast.Constant) or right.value is not None:
+                raise SourceError(f"After is there can only be None, which is a column with nothing in it. Write {said(left)} {same} {said(right)}, and not '{said(node)}'.")
+            if not isinstance(left, ast.Name):
+                raise SourceError(f"Only a column can be None, and '{said(left)}' is more than that. Ask for each of its columns.")
+            side(left)
+            return
+        if gap := next((other for one, other in (sides, sides[::-1]) if isinstance(one, ast.Constant) and one.value is None), None):
+            raise SourceError(f"Nothing is the same as None, not even an empty column. Write {said(gap)} is {'not ' * (same == '!=')}None, and not '{said(node)}'.")
+        if listed:
+            if not isinstance(right, (ast.List, ast.Tuple)) or not right.elts:
+                raise SourceError(f"'{said(node)}' needs a list after in, with something in it, such as ('One', 'Two') or (1, 2)." + (f" For only one, write {said(left)} {same} {said(right)}." if isinstance(right, ast.Constant) else ""))
+            sides = [left, *right.elts]
+            if not all(isinstance(one.operand if isinstance(one, ast.UnaryOp) else one, ast.Constant) and getattr(one, "value", 0) is not None for one in right.elts):
+                raise SourceError(f"The list of '{said(node)}' can only have texts in quotes, or numbers. If the column can also be empty, that is asked apart, with is None.")
+        kinds = list(dict.fromkeys(map(side, sides)))
+        if len(kinds) > 1:
+            raise SourceError(f"'{said(node)}' compares {kinds[0]} with {kinds[1]}. " + ("A date can only be compared with another column with dates." if "a date" in kinds else "A text goes in quotes, and a number goes without them."))
+        if kinds == ["a text"] and not listed and not isinstance(op, (ast.Eq, ast.NotEq)):
+            raise SourceError(f"Two texts can only be compared with == or !=, and not as in '{said(node)}'.")
+        if kinds == ["a text"] and not any(isinstance(one, ast.Name) for one in sides):
+            raise SourceError(f"'{said(node)}' does not look at any column.")
+        node.kind = None if kinds != ["a date"] else "days" if "date" in (left.kind, right.kind) else "moments"
+
+    if any(isinstance(node, ast.Not) for node in ast.walk(tree)):
+        raise SourceError(f"'{expression}' has a not, and here it is not used. Write != or not in, or the opposite comparison.")
+    number(tree)
+    more = conditional(expression)
+    for node in parts_of(tree):
+        if more and isinstance(node, ast.BinOp) and not isinstance(node.op, ast.Div):
+            node.wide = most(node) is None and None not in (most(node.left), most(node.right))
+        if not isinstance(node, ast.Constant) or node.value is None:
+            continue
+        if isinstance(node.value, str):
+            if not 1 <= len(node.value) <= 200 or any(unicodedata.category(letter) in ("Cc", "Cs", "Zl", "Zp") for letter in node.value):
+                raise SourceError(f"A text of '{expression}' has to have from 1 to 200 letters, in one line and without tabs. A column with nothing in it is asked with is None." + " A \\ is written twice." * ("\\" in expression))
+            if "${" in node.value:
+                raise SourceError(f"A text of '{expression}' has ${{ in it, and Fabric would put there the value of one of its settings. This guide cannot use it.")
+        elif node.value == float("inf"):
+            raise SourceError(f"'{expression}' has a number that is too big.")
+        elif more and (type(node.value) is float or node.value >= 2 ** 63):
+            node.kind = "decimal"
     return tree
 
 
+def most(node):
+    """The biggest number that a part can give when Spark works it out in 32 bits, as it does with the days and with the numbers that are written. None if it has more room than that."""
+    if isinstance(node, ast.Constant):
+        return node.value if type(node.value) is int and node.value < ROOM else None
+    if isinstance(node, ast.UnaryOp):
+        return most(node.operand)
+    if isinstance(node, ast.Call):
+        return 3_652_058 if node.func.id == "days" else None  # from the year 1 to the 9999
+    if isinstance(node, ast.IfExp):
+        sides, together = (most(node.body), most(node.orelse)), max
+    elif isinstance(node, ast.BinOp) and not isinstance(node.op, ast.Div):
+        sides, together = (most(node.left), most(node.right)), (lambda sides: sides[0] * sides[1]) if isinstance(node.op, ast.Mult) else sum
+    else:
+        return None
+    return None if None in sides or together(sides) >= ROOM else together(sides)
+
+
 def columns_in(expression, columns):
-    return [node.id for node in ast.walk(parse(expression, columns)) if isinstance(node, ast.Name)]
+    """The columns that a calculation uses, also the ones of its conditions."""
+    return [node.id for node in parts_of(parse(expression, columns)) if isinstance(node, ast.Name)]
+
+
+def numbers_in(expression, columns):
+    """The columns with the numbers that are added up. Not the ones of a condition, nor the dates of days and hours: a row without them is still good."""
+    return [node.id for node in parts_of(parse(expression, columns), added=True) if isinstance(node, ast.Name)]
+
+
+def whole(expression, columns):
+    """If a total never has decimals. What a condition compares does not count, because it is not added up."""
+    parts = parts_of(parse(expression, columns), added=True)
+    if not conditional(expression):
+        return "/" not in expression and all(columns[name]["type"] == "integer" for name in columns_in(expression, columns))
+    return not any(isinstance(one, ast.Div) or isinstance(one, ast.Call) and one.func.id == "hours" or isinstance(one, (ast.Name, ast.Constant)) and one.kind == "decimal" for one in parts)
+
+
+def renamed(expression, names):
+    """The same calculation when its columns have other names, {old: new}. What is in quotes is a text, and what goes before a parenthesis is a word of the language, such as days: they stay."""
+    return re.sub(r"""'(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*"|[A-Za-z_]\w*(?!\w|\s*\()""", lambda word: names.get(word.group(0), word.group(0)), expression)
 
 
 def to_sql(node):
+    """A calculation of parse, written for Spark. One with only columns, numbers and + - * / is always written in the same way: the notebooks that people already have depend on it."""
     if isinstance(node, ast.BinOp):
-        return f"({to_sql(node.left)} {OPERATORS[type(node.op)][1]} {to_sql(node.right)})"
+        left = to_sql(node.left)
+        if getattr(node, "wide", False):  # over 32 bits Spark goes round without saying so: days(start, end) * 1440, with an end in the year 9999, would be a negative number
+            left = f"CAST({left} AS BIGINT)"
+        return f"({left} {OPERATORS[type(node.op)][1]} {to_sql(node.right)})"
     if isinstance(node, ast.UnaryOp):
         return f"(-{to_sql(node.operand)})"
-    return f"`{node.id}`" if isinstance(node, ast.Name) else repr(node.value)
+    if isinstance(node, ast.IfExp):
+        return f"CASE WHEN {to_sql(node.test)} THEN {to_sql(node.body)} ELSE {to_sql(node.orelse)} END"
+    if isinstance(node, ast.BoolOp):
+        return f"({(' AND ' if isinstance(node.op, ast.And) else ' OR ').join(map(to_sql, node.values))})"
+    if isinstance(node, ast.Call):
+        start, end = map(to_sql, node.args)  # Spark wants the end first
+        return f"datediff({end}, {start})" if node.func.id == "days" else f"((unix_timestamp({end}) - unix_timestamp({start})) / 3600.0D)"
+    if isinstance(node, ast.Compare):
+        left, op, right = node.left, node.ops[0], node.comparators[0]
+        if isinstance(op, (ast.Is, ast.IsNot)):
+            return f"{to_sql(left)} IS {'NOT ' * isinstance(op, ast.IsNot)}NULL"
+        if isinstance(op, (ast.In, ast.NotIn)):
+            return f"{to_sql(left)} {'NOT ' * isinstance(op, ast.NotIn)}IN ({', '.join(map(to_sql, right.elts))})"
+        left, right = (f"to_date({to_sql(one)})" if node.kind == "days" and one.kind == "datetime" else to_sql(one) for one in (left, right))
+        return f"{left} {COMPARES[type(op)][1]} {right}"
+    if isinstance(node, ast.Name):
+        return f"`{node.id}`"
+    if isinstance(node.value, str):  # with \\ and \': two quotes in a row are for Spark two texts, one after the other
+        return "'" + node.value.replace("\\", "\\\\").replace("'", "\\'") + "'"
+    return repr(node.value) + "D" * (node.kind == "decimal")  # without the D, 0.21 is for Spark an exact decimal: it rounds what it divides, and it comes to the notebook as something that JSON cannot write
+
+
+def since_1970(value):
+    """How long after the beginning of 1970 a date is, as Spark keeps it, in UTC: the dates of an API can say the hour of another place."""
+    return value.replace(tzinfo=None) - datetime.datetime(1970, 1, 1) - (value.utcoffset() or datetime.timedelta())
+
+
+def holds(node, row):
+    """If a row meets a condition. With an empty value no comparison is true, not even !=: in SQL it is unknown, and then CASE goes to its ELSE. It is the same because nothing here turns an answer around: there is no not."""
+    if isinstance(node, ast.BoolOp):
+        return (all if isinstance(node.op, ast.And) else any)(holds(one, row) for one in node.values)
+    left, op, right = value_of(node.left, row), node.ops[0], node.comparators[0]
+    if isinstance(op, (ast.Is, ast.IsNot)):
+        return (left is None) == isinstance(op, ast.Is)
+    if isinstance(op, (ast.In, ast.NotIn)):
+        return left is not None and (left in [value_of(one, row) for one in right.elts]) == isinstance(op, ast.In)
+    right = value_of(right, row)
+    if left is None or right is None:
+        return False
+    if node.kind:
+        left, right = since_1970(left), since_1970(right)
+    return COMPARES[type(op)][0](*(left.days, right.days) if node.kind == "days" else (left, right))
 
 
 def value_of(node, row):
+    """What a calculation of parse gives in a row, worked out here. It has to be the same as what Spark makes of to_sql, also when something is empty."""
     if isinstance(node, ast.Name):
         return row.get(node.id)
     if isinstance(node, ast.Constant):
         return node.value
+    if isinstance(node, ast.IfExp):
+        return value_of(node.body if holds(node.test, row) else node.orelse, row)
     if isinstance(node, ast.UnaryOp):
         value = value_of(node.operand, row)
         return None if value is None else -value
-    left, right = value_of(node.left, row), value_of(node.right, row)
-    if left is None or right is None or isinstance(node.op, ast.Div) and right == 0:
+    left, right = (value_of(one, row) for one in (node.args if isinstance(node, ast.Call) else (node.left, node.right)))
+    if left is None or right is None:
+        return None
+    if isinstance(node, ast.Call):
+        start, end = since_1970(left), since_1970(right)
+        days = end.days - start.days
+        return days if node.func.id == "days" else (days * 86400 + end.seconds - start.seconds) / 3600.0  # in whole seconds, as Spark counts them
+    if isinstance(node.op, ast.Div) and right == 0:
         return None
     return OPERATORS[type(node.op)][0](left, right)
 
