@@ -14,65 +14,66 @@ from pages import BAND, EDGE, GAP, PAGE, PHONE, card, color, field, literal, vis
 
 CARD = 150  # how high the card of a KPI is: its name, what it is in two lines, its number, and how it was before
 FEW_DAYS = 62  # with less than two months, a line by month would have one or two points: it goes by day
-WHOLE = {"expr": {"Literal": {"Value": "0L"}}}  # a 0 without decimals: some of the options of a card do not take the other one
+BY_DATE = ("line", "months", "multiples")  # what goes by month if its approach does not say another thing
+PATH = 176  # how high the steps of a path are, with the question over them
 
 WORDS = {
     "en": {"month": "Month", "how": "How to read it", "back": "Back to the report", "title": "How to read it: {name}",
            "target": "Target: {value}", "goal": "Target", "since": "{what}, adding up since January 1", "by_month": "{what}, month by month", "by_day": "{what}, day by day",
-           "most": "{what}. Highest: {who} ({value})", "first": "{what}. First: {who}, {share} of the total", "loss": "Most are lost from {before} to {after}: {share}", "step": "{share} of the ones before",
-           "worked": "How it is worked out: ", "beware": "Careful: ", "up": "It is good news when it goes up.", "down": "It is good news when it goes down.", "none": "Going up is not good or bad by itself.", "own": "A KPI of your own.",
+           "most": "{what}. Highest: {who} ({value})", "least": "{what}. Lowest: {who} ({value})", "first": "{what}. First: {who}, {share} of the total", "loss": "Most are lost from {before} to {after}: {share}",
+           "ends": "What adds the most: {up} ({plus}). What takes the most: {down} ({minus})", "months": "Month by month", "left": "What is left",
+           "ratio": "All together", "worked": "How it is worked out: ", "beware": "Careful: ", "up": "It is good news when it goes up.", "down": "It is good news when it goes down.", "none": "Going up is not good or bad by itself.", "own": "A KPI of your own.",
            "alt": {"card": "Card: {name}. {unit}", "line": "Line: {name}, {by} by {by}.", "heat": "Table with colors: {name} by {rows} and {columns}. The stronger the color, the higher the number.", "pyramid": "Three steps, one over the other, with how many there are of each: {names}.",
-                   "funnel": "Funnel, from the first step to the last one: {names}.", "bars": "Bars: {name} by {by}, from the highest to the lowest.", "how": "Button that goes to the page that says how each number is read.", "back": "Button that goes back to the report.",
-                   "pick": "List to choose what is seen, by {by}.", "note": "How to read {name}."}},
+                   "funnel": "Funnel, from the first step to the last one: {names}.", "path": "Arrows, one for each step, with how many get there: {names}.", "bars": "Bars: {name} by {by}, in order.",
+                   "months": "Columns: {names}, by {by}.", "multiples": "A little line for each {by}: {name}.", "waterfall": "Waterfall: {name} by {by}. What adds goes up, what takes away goes down, and the last bar is what is left.",
+                   "statement": "Table that opens in two levels, {rows} and {within}: {names}.", "scatter": "Cloud of points, one for each {by}: {names}.", "table": "Table by {by}: {names}.", "how": "Button that goes to the page that says how each number is read.", "back": "Button that goes back to the report.",
+                   "pick": "List to choose what is seen, by {by}.", "note": "How to read {name}.", "seen": "Which days are seen in the page."}},
     "es": {"month": "Mes", "how": "Cómo se lee", "back": "Volver al informe", "title": "Cómo se lee: {name}",
            "target": "Objetivo: {value}", "goal": "Objetivo", "since": "{what}, sumando desde el 1 de enero", "by_month": "{what}, mes a mes", "by_day": "{what}, día a día",
-           "most": "{what}. Donde más: {who} ({value})", "first": "{what}. Lo primero: {who}, el {share} del total", "loss": "Donde más se pierden, de {before} a {after}: el {share}", "step": "el {share} de los de antes",
-           "worked": "Cómo se calcula: ", "beware": "Cuidado: ", "up": "Es buena noticia que suba.", "down": "Es buena noticia que baje.", "none": "Que suba no es bueno ni malo por sí solo.", "own": "Un KPI tuyo.",
+           "most": "{what}. Donde más: {who} ({value})", "least": "{what}. Donde menos: {who} ({value})", "first": "{what}. Lo primero: {who}, el {share} del total", "loss": "Donde más se pierden, de {before} a {after}: el {share}",
+           "ends": "Lo que más suma: {up} ({plus}). Lo que más resta: {down} ({minus})", "months": "Mes a mes", "left": "Lo que queda",
+           "ratio": "Todo junto", "worked": "Cómo se calcula: ", "beware": "Cuidado: ", "up": "Es buena noticia que suba.", "down": "Es buena noticia que baje.", "none": "Que suba no es bueno ni malo por sí solo.", "own": "Un KPI tuyo.",
            "alt": {"card": "Tarjeta: {name}. {unit}", "line": "Línea: {name}, por {by}.", "heat": "Tabla con colores: {name} por {rows} y {columns}. Cuanto más fuerte es el color, más alto es el número.", "pyramid": "Tres escalones, uno encima de otro, con cuántos hay de cada: {names}.",
-                   "funnel": "Embudo, del primer paso al último: {names}.", "bars": "Barras: {name} por {by}, de más a menos.", "how": "Botón que va a la página que explica cada número.", "back": "Botón que vuelve al informe.",
-                   "pick": "Lista para elegir qué se ve, por {by}.", "note": "Cómo se lee {name}."}},
+                   "funnel": "Embudo, del primer paso al último: {names}.", "path": "Flechas, una por cada paso, con cuántos llegan: {names}.", "bars": "Barras: {name} por {by}, en orden.",
+                   "months": "Columnas: {names}, por {by}.", "multiples": "Una línea pequeña por cada {by}: {name}.", "waterfall": "Cascada: {name} por {by}. Lo que suma sube, lo que resta baja, y la última barra es lo que queda.",
+                   "statement": "Tabla en dos niveles, {rows} y {within}: {names}.", "scatter": "Nube de puntos, uno por cada {by}: {names}.", "table": "Tabla por {by}: {names}.", "how": "Botón que va a la página que explica cada número.", "back": "Botón que vuelve al informe.",
+                   "pick": "Lista para elegir qué se ve, por {by}.", "note": "Cómo se lee {name}.", "seen": "Qué días se ven en la página."}},
 }
 
 
 # ---------------------------------------------------------------- which pieces, and where
 
-def first(names, there):
-    """The first of these that this project has. None if it has none."""
-    return next((there(name) for name in names if there(name)), None)
-
-
 def resolved(plan, leaf, days=None):
-    """A piece of focus.json with what this project has for it: its KPIs, its columns and its title. None if something that it needs is not there."""
-    kind, language, numbers = leaf["piece"], plan["language"], focus.numbers(plan)
-    if kind == "cards":
-        kept = [numbers[one["id"]] if one["id"] != focus.OWN else own for one, own in zip(plan["focus"]["kpis"], focus.kpis(plan)) if one["id"] not in leaf.get("without", [])][:leaf["most"]]
-        return {"kind": kind, "kpis": kept, "wide": min(leaf["wide"], len(kept))} if kept else None
-    every = [numbers[one] for one in leaf.get("all", leaf.get("of", [])) if one in numbers]
-    if len(every) < leaf.get("least", 1):
+    """A piece of an approach with what this project has for it: its KPIs, its columns and its title. None if something that it needs is not there."""
+    language, numbers, chosen = plan["language"], focus.numbers(plan), plan["focus"]["kpis"]
+    if leaf["piece"] == "cards":
+        some = [(one["id"] == focus.OWN, kpi) for one, kpi in zip(chosen, focus.kpis(plan)) if one["id"] not in leaf.get("without", [])]
+        while len(some) > leaf["most"]:  # with more than the ones that fit, the KPIs that the person wrote stay
+            some.remove(next((one for one in reversed(some) if not one[0]), some[-1]))
+        return {"kind": "cards", "kpis": [kpi for _, kpi in some], "wide": min(leaf["wide"], len(some))} if some else None
+    roles = {role for part in focus.GROUPS for role in leaf.get(part, []) if focus.column_of(plan, role)}
+    used = focus.uses(leaf, numbers, roles, plan["focus"].get("counts", {}))
+    if used is None:
         return None
-    found, roles = {"kind": kind, "kpis": every if "all" in leaf else every[:1]}, []
-    if kind in ("line",):
-        found["by"] = focus.column_of(plan, "day" if days and days <= FEW_DAYS else "month")
-        if not found["by"]:
+    found = {"kind": leaf["piece"], "kpis": [numbers[one] for one in [*used.get("all", []), *(used[part] for part in focus.NUMBERS if part in used)]], "roles": [used[part] for part in focus.GROUPS if part in used]}
+    found |= {part: focus.column_of(plan, used[part]) for part in focus.GROUPS if part in used}
+    if leaf["piece"] in BY_DATE and "over" not in found:
+        found["over"] = focus.column_of(plan, "day" if days and days <= FEW_DAYS else "month")
+        if not found["over"]:
             return None
-    for part in ("rows", "columns", "by"):
-        if part in leaf:
-            role = first(leaf[part], lambda name: name if name not in roles and focus.column_of(plan, name) else None)
-            if not role:
-                return None
-            roles.append(role)
-            found[part] = focus.column_of(plan, role)
-    titles = leaf[language]
-    found["title"] = titles if isinstance(titles, str) else titles.get(" ".join(roles)) or titles[roles[-1]]
+    titles = leaf.get(language, found["kpis"][0]["name"])
+    found["title"] = titles if isinstance(titles, str) else titles.get(" ".join(found["roles"])) or titles[found["roles"][-1]]
     if "note" in leaf:
         found["note"] = leaf["note"][language]
-    return found
+    return found | {part: leaf[part] for part in ("look", "color") if part in leaf}
 
 
 def kept(plan, tree, days=None):
     """The tree of a page with only the pieces that this project has data for. None if there are none."""
     if "piece" in tree:
         return resolved(plan, tree, days)
+    if "either" in tree:
+        return next((found for one in tree["either"] if (found := kept(plan, one, days))), None)
     way = "across" if "across" in tree else "down"
     parts = [(weight, one) for weight, part in tree[way] if (one := kept(plan, part, days))]
     return {way: parts} if len(parts) > 1 else parts[0][1] if parts else None
@@ -83,7 +84,7 @@ def tall(tree):
     if tree.get("kind") == "cards":
         lines = -(-len(tree["kpis"]) // tree["wide"])
         return lines * CARD + (lines - 1) * GAP
-    return None
+    return PATH if tree.get("kind") == "path" else None
 
 
 def places(tree, x, y, width, height):
@@ -116,19 +117,21 @@ def pieces(plan, days=None):
 
 def said_of(plan, one):
     """The line under the title of a piece: a text that is always the same, or what has to be looked for in the data to finish it."""
-    words, what = WORDS[plan["language"]], one["kpis"][0]
-    if one["kind"] == "cards":
+    words, what, kind = WORDS[plan["language"]], one["kpis"][0], one["kind"]
+    if kind in ("cards", "giant"):
         return None
     if "note" in one:
         return {"text": one["note"]}
-    if one["kind"] == "line":
-        return {"text": words["since" if what["over"] == "year" else "by_day" if one["by"] == focus.day_of(plan) else "by_month"].format(what=what["name"])}
-    if one["kind"] == "heat":
-        return {"text": words["most"], "look": "most", "by": [one["rows"], one["columns"]], "empty": what["name"]}
-    if one["kind"] == "bars":  # a part of the total can only be said of what is added up, and not of a rate
-        return {"text": words["most" if what["made"] else "first"], "look": "most", "by": [one["by"]], "empty": what["name"]}
-    if one["kind"] == "funnel":
+    if kind in BY_DATE:
+        way = "since" if what["over"] == "year" else "by_day" if one["over"] == focus.day_of(plan) else "by_month"
+        return {"text": words[way].format(what=what["name"]) if len(one["kpis"]) == 1 else words["months"]}
+    if kind in ("funnel", "path"):
         return {"text": words["loss"], "look": "loss", "empty": ""}
+    if kind == "waterfall":
+        return {"text": words["ends"], "look": "ends", "by": [one["by"]], "empty": what["name"]}
+    if kind in ("heat", "bars", "table"):
+        least = one.get("look") == "least"  # a part of the total can only be said of what is added up, and not of a rate
+        return {"text": words["least" if least else "most" if what["made"] or kind == "heat" else "first"], "look": "least" if least else "most", "by": [one[part] for part in ("rows", "columns", "by") if part in one], "empty": what["name"]}
     return None
 
 
@@ -137,12 +140,14 @@ def named(plan, one):
     return {"en": "Answer: {}", "es": "Respuesta: {}"}[plan["language"]].format(one["title"])
 
 
+SEEN = {"en": "Days that are seen", "es": "Días que se ven"}  # the measure of the line under the name of the project
 FOLDERS = {"en": ("KPIs", "Texts of the report"), "es": ("KPIs", "Textos del informe")}  # where the model keeps the measures of an approach: the ones for people, and the ones that only its report uses
 
 
 def helper(plan, kpi, which):
-    """How the two measures that go with a KPI are called: how it was before, and if that is better."""
-    return {"en": {"change": "{}, compared", "better": "{}, better or worse"}, "es": {"change": "{}, comparado", "better": "{}, mejor o peor"}}[plan["language"]][which].format(kpi["name"])
+    """How the measures that go with a KPI are called: how it was before, if that is better, how much is left of the step before, and what puts its bars in order."""
+    return {"en": {"change": "{}, compared", "better": "{}, better or worse", "step": "{}, beside the step before", "order": "{}, order of its bars"},
+            "es": {"change": "{}, comparado", "better": "{}, mejor o peor", "step": "{}, al lado del paso anterior", "order": "{}, orden de sus barras"}}[plan["language"]][which].format(kpi["name"])
 
 
 # ---------------------------------------------------------------- the model
@@ -157,13 +162,25 @@ def measures(plan, days=None):
             found.append({"name": helper(plan, kpi, "change"), "formula": dax.change(kpi), "format": None, "about": "", "hidden": True, "folder": for_report})
         if kpi["compare"] != "none" and kpi["good"]:
             found.append({"name": helper(plan, kpi, "better"), "formula": dax.better(kpi), "format": "0", "about": "", "hidden": True, "folder": for_report})
+    text = lambda name, formula, form=None: {"name": name, "formula": formula, "format": form, "about": "", "hidden": True, "folder": for_report}
     for one in pieces(plan, days):
         if one["says"] and "look" in one["says"]:
-            found.append({"name": named(plan, one), "formula": dax.sentence(one), "format": None, "about": "", "hidden": True, "folder": for_report})
+            found.append(text(named(plan, one), dax.sentence(one)))
+        if one["kind"] == "path":
+            found += [text(helper(plan, after, "step"), dax.step(before, after)) for before, after in zip(one["kpis"], one["kpis"][1:])]
+        if one["kind"] == "waterfall":  # its format is empty: it is seen when the mouse is over a bar, and it says nothing to anybody
+            found.append(text(helper(plan, one["kpis"][0], "order"), dax.order(one["kpis"][0]), ";;;"))
+    if focus.day_of(plan):
+        found.append(text(SEEN[plan["language"]], dax.period(focus.approach_of(plan)[plan["language"]]["name"])))
     return found
 
 
 # ---------------------------------------------------------------- the report
+
+def whole(number):
+    """A number without decimals: some of the options of a piece do not take the other one."""
+    return {"expr": {"Literal": {"Value": f"{number}L"}}}
+
 
 def rule(table, measure, good, bad):
     """A color that a measure decides: 1 is good and -1 is bad. With 0, or with nothing, it is the one that the theme gives."""
@@ -173,10 +190,15 @@ def rule(table, measure, good, bad):
 
 
 def past_target(table, kpi, bad):
-    """The color of a number when it is on the wrong side of its target."""
+    """The color of a number when it is on the wrong side of its target. The ones whose sign says if it goes well, such as what is left at the end of the month, have the zero for that."""
     wrong = {"up": 3, "down": 1}[kpi["good"]]  # 3 is less than, and 1 is more than
     left = {"Measure": {"Expression": {"SourceRef": {"Entity": table}}, "Property": kpi["measure"]}}
-    return {"solid": {"color": {"expr": {"Conditional": {"Cases": [{"Condition": {"Comparison": {"ComparisonKind": wrong, "Left": left, "Right": {"Literal": {"Value": f"{kpi['target']}D"}}}}, "Value": {"Literal": {"Value": f"'{bad}'"}}}]}}}}}
+    return {"solid": {"color": {"expr": {"Conditional": {"Cases": [{"Condition": {"Comparison": {"ComparisonKind": wrong, "Left": left, "Right": {"Literal": {"Value": f"{kpi['target'] or 0}D"}}}}, "Value": {"Literal": {"Value": f"'{bad}'"}}}]}}}}}
+
+
+def has_border(kpi):
+    """If a KPI has a number from which it goes wrong: the target that they gave, or the zero."""
+    return bool(kpi["good"]) and (kpi["target"] is not None or kpi["sign"])
 
 
 def above_zero(name, table, measure):
@@ -233,56 +255,143 @@ class Report(pages.Pages):
                 found.append(self.kpi(f"{one['name']}_{len(found) + 1}", kpi, (left, round(y + line * (high + GAP)), wide, round(high))))
         return found
 
+    def giant(self, one):
+        """One number, so big that it is the first thing that anybody sees."""
+        return [self.kpi(one["name"], one["kpis"][0], one["place"], 54)]
+
     def kpi(self, name, kpi, place, size=26):
         """The card of a KPI: its name, what it is, its number, and how it was before in the color of good or bad."""
         shown, look, every = f"{self.table}.{kpi['measure']}", self.look, lambda **more: card("default", **more)
         about = ". ".join(filter(None, (kpi["unit"], kpi["target"] is not None and self.words["target"].format(value=focus.written(kpi["target"], kpi["format"], self.plan["language"])))))
-        number = every(fontSize=size, horizontalAlignment="left", labelDisplayUnits=1)
-        if kpi["target"] is not None and kpi["good"]:
-            number["properties"]["fontColor"] = past_target(self.table, kpi, look["bad"])
-        objects = {"value": [number], "label": [every(show=False)], "fillCustom": [every(show=False)], "outline": [every(show=False)], "accentBar": [every(show=False)], "divider": [every(show=False)],
-                   "layout": [every(backgroundShow=False, paddingUniform=WHOLE, calloutSize=58)], "padding": [every(paddingUniform=WHOLE)]}
+        number = every(fontSize=size, horizontalAlignment="left", labelDisplayUnits=1, **({"fontColor": past_target(self.table, kpi, look["bad"])} if has_border(kpi) else {}))
+        objects = {"value": [number], **{part: [every(show=False)] for part in ("label", "fillCustom", "outline", "accentBar", "divider")},
+                   "layout": [every(backgroundShow=False, paddingUniform=whole(0), calloutSize=58)], "padding": [every(paddingUniform=whole(0))]}
         if kpi["compare"] != "none" or "since" in focus.specials_in(kpi["tree"]):
-            it, only = {"metadata": shown, "id": "before"}, kpi["compare"] != "none" and kpi["good"]
-            before = {"value": {"expr": {"Measure": {"Expression": {"SourceRef": {"Entity": self.table}}, "Property": helper(self.plan, kpi, "change")}}}}
-            objects |= {"referenceLabel": [{"properties": {**before, "backgroundShow": literal(False), "paddingUniform": WHOLE}, "selector": {"data": [{"dataViewWildcard": {"matchingOption": 0}}], "metadata": shown, "id": "before", "order": 0}}],
-                        "referenceLabelTitle": [{"properties": {"show": literal(False)}, "selector": it}],
-                        "referenceLabelValue": [{"properties": {"valueFontSize": literal(11), "textWrap": literal(True), "valueFontColor": rule(self.table, helper(self.plan, kpi, "better"), look["good"], look["bad"]) if only else color(look["soft"])}, "selector": it}]}
-        boxed = {"background": [card(show=True, color=color(look["card"]), transparency=0)], "border": [card(show=True, color=color(look["line"]), radius=0 if look["contrast"] == "high" else 8, width=1)]}
+            text = {"expr": {"Measure": {"Expression": {"SourceRef": {"Entity": self.table}}, "Property": helper(self.plan, kpi, "change")}}}
+            self.beside(objects, shown, text, rule(self.table, helper(self.plan, kpi, "better"), look["good"], look["bad"]) if kpi["compare"] != "none" and kpi["good"] else color(look["soft"]))
         return visual(name, "cardVisual", place, kpi["name"], self.alt("card", name=kpi["name"], unit=kpi["unit"]), {"Data": [self.measure(kpi["measure"])]}, objects=objects,
-                      around={**boxed, **({"subTitle": [card(show=True, text=about, titleWrap=True, fontSize=10)]} if about else {})}, phone=self.phone(CARD))
+                      around={**self.boxed(), "title": [card(show=True, text=kpi["name"], titleWrap=True, fontSize=12)], **({"subTitle": [card(show=True, text=about, titleWrap=True, fontSize=10)]} if about else {})}, phone=self.phone(CARD))
+
+    def boxed(self):
+        """The box of a card: the theme does not give it to the ones that Power BI calls new."""
+        look = self.look
+        return {"background": [card(show=True, color=color(look["card"]), transparency=0)], "border": [card(show=True, color=color(look["line"]), radius=0 if look["contrast"] == "high" else 8, width=1)]}
+
+    def drawn(self, one, kind, roles, sort=None, objects=None, high=280, **more):
+        """A piece with its title, and the line under it."""
+        said = {"name": one["kpis"][0]["name"], "names": ", ".join(kpi["name"] for kpi in one["kpis"]), **{part: self.column(one[part])["column"].lower() for part in focus.GROUPS if part in one}}
+        return [visual(one["name"], kind, one["place"], one["title"], self.alt(one["kind"], **{"by": said.get("over"), **said}), roles, sort, objects or {}, self.around(one), self.phone(high), **more)]
+
+    def values(self, one):
+        return [self.measure(kpi["measure"]) for kpi in one["kpis"]]
+
+    def goal(self, kpi):
+        """The target of a KPI, as a line that goes from one side to the other."""
+        if kpi["target"] is None:
+            return {}
+        ink = color(self.look["ink"])
+        return {"y1AxisReferenceLine": [{**card(show=True, displayName=self.words["goal"], value=kpi["target"], lineColor=ink, style="dashed", transparency=0, width=1, dataLabelShow=True, dataLabelText="ValueAndName", dataLabelColor=ink, dataLabelHorizontalPosition="right"), "selector": {"id": "1"}}]}
+
+    def legend(self, one):
+        """With two things or more, which one is which, over the chart."""
+        return {"legend": [card(show=len(one["kpis"]) > 1, position="Top")]}
 
     def line(self, one):
-        kpi, by = one["kpis"][0], self.column(one["by"])
-        objects = {"categoryAxis": [card(showAxisTitle=False, axisType="Categorical")], "valueAxis": [card(showAxisTitle=False)], "lineStyles": [card(showMarker=True)]}
-        if kpi["target"] is not None:
-            objects["y1AxisReferenceLine"] = [{"properties": {part: value if isinstance(value, dict) else literal(value) for part, value in {
-                "show": True, "displayName": self.words["goal"], "value": kpi["target"], "lineColor": color(self.look["ink"]), "style": "dashed", "transparency": 0, "width": 1,
-                "dataLabelShow": True, "dataLabelText": "ValueAndName", "dataLabelColor": color(self.look["ink"]), "dataLabelHorizontalPosition": "right"}.items()}, "selector": {"id": "1"}}]
-        return [visual(one["name"], "lineChart", one["place"], one["title"], self.alt("line", name=kpi["name"], by=by["column"].lower()), {"Category": [by], "Y": [self.measure(kpi["measure"])]}, (by, "Ascending"), objects, self.around(one), self.phone(240))]
+        over = self.column(one["over"])
+        return self.drawn(one, "lineChart", {"Category": [over], "Y": self.values(one)}, (over, "Ascending"),
+                          {**self.legend(one), "categoryAxis": [card(showAxisTitle=False, axisType="Categorical")], "valueAxis": [card(showAxisTitle=False)], "lineStyles": [card(showMarker=True)], **self.goal(one["kpis"][0])}, 240)
+
+    def months(self, one):
+        over = self.column(one["over"])
+        return self.drawn(one, "clusteredColumnChart", {"Category": [over], "Y": self.values(one)}, (over, "Ascending"), {**self.legend(one), "categoryAxis": [card(showAxisTitle=False, axisType="Categorical")], "valueAxis": [card(showAxisTitle=False)]}, 240)
+
+    def multiples(self, one):
+        """The same line for each thing, all of them with the same axis: one that does not go like the others is seen at once."""
+        over, things = self.column(one["over"]), self.plan["focus"].get("counts", {}).get(one["roles"][0], 6)
+        lines = 1 if things <= 3 else 2
+        grid = card(layoutType="custom", rowCount=whole(lines), columnCount=whole(min(4, -(-things // lines))))
+        return self.drawn(one, "lineChart", {"Category": [over], "Rows": [self.column(one["by"])], "Y": self.values(one)}, (over, "Ascending"), {"smallMultiplesLayout": [grid], "categoryAxis": [card(showAxisTitle=False, axisType="Categorical")], "valueAxis": [card(showAxisTitle=False)]}, 320)
 
     def heat(self, one):
-        kpi, rows, columns = one["kpis"][0], self.column(one["rows"]), self.column(one["columns"])
-        number = self.measure(kpi["measure"])
+        rows, columns, number = self.column(one["rows"]), self.column(one["columns"]), self.values(one)[0]
         middle = [{"properties": {"alignment": literal("Center")}, "selector": {"metadata": field(number)["queryRef"]}}]
-        return [visual(one["name"], "pivotTable", one["place"], one["title"], self.alt("heat", name=kpi["name"], rows=rows["column"].lower(), columns=columns["column"].lower()), {"Rows": [rows], "Columns": [columns], "Values": [number]}, (number, "Descending"),
-                       {"columnHeaders": [card(autoSizeColumnWidth=True, columnAdjustment="growToFit", alignment="Center")], "subTotals": [card(rowSubtotals=False, columnSubtotals=False)], "grid": [card(rowPadding=7)], "columnFormatting": middle,
-                        "values": self.shades([{"table": self.table, "name": kpi["measure"]}])}, self.around(one), self.phone(320))]
+        order = (rows, "Ascending") if one["rows"] in focus.time_columns(self.plan) else (number, "Descending")  # the days of the week go in their order, and the rest, from more to less
+        return self.drawn(one, "pivotTable", {"Rows": [rows], "Columns": [columns], "Values": [number]}, order,
+                          {"columnHeaders": [card(autoSizeColumnWidth=True, columnAdjustment="growToFit", alignment="Center")], "subTotals": [card(rowSubtotals=False, columnSubtotals=False)], "grid": [card(rowPadding=7)], "columnFormatting": middle,
+                           "values": self.shades([{"table": self.table, "name": one["kpis"][0]["measure"]}])}, 320)
 
-    def pyramid(self, one):
-        """From the few that are serious to the many that are only a warning. The piece of Power BI for it is the funnel, with the steps in the other order, and without its percentages: a scare does not turn into an accident."""
-        return [visual(one["name"], "funnel", one["place"], one["title"], self.alt("pyramid", names=", ".join(kpi["name"] for kpi in one["kpis"])), {"Y": [self.measure(kpi["measure"]) for kpi in one["kpis"]]}, None,
-                       {"labels": [card(show=True, labelDisplayUnits=1, funnelLabelStyle="Data")], "percentBarLabel": [card(show=False)]}, self.around(one), self.phone(240))]
+    def steps(self, one, label, high):
+        """Several numbers, one under the other, each one as wide as it is big."""
+        return self.drawn(one, "funnel", {"Y": self.values(one)}, None, {"labels": [card(show=True, labelDisplayUnits=1, funnelLabelStyle=label)], "percentBarLabel": [card(show=False)]}, high)
 
     def funnel(self, one):
-        return [visual(one["name"], "funnel", one["place"], one["title"], self.alt("funnel", names=", ".join(kpi["name"] for kpi in one["kpis"])), {"Y": [self.measure(kpi["measure"]) for kpi in one["kpis"]]}, None,
-                       {"labels": [card(show=True, labelDisplayUnits=1, funnelLabelStyle="Data, percent of previous")], "percentBarLabel": [card(show=False)]}, self.around(one), self.phone(320))]
+        return self.steps(one, "Data, percent of previous", 320)
+
+    def pyramid(self, one):
+        """From the few that are serious to the many that are only a warning. It has no percentages: a scare does not turn into an accident."""
+        return self.steps(one, "Data", 240)
+
+    def path(self, one):
+        """The steps of something, from the left to the right, each one in an arrow: how many get there, and how many are left of the ones of the step before."""
+        every, look = lambda **more: card("default", **more), self.look
+        objects = {"layout": [every(orientation=whole(0), columnCount=whole(len(one["kpis"])), rowCount=whole(1), cellPadding=whole(6), backgroundShow=False, calloutSize=60)], "shapeCustomRectangle": [every(tileShape="arrowPentagon")],
+                   "fillCustom": [every(show=True, fillColor=color(look["low"]), transparency=0)], "outline": [every(show=False)], "accentBar": [every(show=False)], "divider": [every(show=False)],
+                   "label": [every(show=True, position="aboveValue", fontSize=11, fontColor=color(look["text"]))], "value": [every(fontSize=24, horizontalAlignment="left", labelDisplayUnits=1)]}
+        for kpi in one["kpis"][1:]:
+            shown, share = f"{self.table}.{kpi['measure']}", {"expr": {"Measure": {"Expression": {"SourceRef": {"Entity": self.table}}, "Property": helper(self.plan, kpi, "step")}}}
+            self.beside(objects, shown, share, color(look["soft"]))
+        found = self.drawn(one, "cardVisual", {"Data": self.values(one)}, None, objects, 420)
+        found[0]["visual"]["visualContainerObjects"] |= self.boxed()
+        return found
+
+    def beside(self, objects, shown, text, ink):
+        """The line under the number of a card: a text of the model, without its name and without the grey box that Power BI puts behind it."""
+        it = {"metadata": shown, "id": "before"}
+        for part, one in {"referenceLabel": {"properties": {"value": text, "backgroundShow": literal(False), "paddingUniform": whole(0)}, "selector": {"data": [{"dataViewWildcard": {"matchingOption": 0}}], "metadata": shown, "id": "before", "order": 0}},
+                          "referenceLabelTitle": {"properties": {"show": literal(False)}, "selector": it},
+                          "referenceLabelValue": {"properties": {"valueFontSize": literal(11), "textWrap": literal(True), "valueFontColor": ink}, "selector": it}}.items():
+            objects.setdefault(part, []).append(one)
 
     def bars(self, one):
-        kpi, by = one["kpis"][0], self.column(one["by"])
-        number = self.measure(kpi["measure"])
-        return [visual(one["name"], "clusteredBarChart", one["place"], one["title"], self.alt("bars", name=kpi["name"], by=by["column"].lower()), {"Category": [by], "Y": [number]}, (number, "Descending"), QUIET, self.around(one), self.phone(280),
-                       filterConfig=above_zero(one["name"], self.table, kpi["measure"]))]
+        kpi, by, number = one["kpis"][0], self.column(one["by"]), self.values(one)[0]
+        least = one.get("look") == "least"
+        return self.drawn(one, "clusteredBarChart", {"Category": [by], "Y": [number]}, (number, "Ascending" if least else "Descending"), QUIET, **({} if least else {"filterConfig": above_zero(one["name"], self.table, kpi["measure"])}))
+
+    def waterfall(self, one):
+        """From nothing to the result: what adds goes up, what takes away goes down, and the last bar is what is left."""
+        order = self.measure(helper(self.plan, one["kpis"][0], "order"))
+        return self.drawn(one, "waterfallChart", {"Category": [self.column(one["by"])], "Y": self.values(one), "Tooltips": [order]}, (order, "Descending"),
+                          {**QUIET, "legend": [card(show=False)], "sentimentColors": [card(increaseFill=color(self.look["good"]), decreaseFill=color(self.look["bad"]), totalFill=color(self.look["ink"]))]}, 360)
+
+    def statement(self, one):
+        """The numbers of an area as they are always read: each part, with what is inside of it."""
+        rows = [self.column(one["rows"]), self.column(one["within"])]
+        names = [f"{self.table}.{row['column']}" for row in rows]
+        opened = [{"queryRefs": [names[0]], "isCollapsed": False, "identityKeys": [{"Column": {"Expression": {"SourceRef": {"Entity": self.table}}, "Property": rows[0]["column"]}}], "isPinned": True}, {"queryRefs": [names[1]], "isCollapsed": True, "isPinned": True}]
+        found = self.drawn(one, "pivotTable", {"Rows": rows, "Values": self.values(one)}, (self.values(one)[0], "Descending"),
+                           {"columnHeaders": [card(autoSizeColumnWidth=True, columnAdjustment="growToFit")], "rowHeaders": [card(showExpandCollapseButtons=False, stepped=True)], "values": self.red(one["kpis"][1:])}, 420)
+        found[0]["visual"]["expansionStates"] = [{"roles": ["Rows"], "levels": opened, "root": {}}]
+        return found
+
+    def scatter(self, one):
+        """A point for each thing, and a line with what comes back for each unit that is spent, all together: the ones over it do better than the rest."""
+        across, up, *size = one["kpis"]
+        axis = lambda kpi: [card(showAxisTitle=True, titleText=kpi["name"], titleFontSize=10)]
+        return self.drawn(one, "scatterChart", {"Category": [self.column(one["by"])], "X": [self.measure(across["measure"])], "Y": [self.measure(up["measure"])], **({"Size": [self.measure(size[0]["measure"])]} if size else {})}, None,
+                          {"categoryLabels": [card(show=True, fontSize=10)], "categoryAxis": axis(across), "valueAxis": axis(up), "legend": [card(show=False)], "bubbles": [card(bubbleSize=-10, preventOverflow=True)],
+                           "ratioLine": [{**card(show=True, displayName=self.words["ratio"], lineColor=color(self.look["ink"]), style="dashed", transparency=0, width=1), "selector": {"id": "1"}}]}, 320)
+
+    def table(self, one):
+        by, numbers = self.column(one["by"]), self.values(one)
+        painted = [kpi for kpi in one["kpis"] if kpi["id"] == one.get("color")] or one["kpis"][:1]
+        return self.drawn(one, "tableEx", {"Values": [by, *numbers]}, (numbers[0], "Ascending" if one.get("look") == "least" else "Descending"),
+                          {"columnHeaders": [card(autoSizeColumnWidth=True, columnAdjustment="growToFit")], "values": [*self.shades([{"table": self.table, "name": kpi["measure"]} for kpi in painted]), *self.red(one["kpis"])], "total": [card(totals=False)]}, 320)
+
+    def red(self, kpis):
+        """In a table, the numbers that are on the wrong side of their target, or under zero where that is bad."""
+        rows = {"dataViewWildcard": {"matchingOption": 1}}
+        return [{"properties": {"fontColor": past_target(self.table, kpi, self.look["bad"])}, "selector": {"data": [rows], "metadata": f"{self.table}.{kpi['measure']}"}}
+                for kpi in kpis if has_border(kpi)]
 
     # the top of a page, and the pages
 
@@ -302,16 +411,21 @@ class Report(pages.Pages):
             found.append(self.picture(left, height))
         line = visual("strip", "shape", (0, height, PAGE[0], strip), None, pages.WORDS[self.plan["language"]]["alt"]["strip"], objects={"shape": [card(tileShape="rectangle")], "fill": [card(show=True), card("default", fillColor=color(self.look["accent" if self.look["theme"] else "line"]), transparency=0)], "outline": [card(show=False)]},
                       around={"background": [card(show=False)], "border": [card(show=False)], "padding": [card(top=0, bottom=0, left=0, right=0)]}, last=True)
-        return [self.name(title, under, left, right - 8, height), *reversed(found), line]
+        return [*self.name(title, under, left, right - 8, height), *reversed(found), line]
 
     def name(self, title, under, left, right, height):
-        """What the page is, over the color of the style, and under it, in a small letter, by which day everything goes."""
-        room = right - left - EDGE - GAP
-        size = next((size for size in (20, 18, 16, 14) if self.wide(title, size) <= room), 14)
-        texts = [(style.cut(title, room / 1.1, size * 4 / 3, self.look["font"]), size, "bold"), (style.cut(under, room / 1.1, 10 * 4 / 3, self.look["font"]), 10, "normal")]
-        lines = [{"textRuns": [{"value": text, "textStyle": {"fontFamily": self.look["font"], "fontSize": f"{size}pt", "fontWeight": weight, "color": self.look["on_brand"]}}], "horizontalTextAlignment": "left"} for text, size, weight in texts]
-        return visual("title", "textbox", (left, 0, right - left, height), None, pages.WORDS[self.plan["language"]]["alt"]["title"].format(title=f"{title}. {under}"), objects={"general": [{"properties": {"paragraphs": lines}}]},
-                      around={"background": [card(show=True, color=color(self.look["brand"]), transparency=0)], "border": [card(show=False)], "padding": [card(top=max(2, round((height - (size + 10) * 1.85) / 2)), bottom=0, left=EDGE, right=GAP)]})
+        """What the page is, over the color of the style, and a line under it in a small letter: a text, or a measure that says which days are seen."""
+        look, wide, inside = self.look, right - left, {"border": [card(show=False)], "background": [card(show=True, color=color(self.look["brand"]), transparency=0)]}
+        size = next((size for size in (20, 18, 16, 14) if self.wide(title, size) <= wide - EDGE - GAP), 14)
+        said = style.cut(title, (wide - EDGE - GAP) / 1.1, size * 4 / 3, look["font"])
+        text = {"value": said, "textStyle": {"fontFamily": look["font"], "fontSize": f"{size}pt", "fontWeight": "bold", "color": look["on_brand"]}}
+        first = visual("title", "textbox", (left, 0, wide, 40), None, pages.WORDS[self.plan["language"]]["alt"]["title"].format(title=title), objects={"general": [{"properties": {"paragraphs": [{"textRuns": [text], "horizontalTextAlignment": "left"}]}}]},
+                       around={**inside, "padding": [card(top=max(2, round((40 - size * 1.75) / 2)), bottom=0, left=EDGE, right=GAP)]})
+        every = lambda **more: card("default", **more)
+        small = {"value": [every(fontSize=10, horizontalAlignment="left", fontColor=color(look["on_brand"]))], **{part: [every(show=False)] for part in ("label", "fillCustom", "outline", "accentBar", "divider")},
+                 "layout": [every(backgroundShow=False, paddingUniform=whole(0))], "padding": [every(paddingUniform=whole(0))]}
+        second = visual("under", "cardVisual", (left, 40, wide, height - 40), None, under[1], {"Data": [self.measure(under[0])]}, objects=small, around={**inside, "padding": [card(top=0, bottom=4, left=EDGE, right=GAP)]}) if under else None
+        return [first, *([second] if second else [])]
 
     def picture(self, left, height):
         """The logo, over white: most of them are made for it."""
@@ -327,7 +441,8 @@ class Report(pages.Pages):
     def main(self):
         found = [piece for one in self.pieces for piece in getattr(self, one["kind"])(one)]
         go = (self.words["how"], self.alt("how"), {"type": "PageNavigation", "navigationSection": "how"})
-        return self.page("main", self.approach["name"], [*self.top(self.project, f"{self.approach['name']}. {self.approach['by']}", self.picks(), go), *found])
+        under = (SEEN[self.plan["language"]], self.alt("seen")) if focus.day_of(self.plan) else None  # a measure of the model: which days are seen
+        return self.page("main", self.approach["name"], [*self.top(self.project, under, self.picks(), go), *found])
 
     def how(self):
         """The page that says how each number is read: what it answers, how it is worked out with their columns, and what to be careful with."""
@@ -339,7 +454,7 @@ class Report(pages.Pages):
             x, _, width, _ = pages.row(columns, 0, 0)[number % columns]
             found.append(self.note(f"note_{number + 1}", kpi, (x, BAND + GAP + number // columns * (high + GAP), width, high)))
         go = (self.words["back"], self.alt("back"), {"type": "PageNavigation", "navigationSection": "main"})
-        return self.page("how", self.words["how"], [*self.top(self.words["title"].format(name=self.approach["name"]), self.approach["by"], [], go), *found])
+        return self.page("how", self.words["how"], [*self.top(self.words["title"].format(name=self.approach["name"]), None, [], go), *found])
 
     def note(self, name, kpi, place):
         words, look = self.words, self.look
@@ -348,7 +463,7 @@ class Report(pages.Pages):
         run = lambda text, points, bold, ink: {"value": text, "textStyle": {"fontFamily": look["font"], "fontSize": f"{points}pt", "color": ink, **({"fontWeight": "bold"} if bold else {})}}
         lines = [{"textRuns": [run(text, points - (10 - size) * (points == 10), bold, ink) for text, bold, ink in ((head, True, look["ink"] if points == 13 else look["text"]), (rest, False, look["text"])) if text]} for head, rest, points in parts]
         return visual(name, "textbox", place, None, self.alt("note", name=kpi["name"]), objects={"general": [{"properties": {"paragraphs": lines}}]}, phone=self.phone(self.needs(parts, PHONE, 10)),
-                      around={"background": [card(show=True, color=color(look["card"]), transparency=0)], "border": [card(show=True, color=color(look["line"]), radius=0 if look["contrast"] == "high" else 8, width=1)], "padding": [card(top=8, bottom=6, left=12, right=12)]})
+                      around={**self.boxed(), "padding": [card(top=8, bottom=6, left=12, right=12)]})
 
     def needs(self, parts, width, size):
         """About how high these lines are in that width, with their letter in that size."""

@@ -1,6 +1,6 @@
 """The approaches: what the people of an area (marketing, finance, safety at work...) need to know first, with its KPIs and a page that has its own shape.
 
-focus.json has them. Each one says which columns it looks for, which totals and KPIs come out of them, and how its page is arranged. This file finds those columns in a project, says which KPIs
+approaches/ has a file for each one. It says which columns it looks for, which totals and KPIs come out of them, and how its page is arranged. This file finds those columns in a project, says which KPIs
 its data can give and what is missing for the others, adds to the plan what the approach needs, and works out every KPI twice: in DAX, for the model, and here, to check the model and to draw
 the page before it exists.
 
@@ -24,23 +24,26 @@ import unicodedata
 import definitions
 import sources
 
-ALL = json.loads((pathlib.Path(__file__).parent.parent / "focus.json").read_text(encoding="utf-8"))
+AREAS = ("shop", "online", "marketing", "finance", "people", "safety", "students", "operations", "support", "stock")
+ALL = {name: json.loads(file.read_text(encoding="utf-8")) for name in AREAS if (file := pathlib.Path(__file__).parent.parent / "approaches" / f"{name}.json").exists()}
 SPECIAL = ("last", "mean", "since", "past")
 A_WEEK = 7  # a month, or a year, is only compared with the one before if the data reaches its first week
 OWN = "own"  # the id of a KPI that the person wrote
 TIMES = {  # the columns that gold makes from the date, when an approach asks for them: how they are called there and in the model
-    "en": {"weekday": ("weekday", "Day of the week"), "weekday_number": ("weekday_number", "Day of the week (number)"), "hour": ("hour_of_day", "Hour")},
-    "es": {"weekday": ("dia_semana", "Día de la semana"), "weekday_number": ("dia_semana_numero", "Día de la semana (número)"), "hour": ("hora_del_dia", "Hora")},
+    "en": {"weekday": ("weekday", "Day of the week"), "weekday_number": ("weekday_number", "Day of the week (number)"), "season": ("month_name", "Month of the year"), "season_number": ("month_number", "Month of the year (number)"), "hour": ("hour_of_day", "Hour")},
+    "es": {"weekday": ("dia_semana", "Día de la semana"), "weekday_number": ("dia_semana_numero", "Día de la semana (número)"), "season": ("mes_nombre", "Mes del año"), "season_number": ("mes_numero", "Mes del año (número)"), "hour": ("hora_del_dia", "Hora")},
 }
 MONTHS = {"en": "JanFebMarAprMayJunJulAugSepOctNovDec", "es": "enefebmarabrmayjunjulagosepoctnovdic"}  # written here, and not asked to FORMAT: some computers put a dot after the month, and others do not
 DAYS = {"en": ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"), "es": ("lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo")}
 SAID = {  # how a formula is read
     "en": {"last": "{0} on the last day", "mean": "{0} ÷ days with data", "since": "days since the last one of {0}", "past": "{0} of the days that are over", "year": "since January 1",
            "up": "▲ {word} than in {year}: {old}", "down": "▼ {word} than in {year}: {old}", "same": "= The same as in {year}: {old}", "up month": "▲ {word}: {before} {old} → {month} {new}", "down month": "▼ {word}: {before} {old} → {month} {new}", "same month": "= The same: {before} {old} → {month} {new}",
-           "good": "Better", "bad": "Worse", "more": "More", "less": "Less", "one": "The last one, on {month} {day}, {year}", "never": "None in this data"},
+           "good": "Better", "bad": "Worse", "more": "More", "less": "Less", "one": "The last one, on {month} {day}, {year}", "never": "None in this data",
+           "step": "{share} of the step before", "period": ", from {month1} {day1}, {year1} to {month2} {day2}, {year2}"},
     "es": {"last": "{0} del último día", "mean": "{0} ÷ días con datos", "since": "días desde el último de {0}", "past": "{0} de los días que ya han pasado", "year": "desde el 1 de enero",
            "up": "▲ {word} que en {year}: {old}", "down": "▼ {word} que en {year}: {old}", "same": "= Igual que en {year}: {old}", "up month": "▲ {word}: {before} {old} → {month} {new}", "down month": "▼ {word}: {before} {old} → {month} {new}", "same month": "= Igual: {before} {old} → {month} {new}",
-           "good": "Mejor", "bad": "Peor", "more": "Más", "less": "Menos", "one": "El último, el {day} {month} {year}", "never": "Ninguno en estos datos"},
+           "good": "Mejor", "bad": "Peor", "more": "Más", "less": "Menos", "one": "El último, el {day} {month} {year}", "never": "Ninguno en estos datos",
+           "step": "El {share} del paso anterior", "period": ", del {day1} {month1} {year1} al {day2} {month2} {year2}"},
 }
 
 
@@ -182,7 +185,8 @@ def possible(approach, plan, given=None, rows=None):
             missing[name] = list(dict.fromkeys(lacks))
         else:
             done.append(name)
-    return {"found": found, "values": values, "totals": {name: one for name, one in sums.items() if one}, "kpis": done, "missing": missing}
+    counts = {role: len({row.get(column) for row in rows} - {None}) for role, column in found.items() if approach["roles"][role]["is"] == "group"} if rows is not None else {}
+    return {"found": found, "values": values, "counts": counts, "totals": {name: one for name, one in sums.items() if one}, "kpis": done, "missing": missing}
 
 
 def ranking(plan, rows=None):
@@ -304,7 +308,7 @@ def kpis(plan):
         tree = read(formula, names)
         total = names[tree.id] if isinstance(tree, ast.Name) and one.get("over") != "year" else None  # a KPI that is a total as it is has no measure of its own
         kpi = {"id": asked["id"], "tree": tree, "totals": {name: names[name] for name in totals_in(formula)}, "over": one.get("over"), "good": one.get("good"), "compare": one.get("compare", one.get("over") or "month"),
-               "target": asked.get("target"), "source": one.get("source", []), "made": not total, **texts}
+               "target": asked.get("target"), "sign": one.get("sign", False), "source": one.get("source", []), "made": not total, **texts}
         kpi["name"] = texts["name"] or total
         kpi["measure"] = total or kpi["name"]
         kpi["format"] = definitions.number_format(plan, measures[total]) if total else format_of(one, language)
@@ -319,7 +323,7 @@ def numbers(plan):
     measures, found = {measure["name"]: measure for measure in plan["gold"]["measures"]}, {kpi["id"]: kpi for kpi in kpis(plan) if kpi["id"] != OWN}
     for one, name in plan["focus"].get("totals", {}).items():
         if name in measures and one not in found:
-            found[one] = {"id": one, "tree": read(one), "totals": {one: name}, "over": None, "good": None, "compare": "month", "target": None, "source": [], "made": False, "name": name, "unit": "", "asks": "", "beware": "", "measure": name,
+            found[one] = {"id": one, "tree": read(one), "totals": {one: name}, "over": None, "good": None, "compare": "month" if day_of(plan) else "none", "target": None, "sign": False, "source": [], "made": False, "name": name, "unit": "", "asks": "", "beware": "", "measure": name,
                           "format": definitions.number_format(plan, measures[name])}
     return found
 
@@ -341,17 +345,19 @@ def time_columns(plan):
     if not day:
         return {}
     names, found = TIMES[language], {}
-    if focus.get("with", {}).get("weekday"):
-        week, number = names["weekday"], names["weekday_number"]
-        found[week[0]] = (week[1], "text", f"element_at(array({', '.join(repr(one) for one in DAYS[language])}), weekday(to_date(`{day}`)) + 1)", number[0])
-        found[number[0]] = (number[1], "integer", f"weekday(to_date(`{day}`)) + 1", None)
+    months = [MONTHS[language][3 * number:3 * number + 3] for number in range(12)]
+    for role, said, number in (("weekday", DAYS[language], f"weekday(to_date(`{day}`)) + 1"), ("season", months, f"month(`{day}`)")):
+        if focus.get("with", {}).get(role) is True:
+            name, order = names[role], names[f"{role}_number"]
+            found[name[0]] = (name[1], "text", f"element_at(array({', '.join(map(repr, said))}), {number})", order[0])
+            found[order[0]] = (order[1], "integer", number, None)
     if focus.get("with", {}).get("hour") is True:
         found[names["hour"][0]] = (names["hour"][1], "integer", f"hour(`{day}`)", None)
     return found
 
 
 def column_of(plan, role):
-    """The column of gold of something that a page asks for: "place", "month", "day", "weekday" or "hour". None if this project does not have it."""
+    """The column of gold of something that a page asks for: "place", "month", "day", "weekday", "season" (the month without its year) or "hour". None if this project does not have it."""
     asked, names = plan["focus"].get("with", {}).get(role), TIMES[plan["language"]]
     if role in ("day", "month"):
         return day_of(plan) and (day_of(plan) if role == "day" else definitions.TEXTS[plan["language"]]["month"])
@@ -360,22 +366,54 @@ def column_of(plan, role):
     return asked if asked in plan["gold"]["by"] else None
 
 
-def groups_in(tree):
-    """The roles that a page shares the numbers out by, and the times that gold has to make for it."""
+NUMBERS, GROUPS = ("of", "x", "y", "size"), ("by", "rows", "columns", "within", "over")  # what a piece says of itself: which number it shows, and what it shares it out by. Of each one, the first that there is
+OPTIONAL = ("size", "over")  # nobody misses the size of the points of a cloud, and what says nothing of its time goes by month
+
+
+def leaves(tree, fits):
+    """The pieces of a page that fit, from the left to the right and from the top to the bottom. Where there is something to choose, "either", only the first one that fits."""
     if "piece" in tree:
-        return [role for part in ("by", "rows", "columns", "series") for role in tree.get(part, [])]
-    return [role for _, one in tree.get("across") or tree.get("down") for role in groups_in(one)]
+        return [tree] if fits(tree) else []
+    if "either" in tree:
+        return next((found for one in tree["either"] if (found := leaves(one, fits))), [])
+    return [leaf for _, one in tree.get("across") or tree["down"] for leaf in leaves(one, fits)]
 
 
-def shown(approach, able):
+def uses(leaf, numbers, roles, counts):
+    """What a piece takes from what there is: {"of": "frequency", "by": "place"}, and in "all", several numbers. None if something that it needs is not there, or if there are too few or too many
+    things to share the numbers out by: a cloud with three points says nothing, and nobody reads twenty little charts. counts: how many there are of each one, if it is known."""
+    found = {}
+    if "all" in leaf:
+        found["all"] = [one for one in leaf["all"] if one in numbers]
+        if len(found["all"]) < leaf.get("least", 1):
+            return None
+    for part, there in [*((part, numbers) for part in NUMBERS), *((part, roles) for part in GROUPS)]:
+        if part in leaf:
+            one = next((name for name in leaf[part] if name in there and name not in found.values()), None)
+            if one:
+                found[part] = one
+            elif part not in OPTIONAL:
+                return None
+    low, high = leaf.get("between", (0, 10 ** 9))
+    things = next((found[part] for part in GROUPS if part in found), None)
+    return found if low <= counts.get(things, low) <= high else None
+
+
+def page_for(plan, approach, able, numbers):
+    """The pieces that a project can have with an approach, before it is in its plan: [(piece, what it uses)]. numbers: the KPIs that they chose, and the totals."""
+    day = able["found"].get("date") or day_of(plan)
+    roles = {*able["found"]} | ({"day", "month", "weekday", "season"} | ({"hour"} if sources.all_columns(plan)[day]["type"] == "datetime" else set()) if day else set())
+    used = lambda leaf: {} if leaf["piece"] == "cards" else uses(leaf, numbers, roles, able["counts"])
+    return [(leaf, used(leaf)) for leaf in leaves(approach["page"], lambda leaf: used(leaf) is not None)]
+
+
+def shown(plan, approach, able):
     """The KPIs that the page of an approach has room for, from the ones that a project can have: the first ones in its cards, and the ones that the other pieces show."""
-    def inside(tree):
-        if "piece" not in tree:
-            return [one for _, part in tree.get("across") or tree.get("down") for one in inside(part)]
-        if tree["piece"] == "cards":
-            return [one for one in able["kpis"] if one not in tree.get("without", [])][:tree["most"]]
-        return [one for one in tree.get("all", tree.get("of", [])) if one in able["kpis"]][:None if "all" in tree else 1]
-    found = inside(approach["page"])
+    found = []
+    for leaf, used in page_for(plan, approach, able, {*able["kpis"], *able["totals"]}):
+        if leaf["piece"] == "cards":
+            found += [one for one in able["kpis"] if one not in leaf.get("without", [])][:leaf["most"]]
+        found += [*used.get("all", []), *(used[part] for part in NUMBERS if part in used)]
     return [one for one in able["kpis"] if one in found]
 
 
@@ -383,8 +421,10 @@ def add(plan, name, able, targets=None, only=None, own=None, most=3):
     """Put an approach in a plan: its groups, the totals that it needs and are not there, and its KPIs, which are the ones that its page has room for if nobody chose them. What the person already had
     stays, with its name. able: what possible() said."""
     approach, language, gold = ALL[name], plan["language"], plan["gold"]
-    chosen = [one for one in able["kpis"] if one in only] if only else shown(approach, able)
-    needed = [one for one in approach["totals"] if one in able["totals"] and (any(one in totals_in(formula_of(approach["kpis"][kpi], language)) for kpi in chosen) or one in totals_of_page(approach["page"]))]
+    chosen = [one for one in able["kpis"] if one in only] if only else shown(plan, approach, able)
+    used = [used for _, used in page_for(plan, approach, able, {*chosen, *able["totals"]})]
+    on_page = [one for each in used for one in [*each.get("all", []), *(each[part] for part in NUMBERS if part in each)]]
+    needed = [one for one in approach["totals"] if one in able["totals"] and (one in on_page or any(one in totals_in(formula_of(approach["kpis"][kpi], language)) for kpi in chosen))]
     names, taken = {}, {measure["name"]: measure for measure in gold["measures"]}
     for one in needed:
         what = {"count": True} if able["totals"][one] is True else {"sum": able["totals"][one]}
@@ -393,28 +433,22 @@ def add(plan, name, able, targets=None, only=None, own=None, most=3):
             gold["measures"].append({"name": approach["totals"][one][language], **what})
             taken[approach["totals"][one][language]] = gold["measures"][-1]
         names[one] = same or approach["totals"][one][language]
-    columns, asked = sources.all_columns(plan), list(dict.fromkeys(groups_in(approach["page"])))
+    columns, asked = sources.all_columns(plan), list(dict.fromkeys(each[part] for each in used for part in GROUPS if part in each))
     where, groups = {}, 0
     if "date" in able["found"] and able["found"]["date"] not in gold["by"]:
         gold["by"].insert(0, able["found"]["date"])
     for role in asked:
-        if role == "weekday" or role == "hour" and "hour" not in able["found"]:
-            if day_of(plan) and (role == "weekday" or columns[day_of(plan)]["type"] == "datetime"):
+        if role in ("weekday", "season") or role == "hour" and "hour" not in able["found"]:
+            if day_of(plan) and (role != "hour" or columns[day_of(plan)]["type"] == "datetime"):
                 where[role] = True
         elif role in able["found"] and (able["found"][role] in gold["by"] or groups < most):
             where[role] = able["found"][role]
             if where[role] not in gold["by"]:
                 gold["by"].append(where[role])
                 groups += 1
-    plan["focus"] = {"id": name, "with": where, "totals": names, "kpis": [{"id": one, **({"target": targets[one]} if one in (targets or {}) else {})} for one in chosen] + (own or [])}
+    counts = {role: able["counts"][role] for role in where if role in able["counts"]}
+    plan["focus"] = {"id": name, "with": where, **({"counts": counts} if counts else {}), "totals": names, "kpis": [{"id": one, **({"target": targets[one]} if one in (targets or {}) else {})} for one in chosen] + (own or [])}
     return plan
-
-
-def totals_of_page(tree):
-    """The totals that the pieces of a page show by themselves: the steps of a funnel, the income and the expenses."""
-    if "piece" in tree:
-        return [one for part in ("of", "all", "size") for one in tree.get(part, [])]
-    return [one for _, part in tree.get("across") or tree.get("down") for one in totals_of_page(part)]
 
 
 def wrong(plan):
@@ -554,12 +588,31 @@ class Dax:
             most = f"VAR __most = MAXX({{{', '.join(f'__lost{number}' for number in range(1, len(kpis)))}}}, [Value])"
             named = lambda first: "SWITCH(__most, " + ", ".join(f"__lost{number}, {definitions.dax_value('text', kpis[number - 1 if first else number]['name'])}" for number in range(1, len(kpis))) + ")"
             return "\n".join([*steps, *lost, most, f"RETURN IF(__most > 0, {joined(text, {'before': named(True), 'after': named(False), 'share': self.written('__most', '0%')})}, {empty})"])
-        columns = [definitions.dax_column(self.plan, name) for name in one["says"]["by"]]
-        who = ' & ", " & '.join(f"MAXX(__top, {column})" for column in columns)
-        parts = {"who": who, "value": self.written("MAXX(__top, [@n])", kpis[0]["format"]), "share": self.written(f"DIVIDE(MAXX(__top, [@n]), [{kpis[0]['measure']}])", "0%")}
-        return "\n".join([f'VAR __all = ADDCOLUMNS(SUMMARIZE({self.table}, {", ".join(columns)}), "@n", [{kpis[0]["measure"]}])',
-                          f"VAR __top = TOPN(1, FILTER(__all, [@n] > 0), [@n], DESC, {', '.join(f'{column}, ASC' for column in columns)})",
-                          f"RETURN IF(ISEMPTY(__top), {empty}, {joined(text, parts)})"])
+        columns, total = [definitions.dax_column(self.plan, name) for name in says["by"]], f"[{kpis[0]['measure']}]"
+        first = lambda which, way: f"TOPN(1, FILTER(__all, {which}), [@n], {way}, {', '.join(f'{column}, ASC' for column in columns)})"
+        who = lambda table: ' & ", " & '.join(f"MAXX({table}, {column})" for column in columns)
+        value = lambda table: self.written(f"MAXX({table}, [@n])", kpis[0]["format"])
+        lines = [f'VAR __all = ADDCOLUMNS(SUMMARIZE({self.table}, {", ".join(columns)}), "@n", {total})']
+        if says["look"] == "ends":
+            parts = {"up": who("__top"), "plus": value("__top"), "down": who("__end"), "minus": value("__end")}
+            return "\n".join([*lines, f"VAR __top = {first('[@n] > 0', 'DESC')}", f"VAR __end = {first('[@n] < 0', 'ASC')}", f"RETURN IF(ISEMPTY(__top) || ISEMPTY(__end), {empty}, {joined(text, parts)})"])
+        top = first("NOT ISBLANK([@n])", "ASC") if says["look"] == "least" else first("[@n] > 0", "DESC")
+        parts = {"who": who("__top"), "value": value("__top"), "share": self.written(f"DIVIDE(MAXX(__top, [@n]), {total})", "0%")}
+        return "\n".join([*lines, f"VAR __top = {top}", f"RETURN IF(ISEMPTY(__top), {empty}, {joined(text, parts)})"])
+
+    def step(self, before, after):
+        """In a card of a path: how many are left of the ones of the step before."""
+        said = SAID[self.plan["language"]]["step"]
+        return f"VAR __share = DIVIDE([{after['measure']}], [{before['measure']}])\nRETURN IF(NOT ISBLANK(__share), {joined(said, {'share': self.written('__share', '0%')})})"
+
+    def period(self, words):
+        """Which days are seen, for the top of the page: from January 1, 2025 to November 30, 2026."""
+        said, parts = SAID[self.plan["language"]]["period"], {f"{part}{number}": how for number, day in ((1, "__first"), (2, "__last")) for part, how in (("day", f"DAY({day})"), ("month", self.month(day)), ("year", f"YEAR({day})"))}
+        return "\n".join([f"VAR __first = MIN({self.day})", f"VAR __last = MAX({self.day})", f"RETURN {definitions.dax_value('text', words)} & IF(NOT ISBLANK(__last), {joined(said, parts)})"])
+
+    def order(self, kpi):
+        """What puts the bars of a waterfall in order: first what adds up, from more to less, and then what takes away, from more to less too."""
+        return f"IF([{kpi['measure']}] > 0, 1E15) + ABS([{kpi['measure']}])"
 
 
 def joined(text, parts):
@@ -577,7 +630,7 @@ class Numbers:
         columns, self.day, language = sources.all_columns(plan), day_of(plan), plan["language"]
         texts = definitions.TEXTS[language]
         trees = {measure["name"]: sources.parse(measure["sum"], columns) for measure in gold["measures"] if "sum" in measure}
-        times, hour = time_columns(plan), TIMES[language]["hour"][0]
+        times = time_columns(plan)
         added = {}  # the gold table: one row for each day and group, already added up
         for row in rows:
             one = {}
@@ -589,8 +642,8 @@ class Numbers:
             if self.day:
                 day = one[self.day]
                 one[texts["month"]] = f"{day:%Y-%m}" if day else None
-                for name, (_, _, _, order) in times.items():
-                    one[name] = None if day is None else row[self.day].hour if name == hour else DAYS[language][day.weekday()] if order else day.weekday() + 1
+                for name in times:
+                    one[name] = None if day is None else self.time(name, row[self.day], day)
             totals = added.setdefault(tuple(one.values()), {**one, "totals": dict.fromkeys(measure["name"] for measure in gold["measures"])})["totals"]
             for measure in gold["measures"]:
                 value = 1 if "count" in measure else sources.value_of(trees[measure["name"]], row)
@@ -601,6 +654,12 @@ class Numbers:
             self.by_day.setdefault(row[self.day], []).append(row)
         self.dates = [name for name in (self.day, texts["month"]) if self.day]  # what says which days are seen
         self.times = self.dates + [name for name in time_columns(plan) if name != TIMES[language]["hour"][0]] if self.day else []
+
+    def time(self, name, moment, day):
+        """What gold takes out of a date, for one of its columns."""
+        names, language = TIMES[self.plan["language"]], self.plan["language"]
+        role = next(role for role, (column, _) in names.items() if column == name)
+        return {"weekday": DAYS[language][day.weekday()], "weekday_number": day.weekday() + 1, "season": month_of(day, language), "season_number": day.month, "hour": getattr(moment, "hour", 0)}[role]
 
     def seen(self, where, without=()):
         """The rows that are seen: where says a value, or a condition, for some columns."""
@@ -725,12 +784,26 @@ class Numbers:
             found.setdefault(tuple(row[name] for name in says["by"]))
         for group in found:
             found[group] = self.value(kpis[0], {**(where or {}), **dict(zip(says["by"], group))})
-        found = {group: value for group, value in found.items() if value and value > 0}
-        if not found:
-            return says["empty"]
-        first = min(found, key=lambda group: (-found[group], [str(one).lower() for one in group]))
+        name, number = lambda group: ", ".join(map(str, group)), lambda value: written(value, kpis[0]["format"], language)
+        first = lambda some, sign: min(some, key=lambda group: (sign * some[group], [str(one).lower() for one in group]), default=None)
+        up, down = ({group: value for group, value in found.items() if value and value * sign > 0} for sign in (1, -1))
+        if says["look"] == "ends":
+            top, end = first(up, -1), first(down, 1)
+            return text.format(up=name(top), plus=number(up[top]), down=name(end), minus=number(down[end])) if top and end else says["empty"]
+        top = first({group: value for group, value in found.items() if value is not None}, 1) if says["look"] == "least" else first(up, -1)
         total = self.value(kpis[0], where)
-        return text.format(who=", ".join(map(str, first)), value=written(found[first], kpis[0]["format"], language), share=written(found[first] / total, "0%", language) if total else "")
+        return text.format(who=name(top), value=number(found[top]), share=written(found[top] / total, "0%", language) if total else "") if top else says["empty"]
+
+    def step(self, before, after, where=None):
+        """How many are left of the ones of the step before, as the card of a path says it."""
+        some, left = self.value(before, where), self.value(after, where)
+        return SAID[self.plan["language"]]["step"].format(share=written(left / some, "0%", self.plan["language"])) if some and left is not None else None
+
+    def period(self, words, where=None):
+        """Which days are seen, as the top of the page says it."""
+        days, language = [row[self.day] for row in self.seen(where or {}) if row[self.day]], self.plan["language"]
+        parts = {f"{part}{number}": value for number, day in ((1, min(days)), (2, max(days))) for part, value in (("day", day.day), ("month", month_of(day, language)), ("year", day.year))} if days else {}
+        return words + (SAID[language]["period"].format(**parts) if days else "")
 
     def shared(self, kpi, column, where=None):
         """A KPI for each value of a column, {value: number}. The ones that have nothing are not there."""
