@@ -605,7 +605,7 @@ def test_the_plan_says_that_there_is_a_history(tmp_path, monkeypatch, capsys, la
     assert star.obstacles(project) == [] and star.kept_in(project) == [one] and star.print_plan(project)
     said = capsys.readouterr().out
     assert all(sentence in said for sentence in words), said
-    assert said.count({"es": "el informe no lo trae puesto", "en": "the report does not come with it"}[lang]) == 2  # what they chose, and the report of several pages does not have
+    assert {"es": "- El informe nace sin esto: Ver por, Periodo. ", "en": "- The report comes without this: See by, Period. "}[lang] in said  # what they chose, and the report of several pages does not have
 
 
 def test_the_history_changes_after_the_star(tmp_path, monkeypatch, capsys):

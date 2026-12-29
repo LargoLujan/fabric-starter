@@ -67,7 +67,7 @@ PLAN = {
            "roles": "It is born with the same roles as the usual model: {roles}. What they do not see there, they do not see here either. Those roles are born empty: you put the people in them again, in Fabric.",
            "pipeline": "From then on, the pipeline, {name}, makes these tables too, at the end of each load.", "no pipeline": "There is no pipeline yet. Until there is one, these tables are made again with an order after each load: say it here, and I do it.",
            "last year": "Compared with last year, not yet: this guide does not work that out, and it would need the data of both years.", "choice": "In {name}, whoever looks chooses what a chart goes by: {columns}.", "period": "In {name}, a total can be seen as it is now, as it was the month before, or how much it has changed. The share of the total, only as it is now.",
-           "by hand": "{names}: the model has it, and the report does not come with it. You put it on the page: drag it there, as a list.",
+           "by hand": "The report comes without this: {names}. It is in the model, and you add it when you edit the report.",
            "people": "**The people.** {model} has the roles {roles}, and whoever is in none of them sees nothing. The ones that you put in the usual model are not here. Put each person in their own or, if you did it before, look that they are still there: in your workspace, the three dots of {model} > **Security**.",
            "to share": "**For others to see it.** Today only whoever has a key to the workspace sees it. The steps are the same as with the usual report, now with {model}. In step 2, the card also has to be able to read these tables: {tables}.",
            "questions": "| Question | Today | With the star |\n|---|---|---|", "yes": "yes", "no": "no", "sum": "How much is {total}, {ways}?", "ways": ("by day", "by month"), "ask last year": "How does it compare with the same month of last year?", "later": "not yet", "join": "and", "or": "or"},
@@ -83,7 +83,7 @@ PLAN = {
            "roles": "Nace con los mismos roles que el modelo de siempre: {roles}. Lo que no ven allí, aquí tampoco lo ven. Esos roles nacen vacíos: a las personas las pones otra vez tú, en Fabric.",
            "pipeline": "Desde entonces, el pipeline, {name}, hace también estas tablas, al final de cada carga.", "no pipeline": "Todavía no hay pipeline. Hasta que lo haya, estas tablas se vuelven a hacer con una orden después de cada carga: dilo aquí, y lo hago yo.",
            "last year": "Contra el año pasado, todavía no: esta guía no hace esa cuenta, y harían falta los datos de los dos años.", "choice": "En {name}, quien mira elige por qué va un gráfico: {columns}.", "period": "En {name}, un total se puede ver como está ahora, como estaba el mes anterior, o cuánto ha cambiado. La parte del total, solo como está ahora.",
-           "by hand": "{names}: el modelo lo tiene, y el informe no lo trae puesto. Lo pones tú en la página: se arrastra, como una lista.",
+           "by hand": "El informe nace sin esto: {names}. Está en el modelo, y se lo añades tú cuando edites el informe.",
            "people": "**Las personas.** {model} tiene los roles {roles}, y quien no esté en ninguno no ve nada. Las que pusiste en el modelo de siempre aquí no están. Pon a cada una en el suyo o, si ya lo hiciste, mira que siga ahí: en tu área de trabajo, los tres puntos de {model} > **Security**.",
            "to share": "**Para que lo vean otros.** Hoy solo lo ve quien tiene una llave del área de trabajo. Los pasos son los mismos que con el informe de siempre, ahora con {model}. En el paso 2, la tarjeta tiene que poder leer también estas tablas: {tables}.",
            "questions": "| Pregunta | Hoy | Con la estrella |\n|---|---|---|", "yes": "sí", "no": "no", "sum": "¿Cuánto suma {total}, {ways}?", "ways": ("por día", "por mes"), "ask last year": "¿Y contra el mismo mes del año pasado?", "later": "todavía no", "join": "y", "or": "o"},
@@ -734,7 +734,8 @@ def print_plan(project):
         lines.append(words["choice"].format(name=extra["choice"], columns=", ".join([*groups, texts["month"]])))
     if star["period"]:
         lines.append(words["period"].format(name=extra["period"]))
-    lines += [words["by hand"].format(names=extra[one]) for one in ("choice", "period") if star[one]]
+    if chosen := [extra[one] for one in ("choice", "period") if star[one]]:
+        lines.append(words["by hand"].format(names=", ".join(chosen)))
     if roles := definitions.rules_in_model(plan).get("roles"):
         lines.append(words["roles"].format(roles=joined_by([role["name"] for role in roles], words["join"])))
     lines += [words["pipeline"].format(name=project.name("pipeline")) if "pipeline" in project.state["items"] else words["no pipeline"], words["last year"]]
