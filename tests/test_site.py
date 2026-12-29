@@ -12,7 +12,7 @@ SHOP = "https://marketplace.visualstudio.com/items?itemName=anthropic.claude-cod
 FOLDER = {"en": "fabric-projects", "es": "proyectos-fabric"}
 ON_GITHUB = ["README.md", "README.es.md", "guide/en.md", "guide/es.md"]
 in_both = pytest.mark.parametrize("lang", ["en", "es"])
-WAITING = (10, 11, 12, 13, 14)  # the stages whose video is not out yet: their steps have no minute. When it is out, put the minutes in the guide and take its stages out of here
+WAITING = (10, 11, 12, 13, 14, 15)  # the stages whose video is not out yet: their steps have no minute. When it is out, put the minutes in the guide and take its stages out of here
 
 
 def read(name):
