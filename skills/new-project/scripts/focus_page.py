@@ -473,19 +473,28 @@ class Report(pages.Pages):
 
     def how(self):
         """The page that says how each number is read: what it answers, how it is worked out with their columns, and what to be careful with."""
-        self.down, every, found = 0, focus.kpis(self.plan), []
-        columns = 2 if len(every) > 2 else 1
-        lines = -(-len(every) // columns)
-        high = min(200, (PAGE[1] - BAND - GAP - EDGE - GAP * (lines - 1)) // lines)
-        for number, kpi in enumerate(every):
-            x, _, width, _ = pages.row(columns, 0, 0)[number % columns]
-            found.append(self.note(f"note_{number + 1}", kpi, (x, BAND + GAP + number // columns * (high + GAP), width, high)))
+        self.down, every = 0, focus.kpis(self.plan)
+        some = [self.spread(len(every), columns) for columns in ((1,) if len(every) < 3 else (2, 3, 4))]
+        letter = lambda spread: min(self.fitted(self.says(kpi), place) for kpi, place in zip(every, spread))  # with many KPIs, more of them in each line, if that way the letter is bigger
+        best = max(some, key=letter)
+        found = [self.note(f"note_{number}", kpi, place) for number, (kpi, place) in enumerate(zip(every, best), 1)]
         go = (self.words["back"], self.alt("back"), {"type": "PageNavigation", "navigationSection": "main"})
         return self.page("how", self.words["how"], [*self.top(self.words["title"].format(name=self.approach["name"]), None, [], go), *found])
 
+    def spread(self, many, columns):
+        """The places of the notes, with so many in each line."""
+        lines = -(-many // columns)
+        high = min(200, (PAGE[1] - BAND - GAP - EDGE - GAP * (lines - 1)) // lines)
+        across = [(x, width) for x, _, width, _ in pages.row(columns, 0, 0)]
+        return [(across[number % columns][0], BAND + GAP + number // columns * (high + GAP), across[number % columns][1], high) for number in range(many)]
+
+    def says(self, kpi):
+        """What the note of a KPI says, line by line: [(in bold, the rest, how big)]."""
+        words = self.words
+        return [(kpi["name"], "", 13), ("", kpi["asks"] or words["own"], 10), (words["worked"], focus.in_words(self.plan, kpi) + ".", 10), ("", words[kpi["good"] or "none"] + (" " + words["few"].format(number=kpi["few"][1]) if kpi["few"] else ""), 10), *([(words["beware"], kpi["beware"], 10)] if kpi["beware"] else [])]
+
     def note(self, name, kpi, place):
-        words, look = self.words, self.look
-        parts = [(kpi["name"], "", 13), ("", kpi["asks"] or words["own"], 10), (words["worked"], focus.in_words(self.plan, kpi) + ".", 10), ("", words[kpi["good"] or "none"] + (" " + words["few"].format(number=kpi["few"][1]) if kpi["few"] else ""), 10), *([(words["beware"], kpi["beware"], 10)] if kpi["beware"] else [])]
+        look, parts = self.look, self.says(kpi)
         size = self.fitted(parts, place)
         run = lambda text, points, bold, ink: {"value": text, "textStyle": {"fontFamily": look["font"], "fontSize": f"{points}pt", "color": ink, **({"fontWeight": "bold"} if bold else {})}}
         lines = [{"textRuns": [run(text, points - (10 - size) * (points == 10), bold, ink) for text, bold, ink in ((head, True, look["ink"] if points == 13 else look["text"]), (rest, False, look["text"])) if text]} for head, rest, points in parts]

@@ -166,3 +166,19 @@ def test_the_schemas_of_microsoft_take_every_piece(tmp_path, look):
         if len(asked) % 4 == 0:
             list(asked.values())[-4].wait(120)
     assert {name: one.communicate(timeout=120)[0].decode("utf-8")[-600:] for name, one in asked.items() if one.wait(120)} == {}
+
+
+@pytest.mark.parametrize("lang", ("en", "es"))
+@pytest.mark.parametrize("name", list(focus.ALL))
+def test_the_notes_can_be_read(tmp_path, name, lang):
+    """The page that says how each number is read, with all the KPIs that an approach has: the more there are, the more columns, and the letter never goes below 9 points."""
+    approach = focus.ALL[name]
+    plan = {"project": "All of them", "language": lang, "workspace": "Tests", "source": "file", "load": "notebook", "destination": {"type": "Lakehouse", "existing": None}, "names": {"model": "all_model", "report": "all_report"},
+            "tables": {"t": {"from": "t.csv", "key": [], "required": [], "columns": {"day": {"original": "Day", "type": "date"}, "amount": {"original": "Amount", "type": "integer"}}}},
+            "gold": {"table": "t_summary", "main": "t", "joins": [], "by": ["day"], "time": "month", "measures": [{"name": about[lang], "sum": "amount"} for about in approach["totals"].values()]},
+            "focus": {"id": name, "with": {}, "totals": {one: about[lang] for one, about in approach["totals"].items()}, "kpis": [{"id": one} for one in approach["kpis"]]}}
+    there = write(plan, tmp_path / "choir.Report")
+    assert not problems(there, model_of(plan))
+    notes = [piece["visual"]["objects"]["general"][0]["properties"]["paragraphs"] for file, piece in there["how"][1].items() if file.startswith("note")]
+    sizes = [int(run["textStyle"]["fontSize"].removesuffix("pt")) for note in notes for line in note for run in line["textRuns"]]
+    assert len(notes) == len(approach["kpis"]) and min(sizes) >= 9

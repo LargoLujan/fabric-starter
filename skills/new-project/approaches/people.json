@@ -1,0 +1,83 @@
+{
+  "style": "burgundy",
+  "own": ["people", "hires", "leavers", "scheduled", "absence", "overtime", "contract"],
+  "en": {"name": "People", "for": "How many we are, who comes and goes, and how much time is lost, without singling anyone out", "by": "Everything goes by month, with the people that there are on its last day"},
+  "es": {"name": "Personas", "for": "Cuántos somos, cuánta gente entra y sale y cuánto tiempo se pierde, sin señalar a nadie", "by": "Todo va por meses, con las personas que hay el último día de cada uno"},
+  "private": ["name", "surname", "employee id", "employee number", "employee name", "payroll number", "badge number", "social security number", "ssn", "passport", "birth", "age", "gender", "sex", "nationality", "marital status", "disability", "union", "email", "phone", "address", "bank account", "iban", "reason", "leave reason", "termination reason", "leave type", "time off type", "diagnosis", "medical", "approver", "manager name", "notes", "comments", "nombre", "apellido", "apellidos", "dni", "nie", "nif", "numero de afiliacion", "afiliacion", "id de empleado", "id empleado", "numero de empleado", "codigo de empleado", "nombre del trabajador", "pasaporte", "nacimiento", "edad", "sexo", "genero", "nacionalidad", "estado civil", "discapacidad", "sindicato", "correo", "telefono", "direccion", "cuenta bancaria", "motivo", "motivo de la ausencia", "causa de la baja", "tipo de ausencia", "diagnostico", "contingencia", "aprobador", "comentarios", "observaciones"],
+  "roles": {
+    "date": {"is": "date", "en": {"name": "the month", "words": ["month end", "end of month", "period end", "pay period", "snapshot date", "date", "month", "period"]}, "es": {"name": "el mes", "words": ["fin de mes", "ultimo dia del mes", "fecha de corte", "periodo de liquidacion", "fecha", "mes", "periodo"]}},
+    "joined": {"is": "date", "en": {"name": "the day each person joined (a file like that has to be added up by month first)", "words": ["hire date", "date of hire", "date hired", "join date", "agency start date", "employment start date"]}, "es": {"name": "el día en que entró cada persona (un fichero así hay que sumarlo antes por meses)", "words": ["fecha de alta", "fecha alta", "fecha de ingreso", "fecha de antiguedad", "fecha de incorporacion", "fecha de contratacion"]}},
+    "left": {"is": "date", "en": {"name": "the day each person left the company", "words": ["termination date", "leaving date", "separation date", "last day worked"]}, "es": {"name": "el día en que cada persona dejó la empresa", "words": ["fecha de baja", "fecha baja", "fecha del cese", "fecha de cese", "fecha de salida", "fecha fin de contrato", "fecha de fin de contrato"]}},
+    "department": {"is": "group", "en": {"name": "the department", "words": ["department", "agency name", "division", "team", "location", "site", "area", "section"]}, "es": {"name": "el departamento", "words": ["departamento", "seccion", "centro de trabajo", "centro", "equipo", "ubicacion", "area"]}},
+    "contract": {"is": "group", "en": {"name": "the kind of contract", "words": ["contract type", "type of contract", "employment type", "contract"]}, "es": {"name": "el tipo de contrato", "words": ["tipo de contrato", "tipo contrato", "clase de contrato", "contrato"]}},
+    "people": {"is": "number", "en": {"name": "how many people there are on the last day of the month", "words": ["headcount", "head count", "number of employees", "employees", "workers", "staff count", "people"]}, "es": {"name": "cuántas personas hay el último día del mes", "words": ["plantilla", "personas en plantilla", "numero de trabajadores", "trabajadores", "numero de empleados", "empleados", "personas"]}},
+    "hires": {"is": "number", "en": {"name": "how many people joined", "words": ["new hires", "hires", "joiners", "new starters", "starters"]}, "es": {"name": "cuántas personas han entrado", "words": ["altas en la empresa", "altas nuevas", "altas", "nuevas incorporaciones", "incorporaciones", "contrataciones"]}},
+    "leavers": {"is": "number", "en": {"name": "how many people left the company (sick leave does not go here)", "words": ["separations", "leavers", "terminations", "departures", "exits"]}, "es": {"name": "cuántas personas han dejado la empresa (las bajas médicas no van aquí)", "words": ["salidas de la empresa", "salidas", "ceses", "bajas de la empresa", "bajas en la empresa", "bajas definitivas", "bajas de personal"]}},
+    "scheduled": {"is": "number", "en": {"name": "the hours that people had to work", "words": ["scheduled hours", "planned hours", "contracted hours", "contract hours", "expected hours"]}, "es": {"name": "las horas que tocaba trabajar", "words": ["horas previstas", "horas teoricas", "horas pactadas", "horas programadas", "horas contratadas", "horas a trabajar", "jornada teorica"]}},
+    "worked": {"is": "number", "en": {"name": "the hours worked", "words": ["total hours worked", "hours worked", "worked hours", "actual hours"]}, "es": {"name": "las horas trabajadas", "words": ["horas trabajadas", "horas efectivas", "horas reales"]}},
+    "absence": {"is": "number", "en": {"name": "the hours lost to absences, without vacation or holidays", "words": ["absence hours", "hours of absence", "hours absent", "absent hours", "hours lost", "lost hours"]}, "es": {"name": "las horas perdidas por ausencias, sin vacaciones ni festivos", "words": ["horas de ausencia", "horas ausencia", "horas de absentismo", "horas absentismo", "horas perdidas", "horas no trabajadas"]}},
+    "overtime": {"is": "number", "en": {"name": "the overtime, in hours and not in money", "words": ["overtime hours", "hours of overtime", "ot hours"]}, "es": {"name": "las horas extra, en horas y no en euros", "words": ["horas extra", "total de horas extraordinarias", "numero de horas extraordinarias", "horas extraordinarias realizadas"]}},
+    "cost": {"is": "number", "en": {"name": "what the team costs the company", "words": ["labor cost", "employer cost", "payroll cost", "personnel cost", "staff cost"]}, "es": {"name": "lo que cuesta el equipo a la empresa", "words": ["coste empresa", "coste de empresa", "coste para la empresa", "coste de personal", "coste personal", "coste laboral", "gasto de personal"]}},
+    "gross": {"is": "number", "en": {"name": "the gross pay", "words": ["gross pay", "gross wages", "total gross"]}, "es": {"name": "lo que se gana en bruto", "words": ["total devengado", "devengado", "salario bruto", "sueldo bruto"]}},
+    "contributions": {"is": "number", "en": {"name": "the payroll taxes that the company pays", "words": ["employer taxes", "employer payroll taxes", "employer contributions"]}, "es": {"name": "la Seguridad Social que paga la empresa", "words": ["aportacion empresa", "aportacion de la empresa", "seguridad social empresa", "seguridad social a cargo de la empresa", "cuota empresarial"]}}
+  },
+  "totals": {
+    "people": {"en": "People on the payroll", "es": "Personas en plantilla", "from": ["people"]},
+    "hires": {"en": "Hires", "es": "Altas", "from": ["hires"]},
+    "leavers": {"en": "Leavers", "es": "Salidas", "from": ["leavers"]},
+    "absence": {"en": "Absence hours", "es": "Horas de ausencia", "digits": 0, "from": ["absence"]},
+    "scheduled": {"en": "Scheduled hours", "es": "Horas previstas", "digits": 0, "from": ["scheduled", "worked - (overtime if overtime is not None else 0) + (absence if absence is not None else 0)"]},
+    "overtime": {"en": "Overtime hours", "es": "Horas extra", "digits": 0, "from": ["overtime"]},
+    "labor_cost": {"en": "Labor cost", "es": "Coste de personal", "digits": 0, "from": ["cost", "gross + contributions"]}
+  },
+  "kpis": {
+    "headcount": {"formula": "last(people)", "compare": "year",
+      "en": {"name": "Headcount", "unit": "People in the company on the last day", "asks": "How many people are on the team right now?", "beware": "It is a picture of one day: the months do not add up. And it counts people, not full-time jobs: a part-timer is one too."},
+      "es": {"name": "Plantilla", "unit": "Personas en la empresa el último día", "asks": "¿Cuántas personas somos ahora?", "beware": "Es la foto de un día: los meses no se suman. Y cuenta personas, no jornadas: quien hace media jornada también es una."},
+      "source": ["https://revista.seg-social.es/2019/09/17/que-es-el-informe-de-vida-laboral-de-empresas/", "https://www.efrag.org/sites/default/files/sites/webpublishing/SiteAssets/VSME%20Standard.pdf"]},
+    "turnover_rate": {"formula": "leavers / mean(people)", "over": "year", "percent": true, "good": "down", "few": ["last(people)", 5],
+      "en": {"name": "Turnover this year", "unit": "People who left, over the average headcount", "asks": "Out of every 100 people, how many have left since January?", "beware": "It grows with the months: 2% every month is 24% in a year. Do not compare one month with a full year."},
+      "es": {"name": "Rotación del año", "unit": "Los que se han ido, entre la plantilla media", "asks": "De cada 100 personas, ¿cuántas se han ido desde enero?", "beware": "Crece con los meses: un 2 % cada mes es un 24 % al año. No compares un mes suelto con un año entero."},
+      "source": ["https://www.boe.es/doue/2023/2772/L00001-00284.pdf", "https://www.efrag.org/sites/default/files/sites/webpublishing/SiteAssets/VSME%20Standard.pdf", "https://www.nibusinessinfo.co.uk/content/calculate-and-monitor-staff-turnover"]},
+    "lost_worktime_rate": {"formula": "absence / scheduled", "over": "year", "percent": true, "good": "down", "few": ["last(people)", 5],
+      "en": {"name": "Lost worktime rate", "unit": "Hours lost, out of the scheduled ones", "asks": "Out of every 100 scheduled hours, how many are lost?", "beware": "Vacation and holidays do not count. And if it goes down, make sure that people are not coming to work sick."},
+      "es": {"name": "Absentismo", "unit": "Horas perdidas, de las que tocaba trabajar", "asks": "De cada 100 horas previstas, ¿cuántas se pierden?", "beware": "No cuentan las vacaciones ni los festivos. Y si baja, comprueba que no es porque la gente viene enferma."},
+      "source": ["https://www.adeccoinstitute.es/wp-content/uploads/2026/07/xv-informe-absentismo-anual-2026.pdf", "https://www.bls.gov/cps/cpsaat47.htm"]},
+    "new_hires": {"formula": "hires", "few": ["last(people)", 5],
+      "en": {"name": "New hires", "unit": "Every time that somebody joins the company", "asks": "How many people have joined?", "beware": "It counts hires, not people: whoever leaves and comes back counts twice. Many hires may only replace the ones who left."},
+      "es": {"name": "Altas en la empresa", "unit": "Cada vez que alguien entra a trabajar", "asks": "¿Cuánta gente ha entrado?", "beware": "Cuenta entradas, no personas: quien se va y vuelve cuenta dos veces. Y muchas altas pueden ser solo para tapar salidas."},
+      "source": ["https://www.bls.gov/opub/hom/jlt/concepts.htm"]},
+    "separations": {"formula": "leavers", "few": ["last(people)", 5],
+      "en": {"name": "Separations", "unit": "Every time that somebody leaves the company", "asks": "How many people have left?", "beware": "It mixes people who quit, layoffs, ended contracts, and retirements. Not every departure is a problem."},
+      "es": {"name": "Salidas de la empresa", "unit": "Cada vez que alguien deja de trabajar aquí", "asks": "¿Cuánta gente se ha ido?", "beware": "No son bajas médicas. Junta renuncias, despidos, fines de contrato y jubilaciones: no todas son un problema."},
+      "source": ["https://www.bls.gov/opub/hom/jlt/concepts.htm", "https://www.boe.es/doue/2023/2772/L00001-00284.pdf"]},
+    "overtime_pct": {"formula": "overtime / scheduled", "over": "year", "percent": true, "good": "down", "few": ["last(people)", 5],
+      "en": {"name": "Overtime %", "unit": "Extra hours, for each 100 scheduled ones", "asks": "For every 100 scheduled hours, how many extra ones are worked?", "beware": "It is an average: it can look low while the same few people work most of the extra hours."},
+      "es": {"name": "Horas extra %", "unit": "Horas de más, por cada 100 previstas", "asks": "Por cada 100 horas previstas, ¿cuántas se hacen de más?", "beware": "Es una media: puede salir baja y que alguien pase del máximo legal, que es por persona: 80 horas al año."},
+      "source": ["https://www.ine.es/metodologia/t22/t2230187.pdf", "https://www.boe.es/buscar/act.php?id=BOE-A-2015-11430"]},
+    "cost_per_person": {"formula": "labor_cost / people", "over": "year", "few": ["last(people)", 5],
+      "en": {"name": "Monthly cost per person", "unit": "Pay plus employer payroll taxes", "asks": "How much does each person cost per month?", "beware": "It is what the company pays, not what each person takes home. In a month with many new hires it goes down: they cost only a part of it."},
+      "es": {"name": "Coste por persona y mes", "unit": "Sueldo y Seguridad Social de la empresa", "asks": "¿Cuánto nos cuesta cada persona al mes?", "beware": "Es lo que paga la empresa, no lo que cobra cada uno. Con muchas altas en un mes sale más bajo: quien entra el día 20 solo cuesta un tercio."},
+      "source": ["https://www.ine.es/metodologia/t22/t2230187.pdf", "https://www.boe.es/boe/dias/2014/11/11/pdfs/BOE-A-2014-11637.pdf"]}
+  },
+  "page": {"down": [
+    [11, {"across": [
+      [3, {"piece": "giant", "of": ["headcount"]}],
+      [9, {"either": [
+        {"piece": "line", "of": ["headcount"], "en": "How many are we, and how is it changing?", "es": "¿Cuántos somos, y cómo va cambiando?"},
+        {"piece": "line", "of": ["lost_worktime_rate", "cost_per_person", "overtime_pct", "turnover_rate"], "en": "How is it changing?", "es": "¿Cómo va cambiando?"}]}]]}],
+    [1, {"piece": "cards", "wide": 4, "most": 4, "without": ["headcount", "new_hires", "separations"]}],
+    [19, {"across": [
+      [5, {"either": [
+        {"piece": "months", "all": ["new_hires", "separations"], "least": 2, "en": "Are more people joining than leaving?", "es": "¿Entra más gente de la que sale?", "note": {"en": "When separations are higher than hires, the team shrinks", "es": "Si las salidas superan a las altas, ese mes somos menos"}},
+        {"piece": "months", "of": ["separations", "new_hires"], "en": "How is it going month by month?", "es": "¿Cómo va mes a mes?"},
+        {"piece": "bars", "of": ["headcount"], "by": ["department", "contract"], "between": [2, 20], "en": {"department": "Where do most people work?", "contract": "Which contract do most people have?"}, "es": {"department": "¿Dónde trabaja más gente?", "contract": "¿Qué contrato tiene más gente?"}}]}],
+      [7, {"either": [
+        {"piece": "heat", "of": ["lost_worktime_rate"], "rows": ["department", "contract"], "columns": ["season"], "between": [1, 40],
+          "en": {"department season": "Where, and in which months, are more hours lost?", "contract season": "Which contracts and months lose more hours?"}, "es": {"department season": "¿Dónde y en qué meses se pierden más horas?", "contract season": "¿Con qué contrato y en qué meses se pierden más horas?"}},
+        {"piece": "heat", "of": ["overtime_pct"], "rows": ["department", "contract"], "columns": ["season"], "between": [1, 40],
+          "en": {"department season": "Where, and in which months, is there more overtime?", "contract season": "Which contracts and months have more overtime?"}, "es": {"department season": "¿Dónde y en qué meses se hacen más horas extra?", "contract season": "¿Con qué contrato y en qué meses hay más horas extra?"}},
+        {"piece": "multiples", "of": ["headcount"], "by": ["department", "contract"], "between": [2, 8], "en": {"department": "Which teams are growing?", "contract": "Which kind of contract is growing?"}, "es": {"department": "¿Qué equipos crecen?", "contract": "¿Qué tipo de contrato crece?"}},
+        {"piece": "months", "of": ["lost_worktime_rate"], "over": ["season"], "en": "In which months are more hours lost?", "es": "¿En qué meses se pierden más horas?"}]}]]}]
+  ]}
+}

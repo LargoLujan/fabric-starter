@@ -153,6 +153,70 @@ def test_a_total_can_have_fewer_decimals():
     assert formats == {"Sales": "#,0", "Cost": "#,0.00"} and focus.kpis(plan)[0]["format"] == "#,0"
 
 
+MONEY = [("2026-01-01", "Income", "Sales", 100, 90), ("2026-01-01", "Expense", "Rent", 60, 50), ("2026-02-01", "Income", "Sales", 80, 90), ("2026-02-01", "Expense", "Rent", 40, 50)]
+
+
+def money(headers, rows):
+    """What the approach of finance makes of a file: what it can say, its numbers, {id: KPI}, and the plan."""
+    plan = project(headers)
+    rows = [dict(zip(plan["tables"]["t"]["columns"], (DAY.fromisoformat(day), *rest))) for day, *rest in rows]
+    able = focus.possible(focus.ALL["finance"], plan, rows=rows)
+    focus.add(plan, "finance", able, only=able["kpis"])
+    assert not focus.wrong(plan)
+    return able, focus.Numbers(plan, rows, today=DAY(2026, 12, 1)), {kpi["id"]: kpi for kpi in focus.kpis(plan)}, plan
+
+
+@pytest.mark.parametrize("sign", (1, -1))
+def test_the_expenses_can_come_with_a_minus(sign):
+    """Some programs write them with a minus, and others do not. The profit is the same one, and nobody has to know which program is theirs."""
+    headers = {"Date": "date", "Type": "text", "Category": "text", "Amount": "integer", "Budget": "integer"}
+    able, numbers, kpis, plan = money(headers, [(day, kind, line, *((amount, budget) if kind == "Income" else (sign * amount, sign * budget))) for day, kind, line, amount, budget in MONEY])
+    assert (able["totals"]["expense"], able["totals"]["expense_budget"]) == (("amount if type == 'Expense' else 0", "budget if type == 'Expense' else 0") if sign > 0 else ("-(amount if type == 'Expense' else 0)", "-(budget if type == 'Expense' else 0)"))
+    assert {name: numbers.value(kpis[name]) for name in ("result", "year_expense", "spend_vs_budget", "result_vs_budget")} == {"result": 80, "year_expense": 100, "spend_vs_budget": 1, "result_vs_budget": 0}
+    assert numbers.total(plan["focus"]["totals"]["net"], {}) == 80
+
+
+def test_the_page_of_a_bank():
+    """There is only an amount: below zero, it goes out. If nothing is below zero, nobody knows what goes out, and it is said."""
+    headers = {"Date": "date", "Concept": "text", "Amount": "integer"}
+    rows = [(day, line, amount if kind == "Income" else -amount) for day, kind, line, amount, _ in MONEY]
+    able, numbers, kpis, plan = money(headers, rows)
+    assert able["totals"] == {"income": "amount if amount > 0 else 0", "expense": "-amount if amount < 0 else 0", "net": "amount"}
+    assert [numbers.value(kpis[name]) for name in ("year_income", "year_expense", "result")] == [180, 100, 80]
+    plan = project(headers)
+    able = focus.possible(focus.ALL["finance"], plan, rows=[{"date": DAY(2026, 1, 1), "concept": "Sales", "amount": 100}])
+    assert not able["kpis"] and able["missing"]["result"] == ["type"]
+    with_type = project({**headers, "Type": "text"})
+    able = focus.possible(focus.ALL["finance"], with_type, rows=[{"date": DAY(2026, 1, 1), "concept": "Rent", "amount": -60, "type": "Transfer"}, {"date": DAY(2026, 1, 1), "concept": "Sales", "amount": 100, "type": "Card"}])
+    assert able["totals"]["net"] == "amount" and "result" in able["kpis"]  # the kind of a payment does not say if it comes in, and the minus does
+
+
+def test_the_budget_of_the_whole_year():
+    """The plan of December is already written, and nothing has happened in it. What was made is compared with the plan of the same months, and the page says until when."""
+    headers = {"Date": "date", "Type": "text", "Category": "text", "Amount": "integer", "Budget": "integer"}
+    later = [(f"2026-{month:02}-01", kind, line, None, 1000) for month in range(3, 13) for kind, line in (("Income", "Sales"), ("Expense", "Rent"))]
+    _, numbers, kpis, plan = money(headers, MONEY + later)
+    assert numbers.value(kpis["planned_result"]) == 80 and numbers.value(kpis["result_vs_budget"]) == 0 and numbers.last({}) == DAY(2026, 2, 1)
+    dax = focus.Dax(plan)
+    happened = "'t_summary'[total_revenue] <> 0 || 't_summary'[total_expenses] <> 0"
+    assert dax.last == f"CALCULATE(MAX('t_summary'[Date]), ALLEXCEPT('t_summary', 't_summary'[Date], 't_summary'[Month], 't_summary'[Month and year]), {happened})"
+    assert dax.last in dax.value(kpis["planned_result"]) and f"CALCULATE(MAX('t_summary'[Date]), {happened})" in dax.period("Seen")
+
+
+def test_the_last_day_has_to_have_all_of_the_list():
+    """Somebody who counts the shelves each night has all of them on the last day. A list with the day on which each thing was last sold does not: its last day has one, and what there is of it is not what there is."""
+    plan = project({"Date": "date", "Product": "text", "Stock": "integer", "Reorder point": "integer"})
+    names = [f"Coffee {number}" for number in range(8)]
+    counted = [{"date": DAY(2026, 3, day), "product": name, "stock": 10, "reorder_point": 4} for day in (1, 2) for name in names]
+    able = focus.possible(focus.ALL["stock"], plan, rows=counted)
+    lasts = [name for name in able["kpis"] if "last" in focus.specials_in(focus.formula_of(focus.ALL["stock"]["kpis"][name], "en"))]
+    assert lasts and not any(focus.WHOLE in lacks for lacks in able["missing"].values())
+    sold = [{**row, "date": DAY(2026, 3, 1 + number)} for number, row in enumerate(counted[:8])]
+    able = focus.possible(focus.ALL["stock"], plan, rows=sold)
+    assert not set(lasts) & set(able["kpis"]) and all(able["missing"][name] == [focus.WHOLE] for name in lasts)
+    assert lasts[0] in focus.possible(focus.ALL["stock"], plan)["kpis"]  # without the rows, nobody can say it
+
+
 @pytest.mark.parametrize("formula, wrong", [("people /", "is not a calculation"), ("people ** 2", "can only have"), ("sum(people)", "can only have"), ("last(people + songs)", "can only have"), ("money / songs", "can only have"), ("__import__('os')", "can only have"), ("'a'", "can only have")])
 def test_what_is_not_a_formula(formula, wrong):
     with pytest.raises(ValueError, match=wrong):
@@ -252,14 +316,17 @@ def test_there_are_no_other_files():
 def test_an_approach_is_whole(name):
     """Each file has all that the guide needs, in the two languages, and nothing that nobody reads."""
     one = focus.ALL[name]
-    assert set(one) == {"style", "own", "en", "es", "private", "roles", "totals", "kpis", "page"} and one["style"] in style.GALLERY and set(one["own"]) <= set(one["roles"])
+    assert set(one) - {"until"} == {"style", "own", "en", "es", "private", "roles", "totals", "kpis", "page"} and one["style"] in style.GALLERY and set(one["own"]) <= set(one["roles"]) and set(one.get("until", [])) <= set(one["totals"])
     for language in ("en", "es"):
         assert set(one[language]) == {"name", "for", "by"} and len(one[language]["name"]) <= 26
         assert focus.called(one[language]["name"]) == name
     for role in one["roles"].values():
-        assert role["is"] in ("date", "group", "number") and all(role[language]["name"] and role[language]["words"] for language in ("en", "es"))
-    recipes = " ".join(re.sub(r"'[^']*'", "", recipe) for about in one["totals"].values() for recipe in about["from"])
-    assert set(re.findall(r"[A-Za-z_]+", recipes)) <= {*one["roles"], "if", "else", "in", "is", "not", "and", "or", "days", "hours", "rows", "unless", "None"}
+        assert role["is"] in ("date", "group", "number", "signed") and all(role[language]["name"] and bool(role[language]["words"]) == (role["is"] != "signed") for language in ("en", "es"))
+        assert role["is"] != "signed" or {role["of"], *role["unless"]} <= set(one["roles"])
+    before = {*one["roles"], "if", "else", "in", "is", "not", "and", "or", "days", "hours", "rows", "unless", "None"}
+    for total, about in one["totals"].items():  # each one can be made of the ones before it
+        assert set(re.findall(r"[A-Za-z_]+", re.sub(r"'[^']*'", "", " ".join(about["from"])))) <= before, total
+        before.add(total)
     called = {"en": [], "es": []}
     for number, kpi in one["kpis"].items():
         assert set(kpi) <= {"formula", "over", "digits", "percent", "good", "sign", "compare", "needs", "few", "en", "es", "source"} and kpi.get("good") in ("up", "down", None)
@@ -271,7 +338,7 @@ def test_an_approach_is_whole(name):
             assert not [part for part, most in ROOM.items() if len(kpi[language][part]) > most], number
             called[language] += [] if number in one["totals"] else [kpi[language]["name"].lower()]
     for total in one["totals"].values():
-        assert set(total) - {"short", "digits"} == {"en", "es", "from"}
+        assert set(total) - {"short", "digits", "positive"} == {"en", "es", "from"}
         for language in ("en", "es"):
             assert len(total[language]) <= 24 and len(total.get("short", total)[language]) <= 24
             called[language].append(total[language].lower())
