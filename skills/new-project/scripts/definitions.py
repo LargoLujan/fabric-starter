@@ -186,8 +186,19 @@ def number_format(plan, measure):
     return "#,0" if whole(measure["sum"], all_columns(plan)) else "#,0.00"
 
 
+def times_of(plan):
+    """The columns that gold takes out of the date because the approach of the plan asks for them, such as the day of the week: {column: (its name in the model, type, how it is worked out, the one that
+    puts it in order)}. Without an approach there are none."""
+    if not plan.get("focus"):
+        return {}
+    import focus  # here: it takes the names from this file
+    return focus.time_columns(plan)
+
+
 def label(plan, column):
     """The name people see in the model and the report: 'categoria' -> 'Categoría', 'product_id' -> 'Product id'."""
+    if column in (times := times_of(plan)):
+        return times[column][0]
     original = all_columns(plan).get(column, {}).get("original", column)
     return original if re.search(r"[^A-Za-z0-9_]", original) and safe_name(original) == column else column.replace("_", " ").capitalize()  # a column with another name in the plan keeps that one
 
@@ -416,6 +427,7 @@ def gold_columns(plan):
     result = {name: columns[name]["type"].replace("datetime", "date") for name in plan["gold"]["by"]}
     if any(kind == "date" for kind in result.values()):
         result[TEXTS[plan["language"]]["month"]] = "text"
+        result |= {name: kind for name, (_, kind, _, _) in times_of(plan).items()}
     return result | {column: "integer" if "count" in measure else "decimal" for column, measure in totals_of(plan).items()}
 
 
@@ -425,8 +437,9 @@ def totals_of(plan):
 
 
 def groups_of(plan):
-    """The columns of gold that are not a total, name -> type: the rows can be shared out by them."""
-    return {name: kind for name, kind in gold_columns(plan).items() if name not in totals_of(plan)}
+    """The columns of gold that are not a total, name -> type: the rows can be shared out by them. The ones that only put another one in order are not here."""
+    order = {number for _, _, _, number in times_of(plan).values()}
+    return {name: kind for name, kind in gold_columns(plan).items() if name not in totals_of(plan) and name not in order}
 
 
 def to_hide(plan, name):
@@ -527,6 +540,7 @@ data = data.drop("_found")
     groups = [(name, sql(name)) for name in gold["by"]]
     if date := next((name for name in gold["by"] if columns[name]["type"] in ("date", "datetime")), None):
         groups.append((texts["month"], f"date_format(`{date}`, 'yyyy-MM')"))
+        groups += [(name, how) for name, (_, _, how, _) in times_of(plan).items()]
     sums = [(measure_column(plan, measure), to_sql(trees[measure["name"]]) if "sum" in measure else "1") for measure in gold["measures"]]
     return cells, groups, sums
 
@@ -682,14 +696,19 @@ def model(plan, state, folder):
 
     name = plan["gold"]["table"]
     table = quote(name)  # always with quotes: it can be a reserved word, such as order
-    rules, measures = rules_in_model(plan), totals_of(plan)
+    rules, measures, times = rules_in_model(plan), totals_of(plan), times_of(plan)
     texts = {"table": "", "columns": {}, "measures": {}} | rules.get("describe", {})
     lines = [*about(texts["table"]), f"table {table}", f"\tsourceLineageTag: [{plan['layers']['gold']}].[{name}]", ""]  # with these tags, the page of the model knows that they are the table and the columns of gold
     for column, measure in measures.items():
         lines += [*about(texts["measures"].get(measure["name"]), "\t"), f"\tmeasure {quote(measure['name'])} = SUM({table}[{column}])", f"\t\tformatString: {number_format(plan, measure)}", ""]
+    if plan.get("focus"):  # the KPIs of its approach, and the texts of its report that change with the data
+        import focus_page
+        for one in focus_page.measures(plan, state.get("days")):
+            lines += [*about(one["about"], "\t"), f"\tmeasure {quote(one['name'])} =", *(f"\t\t\t{line}" for line in one["formula"].splitlines()), *([f"\t\tformatString: {one['format']}"] if one["format"] else []), *(["\t\tisHidden"] if one["hidden"] else []), f"\t\tdisplayFolder: {one['folder']}", ""]
+    numbers = {number for _, _, _, number in times.values()}  # the ones that only put another column in order: nobody has to see them
     for column, kind in gold_columns(plan).items():
-        hidden = column in measures
-        lines += [*about(texts["columns"].get(column), "\t"), f"\tcolumn {column if hidden else quote(label(plan, column))}", f"\t\tdataType: {TYPES[kind]}", *(["\t\tisHidden"] if hidden else []), *(["\t\tformatString: Short Date"] if kind == "date" else []), "\t\tsummarizeBy: none", f"\t\tsourceLineageTag: {column}", f"\t\tsourceColumn: {column}", ""]
+        hidden, sort = column in measures, times[column][3] if column in times else None
+        lines += [*about(texts["columns"].get(column), "\t"), f"\tcolumn {column if hidden else quote(label(plan, column))}", f"\t\tdataType: {TYPES[kind]}", *(["\t\tisHidden"] if hidden or column in numbers else []), *(["\t\tformatString: Short Date"] if kind == "date" else []), "\t\tsummarizeBy: none", f"\t\tsourceLineageTag: {column}", f"\t\tsourceColumn: {column}", *([f"\t\tsortByColumn: {quote(label(plan, sort))}"] if sort else []), ""]
     lines += [f"\tpartition {table} = entity", "\t\tmode: directLake", "\t\tsource", f"\t\t\tentityName: {name}", f"\t\t\tschemaName: {plan['layers']['gold']}", "\t\t\texpressionSource: OneLake", ""]
     write(folder / "definition.pbism", {"version": "4.2", "settings": {}})
     write(folder / "definition/database.tmdl", "database\n\tcompatibilityLevel: 1604\n")
@@ -740,8 +759,13 @@ def report_settings(plan):
 
 
 def report(plan, state, folder):
-    """One page: the totals, a chart by day or by month and bars for the first two groups. Only what the plan has. With a style, the same page in its colors and its letter, with the name of the project in a band."""
+    """One page: the totals, a chart by day or by month and bars for the first two groups. Only what the plan has. With a style, the same page in its colors and its letter, with the name of the project in a band.
+    With the approach of an area, the page is the one of that area: see focus_page.py."""
     import style  # here: it takes the groups and the totals from this file
+
+    if plan.get("focus"):
+        import focus_page
+        return focus_page.report(plan, state, folder)
 
     look = style.make(plan["style"]) if plan.get("style") else None  # a plan that says nothing gives the usual page
     schema, table, by = SCHEMA + "item/report/", plan["gold"]["table"], TEXTS[plan["language"]]["by"]

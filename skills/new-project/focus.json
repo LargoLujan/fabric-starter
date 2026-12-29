@@ -1,0 +1,70 @@
+{
+  "safety": {
+    "style": "graphite-orange",
+    "own": ["lost", "light", "scare", "days_off", "kind", "with_leave", "leave_from"],
+    "en": {"name": "Safety at work", "for": "Where people get hurt, why, and if it is getting better", "by": "Everything goes by the day it happened"},
+    "es": {"name": "Riesgos laborales", "for": "Dónde se hace daño la gente, por qué, y si va a mejor", "by": "Todo va por el día en que pasó"},
+    "private": ["name", "surname", "nombre", "apellido", "apellidos", "dni", "nie", "nif", "passport", "pasaporte", "birth", "nacimiento", "age", "edad", "sex", "sexo", "gender", "nationality", "nacionalidad", "diagnosis", "diagnostico", "injury description", "descripcion de la lesion", "body part", "parte del cuerpo", "witness", "testigo", "email", "correo", "phone", "telefono"],
+    "roles": {
+      "date": {"is": "date", "en": {"name": "the day it happened", "words": ["date of incident", "date of injury", "incident date", "accident date", "event date", "date", "day"]}, "es": {"name": "el día en que pasó", "words": ["fecha del accidente", "fecha accidente", "fecha del suceso", "fecha", "dia"]}},
+      "place": {"is": "group", "en": {"name": "the place", "words": ["place", "site", "establishment", "location", "department", "area", "zone", "section"]}, "es": {"name": "el lugar", "words": ["lugar", "centro", "seccion", "zona", "area", "departamento", "planta", "sitio"]}},
+      "shift": {"is": "group", "en": {"name": "the shift", "words": ["shift"]}, "es": {"name": "el turno", "words": ["turno"]}},
+      "cause": {"is": "group", "en": {"name": "the cause", "words": ["cause", "source of injury", "event or exposure"]}, "es": {"name": "la causa", "words": ["causa", "forma", "agente material", "desviacion"]}},
+      "hours": {"is": "number", "en": {"name": "the hours worked", "words": ["total hours worked", "hours worked", "worked hours", "labor hours", "hours"]}, "es": {"name": "las horas trabajadas", "words": ["horas trabajadas", "horas efectivas", "horas hombre", "horas"]}},
+      "lost": {"is": "number", "en": {"name": "how many accidents had days off", "words": ["lost time cases", "lost time", "with days off"]}, "es": {"name": "cuántos accidentes fueron con baja", "words": ["accidentes con baja", "con baja"]}},
+      "light": {"is": "number", "en": {"name": "how many accidents had no days off", "words": ["first aid cases", "no lost time", "without days off", "first aid"]}, "es": {"name": "cuántos accidentes fueron sin baja", "words": ["accidentes sin baja", "sin baja"]}},
+      "scare": {"is": "number", "en": {"name": "how many near misses there were", "words": ["near misses", "near miss", "close calls", "close call"]}, "es": {"name": "cuántos casi accidentes hubo", "words": ["casi accidentes", "cuasi accidentes", "sustos", "incidentes"]}},
+      "days_off": {"is": "number", "en": {"name": "the days off", "words": ["days away from work", "days away", "lost days", "days off"]}, "es": {"name": "los días de baja", "words": ["dias de baja", "jornadas perdidas", "dias perdidos", "jornadas no trabajadas"]}},
+      "leave_from": {"is": "date", "en": {"name": "the first day off", "words": ["first day away", "date away started"]}, "es": {"name": "el día de la baja", "words": ["fecha de baja medica", "fecha de baja", "fecha baja"]}},
+      "leave_to": {"is": "date", "en": {"name": "the last day off", "words": ["last day away"]}, "es": {"name": "el día del alta", "words": ["fecha de alta medica", "fecha de alta", "fecha alta"]}},
+      "kind": {"is": "group", "en": {"name": "what happened", "words": ["event type", "incident type", "what happened", "event", "type", "outcome"]}, "es": {"name": "qué pasó", "words": ["tipo de suceso", "suceso", "que paso", "tipo de accidente", "tipo"]},
+        "values": {"lost": ["with days off", "with days away", "lost time", "con baja"], "light": ["without days off", "first aid", "no lost time", "sin baja", "leve"], "scare": ["near miss", "close call", "casi accidente", "cuasi accidente", "accidente blanco", "incidente", "susto"]}},
+      "with_leave": {"is": "group", "en": {"name": "if it had days off", "words": ["lost time", "days away", "with days off"]}, "es": {"name": "si fue con baja", "words": ["con baja", "baja"]}, "values": {"yes": ["yes", "y", "true", "si", "s"], "no": ["no", "n", "false"]}}
+    },
+    "totals": {
+      "lost_time": {"en": "Lost-time cases", "es": "Accidentes con baja", "from": ["lost", "1 if kind == 'lost' else 0", "1 if with_leave == 'yes' else 0", "1 if days_off > 0 else 0"]},
+      "no_days": {"en": "Cases without days off", "es": "Accidentes sin baja", "from": ["light", "1 if kind == 'light' else 0", "1 if with_leave == 'no' else 0"]},
+      "near": {"en": "Near misses reported", "es": "Casi accidentes avisados", "from": ["scare", "1 if kind == 'scare' else 0"]},
+      "events": {"en": "Everything that happened", "es": "Todo lo que ha pasado", "from": ["lost + light + scare", "1 if kind in ('lost', 'light', 'scare') else 0", "lost + light", "rows unless hours"]},
+      "hours": {"en": "Hours worked", "es": "Horas trabajadas", "from": ["hours"]},
+      "days_off": {"en": "Days off", "es": "Días de baja", "from": ["days_off", "days(leave_from, leave_to) + 1"]}
+    },
+    "kpis": {
+      "frequency": {"formula": {"en": "lost_time * 200000 / hours", "es": "lost_time * 1000000 / hours"}, "over": "year", "digits": 1, "good": "down",
+        "en": {"name": "Lost-time case rate", "unit": "Cases with days off, for each 100 full-time people in a year", "asks": "Are there more or fewer accidents for the hours that we work?", "beware": "With few hours, a single case sends it up. Read the year so far, never one month alone."},
+        "es": {"name": "Índice de frecuencia", "unit": "Accidentes con baja por cada millón de horas trabajadas", "asks": "¿Hay más o menos accidentes para las horas que trabajamos?", "beware": "Con pocas horas, un solo accidente lo dispara. Mira lo que va de año, nunca un mes suelto."},
+        "source": ["https://www.insst.es/documentacion/colecciones-tecnicas/ntp-notas-tecnicas-de-prevencion/37-serie-ntp-numeros-1191-a-1214-ano-2024/ntp-1211-estadisticas-de-accidentabilidad-en-la-empresa-2024", "https://www.osha.gov/sites/default/files/OSHA-RK-Forms-Package.pdf"]},
+      "severity": {"formula": {"en": "days_off * 1000000 / hours", "es": "days_off * 1000 / hours"}, "over": "year", "digits": {"en": 0, "es": 2}, "good": "down",
+        "en": {"name": "Severity rate", "unit": "Days off for each million hours worked", "asks": "How many days of work do accidents cost us?", "beware": "The days of whoever is still away keep adding up, so the latest month looks better than it is."},
+        "es": {"name": "Índice de gravedad", "unit": "Días de baja por cada mil horas trabajadas", "asks": "¿Cuántos días de baja nos cuestan los accidentes?", "beware": "Los días de una baja que sigue abierta aún se suman: el último mes parece mejor de lo que es."},
+        "source": ["https://www.mites.gob.es/estadisticas/eat/eat25/FuentesyNotas.pdf", "https://webapps.ilo.org/ilostat-files/SSM/SSM8/E/ANNEX.html"]},
+      "since": {"formula": "since(lost_time)", "needs": ["hours"], "good": "up",
+        "en": {"name": "Days without a lost-time case", "unit": "From the last one to the latest day with data", "asks": "How long is it since somebody had to stay at home after an accident?", "beware": "A long streak can be luck, or silence. No prizes for it, and always next to the near misses."},
+        "es": {"name": "Días sin accidentes con baja", "unit": "Desde el último hasta el último día con datos", "asks": "¿Cuántos días llevamos sin que nadie se quede en casa por un accidente?", "beware": "Una racha larga puede ser suerte, o silencio. Sin premios, y siempre al lado de los casi accidentes."},
+        "source": ["https://www.osha.gov/laws-regs/standardinterpretations/2012-03-12-0"]},
+      "near_misses": {"formula": "near", "over": "year",
+        "en": {"name": "Near misses this year", "unit": "Scares without harm that somebody told", "asks": "Do people report the scares before somebody gets hurt?", "beware": "At first, more of them is good news: people speak up. If accidents grow at the same time, it is not."},
+        "es": {"name": "Casi accidentes del año", "unit": "Sustos sin daño que alguien ha contado", "asks": "¿Se avisa de los sustos antes de que alguien se haga daño?", "beware": "Que suban al principio es buena señal: se avisa más. Si a la vez suben los accidentes, es mala."},
+        "source": ["https://www.aiche.org/sites/default/files/docs/pages/ccps_process_safety_metrics_-_v4.1.pdf"]},
+      "lost_cases": {"formula": "lost_time", "over": "year", "good": "down",
+        "en": {"name": "Lost-time cases this year", "unit": "Accidents that kept somebody at home for a day or more", "asks": "How many accidents kept somebody off work?", "beware": "Do not compare two places with this alone: where more people work, there are more of them."},
+        "es": {"name": "Accidentes con baja del año", "unit": "Accidentes que dejaron a alguien en casa un día o más", "asks": "¿Cuántos accidentes con baja ha habido?", "beware": "No compares dos centros solo con esto: donde trabaja más gente, hay más accidentes."},
+        "source": ["https://www.mites.gob.es/estadisticas/eat/eat25/FuentesyNotas.pdf", "https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.7"]},
+      "length": {"formula": "days_off / lost_time", "over": "year", "digits": 1,
+        "en": {"name": "Days off for each case", "unit": "Average length of the time off", "asks": "When somebody gets hurt, how many days away does it mean?", "beware": "One very long case pulls it up. And with only one case it is not an average: it is one person."},
+        "es": {"name": "Duración media de las bajas", "unit": "Días de baja por cada accidente con baja", "asks": "Cuando hay un accidente, ¿cuántos días de baja supone?", "beware": "Una baja muy larga la sube ella sola. Y con un solo accidente no es una media: es una persona."},
+        "source": ["https://www.mites.gob.es/estadisticas/eat/eat25/FuentesyNotas.pdf"]}
+    },
+    "page": {"across": [
+      [5, {"down": [
+        [10, {"piece": "cards", "wide": 2, "most": 4}],
+        [9, {"piece": "line", "of": ["frequency", "lost_time", "events"], "en": "Are we getting better?", "es": "¿Vamos a mejor?"}]]}],
+      [7, {"down": [
+        [11, {"piece": "heat", "of": ["events", "lost_time", "near"], "rows": ["place", "cause"], "columns": ["shift", "weekday"],
+          "en": {"shift": "Where, and on which shift, does it happen?", "weekday": "Where, and on which day, does it happen?"}, "es": {"shift": "¿Dónde y en qué turno pasa?", "weekday": "¿Dónde y qué día pasa?"}}],
+        [8, {"across": [
+          [1, {"piece": "pyramid", "all": ["lost_time", "no_days", "near"], "least": 2, "en": "Do we find out in time?", "es": "¿Nos enteramos a tiempo?", "note": {"en": "If the near misses are fewer than the accidents, people are probably not reporting them", "es": "Si hay menos sustos que accidentes, lo más probable es que no se avise"}}],
+          [1, {"piece": "bars", "of": ["events", "lost_time", "near"], "by": ["cause"], "en": "Why does it happen?", "es": "¿Por qué pasa?"}]]}]]}]
+    ]}
+  }
+}
