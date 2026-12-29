@@ -1,0 +1,168 @@
+"""The page of an approach, without Fabric: each kind of piece, in the report and in the drawing that is seen before it. The data is of a choir that does not exist."""
+import datetime
+import json
+import os
+import pathlib
+import re
+import subprocess
+import sys
+import xml.etree.ElementTree
+
+import pytest
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "skills/new-project/scripts"))
+import definitions
+import focus
+import focus_drawing
+import focus_page
+import pages
+import sources
+import style
+from test_pages import MODEL, fields_asked, inside, pages_of, said, touch, within
+
+STUDY = pathlib.Path(os.environ.get("REPORT_SCHEMAS") or ROOT.parent / "informes/estudio")  # the public schemas of Microsoft are not in this repository
+ROLES = {"cardVisual": {"Data"}, "lineChart": {"Category", "Y"}, "clusteredColumnChart": {"Category", "Y"}, "clusteredBarChart": {"Category", "Y"}, "pivotTable": {"Rows", "Values"}, "funnel": {"Y"}, "waterfallChart": {"Category", "Y", "Tooltips"},
+         "scatterChart": {"Category", "X", "Y"}, "tableEx": {"Values"}, "slicer": {"Values"}}
+MORE = {"lineChart": {"Rows"}, "pivotTable": {"Columns"}, "scatterChart": {"Size"}}  # what a piece can have, and does not need
+BARE = {"shape", "textbox", "actionButton", "image"}
+KPI = {"unit": "What it is", "asks": "What does it answer?", "beware": "It is only an invention."}
+
+
+def text(name):
+    return {"en": {"name": name, **KPI}, "es": {"name": name + " (es)", **KPI}, "source": ["https://example.com"]}
+
+
+def role(kind, *words, **more):
+    return {"is": kind, "en": {"name": words[0], "words": list(words)}, "es": {"name": words[0], "words": list(words)}, **more}
+
+
+CHOIR = {
+    "style": "violet", "own": ["songs"], "en": {"name": "The choir", "for": "Everything", "by": "The day of the concert"}, "es": {"name": "El coro", "for": "Todo", "by": "El día del concierto"}, "private": ["email"],
+    "roles": {"date": role("date", "date", "day"), "place": role("group", "town"), "voice": role("group", "voice"), "entry": role("group", "entry"), "part": role("group", "part"),
+              "songs": role("number", "songs"), "people": role("number", "people"), "seats": role("number", "seats"), "claps": role("number", "claps"), "money": role("number", "money")},
+    "totals": {name: {"en": name.capitalize(), "es": name.capitalize() + " (es)", "from": [name]} for name in ("songs", "people", "seats", "claps", "money")} | {"concerts": {"en": "Concerts", "es": "Conciertos", "from": ["rows"]}},
+    "kpis": {"full": {"formula": "people / seats", "percent": True, "good": "up", **text("How full it was")}, "money": {"formula": "money", "good": "up", "sign": True, **text("Money")}, "each": {"formula": "claps / songs", "digits": 1, "good": "down", **text("Claps for each song")},
+             "year": {"formula": "people", "over": "year", **text("People this year")}, "since": {"formula": "since(songs)", "good": "up", **text("Days without a song")}, "mean": {"formula": "mean(people)", "digits": 1, "good": "up", **text("People each day")}}}
+LEAVES = {
+    "cards": {"piece": "cards", "wide": 3, "most": 6},
+    "giant": {"piece": "giant", "of": ["money"]},
+    "line": {"piece": "line", "of": ["full"], "en": "Is it going better?", "es": "¿Va a mejor?"},
+    "line by hour": {"piece": "line", "all": ["people", "seats"], "over": ["hour"], "en": "At what time?", "es": "¿A qué hora?"},
+    "months": {"piece": "months", "all": ["people", "seats"], "en": "Month by month?", "es": "¿Mes a mes?"},
+    "months of the year": {"piece": "months", "of": ["people"], "over": ["season"], "en": "Which months?", "es": "¿En qué meses?", "note": {"en": "All the years together", "es": "Todos los años juntos"}},
+    "multiples": {"piece": "multiples", "of": ["full"], "by": ["place"], "between": [2, 8], "en": "Does any town go another way?", "es": "¿Algún pueblo va por otro lado?"},
+    "bars": {"piece": "bars", "of": ["people"], "by": ["place"], "en": "Where are they from?", "es": "¿De dónde son?"},
+    "bars, the lowest first": {"piece": "bars", "of": ["full"], "by": ["place"], "look": "least", "en": "Where is it emptier?", "es": "¿Dónde está más vacío?"},
+    "heat": {"piece": "heat", "of": ["people"], "rows": ["place"], "columns": ["voice"], "en": {"voice": "Who sings where?"}, "es": {"voice": "¿Quién canta dónde?"}},
+    "heat of the week": {"piece": "heat", "of": ["mean"], "rows": ["weekday"], "columns": ["hour", "voice"], "en": {"hour": "When?", "voice": "Who, each day?"}, "es": {"hour": "¿Cuándo?", "voice": "¿Quién, cada día?"}},
+    "funnel": {"piece": "funnel", "all": ["seats", "people", "claps"], "least": 3, "en": "Where do we lose them?", "es": "¿Dónde los perdemos?"},
+    "pyramid": {"piece": "pyramid", "all": ["songs", "claps", "people"], "least": 3, "en": "Few or many?", "es": "¿Pocos o muchos?", "note": {"en": "It is only a pyramid", "es": "Es solo una pirámide"}},
+    "path": {"piece": "path", "all": ["seats", "people", "claps"], "least": 3, "en": "How many get there?", "es": "¿Cuántos llegan?"},
+    "waterfall": {"piece": "waterfall", "of": ["money"], "by": ["entry"], "en": "Where does the money go?", "es": "¿Adónde va el dinero?"},
+    "statement": {"piece": "statement", "all": ["money", "people"], "rows": ["part"], "within": ["entry"], "en": "Line by line?", "es": "¿Línea a línea?"},
+    "scatter": {"piece": "scatter", "x": ["seats"], "y": ["people"], "size": ["claps"], "by": ["place"], "between": [3, 60], "en": "Which town is worth it?", "es": "¿Qué pueblo compensa?"},
+    "details": {"piece": "details", "all": ["people", "full", "money", "each"], "by": ["place"], "color": "full", "en": "Town by town?", "es": "¿Pueblo a pueblo?"},
+    "details, the lowest first": {"piece": "details", "all": ["full", "people"], "by": ["place"], "look": "least", "en": "Where first?", "es": "¿Por dónde empezar?"},
+}
+
+
+def rows():
+    """The concerts of a choir, from October 2025 to November 2026: always the same ones, and with holes, as there are in any data."""
+    found, places, voices = [], ["Almería", "Bilbao", "Cádiz", "Lugo", "O'Hare"], ["High", "Low", None]
+    accounts = [("Income", "Tickets", 900.5), ("Income", "Records", 120.25), ("Expenses", "Hall", -400), ("Expenses", "Travel", -310.1), ("Expenses", "Scores", None)]
+    for number in range(150):
+        day = datetime.datetime(2025, 10, 3, 18 + number % 3, 30) + datetime.timedelta(number * 2.8 // 1)
+        part, entry, money = accounts[number % 5]
+        found.append({"id": number, "date": day, "town": places[number * 7 % 5], "voice": voices[number % 3], "part": part, "entry": entry, "songs": number % 4, "people": 20 + number * 13 % 60, "seats": 80 + number % 3 * 10, "claps": number * 5 % 17, "money": money})
+    return found
+
+
+def plan_of(leaf, lang="en", look="violet", targets=None, only=None, more=None):
+    """A project of the choir, with an approach whose page has some cards and one piece more."""
+    kinds = {"id": "integer", "date": "datetime", "town": "text", "voice": "text", "part": "text", "entry": "text", "money": "decimal"}
+    plan = {"project": "Our choir", "language": lang, "workspace": "Tests", "source": "file", "load": "notebook", "destination": {"type": "Lakehouse", "existing": None}, "names": {"model": "choir_model", "report": "choir_report"},
+            "tables": {"choir": {"from": "choir.csv", "key": ["id"], "required": ["id"], "columns": {name: {"original": name.capitalize(), "type": kinds.get(name, "integer")} for name in rows()[0]}}},
+            "gold": {"table": "choir_summary", "main": "choir", "joins": [], "by": ["date"], "time": "month", "measures": []}, "style": look, **(more or {})}
+    page = leaf if leaf["piece"] == "cards" else {"across": [[4, LEAVES["cards"] | {"wide": 1, "most": 2}], [8, leaf]]}
+    focus.ALL["choir"] = {**CHOIR, "page": page}
+    able = focus.possible(focus.ALL["choir"], plan, rows=rows())
+    return focus.add(plan, "choir", able, targets, only)
+
+
+@pytest.fixture(autouse=True)
+def no_choir_left():
+    yield
+    focus.ALL.pop("choir", None)
+
+
+def model_of(plan):
+    """What the model has, by the names that people see."""
+    table = plan["gold"]["table"]
+    return {("Column", table, definitions.name_in_model(plan, name)) for name in definitions.gold_columns(plan)} | {("Measure", table, one["name"]) for one in [*plan["gold"]["measures"], *focus_page.measures(plan)]}
+
+
+def write(plan, folder):
+    focus_page.report(plan, {"items": {"model": MODEL}, "days": 400}, folder)
+    definitions.platform(folder, "Report", "choir")
+    return pages_of(folder)
+
+
+def problems(there, known):
+    """What is wrong in the pages of an approach, in words."""
+    found = []
+    for name, (page, pieces) in there.items():
+        for file, piece in pieces.items():
+            where, place, body = f"{name}/{file}", piece["position"], piece["visual"]
+            kind, around = body["visualType"], body["visualContainerObjects"]
+            if not within(place, {"x": 0, "y": 0, "width": page["width"], "height": page["height"]}):
+                found.append(f"{where}: it goes out of the page")
+            if any(value != round(value) for value in (place[one] for one in ("x", "y", "width", "height"))):
+                found.append(f"{where}: its place is not in whole numbers")
+            band = lambda one: pieces[one]["position"]["y"] < pages.BAND
+            found += [f"{where}: it is over {other}, or too near it" for other in pieces if other > file and touch(place, pieces[other]["position"], 0 if band(file) or band(other) else 8)]
+            if not 10 <= len(said(around["general"], "altText") or "") <= 250:
+                found.append(f"{where}: it has no alternative text")
+            if kind not in BARE:
+                roles = set(body["query"]["queryState"])
+                if not ROLES[kind] <= roles <= ROLES[kind] | MORE.get(kind, set()):
+                    found.append(f"{where}: its data is not where a {kind} looks for it: {roles}")
+                if kind != "slicer" and file != "under" and not said(around["title"], "text"):
+                    found.append(f"{where}: it has no title")
+            found += [f"{where}: the model has no {one[0].lower()} {one[2]}" for one in fields_asked(piece) if one not in known]
+            found += [f"{where}: {one['Literal']['Value']} is not written as Power BI reads it" for one in inside(piece) if "Literal" in one and not re.fullmatch(r"true|false|null|-?\d+(\.\d+)?[DL]|'([^']|'')*'", str(one["Literal"]["Value"]))]
+    return found
+
+
+@pytest.mark.parametrize("lang, look", [("en", "violet"), ("es", "night"), ("es", "clean")])
+@pytest.mark.parametrize("leaf", LEAVES)
+def test_each_kind_of_piece(tmp_path, leaf, lang, look):
+    """In the report and in the drawing: its fields are in the model, it stays in its place, and what it says of its data is the same in the two."""
+    plan = plan_of(LEAVES[leaf], lang, look, {"full": 0.6, "each": 3})
+    assert focus.wrong(plan) == []
+    kinds = [one["kind"] for one in focus_page.pieces(plan)]
+    assert LEAVES[leaf]["piece"] in kinds, "the piece is not in the page"
+    there = write(plan, tmp_path / "choir.Report")
+    assert problems(there, model_of(plan)) == []
+    numbers = focus.Numbers(plan, rows())
+    drawn = focus_drawing.drawing(plan, numbers, style.make(look))
+    tree = xml.etree.ElementTree.fromstring(drawn)
+    assert "nan" not in drawn and "None" not in drawn and "inf" not in drawn
+    for one in tree.iter("rect"):
+        assert float(one.get("x")) >= 0 and float(one.get("x")) + float(one.get("width")) <= pages.PAGE[0] + 1 and float(one.get("y")) + float(one.get("height")) <= pages.PAGE[1] + 1, one.attrib
+
+
+@pytest.mark.parametrize("look", ["violet", "clean"])
+def test_the_schemas_of_microsoft_take_every_piece(tmp_path, look):
+    """The public schemas say if each file has the shape that Power BI reads, and if each option of the format exists. All the reports at the same time: it takes a while to start."""
+    checker = STUDY / "validate_pbir.py"
+    if not checker.exists():
+        pytest.skip("the public schemas are not here. Put them in a folder, with their checker, and say which one in REPORT_SCHEMAS")
+    asked = {}
+    for number, leaf in enumerate(LEAVES.values()):
+        folder = tmp_path / f"{number}.Report"
+        write(plan_of(leaf, "es", look, {"full": 0.6}), folder)
+        asked[leaf["piece"], number] = subprocess.Popen([sys.executable, "-I", "-X", "utf8", str(checker), str(folder)], stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        if len(asked) % 4 == 0:
+            list(asked.values())[-4].wait(120)
+    assert {name: one.communicate(timeout=120)[0].decode("utf-8")[-600:] for name, one in asked.items() if one.wait(120)} == {}

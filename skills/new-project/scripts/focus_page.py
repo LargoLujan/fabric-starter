@@ -19,24 +19,24 @@ PATH = 176  # how high the steps of a path are, with the question over them
 
 WORDS = {
     "en": {"month": "Month", "how": "How to read it", "back": "Back to the report", "title": "How to read it: {name}",
-           "target": "Target: {value}", "goal": "Target", "since": "{what}, adding up since January 1", "by_month": "{what}, month by month", "by_day": "{what}, day by day",
+           "target": "Target: {value}", "goal": "Target", "since": "{what}, adding up since January 1", "by_month": "{what}, month by month", "by_day": "{what}, day by day", "by_other": "{what}, by {by}",
            "most": "{what}. Highest: {who} ({value})", "least": "{what}. Lowest: {who} ({value})", "first": "{what}. First: {who}, {share} of the total", "loss": "Most are lost from {before} to {after}: {share}",
-           "ends": "What adds the most: {up} ({plus}). What takes the most: {down} ({minus})", "months": "Month by month", "left": "What is left",
-           "ratio": "All together", "worked": "How it is worked out: ", "beware": "Careful: ", "up": "It is good news when it goes up.", "down": "It is good news when it goes down.", "none": "Going up is not good or bad by itself.", "own": "A KPI of your own.",
+           "ends": "What adds the most: {up} ({plus}). What takes the most: {down} ({minus})", "left": "What is left",
+           "ratio": "All together", "worked": "How it is worked out: ", "beware": "Careful: ", "up": "It is good news when it goes up.", "down": "It is good news when it goes down.", "none": "Going up is not good or bad by itself.", "few": "With fewer than {number}, it says nothing: nobody has to be recognized.", "own": "A KPI of your own.",
            "alt": {"card": "Card: {name}. {unit}", "line": "Line: {name}, {by} by {by}.", "heat": "Table with colors: {name} by {rows} and {columns}. The stronger the color, the higher the number.", "pyramid": "Three steps, one over the other, with how many there are of each: {names}.",
                    "funnel": "Funnel, from the first step to the last one: {names}.", "path": "Arrows, one for each step, with how many get there: {names}.", "bars": "Bars: {name} by {by}, in order.",
                    "months": "Columns: {names}, by {by}.", "multiples": "A little line for each {by}: {name}.", "waterfall": "Waterfall: {name} by {by}. What adds goes up, what takes away goes down, and the last bar is what is left.",
-                   "statement": "Table that opens in two levels, {rows} and {within}: {names}.", "scatter": "Cloud of points, one for each {by}: {names}.", "table": "Table by {by}: {names}.", "how": "Button that goes to the page that says how each number is read.", "back": "Button that goes back to the report.",
+                   "statement": "Table that opens in two levels, {rows} and {within}: {names}.", "scatter": "Cloud of points, one for each {by}: {names}.", "details": "Table by {by}: {names}.", "how": "Button that goes to the page that says how each number is read.", "back": "Button that goes back to the report.",
                    "pick": "List to choose what is seen, by {by}.", "note": "How to read {name}.", "seen": "Which days are seen in the page."}},
     "es": {"month": "Mes", "how": "Cómo se lee", "back": "Volver al informe", "title": "Cómo se lee: {name}",
-           "target": "Objetivo: {value}", "goal": "Objetivo", "since": "{what}, sumando desde el 1 de enero", "by_month": "{what}, mes a mes", "by_day": "{what}, día a día",
+           "target": "Objetivo: {value}", "goal": "Objetivo", "since": "{what}, sumando desde el 1 de enero", "by_month": "{what}, mes a mes", "by_day": "{what}, día a día", "by_other": "{what}, por {by}",
            "most": "{what}. Donde más: {who} ({value})", "least": "{what}. Donde menos: {who} ({value})", "first": "{what}. Lo primero: {who}, el {share} del total", "loss": "Donde más se pierden, de {before} a {after}: el {share}",
-           "ends": "Lo que más suma: {up} ({plus}). Lo que más resta: {down} ({minus})", "months": "Mes a mes", "left": "Lo que queda",
-           "ratio": "Todo junto", "worked": "Cómo se calcula: ", "beware": "Cuidado: ", "up": "Es buena noticia que suba.", "down": "Es buena noticia que baje.", "none": "Que suba no es bueno ni malo por sí solo.", "own": "Un KPI tuyo.",
+           "ends": "Lo que más suma: {up} ({plus}). Lo que más resta: {down} ({minus})", "left": "Lo que queda",
+           "ratio": "Todo junto", "worked": "Cómo se calcula: ", "beware": "Cuidado: ", "up": "Es buena noticia que suba.", "down": "Es buena noticia que baje.", "none": "Que suba no es bueno ni malo por sí solo.", "few": "Con menos de {number} no dice nada: así no se reconoce a nadie.", "own": "Un KPI tuyo.",
            "alt": {"card": "Tarjeta: {name}. {unit}", "line": "Línea: {name}, por {by}.", "heat": "Tabla con colores: {name} por {rows} y {columns}. Cuanto más fuerte es el color, más alto es el número.", "pyramid": "Tres escalones, uno encima de otro, con cuántos hay de cada: {names}.",
                    "funnel": "Embudo, del primer paso al último: {names}.", "path": "Flechas, una por cada paso, con cuántos llegan: {names}.", "bars": "Barras: {name} por {by}, en orden.",
                    "months": "Columnas: {names}, por {by}.", "multiples": "Una línea pequeña por cada {by}: {name}.", "waterfall": "Cascada: {name} por {by}. Lo que suma sube, lo que resta baja, y la última barra es lo que queda.",
-                   "statement": "Tabla en dos niveles, {rows} y {within}: {names}.", "scatter": "Nube de puntos, uno por cada {by}: {names}.", "table": "Tabla por {by}: {names}.", "how": "Botón que va a la página que explica cada número.", "back": "Botón que vuelve al informe.",
+                   "statement": "Tabla en dos niveles, {rows} y {within}: {names}.", "scatter": "Nube de puntos, uno por cada {by}: {names}.", "details": "Tabla por {by}: {names}.", "how": "Botón que va a la página que explica cada número.", "back": "Botón que vuelve al informe.",
                    "pick": "Lista para elegir qué se ve, por {by}.", "note": "Cómo se lee {name}.", "seen": "Qué días se ven en la página."}},
 }
 
@@ -123,13 +123,16 @@ def said_of(plan, one):
     if "note" in one:
         return {"text": one["note"]}
     if kind in BY_DATE:
-        way = "since" if what["over"] == "year" else "by_day" if one["over"] == focus.day_of(plan) else "by_month"
-        return {"text": words[way].format(what=what["name"]) if len(one["kpis"]) == 1 else words["months"]}
+        way = {focus.day_of(plan): "by_day", focus.column_of(plan, "month"): "by_month"}.get(one["over"], "by_other")
+        text = words["since" if what["over"] == "year" and way != "by_other" else way]
+        if len(one["kpis"]) > 1:  # each one has its name over the chart
+            text = text.partition(", ")[2][:1].upper() + text.partition(", ")[2][1:]
+        return {"text": text.format(what=what["name"], by=definitions.name_in_model(plan, one["over"]).lower())}
     if kind in ("funnel", "path"):
         return {"text": words["loss"], "look": "loss", "empty": ""}
     if kind == "waterfall":
         return {"text": words["ends"], "look": "ends", "by": [one["by"]], "empty": what["name"]}
-    if kind in ("heat", "bars", "table"):
+    if kind in ("heat", "bars", "details"):
         least = one.get("look") == "least"  # a part of the total can only be said of what is added up, and not of a rate
         return {"text": words["least" if least else "most" if what["made"] or kind == "heat" else "first"], "look": "least" if least else "most", "by": [one[part] for part in ("rows", "columns", "by") if part in one], "empty": what["name"]}
     return None
@@ -199,6 +202,12 @@ def past_target(table, kpi, bad):
 def has_border(kpi):
     """If a KPI has a number from which it goes wrong: the target that they gave, or the zero."""
     return bool(kpi["good"]) and (kpi["target"] is not None or kpi["sign"])
+
+
+def painted(one):
+    """The KPI of a table that has a color behind, stronger where it is higher. None if it has a target: then its number is red where it is wrong, and red over a strong color is not read."""
+    kpi = next((kpi for kpi in one["kpis"] if kpi["id"] == one.get("color")), one["kpis"][0])
+    return None if has_border(kpi) else kpi
 
 
 def above_zero(name, table, measure):
@@ -381,11 +390,12 @@ class Report(pages.Pages):
                           {"categoryLabels": [card(show=True, fontSize=10)], "categoryAxis": axis(across), "valueAxis": axis(up), "legend": [card(show=False)], "bubbles": [card(bubbleSize=-10, preventOverflow=True)],
                            "ratioLine": [{**card(show=True, displayName=self.words["ratio"], lineColor=color(self.look["ink"]), style="dashed", transparency=0, width=1), "selector": {"id": "1"}}]}, 320)
 
-    def table(self, one):
+    def details(self, one):
+        """A row for each thing, with several numbers, and a color behind the one that matters most."""
         by, numbers = self.column(one["by"]), self.values(one)
-        painted = [kpi for kpi in one["kpis"] if kpi["id"] == one.get("color")] or one["kpis"][:1]
+        colored = painted(one)
         return self.drawn(one, "tableEx", {"Values": [by, *numbers]}, (numbers[0], "Ascending" if one.get("look") == "least" else "Descending"),
-                          {"columnHeaders": [card(autoSizeColumnWidth=True, columnAdjustment="growToFit")], "values": [*self.shades([{"table": self.table, "name": kpi["measure"]} for kpi in painted]), *self.red(one["kpis"])], "total": [card(totals=False)]}, 320)
+                          {"columnHeaders": [card(autoSizeColumnWidth=True, columnAdjustment="growToFit")], "values": [*(self.shades([{"table": self.table, "name": colored["measure"]}]) if colored else []), *self.red(one["kpis"])], "total": [card(totals=False)]}, 320)
 
     def red(self, kpis):
         """In a table, the numbers that are on the wrong side of their target, or under zero where that is bad."""
@@ -458,7 +468,7 @@ class Report(pages.Pages):
 
     def note(self, name, kpi, place):
         words, look = self.words, self.look
-        parts = [(kpi["name"], "", 13), ("", kpi["asks"] or words["own"], 10), (words["worked"], focus.in_words(self.plan, kpi) + ".", 10), ("", words[kpi["good"] or "none"], 10), *([(words["beware"], kpi["beware"], 10)] if kpi["beware"] else [])]
+        parts = [(kpi["name"], "", 13), ("", kpi["asks"] or words["own"], 10), (words["worked"], focus.in_words(self.plan, kpi) + ".", 10), ("", words[kpi["good"] or "none"] + (" " + words["few"].format(number=kpi["few"][1]) if kpi["few"] else ""), 10), *([(words["beware"], kpi["beware"], 10)] if kpi["beware"] else [])]
         size = self.fitted(parts, place)
         run = lambda text, points, bold, ink: {"value": text, "textStyle": {"fontFamily": look["font"], "fontSize": f"{points}pt", "color": ink, **({"fontWeight": "bold"} if bold else {})}}
         lines = [{"textRuns": [run(text, points - (10 - size) * (points == 10), bold, ink) for text, bold, ink in ((head, True, look["ink"] if points == 13 else look["text"]), (rest, False, look["text"])) if text]} for head, rest, points in parts]

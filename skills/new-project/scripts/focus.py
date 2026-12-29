@@ -11,6 +11,8 @@ A KPI is a formula with totals, such as "lost_time * 1000000 / hours". It can al
   since(x)   how many days have gone by since the last one that had x
   past(x)    x, only of the days that are over: what was for tomorrow is not late yet
 
+And "few": ["last(people)", 5]: where there are fewer than five, it says nothing. A rate of three people is not a rate: it is what happens to somebody.
+
 It asks Fabric nothing, and it never prints the content of a row.
 """
 import ast
@@ -178,7 +180,7 @@ def possible(approach, plan, given=None, rows=None):
     sums = {name: recipe_of(approach, name, found, values) for name in approach["totals"]} | {name: value for name, value in (given or {}).items() if name in approach["totals"]}
     done, missing = [], {}
     for name, one in approach["kpis"].items():
-        needed = [*totals_in(formula_of(one, language)), *one.get("needs", [])]
+        needed = [*needed_by(one, language), *one.get("needs", [])]
         lacks = [role for total in needed if not sums[total] for role in missing_for(approach, total, found)]
         lacks += ["date"] if asks_for_days(one, language) and "date" not in found else []
         if lacks or any(not sums[total] for total in needed):
@@ -227,6 +229,11 @@ def read(formula, names=None):
         raise ValueError(f"'{formula}' can only have totals ({', '.join(names or [])}), numbers, + - * / and {', '.join(SPECIAL)}")
     check(tree)
     return tree
+
+
+def needed_by(kpi, language):
+    """The totals that a KPI needs: the ones of its formula, and the ones that say if there are too few to say anything."""
+    return list(dict.fromkeys([*totals_in(formula_of(kpi, language)), *(totals_in(kpi["few"][0]) if kpi.get("few") else [])]))
 
 
 def totals_in(formula):
@@ -306,8 +313,8 @@ def kpis(plan):
         formula = formula_of(one, language)
         names = own_names(plan) if own else focus["totals"]
         tree = read(formula, names)
-        total = names[tree.id] if isinstance(tree, ast.Name) and one.get("over") != "year" else None  # a KPI that is a total as it is has no measure of its own
-        kpi = {"id": asked["id"], "tree": tree, "totals": {name: names[name] for name in totals_in(formula)}, "over": one.get("over"), "good": one.get("good"), "compare": one.get("compare", one.get("over") or "month"),
+        total = names[tree.id] if isinstance(tree, ast.Name) and one.get("over") != "year" and not one.get("few") else None  # a KPI that is a total as it is has no measure of its own
+        kpi = {"id": asked["id"], "tree": tree, "totals": {name: names[name] for name in needed_by(one, language)}, "few": (read(one["few"][0], names), one["few"][1]) if one.get("few") else None, "over": one.get("over"), "good": one.get("good"), "compare": one.get("compare", one.get("over") or "month"),
                "target": asked.get("target"), "sign": one.get("sign", False), "source": one.get("source", []), "made": not total, **texts}
         kpi["name"] = texts["name"] or total
         kpi["measure"] = total or kpi["name"]
@@ -323,7 +330,7 @@ def numbers(plan):
     measures, found = {measure["name"]: measure for measure in plan["gold"]["measures"]}, {kpi["id"]: kpi for kpi in kpis(plan) if kpi["id"] != OWN}
     for one, name in plan["focus"].get("totals", {}).items():
         if name in measures and one not in found:
-            found[one] = {"id": one, "tree": read(one), "totals": {one: name}, "over": None, "good": None, "compare": "month" if day_of(plan) else "none", "target": None, "sign": False, "source": [], "made": False, "name": name, "unit": "", "asks": "", "beware": "", "measure": name,
+            found[one] = {"id": one, "tree": read(one), "totals": {one: name}, "few": None, "over": None, "good": None, "compare": "month" if day_of(plan) else "none", "target": None, "sign": False, "source": [], "made": False, "name": name, "unit": "", "asks": "", "beware": "", "measure": name,
                           "format": definitions.number_format(plan, measures[name])}
     return found
 
@@ -424,7 +431,7 @@ def add(plan, name, able, targets=None, only=None, own=None, most=3):
     chosen = [one for one in able["kpis"] if one in only] if only else shown(plan, approach, able)
     used = [used for _, used in page_for(plan, approach, able, {*chosen, *able["totals"]})]
     on_page = [one for each in used for one in [*each.get("all", []), *(each[part] for part in NUMBERS if part in each)]]
-    needed = [one for one in approach["totals"] if one in able["totals"] and (one in on_page or any(one in totals_in(formula_of(approach["kpis"][kpi], language)) for kpi in chosen))]
+    needed = [one for one in approach["totals"] if one in able["totals"] and (one in on_page or any(one in needed_by(approach["kpis"][kpi], language) for kpi in chosen))]
     names, taken = {}, {measure["name"]: measure for measure in gold["measures"]}
     for one in needed:
         what = {"count": True} if able["totals"][one] is True else {"sum": able["totals"][one]}
@@ -522,6 +529,8 @@ class Dax:
         divided = [f"__{number}" for number, one in enumerate(before, 1) if one.startswith("DIVIDE")]
         if divided and text not in divided:  # without this, 1 minus nothing would be 1, and an empty month would look perfect
             text = f"IF({' && '.join(f'NOT ISBLANK({one})' for one in divided)}, {text})"
+        if kpi["few"]:
+            text = f"IF({write(kpi['few'][0])} >= {kpi['few'][1]}, {text})"
         text = "\n".join([*(f"VAR __{number} = {one}" for number, one in enumerate(before, 1)), f"RETURN {text}"]) if before else text
         if kpi["over"] == "year" and self.day:
             inside = text if not before else "(\n" + "\n".join("    " + line for line in text.splitlines()) + "\n)"
@@ -581,7 +590,7 @@ class Dax:
     def sentence(self, one):
         """The line under the title of a piece, with what has to be looked for in the data: where there is most, or in which step most are lost. If there is nothing, only what the piece shows."""
         says, kpis = one["says"], one["kpis"]
-        text, empty = says["text"].replace("{what}", kpis[0]["name"]), definitions.dax_value("text", says["empty"])
+        text, empty = says["text"].replace("{what}", kpis[0]["name"]), definitions.dax_value("text", says["empty"]) if says["empty"] else '""'
         if says["look"] == "loss":
             steps = [f"VAR __{number} = [{kpi['measure']}]" for number, kpi in enumerate(kpis, 1)]
             lost = [f"VAR __lost{number} = IF(__{number} > 0, 1 - DIVIDE(__{number + 1}, __{number}))" for number in range(1, len(kpis))]
@@ -704,6 +713,8 @@ class Numbers:
             if left is None or right is None or isinstance(node.op, ast.Div) and right == 0:
                 return None
             return left / right if isinstance(node.op, ast.Div) else left * right
+        if kpi["few"] and (work(kpi["few"][0]) or 0) < kpi["few"][1]:
+            return None
         return work(kpi["tree"])
 
     def special(self, name, total, where):

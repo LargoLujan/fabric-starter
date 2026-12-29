@@ -85,12 +85,16 @@ class Drawing:
         digits = next(digits for digits in range(4) if digits == 3 or abs(round(step * (100 if share else 1), digits) - step * (100 if share else 1)) < 1e-9)
         return focus.written(value, "#,0" + ("." + "0" * digits if digits else "") + ("%" if share else ""), self.language)
 
+    def order(self, column):
+        """What puts the things of a column in order: the days of the week and the months of the year go by their number, and the rest by its name."""
+        number = focus.time_columns(self.plan).get(column, (None,) * 4)[3]
+        place = {row[column]: row[number] for row in self.numbers.rows} if number else {}
+        return lambda thing: (thing is None, place.get(thing) or 0, "" if thing is None else thing)
+
     def among(self, kpi, column, where=None):
         """A KPI for each thing of a column: [(name, number)], in the order of the column."""
-        order = focus.time_columns(self.plan).get(column, (None,) * 4)[3]
-        found = self.numbers.shared(kpi, column, where)
-        place = {row[column]: row[order] for row in self.numbers.rows} if order else {}
-        return sorted(found.items(), key=lambda one: (one[0] is None, place.get(one[0]) or 0, one[0]) if one[0] is not None else (True, 0, ""))
+        order = self.order(column)
+        return sorted(self.numbers.shared(kpi, column, where).items(), key=lambda one: order(one[0]))
 
     def wrong(self, kpi, value):
         """If a number is on the wrong side of its target, or of the zero when its sign says if it goes well."""
@@ -137,7 +141,7 @@ class Drawing:
     def axis(self, one, room, series, bars=False):
         """What a chart by dates has around: (what is drawn, where each date goes, how high each number goes, the room of each date)."""
         x, y, width, height = room
-        kpi, dates = one["kpis"][0], sorted({date for points in series for date, _ in points if date is not None})
+        kpi, dates = one["kpis"][0], sorted({date for points in series for date, _ in points if date is not None}, key=self.order(one["over"]))
         values = [value for points in series for _, value in points] + ([kpi["target"]] if kpi["target"] is not None and not bars else [])
         marks = steps_for(min(0, *values) if bars else min(values), max(values) if len(set(values)) > 1 or not bars else max(*values, 0)) if values else [0, 1]
         said = [self.mark(mark, kpi, marks[1] - marks[0]) for mark in marks]
@@ -231,7 +235,7 @@ class Drawing:
         rows = rows if one["rows"] in times else sorted(rows, key=lambda row: -row[1])
         cells = {(row, column): self.numbers.value(kpi, {one["rows"]: row, one["columns"]: column}) for row, _ in rows for column in columns}
         values = [value for value in cells.values() if value is not None]
-        names = min(width * 0.36, max(style.wide(str(name), SUB, self.look["font"]) for name, _ in rows) + 16)
+        names = min(width * 0.36, max(style.wide(str(name), SUB, self.look["font"]) for name in [*(name for name, _ in rows), definitions.name_in_model(self.plan, one["rows"]) + "    "]) + 16)
         wide, high = (width - names) / len(columns), min(34, max(22, (height - 28) / len(rows)))
         found += self.box(x, y, width, 28, self.look["low"]) + self.text(x + 6, y + 19, definitions.name_in_model(self.plan, one["rows"]), SUB, self.look["ink"], names, 600)
         found += "".join(self.text(x + names + wide * (number + 0.5), y + 19, name, SUB, self.look["ink"], wide - 6, 600, "middle") for number, name in enumerate(columns))
@@ -312,13 +316,13 @@ class Drawing:
                 found += (self.box(place(number) - wide + 9, top + 1, wide - 2, high - 2, behind) if behind else "") + self.text(place(number), top + high / 2 + 5, said, SUB, ink or self.look["text"], wide - 8, weight, "end")
         return found
 
-    def table(self, one):
+    def details(self, one):
         found, room = self.panel(one)
         kpis, least = one["kpis"], one.get("look") == "least"
         every = sorted(self.among(kpis[0], one["by"]), key=lambda row: row[1] if least else -row[1])
         values = [[self.numbers.value(kpi, {one["by"]: name}) for kpi in kpis] for name, _ in every]
-        painted = next((number for number, kpi in enumerate(kpis) if kpi["id"] == one.get("color")), 0)
-        some = [row[painted] for row in values if row[painted] is not None]
+        painted = next((number for number, kpi in enumerate(kpis) if kpi is focus_page.painted(one)), None)
+        some = [row[painted] for row in values if row[painted] is not None] if painted is not None else []
 
         def paint(line, number):
             value, kpi = values[line][number - 1], kpis[number - 1]
