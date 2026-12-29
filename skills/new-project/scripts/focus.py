@@ -658,9 +658,7 @@ class Numbers:
                 value = 1 if "count" in measure else sources.value_of(trees[measure["name"]], row)
                 if value is not None:
                     totals[measure["name"]] = (totals[measure["name"]] or 0) + value
-        self.rows, self.by_day = list(added.values()), {}
-        for row in self.rows if self.day else []:
-            self.by_day.setdefault(row[self.day], []).append(row)
+        self.rows, self.lists = list(added.values()), {}
         self.dates = [name for name in (self.day, texts["month"]) if self.day]  # what says which days are seen
         self.times = self.dates + [name for name in time_columns(plan) if name != TIMES[language]["hour"][0]] if self.day else []
 
@@ -670,14 +668,24 @@ class Numbers:
         role = next(role for role, (column, _) in names.items() if column == name)
         return {"weekday": DAYS[language][day.weekday()], "weekday_number": day.weekday() + 1, "season": month_of(day, language), "season_number": day.month, "hour": getattr(moment, "hour", 0)}[role]
 
+    def having(self, column):
+        """The rows of each value of a column: {value: [rows]}. With it, nobody has to look at all the rows each time."""
+        if column not in self.lists:
+            found = self.lists[column] = {}
+            for row in self.rows:
+                found.setdefault(row[column], []).append(row)
+        return self.lists[column]
+
     def seen(self, where, without=()):
         """The rows that are seen: where says a value, or a condition, for some columns."""
-        asked, rows = {name: value for name, value in where.items() if name not in without}, self.rows
-        if self.day in asked:  # only the days have conditions, and it is faster to look at each day once than at each row
-            value = asked.pop(self.day)
-            rows = [row for day, some in self.by_day.items() if (value(day) if callable(value) else day == value) for row in some]
+        asked, rows, first = {name: value for name, value in where.items() if name not in without}, self.rows, None
+        for name, value in asked.items():  # first, the column that leaves the fewest rows
+            some = [row for day, inside in self.having(name).items() if value(day) for row in inside] if callable(value) else self.having(name).get(value, [])
+            if first is None or len(some) < len(rows):
+                rows, first = some, name
         for name, value in asked.items():
-            rows = [row for row in rows if row[name] == value]
+            if name != first:
+                rows = [row for row in rows if (value(row[name]) if callable(value) else row[name] == value)]
         return rows
 
     def total(self, name, where):
