@@ -357,7 +357,7 @@ class Dress:
             row = [f"<b>{name}</b><p><span>{self.line(do)}</span> <i>{self.line(end)}</i></p>{self.films[number]}" for number, (name, (_, do, end)) in enumerate(zip(names, rows[1:]), 1)]
             return "".join((f"<h2>{name}</h2>" if name else "") + '<ol class="way">' + "".join(f'<li data-n="{number}">{one}</li>' for number, one in some) + "</ol>" for name, some in blocks(self.lang, row))
         wide = [max(len(re.sub(r"[*`\[]|\]\(.+?\)", "", row[n])) for row in rows) for n in range(len(rows[0]))]
-        kind = "small" if max(wide) < 27 and sum(wide) < 62 else "stack two" if len(wide) == 2 else "stack"  # on a phone, a long one is a list
+        kind = "small" if max(wide) < 27 and sum(wide) + 3 * max(0, len(wide) - 4) < 62 else "stack two" if len(wide) == 2 else "stack"  # on a phone, a long one is a list
         out = self.html(text).replace("<table>", f'<table class="{kind}">')
         # A name goes in one line. A long one, such as an address, can only be cut after one of its signs
         out = re.sub(r"<code>([^<\s]+)</code>", lambda found: f'<code class="name">{found[1]}</code>' if len(html.unescape(found[1])) < 27 else "<code>" + re.sub(r"(//?|_|%20)(?=[^/])", r"\1<wbr>", found[1]) + "</code>", out)

@@ -352,3 +352,10 @@ def test_nobody_is_sent_to_a_powershell_window():
     """Only the text beside the video can name it: it says how the video installs it."""
     for text in [read(name).replace("```powershell\n", "") for name in ON_GITHUB] + steps("en") + steps("es"):
         assert "powershell" not in text.lower() and not re.search(r"\birm\b|install\.ps1", text)
+
+
+@pytest.mark.parametrize("lang, folder, first", [("es", "es/modelo", "Año y mes"), ("en", "better-model", "Year and month")])
+def test_a_table_with_many_columns_is_a_list_on_a_phone(lang, folder, first):
+    """The months of the new totals: six short columns that are wider than a phone, with the space around each one."""
+    page = (ROOT / "site" / "public" / folder / "index.html").read_text(encoding="utf-8")
+    assert re.search(rf'<table class="stack">\s*<thead>\s*<tr>\s*<th>{first}</th>', page)
