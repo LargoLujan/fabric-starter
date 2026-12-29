@@ -208,7 +208,7 @@ def ask(role, query):
 
 
 notebookutils.notebook.exit(json.dumps([ask(*one) for one in json.loads(QUESTIONS)]))'''
-NOT_THERE = re.compile(r"(cannot|can't) (be found|find|be determined)|failed to resolve name|not a valid table", re.IGNORECASE)  # what a model says of what somebody cannot see: that there is no such thing
+NOT_THERE = re.compile(r"(cannot|can't) (be found|find|be determined)|failed to resolve name|not a valid table|no se puede (determinar|encontrar)", re.IGNORECASE)  # what a model says of what somebody cannot see: that there is no such thing
 ANOTHER = re.compile(r"time[d -]*out|cancel|memory|memoria|tiempo|too (long|many)|permission|permiso|capacity|capacidad|busy", re.IGNORECASE)  # and what it says when the problem is another one, even if it names it
 
 

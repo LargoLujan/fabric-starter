@@ -432,6 +432,10 @@ def apply(folder):
         print("\nThe notebooks were already like this. Nothing was changed, and nothing has to be loaded again.")
         return show(open_it=project.link("silver_notebook"), next_step="run, when something new arrives. To load everything again: run --full")
     print("\nThe notebooks now load only what is new. Nothing has been loaded with them yet.")
+    if "star_model" in state["items"]:
+        import star
+        if waiting := star.another_history(project):
+            print(f"NOTE: {waiting} After the load: apply again, of the better-model guide (/fabric-starter:better-model). Until then, the pipeline stops there, at the end, with everything else loaded")
     show(open_it=project.link("silver_notebook"), next_step="run. " + ("It loads everything again, because the notebooks have changed" if everything else "It makes the first load, which is complete: it is the starting point") + ". It takes between three and five minutes")
     print_left_behind(project)
 

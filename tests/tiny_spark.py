@@ -3,13 +3,18 @@ It knows only what that notebook uses: anything else is an error. It says if the
 import datetime
 import hashlib
 import json
+import operator
 import re
 import sqlite3
 import sys
 import types
 
 KINDS = {"integer": "bigint", "decimal": "double", "text": "string", "date": "date", "datetime": "timestamp"}  # the types of a plan, as Spark calls them
-CASTS = {"bigint": int, "double": float, "string": str, "date": lambda value: value}
+CASTS = {"bigint": int, "double": float, "string": str, "date": lambda value: value and day_of(value)}
+
+
+def day_of(value):
+    return datetime.date.fromisoformat(value[:10]) if isinstance(value, str) else value.date() if isinstance(value, datetime.datetime) else value
 
 
 def kind_of(value):
@@ -27,6 +32,34 @@ class Column:
 
     def cast(self, kind):
         return Column(lambda row: None if (value := self.work(row)) is None else CASTS[kind](value), self.name, kind, self.whole)
+
+    def compared(self, other, how):
+        other = other if isinstance(other, Column) else Column(lambda row: other)
+        return Column(lambda row: None if (one := self.work(row)) is None or (two := other.work(row)) is None else how(one, two), self.name)
+
+    def __eq__(self, other):
+        return self.compared(other, operator.eq)
+
+    def __ge__(self, other):
+        return self.compared(other, operator.ge)
+
+    def __lt__(self, other):
+        return self.compared(other, operator.lt)
+
+    __hash__ = object.__hash__
+
+    def __and__(self, other):
+        return Column(lambda row: False if False in (found := (self.work(row), other.work(row))) else None if None in found else True, self.name)
+
+    def __or__(self, other):
+        return Column(lambda row: True if True in (found := (self.work(row), other.work(row))) else None if None in found else False, self.name)
+
+    def over(self, name):
+        """This, in the rows of the table that have the same in that column. The table says which rows it has just before each work."""
+        return Column(lambda row: self.work([one for one in self.functions.rows if one[name] == row[name]]), self.name)
+
+    def isNull(self):
+        return Column(lambda row: self.work(row) is None, self.name)
 
     def isNotNull(self):
         return Column(lambda row: self.work(row) is not None, self.name)
@@ -71,6 +104,19 @@ class Functions:
         found.condition = condition.work
         return found
 
+    def to_date(self, column):
+        return (self.col(column) if isinstance(column, str) else column).cast("date")
+
+    def coalesce(self, *columns):
+        return Column(lambda row: next((value for column in columns if (value := column.work(row)) is not None), None))
+
+    def struct(self, *columns):
+        columns = [self.col(column) if isinstance(column, str) else column for column in columns]
+        return Column(lambda row: {column.name: column.work(row) for column in columns})
+
+    def to_json(self, column):
+        return Column(lambda row: json.dumps({name: value for name, value in column.work(row).items() if value is not None}, default=str, ensure_ascii=False))  # what is empty is not said, as in Spark
+
     def xxhash64(self, column):
         return Column(lambda row: int.from_bytes(hashlib.sha256((column.work(row) or "").encode("utf-8")).digest()[:8], "big", signed=True))
 
@@ -88,7 +134,9 @@ class Functions:
 
     def together(self, column, how):
         column = self.col(column) if isinstance(column, str) else column
-        return Column(lambda rows: how(found) if (found := [value for row in rows if (value := column.work(row)) is not None]) else None, whole=True)
+        found = Column(lambda rows: how(found) if (found := [value for row in rows if (value := column.work(row)) is not None]) else None, whole=True)
+        found.functions = self
+        return found
 
     def sum(self, column):
         return self.together(column, sum)
@@ -126,6 +174,7 @@ class Table:
         columns = [self.spark.F.col(column) if isinstance(column, str) else column for column in columns]
         names = [column.name for column in columns]
         assert len({name.lower() for name in names}) == len(names), f"two columns with the same name: {names}"
+        self.spark.F.rows = self.rows
         if any(column.whole for column in columns):
             return Table(self.spark, names, [{column.name: column.work(self.rows) for column in columns}])
         return Table(self.spark, names, [{column.name: column.work(row) for column in columns} for row in self.rows], {column.name: column.kind or self.kinds.get(column.name) for column in columns})
@@ -143,7 +192,17 @@ class Table:
     def drop(self, *names):
         return Table(self.spark, [name for name in self.names if name not in names], [{name: value for name, value in row.items() if name not in names} for row in self.rows], self.kinds)
 
+    def distinct(self):
+        return Table(self.spark, self.names, list({tuple(row.values()): row for row in self.rows}.values()), self.kinds)
+
     def join(self, other, name, how):
+        if isinstance(name, Column):  # by a condition, and not by a name
+            assert how == "left" and not set(self.names) & set(other.names), f"two columns with the same name in {self.names} and {other.names}"
+            nothing = [dict.fromkeys(other.names)]
+            return Table(self.spark, self.names + other.names, [one | match for one in self.rows for match in ([two for two in other.rows if name.work(one | two)] or nothing)], other.kinds | self.kinds)
+        if how in ("left_semi", "left_anti"):  # only the ones that are there, or only the ones that are not
+            there = {row[name] for row in other.rows} - {None}
+            return Table(self.spark, self.names, [row for row in self.rows if (row[name] in there) == (how == "left_semi")], self.kinds)
         assert how == "left" and not (set(self.names) & set(other.names)) - {name}, f"two columns with the same name in {self.names} and {other.names}"
         found = {}
         for row in other.rows:
@@ -215,10 +274,12 @@ def run(notebook, silver, base="abfss://w@onelake/cafe_data"):
         spark.tables[f"{base}/Tables/{path}"] = Table(spark, kinds, [{name: row.get(name) for name in kinds} for row in rows], kinds)
     pyspark, sql = types.ModuleType("pyspark"), types.ModuleType("pyspark.sql")
     sql.functions, pyspark.sql = spark.F, sql
+    window = types.ModuleType("pyspark.sql.window")
+    window.Window = types.SimpleNamespace(partitionBy=lambda name: name)
     tools = types.SimpleNamespace(lakehouse=types.SimpleNamespace(getWithProperties=lambda name: {"properties": {"abfsPath": base}}), fs=types.SimpleNamespace(put=lambda path, text, over: spark.files.update({path.removeprefix(f"{base}/Files/"): text})))
     code = "\n".join(line for line in notebook.splitlines() if not line.startswith("# "))
-    before = {name: sys.modules.get(name) for name in ("pyspark", "pyspark.sql")}
-    sys.modules.update({"pyspark": pyspark, "pyspark.sql": sql})
+    before = {name: sys.modules.get(name) for name in ("pyspark", "pyspark.sql", "pyspark.sql.window")}
+    sys.modules.update({"pyspark": pyspark, "pyspark.sql": sql, "pyspark.sql.window": window})
     try:
         exec(compile(code, "notebook", "exec"), {"spark": spark, "notebookutils": tools, "get_ipython": lambda: types.SimpleNamespace(set_custom_exc=lambda *words: None)})
     finally:

@@ -1,12 +1,12 @@
-"""A second model beside the one of always, for what a table that is already added up cannot answer: have we sold more than last month? how much this year? what part is of each product?
-It is a star: a table with each thing that happens, one for each thing it is looked at by, and one with the days, joined by their keys. The model of always, its report and its roles are not touched.
+"""A second model beside the usual one, for what a table that is already added up cannot answer: have we sold more than last month? how much this year? what part is of each product?
+It is a star: a table with each thing that happens, one for each thing it is looked at by, and one with the days, joined by their keys. The usual model, its report and its roles are not touched.
 
   star.py look FOLDER      which tables it would have, what the model of now answers and what it does not, and what prevents it, if something does (changes nothing)
   star.py draft FOLDER [--compare previous change year average share rank] [--by-choice] [--period] [--again]
                            write a proposal in plan.json, in its part "star". --by-choice: whoever looks chooses what a chart goes by. --period: see any total as it was the month before
   star.py plan FOLDER      check that part and show what it will do (changes nothing)
   star.py apply FOLDER [--replace]
-                           make its tables, its model and its report, and compare its totals with the ones of the model of always. --replace: also over what somebody changed in Fabric
+                           make its tables, its model and its report, and compare its totals with the ones of the usual model. --replace: also over what somebody changed in Fabric
   star.py check FOLDER     what each new total says, month by month, next to the same sum done here, without that model (changes nothing)
   star.py run FOLDER       make its tables again after a load, when there is no pipeline that does it
 """
@@ -30,21 +30,24 @@ import incremental
 import pages
 import sources
 from definitions import quote
-from fabric import api, caught, in_time, moment, show, speak, stop, time_left, together, wait_for
+from fabric import api, caught, in_time, moment, run_once, show, speak, stop, time_left, together, wait_for
 
 COMPARE = ("previous", "change", "year", "average", "share", "rank")  # what each total can be compared with, in the order in which the plan says it
+WEEK = 7  # a month whose data begins later than this day has only a part, and the one after it is not compared with it
+MOST_OF_A_ROLE = 500  # the rows of a group that are asked as if it were a role: they come in the answer of a notebook
+EXACT = 6  # the decimals that say who goes first. With all of them, 10.1 + 20.2 and 30.3 are two numbers, and two that sell the same would have two positions
 MOST = 24  # the rows of a table that check shows. It compares all of them: a shop can have thousands of customers
 PIECES = {"notebook": "star_notebook", "model": "star_model", "report": "star_report"}  # each name of plan["star"], and its item
 WORDS = {
-    "en": {"calendar": "Calendar", "choice": "See by", "period": "Period", "key": "key", "day": "Date", "year": "Year", "month": "Year and month", "month_name": "Month", "month_number": "Month number",
-           "in_gold": {"day": "date", "year": "year", "month": "year_month", "month_name": "month", "month_number": "month_number"}, "table": "calendar", "names": ("7_star", "star_model", "star_report"), "field": "field", "order": "order",
+    "en": {"calendar": "Calendar", "choice": "See by", "period": "Period", "key": "key", "day": "Date", "year": "Year", "month": "Year and month", "month_name": "Month", "month_number": "Month number", "data": "With data",
+           "in_gold": {"day": "date", "year": "year", "month": "year_month", "month_name": "month", "month_number": "month_number", "data": "with_data"}, "table": "calendar", "names": ("7_star", "star_model", "star_report"), "field": "field", "order": "order",
            "months": ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
            "compare": {"previous": "{name}, previous month", "change": "{name}, change", "year": "{name}, in the year", "average": "{name}, 7-day average", "share": "{name}, share of the total", "rank": "{name}, position"},
            "about": {"previous": "The month before. If the last month is halfway, it counts only the same days", "change": "How much it went up or down since the month before", "year": "Since January 1", "average": "For each day, on average, in the last 7 days. The days without data do not count",
                      "share": "What part it is of everything that is being seen", "rank": "Its position, from the most to the least"},
            "items": {"now": "Now", "previous": "Previous month", "change": "Change"}},
-    "es": {"calendar": "Calendario", "choice": "Ver por", "period": "Periodo", "key": "clave", "day": "Fecha", "year": "Año", "month": "Año y mes", "month_name": "Mes", "month_number": "Número de mes",
-           "in_gold": {"day": "fecha", "year": "anio", "month": "anio_mes", "month_name": "mes", "month_number": "mes_numero"}, "table": "calendario", "names": ("7_estrella", "modelo_estrella", "informe_estrella"), "field": "campo", "order": "orden",
+    "es": {"calendar": "Calendario", "choice": "Ver por", "period": "Periodo", "key": "clave", "day": "Fecha", "year": "Año", "month": "Año y mes", "month_name": "Mes", "month_number": "Número de mes", "data": "Con datos",
+           "in_gold": {"day": "fecha", "year": "anio", "month": "anio_mes", "month_name": "mes", "month_number": "mes_numero", "data": "con_datos"}, "table": "calendario", "names": ("7_estrella", "modelo_estrella", "informe_estrella"), "field": "campo", "order": "orden",
            "months": ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"],
            "compare": {"previous": "{name}, mes anterior", "change": "{name}, cambio", "year": "{name}, en el año", "average": "{name}, media de 7 días", "share": "{name}, parte del total", "rank": "{name}, puesto"},
            "about": {"previous": "Lo del mes anterior. Si el último mes va a medias, cuenta solo los mismos días", "change": "Cuánto ha subido o bajado desde el mes anterior", "year": "Desde el 1 de enero", "average": "Al día, de media, en los últimos 7 días. Los días sin datos no cuentan",
@@ -52,31 +55,35 @@ WORDS = {
            "items": {"now": "Ahora", "previous": "Mes anterior", "change": "Cambio"}},
 }
 PLAN = {
-    "en": {"title": "THE MODEL IN A STAR: {project}", "first": "A second model, beside the one of always. That one, its report and its roles stay as they are.",
-           "fact": "one row for each {row}", "dim": "one row for each {row}", "days": "one row for each day", "by": "by {column}",
-           "tables": "| Table | What it has | In Fabric |\n|---|---|---|", "in fact": "One row for each {row}: its day and its totals", "and": ", and also {columns}", "in dim": "One row for each {row}: {columns}", "with": ". With the ones of {tables} inside", "in days": "One row for each day, in whole years: {columns}",
+    "en": {"title": "THE MODEL IN A STAR: {project}", "first": "A second model, beside the usual one. That one, its report and its roles stay as they are.",
+           "fact": "one row for each {row}", "dim": "one row for each {row}", "dim versions": "one row for each version of each {row}", "days": "one row for each day", "by": "by {column}",
+           "tables": "| Table | What it has | In Fabric |\n|---|---|---|", "in fact": "One row for each {row}: its day and its totals", "and": ", and also {columns}", "in dim": "One row for each {row}: {columns}", "in dim versions": "One row for each version of each {row}: {columns}", "with": ". With the ones of {tables} inside", "in days": "One row for each day, in whole years: {columns}",
            "totals": "| New total | What it answers |\n|---|---|", "same": "And the same for {names}.",
            "previous": "How much was it the month before? If the last month is halfway, it counts only the same days", "change": "How much has it gone up or down since the month before, in %?", "year": "How much since January 1?",
            "average": "How much each day, on average, in the last 7 days? The days without data do not count", "share": "What part of the total is each {group}?", "rank": "In which position is each {group}, from the most to the least?",
-           "pieces": "| New piece | What it does |\n|---|---|", "notebook": "Makes the tables, from {silver}. It runs once now", "model": "Joins the tables, and has the totals: the ones of always, and the new ones", "report": "The report of this model, with several pages",
-           "compared": "At the end, its totals are compared with the ones of the model of always. They have to be the same.",
-           "roles": "It is born with the same roles as the model of always: {roles}. What they do not see there, they do not see here either. Those roles are born empty: you put the people in them again, in Fabric.",
+           "pieces": "| New piece | What it does |\n|---|---|", "notebook": "Makes the tables, from {silver}. It runs once now", "model": "Joins the tables, and has the totals: the usual ones, and the new ones", "report": "The report of this model, with several pages",
+           "versions": "{silver} keeps the history of {names}. Each {row} goes with what there was on its day, as in your usual model.",
+           "compared": "At the end, its totals are compared with the ones of the usual model. They have to be the same.",
+           "roles": "It is born with the same roles as the usual model: {roles}. What they do not see there, they do not see here either. Those roles are born empty: you put the people in them again, in Fabric.",
            "pipeline": "From then on, the pipeline, {name}, makes these tables too, at the end of each load.", "no pipeline": "There is no pipeline yet. Until there is one, these tables are made again with an order after each load: say it here, and I do it.",
-           "last year": "Compared with last year, not yet: this guide does not work that out, and it would need the data of both years.", "choice": "In {name}, whoever looks chooses what a chart goes by: {columns}.", "period": "In {name}, any total can be seen as it is now, as it was the month before, or how much it has changed.",
-           "people": "**The people.** {model} has the roles {roles}, and whoever is in none of them sees nothing. The ones that you put in the model of always are not here. Put each person in their own or, if you did it before, look that they are still there: in your workspace, the three dots of {model} > **Security**.",
-           "to share": "**For others to see it.** Today only whoever has a key to the workspace sees it. The steps are the same as with the report of always, now with {model}. In step 2, the card also has to be able to read these tables: {tables}.",
+           "last year": "Compared with last year, not yet: this guide does not work that out, and it would need the data of both years.", "choice": "In {name}, whoever looks chooses what a chart goes by: {columns}.", "period": "In {name}, a total can be seen as it is now, as it was the month before, or how much it has changed. The share of the total, only as it is now.",
+           "by hand": "{names}: the model has it, and the report does not come with it. You put it on the page: drag it there, as a list.",
+           "people": "**The people.** {model} has the roles {roles}, and whoever is in none of them sees nothing. The ones that you put in the usual model are not here. Put each person in their own or, if you did it before, look that they are still there: in your workspace, the three dots of {model} > **Security**.",
+           "to share": "**For others to see it.** Today only whoever has a key to the workspace sees it. The steps are the same as with the usual report, now with {model}. In step 2, the card also has to be able to read these tables: {tables}.",
            "questions": "| Question | Today | With the star |\n|---|---|---|", "yes": "yes", "no": "no", "sum": "How much is {total}, {ways}?", "ways": ("by day", "by month"), "ask last year": "How does it compare with the same month of last year?", "later": "not yet", "join": "and", "or": "or"},
     "es": {"title": "EL MODELO EN ESTRELLA: {project}", "first": "Un segundo modelo, al lado del de siempre. El de siempre, su informe y sus roles se quedan como están.",
-           "fact": "una fila por cada {row}", "dim": "una fila por cada {row}", "days": "una fila por cada día", "by": "por {column}",
-           "tables": "| Tabla | Qué tiene | En Fabric |\n|---|---|---|", "in fact": "Una fila por cada {row}: su día y sus totales", "and": ", y también {columns}", "in dim": "Una fila por cada {row}: {columns}", "with": ". Con lo de {tables} dentro", "in days": "Una fila por cada día, en años enteros: {columns}",
+           "fact": "una fila por cada {row}", "dim": "una fila por cada {row}", "dim versions": "una fila por cada versión de cada {row}", "days": "una fila por cada día", "by": "por {column}",
+           "tables": "| Tabla | Qué tiene | En Fabric |\n|---|---|---|", "in fact": "Una fila por cada {row}: su día y sus totales", "and": ", y también {columns}", "in dim": "Una fila por cada {row}: {columns}", "in dim versions": "Una fila por cada versión de cada {row}: {columns}", "with": ". Con lo de {tables} dentro", "in days": "Una fila por cada día, en años enteros: {columns}",
            "totals": "| Total nuevo | Qué contesta |\n|---|---|", "same": "Y lo mismo para {names}.",
            "previous": "¿Cuánto fue el mes anterior? Si el último mes va a medias, cuenta solo los mismos días", "change": "¿Cuánto ha subido o bajado desde el mes anterior, en %?", "year": "¿Cuánto llevamos desde el 1 de enero?",
            "average": "¿Cuánto sale al día, de media, en los últimos 7 días? Los días sin datos no cuentan", "share": "¿Qué parte del total es de cada {group}?", "rank": "¿En qué puesto va cada {group}, de más a menos?",
            "pieces": "| Pieza nueva | Qué hace |\n|---|---|", "notebook": "Hace las tablas, a partir de {silver}. Se ejecuta una vez ahora", "model": "Une las tablas y tiene los totales: los de siempre y los nuevos", "report": "El informe de este modelo, con varias páginas",
+           "versions": "En {silver} está el historial de {names}. Cada {row} va con lo que había ese día, como en tu modelo de siempre.",
            "compared": "Al acabar, sus totales se comparan con los del modelo de siempre. Tienen que ser iguales.",
            "roles": "Nace con los mismos roles que el modelo de siempre: {roles}. Lo que no ven allí, aquí tampoco lo ven. Esos roles nacen vacíos: a las personas las pones otra vez tú, en Fabric.",
            "pipeline": "Desde entonces, el pipeline, {name}, hace también estas tablas, al final de cada carga.", "no pipeline": "Todavía no hay pipeline. Hasta que lo haya, estas tablas se vuelven a hacer con una orden después de cada carga: dilo aquí, y lo hago yo.",
-           "last year": "Contra el año pasado, todavía no: esta guía no hace esa cuenta, y harían falta los datos de los dos años.", "choice": "En {name}, quien mira elige por qué va un gráfico: {columns}.", "period": "En {name}, cualquier total se puede ver como está ahora, como estaba el mes anterior, o cuánto ha cambiado.",
+           "last year": "Contra el año pasado, todavía no: esta guía no hace esa cuenta, y harían falta los datos de los dos años.", "choice": "En {name}, quien mira elige por qué va un gráfico: {columns}.", "period": "En {name}, un total se puede ver como está ahora, como estaba el mes anterior, o cuánto ha cambiado. La parte del total, solo como está ahora.",
+           "by hand": "{names}: el modelo lo tiene, y el informe no lo trae puesto. Lo pones tú en la página: se arrastra, como una lista.",
            "people": "**Las personas.** {model} tiene los roles {roles}, y quien no esté en ninguno no ve nada. Las que pusiste en el modelo de siempre aquí no están. Pon a cada una en el suyo o, si ya lo hiciste, mira que siga ahí: en tu área de trabajo, los tres puntos de {model} > **Security**.",
            "to share": "**Para que lo vean otros.** Hoy solo lo ve quien tiene una llave del área de trabajo. Los pasos son los mismos que con el informe de siempre, ahora con {model}. En el paso 2, la tarjeta tiene que poder leer también estas tablas: {tables}.",
            "questions": "| Pregunta | Hoy | Con la estrella |\n|---|---|---|", "yes": "sí", "no": "no", "sum": "¿Cuánto suma {total}, {ways}?", "ways": ("por día", "por mes"), "ask last year": "¿Y contra el mismo mes del año pasado?", "later": "todavía no", "join": "y", "or": "o"},
@@ -86,7 +93,7 @@ PLAN = {
 # ---------------------------------------------------------------- the tables
 
 def main_date(plan):
-    """The date of gold that the calendar is for: the first one, as in the report of always."""
+    """The date of gold that the calendar is for: the first one, as in the usual report."""
     columns = sources.all_columns(plan)
     return next((name for name in plan["gold"]["by"] if columns[name]["type"] in ("date", "datetime")), None)
 
@@ -132,7 +139,7 @@ def joined_by(names, word):
 
 def tables(plan):
     """The tables of the star, from what gold already uses: the facts, which are the rows of the main table with their totals, one table for each one joined to it, with its chain inside, and the days.
-    Each one with its name in the model (name), the one in gold (table) and its columns: column, in gold; name, in the model; type; from, the column of the gold of always that it is; hidden."""
+    Each one with its name in the model (name), the one in gold (table) and its columns: column, in gold; name, in the model; type; from, the column of the usual gold that it is; hidden."""
     gold, words, columns = plan["gold"], WORDS[plan["language"]], sources.all_columns(plan)
     main, day, owner, root = gold["main"], main_date(plan), owners(plan), roots(plan)
     named = (plan.get("star") or {}).get("tables") or {}
@@ -149,17 +156,17 @@ def tables(plan):
         dims.append({"name": models[-1], "table": (named.get("dims") or {}).get(name) or f"dim_{name}", "from": name, "key": key, "main_column": join["main_column"], "lookup_column": join["lookup_column"],
                      "inside": [other for other, start in root.items() if start == name and other != name and any(owner.get(one) == other for one in groups)], "columns": [groups[one] for one in groups if of[one] == name]})
     calendar = another(words["calendar"], models)
-    places = {"day": "date", "year": "integer", "month": "text", "month_name": "text", "month_number": "integer"}
+    places = {"day": "date", "year": "integer", "month": "text", "month_name": "text", "month_number": "integer", "data": "integer"}
     facts = [{"column": day, "name": definitions.label(plan, day), "type": "date", "from": day, "hidden": True}] if day else []
     facts += [{"column": dim["key"], "name": dim["key"], "type": "integer", "from": None, "hidden": True} for dim in dims] + [groups[one] for one in groups if of[one] == main]
     facts += [{"column": column, "name": column, "type": "integer" if "count" in measure else "decimal", "from": column, "hidden": True} for column, measure in definitions.totals_of(plan).items()]
     return {"fact": {"name": models[0], "table": named.get("fact") or f"fact_{main}", "from": main, "day": day, "columns": facts}, "dims": dims,
             "calendar": {"name": calendar, "table": named.get("calendar") or another(f"dim_{words['table']}", [dim["table"] for dim in dims], "_"),
-                         "columns": [{"column": words["in_gold"][one], "name": words[one], "type": kind, "from": {"day": day, "month": definitions.TEXTS[plan["language"]]["month"]}.get(one), "hidden": one == "month_number", "is": one} for one, kind in places.items()]}}
+                         "columns": [{"column": words["in_gold"][one], "name": words[one], "type": kind, "from": {"day": day, "month": definitions.TEXTS[plan["language"]]["month"]}.get(one), "hidden": one in ("month_number", "data"), "is": one} for one, kind in places.items()]}}
 
 
 def places(plan):
-    """Where each column of the gold of always is in the star: {column of gold: (table of the model, name of the column, type)}. The day and the month are in the calendar, and not in the facts."""
+    """Where each column of the usual gold is in the star: {column of gold: (table of the model, name of the column, type)}. The day and the month are in the calendar, and not in the facts."""
     shape = tables(plan)
     return {column["from"]: (table["name"], column["name"], column["type"]) for table in (shape["fact"], *shape["dims"], shape["calendar"]) for column in table["columns"] if column["from"]}
 
@@ -245,7 +252,8 @@ CALENDAR = '''
 first, last = facts.agg(F.min("DAY"), F.max("DAY")).first()
 assert first, "no row has a date, so there are no days to make the calendar with"
 assert first.year >= 1900 and last.year - first.year < 100, f"the dates go from {first} to {last}. One of them is wrong in the source: correct it there, and load again"
-days = spark.sql(f"SELECT explode(sequence(DATE'{first.year}-01-01', DATE'{last.year}-12-31')) AS NEW_DAY")
+with_data = facts.filter("`DAY` is not null").select(F.col("DAY").alias("NEW_DAY"), F.lit(1).alias("NEW_DATA")).distinct()
+days = spark.sql(f"SELECT explode(sequence(DATE'{first.year}-01-01', DATE'{last.year}-12-31')) AS NEW_DAY").join(with_data, "NEW_DAY", "left")
 months = MONTHS
 save(days.select(
     "NEW_DAY",
@@ -253,6 +261,7 @@ save(days.select(
     F.date_format("NEW_DAY", "yyyy-MM").alias("NEW_MONTH"),
     F.array(*[F.lit(name) for name in months])[F.month("NEW_DAY") - 1].alias("NEW_NAME"),
     F.month("NEW_DAY").cast("bigint").alias("NEW_NUMBER"),
+    F.coalesce(F.col("NEW_DATA"), F.lit(0)).cast("bigint").alias("NEW_DATA"),
 ), "TABLE")
 checks["days"] = [str(first), str(last)]
 '''
@@ -263,22 +272,39 @@ def as_gold(plan, state):
     return plan | {"incremental": state.get("incremental") or {}}
 
 
-def dimension(plan, dim, sql):
-    """The cell that makes one of the tables that the facts are looked at by: its key, its columns and, if it has a chain, the columns of the tables that it leads to."""
+def with_history(state, dims):
+    """The ones of these tables that are made of versions, because silver keeps the history of what they have: {name in silver: the tables with history that it is made with}."""
+    kept = [name for name, choice in (state.get("incremental") or {}).get("tables", {}).items() if choice.get("silver") == "history"]
+    return {dim["from"]: found for dim in dims if (found := [name for name in (dim["from"], *dim["inside"]) if name in kept])}
+
+
+def dimension(plan, dim, sql, kept=()):
+    """The cell that makes one of the tables that the facts are looked at by: its key, its columns and, if it has a chain, the columns of the tables that it leads to.
+    kept: the tables whose history silver keeps. Then it has a row for each version, and each fact goes with the one that was valid on its day. Gold has already looked for it, so it is taken from there: the two cannot say different things."""
     gold, columns, owner = plan["gold"], sources.all_columns(plan), owners(plan)
     chain = [join for join in gold["joins"] if roots(plan)[join["table"]] == dim["from"] and join["table"] != dim["from"]]
+    versions, now = any(name in kept for name in (dim["from"], *dim["inside"])), lambda name: '.filter("_current")' if name in kept else ""
+    own, key_of = "_own" if versions else dim["key"], f'key("{dim["main_column"]}", "{columns[dim["main_column"]]["type"]}")'
     groups = [column["column"] for column in dim["columns"]]
     needed = lambda table: [name for name in plan["tables"][table]["columns"] if name in groups and owner.get(name) == table or any(join.get("from") == table and join["main_column"] == name for join in chain)]
     kind = plan["tables"][dim["from"]]["columns"][dim["lookup_column"]]["type"]
-    lines = [f"# {dim['table']}: one row for each one of {dim['from']}" + (f", with what {' and '.join(dim['inside'])} say of it" if dim["inside"] else ""),
-             f'table = silver("{dim["from"]}").select(key("{dim["lookup_column"]}", "{kind}").alias("{dim["key"]}"), {", ".join(json.dumps(name) for name in needed(dim["from"]))})']
+    lines = [f"# {dim['table']}: one row for each {'version of each ' * versions}one of {dim['from']}" + (f", with what {' and '.join(dim['inside'])} say of it" if dim["inside"] else ""),
+             f'table = silver("{dim["from"]}"){now(dim["from"])}.select(key("{dim["lookup_column"]}", "{kind}").alias("{own}"), {", ".join(json.dumps(name) for name in needed(dim["from"]))})']
     for join in chain:
         if join["table"] not in dim["inside"] and not any(other.get("from") == join["table"] for other in chain):
             continue  # it brings nothing that is in this table
-        lines.append(f'other = silver("{join["table"]}").select(F.col("{join["lookup_column"]}").alias("{join["main_column"]}"), {", ".join(json.dumps(name) for name in needed(join["table"]) if name != join["main_column"])})')
+        lines.append(f'other = silver("{join["table"]}"){now(join["table"])}.select(F.col("{join["lookup_column"]}").alias("{join["main_column"]}"), {", ".join(json.dumps(name) for name in needed(join["table"]) if name != join["main_column"])})')
         lines.append(f'table = table.join(other, "{join["main_column"]}", "left")')
-    lines.append(f'table = table.select("{dim["key"]}", ' + ", ".join(f'F.expr("{sql[name]}").alias("{name}")' for name in groups) + ")")
-    lines.append(f'facts = facts.withColumn("{dim["key"]}", key("{dim["main_column"]}", "{columns[dim["main_column"]]["type"]}"))')
+    said = ", ".join(f'F.expr("{sql[name]}").alias("{name}")' for name in groups)
+    lines.append(f'table = table.select("{own}", {said})')
+    lines.append(f'facts = facts.withColumn("{own}", {key_of})')
+    if versions:
+        lines += ["# the versions that the facts have found, each one on its day. And, as they are now, the ones that nobody has used yet",
+                  f'used = facts.select("_own", {said}).distinct()',
+                  f'known = silver("{dim["from"]}").select(key("{dim["lookup_column"]}", "{kind}").alias("_own")).distinct()',
+                  'table = used.join(known, "_own", "left_semi").unionByName(table.join(used, "_own", "left_anti"))',
+                  f'table = table.select(F.xxhash64(F.to_json(F.struct("_own", {", ".join(json.dumps(name) for name in groups)}))).alias("{dim["key"]}"), {", ".join(json.dumps(name) for name in groups)})',
+                  f'facts = facts.withColumn("{dim["key"]}", F.xxhash64(F.to_json(F.struct("_own", {said})))).drop("_own")']
     lines.append(f'facts = look_at_by("{dim["table"]}", table, "{dim["key"]}", facts)')
     return "\n".join(lines)
 
@@ -286,6 +312,7 @@ def dimension(plan, dim, sql):
 def notebook(plan, state):
     """The notebook that makes the tables of the star, whole each time. Its rows are the ones that gold adds up, joined in the same way: that is why its totals have to be the same."""
     shape, words, schema = tables(plan), WORDS[plan["language"]], plan["layers"]
+    kept = {name for found in with_history(state, shape["dims"]).values() for name in found}
     cells, groups, sums = definitions.gold_parts(as_gold(plan, state))
     sql, place, calendar = dict(groups), definitions.gold_place(plan, state["destination"])[0], shape["calendar"]
     start = "\n\n\n".join([f'{place}\nNONE = {json.dumps(definitions.TEXTS[plan["language"]]["none"], ensure_ascii=False)}  # what a row says when nobody knows it\nchecks["rows"] = {{}}', HELPERS.replace("SILVER", schema["silver"]).strip()])
@@ -295,9 +322,9 @@ def notebook(plan, state):
     fact += [f'    F.expr("{expression}").cast("{"bigint" if kinds[name] == "integer" else "double"}").alias("{name}"),' for name, expression in sums]
     added = lambda what: ", ".join(what(name, expression) for name, expression in sums)
     made = CALENDAR
-    for old, name in {"NEW_DAY": new["day"], "NEW_YEAR": new["year"], "NEW_MONTH": new["month"], "NEW_NAME": new["month_name"], "NEW_NUMBER": new["month_number"], "DAY": shape["fact"]["day"], "MONTHS": json.dumps(words["months"], ensure_ascii=False), '"TABLE"': f'"{calendar["table"]}"'}.items():
+    for old, name in {"NEW_DAY": new["day"], "NEW_DATA": new["data"], "NEW_YEAR": new["year"], "NEW_MONTH": new["month"], "NEW_NAME": new["month_name"], "NEW_NUMBER": new["month_number"], "DAY": shape["fact"]["day"], "MONTHS": json.dumps(words["months"], ensure_ascii=False), '"TABLE"': f'"{calendar["table"]}"'}.items():
         made = made.replace(old, name)
-    cells = [start, *cells, 'checks["rows_added_by_the_joins"] = data.count() - rows\nfacts, checks["without_match"] = data.cache(), {}', *[dimension(plan, dim, sql) for dim in shape["dims"]],
+    cells = [start, *cells, 'checks["rows_added_by_the_joins"] = data.count() - rows\nfacts, checks["without_match"] = data.cache(), {}', *[dimension(plan, dim, sql, kept) for dim in shape["dims"]],
              "\n".join([f"# {shape['fact']['table']}: one row for each one of {shape['fact']['from']}, with its keys and with its totals already worked out", "facts = facts.select(", *fact, ").cache()"]), made,
              f'''
 save(facts, "{shape["fact"]["table"]}")  # the last one: what it points to is already there
@@ -323,32 +350,34 @@ def dax(table, column):
 
 
 def in_time_dax(plan):
-    """The pieces of DAX that the totals over time have in common: the day of the calendar, its month, the last day with data, and the days until it.
+    """The pieces of DAX that the totals over time have in common: the day of the calendar, its month, its mark of the days with data, the last one of them (the calendar goes to the end of the year, and the data does not),
+    and what the month before is, with when it can be compared: from a month whose data begins later than its first week, any other seems to go up a lot.
+    The first and the last day come from the calendar, and not from the facts: a role takes facts away, REMOVEFILTERS does not give them back, and each role would have another last day, and another month before.
     What has no date comes with an empty day, and for DAX an empty one goes before any other: it is left out, or it would be asked for the month before nothing."""
-    shape = tables(plan)
-    calendar = {column["is"]: dax(shape["calendar"]["name"], column["name"]) for column in shape["calendar"]["columns"]}
-    day, month = calendar["day"], calendar["month"]
-    fact = dax(shape["fact"]["name"], next(column["name"] for column in shape["fact"]["columns"] if column["from"] == shape["fact"]["day"]))
-    last = f"VAR __last = CALCULATE(MAX({fact}), REMOVEFILTERS())"  # the calendar goes to the end of the year, and the data does not
-    known = f"VAR __known = FILTER(VALUES({day}), NOT ISBLANK({day}) && {day} <= __last)"
-    return day, month, last, known
+    calendar = tables(plan)["calendar"]
+    of = {column["is"]: dax(calendar["name"], column["name"]) for column in calendar["columns"]}
+    day, edge = of["day"], lambda which: f"CALCULATE({which}({of['day']}), REMOVEFILTERS(), {of['data']} = 1)"
+    last = f"VAR __last = {edge('MAX')}"
+    before = [f"VAR __first = {edge('MIN')}", last, f"VAR __known = FILTER(VALUES({day}), NOT ISBLANK({day}) && {day} <= __last)", "VAR __before = DATEADD(__known, -1, MONTH)"]
+    return day, of["month"], of["data"], last, before, f"HASONEVALUE({of['month']}) && __first <= MINX(__before, {day}) + {WEEK - 1}"
 
 
 def compared(plan, one, name, names):
     """The lines of DAX of a new total. one: which one it is. name: the total that it compares. names: how the new ones of this total are called."""
-    day, month, last, known = in_time_dax(plan)
+    day, _, with_data, last, before, comparable = in_time_dax(plan)
     if one == "previous":
-        return [last, known, "RETURN", f"\tIF(HASONEVALUE({month}), CALCULATE([{name}], DATEADD(__known, -1, MONTH)))"]
+        return [*before, "RETURN", f"\tIF({comparable}, CALCULATE([{name}], __before))"]
     if one == "change":
-        return [f"VAR __now = [{name}]", f"VAR __before = [{names['previous']}]", "RETURN", "\tIF(NOT ISBLANK(__now) && NOT ISBLANK(__before), DIVIDE(__now - __before, __before))"]
+        return [f"VAR __now = [{name}]", f"VAR __before = [{names['previous']}]", "RETURN", "\tIF(NOT ISBLANK(__now) && NOT ISBLANK(__before), DIVIDE(__now - __before, ABS(__before)))"]  # ABS: from -100 to 50 it goes up
     if one == "year":
-        return [last, f"VAR __first = MIN({day})", "RETURN", f"\tIF(NOT ISBLANK(__first) && __first <= __last, TOTALYTD([{name}], {day}))"]
-    if one == "average":
-        return [last, f"VAR __until = MAX({day})", f"VAR __shown = MIN(__until, __last)", "RETURN", f"\tIF(NOT ISBLANK(__until) && NOT ISBLANK([{name}]), CALCULATE(AVERAGEX(VALUES({day}), [{name}]), DATESINPERIOD({day}, __shown, -7, DAY)))"]
+        return [last, f"VAR __from = MIN({day})", "RETURN", f"\tIF(NOT ISBLANK(__from) && __from <= __last, TOTALYTD([{name}], {day}))"]
+    if one == "average":  # by the days with data of everything: a cake that was sold on only one day of the seven is not sold at that rate each day
+        open_days = f"CALCULATE(COUNTROWS({quote(tables(plan)['calendar']['name'])}), {with_data} = 1)"
+        return [last, f"VAR __until = MAX({day})", "VAR __shown = MIN(__until, __last)", "RETURN", f"\tIF(NOT ISBLANK(__until) && NOT ISBLANK([{name}]), CALCULATE(DIVIDE([{name}], {open_days}), DATESINPERIOD({day}, __shown, -7, DAY)))"]
     if one == "share":
         return [f"DIVIDE([{name}], CALCULATE([{name}], ALLSELECTED()))"]  # of what the chart shows, whatever it goes by. It names no column, so a role that does not see one of them has no error here
     where = places(plan)
-    cases = [f"\tISINSCOPE({group}), RANKX(FILTER(ALLSELECTED({group}), NOT ISBLANK([{name}])), [{name}], , DESC, DENSE)" for group in (dax(*where[other][:2]) for other in groups_seen(plan))]
+    cases = [f"\tISINSCOPE({group}), RANKX(FILTER(ALLSELECTED({group}), NOT ISBLANK([{name}])), ROUND([{name}], {EXACT}), , DESC, DENSE)" for group in (dax(*where[other][:2]) for other in groups_seen(plan))]
     return ["IF(", f"\tNOT ISBLANK([{name}]),", "\tSWITCH(", "\t\tTRUE(),", *[f"\t{line}{',' * (line is not cases[-1])}" for line in cases], "\t)", ")"]
 
 
@@ -403,19 +432,21 @@ def choice_file(plan, name):
 
 
 def period_file(plan, name):
-    """The table that turns any total into the one of the month before, or into its change. Power BI calls it a calculation group."""
-    words, (_, month, last, known) = WORDS[plan["language"]], in_time_dax(plan)
-    before = f"IF(HASONEVALUE({month}), CALCULATE(SELECTEDMEASURE(), DATEADD(__known, -1, MONTH)))"
+    """The table that turns a total into the one of the month before, or into its change. Power BI calls it a calculation group.
+    A share is of what is being seen, and what is being seen is this month: with the one before it would be a false one, so it stays empty. And neither a position nor a share, nor a change, has a change in %.
+    Those totals are here as texts, and not as totals: if one of them reads something that a role cannot see, that role would have an error with any other total too."""
+    words, (*_, before, comparable) = WORDS[plan["language"]], in_time_dax(plan)
+    not_with = lambda *ones: f"NOT SELECTEDMEASURENAME() IN {{{', '.join(found)}}} && " if (found := [json.dumps(names[one], ensure_ascii=False).replace(chr(92) + chr(34), chr(34) * 2) for names in fields(plan)["measures"] for one in ones if names[one]]) else ""
     order = f"{name} ({words['order']})"
     item = lambda one, lines: [f"\t\tcalculationItem {quote(words['items'][one])} =", *(f"\t\t\t\t{line}" for line in lines), ""]
-    return "\n".join([f"table {quote(name)}", "", "\tcalculationGroup", "\t\tprecedence: 10", "", f"\t\tcalculationItem {quote(words['items']['now'])} = SELECTEDMEASURE()", "", *item("previous", [last, known, "RETURN", f"\t{before}"]),
-                      *item("change", [last, known, "VAR __now = SELECTEDMEASURE()", f"VAR __before = {before}", "RETURN", "\tIF(ISNUMERIC(__now) && NOT ISBLANK(__before), DIVIDE(__now - __before, __before))"]), '\t\t\tformatStringDefinition = "0.0%"', "",
+    return "\n".join([f"table {quote(name)}", "", "\tcalculationGroup", "\t\tprecedence: 10", "", f"\t\tcalculationItem {quote(words['items']['now'])} = SELECTEDMEASURE()", "", *item("previous", [*before, "RETURN", f"\tIF({not_with('share')}{comparable}, CALCULATE(SELECTEDMEASURE(), __before))"]),
+                      *item("change", [*before, "VAR __now = SELECTEDMEASURE()", f"VAR __then = IF({not_with('change', 'share', 'rank')}{comparable}, CALCULATE(SELECTEDMEASURE(), __before))", "RETURN", "\tIF(ISNUMERIC(__now) && NOT ISBLANK(__then), DIVIDE(__now - __then, ABS(__then)))"]), '\t\t\tformatStringDefinition = "0.0%"', "",
                       f"\tcolumn {quote(name)}", "\t\tdataType: string", "\t\tsummarizeBy: none", "\t\tsourceColumn: Name", f"\t\tsortByColumn: {quote(order)}", "",
                       f"\tcolumn {quote(order)}", "\t\tdataType: int64", "\t\tisHidden", "\t\tformatString: 0", "\t\tsummarizeBy: none", "\t\tsourceColumn: Ordinal", "", f"\tpartition {quote(name)} = calculationGroup", ""])
 
 
 def role_file(plan, role):
-    """A role of the model of always, in the star: the same rows and the same things hidden, each one in the table where it is now. A name is not a number, but it says something too: the other tables
+    """A role of the usual model, in the star: the same rows and the same things hidden, each one in the table where it is now. A name is not a number, but it says something too: the other tables
     that the facts are looked at by show only what these people have facts of, as a single table did. What cannot be put anywhere stops everything: nobody can see more here than there."""
     where, shape, filters, hidden = places(plan), tables(plan), {}, {}
     if role["column"]:
@@ -426,6 +457,9 @@ def role_file(plan, role):
     for name in role["hide"]:
         table, column, _ = where[definitions.to_hide(plan, name)]
         hidden.setdefault(table, {})[column] = True
+        for dim in shape["dims"]:
+            if dim["name"] == table:  # its key is not shown, and that is not to be closed: with it, somebody could still take out what each one of them has, with a number instead of a name. The tables stay joined
+                hidden[table][dim["key"]] = hidden.setdefault(shape["fact"]["name"], {})[dim["key"]] = True
     lines = [f"role {quote(role['name'])}", "\tmodelPermission: read", ""]
     for table in dict.fromkeys([*filters, *hidden]):
         lines += [f"\ttablePermission {quote(table)}" + (f" = {filters[table]}" if table in filters else ""), ""]
@@ -444,9 +478,9 @@ def role_files(plan):
 
 
 def model(plan, state, folder):
-    """The model in a star: it reads its tables where they are, in gold, without another copy. With the same roles as the model of always, or with none if that one has none."""
+    """The model in a star: it reads its tables where they are, in gold, without another copy. With the same roles as the usual model, or with none if that one has none."""
     if problems := strange_rules(plan):
-        stop("the model in a star was not made, because it would let people see more than the one of always. " + " ".join(problems))
+        stop("the model in a star was not made, because it would let people see more than the usual one. " + " ".join(problems))
     shape, words, rules, extra = tables(plan), WORDS[plan["language"]], definitions.rules_in_model(plan), fields(plan)
     fact, calendar, culture = shape["fact"], shape["calendar"], definitions.TEXTS[plan["language"]]["culture"]
     files = {fact["name"]: table_file(plan, fact, rules.get("describe", {}).get("table", ""), totals_in(plan)), **{dim["name"]: table_file(plan, dim | {"columns": [{"column": dim["key"], "name": dim["key"], "type": "integer", "from": None, "hidden": True}, *dim["columns"]]}, key=dim["key"]) for dim in shape["dims"]},
@@ -457,7 +491,7 @@ def model(plan, state, folder):
         files[extra["period"]["table"]] = period_file(plan, extra["period"]["table"])
     definitions.write(folder / "definition.pbism", {"version": "4.2", "settings": {}})
     definitions.write(folder / "definition/database.tmdl", "database\n\tcompatibilityLevel: 1604\n")
-    own = f"\tsourceQueryCulture: {culture}\n\tdataAccessOptions\n\t\tlegacyRedirects\n\t\treturnErrorValuesAsNull\n"  # as in the model of always: without them, the page of the model says that there are changes to apply
+    own = f"\tsourceQueryCulture: {culture}\n\tdataAccessOptions\n\t\tlegacyRedirects\n\t\treturnErrorValuesAsNull\n"  # as in the usual model: without them, the page of the model says that there are changes to apply
     definitions.write(folder / "definition/model.tmdl", f"model Model\n\tculture: {culture}\n\tdefaultPowerBIDataSourceVersion: powerBI_V3\n" + "\tdiscourageImplicitMeasures\n" * bool(extra["period"]) + own + "\n"  # a table of periods asks for that line
                       + "".join(f"ref table {quote(name)}\n" for name in files) + "".join(f"ref role {quote(role['name'])}\n" for role in rules.get("roles", [])))
     definitions.write(folder / "definition/expressions.tmdl", f'expression OneLake =\n\t\tlet\n\t\t    Source = AzureStorage.DataLake("https://onelake.dfs.fabric.microsoft.com/{state["workspace_id"]}/{state["destination"]["id"]}", [HierarchicalNavigation=true])\n\t\tin\n\t\t    Source\n')
@@ -484,10 +518,10 @@ def propose(plan, compare=None, choice=False, period=False):
 
 
 def strange_rules(plan):
-    """What the roles of the model of always have that the star cannot have too. It would be born without it, and people would see there what they cannot see here."""
+    """What the roles of the usual model have that the star cannot have too. It would be born without it, and people would see there what they cannot see here."""
     rules, day, found = plan.get("rules") or {}, main_date(plan), []
     if isinstance(rules, dict) and rules.get("by_person"):
-        return ["Each person sees only their part, by a list of people, and this guide does not know how to take that list to the star yet. Without it, everybody would see everything there. The model of always and its report work the same: the star can wait."]
+        return ["Each person sees only their part, by a list of people, and this guide does not know how to take that list to the star yet. Without it, everybody would see everything there. The usual model and its report work the same: the star can wait."]
     if not isinstance(rules, dict) or (other := set(rules) - {"roles", "describe", "export", "by_person"}):  # export says if the data can be taken out of a report: that is not of the model
         return [f"The rules of the plan have something that this guide does not know how to take to the star yet: {', '.join(sorted(other)) if isinstance(rules, dict) else 'they are not as the guide writes them'}."]
     where, month = places(plan), definitions.TEXTS[plan["language"]]["month"]
@@ -512,10 +546,8 @@ def obstacles(project):
         kind = {"Warehouse": "a warehouse", "SQLDatabase": "a SQL database"}[plan["destination"]["type"]]
         return [f"gold is in {kind}, {state['destination']['name']}, and this guide makes the star only in a lakehouse. What they have works, and stays as it is. To have the star too, the way is another project, with the same data and its result in the lakehouse."]
     if not main_date(plan):
-        return ["gold has no date, and what the star adds is to compare days and months. If the data have a date, add its column to gold.by in plan.json, and do gold, model and report again. If they have none, the model of always is the right one for them."]
-    owner, choices, used = owners(plan), (state.get("incremental") or {}).get("tables", {}), [gold["main"], *(join["table"] for join in gold["joins"])]
-    if kept := [name for name in used if choices.get(name, {}).get("silver") == "history"]:
-        return [f"silver keeps the history of {', '.join(kept)}: several versions of the same row, each one with its dates. A star needs each one only once, and this guide does not know yet how to choose its version. The model of always already takes the right one, so it stays."]
+        return ["gold has no date, and what the star adds is to compare days and months. If the data have a date, add its column to gold.by in plan.json, and do gold, model and report again. If they have none, the usual model is the right one for them."]
+    owner = owners(plan)
     if lost := [name for name in gold["by"] if name not in owner]:
         return [f"gold.by has {', '.join(lost)}, which is the key of a joined table. Use the column of {gold['main']} that points to it."]
     if strange := strange_rules(plan):
@@ -597,13 +629,13 @@ def look(folder):
     asked += [(words[one].format(group=joined_by(seen, words["or"])), words["no"], words["yes"]) for one in COMPARE if seen or one not in ("share", "rank")]
     asked.append((words["ask last year"], words["no"], words["later"]))
     print("\n".join(f"| {cell(question)} | {today} | {then} |" for question, today, then in asked))
-    print("\nWHICH TABLES IT WOULD HAVE\n\n" + drawing(plan))
+    print("\nWHICH TABLES IT WOULD HAVE\n\n" + drawing(project))
     there = [kind for kind in PIECES.values() if kind in project.state["items"]]
     if there:
         print("\nWHAT THERE IS ALREADY: " + ", ".join(project.name(kind) for kind in there))
     if old := changed_roles(project):
         print(old)
-    if another := there and another_gold(project):
+    if another := there and (another_gold(project) or another_history(project)):
         print(f"NOTE: {another}")
     if alone := there and out_of_the_pipeline(project):
         print(alone)
@@ -612,12 +644,12 @@ def look(folder):
 
 
 def changed_roles(project):
-    """What to say if the roles of the model of always are not the ones that the star was made with."""
+    """What to say if the roles of the usual model are not the ones that the star was made with."""
     state = project.state
     if "star_model" not in state["items"] or state.get("star_rules", {}) == definitions.rules_in_model(state) and not strange_rules(project.plan):
         return ""
     then = f"This guide cannot put it there. Until it can, nobody else should open it: look at who it is shared with, and take them out. In the workspace, More options (...) of that model, Manage permissions: {project.link('star_model')}" if strange_rules(project.plan) else "Do apply again, of the better-model guide (/fabric-starter:better-model): until then, somebody could see there what they do not see here"
-    return f"WARNING: who sees what, or what each thing is, has changed in the model of always, and {project.name('star_model')} still has what there was before. {then}"
+    return f"WARNING: who sees what, or what each thing is, has changed in the usual model, and {project.name('star_model')} still has what there was before. {then}"
 
 
 def another_gold(project):
@@ -625,6 +657,18 @@ def another_gold(project):
     if "star_model" not in project.state["items"] or project.state.get("star_of") == build.made_of(project.plan, "gold"):
         return ""
     return f"plan.json has other totals or other columns since {project.name('star_model')} was made, and the star still has the ones of before."
+
+
+def kept_in(project):
+    """The tables with history that the star is made with."""
+    return sorted({name for found in with_history(project.state, tables(project.plan)["dims"]).values() for name in found})
+
+
+def another_history(project):
+    """What to say if silver keeps now the history of other tables than when the star was made. Its notebook would take the versions of a product as if they were several products, or look for dates that are not there any more, and it would stop."""
+    if "star_notebook" not in project.state["items"] or project.state.get("star_history", []) == kept_in(project):
+        return ""
+    return f"{project.plan['layers']['silver']} does not keep the history of the same tables as when {project.name('star_model')} was made, and the notebook of the star cannot read them as they are now."
 
 
 def in_its_pipeline(project):
@@ -645,11 +689,13 @@ def cell(text):
     return " ".join(str(text).split()).replace("|", "\\|")
 
 
-def drawing(plan):
+def drawing(project):
     """How the tables are joined, drawn with letters."""
+    plan = project.plan
     shape, words, lang, joins = tables(plan), PLAN[plan["language"]], plan["language"], plan["gold"]["joins"]
+    versions = with_history(project.state, shape["dims"])
     row = lambda name: build.row_name(name, joins, lang).replace("_", " ")
-    lines = [(dim["name"], words["dim"].format(row=row(dim["from"])), definitions.label(plan, dim["main_column"])) for dim in shape["dims"]]
+    lines = [(dim["name"], words["dim versions" if dim["from"] in versions else "dim"].format(row=row(dim["from"])), definitions.label(plan, dim["main_column"])) for dim in shape["dims"]]
     lines.append((shape["calendar"]["name"], words["days"], definitions.label(plan, shape["fact"]["day"])))
     wide = max(len(name) for name, _, _ in lines)
     drawn = [f"{shape['fact']['name']}: {words['fact'].format(row=row(shape['fact']['from']))}", "  |"]
@@ -667,11 +713,12 @@ def print_plan(project):
     words, texts, shape, schema = PLAN[plan["language"]], WORDS[plan["language"]], tables(plan), plan["layers"]["gold"]
     row = lambda name: build.row_name(name, plan["gold"]["joins"], plan["language"]).replace("_", " ")
     seen = lambda table: ", ".join(column["name"] for column in table["columns"] if not column["hidden"])  # without "and": a column can be called Year and month
-    print("\n" + words["title"].format(project=plan["project"]) + "\n\n" + words["first"] + "\n\n" + drawing(plan) + "\n\n" + words["tables"])
+    print("\n" + words["title"].format(project=plan["project"]) + "\n\n" + words["first"] + "\n\n" + drawing(project) + "\n\n" + words["tables"])
+    versions = with_history(project.state, shape["dims"])
     own = seen(shape["fact"])
     print(f"| {shape['fact']['name']} | {words['in fact'].format(row=row(shape['fact']['from']))}{words['and'].format(columns=own) if own else ''} | {schema}.{shape['fact']['table']} |")
     for dim in shape["dims"]:
-        print(f"| {dim['name']} | {words['in dim'].format(row=row(dim['from']), columns=seen(dim))}{words['with'].format(tables=joined_by(map(in_words, dim['inside']), words['join'])) if dim['inside'] else ''} | {schema}.{dim['table']} |")
+        print(f"| {dim['name']} | {words['in dim versions' if dim['from'] in versions else 'in dim'].format(row=row(dim['from']), columns=seen(dim))}{words['with'].format(tables=joined_by(map(in_words, dim['inside']), words['join'])) if dim['inside'] else ''} | {schema}.{dim['table']} |")
     print(f"| {shape['calendar']['name']} | {words['in days'].format(columns=seen(shape['calendar']))} | {schema}.{shape['calendar']['table']} |")
     names, extra, groups = fields(plan), extra_names(plan), [definitions.label(plan, name) for name in groups_seen(plan)]
     first, *others = names["measures"]
@@ -681,11 +728,13 @@ def print_plan(project):
         print("\n" + words["same"].format(names=joined_by([one["name"] for one in others], words["join"])))
     print("\n" + words["pieces"])
     print("\n".join(f"| {star[field]} | {words[field].format(silver=plan['layers']['silver'])} |" for field in PIECES))
-    lines = [words["compared"]]
+    lines = [words["versions"].format(silver=plan["layers"]["silver"], names=joined_by([name for name in dict.fromkeys(one for found in versions.values() for one in found)], words["join"]), row=row(shape["fact"]["from"]))] if versions else []
+    lines.append(words["compared"])
     if star["choice"]:
         lines.append(words["choice"].format(name=extra["choice"], columns=", ".join([*groups, texts["month"]])))
     if star["period"]:
         lines.append(words["period"].format(name=extra["period"]))
+    lines += [words["by hand"].format(names=extra[one]) for one in ("choice", "period") if star[one]]
     if roles := definitions.rules_in_model(plan).get("roles"):
         lines.append(words["roles"].format(roles=joined_by([role["name"] for role in roles], words["join"])))
     lines += [words["pipeline"].format(name=project.name("pipeline")) if "pipeline" in project.state["items"] else words["no pipeline"], words["last year"]]
@@ -783,6 +832,8 @@ def print_facts(project, facts):
     for name, rows in facts["rows"].items():
         print(f"rows in {schema['gold']}.{name}: {rows}")
     print(f"the days with data go from {' to '.join(facts['days'])}")
+    if facts["days"][1] > str(datetime.date.today()):
+        print(f"NOTE: {facts['days'][1]} has not come yet. If it is a mistake in the source, it has to be corrected there: for the star, that is the last day, and each month is compared with it in mind")
     for name, missing in facts["without_match"].items():
         if missing:
             dim = next((dim["from"] for dim in shape["dims"] if dim["table"] == name), name)
@@ -819,9 +870,9 @@ def look_at_its_tables(project, kind):
 
 
 def compare_models(project):
-    """The totals of the star next to the ones of the model of always, asked at the same time. With the same data, they are the same."""
+    """The totals of the star next to the ones of the usual model, asked at the same time. With the same data, they are the same."""
     plan = project.plan
-    names, wide = [measure["name"] for measure in plan["gold"]["measures"]], "the model of always"
+    names, wide = [measure["name"] for measure in plan["gold"]["measures"]], "the usual model"
     query = "EVALUATE ROW(" + ", ".join(f'"m{number}", [{name}]' for number, name in enumerate(names)) + ")"
     print(f"Asking the two models for their totals. It takes less than a minute...", flush=True)
     look_at_its_tables(project, "star_model")
@@ -832,7 +883,7 @@ def compare_models(project):
         return found, [name for name in names if not build.equal(found[0][name], found[1][name])]
 
     (star, always), different = ask()
-    if different:  # the model of always can be still with the table of before the last load
+    if different:  # the usual model can be still with the table of before the last load
         look_at_its_tables(project, "model")
         (star, always), different = ask()
     for name in names:
@@ -855,7 +906,7 @@ def reserve(project):
 
 
 def other_roles(project, now):
-    """If somebody changed the roles of the model of always in Fabric, after the guide wrote them: the star is born with the ones of the plan. now: how that model is there, as look_at gives it."""
+    """If somebody changed the roles of the usual model in Fabric, after the guide wrote them: the star is born with the ones of the plan. now: how that model is there, as look_at gives it."""
     if not now or not project.would_lose("model", now):
         return False
     written = lambda files: sorted(re.sub(rb"[\s']", b"", build.without_tags(name, content)).replace(b"metadataPermission:none", b"=none") for name, content in files.items() if name.startswith("definition/roles/"))  # Fabric writes them in its own way: without some quotes, and with a hidden column in one line
@@ -865,13 +916,13 @@ def other_roles(project, now):
 
 
 def look_first(project):
-    """How its pieces are now in Fabric, before anything is written: what somebody changed in them is not lost, and neither are the roles of the model of always."""
+    """How its pieces are now in Fabric, before anything is written: what somebody changed in them is not lost, and neither are the roles of the usual model."""
     print("Looking at what there is in Fabric now, to not lose any change made there. It takes less than half a minute...", flush=True)
     kinds = list(PIECES.values())
     seen = project.look_at([*kinds, "model"])
     now, mine = seen.pop("model")
     if not mine:
-        stop("the model of always is not in Fabric any more, and the totals of the star are compared with its own. Nothing was changed. Do first the step model of the new-project guide (/fabric-starter:new-project).")
+        stop("the usual model is not in Fabric any more, and the totals of the star are compared with its own. Nothing was changed. Do first the step model of the new-project guide (/fabric-starter:new-project).")
     if not project.replace and other_roles(project, now):
         stop(f"somebody changed in Fabric the roles of {project.name('model')}, after this guide wrote them, and the star would be born with the ones of the plan. Nothing was changed. ASK which ones are right. If they are the ones of Fabric, put them first in the plan with the data-rules guide "
              f"(/fabric-starter:data-rules). If they are the ones of the plan: do this again with --replace. The model is here: {project.link('model')}")
@@ -904,7 +955,7 @@ def apply(folder, replace=False):
         in_time()
         print(f"Writing its model, {project.name('star_model')}. It takes about half a minute...", flush=True)
         project.publish("star_model", lambda target: model(plan, state, target), seen["star_model"])
-        state |= {"star_rules": definitions.rules_in_model(plan), "star_of": build.made_of(plan, "gold")}
+        state |= {"star_rules": definitions.rules_in_model(plan), "star_of": build.made_of(plan, "gold"), "star_history": kept_in(project)}
         project.save()
         compare_models(project)
         in_time()
@@ -967,7 +1018,7 @@ def applied(folder):
     project = project_of(folder)
     if "star_model" not in project.state["items"] or project.state.get("star_left"):
         stop("the star is not in Fabric yet" + (": the last apply was cut before it ended. Do apply again: it goes on from where it was." if project.state.get("star_left") else ". Do draft, plan and apply first.") + " Nothing was done.")
-    if another := another_gold(project):
+    if another := another_gold(project) or another_history(project):
         stop(f"{another} Nothing was done. " + (f"Before doing plan and apply again: {first[0]}" if (first := obstacles(project)) else "Do plan and, with their yes, apply again."))
     return project
 
@@ -989,32 +1040,33 @@ def run(folder):
 
 # ---------------------------------------------------------------- the same sums, done here
 
-def month_by_month(days, last):
+def month_by_month(days, dated):
     """What the new totals over time have to say, worked out here: {"2026-09": {"now", "previous", "change", "year", "average"}}. An empty one is None, and not a zero.
-    days: {day: total}, only the days with data. last: the last day with data of everything."""
-    one_day, found = datetime.timedelta(days=1), {}
+    days: {day: total}, only the days in which this total has something. dated: the days with data of everything."""
+    one_day, found, begins, last = datetime.timedelta(days=1), {}, min(dated), max(dated)
 
     def add(first, until):
         inside = [total for day, total in days.items() if first <= day <= until]
         return sum(inside) if inside else None
 
-    start = datetime.date(min(days, default=last).year, 1, 1)
+    start = datetime.date(begins.year, 1, 1)
     while start <= last:
         after = (start + 31 * one_day).replace(day=1)
         end, before = after - one_day, start - one_day  # the last day of this month, and the one of the month before
         same = before if last >= end else before.replace(day=min(last.day, before.day))  # a month that is halfway is compared with the same days of the one before
-        now, previous, shown = add(start, end), add(before.replace(day=1), same), min(end, last)
-        week = [total for day, total in days.items() if shown - 6 * one_day <= day <= shown]
-        found[f"{start:%Y-%m}"] = {"now": now, "previous": previous, "change": (now - previous) / previous if now is not None and previous else None,
-                                   "year": add(start.replace(month=1), end), "average": sum(week) / len(week) if now is not None and week else None}
+        now, shown = add(start, end), min(end, last)
+        previous = add(before.replace(day=1), same) if begins <= before.replace(day=WEEK) else None  # one that begins halfway is not compared
+        week = [day for day in dated if shown - 6 * one_day <= day <= shown]
+        found[f"{start:%Y-%m}"] = {"now": now, "previous": previous, "change": (now - previous) / abs(previous) if now is not None and previous else None,
+                                   "year": add(start.replace(month=1), end), "average": add(shown - 6 * one_day, shown) / len(week) if now is not None and add(shown - 6 * one_day, shown) is not None else None}
         start = after
     return found
 
 
 def shared_out(totals):
     """What part each group is of the total, and its position, from the most to the least. Two that are the same have the same position."""
-    whole, order = sum(totals.values()), sorted(set(totals.values()), reverse=True)
-    return {group: {"now": total, "share": total / whole if whole else None, "rank": order.index(total) + 1} for group, total in totals.items()}
+    whole, order = sum(totals.values()), sorted({round(total, EXACT) for total in totals.values()}, reverse=True)
+    return {group: {"now": total, "share": total / whole if whole else None, "rank": order.index(round(total, EXACT)) + 1} for group, total in totals.items()}
 
 
 def same(one, other):
@@ -1025,57 +1077,169 @@ def said_as(value, one, language):
     """A number, as the person reads it in a table."""
     if value is None:
         return "—"
-    return str(round(value)) if one == "rank" else f"{govern.number(value * 100, language)} %" if one in ("change", "share") else govern.number(value, language)
+    return str(round(value)) if one == "rank" else govern.number(value * 100, language) + (" %" if language == "es" else "%") if one in ("change", "share") else govern.number(value, language)
+
+
+ASK = '''
+import json
+import uuid
+
+import sempy.fabric as semantic
+
+
+def plain(value):
+    """A value, as a text can carry it. What is empty is None, and pandas has more ways of saying it."""
+    if value is None or type(value).__name__ in ("NAType", "NaTType") or value != value:
+        return None
+    value = value.item() if hasattr(value, "item") else value
+    return round(value, 9) if isinstance(value, float) else value if isinstance(value, (bool, int, str)) else str(value)
+
+
+def ask(role, query):
+    """The rows that the model answers to somebody of this role, or why it does not answer."""
+    try:
+        return [[plain(value) for value in row] for row in semantic.evaluate_dax(uuid.UUID(MODEL), query, workspace=uuid.UUID(WORKSPACE), role=role).values.tolist()]
+    except Exception as error:  # said in the answer: of a notebook that fails, Fabric only says that it failed
+        return f"{type(error).__name__}: {str(error)[:1000]}"
+
+
+notebookutils.notebook.exit(json.dumps([ask(*one) for one in json.loads(QUESTIONS)]))'''
+
+
+def questions_of(plan, role=None, groups=None):
+    """What check asks the two models: {"totals": [(place, its names)], "over_time" and "by_group": which new totals, "parts": [(what it goes by, the question for the usual model, the one for the star, the names of what each row of the star brings)]}.
+    The first part goes by month, and in the usual model by day: it does not know what a month before is. The others, by each group. groups: only these ones.
+    role: only what it can see. The usual model is asked with its condition, and the star with none: it is the star that has to put it."""
+    names, language, gold = fields(plan), plan["language"], quote(plan["gold"]["table"])
+    hidden = {definitions.to_hide(plan, name) for name in role["hide"]} if role else set()
+    totals = [(place, names["measures"][place]) for place, measure in enumerate(plan["gold"]["measures"]) if definitions.measure_column(plan, measure) not in hidden]
+    over_time, by_group = [[one for one in COMPARE if names["measures"][0][one] and (one in ("share", "rank")) == of_groups] for of_groups in (False, True)]
+    only = (lambda dax: f"CALCULATE({dax}, KEEPFILTERS({definitions.dax_filter(plan, role['column'], role['values'])}))") if role and role["column"] else (lambda dax: dax)
+    simple = ", ".join(f'"m{place}", {only("[" + measure["name"] + "]")}' for place, measure in totals)
+    asked = lambda ones: [(f"m{place}_{one}", f"[{measure[one]}]") for place, measure in totals for one in ("name", *ones)]
+    by_month = asked(over_time)
+    if names["period"] and totals and totals[0][0] == 0:
+        by_month += [(f"p_{one}", f"CALCULATE([{totals[0][1]['name']}], {dax(names['period']['table'], names['period']['column'])} = \"{WORDS[language]['items'][one]}\")") for one in ("previous", "change")]
+    star = lambda column, ones: "EVALUATE SUMMARIZECOLUMNS(" + ", ".join([column, *(f'"{alias}", {what}' for alias, what in ones)]) + ")"
+    parts = [(names["month"]["column"], f'EVALUATE SUMMARIZECOLUMNS({definitions.dax_column(plan, main_date(plan))}, "rows", {only(f"COUNTROWS({gold})")}, {simple})', star(dax(names["month"]["table"], names["month"]["column"]), by_month), [alias for alias, _ in by_month])]
+    for group in names["groups"] if by_group else []:
+        if group["from"] in groups_seen(plan) and (groups is None or group["from"] in groups):
+            parts.append((group["column"], f"EVALUATE SUMMARIZECOLUMNS({definitions.dax_column(plan, group['from'])}, {simple})", star(dax(group["table"], group["column"]), asked(by_group)), [alias for alias, _ in asked(by_group)]))
+    return {"totals": totals, "over_time": over_time, "by_group": by_group, "parts": parts}
+
+
+def key_of(row):
+    """What a row of an answer is of. An empty one does not come."""
+    return next((value for name, value in row.items() if not name.startswith("[")), None)
+
+
+def days_in(rows):
+    """The days that the usual model has, each one with its row."""
+    return {datetime.date.fromisoformat(key_of(row)[:10]): row for row in rows if key_of(row)}
+
+
+def next_to_each_other(plan, asked, answers, dated):
+    """What the star says and the same sum done here, with the totals of the usual model, which knows nothing of the star: [(what it goes by, [(place of the total, its name, which one it is, {row: here}, {row: in the star})])].
+    What only one of them has is there too: somebody could see a name that is not for them. answers: in pairs, as they were asked. dated: the days with data of everything."""
+    items, found = WORDS[plan["language"]]["items"], []
+    for number, (title, *_, aliases) in enumerate(asked["parts"]):
+        always, star = answers[number * 2], {key_of(row): row for row in answers[number * 2 + 1]}
+        ones, lines = ("now", *(asked["by_group"] if number else asked["over_time"])), []
+        for place, measure in asked["totals"]:
+            if number:
+                here = shared_out({key_of(row): row[f"[m{place}]"] for row in always if row.get(f"[m{place}]") is not None})
+            else:
+                here = month_by_month({day: row[f"[m{place}]"] for day, row in days_in(always).items() if row.get(f"[m{place}]") is not None}, dated)
+                here |= {None: {"now": row[f"[m{place}]"]} for row in always if key_of(row) is None and row.get(f"[m{place}]") is not None}  # what has no date is in no month, and it is not lost
+            wanted = [(measure["name"] if one == "now" else measure[one], one, f"m{place}_{'name' if one == 'now' else one}") for one in ones]
+            wanted += [(f"{measure['name']}, {fields(plan)['period']['column']} = {items[one]}", one, f"p_{one}") for one in ("previous", "change") if place == 0 and f"p_{one}" in aliases]
+            for name, one, alias in wanted:
+                there = {row: value for row, value in ((row, star.get(row, {}).get(f"[{alias}]")) for row in [*here, *star]) if row in here or value is not None}
+                lines.append((place, name, one, {row: here.get(row, {}).get(one) for row in there}, there))
+        found.append((title, lines))
+    return found
 
 
 def check(folder):
-    """What each new total says next to the same sum done here, with the totals of the model of always, which knows nothing of the star: by month, and then by each group."""
+    """What each new total says next to the same sum done here: by month, and then by each group. And if the star has roles, the same as if it were each one of them."""
     project = applied(folder)
-    plan, state = project.plan | {"star": project.state["star"]}, project.state  # what is in Fabric, and not what somebody is thinking of
-    names, language, gold = fields(plan), plan["language"], quote(plan["gold"]["table"])
-    texts, month = WORDS[language], names["month"]
-    over_time, by_group = [[one for one in COMPARE if names["measures"][0][one] and (one in ("share", "rank")) == of_groups] for of_groups in (False, True)]
-    asked = lambda ones: "".join(f', "m{place}_{one}", [{measure[one] or measure["name"]}]' for place, measure in enumerate(names["measures"]) for one in ("name", *ones))
-    simple = ", ".join(f'"m{place}", [{measure["name"]}]' for place, measure in enumerate(names["measures"]))
+    plan, language = project.plan | {"star": project.state["star"]}, project.plan["language"]  # what is in Fabric, and not what somebody is thinking of
+    asked = questions_of(plan)
     print("Asking the two models. It takes less than a minute...", flush=True)
-    day, first = definitions.dax_column(plan, main_date(plan)), names["measures"][0]
-    period = names["period"] and dax(names["period"]["table"], names["period"]["column"])
-    with_period = "".join(f', "p_{one}", CALCULATE([{first["name"]}], {period} = "{texts["items"][one]}")' for one in ("previous", "change")) if period else ""
-    groups = names["groups"] if by_group else []
-    seen = [group for group in groups if group["from"] in groups_seen(plan)]
-    questions = [("model", f'EVALUATE SUMMARIZECOLUMNS({day}, "rows", COUNTROWS({gold}), {simple})'), ("star_model", f"EVALUATE SUMMARIZECOLUMNS({dax(month['table'], month['column'])}{asked(over_time)}{with_period})")]
-    for group in seen:
-        questions += [("model", f"EVALUATE SUMMARIZECOLUMNS({definitions.dax_column(plan, group['from'])}, {simple})"), ("star_model", f"EVALUATE SUMMARIZECOLUMNS({dax(group['table'], group['column'])}{asked(by_group)})")]
-    by_day, by_month, *others = together(*[functools.partial(rows_of, project, kind, query) for kind, query in questions])
-    key = lambda row: next((value for name, value in row.items() if not name.startswith("[")), None)  # noqa: E731  what a row is of. An empty one does not come
-    dated = {datetime.date.fromisoformat(key(row)[:10]): row for row in by_day if key(row)}
+    answers = together(*[functools.partial(rows_of, project, kind, query) for _, always, star, _ in asked["parts"] for kind, query in (("model", always), ("star_model", star))])
+    dated, wrong = days_in(answers[0]), 0
     if not dated:
         stop(f"{project.name('model')} has no day with data, so there is nothing to compare. Look at it here: {project.link('model')}")
-    star, wrong = {key(row): row for row in by_month}, 0
-    print("\nWHAT EACH NEW TOTAL SAYS, BY MONTH")
-    for place, measure in enumerate(names["measures"]):
-        here = month_by_month({day: row[f"[m{place}]"] for day, row in dated.items() if row.get(f"[m{place}]") is not None}, max(dated))
-        there = {name: {"now": star.get(name, {}).get(f"[m{place}_name]"), **{one: star.get(name, {}).get(f"[m{place}_{one}]") for one in over_time}} for name in here}
-        if place == 0:
-            print_table(month["column"], measure, over_time, there, language, last=True)
-        wrong += sum(not matches(measure["name"] if one == "now" else measure[one], one, here, there, language) for one in ("now", *over_time))
-        if place == 0 and period:
-            there = {name: {one: star.get(name, {}).get(f"[p_{one}]") for one in ("previous", "change")} for name in here}
-            wrong += sum(not matches(f"{measure['name']}, {names['period']['column']} = {texts['items'][one]}", one, here, there, language) for one in ("previous", "change"))
-    for group, always, now in zip(seen, others[::2], others[1::2]):
-        print(f"\nBY {group['column']}")
-        star = {key(row): row for row in now}
-        for place, measure in enumerate(names["measures"]):
-            here = shared_out({key(row): row[f"[m{place}]"] for row in always if row.get(f"[m{place}]") is not None})
-            there = {name: {"now": star.get(name, {}).get(f"[m{place}_name]"), **{one: star.get(name, {}).get(f"[m{place}_{one}]") for one in by_group}} for name in here}
-            if place == 0:
-                print_table(group["column"], measure, by_group, dict(sorted(there.items(), key=lambda one: -(one[1]["now"] or 0))), language)
-            wrong += sum(not matches(measure[one], one, here, there, language) for one in by_group)
+    for number, (title, lines) in enumerate(next_to_each_other(plan, asked, answers, dated)):
+        print(f"\nBY {title}" if number else "\nWHAT EACH NEW TOTAL SAYS, BY MONTH")
+        (place, measure), ones = asked["totals"][0], asked["by_group"] if number else asked["over_time"]
+        table = {row: {one: there.get(row) for of, _, one, _, there in reversed(lines) if of == place} for row in lines[0][3]}  # reversed: what the table of periods says comes after, and it is not in this one
+        print_table(title, measure, ones, dict(sorted(table.items(), key=lambda one: -(one[1]["now"] or 0))) if number else table, language, last=not number)
+        wrong += sum(not matches(name, one, here, there, language) for _, name, one, here, there in lines)
+    unsure = 0 if wrong else check_roles(project, plan, dated, [part[0] for part, rows in zip(asked["parts"][1:], answers[2::2]) if len(rows) > MOST_OF_A_ROLE])
     for note in (changed_roles(project), out_of_the_pipeline(project)):
         if note:
             print(f"\n{note}")
-    print("\nEverything that the star says is what the sums done apart say." if not wrong else f"\nWARNING: {wrong} of them do not say the same. If something has loaded after the star, do run and then check. If not, do not let anybody use those totals, and look at the model: {project.link('star_model')}")
-    return not wrong
+    if wrong:
+        print(f"\nWARNING: {wrong} of them do not say the same. If something has loaded after the star, do run and then check. If not, do not let anybody use those totals, and look at the model: {project.link('star_model')}")
+    elif not unsure:
+        print("\nEverything that the star says is what the sums done apart say.")
+    return not wrong and not unsure
+
+
+def check_roles(project, plan, dated, long):
+    """Ask the star as if it were each one of its roles, in a temporary notebook, and compare with what the usual model has for that role: the same numbers, no name that is not for them, and what is hidden, hidden. How many are not right, or not known.
+    long: the groups with too many rows for the answer of a notebook. They are not asked."""
+    roles, state, language, where = project.state.get("star_rules", {}).get("roles", []), project.state, project.plan["language"], places(plan)
+    if not roles:
+        return 0
+    groups = [group["from"] for group in fields(plan)["groups"] if group["column"] not in long]
+    totals, wanted, closed_to, questions = definitions.totals_of(plan), {}, {}, {}
+    called = lambda said: definitions.label(plan, said) if said in definitions.groups_of(plan) else said
+    for role in roles:
+        wanted[role["name"]] = questions_of(plan, role, groups)
+        for number, (_, _, star, _) in enumerate(wanted[role["name"]]["parts"]):
+            questions[role["name"], number] = star
+        for name in role["hide"]:
+            column = definitions.to_hide(plan, name)
+            table, there, _ = where[column]
+            asked = {name: (f"[{totals[column]['name']}] + 0", {there, totals[column]["name"]}) if column in totals else (f"COUNTROWS(DISTINCT({dax(table, there)})) + 0", {there})}
+            asked |= {f"the key of {dim['name']}": (f"COUNTROWS(DISTINCT({dax(dim['name'], dim['key'])})) + 0", {dim["key"]}) for dim in tables(plan)["dims"] if dim["name"] == table}
+            for said, (what, called_so) in asked.items():
+                closed_to[role["name"], said] = called_so
+                questions[role["name"], said] = questions[None, said] = f'EVALUATE ROW("hidden", {what})'  # also without a role: whoever has none has to see it
+    print(f"\nAS IF IT WERE EACH ROLE. A temporary notebook asks {project.name('star_model')}, and it takes about two minutes...", flush=True)
+    code = (f"# The star as it was written the last time: {project.sent('star_model')}\n"  # after another apply this is another question, and nobody takes the answer to the one of before
+            f"MODEL, WORKSPACE = {json.dumps(state['items']['star_model'])}, {json.dumps(state['workspace_id'])}\nQUESTIONS = {json.dumps(json.dumps([[role, query] for (role, _), query in questions.items()]))}\n{ASK}")
+    usual = [(role["name"], always) for role in roles for _, always, _, _ in wanted[role["name"]]["parts"]]
+    always = together(*[functools.partial(rows_of, project, "model", query) for _, query in usual])
+    answers, results = dict(zip(questions, run_once(state["workspace"], code))), []
+    for role in roles:
+        name, asked = role["name"], wanted[role["name"]]
+        mine = [answers[name, number] for number in range(len(asked["parts"]))]
+        if why := next((one for one in mine if isinstance(one, str)), None):
+            print(f"{name}: it could not be asked ({govern.why(why)}). Match: not known")
+            results.append("not known")
+            continue
+        pairs = [rows for (whose, _), rows in zip(usual, always) if whose == name]
+        star = [[{"key": row[0]} | {f"[{alias}]": value for alias, value in zip(aliases, row[1:]) if value is not None} for row in rows] for (*_, aliases), rows in zip(asked["parts"], mine)]
+        of_days = role["column"] and where[role["column"]][0] == tables(plan)["calendar"]["name"]  # that role only has its days, also to compare with
+        lines = [line for _, part in next_to_each_other(plan, asked, [one for pair in zip(pairs, star) for one in pair], (of_days and days_in(pairs[0])) or dated) for line in part]
+        different = sorted([(what, one, row, here[row], there[row]) for _, what, one, here, there in lines for row in here if not same(here[row], there[row])], key=lambda one: one[3] is not None)  # first, what is not for them at all
+        hidden = {said: govern.is_hidden(called_so, questions[None, said], answers[name, said], answers[None, said]) for (whose, said), called_so in closed_to.items() if whose == name}
+        seen = [f"{sum(len(here) for _, _, _, here, _ in lines)} numbers, by {', by '.join(title for title, *_ in asked['parts'])}, " + (f"and {len(different)} of them are not what the usual model has for it" if different else "the same that the usual model has for it")]
+        seen += [f"{', '.join(those)} {what}" for state_of, what in ((True, "hidden, as it has to be"), (False, "has to be hidden, and it is not")) if (those := [called(said) for said, one in hidden.items() if one is state_of])]
+        seen += [f"it is not known if {called(said)} is hidden ({govern.why(one)})" for said, one in hidden.items() if isinstance(one, str)]
+        results.append("NO, something is wrong" if different or False in hidden.values() else "yes" if all(one is True for one in hidden.values()) else "not known")
+        print(f"{name}: {'; '.join(seen)}. Match: {results[-1]}")
+        for what, one, row, here, there in different[:12]:
+            print(f"    {what}, {'—' if row is None else row}: {said_as(there, one, language)} in the star, {said_as(here, one, language)} worked out here")
+    if long:
+        print(f"NOTE: not by {', '.join(long)}: too many rows to ask them as a role")
+    if wrong := [one for one in results if one != "yes"]:
+        print(f"\nWARNING: {'some role does not see in the star what it has to' if len(set(wrong)) > 1 or wrong[0] != 'not known' else 'nobody knows yet if each role sees in the star what it has to'}. Do not share {project.name('star_report')} yet. "
+              f"Do check again, in case the data was loading at the same time. If it says the same, look at the roles, here: {project.link('star_model')}")
+    return len(wrong)
 
 
 def print_table(title, measure, ones, found, language, last=False):
@@ -1092,10 +1256,10 @@ def print_table(title, measure, ones, found, language, last=False):
 
 def matches(name, one, here, there, language):
     """Say if a total of the star is what comes out here, in all of its rows. If it is not, in which ones, with the two numbers."""
-    different = [row for row in here if not same(here[row][one], there[row][one])]
+    different = [row for row in here if not same(here[row], there[row])]
     print(f"  {name}: worked out apart, it is the same in {len(here) - len(different)} of {len(here)}. Match: {'NO, something is wrong' if different else 'yes'}")
     for row in different[:12]:
-        print(f"    {row}: {said_as(there[row][one], one, language)} in the star, {said_as(here[row][one], one, language)} worked out here")
+        print(f"    {'—' if row is None else row}: {said_as(there[row], one, language)} in the star, {said_as(here[row], one, language)} worked out here")
     return not different
 
 

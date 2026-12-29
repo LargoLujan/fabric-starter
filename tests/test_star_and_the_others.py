@@ -82,7 +82,7 @@ def star_in(shop, *files):
     there.leaves["star"], models = spark.checks, Models(project.plan, rows, spark)
 
     def says(method, audience, path, body):
-        """The coffee answers for the model of always, and only its totals."""
+        """The coffee answers for the usual model, and only its totals."""
         query = body["queries"][0]["query"] if path.endswith("/executeQueries") else ""
         of_the_star = name in there.items and there.items[name]["id"] in path
         return {"results": [{"tables": [{"rows": models.answer(of_the_star, query)}]}]} if query and of_the_star else usual(method, audience, path, body)

@@ -1,4 +1,5 @@
-"""The model in a star, without Fabric: its names, its tables, what prevents it, its notebook, its model with the roles of always, and the numbers that each new total has to say."""
+"""The model in a star, without Fabric: its names, its tables, what prevents it, its notebook, its model with the usual roles, and the numbers that each new total has to say."""
+import copy
 import datetime
 import json
 import pathlib
@@ -6,6 +7,8 @@ import re
 import shutil
 import subprocess
 import sys
+import types
+import uuid
 
 import pytest
 
@@ -96,11 +99,11 @@ def month_back(days):
 
 
 class Models:
-    """What the two models answer. The one of always, from the rows of silver, joined and added up here. The star, from the tables that its own notebook made, following its relationships.
+    """What the two models answer. The usual one, from the rows of silver, joined and added up here. The star, from the tables that its own notebook made, following its relationships.
     Each new total is worked out as DAX does it, day by day, and not as star.py does: if not, that one would only be compared with itself. wrong: a total for which the star says something else."""
 
     def __init__(self, plan, rows, spark):
-        self.plan, self.rows, self.wrong, self.asked = plan, rows, None, []
+        self.plan, self.rows, self.wrong, self.asked, self.refused = plan, rows, None, [], lambda role, query: None
         shape, self.names = star.tables(plan), star.fields(plan)
         fact, days = shape["fact"], shape["calendar"]
         self.columns = {measure["name"]: definitions.measure_column(plan, measure) for measure in plan["gold"]["measures"]}
@@ -118,12 +121,15 @@ class Models:
                 assert row[own] is None and own == fact["day"] or row[own] in there, f"{row[own]} is not in the table that {own} goes to"
                 found |= there.get(row[own], {})
             self.star.append(found)
+        self.open_days = {row[fact["day"]] for row in self.star if row[fact["day"]]}
 
     def joined(self, row):
-        """A row of the main table, as the model of always has it: with what the other tables say of it, and its totals."""
+        """A row of the main table, as the usual model has it: with what the other tables say of it, and its totals."""
         plan, found = self.plan, dict(row)
+        when = tiny_spark.day_of(row[star.main_date(plan)])
         for join in plan["gold"]["joins"]:
-            other = next((one for one in self.rows[join["table"]] if found[join["main_column"]] is not None and one[join["lookup_column"]] == found[join["main_column"]]), {})
+            there = lambda one: "_valid_from" not in one or one["_valid_from"] <= when and (one["_valid_to"] is None or when < one["_valid_to"])  # with history, the version of that day
+            other = next((one for one in self.rows[join["table"]] if found[join["main_column"]] is not None and one[join["lookup_column"]] == found[join["main_column"]] and there(one)), {})
             found = {name: other.get(name) for name in plan["tables"][join["table"]]["columns"] if name != join["lookup_column"]} | found
         columns = sources.all_columns(plan)
         totals = {definitions.measure_column(plan, measure): sources.value_of(sources.parse(measure["sum"], columns), found) if "sum" in measure else 1 for measure in plan["gold"]["measures"]}
@@ -140,7 +146,8 @@ class Models:
         if name == self.wrong:
             return 7
         name, one = self.new[name] if one is None else (name, one)
-        in_time, last = group and group[0] == self.names["date"]["table"], max(row[self.fact["day"]] for row in self.star if row[self.fact["day"]])
+        in_time, open_days = group and group[0] == self.names["date"]["table"], self.open_days
+        first, last = min(open_days), max(open_days)
         days = {day for day, about in self.calendar.items() if not in_time or about[group] == member}
         inside = [row for row in self.star if group is None or row.get(group) == member]
         now, of = self.add(name, inside), lambda days: self.add(name, [row for row in self.star if row[self.fact["day"]] in days])
@@ -148,13 +155,14 @@ class Models:
             return None
         if one in ("previous", "change"):
             known = {day for day in days if day <= last}
-            before = of(month_back(known)) if known and group == (self.names["month"]["table"], self.names["month"]["column"]) else None
-            return before if one == "previous" else None if None in (now, before) or not before else (now - before) / before
+            there = {day for day in month_back(known) if day in self.calendar}
+            before = of(there) if there and group == (self.names["month"]["table"], self.names["month"]["column"]) and (first - min(there)).days <= 6 else None
+            return before if one == "previous" else None if None in (now, before) or not before else (now - before) / abs(before)
         if one == "year":
             return of({day for day in self.calendar if day.year == max(days).year and day <= max(days)}) if min(days) <= last else None
         if one == "average":
-            week = [total for back in range(7) if (total := of({min(max(days), last) - datetime.timedelta(days=back)})) is not None]
-            return sum(week) / len(week) if now is not None else None
+            week = {min(max(days), last) - datetime.timedelta(days=back) for back in range(7)}
+            return of(week) / len(week & open_days) if now is not None and of(week) is not None else None
         if one == "share":
             return None if now is None else now / self.add(name, self.star)
         if one == "rank":
@@ -164,11 +172,13 @@ class Models:
     def answer(self, star_asked, query):
         """The rows of a question: a total for everything, or some of them for each value of a column."""
         self.asked.append((star_asked, query))
+        query, condition = re.sub(r"CALCULATE\((\[[^\]]+\]|COUNTROWS\('[^']+'\)), KEEPFILTERS\((.+?)\)\)(?=[,)])", r"\1", query), re.search(r", KEEPFILTERS\((.+?)\)\)(?=[,)])", query)
+        seen = [row for row in self.always if self.lets(condition[1], row)] if condition else self.always  # what a role would see there
         wanted = [(alias, name, None) for alias, name in re.findall(r'"(\w+)", \[([^\]]+)\]', query)]
         items = {"Mes anterior": "previous", "Cambio": "change", "Previous month": "previous", "Change": "change"}
         wanted += [(alias, name, items[item]) for alias, name, item in re.findall(r"\"(\w+)\", CALCULATE\(\[([^\]]+)\], '[^']+'\[[^\]]+\] = \"([^\"]+)\"\)", query)]
         if query.startswith("EVALUATE ROW("):
-            found = [{f"[{alias}]": self.said(name, one) if star_asked else self.add(name, self.always) for alias, name, one in wanted}]
+            found = [{f"[{alias}]": self.said(name, one) if star_asked else self.add(name, seen) for alias, name, one in wanted}]
         else:
             table, column = (part.replace("''", "'") for part in re.match(r"EVALUATE SUMMARIZECOLUMNS\('((?:[^']|'')+)'\[([^\]]+)\]", query).groups())
             if star_asked:
@@ -176,11 +186,60 @@ class Models:
                 found = [{f"{table}[{column}]": member} | {f"[{alias}]": self.said(name, one, (table, column), member) for alias, name, one in wanted} for member in members]
             else:
                 found = []
-                for member in {row[column] for row in self.always}:
-                    inside = [row for row in self.always if row[column] == member]
+                for member in {row[column] for row in seen}:
+                    inside = [row for row in seen if row[column] == member]
                     found.append({f"{table}[{column}]": member} | ({"[rows]": len(inside)} if '"rows", COUNTROWS(' in query else {}) | {f"[{alias}]": self.add(name, inside) for alias, name, _ in wanted})
             found = [row for row in found if any(value is not None for name, value in row.items() if name.startswith("["))]  # one with nothing in it does not come
         return [{name: value for name, value in row.items() if value is not None} for row in found]  # and what is empty neither
+
+    @staticmethod
+    def lets(condition, row):
+        """If a condition of DAX about one column, such as 'ventas_resumen'[Categoría] = "Comida", lets a row be seen."""
+        [column], values = re.findall(r"'[^']+'\[([^\]]+)\]", condition), re.findall(r'"([^"]*)"', condition)
+        value = row[column] if column in row else row[next(name for name in row if name.startswith("Fecha") or name.startswith("Date"))][:7]  # the month of the usual model
+        return value in values
+
+    def as_somebody(self, role):
+        """The star, for somebody of one of its roles: only its rows. The days with data are the ones of everything, but for whoever only sees some days."""
+        where, other = star.places(self.plan), copy.copy(self)
+        if role["column"]:
+            place = where[role["column"]][:2]
+            other.star = [row for row in self.star if row.get(place) in role["values"]]
+            if place[0] == self.names["date"]["table"]:
+                other.calendar = {day: about for day, about in self.calendar.items() if about[place] in role["values"]}
+                other.open_days = self.open_days & set(other.calendar)
+        return other
+
+    def seen_by(self, role, query):
+        """The rows that the star gives to somebody of a role or, with None, to whoever has none."""
+        return (self.as_somebody(role) if role else self).answer(True, query)
+
+    def evaluate_dax(self, dataset, query, workspace=None, role=None):
+        """What Fabric answers in a notebook to somebody of a role: rows, with what is empty as a number that is none. With what it cannot see, the error that Microsoft writes."""
+        if says := self.refused(role, query):
+            raise RuntimeError(says)
+        one = next((one for one in self.plan["rules"]["roles"] if one["name"] == role), None)
+        assert one or role is None, role
+        if found := re.fullmatch(r"""EVALUATE ROW\("hidden", (?:COUNTROWS\(DISTINCT\('[^']+')?\[([^\]]+)\]\)* \+ 0\)""", query):
+            if role and found[1] in self.hides(one):
+                raise ValueError(f"The value for '{found[1]}' cannot be determined. Either the column doesn't exist, or there is no current row for this column. somebody@example.com")
+            rows = [[1]]
+        else:
+            aliases = re.findall(r'"(\w+)", ', query)
+            rows = [[next((value for name, value in row.items() if not name.startswith("[")), None), *(row.get(f"[{alias}]", float("nan")) for alias in aliases)] for row in self.seen_by(one, query)]
+        return types.SimpleNamespace(values=types.SimpleNamespace(tolist=lambda: rows))
+
+    def hides(self, role):
+        """What a role cannot see, with its name in the star: the totals, the columns and, with a column, the key of its table."""
+        columns, where = [definitions.to_hide(self.plan, name) for name in role["hide"]], star.places(self.plan)
+        return {*(where[column][1] for column in columns), *(name for name, column in self.columns.items() if column in columns), *(dim["key"] for dim in star.tables(self.plan)["dims"] if dim["name"] in {where[column][0] for column in columns})}
+
+    def in_a_notebook(self, code):
+        """The temporary notebook that asks as if it were each role, run here as Fabric runs it."""
+        left = []
+        code = code.replace('"W"', f'"{uuid.uuid4()}"')  # the workspace of these tests has a shorter name than the ones of Fabric
+        exec(compile(code, "the notebook", "exec"), {"notebookutils": types.SimpleNamespace(notebook=types.SimpleNamespace(exit=left.append))})
+        return json.loads(left[0])
 
     def listen(self, there, monkeypatch):
         """From now on, the models of this Fabric answer this."""
@@ -192,6 +251,10 @@ class Models:
             name = next(name for name, item in there.items.items() if item["id"] == path.split("/")[3])
             return {"results": [{"tables": [{"rows": self.answer(name == f"{self.plan['star']['model']}.SemanticModel", body["queries"][0]["query"])}]}]}
         monkeypatch.setattr(there, "says", says)
+        there.answer = self.in_a_notebook
+        for name, parts in {"sempy": {}, "sempy.fabric": {"evaluate_dax": lambda *what, **who: self.evaluate_dax(*what, **who)}}.items():
+            monkeypatch.setitem(sys.modules, name, types.SimpleNamespace(**parts))
+        sys.modules["sempy"].fabric = sys.modules["sempy.fabric"]
 
 
 # ---------------------------------------------------------------- the names and the tables
@@ -234,7 +297,7 @@ def test_the_tables_of_the_coffee_shop(tmp_path, monkeypatch):
                                          "total_unidades": ("total_unidades", "decimal", True), "total_lineas_de_venta": ("total_lineas_de_venta", "integer", True)}  # and not the price: added up, it says nothing
     [products] = shape["dims"]
     assert (products["name"], products["table"], products["key"], products["inside"]) == ("Productos", "dim_productos", "clave_productos", []) and columns_of(products) == {"producto": ("Producto", "text", False), "categoria": ("Categoría", "text", False)}
-    assert columns_of(shape["calendar"]) == {"fecha": ("Fecha", "date", False), "anio": ("Año", "integer", False), "anio_mes": ("Año y mes", "text", False), "mes": ("Mes", "text", False), "mes_numero": ("Número de mes", "integer", True)}
+    assert columns_of(shape["calendar"]) == {"fecha": ("Fecha", "date", False), "anio": ("Año", "integer", False), "anio_mes": ("Año y mes", "text", False), "mes": ("Mes", "text", False), "mes_numero": ("Número de mes", "integer", True), "con_datos": ("Con datos", "integer", True)}
 
 
 def test_a_table_that_is_joined_through_another_goes_inside_it(tmp_path, monkeypatch):
@@ -305,7 +368,6 @@ def test_what_prevents_a_star(tmp_path, monkeypatch, capsys):
         "gold.by has": lambda: another(by=["fecha", "id"], joins=[{"table": "productos", "main_column": "id_producto", "lookup_column": "id"}]),
         "gold is in a warehouse, cafe_data": lambda: (project.plan["destination"].update(type="Warehouse")),
         "gold is in a SQL database, cafe_data": lambda: (project.plan["destination"].update(type="SQLDatabase")),
-        "silver keeps the history of productos": lambda: project.state.update(incremental={"gold": "overwrite", "tables": {"ventas": {"silver": "merge"}, "productos": {"silver": "history"}}}),
         "the step 'model' of the new-project guide": lambda: project.state["done"].remove("model"),
         "the step 'gold' of the new-project guide (/fabric-starter:new-project) goes first, again": lambda: project.state.update(old=["gold"]),
         "the new-data guide (/fabric-starter:new-data) goes first: the last apply was cut": lambda: project.state.update(applying=True),
@@ -433,8 +495,9 @@ def test_the_notebook_makes_the_tables(tmp_path, monkeypatch, lang):
     [key] = [name for name in in_gold(spark, products)[0] if name.startswith(("clave", "key"))]
     assert {row[key] for row in in_gold(spark, fact)} == {row[key] for row in in_gold(spark, products)} == {1, 2, 3, 4}
     calendar = in_gold(spark, days)
-    assert [list(calendar[place].values()) for place in (0, 243, -1)] == [[datetime.date(2026, 1, 1), 2026, "2026-01", *(("enero", 1) if lang == "es" else ("January", 1))], [datetime.date(2026, 9, 1), 2026, "2026-09", *(("septiembre", 9) if lang == "es" else ("September", 9))],
-                                                                          [datetime.date(2026, 12, 31), 2026, "2026-12", *(("diciembre", 12) if lang == "es" else ("December", 12))]]  # whole years: without them, a year has no beginning to count from
+    assert [list(calendar[place].values()) for place in (0, 243, -1)] == [[datetime.date(2026, 1, 1), 2026, "2026-01", *(("enero", 1, 0) if lang == "es" else ("January", 1, 0))], [datetime.date(2026, 9, 1), 2026, "2026-09", *(("septiembre", 9, 1) if lang == "es" else ("September", 9, 1))],
+                                                                          [datetime.date(2026, 12, 31), 2026, "2026-12", *(("diciembre", 12, 0) if lang == "es" else ("December", 12, 0))]]  # whole years: without them, a year has no beginning to count from
+    assert {row[next(name for name in row if name in ("fecha", "date"))] for row in calendar if list(row.values())[-1]} == {row["fecha" if lang == "es" else "date"] for row in in_gold(spark, fact)}  # and which of its days have data
 
 
 def test_the_columns_of_the_tables_are_the_ones_of_the_model(tmp_path, monkeypatch):
@@ -475,6 +538,97 @@ def test_a_chain_is_flattened(tmp_path, monkeypatch):
     assert [tuple(row.values()) for row in in_gold(made(plan, cleaned(plan)), "dim_products")] == [(1, "Drinks", "Coffee"), (2, "Food", "Cake"), (3, "Drinks", "Tea"), (-1, "(none)", "(none)")]
     plan["gold"]["by"] = ["date", "category_name"]
     assert [tuple(row.values()) for row in in_gold(made(plan, cleaned(plan)), "dim_products")] == [(1, "Drinks"), (2, "Food"), (3, "Drinks"), (-1, "(none)")]
+
+
+def with_versions(plan, rows, table, key, changes):
+    """The rows of silver with the history of a table, as new-data leaves them, and the state that says it. changes: {key: [(from which day, what is different)]}."""
+    kept, long_ago = [], datetime.date(2020, 1, 1)
+    for row in rows[table]:
+        versions = [(long_ago, {}), *changes.get(row[key], [])]
+        for number, (since, different) in enumerate(versions):
+            until = versions[number + 1][0] if number + 1 < len(versions) else None
+            kept.append(row | different | {"_valid_from": since, "_valid_to": until, "_current": until is None})
+    return rows | {table: kept}, {"destination": DESTINATIONS["lakehouse"], "incremental": {"gold": "overwrite", "tables": {table: {"silver": "history"}}}}
+
+
+def made_with_versions(plan, rows, state):
+    kinds = {name: {column: tiny_spark.KINDS[about["type"]] for column, about in spec["columns"].items()} | ({"_valid_from": "date", "_valid_to": "date", "_current": "boolean"} if "_current" in rows[name][0] else {}) for name, spec in plan["tables"].items()}
+    return tiny_spark.run(compiles(star.notebook(plan, state)), {f"{plan['layers']['silver']}/{name}": (kinds[name], found) for name, found in rows.items()})
+
+
+def test_a_table_that_keeps_its_history(tmp_path, monkeypatch):
+    """The tea is a drink until October, and food from then on: each sale counts in what it was on its day, as in gold. One row for each version, and each one with its own key. What nobody has sold is there too, as it is now."""
+    plan = the_plan(tmp_path, monkeypatch)
+    rows = cleaned(plan)
+    rows["productos"].append({"id_producto": 9, "producto": "Zumo", "categoria": "Bebida"})  # nobody has bought it
+    tea = next(row["id_producto"] for row in rows["productos"] if row["producto"] == "Té")
+    before = sum(row["unidades"] * row["precio"] for row in rows["ventas"] if row["id_producto"] == tea and f"{row['fecha']:%Y-%m-%d}" < "2026-10-01")
+    plain = made(plan, rows)
+    history, state = with_versions(plan, rows, "productos", "id_producto", {tea: [(datetime.date(2026, 10, 1), {"categoria": "Comida"})]})
+    spark = made_with_versions(plan, history, state)
+    products, sales = in_gold(spark, "dim_productos"), in_gold(spark, "fact_ventas")
+    assert sorted((row["producto"], row["categoria"]) for row in products) == [("Bocadillo", "Comida"), ("Café", "Bebida"), ("Cruasán", "Comida"), ("Té", "Bebida"), ("Té", "Comida"), ("Zumo", "Bebida")]
+    assert len({row["clave_productos"] for row in products}) == 6 and spark.checks["without_match"] == {"dim_productos": 0} and spark.checks["totals"] == pytest.approx(plain.checks["totals"])
+    named = {row["clave_productos"]: (row["producto"], row["categoria"]) for row in products}
+    sold = lambda name: sum(row["total_ventas"] for row in sales if named[row["clave_productos"]] == name)
+    assert 0 < sold(("Té", "Bebida")) == pytest.approx(before) and sold(("Té", "Comida")) > 0
+    assert all((named[row["clave_productos"]][1] == "Bebida") == (row["fecha"] < datetime.date(2026, 10, 1)) for row in sales if named[row["clave_productos"]][0] == "Té")
+    [text] = [part for part in star.notebook(plan, state).split("# CELL") if "# dim_productos:" in part]
+    assert "one row for each version of each one of productos" in text and '.filter("_current")' in text
+
+
+def test_a_history_in_which_nothing_has_changed(tmp_path, monkeypatch):
+    """What the coffee shop has after the fourth stage of the guide: the same tables as without history, only with other keys."""
+    plan = the_plan(tmp_path, monkeypatch)
+    rows = cleaned(plan)
+    plain, spark = made(plan, rows), made_with_versions(plan, *with_versions(plan, rows, "productos", "id_producto", {}))
+    said = lambda one: sorted((row["producto"], row["categoria"]) for row in in_gold(one, "dim_productos"))
+    assert said(spark) == said(plain) and spark.checks["totals"] == plain.checks["totals"] and spark.checks["rows"] == plain.checks["rows"]
+
+
+HISTORY = {"gold": "overwrite", "tables": {"ventas": {"silver": "merge"}, "productos": {"silver": "history"}}}
+
+
+@pytest.mark.parametrize("lang, words", [("es", ["una fila por cada versión de cada producto", "| Productos | Una fila por cada versión de cada producto: Producto, Categoría | gold.dim_productos |",
+                                                 "- En silver está el historial de productos. Cada venta va con lo que había ese día, como en tu modelo de siempre."]),
+                                         ("en", ["one row for each version of each product", "| Products | One row for each version of each product: Product, Category | gold.dim_products |",
+                                                 "- silver keeps the history of products. Each sale goes with what there was on its day, as in your usual model."])])
+def test_the_plan_says_that_there_is_a_history(tmp_path, monkeypatch, capsys, lang, words):
+    project, _ = ready(tmp_path, monkeypatch, lang=lang)
+    project.plan["star"] = star.propose(project.plan, choice=True, period=True)
+    capsys.readouterr()
+    assert star.print_plan(project)
+    said = capsys.readouterr().out
+    assert not any(sentence in said for sentence in words)
+    one = {"es": "productos", "en": "products"}[lang]
+    project.state["incremental"] = HISTORY | {"tables": {one: {"silver": "history"}}}
+    assert star.obstacles(project) == [] and star.kept_in(project) == [one] and star.print_plan(project)
+    said = capsys.readouterr().out
+    assert all(sentence in said for sentence in words), said
+    assert said.count({"es": "el informe no lo trae puesto", "en": "the report does not come with it"}[lang]) == 2  # what they chose, and the report of several pages does not have
+
+
+def test_the_history_changes_after_the_star(tmp_path, monkeypatch, capsys):
+    """Its notebook would take two versions of the tea as two teas: it has to be written again, and somebody has to say it."""
+    folder, there, models = star_of(tmp_path, monkeypatch)
+    assert do(folder, "apply", monkeypatch=monkeypatch) and written(folder, "state")["star_history"] == []
+    definitions.write(folder / "state.json", written(folder, "state") | {"incremental": HISTORY})
+    there.orders.clear()
+    for name in ("check", "run"):
+        with pytest.raises(SystemExit, match="silver does not keep the history of the same tables as when cafe_modelo_estrella was made(.|\n)*Nothing was done. Do plan and, with their yes, apply again."):
+            do(folder, name, monkeypatch=monkeypatch)
+    capsys.readouterr()
+    assert do(folder, "look", monkeypatch=monkeypatch) and "NOTE: silver does not keep the history of the same tables" in capsys.readouterr().out and not there.orders
+    assert do(folder, "apply", monkeypatch=monkeypatch) and written(folder, "state")["star_history"] == ["productos"]
+    assert b"one row for each version of each one of productos" in next(content for path, content in there.items[pieces(folder)[0]]["sent"].items() if path.endswith("notebook-content.py"))
+
+
+def test_a_sale_of_something_that_nobody_knows_with_history(tmp_path, monkeypatch):
+    plan = clinic(tmp_path, monkeypatch)
+    spark = made_with_versions(plan, *with_versions(plan, cleaned(plan), "medicos", "id_medico", {7: [(datetime.date(2025, 12, 31), {"especialidad": "Corazón"})]}))
+    doctors, visits = in_gold(spark, "dim_medicos"), in_gold(spark, "fact_visitas_del_dia")
+    named = {row["clave_medicos"]: (row["nombre_medico"], row["especialidad"]) for row in doctors}
+    assert [named[row["clave_medicos"]] for row in visits] == [("Eva", "Huesos"), ("Eva", "Corazón"), ("Iris", "Piel"), ("(sin dato)", "(sin dato)"), ("(sin dato)", "(sin dato)")] and spark.checks["without_match"] == {"dim_medicos": 2, "dim_salas": 0} and named[-1] == ("(sin dato)", "(sin dato)")
 
 
 def test_a_repeated_key_stops_the_notebook(tmp_path, monkeypatch):
@@ -565,7 +719,7 @@ def test_the_numbers_of_each_month(tmp_path, monkeypatch):
     for row in models.always:
         day = datetime.date.fromisoformat(row["Fecha"][:10])
         days[day] = days.get(day, 0) + row["total_ventas"]
-    found = star.month_by_month(days, max(days))
+    found = star.month_by_month(days, set(days))
     assert list(found)[0] == "2026-01" and all(value is None for month in list(found)[:8] for one, value in found[month].items())
     for month, numbers in MONTHS.items():
         for one, number in zip(("now", "previous", "change", "year", "average"), numbers):
@@ -576,24 +730,42 @@ def test_the_numbers_of_each_month(tmp_path, monkeypatch):
 def test_months_that_do_not_last_the_same():
     """What DATEADD does: the same days, and the whole month before a whole month."""
     ones = {datetime.date(2027, 12, 1) + datetime.timedelta(days=day): 1 for day in range(60 + 31)}  # until February 29, 2028
-    found = star.month_by_month(ones, max(ones))
+    found = star.month_by_month(ones, set(ones))
     assert [(month, one["now"], one["previous"], one["year"]) for month, one in found.items() if one["now"]] == [("2027-12", 31, None, 31), ("2028-01", 31, 31, 31), ("2028-02", 29, 31, 60)]  # January looks for December of the year before, and its year begins again
     halfway = {day: 1 for day in ones if day <= datetime.date(2028, 2, 28)}
-    assert star.month_by_month(halfway, max(halfway))["2028-02"]["previous"] == 28  # the month has not ended: 28 days with 28
+    assert star.month_by_month(halfway, set(halfway))["2028-02"]["previous"] == 28  # the month has not ended: 28 days with 28
     for last in range(1, 32):  # any day of March, with a February of 29
         days = {datetime.date(2028, 2, 1) + datetime.timedelta(days=day): 1 for day in range(29 + last)}
-        assert star.month_by_month(days, max(days))["2028-03"]["previous"] == len(month_back({day for day in days if day.month == 3})) == min(last, 29)
+        assert star.month_by_month(days, set(days))["2028-03"]["previous"] == len(month_back({day for day in days if day.month == 3})) == min(last, 29)
+
+
+def test_a_first_month_that_begins_halfway():
+    """With 11 days in September, October would go up by 182 %. It is not compared. And one that begins on its first Monday, because the shop was closed until then, is."""
+    october = {datetime.date(2026, 10, day): 100 for day in range(1, 32)}
+    for begins, previous in ((20, None), (8, None), (7, 2400), (1, 3000)):
+        days = {datetime.date(2026, 9, day): 100 for day in range(begins, 31)} | october
+        found = star.month_by_month(days, set(days))
+        assert found["2026-10"]["previous"] == previous and (found["2026-10"]["change"] is None) == (previous is None) and found["2026-09"]["now"] == 100 * (31 - begins), begins
+
+
+def test_a_product_that_is_not_sold_every_day():
+    """The average of a cake that was sold on one day of the seven is of the seven days: if not, the averages of the products add up to more than the one of the shop. And from less than nothing to something, it goes up."""
+    week = {datetime.date(2026, 9, day) for day in range(1, 8)}
+    assert star.month_by_month({datetime.date(2026, 9, 3): 70}, week)["2026-09"]["average"] == 10
+    returned = {datetime.date(2026, 9, 1): -100, datetime.date(2026, 10, 1): 50}
+    assert star.month_by_month(returned, set(returned))["2026-10"]["change"] == 1.5
 
 
 def test_the_position_and_the_part_of_each_one():
     found = star.shared_out({"a": 30, "b": 50, "c": 30, "d": -10})
     assert {name: (one["share"], one["rank"]) for name, one in found.items()} == {"a": (0.3, 2), "b": (0.5, 1), "c": (0.3, 2), "d": (-0.1, 3)}  # two that are the same are in the same position, and there is no hole after them
+    assert [one["rank"] for one in star.shared_out({"a": 10.1 + 20.2, "b": 30.3}).values()] == [1, 1] and 10.1 + 20.2 != 30.3  # for a person, they are the same
     assert star.shared_out({"a": 0})["a"]["share"] is None and star.shared_out({}) == {}
 
 
 @pytest.mark.parametrize("lang, words", [
     ("es", ["| 2026-12 | 263,2 | 244,3 | 7,74 % | 19.004,1 | 240,67 |", "| 2026-09 | 5.519,8 | — | — | 5.519,8 | 191,26 |", "| Cruasán | 5.953,2 | 31,33 % | 1 |", "| Comida | 10.849,2 | 57,09 % | 1 |", "Ventas, media de 7 días: worked out apart, it is the same in 12 of 12. Match: yes"]),
-    ("en", ["| 2026-12 | 263.2 | 244.3 | 7.74 % | 19,004.1 | 240.67 |", "| 2026-09 | 5,519.8 | — | — | 5,519.8 | 191.26 |", "| Croissant | 5,953.2 | 31.33 % | 1 |", "| Food | 10,849.2 | 57.09 % | 1 |", "Sales, 7-day average: worked out apart, it is the same in 12 of 12. Match: yes"])])
+    ("en", ["| 2026-12 | 263.2 | 244.3 | 7.74% | 19,004.1 | 240.67 |", "| 2026-09 | 5,519.8 | — | — | 5,519.8 | 191.26 |", "| Croissant | 5,953.2 | 31.33% | 1 |", "| Food | 10,849.2 | 57.09% | 1 |", "Sales, 7-day average: worked out apart, it is the same in 12 of 12. Match: yes"])])
 def test_check(tmp_path, monkeypatch, capsys, lang, words):
     folder, there, models = star_of(tmp_path, monkeypatch, lang=lang)
     assert do(folder, "apply", monkeypatch=monkeypatch)
@@ -603,7 +775,7 @@ def test_check(tmp_path, monkeypatch, capsys, lang, words):
     said = capsys.readouterr().out
     for sentence in words:
         assert sentence in said, sentence
-    assert fine and "NO, something is wrong" not in said and said.count("Match: yes") == 3 * 5 + 2 * 3 * 2 and not there.orders
+    assert fine and "NO, something is wrong" not in said and said.count("Match: yes") == 3 * 5 + 2 * 3 * 3 and not there.orders
     assert re.findall(r"^\| (\d{4}-\d\d) \|", said, re.M) == ["2026-09", "2026-10", "2026-11", "2026-12"]  # the months before the first sale are compared too, and the person does not have to read them
 
 
@@ -614,8 +786,71 @@ def test_check_says_which_number_is_wrong(tmp_path, monkeypatch, capsys):
     capsys.readouterr()
     assert not do(folder, "check", monkeypatch=monkeypatch)
     said = capsys.readouterr().out
-    assert "Ventas, mes anterior: worked out apart, it is the same in 0 of 12. Match: NO, something is wrong" in said and "    2026-10: 7 in the star, 5.519,8 worked out here" in said and "    2026-01: 7 in the star, — worked out here" in said
+    assert "Ventas, mes anterior: worked out apart, it is the same in 0 of 13. Match: NO, something is wrong" in said and "    2026-10: 7 in the star, 5.519,8 worked out here" in said and "    2026-01: 7 in the star, — worked out here" in said
     assert said.count("NO, something is wrong") == 1 and "WARNING: 1 of them do not say the same" in said
+
+
+KITCHEN = {"name": "Cocina", "column": "categoria", "values": ["Comida"], "hide": ["Unidades"]}
+BAR = {"name": "Barra", "column": None, "values": [], "hide": ["Ventas", "producto"]}
+DECEMBER = {"name": "Diciembre", "column": "mes", "values": ["2026-12"], "hide": []}
+
+
+def with_roles(tmp_path, monkeypatch, capsys, *roles, options=()):
+    """The star of the coffee shop, with these roles, in Fabric."""
+    folder, there, models = star_of(tmp_path, monkeypatch, *options, steps=build.STEPS, rules={"roles": list(roles)})
+    assert do(folder, "apply", monkeypatch=monkeypatch)
+    capsys.readouterr()
+    return folder, there, models
+
+
+def test_check_as_if_it_were_each_role(tmp_path, monkeypatch, capsys):
+    """Each one with the same numbers that the usual model has for it: also what is compared with the month before, though the kitchen has less days than the shop. And what is hidden, hidden, with the key that would tell the products apart."""
+    folder, there, models = with_roles(tmp_path, monkeypatch, capsys, KITCHEN, BAR, DECEMBER, options=("--period",))
+    there.orders.clear()
+    assert do(folder, "check", monkeypatch=monkeypatch)
+    said = capsys.readouterr().out
+    lines = {line.partition(":")[0]: line for line in said.splitlines() if "the same that the usual model has for it" in line}
+    # Cocina: two totals by month, with 12 months and 5 numbers, and the two of the table of periods. And by category, 1 row with 3 numbers. By product, nobody: a total cannot name what one of the roles does not see
+    assert lines == {"Cocina": f"Cocina: {2 * 5 * 12 + 2 * 12 + 2 * 3} numbers, by Año y mes, by Categoría, the same that the usual model has for it; Unidades hidden, as it has to be. Match: yes",
+                     "Barra": f"Barra: {2 * 5 * 12 + 2 * 3 * 2} numbers, by Año y mes, by Categoría, the same that the usual model has for it; Ventas, Producto, the key of Productos hidden, as it has to be. Match: yes",
+                     "Diciembre": f"Diciembre: {3 * 5 * 12 + 2 * 12 + 3 * 3 * 2} numbers, by Año y mes, by Categoría, the same that the usual model has for it. Match: yes"}
+    assert "Everything that the star says is what the sums done apart say." in said and "NO, something" not in said and "@" not in said
+    assert not [name for name in there.items if "fabric_starter_look" in name]  # the temporary notebook is not there any more
+
+
+def test_check_sees_a_role_that_sees_too_much(tmp_path, monkeypatch, capsys):
+    folder, there, models = with_roles(tmp_path, monkeypatch, capsys, KITCHEN)
+    kitchen, usual, hides = models.as_somebody, Models.as_somebody, models.hides
+    models.as_somebody = lambda role: usual(models, role | {"values": ["Comida", "Bebida"]})  # as if its filter was not there
+    assert not do(folder, "check", monkeypatch=monkeypatch)
+    said = capsys.readouterr().out
+    assert "are not what the usual model has for it; Unidades hidden, as it has to be. Match: NO, something is wrong" in said and "WARNING: some role does not see in the star what it has to. Do not share cafe_informe_estrella yet" in said
+    assert "Everything that the star says" not in said and "    Ventas, Café: 5.467,5 in the star, — worked out here" in said  # first, the name that is not for them
+    models.as_somebody = lambda role: usual(models, role)
+    models.hides = lambda role: hides(role) - {"Unidades", "total_unidades"}  # what has to be hidden is not
+    assert not do(folder, "check", monkeypatch=monkeypatch)
+    assert "Unidades has to be hidden, and it is not. Match: NO, something is wrong" in capsys.readouterr().out
+    models.hides = hides
+    models.as_somebody = lambda role: (one := usual(models, role), setattr(one, "star", one.star + [row for row in models.star if row["Productos", "Producto"] == "Té"][:1]))[0]  # one drink, and only one
+    assert not do(folder, "check", monkeypatch=monkeypatch)
+    assert "    Ventas, Bebida: " in capsys.readouterr().out  # a name that is not for them
+
+
+def test_check_when_nobody_can_ask_as_a_role(tmp_path, monkeypatch, capsys):
+    """It is not known, and it is not a yes."""
+    folder, there, models = with_roles(tmp_path, monkeypatch, capsys, KITCHEN)
+    models.refused = lambda role, query: role and "The user 'somebody@example.com' is not an administrator of the workspace"
+    assert not do(folder, "check", monkeypatch=monkeypatch)
+    said = capsys.readouterr().out
+    assert "Cocina: it could not be asked (RuntimeError: The user '(an email address)' is not an administrator of the workspace). Match: not known" in said and "WARNING: nobody knows yet if each role sees in the star what it has to. Do not share cafe_informe_estrella yet" in said and "Everything that the star says" not in said and "somebody@example.com" not in said
+    models.refused = lambda role, query: role and "hidden" in query and "Timed out"
+    assert not do(folder, "check", monkeypatch=monkeypatch)
+    assert "it is not known if Unidades is hidden (RuntimeError: Timed out). Match: not known" in capsys.readouterr().out
+    monkeypatch.setattr(star, "MOST_OF_A_ROLE", 3)
+    models.refused = lambda role, query: None
+    assert do(folder, "check", monkeypatch=monkeypatch)
+    said = capsys.readouterr().out
+    assert "NOTE: not by Producto: too many rows to ask them as a role" in said and "numbers, by Año y mes, by Categoría, the same" in said
 
 
 def test_check_does_not_fill_the_screen(capsys):
@@ -647,7 +882,7 @@ def test_check_with_the_totals_that_they_chose(tmp_path, monkeypatch, capsys):
     for row in two_years.always:
         day = datetime.date.fromisoformat(row["Fecha"][:10])
         days[day] = days.get(day, 0) + row["total_cobrado"]
-    found = star.month_by_month(days, max(days))
+    found = star.month_by_month(days, set(days))
     assert {month: tuple(value and round(value, 4) for value in one.values()) for month, one in found.items() if one["now"]} == {"2025-12": (33.55, None, None, 33.55, 16.775), "2026-01": (8.8, None, None, 8.8, 10.5875)}  # the year begins again. January goes until day 3, and December 1, 2 and 3 have nothing
     assert all(two_years.said("Cobrado", one, ("Calendario", "Año y mes"), month) == (value and pytest.approx(value)) for month, numbers in found.items() for one, value in numbers.items())
 
@@ -657,7 +892,7 @@ def test_check_with_the_totals_that_they_chose(tmp_path, monkeypatch, capsys):
 @pytest.mark.parametrize("lang, others, ask", [("es", "**Para que lo vean otros.** Hoy solo lo ve quien tiene una llave", "gold.dim_productos, gold.dim_calendario, gold.fact_ventas"),
                                                 ("en", "**For others to see it.** Today only whoever has a key", "gold.dim_products, gold.dim_calendar, gold.fact_sales")])
 def test_apply(tmp_path, monkeypatch, capsys, lang, others, ask):
-    """Three new pieces beside the ones that there are, which stay as they were. And its totals next to the ones of the model of always."""
+    """Three new pieces beside the ones that there are, which stay as they were. And its totals next to the ones of the usual model."""
     folder, there, _ = star_of(tmp_path, monkeypatch, lang=lang)
     notebook, model, report = pieces(folder)
     before = {name: dict(item) for name, item in there.items.items()}
@@ -667,7 +902,7 @@ def test_apply(tmp_path, monkeypatch, capsys, lang, others, ask):
     assert there.said("import") == [notebook, model, report] and there.said("job") == [notebook] and all("/Files/checks/" in name for name in there.said("rm"))
     assert {name: item for name, item in there.items.items() if name in before} == before and set(there.items) == {*before, notebook, model, report}
     units = "Unidades" if lang == "es" else "Units"
-    assert f"{units}: 8932 in silver, 8932 in the star. Match: yes" in said and f"{units}: 8932 in the star, 8932 in the model of always. Match: yes" in said
+    assert f"{units}: 8932 in silver, 8932 in the star. Match: yes" in said and f"{units}: 8932 in the star, 8932 in the usual model. Match: yes" in said
     assert said.count("Match: yes") == 6 and "NO, something is wrong" not in said and others in said and ask in said and "**Las personas.**" not in said and "**The people.**" not in said
     assert state["star"] == plan["star"] and set(ask.split(", ")) <= set(state["tables"]) and state["star_rules"] == {} and not {"star_run", "star_left", "running", "creating", "writing"} & set(state)
     sent = {path: content.decode("utf-8") for path, content in there.items[model]["sent"].items()}
@@ -878,7 +1113,7 @@ def roles_in(there, model):
 
 
 def test_the_roles_are_born_with_the_star(tmp_path, monkeypatch, capsys):
-    """The kitchen sees only the food, and no sales, as in the model of always. Its column is in another table now, and so is what it cannot see."""
+    """The kitchen sees only the food, and no sales, as in the usual model. Its column is in another table now, and so is what it cannot see."""
     folder, there, _ = star_of(tmp_path, monkeypatch, rules=RULES)
     said = capsys.readouterr().out
     assert "Nace con los mismos roles que el modelo de siempre: Cocina y Dirección" in said and not there.orders
@@ -897,7 +1132,7 @@ def test_the_roles_are_born_with_the_star(tmp_path, monkeypatch, capsys):
             about["made"]["model"] = build.made_of(written(folder, "plan"), "model")
         definitions.write(folder / f"{name}.json", about)
     for name in ("look", "check", "run"):
-        assert do(folder, name, monkeypatch=monkeypatch) and "WARNING: who sees what, or what each thing is, has changed in the model of always, and cafe_modelo_estrella still has what there was before. Do apply again" in capsys.readouterr().out, name
+        assert do(folder, name, monkeypatch=monkeypatch) and "WARNING: who sees what, or what each thing is, has changed in the usual model, and cafe_modelo_estrella still has what there was before. Do apply again" in capsys.readouterr().out, name
     assert do(folder, "apply", monkeypatch=monkeypatch) and "[Categoría] = \"Bebida\"" in roles_in(there, model)["Cocina"]
     capsys.readouterr()
     assert do(folder, "look", monkeypatch=monkeypatch) and "WARNING" not in capsys.readouterr().out
@@ -913,7 +1148,7 @@ def test_a_role_that_cannot_go_leaves_no_star(tmp_path, monkeypatch, capsys, rol
     assert "the plan is not ready" in why and re.search("FIX: The role '?Cocina'? ", why) and not there.orders
     monkeypatch.setattr(star, "obstacles", lambda project: [])
     monkeypatch.setattr(build, "validate", lambda plan: [])
-    assert "the model in a star was not made, because it would let people see more than the one of always. The role Cocina" in stopped(folder, "apply", monkeypatch=monkeypatch) and there.said("import") == [pieces(folder)[0]]
+    assert "the model in a star was not made, because it would let people see more than the usual one. The role Cocina" in stopped(folder, "apply", monkeypatch=monkeypatch) and there.said("import") == [pieces(folder)[0]]
 
 
 def test_the_roles_that_somebody_changed_in_fabric(tmp_path, monkeypatch, capsys):
@@ -933,7 +1168,7 @@ def test_the_roles_that_somebody_changed_in_fabric(tmp_path, monkeypatch, capsys
 
 
 def test_a_list_of_people_that_came_after_the_star(tmp_path, monkeypatch, capsys):
-    """Another guide puts it in the model of always. The star cannot have it, and it goes on showing everything: that is what has to be said, and not only that there is no star."""
+    """Another guide puts it in the usual model. The star cannot have it, and it goes on showing everything: that is what has to be said, and not only that there is no star."""
     folder, there, _ = star_of(tmp_path, monkeypatch)
     assert do(folder, "apply", monkeypatch=monkeypatch)
     for name in ("plan", "state"):
@@ -1014,21 +1249,24 @@ def test_the_whole_guide_with_another_example(tmp_path, monkeypatch, capsys):
     assert "NOTE: 2 of visitas_del_dia have no match in medicos. They are not lost: in gold.dim_medicos there is one more row for them, (sin dato)" in said and said.count("Match: yes") == 4 and "NO, something is wrong" not in said
     assert do(folder, "check", monkeypatch=monkeypatch)
     said = capsys.readouterr().out
-    assert said.count("Match: yes") == 2 * 5 + 2 + 4 * 2 * 2 and "NO, something is wrong" not in said
+    assert said.count("Match: yes") == 2 * 5 + 2 + 4 * 2 * 3 and "NO, something is wrong" not in said
     assert [line for line in said.splitlines() if line.startswith("BY ")] == ["BY Nombre medico", "BY Especialidad", "BY Planta", "BY Tipo d'urgencia"] and "| (sin dato) | 3,3 | 7,79 % | 3 |" in said
 
 
 # ---------------------------------------------------------------- what is written in the model, word for word
 
-LAST = "VAR __last = CALCULATE(MAX('Ventas'[Fecha]), REMOVEFILTERS())\n"
+LAST = "VAR __last = CALCULATE(MAX('Calendario'[Fecha]), REMOVEFILTERS(), 'Calendario'[Con datos] = 1)\n"
+FIRST = "VAR __first = CALCULATE(MIN('Calendario'[Fecha]), REMOVEFILTERS(), 'Calendario'[Con datos] = 1)\n"
+BEFORE = FIRST + LAST + "VAR __known = FILTER(VALUES('Calendario'[Fecha]), NOT ISBLANK('Calendario'[Fecha]) && 'Calendario'[Fecha] <= __last)\nVAR __before = DATEADD(__known, -1, MONTH)\n"
+COMPARABLE = "HASONEVALUE('Calendario'[Año y mes]) && __first <= MINX(__before, 'Calendario'[Fecha]) + 6"
 DAX = {"Ventas": "SUM('Ventas'[total_ventas])",
-       "Ventas, mes anterior": LAST + "VAR __known = FILTER(VALUES('Calendario'[Fecha]), NOT ISBLANK('Calendario'[Fecha]) && 'Calendario'[Fecha] <= __last)\nRETURN\n\tIF(HASONEVALUE('Calendario'[Año y mes]), CALCULATE([Ventas], DATEADD(__known, -1, MONTH)))",
-       "Ventas, cambio": "VAR __now = [Ventas]\nVAR __before = [Ventas, mes anterior]\nRETURN\n\tIF(NOT ISBLANK(__now) && NOT ISBLANK(__before), DIVIDE(__now - __before, __before))",
-       "Ventas, en el año": LAST + "VAR __first = MIN('Calendario'[Fecha])\nRETURN\n\tIF(NOT ISBLANK(__first) && __first <= __last, TOTALYTD([Ventas], 'Calendario'[Fecha]))",
-       "Ventas, media de 7 días": LAST + "VAR __until = MAX('Calendario'[Fecha])\nVAR __shown = MIN(__until, __last)\nRETURN\n\tIF(NOT ISBLANK(__until) && NOT ISBLANK([Ventas]), CALCULATE(AVERAGEX(VALUES('Calendario'[Fecha]), [Ventas]), DATESINPERIOD('Calendario'[Fecha], __shown, -7, DAY)))",
+       "Ventas, mes anterior": f"{BEFORE}RETURN\n\tIF({COMPARABLE}, CALCULATE([Ventas], __before))",
+       "Ventas, cambio": "VAR __now = [Ventas]\nVAR __before = [Ventas, mes anterior]\nRETURN\n\tIF(NOT ISBLANK(__now) && NOT ISBLANK(__before), DIVIDE(__now - __before, ABS(__before)))",
+       "Ventas, en el año": LAST + "VAR __from = MIN('Calendario'[Fecha])\nRETURN\n\tIF(NOT ISBLANK(__from) && __from <= __last, TOTALYTD([Ventas], 'Calendario'[Fecha]))",
+       "Ventas, media de 7 días": LAST + "VAR __until = MAX('Calendario'[Fecha])\nVAR __shown = MIN(__until, __last)\nRETURN\n\tIF(NOT ISBLANK(__until) && NOT ISBLANK([Ventas]), CALCULATE(DIVIDE([Ventas], CALCULATE(COUNTROWS('Calendario'), 'Calendario'[Con datos] = 1)), DATESINPERIOD('Calendario'[Fecha], __shown, -7, DAY)))",
        "Ventas, parte del total": "DIVIDE([Ventas], CALCULATE([Ventas], ALLSELECTED()))",
-       "Ventas, puesto": "IF(\n\tNOT ISBLANK([Ventas]),\n\tSWITCH(\n\t\tTRUE(),\n\t\tISINSCOPE('Productos'[Producto]), RANKX(FILTER(ALLSELECTED('Productos'[Producto]), NOT ISBLANK([Ventas])), [Ventas], , DESC, DENSE),\n"
-                         "\t\tISINSCOPE('Productos'[Categoría]), RANKX(FILTER(ALLSELECTED('Productos'[Categoría]), NOT ISBLANK([Ventas])), [Ventas], , DESC, DENSE)\n\t)\n)"}
+       "Ventas, puesto": "IF(\n\tNOT ISBLANK([Ventas]),\n\tSWITCH(\n\t\tTRUE(),\n\t\tISINSCOPE('Productos'[Producto]), RANKX(FILTER(ALLSELECTED('Productos'[Producto]), NOT ISBLANK([Ventas])), ROUND([Ventas], 6), , DESC, DENSE),\n"
+                         "\t\tISINSCOPE('Productos'[Categoría]), RANKX(FILTER(ALLSELECTED('Productos'[Categoría]), NOT ISBLANK([Ventas])), ROUND([Ventas], 6), , DESC, DENSE)\n\t)\n)"}
 
 
 def test_the_dax_of_each_total(tmp_path, monkeypatch):
@@ -1044,15 +1282,16 @@ def test_the_dax_of_each_total(tmp_path, monkeypatch):
 
 
 def test_a_role_reads_no_name_of_what_it_cannot_see(tmp_path, monkeypatch):
-    """What it sees is in one table, and the names are in others: with only its own filter, whoever sees the light cases would read there the name of every doctor. In the model of always it was one table, and they did not."""
+    """What it sees is in one table, and the names are in others: with only its own filter, whoever sees the light cases would read there the name of every doctor. In the usual model it was one table, and they did not."""
     plan = clinic(tmp_path, monkeypatch) | {"rules": {"roles": [{"name": "Leves", "column": "tipo_d_urgencia", "values": ["Leve"], "hide": ["Cobrado", "planta"]}, {"name": "Enero", "column": "mes", "values": ["2026-01"], "hide": []},
                                                                 {"name": "Todo", "column": None, "values": [], "hide": ["especialidad"]}]}}
     lines = {name: [line.strip() for line in text.splitlines() if line.strip()] for name, text in star.role_files(plan).items()}
+    closed_key = lambda name: [f"columnPermission '{name}'", "metadataPermission: none"]
     light, january = "'Visitas del dia'[Tipo d'urgencia] = \"Leve\"", "'Calendario'[Año y mes] = \"2026-01\""
-    assert lines == {"leves": ["role 'Leves'", "modelPermission: read", f"tablePermission 'Medicos' = NOT ISEMPTY(CALCULATETABLE('Visitas del dia', {light}))", f"tablePermission 'Salas' = NOT ISEMPTY(CALCULATETABLE('Visitas del dia', {light}))", "columnPermission 'Planta'", "metadataPermission: none",
-                               f"tablePermission 'Visitas del dia' = {light}", "columnPermission 'total_cobrado'", "metadataPermission: none"],
+    assert lines == {"leves": ["role 'Leves'", "modelPermission: read", f"tablePermission 'Medicos' = NOT ISEMPTY(CALCULATETABLE('Visitas del dia', {light}))", f"tablePermission 'Salas' = NOT ISEMPTY(CALCULATETABLE('Visitas del dia', {light}))", "columnPermission 'Planta'", "metadataPermission: none", *closed_key("clave_salas"),
+                               f"tablePermission 'Visitas del dia' = {light}", "columnPermission 'total_cobrado'", "metadataPermission: none", *closed_key("clave_salas")],
                      "enero": ["role 'Enero'", "modelPermission: read", *(f"tablePermission '{table}' = NOT ISEMPTY(CALCULATETABLE('Visitas del dia', {january}))" for table in ("Medicos", "Salas")), f"tablePermission 'Calendario' = {january}"],
-                     "todo": ["role 'Todo'", "modelPermission: read", "tablePermission 'Medicos'", "columnPermission 'Especialidad'", "metadataPermission: none"]}
+                     "todo": ["role 'Todo'", "modelPermission: read", "tablePermission 'Medicos'", "columnPermission 'Especialidad'", "metadataPermission: none", *closed_key("clave_medicos"), "tablePermission 'Visitas del dia'", *closed_key("clave_medicos")]}  # with its key, whoever writes questions could still tell them apart
     assert [group["column"] for group in star.fields(plan)["groups"]] == ["Nombre medico", "Especialidad", "Planta", "Tipo d'urgencia"]  # they are in the model
     asked = "\n".join(line for total in star.totals_in(plan) for line in total["dax"])
     assert "[Nombre medico]" in asked and "[Especialidad]" not in asked and "[Planta]" not in asked  # and no total names a column that somebody cannot see: for them, it would be an error

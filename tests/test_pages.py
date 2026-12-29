@@ -396,7 +396,7 @@ def test_what_has_no_room_is_said(tmp_path, monkeypatch, capsys, totals, groups,
     (["Ventas"], "Ventas, último mes, Ventas por día, Ventas por producto, Ventas por categoría, Mes, Categoría, Ventas por producto y mes, Más cifras por producto, Ventas por mes, Mes a mes"),
 ])
 def test_what_is_an_error_for_a_role_is_said(tmp_path, monkeypatch, capsys, hide, titles):
-    """Who cannot see a total, or a column, does not find a gap in its place: they find an error. The plan of the rules says it of the report of always, and this one is another report."""
+    """Who cannot see a total, or a column, does not find a gap in its place: they find an error. The plan of the rules says it of the usual report, and this one is another report."""
     write(tmp_path, monkeypatch, rules={"roles": [{"name": "Cocina", "column": "categoria", "values": ["Comida"], "hide": []}, {"name": "Barra", "column": "categoria", "values": ["Bebida"], "hide": hide}]})
     said_now = capsys.readouterr().out
     assert said_now.startswith(f"NOTE: the role Barra does not see {hide[0]}, so in this report its people would find an error in: {titles}. ") and said_now.count("NOTE") == 1 if titles else not said_now
@@ -523,9 +523,9 @@ def test_the_schemas_of_microsoft_take_it(tmp_path, monkeypatch, look):
 
 # ---------------------------------------------------------------- the model that each report reads
 
-@pytest.mark.parametrize("gone", ["", "cafe_modelo_estrella.SemanticModel", "cafe_model.SemanticModel"], ids=["its page was changed", "the model of the star was deleted", "the model of always was deleted"])
+@pytest.mark.parametrize("gone", ["", "cafe_modelo_estrella.SemanticModel", "cafe_model.SemanticModel"], ids=["its page was changed", "the model of the star was deleted", "the usual model was deleted"])
 def test_going_back_leaves_each_report_with_its_model(say, tmp_path, monkeypatch, gone):  # noqa: F811
-    """The report of the star asks for totals that the model of always does not have: connected to that one, all of its pages would say that something went wrong. A model that is made again has another id."""
+    """The report of the star asks for totals that the usual model does not have: connected to that one, all of its pages would say that something went wrong. A model that is made again has another id."""
     folder, there = all_of_them(tmp_path, monkeypatch)
     assert "Version 1, saved" in say(folder, "save", "--message", "One")
     if gone:
@@ -540,7 +540,7 @@ def test_going_back_leaves_each_report_with_its_model(say, tmp_path, monkeypatch
 
 
 def test_somebody_connected_it_to_another_model(tmp_path, monkeypatch):
-    """It stops, as with the report of always: if not, nobody would know."""
+    """It stops, as with the usual report: if not, nobody would know."""
     folder, there = all_of_them(tmp_path, monkeypatch)
     files = there.items["cafe_informe_estrella.Report"]["files"]
     files["definition.pbir"] = re.sub(rb"semanticmodelid=[0-9a-f-]+", b"semanticmodelid=55555555-5555-5555-5555-555555555555", files["definition.pbir"])

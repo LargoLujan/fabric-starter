@@ -666,7 +666,7 @@ def report(plan, state, folder):
     """One page: the totals, a chart by day or by month and bars for the first two groups. Only what the plan has. With a style, the same page in its colors and its letter, with the name of the project in a band."""
     import style  # here: it takes the groups and the totals from this file
 
-    look = style.make(plan["style"]) if plan.get("style") else None  # a plan that says nothing gives the page of always
+    look = style.make(plan["style"]) if plan.get("style") else None  # a plan that says nothing gives the usual page
     schema, table, by = SCHEMA + "item/report/", plan["gold"]["table"], TEXTS[plan["language"]]["by"]
 
     def literal(value):

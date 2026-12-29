@@ -1140,7 +1140,7 @@ def test_the_examples_of_the_guide_work(tmp_path, monkeypatch, capsys, lang):
 
 
 def test_status_knows_what_the_project_has(tmp_path, monkeypatch, capsys):
-    """The guide of always says what can come next: who sees what, and what each thing is, are said as done when Fabric has them, and not before."""
+    """The usual guide says what can come next: who sees what, and what each thing is, are said as done when Fabric has them, and not before."""
     folder, there, model = cafe(tmp_path, monkeypatch)
 
     def done():

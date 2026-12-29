@@ -666,7 +666,7 @@ notebookutils.fs.put(PROGRESS, json.dumps(progress), True)
 
 
 def pipeline(plan, state, with_notebooks):
-    """The pipeline of always, with two changes: the copies of files add the new ones, and everything can be loaded again with full."""
+    """The usual pipeline, with two changes: the copies of files add the new ones, and everything can be loaded again with full."""
     content = definitions.pipeline(plan, state, with_notebooks)
     properties = content["properties"]
     properties["parameters"] = {"full": {"type": "bool", "defaultValue": False}}

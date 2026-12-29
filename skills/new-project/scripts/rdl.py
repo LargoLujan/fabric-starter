@@ -158,7 +158,7 @@ def table(plan, paper, colors, top):
     def numbers(prefix, bold=False, saved=False, **look):
         return [box(f"{prefix}{number}", [run(f"=Sum(Fields!PaperTotal{number}.Value)", colors["text"], bold=bold, form=form[name])], "Right", saved=columns[name] if saved else None, **look) for number, name in enumerate(names, 1)]
     again, closes = (part("TablixMember", part("KeepWithGroup", "After"), part("RepeatOnNewPage", "true")) for _ in range(2)), (part("TablixMember", part("KeepWithGroup", "Before")) for _ in range(2))
-    name = f'=If(IsNothing(Fields!PaperRow.Value), "{TEXTS[plan["language"]]["none"]}", Fields!PaperRow.Value)' if is_day else "=Fields!PaperRow.Value"
+    name = f'=IIf(IsNothing(Fields!PaperRow.Value), "{TEXTS[plan["language"]]["none"]}", Fields!PaperRow.Value)' if is_day else "=Fields!PaperRow.Value"
     titles = row(TITLES, *[box(f"Title{number}", [run(plain(title), colors["ink"], bold=True)], "Right" if number else "Left", back=colors["low"]) for number, title in enumerate([label(plan, paper["rows"]), *names])])
     data = row(ROW, box("RowName", [run(name, colors["text"], form="d" if is_day else None)], line=colors["line"], saved=paper["rows"]), *numbers("Row", saved=True, line=colors["line"]))
     each = part("TablixMember", part("Group", part("GroupExpressions", part("GroupExpression", "=Fields!PaperRow.Value")), Name="ByRow"))
@@ -209,7 +209,7 @@ def chosen(plan, paper, colors):
     for column, name in lists_of(plan, paper).items():
         given, all_of_them = f"Parameters!{parameter(column)}", f'CountRows("{name}")'
         runs += [run(plain(f"{'    ' if runs else ''}{label(plan, column)}: "), colors["soft"]),
-                 run(f'=If({given}.Count = {all_of_them}, "{words["all"]}", If({given}.Count > {SAID}, {given}.Count & "{words["of"]}" & {all_of_them}, Join({given}.Value, ", ")))', colors["text"])]
+                 run(f'=IIf({given}.Count = {all_of_them}, "{words["all"]}", IIf({given}.Count > {SAID}, {given}.Count & "{words["of"]}" & {all_of_them}, Join({given}.Value, ", ")))', colors["text"])]
     return box("Chosen", runs, place=(0, 0, 60, room(paper))) if runs else None
 
 

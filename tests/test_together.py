@@ -147,7 +147,7 @@ def test_a_list_of_people_does_not_reach_the_star_and_it_is_said(tmp_path, monke
     monkeypatch.setattr(access.remove, "made_by_hand", lambda *more: [])
     says(folder, there, "draft", "--by-person", "Categoría", "--list", a_list(tmp_path))
     said = says(folder, there, "apply")
-    assert "WARNING: who sees what, or what each thing is, has changed in the model of always, and cafe_modelo_estrella still has what there was before. This guide cannot put it there. Until it can, nobody else should open it" in said
+    assert "WARNING: who sees what, or what each thing is, has changed in the usual model, and cafe_modelo_estrella still has what there was before. This guide cannot put it there. Until it can, nobody else should open it" in said
     assert "nobody else should open it" in says(folder, there, "closed")
 
 

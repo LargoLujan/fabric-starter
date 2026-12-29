@@ -817,7 +817,7 @@ class Project:
         return KINDS[kind] or self.plan["destination"]["type"]
 
     def name(self, kind):
-        """The name of an item. The ones of the live data, of the care, of the star and of the report to print are not in the plan of always: live.py, care.py, star.py and paper.py give them their names."""
+        """The name of an item. The ones of the live data, of the care, of the star and of the report to print are not in the usual plan: live.py, care.py, star.py and paper.py give them their names."""
         if kind in MORE:
             part, field = MORE[kind]
             return self.state[part][field]

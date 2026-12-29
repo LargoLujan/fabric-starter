@@ -153,7 +153,7 @@ def tables_of(project):
     found = {f"{layers[layer]}/{name}": layer for layer in ("bronze", "silver") for name in plan["tables"]}
     if plan["destination"]["type"] == "Lakehouse" and not plan["destination"]["existing"]:
         found[f"{layers['gold']}/{plan['gold']['table']}"] = "gold"
-        star = (project.state.get("star") or {}).get("tables")  # the ones that the model in a star reads. They are next to the one of always
+        star = (project.state.get("star") or {}).get("tables")  # the ones that the model in a star reads. They are next to the usual one
         found |= {f"{layers['gold']}/{name}": "gold" for name in (star["fact"], *star["dims"].values(), star["calendar"])} if star else {}
     live = project.state.get("live")
     if live and not house.used(live):

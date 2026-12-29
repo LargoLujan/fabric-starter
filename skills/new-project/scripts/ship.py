@@ -1,7 +1,7 @@
 """From Tests to Production: the same project in another workspace, with its own pieces and its own data.
 
 Production is another folder, beside the one of Tests, with the same plan.json for another workspace: its copy_of says of which project it is. Nothing is copied from one workspace to the
-other. deploy builds there what there is in Tests, with the steps of always, so each piece is born with the ids of Production. What the person changed by hand in Tests travels too, with
+other. deploy builds there what there is in Tests, with the usual steps, so each piece is born with the ids of Production. What the person changed by hand in Tests travels too, with
 those ids. What does not travel: the data, which come in again, who can see them, the people of each role, the schedules and the live data.
 
 Which pieces have to travel is not a matter of what was done since the last time: each piece of Tests is looked at as it is now in Fabric, next to how it was when it travelled (from_tests, in
@@ -664,7 +664,7 @@ def loaded(project):
     if "batches" in state:
         return {name: {batch["sha"]: name_of(batch.get("from") or spec["from"]) for batch in state["batches"].get(name, []) if batch.get("loaded")} for name, spec in plan["tables"].items()}
     marks = state.get("files")
-    if not marks:  # Tests, with the steps of always, does not write it down. They are the files of now if they add up to what it has
+    if not marks:  # Tests, with the usual steps, does not write it down. They are the files of now if they add up to what it has
         with contextlib.suppress(SourceError):
             marks = all(build.equal(total, state.get("totals", {}).get(name)) for name, total in sources.totals(plan).items()) and files_of(plan)
     return {name: {mark: name_of(plan["tables"][name]["from"])} for name, mark in marks.items()} if marks else None

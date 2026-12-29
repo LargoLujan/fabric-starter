@@ -796,7 +796,7 @@ def test_without_its_model_there_is_nothing_to_print(tmp_path, monkeypatch):
 
 
 def test_the_paper_goes_away_with_the_project(tmp_path, monkeypatch, capsys):
-    """With the command that the guide gives, which is the one of always. It goes before the model that it reads."""
+    """With the command that the guide gives, which is the usual one. It goes before the model that it reads."""
     folder, there, model = with_paper(tmp_path, monkeypatch)
     capsys.readouterr()
     for more in ((), ("--yes",)):
@@ -1040,7 +1040,7 @@ def test_rows_without_a_date(tmp_path, monkeypatch, capsys):
         do(folder, "check", monkeypatch=monkeypatch)
         assert capsys.readouterr().out.count("on the paper. Match: yes") == 3
         assert {row["PaperRow"] for row in model.drawn() if row["PaperRow"] is None or "sin" in row["PaperRow"]} == ({"(sin dato)"} if rows == "mes" else {None})
-    assert '=If(IsNothing(Fields!PaperRow.Value), "(sin dato)", Fields!PaperRow.Value)' in values(model.file(), ".//Value")
+    assert '=IIf(IsNothing(Fields!PaperRow.Value), "(sin dato)", Fields!PaperRow.Value)' in values(model.file(), ".//Value")
 
 
 # ---------------------------------------------------------------- the guide that Claude reads

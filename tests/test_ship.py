@@ -40,7 +40,7 @@ JUMP = int(os.environ.get("JUMP", 46))  # deploy asks Fabric almost two hundred 
 
 class Shop:
     """The coffee in its two workspaces, and the orders of this guide as Claude writes them. folder, there and tests: the project, its workspace and its numbers. copy, other and production: the same, in
-    Production. days: 0, only the steps of always; 1, it loads only what is new; 2, the file of the second day has arrived too. change: what the person wants in another way, in the plan. mine: what
+    Production. days: 0, only the usual steps; 1, it loads only what is new; 2, the file of the second day has arrived too. change: what the person wants in another way, in the plan. mine: what
     was already in the workspace of Tests. coffee: who does the work of the notebooks."""
 
     def __init__(self, tmp_path, monkeypatch, capsys, lang="es", to="lakehouse", way="notebook", days=2, change=lambda plan: None, mine=(), coffee=Coffee, **names):
@@ -238,7 +238,7 @@ def test_a_project_with_only_its_first_steps(tmp_path, monkeypatch, capsys):
 
 
 def test_what_tests_learned_after_the_first_trip(tmp_path, monkeypatch, capsys):
-    """Production was built with the steps of always, and then Tests begins to load only what is new. It travels, with the files that arrived there and with their load."""
+    """Production was built with the usual steps, and then Tests begins to load only what is new. It travels, with the files that arrived there and with their load."""
     shop = Shop(tmp_path, monkeypatch, capsys, days=0)
     shop.to_production()
     incremental.draft(shop.folder, None, [])
