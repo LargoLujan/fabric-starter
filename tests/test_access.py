@@ -810,7 +810,7 @@ def test_the_copy_that_the_model_reads_is_late(tmp_path, monkeypatch, says, to):
     for said in (says(folder, there, "people", "--list", file, "--yes"), says(folder, there, "people", "--yes")):
         assert "NOT FINISHED YET, and nothing is wrong: the list is saved, and the copy that the model reads is not ready yet." in said and "The model was not changed" not in said
     said = says(folder, there, "people", "--yes")  # it does not begin to count again: if it did, it would never say how it ended
-    assert "already in gold.ventas_resumen_permisos: 1 person" in said and "STOPPED: the list is saved, and the model does not have it yet. Until it does, it lets people see what the list of before said." in said and "And do the same again in a few minutes" in said
+    assert "already in gold.ventas_resumen_permisos: 1 person" in said and "STOPPED: the list is saved, and the model does not have it yet. Until it does, people see what the list of before said or, if there was none, an error." in said and "And do the same again in a few minutes" in said
     model.late = 0
     assert "It has the list of now" in says(folder, there, "people", "--yes") and model.framed[TABLE] == [["persona@ejemplo.com", "*"]]
 

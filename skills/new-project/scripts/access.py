@@ -490,7 +490,7 @@ def settle(project, again=False):
             if failed := answer["status"] != "Completed":  # the table can be missing: the same order writes it again
                 del there["sha"]
                 project.save()
-            stop(f"the list is saved, and the model does not have it yet{': it could not read its tables' if failed else ''}. Until it does, it lets people see what the list of before said. In the workspace, the three dots of {project.name('model')}, Refresh now. "
+            stop(f"the list is saved, and the model does not have it yet{': it could not read its tables' if failed else ''}. Until it does, people see what the list of before said or, if there was none, an error. In the workspace, the three dots of {project.name('model')}, Refresh now. "
                  f"And do the same again in a few minutes. It is here: {govern.page_of(project)}{of_the_card(project) if failed else ''}")
         print(f"The copy of {state['destination']['name']} that the model reads is not ready yet. Waiting...", flush=True)
         in_time(30, "the list is saved, and the copy that the model reads is not ready yet")
