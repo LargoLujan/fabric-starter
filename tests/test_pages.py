@@ -19,6 +19,9 @@ sys.path.insert(0, str(ROOT / "skills/new-project/scripts"))
 import build
 import pages
 import style
+import test_star
+from test_saves import say  # noqa: F401
+from test_together import all_of_them
 
 STUDY = pathlib.Path(os.environ.get("REPORT_SCHEMAS") or ROOT.parent / "informes/estudio")  # the public schemas of Microsoft are not in this repository: they are big, and they are not ours
 MODEL = "00000000-0000-0000-0000-000000000001"
@@ -506,3 +509,31 @@ def test_the_schemas_of_microsoft_take_it(tmp_path, monkeypatch, look):
         pages.definitions.platform(folder, "Report", "coffee")
         found = subprocess.run([sys.executable, "-I", "-X", "utf8", str(checker), str(folder)], capture_output=True, text=True, encoding="utf-8", timeout=120)
         assert found.returncode == 0, found.stdout + found.stderr
+
+
+# ---------------------------------------------------------------- the model that each report reads
+
+@pytest.mark.parametrize("gone", ["", "cafe_modelo_estrella.SemanticModel", "cafe_model.SemanticModel"], ids=["its page was changed", "the model of the star was deleted", "the model of always was deleted"])
+def test_going_back_leaves_each_report_with_its_model(say, tmp_path, monkeypatch, gone):  # noqa: F811
+    """The report of the star asks for totals that the model of always does not have: connected to that one, all of its pages would say that something went wrong. A model that is made again has another id."""
+    folder, there = all_of_them(tmp_path, monkeypatch)
+    assert "Version 1, saved" in say(folder, "save", "--message", "One")
+    if gone:
+        there.items.pop(gone)
+    else:
+        files = there.items["cafe_informe_estrella.Report"]["files"]
+        page = next(path for path in files if path.endswith("page.json"))
+        files[page] = files[page].replace(b"1280", b"1400")
+    assert "STOPPED" not in say(folder, "back", "--to", "1")
+    for report, model in (("cafe_report.Report", "cafe_model.SemanticModel"), ("cafe_informe_estrella.Report", "cafe_modelo_estrella.SemanticModel")):
+        assert there.items[model]["id"] in there.items[report]["files"]["definition.pbir"].decode("utf-8"), report
+
+
+def test_somebody_connected_it_to_another_model(tmp_path, monkeypatch):
+    """It stops, as with the report of always: if not, nobody would know."""
+    folder, there = all_of_them(tmp_path, monkeypatch)
+    files = there.items["cafe_informe_estrella.Report"]["files"]
+    files["definition.pbir"] = re.sub(rb"semanticmodelid=[0-9a-f-]+", b"semanticmodelid=55555555-5555-5555-5555-555555555555", files["definition.pbir"])
+    assert "cafe_informe_estrella was connected to another model in Fabric, after this guide wrote it" in test_star.stopped(folder, "apply", monkeypatch=monkeypatch) and not there.orders
+    test_star.do(folder, "apply", "--replace", monkeypatch=monkeypatch)
+    assert there.items["cafe_modelo_estrella.SemanticModel"]["id"] in there.items["cafe_informe_estrella.Report"]["files"]["definition.pbir"].decode("utf-8")

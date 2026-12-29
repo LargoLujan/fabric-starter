@@ -61,6 +61,7 @@ KINDS = {"lakehouse": "Lakehouse", "destination": None, "bronze_notebook": "Note
          "star_notebook": "Notebook", "star_model": "SemanticModel", "star_report": "Report", "paper": "PaginatedReport"}
 LIVE = {"live_notebook": "notebook", "live_stream": "stream", "live_house": "house", "live_base": "house", "live_queries": "queries"}  # the items of the live data, and the part of state["live"] with the name of each one
 MORE = {"star_notebook": ("star", "notebook"), "star_model": ("star", "model"), "star_report": ("star", "report"), "paper": ("paper", "name")}  # the items of the model in a star and of the report to print, and where state.json has the name of each one
+READS = {"report": "model", "star_report": "star_model"}  # the model that each report reads
 BY_API = ("PaginatedReport",)  # fab does not know how to make, read or delete these items: it is done with the API
 LINKS = {"Lakehouse": "lakehouses/{}", "Warehouse": "warehouses/{}", "SQLDatabase": "sqldatabases/{}", "Notebook": "synapsenotebooks/{}", "DataPipeline": "pipelines/{}", "CopyJob": "copyjobs/{}", "Dataflow": "dataflows-gen2/{}", "SemanticModel": "datasets/{}/details", "Report": "reports/{}", "Eventstream": "eventstreams/{}", "Eventhouse": "eventhouses/{}", "KQLDatabase": "databases/{}", "KQLQueryset": "queryworkbenches/{}", "PaginatedReport": "rdlreports/{}"}
 DESTINATIONS = {"lakehouse": "Lakehouse", "warehouse": "Warehouse", "sqldatabase": "SQLDatabase"}
@@ -1126,9 +1127,9 @@ class Project:
         rest = re.sub(ways or "(?!)", "", b"\n".join(files.values()).decode("utf-8", "ignore"))
         return any(house in rest and (house == self.state["items"].get("lakehouse") or self.state["workspace_id"] in rest) for house in houses)
 
-    def these(self, files, ids, born=""):
+    def these(self, files, ids, born="", reads="model"):
         """What writes in a folder these files as they are, {path: content}. Only what is of the project where they were is changed: the ids that they bring (`ids`, as ids() gave them there)
-        are the ones of this project now, a report reads the model of this project, and a piece has the name that it has here. born: what finds where the data come from, which does not change."""
+        are the ones of this project now, a report reads the model of this project (reads: which one), and a piece has the name that it has here. born: what finds where the data come from, which does not change."""
         def write(target):
             now = self.ids()
             for path, content in files.items():
@@ -1139,7 +1140,7 @@ class Project:
                     (target / path).parent.mkdir(parents=True, exist_ok=True)
                     (target / path).write_bytes(b"".join(parts))
             if "definition.pbir" in files:
-                definitions.report_reads(now["model"], target)
+                definitions.report_reads(now[reads], target)
         return write
 
     def publish(self, kind, writer, *seen, read=True):
@@ -1187,7 +1188,7 @@ class Project:
                 self.changed_in_fabric(kind, now)
             sent = self.sent(kind)
             if kind in self.given:
-                writer = self.these(self.given[kind], self.theirs, self.born if kind in (*LOADS.values(), "pipeline") else "")
+                writer = self.these(self.given[kind], self.theirs, self.born if kind in (*LOADS.values(), "pipeline") else "", READS.get(kind, "model"))
             if not whole and self.touched(kind):
                 print(f"Using your changes in {target}", flush=True)
             else:
@@ -1234,17 +1235,17 @@ class Project:
         return len(writers) - same
 
     def reads_its_model(self, kind, now):
-        """If a report reads the model of the project. If that was deleted, and made again, it has another id. now: how the report is in Fabric, as in_fabric gives it."""
-        return kind != "report" or self.state["items"].get("model", "").encode("utf-8") in now[1].get("definition.pbir", b"")
+        """If a report reads its model, the one of the project or the one of the star. If that was deleted, and made again, it has another id. now: how the report is in Fabric, as in_fabric gives it."""
+        return kind not in READS or self.state["items"].get(READS[kind], "").encode("utf-8") in now[1].get("definition.pbir", b"")
 
     def reads_another(self, kind, now):
         """If somebody connected the report to another model, in Fabric. If the one of the project was deleted, and made again, nobody did it: then its files here have the old one too,
         or the new one if the step was cut while it was writing it, and that one has no mark. In Production it is deploy who looks at it."""
         here = self.files(kind) / "definition.pbir"
-        if kind != "report" or self.plan.get("copy_of") or not now or not here.exists() or not self.state.get("in_fabric", {}).get(kind) or self.state.get("writing") == kind:
+        if kind not in READS or self.plan.get("copy_of") or not now or not here.exists() or not self.state.get("in_fabric", {}).get(kind) or self.state.get("writing") == kind:
             return False
         ours, there = (re.search(rb'semanticmodelid=([^;"]+)', file.lower()) for file in (here.read_bytes(), now[1].get("definition.pbir", b"")))
-        return bool(ours and there) and there.group(1) not in (ours.group(1), self.state["items"].get("model", "").lower().encode("utf-8"))
+        return bool(ours and there) and there.group(1) not in (ours.group(1), self.state["items"].get(READS[kind], "").lower().encode("utf-8"))
 
     def upload_as_is(self, pieces, ids=None, by_hand=(), seen=None):
         """Upload these files to their pieces as they are, {kind: {path: content}}, and write down that it is what there is: in the folder fabric, and in the marks of state.json (written,
@@ -1254,7 +1255,7 @@ class Project:
         ids: the ones that the project had that day, as ids() gave them, because a piece that was made again since then has another one. by_hand: the pieces whose files have a change of the
         person, for the next steps to respect it. seen: how they are now, if look_at has already asked."""
         ids = ids or self.ids()
-        written = self.publish_all({kind: self.these(pieces[kind], ids) for kind in KINDS if kind in pieces}, seen, as_is=True)  # in this order, each one finds the ones that it needs already made
+        written = self.publish_all({kind: self.these(pieces[kind], ids, reads=READS.get(kind, "model")) for kind in KINDS if kind in pieces}, seen, as_is=True)  # in this order, each one finds the ones that it needs already made
         for kind in by_hand:  # nobody takes these files for the ones of the guide
             self.state["written"].pop(kind, None)
         self.as_the_plan_says([step for step in ("silver", "gold", "model", "report") if item_of(self.plan, step) in pieces])
