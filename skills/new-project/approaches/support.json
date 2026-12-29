@@ -94,13 +94,13 @@
   "page": {"down": [
     [1, {"piece": "cards", "wide": 4, "most": 4}],
     [3, {"across": [
-      [5, {"down": [
+      [6, {"down": [
         [8, {"either": [
           {"piece": "bars", "of": ["came_in"], "by": ["reason"], "between": [2, 40], "en": "Why do people contact us?", "es": "¿Por qué nos escriben?"},
           {"piece": "bars", "of": ["came_in"], "by": ["team"], "between": [2, 40], "en": "Which team gets more cases?", "es": "¿A qué equipo le llegan más casos?"},
           {"piece": "bars", "of": ["came_in"], "by": ["channel"], "between": [2, 40], "en": "How do people contact us?", "es": "¿Por dónde nos escriben?"}]}],
         [5, {"piece": "months", "of": ["came_in"], "over": ["weekday"], "en": "On which day?", "es": "¿Qué día hay más?"}]]}],
-      [7, {"down": [
+      [6, {"down": [
         [6, {"either": [
           {"piece": "months", "all": ["came_in", "solved_now"], "least": 2, "en": "Do we keep up with what comes in?", "es": "¿Damos abasto?", "note": {"en": "Of those that came in each month, how many are solved by now. The latest have had less time", "es": "De los que entraron cada mes, cuántos están ya resueltos. Los últimos han tenido menos tiempo"}},
           {"piece": "months", "of": ["came_in"], "en": "Are more people contacting us?", "es": "¿Nos escriben más que antes?"}]}],

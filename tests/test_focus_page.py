@@ -183,7 +183,7 @@ def test_a_giant_number_has_all_the_room(tmp_path):
     piece, chart = focus_page.pieces(plan)
     kpi, numbers = piece["kpis"][0], focus.Numbers(plan, rows())
     said = next(one for one in focus_page.measures(plan) if one["name"] == focus_page.named(plan, chart))
-    assert said["hidden"] and said["formula"] == f'"How full it was, month by month. " & [{focus_page.helper(plan, kpi, "change")}]' and numbers.sentence(chart) == f"How full it was, month by month. {numbers.change(kpi)}"
+    assert said["hidden"] and said["formula"] == f'VAR __said = [{focus_page.helper(plan, kpi, "change")}]\nRETURN "How full it was, month by month" & IF(NOT ISBLANK(__said), ". " & __said)' and numbers.sentence(chart) == f"How full it was, month by month. {numbers.change(kpi)}"
     body = write(plan, tmp_path / "choir.Report")["main"][1][piece["name"]]["visual"]
     assert "referenceLabel" not in body["objects"] and body["visualContainerObjects"]["subTitle"][0]["properties"]["text"]["expr"]["Literal"]["Value"] == "'What it is'"
     cards = focus_page.pieces(plan_of(LEAVES["bars"]))[0]

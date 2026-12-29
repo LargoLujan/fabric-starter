@@ -401,7 +401,9 @@ class Report(pages.Pages):
         """What a chart that goes along the time has around. The days, the months and the hours are numbers in a row, and Power BI writes as many of them as fit. The days of the week are names, and all of them are
         written. By itself, it takes the axis and the names away from the charts that it thinks small: not here. And with two things or more, which one is which goes over the chart."""
         row = one["over"] in (focus.day_of(self.plan), focus.column_of(self.plan, "start"), focus.column_of(self.plan, "hour"))
-        return {"general": [card(responsive=False)], "categoryAxis": [card(showAxisTitle=False, fontSize=9, axisType="Scalar" if row else "Categorical")], "valueAxis": [card(showAxisTitle=False, fontSize=9)],
+        names = focus.DAYS[self.plan["language"]] if one["over"] == focus.column_of(self.plan, "weekday") else ()
+        tight = names and max(style.wide(name, 12, self.look["font"]) for name in names) > 0.8 * (one["place"][2] - 70) / len(names)  # Power BI puts them askew and cuts them if one does not fit: «Wed…»
+        return {"general": [card(responsive=False)], "categoryAxis": [card(showAxisTitle=False, fontSize=8 if tight else 9, axisType="Scalar" if row else "Categorical")], "valueAxis": [card(showAxisTitle=False, fontSize=9)],
                 "legend": [card(show=len(one["kpis"]) > 1, position="Top", fontSize=9)]}
 
     def line(self, one):

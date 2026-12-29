@@ -810,8 +810,8 @@ class Dax:
     def sentence(self, one):
         """The line under the title of a piece, with what has to be looked for in the data: where there is most, or in which step most are lost. If there is nothing, only what the piece shows."""
         says, kpis = one["says"], one["kpis"]
-        if says["look"] == "change":
-            return " & ".join(filter(None, (says["text"] and definitions.dax_value("text", says["text"] + ". "), f"[{says['measure']}]")))
+        if says["look"] == "change":  # with nothing to compare with, only what the piece shows
+            return f'VAR __said = [{says["measure"]}]\nRETURN {definitions.dax_value("text", says["text"])} & IF(NOT ISBLANK(__said), ". " & __said)' if says["text"] else f"[{says['measure']}]"
         if says["look"] == "half":
             days = f"MAXX(ALL({self.day}), DAY({self.day}))"
             return "\n".join([f"VAR __last = {self.last}", f"RETURN {definitions.dax_value('text', says['text'])} & IF({days} - DAY(__last) > {MONTH_END}, {joined(says['half'], {'day': 'DAY(__last)'})})"])
