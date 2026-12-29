@@ -82,6 +82,12 @@ def can_be(role, kind):
     return kind in {"number": ("integer", "decimal"), "date": ("date", "datetime"), "group": ("text", "integer"), "signed": ()}[role["is"]]
 
 
+def is_code(name):
+    """If a column says which one a row is, and not how much of something: the id of a sale is a number too, and adding it up means nothing. 'Number of sales' is a number, and 'Sale ID' is not."""
+    words = words_of(name)
+    return bool({"id", "cod", "code", "codigo", "ref", "uuid", "guid"} & {words[0], words[-1]}) if words else False
+
+
 def find(approach, plan, given=None):
     """The column of each role: {"place": "centro"}. given: what the person says of one of them, which wins. A column has only one role, the one that its name explains best. The date is the one that
     the project goes by, if it already has one, whatever its name is."""
@@ -89,7 +95,7 @@ def find(approach, plan, given=None):
     options = []
     for order, (name, role) in enumerate(approach["roles"].items()):
         for column, about in columns.items():
-            if name in given or not can_be(role, about["type"]):
+            if name in given or not can_be(role, about["type"]) or role["is"] == "number" and is_code(about.get("original", column)):
                 continue
             score = max(match(phrase, words_of(one)) for phrase in named(role) for one in {column, about.get("original", column)})
             if score >= 0.4:
@@ -109,11 +115,12 @@ def private_in(approach, columns):
     return [name for name, about in columns.items() if any(match(phrase, words_of(about["original"])) >= 0.4 for phrase in (*PRIVATE, *approach["private"]))]
 
 
-def rows_of(plan):
-    """The rows that gold adds up, joined and clean, if the data is in files on this computer. None if it is not. It is only for counting, and for the names of the groups."""
-    if plan["source"] in ("fabric", "connection"):
+def rows_of(plan, tables=None):
+    """The rows that gold adds up, joined and clean, if the data is in files on this computer. None if it is not. It is only for counting, and for the names of the groups.
+    tables: their rows, if they are already here, as in a project that has loaded several files."""
+    if not tables and plan["source"] in ("fabric", "connection"):
         return None
-    tables = {name: sources.clean(spec["from"], spec) for name, spec in plan["tables"].items()}
+    tables = tables or {name: sources.clean(spec["from"], spec) for name, spec in plan["tables"].items()}
     rows = tables[plan["gold"]["main"]]
     for join in plan["gold"]["joins"]:
         found = {row[join["lookup_column"]]: row for row in tables[join["table"]]}
@@ -144,17 +151,18 @@ def is_whole(approach, found, rows):
 
 def values_of(approach, found, rows, given=None, columns=None):
     """What each value of a column means, for the roles that need it, and the ones that no word explains: ({"kind": {"lost": ["Con baja"]}}, {"kind": ["In itinere"]}). Each value goes as it is in
-    the data, and a 1 is not a "1". given: what the person says of some of them, {"kind.lost": ["In itinere"]}. When the rows are not at hand, that is all that is known."""
+    the data, and a 1 is not a "1". given: what the person says of some of them, {"kind.lost": ["In itinere"]}, or {"kind.none": [...]} if they are nothing of that. When the rows are not at hand, that
+    is all that is known."""
     known, others = {}, {}
     for name, column in found.items():
         meanings = approach["roles"].get(name, {}).get("values")
-        asked = {text: meaning for meaning in meanings or {} for text in (given or {}).get(f"{name}.{meaning}") or []}
+        asked, none = ({text: meaning for meaning in some for text in (given or {}).get(f"{name}.{meaning}") or []} for some in (meanings or {}, ["none"]))
         if not meanings or rows is None and not asked:
             continue
         kind = (columns or {}).get(column, {}).get("type")
         there = sorted({row[column] for row in rows if row.get(column) is not None}, key=str) if rows is not None else [int(text) if kind == "integer" else text for text in asked]
         known[name] = {meaning: [] for meaning in meanings}
-        for value in there[:200]:
+        for value in [one for one in there if str(one) not in none][:200]:
             best = (1, asked[str(value)]) if str(value) in asked else max(((match(phrase, words_of(str(value))), meaning) for meaning, phrases in meanings.items() for phrase in phrases), default=(0, None))
             if best[0] >= 0.4:
                 known[name][best[1]].append(value)
@@ -370,12 +378,6 @@ def approach_of(plan):
     return ALL.get((plan.get("focus") or {}).get("id"))
 
 
-def called(name):
-    """The id of an approach, by its id or by its name in any of the two languages. None if there is no one with that name."""
-    asked = " ".join(words_of(name))
-    return next((one for one, about in ALL.items() if asked in (" ".join(words_of(one)), *(" ".join(words_of(about[language]["name"])) for language in ("en", "es")))), None)
-
-
 def digits_of(plan, name):
     """How many decimals the approach of a plan wants in one of its totals. None if it does not say it."""
     known = approach_of(plan)["totals"] if approach_of(plan) else {}
@@ -407,7 +409,7 @@ def kpis(plan):
     measures, found = {measure["name"]: measure for measure in plan["gold"]["measures"]}, []
     for asked in focus["kpis"]:
         own = asked["id"] == OWN
-        one = asked if own else approach["kpis"][asked["id"]]
+        one = {**asked, "formula": own_formula(plan, asked["formula"])} if own else approach["kpis"][asked["id"]]
         texts = {"name": asked.get("name"), "unit": "", "asks": "", "beware": ""} | ({} if own else one[language])
         formula = formula_of(one, language)
         names = own_names(plan) if own else focus["totals"]
@@ -441,8 +443,15 @@ def short_of(plan, number, name):
 
 
 def own_names(plan):
-    """How the totals of the project are called in a formula that the person writes: 'Líneas de venta' is lineas_de_venta."""
+    """How the totals of the project are called inside of a formula of the person: 'Líneas de venta' is lineas_de_venta."""
     return {sources.safe_name(measure["name"]): measure["name"] for measure in plan["gold"]["measures"]}
+
+
+def own_formula(plan, text):
+    """A formula of the person, with its totals as they can be read: they write 'Ventas / Líneas de venta', with the names that they see. The longest name goes first: 'Ventas netas' is not 'Ventas'."""
+    for name, shown in sorted(own_names(plan).items(), key=lambda one: -len(one[1])):
+        text = re.sub(rf"(?<!\w){re.escape(shown)}(?!\w)", name, text, flags=re.IGNORECASE)
+    return text
 
 
 def known_by(plan):
@@ -587,12 +596,16 @@ def add(plan, name, able, targets=None, only=None, own=None, most=3):
     return plan
 
 
-def take_out(plan):
-    """A plan without its approach, and without what the approach put in it: the totals and the groups that the person did not have. If no total would be left, they stay."""
+def take_out(plan, every=False):
+    """A plan without its approach, and without what the approach put in it: the totals and the groups that the person did not have, and the colors, if they are still its own. If no total would be left,
+    or no group, they stay: a report needs one of each. every: they go too, because another approach comes now."""
     added, gold = plan.pop("focus", {}).get("added", {}), plan["gold"]
-    some = [measure for measure in gold["measures"] if measure["name"] not in added.get("measures", [])]
-    if some:
-        gold["measures"], gold["by"] = some, [column for column in gold["by"] if column not in added.get("by", [])]
+    for part, name_of in (("measures", lambda measure: measure["name"]), ("by", str)):
+        left = [one for one in gold[part] if name_of(one) not in added.get(part, [])]
+        if left or every:
+            gold[part] = left
+    if "style" in added and plan.get("style") == added["style"]:
+        del plan["style"]
     return plan
 
 
@@ -609,7 +622,7 @@ def wrong(plan):
             problems.append(f"The KPI {asked.get('id')!r} is not one of this approach: {', '.join(approach['kpis'])}. One of their own has the id \"{OWN}\", a name and a formula.")
             continue
         try:
-            read(asked.get("formula", "") if asked["id"] == OWN else formula_of(approach["kpis"][asked["id"]], plan["language"]), own_names(plan) if asked["id"] == OWN else focus.get("totals", {}))
+            read(own_formula(plan, asked.get("formula") or "") if asked["id"] == OWN else formula_of(approach["kpis"][asked["id"]], plan["language"]), own_names(plan) if asked["id"] == OWN else focus.get("totals", {}))
         except ValueError as error:
             problems.append(f"The KPI {asked.get('name') or asked['id']!r}: {error}.")
         if asked["id"] == OWN and not re.fullmatch(r"[^\r\n\t\[\]]{1,100}", asked.get("name") or ""):

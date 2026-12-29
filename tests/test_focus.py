@@ -14,6 +14,7 @@ import definitions
 import focus
 import focus_drawing
 import focus_page
+import focus_plan
 import sources
 import style
 
@@ -30,12 +31,15 @@ def project(columns, language="en", **gold):
             "gold": {"table": "t_summary", "main": "t", "joins": [], "by": [], "time": "month", "measures": [], **gold}}
 
 
-def accidents(language="en"):
+def happened(language="en"):
     lost, light, near, kitchen, bar = SAFETY[language]
-    happened = [(DAY(2025, 1, 7), kitchen, None, None, 800), (DAY(2025, 1, 15), kitchen, lost, 10, None), (DAY(2025, 2, 10), bar, None, None, 200), (DAY(2025, 6, 3), bar, near, None, None), (DAY(2025, 6, 3), bar, None, None, 1000),
+    return [(DAY(2025, 1, 7), kitchen, None, None, 800), (DAY(2025, 1, 15), kitchen, lost, 10, None), (DAY(2025, 2, 10), bar, None, None, 200), (DAY(2025, 6, 3), bar, near, None, None), (DAY(2025, 6, 3), bar, None, None, 1000),
                 (DAY(2025, 12, 20), kitchen, lost, 5, None), (DAY(2026, 1, 8), kitchen, None, None, 900), (DAY(2026, 2, 3), kitchen, lost, 4, None), (DAY(2026, 2, 20), bar, None, None, 700), (DAY(2026, 2, 20), bar, light, None, None)]
+
+
+def accidents(language="en"):
     plan = project(dict(zip(HEAD[language], ("integer", "date", "text", "text", "integer", "decimal"))), language)
-    rows = [dict(zip(plan["tables"]["t"]["columns"], (number, *one))) for number, one in enumerate(happened, 1)]
+    rows = [dict(zip(plan["tables"]["t"]["columns"], (number, *one))) for number, one in enumerate(happened(language), 1)]
     able = focus.possible(focus.ALL["safety"], plan, rows=rows)
     focus.add(plan, "safety", able, only=able["kpis"])
     return plan, focus.Numbers(plan, rows, today=DAY(2026, 3, 1)), {kpi["id"]: kpi for kpi in focus.kpis(plan)}
@@ -439,7 +443,7 @@ def test_an_approach_is_whole(name):
     assert set(one) - {"until", "pick"} == {"style", "own", "en", "es", "private", "roles", "totals", "kpis", "page"} and one["style"] in style.GALLERY and set(one["own"]) <= set(one["roles"]) and set(one.get("until", [])) <= set(one["totals"]) and set(one.get("pick", [])) <= set(one["roles"])
     for language in ("en", "es"):
         assert set(one[language]) == {"name", "for", "by"} and len(one[language]["name"]) <= 26
-        assert focus.called(one[language]["name"]) == name
+        assert focus_plan.approach_called(one[language]["name"]) == name
     for role in one["roles"].values():
         assert role["is"] in ("date", "group", "number", "signed") and all(role[language]["name"] and bool(role[language]["words"]) == (role["is"] != "signed") for language in ("en", "es"))
         assert "most" not in role or role["is"] == "number"

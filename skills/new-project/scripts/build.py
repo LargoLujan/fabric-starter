@@ -15,7 +15,13 @@
                  [--load notebook|copy] [--lang en|es] [--total "Sales=units * price" "Orders=count"]
                  [--needs fresh=day change=fix ...]
                  [--by date product] [--time day|month]   write a proposal in FOLDER/plan.json (local only)
+                 [--focus online] [--kpi sales conversion] [--target "conversion=3%"] [--column "visits=sessions"]
+                                                       the same, with the approach of an area: its KPIs, and a page made for them
+  build.py kpis --from "sales.csv" [--lang en|es] [--focus online] [--column "visits=sessions"]
+  build.py kpis FOLDER [--focus online] [--column ...]  the approaches that fit this data or, with --focus, the KPIs of one (changes nothing)
   build.py plan FOLDER                                  check plan.json and show it (changes nothing)
+  build.py plan FOLDER --focus online|none [--kpi ...] [--target ...] [--column ...]
+                                                       put an approach in plan.json, or take it out, and show it (local only)
   build.py bronze|silver|gold|model|report|pipeline FOLDER [--replace]
                                                        the steps, in this order. --replace: also over what somebody changed in Fabric. It saves a copy first
   build.py status FOLDER                                what exists and where (changes nothing)
@@ -342,6 +348,44 @@ def draft(args):
     needs = needs_of(args.needs)
     if needs["code"] == "no" and args.load in (None, "notebook") and not any(kind_of(origin) == "web" for origin in args.origin if origin != "example"):
         stop("they said without code, and a notebook is code. Say the way with --load: copy (from files and tables in Fabric), copyjob or dataflow. 'How to bring it' says which ones fit the source. Only if they have changed their mind, after you told them why, write code=yes.")
+    if args.focus == "none":
+        args.focus = None
+    if not args.focus and (args.kpi or args.target or args.column):
+        stop("--kpi, --target and --column are of an approach: say which one with --focus.")
+    plan, facts, renamed, apart = proposed(args, needs, totals=not args.focus)  # an approach knows which totals and groups it needs. Beside them, the ones that nobody asked for would only be in the way
+    doubts = []
+    if args.focus:
+        import focus
+        import focus_plan
+        doubts = focus_plan.choose(plan, args.focus, args.kpi, args.target, args.column, focus.rows_of(plan))
+        if not args.time and (day := focus.day_of(plan)):
+            plan["gold"]["time"] = "month" if next(found["columns"][day].get("different", 1000) for found in facts.values() if day in found["columns"]) > 100 else "day"
+        if not plan["gold"]["by"]:
+            stop("this data has no date and no groups to see the numbers by. Say at least one column with --by.")
+    definitions.write(folder / "plan.json", plan)
+    print()
+    show(plan_written_in=folder / "plan.json")
+    asks = []
+    for name, found in facts.items():
+        asks += [f"in {name}, {note[5:]}" for note in found.get("notes", []) if note.startswith("ASK")]  # the other notes were said when the source was looked at
+        if not found["key"] and not any("is it the key" in note for column in found["columns"].values() for note in column["notes"]):
+            asks.append(f"in {name}, which column cannot repeat? Put it in its key in plan.json, or leave it empty if only identical rows are repeated")
+        asks += [f"in {name}, column {column}: {note[5:]}" for column, details in found["columns"].items() for note in details["notes"] if note.startswith("ASK")]
+    asks += doubts
+    print_plan(plan, bool(asks))
+    for column in dict.fromkeys(column for _, column in renamed):
+        print(f"NOTE: {column} is in more than one table, so it has the name of its table: "
+              + ", ".join(f"{new_name} in {name}" for (name, old), new_name in renamed.items() if old == column) + ". Say it to the person")
+    for name, new in apart:
+        details = plan["tables"][name]["columns"][new]
+        print(f"NOTE: {name} has a column called {details['original']}, and gold makes its own with that name for the month of the date. In the plan it is {new}, and in the report {details['label']}. Say it to the person")
+    for ask in asks:
+        print(f"ASK before anything else: {ask}")
+
+
+def proposed(args, needs, say=True, totals=True):
+    """What there is in the data, and a plan with a proposal for everything: (plan, what was seen in each table, the columns that changed their name, the ones that are called as one that gold makes).
+    say: it also prints what each table looks like. totals: it also proposes some, and groups to see them by."""
     args.to, args.load = args.to or route.DESTINATION[needs["who"]], args.load or "notebook"
     example = EXAMPLES[args.lang] if args.origin == ["example"] else None
     origins = [str(EXAMPLE / args.lang / file) for file in example["files"]] if example else args.origin
@@ -370,7 +414,7 @@ def draft(args):
                 tables[name]["opens"] = connections.table_of(connection, behind[origin]["query"])
             if behind[origin].get("web"):  # the parts of the address: the guide for new data asks with them only for what is new
                 tables[name]["web"] = behind[origin]["web"]
-        else:
+        elif say:
             print_look(found)
     main = max(tables, key=lambda name: facts[name]["rows"] or 0)
     columns, joins, reached = tables[main]["columns"], [], [main]
@@ -401,8 +445,8 @@ def draft(args):
     if is_new(plan):
         plan["names"]["destination"] = f"{prefix}_{'warehouse' if plan['destination']['type'] == 'Warehouse' else 'database'}"
     if example:
-        plan["gold"] |= {"by": example["by"], "measures": example["measures"]}
-    else:
+        plan["gold"] |= {"by": [*example["by"]], "measures": [*example["measures"]]}
+    elif totals:
         linked = {join["main_column"] for join in joins} | {join["lookup_column"] for join in joins} | set(tables[main]["key"])
         every = {name: facts[table]["columns"][name] for table in [main, *(join["table"] for join in joins)] for name in tables[table]["columns"]}
         dates = [name for name, column in every.items() if column["type"] in ("date", "datetime")][:1]
@@ -422,24 +466,7 @@ def draft(args):
             for column in sources.numbers_in(measure["sum"], sources.all_columns(plan)):
                 if column in columns and column not in tables[main]["required"] and 0 < facts[main]["columns"][column].get("empty", 0) <= (facts[main]["rows"] or 0) * 0.05:
                     tables[main]["required"].append(column)
-    definitions.write(folder / "plan.json", plan)
-    print()
-    show(plan_written_in=folder / "plan.json")
-    asks = []
-    for name, found in facts.items():
-        asks += [f"in {name}, {note[5:]}" for note in found.get("notes", []) if note.startswith("ASK")]  # the other notes were said when the source was looked at
-        if not found["key"] and not any("is it the key" in note for column in found["columns"].values() for note in column["notes"]):
-            asks.append(f"in {name}, which column cannot repeat? Put it in its key in plan.json, or leave it empty if only identical rows are repeated")
-        asks += [f"in {name}, column {column}: {note[5:]}" for column, details in found["columns"].items() for note in details["notes"] if note.startswith("ASK")]
-    print_plan(plan, bool(asks))
-    for column in dict.fromkeys(column for _, column in renamed):
-        print(f"NOTE: {column} is in more than one table, so it has the name of its table: "
-              + ", ".join(f"{new_name} in {name}" for (name, old), new_name in renamed.items() if old == column) + ". Say it to the person")
-    for name, new in apart:
-        details = tables[name]["columns"][new]
-        print(f"NOTE: {name} has a column called {details['original']}, and gold makes its own with that name for the month of the date. In the plan it is {new}, and in the report {details['label']}. Say it to the person")
-    for ask in asks:
-        print(f"ASK before anything else: {ask}")
+    return plan, facts, renamed, apart
 
 
 def validate(plan):
@@ -519,7 +546,13 @@ def validate(plan):
             for join in gold["joins"]:
                 need(join["lookup_column"] not in used or join["lookup_column"] in owner, f"'{measure['name']}' uses '{join['lookup_column']}', which only finds each row of '{join['table']}' and does not get to gold. Write '{join['main_column']}', which has the same.")
     dated = any(columns.get(name, {}).get("type") in ("date", "datetime") for name in gold["by"])
-    final = [*gold["by"], *([definitions.TEXTS[plan["language"]]["month"]] if dated and plan["language"] in definitions.TEXTS else []), *(safe_name(measure.get("name", "")) for measure in gold["measures"])]
+    of_time = []
+    if plan.get("focus") and not problems:
+        import focus
+        if wrong := focus.wrong(plan):
+            return wrong
+        of_time = focus.time_columns(plan)
+    final = [*gold["by"], *([definitions.TEXTS[plan["language"]]["month"]] if dated and plan["language"] in definitions.TEXTS else []), *of_time, *(safe_name(measure.get("name", "")) for measure in gold["measures"])]
     twice = [name for name in dict.fromkeys(final) if final.count(name) > 1]
     need(not twice, f"Two columns or totals of the gold table have the same name: {', '.join(twice)}. Give one of them another name.")
     return problems or wrong_rules(plan)
@@ -661,6 +694,9 @@ def print_plan(plan, asks=False):
     print(f"| 3. Gold | {adding}: {', '.join(measure['name'] for measure in gold['measures'])} | {notebook} `{names['gold_notebook']}`, " + (f"{place} `{names.get('destination')}`, " if is_new(plan) else "")
           + f"{table} `{layers['gold']}.{gold['table']}`" + (f" {inside.format(place, existing)}" if existing else "") + " |")
     print(f"| 4. {semantic.capitalize()} | {naming} | {semantic} `{names['model']}` |")
+    if plan.get("focus"):
+        import focus_plan
+        drawing = focus_plan.words_in(plan)["page"]
     print(f"| 5. {page.capitalize()} | {drawing} | {page} `{names['report']}` |")
     print(f"| 6. Pipeline | {repeating} | {pipe} `{names['pipeline']}` |")
     lang = plan["language"] if plan["language"] in PLAN else "en"
@@ -679,11 +715,15 @@ def print_plan(plan, asks=False):
     by = ", ".join(gold["by"])
     dated = any(column["type"] in ("date", "datetime") for name, column in sources.all_columns(plan).items() if name in gold["by"])
     print("- " + (seen.format(by, month if gold.get("time") == "month" else day) if dated else seen.split(".")[0].format(by) + "."))
+    problems = validate(plan)
+    if plan.get("focus") and not problems:
+        print("\n".join("- " + line for line in focus_plan.in_plan(plan)))
+        if out := focus_plan.out_of_page(plan):
+            print(f"NOTE: the page has no room for {', '.join(out)}. They are in the model, for other reports, and in the page that says how each number is read. Say it to the person")
     if alone := [name for name in plan["tables"] if name != gold["main"] and name not in {join["table"] for join in gold["joins"]}]:
         print(f"ASK: how is {', '.join(alone)} joined to {gold['main']}, or to a table already joined to it? Until then it is loaded but not used")
     if hidden := hidden_columns(plan):
         print(f"NOTE: gold cannot use {', '.join(hidden)}: a table before it has a column with the same name. To use one, give it another name in tables.<table>.columns, keeping its original")
-    problems = validate(plan)
     print("\n" + ("\n".join(f"FIX: {problem}" for problem in problems) or (
         "The plan is not ready yet: the questions below, with ASK, go first. Nothing has been created yet.\nNext: ask them, write each answer in plan.json, and run plan. It says when it is ready, and prints the one to show." if asks else
         "The plan is ready. Nothing has been created yet.\nNext: copy to the person the table and the lines above word for word, with every name, and ask if it is right or if they want other names.")))
@@ -820,6 +860,9 @@ def made_of(plan, step):
             part.append(rules)
         if step == "report":  # a plan without them gives the same mark as before
             part += [[name, value] for name, value in (("style", plan.get("style")), ("export", (plan.get("rules") or {}).get("export"))) if value]
+        if plan.get("focus"):  # gold only has the columns that come out of the date. With another target, only the model and the report are other ones
+            import focus
+            part += [["focus", sorted(focus.time_columns(plan)) if step == "gold" else {name: value for name, value in plan["focus"].items() if name != "added"}]]
     return hashlib.sha256(json.dumps([plan["layers"], part], sort_keys=True).encode("utf-8")).hexdigest()
 
 
@@ -1412,7 +1455,8 @@ class Project:
         kind = item_of(self.plan, name)
         target = self.files(kind)
         data = {table: hashlib.sha256(found["content"]).hexdigest() for table, found in self.data.items()} if self.plan["source"] == "file" else {}
-        plan = {part: about for part, about in self.plan.items() if part not in ("rules", "style", *(where for where, _ in MORE.values())) or (part, name) in (("rules", "model"), ("style", "report"))}  # each one is only of its step, or of another guide
+        plan = {part: about for part, about in self.plan.items() if part not in ("rules", "style", "focus", *(where for where, _ in MORE.values()))
+                or (part, name) in (("rules", "model"), ("style", "report"), ("focus", "gold"), ("focus", "model"), ("focus", "report"))}  # each one is only of its steps, or of another guide
         return hashlib.sha256(json.dumps([plan, mark(target) if target.exists() else "", data], sort_keys=True).encode("utf-8")).hexdigest()
 
     def left(self, runs):
@@ -1912,6 +1956,9 @@ def model(project):
         stop(f"{problem}\nIf the table {plan['layers']['gold']}.{plan['gold']['table']} is in {state['destination']['name']}, sometimes it is the model that was left in a bad state: delete only the model in Fabric, {state['names']['model']}, and run this step again.")
     for name in names:
         compare(name, {"the model": found[name], plan["layers"]["gold"]: state["totals"][name]})
+    if plan.get("focus"):
+        import focus_plan
+        focus_plan.check(project)
 
 
 def ask_model(project, names):
@@ -1959,6 +2006,9 @@ def report(project):
     print(f"Writing the report, {project.name('report')}. It takes about half a minute...", flush=True)
     in_time()
     project.publish("report", lambda target: definitions.report(project.plan, project.state, target))
+    if project.plan.get("focus"):
+        import focus_plan
+        return show(created=f"a report with {', '.join(focus_plan.in_page(project.plan))}, and a page that says how each number is read")
     names = [measure["name"] for measure in project.plan["gold"]["measures"]]
     show(created=f"a report with {', '.join(names[:4])}")
     if names[4:]:  # they are in gold and in the model, and match: without this line, nobody would know that the report does not show them
@@ -2092,6 +2142,42 @@ def status(project):
             print(f"\n{waiting}")
 
 
+def kpis(args):
+    """The approaches that fit some data or, with --focus, the KPIs of one: before there is a project, or for one that there is. It writes nothing."""
+    import focus
+    import focus_plan
+    if bool(args.folder) == bool(args.origin):
+        stop("say where the data is: the folder of a project or, with --from, its files.")
+    if args.folder:
+        project = Project(args.folder)
+        plan, rows = project.plan, focus_plan.rows_there(project)
+    else:
+        for name in ("connection", "to", "load", "second", "total", "by", "time", "needs"):
+            setattr(args, name, None)
+        args.project, args.workspace = "KPIs", ""
+        plan, *_ = proposed(args, needs_of(None), say=False, totals=False)
+        rows = focus.rows_of(plan)
+    if not args.focus or args.focus == "none":
+        return focus_plan.table(plan, rows)
+    focus_plan.details(plan, args.focus, args.column, rows)
+
+
+def change_focus(project, args):
+    """Put an approach in the plan of a project, or take it out: (what has to be asked). Only the plan changes. What is in Fabric waits for its steps."""
+    import focus
+    import focus_plan
+    project.stop_if_production()
+    if args.focus == "none":
+        focus.take_out(project.plan)
+        doubts = []
+    elif not (name := args.focus or (project.plan.get("focus") or {}).get("id")):
+        stop("--kpi, --target and --column are of an approach, and this plan has none: say which one with --focus.")
+    else:
+        doubts = focus_plan.choose(project.plan, name, args.kpi, args.target, args.column, focus_plan.rows_there(project))
+    definitions.write(project.folder / "plan.json", project.plan)
+    return doubts
+
+
 def step(project, name):
     import incremental
     project.stop_if_production()
@@ -2128,6 +2214,9 @@ def step(project, name):
         if failed := next((answer for answer in project.answers if isinstance(answer, SystemExit)), None):
             raise failed
         globals()[name](project)
+        if name == "gold" and project.plan.get("focus"):
+            import focus_plan
+            focus_plan.seen_in_gold(project)
         if name == "gold" and (lacks := project.not_in_gold()):
             project.forget()  # the next command begins again
             project.left_out(lacks, "in the numbers that they leave, in their last cell. Gold was written again with them")
@@ -2183,6 +2272,15 @@ def main():
     new.add_argument("--by", nargs="+")
     new.add_argument("--time", choices=["day", "month"])
     new.add_argument("--lang", choices=list(definitions.TEXTS), default=system_language() if system_language() in definitions.TEXTS else "en")
+    fits = commands.add_parser("kpis")
+    fits.add_argument("folder", nargs="?")
+    fits.add_argument("--from", dest="origin", nargs="+")
+    fits.add_argument("--lang", choices=list(definitions.TEXTS), default=system_language() if system_language() in definitions.TEXTS else "en")
+    for one in (new, fits):
+        one.add_argument("--focus")
+        one.add_argument("--column", nargs="+")
+    new.add_argument("--kpi", nargs="+")
+    new.add_argument("--target", nargs="+")
     begun = commands.add_parser("start")
     begun.add_argument("words", nargs="*")
     begun.add_argument("--again", action="store_true")
@@ -2195,6 +2293,10 @@ def main():
         one.add_argument("folder")
         if name in ("plan", "pipeline"):
             one.add_argument("--second")
+        if name == "plan":
+            one.add_argument("--focus")
+            for option in ("--kpi", "--target", "--column"):
+                one.add_argument(option, nargs="+")
         if name in STEPS:
             one.add_argument("--replace", action="store_true")
     args = parser.parse_args()
@@ -2245,6 +2347,8 @@ def main():
             return
         if args.command == "draft":
             return draft(args)
+        if args.command == "kpis":
+            return kpis(args)
         project = Project(args.folder)
         if args.command == "status":
             return status(project)
@@ -2253,7 +2357,13 @@ def main():
             project.plan["second_connection"] = second_connection(args.second, project.plan["load"])
             definitions.write(project.folder / "plan.json", project.plan)
         if args.command == "plan":
-            sys.exit(not print_plan(project.plan))
+            doubts = change_focus(project, args) if args.focus or args.kpi or args.target or args.column else []
+            ready = print_plan(project.plan, bool(doubts))
+            if ready and (again := [name for name in STEPS if name in project.out_of_date()]) and (args.focus or args.kpi or args.target or args.column):
+                print(f"NOTE: this project is already in Fabric, and nothing of it has changed yet. With their yes, these steps go again: {', '.join(again)}. The names, the places and the links stay the same")
+            for doubt in doubts:
+                print(f"ASK before anything else: {doubt}")
+            sys.exit(not ready)
         if args.command == "model" and (waiting := project.rules_wait()):  # this step would put them without their yes
             stop(f"the data-rules guide (/fabric-starter:data-rules) goes first: {waiting}. Nothing was changed.")
         project.replace = args.replace

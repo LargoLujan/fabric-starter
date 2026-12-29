@@ -859,13 +859,19 @@ def mark_loaded(state, name, files):
 
 def expected(project):
     """The totals that silver should have, worked out here from the files that were loaded. None if not every file is here."""
+    plan, every = project.plan, sources.all_columns(project.plan)
+    tables = tables_here(project, {column for measure in plan["gold"]["measures"] if "sum" in measure for column in sources.columns_in(measure["sum"], every)})
+    return tables and sources.totals(plan, tables)
+
+
+def tables_here(project, used):
+    """The rows that each table of silver should have, worked out here from the files that were loaded. None if not every file is here, or if one of the columns that are going to be used
+    has history: each row goes with the version of its date, which the files alone do not say."""
     plan, state = project.plan, project.state
     if plan["source"] != "file" or not state.get("batches"):
         return None
-    every = sources.all_columns(plan)
-    used = {column for measure in plan["gold"]["measures"] if "sum" in measure for column in sources.columns_in(measure["sum"], every)}
     if any(choice["silver"] == "history" and name != plan["gold"]["main"] and used & set(plan["tables"][name]["columns"]) for name, choice in plan["incremental"]["tables"].items()):
-        return None  # a total uses a column with history: each row adds up the version of its date, which the files alone do not say
+        return None
     tables = {}
     for name, spec in plan["tables"].items():
         files = [batch["local"] for batch in state["batches"].get(name, []) if batch.get("loaded")]
@@ -881,7 +887,7 @@ def expected(project):
         if choice["deletes"] == "flag":
             rows = [row for row in rows if str(row.get(choice["flag"]) or "").strip().lower() not in changes.FLAGGED]
         tables[name] = rows
-    return sources.totals(plan, tables)
+    return tables
 
 
 def check_model(project, seen=False):
@@ -910,6 +916,9 @@ def check_model(project, seen=False):
     print("\nMODEL (what the report shows)")
     for name in names:
         build.compare(f"  {name}", {"the model": found[name], project.plan["layers"]["gold"]: state["totals"][name]})
+    if project.plan.get("focus") and not project.of_another_plan("model"):  # if not, the model still has the KPIs of before
+        import focus_plan
+        focus_plan.check(project)
 
 
 def step(project, name):
