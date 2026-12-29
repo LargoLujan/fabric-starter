@@ -40,6 +40,7 @@ WORDS = {
            "how": "There is only one role, {role}, and the list says what each person sees. To give or take access, you change the list, and not the model.",
            "people": ("person", "people"), "several": "{people} with more than one thing: they see all of theirs.", "strange": "This is in the list, and not in the data: {values}. Is it written as it is there? Each person needs one row for each thing that they see.",
            "hidden strange": "Things of the list that are not in the data: {number}. They are not said here, because they look personal. Are they written as they are there?",
+           "all strange": "Nothing of what the list says is in the data, so those people would see nothing. It is not said here, because it can be names of people. Is it the right column? Is it written as it is there?",
            "alone": "Nobody in the list has this one, and only whoever sees everything sees it: {values}.", "left": "Rows without {column}: only whoever sees everything sees them.",
            "kept": "The list is saved in a table, {table}, in {place}. It is hidden in the report. Whoever has a key of the workspace can read it, and change it.",
            "notebook": "It goes there inside a temporary notebook, which is deleted at the end. The recycle bin of the workspace keeps it for some days.",
@@ -76,6 +77,7 @@ WORDS = {
            "how": "Hay un solo rol, {role}, y la lista dice qué ve cada persona. Para dar o quitar acceso se cambia la lista, y no el modelo.",
            "people": ("persona", "personas"), "several": "{people} con más de una cosa: se ven todas.", "strange": "Esto está en la lista, y no en los datos: {values}. ¿Está escrito igual? Cada persona necesita una fila por cada cosa que ve.",
            "hidden strange": "Cosas de la lista que no están en los datos: {number}. No se dicen aquí, porque parecen personales. ¿Están escritas igual?",
+           "all strange": "Nada de lo que dice la lista está en los datos, así que esas personas no verían nada. No se dice aquí, porque pueden ser nombres de personas. ¿Es la columna que toca? ¿Está escrito igual?",
            "alone": "Nadie de la lista tiene esto, y solo lo ve quien lo ve todo: {values}.", "left": "Filas sin {column}: solo las ve quien lo ve todo.",
            "kept": "La lista se guarda en una tabla, {table}, en {place}. En el informe está oculta. Quien tenga una llave del área puede leerla, y cambiarla.",
            "notebook": "Llega ahí dentro de un cuaderno temporal, que se borra al acabar. La papelera del área lo guarda unos días.",
@@ -329,12 +331,13 @@ def print_list(project, rows, *more):
     count = collections.Counter(value for account, sees in people.items() if account not in everybody for value in sees)
     shy = govern.personal(govern.table_of(plan, column), column) or any("@" in value for value in [*count, *(parts if known else ())])
     print("\n" + words["title"].format(project=plan["project"]) + "\n\n" + words["head"].format(total=govern.cell(total)) + "\n|---|---|---|")
-    there = sorted((value for value in count if not known or value in parts), key=lambda value: (-count[value], value))
-    if shy and count:
+    there = sorted((value for value in count if known and value in parts), key=lambda value: (-count[value], value))
+    own = shy or not there  # if nothing of the list is in the data, or nobody could look, it can be anything: the name of each person, for example
+    if own and count:
         print(f"| {words['own'].format(things=several(len(count), *words['thing']))} | {len(people) - len(everybody)} | {'' if known else '?'} |")
-    for value in [] if shy else sorted(there[:govern.FEW]):
-        print(f"| {govern.cell(name)} = {govern.cell(parts[value][0] if known else value)} | {count[value]} | {govern.number(parts[value][1], language) if known else '?'} |")
-    if not shy and len(there) > govern.FEW:
+    for value in [] if own else sorted(there[:govern.FEW]):
+        print(f"| {govern.cell(name)} = {govern.cell(parts[value][0])} | {count[value]} | {govern.number(parts[value][1], language)} |")
+    if not own and len(there) > govern.FEW:
         print(f"| {words['more'].format(number=len(there) - govern.FEW)} | | |")
     if everybody:
         print(f"| {words['all']} | {len(everybody)} | {govern.number(sum(one for _, one in parts.values()), language) if known else '?'} |")
@@ -345,14 +348,14 @@ def print_list(project, rows, *more):
     if known:
         strange, alone = sorted(set(count) - set(parts)), sorted(parts[value][0] for value in set(parts) - set(count) if value)
         if strange:
-            lines.append(words["hidden strange"].format(number=len(strange)) if shy else words["strange"].format(values=", ".join(f"{name} = {value}" for value in strange[:govern.FEW]) + (f" (+{len(strange) - govern.FEW})" if len(strange) > govern.FEW else "")))
+            lines.append(words["hidden strange"].format(number=len(strange)) if shy else words["all strange"] if own else words["strange"].format(values=", ".join(f"{name} = {value}" for value in strange[:govern.FEW]) + (f" (+{len(strange) - govern.FEW})" if len(strange) > govern.FEW else "")))
         if alone and not shy:
             lines.append(words["alone"].format(values=", ".join(alone[:govern.FEW]) + (f" (+{len(alone) - govern.FEW})" if len(alone) > govern.FEW else "")))
         if parts.get("", ["", 0])[1]:
             lines.append(words["left"].format(column=name))
     print("\n" + "\n".join(f"- {line}" for line in [*lines, *more]))
     if not known:
-        print(f"\nNOTE: the model did not answer now, and that is why its numbers are missing, and nobody has looked if what the list says is in the data. {govern.why(parts)}")
+        print(f"\nNOTE: the model did not answer now, and that is why its numbers are missing, and nobody has looked if what the list says is in the data, so it is not said here. {govern.why(parts)}")
 
 
 def print_rule(project, had, again):
@@ -399,11 +402,11 @@ def of_the_card(project):
 
 @contextlib.contextmanager
 def with_its_list(project):
-    """Around the step of the model: what it says when it stops is of a model without a list."""
+    """Around the step of the model: what it says when the model cannot read its tables is of a model without a list."""
     try:
         yield
     except SystemExit as ending:
-        if isinstance(ending.code, str) and (more := of_the_card(project)):
+        if "the model could not read the table" in str(ending.code) and (more := or_else(lambda: of_the_card(project), "")):
             raise SystemExit(ending.code + more) from None
         raise
 
@@ -491,7 +494,7 @@ def settle(project, again=False):
                 del there["sha"]
                 project.save()
             stop(f"the list is saved, and the model does not have it yet{': it could not read its tables' if failed else ''}. Until it does, people see what the list of before said or, if there was none, an error. In the workspace, the three dots of {project.name('model')}, Refresh now. "
-                 f"And do the same again in a few minutes. It is here: {govern.page_of(project)}{of_the_card(project) if failed else ''}")
+                 f"And do the same again in a few minutes. It is here: {govern.page_of(project)}{or_else(lambda: of_the_card(project), '') if failed else ''}")
         print(f"The copy of {state['destination']['name']} that the model reads is not ready yet. Waiting...", flush=True)
         in_time(30, "the list is saved, and the copy that the model reads is not ready yet")
         time.sleep(30)

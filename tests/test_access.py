@@ -536,6 +536,22 @@ def test_what_the_list_says_and_is_not_in_the_data(tmp_path, monkeypatch, says):
     assert "- Cosas de la lista que no están en los datos: 2. No se dicen aquí" in said and "| Lo suyo: 3 cosas distintas | 2 |  |" in said and not re.search("(?i)postres|cafe,|comida|bebida", said)
 
 
+def test_a_cell_of_the_list_that_can_be_somebody_is_not_said(tmp_path, monkeypatch, says):
+    """In the column of what they see there can be anything: the name of each person, or the account of who told them. What is not in the data is only said if the rest is."""
+    folder, there, model = listed(tmp_path, monkeypatch, says)
+    names, hers = [("persona@ejemplo.com", "Persona Inventada"), ("ana.perez@ejemplo.com", "Ana Pérez")], [("persona@ejemplo.com", "Comida"), ("ana.perez@ejemplo.com", "jefa@ejemplo.com")]
+    for name, rows, wanted in (("nombres.csv", names, "- Nada de lo que dice la lista está en los datos, así que esas personas no verían nada. No se dice aquí"), ("otra.csv", hers, "- Cosas de la lista que no están en los datos: 1. No se dicen aquí")):
+        file = a_list(tmp_path, rows, name)
+        for command in (["people", "--list", file], ["draft", "--by-person", "categoria", "--list", file], ["plan"]):
+            said = says(folder, there, *command)
+            assert wanted in said and "| Lo suyo: 2 cosas distintas | 2 |  |" in said and not re.search("(?i)inventada|pérez|jefa@", said), command
+        assert ("- Nadie de la lista tiene esto, y solo lo ve quien lo ve todo: Bebida, Comida." in said) == (rows is names)  # what the data have is of the data, unless it looks personal
+    # and nobody could look: the model does not answer
+    there.reply("executeQueries", status=403)
+    said = says(folder, there, "draft", "--by-person", "categoria", "--list", a_list(tmp_path, names, "nombres.csv"))
+    assert "| Lo suyo: 2 cosas distintas | 2 | ? |" in said and "nobody has looked if what the list says is in the data, so it is not said here. Fabric answered 403" in said and not re.search("(?i)inventada|pérez", said)
+
+
 # ---------------------------------------------------------------- only the list changes
 
 def test_the_list_changes_and_the_model_does_not(tmp_path, monkeypatch, says):
@@ -700,6 +716,18 @@ def test_the_model_that_somebody_changed_still_needs_its_table(tmp_path, monkeyp
     assert "STOPPED: the files of cafe_model were changed by hand" in said and there.there[PATH] and "people" in state_of(folder)
 
 
+@pytest.mark.parametrize("to", ["lakehouse", "mine.Warehouse"])
+def test_gold_again_does_not_forget_the_table_of_the_list(tmp_path, monkeypatch, says, to):
+    """In a place of somebody else, remove.py only deletes what is written there: without it, the accounts would stay in their warehouse."""
+    folder, there, model = in_a_place(tmp_path, monkeypatch, says, to)
+    plan = json.loads((folder / "plan.json").read_text(encoding="utf-8"))
+    plan["gold"]["measures"].append({**plan["gold"]["measures"][0], "name": "Ventas otra vez"})
+    definitions.write(folder / "plan.json", plan)
+    for name in ("gold", "model"):
+        step(folder, name, monkeypatch=monkeypatch)
+    assert state_of(folder)["tables"] == ["gold.ventas_resumen", f"gold.{TABLE}"] and state_of(folder)["people"][f"gold.{TABLE}"]["sha"] and list(model.lists()) == [TABLE] and list(model.roles()) == [ROLE]
+
+
 @pytest.mark.parametrize("to", PLACES)
 def test_removing_the_project_takes_the_list_away(tmp_path, monkeypatch, says, capsys, to):
     """In a place of the project, it goes with it. In one of somebody else, remove.py deletes the tables of the project, one by one, and the list is one of them."""
@@ -845,14 +873,44 @@ def test_the_step_of_the_card_is_not_forgotten(tmp_path, monkeypatch, says):
     assert "- El modelo ya lee los datos con la tarjeta, y la tarjeta todavía no puede leer esa tabla." in says(folder, there, "plan")
     said = says(folder, there, "apply")
     assert "The list of people is already in" in said and "WARNING: the model has not changed yet" in said and changed(there) == ([], []) and not model.lists()
+    # the card is only the reason when the model cannot read its tables
+    file = folder / "fabric/cafe_model.SemanticModel/definition/tables/ventas_resumen.tmdl"
+    before = file.read_bytes()
+    file.write_bytes(before.replace(b"#,0.00", b"0.00"))
+    said = says(folder, there, "apply")
+    assert "STOPPED: the files of cafe_model were changed by hand" in said and "LOOK FIRST" not in said and not model.lists()
+    file.write_bytes(before)
     # they said that it was done, and it was not: nobody is told to delete the model, which has the card and the people of the role
     model.card = {"ventas_resumen"}
     said = says(folder, there, "apply")
     assert "LOOK FIRST AT THIS: the model reads the data with the card, and it can be that the card cannot read gold.ventas_resumen_permisos yet. In the lakehouse cafe_data: Manage OneLake security, the role LecturaInforme, Selected data." in said and "Do not delete the model" in said and "STOPPED: " in said
     assert "LOOK FIRST AT THIS" in says(folder, there, "apply")
+    there.reply("/connections", status=403, method="GET")  # and if nobody can say whose account it reads with, it still says why it stopped
+    said = says(folder, there, "apply")
+    assert "STOPPED: the list is saved, and the model does not have it yet: it could not read its tables." in said and "LOOK FIRST" not in said
+    there.replies.pop(0)
     model.card = None
     said = says(folder, there, "apply")
     assert "STOPPED" not in said and "WARNING" not in said and model.framed[TABLE] == there.there[PATH] and "It is already like this in Fabric" in says(folder, there, "plan")
+
+
+def test_the_file_can_go_away_between_the_two_times(tmp_path, monkeypatch, says):
+    """apply goes twice when the model reads with the card. The first one needs the file. After it the list is in Fabric, and they can put their Excel in another place."""
+    folder, there, model = coffee_with(tmp_path, monkeypatch)
+    with_the_card(there)
+    file = pathlib.Path(a_list(tmp_path))
+    says(folder, there, "draft", "--by-person", "categoria", "--list", str(file))
+    kept = file.read_bytes()
+    file.unlink()
+    said = says(folder, there, "apply")
+    assert "STOPPED: the plan is not ready.\nFIX: The file" in said and "Say where it is now: draft --by-person and --list." in said and not there.asked and "people" not in state_of(folder)
+    file.write_bytes(kept)
+    access.put(build.Project(folder))  # and here it was cut
+    file.unlink()
+    said = says(folder, there, "apply")
+    assert "WARNING: the model has not changed yet" in said and changed(there) == ([], []) and not model.lists()
+    said = says(folder, there, "apply")
+    assert "next step: check" in said and list(model.roles()) == [ROLE] and model.framed[TABLE] == there.there[PATH]
 
 
 def test_a_place_without_roles_of_onelake_does_not_stop(tmp_path, monkeypatch, says):
