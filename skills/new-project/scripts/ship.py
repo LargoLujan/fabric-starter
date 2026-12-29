@@ -185,6 +185,16 @@ def of_tests(kind, files, signs, project):
     return sorted({what for written, what in signs.items() if written in text and written not in origin})
 
 
+def without_star(files, number):
+    """The pipeline of Tests as Production has it: the model in a star stays in Tests, and so does the step that makes its tables. Unless somebody has put another step after it: then they have to look at it."""
+    content = json.loads(files["pipeline-content.json"])
+    steps = content["properties"]["activities"]
+    if star := next((one for one in steps if one.get("typeProperties", {}).get("notebookId") == number), None):
+        if not any(before["activity"] == star["name"] for one in steps for before in one.get("dependsOn", [])):
+            content["properties"]["activities"] = [one for one in steps if one is not star]
+    return files | {"pipeline-content.json": json.dumps(content, indent=2, ensure_ascii=False).encode("utf-8")}
+
+
 def texts_of(plan):
     """What each piece is, in words: {kind: its description}, as the data-rules guide puts it in Fabric. The ones of the model travel inside it."""
     return {kind: text for kind, text in ((plan.get("rules") or {}).get("describe") or {}).get("items", {}).items() if kind in PIECES}
@@ -219,6 +229,10 @@ class Trip:
             files.pop(".schedules", None)  # Fabric keeps the schedules of a piece in its definition, and they do not travel
         self.there, self.seen, ids = there, dict.fromkeys(kinds, (None, False)) | seen, tests.ids()  # one that was being made when a deploy was cut: only the next deploy knows if it arrived
         self.given = {kind: now[1] for kind, (now, _) in there.items() if now and (tests.changed_by_hand(kind, now) or tests.sent(kind) != tests.state["written"].get(kind))}
+        if (star := tests.state["items"].get("star_notebook")) and there.get("pipeline", [None])[0]:
+            now = there["pipeline"][0]
+            there["pipeline"] = ((now[0], without_star(now[1], star)), *there["pipeline"][1:])
+            self.given |= {"pipeline": there["pipeline"][0][1]} if "pipeline" in self.given else {}
         self.marks = {kind: now and build.meaning(without_ids(now[1], ids), tests.type(kind)) for kind, (now, _) in there.items()}
         self.gone = [kind for kind in kinds if not self.seen[kind][1]]
         self.incremental, wanted, had = "incremental" in project.plan, texts_of(project.plan), {kind: text for kind, text in texts_of(state).items() if kind not in self.gone}  # one that is made again has none
@@ -288,7 +302,7 @@ class Trip:
         for kind, files in self.given.items():
             if kind in ("gold_notebook", "model") and tests.plan["destination"] != plan["destination"]:
                 found.append(f"{tests.name(kind)} was changed by hand in Tests, and it only works with the place of the result that there is there: in Production it is another one. ASK them if that change can go. If it can, its step in Tests, with --replace, writes it again without it. If not, Production needs a place of the same kind and with the same name.")
-            if what := of_tests(kind, without_ids(files, tests.ids()), self.signs, tests):
+            if what := of_tests(kind, without_ids(files, {what: number for what, number in tests.ids().items() if not what.startswith("star_")}), self.signs, tests):  # what is of the star stays in Tests
                 found.append(f"{tests.name(kind)} was changed by hand in Tests, and it looks at something of that workspace that does not travel: {', '.join(what)}. Production would read it from Tests. ASK them what it is for, and to take it out of there: {tests.link(kind)}")
             elif kind in BRING and tests.unclear(files):
                 found.append(f"{tests.name(kind)} was changed by hand in Tests, and its data come from a lakehouse of that workspace. In Production that lakehouse is the same one, and the pieces of the project are others. This guide cannot tell, in that change, which ids are of one thing and which of the other. ASK them to write there the whole address of each table, as it was, and no other id of that lakehouse. Or to take the change out of there: {tests.link(kind)}")

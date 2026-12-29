@@ -493,7 +493,7 @@ def save(folder, message):
 def half_done(state):
     """What another order left in the middle: some pieces are written, and others are not. Nothing if there is nothing."""
     order = "apply, with the new-data guide (/fabric-starter:new-data)" if state.get("applying") else "apply, with the live-data guide (/fabric-starter:live-data)" if state.get("live_applying") \
-        else "deploy, with the to-production guide (/fabric-starter:to-production)" if "deploying" in state else None
+        else "deploy, with the to-production guide (/fabric-starter:to-production)" if "deploying" in state else "apply, with the better-model guide (/fabric-starter:better-model)" if state.get("star_left") else None
     return order and f"the last {order.split(',')[0]} was cut before it ended. Do first {order}: it goes on from where it was."
 
 

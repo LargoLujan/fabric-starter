@@ -1491,7 +1491,7 @@ class Project:
 
     def deleted_in_fabric(self, kind, code, text):
         if code and ("NotFound" in text or "could not be found" in text):
-            guide = "live-data" if kind in LIVE else "table-care" if kind == "care_notebook" else "new-data" if "incremental" in self.state and kind != "pipeline" else None
+            guide = "live-data" if kind in LIVE else "table-care" if kind == "care_notebook" else "better-model" if kind == "star_notebook" else "new-data" if "incremental" in self.state and kind != "pipeline" else None
             again = f"apply, of the {guide} guide" if guide else kind.split("_")[0]
             stop(f"{self.name(kind)} is not in Fabric any more: it was deleted there. Nothing was loaded. Make it again with the step {again}, and then load again.")
 
@@ -1499,17 +1499,20 @@ class Project:
         """The notebooks of a run. Each one leaves its numbers in the lakehouse or, if it fails, what went wrong."""
         return ("bronze", "silver", "gold") if kind == "pipeline" else (kind.split("_")[0],)
 
+    def can_fail(self, kind):
+        """The same ones, and the one of the model in a star, which is the last of the pipeline if there is one: it can leave written what went wrong too."""
+        return (*self.layers(kind), *["star"] * (kind == "pipeline" and "star_notebook" in self.state["items"]))
+
     def clear_checks(self, kind, *more):
         """Before a run, delete the numbers of the last one, and what went wrong in it. If not, they would be taken for the ones of this one when it cannot even
         begin, or when somebody cancels it in Fabric, which can say then that it was completed. Of the pipeline, its step only reads the ones of gold. more: other
         files that go with them."""
-        layers = self.layers(kind)
-        files = [f"{layers[-1]}.json", *(f"error_{layer}.txt" for layer in layers), *more]
+        files = [f"{self.layers(kind)[-1]}.json", *(f"error_{layer}.txt" for layer in self.can_fail(kind)), *more]
         together(*[functools.partial(run, "rm", f"{self.path('lakehouse')}/Files/checks/{file}", "-f") for file in files])
 
     def reason(self, kind):
         """What went wrong, as the notebooks left it written."""
-        found, layers = [], self.layers(kind)
+        found, layers = [], self.can_fail(kind)
         with tempfile.TemporaryDirectory() as temporary:
             answers = together(*[functools.partial(run, "cp", f"{self.path('lakehouse')}/Files/checks/error_{layer}.txt", temporary, "-f") for layer in layers])
             for layer, (code, _) in zip(layers, answers):

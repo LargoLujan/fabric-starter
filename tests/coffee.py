@@ -63,7 +63,7 @@ class Coffee:
 
     def known(self):
         """The totals that the model has in Fabric now, name -> column of gold."""
-        files = {name.rpartition(".")[2]: item.get("sent") for name, item in self.area.items.items()}["SemanticModel"]  # if somebody deleted it, Fabric answers 404
+        files = self.area.items[f"{self.written('state')['names']['model']}.SemanticModel"].get("sent")  # if somebody deleted it, Fabric answers 404. There can be another one, in a star
         text = next(content for path, content in files.items() if path.startswith("definition/tables/")).decode("utf-8")
         return {name.replace("''", "'"): column for name, column in re.findall(r"^\tmeasure '?(.+?)'? = SUM\('?.+?'?\[(.+)\]\)$", text, re.MULTILINE)}  # without the quotes, it is as the pretend Fabric gives it back
 
