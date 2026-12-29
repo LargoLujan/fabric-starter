@@ -336,9 +336,9 @@ class Dress:
         return f'<span class="place at-{"read" if text.startswith(("Solo", "Only")) else kind}">{html.escape(text)}</span>'
 
     def chat(self, text):
-        said = re.split(r"^\*\*(Claude|Tú|You):\*\* ?", text, flags=re.M)[1:]
+        said = [re.sub(r"^#", r"\\#", words.strip(), flags=re.M) for words in re.split(r"^\*\*(Claude|Tú|You):\*\* ?", text, flags=re.M)[1:]]  # a color such as #0B5CAD is not a title
         return '<div class="talk"><p class="tab">' + sign("star", 2) + "Claude Code</p>" + "".join(
-            f'<div class="{"claude" if who == "Claude" else "you"}"><p class="who">{who}</p>{self.html(re.sub(r"^#", r"\\#", words.strip(), flags=re.M))}</div>' for who, words in zip(said[::2], said[1::2])) + "</div>"
+            f'<div class="{"claude" if who == "Claude" else "you"}"><p class="who">{who}</p>{self.html(words)}</div>' for who, words in zip(said[::2], said[1::2])) + "</div>"
 
     def flow(self, names):
         return '<ol class="flow">' + "".join(f'<li class="ok" data-n="{html.escape(name[2:])}"><span>{html.escape(name)}</span></li>' if name.startswith("✓") else f'<li class="{anchor(name)}">{html.escape(name)}</li>' for name in names) + "</ol>"
