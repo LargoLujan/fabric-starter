@@ -119,7 +119,8 @@ def waits(project):
 def unlicensed():
     """If Power BI says that this account has no paid license. It does not say it of a paper, but of publishing an app. With any other answer, or with none, nobody knows."""
     said = or_else(lambda: api("powerbi", "availableFeatures"), {})
-    return any(one.get("name") in APPS and one.get("extendedState") == "UserNotLicensed" for one in said.get("features", []))
+    features = said.get("features") if isinstance(said, dict) else None  # a proxy can answer with a page of its own, and look goes on without this note
+    return any(one.get("name") in APPS and one.get("extendedState") == "UserNotLicensed" for one in features or [])
 
 
 def look(folder):

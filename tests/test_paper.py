@@ -610,7 +610,8 @@ def test_a_license_that_is_missing_is_said_before_the_plan(tmp_path, monkeypatch
     said = look(FREE)
     assert "\nTHE PAPER: there is none in Fabric yet.\nNOTE: Power BI says that this account has no paid license, and to put a report to print in a workspace, Microsoft asks for a paid one: Power BI Pro, or Premium Per User. " in said, said
     assert "Without it, Fabric will most likely not take the paper. Tell them before the plan, and ASK if they want to go on\nnext step: draft\n" in said
-    for answer, status in (({"features": [one | {"state": "Disabled", "extendedState": "DisabledByAdmin"} for one in FREE["features"]]}, 200), ({"features": [FREE["features"][1] | {"name": "somethingElse"}]}, 200), ({}, 200), (None, 403)):
+    for answer, status in (({"features": [one | {"state": "Disabled", "extendedState": "DisabledByAdmin"} for one in FREE["features"]]}, 200), ({"features": [FREE["features"][1] | {"name": "somethingElse"}]}, 200), ({"features": None}, 200),
+                           ("<html>Sign in to this network</html>", 200), (None, 403)):
         assert "NOTE" not in look(answer, status), answer
     assert everything(folder) == before and not there.orders, "look changes nothing"
     there.reply("availableFeatures", FREE)
