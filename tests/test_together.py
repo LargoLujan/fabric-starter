@@ -115,27 +115,27 @@ def test_what_can_be_taken_out_reaches_the_two_reports(tmp_path, monkeypatch, ca
     folder, there = all_of_them(tmp_path, monkeypatch)
     there.answer = lambda code: [None, None]
     project = lambda: build.Project(folder)  # noqa: E731
-    assert access.most_exported(project()) == ""
+    assert access.most_exported(project())[0] == ""
     plan = json.loads((folder / "plan.json").read_text(encoding="utf-8"))
     definitions.write(folder / "plan.json", plan | {"rules": {"export": "none"}})
     assert access.print_export(project())
     access.carry_export(project())
     said = capsys.readouterr().out
     assert wrote(there) == THREE[:2] and all(f"What can be taken out of {name.partition('.')[0]} is in it now: none. It is not a lock" in said for name in THREE[:2])
-    assert access.most_exported(project()) == "none" and not access.print_export(project())
+    assert access.most_exported(project())[0] == "none" and not access.print_export(project())
     there.orders.clear()
     access.carry_export(project())
     assert not wrote(there) and capsys.readouterr().out.count("already has what can be taken out of it") == 2
-    # somebody opens one of them again by hand: the answer is the one that lets more
+    # somebody opens one of them again by hand: the answer is the one that lets more, and it says which one, or the person would look at the other one
     files = there.items[THREE[1]]["files"]
     files["definition/report.json"] = files["definition/report.json"].replace(b'"exportDataMode": "None"', b'"exportDataMode": "AllowSummarized"')
-    assert access.most_exported(project()) == "shown"
+    assert access.most_exported(project()) == ("shown", "**cafe_informe_estrella**: ")
     there.reply("/roleAssignments", {"value": []}, method="GET")
     there.reply("/connections", {"value": []}, method="GET")
     there.reply("/reports", {"value": []}, method="GET")
     access.closed(folder)
     said = capsys.readouterr().out
-    assert "| ¿Está cerrado llevarse los datos a Excel? | **No** | El informe deja llevarse lo que se ve" in said and "El segundo modelo, cafe_modelo_estrella, tiene sus propias personas y su propia tarjeta" in said and "El informe para imprimir, cafe_para_imprimir, siempre se puede guardar en PDF o en Excel" in said
+    assert "| ¿Está cerrado llevarse los datos a Excel? | **No** | **cafe_informe_estrella**: El informe deja llevarse lo que se ve" in said and "El segundo modelo, cafe_modelo_estrella, tiene sus propias personas y su propia tarjeta" in said and "El informe para imprimir, cafe_para_imprimir, siempre se puede guardar en PDF o en Excel" in said
 
 
 def test_a_list_of_people_does_not_reach_the_star_and_it_is_said(tmp_path, monkeypatch, says):  # noqa: F811

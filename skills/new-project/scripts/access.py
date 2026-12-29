@@ -679,9 +679,12 @@ def carry_export(project, replace=False):
 # ---------------------------------------------------------------- is it really closed?
 
 def most_exported(project):
-    """Of the reports of the project, the one that lets people take more. None if one of them could not be read: a question without an answer is never a yes."""
-    found = [exports(project, kind) for kind in REPORTS if kind in project.state["items"]]
-    return None if None in found else max(found, key=("none", "shown", "all", "").index, default=None)
+    """Of the reports of the project, the one that lets people take more: what it lets, and its name if there is more than one. None if one of them could not be read: a question without an answer is never a yes."""
+    found = {kind: exports(project, kind) for kind in REPORTS if kind in project.state["items"]}
+    if not found or None in found.values():
+        return None
+    most = max(found.values(), key=("none", "shown", "all", "").index)
+    return most, "" if len(found) == 1 else f"**{', '.join(project.name(kind) for kind, one in found.items() if one == most)}**: "
 
 
 def closed(folder):
@@ -703,12 +706,12 @@ def closed(folder):
     hidden = isinstance(keys, SystemExit)
     apps = 0 if hidden else sum(one["principal"]["type"] not in words["who"] for one in keys)
     rows = [("keys", None if hidden else who("Admin", "Member", "Contributor", but=1)), ("viewers", None if hidden else who("Viewer")), ("card", None if how is None else "" if how in ("card", "fixed") else "no"),
-            ("roles", None if there is None else "" if there else "no"), ("export", None if export is None else "" if export == "none" else ask["export what"].get(export, "free")), ("others", None if others is None else several(len(others), *words["report"]) if others else ""),
+            ("roles", None if there is None else "" if there else "no"), ("export", None if export is None else "" if export[0] == "none" else ask["export what"].get(export[0], "free")), ("others", None if others is None else several(len(others), *words["report"]) if others else ""),
             *((name, None) for name in ("one role", "rights", "mail", "web", "filters"))]
     print("\n" + words["closed"].format(project=plan["project"]) + "\n\n" + words["closed head"])
     for name, found in rows:
         why = ask["keys look" if name == "viewers" else f"{name} look"] if found is None else "" if not found else ask["export free" if found == "free" else f"{name} no"].format(who=found, what=found)
-        print(f"| {ask[name]} | {words['look' if found is None else 'no' if found else 'yes']} | {why} |")
+        print(f"| {ask[name]} | {words['look' if found is None else 'no' if found else 'yes']} | {export[1] if name == 'export' and found else ''}{why} |")
     print("\n" + "\n".join(f"- {line}" for line in [*([words["apps"].format(apps=several(apps, *words["app"]))] if apps else []),
                                                           *(words[f"closed {kind}"].format(name=project.name(kind), model=project.name("model")) for kind in ("star_model", "paper") if kind in state["items"]), words["closed end"]]))
     if old := star.changed_roles(project):

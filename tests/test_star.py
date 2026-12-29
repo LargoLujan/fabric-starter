@@ -1032,6 +1032,32 @@ def test_tables_that_do_not_add_up_stop_before_the_model(tmp_path, monkeypatch, 
     assert do(folder, "apply", monkeypatch=monkeypatch) and there.said("job") == [notebook] * 2  # the numbers of that run are not good for anything: it is made again
 
 
+@pytest.mark.parametrize("late", [3, 0])
+def test_the_tables_that_have_just_been_made_take_some_minutes(tmp_path, monkeypatch, capsys, late):
+    """In a lakehouse, a model does not see a new table at once. late: how many times it answers that, and 0 is always."""
+    folder, there, _ = star_of(tmp_path, monkeypatch)
+    now, api, answers = fabric.time.time, there.api, []
+    monkeypatch.setattr(fabric.time, "time", lambda: now() + there.clock)
+
+    def answer(audience, path):
+        if "$top=1" in path and (not late or len(answers) < late):
+            answers.append(there.clock)
+            return {"value": [{"status": "Failed", "serviceExceptionJson": json.dumps({"errorDescription": "one or multiple source tables either do not exist or access was denied."})}]}
+        return api(audience, path)
+    monkeypatch.setattr(there, "api", answer)
+    if late:
+        assert do(folder, "apply", monkeypatch=monkeypatch) and capsys.readouterr().out.count(build.NOT_YET) == late
+        assert "unseen" not in json.loads((folder / "state.json").read_text(encoding="utf-8"))
+        return
+    for _ in range(8):
+        said = stopped(folder, "apply", monkeypatch=monkeypatch)
+        if "could not read its tables" in said:
+            break
+    assert "could not read its tables" in said and "The tables are made. Do this again" in said and answers[-1] - answers[0] >= build.COPY_TAKES - 60
+    monkeypatch.setattr(there, "api", api)
+    assert do(folder, "apply", monkeypatch=monkeypatch)
+
+
 def test_a_notebook_that_fails(tmp_path, monkeypatch, capsys):
     folder, there, _ = star_of(tmp_path, monkeypatch)
     notebook, model, report = pieces(folder)

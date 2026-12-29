@@ -850,6 +850,40 @@ def test_the_copy_that_the_model_reads_is_late(tmp_path, monkeypatch, says, to):
     assert "It has the list of now" in says(folder, there, "people", "--yes") and model.framed[TABLE] == [["persona@ejemplo.com", "*"]]
 
 
+UNSEEN = json.dumps({"errorDescription": "We cannot refresh this semantic model because one or multiple source tables either do not exist or access was denied."})  # as Fabric says it
+
+
+def test_a_table_that_has_just_been_made_takes_some_minutes(tmp_path, monkeypatch, says):
+    """In a lakehouse, the model does not see the table of the list at once. It is waited for, and if it takes too long, the next apply ends what this one began."""
+    folder, there, model = coffee_with(tmp_path, monkeypatch)
+    now, usual, answers = fabric.time.time, there.says, []
+    monkeypatch.setattr(fabric.time, "time", lambda: now() + there.clock)
+
+    def late(method, audience, path, body):
+        if "/refreshes?" in path and model.lists() and (not wanted or len(answers) < wanted):
+            answers.append(there.clock)
+            return {"value": [{"status": "Failed", "serviceExceptionJson": UNSEEN}]}
+        return usual(method, audience, path, body)
+    there.says, wanted = late, 4
+    says(folder, there, "draft", "--by-person", "categoria", "--list", a_list(tmp_path))
+    said = says(folder, there, "apply")
+    assert said.count(build.NOT_YET) == 4 and "STOPPED" not in said and "next step: check" in said and model.framed[TABLE] and not build.Project(folder).out_of_date()
+
+    says(folder, there, "draft", "--no-roles")
+    says(folder, there, "apply")
+    answers.clear()
+    wanted = 0  # it never sees it
+    says(folder, there, "draft", "--by-person", "categoria", "--list", a_list(tmp_path))
+    for said in (says(folder, there, "apply") for _ in range(6)):
+        if "STOPPED" in said:
+            break
+        assert "NOT FINISHED YET, and nothing is wrong" in said
+    assert "STOPPED" in said and answers[-1] - answers[0] >= build.COPY_TAKES - 60 and build.Project(folder).out_of_date()
+    there.says = usual  # and one day, it does
+    said = says(folder, there, "apply")
+    assert "STOPPED" not in said and model.framed[TABLE] and not build.Project(folder).out_of_date()
+
+
 # ---------------------------------------------------------------- with the card
 
 def test_the_card_has_to_read_the_list_first(tmp_path, monkeypatch, says):
