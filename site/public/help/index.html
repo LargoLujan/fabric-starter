@@ -28,7 +28,7 @@
 <div class="lang" role="group" aria-label="Language"><a lang="es" href="../es/ayuda/index.html">ES</a><a lang="en" href="#top" aria-current="page">EN</a></div></header>
 <div class="band top"><div class="wide text"><h1>Help</h1><p class="intro">Look here for what you need. You do not have to read all of it.</p></div></div>
 <main class="band"><div class="guide"><nav class="list" id="list"><h2>On this page</h2><ol><li><a href="#if-something-fails"><span>If something fails</span></a></li><li><a href="#what-to-say-to-claude"><span>What to say to Claude</span></a></li><li><a href="#the-words"><span>The words</span></a></li><li><a href="#your-data-and-your-passwords"><span>Your data and your passwords</span></a></li><li><a href="#what-it-costs-and-what-it-uses"><span>What it costs, and what it uses</span></a></li><li><a href="#change-it-or-delete-it"><span>Change it, or delete it</span></a></li><li><a href="#what-has-been-tested"><span>What has been tested</span></a></li><li><a href="#if-you-are-preparing-for-dp-700-or-dp-600"><span>If you are preparing for DP-700 or DP-600</span></a></li><li><a href="#what-is-coming"><span>What is coming</span></a></li></ol></nav>
-<div class="text"><section class="stage" id="if-something-fails"><h2 tabindex="-1">If something fails</h2><p>First of all, ask Claude: “what happened?”. It reads the message, and tells you the reason and what you can do. If it does not know, the guide asks it to say so.</p><p>Or look for your case: <a href="#when-you-install">when you install</a>, <a href="#when-you-build-or-load">when you build or load</a>, <a href="#with-a-connection">with a connection</a>, <a href="#when-you-share-the-report">when you share the report</a>, <a href="#when-you-put-it-in-order">when you put it in order</a>, <a href="#with-your-versions">with your versions</a>, <a href="#when-you-take-it-to-production">when you take it to Production</a> or <a href="#in-a-team-with-git-or-with-buttons">in a team</a>.</p><h3 id="when-you-install">When you install</h3><table class="stack two">
+<div class="text"><section class="stage" id="if-something-fails"><h2 tabindex="-1">If something fails</h2><p>First of all, ask Claude: “what happened?”. It reads the message, and tells you the reason and what you can do. If it does not know, the guide asks it to say so.</p><p>Or look for your case: <a href="#when-you-install">when you install</a>, <a href="#when-you-build-or-load">when you build or load</a>, <a href="#with-a-connection">with a connection</a>, <a href="#when-you-share-the-report">when you share the report</a>, <a href="#when-you-put-it-in-order">when you put it in order</a>, <a href="#with-your-versions">with your versions</a>, <a href="#when-you-take-it-to-production">when you take it to Production</a>, <a href="#when-you-make-it-better">when you make it better</a> or <a href="#in-a-team-with-git-or-with-buttons">in a team</a>.</p><h3 id="when-you-install">When you install</h3><table class="stack two">
 <thead>
 <tr>
 <th>You see</th>
@@ -53,7 +53,7 @@
 <td>The guide is not installed. <a href="../index.html#step-2">Install it</a>, and then close VS Code and open it</td>
 </tr>
 <tr>
-<td>You type <code class="name">/</code> in the chat, and <code class="name">data-rules</code>, <code class="name">save-versions</code> or <code class="name">to-production</code> is not there</td>
+<td>You type <code class="name">/</code> in the chat, and <code class="name">data-rules</code>, <code class="name">save-versions</code>, <code class="name">to-production</code>, <code class="name">report-style</code>, <code class="name">better-model</code> or <code class="name">print-report</code> is not there</td>
 <td>Your guide is not up to date. <a href="../who-sees-what/index.html#1-update-the-guide-and-open-a-new-chat">Update it</a>, and open a new chat</td>
 </tr>
 <tr>
@@ -325,6 +325,47 @@
 <tr>
 <td>Claude says that Production reads Tests through a shortcut</td>
 <td>The guide did not make it, and Claude does not touch it. Ask whoever made it what it is for, and to remove it from the lakehouse of Production</td>
+</tr>
+</tbody>
+</table><h3 id="when-you-make-it-better">When you make it better</h3><table class="stack two">
+<thead>
+<tr>
+<th>You see</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>You chose a style, and the report is still white and blue</td>
+<td>Press the <strong>F5</strong> key. If it is still the same, tell Claude: “the report still has no style”</td>
+</tr>
+<tr>
+<td>Somebody opens the new report, and all the charts give an error</td>
+<td>The card cannot read the new tables. <a href="../better-model/index.html#8-if-others-are-going-to-see-it">Give it permission</a></td>
+</tr>
+<tr>
+<td>The sheet comes out blank</td>
+<td>Click <strong>View report</strong>, at the top</td>
+</tr>
+<tr>
+<td>With the list in place, somebody sees nothing</td>
+<td>Their row in the list is missing, or their place in the role. <a href="../one-rule/index.html#6-somebody-comes-in-and-another-person-leaves">It takes both things</a>. Are they from another company? <a href="../one-rule/index.html#7-check-it-before-you-share-it">Look at their case</a></td>
+</tr>
+<tr>
+<td><strong>Write DAX queries</strong> is grayed out</td>
+<td>It is a setting of your workspace. <a href="../ask-your-data/index.html#9-your-model-with-dax">It is explained here</a></td>
+</tr>
+<tr>
+<td><strong>Org app</strong> is not there</td>
+<td>It may be turned off in your company. <a href="../share/index.html#2-build-the-app">It is explained here</a></td>
+</tr>
+<tr>
+<td>The report is slow</td>
+<td>Do not touch anything yet. First, <a href="../it-grows/index.html#4-measure-before-you-touch">measure which chart takes long</a></td>
+</tr>
+<tr>
+<td>A shortcut has stopped working</td>
+<td>Somebody may have deleted the original, or changed its name. <a href="../no-copies/index.html#2-if-somebody-deletes-the-original">It is explained here</a></td>
 </tr>
 </tbody>
 </table><h3 id="in-a-team-with-git-or-with-buttons">In a team, with Git or with buttons</h3><table class="stack two">
@@ -700,8 +741,8 @@
 <td>“take the colors from my logo”, and the name of the file</td>
 </tr>
 <tr>
-<td>See it dark, or with another letter</td>
-<td>“make it dark”, and “with the letter Georgia”</td>
+<td>See it dark, or in another font</td>
+<td>“make it dark”, and “use the font Georgia”</td>
 </tr>
 <tr>
 <td>Have the same style in another report</td>
@@ -741,12 +782,16 @@
 <td>“check the star”</td>
 </tr>
 <tr>
-<td>Bring it up to date, without a pipeline</td>
+<td>Load the new data into it, without a pipeline</td>
 <td>“load the star again”</td>
 </tr>
 <tr>
-<td>Let whoever looks choose</td>
-<td>“let them choose what it goes by”</td>
+<td>Have it follow a change in your project</td>
+<td>“remake the star”</td>
+</tr>
+<tr>
+<td>Let whoever looks choose how a chart is split</td>
+<td>“let them choose: product, category or month”</td>
 </tr>
 </tbody>
 </table><h3 id="the-report-to-print">The report to print</h3><table class="stack two">
@@ -951,7 +996,7 @@
 </tr>
 <tr>
 <td><a href="../style/index.html#6-do-not-trust-only-your-eyes">Contrast</a></td>
-<td>How much the letter stands out from what is behind it</td>
+<td>How much the text stands out from what is behind it</td>
 </tr>
 <tr>
 <td><a href="../your-data/index.html#5-choose-how-to-bring-it-in">Copy job</a></td>
@@ -1027,7 +1072,7 @@
 </tr>
 <tr>
 <td><a href="../better-model/index.html#9-let-whoever-looks-choose">Field parameter</a></td>
-<td>It lets whoever looks choose what a chart goes by</td>
+<td>It lets whoever looks choose how a chart is split</td>
 </tr>
 <tr>
 <td><a href="../loads/index.html#1-four-ways-to-write-to-a-table">Full load</a></td>
@@ -1291,7 +1336,7 @@
 </tr>
 <tr>
 <td><a href="../style/index.html#1-what-changes-and-what-does-not">Theme</a></td>
-<td>The file where Power BI keeps the colors and the letter of a report. Like a uniform</td>
+<td>The file where Power BI keeps the colors and the font of a report. Like a uniform</td>
 </tr>
 <tr>
 <td><a href="../versions/index.html#13-connect-your-workspace-to-a-repository">Token</a></td>
@@ -1374,7 +1419,7 @@
 <li>Stages 6 to 9, except for what each one says at the start</li>
 <li>What can go wrong: a step left halfway, losing the network, and a piece that somebody changed in Fabric</li>
 </ul><p>With each source, the totals were the same in silver, in gold and in the model. I tested stages 6 to 9 with version 1.6.1 of <code>fab</code>. And with 1.9.0, the latest one in December 2026, the main things: building a whole café, loading, saving a version, taking it to Production and deleting everything.</p><p><strong>Not tested yet:</strong></p><ul>
-<li>Stages 10 to 17, all of them. I have checked the files on my computer, with a pretend Fabric. What is missing is to open them in the real one. Stages 15 and 16 have no files: they are buttons, and what is missing is to click them. Stage 17 has none either</li>
+<li>Stages 10 to 17, all of them. I have checked the files on my computer, with a program that imitates Fabric. What is missing is to open them in the real one. From stage 14 on there are no files. In that one, I have run the SQL on my computer; the KQL and the DAX, I have not. In the next ones it is buttons, and what is missing is to click them</li>
 <li>Another person opening your report with their own account (stages 6 and 9). I have looked at it with mine, and with <strong>Test as role</strong></li>
 <li>Adding a sensitivity label, and taking over the piece of someone who is gone (stage 7)</li>
 <li>Creating the account and the repository on GitHub, signing in there for the first time, working as a team with Git, and the other files of step 16 (stage 8)</li>

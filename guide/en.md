@@ -8,11 +8,11 @@ From your data to a Power BI report that updates by itself. You say what you wan
 
 **What you need:** a computer with Windows, a Fabric account (the trial is free, and lasts 60 days) and a paid Claude plan. The programs are free. You get everything in stage 1. To share the report, in stage 6, you also need a Power BI license: a paid one, or [its free trial](#2-create-your-workspace).
 
-There are seventeen stages, and they go in order. In the first five, you build it. In stage 2, an example: the sales of a café. In stage 3 you do the same with your own data: with an Excel file the steps are the same, and with a database there is one more, the connection. In stages 4 and 5 you go back to the café, to make it load by itself and to see it live.
+There are seventeen stages. The first nine go in order. In the first five, you build it. In stage 2, an example: the sales of a café. In stage 3 you do the same with your own data: with an Excel file the steps are the same, and with a database there is one more, the connection. In stages 4 and 5 you go back to the café, to make it load by itself and to see it live.
 
 In the next four, you look after it, once other people look at it: who sees what, which one is right, how to go back, and how to change something without anyone finding it half done.
 
-And in the last eight, you make it better: you put your colors on the report, you have it answer more questions, you get one to print, you make one rule for everybody, you ask your data yourself, you share it all with one app, you know where to look when your model grows and you read data from somewhere else without copying it. They are new, and they have not been tried in Fabric yet.
+And in the last eight, you make it better: you put your colors on the report, you have it answer more questions, you get one to print, you make one rule for everybody, you ask your data yourself, you share it all with one app, you know where to look when your model grows and you read data from somewhere else without copying it. These do not go in order: do only the one that you need. Stage 15 needs stage 6. And do not put stages 11 and 13 together: the second model cannot read the list yet. They are new, and they have not been tried in Fabric yet.
 
 <!-- web films -->
 <!-- / -->
@@ -5760,15 +5760,15 @@ What comes next is making it better. Begin with what people see: [your colors](#
 
 ## 10. A report in your style
 
-Your report works, but it is white and blue, like every report that comes out of Power BI. At the end of this stage it has its name at the top, in a band, and your colors: the ones of one of twelve styles, the ones of your brand or the ones of your logo. The numbers do not change.
+Your report works, but it is white and blue, like every report that comes out of Power BI. At the end of this stage it has its name at the top, in a band, and your colors: the ones of one of twelve styles, the ones of your brand or the ones of your logo. The numbers do not change. It goes first because what you make after it, the second report and the sheet, already has your colors.
 
 You look at twelve styles → You choose your colors → Your report looks like yours
 
-**Not tried in Fabric yet.** It works on my computer, with a pretend Fabric, and the files of the report follow the rules that Microsoft publishes. What is missing is to open it there. Does something not come out as it does here? [Tell me](https://github.com/LargoLujan/fabric-starter/issues).
+**Not tried in Fabric yet.** It works on my computer, with a program that imitates Fabric, and the files of the report follow the rules that Microsoft publishes. What is missing is to open it there. Does something not come out as it does here? [Tell me](https://github.com/LargoLujan/fabric-starter/issues).
 
-**Before you begin,** you need a report built with the guide. Here we go on with the café. Does it say 19,004.1? Perfect. Does it say 18,751.9? That is the total of the first day, and it is fine too.
+**Before you begin,** you need a report built with the guide. Here we go on with the café. Does it say 19,004.1? Perfect. Does it say 18,751.9? That is the total of the first day, and it is fine too. Is it your data, and not the café? The steps are the same: where it says `coffee_sales`, think of the name of your project.
 
-The command of this stage is new: `/fabric-starter:report-style`. You type `/` in the chat, and it is not there? Your guide is old: [update it](#1-update-the-guide-and-open-a-new-chat).
+The command of this stage is new: `/fabric-starter:report-style`. You type `/` in the chat, and it is not there? Your guide is old: [update it](#1-update-the-guide-and-open-a-new-chat). The check there is about another command: this is the one that you have to see.
 
 | What you have | Your steps |
 |---|---|
@@ -5781,17 +5781,17 @@ The command of this stage is new: `/fabric-starter:report-style`. You type `/` i
 
 *Only to read*
 
-The style is the clothes of your report. Underneath, it is the same one: the same page, the same charts and the same numbers. The colors, the background and the letter change:
+The style is the clothes of your report. Underneath, it is the same one: the same page, the same charts and the same numbers. The colors, the background and the font change:
 
-![The report of the café in the style Earth, with three numbers. One, the main color, brown: the band at the top, the line and the bars. Two, the accent color, orange: a thin line next to each total. Three, the background and the letter.](../images/colors-en.svg)
+![The report of the café in the style Earth, with three numbers. One, the main color, brown: the band at the top, the line and the bars. Two, the accent color, orange: a thin line next to each total. Three, the background and the font.](../images/colors-en.svg)
 
-The main color is seen a lot, and the accent color, very little. That is on purpose: if everything stands out, nothing does.
+The main color is everywhere, and the accent color, only in a few places. That is on purpose: if everything stands out, nothing does.
 
 Three words that you are going to see:
 
-- **Theme.** The file where Power BI keeps the colors and the letter of a report. It works for more than one. *Like a uniform: whoever needs it puts it on.*
+- **Theme.** The file where Power BI keeps the colors and the font of a report. It works for more than one. *Like a uniform: whoever needs it puts it on.*
 - **Color code.** A hash sign and six letters or numbers, such as `#6B4226`. It says one exact color. *Like the reference on a can of paint.*
-- **Contrast.** How much the letter stands out from what is behind it. *Like a yellow pencil on white paper: it is there, but nobody can read it.*
+- **Contrast.** How much the text stands out from what is behind it. *Like a yellow pencil on white paper: it is there, but nobody can read it.*
 
 ### 2. See your report in twelve styles
 
@@ -5809,7 +5809,7 @@ Had you closed the window? [Go back to your folder and your chat](#when-you-come
 >
 > **Claude:** Your report has no style yet: it is as Power BI makes it. I have drawn it in twelve, on a page that is in the folder of your project: `styles.html`. Look at it, and tell me which one you like. You can also give me the colors of your brand, or your logo.
 
-Open that page with a double click, from the File Explorer of Windows. It opens in your browser. It is like this one, which has the numbers of the café:
+The page is in the folder of your project, `Coffee sales`. On the left of VS Code, click `styles.html` with the right button, and choose **Reveal in File Explorer**. There, double-click it: it opens in your browser. The drawing here has the numbers of the café. Yours has made-up ones, and it says so:
 
 ![The report of the café in the twelve styles of the guide, two in each row: Corporate blue, Navy and gold, Forest green, Burgundy, Graphite and orange, Turquoise, Violet, Earth, One color, High contrast, Night and Clean. All of them have the same numbers: Sales, 19,004.1. Night is the only dark one, and Clean is white, with the colors of Microsoft.](../images/styles-en.svg)
 
@@ -5830,8 +5830,6 @@ Open that page with a double click, from the File Explorer of Windows. It opens 
 
 **What to check:** each drawing has the name of your project, and your totals have their usual names. The numbers on your page are made up, and it says so: to draw it, nobody needs to read your data.
 
-> **Did you open the page in VS Code, and you see code?** That is normal: VS Code shows how it is written. Click its name with the right button, and choose **Reveal in File Explorer**. There, double click.
-
 ### 3. Choose: a style, your brand or your logo
 
 *You are in: VS Code · the chat with Claude*
@@ -5846,7 +5844,7 @@ You tell Claude in one sentence. There are three ways:
 
 One color is enough. Two are better: the first one is the main color, and the second one, the accent.
 
-If you want, ask for two more things. **The background:** any of the twelve can be dark. **The letter:** there are eight, Segoe UI, Arial, Verdana, Tahoma, Trebuchet MS, Georgia, Calibri and Cambria. You do not know which one? Say nothing: each style brings its own.
+If you want, ask for two more things. **The background:** any of the twelve can be dark. **The font:** there are eight, Segoe UI, Arial, Verdana, Tahoma, Trebuchet MS, Georgia, Calibri and Cambria. You do not know which one? Say nothing: each style brings its own.
 
 > **What are the codes of your brand?** Whoever made your logo or your web page knows them. Do you have the logo in a file? Then you do not need them: copy it to the folder of your project, and tell Claude its name. It is read on your computer, and it goes nowhere.
 
@@ -5856,23 +5854,29 @@ If you want, ask for two more things. **The background:** any of the twelve can 
 
 *You are in: VS Code · the chat with Claude*
 
-Earth suits the café. Claude shows you how it is going to be, and nothing has changed yet:
+Do you save versions, as in [stage 8](#8-your-versions-with-git)? Save one now: the style goes inside the report, and that way you can go back to how it was.
+
+Earth suits the café. Ask for it:
+
+> **You:** Use Earth
+
+Claude shows you how it is going to be, and nothing has changed yet:
 
 | What | How it is going to be |
 |---|---|
 | Style | Earth. Cafés, bakeries, crafts and small shops: warm, like coffee |
 | Colors | #6B4226, in the band of the title and in the bars; #C4782C, to mark what matters |
-| Letter | Trebuchet MS |
+| Font | Trebuchet MS |
 | Background | Light |
-| Measured | It is read well, and its colors are told apart, also with color blindness |
+| Measured | The text is easy to read, and its colors can be told apart, with color blindness too |
 
-> **Claude:** Only the look changes: the same page, with the same totals and the same numbers. Nothing new is created: `coffee_sales_report` is written again. Do I do it?
+> **Claude:** Only the look changes: the same page, with the same totals and the same numbers. Nothing new is created: `coffee_sales_report` is written again. Shall I do it?
 >
 > **You:** Yes
 >
 > **Claude:** Done. Your report has the style Earth, and its numbers are the same. If you had it open, reload the page.
 
-You are not convinced? Do not say yes: ask for another one. Claude shows you the plan again, and puts the one that you have chosen first in `styles.html`, so that you see it before. Do it as many times as you want.
+Not convinced? Do not say yes: ask for another one. Claude shows you the plan again, and puts the one that you have chosen first in `styles.html`, so that you see it before. Do it as many times as you want.
 
 ### 5. Open it, and look at the numbers
 
@@ -5883,6 +5887,8 @@ Open the link that Claude gives you, or go into your workspace, **Tests**, and c
 At the top there is a brown band with the name of your project. The line and the bars are the same brown, and each total has a thin orange line.
 
 **What to check:** the total of Sales is the one of before, 19,004.1. You have changed the clothes, and not the number.
+
+> **Had you shared it already?** The link is the same, and the next time that they open it, it has your colors. Did you make a copy for the counter, in stage 6? That one stays as it was.
 
 > **Do you see it white and blue, as before?** Press **F5** again. If it is still the same, tell Claude: “the report still has no style”.
 
@@ -5896,15 +5902,15 @@ That is why the plan has a row called **Measured**. The colors are not chosen by
 
 | What is measured | What for |
 |---|---|
-| The letter is read well | So that nobody has to get close to the screen |
+| The text is easy to read | So that nobody has to get close to the screen |
 | Bars and lines stand out from the background | So that the chart is clear on a projector |
 | Two colors side by side are told apart | So that two bars in a row do not look like one |
 | They are told apart with color blindness too | So that nobody is left out |
 | Good and bad do not depend on red and green | So that a warning is seen even if its color is not |
 
-And if the color of your brand does not pass them? In the band it goes as it is: it is your brand. In the charts and in the letter goes the same color, a little darker, and the plan tells you. For example, with a yellow:
+And if the color of your brand does not pass them? In the band it goes as it is: it is your brand. The charts and the text use the same color, a little darker, and the plan tells you. For example, with a yellow:
 
-#FFE600 goes as it is in the band. In the charts it goes as #BA7D00, and in the letter as #946200: the same color, darker, so that it is seen well.
+> **Claude:** #FFE600 goes as it is in the band. In the charts it goes as #BA7D00, and in the text as #946200: the same color, darker, so that it is easy to see.
 
 Of the twelve, only one does not pass them all: Clean, which has the colors of Power BI as they come. The plan says that too.
 
@@ -5919,12 +5925,10 @@ There is no need to paste the command again. In the same chat, say it in your ow
 | To have it on a screen on the wall | “Make it dark” |
 | To print it in black and white | “Use One color” |
 | To read it on an old projector | “Use High contrast” |
-| Another letter | “The same one, with the letter Georgia” |
+| Another font | “The same one, in Georgia” |
 | To leave it as it was at the beginning | “Take the style off” |
 
 Each time, Claude shows you the plan and waits for your yes.
-
-Do you save versions, as in [stage 8](#8-your-versions-with-git)? Save one before you change it: the style goes inside the report, and it comes back with it.
 
 ### 8. If you have changed it by hand
 
@@ -5932,13 +5936,13 @@ Do you save versions, as in [stage 8](#8-your-versions-with-git)? Save one befor
 
 Claude writes the whole report. If you have moved a chart, or added a page, it sees it and stops before touching anything:
 
-> **Claude:** Somebody has changed the report in Fabric since the last time. Do I leave it as it is, or write it again with the style? If I write it, I save a copy of yours first.
+> **Claude:** Somebody has changed the report in Fabric since the last time. Shall I leave it as it is, or write it again with the style? If I write it, I save a copy of yours first.
 
 | If you choose… | What happens |
 |---|---|
 | To leave it | Nothing is touched |
 | To write it again | Your changes leave the report. There is a copy in the folder of your project, inside `copies` |
-| Only the colors | Your changes stay. You ask for the theme in a file and put it there yourself, as in [step 9](#9-take-your-style-to-other-reports) |
+| Only the colors | Your changes stay. Ask for the theme: “give me the theme in a file”. Put it in yourself, in Fabric: in the report, click **Edit**, **View** and **Theme**. In **Theme settings**, click **Import theme**, choose the file, and save |
 
 ### 9. Take your style to other reports
 
@@ -5956,9 +5960,11 @@ Say: “give me the theme in a file”. It leaves it in the folder of your proje
 
 *You are in: Power BI Desktop*
 
-1. Open the report and, at the top, click **View**.
-2. In **Themes**, click the small arrow, and choose **Browse for themes**.
+1. Open the report and, at the top, click **Design**.
+2. Click **Import theme**.
 3. Find the file in the folder of your project, and click **Open**.
+
+> **Is Design not there?** Your Power BI Desktop is an older one. Click **View** and, in **Themes**, the small arrow. Choose **Browse for themes**.
 
 **What to check:** the charts change color right away. The band at the top is not there: it is a piece of your report, and it does not go in the theme.
 
@@ -5980,30 +5986,32 @@ Do you ask for it with the folder of Production? Claude says no, and sends you t
 | To choose one | “Use Forest green” |
 | The colors of my brand | “With these colors: #1F5FA8 and #E07B26” |
 | The ones of my logo | “Take the colors from my logo, logo.png” |
-| To see it dark, or with another letter | “In dark”, “with the letter Georgia” |
+| To see it dark, or in another font | “In dark”, “in Georgia” |
 | The same style in another report | “Give me the theme in a file” |
 | To leave it as it was at the beginning | “Take the style off” |
 
-Keep two sentences:
+Remember two sentences:
 
 - The clothes change, and not the number.
 - Do not trust only your eyes: measure it.
 
+Your report has your colors now, and the reports of the next two stages will have them too. And if somebody asks you whether you sell more than last month? That is [stage 11](#11-a-model-that-answers-more).
+
 ## 11. A model that answers more
 
-Your report says how much you have sold. It does not say if that is a lot. Is it more than last month? How much is it this year? What part of it is coffee? At the end of this stage you have another report, with several pages, that answers it. The one of always stays as it is.
+Your report says how much you have sold. It does not say if that is a lot. Is it more than last month? How much is it this year? What part of it is coffee? At the end of this stage you have another report, with several pages, that answers it. The usual one stays as it is.
 
 You ask a question → You read the plan → You say yes → You open the new report
 
-**Not tried in Fabric yet.** It works on my computer, with a pretend Fabric, and there its numbers come out right. What is missing is to see them in the real one. Does something not come out as it does here? [Tell me](https://github.com/LargoLujan/fabric-starter/issues).
+**Not tried in Fabric yet.** It works on my computer, with a program that imitates Fabric, and there its numbers come out right. What is missing is to see them in the real one. Does something not come out as it does here? [Tell me](https://github.com/LargoLujan/fabric-starter/issues).
 
-**Before you begin,** you need a project built with the guide, at least until its model. Its totals have to have a date, and gold has to be in a lakehouse, which is what the guide proposes. Is that not your case? Claude sees it when it looks, tells you, and creates nothing. Here we go on with the café. Does it say 19,004.1? Perfect. Does it say 18,751.9? That is the total of the first day: it is fine too, and some of your numbers will be different.
+**Before you begin,** you need a project built with the guide, at least until its model. Its totals have to have a date, and gold has to be in a lakehouse, which is what the guide proposes. Is that not your case? Claude sees it when it looks, tells you, and creates nothing. Here we go on with the café. Does it say 19,004.1? Perfect. Does it say 18,751.9? That is the total of the first day: it is fine too, and some of your numbers will be different. Is it your data, and not the café? The steps are the same: where it says `coffee_sales`, think of the name of your project.
 
-The command of this stage is new: `/fabric-starter:better-model`. You type `/` in the chat, and it is not there? Your guide is old: [update it](#1-update-the-guide-and-open-a-new-chat).
+The command of this stage is new: `/fabric-starter:better-model`. You type `/` in the chat, and it is not there? Your guide is old: [update it](#1-update-the-guide-and-open-a-new-chat). The check there is about another command: this is the one that you have to see.
 
 | What you want | Your steps |
 |---|---|
-| Only to know how much, as until now | None. Stay with your report of always |
+| Only to know how much, as until now | None. Stay with your usual report |
 | To compare one month with another, or to see what part each thing is | From 1 to 6 |
 | To understand how it works things out, or to take the DP-600 | Also [step 7](#7-see-how-it-works-it-out) |
 | Others to see it | Also [step 8](#8-if-others-are-going-to-see-it) |
@@ -6012,7 +6020,7 @@ The command of this stage is new: `/fabric-starter:better-model`. You type `/` i
 
 *Only to read*
 
-Your model of always reads just one table, and that table is already added up: one row for each day, product and category. To say how much, it is the best one: small and fast.
+Your usual model reads just one table, and that table is already added up: one row for each day, product and category. To say how much, it is the best one: small and fast.
 
 To compare, it takes another shape. The sales go in the center. Around them goes what you look at them by: the products and the days.
 
@@ -6021,6 +6029,8 @@ To compare, it takes another shape. The sales go in the center. Around them goes
 Because of that shape, it is called a **star schema**. With two points, it hardly looks like one. With customers, stores and employees, it looks more like it.
 
 The asterisk means “many”, and the 1 means “one”: one product is in many sales, and each sale is of only one product.
+
+Do you keep the history of your products, as in [stage 4](#2-do-you-want-to-remember-how-it-was)? If one changed its category, each sale counts with the one that it had that day. Your plan will say “one row for each version of each product”.
 
 Five words that you are going to see:
 
@@ -6065,7 +6075,7 @@ Had you closed the window? [Go back to your folder and your chat](#when-you-come
 
 > **You:** I want to know if I sell more than last month, and what part each product is
 
-Claude shows you a plan, and it has not done anything yet. It has the tables of the drawing, what is created and the new totals. It proposes six. Is one enough for you? Say it: “only the previous month”.
+Claude shows you a plan, and it has not done anything yet. It has the tables of the drawing, what is created and the new totals. It proposes six for Sales, and the same for Units and for Sales lines. Is one enough for you? Say it: “only the previous month”.
 
 | New total | What it answers |
 |---|---|
@@ -6076,9 +6086,11 @@ Claude shows you a plan, and it has not done anything yet. It has the tables of 
 | Sales, share of the total | What part of the total is each Product or Category? |
 | Sales, position | In which position is each Product or Category, from the most to the least? |
 
-> **Claude:** With your yes, three pieces are created in Tests: a notebook that makes the tables, a model and its report. Your model of always, its report and its roles stay as they are. Is this OK?
+> **Claude:** With your yes, three pieces are created in Tests: a notebook that makes the tables, a model and its report. Your usual model, its report and its roles stay as they are. Is this OK?
 >
 > **You:** Yes
+
+Do you want to think about it? Say no: nothing is created, and everything stays as it is.
 
 It takes a few minutes, and meanwhile it gives you the numbers. They are these:
 
@@ -6086,7 +6098,7 @@ It takes a few minutes, and meanwhile it gives you the numbers. They are these:
 |---|---|
 | The rows of each table | 370 sales, 4 products and 365 days |
 | The totals, against your clean data | 19,004.1 in Sales, 8,932 in Units and 370 in Sales lines |
-| The totals, against your model of always | The same three |
+| The totals, against your usual model | The same three |
 
 **What to check:** each total matches twice. If one does not match, Claude stops before it makes the report, and tells you which one.
 
@@ -6100,9 +6112,11 @@ Open the link that Claude gives you, or go to your workspace, **Tests**, and cli
 
 ![The first page of the new report, with four numbers. One, a card for each total: Sales, 263.20 in the latest month, and 244.30 one month before. Two, the bars of the products: the croissant is first. Three, the bars of the categories: food is first. Four, the buttons that go to the other pages.](../images/summary-en.svg)
 
-**What to check:** the first card says 263.20. Below it is what there was one month before, 244.30, and how much it went up, a little more than 7 %. And the croissant is the first of the products.
+**What to check:** the first card says 263.20. Below it is what there was one month before, 244.30, and how much it went up, 7.7%. And the croissant is the first of the products.
 
-> **Does the latest month have only one day?** That is right: the café goes until December 1. That is why it is compared with November 1, and not with the whole of November. If not, it would look as if you were selling 96 % less.
+> **Do you only have the first day?** Your latest month is November, and it is whole. The card says 6,847.40, and one month before, 6,384.70.
+
+> **Does the latest month have only one day?** That is right: the café goes until December 1. That is why it is compared with November 1, and not with the whole of November. If not, it would look as if you were selling 96% less.
 
 ### 5. Ask it with the mouse
 
@@ -6112,12 +6126,12 @@ This report is not a photo. It answers what you point at and what you click:
 
 1. Put the mouse on the bar of the croissant, without clicking. A small window comes out: how it has gone, month by month.
 2. Click the bar of **Food**. The rest changes, and is only about food. Click it again, and everything comes back.
-3. Click the bar of the croissant. At the top right a button appears, **See its profile**. Click it: it is the page of the croissant, only with what is its own. To leave it, **Back**.
-4. Click **Detail**. The numbers are there, one by one. At the top you choose the month and the category.
+3. At the top right there is a button that says **Choose a bar on the left to see its profile**. Click the bar of the croissant, and the button changes: **See its profile**. Click it: it is the page of the croissant, and of nothing else. To leave it, **Back**.
+4. At the top, next to **Summary**, click **Detail**. The numbers are there, one by one. At the top you choose the month and the category.
 
-**What to check:** in **Detail**, the croissant of November says 2,217.60. The total of that table is the one of always, 19,004.10.
+**What to check:** in **Detail**, the croissant of November says 2,217.60. The total of that table is the usual one, 19,004.10.
 
-> **Does the button of the profile not appear?** First you have to choose a bar of **Sales by product**. The categories have no profile.
+> **Does the button not change?** The profiles are for the products, and not for the categories: click a bar of **Sales by product**.
 
 ### 6. Check the numbers
 
@@ -6127,23 +6141,27 @@ A nice percentage proves nothing. Ask Claude to prove it:
 
 > **You:** Did I really sell more in November?
 >
-> **Claude:** Yes: 6,836.4 in November, and 6,384.7 in October. That is 7.07 % more. I have done the same sums apart, without this model, and they come out the same in every month.
+> **Claude:** Yes: 6,836.4 in November, and 6,384.7 in October. That is 7.07% more. I have done the same sums apart, without this model, and they come out the same in every month.
 
 | Year and month | Sales | previous month | change | in the year | 7-day average |
 |---|---|---|---|---|---|
 | 2026-09 | 5,519.8 | — | — | 5,519.8 | 191.26 |
-| 2026-10 | 6,384.7 | 5,519.8 | 15.67 % | 11,904.5 | 212.16 |
-| 2026-11 | 6,836.4 | 6,384.7 | 7.07 % | 18,740.9 | 236.83 |
-| 2026-12 | 263.2 | 244.3 | 7.74 % | 19,004.1 | 240.67 |
+| 2026-10 | 6,384.7 | 5,519.8 | 15.67% | 11,904.5 | 212.16 |
+| 2026-11 | 6,836.4 | 6,384.7 | 7.07% | 18,740.9 | 236.83 |
+| 2026-12 | 263.2 | 244.3 | 7.74% | 19,004.1 | 240.67 |
 
 **What to check:** Claude says that everything matches. Some things look strange, and are right:
 
 | What you see | Why it is like that |
 |---|---|
 | September has no previous month | The café starts in September. Before it there is nothing to compare with |
-| December goes up 7.74 % with only one day | A day is compared with a day: December 1 with November 1 |
+| December goes up 7.74% with only one day | A day is compared with a day: December 1 with November 1 |
 | “In the year” ends at 19,004.1, the total of everything | All your sales are from 2026. In January it starts from zero again |
 | If you look at a whole year, the previous month is empty | A year has no previous month |
+
+> **Is it with your data?** Two more things. If your first month began after its first week, the second one is not compared: too many days are missing. And if you sold nothing in the last days of a month, it is compared only up to your last sale.
+
+> **Did you make roles in [stage 6](#6-who-sees-what)?** Claude also asks as if it were each one, and compares it with your usual model. It is a couple of minutes more. If one of them sees something that is not for them, it tells you not to share this report yet.
 
 ### 7. See how it works it out
 
@@ -6153,14 +6171,16 @@ A nice percentage proves nothing. Ask Claude to prove it:
 
 *You are in: Fabric*
 
-1. In your workspace, look for `coffee_sales_star_model`. Click its three dots, and choose **Open semantic model**.
+1. In your workspace, look for `coffee_sales_star_model`. In its three dots, click **Open** and, inside it, **Open semantic model**.
 2. There are the three tables and their lines, as in the drawing of step 1. It opens only for looking: you cannot break anything.
+
+Are you taking the exam? Your usual table is *denormalized*: it has everything together, and the name of the product is repeated in many rows. The star takes it apart.
 
 #### 2. Ask it a question yourself
 
 *You are in: Fabric*
 
-1. Go back to your workspace, click the three dots again, and choose **Write DAX queries**.
+1. Go back to your workspace, click the three dots again, and choose **Write DAX queries**. Is it grayed out? [Turn it on in your workspace](#9-your-model-with-dax).
 2. Delete what is there, paste what is below, and click **Run**.
 
 ```dax
@@ -6184,34 +6204,49 @@ That language is called **DAX**, and it is the one that Power BI does its sums w
 Each total of the model is a sentence in DAX. This is how “Sales, previous month” is written:
 
 ```dax
-VAR __last = CALCULATE(MAX('Sales'[Date]), REMOVEFILTERS())
+VAR __first =
+    CALCULATE(
+        MIN('Calendar'[Date]),
+        REMOVEFILTERS(),
+        'Calendar'[With data] = 1
+    )
+VAR __last =
+    CALCULATE(
+        MAX('Calendar'[Date]),
+        REMOVEFILTERS(),
+        'Calendar'[With data] = 1
+    )
 VAR __known =
     FILTER(
         VALUES('Calendar'[Date]),
         NOT ISBLANK('Calendar'[Date])
             && 'Calendar'[Date] <= __last
     )
+VAR __before = DATEADD(__known, -1, MONTH)
 RETURN
     IF(
-        HASONEVALUE('Calendar'[Year and month]),
-        CALCULATE([Sales], DATEADD(__known, -1, MONTH))
+        HASONEVALUE('Calendar'[Year and month])
+            && __first <= MINX(__before, 'Calendar'[Date]) + 6,
+        CALCULATE([Sales], __before)
     )
 ```
 
 | The piece | What it does |
 |---|---|
 | `VAR` and `RETURN` | It keeps a result with a name, and at the end it says what it gives back. What is kept is called a variable |
-| `MAX`, with `REMOVEFILTERS` | It looks for the last day with sales, whatever you have chosen |
+| `MIN` and `MAX`, with `REMOVEFILTERS` | It looks for the first day with sales and the last one, whatever you have chosen |
+| `With data` | A hidden column of the calendar: it says 1 on the days with sales. This way, the last day is the same for everybody, also for whoever only sees a part |
 | `FILTER` | It takes away the days that have not come yet |
 | `DATEADD` | It goes one month back, with the same days |
 | `CALCULATE` | It does the sum again, now with those days |
 | `HASONEVALUE` | It only answers if one month is chosen. If there are several, it leaves it empty |
+| `MINX`, with the `+ 6` | It looks for the first day of the previous month. If your data begins more than six days later, it does not compare |
 
 #### 4. Where it reads the data from
 
 *Only to read*
 
-A model can read in three ways. Your two models, the one of always and this one, use the first way:
+A model can read in three ways. Your two models, the usual one and this one, use the first way:
 
 | Way | What it does | It is like |
 |---|---|---|
@@ -6223,15 +6258,15 @@ A model can read in three ways. Your two models, the one of always and this one,
 
 *Only if you have done stage 6*
 
-It is another model, and the permissions of the one of always do not work for it. Look at three things:
+It is another model, and the permissions of the usual one do not work for it. Look at three things:
 
-1. **The roles.** They are born ready, the same as in the one of always: what somebody does not see there, they do not see here either.
-2. **The people.** Those roles are born empty. Put each person in theirs: in your workspace, the three dots of `coffee_sales_star_model`, and **Security**.
-3. **The key to the data.** Do again the steps that you shared your report with, in [stage 6](#6-who-sees-what), now with this one. The card has to be able to read the three new tables too: `gold.fact_sales`, `gold.dim_products` and `gold.dim_calendar`.
+1. **The roles.** They come ready, the same as in the usual one: what somebody does not see there, they do not see here either. Check it first with [step 6](#6-check-the-numbers): Claude asks as if it were each one.
+2. **The people.** Those roles come empty. Put each person in theirs: in your workspace, the three dots of `coffee_sales_star_model`, and **Security**.
+3. **The card.** It is the same one as in stage 6: do not make another one. From its [five steps](#10-the-five-steps-in-fabric), you do three again. In step 2, open your role `ReportReader` and, in **Data in role**, click **Edit data**: check `gold.fact_sales`, `gold.dim_products` and `gold.dim_calendar` too, and click **Add data**. In step 4, with this model, choose the connection that you already have, `coffee_sales_card`. And in step 5, share this report.
 
 **What to check:** the same as in stage 6. Look at it as if you were another person, before you share it.
 
-> **Do you change a role later on?** After that, come back to this command and say: “bring the star up to date”. Until then, this model goes on with the rule of before, and Claude tells you if you look at it.
+> **Do you change a role later on?** After that, come back to this command and say: “remake the star”. Until then, this model goes on with the rule of before, and Claude tells you if you look at it.
 
 ### 9. Let whoever looks choose
 
@@ -6241,10 +6276,16 @@ There are two more things that are not in the plan. They have to be asked for, b
 
 | If you want… | Say… | What it is called |
 |---|---|---|
-| Whoever looks to choose what a chart goes by: product, category or month | “Let them choose what it goes by” | *Field parameter* |
+| Whoever looks to choose how a chart is split: by product, by category or by month | “Let them choose: product, category or month” | *Field parameter* |
 | To see any total as it was the previous month, without making one for each | “Let any total be seen as it was the previous month” | *Calculation group* |
 
-They go in the model, for the reports that you make. The one of this stage does not use them.
+They go in the model, and the report of this stage comes without them. They are for a report of your own, such as the one in [stage 15](#9-let-another-person-make-their-own-report):
+
+1. Click **Edit**. In **Visualizations**, choose **Slicer**.
+2. In **Data**, look for **Period**, and drag it in. Whoever looks chooses **Now**, **Previous month** or **Change**, and the totals of the page change.
+3. With **See by**, do the same. And drag it to the axis of your chart too.
+
+> **Is something empty?** In **Previous month** the share of the total does not come out, and in **Change**, neither does the position. It is made like that: that number would mislead.
 
 ### 10. When something changes
 
@@ -6254,10 +6295,12 @@ They go in the model, for the reports that you make. The one of this stage does 
 |---|---|
 | New data arrives, and you have a pipeline | Nothing. From now on, the pipeline makes these tables too, at the end of each load |
 | New data arrives, and you have no pipeline | “Load the star again” |
-| You add a total, or a column | First, your project, as always. Then, “bring the star up to date” |
+| You add a total, or a column | First, your project, as always. Then, “remake the star” |
+| You start keeping the [history](#2-do-you-want-to-remember-how-it-was) of a table, or you stop | “Remake the star”. Until then, its notebook stops, and Claude tells you |
 | Somebody changes something of it in Fabric | Claude stops, and asks you. It does not write over it without your yes |
 | You already [looked after the tables](#13-look-after-the-tables) of your project | “Look after my tables”, again: now it also counts the ones of the star |
 | You have Production, from [stage 9](#9-from-tests-to-production) | The star stays in Tests, for now |
+| You are not convinced | For now it stays: Claude can only delete it with the whole project. Nothing that you had before depends on it |
 
 Do you want to compare with the same month of last year? This guide does not work that out yet. And it would take the data of both years.
 
@@ -6271,12 +6314,15 @@ Do you want to compare with the same month of last year? This guide does not wor
 | Compare with last month | “Do I sell more than last month?” |
 | See what part each thing is | “What part is each product?” |
 | Know if the numbers are right | “Check the star” |
-| Bring it up to date | “Load the star again” |
+| Load new data, if you have no pipeline | “Load the star again” |
+| Have it follow a change in my project: a total, a column or a role | “Remake the star” |
 
-Keep two sentences:
+Remember two sentences:
 
 - In the center, what happened. Around it, what you look at it by.
 - A percentage is worth nothing until you check it apart.
+
+Now you have two reports: the usual one says how much, and the new one says if that is a lot. And if somebody wants it on paper? That is [stage 12](#12-a-report-to-print).
 
 ## 12. A report to print
 
@@ -6284,13 +6330,13 @@ The accountant of the café does not want a link: they want a sheet of paper. At
 
 You ask for the sheet → You read the plan → You say yes → You print it
 
-**Not tried in Fabric yet.** It works on my computer, with a pretend Fabric, and the file of the sheet follows the rules that Microsoft publishes. What is missing is to open it there. Does something not come out as it does here? [Tell me](https://github.com/LargoLujan/fabric-starter/issues).
+**Not tried in Fabric yet.** It works on my computer, with a program that imitates Fabric, and the file of the sheet follows the rules that Microsoft publishes. What is missing is to open it there. Does something not come out as it does here? [Tell me](https://github.com/LargoLujan/fabric-starter/issues).
 
-> **The first thing that I am going to try.** Your model reads your tables without copying them: it is called Direct Lake. A page of Microsoft says that these reports can read a model like that, and the same page, a little before, only names two other kinds. Until I try it, I cannot promise it.
+> **The first thing that I am going to try.** That the sheet can read your model. Microsoft says that it can, and I have not seen it yet. Does it give an error when you open it? You have done nothing wrong: [tell me](https://github.com/LargoLujan/fabric-starter/issues).
 
-**Before you begin,** you need a project built with the guide, at least until its model. Here we go on with the café. Does it say 19,004.1? Perfect. Does it say 18,751.9? That is the total of the first day, and it is fine too.
+**Before you begin,** you need a project built with the guide, at least until its model. Here we go on with the café. Does it say 19,004.1? Perfect. Does it say 18,751.9? That is the total of the first day, and it is fine too. Is it your data, and not the café? The steps are the same: where it says `coffee_sales`, think of the name of your project.
 
-The command of this stage is new: `/fabric-starter:print-report`. You type `/` in the chat, and it is not there? Your guide is old: [update it](#1-update-the-guide-and-open-a-new-chat).
+The command of this stage is new: `/fabric-starter:print-report`. You type `/` in the chat, and it is not there? Your guide is old: [update it](#1-update-the-guide-and-open-a-new-chat). The check there is about another command: this is the one that you have to see.
 
 | What you want | Your steps |
 |---|---|
@@ -6435,7 +6481,7 @@ Have you put a style on your report, in [stage 10](#10-a-report-in-your-style)? 
 
 *You are in: Fabric*
 
-You do this one yourself, because Fabric does not let Claude do it. First, a warning:
+You do this one yourself, because Fabric does not let Claude do it. To send it to other people you need a paid license, such as Power BI Pro. First, a warning:
 
 > **Look at who makes it.** The email has what **the person who creates the subscription** can see, and not what each person may see. If you shared your report in [stage 6](#6-who-sees-what), and you see everything, the kitchen gets everything too. In that case, do not do it like this.
 
@@ -6458,7 +6504,8 @@ You do this one yourself, because Fabric does not let Claude do it. First, a war
 | New data arrives | Nothing. The sheet asks for it each time that it is opened |
 | You add a total, or a column | First, your project, as always. Then, Claude tells you that the sheet is from before, and writes it again with your yes |
 | Somebody changes it in Fabric | Claude stops, and asks you. It does not write over it without your yes |
-| You have Production, from [stage 9](#9-from-tests-to-production) | The sheet stays in Tests. Taking it there is what comes next |
+| You have Production, from [stage 9](#9-from-tests-to-production) | The sheet stays in Tests: the guide cannot take it there yet |
+| You are not convinced | For now it stays: Claude can only delete it with the whole project. If you do not open it, it does nothing |
 
 Do you want another design, with your logo or with another shape? It is made with **Power BI Report Builder**, a free program of Microsoft for Windows. The guide does not use it.
 
@@ -6475,10 +6522,12 @@ Do you want another design, with your logo or with another shape? It is made wit
 | To know if it adds up right | “Does the sheet say the same as my model?” |
 | To have it arrive by itself | In Fabric, **Subscribe** |
 
-Keep two sentences:
+Remember two sentences:
 
 - The screen is for asking, and the sheet, for keeping the answer.
 - The email has what the person who sends it can see.
+
+Now you have your sheet. Are there a lot of you, and do people come and go? [Stage 13](#13-one-rule-for-everybody) swaps the roles for a list. Are there only a few of you? Skip it, and go to [stage 14](#14-ask-your-data-yourself).
 
 ## 13. One rule for everybody
 
@@ -6486,16 +6535,20 @@ In [stage 6](#6-who-sees-what) you made three roles: the kitchen, the counter an
 
 You write the list → You read the plan → You say yes → You change the list when you want
 
-**Not tried in Fabric yet.** It works on my computer, with a pretend Fabric, and there each person sees what the list says. This is no place for trust: if you use it, do not skip [step 7](#7-check-it-before-you-share-it). Does something not come out as it does here? [Tell me](https://github.com/LargoLujan/fabric-starter/issues).
+**Not tried in Fabric yet.** It works on my computer, with a program that imitates Fabric, and there each person sees what the list says. This is no place for trust: if you use it, do not skip [step 7](#7-check-it-before-you-share-it). Does something not come out as it does here? [Tell me](https://github.com/LargoLujan/fabric-starter/issues).
 
-**Before you begin,** you need a project built with the guide, at least until its model. Here we go on with the café. Did you make the roles of stage 6? Do not take them out yourself: they leave when the list arrives. It is one thing or the other.
+**Before you begin,** you need a project built with the guide, at least until its model. Here we go on with the café. Did you make the roles of stage 6? Do not take them out yourself: they leave when the list arrives. It is one thing or the other. Is it your data, and not the café? The steps are the same: where it says `coffee_sales`, think of the name of your project.
 
-The command is the one of stage 6: `/fabric-starter:data-rules`. What is new is what you ask for.
+**Look at two things first.** Do you have Production, from [stage 9](#9-from-tests-to-production)? With the list, Claude takes no change there: the list does not travel yet. Do you have the second model, the one of [stage 11](#11-a-model-that-answers-more), or do you want it? It does not know the list either. If you need either of them, stay with the roles.
+
+The command is the one of stage 6: `/fabric-starter:data-rules`. What is new is what you ask for. Has it been a while since you updated the guide? [Update it](#1-update-the-guide-and-open-a-new-chat) first: with an old one, the command is there too, and it does not know how to make the list.
+
+A reminder from stage 6. **The card** is the account of your workspace: the model reads the data with it for everybody else. **A key of the workspace** is the Admin, Member or Contributor one: no role filters whoever has one.
 
 | What you want | Your steps |
 |---|---|
-| You are few, and almost nobody ever changes | None. Stay with the roles of stage 6 |
-| You are many, or people change often | From 1 to 7 |
+| There are only a few of you, and people hardly ever change | None. Stay with the roles of stage 6 |
+| There are a lot of you, or people change often | From 1 to 7 |
 | You have the list already, and somebody comes in or leaves | [Step 6](#6-somebody-comes-in-and-another-person-leaves) |
 | To know if your report is really closed, with a list or without it | [Step 8](#8-ask-if-it-is-really-closed) |
 | Nobody to take the data to Excel | [Step 9](#9-decide-if-the-data-can-be-taken-away) |
@@ -6554,9 +6607,9 @@ Had you closed the window? [Go back to your folder and your chat](#when-you-come
 
 > **Claude:** Which project? The name of its folder is enough.
 >
-> **You:** Coffee sales. We are many: I want a list of people, and not a role for each group
+> **You:** Coffee sales. There are a lot of us: I want a list of people, and not a role for each group
 >
-> **Claude:** What is it shared out by? It can be by Product or by Category.
+> **Claude:** Which column is it shared out by? It can be Product or Category.
 >
 > **You:** By category
 >
@@ -6579,17 +6632,26 @@ Claude shows you who is going to see what, without a single name. It has not don
 
 Five people, and the table adds up to six: Pablo is there twice, because he sees two things.
 
-Below it there are some lines. Look at these three:
+Below it there are some lines. Look at these four:
 
 | The line | What it means |
 |---|---|
 | “Kitchen, Counter and Accountant go away” | The roles of stage 6 leave. Whoever was in them sees nothing until you put them in the new one |
 | “The list is saved in a table” | It stays in your lakehouse, and hidden in the report. Whoever has a key of the workspace can read it, and change it |
 | “This is in the list, and not in the data” | It only comes out if something is written wrong, such as “Foods”. Correct it in your file, and ask again |
+| “This goes in two rounds” | It is only there if you have already shared your report. First, the list; then, a step of yours in Fabric; and then, the model |
+
+Do you want to think about it? Say no: nothing is created, and everything stays as it is.
 
 > **You:** Yes
 >
-> **Claude:** Done: 5 people in the list. Your model has only one role, “To each their own”. I have asked it as somebody of that role who is not in the list: they see 0. Now it is your turn, in Fabric.
+> **Claude:** I have saved the list: 5 people. Your model has not changed, and people see the same as before. One thing is left for you, in Fabric: let the card read the list. It is the first thing in step 5. Tell me when it is done
+>
+> **You:** It is done
+>
+> **Claude:** Done. Your model has only one role, “Their own data”. I have asked it as somebody of that role who is not in the list: they see 0. Now it is your turn, with the second thing in step 5
+
+Have you not shared your report yet? Then it does not stop: it does everything in one go.
 
 **What to check:** the number of people is yours. And the total of the model is still 19,004.1: the list does not change the data.
 
@@ -6599,20 +6661,18 @@ Below it there are some lines. Look at these three:
 
 The list already says what each person sees. What is missing is for Fabric to let them through. Did you share the report in stage 6? Only two of its [five steps](#10-the-five-steps-in-fabric) change:
 
-1. **The card has to read the list too.** In your lakehouse, `coffee_sales_data`, open **Manage OneLake security**, and the role that you made for it, `ReportReader`. In **Selected data**, check the table of the list too: `gold.sales_summary_access`.
-2. **Everybody in the same role.** In the three dots of `coffee_sales_model`, open **Security**. Choose **To each their own**, and put all the people in it. The best thing is a security group with all of them inside.
+1. **The card has to read the list too.** In your lakehouse, `coffee_sales_data`, open **Manage OneLake security**, and click the role that you made for it, `ReportReader`. In **Data in role**, click **Edit data**. Open `gold`, check `sales_summary_access` too, and click **Add data**.
+2. **Everybody in the same role.** In the three dots of `coffee_sales_model`, open **Security**. Choose **Their own data**, and type the group of everybody, or their emails. Click **Add**, and then, **Save**: without that, it does not stay.
 
 Have you not shared it yet? Do the five of them. Ask Claude for them: “give me the steps to share it”.
 
 **What to check:** the report opens, and you see 19,004.1. If all the charts give an error, the first of these two is missing.
 
-> **Did Claude stop before touching the model?** It does that if your model already uses the card: first it saves the list, and waits for you to do the first of these two. Tell it “done”, and it goes on. If it did not wait, the report would have no data for anybody.
-
 ### 6. Somebody comes in, and another person leaves
 
 *You are in: VS Code · the chat with Claude*
 
-This is what you win. Luis leaves, and Nora comes in, at the counter. Change the rows in your file, save it, and say so:
+This is what you gain. Luis leaves, and Nora comes in, at the counter. Change the rows in your file, save it, and say so:
 
 > **You:** I have changed the list
 >
@@ -6620,7 +6680,7 @@ This is what you win. Luis leaves, and Nora comes in, at the counter. Change the
 >
 > **You:** Yes
 
-It takes a minute or two. The model is not touched, and nobody loses their place. For Luis it is over as soon as it ends: whoever is not in the list sees nothing.
+It takes a minute or two. The model is not touched, and nobody loses their place. Luis loses his access as soon as it ends: whoever is not in the list sees nothing.
 
 And in Fabric, or in your group, take Luis out and put Nora in. It takes both things:
 
@@ -6628,6 +6688,8 @@ And in Fabric, or in your group, take Luis out and put Nora in. It takes both th
 |---|---|---|
 | **In the list** | They see what is theirs | They see nothing |
 | **Not in the list** | They see nothing | They see nothing |
+
+Did you share the report with the group? Then Nora can open it already. With separate emails? Share it with her too.
 
 **What to check:** the three numbers that Claude says are yours. Do more people come in than the ones you put? Do not say yes, and look at the file.
 
@@ -6641,9 +6703,11 @@ And in Fabric, or in your group, take Luis out and put Nora in. It takes both th
 
 Sometimes Fabric does not let anybody ask in the name of another person. Then Claude tells you, and it has only tested the rule.
 
-**What to check:** the usual thing is missing. Ask one person of each kind to open the report with their own account, and to tell you which total they see: 10,849.2 for the food, and 8,154.9 for the drinks. Until then, it is not proved.
+**What to check:** the usual thing is missing. Ask one person of each kind to open the report with their own account, and to tell you which total they see: 10,849.2 for the food, and 8,154.9 for the drinks. Until then, it is not proven.
 
 > **Does somebody see more than the list says?** Almost always, they have a key of the workspace: Admin, Member or Contributor. No role filters whoever has one.
+
+> **Does somebody from another company see nothing?** Fabric can call them by their email, or by a long form: `ana_other.com#EXT#@yourcompany.onmicrosoft.com`. Add to the list another row like theirs, with that form. And in the role, put them with their email, and not inside a group. [Microsoft explains it here](https://learn.microsoft.com/en-us/fabric/security/service-admin-row-level-security#considerations-for-external-b2b-guest-users).
 
 ### 8. Ask if it is really closed
 
@@ -6709,7 +6773,7 @@ Claude shows you the plan, and with your yes the three of them come back. The ta
 | The second model, the one of [stage 11](#11-a-model-that-answers-more) | It does not use it. If you already have it, it stays with the roles of before: stop sharing it. Claude tells you. If you do not have it, Claude does not build it while there is a list |
 | Read the list from a website, or from SharePoint | No: it has to be on your computer |
 
-The sheet of [stage 12](#12-a-report-to-print) does follow it: it reads your model of always.
+The sheet of [stage 12](#12-a-report-to-print) does follow it: it reads your usual model.
 
 ### 12. The cheat sheet of the list
 
@@ -6723,10 +6787,12 @@ The sheet of [stage 12](#12-a-report-to-print) does follow it: it reads your mod
 | Know if there is another door open | “Is it really closed?” |
 | Not let them take the data | “Do not let them export” |
 
-Keep two sentences:
+Remember two sentences:
 
 - The roles do not change. The list changes.
 - Whoever is not in the list sees nothing. Whoever has a key of the workspace sees everything.
+
+Now you give and take access from a list. And if somebody asks you something that the report does not say? That is [stage 14](#14-ask-your-data-yourself).
 
 ## 14. Ask your data yourself
 
@@ -6734,7 +6800,7 @@ Until now, Claude did the sums, and you looked at the report. But one day somebo
 
 You open a blank sheet → You write the question → You run it → You save it with a name
 
-**Not tried in Fabric yet.** I have run the questions in SQL on my computer, on the café's sales, and they give the numbers that you are going to see. I have not been able to run the ones in KQL and in DAX: there I have worked out the numbers separately. Does something not come out as it does here? [Tell me](https://github.com/LargoLujan/fabric-starter/issues).
+**Not tried in Fabric yet.** I have run the questions in SQL on my computer, and they give the numbers that you are going to see. The ones in KQL and in DAX, I have not: there I have worked out the numbers separately. Does something not come out as it does here? [Tell me](https://github.com/LargoLujan/fabric-starter/issues).
 
 **Before you begin,** you need the café's sales in Fabric, from [stage 2](#2-your-first-project). Open your report, and look at the total. Does it say 19,004.1? Perfect. Does it say 18,751.9? That is the total of the first day: it is fine too, and some numbers will be different for you. Is it another project? Change the names of the tables and of the columns for yours.
 
@@ -6761,21 +6827,15 @@ To ask your data something is to write a **query**, and to run it. The ones in t
 - **KQL.** The language of the Eventhouses, where what arrives live goes. *Like looking at the score while the match is on.*
 - **DAX.** The language of the models. *Like the till of the café: the total is already made, and you only ask for it.*
 
-| You ask… | Language | You write it in… | Steps |
-|---|---|---|---|
-| The tables of a lakehouse or of a warehouse | SQL | A sheet in Fabric | From 2 to 7 |
-| What arrives live to an Eventhouse | KQL | The window of its database | 8 |
-| The totals of your model, which are the ones of your report | DAX | The DAX queries of the model | 9 |
-
 The same has to come out in the three: 10,849.20 for food and 8,154.90 for drinks. In total, 19,004.10.
 
-> **Do you have to know the three?** No. Begin with SQL: it is the one that you will find most, outside Fabric too. The other two do the same with other words: keep some rows, group and add up.
+> **Do you have to know the three?** No. Begin with SQL: it is the one that you will find most, outside Fabric too.
 
 ### 2. Open a SQL sheet
 
 *You are in: Fabric*
 
-Your lakehouse has two doors. The notebooks go in through the door of the files. You ask through the SQL door: it is called the **SQL analytics endpoint**, and Fabric makes it by itself. Through it, your tables can only be read: no row is changed from there.
+Of the four doors of [stage 6](#6-who-sees-what), two belong to your lakehouse. Today you use the SQL one: it is called the **SQL analytics endpoint**, and Fabric makes it by itself. Through it, your tables can only be read: you cannot change any row.
 
 1. In your workspace, **Tests**, open your lakehouse: click its name, `coffee_sales_data`.
 2. At the top, on the right, open the menu **Analyze data with**.
@@ -6784,9 +6844,9 @@ Your lakehouse has two doors. The notebooks go in through the door of the files.
 
 **What to check:** a blank sheet opens. On the left is the **Explorer**, with your tables. Inside `gold` is `sales_summary`.
 
-> **Do you not see that menu?** Go back to your workspace. In the list there is another item with the same name as your lakehouse, and its type is SQL analytics endpoint. It is the same door.
+> **Do you not see that menu?** Go back to your workspace. There is another item with the same name as your lakehouse, and its type is SQL analytics endpoint. It is the same door.
 
-> **Is your result in a warehouse, or in a SQL database?** Open it by its name, and go on from point 4: the button has the same name. For [step 5](#5-join-two-tables), open your lakehouse, which is where silver is. The editor of [step 6](#6-the-same-by-dragging) is only for the lakehouse and the warehouse.
+> **Is your result in a warehouse, or in a SQL database?** Open it by its name, and go on from point 4. For [step 5](#5-join-two-tables), open your lakehouse: silver is there. And a SQL database has no visual editor: skip [step 6](#6-the-same-by-dragging).
 
 ### 3. Your first question, line by line
 
@@ -6820,8 +6880,6 @@ This is what each line asks for:
 | `FROM` | From which table: its layer, `gold`, a dot, and its name |
 | `GROUP BY` | A row for each category, with what is in it already added up. Like a pivot table in Excel |
 | `ORDER BY … DESC` | The order: from most to least |
-
-All in one go: “give me each category and the sum of its sales, from the gold table, from most to least”.
 
 There is a rule that many people forget: a column that you do not add up goes in `GROUP BY` too. Do you add `product` in the first line? Add it in that one too.
 
@@ -6867,7 +6925,7 @@ Change the line of `WHERE`, and you change the question:
 
 *You are in: Fabric*
 
-The gold table already has the category, because the notebook put it there. The sales one by one are in silver, and each one only has the number of its product. The category is in another table, the one of the products. The two are joined by what they share, `product_id`:
+The sales one by one are in silver, and each one only has the number of its product. The category is in another table, the one of the products. The two are joined by what they share, `product_id`:
 
 ```sql
 SELECT p.category, ROUND(SUM(s.units * s.price), 2) AS sales
@@ -6883,7 +6941,7 @@ ORDER BY sales DESC;
 - `JOIN … ON` looks for the product of each sale. Like VLOOKUP in Excel.
 - With `JOIN`, a sale that does not find its product does not come out. With `LEFT JOIN`, it does, and its category is empty.
 
-> **Do you keep the history of your products?** It is chosen in [stage 4](#2-do-you-want-to-remember-how-it-was). Then a product can have several rows, and its sales would be counted several times. Add `AND p._current = 1` at the end of the line of `JOIN`: it only looks at the current row.
+> **Do you keep the history of your products?** It is chosen in [stage 4](#2-do-you-want-to-remember-how-it-was). Then a product can have several rows, and its sales would be counted several times. Add `AND p._current = 1` at the end of the line of `JOIN`: it only looks at the current row. Did one of them change its category? Then the two numbers are not the same: gold counts each sale with the one that it had that day.
 
 ### 6. The same, by dragging
 
@@ -6903,31 +6961,19 @@ In the **visual editor** you do not write: you drag the table, and click buttons
 
 **What to check:** the usual two rows come out underneath, 10849.2 and 8154.9. Do they have many more decimals? It is the same number: nobody has rounded it here.
 
-Now, look at the SQL that it has written for you:
-
-1. Click **View SQL**. It can be called **View query**.
-2. Look for `SELECT`, `SUM` and `GROUP BY`. It will be longer than yours: a program has written it.
-3. Do you want to go on by hand? Click **Edit SQL script**.
-
 > **Only November?** Filter it before you group. In the table underneath, click the arrow in the heading `month`, and leave only `2026-11` ticked.
-
-> **Two tables?** Drag the other one too. In the **+** of the first one, choose **Merge queries**, and mark `product_id` in both. In **Join kind**, choose **Inner**: it is the `JOIN` of step 5.
 
 ### 7. Save it with a name
 
 *Only if you are going to ask the same question more times*
 
-Your sheets are saved by themselves: they are in the **Explorer**, in **My queries**. Saving one with a name is another thing: it stays beside your tables, and you can ask it. There are three ways:
+Your sheets are saved by themselves, in **My queries**. Saving one with a name is another thing: it stays beside your tables, and you can ask it. There are three ways:
 
 - **View.** A query with a name, which you use as a table. It keeps no copy: each time you look at it, it asks again. *Like a TV channel: what is on now comes out.*
 - **Function.** A query with a gap, which you fill in when you ask. *Like a formula in Excel: you give it a value, and it answers.*
 - **Stored procedure.** A task with a name: several orders, one after another. In SQL, just `PROCEDURE`. *Like a recipe: you say its name, and all the steps are done.*
 
-| | In a lakehouse | In a warehouse |
-|---|---|---|
-| Save views, functions and procedures | Yes | Yes |
-| A procedure that asks | Yes | Yes |
-| A procedure that changes rows | No: through this door, the tables can only be read | Yes |
+In a lakehouse and in a warehouse they are saved the same way. One thing changes: in the lakehouse, a procedure can only ask.
 
 Each block of this step goes alone. Delete what is in the sheet, paste it, and click **Run**.
 
@@ -6975,44 +7021,29 @@ SELECT * FROM dbo.f_by_month('Food')
 ORDER BY month;
 ```
 
-**What to check:** the food of each month. It adds up to 10,849.20:
+**What to check:** four rows come out, one for each month. The one of November, 3941.1, as in step 4.
 
-| month | sales |
-|---|---|
-| 2026-09 | 3100.3 |
-| 2026-10 | 3663.7 |
-| 2026-11 | 3941.1 |
-| 2026-12 | 144.1 |
-
-#### 3. A procedure, with two questions
+#### 3. A procedure
 
 *You are in: Fabric*
 
 ```sql
 CREATE OR ALTER PROCEDURE dbo.p_month_summary @month varchar(7)
 AS
-BEGIN
-    SELECT category, ROUND(SUM(total_sales), 2) AS sales
-    FROM gold.sales_summary
-    WHERE month = @month
-    GROUP BY category
-    ORDER BY sales DESC;
-
-    SELECT product, ROUND(SUM(total_sales), 2) AS sales
-    FROM gold.sales_summary
-    WHERE month = @month
-    GROUP BY product
-    ORDER BY sales DESC;
-END;
+SELECT category, ROUND(SUM(total_sales), 2) AS sales
+FROM gold.sales_summary
+WHERE month = @month
+GROUP BY category
+ORDER BY sales DESC;
 ```
 
-You do not ask a procedure: you give it the order, with `EXEC`.
+It has a gap too, `@month`. Here the recipe has only one step, and it could have more. To run it you do not ask: you give the order, with `EXEC`.
 
 ```sql
 EXEC dbo.p_month_summary @month = '2026-11';
 ```
 
-**What to check:** two tables come out. In **Results** there is a list to go from one to the other. The first one says 3941.1 for food and 2895.3 for drinks. The second one, the four products: 2217.6, 1957.5, 1723.5 and 937.8.
+**What to check:** 3941.1 for food and 2895.3 for drinks.
 
 > **Do you want to delete one?** With the view, `DROP VIEW dbo.v_by_category;`. With the other two, `DROP FUNCTION` and `DROP PROCEDURE`, and their name. Your tables are not touched.
 
@@ -7022,7 +7053,7 @@ EXEC dbo.p_month_summary @month = '2026-11';
 
 *Only with Eventhouse*
 
-This step is for whoever did [stage 5](#5-live-data) with an Eventhouse. Is that not your case? Go to [9](#9-your-model-with-dax).
+Did you not do [stage 5](#5-live-data) with an Eventhouse? Go to [9](#9-your-model-with-dax).
 
 You read KQL from top to bottom. The first line says the table. Each of the others takes what comes out of the one above, and does something to it. The bar `|` means “and then”.
 
@@ -7061,16 +7092,7 @@ external_table('sales_summary')
 
 **What to check:** 10849.2 for food and 8154.9 for drinks. The same as in SQL.
 
-`external_table` means that the table is not here, but in your lakehouse. `summarize … by` adds up and groups. For November and food, as in step 4, one more line is needed, with `where`. Here the equals sign is written twice:
-
-```kql
-external_table('sales_summary')
-| where month == '2026-11' and category == 'Food'
-| summarize sales = round(sum(total_sales), 2) by product
-| order by sales desc
-```
-
-**What to check:** 2217.6 for the croissant and 1723.5 for the sandwich.
+`external_table` means that the table is not here, but in your lakehouse. `summarize … by` adds up and groups. Only November, and only food? Put this line under the first one: `| where month == '2026-11' and category == 'Food'`. There, the equals sign is written twice. One row comes out, 3941.1, what it added up to in step 4.
 
 #### 3. The live sales
 
@@ -7087,18 +7109,6 @@ silver_live_sales
 `project` chooses the columns, and `amount` is a new one, which you work out right there. `top` keeps the first ones, from most to least.
 
 **What to check:** if you sent all the ones of stage 5, they are 1012, with 15; 1010, with 9, and 1007, with 8.8.
-
-With `render`, the answer is a drawing:
-
-```kql
-silver_live_sales
-| summarize sales = round(sum(units * price), 2) by bin(moment, 5m)
-| render columnchart
-```
-
-`bin(moment, 5m)` groups the times, five minutes at a time.
-
-**What to check:** five columns come out. The tallest one is the first, the one of 9:00, with 31.7.
 
 ### 9. Your model, with DAX
 
@@ -7121,12 +7131,9 @@ ORDER BY [Total] DESC
 
 **What to check:** 10,849.20 for food and 8,154.90 for drinks. The same as with SQL, and without writing the sum. The decimals can come out in another way.
 
-| Line | What it asks for |
-|---|---|
-| `EVALUATE` | “Show me this table”. All the DAX queries have it |
-| `SUMMARIZECOLUMNS` | A row for each category, with its total beside it |
-| `"Total", [Sales]` | The name that you give it, and the total of your model |
-| `ORDER BY [Total] DESC` | The order: from most to least |
+> **Is Write DAX queries grayed out?** It is a setting of your workspace. Click **Workspace settings**, open **Power BI** and **General**, and check *Users can edit data models in the Power BI service*. Then, reload the page.
+
+`EVALUATE` means “show me this table”. `SUMMARIZECOLUMNS` makes a row for each category. And `"Total", [Sales]` puts the total of your model beside it, with the name that you give it.
 
 For November and food, the same table goes inside `CALCULATETABLE`, and the conditions, after it:
 
@@ -7145,8 +7152,6 @@ ORDER BY [Total] DESC
 
 **What to check:** 2,217.60 for the croissant and 1,723.50 for the sandwich. In DAX, texts go between double quotes. In SQL, between single ones.
 
-> **Do you want to ask the star of stage 11?** It is another model, `coffee_sales_star_model`. There the category is in the table of the products: write `'Products'[Category]`.
-
 > **Does another number come out than in SQL?** Maybe the model still has the data from before. In its three dots, click **Refresh now**, and ask again.
 
 ### 10. Have Claude write it
@@ -7161,15 +7166,6 @@ Had you closed the window? [Go back to your folder and your chat](#when-you-come
 >
 > **Claude:** Here it is. `SELECT` asks for the month, the category and the sum. `FROM` says the table. `GROUP BY` makes a row for each month and category. And `ORDER BY` puts them by month
 
-It gives you a block like this one:
-
-```sql
-SELECT month, category, ROUND(SUM(total_sales), 2) AS sales
-FROM gold.sales_summary
-GROUP BY month, category
-ORDER BY month, category;
-```
-
 Before you paste it in Fabric, look at three things:
 
 1. That it begins with `SELECT`. Do you see a `DELETE`, an `UPDATE`, an `INSERT` or a `DROP`? Those orders change or delete. Do not run it, and ask what it is there for.
@@ -7178,28 +7174,15 @@ Before you paste it in Fabric, look at three things:
 
 *You are in: Fabric*
 
-Is everything all right? Paste it in a SQL sheet, like the one of [step 2](#2-open-a-sql-sheet), and click **Run**.
+Is everything all right? Paste it in a SQL sheet, and click **Run**.
 
 **What to check:** eight rows come out, two for each month. Look for one that you know already: the food of November, 3941.1, as in step 4. If a number that you know comes out well, you can trust the others more.
 
-> **Does it give an error?** Copy what **Messages** says, and paste it in the chat. The error, and not the rows: the chat is no place for data about people. Tell it too that it is T-SQL. That is the name of the SQL of these sheets, and the one of the notebooks is a little different.
+> **Does it give an error?** Copy what **Messages** says, and paste it in the chat. The error, and not the rows: the chat is no place for data about people. Tell it too that it is T-SQL: that is the name of the SQL of these sheets.
 
 > **Do you want it in another language?** “Put it in DAX, for my model”. And compare the two: they have to give the same.
 
-### 11. What is not here yet
-
-*Only to read*
-
-| This | What happens |
-|---|---|
-| Trying it in Fabric | It is missing. I have run the SQL on my computer, with another program. The KQL and the DAX, in none |
-| Changing rows with SQL | Here you only ask. In a warehouse you can. To load new data there is [stage 4](#4-loads-that-run-by-themselves) |
-| Knowing why a query is slow | It is not here |
-| Using your view in the report | It is not here. Your report goes on with the gold table |
-| Taking your views to Production | The guide does not take them. They are run there again, by hand |
-| Copilot, the assistant of Fabric | The guide does not use it. Here Claude helps you, in the chat |
-
-### 12. The cheat sheet of the questions
+### 11. The cheat sheet of the questions
 
 *Only to read*
 
@@ -7214,23 +7197,12 @@ The same question, in the three languages:
 | Put in order | `ORDER BY` | `order by` | `ORDER BY` |
 | Look for a text | `= 'Food'` | `== 'Food'` | `= "Food"` |
 
-And where each thing is done:
-
-| I want to… | What I do |
-|---|---|
-| Ask my tables | I open my lakehouse, **Analyze data with**, **SQL analytics endpoint** and **New SQL query** |
-| Ask without writing | **New visual query**, and I drag the table |
-| Save a question | `CREATE OR ALTER VIEW`, and a name |
-| Change one value each time | A function, with its gap |
-| Run several at once | A procedure, and `EXEC` |
-| Ask what arrives live | The KQL database, and **Explore your data** |
-| Ask my model | In its three dots, **Write DAX queries** |
-| Have it written for me | I ask Claude for it, and I read each line before I run it |
-
-Keep two sentences:
+Remember two sentences:
 
 - Each place has its language: SQL for the tables, KQL for what arrives live, and DAX for the model.
 - The same question has to give the same number. If it does not, stop and look for the reason.
+
+Now you know how to ask your data, and how to check a number in another way. And how does everything get to the others, with only one link? That is [stage 15](#15-share-your-report).
 
 ## 15. Share your report
 
@@ -7282,7 +7254,9 @@ The first three are doors: each person comes in with their account, and they nee
 | An email to other people | A paid license | To read the email, nothing |
 | Paper, or a PDF | The same as to open the sheet | Nothing |
 
-> **How do you put it in Teams, or in PowerPoint?** In the channel of Teams, click **+**, choose **Power BI**, and click **Save**. Paste the link in **Paste a Power BI link**, and finish with **Add tab**. For PowerPoint, in the report, click **Share**, and **Open in PowerPoint**. Putting it there, and nothing else, does not give permission to anybody. And careful in PowerPoint with **Public snapshot**: that one is already a photo, and anybody who opens the presentation sees it.
+> **How do you put it in Teams?** In the channel, click **+**, choose **Power BI**, and click **Save**. Paste the link in **Paste a Power BI link**, and click **Add tab**. Putting it there gives permission to nobody.
+
+> **And in PowerPoint?** In the report, click **Share**, and **Open in PowerPoint**. That gives permission to nobody either. Do not choose **Public snapshot**: that one is already a photo, and anybody who opens the presentation sees it.
 
 ### 2. Build the app
 
@@ -7299,6 +7273,8 @@ The first three are doors: each person comes in with their account, and they nee
 
 **What to check:** click **View app**. In the menu are the report and the sheet, and the report says 19,004.1. Outside your workspace, nobody sees it yet.
 
+> **Is Org app not there?** It may be turned off in your company. The setting is called *Users can discover and create org apps*, and whoever looks after Fabric can turn it on: ask them. Meanwhile, the workspace app will do: it is at the end of [step 5](#5-keep-it-up-to-date).
+
 **Do you have to pay?** The app is not paid for separately. It takes the same as the link, and that is true for steps 2 to 5.
 
 > **Do you want a cover?** Click **Add**, and **Overview**: a page with everything that is inside. What opens first is the first thing in the menu. To move it up, in its three dots, click **Move up**, and save again.
@@ -7312,6 +7288,8 @@ The first three are doors: each person comes in with their account, and they nee
 *You are in: Fabric*
 
 The report is for everybody. The sheet, only for the accountants. You do not need two apps: two audiences are enough.
+
+> **Is your accountant another company?** Then the app is not for them: only people from your own company come in here. Send them the sheet as a PDF, as in [stage 12](#6-save-it-as-a-pdf-and-print-it).
 
 Do you not have the sheet, or are you building the app in Production? Then the audience that comes already made is enough. Go on to [step 4](#4-give-them-access-and-check-it), and put everybody in it.
 
@@ -7342,7 +7320,7 @@ Do you not have the sheet, or are you building the app in Production? Then the a
 *You are in: Fabric*
 
 1. In the app, click **Share**, and **Add person or group**.
-2. Write the group of the kitchen and the one of the counter, or their emails, and choose the audience Team.
+2. Write the group of the kitchen and the one of the counter, or their emails, and choose the audience Team. Did you skip step 3? There is only one: choose that one.
 3. Is there an option for them to share it too? Leave it unchecked.
 4. Do the same with the accountants, and the audience Accountants.
 5. Fabric tells them by email. Is it a group without email? Then pass on the link yourself: **Share**, and **Copy link to this app**. It only opens for people who already have access.
@@ -7422,13 +7400,13 @@ A photo of the report in their email, each Monday. It is called a subscription, 
 
 With the report, three things are different:
 
-1. The email has the photo of one page, and in **Report page** you say which one. The whole report, as a PDF, takes a Premium capacity, or a Premium per user license.
+1. The email has the photo of one page, and in **Report page** you say which one. The whole report, as a PDF, takes a Premium capacity, which in Fabric is F64 or larger, or a Premium per user license.
 2. There is a box, **Permission to view the report/dashboard in Power BI**. With it, whoever did not have access to the report gets it. Leave it unchecked: you give access in the app.
 3. The report can be asked for from inside the app. The sheet cannot: that one, from your workspace.
 
 **What to check:** click **Run now**, and open the email. If somebody from the kitchen asked for it, it says 10,849.2. Does it say 19,004.1? Somebody who sees everything created it: delete it.
 
-**Do you have to pay?** To send it to other people, yes: a paid license. To ask for yours, also, except if your workspace is in a capacity of the kind that Microsoft calls Premium. With the free trial of Fabric, it does not reach anybody outside your company.
+**Do you have to pay?** To send it to other people, yes: a paid license. To ask for yours, also, except if your workspace is in a Premium capacity: in Fabric, F64 or larger. With the free trial of Fabric, it does not reach anybody outside your company.
 
 > **Do you want to delete it, or has it stopped arriving?** You delete it in **Subscribe**, with the small drawing of the trash can. And it stops arriving after a year, or if you change the name of the page. Then, create it again.
 
@@ -7488,6 +7466,8 @@ They are two files to pass on to another person. Neither of them has data or pas
 3. Write what it is for, and click **OK**.
 
 #### 2. Save the address
+
+*Only if your data comes from a database*
 
 With the report of step 7 it cannot be done: it asks a model of Fabric, and an address does not know how to open one. It takes another report, which reads from a place that the other person can get to as well, such as a database.
 
@@ -7575,10 +7555,12 @@ With the build permission, people ask through that door and change nothing, and 
 | The report to arrive by itself | **Subscribe**. If there are roles, each person asks for theirs |
 | Another person to make reports | Build permission, in the three dots of the model |
 
-Keep two sentences:
+Remember two sentences:
 
 - An audience says which pieces are there. A role says which rows.
 - An email and a sheet of paper have what the person who makes them sees.
+
+Now it is shared: only one link, and each person finds what is theirs. And if one day the report is slow? That is [stage 16](#16-when-your-model-grows).
 
 ## 16. When your model grows
 
@@ -7719,7 +7701,7 @@ They go before paying for a larger capacity. Try one, and measure again:
 
 Two formulas can give the same number, and one can cost more. Ask your model, as in [stage 14](#9-your-model-with-dax): it does not change anything.
 
-1. In your workspace, click the three dots of `coffee_sales_model`, and choose **Write DAX queries**.
+1. In your workspace, click the three dots of `coffee_sales_model`, and choose **Write DAX queries**. Is it grayed out? [Turn it on in your workspace](#9-your-model-with-dax).
 2. Delete what is there, paste this, and click **Run**.
 
 ```dax
@@ -7849,10 +7831,12 @@ With the sales of the café, this would come out:
 | The refresh copies years that do not change any more | The incremental refresh: [step 7](#7-reload-only-the-new-days) |
 | The parts add up to more than the total | Something counts twice: [step 10](#10-when-both-sides-have-many) |
 
-Keep two sentences:
+Remember two sentences:
 
 - Measure before you touch, and measure again after.
 - Before you pay for more power, take out what you do not need.
+
+Now you know what to look at before you touch anything. And if the data that you need is already in another place in Fabric? That is [stage 17](#17-data-from-somewhere-else-without-a-copy).
 
 ## 17. Data from somewhere else, without a copy
 
@@ -8143,10 +8127,12 @@ Before you delete each piece, read the window: it tells you [if it comes back or
 | To have a whole database, always up to date | Mirroring, with the person who looks after that database |
 | Fabric to tell me | **Set alert**. If I no longer want the rule, I delete it |
 
-Keep two sentences:
+Remember two sentences:
 
 - Deleting the shortcut deletes nothing. Deleting something inside it does.
 - Before you share a lakehouse, look at where its shortcuts go.
+
+And that is the end of the guide. You started with two files. Now you have a report that loads by itself, where each person sees what is theirs, and that opens with only one link. And now? Do it again with your own data, from [stage 3](#3-with-your-own-data). And if you get stuck, look at the [help](#help).
 
 ## Help
 
@@ -8156,7 +8142,7 @@ Look here for what you need. You do not have to read all of it.
 
 First of all, ask Claude: “what happened?”. It reads the message, and tells you the reason and what you can do. If it does not know, the guide asks it to say so.
 
-Or look for your case: [when you install](#when-you-install), [when you build or load](#when-you-build-or-load), [with a connection](#with-a-connection), [when you share the report](#when-you-share-the-report), [when you put it in order](#when-you-put-it-in-order), [with your versions](#with-your-versions), [when you take it to Production](#when-you-take-it-to-production) or [in a team](#in-a-team-with-git-or-with-buttons).
+Or look for your case: [when you install](#when-you-install), [when you build or load](#when-you-build-or-load), [with a connection](#with-a-connection), [when you share the report](#when-you-share-the-report), [when you put it in order](#when-you-put-it-in-order), [with your versions](#with-your-versions), [when you take it to Production](#when-you-take-it-to-production), [when you make it better](#when-you-make-it-better) or [in a team](#in-a-team-with-git-or-with-buttons).
 
 #### When you install
 
@@ -8166,7 +8152,7 @@ Or look for your case: [when you install](#when-you-install), [when you build or
 | The terminal does not know `fab` | Paste `python -m pip install ms-fabric-cli`, and close and open VS Code |
 | `Command 'git' not found`, or Claude says that Git is not there | Git is missing. Paste `winget install Git.Git` in the terminal, and close and open VS Code. Then do again what you were doing |
 | You type `/` in the chat, and the commands of the guide are not there | The guide is not installed. [Install it](#5-install-the-guide-and-sign-in-to-fabric), and then close VS Code and open it |
-| You type `/` in the chat, and `data-rules`, `save-versions` or `to-production` is not there | Your guide is not up to date. [Update it](#1-update-the-guide-and-open-a-new-chat), and open a new chat |
+| You type `/` in the chat, and `data-rules`, `save-versions`, `to-production`, `report-style`, `better-model` or `print-report` is not there | Your guide is not up to date. [Update it](#1-update-the-guide-and-open-a-new-chat), and open a new chat |
 | `openpyxl` or `pyarrow` is missing | It is to read an Excel or a Parquet file. Claude gives you a line: paste it in the terminal |
 
 #### When you build or load
@@ -8251,6 +8237,19 @@ Or look for your case: [when you install](#when-you-install), [when you build or
 | The totals of the two workspaces are not the same | Does one of them have a file that the other one does not? It is normal: [each workspace has its own data](#12-todays-file-arrives). If it is not that, write: “compare Tests and Production” |
 | Claude warns you that something no longer runs by itself in Production | If a piece is written again, its schedule stays. It is lost if the piece is deleted and made anew, or if somebody removes it or turns it off. [Set it again](#8-get-it-running-every-night), and its email too |
 | Claude says that Production reads Tests through a shortcut | The guide did not make it, and Claude does not touch it. Ask whoever made it what it is for, and to remove it from the lakehouse of Production |
+
+#### When you make it better
+
+| You see | What to do |
+|---|---|
+| You chose a style, and the report is still white and blue | Press the **F5** key. If it is still the same, tell Claude: “the report still has no style” |
+| Somebody opens the new report, and all the charts give an error | The card cannot read the new tables. [Give it permission](#8-if-others-are-going-to-see-it) |
+| The sheet comes out blank | Click **View report**, at the top |
+| With the list in place, somebody sees nothing | Their row in the list is missing, or their place in the role. [It takes both things](#6-somebody-comes-in-and-another-person-leaves). Are they from another company? [Look at their case](#7-check-it-before-you-share-it) |
+| **Write DAX queries** is grayed out | It is a setting of your workspace. [It is explained here](#9-your-model-with-dax) |
+| **Org app** is not there | It may be turned off in your company. [It is explained here](#2-build-the-app) |
+| The report is slow | Do not touch anything yet. First, [measure which chart takes long](#4-measure-before-you-touch) |
+| A shortcut has stopped working | Somebody may have deleted the original, or changed its name. [It is explained here](#2-if-somebody-deletes-the-original) |
 
 #### In a team, with Git or with buttons
 
@@ -8375,7 +8374,7 @@ You do not have to learn them. It understands your own words too:
 | Choose one | “use Forest green” |
 | Use the colors of your brand | “with these colors: #1F5FA8 and #E07B26” |
 | Use the ones of your logo | “take the colors from my logo”, and the name of the file |
-| See it dark, or with another letter | “make it dark”, and “with the letter Georgia” |
+| See it dark, or in another font | “make it dark”, and “use the font Georgia” |
 | Have the same style in another report | “give me the theme in a file” |
 | Leave it as it was at the beginning | “take the style off” |
 
@@ -8388,8 +8387,9 @@ You do not have to learn them. It understands your own words too:
 | See what part each thing is | “what part is each product?” |
 | Have only one of the new totals | “only the previous month” |
 | Know if the numbers are right | “check the star” |
-| Bring it up to date, without a pipeline | “load the star again” |
-| Let whoever looks choose | “let them choose what it goes by” |
+| Load the new data into it, without a pipeline | “load the star again” |
+| Have it follow a change in your project | “remake the star” |
+| Let whoever looks choose how a chart is split | “let them choose: product, category or month” |
 
 #### The report to print
 
@@ -8456,7 +8456,7 @@ In alphabetical order. The ones with a link are explained with an example.
 | [Conflict](#14-save-bring-and-undo) | Two people changed the same piece, and you have to choose one |
 | [Connection](#2-create-the-connection-if-you-need-one) | An address and a way to sign in, saved in Fabric |
 | [Contact and owner](#4-say-who-to-ask) | Who to ask about a report, and who created the piece |
-| [Contrast](#6-do-not-trust-only-your-eyes) | How much the letter stands out from what is behind it |
+| [Contrast](#6-do-not-trust-only-your-eyes) | How much the text stands out from what is behind it |
 | [Copy job](#5-choose-how-to-bring-it-in) | A list of tables that are copied just as they are |
 | CSV | A table saved as text. You can open it with Excel |
 | [Database project (`.sqlproj`)](#16-the-other-files) | The blueprint of a database: which tables there are, and what they look like |
@@ -8475,7 +8475,7 @@ In alphabetical order. The ones with a link are explained with an example.
 | [Fact table](#1-why-another-model-is-needed) | One row for each thing that happened, such as a sale. It is in the center of the star |
 | [Fallback](#3-which-of-the-two-you-have-and-how-much-fits) | Going to DirectQuery when the other way is not possible. Like taking the stairs when the elevator does not work |
 | [Federation (OIDC)](#19-publish-and-look-at-where-it-reads-from) | Two programs recognize each other, with no password |
-| [Field parameter](#9-let-whoever-looks-choose) | It lets whoever looks choose what a chart goes by |
+| [Field parameter](#9-let-whoever-looks-choose) | It lets whoever looks choose how a chart is split |
 | [Full load](#1-four-ways-to-write-to-a-table) | Bringing everything in each time. Like photocopying the whole book |
 | [Gateway](#3-ask-if-you-need-a-gateway) | The program that lets the data of your company through to Fabric |
 | [Git](#1-saved-games) | The program that keeps your versions, on your computer. Claude Code uses it to download this guide, too |
@@ -8541,7 +8541,7 @@ In alphabetical order. The ones with a link are explained with an example.
 | Tenant | Your company's space in Microsoft. If you work for two, you have two |
 | Terminal | The window where you paste commands. Here, only to install |
 | [Tests and Production](#1-what-travels-and-what-does-not) | Your two workspaces. In one, you change things, and look at them before anyone else. The other is the one that people use: only what you have already checked gets there |
-| [Theme](#1-what-changes-and-what-does-not) | The file where Power BI keeps the colors and the letter of a report. Like a uniform |
+| [Theme](#1-what-changes-and-what-does-not) | The file where Power BI keeps the colors and the font of a report. Like a uniform |
 | [Token](#13-connect-your-workspace-to-a-repository) | A key for a program to get into a place. You treat it like a password |
 | [Usage metrics](#18-retire-a-report-and-delete-it-later) | How many times a report was opened, over the last 30 days |
 | [Variable library](#16-the-variable-library) | A piece of the workspace, with the values that change in each place. The ones of one place are a value set |
@@ -8614,7 +8614,7 @@ With each source, the totals were the same in silver, in gold and in the model. 
 
 **Not tested yet:**
 
-- Stages 10 to 17, all of them. I have checked the files on my computer, with a pretend Fabric. What is missing is to open them in the real one. Stages 15 and 16 have no files: they are buttons, and what is missing is to click them. Stage 17 has none either
+- Stages 10 to 17, all of them. I have checked the files on my computer, with a program that imitates Fabric. What is missing is to open them in the real one. From stage 14 on there are no files. In that one, I have run the SQL on my computer; the KQL and the DAX, I have not. In the next ones it is buttons, and what is missing is to click them
 - Another person opening your report with their own account (stages 6 and 9). I have looked at it with mine, and with **Test as role**
 - Adding a sensitivity label, and taking over the piece of someone who is gone (stage 7)
 - Creating the account and the repository on GitHub, signing in there for the first time, working as a team with Git, and the other files of step 16 (stage 8)

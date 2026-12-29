@@ -53,10 +53,10 @@ Without options, it proposes the six comparisons: the month before, how much it 
 
 Two more, **only if they ask for them**, because each one is one more thing to learn:
 
-- `--by-choice`: whoever looks chooses how a chart is split, by the product or by the category, with a button. Power BI calls it a field parameter.
-- `--period`: any total can be seen as it is now, as it was the month before, or how much it has changed, without another total for each one. Power BI calls it a calculation group.
+- `--by-choice`: whoever looks chooses how a chart is split, by the product or by the category, with a list. Power BI calls it a field parameter.
+- `--period`: a total can be seen as it is now, as it was the month before, or how much it has changed, without another total for each one. Power BI calls it a calculation group. A share of the total only says how it is now: with another month it would mislead, so it stays empty.
 
-Both go in the model, for the reports that they make. The report of this guide does not use them: say it before they choose.
+Both go in the model, for the reports that they make. The report of this guide comes without them: say it before they choose. In a report of theirs, each one goes in a slicer, and the first one also in the axis of the chart.
 
 `draft` only writes the part `star` of `plan.json`, on this computer. After any change by hand in that part, run `plan "<project folder>"`, and repeat until there is no FIX. `draft --again` writes the proposal again, and the names of what is already made stay.
 
@@ -78,9 +78,12 @@ Then answer the question that they came with, with its number. That number comes
 
 `check "<project folder>"`. For each month, what each new total says, next to the same sum done apart, on this computer, with the totals of each day that the usual model gives. Then, the same for each product. It says Match: yes or NO. Use it the first time, and whenever somebody doubts a number.
 
+**If the project has roles, it also asks the star as if it were each one,** with a temporary notebook: about two minutes more. There is one line for each role, and its numbers have to be the ones that the usual model has for it, with what is hidden there hidden here too. With NO, or with "not known", say it, and that this report is not to be shared yet. Do not say that a role is right if the script does not say it.
+
 Things that look strange, and are right:
 
-- The first month has no month before, and that is why it is empty.
+- The first month has no month before, and that is why it is empty. If it began after its first week, the second one is empty too: a whole month and half of one are not compared.
+- A month that has ended, but without sales in its last days, counts as one that is halfway: it is compared up to the last day with sales.
 - If the last month is halfway, it is compared with the same days of the month before, and not with the whole month. If not, it would always look as if it had gone down.
 - The average counts only the days with sales.
 - Without choosing a month, "the month before" says nothing: a year has no month before.
@@ -91,6 +94,7 @@ Things that look strange, and are right:
 - **After each load.** With a pipeline, its tables are made at the end of each one. Without it, or if the load was not done with the pipeline: `run "<project folder>"`.
 - **If the roles change** in the usual model, with the data-rules guide: `apply` again, or this model stays with the ones of before. `look` says it.
 - **If a total or a column changes** in the plan of the project: first gold, model and report, and then `plan` and `apply` here. Until then the star has the ones of before: `look` says it, and `run` and `check` stop.
+- **If another table starts to keep its history**, or one stops, with the new-data guide: `plan` and `apply` again. Until then the notebook of the star stops, because it was written for the other way. `look` says it, and `apply` of new-data too.
 - **If they go back to an earlier version**, with the save-versions guide, the pipeline can be one from before the star, and then nobody makes its tables. `look` says it, and `apply` puts it back.
 - **To share it.** Whoever has the usual report does not have this one. The steps are the ones of the data-rules guide (`/fabric-starter:data-rules`), with this model and this report, and with one more thing in step 2: the card has to be able to read these tables too. `apply` says which ones.
 - **Production.** The star stays in Tests for now: the to-production guide does not take it.

@@ -193,7 +193,7 @@ La primera vez monta Producción. Después lleva allí cada cambio, cuando ya lo
 
 ## Mejorarlo: tu estilo, un modelo que contesta más, una hoja para imprimir, una sola regla para todos, tus propias preguntas, una aplicación para repartirlo, qué hacer cuando tu modelo crece y datos de otro sitio sin copiarlos
 
-**Esto es nuevo, y todavía está sin probar en Fabric.** Lo que hace el programa funciona en mi ordenador, con un Fabric de mentira. Lo que se hace con botones sale de las páginas de Microsoft, y falta pulsarlos. Si algo no sale, [abre una incidencia](https://github.com/LargoLujan/fabric-starter/issues).
+**Esto es nuevo, y todavía está sin probar en Fabric.** Lo que hace Claude funciona en mi ordenador, con un programa que imita a Fabric. Lo que se hace con botones sale de las páginas de Microsoft, y falta pulsarlos. Si algo no sale, [abre una incidencia](https://github.com/LargoLujan/fabric-starter/issues).
 
 **Un informe con tu estilo.** Dibuja tu informe en doce estilos, y eliges uno. O le das los colores de tu marca, o tu logo. Se pega en el chat, como los otros:
 

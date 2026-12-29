@@ -28,7 +28,7 @@
 <div class="lang" role="group" aria-label="Idioma"><a lang="es" href="#top" aria-current="page">ES</a><a lang="en" href="../../help/index.html">EN</a></div></header>
 <div class="band top"><div class="wide text"><h1>Ayuda</h1><p class="intro">Busca aquí lo que necesites. No hace falta leerla entera.</p></div></div>
 <main class="band"><div class="guide"><nav class="list" id="list"><h2>En esta página</h2><ol><li><a href="#si-algo-falla"><span>Si algo falla</span></a></li><li><a href="#qué-decirle-a-claude"><span>Qué decirle a Claude</span></a></li><li><a href="#las-palabras"><span>Las palabras</span></a></li><li><a href="#tus-datos-y-tus-contraseñas"><span>Tus datos y tus contraseñas</span></a></li><li><a href="#qué-cuesta-y-qué-gasta"><span>Qué cuesta, y qué gasta</span></a></li><li><a href="#cámbialo-o-bórralo"><span>Cámbialo, o bórralo</span></a></li><li><a href="#qué-se-ha-probado"><span>Qué se ha probado</span></a></li><li><a href="#si-preparas-el-dp-700-o-el-dp-600"><span>Si preparas el DP-700 o el DP-600</span></a></li><li><a href="#lo-que-viene"><span>Lo que viene</span></a></li></ol></nav>
-<div class="text"><section class="stage" id="si-algo-falla"><h2 tabindex="-1">Si algo falla</h2><p>Lo primero, pregúntale a Claude: «¿qué ha pasado?». Lee el aviso, te dice el motivo y qué puedes hacer tú. Si no lo sabe, la guía le pide que te lo diga.</p><p>O busca tu caso: <a href="#al-instalar">al instalar</a>, <a href="#al-montar-o-cargar">al montar o cargar</a>, <a href="#con-una-conexión">con una conexión</a>, <a href="#al-compartir-el-informe">al compartir el informe</a>, <a href="#al-ponerlo-en-orden">al ponerlo en orden</a>, <a href="#con-tus-versiones">con tus versiones</a>, <a href="#al-llevarlo-a-producción">al llevarlo a Producción</a> o <a href="#en-equipo-con-git-o-con-botones">en equipo</a>.</p><h3 id="al-instalar">Al instalar</h3><table class="stack two">
+<div class="text"><section class="stage" id="si-algo-falla"><h2 tabindex="-1">Si algo falla</h2><p>Lo primero, pregúntale a Claude: «¿qué ha pasado?». Lee el aviso, te dice el motivo y qué puedes hacer tú. Si no lo sabe, la guía le pide que te lo diga.</p><p>O busca tu caso: <a href="#al-instalar">al instalar</a>, <a href="#al-montar-o-cargar">al montar o cargar</a>, <a href="#con-una-conexión">con una conexión</a>, <a href="#al-compartir-el-informe">al compartir el informe</a>, <a href="#al-ponerlo-en-orden">al ponerlo en orden</a>, <a href="#con-tus-versiones">con tus versiones</a>, <a href="#al-llevarlo-a-producción">al llevarlo a Producción</a>, <a href="#al-mejorarlo">al mejorarlo</a> o <a href="#en-equipo-con-git-o-con-botones">en equipo</a>.</p><h3 id="al-instalar">Al instalar</h3><table class="stack two">
 <thead>
 <tr>
 <th>Ves</th>
@@ -53,7 +53,7 @@
 <td>La guía no está instalada. <a href="../../es/index.html#step-2">Instálala</a>, y después cierra VS Code y ábrelo</td>
 </tr>
 <tr>
-<td>Escribes <code class="name">/</code> en el chat, y falta <code class="name">data-rules</code>, <code class="name">save-versions</code> o <code class="name">to-production</code></td>
+<td>Escribes <code class="name">/</code> en el chat, y falta <code class="name">data-rules</code>, <code class="name">save-versions</code>, <code class="name">to-production</code>, <code class="name">report-style</code>, <code class="name">better-model</code> o <code class="name">print-report</code></td>
 <td>Tu guía no está al día. <a href="../../es/quien-ve-que/index.html#1-actualiza-la-guía-y-abre-un-chat-nuevo">Actualízala</a>, y abre un chat nuevo</td>
 </tr>
 <tr>
@@ -325,6 +325,47 @@
 <tr>
 <td>Claude dice que Producción lee Pruebas por un acceso directo (shortcut)</td>
 <td>No lo ha hecho la guía, y Claude no lo toca. Pregunta para qué es a quien lo hizo, y que lo quite del lakehouse de Producción</td>
+</tr>
+</tbody>
+</table><h3 id="al-mejorarlo">Al mejorarlo</h3><table class="stack two">
+<thead>
+<tr>
+<th>Ves</th>
+<th>Qué hacer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Elegiste un estilo, y el informe sigue blanco y azul</td>
+<td>Pulsa la tecla <strong>F5</strong>. Si sigue igual, díselo a Claude: «el informe sigue sin estilo»</td>
+</tr>
+<tr>
+<td>Alguien abre el informe nuevo, y todos los gráficos dan error</td>
+<td>La tarjeta no puede leer las tablas nuevas. <a href="../../es/modelo/index.html#8-si-lo-van-a-ver-otros">Dale permiso</a></td>
+</tr>
+<tr>
+<td>La hoja sale en blanco</td>
+<td>Pulsa <strong>View report</strong> (Ver informe), arriba</td>
+</tr>
+<tr>
+<td>Con la lista puesta, alguien no ve nada</td>
+<td>Le falta su fila en la lista, o su sitio en el rol. <a href="../../es/una-sola-regla/index.html#6-entra-alguien-y-otra-persona-se-va">Hacen falta las dos cosas</a>. ¿Es de otra empresa? <a href="../../es/una-sola-regla/index.html#7-compruébalo-antes-de-repartirlo">Mira su caso</a></td>
+</tr>
+<tr>
+<td><strong>Write DAX queries</strong> (Escribir consultas DAX) sale en gris</td>
+<td>Es un ajuste de tu área. <a href="../../es/pregunta/index.html#9-a-tu-modelo-con-dax">Está contado aquí</a></td>
+</tr>
+<tr>
+<td>No sale <strong>Org app</strong> (Aplicación de la organización)</td>
+<td>Puede estar apagado en tu empresa. <a href="../../es/repartir/index.html#2-monta-la-aplicación">Está contado aquí</a></td>
+</tr>
+<tr>
+<td>El informe va lento</td>
+<td>No toques nada todavía. Primero, <a href="../../es/crece/index.html#4-mide-antes-de-tocar">mide qué gráfico tarda</a></td>
+</tr>
+<tr>
+<td>Un acceso directo ha dejado de funcionar</td>
+<td>Puede que alguien haya borrado el original, o que le haya cambiado el nombre. <a href="../../es/sin-copiar/index.html#2-si-alguien-borra-el-original">Está contado aquí</a></td>
 </tr>
 </tbody>
 </table><h3 id="en-equipo-con-git-o-con-botones">En equipo, con Git o con botones</h3><table class="stack two">
@@ -741,12 +782,16 @@
 <td>«comprueba la estrella»</td>
 </tr>
 <tr>
-<td>Ponerla al día, sin pipeline</td>
+<td>Meter en ella los datos nuevos, sin pipeline</td>
 <td>«actualiza la estrella»</td>
 </tr>
 <tr>
-<td>Que elija quien mira</td>
-<td>«que se pueda elegir por qué se mira»</td>
+<td>Que siga un cambio de tu proyecto</td>
+<td>«rehaz la estrella»</td>
+</tr>
+<tr>
+<td>Que quien mira elija cómo se divide un gráfico</td>
+<td>«que se pueda elegir: producto, categoría o mes»</td>
 </tr>
 </tbody>
 </table><h3 id="el-informe-para-imprimir">El informe para imprimir</h3><table class="stack two">
@@ -1163,7 +1208,7 @@
 </tr>
 <tr>
 <td><a href="../../es/modelo/index.html#9-que-elija-quien-mira">Parámetro de campo</a></td>
-<td>Deja que quien mira elija por qué va un gráfico</td>
+<td>Deja que quien mira elija cómo se divide un gráfico</td>
 </tr>
 <tr>
 <td><a href="../../es/para-imprimir/index.html#5-elige-qué-sale-en-ella">Parámetro de un informe</a></td>
@@ -1374,7 +1419,7 @@
 <li>Las etapas 6 a 9, menos lo que dice cada una al principio</li>
 <li>Lo que se puede torcer: un paso a medias, quedarse sin red, y una pieza que alguien cambió en Fabric</li>
 </ul><p>Con cada origen, los totales eran iguales en silver, en gold y en el modelo. Las etapas 6 a 9 las he probado con la versión 1.6.1 de <code>fab</code>. Y con la 1.9.0, la última en diciembre de 2026, lo principal: montar un café entero, cargar, guardar una versión, llevarla a Producción y borrarlo todo.</p><p><strong>Sin probar todavía:</strong></p><ul>
-<li>Las etapas 10 a 17, enteras. He comprobado los ficheros en mi ordenador, con un Fabric de mentira. Falta abrirlos en el de verdad. La 15 y la 16 no llevan ficheros: son botones, y falta pulsarlos. La 17, tampoco</li>
+<li>Las etapas 10 a 17, enteras. He comprobado los ficheros en mi ordenador, con un programa que imita a Fabric. Falta abrirlos en el de verdad. Desde la 14 no hay ficheros. En esa, el SQL lo he lanzado en mi ordenador; el KQL y el DAX, no. En las siguientes son botones, y falta pulsarlos</li>
 <li>Que otra persona abra tu informe con su cuenta (etapas 6 y 9). Lo he mirado con la mía, y con <strong>Test as role</strong> (Probar como rol)</li>
 <li>Poner una etiqueta de confidencialidad, y quedarse con la pieza de quien ya no está (etapa 7)</li>
 <li>Crear la cuenta y el repositorio en GitHub, entrar allí por primera vez, el trabajo en equipo con Git, y los otros ficheros del paso 16 (etapa 8)</li>

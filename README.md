@@ -193,7 +193,7 @@ The first time, it builds Production. After that, it takes each change there, on
 
 ## Making it better: your style, a model that answers more, a sheet to print, one rule for everybody, your own questions, an app to share it, what to do when your model grows and data from somewhere else without a copy
 
-**This is new, and it has not been tried in Fabric yet.** What the program does works on my computer, with a pretend Fabric. What you do with buttons comes from the pages of Microsoft, and what is missing is to click them. If something does not come out, [open an issue](https://github.com/LargoLujan/fabric-starter/issues).
+**This is new, and it has not been tried in Fabric yet.** What Claude does works on my computer, with a program that imitates Fabric. What you do with buttons comes from the pages of Microsoft, and what is missing is to click them. If something does not come out, [open an issue](https://github.com/LargoLujan/fabric-starter/issues).
 
 **A report in your style.** It draws your report in twelve styles, and you choose one. Or you give it the colors of your brand, or your logo. Paste it in the chat, like the others:
 
@@ -201,17 +201,17 @@ The first time, it builds Production. After that, it takes each change there, on
 /fabric-starter:report-style
 ```
 
-The numbers do not change: only the look. It measures that the letter is read well and that the colors are told apart, also with color blindness.
+The numbers do not change: only the look. It measures that the text is easy to read and that the colors can be told apart, with color blindness too.
 
 <img src="images/styles-en.svg" width="480" alt="The report of the café in the twelve styles of the guide: Corporate blue, Navy and gold, Forest green, Burgundy, Graphite and orange, Turquoise, Violet, Earth, One color, High contrast, Night and Clean.">
 
-**A model that answers more.** Do you sell more than last month? What part of it is coffee? It builds a second model, in a star, and a report with several pages that answers it. The one of always stays as it is. Paste it in the chat:
+**A model that answers more.** Do you sell more than last month? What part of it is coffee? It builds a second model, in a star, and a report with several pages that answers it. The usual one stays as it is. Paste it in the chat:
 
 ```
 /fabric-starter:better-model
 ```
 
-Its totals are compared with the ones of your model of always, and each new total is checked apart.
+Its totals are compared with the ones of your usual model, and each new total is checked apart.
 
 **A report to print.** Your totals on a sheet, with the dates that you ask for, and a PDF that is the same each time. In Fabric it is called a paginated report. Paste it in the chat:
 
