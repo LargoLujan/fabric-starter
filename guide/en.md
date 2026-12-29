@@ -6655,17 +6655,17 @@ Claude answers with eleven questions. It looks at the first six in Fabric, and s
 
 | The question | Who looks |
 |---|---|
-| Only you have a key of the workspace? | Claude |
-| Nobody comes in as Viewer? | Claude |
+| Are you the only one with a key to the workspace? | Claude |
+| Is it true that nobody comes in as a Viewer? | Claude |
 | Does the model read with an account of its own? | Claude |
 | Are there roles? | Claude |
-| Is it closed to take the data to Excel? | Claude |
-| Is this the only report of that model? | Claude |
-| Is each person in the role, and only in one? | You, in Fabric |
-| Does nobody have more permissions than looking? | You, in Fabric |
-| Do no emails go out with everything? | You, in Fabric |
-| Is it not on the Internet? | You, in Fabric |
-| Is there no name left in a filter? | You, in Fabric |
+| Is taking the data to Excel turned off? | Claude |
+| Is this the only report on that model? | Claude |
+| Is each person in a role, and in only one? | You, in Fabric |
+| Is it true that nobody can do more than look? | You, in Fabric |
+| Is it true that no email goes out with everything? | You, in Fabric |
+| Is it true that it is not on the Internet? | You, in Fabric |
+| Is it true that no name is left in a filter? | You, in Fabric |
 
 The model's “account of its own” is the card. And if you have the second model, or the sheet to print, below that it tells you what happens with them.
 

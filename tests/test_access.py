@@ -1164,7 +1164,7 @@ def test_closed_in_english_and_in_production(tmp_path, monkeypatch, says):
     other.reply("/connections", {"value": [{"connectivityType": "Automatic"}]}, method="GET")
     said = says(copy, other, "closed")
     found = rows_of(said)
-    assert "IS IT REALLY CLOSED?: Cafe" in said and found["Only you have a key of the workspace?"] == ["Yes", ""] and found["Nobody comes in as Viewer?"][0] == "**No**" and found["Nobody comes in as Viewer?"][1].startswith("1 person. With that key, every table can be read with SQL")
+    assert "IS IT REALLY CLOSED?: Cafe" in said and found["Are you the only one with a key to the workspace?"] == ["Yes", ""] and found["Is it true that nobody comes in as a Viewer?"][0] == "**No**" and found["Is it true that nobody comes in as a Viewer?"][1].startswith("1 person. With that key, every table can be read with SQL")
     assert len(found) == 11 and "This is the copy in Production: its roles change in Tests, and come with deploy" in said
 
 
