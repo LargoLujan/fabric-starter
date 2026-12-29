@@ -419,6 +419,16 @@ def test_two_columns_with_the_same_name(monkeypatch):
     assert [(one["queryRef"], one["nativeQueryRef"]) for one in piece["visual"]["query"]["queryState"]["Values"]["projections"]] == [("Shops.Name", "Name"), ("Teams.Name", "Name1"), ("Teams.Sales", "Sales")]
 
 
+@pytest.mark.parametrize("groups, tables", [(0, 1), (2, 2)])
+def test_a_table_shows_all_its_columns(tmp_path, monkeypatch, groups, tables):
+    """Seen in Power BI Desktop: if one column of a table is "active" and the rest are not, it asks only for that one, and nobody sees the totals. In a chart it is right: it says which level is open."""
+    write(tmp_path, monkeypatch, groups=groups)
+    asked = [(piece["visual"]["visualType"], role["projections"]) for _, pieces in pages_of(tmp_path).values() for piece in pieces.values() for role in piece["visual"].get("query", {"queryState": {}})["queryState"].values()]
+    found = [fields for kind, fields in asked if kind == "tableEx"]
+    assert len(found) == tables and all(len(fields) > 1 and not any("active" in one for one in fields) for fields in found)
+    assert any(one.get("active") for kind, fields in asked if kind != "tableEx" for one in fields)
+
+
 def bytes_of(folder):
     return {file.relative_to(folder).as_posix(): file.read_bytes() for file in folder.rglob("*") if file.is_file()}
 

@@ -96,6 +96,8 @@ def visual(name, kind, place, title, alt, roles=None, sort=None, objects=None, a
         body["query"] = {"queryState": {role: {"projections": [one if "queryRef" in one else field(one) for one in fields]} for role, fields in roles.items()}}
         names = {}
         for one in [one for role in body["query"]["queryState"].values() for one in role["projections"]]:
+            if kind == "tableEx":  # in a table, "active" would leave out the columns that do not have it: only the first one would be seen
+                one.pop("active", None)
             names[one["nativeQueryRef"]] = names.get(one["nativeQueryRef"], 0) + 1
             if names[one["nativeQueryRef"]] > 1:  # two tables can have a column with the same name, and in one piece each name is only once
                 one["nativeQueryRef"] += str(names[one["nativeQueryRef"]] - 1)
