@@ -628,8 +628,9 @@ def another_gold(project):
 
 
 def in_its_pipeline(project):
-    """If the pipeline makes the tables of the star, as this computer knows it."""
-    return project.state["items"]["star_notebook"] in (project.files("pipeline") / "pipeline-content.json").read_text(encoding="utf-8")
+    """If the pipeline makes the tables of the star, as this computer knows it. Without its file here, nobody knows, and then nothing is said."""
+    file = project.files("pipeline") / "pipeline-content.json"
+    return not file.exists() or project.state["items"]["star_notebook"] in file.read_text(encoding="utf-8")
 
 
 def out_of_the_pipeline(project):

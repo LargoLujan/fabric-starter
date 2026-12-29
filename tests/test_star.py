@@ -727,6 +727,16 @@ def test_going_back_to_a_version_from_before_the_star(say, tmp_path, monkeypatch
     assert do(folder, "look", monkeypatch=monkeypatch) and note not in capsys.readouterr().out
 
 
+def test_without_the_files_of_the_pipeline_here(tmp_path, monkeypatch, capsys):
+    """Somebody cleaned the folder fabric of this computer. The star is in Fabric, and its orders go on."""
+    folder, there, _ = star_of(tmp_path, monkeypatch, steps=build.STEPS)
+    assert do(folder, "apply", monkeypatch=monkeypatch)
+    shutil.rmtree(folder / "fabric" / "cafe_pipeline.DataPipeline")
+    for name in ("look", "check", "run", "apply"):
+        capsys.readouterr()
+        assert do(folder, name, monkeypatch=monkeypatch) and "it did not make the tables of the star" not in capsys.readouterr().out, name
+
+
 def ends_well(folder, there, said, where):
     """After an apply that was left in the middle and done again: everything is there, once, and its numbers have been seen."""
     state = written(folder, "state")
