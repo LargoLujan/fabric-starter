@@ -13,6 +13,7 @@ from fabric import api, in_time, run_once, stop
 
 ORDERS = {"y": "ymd", "d": "dmy", "M": "mdy"}  # the first letter of the format says in which order the date is written
 KQL_TYPES = {"integer": "long", "decimal": "real", "date": "datetime", "datetime": "datetime", "text": "string"}
+UNREAD = ("d.M.yyyy", "yyyyMMdd", "yyyy-M", "M/d/yyyy h:mm a", "M/d/yyyy h:mm:ss a")  # the formats of sources that as_moment does not read
 OURS = ("_arrived_at", "_source", "_sent", "_why")  # the columns that this adds
 
 HELPERS = r'''
@@ -59,6 +60,8 @@ def problems(plan):
     named = [name for name, column in live["columns"].items() if column.get("format") in sources.NAMED]
     if named:
         found.append(f"With an Eventhouse, a date cannot have the name of the month: {', '.join(named)}.")
+    if unread := [f"{name} ({column['format']})" for name, column in live["columns"].items() if column.get("format") in UNREAD]:
+        found.append(f"With an Eventhouse, a date cannot be written with AM or PM, with points, as yyyyMMdd or without its day: {', '.join(unread)}.")
     if any(name in OURS for name in live["columns"]):
         found.append(f"With an Eventhouse, a column cannot be called {', '.join(OURS)}. Give it another name in live.columns.")
     for field in ("keep", "hot"):

@@ -23,6 +23,9 @@ DATE_FORMATS = {  # how Spark writes each format, and how Python does
     "yyyy-M-d": "%Y-%m-%d", "d/M/yyyy": "%d/%m/%Y", "M/d/yyyy": "%m/%d/%Y", "d-M-yyyy": "%d-%m-%Y", "yyyy/M/d": "%Y/%m/%d",
     "yyyy-M-d H:mm:ss": "%Y-%m-%d %H:%M:%S", "yyyy-M-d'T'H:mm:ss": "%Y-%m-%dT%H:%M:%S",
     "d/M/yyyy H:mm": "%d/%m/%Y %H:%M", "d/M/yyyy H:mm:ss": "%d/%m/%Y %H:%M:%S",
+    "yyyy-M-d H:mm": "%Y-%m-%d %H:%M", "d-M-yyyy H:mm": "%d-%m-%Y %H:%M", "d-M-yyyy H:mm:ss": "%d-%m-%Y %H:%M:%S", "yyyy/M/d H:mm": "%Y/%m/%d %H:%M", "yyyy/M/d H:mm:ss": "%Y/%m/%d %H:%M:%S",
+    "M/d/yyyy H:mm": "%m/%d/%Y %H:%M", "M/d/yyyy H:mm:ss": "%m/%d/%Y %H:%M:%S", "M/d/yyyy h:mm a": "%m/%d/%Y %I:%M %p", "M/d/yyyy h:mm:ss a": "%m/%d/%Y %I:%M:%S %p",
+    "d.M.yyyy": "%d.%m.%Y", "yyyyMMdd": "%Y%m%d", "yyyy-M": "%Y-%m",  # yyyy-M is the first day of that month
     "yyyy-M-d'T'H:mm:ss[.SSSSSS]XXX": ("%Y-%m-%dT%H:%M:%S%z", "%Y-%m-%dT%H:%M:%S.%f%z"),  # as APIs write them: 2026-12-01T10:30:00Z, or with .123
     "d MMMM yyyy": None, "MMMM d yyyy": None,  # with the name of the month, in Spanish or in English: see NAMED
 }
@@ -35,6 +38,16 @@ MONTHS = {  # the month becomes its number, and then the date is read as yyyy-M-
 NAMED = {  # the parts of a date with the name of the month, in lower case: the pattern, and the group of the day, of the month and of the year
     "d MMMM yyyy": (r"^(\d{1,2})[\s./-]+(?:de\s+)?([a-z]+)\.?[\s./,-]+(?:de\s+|del\s+)?(\d{4})$", 1, 2, 3),  # 21 dic 2026, 21-Dec-2026, 21 de diciembre de 2026
     "MMMM d yyyy": (r"^([a-z]+)\.?[\s./-]+(\d{1,2})(?:st|nd|rd|th)?,?[\s./-]+(\d{4})$", 2, 1, 3),  # Dec 21, 2026, December 21st 2026
+}
+SHAPES = {  # Python takes more than Spark does (2026113 as yyyyMMdd, two spaces before PM): what is read here has to be read in Fabric too
+    "yyyyMMdd": r"\d{8}", "yyyy-M": r"(19|20)\d\d-\d\d?",  # and 1234-5 is a code, not a month
+    "M/d/yyyy h:mm a": r"\S+ \S+ [AaPp][Mm]", "M/d/yyyy h:mm:ss a": r"\S+ \S+ [AaPp][Mm]",
+}
+TOTALS = re.compile(r"(grand total|totales|total)\b", re.IGNORECASE)
+LEFT_OUT = {  # what read can leave out of a file, one or several
+    "above": ("line above the names of the columns", "lines above the names of the columns"),
+    "totals": ("row of totals at the end", "rows of totals at the end"),
+    "columns": ("empty column without a name", "empty columns without a name"),
 }
 NAMED_CELL = '''
 MONTHS = %s
@@ -150,21 +163,122 @@ def read(origin):
         raise SourceError(f"{origin} has an unknown encoding. Save it as CSV UTF-8.")
     first = text.split("\n", 1)[0]
     delimiter = max(",;\t|", key=first.count)
+    # only a CSV or Excel file of this computer is put right: a web address is downloaded again by the notebook, as it is, and JSON and Parquet have no titles or totals
+    local = not re.match(r"https?://", origin) and kind not in (".json", ".jsonl", ".ndjson", ".parquet")
+    lines = lines_of(origin, text, delimiter)
     try:
-        lines = [line for line in csv.reader(io.StringIO(text, newline=""), delimiter=delimiter) if len(line) > 1 or line and line[0].strip()]
+        header, names, rows, cut = as_table(origin, lines, delimiter, local)
+    except SourceError as error:
+        found = under_titles(origin, text) if local else None
+        if not found:
+            if local and len(lines) > 2 and filled(lines[0]) * 2 <= usual_width(lines):
+                raise SourceError(f"{error} If there are lines above the names of the columns, delete them.") from None
+            raise
+        header, names, rows, cut, delimiter = found
+    out = io.StringIO()
+    csv.writer(out, delimiter=delimiter, lineterminator="\n").writerows([header, *rows])
+    return {"header": header, "names": names, "rows": rows, "delimiter": delimiter, "encoding": encoding, "content": out.getvalue().encode("utf-8"), **({"cut": cut} if cut else {})}
+
+
+def lines_of(origin, text, delimiter):
+    """The lines of a text that have something, each one in its cells."""
+    try:
+        return [line for line in csv.reader(io.StringIO(text, newline=""), delimiter=delimiter) if len(line) > 1 or line and line[0].strip()]
     except csv.Error as error:
         raise SourceError(f"{origin} cannot be read as a table: {error}") from None
+
+
+def filled(line):
+    return sum(bool(cell.strip(SPACES)) for cell in line)
+
+
+def usual_width(lines):
+    """How many cells with something most rows have."""
+    widths = [filled(line) for line in lines[:100] if filled(line)]
+    return max(widths, key=widths.count, default=0)
+
+
+def as_table(origin, lines, delimiter, local):
+    """The columns and the rows of lines whose first one has the names, and what was left out of them."""
     if len(lines) < 2 or len(lines[0]) < 2:
         raise SourceError(f"{origin} does not look like a table: it needs a first row with the names of at least two columns, and data below.")
-    header, rows = [name.strip(SPACES) for name in lines[0]], lines[1:]
+    header, rows, cut = [name.strip(SPACES) for name in lines[0]], lines[1:], {}
+    if local:
+        rows, cut["totals"] = without_totals(rows, sum(map(bool, header)))
+        header, rows, cut["columns"] = without_empty_columns(header, rows)
     names = [safe_name(name) for name in header]
     if not all(header) or len(set(names)) < len(names):
         raise SourceError(f"{origin} has a column without a name, or two with the same one. Fix the first row.")
     if wrong := sum(len(row) != len(header) for row in rows):
         raise SourceError(f"{origin} has {wrong} rows with a different number of columns. Often it is a '{delimiter}' inside a text without quotes.")
-    out = io.StringIO()
-    csv.writer(out, delimiter=delimiter, lineterminator="\n").writerows([header, *rows])
-    return {"header": header, "names": names, "rows": rows, "delimiter": delimiter, "encoding": encoding, "content": out.getvalue().encode("utf-8")}
+    return header, names, rows, {kind: number for kind, number in cut.items() if number}
+
+
+def is_total(row, width):
+    """A row of totals is not complete and starts with Total: a sale of Total protein has all its cells, or something before the name."""
+    cells = [cell.strip(SPACES) for cell in row if cell.strip(SPACES)]
+    return 0 < len(cells) < width and bool(TOTALS.match(cells[0]))
+
+
+def without_totals(rows, width):
+    """The rows without the ones of totals at the end, and how many they were. The blank ones among them stay, as anywhere else."""
+    end = len(rows)
+    while end and (not filled(rows[end - 1]) or is_total(rows[end - 1], width)):
+        end -= 1
+    kept = rows[:end] + [row for row in rows[end:] if not is_total(row, width)]
+    return (kept, len(rows) - len(kept)) if any(map(filled, kept)) else (rows, 0)
+
+
+def without_empty_columns(header, rows):
+    """Excel leaves columns without a name and without any value where somebody gave a format to the cells."""
+    if any(len(row) != len(header) for row in rows):
+        return header, rows, 0
+    places = [place for place, name in enumerate(header) if name or any(row[place].strip(SPACES) for row in rows)]
+    if len(places) < 2:
+        return header, rows, 0
+    return [header[place] for place in places], [[row[place] for place in places] for row in rows], len(header) - len(places)
+
+
+def is_data(value):
+    """A number or a date, which the name of a column is not. A year can be one."""
+    if re.fullmatch(r"(19|20)\d\d", value):
+        return False
+    return any(number_text(value, mark) is not None for mark in ".,") or any(convert(value, {"type": "date", "format": form}) for form in DATE_FORMATS)
+
+
+def under_titles(origin, text):
+    """The table that has lines of title above the names of its columns: its columns, rows, what was left out and its delimiter. None if there is no such table."""
+    def repeated_cells(delimiter):  # the delimiter of the table is the one that many lines have the same number of times: a title can have commas
+        counts = [len(line) - 1 for line in lines_of(origin, text, delimiter) if len(line) > 1]
+        return max((count * counts.count(count) for count in set(counts)), default=0)
+
+    try:
+        delimiter = max(",;\t|", key=repeated_cells)
+        lines = lines_of(origin, text, delimiter)
+    except SourceError:
+        return None
+    width, above = usual_width(lines), 0
+    # a title has at most half of the cells of a row. A table of two columns, with one name missing, also does: it has its delimiter, and a title of a CSV does not
+    while above < min(len(lines), 21) and filled(lines[above]) * 2 <= width and (width - filled(lines[above]) > 1 or len(lines[above]) == 1):
+        above += 1
+    titles = sum(bool(filled(line)) for line in lines[:above])
+    if not above or titles > 20 or above == len(lines) or any(is_data(cell.strip(SPACES)) for cell in lines[above]):  # a row of data is never taken for the names
+        return None
+    try:
+        header, names, rows, cut = as_table(origin, lines[above:], delimiter, True)
+    except SourceError:
+        return None
+    return header, names, rows, {**({"above": titles} if titles else {}), **cut}, delimiter
+
+
+def left_out(table):
+    """What read left out of a file, to tell it to the person, or None."""
+    cut = table.get("cut") or {}
+    if not cut:
+        return None
+    parts = [f"{number} {LEFT_OUT[kind][number > 1]}" for kind, number in cut.items()]
+    said = parts[0] if len(parts) == 1 else f"{', '.join(parts[:-1])}, and {parts[-1]},"
+    return f"NOTE: {said} {'was' if sum(cut.values()) == 1 else 'were'} left out. Say it to the person"
 
 
 def together(origin, tables):
@@ -179,7 +293,8 @@ def together(origin, tables):
     content = out.getvalue().encode("utf-8")
     if len(content) > MAX_BYTES:
         raise SourceError(f"{origin} is bigger than 100 MB. For a first project, start with a part of it.")
-    return {**table, "rows": rows, "content": content, "files": [file.name for file, _ in tables]}
+    cut = {kind: sum(one.get("cut", {}).get(kind, 0) for _, one in tables) for kind in LEFT_OUT}
+    return {**table, "rows": rows, "content": content, "files": [file.name for file, _ in tables], "cut": {kind: number for kind, number in cut.items() if number}}
 
 
 def cell(value):
@@ -285,6 +400,8 @@ def convert(value, column):
         return int(text) if kind == "integer" else float(text)
     if column["format"] in NAMED:
         return named_date(value, column["format"])
+    if column["format"] in SHAPES and not re.fullmatch(SHAPES[column["format"]], value):
+        return None
     forms = DATE_FORMATS[column["format"]]
     for form in forms if isinstance(forms, tuple) else (forms,):
         try:
@@ -301,6 +418,8 @@ def guess(values, delimiter):
         return {"type": "text"}, []
     if any(re.fullmatch(r"0\d+", value) for value in filled):
         return {"type": "text"}, ["has codes that start with 0: kept as text"]
+    if all(re.fullmatch(r"(19|20)\d{6}", value) and convert(value, {"type": "date", "format": "yyyyMMdd"}) for value in filled):  # before the numbers: it is also a whole number
+        return {"type": "date", "format": "yyyyMMdd"}, []
     fits = lambda column: sum(convert(value, column) is not None for value in filled) / len(filled)
     if fits({"type": "integer"}) >= 0.9 and not any("," in value or "." in value for value in filled):
         return {"type": "integer"}, []
@@ -312,8 +431,9 @@ def guess(values, delimiter):
     dates = [form for form in DATE_FORMATS if fits({"type": "date", "format": form}) >= 0.9]
     if dates:
         best = max(dates, key=lambda form: fits({"type": "date", "format": form}))
-        doubt = {"d/M/yyyy", "M/d/yyyy"} <= set(dates) and fits({"type": "date", "format": "d/M/yyyy"}) == fits({"type": "date", "format": "M/d/yyyy"})
-        return {"type": "datetime" if "H" in best else "date", "format": best}, ["ASK: is the day or the month first?"] if doubt else []
+        twin = re.sub(r"^(d/M|M/d)/", lambda start: "M/d/" if start[1] == "d/M" else "d/M/", best)  # the same format with the day and the month the other way round
+        doubt = twin != best and twin in dates and fits({"type": "date", "format": best}) == fits({"type": "date", "format": twin})
+        return {"type": "datetime" if "H" in best or "h" in best else "date", "format": best}, ["ASK: is the day or the month first?"] if doubt else []
     looks_like_a_date = sum(bool(re.match(r"\d{4}-\d\d-\d\d|\d\d?/\d\d?/\d\d", value)) for value in filled) / len(filled) >= 0.9
     return {"type": "text"}, ["looks like a date, but this guide cannot read its format: kept as text"] if looks_like_a_date else []
 
@@ -325,7 +445,7 @@ def tidy(row):
 def look(origin):
     """What a file or a web address looks like, without showing any of its values."""
     table = read(origin)
-    return {"origin": origin, **facts(table["names"], table["header"], table["rows"], table["delimiter"]), **({"files": table["files"]} if table.get("files") else {})}
+    return {"origin": origin, **facts(table["names"], table["header"], table["rows"], table["delimiter"]), **{field: table[field] for field in ("files", "cut") if table.get(field)}}
 
 
 def facts(names, header, data, delimiter=",", typed=None):

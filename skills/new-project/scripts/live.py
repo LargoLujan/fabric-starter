@@ -468,6 +468,8 @@ def events_of(project, file):
     expected = [column["original"] for column in live["columns"].values()]
     if missing := [name for name in expected if name not in found["header"]]:
         stop(f"{file} does not have the columns of what arrives. Missing: {', '.join(missing)}. It has: {', '.join(found['header'])}. Nothing was uploaded.")
+    if said := sources.left_out(found):
+        print(said)
     events = [{name: value for name, value in zip(found["header"], row) if name in expected and value.strip()} for row in found["rows"]]
     return ("\n".join(json.dumps(event, ensure_ascii=False) for event in events) + "\n").encode("utf-8")
 

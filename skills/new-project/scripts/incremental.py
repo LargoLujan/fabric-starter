@@ -368,6 +368,8 @@ def new_tables(plan, known):
         if name in known or plan["source"] == "connection":
             continue
         found[name] = build.read_there(spec)[0] if plan["source"] == "fabric" else sources.read(spec["from"])
+        if plan["source"] != "fabric" and (said := sources.left_out(found[name])):
+            print(said)
         if plan["source"] != "fabric" and found[name]["header"] != (names := [column.get("original", "?") for column in spec["columns"].values()]):
             stop(f"{spec['from']} does not have the columns that plan.json says for {name}. It has: {', '.join(found[name]['header'])}. The plan says: {', '.join(names)}. Nothing was changed. "
                  f"Write in tables.{name}.columns the ones of the file, in their order, each one with its name there as original. Then do apply again.")
@@ -530,6 +532,8 @@ def arrive(folder, table, file, example):
             batches.append(arrival(project, table, str(pathlib.Path(file).resolve()), content))
             put_whole(project, batches[-1], place)
     show(uploaded=f"{batches[-1]['file']}, with {several(len(found['rows']), 'row')}, to Files/landing/new of {project.state['names']['lakehouse']}", next_step="nothing is loaded yet: run")
+    if said := sources.left_out(found):
+        print(said)
     if older:  # right if the source sent the same again; if not, its rows put back what newer files changed
         print(f"NOTE: it is the same as {older[-1]}, which arrived before newer files. Its rows will replace what they changed. ASK if that is right before run.")
 
