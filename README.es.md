@@ -6,7 +6,7 @@ Monta un proyecto de datos pequeño en Microsoft Fabric con Claude Code, desde c
 
 Funciona con tus datos. Si no tienes, trae las ventas de un café pequeño, que son inventadas.
 
-**Empieza aquí: [la página web](https://manuellujanvilchez.onrender.com/fabric-starter/es/).** Va de principio a fin, en quince etapas, y cada paso dice dónde estás, qué haces, qué contesta Claude y qué comprobar:
+**Empieza aquí: [la página web](https://manuellujanvilchez.onrender.com/fabric-starter/es/).** Va de principio a fin, en diecisiete etapas, y cada paso dice dónde estás, qué haces, qué contesta Claude y qué comprobar:
 
 1. **Prepáralo todo.** Marcas lo que ya tienes, te da los comandos para instalar lo que te falta y te escribe el que abre tu proyecto.
 2. **Tu primer proyecto**, con las ventas del café.
@@ -23,6 +23,8 @@ Funciona con tus datos. Si no tienes, trae las ventas de un café pequeño, que 
 13. **Una sola regla para todos**: una lista dice qué ve cada persona, y cambiar la lista es todo lo que haces.
 14. **Pregunta tú a tus datos**: la misma pregunta en SQL, en KQL y en DAX, y cómo guardarla con un nombre.
 15. **Reparte tu informe**: una aplicación con un público para cada grupo, un correo que llega solo, y otra persona que hace su informe con tu modelo.
+16. **Cuando tu modelo crece**: dónde están los datos cuando el informe pregunta, cómo se mide qué tarda, los remedios baratos y lo que no tiene vuelta atrás.
+17. **Datos de otro sitio, sin copiarlos**: un acceso directo a otro lakehouse, quién puede leer lo que hay detrás, y una regla que te escribe cuando pasa algo.
 
 La misma guía está [aquí en GitHub](guide/es.md).
 
@@ -189,7 +191,7 @@ Te enseña la línea que ha cambiado, y vuelve a la versión que funcionaba. Los
 
 La primera vez monta Producción. Después lleva allí cada cambio, cuando ya lo has mirado. Compara los totales, y comprueba que ninguna pieza de Producción lea los datos de Pruebas.
 
-## Mejorarlo: tu estilo, un modelo que contesta más, una hoja para imprimir, una sola regla para todos, tus propias preguntas y una aplicación para repartirlo
+## Mejorarlo: tu estilo, un modelo que contesta más, una hoja para imprimir, una sola regla para todos, tus propias preguntas, una aplicación para repartirlo, qué hacer cuando tu modelo crece y datos de otro sitio sin copiarlos
 
 **Esto es nuevo, y todavía está sin probar en Fabric.** Lo que hace el programa funciona en mi ordenador, con un Fabric de mentira. Lo que se hace con botones sale de las páginas de Microsoft, y falta pulsarlos. Si algo no sale, [abre una incidencia](https://github.com/LargoLujan/fabric-starter/issues).
 
@@ -224,6 +226,10 @@ Comprueba que la hoja suma lo mismo que tu modelo. Y te da el enlace de un PDF y
 **Pregunta tú a tus datos.** Un día te preguntan algo que el informe no dice. Aquí escribes tú la pregunta, en los tres idiomas de Fabric: SQL para las tablas, KQL para lo que llega en directo y DAX para el modelo. Es la misma en los tres, con el número que tiene que salir. No hay comando nuevo. Claude te la escribe si quieres, y te explica cada línea antes de que la lances.
 
 **Reparte tu informe.** Juntas el informe y la hoja en una aplicación: un solo enlace, y un público para cada grupo. Aquí no hay comando, porque son botones de Fabric y los pulsas tú. La guía te dice cuáles, qué licencia hace falta en cada caso y qué ve cada persona. También cómo pedir que el informe llegue por correo, qué es cada fichero de tu proyecto, y cómo dejar que otra persona haga su informe con tu modelo.
+
+**Cuando tu modelo crece.** El café va rápido con 370 ventas. La guía te cuenta qué mirar cuando son millones: dónde están los datos, qué hace de verdad el botón de actualizar, cuánto cabe en tu capacidad y cómo se mide qué gráfico tarda. Aquí no hay comando, y con el café solo se mira. Después vienen cinco remedios baratos, la misma cuenta escrita de dos maneras, y tres cosas para modelos grandes: recargar solo los días nuevos, el formato grande y juntar tablas de dos sitios.
+
+**Datos de otro sitio, sin copiarlos.** Haces un lakehouse que lee la lista de productos de otro, sin copiarla, y lo compruebas desde SQL y desde un cuaderno. Aquí no hay comando, porque son botones de Fabric y los pulsas tú. La guía te dice cuándo conviene copiar y cuándo no, qué pasa si alguien borra el original, quién puede leer lo que hay detrás y qué cuesta duplicar una base de datos entera. También cómo poner una regla que te escribe cuando acaba una carga.
 
 ## Conviene saber
 

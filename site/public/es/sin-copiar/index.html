@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; media-src 'self'; base-uri 'none'; form-action 'none'; frame-src https://www.youtube-nocookie.com">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Datos de otro sitio, sin copiarlos · Microsoft Fabric desde cero, paso a paso</title>
+<meta name="description" content="El café va a abrir una tienda web, y necesita la lista de productos. Esa lista ya existe: está en tu lakehouse, en silver.productos. Si la copias, tendrás dos, y un día no dirán lo mismo. Al acabar esta etapa, sabes leerla desde otro lakehouse, sin copiarla. Y sabes poner una regla que te escribe cuando pasa algo en Fabric.">
+<meta name="author" content="Manuel Luján Vílchez">
+<link rel="canonical" href="https://manuellujanvilchez.onrender.com/fabric-starter/es/sin-copiar/">
+<link rel="alternate" hreflang="en" href="https://manuellujanvilchez.onrender.com/fabric-starter/no-copies/">
+<link rel="alternate" hreflang="es" href="https://manuellujanvilchez.onrender.com/fabric-starter/es/sin-copiar/">
+<meta name="theme-color" content="#0b1020">
+<meta property="og:title" content="Datos de otro sitio, sin copiarlos · Microsoft Fabric desde cero, paso a paso">
+<meta property="og:description" content="El café va a abrir una tienda web, y necesita la lista de productos. Esa lista ya existe: está en tu lakehouse, en silver.productos. Si la copias, tendrás dos, y un día no dirán lo mismo. Al acabar esta etapa, sabes leerla desde otro lakehouse, sin copiarla. Y sabes poner una regla que te escribe cuando pasa algo en Fabric.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://manuellujanvilchez.onrender.com/fabric-starter/es/sin-copiar/">
+<meta property="og:image" content="https://manuellujanvilchez.onrender.com/fabric-starter/art/cover-es.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../../art/icon.png" type="image/png">
+<link rel="preload" href="../../fonts/pixel.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="../../style.css?v=f1357421">
+</head>
+<body id="top" data-copy="Copiar" data-copied="Copiado" data-close="Cerrar">
+<div class="progress" aria-hidden="true"><span></span></div>
+<header class="bar"><a class="brand" href="https://manuellujanvilchez.onrender.com/" aria-label="Web de Manuel Luján Vílchez"><img src="../../art/icon.png" alt="" width="28" height="28">MLV</a>
+<a class="apart" href="../../es/index.html">Inicio</a><a class="apart" href="../../es/ayuda/index.html">Ayuda</a><nav class="stages" aria-label="Etapas"><a class="before" rel="prev" href="../../es/crece/index.html"><small>Antes</small> <span>16. Cuando tu modelo crece</span></a><details class="all"><summary><span><small>Etapa 17 de 17</small><span class="track" aria-hidden="true"><span><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i></span><span><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i></span><span><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="on"></i></span></span></span> <span><b>Datos de otro sitio, sin copiarlos</b> <i>Todas</i></span></summary><div class="blocks"><div><p>Montarlo</p><ol><li><a href="../../es/index.html#step-1"><b>1</b> <span>Prepáralo todo</span></a></li><li><a href="../../es/primer-proyecto/index.html"><b>2</b> <span>Tu primer proyecto</span></a></li><li><a href="../../es/tus-datos/index.html"><b>3</b> <span>Con tus datos</span></a></li><li><a href="../../es/cargas/index.html"><b>4</b> <span>Cargas que se hacen solas</span></a></li><li><a href="../../es/en-directo/index.html"><b>5</b> <span>Datos en directo</span></a></li></ol></div><div><p>Cuidarlo</p><ol><li><a href="../../es/quien-ve-que/index.html"><b>6</b> <span>Quién ve qué</span></a></li><li><a href="../../es/orden/index.html"><b>7</b> <span>Orden y confianza</span></a></li><li><a href="../../es/versiones/index.html"><b>8</b> <span>Tus versiones, con Git</span></a></li><li><a href="../../es/produccion/index.html"><b>9</b> <span>De pruebas a producción</span></a></li></ol></div><div><p>Mejorarlo</p><ol><li><a href="../../es/estilo/index.html"><b>10</b> <span>Un informe con tu estilo</span></a></li><li><a href="../../es/modelo/index.html"><b>11</b> <span>Un modelo que contesta más</span></a></li><li><a href="../../es/para-imprimir/index.html"><b>12</b> <span>Un informe para imprimir</span></a></li><li><a href="../../es/una-sola-regla/index.html"><b>13</b> <span>Una sola regla para todos</span></a></li><li><a href="../../es/pregunta/index.html"><b>14</b> <span>Pregunta tú a tus datos</span></a></li><li><a href="../../es/repartir/index.html"><b>15</b> <span>Reparte tu informe</span></a></li><li><a href="../../es/crece/index.html"><b>16</b> <span>Cuando tu modelo crece</span></a></li><li><a href="#top" aria-current="page"><b>17</b> <span>Datos de otro sitio, sin copiarlos</span> <em>Estás aquí</em></a></li></ol></div></div></details></nav>
+<div class="lang" role="group" aria-label="Idioma"><a lang="es" href="#top" aria-current="page">ES</a><a lang="en" href="../../no-copies/index.html">EN</a></div></header>
+<div class="band top"><div class="wide text"><p class="count">Etapa 17</p><h1>Datos de otro sitio, sin copiarlos</h1><p class="intro">El café va a abrir una tienda web, y necesita la lista de productos. Esa lista ya existe: está en tu lakehouse, en <code>silver.productos</code>. Si la copias, tendrás dos, y un día no dirán lo mismo. Al acabar esta etapa, sabes leerla desde otro lakehouse, sin copiarla. Y sabes poner una regla que te escribe cuando pasa algo en Fabric.</p><ol class="flow"><li class="eliges-entre-copiar-y-apuntar">Eliges entre copiar y apuntar</li><li class="haces-un-acceso-directo">Haces un acceso directo</li><li class="cuentas-las-filas">Cuentas las filas</li><li class="pones-una-regla">Pones una regla</li><li class="lo-quitas">Lo quitas</li></ol><p><strong>Todavía sin probar en Fabric.</strong> Son botones, y los pulsas tú. Sus nombres salen de las páginas de Microsoft, leídas en diciembre de 2026. Los números sí están comprobados, con los ficheros del ejemplo. ¿Algo no sale como aquí? <a target="_blank" rel="noopener" href="https://github.com/LargoLujan/fabric-starter/issues">Cuéntamelo</a>.</p><p><strong>Antes de empezar,</strong> necesitas el café de la <a href="../../es/primer-proyecto/index.html">etapa 2</a>, en tu área Pruebas. ¿Tu informe dice 19.004,1? Perfecto. ¿Dice 18.751,9? Es el total del primer día: también vale, y algún número te saldrá distinto. Lo que hagas va aparte, y al final lo quitas. ¿Habías cerrado la ventana? <a href="../../es/primer-proyecto/index.html#cuando-vuelvas-otro-día">Vuelve a tu carpeta y a tu chat</a>.</p><table class="stack two">
+<thead>
+<tr>
+<th>Lo que quieres</th>
+<th>Tus pasos</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Leer una tabla de otro lakehouse</td>
+<td>Del 1 al 4</td>
+</tr>
+<tr>
+<td>Leer ficheros que están fuera de Fabric</td>
+<td>El <a href="#5-a-un-sitio-de-fuera">5</a> y el <a href="#6-quién-puede-leer-lo-que-hay-detrás">6</a></td>
+</tr>
+<tr>
+<td>Tener en Fabric una base de datos entera</td>
+<td>El <a href="#7-duplicar-una-base-entera">7</a></td>
+</tr>
+<tr>
+<td>Que te escriba cuando pasa algo</td>
+<td>El <a href="#9-el-centro-de-tiempo-real">9</a> y el <a href="#10-que-te-avise-él">10</a></td>
+</tr>
+</tbody>
+</table></div></div>
+<main class="band"><div class="guide"><nav class="list" id="list"><h2>Los 13 pasos</h2><ol><li><a href="#1-copiar-apuntar-o-duplicar"><b>1</b><span>Copiar, apuntar o duplicar</span></a></li><li><a href="#2-si-alguien-borra-el-original"><b>2</b><span>Si alguien borra el original</span></a></li><li><a href="#3-haz-uno-a-mano"><b>3</b><span>Haz uno, a mano</span></a></li><li><a href="#4-míralo-desde-sql-y-desde-un-cuaderno"><b>4</b><span>Míralo desde SQL y desde un cuaderno</span></a></li><li><a href="#5-a-un-sitio-de-fuera"><b>5</b><span>A un sitio de fuera</span></a></li><li><a href="#6-quién-puede-leer-lo-que-hay-detrás"><b>6</b><span>Quién puede leer lo que hay detrás</span></a></li><li><a href="#7-duplicar-una-base-entera"><b>7</b><span>Duplicar una base entera</span></a></li><li><a href="#8-que-lo-tuyo-salga-a-onelake"><b>8</b><span>Que lo tuyo salga a OneLake</span></a></li><li><a href="#9-el-centro-de-tiempo-real"><b>9</b><span>El centro de tiempo real</span></a></li><li><a href="#10-que-te-avise-él"><b>10</b><span>Que te avise él</span></a></li><li><a href="#11-quítalo-sin-borrar-el-original"><b>11</b><span>Quítalo, sin borrar el original</span></a></li><li><a href="#12-lo-que-todavía-falta"><b>12</b><span>Lo que todavía falta</span></a></li><li><a href="#13-la-chuleta-de-los-datos-de-fuera"><b>13</b><span>La chuleta de los datos de fuera</span></a></li></ol></nav>
+<div class="text"><section class="stage" id="1-copiar-apuntar-o-duplicar"><p class="count">Paso 1 de 13</p><h2 tabindex="-1">Copiar, apuntar o duplicar</h2><p class="places"><span class="place at-read">Solo para leer</span></p><p>La guía casi siempre ha copiado tus datos. Hay otras dos maneras, y la primera ya salió en la <a href="../../es/pregunta/index.html#1-acerca-tu-tabla-gold">etapa 14</a>:</p><ul class="words"><li class="acceso-directo-shortcut"><svg class="sign" viewBox="0 0 10 10" width="40" height="40" aria-hidden="true"><path d="M0 0h10v1h-10zM0 1h1v1h-1zM9 1h1v1h-1zM0 2h1v1h-1zM2 2h6v1h-6zM9 2h1v1h-1zM0 3h1v1h-1zM2 3h1v1h-1zM7 3h1v1h-1zM9 3h1v1h-1zM0 4h1v1h-1zM2 4h1v1h-1zM7 4h1v1h-1zM9 4h1v1h-1zM0 5h1v1h-1zM2 5h1v1h-1zM7 5h1v1h-1zM9 5h1v1h-1zM0 6h1v1h-1zM2 6h1v1h-1zM5 6h1v1h-1zM7 6h1v1h-1zM9 6h1v1h-1zM0 7h1v1h-1zM2 7h1v1h-1zM7 7h1v1h-1zM9 7h1v1h-1zM0 8h1v1h-1zM2 8h1v1h-1zM7 8h1v1h-1zM9 8h1v1h-1zM0 9h3v1h-3zM7 9h3v1h-3z" fill="currentColor"/></svg><div><b>Acceso directo (shortcut)</b><span>Una tabla que se ve en tu lakehouse, y que está en otro sitio.</span><i>Como los iconos de tu escritorio: abren el programa, y no son el programa.</i></div></li><li class="duplicado-mirroring"><svg class="sign" viewBox="0 0 10 10" width="40" height="40" aria-hidden="true"><path d="M2 0h6v1h-6zM1 1h1v1h-1zM8 1h1v1h-1zM0 2h2v1h-2zM8 2h2v1h-2zM0 3h1v1h-1zM2 3h6v1h-6zM9 3h1v1h-1zM0 4h1v1h-1zM9 4h1v1h-1zM0 5h2v1h-2zM8 5h2v1h-2zM0 6h1v1h-1zM2 6h6v1h-6zM9 6h1v1h-1zM0 7h1v1h-1zM9 7h1v1h-1zM0 8h2v1h-2zM8 8h2v1h-2zM2 9h6v1h-6z" fill="currentColor"/></svg><div><b>Duplicado (mirroring)</b><span>Una copia de una base de datos entera, que Fabric hace y pone al día sin ti.</span><i>Como un espejo: lo que se mueve delante, se mueve dentro.</i></div></li></ul><table class="stack">
+<thead>
+<tr>
+<th>Tus datos</th>
+<th>Lo mejor</th>
+<th>Quién los pone al día</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ya están en Fabric, en otro lakehouse</td>
+<td>Un acceso directo</td>
+<td>Nadie: es el mismo dato</td>
+</tr>
+<tr>
+<td>Son ficheros de Azure, de Amazon o de SharePoint</td>
+<td>Un acceso directo</td>
+<td>Nadie: es el mismo dato</td>
+</tr>
+<tr>
+<td>Están en una base de datos que cambia todo el día</td>
+<td>Un duplicado</td>
+<td>Fabric</td>
+</tr>
+<tr>
+<td>Hay que limpiarlos, o guardar cómo eran antes</td>
+<td>Una copia, como en la <a href="../../es/tus-datos/index.html">etapa 3</a></td>
+<td>Tu pipeline</td>
+</tr>
+</tbody>
+</table><p><strong>¿Dudas?</strong> Prueba primero el acceso directo: no ocupa sitio, y se quita en un minuto.</p></section><section class="stage" id="2-si-alguien-borra-el-original"><p class="count">Paso 2 de 13</p><h2 tabindex="-1">Si alguien borra el original</h2><p class="places"><span class="place at-read">Solo para leer</span></p><table class="stack two">
+<thead>
+<tr>
+<th>Si…</th>
+<th>Entonces…</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Borras el acceso directo</td>
+<td>El original se queda como estaba</td>
+</tr>
+<tr>
+<td>Borran el original, lo mueven o le cambian el nombre</td>
+<td>El acceso directo sigue ahí, y puede dejar de funcionar</td>
+</tr>
+<tr>
+<td>Cambia una fila del original</td>
+<td>La ves cambiada</td>
+</tr>
+<tr>
+<td>Escribes en el acceso directo, y tienes permiso en los dos sitios</td>
+<td>Escribes en el original</td>
+</tr>
+<tr>
+<td>Apuntas a un esquema o a una carpeta, y borras algo <strong>de dentro</strong></td>
+<td>Se borra en el original</td>
+</tr>
+</tbody>
+</table><p>La última es la peligrosa. Por eso aquí apuntas a una sola tabla, y no a un esquema.</p><p><strong>Cuidado:</strong> no apuntes nunca desde Producción a Pruebas. El día que alguien borre Pruebas, el informe de todos se queda sin datos.</p></section><section class="stage" id="3-haz-uno-a-mano"><p class="count">Paso 3 de 13</p><h2 tabindex="-1">Haz uno, a mano</h2><ol class="open"><li id="1-un-lakehouse-para-la-tienda"><h3>Un lakehouse para la tienda</h3><p class="places"><span class="place at-fabric">Estás en: Fabric</span></p><ol>
+<li>En tu área, <strong>Pruebas</strong>, pulsa <strong>New item</strong> (Nuevo elemento).</li>
+<li>Elige <strong>Lakehouse</strong>, y llámalo <code>tienda_web</code>.</li>
+<li>Deja marcada la casilla <strong>Lakehouse schemas</strong> (Esquemas de Lakehouse).</li>
+<li>Pulsa <strong>Create</strong> (Crear).</li>
+</ol><p class="check"><strong>Qué comprobar:</strong> se abre vacío. A la izquierda, en el <strong>Explorer</strong> (Explorador), dentro de <strong>Tables</strong> (Tablas), está <code>dbo</code>.</p></li><li id="2-el-acceso-directo"><h3>El acceso directo</h3><p class="places"><span class="place at-fabric">Estás en: Fabric</span></p><ol>
+<li>Pulsa los tres puntos de <code>dbo</code>, y <strong>New table shortcut</strong> (Nuevo acceso directo de tabla).</li>
+<li>En <strong>Internal sources</strong> (Orígenes internos), elige <strong>Microsoft OneLake</strong>.</li>
+<li>Elige el lakehouse del café, <code>ventas_cafe_data</code>, y pulsa <strong>Next</strong> (Siguiente).</li>
+<li>¿Te pregunta por el método de conexión? Deja <strong>Pass-through</strong>.</li>
+<li>Abre <strong>Tables</strong> (Tablas), abre <code>silver</code>, y marca <code>productos</code>.</li>
+<li>Pulsa <strong>Next</strong> (Siguiente), y después, <strong>Create</strong> (Crear).</li>
+</ol><p class="check"><strong>Qué comprobar:</strong> dentro de <code>dbo</code> está <code>productos</code>. Púlsala: son los cuatro productos del café. En sus propiedades pone <strong>Shortcut Type</strong> (Tipo de acceso directo): no es una copia.</p></li></ol></section><section class="stage" id="4-míralo-desde-sql-y-desde-un-cuaderno"><p class="count">Paso 4 de 13</p><h2 tabindex="-1">Míralo desde SQL y desde un cuaderno</h2><p>Se usa como una tabla más.</p><ol class="open"><li id="1-desde-sql"><h3>Desde SQL</h3><p class="places"><span class="place at-fabric">Estás en: Fabric</span></p><ol>
+<li>En <code>tienda_web</code>, arriba a la derecha, pulsa <strong>Analyze data with</strong> (Análisis de datos con), y elige <strong>SQL analytics endpoint</strong>.</li>
+<li>Pulsa <strong>New SQL query</strong> (Nueva consulta de SQL).</li>
+<li>Pega esto, y pulsa <strong>Run</strong> (Ejecutar).</li>
+</ol><pre class="to-code" data-to="Código en SQL"><code>SELECT COUNT(*) AS filas
+FROM dbo.productos;</code></pre><p class="check"><strong>Qué comprobar:</strong> en <strong>Results</strong> (Resultados) pone 4, como en el original. ¿No encuentra la tabla? Pulsa <strong>Refresh</strong> (Actualizar), en el <strong>Explorer</strong> (Explorador), y espera un minuto.</p><p>Ahora únela a las ventas del café. El nombre de su lakehouse va delante:</p><pre class="to-code" data-to="Código en SQL"><code>SELECT p.categoria, ROUND(SUM(v.unidades * v.precio), 2) AS ventas
+FROM ventas_cafe_data.silver.ventas AS v
+JOIN dbo.productos AS p ON p.id_producto = v.id_producto
+GROUP BY p.categoria
+ORDER BY ventas DESC;</code></pre><p class="check"><strong>Qué comprobar:</strong> 10849.2 de comida y 8154.9 de bebida, como en la <a href="../../es/pregunta/index.html#5-junta-dos-tablas">etapa 14</a>.</p></li><li id="2-desde-un-cuaderno"><h3>Desde un cuaderno</h3><p class="places"><span class="place at-fabric">Estás en: Fabric</span></p><ol>
+<li>Vuelve a <code>tienda_web</code>. Pulsa <strong>Analyze data with</strong> (Análisis de datos con), <strong>Notebook</strong> y <strong>New notebook</strong> (Nuevo cuaderno).</li>
+<li>Arriba, pulsa el nombre que trae, y llámalo <code>prueba_tienda</code>.</li>
+<li>Borra lo que trae la celda, y pega esto.</li>
+<li>Ejecútala con el triángulo de la izquierda. La primera vez tarda alrededor de un minuto.</li>
+</ol><pre class="to-code" data-to="Código en SQL"><code>%%sql
+SELECT COUNT(*) AS filas
+FROM dbo.productos</code></pre><p class="check"><strong>Qué comprobar:</strong> 4 otra vez.</p><details class="help"><summary>¿Hacía falta el acceso directo?</summary><p>En SQL, y en la misma área, no: basta con poner delante el nombre del lakehouse, como con las ventas. Para otra área, ficheros de fuera o un modelo de la tienda, sí.</p></details></li></ol></section><section class="stage" id="5-a-un-sitio-de-fuera"><p class="count">Paso 5 de 13</p><h2 tabindex="-1">A un sitio de fuera</h2><p class="places"><span class="place at-read">Solo para leer</span></p><p>En el paso 3, en vez de los orígenes internos, eliges uno de <strong>External sources</strong> (Orígenes externos):</p><table class="stack two">
+<thead>
+<tr>
+<th>Dónde están los datos</th>
+<th>Qué te pide Fabric</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Azure Data Lake Storage</td>
+<td>La dirección (URL), y una cuenta que pueda leerlos</td>
+</tr>
+<tr>
+<td>Amazon S3</td>
+<td>La dirección, y una clave con su secreto. Ahí solo se lee</td>
+</tr>
+<tr>
+<td>OneDrive o SharePoint</td>
+<td>La dirección de tu sitio, y tu cuenta de trabajo</td>
+</tr>
+<tr>
+<td>Un servidor de tu empresa</td>
+<td>La dirección, la clave y una <a href="../../es/tus-datos/index.html#3-pregunta-si-hace-falta-una-puerta-de-enlace">puerta de enlace</a></td>
+</tr>
+</tbody>
+</table><p>La clave, o la contraseña, la escribes tú en la ventana de Fabric, y se guarda en una conexión, como las de la <a href="../../es/tus-datos/index.html#2-crea-la-conexión-si-te-hace-falta">etapa 3</a>. <strong>Claude no te la pide nunca,</strong> y en el chat no se pega. ¿La has pegado sin querer? Pide una nueva, y que anulen la vieja.</p><details class="help"><summary>¿Son ficheros sueltos, como un CSV?</summary><p>El acceso directo va en <strong>Files</strong> (Archivos), con <strong>New shortcut</strong> (Nuevo acceso directo), y un cuaderno los lee.</p></details></section><section class="stage" id="6-quién-puede-leer-lo-que-hay-detrás"><p class="count">Paso 6 de 13</p><h2 tabindex="-1">Quién puede leer lo que hay detrás</h2><p class="places"><span class="place at-read">Solo para leer</span></p><p>Depende de con qué cuenta se abre la puerta de detrás:</p><table class="stack">
+<thead>
+<tr>
+<th>Cómo lo leen</th>
+<th>Con qué cuenta</th>
+<th>Quién ve los datos</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Un acceso directo dentro de Fabric, desde un cuaderno</td>
+<td>La de cada persona</td>
+<td>Quien tiene permiso en los dos sitios</td>
+</tr>
+<tr>
+<td>El mismo, desde SQL, tal como viene</td>
+<td>La del dueño del lakehouse, que eres tú</td>
+<td>Quien puede usar ese SQL, aunque no tenga permiso en el original</td>
+</tr>
+<tr>
+<td>Un acceso directo a un sitio de fuera</td>
+<td>La de la conexión</td>
+<td>Cualquiera que pueda entrar en tu lakehouse</td>
+</tr>
+</tbody>
+</table><p>En las dos últimas, das permiso para lo tuyo, y ven también lo de detrás. Piénsalo antes de dar acceso, como en la <a href="../../es/quien-ve-que/index.html">etapa 6</a>.</p></section><section class="stage" id="7-duplicar-una-base-entera"><p class="count">Paso 7 de 13</p><h2 tabindex="-1">Duplicar una base entera</h2><p class="places"><span class="place at-read">Solo para leer</span></p><p>Aquí sí hay una copia, y la hace Fabric: trae la base de datos, y después cada cambio, casi al momento.</p><table class="stack two">
+<thead>
+<tr>
+<th>Pregunta</th>
+<th>Respuesta</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>¿Qué bases valen?</td>
+<td>Azure SQL, SQL Server, Azure Cosmos DB, PostgreSQL de Azure, Oracle, SAP, Snowflake y Google BigQuery, entre otras</td>
+</tr>
+<tr>
+<td>¿Cuánto cuesta copiar?</td>
+<td>Nada: no gasta de tu capacidad</td>
+</tr>
+<tr>
+<td>¿Y guardar la copia?</td>
+<td>Gratis hasta 1 TB (mil gigas) por cada unidad de tu capacidad. Con la más pequeña, la F2, son 2 TB</td>
+</tr>
+<tr>
+<td>¿Y preguntarle?</td>
+<td>Lo de siempre: cada consulta gasta de tu capacidad</td>
+</tr>
+<tr>
+<td>¿Y si paro la capacidad?</td>
+<td>Deja de copiar, y lo guardado se paga</td>
+</tr>
+</tbody>
+</table><p>El café no lo necesita: sus datos son dos ficheros. ¿Tú sí? Los pasos cambian con cada base, y hay que tocar algo en ella. Enséñale a quien la lleva <a target="_blank" rel="noopener" href="https://learn.microsoft.com/es-es/fabric/mirroring/overview">la página de Microsoft</a>.</p></section><section class="stage" id="8-que-lo-tuyo-salga-a-onelake"><p class="count">Paso 8 de 13</p><h2 tabindex="-1">Que lo tuyo salga a OneLake</h2><p class="places"><span class="place at-read">Solo con un Eventhouse, o con un modelo que guarda sus datos</span></p><p>OneLake es el disco de Fabric: se puede apuntar a lo que está ahí. Dos cosas no salen solas, y cada una tiene su interruptor.</p><ol class="open"><li id="1-una-tabla-del-eventhouse"><h3>Una tabla del Eventhouse</h3><p class="places"><span class="place at-fabric">Estás en: Fabric</span></p><ol>
+<li>Abre la base de datos KQL de la <a href="../../es/en-directo/index.html">etapa 5</a>, <code>ventas_cafe_4_kql</code>.</li>
+<li>Pulsa la tabla <code>bronze_ventas_directo</code>, la que guarda todo lo que llega.</li>
+<li>A la derecha, en <strong>OneLake</strong>, cambia <strong>Availability</strong> (Disponibilidad) a <strong>Enabled</strong> (Habilitado).</li>
+<li>¿Sale <strong>Apply to existing tables</strong> (Aplicar a las tablas existentes)? Márcalo, para que salga también lo que ya había.</li>
+<li>Pulsa <strong>Enable</strong> (Habilitar).</li>
+</ol><p class="check"><strong>Qué comprobar:</strong> en <code>tienda_web</code>, empieza otro acceso directo, y elige <code>ventas_cafe_4_kql</code> en vez del lakehouse. En la lista sale esa tabla.</p><p><strong>Cuidado:</strong> enciéndelo en una tabla, y no en la base de datos entera. Mientras está encendido, Fabric no deja vaciarla, y Claude vacía <code>silver_ventas_directo_rows</code> cuando le pides «haz lo directo otra vez, desde el principio», o si cambias la clave o un tipo en el plan. ¿Está encendido en todas? Apágalo antes, y enciéndelo después.</p></li><li id="2-las-tablas-de-un-modelo"><h3>Las tablas de un modelo</h3><p class="places"><span class="place at-fabric">Estás en: Fabric</span></p><p>El modelo del café no lo necesita: lee tus tablas donde están. Esto es para uno que guarda los datos dentro, como casi todos los de Power BI Desktop, y que está en un área de Fabric.</p><ol>
+<li>En tu área, abre los tres puntos del modelo, y <strong>Settings</strong> (Configuración).</li>
+<li>Abre <strong>OneLake integration</strong> (Integración de OneLake), ponlo en <strong>On</strong> (Activado), y pulsa <strong>Apply</strong> (Aplicar).</li>
+<li>Actualiza el modelo. Hasta entonces, no sale nada.</li>
+</ol><p class="check"><strong>Qué comprobar:</strong> empieza otro acceso directo, y elige el modelo: salen sus tablas. Sus totales, las medidas, no.</p></li></ol></section><section class="stage" id="9-el-centro-de-tiempo-real"><p class="count">Paso 9 de 13</p><h2 tabindex="-1">El centro de tiempo real</h2><p class="places"><span class="place at-fabric">Estás en: Fabric</span></p><p>Lo que pasa ahora mismo tiene su propia página, que ya salió en la <a href="../../es/orden/index.html#9-búscalo-en-el-catálogo">etapa 7</a>. En inglés, <em>Real-Time hub</em>.</p><ol>
+<li>En la barra de la izquierda, pulsa <strong>Real-Time</strong>.</li>
+<li>Mira <strong>Streaming data</strong> (Datos de streaming), la primera página.</li>
+<li>En la columna <strong>Source item</strong> (Elemento de origen), busca <code>ventas_cafe_5_eventos</code>: es tu Eventstream.</li>
+</ol><p class="check"><strong>Qué comprobar:</strong> está ahí, si montaste lo directo con un Eventstream. Con ficheros, no sale nada tuyo, y está bien.</p><table class="stack two">
+<thead>
+<tr>
+<th>La página</th>
+<th>Qué hay</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Streaming data</strong> (Datos de streaming)</td>
+<td>Los flujos y las tablas KQL que puedes ver</td>
+</tr>
+<tr>
+<td><strong>Fabric events</strong> (Eventos de Fabric)</td>
+<td>Lo que pasa en tus piezas: una carga acaba, o llega un fichero</td>
+</tr>
+<tr>
+<td><strong>Azure events</strong> (Eventos de Azure)</td>
+<td>Lo que pasa en tus ficheros de Azure</td>
+</tr>
+<tr>
+<td><strong>Rules</strong> (Reglas)</td>
+<td>Los avisos que has puesto. Está en vista previa</td>
+</tr>
+</tbody>
+</table></section><section class="stage" id="10-que-te-avise-él"><p class="count">Paso 10 de 13</p><h2 tabindex="-1">Que te avise él</h2><p class="places"><span class="place at-fabric">Estás en: Fabric</span></p><p>El correo de la <a href="../../es/cargas/index.html#11-pide-un-correo-si-falla">etapa 4</a> solo avisa si falla una carga del horario. Una regla mira también las que lanzas tú, y avisa de lo que elijas. La pieza se llama <strong>Activator</strong>. Empieza por algo que puedes probar ya: que una carga acaba bien.</p><ol>
+<li>En el centro de tiempo real, abre <strong>Fabric events</strong> (Eventos de Fabric).</li>
+<li>Pon el ratón sobre <strong>Job events</strong> (Eventos de trabajo), y pulsa <strong>Set alert</strong> (Establecer alerta).</li>
+<li>En <strong>Rule name</strong>, el nombre de la regla, escribe <code>Carga terminada</code>.</li>
+<li>En <strong>Source</strong> (Origen), pulsa <strong>Select source events</strong> (Seleccionar eventos de origen).</li>
+<li>En <strong>Event types</strong> (Tipos de eventos), deja solo <code>Microsoft.Fabric.ItemJobSucceeded</code>: ha acabado bien.</li>
+<li>Deja <strong>By item</strong>. Elige tu área, Pruebas, y tu pipeline, <code>ventas_cafe_pipeline</code>.</li>
+<li>Pulsa <strong>Next</strong> (Siguiente), y <strong>Save</strong> (Guardar).</li>
+<li>En <strong>Check</strong> (Comprobar), elige <strong>On each event</strong> (En cada evento).</li>
+<li>En <strong>Select action</strong> (Seleccionar acción), elige <strong>Send email</strong> (Enviar correo electrónico), y escribe tu correo del trabajo.</li>
+<li>En <strong>Save location</strong> (Guardar ubicación), elige Pruebas y <strong>Create a new item</strong> (Crear un nuevo elemento). Llámalo <code>avisos_cafe</code>.</li>
+<li>Pulsa <strong>Create</strong> (Crear), y <strong>Done</strong> (Listo).</li>
+</ol><p class="check"><strong>Qué comprobar:</strong> abre <code>ventas_cafe_pipeline</code>, pulsa <strong>Run</strong> (Ejecutar), y espera a que acabe. ¿Te pregunta por <code>full</code>? Deja <code>false</code>. En unos minutos te llega un correo.</p><ul>
+<li><strong>¿Y si falla?</strong> Haz otra igual, con <code>Microsoft.Fabric.ItemJobFailed</code>. Salta también si la carga se cancela.</li>
+<li><strong>¿A quién puede escribir?</strong> Solo a gente de tu organización.</li>
+<li><strong>¿Hay que pagar?</strong> Gasta un poco de tu capacidad cada hora, aunque no avise de nada. Pararla no basta: gasta hasta que la borras.</li>
+</ul><details class="help"><summary>¿Solo sabe escribir correos?</summary><p>También escribe en Teams, o lanza un pipeline o un cuaderno. Así, una carga empieza cuando llega un fichero.</p></details></section><section class="stage" id="11-quítalo-sin-borrar-el-original"><p class="count">Paso 11 de 13</p><h2 tabindex="-1">Quítalo, sin borrar el original</h2><p class="places"><span class="place at-fabric">Estás en: Fabric</span></p><p>Antes de borrar cada pieza, lee la ventana: te dice <a href="../../es/orden/index.html#17-lo-que-vuelve-y-lo-que-no">si vuelve o no</a>.</p><ol>
+<li>En <code>tienda_web</code>, pulsa los tres puntos de <code>productos</code>, y <strong>Delete</strong> (Eliminar).</li>
+<li>Abre <code>ventas_cafe_data</code>, y en <code>silver</code> pulsa <code>productos</code>. Siguen los cuatro.</li>
+<li>En tu área, borra <code>prueba_tienda</code>, y después, <code>tienda_web</code>.</li>
+<li>En el centro de tiempo real, abre <strong>Rules</strong> (Reglas). En los tres puntos de <code>Carga terminada</code>, pulsa <strong>Delete</strong> (Eliminar).</li>
+<li>En tu área, borra también <code>avisos_cafe</code>.</li>
+<li>¿Encendiste algo en el paso 8? Apágalo en el mismo sitio.</li>
+</ol><p class="check"><strong>Qué comprobar:</strong> pregunta en el chat «¿cuánto suma mi tabla gold?». Sigue en 19.004,1: tu proyecto está igual.</p></section><section class="stage" id="12-lo-que-todavía-falta"><p class="count">Paso 12 de 13</p><h2 tabindex="-1">Lo que todavía falta</h2><p class="places"><span class="place at-read">Solo para leer</span></p><table class="stack two">
+<thead>
+<tr>
+<th>Esto</th>
+<th>Qué pasa</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Que lo haga Claude</td>
+<td>La guía no tiene un comando para esto</td>
+</tr>
+<tr>
+<td>Llevarlo a Producción</td>
+<td>No viaja. Allí se hace otra vez, y apuntando a lo de Producción</td>
+</tr>
+<tr>
+<td>Que se borre con el proyecto</td>
+<td>No: Claude solo borra lo que ha creado él. Usa el <a href="#11-quítalo-sin-borrar-el-original">paso 11</a></td>
+</tr>
+<tr>
+<td>Montar un duplicado</td>
+<td>Aquí solo está contado</td>
+</tr>
+<tr>
+<td>Verlo funcionar</td>
+<td>Voy a probar primero el correo del <a href="#10-que-te-avise-él">paso 10</a>, y la tabla del <a href="#6-quién-puede-leer-lo-que-hay-detrás">paso 6</a> con otra cuenta</td>
+</tr>
+</tbody>
+</table></section><section class="stage" id="13-la-chuleta-de-los-datos-de-fuera"><p class="count">Paso 13 de 13</p><h2 tabindex="-1">La chuleta de los datos de fuera</h2><p class="places"><span class="place at-read">Solo para leer</span></p><table class="stack two">
+<thead>
+<tr>
+<th>Quiero…</th>
+<th>Qué hago</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Leer una tabla de otro lakehouse</td>
+<td><strong>New table shortcut</strong> (Nuevo acceso directo de tabla), en los tres puntos de <code class="name">dbo</code></td>
+</tr>
+<tr>
+<td>Leer ficheros de fuera</td>
+<td>Lo mismo, y elijo en <strong>External sources</strong> (Orígenes externos)</td>
+</tr>
+<tr>
+<td>Tener una base de datos entera, siempre al día</td>
+<td>Un duplicado, con quien lleva esa base</td>
+</tr>
+<tr>
+<td>Que me avise</td>
+<td><strong>Set alert</strong> (Establecer alerta). Si ya no quiero la regla, la borro</td>
+</tr>
+</tbody>
+</table><p>Quédate con dos frases:</p><ul>
+<li>Borrar el acceso directo no borra nada. Borrar algo de dentro, sí.</li>
+<li>Antes de compartir un lakehouse, mira a dónde llevan sus accesos directos.</li>
+</ul></section><p class="go beside"><a class="back" href="../../es/crece/index.html"><small>Antes: Etapa 16</small>Cuando tu modelo crece</a><a class="main" href="../../es/ayuda/index.html"><small>Siguiente</small>Ayuda</a></p></div></div></main>
+<footer class="band"><p>Hecho por <a href="https://manuellujanvilchez.onrender.com/">Manuel Luján Vílchez</a>. <a href="https://github.com/LargoLujan/fabric-starter">Ver en GitHub</a>. Licencia MIT, salvo el pixel art y la letra pixel. Sin relación con Microsoft ni Anthropic.</p></footer>
+<script src="../../guide.js?v=80ab39f9"></script>
+</body>
+</html>

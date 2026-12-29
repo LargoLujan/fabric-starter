@@ -8,11 +8,11 @@ From your data to a Power BI report that updates by itself. You say what you wan
 
 **What you need:** a computer with Windows, a Fabric account (the trial is free, and lasts 60 days) and a paid Claude plan. The programs are free. You get everything in stage 1. To share the report, in stage 6, you also need a Power BI license: a paid one, or [its free trial](#2-create-your-workspace).
 
-There are fifteen stages, and they go in order. In the first five, you build it. In stage 2, an example: the sales of a café. In stage 3 you do the same with your own data: with an Excel file the steps are the same, and with a database there is one more, the connection. In stages 4 and 5 you go back to the café, to make it load by itself and to see it live.
+There are seventeen stages, and they go in order. In the first five, you build it. In stage 2, an example: the sales of a café. In stage 3 you do the same with your own data: with an Excel file the steps are the same, and with a database there is one more, the connection. In stages 4 and 5 you go back to the café, to make it load by itself and to see it live.
 
 In the next four, you look after it, once other people look at it: who sees what, which one is right, how to go back, and how to change something without anyone finding it half done.
 
-And in the last six, you make it better: you put your colors on the report, you have it answer more questions, you get one to print, you make one rule for everybody, you ask your data yourself and you share it all with one app. They are new, and they have not been tried in Fabric yet.
+And in the last eight, you make it better: you put your colors on the report, you have it answer more questions, you get one to print, you make one rule for everybody, you ask your data yourself, you share it all with one app, you know where to look when your model grows and you read data from somewhere else without copying it. They are new, and they have not been tried in Fabric yet.
 
 <!-- web films -->
 <!-- / -->
@@ -34,6 +34,8 @@ And in the last six, you make it better: you put your colors on the report, you 
 | [13. One rule for everybody](#13-one-rule-for-everybody) | You write a list with what each person sees | Only one role, and giving or taking access is changing the list |
 | [14. Ask your data yourself](#14-ask-your-data-yourself) | You write the same question in SQL, in KQL and in DAX | You ask what the report does not say, and you check a number in another way |
 | [15. Share your report](#15-share-your-report) | You put the report and the sheet in an app, with an audience for each group | Only one link, and each person finds what is theirs |
+| [16. When your model grows](#16-when-your-model-grows) | You look at where the data is, measure what takes long and try the cheap remedies | You know what to look at if it is slow, and what cannot be undone |
+| [17. Data from somewhere else, without a copy](#17-data-from-somewhere-else-without-a-copy) | You make a shortcut to a table of another lakehouse, and set a rule that tells you | Data that is in only one place, and an email when something happens |
 
 At each step you see what you do, what Claude answers and what you should get. And at the top, a label that tells you where you are:
 
@@ -279,7 +281,7 @@ claude plugin list
 
 <!-- video 1 3:34 -->
 
-> **What have you just installed?** Ten commands, which you type in the chat with Claude. Four are for building it. `new-project` builds the project: it is the one in step 5. `new-data` makes it load only what is new, and `table-care` puts it on a schedule and looks after the tables: both are in [stage 4](#4-loads-that-run-by-themselves). And `live-data`, in [stage 5](#5-live-data), is for data that never stops arriving. Three are for looking after it later: `data-rules`, `save-versions` and `to-production`, in stages 6 to 9. And the rest are for making it better: `report-style`, `better-model` and `print-report`, in stages 10 to 15. You do not have to learn them: type `/` in the chat, and Claude shows them to you.
+> **What have you just installed?** Ten commands, which you type in the chat with Claude. Four are for building it. `new-project` builds the project: it is the one in step 5. `new-data` makes it load only what is new, and `table-care` puts it on a schedule and looks after the tables: both are in [stage 4](#4-loads-that-run-by-themselves). And `live-data`, in [stage 5](#5-live-data), is for data that never stops arriving. Three are for looking after it later: `data-rules`, `save-versions` and `to-production`, in stages 6 to 9. And the rest are for making it better: `report-style`, `better-model` and `print-report`, in stages 10 to 17. You do not have to learn them: type `/` in the chat, and Claude shows them to you.
 
 #### 7. Choose a Claude plan
 
@@ -664,7 +666,7 @@ In Fabric you have a lakehouse, three notebooks, a model, a report and a pipelin
 | Show it to somebody | **Share** is not enough: the report reads the data with the account of whoever looks at it, and that person may see it empty. How to give them access is in [stage 6](#6-who-sees-what). Until then, show it on your own screen |
 | Change something | Say, for example: “add a total with the sales of each month” |
 | Understand a piece | Say: “explain what the silver notebook does” |
-| Delete it all | If you are going to do stages 4 to 15, wait: they go on with this café. If not, say: “delete everything”. The guide asks Claude to show you the list first, and to wait for your yes. What it created goes, with [everything inside](#change-it-or-delete-it) |
+| Delete it all | If you are going to do stages 4 to 17, wait: they go on with this café. If not, say: “delete everything”. The guide asks Claude to show you the list first, and to wait for your yes. What it created goes, with [everything inside](#change-it-or-delete-it) |
 
 #### When you come back another day
 
@@ -1048,7 +1050,7 @@ In stage 1 you said whether you want to see the code. With that, Claude suggests
 > | SharePoint, or an API | Notebook, or Dataflow Gen2 |
 > | A database, and later only what is new | Notebook |
 >
-> These are the limits of this guide: Fabric allows more. And if several work, look at this:
+> These are the limits of this guide: Fabric allows more. A Fabric table, for example, can be read [without copying it](#17-data-from-somewhere-else-without-a-copy). And if several work, look at this:
 >
 > | Way | Choose it if… | Keep in mind |
 > |---|---|---|
@@ -1423,7 +1425,7 @@ Only you can do this step, and it takes a minute. Claude gives you the link to t
 2. In **Failure notifications**, write who gets the email, and choose them: you, and somebody else, in case you are on vacation. They have to be people or groups that are already in your organization.
 3. It saves by itself, as soon as you choose the person. Do you see a **Save** button? Then click it.
 
-It only tells you about the scheduled loads. Not about the ones you start by hand.
+It only tells you about the scheduled loads. Not about the ones you start by hand: for that there is the rule of [stage 17](#10-have-it-tell-you).
 
 ### 12. If it fails, ask why
 
@@ -1482,7 +1484,7 @@ Claude does them, with the same command as the schedule, `/fabric-starter:table-
 
 With your yes, it adds a notebook to your project: it is the one that looks after the tables. Once a week, at night, is enough.
 
-With a project that you have just built, it will normally tell you that it is not needed yet. Ask again in a few weeks.
+With a project that you have just built, it will normally tell you that it is not needed yet. Ask again in a few weeks. Are the tables fine, and is the report still slow? [Measure what takes long](#4-measure-before-you-touch).
 
 **What to check:** Claude gives you the numbers from before and after. There are fewer files, and the rows are the same.
 
@@ -1907,7 +1909,7 @@ They are written in **KQL**, the language of the Eventhouses. You read it from t
 
 > **How long are the sales kept?** One year, and then they are deleted by themselves: that is the **retention**. The ones from the last month are closer at hand, to answer quickly: that is the **cache**. Both numbers are in [the plan](#6-read-the-plan-and-set-it-up-live): if you want others, tell Claude.
 
-> **Where does the category come from?** It does not come in the sale: it is in the products table of your lakehouse. An **external table** looks at it there, without copying it. It is like looking in the fridge without taking anything out.
+> **Where does the category come from?** It does not come in the sale: it is in the products table of your lakehouse. An **external table** looks at it there, without copying it. It is like looking in the fridge without taking anything out. The other way round, a notebook that reads what is here, is in [stage 17](#1-a-table-of-the-eventhouse).
 
 ### 13. Have it catch up by itself
 
@@ -3243,7 +3245,7 @@ Do the same before you create a new report. If there is one already, you save yo
 
 > **What about the model?** It is in the other group, the one with the data, which is how the list starts. Its card does show the description, and its owner and its tables too.
 
-> **What about the data that never stops arriving?** It has its own list, the Real-Time hub. It is in the bar on the left, in **Real-Time**. At the café, you will only find something of yours there if you built the live sales with an Eventstream, in [stage 5](#3-the-three-ways-in). If not, nothing will show, and that is fine.
+> **What about the data that never stops arriving?** It has its own list, the Real-Time hub. It is in the bar on the left, in **Real-Time**. At the café, you will only find something of yours there if you built the live sales with an Eventstream, in [stage 5](#3-the-three-ways-in). If not, nothing will show, and that is fine. What else there is on that page is in [stage 17](#9-the-real-time-hub).
 
 ### 10. See what is missing
 
@@ -3405,7 +3407,7 @@ Always start here. There is nothing to turn on, and it does not cost extra.
 
 You can also ask Claude, in the chat: “has the load of Coffee sales failed?”. It tells you which piece failed, and why: it is [step 12 of stage 4](#12-if-it-fails-ask-why). And if the load has a [schedule](#10-give-it-a-schedule), Fabric can warn you even with your computer off: that is [the email](#11-ask-for-an-email-if-it-fails).
 
-> **Do you want warnings about other things, such as a load that takes too long?** For that, Fabric has another piece, **Activator**. It costs extra, and it needs workspace monitoring turned on, the one in the next step. For the café, the email is enough.
+> **Do you want warnings about other things, such as a load that takes too long?** For that, Fabric has another piece, **Activator**. It costs extra, and it needs workspace monitoring turned on, the one in the next step. For the café, the email is enough. Do you want to try a simple rule, without that monitoring? It is in [stage 17](#10-have-it-tell-you).
 
 ### 16. The cameras are off by default
 
@@ -7578,6 +7580,574 @@ Keep two sentences:
 - An audience says which pieces are there. A role says which rows.
 - An email and a sheet of paper have what the person who makes them sees.
 
+## 16. When your model grows
+
+The café has 370 sales, and its report is fast. What if there were 300 million? Almost everything that you have built still works. But one day a report is slow, and each person has a theory: that it needs more power, that it is the network, that it has to be done again. At the end of this stage you know how to look before you touch: where the data is, what takes long and what to try first.
+
+You know where the data is → You measure what takes long → You try the cheap remedies → And if that is not enough, the big ones
+
+**Not tried in Fabric yet.** There is no program of mine here: you read, you look and you ask. The names of the buttons, and what each one does, come from the pages of Microsoft, read in December 2026. What is missing is to click them. And I do not give any times, because I have not measured them. Does something not come out as it does here? [Tell me](https://github.com/LargoLujan/fabric-starter/issues).
+
+**Before you begin,** you need the café of [stage 2](#2-your-first-project). Does your report say 19,004.1? Perfect. Does it say 18,751.9? That is the total of the first day: it is fine too, and some numbers will be different for you.
+
+> **With the café, here you only look.** Steps 2, 3, 4 and 6 do not change anything. Steps 7 to 10 tell you about things that do change a model, and some of them cannot be undone. If you want to try them, do it with another model, one that you can delete.
+
+| What you want | Your steps |
+|---|---|
+| To know why you see an old number | [Step 2](#2-what-refresh-now-does-in-yours) |
+| Your report to go faster | From 4 to 6 |
+| To build a model with a lot of data | 1, 3, 7 and 8 |
+| To prepare for DP-600 | All of them |
+
+### 1. Where the data is when you ask
+
+*Only to read*
+
+Each chart asks the model. And the model, where does it get the answer from? Each one of its tables does it in its own way. You saw three in [stage 11](#4-where-it-reads-the-data-from), and there is one more:
+
+- **Direct Lake.** It reads the files of your tables in Fabric, and brings to memory only the columns that it is asked for. *Like cooking with what is in the fridge.*
+- **Import.** It keeps a copy of everything inside the model. *Like doing the shopping for the week.*
+- **DirectQuery.** It keeps nothing: it asks the source each time. *Like going down to the store for each thing.*
+- **Dual.** It answers with its copy, or asks the source, depending on which table it goes with. *Like having salt at home, and knowing where they sell it.*
+
+| Way | What has to be reloaded | When it is good for you |
+|---|---|---|
+| Direct Lake | No data: it only looks at which files are the latest | Your data is already in Fabric. It is the one that you have |
+| Import | The whole copy, or [only the new days](#7-reload-only-the-new-days) | The data is outside Fabric, or you do not have a capacity |
+| DirectQuery | Nothing | You have to see what there is right now, and the source can take the questions |
+| Dual | Its copy | A small table that is joined to some Import ones and to other DirectQuery ones |
+
+The first two answer from memory. DirectQuery waits for the source in each chart, and that is why it is usually the slowest.
+
+### 2. What Refresh now does in yours
+
+*You are in: Fabric*
+
+In an import model, **Refresh now** copies all the data again. In yours it does not copy any: it looks at which files are the latest in each table, and keeps that list. This is called *framing*.
+
+That is why you sometimes see the old number: the report shows what there was the last time that the model looked. You almost never have to click the button, because there is a switch that does it by itself. Find it, without changing it:
+
+1. In your workspace, click the three dots of `coffee_sales_model`, and choose **Settings**.
+2. Open **Refresh**.
+
+**What to check:** **Keep your Direct Lake data up to date** is on. It comes like that, and Microsoft recommends leaving it.
+
+And if the number is still the one from yesterday?
+
+| What can be happening | What you do |
+|---|---|
+| The load has failed, or has not ended | [Ask why](#12-if-it-fails-ask-why). The model has nothing new to show |
+| The switch is off | Turn it on, or click **Refresh now** after each load |
+| The model gave an error when it looked, and Fabric stopped trying | Fix the error, and click **Refresh now**. If it ends well, it looks by itself again |
+
+> **And who clicks it in your project?** If you load the data with Claude, in the chat, it refreshes the model at the end and compares the totals. The schedule at night does not: there you count on the switch.
+
+### 3. Which of the two you have, and how much fits
+
+*You are in: VS Code*
+
+There are two kinds of Direct Lake, and they do not do the same when something does not fit. Look at which one is yours, without changing anything:
+
+1. [Go back to your folder](#when-you-come-back-another-day), and open the one of your project.
+2. Open `fabric`, then `coffee_sales_model.SemanticModel`, and inside it, `definition`.
+3. Open `expressions.tmdl`.
+
+**What to check:** it says `AzureStorage.DataLake`. Yours is on OneLake: it reads the files directly. If you look at the one of another person and it says `Sql.Database`, or `OneLake.SqlAnalytics`, that one goes through the SQL door, the one of [stage 14](#14-ask-your-data-yourself).
+
+| | On OneLake, yours | Through SQL |
+|---|---|---|
+| Where it can read from | Several places in Fabric | Only one |
+| A SQL view, as a table | It does not work | It works, but it goes to DirectQuery |
+| Putting it together with Import tables | You can | You cannot |
+| If something does not fit | The refresh fails, and the report does not answer until you fix it | It goes to DirectQuery: it answers, but more slowly |
+
+- **Fallback.** Going to DirectQuery when the other way is not possible. *Like taking the stairs when the elevator does not work.*
+
+Yours does not have it. In one that goes through SQL, the DAX query `EVALUATE TABLETRAITS()` tells you if it is happening.
+
+And how much fits? It depends on your capacity. These are two of the limits, from [the table of Microsoft](https://learn.microsoft.com/en-us/fabric/fundamentals/direct-lake-overview#fabric-capacity-requirements), read in December 2026:
+
+| Your capacity | Rows in a table | Files in a table |
+|---|---|---|
+| F2, F4, F8, F16 or F32 | 300 million | 1,000 |
+| F64 | 1,500 million | 5,000 |
+
+The free trial can be F4 or F64. You can reach the limit of files long before the one of rows: many small loads are enough, and a table that nobody looks after.
+
+### 4. Measure before you touch
+
+*You are in: Fabric*
+
+“It is slow” does not say anything. You need to know which chart takes long, and in what. Power BI has a clock for that:
+
+1. Open your report, `coffee_sales_report`, and click **Edit**.
+2. Open **View → Performance Analyzer**.
+3. Click **Start recording**.
+4. Click **Refresh visuals**.
+5. When all of them have come out, click **Stop**.
+
+**What to check:** there is a row for each chart, with what it has taken, in thousandths of a second. Open the one with the most, and look at where it has gone:
+
+| What it says | What it is | If it is what takes the longest |
+|---|---|---|
+| **DAX query** | The model looks for the answer | Look at its formula, in [step 6](#6-the-same-sum-slow-and-fast) |
+| **Direct query** | The source answers. It only comes out with DirectQuery | Look at the source, or at the fallback of step 3 |
+| **Visual display** | The drawing, on your screen | Show fewer things, or choose another chart |
+| **Other** | It gets ready, and waits for the others to end | Take charts out of that page |
+
+Measure twice: the first time, the model may be bringing the columns to memory. Is only that one slow? Then that is it.
+
+To leave, click **Reading view**. If it asks you about the changes, do not save them: that way your report stays as Claude left it.
+
+### 5. Five cheap remedies
+
+*Only to read*
+
+They go before paying for a larger capacity. Try one, and measure again:
+
+| Remedy | Why it helps |
+|---|---|
+| Fewer charts on a page | Each one asks its question, and some wait for others. Move the extra ones to another page |
+| Filtering first | A table with all the sales asks for all of them, even if nobody reads them. Show a month, or the ten largest |
+| Fewer columns | In an import model, all of them take memory. In yours, the ones that somebody uses. The one that nobody looks at does not have to reach gold |
+| Whole numbers in the keys | The column that joins two tables works better with numbers than with texts. Your [star](#11-a-model-that-answers-more) already joins the products like that |
+| Looking after the tables | Many small files cost more than a few large ones. Ask Claude for it: [stage 4](#13-look-after-the-tables) |
+
+### 6. The same sum, slow and fast
+
+*You are in: Fabric*
+
+Two formulas can give the same number, and one can cost more. Ask your model, as in [stage 14](#9-your-model-with-dax): it does not change anything.
+
+1. In your workspace, click the three dots of `coffee_sales_model`, and choose **Write DAX queries**.
+2. Delete what is there, paste this, and click **Run**.
+
+```dax
+EVALUATE
+ROW(
+    "With the whole table",
+    CALCULATE([Sales], FILTER('sales_summary', 'sales_summary'[Category] = "Food")),
+    "With one column",
+    CALCULATE([Sales], 'sales_summary'[Category] = "Food")
+)
+```
+
+**What to check:** both say 10,849.20, the sales of food. The decimals can come out in another way.
+
+The first one goes through the table row by row, to keep a few of them. The second one filters only one column, and that is what Power BI is made for. With 370 sales you are not going to notice it. With millions, maybe you do.
+
+> **Are you going to change one in a report?** In a chart by category they are not the same: the second one also puts the food in the row of the drinks. For it to respect the row, write `KEEPFILTERS('sales_summary'[Category] = "Food")`.
+
+And do not do the same sum twice: keep it with `VAR`. This says how much more food than drinks you sell:
+
+```dax
+EVALUATE
+VAR Food = CALCULATE([Sales], 'sales_summary'[Category] = "Food")
+VAR Drinks = CALCULATE([Sales], 'sales_summary'[Category] = "Drinks")
+RETURN
+    ROW("How much more", DIVIDE(Food - Drinks, Drinks))
+```
+
+**What to check:** 0.33 and more decimals come out: 33% more. `Drinks` is twice in the last line, and its sum is done only once.
+
+### 7. Reload only the new days
+
+*Only if your model is an import one*
+
+Yours does not need it, because it does not copy anything. An import one copies everything each time, also the sales from three years ago, which do not change any more. With the incremental refresh, it keeps the old ones and brings only the last days. It is what you did with the tables in [stage 4](#4-ask-it-to-load-only-what-is-new), but inside the model.
+
+You prepare it once, in Power BI Desktop:
+
+| What | How |
+|---|---|
+| Two parameters, `RangeStart` and `RangeEnd` | **Transform data → Manage Parameters**. Those are their names, letter by letter, and their type is **Date/Time** |
+| A filter on the date | After or equal to `RangeStart`, and before `RangeEnd`. The “equal”, only in one: if it is in both, some rows come out twice |
+| The rule | Right-click the table, and **Incremental refresh**. There you say how much you keep, and how much you reload each time |
+| Publish it, and refresh it | The first time brings everything. The next ones, only the days that you have said |
+
+A Power BI Pro license is enough. And the source has to know how to filter by date, like a database.
+
+There are three things that surprise people:
+
+- **The days are counted from today,** and not from your last sale. The ones of the café end on December 1, 2026: the last seven days would not bring any now.
+- **If you publish it again,** the copy is lost, and everything has to be brought again.
+- **It cannot be downloaded any more.** Keep your Power BI Desktop file.
+
+### 8. The large format
+
+*Only to read*
+
+An import model has a limit. To go over it, up to what your capacity gives, there is a switch. Before you touch it, it is good to know what it costs:
+
+| Question | Answer |
+|---|---|
+| When is it needed? | [Microsoft](https://learn.microsoft.com/en-us/fabric/enterprise/powerbi/service-premium-large-models) gives two numbers, with the data already compressed: the normal limit is 1 GB, and to go over 10 GB you have to turn it on. It also helps if other programs write in the model, through [XMLA](#10-the-door-for-other-programs) |
+| Where do you turn it on? | In **Settings** of the model: **Large semantic model storage format** |
+| What does it cost? | While it is on, your workspace cannot be moved to a capacity in another region |
+| What cannot be undone? | Turning it off: the versions that Fabric keeps of that model are deleted |
+| Does yours have it already? | Maybe. Fabric turns it on by itself when you open the model to change it: it is the green notice of [stage 9](#15-the-trap-look-at-where-the-model-reads-from) |
+
+### 9. A model with tables from two places
+
+*Only to read*
+
+Your sales are in Fabric, and the goals for each month, in an Excel file. Both fit in a model, each table in its own way:
+
+- **Composite model.** It puts together tables that are read in different ways. *Like a meal with your stew and a dessert from the store.*
+
+| What you put together | Where you do it |
+|---|---|
+| Direct Lake on OneLake, with Import | On the web: open the model, change it to **Editing**, and click **Get data** |
+| Import, with DirectQuery | In Power BI Desktop. If they come from the same source, set to Dual the small tables that join them |
+| Direct Lake through SQL, with others | You cannot |
+
+Before you do it, think about two things:
+
+- **Changing a table from Direct Lake to Import cannot be undone.** Try it in a model that you can delete.
+- **With DirectQuery, your data can travel.** To answer, Power BI can put names from your Excel file in the question that it asks the database. If they are sensitive, do not put them together.
+
+### 10. When both sides have many
+
+*Only to read*
+
+In your star, a product has many sales, and each sale, only one product. With promotions it is not like that any more: the croissant is in two, and each one has several products. For that, you put a table in the middle:
+
+- **Bridge table.** One row for each pair: this promotion, with this product. *Like the lists at the gym: a person goes to several classes, and in each class there are several people.*
+
+The promotions and the products are joined to the bridge, and not to each other. In the relationship of the bridge with the products, **Cross filter direction** is set to **Both**. Without that, when you choose a promotion, the sales do not find out.
+
+With the sales of the café, this would come out:
+
+| Promotion | What it has | What it sells |
+|---|---|---|
+| Breakfast | Coffee and croissant | 11,420.70 |
+| Afternoon snack | Tea and croissant | 8,640.60 |
+
+**The trap:** if you add them up, you get 20,061.30. The whole café sells 19,004.10, and that is with the sandwich, which is not in any of them. The croissant has counted twice. Each promotion is right, and adding them up is not.
+
+### 11. What is still to be tried
+
+*Only to read*
+
+| This | What happens |
+|---|---|
+| A model that is really slow | The one of the café is not. What is missing is to build one with a very large table, and to measure it |
+| Having Claude measure, or build steps 7 to 10 for you | The guide has no command for that. To look after the tables it does: `/fabric-starter:table-care` |
+| The first thing that I am going to look at | The switch of step 2 and the analyzer of step 4, with the café in front of me |
+
+### 12. The cheat sheet of a model that grows
+
+*Only to read*
+
+| If this happens to you… | Look here |
+|---|---|
+| You see the number from yesterday | The load, and then the switch: [step 2](#2-what-refresh-now-does-in-yours) |
+| Only one chart takes long | Its DAX query, and its formula: [step 6](#6-the-same-sum-slow-and-fast) |
+| All the ones on a page take long | How many there are: [step 5](#5-five-cheap-remedies) |
+| Each month it is a little worse | The files of your tables: [stage 4](#13-look-after-the-tables) |
+| The refresh fails, and the table is huge | How much fits: [step 3](#3-which-of-the-two-you-have-and-how-much-fits) |
+| The refresh copies years that do not change any more | The incremental refresh: [step 7](#7-reload-only-the-new-days) |
+| The parts add up to more than the total | Something counts twice: [step 10](#10-when-both-sides-have-many) |
+
+Keep two sentences:
+
+- Measure before you touch, and measure again after.
+- Before you pay for more power, take out what you do not need.
+
+## 17. Data from somewhere else, without a copy
+
+The café is going to open a web store, and it needs the list of products. That list already exists: it is in your lakehouse, in `silver.products`. If you copy it, you will have two, and one day they will not say the same. At the end of this stage, you know how to read it from another lakehouse, without copying it. And you know how to set a rule that writes to you when something happens in Fabric.
+
+You choose between copying and pointing → You make a shortcut → You count the rows → You set a rule → You remove it
+
+**Not tried in Fabric yet.** These are buttons, and you click them. Their names come from the pages of Microsoft, read in December 2026. The numbers are checked, with the files of the example. Does something not come out as it does here? [Tell me](https://github.com/LargoLujan/fabric-starter/issues).
+
+**Before you begin,** you need the café of [stage 2](#2-your-first-project), in your Tests workspace. Does your report say 19,004.1? Perfect. Does it say 18,751.9? That is the total of the first day: it is fine too, and some numbers will be different for you. What you make is separate, and at the end you remove it. Had you closed the window? [Go back to your folder and your chat](#when-you-come-back-another-day).
+
+| What you want | Your steps |
+|---|---|
+| To read a table of another lakehouse | From 1 to 4 |
+| To read files that are outside Fabric | [Step 5](#5-to-a-place-outside) and [step 6](#6-who-can-read-what-is-behind-it) |
+| To have a whole database in Fabric | [Step 7](#7-mirror-a-whole-database) |
+| Fabric to write to you when something happens | [Step 9](#9-the-real-time-hub) and [step 10](#10-have-it-tell-you) |
+
+### 1. Copy, point or mirror
+
+*Only to read*
+
+The guide has almost always copied your data. There are two other ways, and the first one already came up in [stage 14](#1-bring-your-gold-table-closer):
+
+- **Shortcut.** A table that you see in your lakehouse, and that is somewhere else. *Like the icons on your desktop: they open the program, and they are not the program.*
+- **Mirrored copy (mirroring).** A copy of a whole database, which Fabric makes and keeps up to date without you. *Like a mirror: what moves in front of it, moves inside it.*
+
+| Your data | The best way | Who keeps it up to date |
+|---|---|---|
+| It is already in Fabric, in another lakehouse | A shortcut | Nobody: it is the same data |
+| It is files of Azure, of Amazon or of SharePoint | A shortcut | Nobody: it is the same data |
+| It is in a database that changes all day long | A mirrored copy | Fabric |
+| It has to be cleaned, or you want to keep how it was before | A copy, as in [stage 3](#3-with-your-own-data) | Your pipeline |
+
+**Not sure?** Try the shortcut first: it takes no space, and you remove it in a minute.
+
+### 2. If somebody deletes the original
+
+*Only to read*
+
+| If… | Then… |
+|---|---|
+| You delete the shortcut | The original stays as it was |
+| They delete the original, move it or change its name | The shortcut is still there, and it may stop working |
+| A row of the original changes | You see it changed |
+| You write in the shortcut, and you have permission in both places | You write in the original |
+| You point to a schema or to a folder, and you delete something **inside** it | It is deleted in the original |
+
+The last one is the dangerous one. That is why here you point to only one table, and not to a schema.
+
+**Be careful:** never point from Production to Tests. The day somebody deletes Tests, the report that everybody uses is left without data.
+
+### 3. Make one, by hand
+
+#### 1. A lakehouse for the store
+
+*You are in: Fabric*
+
+1. In your workspace, **Tests**, click **New item**.
+2. Choose **Lakehouse**, and name it `web_store`.
+3. Leave the box **Lakehouse schemas** checked.
+4. Click **Create**.
+
+**What to check:** it opens empty. On the left, in the **Explorer**, inside **Tables**, is `dbo`.
+
+#### 2. The shortcut
+
+*You are in: Fabric*
+
+1. Click the three dots of `dbo`, and **New table shortcut**.
+2. In **Internal sources**, choose **Microsoft OneLake**.
+3. Choose the lakehouse of the café, `coffee_sales_data`, and click **Next**.
+4. Does it ask you for the connection method? Leave **Pass-through**.
+5. Open **Tables**, open `silver`, and check `products`.
+6. Click **Next**, and then, **Create**.
+
+**What to check:** inside `dbo` is `products`. Click it: they are the four products of the café. In its properties it says **Shortcut Type**: it is not a copy.
+
+### 4. See it from SQL and from a notebook
+
+You use it as one more table.
+
+#### 1. From SQL
+
+*You are in: Fabric*
+
+1. In `web_store`, at the top, on the right, click **Analyze data with**, and choose **SQL analytics endpoint**.
+2. Click **New SQL query**.
+3. Paste this, and click **Run**.
+
+```sql
+SELECT COUNT(*) AS row_count
+FROM dbo.products;
+```
+
+**What to check:** in **Results** it says 4, as in the original. Does it not find the table? Click **Refresh**, in the **Explorer**, and wait a minute.
+
+Now join it to the sales of the café. The name of their lakehouse goes in front:
+
+```sql
+SELECT p.category, ROUND(SUM(s.units * s.price), 2) AS sales
+FROM coffee_sales_data.silver.sales AS s
+JOIN dbo.products AS p ON p.product_id = s.product_id
+GROUP BY p.category
+ORDER BY sales DESC;
+```
+
+**What to check:** 10849.2 of food and 8154.9 of drinks, as in [stage 14](#5-join-two-tables).
+
+#### 2. From a notebook
+
+*You are in: Fabric*
+
+1. Go back to `web_store`. Click **Analyze data with**, **Notebook** and **New notebook**.
+2. At the top, click the name that it brings, and name it `store_test`.
+3. Delete what the cell brings, and paste this.
+4. Run it with the triangle on the left. The first time it takes about a minute.
+
+```sql
+%%sql
+SELECT COUNT(*) AS row_count
+FROM dbo.products
+```
+
+**What to check:** 4 again.
+
+> **Was the shortcut needed?** In SQL, and in the same workspace, no: it is enough to put the name of the lakehouse in front, as with the sales. For another workspace, files from outside or a model of the store, yes.
+
+### 5. To a place outside
+
+*Only to read*
+
+In step 3, instead of the internal sources, you choose one of **External sources**:
+
+| Where the data is | What Fabric asks you for |
+|---|---|
+| Azure Data Lake Storage | The address (URL), and an account that can read it |
+| Amazon S3 | The address, and a key with its secret. You can only read there |
+| OneDrive or SharePoint | The address of your site, and your work account |
+| A server of your company | The address, the key and a [gateway](#3-ask-if-you-need-a-gateway) |
+
+You type the key, or the password, yourself in the window of Fabric, and it is kept in a connection, like the ones of [stage 3](#2-create-the-connection-if-you-need-one). **Claude never asks you for it,** and it is not pasted in the chat. Have you pasted it by mistake? Ask for a new one, and have the old one canceled.
+
+> **Are they loose files, such as a CSV?** The shortcut goes in **Files**, with **New shortcut**, and a notebook reads them.
+
+### 6. Who can read what is behind it
+
+*Only to read*
+
+It depends on which account opens the door at the back:
+
+| How they read it | With which account | Who sees the data |
+|---|---|---|
+| A shortcut inside Fabric, from a notebook | The one of each person | Whoever has permission in both places |
+| The same one, from SQL, as it comes | The one of the owner of the lakehouse, which is you | Whoever can use that SQL, even without permission in the original |
+| A shortcut to a place outside | The one of the connection | Anybody who can get into your lakehouse |
+
+In the last two, you give permission for what is yours, and they see what is behind it too. Think about it before you give access, as in [stage 6](#6-who-sees-what).
+
+### 7. Mirror a whole database
+
+*Only to read*
+
+Here there is a copy, and Fabric makes it: it brings the database, and then each change, almost at once.
+
+| Question | Answer |
+|---|---|
+| Which databases work? | Azure SQL, SQL Server, Azure Cosmos DB, PostgreSQL of Azure, Oracle, SAP, Snowflake and Google BigQuery, among others |
+| How much does copying cost? | Nothing: it does not use your capacity |
+| And keeping the copy? | Free up to 1 TB (a thousand gigabytes) for each unit of your capacity. With the smallest one, F2, it is 2 TB |
+| And asking it questions? | The usual: each query uses your capacity |
+| And if I pause the capacity? | It stops copying, and what is stored is charged |
+
+The café does not need it: its data is two files. Do you? The steps change with each database, and something has to be changed in it. Show [the page of Microsoft](https://learn.microsoft.com/en-us/fabric/mirroring/overview) to the person who looks after it.
+
+### 8. Have your own data go out to OneLake
+
+*Only with an Eventhouse, or with a model that keeps its data*
+
+OneLake is the disk of Fabric: you can point to what is there. Two things do not go out by themselves, and each one has its switch.
+
+#### 1. A table of the Eventhouse
+
+*You are in: Fabric*
+
+1. Open the KQL database of [stage 5](#5-live-data), `coffee_sales_4_kql`.
+2. Click the table `bronze_live_sales`, the one that keeps everything that arrives.
+3. On the right, in **OneLake**, change **Availability** to **Enabled**.
+4. Does **Apply to existing tables** come out? Check it, so that what was already there goes out too.
+5. Click **Enable**.
+
+**What to check:** in `web_store`, begin another shortcut, and choose `coffee_sales_4_kql` instead of the lakehouse. That table is in the list.
+
+**Be careful:** turn it on for a table, and not for the whole database. While it is on, Fabric does not let anyone empty it, and Claude empties `silver_live_sales_rows` when you ask “do the live data again, from the beginning”, or if you change the key or a type in the plan. Is it on for all of them? Turn it off before, and turn it on after.
+
+#### 2. The tables of a model
+
+*You are in: Fabric*
+
+The model of the café does not need it: it reads your tables where they are. This is for one that keeps the data inside, like almost all the ones of Power BI Desktop, and that is in a Fabric workspace.
+
+1. In your workspace, open the three dots of the model, and **Settings**.
+2. Open **OneLake integration**, set it to **On**, and click **Apply**.
+3. Refresh the model. Until then, nothing goes out.
+
+**What to check:** begin another shortcut, and choose the model: its tables are there. Its totals, the measures, are not.
+
+### 9. The Real-Time hub
+
+*You are in: Fabric*
+
+What is happening right now has its own page, which already came up in [stage 7](#9-look-for-it-in-the-catalog). It is called the *Real-Time hub*.
+
+1. In the bar on the left, click **Real-Time**.
+2. Look at **Streaming data**, the first page.
+3. In the column **Source item**, find `coffee_sales_5_events`: it is your Eventstream.
+
+**What to check:** it is there, if you built the live part with an Eventstream. With files, there is nothing of yours, and that is fine.
+
+| The page | What is there |
+|---|---|
+| **Streaming data** | The streams and the KQL tables that you can see |
+| **Fabric events** | What happens in your items: a load ends, or a file arrives |
+| **Azure events** | What happens in your files of Azure |
+| **Rules** | The alerts that you have set. It is in preview |
+
+### 10. Have it tell you
+
+*You are in: Fabric*
+
+The email of [stage 4](#11-ask-for-an-email-if-it-fails) only tells you if a load of the schedule fails. A rule also watches the ones that you run yourself, and tells you about what you choose. The piece is called **Activator**. Begin with something that you can try now: a load that ends well.
+
+1. In the Real-Time hub, open **Fabric events**.
+2. Put the mouse over **Job events**, and click **Set alert**.
+3. In **Rule name**, the name of the rule, write `Load finished`.
+4. In **Source**, click **Select source events**.
+5. In **Event types**, leave only `Microsoft.Fabric.ItemJobSucceeded`: it has ended well.
+6. Leave **By item**. Choose your workspace, Tests, and your pipeline, `coffee_sales_pipeline`.
+7. Click **Next**, and **Save**.
+8. In **Check**, choose **On each event**.
+9. In **Select action**, choose **Send email**, and type your work email.
+10. In **Save location**, choose Tests and **Create a new item**. Name it `coffee_alerts`.
+11. Click **Create**, and **Done**.
+
+**What to check:** open `coffee_sales_pipeline`, click **Run**, and wait for it to end. Does it ask you about `full`? Leave `false`. In a few minutes you get an email.
+
+- **And if it fails?** Make another one like it, with `Microsoft.Fabric.ItemJobFailed`. It also goes off if the load is canceled.
+- **Who can it write to?** Only to people of your organization.
+- **Do you have to pay?** It uses a little of your capacity every hour, even if it never tells you anything. Stopping it is not enough: it uses capacity until you delete it.
+
+> **Does it only know how to write emails?** It also writes in Teams, or starts a pipeline or a notebook. That way, a load begins when a file arrives.
+
+### 11. Remove it, without deleting the original
+
+*You are in: Fabric*
+
+Before you delete each piece, read the window: it tells you [if it comes back or not](#17-what-comes-back-and-what-does-not).
+
+1. In `web_store`, click the three dots of `products`, and **Delete**.
+2. Open `coffee_sales_data`, and in `silver` click `products`. The four are still there.
+3. In your workspace, delete `store_test`, and then, `web_store`.
+4. In the Real-Time hub, open **Rules**. In the three dots of `Load finished`, click **Delete**.
+5. In your workspace, delete `coffee_alerts` too.
+6. Did you turn on something in step 8? Turn it off in the same place.
+
+**What to check:** ask in the chat “what does my gold table add up to?”. It is still 19,004.1: your project is the same.
+
+### 12. What is still missing
+
+*Only to read*
+
+| This | What happens |
+|---|---|
+| Having Claude do it | The guide has no command for this |
+| Taking it to Production | It does not travel. There you do it again, and you point to what is in Production |
+| Deleting it with the project | No: Claude only deletes what it has created. Use [step 11](#11-remove-it-without-deleting-the-original) |
+| Setting up mirroring | Here it is only explained |
+| Seeing it work | The first things that I am going to try: the email of [step 10](#10-have-it-tell-you), and the table of [step 6](#6-who-can-read-what-is-behind-it) with another account |
+
+### 13. The cheat sheet of data from outside
+
+*Only to read*
+
+| I want… | What I do |
+|---|---|
+| To read a table of another lakehouse | **New table shortcut**, in the three dots of `dbo` |
+| To read files from outside | The same, and I choose in **External sources** |
+| To have a whole database, always up to date | Mirroring, with the person who looks after that database |
+| Fabric to tell me | **Set alert**. If I no longer want the rule, I delete it |
+
+Keep two sentences:
+
+- Deleting the shortcut deletes nothing. Deleting something inside it does.
+- Before you share a lakehouse, look at where its shortcuts go.
+
 ## Help
 
 Look here for what you need. You do not have to read all of it.
@@ -7852,6 +8422,13 @@ You do not have to learn them. It understands your own words too:
 | Put it in another language | “put it in DAX, for my model” |
 | Fix one that gives an error | “it gives me this error”, and you paste it. The error, and not the rows |
 
+#### Use data from somewhere else
+
+| You want to… | Write |
+|---|---|
+| Know if it is better to copy | “my customers are already in another lakehouse: do I copy them, or do I make a shortcut?” |
+| Know if Production reads from Tests | “compare Tests and Production” |
+
 ### The words
 
 In alphabetical order. The ones with a link are explained with an example.
@@ -7864,6 +8441,7 @@ In alphabetical order. The ones with a link are explained with an example.
 | [Badge (endorsement)](#5-the-three-badges) | A mark that says: this is the right one. Fabric calls it endorsement |
 | [Best Practice Analyzer](#20-before-you-publish-have-someone-look-at-it) | It looks for bad habits in your model. Like a spell checker |
 | [Branch and pull request](#15-a-workspace-for-each-person) | A separate copy, to try things without touching the good one. And asking someone to look at it, before you merge it. Like asking somebody to read a draft |
+| [Bridge table](#10-when-both-sides-have-many) | One row for each pair, to join two tables when both sides have many |
 | [Bronze, silver and gold](#2-the-three-layers-bronze-silver-and-gold) | The three layers: what arrives, the same but clean, and the answer added up. Also called the medallion architecture |
 | [Build permission](#9-let-another-person-make-their-own-report) | It lets people make new reports with your model, without changing it. Like lending your kitchen: each person makes their own dish, and nobody touches your recipes |
 | [Calculation group](#9-let-whoever-looks-choose) | A sum that works for all the totals, such as “the previous month”. It is written once |
@@ -7874,6 +8452,7 @@ In alphabetical order. The ones with a link are explained with an example.
 | [CI/CD](#1-what-travels-and-what-does-not) | Moving your changes from tests to production without breaking anything |
 | [Color code](#1-what-changes-and-what-does-not) | Six letters or numbers that say one exact color, such as #6B4226. Like the reference on a can of paint |
 | [Commit and history](#1-saved-games) | A saved version, and the list of all of them, in order. Commit is the word on the buttons of Fabric and GitHub |
+| [Composite model](#9-a-model-with-tables-from-two-places) | It puts together tables that are read in different ways. Like a meal with your stew and a dessert from the store |
 | [Conflict](#14-save-bring-and-undo) | Two people changed the same piece, and you have to choose one |
 | [Connection](#2-create-the-connection-if-you-need-one) | An address and a way to sign in, saved in Fabric |
 | [Contact and owner](#4-say-who-to-ask) | Who to ask about a report, and who created the piece |
@@ -7894,6 +8473,7 @@ In alphabetical order. The ones with a link are explained with an example.
 | Fabric CLI | The program of the terminal that talks to Fabric. You write it `fab` |
 | [fabric-cicd](#17-publish-from-git-with-fabric-cicd) | A program that publishes in Fabric whatever is in a Git folder |
 | [Fact table](#1-why-another-model-is-needed) | One row for each thing that happened, such as a sale. It is in the center of the star |
+| [Fallback](#3-which-of-the-two-you-have-and-how-much-fits) | Going to DirectQuery when the other way is not possible. Like taking the stairs when the elevator does not work |
 | [Federation (OIDC)](#19-publish-and-look-at-where-it-reads-from) | Two programs recognize each other, with no password |
 | [Field parameter](#9-let-whoever-looks-choose) | It lets whoever looks choose what a chart goes by |
 | [Full load](#1-four-ways-to-write-to-a-table) | Bringing everything in each time. Like photocopying the whole book |
@@ -7906,6 +8486,7 @@ In alphabetical order. The ones with a link are explained with an example.
 | [ID](#6-two-matching-totals-are-not-enough) | The code of a workspace or of a piece, which never repeats. Like the address on an envelope |
 | [Import and DirectQuery](#4-where-it-reads-the-data-from) | The other two ways that a model reads: with a copy, or asking each time |
 | [Incremental load](#1-four-ways-to-write-to-a-table) | Bringing only what is new. Like photocopying the new page |
+| [Incremental refresh](#7-reload-only-the-new-days) | An import model keeps the old data, and brings only the last days. In the tables it is called an incremental load |
 | Item | What Fabric calls a piece: a notebook, a model, a report |
 | [JSON](#2-send-each-sale-as-json) | A way of writing data: each name, with its value |
 | Kafka and AMQP | Two other ways to send events to an Eventstream |
@@ -7917,28 +8498,33 @@ In alphabetical order. The ones with a link are explained with an example.
 | [Lineage](#12-follow-the-drawing-lineage) and [impact analysis](#13-before-you-change-something-look-at-the-impact) | A drawing that connects each piece to the one that gives it the data. And the list of what depends on one, to look at before you change it |
 | [Measure](#1-why-another-model-is-needed) | A total with a name, worked out when somebody looks |
 | [Micro-batch](#2-three-words-you-will-see) | Taking together what has arrived. Like the bus |
+| [Mirrored copy (mirroring)](#7-mirror-a-whole-database) | A copy of a whole database, which Fabric makes and keeps up to date without you. Like a mirror |
 | [Monitor](#15-see-if-it-went-well-monitor) | The page of Fabric where you see what ran, and how it ended |
 | [Notebook](#1-four-words-you-will-see) | A page of code that runs from top to bottom |
 | [Object-level security (OLS)](#12-close-off-a-column) | It closes a column to one role. For that role, it is as if it did not exist |
 | [OData](#none-of-these-i-want-to-practice-with-a-connection) | A standard way of asking for tables over the web |
 | [OneLake and its catalog](#9-look-for-it-in-the-catalog) | The drive of Fabric, where the data is stored. Its catalog tells you what there is, and where. Like the one in a library |
+| [OneLake availability](#1-a-table-of-the-eventhouse) | The switch that takes the tables of an Eventhouse out, to read them from somewhere else |
 | [OneLake security](#13-share-only-some-tables) | Which tables and folders each person can read, through the door of the files |
 | [Paginated report](#1-the-screen-and-the-sheet) | A report made for paper. Its table goes on in the next sheet, with its titles again |
 | [Parameter and deployment rule](#15-the-trap-look-at-where-the-model-reads-from) | A blank with a name, which is filled in separately. And the note that says what to fill it in with when it gets to Production |
 | [Parameter of a report](#5-choose-what-comes-out-on-it) | What a sheet asks before it opens, such as the dates |
 | Parquet | A file that keeps a table in very little space. You cannot open it with Excel |
 | [PBIP, PBIT and PBIDS](#16-the-other-files) | Three Power BI Desktop files. The project, opened up into text files: it is the right one for Git. The template: a report that is already built, with no data. And the address of the data, without the key |
+| [Performance Analyzer](#4-measure-before-you-touch) | The clock of Power BI: it says which chart takes long, and in what |
 | [Pipeline](#1-four-words-you-will-see) | The list of steps, with a single button |
 | Power BI | The Microsoft program that makes the reports. It is inside Fabric |
 | Power Query | The Excel tool to bring in and change data with buttons |
 | Preview | Something that Microsoft is still testing. It can change |
 | Python | The language that the guide is written in. You only have to install it |
 | [Query](#1-which-language-for-each-place) | A written question, in SQL, in KQL or in DAX. The answer is a table |
+| [Real-Time hub](#9-the-real-time-hub) | The page with everything that never stops arriving, and with what happens in your items. Like the board of a station |
 | [Recycle bin](#17-what-comes-back-and-what-does-not) | It keeps some of the pieces that you delete, for a few days. Not a report: the delete window tells you |
 | [Relationship](#1-why-another-model-is-needed) | The line that joins two tables of a model, by something that is in both |
 | [Repository](#1-saved-games) | Your project folder, with all its versions inside. Its cover page is called README |
 | [RESTORE](#22-if-it-is-a-table-fix-it-in-the-table) | The command that leaves a table as it was some other day |
 | [Role in the model, or row-level security (RLS)](#6-tell-claude-who-looks-at-the-report) | A name and a filter: “Kitchen, only the food rows”. Each person sees only their own rows. Like the mailboxes in an apartment building. Are there many people? Then, a single role with a [dynamic rule](#13-one-rule-for-everybody), which looks in a table for what each one gets |
+| [Rule that tells you (Activator)](#10-have-it-tell-you) | An email, or a load, that goes off when something happens. Like the timer of the oven |
 | [SCD type 2](#2-do-you-want-to-remember-how-it-was) | Keeping the history: what is true now, and what was true before, with its dates |
 | [Security group](#3-who-is-at-the-door-and-how-far-in-they-get) | A list of people. You change the list, and you touch nothing in Fabric |
 | [Semantic model](#1-four-words-you-will-see) | Your formulas, each one with its name. If many reports use it, it is a [shared model](#16-the-other-files) |
@@ -8028,7 +8614,7 @@ With each source, the totals were the same in silver, in gold and in the model. 
 
 **Not tested yet:**
 
-- Stages 10 to 15, all of them. I have checked the files on my computer, with a pretend Fabric. What is missing is to open them in the real one. Stage 15 has no files: it is buttons, and what is missing is to click them
+- Stages 10 to 17, all of them. I have checked the files on my computer, with a pretend Fabric. What is missing is to open them in the real one. Stages 15 and 16 have no files: they are buttons, and what is missing is to click them. Stage 17 has none either
 - Another person opening your report with their own account (stages 6 and 9). I have looked at it with mine, and with **Test as role**
 - Adding a sensitivity label, and taking over the piece of someone who is gone (stage 7)
 - Creating the account and the repository on GitHub, signing in there for the first time, working as a team with Git, and the other files of step 16 (stage 8)
@@ -8061,8 +8647,10 @@ They are two Microsoft exams about Fabric: DP-700, for the person who moves and 
 | 13 | Dynamic row-level security in a model, and who can export the data | | Yes |
 | 14 | Selecting, filtering and aggregating data with the visual query editor, SQL, KQL and DAX; views, functions and stored procedures | Only SQL and KQL | Yes |
 | 15 | A Power BI Desktop project (`.pbip`), pieces that are used again (`.pbit`, `.pbids` and shared models), and the permissions of each piece | | Yes |
+| 16 | Storage modes, Direct Lake and its fallback, the performance of reports and of DAX, the large format, incremental refresh, composite models and bridge tables | | Yes |
+| 17 | OneLake shortcuts, copying whole databases (mirroring), the OneLake integration of an Eventhouse and of a model, the Real-Time hub and Activator alerts | Yes | All of it, except the alerts |
 
-**What they ask for and is not here:** copying a whole database into Fabric (mirroring), OneLake shortcuts, except the one in [stage 14](#1-bring-your-gold-table-closer), starting something when something else happens (event-based triggers), Activator alerts, and tuning a warehouse or Spark in depth. From DP-600, composite models, bridge tables, the incremental refresh of a model, and finding out why it is slow.
+**What they ask for and is not here:** tuning a warehouse or Spark in depth. Copying a whole database into Fabric (mirroring) and starting a load when something happens (event-based triggers) are explained in [stage 17](#17-data-from-somewhere-else-without-a-copy), but not built. From DP-600, composite models, bridge tables and the incremental refresh of a model are explained in [stage 16](#16-when-your-model-grows), but not built.
 
 The whole list, always up to date, is Microsoft's: [DP-700](https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/dp-700) and [DP-600](https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/dp-600). I checked the version of October 19, 2026.
 
@@ -8071,4 +8659,3 @@ The whole list, always up to date, is Microsoft's: [DP-700](https://learn.micros
 This is what comes next, and I am already working on it:
 
 - **What is new, in Production.** The star, the sheet and the list of people, which now stay in Tests. And the app, which does not travel yet with the command of the guide.
-- **More of DP-600.** Joining two models, and finding out why a model or a query is slow.

@@ -6,7 +6,7 @@ Build a small data project in Microsoft Fabric with Claude Code, from scratch. Y
 
 It works with your own data. If you do not have any, it comes with the made-up sales of a small café.
 
-**Start here: [the web page](https://manuellujanvilchez.onrender.com/fabric-starter/).** It goes from beginning to end, in fifteen stages, and each step says where you are, what to do, what Claude answers and what to check:
+**Start here: [the web page](https://manuellujanvilchez.onrender.com/fabric-starter/).** It goes from beginning to end, in seventeen stages, and each step says where you are, what to do, what Claude answers and what to check:
 
 1. **Get everything ready.** You select what you already have, it gives you the commands for what you are missing, and it writes the one that opens your project.
 2. **Your first project**, with the sales of the café.
@@ -23,6 +23,8 @@ It works with your own data. If you do not have any, it comes with the made-up s
 13. **One rule for everybody**: a list says what each person sees, and changing the list is all that you do.
 14. **Ask your data yourself**: the same question in SQL, in KQL and in DAX, and how to save it with a name.
 15. **Share your report**: an app with an audience for each group, an email that arrives by itself, and another person who makes their report with your model.
+16. **When your model grows**: where the data is when the report asks, how to measure what takes long, the cheap remedies and what cannot be undone.
+17. **Data from somewhere else, without a copy**: a shortcut to another lakehouse, who can read what is behind it, and a rule that writes to you when something happens.
 
 The same guide is [here on GitHub](guide/en.md).
 
@@ -189,7 +191,7 @@ It shows you the line that has changed, and goes back to the version that worked
 
 The first time, it builds Production. After that, it takes each change there, once you have looked at it. It compares the totals, and checks that no piece in Production reads the data of Tests.
 
-## Making it better: your style, a model that answers more, a sheet to print, one rule for everybody, your own questions and an app to share it
+## Making it better: your style, a model that answers more, a sheet to print, one rule for everybody, your own questions, an app to share it, what to do when your model grows and data from somewhere else without a copy
 
 **This is new, and it has not been tried in Fabric yet.** What the program does works on my computer, with a pretend Fabric. What you do with buttons comes from the pages of Microsoft, and what is missing is to click them. If something does not come out, [open an issue](https://github.com/LargoLujan/fabric-starter/issues).
 
@@ -224,6 +226,10 @@ It checks that the sheet adds up to the same as your model. And it gives you the
 **Ask your data yourself.** One day they ask you something that the report does not say. Here you write the question yourself, in the three languages of Fabric: SQL for the tables, KQL for what arrives live and DAX for the model. It is the same one in the three, with the number that has to come out. There is no new command. Claude writes it for you if you want, and explains each line before you run it.
 
 **Share your report.** You put the report and the sheet in an app: only one link, and an audience for each group. There is no command here, because these are buttons of Fabric and you click them. The guide tells you which ones, which license each case takes and what each person sees. Also how to have the report arrive by email, what each file of your project is, and how to let another person make their report with your model.
+
+**When your model grows.** The café is fast with 370 sales. The guide tells you what to look at when there are millions: where the data is, what the refresh button really does, how much fits in your capacity and how to measure which chart takes long. There is no command here, and with the café you only look. Then come five cheap remedies, the same sum written in two ways, and three things for large models: reloading only the new days, the large format and putting together tables from two places.
+
+**Data from somewhere else, without a copy.** You make a lakehouse that reads the list of products of another one, without copying it, and you check it from SQL and from a notebook. There is no command here, because these are buttons of Fabric and you click them. The guide tells you when it is better to copy and when it is not, what happens if somebody deletes the original, who can read what is behind it and what it costs to mirror a whole database. Also how to set a rule that writes to you when a load ends.
 
 ## Good to know
 

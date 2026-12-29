@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; media-src 'self'; base-uri 'none'; form-action 'none'; frame-src https://www.youtube-nocookie.com">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cuando tu modelo crece · Microsoft Fabric desde cero, paso a paso</title>
+<meta name="description" content="El café tiene 370 ventas, y su informe va rápido. ¿Y si fueran 300 millones? Casi todo lo que has montado sigue valiendo. Pero un día un informe va lento, y cada persona tiene su teoría: que falta potencia, que es la red, que hay que hacerlo otra vez. Al acabar esta etapa sabes mirar antes de tocar: dónde están los datos, qué tarda y qué se prueba primero.">
+<meta name="author" content="Manuel Luján Vílchez">
+<link rel="canonical" href="https://manuellujanvilchez.onrender.com/fabric-starter/es/crece/">
+<link rel="alternate" hreflang="en" href="https://manuellujanvilchez.onrender.com/fabric-starter/it-grows/">
+<link rel="alternate" hreflang="es" href="https://manuellujanvilchez.onrender.com/fabric-starter/es/crece/">
+<meta name="theme-color" content="#0b1020">
+<meta property="og:title" content="Cuando tu modelo crece · Microsoft Fabric desde cero, paso a paso">
+<meta property="og:description" content="El café tiene 370 ventas, y su informe va rápido. ¿Y si fueran 300 millones? Casi todo lo que has montado sigue valiendo. Pero un día un informe va lento, y cada persona tiene su teoría: que falta potencia, que es la red, que hay que hacerlo otra vez. Al acabar esta etapa sabes mirar antes de tocar: dónde están los datos, qué tarda y qué se prueba primero.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://manuellujanvilchez.onrender.com/fabric-starter/es/crece/">
+<meta property="og:image" content="https://manuellujanvilchez.onrender.com/fabric-starter/art/cover-es.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../../art/icon.png" type="image/png">
+<link rel="preload" href="../../fonts/pixel.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="../../style.css?v=f1357421">
+</head>
+<body id="top" data-copy="Copiar" data-copied="Copiado" data-close="Cerrar">
+<div class="progress" aria-hidden="true"><span></span></div>
+<header class="bar"><a class="brand" href="https://manuellujanvilchez.onrender.com/" aria-label="Web de Manuel Luján Vílchez"><img src="../../art/icon.png" alt="" width="28" height="28">MLV</a>
+<a class="apart" href="../../es/index.html">Inicio</a><a class="apart" href="../../es/ayuda/index.html">Ayuda</a><nav class="stages" aria-label="Etapas"><a class="before" rel="prev" href="../../es/repartir/index.html"><small>Antes</small> <span>15. Reparte tu informe</span></a><details class="all"><summary><span><small>Etapa 16 de 17</small><span class="track" aria-hidden="true"><span><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i></span><span><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i></span><span><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="on"></i><i></i></span></span></span> <span><b>Cuando tu modelo crece</b> <i>Todas</i></span></summary><div class="blocks"><div><p>Montarlo</p><ol><li><a href="../../es/index.html#step-1"><b>1</b> <span>Prepáralo todo</span></a></li><li><a href="../../es/primer-proyecto/index.html"><b>2</b> <span>Tu primer proyecto</span></a></li><li><a href="../../es/tus-datos/index.html"><b>3</b> <span>Con tus datos</span></a></li><li><a href="../../es/cargas/index.html"><b>4</b> <span>Cargas que se hacen solas</span></a></li><li><a href="../../es/en-directo/index.html"><b>5</b> <span>Datos en directo</span></a></li></ol></div><div><p>Cuidarlo</p><ol><li><a href="../../es/quien-ve-que/index.html"><b>6</b> <span>Quién ve qué</span></a></li><li><a href="../../es/orden/index.html"><b>7</b> <span>Orden y confianza</span></a></li><li><a href="../../es/versiones/index.html"><b>8</b> <span>Tus versiones, con Git</span></a></li><li><a href="../../es/produccion/index.html"><b>9</b> <span>De pruebas a producción</span></a></li></ol></div><div><p>Mejorarlo</p><ol><li><a href="../../es/estilo/index.html"><b>10</b> <span>Un informe con tu estilo</span></a></li><li><a href="../../es/modelo/index.html"><b>11</b> <span>Un modelo que contesta más</span></a></li><li><a href="../../es/para-imprimir/index.html"><b>12</b> <span>Un informe para imprimir</span></a></li><li><a href="../../es/una-sola-regla/index.html"><b>13</b> <span>Una sola regla para todos</span></a></li><li><a href="../../es/pregunta/index.html"><b>14</b> <span>Pregunta tú a tus datos</span></a></li><li><a href="../../es/repartir/index.html"><b>15</b> <span>Reparte tu informe</span></a></li><li><a href="#top" aria-current="page"><b>16</b> <span>Cuando tu modelo crece</span> <em>Estás aquí</em></a></li><li><a href="../../es/sin-copiar/index.html"><b>17</b> <span>Datos de otro sitio, sin copiarlos</span></a></li></ol></div></div></details><a class="after" rel="next" href="../../es/sin-copiar/index.html"><small>Siguiente</small> <span>17. Datos de otro sitio, sin copiarlos</span></a></nav>
+<div class="lang" role="group" aria-label="Idioma"><a lang="es" href="#top" aria-current="page">ES</a><a lang="en" href="../../it-grows/index.html">EN</a></div></header>
+<div class="band top"><div class="wide text"><p class="count">Etapa 16</p><h1>Cuando tu modelo crece</h1><p class="intro">El café tiene 370 ventas, y su informe va rápido. ¿Y si fueran 300 millones? Casi todo lo que has montado sigue valiendo. Pero un día un informe va lento, y cada persona tiene su teoría: que falta potencia, que es la red, que hay que hacerlo otra vez. Al acabar esta etapa sabes mirar antes de tocar: dónde están los datos, qué tarda y qué se prueba primero.</p><ol class="flow"><li class="sabes-dónde-están-los-datos">Sabes dónde están los datos</li><li class="mides-qué-tarda">Mides qué tarda</li><li class="pruebas-los-remedios-baratos">Pruebas los remedios baratos</li><li class="y-si-no-basta-los-grandes">Y si no basta, los grandes</li></ol><p><strong>Todavía sin probar en Fabric.</strong> Aquí no hay ningún programa mío: se lee, se mira y se pregunta. Los nombres de los botones, y lo que hace cada uno, salen de las páginas de Microsoft, leídas en diciembre de 2026. Falta pulsarlos. Y no doy ningún tiempo, porque no lo he medido. ¿Algo no sale como aquí? <a target="_blank" rel="noopener" href="https://github.com/LargoLujan/fabric-starter/issues">Cuéntamelo</a>.</p><p><strong>Antes de empezar,</strong> necesitas el café de la <a href="../../es/primer-proyecto/index.html">etapa 2</a>. ¿Tu informe dice 19.004,1? Perfecto. ¿Dice 18.751,9? Es el total del primer día: también vale, y algún número te saldrá distinto.</p><blockquote>
+<p><strong>Con el café, aquí solo se mira.</strong> Los pasos 2, 3, 4 y 6 no cambian nada. Los pasos del 7 al 10 cuentan cosas que sí cambian un modelo, y algunas no tienen vuelta atrás. Si las quieres probar, hazlo con otro modelo, uno que puedas borrar.</p>
+</blockquote><table class="stack two">
+<thead>
+<tr>
+<th>Lo que quieres</th>
+<th>Tus pasos</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Saber por qué ves un número viejo</td>
+<td><a href="#2-qué-hace-refresh-now-en-el-tuyo">Paso 2</a></td>
+</tr>
+<tr>
+<td>Que tu informe vaya más rápido</td>
+<td>Del 4 al 6</td>
+</tr>
+<tr>
+<td>Montar un modelo con muchísimos datos</td>
+<td>El 1, el 3, el 7 y el 8</td>
+</tr>
+<tr>
+<td>Preparar el DP-600</td>
+<td>Todos</td>
+</tr>
+</tbody>
+</table></div></div>
+<main class="band"><div class="guide"><nav class="list" id="list"><h2>Los 12 pasos</h2><ol><li><a href="#1-dónde-están-los-datos-cuando-preguntas"><b>1</b><span>Dónde están los datos cuando preguntas</span></a></li><li><a href="#2-qué-hace-refresh-now-en-el-tuyo"><b>2</b><span>Qué hace Refresh now en el tuyo</span></a></li><li><a href="#3-cuál-de-los-dos-tienes-y-cuánto-le-cabe"><b>3</b><span>Cuál de los dos tienes, y cuánto le cabe</span></a></li><li><a href="#4-mide-antes-de-tocar"><b>4</b><span>Mide antes de tocar</span></a></li><li><a href="#5-cinco-remedios-baratos"><b>5</b><span>Cinco remedios baratos</span></a></li><li><a href="#6-la-misma-cuenta-lenta-y-rápida"><b>6</b><span>La misma cuenta, lenta y rápida</span></a></li><li><a href="#7-que-solo-se-recarguen-los-días-nuevos"><b>7</b><span>Que solo se recarguen los días nuevos</span></a></li><li><a href="#8-el-formato-grande"><b>8</b><span>El formato grande</span></a></li><li><a href="#9-un-modelo-con-tablas-de-dos-sitios"><b>9</b><span>Un modelo con tablas de dos sitios</span></a></li><li><a href="#10-cuando-los-dos-lados-tienen-varios"><b>10</b><span>Cuando los dos lados tienen varios</span></a></li><li><a href="#11-lo-que-falta-por-probar"><b>11</b><span>Lo que falta por probar</span></a></li><li><a href="#12-la-chuleta-de-un-modelo-que-crece"><b>12</b><span>La chuleta de un modelo que crece</span></a></li></ol></nav>
+<div class="text"><section class="stage" id="1-dónde-están-los-datos-cuando-preguntas"><p class="count">Paso 1 de 12</p><h2 tabindex="-1">Dónde están los datos cuando preguntas</h2><p class="places"><span class="place at-read">Solo para leer</span></p><p>Cada gráfico le pregunta al modelo. ¿Y el modelo, de dónde saca la respuesta? Cada una de sus tablas lo hace a su manera. Tres las viste en la <a href="../../es/modelo/index.html#4-de-dónde-lee-los-datos">etapa 11</a>, y hay una más:</p><ul class="words"><li class="direct-lake"><svg class="sign" viewBox="0 0 10 11" width="40" height="44" aria-hidden="true"><path d="M1 0h8v1h-8zM0 1h1v1h-1zM9 1h1v1h-1zM0 2h1v1h-1zM2 2h1v1h-1zM9 2h1v1h-1zM0 3h1v1h-1zM2 3h1v1h-1zM9 3h1v1h-1zM0 4h1v1h-1zM9 4h1v1h-1zM0 5h10v1h-10zM0 6h1v1h-1zM9 6h1v1h-1zM0 7h1v1h-1zM2 7h1v1h-1zM9 7h1v1h-1zM0 8h1v1h-1zM2 8h1v1h-1zM9 8h1v1h-1zM0 9h1v1h-1zM9 9h1v1h-1zM1 10h8v1h-8z" fill="currentColor"/></svg><div><b>Direct Lake</b><span>Lee los ficheros de tus tablas de Fabric, y trae a la memoria solo las columnas que le piden.</span><i>Como cocinar con lo que hay en la nevera.</i></div></li><li class="import-importar"><svg class="sign" viewBox="0 0 10 10" width="40" height="40" aria-hidden="true"><path d="M3 0h4v1h-4zM2 1h1v1h-1zM7 1h1v1h-1zM2 2h1v1h-1zM7 2h1v1h-1zM0 3h10v1h-10zM0 4h1v1h-1zM9 4h1v1h-1zM0 5h1v1h-1zM2 5h1v1h-1zM7 5h1v1h-1zM9 5h1v1h-1zM0 6h1v1h-1zM9 6h1v1h-1zM0 7h1v1h-1zM9 7h1v1h-1zM0 8h1v1h-1zM9 8h1v1h-1zM0 9h10v1h-10z" fill="currentColor"/></svg><div><b>Import (Importar)</b><span>Guarda una copia de todo dentro del modelo.</span><i>Como hacer la compra de la semana.</i></div></li><li class="directquery"><svg class="sign" viewBox="0 0 10 9" width="40" height="36" aria-hidden="true"><path d="M1 0h8v1h-8zM0 1h1v1h-1zM2 1h2v1h-2zM6 1h2v1h-2zM9 1h1v1h-1zM0 2h1v1h-1zM2 2h2v1h-2zM6 2h2v1h-2zM9 2h1v1h-1zM0 3h10v1h-10zM1 4h1v1h-1zM8 4h1v1h-1zM1 5h1v1h-1zM3 5h2v1h-2zM6 5h1v1h-1zM8 5h1v1h-1zM1 6h1v1h-1zM3 6h2v1h-2zM6 6h1v1h-1zM8 6h1v1h-1zM1 7h1v1h-1zM6 7h1v1h-1zM8 7h1v1h-1zM1 8h8v1h-8z" fill="currentColor"/></svg><div><b>DirectQuery</b><span>No guarda nada: le pregunta al origen cada vez.</span><i>Como bajar a la tienda por cada cosa.</i></div></li><li class="dual"><svg class="sign" viewBox="0 0 11 9" width="44" height="36" aria-hidden="true"><path d="M1 0h3v1h-3zM7 0h3v1h-3zM0 2h5v1h-5zM6 2h5v1h-5zM0 3h1v1h-1zM4 3h1v1h-1zM6 3h1v1h-1zM10 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM6 4h5v1h-5zM0 5h1v1h-1zM4 5h1v1h-1zM6 5h5v1h-5zM0 6h5v1h-5zM6 6h5v1h-5zM0 7h5v1h-5zM6 7h5v1h-5zM0 8h5v1h-5zM6 8h5v1h-5z" fill="currentColor"/></svg><div><b>Dual</b><span>Contesta con su copia, o le pregunta al origen, según con qué tabla se junte.</span><i>Como tener sal en casa, y saber dónde la venden.</i></div></li></ul><table class="stack">
+<thead>
+<tr>
+<th>Manera</th>
+<th>Qué hay que recargar</th>
+<th>Cuándo te conviene</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Direct Lake</td>
+<td>Ningún dato: solo mira cuáles son los últimos ficheros</td>
+<td>Tus datos ya están en Fabric. Es la tuya</td>
+</tr>
+<tr>
+<td>Import</td>
+<td>Toda la copia, o <a href="#7-que-solo-se-recarguen-los-días-nuevos">solo los días nuevos</a></td>
+<td>Los datos están fuera de Fabric, o no tienes una capacidad</td>
+</tr>
+<tr>
+<td>DirectQuery</td>
+<td>Nada</td>
+<td>Hay que ver lo de ahora mismo, y el origen aguanta las preguntas</td>
+</tr>
+<tr>
+<td>Dual</td>
+<td>Su copia</td>
+<td>Una tabla pequeña que se une a unas de Import y a otras de DirectQuery</td>
+</tr>
+</tbody>
+</table><p>Las dos primeras contestan de memoria. DirectQuery espera al origen en cada gráfico, y por eso suele ser la más lenta.</p></section><section class="stage" id="2-qué-hace-refresh-now-en-el-tuyo"><p class="count">Paso 2 de 12</p><h2 tabindex="-1">Qué hace Refresh now en el tuyo</h2><p class="places"><span class="place at-fabric">Estás en: Fabric</span></p><p>En un modelo de importación, <strong>Refresh now</strong> (Actualizar ahora) copia todos los datos otra vez. En el tuyo no copia ninguno: mira cuáles son los últimos ficheros de cada tabla, y se queda con esa lista. En inglés se llama <em>framing</em>.</p><p>Por eso a veces ves el número viejo: el informe enseña lo que había la última vez que el modelo miró. Casi nunca hay que pulsar el botón, porque hay un interruptor que lo hace solo. Búscalo, sin cambiarlo:</p><ol>
+<li>En tu área, pulsa los tres puntos de <code>ventas_cafe_model</code>, y elige <strong>Settings</strong> (Configuración).</li>
+<li>Abre <strong>Refresh</strong> (Actualizar).</li>
+</ol><p class="check"><strong>Qué comprobar:</strong> <strong>Keep your Direct Lake data up to date</strong> (Mantener actualizados tus datos de Direct Lake) está encendido. Viene así, y Microsoft aconseja dejarlo.</p><p>¿Y si el número sigue siendo el de ayer?</p><table class="stack two">
+<thead>
+<tr>
+<th>Qué puede pasar</th>
+<th>Qué haces</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>La carga ha fallado, o no ha acabado</td>
+<td><a href="../../es/cargas/index.html#12-si-falla-pregunta-por-qué">Pregunta por qué</a>. El modelo no tiene nada nuevo que enseñar</td>
+</tr>
+<tr>
+<td>El interruptor está apagado</td>
+<td>Enciéndelo, o pulsa <strong>Refresh now</strong> (Actualizar ahora) después de cada carga</td>
+</tr>
+<tr>
+<td>El modelo dio un error al mirar, y Fabric dejó de intentarlo</td>
+<td>Arregla el error, y pulsa <strong>Refresh now</strong> (Actualizar ahora). Si acaba bien, vuelve a mirar solo</td>
+</tr>
+</tbody>
+</table><details class="help"><summary>¿Y quién lo pulsa en tu proyecto?</summary><p>Si cargas los datos con Claude, en el chat, él recarga el modelo al final y compara los totales. El horario de la noche no lo hace: ahí cuentas con el interruptor.</p></details></section><section class="stage" id="3-cuál-de-los-dos-tienes-y-cuánto-le-cabe"><p class="count">Paso 3 de 12</p><h2 tabindex="-1">Cuál de los dos tienes, y cuánto le cabe</h2><p class="places"><span class="place at-code">Estás en: VS Code</span></p><p>Hay dos clases de Direct Lake, y no hacen lo mismo cuando algo no cabe. Mira cuál es la tuya, sin cambiar nada:</p><ol>
+<li><a href="../../es/primer-proyecto/index.html#cuando-vuelvas-otro-día">Vuelve a tu carpeta</a>, y abre la de tu proyecto.</li>
+<li>Abre <code>fabric</code>, después <code>ventas_cafe_model.SemanticModel</code>, y dentro, <code>definition</code>.</li>
+<li>Abre <code>expressions.tmdl</code>.</li>
+</ol><p class="check"><strong>Qué comprobar:</strong> pone <code>AzureStorage.DataLake</code>. El tuyo va sobre OneLake: lee los ficheros directamente. Si miras el de otra persona y pone <code>Sql.Database</code>, u <code>OneLake.SqlAnalytics</code>, ese va por la puerta de SQL, la de la <a href="../../es/pregunta/index.html">etapa 14</a>.</p><table class="stack">
+<thead>
+<tr>
+<th></th>
+<th>Sobre OneLake, el tuyo</th>
+<th>Por SQL</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>De dónde puede leer</td>
+<td>De varios sitios de Fabric</td>
+<td>De uno solo</td>
+</tr>
+<tr>
+<td>Una vista de SQL, como tabla</td>
+<td>No vale</td>
+<td>Vale, pero pasa a DirectQuery</td>
+</tr>
+<tr>
+<td>Juntarlo con tablas de Import</td>
+<td>Se puede</td>
+<td>No se puede</td>
+</tr>
+<tr>
+<td>Si algo no cabe</td>
+<td>La recarga falla, y el informe no contesta hasta que lo arreglas</td>
+<td>Pasa a DirectQuery: contesta, pero más despacio</td>
+</tr>
+</tbody>
+</table><ul class="words"><li class="respaldo-fallback"><svg class="sign" viewBox="0 0 12 10" width="48" height="40" aria-hidden="true"><path d="M0 0h8v1h-8zM0 1h1v1h-1zM3 1h2v1h-2zM7 1h1v1h-1zM10 1h1v1h-1zM0 2h1v1h-1zM3 2h2v1h-2zM7 2h1v1h-1zM9 2h3v1h-3zM0 3h1v1h-1zM2 3h4v1h-4zM7 3h1v1h-1zM10 3h1v1h-1zM0 4h1v1h-1zM2 4h1v1h-1zM5 4h1v1h-1zM7 4h1v1h-1zM10 4h1v1h-1zM0 5h1v1h-1zM2 5h1v1h-1zM5 5h1v1h-1zM7 5h1v1h-1zM10 5h1v1h-1zM0 6h1v1h-1zM2 6h4v1h-4zM7 6h1v1h-1zM10 6h1v1h-1zM0 7h1v1h-1zM7 7h1v1h-1zM10 7h1v1h-1zM0 8h1v1h-1zM7 8h1v1h-1zM0 9h8v1h-8z" fill="currentColor"/></svg><div><b>Respaldo (fallback)</b><span>Pasar a DirectQuery cuando no se puede de la otra manera.</span><i>Como bajar por la escalera cuando no va el ascensor.</i></div></li></ul><p>El tuyo no lo tiene. En uno que va por SQL, la consulta DAX <code>EVALUATE TABLETRAITS()</code> te dice si está pasando.</p><p>¿Y cuánto cabe? Depende de tu capacidad. Estos son dos de los límites, de <a target="_blank" rel="noopener" href="https://learn.microsoft.com/es-es/fabric/fundamentals/direct-lake-overview#fabric-capacity-requirements">la tabla de Microsoft</a>, leída en diciembre de 2026:</p><table class="small">
+<thead>
+<tr>
+<th>Tu capacidad</th>
+<th>Filas en una tabla</th>
+<th>Ficheros en una tabla</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>F2, F4, F8, F16 o F32</td>
+<td>300 millones</td>
+<td>1.000</td>
+</tr>
+<tr>
+<td>F64</td>
+<td>1.500 millones</td>
+<td>5.000</td>
+</tr>
+</tbody>
+</table><p>La prueba gratuita puede ser F4 o F64. Al tope de ficheros se puede llegar mucho antes que al de filas: basta con muchas cargas pequeñas, y una tabla que nadie cuida.</p></section><section class="stage" id="4-mide-antes-de-tocar"><p class="count">Paso 4 de 12</p><h2 tabindex="-1">Mide antes de tocar</h2><p class="places"><span class="place at-fabric">Estás en: Fabric</span></p><p>«Va lento» no dice nada. Hace falta saber qué gráfico tarda, y en qué. Power BI trae un reloj para eso:</p><ol>
+<li>Abre tu informe, <code>ventas_cafe_report</code>, y pulsa <strong>Edit</strong> (Editar).</li>
+<li>Abre <strong>View → Performance Analyzer</strong> (Ver → Analizador de rendimiento).</li>
+<li>Pulsa <strong>Start recording</strong> (Iniciar grabación).</li>
+<li>Pulsa <strong>Refresh visuals</strong> (Actualizar objetos visuales).</li>
+<li>Cuando hayan salido todos, pulsa <strong>Stop</strong> (Detener).</li>
+</ol><p class="check"><strong>Qué comprobar:</strong> hay una fila por cada gráfico, con lo que ha tardado, en milésimas. Abre la que más, y mira en qué se ha ido:</p><table class="stack">
+<thead>
+<tr>
+<th>Lo que pone</th>
+<th>Qué es</th>
+<th>Si es lo que más tarda</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>DAX query</strong> (Consulta DAX)</td>
+<td>El modelo busca la respuesta</td>
+<td>Mira su cuenta, en el <a href="#6-la-misma-cuenta-lenta-y-rápida">paso 6</a></td>
+</tr>
+<tr>
+<td><strong>Direct query</strong> (Consulta directa)</td>
+<td>El origen contesta. Solo sale con DirectQuery</td>
+<td>Mira el origen, o el respaldo del paso 3</td>
+</tr>
+<tr>
+<td><strong>Visual display</strong> (Visualización visual)</td>
+<td>El dibujo, en tu pantalla</td>
+<td>Enseña menos cosas, o elige otro gráfico</td>
+</tr>
+<tr>
+<td><strong>Other</strong> (Otros)</td>
+<td>Se prepara, y espera a que acaben los demás</td>
+<td>Quita gráficos de esa página</td>
+</tr>
+</tbody>
+</table><p>Mide dos veces: en la primera, el modelo puede estar trayendo las columnas a la memoria. ¿Solo tarda esa? Entonces es eso.</p><p>Para salir, pulsa <strong>Reading view</strong> (Vista de lectura). Si te pregunta por los cambios, no los guardes: así tu informe sigue como lo dejó Claude.</p></section><section class="stage" id="5-cinco-remedios-baratos"><p class="count">Paso 5 de 12</p><h2 tabindex="-1">Cinco remedios baratos</h2><p class="places"><span class="place at-read">Solo para leer</span></p><p>Van antes que pagar una capacidad más grande. Prueba uno, y mide otra vez:</p><table class="stack two">
+<thead>
+<tr>
+<th>Remedio</th>
+<th>Por qué ayuda</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Menos gráficos en una página</td>
+<td>Cada uno hace su pregunta, y unos esperan a otros. Lo que sobra, a otra página</td>
+</tr>
+<tr>
+<td>Filtrar antes</td>
+<td>Una tabla con todas las ventas las pide todas, aunque nadie las lea. Enseña un mes, o las diez mayores</td>
+</tr>
+<tr>
+<td>Menos columnas</td>
+<td>En un modelo de importación, todas ocupan memoria. En el tuyo, las que alguien usa. La que nadie mira no tiene que llegar a gold</td>
+</tr>
+<tr>
+<td>Números enteros en las claves</td>
+<td>La columna que une dos tablas va mejor con números que con textos. Tu <a href="../../es/modelo/index.html">estrella</a> ya une así los productos</td>
+</tr>
+<tr>
+<td>Cuidar las tablas</td>
+<td>Muchos ficheros pequeños cuestan más que unos pocos grandes. Pídeselo a Claude: <a href="../../es/cargas/index.html#13-cuida-las-tablas">etapa 4</a></td>
+</tr>
+</tbody>
+</table></section><section class="stage" id="6-la-misma-cuenta-lenta-y-rápida"><p class="count">Paso 6 de 12</p><h2 tabindex="-1">La misma cuenta, lenta y rápida</h2><p class="places"><span class="place at-fabric">Estás en: Fabric</span></p><p>Dos fórmulas pueden dar el mismo número, y una costar más. Pregúntaselo a tu modelo, como en la <a href="../../es/pregunta/index.html#9-a-tu-modelo-con-dax">etapa 14</a>: no cambia nada.</p><ol>
+<li>En tu área, pulsa los tres puntos de <code>ventas_cafe_model</code>, y elige <strong>Write DAX queries</strong> (Escribir consultas DAX).</li>
+<li>Borra lo que haya, pega esto, y pulsa <strong>Run</strong> (Ejecutar).</li>
+</ol><pre class="to-code" data-to="Código en DAX"><code>EVALUATE
+ROW(
+    "Con la tabla entera",
+    CALCULATE([Ventas], FILTER('ventas_resumen', 'ventas_resumen'[Categoría] = "Comida")),
+    "Con una columna",
+    CALCULATE([Ventas], 'ventas_resumen'[Categoría] = "Comida")
+)</code></pre><p class="check"><strong>Qué comprobar:</strong> los dos dicen 10.849,20, lo que vendes de comida. Los decimales pueden salir de otra manera.</p><p>La primera recorre la tabla fila a fila, para quedarse con unas cuantas. La segunda filtra una sola columna, y para eso está hecho Power BI. Con 370 ventas no lo vas a notar. Con millones, puede que sí.</p><details class="help"><summary>¿Vas a cambiar una en un informe?</summary><p>En un gráfico por categoría no son iguales: la segunda pone la comida también en la fila de la bebida. Para que respete la fila, escribe <code>KEEPFILTERS('ventas_resumen'[Categoría] = "Comida")</code>.</p></details><p>Y no hagas dos veces la misma cuenta: guárdala con <code>VAR</code>. Esto dice cuánto más vendes de comida que de bebida:</p><pre class="to-code" data-to="Código en DAX"><code>EVALUATE
+VAR Comida = CALCULATE([Ventas], 'ventas_resumen'[Categoría] = "Comida")
+VAR Bebida = CALCULATE([Ventas], 'ventas_resumen'[Categoría] = "Bebida")
+RETURN
+    ROW("De más", DIVIDE(Comida - Bebida, Bebida))</code></pre><p class="check"><strong>Qué comprobar:</strong> sale 0,33 y más decimales: un 33 % más. <code>Bebida</code> está dos veces en la última línea, y su cuenta se hace una sola vez.</p></section><section class="stage" id="7-que-solo-se-recarguen-los-días-nuevos"><p class="count">Paso 7 de 12</p><h2 tabindex="-1">Que solo se recarguen los días nuevos</h2><p class="places"><span class="place at-read">Solo si tu modelo es de importación</span></p><p>El tuyo no lo necesita, porque no copia nada. Uno de importación lo copia todo cada vez, también las ventas de hace tres años, que ya no cambian. Con la actualización incremental (<em>incremental refresh</em>), guarda lo viejo y trae solo los últimos días. Es lo que hiciste con las tablas en la <a href="../../es/cargas/index.html#4-pídele-que-cargue-solo-lo-nuevo">etapa 4</a>, pero dentro del modelo.</p><p>Se prepara una vez, en Power BI Desktop:</p><table class="stack two">
+<thead>
+<tr>
+<th>Qué</th>
+<th>Cómo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Dos parámetros, <code class="name">RangeStart</code> y <code class="name">RangeEnd</code></td>
+<td><strong>Transform data → Manage Parameters</strong> (Transformar datos → Administrar parámetros). Se llaman así, letra por letra, y son de tipo <strong>Date/Time</strong> (Fecha y hora)</td>
+</tr>
+<tr>
+<td>Un filtro en la fecha</td>
+<td>Posterior o igual que <code class="name">RangeStart</code>, y anterior a <code class="name">RangeEnd</code>. El «igual», solo en uno: si va en los dos, hay filas que salen repetidas</td>
+</tr>
+<tr>
+<td>La regla</td>
+<td>Botón derecho en la tabla, e <strong>Incremental refresh</strong> (Actualización incremental). Ahí dices cuánto guardas, y cuánto recargas cada vez</td>
+</tr>
+<tr>
+<td>Publicar, y recargar</td>
+<td>La primera vez lo trae todo. Las siguientes, solo los días que has dicho</td>
+</tr>
+</tbody>
+</table><p>Vale con una licencia Power BI Pro. Y el origen tiene que saber filtrar por fecha, como una base de datos.</p><p>Hay tres cosas que sorprenden:</p><ul>
+<li><strong>Los días se cuentan desde hoy,</strong> y no desde tu última venta. Las del café acaban el 1 de diciembre de 2026: los últimos siete días ya no traerían ninguna.</li>
+<li><strong>Si lo publicas otra vez,</strong> se pierde la copia, y hay que traerlo todo de nuevo.</li>
+<li><strong>Ya no se puede descargar.</strong> Guarda tu fichero de Power BI Desktop.</li>
+</ul></section><section class="stage" id="8-el-formato-grande"><p class="count">Paso 8 de 12</p><h2 tabindex="-1">El formato grande</h2><p class="places"><span class="place at-read">Solo para leer</span></p><p>Un modelo de importación tiene un tope. Para pasarlo, hasta lo que dé tu capacidad, hay un interruptor. Antes de tocarlo, conviene saber qué cuesta:</p><table class="stack two">
+<thead>
+<tr>
+<th>Pregunta</th>
+<th>Respuesta</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>¿Cuándo hace falta?</td>
+<td><a target="_blank" rel="noopener" href="https://learn.microsoft.com/es-es/fabric/enterprise/powerbi/service-premium-large-models">Microsoft</a> da dos cifras, con los datos ya comprimidos: el tope normal es 1 GB, y para pasar de 10 GB es obligatorio. También ayuda si otros programas escriben en el modelo, por <a href="../../es/repartir/index.html#10-la-puerta-para-otros-programas">XMLA</a></td>
+</tr>
+<tr>
+<td>¿Dónde se pone?</td>
+<td>En <strong>Settings</strong> (Configuración) del modelo: <strong>Large semantic model storage format</strong> (Formato de almacenamiento de modelos semánticos de gran tamaño)</td>
+</tr>
+<tr>
+<td>¿Qué cuesta?</td>
+<td>Mientras esté puesto, tu área no se puede pasar a una capacidad de otra región</td>
+</tr>
+<tr>
+<td>¿Qué no tiene vuelta atrás?</td>
+<td>Quitarlo: se borran las versiones que Fabric guarda de ese modelo</td>
+</tr>
+<tr>
+<td>¿Lo tiene ya el tuyo?</td>
+<td>Puede ser. Fabric lo pone solo cuando abres el modelo para cambiarlo: es el aviso verde de la <a href="../../es/produccion/index.html#15-la-trampa-mira-de-dónde-lee-el-modelo">etapa 9</a></td>
+</tr>
+</tbody>
+</table></section><section class="stage" id="9-un-modelo-con-tablas-de-dos-sitios"><p class="count">Paso 9 de 12</p><h2 tabindex="-1">Un modelo con tablas de dos sitios</h2><p class="places"><span class="place at-read">Solo para leer</span></p><p>Tus ventas están en Fabric, y los objetivos de cada mes, en un Excel. En un modelo caben las dos cosas, cada tabla a su manera:</p><ul class="words"><li class="modelo-compuesto-composite-model"><svg class="sign" viewBox="0 0 12 8" width="48" height="32" aria-hidden="true"><path d="M5 0h2v1h-2zM3 1h6v1h-6zM2 2h2v1h-2zM5 2h5v1h-5zM1 3h2v1h-2zM4 3h7v1h-7zM1 4h10v1h-10zM0 6h12v1h-12zM1 7h10v1h-10z" fill="currentColor"/></svg><div><b>Modelo compuesto (composite model)</b><span>Junta tablas que se leen de maneras distintas.</span><i>Como una comida con tu guiso y un postre comprado.</i></div></li></ul><table class="stack two">
+<thead>
+<tr>
+<th>Qué juntas</th>
+<th>Dónde se hace</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Direct Lake sobre OneLake, con Import</td>
+<td>En la web: abre el modelo, pásalo a <strong>Editing</strong> (Edición), y pulsa <strong>Get data</strong> (Obtener datos)</td>
+</tr>
+<tr>
+<td>Import, con DirectQuery</td>
+<td>En Power BI Desktop. Si salen del mismo origen, pon en Dual las tablas pequeñas que las unen</td>
+</tr>
+<tr>
+<td>Direct Lake por SQL, con otras</td>
+<td>No se puede</td>
+</tr>
+</tbody>
+</table><p>Antes de hacerlo, piensa en dos cosas:</p><ul>
+<li><strong>Pasar una tabla de Direct Lake a Import no tiene vuelta atrás.</strong> Pruébalo en un modelo que puedas borrar.</li>
+<li><strong>Con DirectQuery, tus datos pueden viajar.</strong> Para contestar, Power BI puede meter nombres de tu Excel en la pregunta que le hace a la base de datos. Si son delicados, no los juntes.</li>
+</ul></section><section class="stage" id="10-cuando-los-dos-lados-tienen-varios"><p class="count">Paso 10 de 12</p><h2 tabindex="-1">Cuando los dos lados tienen varios</h2><p class="places"><span class="place at-read">Solo para leer</span></p><p>En tu estrella, un producto tiene muchas ventas, y cada venta, un solo producto. Con las promociones ya no es así: el cruasán está en dos, y cada una lleva varios productos. Para eso se pone una tabla en medio:</p><ul class="words"><li class="tabla-puente-bridge-table"><svg class="sign" viewBox="0 0 10 11" width="40" height="44" aria-hidden="true"><path d="M0 0h3v1h-3zM0 1h3v1h-3zM4 1h6v1h-6zM0 2h3v1h-3zM0 4h3v1h-3zM0 5h3v1h-3zM4 5h6v1h-6zM0 6h3v1h-3zM0 8h3v1h-3zM0 9h3v1h-3zM4 9h6v1h-6zM0 10h3v1h-3z" fill="currentColor"/></svg><div><b>Tabla puente (bridge table)</b><span>Una fila por cada pareja: esta promoción, con este producto.</span><i>Como las listas del gimnasio: una persona va a varias clases, y en cada clase hay varias personas.</i></div></li></ul><p>Las promociones y los productos se unen a la puente, y no entre sí. En la unión de la puente con los productos, <strong>Cross filter direction</strong> (Dirección de filtro cruzado) va en <strong>Both</strong> (Ambos). Sin eso, al elegir una promoción, las ventas no se enteran.</p><p>Con las ventas del café, saldría esto:</p><table class="small">
+<thead>
+<tr>
+<th>Promoción</th>
+<th>Lleva</th>
+<th>Vende</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Desayuno</td>
+<td>Café y cruasán</td>
+<td>11.420,70</td>
+</tr>
+<tr>
+<td>Merienda</td>
+<td>Té y cruasán</td>
+<td>8.640,60</td>
+</tr>
+</tbody>
+</table><p><strong>La trampa:</strong> si las sumas, salen 20.061,30. Todo el café vende 19.004,10, y eso con el bocadillo, que no está en ninguna. El cruasán ha contado dos veces. Cada promoción está bien, y sumarlas no.</p></section><section class="stage" id="11-lo-que-falta-por-probar"><p class="count">Paso 11 de 12</p><h2 tabindex="-1">Lo que falta por probar</h2><p class="places"><span class="place at-read">Solo para leer</span></p><table class="stack two">
+<thead>
+<tr>
+<th>Esto</th>
+<th>Qué pasa</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Un modelo lento de verdad</td>
+<td>El del café no lo es. Falta montar uno con una tabla muy grande, y medirlo</td>
+</tr>
+<tr>
+<td>Que Claude mida, o te monte los pasos 7 a 10</td>
+<td>La guía no tiene comando para eso. Para cuidar las tablas sí: <code class="name">/fabric-starter:table-care</code></td>
+</tr>
+<tr>
+<td>Lo primero que voy a mirar</td>
+<td>El interruptor del paso 2 y el analizador del paso 4, con el café delante</td>
+</tr>
+</tbody>
+</table></section><section class="stage" id="12-la-chuleta-de-un-modelo-que-crece"><p class="count">Paso 12 de 12</p><h2 tabindex="-1">La chuleta de un modelo que crece</h2><p class="places"><span class="place at-read">Solo para leer</span></p><table class="stack two">
+<thead>
+<tr>
+<th>Si te pasa esto…</th>
+<th>Mira aquí</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ves el número de ayer</td>
+<td>La carga, y después el interruptor: <a href="#2-qué-hace-refresh-now-en-el-tuyo">paso 2</a></td>
+</tr>
+<tr>
+<td>Un solo gráfico tarda</td>
+<td>Su consulta DAX, y su cuenta: <a href="#6-la-misma-cuenta-lenta-y-rápida">paso 6</a></td>
+</tr>
+<tr>
+<td>Tardan todos los de una página</td>
+<td>Cuántos hay: <a href="#5-cinco-remedios-baratos">paso 5</a></td>
+</tr>
+<tr>
+<td>Cada mes va un poco peor</td>
+<td>Los ficheros de tus tablas: <a href="../../es/cargas/index.html#13-cuida-las-tablas">etapa 4</a></td>
+</tr>
+<tr>
+<td>La recarga falla, y la tabla es enorme</td>
+<td>Cuánto cabe: <a href="#3-cuál-de-los-dos-tienes-y-cuánto-le-cabe">paso 3</a></td>
+</tr>
+<tr>
+<td>La recarga copia años que ya no cambian</td>
+<td>La actualización incremental: <a href="#7-que-solo-se-recarguen-los-días-nuevos">paso 7</a></td>
+</tr>
+<tr>
+<td>Las partes suman más que el total</td>
+<td>Algo cuenta dos veces: <a href="#10-cuando-los-dos-lados-tienen-varios">paso 10</a></td>
+</tr>
+</tbody>
+</table><p>Quédate con dos frases:</p><ul>
+<li>Mide antes de tocar, y mide otra vez después.</li>
+<li>Antes de pagar más potencia, quita lo que sobra.</li>
+</ul></section><p class="go beside"><a class="back" href="../../es/repartir/index.html"><small>Antes: Etapa 15</small>Reparte tu informe</a><a class="main" href="../../es/sin-copiar/index.html"><small>Siguiente: Etapa 17</small>Datos de otro sitio, sin copiarlos</a></p></div></div></main>
+<footer class="band"><p>Hecho por <a href="https://manuellujanvilchez.onrender.com/">Manuel Luján Vílchez</a>. <a href="https://github.com/LargoLujan/fabric-starter">Ver en GitHub</a>. Licencia MIT, salvo el pixel art y la letra pixel. Sin relación con Microsoft ni Anthropic.</p></footer>
+<script src="../../guide.js?v=80ab39f9"></script>
+</body>
+</html>

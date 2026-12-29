@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; media-src 'self'; base-uri 'none'; form-action 'none'; frame-src https://www.youtube-nocookie.com">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Data from somewhere else, without a copy · Microsoft Fabric from scratch, step by step</title>
+<meta name="description" content="The café is going to open a web store, and it needs the list of products. That list already exists: it is in your lakehouse, in silver.products. If you copy it, you will have two, and one day they will not say the same. At the end of this stage, you know how to read it from another lakehouse, without copying it. And you know how to set a rule that writes to you when something happens in Fabric.">
+<meta name="author" content="Manuel Luján Vílchez">
+<link rel="canonical" href="https://manuellujanvilchez.onrender.com/fabric-starter/no-copies/">
+<link rel="alternate" hreflang="en" href="https://manuellujanvilchez.onrender.com/fabric-starter/no-copies/">
+<link rel="alternate" hreflang="es" href="https://manuellujanvilchez.onrender.com/fabric-starter/es/sin-copiar/">
+<meta name="theme-color" content="#0b1020">
+<meta property="og:title" content="Data from somewhere else, without a copy · Microsoft Fabric from scratch, step by step">
+<meta property="og:description" content="The café is going to open a web store, and it needs the list of products. That list already exists: it is in your lakehouse, in silver.products. If you copy it, you will have two, and one day they will not say the same. At the end of this stage, you know how to read it from another lakehouse, without copying it. And you know how to set a rule that writes to you when something happens in Fabric.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://manuellujanvilchez.onrender.com/fabric-starter/no-copies/">
+<meta property="og:image" content="https://manuellujanvilchez.onrender.com/fabric-starter/art/cover-en.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../art/icon.png" type="image/png">
+<link rel="preload" href="../fonts/pixel.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="../style.css?v=f1357421">
+</head>
+<body id="top" data-copy="Copy" data-copied="Copied" data-close="Close">
+<div class="progress" aria-hidden="true"><span></span></div>
+<header class="bar"><a class="brand" href="https://manuellujanvilchez.onrender.com/" aria-label="Website of Manuel Luján Vílchez"><img src="../art/icon.png" alt="" width="28" height="28">MLV</a>
+<a class="apart" href="../index.html">Start</a><a class="apart" href="../help/index.html">Help</a><nav class="stages" aria-label="Stages"><a class="before" rel="prev" href="../it-grows/index.html"><small>Before</small> <span>16. When your model grows</span></a><details class="all"><summary><span><small>Stage 17 of 17</small><span class="track" aria-hidden="true"><span><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i></span><span><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i></span><span><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="on"></i></span></span></span> <span><b>Data from somewhere else, without a copy</b> <i>All</i></span></summary><div class="blocks"><div><p>Build it</p><ol><li><a href="../index.html#step-1"><b>1</b> <span>Get everything ready</span></a></li><li><a href="../first-project/index.html"><b>2</b> <span>Your first project</span></a></li><li><a href="../your-data/index.html"><b>3</b> <span>With your own data</span></a></li><li><a href="../loads/index.html"><b>4</b> <span>Loads that run by themselves</span></a></li><li><a href="../live-data/index.html"><b>5</b> <span>Live data</span></a></li></ol></div><div><p>Look after it</p><ol><li><a href="../who-sees-what/index.html"><b>6</b> <span>Who sees what</span></a></li><li><a href="../order/index.html"><b>7</b> <span>Order and trust</span></a></li><li><a href="../versions/index.html"><b>8</b> <span>Your versions, with Git</span></a></li><li><a href="../production/index.html"><b>9</b> <span>From tests to production</span></a></li></ol></div><div><p>Make it better</p><ol><li><a href="../style/index.html"><b>10</b> <span>A report in your style</span></a></li><li><a href="../better-model/index.html"><b>11</b> <span>A model that answers more</span></a></li><li><a href="../to-print/index.html"><b>12</b> <span>A report to print</span></a></li><li><a href="../one-rule/index.html"><b>13</b> <span>One rule for everybody</span></a></li><li><a href="../ask-your-data/index.html"><b>14</b> <span>Ask your data yourself</span></a></li><li><a href="../share/index.html"><b>15</b> <span>Share your report</span></a></li><li><a href="../it-grows/index.html"><b>16</b> <span>When your model grows</span></a></li><li><a href="#top" aria-current="page"><b>17</b> <span>Data from somewhere else, without a copy</span> <em>You are here</em></a></li></ol></div></div></details></nav>
+<div class="lang" role="group" aria-label="Language"><a lang="es" href="../es/sin-copiar/index.html">ES</a><a lang="en" href="#top" aria-current="page">EN</a></div></header>
+<div class="band top"><div class="wide text"><p class="count">Stage 17</p><h1>Data from somewhere else, without a copy</h1><p class="intro">The café is going to open a web store, and it needs the list of products. That list already exists: it is in your lakehouse, in <code>silver.products</code>. If you copy it, you will have two, and one day they will not say the same. At the end of this stage, you know how to read it from another lakehouse, without copying it. And you know how to set a rule that writes to you when something happens in Fabric.</p><ol class="flow"><li class="you-choose-between-copying-and-pointing">You choose between copying and pointing</li><li class="you-make-a-shortcut">You make a shortcut</li><li class="you-count-the-rows">You count the rows</li><li class="you-set-a-rule">You set a rule</li><li class="you-remove-it">You remove it</li></ol><p><strong>Not tried in Fabric yet.</strong> These are buttons, and you click them. Their names come from the pages of Microsoft, read in December 2026. The numbers are checked, with the files of the example. Does something not come out as it does here? <a target="_blank" rel="noopener" href="https://github.com/LargoLujan/fabric-starter/issues">Tell me</a>.</p><p><strong>Before you begin,</strong> you need the café of <a href="../first-project/index.html">stage 2</a>, in your Tests workspace. Does your report say 19,004.1? Perfect. Does it say 18,751.9? That is the total of the first day: it is fine too, and some numbers will be different for you. What you make is separate, and at the end you remove it. Had you closed the window? <a href="../first-project/index.html#when-you-come-back-another-day">Go back to your folder and your chat</a>.</p><table class="stack two">
+<thead>
+<tr>
+<th>What you want</th>
+<th>Your steps</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>To read a table of another lakehouse</td>
+<td>From 1 to 4</td>
+</tr>
+<tr>
+<td>To read files that are outside Fabric</td>
+<td><a href="#5-to-a-place-outside">Step 5</a> and <a href="#6-who-can-read-what-is-behind-it">step 6</a></td>
+</tr>
+<tr>
+<td>To have a whole database in Fabric</td>
+<td><a href="#7-mirror-a-whole-database">Step 7</a></td>
+</tr>
+<tr>
+<td>Fabric to write to you when something happens</td>
+<td><a href="#9-the-real-time-hub">Step 9</a> and <a href="#10-have-it-tell-you">step 10</a></td>
+</tr>
+</tbody>
+</table></div></div>
+<main class="band"><div class="guide"><nav class="list" id="list"><h2>The 13 steps</h2><ol><li><a href="#1-copy-point-or-mirror"><b>1</b><span>Copy, point or mirror</span></a></li><li><a href="#2-if-somebody-deletes-the-original"><b>2</b><span>If somebody deletes the original</span></a></li><li><a href="#3-make-one-by-hand"><b>3</b><span>Make one, by hand</span></a></li><li><a href="#4-see-it-from-sql-and-from-a-notebook"><b>4</b><span>See it from SQL and from a notebook</span></a></li><li><a href="#5-to-a-place-outside"><b>5</b><span>To a place outside</span></a></li><li><a href="#6-who-can-read-what-is-behind-it"><b>6</b><span>Who can read what is behind it</span></a></li><li><a href="#7-mirror-a-whole-database"><b>7</b><span>Mirror a whole database</span></a></li><li><a href="#8-have-your-own-data-go-out-to-onelake"><b>8</b><span>Have your own data go out to OneLake</span></a></li><li><a href="#9-the-real-time-hub"><b>9</b><span>The Real-Time hub</span></a></li><li><a href="#10-have-it-tell-you"><b>10</b><span>Have it tell you</span></a></li><li><a href="#11-remove-it-without-deleting-the-original"><b>11</b><span>Remove it, without deleting the original</span></a></li><li><a href="#12-what-is-still-missing"><b>12</b><span>What is still missing</span></a></li><li><a href="#13-the-cheat-sheet-of-data-from-outside"><b>13</b><span>The cheat sheet of data from outside</span></a></li></ol></nav>
+<div class="text"><section class="stage" id="1-copy-point-or-mirror"><p class="count">Step 1 of 13</p><h2 tabindex="-1">Copy, point or mirror</h2><p class="places"><span class="place at-read">Only to read</span></p><p>The guide has almost always copied your data. There are two other ways, and the first one already came up in <a href="../ask-your-data/index.html#1-bring-your-gold-table-closer">stage 14</a>:</p><ul class="words"><li class="shortcut"><svg class="sign" viewBox="0 0 10 10" width="40" height="40" aria-hidden="true"><path d="M0 0h10v1h-10zM0 1h1v1h-1zM9 1h1v1h-1zM0 2h1v1h-1zM2 2h6v1h-6zM9 2h1v1h-1zM0 3h1v1h-1zM2 3h1v1h-1zM7 3h1v1h-1zM9 3h1v1h-1zM0 4h1v1h-1zM2 4h1v1h-1zM7 4h1v1h-1zM9 4h1v1h-1zM0 5h1v1h-1zM2 5h1v1h-1zM7 5h1v1h-1zM9 5h1v1h-1zM0 6h1v1h-1zM2 6h1v1h-1zM5 6h1v1h-1zM7 6h1v1h-1zM9 6h1v1h-1zM0 7h1v1h-1zM2 7h1v1h-1zM7 7h1v1h-1zM9 7h1v1h-1zM0 8h1v1h-1zM2 8h1v1h-1zM7 8h1v1h-1zM9 8h1v1h-1zM0 9h3v1h-3zM7 9h3v1h-3z" fill="currentColor"/></svg><div><b>Shortcut</b><span>A table that you see in your lakehouse, and that is somewhere else.</span><i>Like the icons on your desktop: they open the program, and they are not the program.</i></div></li><li class="mirrored-copy-mirroring"><svg class="sign" viewBox="0 0 10 10" width="40" height="40" aria-hidden="true"><path d="M2 0h6v1h-6zM1 1h1v1h-1zM8 1h1v1h-1zM0 2h2v1h-2zM8 2h2v1h-2zM0 3h1v1h-1zM2 3h6v1h-6zM9 3h1v1h-1zM0 4h1v1h-1zM9 4h1v1h-1zM0 5h2v1h-2zM8 5h2v1h-2zM0 6h1v1h-1zM2 6h6v1h-6zM9 6h1v1h-1zM0 7h1v1h-1zM9 7h1v1h-1zM0 8h2v1h-2zM8 8h2v1h-2zM2 9h6v1h-6z" fill="currentColor"/></svg><div><b>Mirrored copy (mirroring)</b><span>A copy of a whole database, which Fabric makes and keeps up to date without you.</span><i>Like a mirror: what moves in front of it, moves inside it.</i></div></li></ul><table class="stack">
+<thead>
+<tr>
+<th>Your data</th>
+<th>The best way</th>
+<th>Who keeps it up to date</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>It is already in Fabric, in another lakehouse</td>
+<td>A shortcut</td>
+<td>Nobody: it is the same data</td>
+</tr>
+<tr>
+<td>It is files of Azure, of Amazon or of SharePoint</td>
+<td>A shortcut</td>
+<td>Nobody: it is the same data</td>
+</tr>
+<tr>
+<td>It is in a database that changes all day long</td>
+<td>A mirrored copy</td>
+<td>Fabric</td>
+</tr>
+<tr>
+<td>It has to be cleaned, or you want to keep how it was before</td>
+<td>A copy, as in <a href="../your-data/index.html">stage 3</a></td>
+<td>Your pipeline</td>
+</tr>
+</tbody>
+</table><p><strong>Not sure?</strong> Try the shortcut first: it takes no space, and you remove it in a minute.</p></section><section class="stage" id="2-if-somebody-deletes-the-original"><p class="count">Step 2 of 13</p><h2 tabindex="-1">If somebody deletes the original</h2><p class="places"><span class="place at-read">Only to read</span></p><table class="stack two">
+<thead>
+<tr>
+<th>If…</th>
+<th>Then…</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>You delete the shortcut</td>
+<td>The original stays as it was</td>
+</tr>
+<tr>
+<td>They delete the original, move it or change its name</td>
+<td>The shortcut is still there, and it may stop working</td>
+</tr>
+<tr>
+<td>A row of the original changes</td>
+<td>You see it changed</td>
+</tr>
+<tr>
+<td>You write in the shortcut, and you have permission in both places</td>
+<td>You write in the original</td>
+</tr>
+<tr>
+<td>You point to a schema or to a folder, and you delete something <strong>inside</strong> it</td>
+<td>It is deleted in the original</td>
+</tr>
+</tbody>
+</table><p>The last one is the dangerous one. That is why here you point to only one table, and not to a schema.</p><p><strong>Be careful:</strong> never point from Production to Tests. The day somebody deletes Tests, the report that everybody uses is left without data.</p></section><section class="stage" id="3-make-one-by-hand"><p class="count">Step 3 of 13</p><h2 tabindex="-1">Make one, by hand</h2><ol class="open"><li id="1-a-lakehouse-for-the-store"><h3>A lakehouse for the store</h3><p class="places"><span class="place at-fabric">You are in: Fabric</span></p><ol>
+<li>In your workspace, <strong>Tests</strong>, click <strong>New item</strong>.</li>
+<li>Choose <strong>Lakehouse</strong>, and name it <code>web_store</code>.</li>
+<li>Leave the box <strong>Lakehouse schemas</strong> checked.</li>
+<li>Click <strong>Create</strong>.</li>
+</ol><p class="check"><strong>What to check:</strong> it opens empty. On the left, in the <strong>Explorer</strong>, inside <strong>Tables</strong>, is <code>dbo</code>.</p></li><li id="2-the-shortcut"><h3>The shortcut</h3><p class="places"><span class="place at-fabric">You are in: Fabric</span></p><ol>
+<li>Click the three dots of <code>dbo</code>, and <strong>New table shortcut</strong>.</li>
+<li>In <strong>Internal sources</strong>, choose <strong>Microsoft OneLake</strong>.</li>
+<li>Choose the lakehouse of the café, <code>coffee_sales_data</code>, and click <strong>Next</strong>.</li>
+<li>Does it ask you for the connection method? Leave <strong>Pass-through</strong>.</li>
+<li>Open <strong>Tables</strong>, open <code>silver</code>, and check <code>products</code>.</li>
+<li>Click <strong>Next</strong>, and then, <strong>Create</strong>.</li>
+</ol><p class="check"><strong>What to check:</strong> inside <code>dbo</code> is <code>products</code>. Click it: they are the four products of the café. In its properties it says <strong>Shortcut Type</strong>: it is not a copy.</p></li></ol></section><section class="stage" id="4-see-it-from-sql-and-from-a-notebook"><p class="count">Step 4 of 13</p><h2 tabindex="-1">See it from SQL and from a notebook</h2><p>You use it as one more table.</p><ol class="open"><li id="1-from-sql"><h3>From SQL</h3><p class="places"><span class="place at-fabric">You are in: Fabric</span></p><ol>
+<li>In <code>web_store</code>, at the top, on the right, click <strong>Analyze data with</strong>, and choose <strong>SQL analytics endpoint</strong>.</li>
+<li>Click <strong>New SQL query</strong>.</li>
+<li>Paste this, and click <strong>Run</strong>.</li>
+</ol><pre class="to-code" data-to="SQL code"><code>SELECT COUNT(*) AS row_count
+FROM dbo.products;</code></pre><p class="check"><strong>What to check:</strong> in <strong>Results</strong> it says 4, as in the original. Does it not find the table? Click <strong>Refresh</strong>, in the <strong>Explorer</strong>, and wait a minute.</p><p>Now join it to the sales of the café. The name of their lakehouse goes in front:</p><pre class="to-code" data-to="SQL code"><code>SELECT p.category, ROUND(SUM(s.units * s.price), 2) AS sales
+FROM coffee_sales_data.silver.sales AS s
+JOIN dbo.products AS p ON p.product_id = s.product_id
+GROUP BY p.category
+ORDER BY sales DESC;</code></pre><p class="check"><strong>What to check:</strong> 10849.2 of food and 8154.9 of drinks, as in <a href="../ask-your-data/index.html#5-join-two-tables">stage 14</a>.</p></li><li id="2-from-a-notebook"><h3>From a notebook</h3><p class="places"><span class="place at-fabric">You are in: Fabric</span></p><ol>
+<li>Go back to <code>web_store</code>. Click <strong>Analyze data with</strong>, <strong>Notebook</strong> and <strong>New notebook</strong>.</li>
+<li>At the top, click the name that it brings, and name it <code>store_test</code>.</li>
+<li>Delete what the cell brings, and paste this.</li>
+<li>Run it with the triangle on the left. The first time it takes about a minute.</li>
+</ol><pre class="to-code" data-to="SQL code"><code>%%sql
+SELECT COUNT(*) AS row_count
+FROM dbo.products</code></pre><p class="check"><strong>What to check:</strong> 4 again.</p><details class="help"><summary>Was the shortcut needed?</summary><p>In SQL, and in the same workspace, no: it is enough to put the name of the lakehouse in front, as with the sales. For another workspace, files from outside or a model of the store, yes.</p></details></li></ol></section><section class="stage" id="5-to-a-place-outside"><p class="count">Step 5 of 13</p><h2 tabindex="-1">To a place outside</h2><p class="places"><span class="place at-read">Only to read</span></p><p>In step 3, instead of the internal sources, you choose one of <strong>External sources</strong>:</p><table class="stack two">
+<thead>
+<tr>
+<th>Where the data is</th>
+<th>What Fabric asks you for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Azure Data Lake Storage</td>
+<td>The address (URL), and an account that can read it</td>
+</tr>
+<tr>
+<td>Amazon S3</td>
+<td>The address, and a key with its secret. You can only read there</td>
+</tr>
+<tr>
+<td>OneDrive or SharePoint</td>
+<td>The address of your site, and your work account</td>
+</tr>
+<tr>
+<td>A server of your company</td>
+<td>The address, the key and a <a href="../your-data/index.html#3-ask-if-you-need-a-gateway">gateway</a></td>
+</tr>
+</tbody>
+</table><p>You type the key, or the password, yourself in the window of Fabric, and it is kept in a connection, like the ones of <a href="../your-data/index.html#2-create-the-connection-if-you-need-one">stage 3</a>. <strong>Claude never asks you for it,</strong> and it is not pasted in the chat. Have you pasted it by mistake? Ask for a new one, and have the old one canceled.</p><details class="help"><summary>Are they loose files, such as a CSV?</summary><p>The shortcut goes in <strong>Files</strong>, with <strong>New shortcut</strong>, and a notebook reads them.</p></details></section><section class="stage" id="6-who-can-read-what-is-behind-it"><p class="count">Step 6 of 13</p><h2 tabindex="-1">Who can read what is behind it</h2><p class="places"><span class="place at-read">Only to read</span></p><p>It depends on which account opens the door at the back:</p><table class="stack">
+<thead>
+<tr>
+<th>How they read it</th>
+<th>With which account</th>
+<th>Who sees the data</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A shortcut inside Fabric, from a notebook</td>
+<td>The one of each person</td>
+<td>Whoever has permission in both places</td>
+</tr>
+<tr>
+<td>The same one, from SQL, as it comes</td>
+<td>The one of the owner of the lakehouse, which is you</td>
+<td>Whoever can use that SQL, even without permission in the original</td>
+</tr>
+<tr>
+<td>A shortcut to a place outside</td>
+<td>The one of the connection</td>
+<td>Anybody who can get into your lakehouse</td>
+</tr>
+</tbody>
+</table><p>In the last two, you give permission for what is yours, and they see what is behind it too. Think about it before you give access, as in <a href="../who-sees-what/index.html">stage 6</a>.</p></section><section class="stage" id="7-mirror-a-whole-database"><p class="count">Step 7 of 13</p><h2 tabindex="-1">Mirror a whole database</h2><p class="places"><span class="place at-read">Only to read</span></p><p>Here there is a copy, and Fabric makes it: it brings the database, and then each change, almost at once.</p><table class="stack two">
+<thead>
+<tr>
+<th>Question</th>
+<th>Answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Which databases work?</td>
+<td>Azure SQL, SQL Server, Azure Cosmos DB, PostgreSQL of Azure, Oracle, SAP, Snowflake and Google BigQuery, among others</td>
+</tr>
+<tr>
+<td>How much does copying cost?</td>
+<td>Nothing: it does not use your capacity</td>
+</tr>
+<tr>
+<td>And keeping the copy?</td>
+<td>Free up to 1 TB (a thousand gigabytes) for each unit of your capacity. With the smallest one, F2, it is 2 TB</td>
+</tr>
+<tr>
+<td>And asking it questions?</td>
+<td>The usual: each query uses your capacity</td>
+</tr>
+<tr>
+<td>And if I pause the capacity?</td>
+<td>It stops copying, and what is stored is charged</td>
+</tr>
+</tbody>
+</table><p>The café does not need it: its data is two files. Do you? The steps change with each database, and something has to be changed in it. Show <a target="_blank" rel="noopener" href="https://learn.microsoft.com/en-us/fabric/mirroring/overview">the page of Microsoft</a> to the person who looks after it.</p></section><section class="stage" id="8-have-your-own-data-go-out-to-onelake"><p class="count">Step 8 of 13</p><h2 tabindex="-1">Have your own data go out to OneLake</h2><p class="places"><span class="place at-read">Only with an Eventhouse, or with a model that keeps its data</span></p><p>OneLake is the disk of Fabric: you can point to what is there. Two things do not go out by themselves, and each one has its switch.</p><ol class="open"><li id="1-a-table-of-the-eventhouse"><h3>A table of the Eventhouse</h3><p class="places"><span class="place at-fabric">You are in: Fabric</span></p><ol>
+<li>Open the KQL database of <a href="../live-data/index.html">stage 5</a>, <code>coffee_sales_4_kql</code>.</li>
+<li>Click the table <code>bronze_live_sales</code>, the one that keeps everything that arrives.</li>
+<li>On the right, in <strong>OneLake</strong>, change <strong>Availability</strong> to <strong>Enabled</strong>.</li>
+<li>Does <strong>Apply to existing tables</strong> come out? Check it, so that what was already there goes out too.</li>
+<li>Click <strong>Enable</strong>.</li>
+</ol><p class="check"><strong>What to check:</strong> in <code>web_store</code>, begin another shortcut, and choose <code>coffee_sales_4_kql</code> instead of the lakehouse. That table is in the list.</p><p><strong>Be careful:</strong> turn it on for a table, and not for the whole database. While it is on, Fabric does not let anyone empty it, and Claude empties <code>silver_live_sales_rows</code> when you ask “do the live data again, from the beginning”, or if you change the key or a type in the plan. Is it on for all of them? Turn it off before, and turn it on after.</p></li><li id="2-the-tables-of-a-model"><h3>The tables of a model</h3><p class="places"><span class="place at-fabric">You are in: Fabric</span></p><p>The model of the café does not need it: it reads your tables where they are. This is for one that keeps the data inside, like almost all the ones of Power BI Desktop, and that is in a Fabric workspace.</p><ol>
+<li>In your workspace, open the three dots of the model, and <strong>Settings</strong>.</li>
+<li>Open <strong>OneLake integration</strong>, set it to <strong>On</strong>, and click <strong>Apply</strong>.</li>
+<li>Refresh the model. Until then, nothing goes out.</li>
+</ol><p class="check"><strong>What to check:</strong> begin another shortcut, and choose the model: its tables are there. Its totals, the measures, are not.</p></li></ol></section><section class="stage" id="9-the-real-time-hub"><p class="count">Step 9 of 13</p><h2 tabindex="-1">The Real-Time hub</h2><p class="places"><span class="place at-fabric">You are in: Fabric</span></p><p>What is happening right now has its own page, which already came up in <a href="../order/index.html#9-look-for-it-in-the-catalog">stage 7</a>. It is called the <em>Real-Time hub</em>.</p><ol>
+<li>In the bar on the left, click <strong>Real-Time</strong>.</li>
+<li>Look at <strong>Streaming data</strong>, the first page.</li>
+<li>In the column <strong>Source item</strong>, find <code>coffee_sales_5_events</code>: it is your Eventstream.</li>
+</ol><p class="check"><strong>What to check:</strong> it is there, if you built the live part with an Eventstream. With files, there is nothing of yours, and that is fine.</p><table class="stack two">
+<thead>
+<tr>
+<th>The page</th>
+<th>What is there</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Streaming data</strong></td>
+<td>The streams and the KQL tables that you can see</td>
+</tr>
+<tr>
+<td><strong>Fabric events</strong></td>
+<td>What happens in your items: a load ends, or a file arrives</td>
+</tr>
+<tr>
+<td><strong>Azure events</strong></td>
+<td>What happens in your files of Azure</td>
+</tr>
+<tr>
+<td><strong>Rules</strong></td>
+<td>The alerts that you have set. It is in preview</td>
+</tr>
+</tbody>
+</table></section><section class="stage" id="10-have-it-tell-you"><p class="count">Step 10 of 13</p><h2 tabindex="-1">Have it tell you</h2><p class="places"><span class="place at-fabric">You are in: Fabric</span></p><p>The email of <a href="../loads/index.html#11-ask-for-an-email-if-it-fails">stage 4</a> only tells you if a load of the schedule fails. A rule also watches the ones that you run yourself, and tells you about what you choose. The piece is called <strong>Activator</strong>. Begin with something that you can try now: a load that ends well.</p><ol>
+<li>In the Real-Time hub, open <strong>Fabric events</strong>.</li>
+<li>Put the mouse over <strong>Job events</strong>, and click <strong>Set alert</strong>.</li>
+<li>In <strong>Rule name</strong>, the name of the rule, write <code>Load finished</code>.</li>
+<li>In <strong>Source</strong>, click <strong>Select source events</strong>.</li>
+<li>In <strong>Event types</strong>, leave only <code>Microsoft.Fabric.ItemJobSucceeded</code>: it has ended well.</li>
+<li>Leave <strong>By item</strong>. Choose your workspace, Tests, and your pipeline, <code>coffee_sales_pipeline</code>.</li>
+<li>Click <strong>Next</strong>, and <strong>Save</strong>.</li>
+<li>In <strong>Check</strong>, choose <strong>On each event</strong>.</li>
+<li>In <strong>Select action</strong>, choose <strong>Send email</strong>, and type your work email.</li>
+<li>In <strong>Save location</strong>, choose Tests and <strong>Create a new item</strong>. Name it <code>coffee_alerts</code>.</li>
+<li>Click <strong>Create</strong>, and <strong>Done</strong>.</li>
+</ol><p class="check"><strong>What to check:</strong> open <code>coffee_sales_pipeline</code>, click <strong>Run</strong>, and wait for it to end. Does it ask you about <code>full</code>? Leave <code>false</code>. In a few minutes you get an email.</p><ul>
+<li><strong>And if it fails?</strong> Make another one like it, with <code>Microsoft.Fabric.ItemJobFailed</code>. It also goes off if the load is canceled.</li>
+<li><strong>Who can it write to?</strong> Only to people of your organization.</li>
+<li><strong>Do you have to pay?</strong> It uses a little of your capacity every hour, even if it never tells you anything. Stopping it is not enough: it uses capacity until you delete it.</li>
+</ul><details class="help"><summary>Does it only know how to write emails?</summary><p>It also writes in Teams, or starts a pipeline or a notebook. That way, a load begins when a file arrives.</p></details></section><section class="stage" id="11-remove-it-without-deleting-the-original"><p class="count">Step 11 of 13</p><h2 tabindex="-1">Remove it, without deleting the original</h2><p class="places"><span class="place at-fabric">You are in: Fabric</span></p><p>Before you delete each piece, read the window: it tells you <a href="../order/index.html#17-what-comes-back-and-what-does-not">if it comes back or not</a>.</p><ol>
+<li>In <code>web_store</code>, click the three dots of <code>products</code>, and <strong>Delete</strong>.</li>
+<li>Open <code>coffee_sales_data</code>, and in <code>silver</code> click <code>products</code>. The four are still there.</li>
+<li>In your workspace, delete <code>store_test</code>, and then, <code>web_store</code>.</li>
+<li>In the Real-Time hub, open <strong>Rules</strong>. In the three dots of <code>Load finished</code>, click <strong>Delete</strong>.</li>
+<li>In your workspace, delete <code>coffee_alerts</code> too.</li>
+<li>Did you turn on something in step 8? Turn it off in the same place.</li>
+</ol><p class="check"><strong>What to check:</strong> ask in the chat “what does my gold table add up to?”. It is still 19,004.1: your project is the same.</p></section><section class="stage" id="12-what-is-still-missing"><p class="count">Step 12 of 13</p><h2 tabindex="-1">What is still missing</h2><p class="places"><span class="place at-read">Only to read</span></p><table class="stack two">
+<thead>
+<tr>
+<th>This</th>
+<th>What happens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Having Claude do it</td>
+<td>The guide has no command for this</td>
+</tr>
+<tr>
+<td>Taking it to Production</td>
+<td>It does not travel. There you do it again, and you point to what is in Production</td>
+</tr>
+<tr>
+<td>Deleting it with the project</td>
+<td>No: Claude only deletes what it has created. Use <a href="#11-remove-it-without-deleting-the-original">step 11</a></td>
+</tr>
+<tr>
+<td>Setting up mirroring</td>
+<td>Here it is only explained</td>
+</tr>
+<tr>
+<td>Seeing it work</td>
+<td>The first things that I am going to try: the email of <a href="#10-have-it-tell-you">step 10</a>, and the table of <a href="#6-who-can-read-what-is-behind-it">step 6</a> with another account</td>
+</tr>
+</tbody>
+</table></section><section class="stage" id="13-the-cheat-sheet-of-data-from-outside"><p class="count">Step 13 of 13</p><h2 tabindex="-1">The cheat sheet of data from outside</h2><p class="places"><span class="place at-read">Only to read</span></p><table class="stack two">
+<thead>
+<tr>
+<th>I want…</th>
+<th>What I do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>To read a table of another lakehouse</td>
+<td><strong>New table shortcut</strong>, in the three dots of <code class="name">dbo</code></td>
+</tr>
+<tr>
+<td>To read files from outside</td>
+<td>The same, and I choose in <strong>External sources</strong></td>
+</tr>
+<tr>
+<td>To have a whole database, always up to date</td>
+<td>Mirroring, with the person who looks after that database</td>
+</tr>
+<tr>
+<td>Fabric to tell me</td>
+<td><strong>Set alert</strong>. If I no longer want the rule, I delete it</td>
+</tr>
+</tbody>
+</table><p>Keep two sentences:</p><ul>
+<li>Deleting the shortcut deletes nothing. Deleting something inside it does.</li>
+<li>Before you share a lakehouse, look at where its shortcuts go.</li>
+</ul></section><p class="go beside"><a class="back" href="../it-grows/index.html"><small>Before: Stage 16</small>When your model grows</a><a class="main" href="../help/index.html"><small>Next</small>Help</a></p></div></div></main>
+<footer class="band"><p>Made by <a href="https://manuellujanvilchez.onrender.com/">Manuel Luján Vílchez</a>. <a href="https://github.com/LargoLujan/fabric-starter">See it on GitHub</a>. MIT license, except the pixel art and the pixel font. Not affiliated with Microsoft or Anthropic.</p></footer>
+<script src="../guide.js?v=80ab39f9"></script>
+</body>
+</html>

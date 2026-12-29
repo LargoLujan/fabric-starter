@@ -8,11 +8,11 @@ De tus datos a un informe de Power BI que se actualiza solo. Tú dices qué quie
 
 **Qué necesitas:** un ordenador con Windows, una cuenta de Fabric (la prueba es gratuita, y dura 60 días) y un plan de pago de Claude. Los programas son gratuitos. Todo se consigue en la etapa 1. Para compartir el informe, en la etapa 6, hace falta también una licencia de Power BI: de pago, o [su prueba gratuita](#2-crea-tu-área-de-trabajo).
 
-Son quince etapas, y van en orden. En las cinco primeras lo montas. En la 2, un ejemplo: las ventas de un café. En la 3 haces lo mismo con tus datos: con un Excel los pasos son iguales, y con una base de datos hay uno más, la conexión. En la 4 y la 5 vuelves al café, para que se cargue solo y para verlo en directo.
+Son diecisiete etapas, y van en orden. En las cinco primeras lo montas. En la 2, un ejemplo: las ventas de un café. En la 3 haces lo mismo con tus datos: con un Excel los pasos son iguales, y con una base de datos hay uno más, la conexión. En la 4 y la 5 vuelves al café, para que se cargue solo y para verlo en directo.
 
 En las cuatro siguientes lo cuidas, cuando ya lo miran otras personas: quién ve qué, cuál es el bueno, cómo volver atrás, y cómo cambiar algo sin que nadie se lo encuentre a medias.
 
-Y en las seis últimas lo mejoras: le pones tus colores al informe, haces que conteste más preguntas, sacas uno para imprimir, haces una sola regla para todos, le preguntas tú a tus datos y lo repartes todo con una aplicación. Son nuevas, y todavía están sin probar en Fabric.
+Y en las ocho últimas lo mejoras: le pones tus colores al informe, haces que conteste más preguntas, sacas uno para imprimir, haces una sola regla para todos, le preguntas tú a tus datos, lo repartes todo con una aplicación, sabes qué mirar cuando tu modelo crece y lees datos de otro sitio sin copiarlos. Son nuevas, y todavía están sin probar en Fabric.
 
 <!-- web films -->
 <!-- / -->
@@ -34,6 +34,8 @@ Y en las seis últimas lo mejoras: le pones tus colores al informe, haces que co
 | [13. Una sola regla para todos](#13-una-sola-regla-para-todos) | Escribes una lista con lo que ve cada persona | Un solo rol, y dar o quitar acceso es cambiar la lista |
 | [14. Pregunta tú a tus datos](#14-pregunta-tú-a-tus-datos) | Escribes la misma pregunta en SQL, en KQL y en DAX | Preguntas lo que el informe no dice, y compruebas un número por otro camino |
 | [15. Reparte tu informe](#15-reparte-tu-informe) | Juntas el informe y la hoja en una aplicación, con un público para cada grupo | Un solo enlace, y cada persona encuentra lo suyo |
+| [16. Cuando tu modelo crece](#16-cuando-tu-modelo-crece) | Miras dónde están los datos, mides qué tarda y pruebas los remedios baratos | Sabes qué mirar si va lento, y qué no tiene vuelta atrás |
+| [17. Datos de otro sitio, sin copiarlos](#17-datos-de-otro-sitio-sin-copiarlos) | Haces un acceso directo a una tabla de otro lakehouse, y pones una regla que avisa | Un dato que está en un solo sitio, y un correo cuando pasa algo |
 
 En cada paso verás qué haces, qué contesta Claude y qué tiene que salir. Y arriba, una etiqueta que te dice dónde estás:
 
@@ -281,7 +283,7 @@ claude plugin list
 
 <!-- video 1 3:16 -->
 
-> **¿Qué acabas de instalar?** Diez comandos, que se escriben en el chat de Claude. Cuatro son para montarlo. `new-project` monta el proyecto: es el del paso 5. `new-data` hace que cargue solo lo nuevo, y `table-care` le pone horario y cuida las tablas: los dos son de la [etapa 4](#4-cargas-que-se-hacen-solas). Y `live-data`, de la [etapa 5](#5-datos-en-directo), es para datos que no paran de llegar. Tres son para cuidarlo después: `data-rules`, `save-versions` y `to-production`, de las etapas 6 a 9. Y los demás son para mejorarlo: `report-style`, `better-model` y `print-report`, de las etapas 10 a 15. No hace falta que te los aprendas: escribe `/` en el chat, y Claude te los enseña.
+> **¿Qué acabas de instalar?** Diez comandos, que se escriben en el chat de Claude. Cuatro son para montarlo. `new-project` monta el proyecto: es el del paso 5. `new-data` hace que cargue solo lo nuevo, y `table-care` le pone horario y cuida las tablas: los dos son de la [etapa 4](#4-cargas-que-se-hacen-solas). Y `live-data`, de la [etapa 5](#5-datos-en-directo), es para datos que no paran de llegar. Tres son para cuidarlo después: `data-rules`, `save-versions` y `to-production`, de las etapas 6 a 9. Y los demás son para mejorarlo: `report-style`, `better-model` y `print-report`, de las etapas 10 a 17. No hace falta que te los aprendas: escribe `/` en el chat, y Claude te los enseña.
 
 #### 7. Elige un plan de Claude
 
@@ -666,7 +668,7 @@ En Fabric tienes un lakehouse, tres cuadernos, un modelo, un informe y un pipeli
 | Enseñárselo a alguien | Con **Share** (Compartir) no basta: el informe lee los datos con la cuenta de quien mira, y esa persona puede verlo vacío. Cómo darle acceso está en la [etapa 6](#6-quién-ve-qué). Hasta entonces, enséñaselo tú en tu pantalla |
 | Cambiar algo | Dile, por ejemplo: «añade un total con las ventas de cada mes» |
 | Entender una pieza | Dile: «explícame qué hace el cuaderno de silver» |
-| Borrarlo todo | Si vas a hacer las etapas 4 a 15, espera: siguen con este café. Si no, dile: «bórralo todo». La guía le pide a Claude que antes te enseñe la lista, y que espere a tu sí. Se va lo que creó, con [todo lo que haya dentro](#cámbialo-o-bórralo) |
+| Borrarlo todo | Si vas a hacer las etapas 4 a 17, espera: siguen con este café. Si no, dile: «bórralo todo». La guía le pide a Claude que antes te enseñe la lista, y que espere a tu sí. Se va lo que creó, con [todo lo que haya dentro](#cámbialo-o-bórralo) |
 
 #### Cuando vuelvas otro día
 
@@ -1050,7 +1052,7 @@ En la etapa 1 dijiste si quieres ver el código. Con eso, Claude te propone una:
 > | SharePoint, o una API | Cuaderno, o Dataflow Gen2 |
 > | Una base de datos, y más adelante solo lo nuevo | Cuaderno |
 >
-> Son los límites de esta guía: Fabric permite más. Y si valen varias, mira esto:
+> Son los límites de esta guía: Fabric permite más. Una tabla de Fabric, por ejemplo, se puede leer [sin copiarla](#17-datos-de-otro-sitio-sin-copiarlos). Y si valen varias, mira esto:
 >
 > | Manera | Elígela si… | Ten en cuenta |
 > |---|---|---|
@@ -1425,7 +1427,7 @@ Este paso solo lo puedes hacer tú, y es un minuto. Claude te da el enlace del p
 2. En **Failure notifications** (Notificaciones de error), escribe quién recibe el correo, y elígelo: tú, y alguien más, por si estás de vacaciones. Tienen que ser personas o grupos que ya estén en tu organización.
 3. Se guarda solo, en cuanto eliges a la persona. ¿Ves un botón **Save** (Guardar)? Entonces, púlsalo.
 
-Solo avisa de las cargas del horario. Si la lanzas tú a mano, no.
+Solo avisa de las cargas del horario. Si la lanzas tú a mano, no: para eso está la regla de la [etapa 17](#10-que-te-avise-él).
 
 ### 12. Si falla, pregunta por qué
 
@@ -1484,7 +1486,7 @@ Los hace Claude, con el mismo comando del horario, `/fabric-starter:table-care`,
 
 Con tu sí, añade un cuaderno a tu proyecto: es el que cuida las tablas. Una vez a la semana, de noche, es suficiente.
 
-Con un proyecto recién montado, lo normal es que te diga que todavía no hace falta. Vuelve a preguntarle en unas semanas.
+Con un proyecto recién montado, lo normal es que te diga que todavía no hace falta. Vuelve a preguntarle en unas semanas. ¿Las tablas están bien, y el informe sigue lento? [Mide qué tarda](#4-mide-antes-de-tocar).
 
 **Qué comprobar:** Claude te da los números de antes y de después. Hay menos ficheros, y las filas son las mismas.
 
@@ -1909,7 +1911,7 @@ Están escritas en **KQL**, el idioma de los Eventhouse. Se lee de arriba abajo,
 
 > **¿Cuánto tiempo se guardan las ventas?** Un año, y se borran solas: eso es la **retención**. Las del último mes están más a mano, para contestar rápido: eso es la **caché**. Los dos números salen en [el plan](#6-lee-el-plan-y-móntalo-en-directo): si quieres otros, díselo a Claude.
 
-> **¿De dónde sale la categoría?** No viene en la venta: está en la tabla de productos de tu lakehouse. Una **tabla externa** la mira allí, sin copiarla. Es como mirar en la nevera sin sacar nada.
+> **¿De dónde sale la categoría?** No viene en la venta: está en la tabla de productos de tu lakehouse. Una **tabla externa** la mira allí, sin copiarla. Es como mirar en la nevera sin sacar nada. Al revés, que un cuaderno lea lo que hay aquí, está en la [etapa 17](#1-una-tabla-del-eventhouse).
 
 ### 13. Que se ponga al día solo
 
@@ -3245,7 +3247,7 @@ Haz lo mismo antes de crear un informe nuevo. Si ya hay uno, te ahorras un «Ven
 
 > **¿Y el modelo?** Está en el otro grupo, el de los datos, que es como empieza la lista. Su ficha sí enseña la descripción, y también su dueño y sus tablas.
 
-> **¿Y los datos que no paran de llegar?** Tienen su propia lista, el centro de tiempo real (en inglés, Real-Time hub). Está en la barra de la izquierda, en **Real-Time**. En el café, solo verás algo tuyo si montaste las ventas en directo con un Eventstream, en la [etapa 5](#3-los-tres-caminos). Si no, no saldrá nada, y está bien.
+> **¿Y los datos que no paran de llegar?** Tienen su propia lista, el centro de tiempo real (en inglés, Real-Time hub). Está en la barra de la izquierda, en **Real-Time**. En el café, solo verás algo tuyo si montaste las ventas en directo con un Eventstream, en la [etapa 5](#3-los-tres-caminos). Si no, no saldrá nada, y está bien. Qué más hay en esa página está en la [etapa 17](#9-el-centro-de-tiempo-real).
 
 ### 10. Mira qué te falta
 
@@ -3407,7 +3409,7 @@ Empieza siempre por aquí. No hay que encender nada, y no se paga aparte.
 
 También se lo puedes preguntar a Claude, en el chat: «¿ha fallado la carga de Ventas café?». Te dice qué pieza ha fallado, y por qué: es el [paso 12 de la etapa 4](#12-si-falla-pregunta-por-qué). Y si la carga tiene [horario](#10-ponle-un-horario), Fabric te puede avisar con tu ordenador apagado: es [el correo](#11-pide-un-correo-si-falla).
 
-> **¿Quieres avisos de otras cosas, como que tarda demasiado?** Para eso Fabric tiene otra pieza, **Activator**. Se paga aparte, y necesita encendida la supervisión del área, la del paso siguiente. Para el café, con el correo te basta.
+> **¿Quieres avisos de otras cosas, como que tarda demasiado?** Para eso Fabric tiene otra pieza, **Activator**. Se paga aparte, y necesita encendida la supervisión del área, la del paso siguiente. Para el café, con el correo te basta. ¿Quieres probar una regla sencilla, sin esa supervisión? Está en la [etapa 17](#10-que-te-avise-él).
 
 ### 16. Las cámaras vienen apagadas
 
@@ -6778,9 +6780,9 @@ En los tres tiene que salir lo mismo: 10.849,20 de comida y 8.154,90 de bebida. 
 Tu lakehouse tiene dos puertas. Por la de los ficheros entran los cuadernos. Por la de SQL se pregunta: se llama **SQL analytics endpoint**, y Fabric la crea sola. Por ella, tus tablas solo se leen: desde ahí no se cambia ninguna fila.
 
 1. En tu área, **Pruebas**, abre tu lakehouse: pulsa su nombre, `ventas_cafe_data`.
-2. Arriba, a la derecha, abre el menú **Analyze data with** (Analizar datos con).
+2. Arriba, a la derecha, abre el menú **Analyze data with** (Análisis de datos con).
 3. Elige **SQL analytics endpoint**.
-4. Arriba, pulsa **New SQL query** (Nueva consulta SQL). ¿Sale un menú? Pulsa ahí otra vez **New SQL query**.
+4. Arriba, pulsa **New SQL query** (Nueva consulta de SQL). ¿Sale un menú? Pulsa ahí otra vez **New SQL query**.
 
 **Qué comprobar:** se abre una hoja en blanco. A la izquierda está el **Explorer** (Explorador), con tus tablas. Dentro de `gold` está `ventas_resumen`.
 
@@ -7218,7 +7220,7 @@ Y dónde se hace cada cosa:
 
 | Quiero… | Qué hago |
 |---|---|
-| Preguntar a mis tablas | Abro mi lakehouse, **Analyze data with** (Analizar datos con), **SQL analytics endpoint** y **New SQL query** (Nueva consulta SQL) |
+| Preguntar a mis tablas | Abro mi lakehouse, **Analyze data with** (Análisis de datos con), **SQL analytics endpoint** y **New SQL query** (Nueva consulta de SQL) |
 | Preguntar sin escribir | **New visual query** (Nueva consulta visual), y arrastro la tabla |
 | Guardar una pregunta | `CREATE OR ALTER VIEW`, y un nombre |
 | Cambiar un dato cada vez | Una función, con su hueco |
@@ -7580,6 +7582,574 @@ Quédate con dos frases:
 - Un público dice qué piezas salen. Un rol dice qué filas.
 - Un correo y un papel llevan lo que ve quien los hace.
 
+## 16. Cuando tu modelo crece
+
+El café tiene 370 ventas, y su informe va rápido. ¿Y si fueran 300 millones? Casi todo lo que has montado sigue valiendo. Pero un día un informe va lento, y cada persona tiene su teoría: que falta potencia, que es la red, que hay que hacerlo otra vez. Al acabar esta etapa sabes mirar antes de tocar: dónde están los datos, qué tarda y qué se prueba primero.
+
+Sabes dónde están los datos → Mides qué tarda → Pruebas los remedios baratos → Y si no basta, los grandes
+
+**Todavía sin probar en Fabric.** Aquí no hay ningún programa mío: se lee, se mira y se pregunta. Los nombres de los botones, y lo que hace cada uno, salen de las páginas de Microsoft, leídas en diciembre de 2026. Falta pulsarlos. Y no doy ningún tiempo, porque no lo he medido. ¿Algo no sale como aquí? [Cuéntamelo](https://github.com/LargoLujan/fabric-starter/issues).
+
+**Antes de empezar,** necesitas el café de la [etapa 2](#2-tu-primer-proyecto). ¿Tu informe dice 19.004,1? Perfecto. ¿Dice 18.751,9? Es el total del primer día: también vale, y algún número te saldrá distinto.
+
+> **Con el café, aquí solo se mira.** Los pasos 2, 3, 4 y 6 no cambian nada. Los pasos del 7 al 10 cuentan cosas que sí cambian un modelo, y algunas no tienen vuelta atrás. Si las quieres probar, hazlo con otro modelo, uno que puedas borrar.
+
+| Lo que quieres | Tus pasos |
+|---|---|
+| Saber por qué ves un número viejo | [Paso 2](#2-qué-hace-refresh-now-en-el-tuyo) |
+| Que tu informe vaya más rápido | Del 4 al 6 |
+| Montar un modelo con muchísimos datos | El 1, el 3, el 7 y el 8 |
+| Preparar el DP-600 | Todos |
+
+### 1. Dónde están los datos cuando preguntas
+
+*Solo para leer*
+
+Cada gráfico le pregunta al modelo. ¿Y el modelo, de dónde saca la respuesta? Cada una de sus tablas lo hace a su manera. Tres las viste en la [etapa 11](#4-de-dónde-lee-los-datos), y hay una más:
+
+- **Direct Lake.** Lee los ficheros de tus tablas de Fabric, y trae a la memoria solo las columnas que le piden. *Como cocinar con lo que hay en la nevera.*
+- **Import (Importar).** Guarda una copia de todo dentro del modelo. *Como hacer la compra de la semana.*
+- **DirectQuery.** No guarda nada: le pregunta al origen cada vez. *Como bajar a la tienda por cada cosa.*
+- **Dual.** Contesta con su copia, o le pregunta al origen, según con qué tabla se junte. *Como tener sal en casa, y saber dónde la venden.*
+
+| Manera | Qué hay que recargar | Cuándo te conviene |
+|---|---|---|
+| Direct Lake | Ningún dato: solo mira cuáles son los últimos ficheros | Tus datos ya están en Fabric. Es la tuya |
+| Import | Toda la copia, o [solo los días nuevos](#7-que-solo-se-recarguen-los-días-nuevos) | Los datos están fuera de Fabric, o no tienes una capacidad |
+| DirectQuery | Nada | Hay que ver lo de ahora mismo, y el origen aguanta las preguntas |
+| Dual | Su copia | Una tabla pequeña que se une a unas de Import y a otras de DirectQuery |
+
+Las dos primeras contestan de memoria. DirectQuery espera al origen en cada gráfico, y por eso suele ser la más lenta.
+
+### 2. Qué hace Refresh now en el tuyo
+
+*Estás en: Fabric*
+
+En un modelo de importación, **Refresh now** (Actualizar ahora) copia todos los datos otra vez. En el tuyo no copia ninguno: mira cuáles son los últimos ficheros de cada tabla, y se queda con esa lista. En inglés se llama *framing*.
+
+Por eso a veces ves el número viejo: el informe enseña lo que había la última vez que el modelo miró. Casi nunca hay que pulsar el botón, porque hay un interruptor que lo hace solo. Búscalo, sin cambiarlo:
+
+1. En tu área, pulsa los tres puntos de `ventas_cafe_model`, y elige **Settings** (Configuración).
+2. Abre **Refresh** (Actualizar).
+
+**Qué comprobar:** **Keep your Direct Lake data up to date** (Mantener actualizados tus datos de Direct Lake) está encendido. Viene así, y Microsoft aconseja dejarlo.
+
+¿Y si el número sigue siendo el de ayer?
+
+| Qué puede pasar | Qué haces |
+|---|---|
+| La carga ha fallado, o no ha acabado | [Pregunta por qué](#12-si-falla-pregunta-por-qué). El modelo no tiene nada nuevo que enseñar |
+| El interruptor está apagado | Enciéndelo, o pulsa **Refresh now** (Actualizar ahora) después de cada carga |
+| El modelo dio un error al mirar, y Fabric dejó de intentarlo | Arregla el error, y pulsa **Refresh now** (Actualizar ahora). Si acaba bien, vuelve a mirar solo |
+
+> **¿Y quién lo pulsa en tu proyecto?** Si cargas los datos con Claude, en el chat, él recarga el modelo al final y compara los totales. El horario de la noche no lo hace: ahí cuentas con el interruptor.
+
+### 3. Cuál de los dos tienes, y cuánto le cabe
+
+*Estás en: VS Code*
+
+Hay dos clases de Direct Lake, y no hacen lo mismo cuando algo no cabe. Mira cuál es la tuya, sin cambiar nada:
+
+1. [Vuelve a tu carpeta](#cuando-vuelvas-otro-día), y abre la de tu proyecto.
+2. Abre `fabric`, después `ventas_cafe_model.SemanticModel`, y dentro, `definition`.
+3. Abre `expressions.tmdl`.
+
+**Qué comprobar:** pone `AzureStorage.DataLake`. El tuyo va sobre OneLake: lee los ficheros directamente. Si miras el de otra persona y pone `Sql.Database`, u `OneLake.SqlAnalytics`, ese va por la puerta de SQL, la de la [etapa 14](#14-pregunta-tú-a-tus-datos).
+
+| | Sobre OneLake, el tuyo | Por SQL |
+|---|---|---|
+| De dónde puede leer | De varios sitios de Fabric | De uno solo |
+| Una vista de SQL, como tabla | No vale | Vale, pero pasa a DirectQuery |
+| Juntarlo con tablas de Import | Se puede | No se puede |
+| Si algo no cabe | La recarga falla, y el informe no contesta hasta que lo arreglas | Pasa a DirectQuery: contesta, pero más despacio |
+
+- **Respaldo (fallback).** Pasar a DirectQuery cuando no se puede de la otra manera. *Como bajar por la escalera cuando no va el ascensor.*
+
+El tuyo no lo tiene. En uno que va por SQL, la consulta DAX `EVALUATE TABLETRAITS()` te dice si está pasando.
+
+¿Y cuánto cabe? Depende de tu capacidad. Estos son dos de los límites, de [la tabla de Microsoft](https://learn.microsoft.com/es-es/fabric/fundamentals/direct-lake-overview#fabric-capacity-requirements), leída en diciembre de 2026:
+
+| Tu capacidad | Filas en una tabla | Ficheros en una tabla |
+|---|---|---|
+| F2, F4, F8, F16 o F32 | 300 millones | 1.000 |
+| F64 | 1.500 millones | 5.000 |
+
+La prueba gratuita puede ser F4 o F64. Al tope de ficheros se puede llegar mucho antes que al de filas: basta con muchas cargas pequeñas, y una tabla que nadie cuida.
+
+### 4. Mide antes de tocar
+
+*Estás en: Fabric*
+
+«Va lento» no dice nada. Hace falta saber qué gráfico tarda, y en qué. Power BI trae un reloj para eso:
+
+1. Abre tu informe, `ventas_cafe_report`, y pulsa **Edit** (Editar).
+2. Abre **View → Performance Analyzer** (Ver → Analizador de rendimiento).
+3. Pulsa **Start recording** (Iniciar grabación).
+4. Pulsa **Refresh visuals** (Actualizar objetos visuales).
+5. Cuando hayan salido todos, pulsa **Stop** (Detener).
+
+**Qué comprobar:** hay una fila por cada gráfico, con lo que ha tardado, en milésimas. Abre la que más, y mira en qué se ha ido:
+
+| Lo que pone | Qué es | Si es lo que más tarda |
+|---|---|---|
+| **DAX query** (Consulta DAX) | El modelo busca la respuesta | Mira su cuenta, en el [paso 6](#6-la-misma-cuenta-lenta-y-rápida) |
+| **Direct query** (Consulta directa) | El origen contesta. Solo sale con DirectQuery | Mira el origen, o el respaldo del paso 3 |
+| **Visual display** (Visualización visual) | El dibujo, en tu pantalla | Enseña menos cosas, o elige otro gráfico |
+| **Other** (Otros) | Se prepara, y espera a que acaben los demás | Quita gráficos de esa página |
+
+Mide dos veces: en la primera, el modelo puede estar trayendo las columnas a la memoria. ¿Solo tarda esa? Entonces es eso.
+
+Para salir, pulsa **Reading view** (Vista de lectura). Si te pregunta por los cambios, no los guardes: así tu informe sigue como lo dejó Claude.
+
+### 5. Cinco remedios baratos
+
+*Solo para leer*
+
+Van antes que pagar una capacidad más grande. Prueba uno, y mide otra vez:
+
+| Remedio | Por qué ayuda |
+|---|---|
+| Menos gráficos en una página | Cada uno hace su pregunta, y unos esperan a otros. Lo que sobra, a otra página |
+| Filtrar antes | Una tabla con todas las ventas las pide todas, aunque nadie las lea. Enseña un mes, o las diez mayores |
+| Menos columnas | En un modelo de importación, todas ocupan memoria. En el tuyo, las que alguien usa. La que nadie mira no tiene que llegar a gold |
+| Números enteros en las claves | La columna que une dos tablas va mejor con números que con textos. Tu [estrella](#11-un-modelo-que-contesta-más) ya une así los productos |
+| Cuidar las tablas | Muchos ficheros pequeños cuestan más que unos pocos grandes. Pídeselo a Claude: [etapa 4](#13-cuida-las-tablas) |
+
+### 6. La misma cuenta, lenta y rápida
+
+*Estás en: Fabric*
+
+Dos fórmulas pueden dar el mismo número, y una costar más. Pregúntaselo a tu modelo, como en la [etapa 14](#9-a-tu-modelo-con-dax): no cambia nada.
+
+1. En tu área, pulsa los tres puntos de `ventas_cafe_model`, y elige **Write DAX queries** (Escribir consultas DAX).
+2. Borra lo que haya, pega esto, y pulsa **Run** (Ejecutar).
+
+```dax
+EVALUATE
+ROW(
+    "Con la tabla entera",
+    CALCULATE([Ventas], FILTER('ventas_resumen', 'ventas_resumen'[Categoría] = "Comida")),
+    "Con una columna",
+    CALCULATE([Ventas], 'ventas_resumen'[Categoría] = "Comida")
+)
+```
+
+**Qué comprobar:** los dos dicen 10.849,20, lo que vendes de comida. Los decimales pueden salir de otra manera.
+
+La primera recorre la tabla fila a fila, para quedarse con unas cuantas. La segunda filtra una sola columna, y para eso está hecho Power BI. Con 370 ventas no lo vas a notar. Con millones, puede que sí.
+
+> **¿Vas a cambiar una en un informe?** En un gráfico por categoría no son iguales: la segunda pone la comida también en la fila de la bebida. Para que respete la fila, escribe `KEEPFILTERS('ventas_resumen'[Categoría] = "Comida")`.
+
+Y no hagas dos veces la misma cuenta: guárdala con `VAR`. Esto dice cuánto más vendes de comida que de bebida:
+
+```dax
+EVALUATE
+VAR Comida = CALCULATE([Ventas], 'ventas_resumen'[Categoría] = "Comida")
+VAR Bebida = CALCULATE([Ventas], 'ventas_resumen'[Categoría] = "Bebida")
+RETURN
+    ROW("De más", DIVIDE(Comida - Bebida, Bebida))
+```
+
+**Qué comprobar:** sale 0,33 y más decimales: un 33 % más. `Bebida` está dos veces en la última línea, y su cuenta se hace una sola vez.
+
+### 7. Que solo se recarguen los días nuevos
+
+*Solo si tu modelo es de importación*
+
+El tuyo no lo necesita, porque no copia nada. Uno de importación lo copia todo cada vez, también las ventas de hace tres años, que ya no cambian. Con la actualización incremental (*incremental refresh*), guarda lo viejo y trae solo los últimos días. Es lo que hiciste con las tablas en la [etapa 4](#4-pídele-que-cargue-solo-lo-nuevo), pero dentro del modelo.
+
+Se prepara una vez, en Power BI Desktop:
+
+| Qué | Cómo |
+|---|---|
+| Dos parámetros, `RangeStart` y `RangeEnd` | **Transform data → Manage Parameters** (Transformar datos → Administrar parámetros). Se llaman así, letra por letra, y son de tipo **Date/Time** (Fecha y hora) |
+| Un filtro en la fecha | Posterior o igual que `RangeStart`, y anterior a `RangeEnd`. El «igual», solo en uno: si va en los dos, hay filas que salen repetidas |
+| La regla | Botón derecho en la tabla, e **Incremental refresh** (Actualización incremental). Ahí dices cuánto guardas, y cuánto recargas cada vez |
+| Publicar, y recargar | La primera vez lo trae todo. Las siguientes, solo los días que has dicho |
+
+Vale con una licencia Power BI Pro. Y el origen tiene que saber filtrar por fecha, como una base de datos.
+
+Hay tres cosas que sorprenden:
+
+- **Los días se cuentan desde hoy,** y no desde tu última venta. Las del café acaban el 1 de diciembre de 2026: los últimos siete días ya no traerían ninguna.
+- **Si lo publicas otra vez,** se pierde la copia, y hay que traerlo todo de nuevo.
+- **Ya no se puede descargar.** Guarda tu fichero de Power BI Desktop.
+
+### 8. El formato grande
+
+*Solo para leer*
+
+Un modelo de importación tiene un tope. Para pasarlo, hasta lo que dé tu capacidad, hay un interruptor. Antes de tocarlo, conviene saber qué cuesta:
+
+| Pregunta | Respuesta |
+|---|---|
+| ¿Cuándo hace falta? | [Microsoft](https://learn.microsoft.com/es-es/fabric/enterprise/powerbi/service-premium-large-models) da dos cifras, con los datos ya comprimidos: el tope normal es 1 GB, y para pasar de 10 GB es obligatorio. También ayuda si otros programas escriben en el modelo, por [XMLA](#10-la-puerta-para-otros-programas) |
+| ¿Dónde se pone? | En **Settings** (Configuración) del modelo: **Large semantic model storage format** (Formato de almacenamiento de modelos semánticos de gran tamaño) |
+| ¿Qué cuesta? | Mientras esté puesto, tu área no se puede pasar a una capacidad de otra región |
+| ¿Qué no tiene vuelta atrás? | Quitarlo: se borran las versiones que Fabric guarda de ese modelo |
+| ¿Lo tiene ya el tuyo? | Puede ser. Fabric lo pone solo cuando abres el modelo para cambiarlo: es el aviso verde de la [etapa 9](#15-la-trampa-mira-de-dónde-lee-el-modelo) |
+
+### 9. Un modelo con tablas de dos sitios
+
+*Solo para leer*
+
+Tus ventas están en Fabric, y los objetivos de cada mes, en un Excel. En un modelo caben las dos cosas, cada tabla a su manera:
+
+- **Modelo compuesto (composite model).** Junta tablas que se leen de maneras distintas. *Como una comida con tu guiso y un postre comprado.*
+
+| Qué juntas | Dónde se hace |
+|---|---|
+| Direct Lake sobre OneLake, con Import | En la web: abre el modelo, pásalo a **Editing** (Edición), y pulsa **Get data** (Obtener datos) |
+| Import, con DirectQuery | En Power BI Desktop. Si salen del mismo origen, pon en Dual las tablas pequeñas que las unen |
+| Direct Lake por SQL, con otras | No se puede |
+
+Antes de hacerlo, piensa en dos cosas:
+
+- **Pasar una tabla de Direct Lake a Import no tiene vuelta atrás.** Pruébalo en un modelo que puedas borrar.
+- **Con DirectQuery, tus datos pueden viajar.** Para contestar, Power BI puede meter nombres de tu Excel en la pregunta que le hace a la base de datos. Si son delicados, no los juntes.
+
+### 10. Cuando los dos lados tienen varios
+
+*Solo para leer*
+
+En tu estrella, un producto tiene muchas ventas, y cada venta, un solo producto. Con las promociones ya no es así: el cruasán está en dos, y cada una lleva varios productos. Para eso se pone una tabla en medio:
+
+- **Tabla puente (bridge table).** Una fila por cada pareja: esta promoción, con este producto. *Como las listas del gimnasio: una persona va a varias clases, y en cada clase hay varias personas.*
+
+Las promociones y los productos se unen a la puente, y no entre sí. En la unión de la puente con los productos, **Cross filter direction** (Dirección de filtro cruzado) va en **Both** (Ambos). Sin eso, al elegir una promoción, las ventas no se enteran.
+
+Con las ventas del café, saldría esto:
+
+| Promoción | Lleva | Vende |
+|---|---|---|
+| Desayuno | Café y cruasán | 11.420,70 |
+| Merienda | Té y cruasán | 8.640,60 |
+
+**La trampa:** si las sumas, salen 20.061,30. Todo el café vende 19.004,10, y eso con el bocadillo, que no está en ninguna. El cruasán ha contado dos veces. Cada promoción está bien, y sumarlas no.
+
+### 11. Lo que falta por probar
+
+*Solo para leer*
+
+| Esto | Qué pasa |
+|---|---|
+| Un modelo lento de verdad | El del café no lo es. Falta montar uno con una tabla muy grande, y medirlo |
+| Que Claude mida, o te monte los pasos 7 a 10 | La guía no tiene comando para eso. Para cuidar las tablas sí: `/fabric-starter:table-care` |
+| Lo primero que voy a mirar | El interruptor del paso 2 y el analizador del paso 4, con el café delante |
+
+### 12. La chuleta de un modelo que crece
+
+*Solo para leer*
+
+| Si te pasa esto… | Mira aquí |
+|---|---|
+| Ves el número de ayer | La carga, y después el interruptor: [paso 2](#2-qué-hace-refresh-now-en-el-tuyo) |
+| Un solo gráfico tarda | Su consulta DAX, y su cuenta: [paso 6](#6-la-misma-cuenta-lenta-y-rápida) |
+| Tardan todos los de una página | Cuántos hay: [paso 5](#5-cinco-remedios-baratos) |
+| Cada mes va un poco peor | Los ficheros de tus tablas: [etapa 4](#13-cuida-las-tablas) |
+| La recarga falla, y la tabla es enorme | Cuánto cabe: [paso 3](#3-cuál-de-los-dos-tienes-y-cuánto-le-cabe) |
+| La recarga copia años que ya no cambian | La actualización incremental: [paso 7](#7-que-solo-se-recarguen-los-días-nuevos) |
+| Las partes suman más que el total | Algo cuenta dos veces: [paso 10](#10-cuando-los-dos-lados-tienen-varios) |
+
+Quédate con dos frases:
+
+- Mide antes de tocar, y mide otra vez después.
+- Antes de pagar más potencia, quita lo que sobra.
+
+## 17. Datos de otro sitio, sin copiarlos
+
+El café va a abrir una tienda web, y necesita la lista de productos. Esa lista ya existe: está en tu lakehouse, en `silver.productos`. Si la copias, tendrás dos, y un día no dirán lo mismo. Al acabar esta etapa, sabes leerla desde otro lakehouse, sin copiarla. Y sabes poner una regla que te escribe cuando pasa algo en Fabric.
+
+Eliges entre copiar y apuntar → Haces un acceso directo → Cuentas las filas → Pones una regla → Lo quitas
+
+**Todavía sin probar en Fabric.** Son botones, y los pulsas tú. Sus nombres salen de las páginas de Microsoft, leídas en diciembre de 2026. Los números sí están comprobados, con los ficheros del ejemplo. ¿Algo no sale como aquí? [Cuéntamelo](https://github.com/LargoLujan/fabric-starter/issues).
+
+**Antes de empezar,** necesitas el café de la [etapa 2](#2-tu-primer-proyecto), en tu área Pruebas. ¿Tu informe dice 19.004,1? Perfecto. ¿Dice 18.751,9? Es el total del primer día: también vale, y algún número te saldrá distinto. Lo que hagas va aparte, y al final lo quitas. ¿Habías cerrado la ventana? [Vuelve a tu carpeta y a tu chat](#cuando-vuelvas-otro-día).
+
+| Lo que quieres | Tus pasos |
+|---|---|
+| Leer una tabla de otro lakehouse | Del 1 al 4 |
+| Leer ficheros que están fuera de Fabric | El [5](#5-a-un-sitio-de-fuera) y el [6](#6-quién-puede-leer-lo-que-hay-detrás) |
+| Tener en Fabric una base de datos entera | El [7](#7-duplicar-una-base-entera) |
+| Que te escriba cuando pasa algo | El [9](#9-el-centro-de-tiempo-real) y el [10](#10-que-te-avise-él) |
+
+### 1. Copiar, apuntar o duplicar
+
+*Solo para leer*
+
+La guía casi siempre ha copiado tus datos. Hay otras dos maneras, y la primera ya salió en la [etapa 14](#1-acerca-tu-tabla-gold):
+
+- **Acceso directo (shortcut).** Una tabla que se ve en tu lakehouse, y que está en otro sitio. *Como los iconos de tu escritorio: abren el programa, y no son el programa.*
+- **Duplicado (mirroring).** Una copia de una base de datos entera, que Fabric hace y pone al día sin ti. *Como un espejo: lo que se mueve delante, se mueve dentro.*
+
+| Tus datos | Lo mejor | Quién los pone al día |
+|---|---|---|
+| Ya están en Fabric, en otro lakehouse | Un acceso directo | Nadie: es el mismo dato |
+| Son ficheros de Azure, de Amazon o de SharePoint | Un acceso directo | Nadie: es el mismo dato |
+| Están en una base de datos que cambia todo el día | Un duplicado | Fabric |
+| Hay que limpiarlos, o guardar cómo eran antes | Una copia, como en la [etapa 3](#3-con-tus-datos) | Tu pipeline |
+
+**¿Dudas?** Prueba primero el acceso directo: no ocupa sitio, y se quita en un minuto.
+
+### 2. Si alguien borra el original
+
+*Solo para leer*
+
+| Si… | Entonces… |
+|---|---|
+| Borras el acceso directo | El original se queda como estaba |
+| Borran el original, lo mueven o le cambian el nombre | El acceso directo sigue ahí, y puede dejar de funcionar |
+| Cambia una fila del original | La ves cambiada |
+| Escribes en el acceso directo, y tienes permiso en los dos sitios | Escribes en el original |
+| Apuntas a un esquema o a una carpeta, y borras algo **de dentro** | Se borra en el original |
+
+La última es la peligrosa. Por eso aquí apuntas a una sola tabla, y no a un esquema.
+
+**Cuidado:** no apuntes nunca desde Producción a Pruebas. El día que alguien borre Pruebas, el informe de todos se queda sin datos.
+
+### 3. Haz uno, a mano
+
+#### 1. Un lakehouse para la tienda
+
+*Estás en: Fabric*
+
+1. En tu área, **Pruebas**, pulsa **New item** (Nuevo elemento).
+2. Elige **Lakehouse**, y llámalo `tienda_web`.
+3. Deja marcada la casilla **Lakehouse schemas** (Esquemas de Lakehouse).
+4. Pulsa **Create** (Crear).
+
+**Qué comprobar:** se abre vacío. A la izquierda, en el **Explorer** (Explorador), dentro de **Tables** (Tablas), está `dbo`.
+
+#### 2. El acceso directo
+
+*Estás en: Fabric*
+
+1. Pulsa los tres puntos de `dbo`, y **New table shortcut** (Nuevo acceso directo de tabla).
+2. En **Internal sources** (Orígenes internos), elige **Microsoft OneLake**.
+3. Elige el lakehouse del café, `ventas_cafe_data`, y pulsa **Next** (Siguiente).
+4. ¿Te pregunta por el método de conexión? Deja **Pass-through**.
+5. Abre **Tables** (Tablas), abre `silver`, y marca `productos`.
+6. Pulsa **Next** (Siguiente), y después, **Create** (Crear).
+
+**Qué comprobar:** dentro de `dbo` está `productos`. Púlsala: son los cuatro productos del café. En sus propiedades pone **Shortcut Type** (Tipo de acceso directo): no es una copia.
+
+### 4. Míralo desde SQL y desde un cuaderno
+
+Se usa como una tabla más.
+
+#### 1. Desde SQL
+
+*Estás en: Fabric*
+
+1. En `tienda_web`, arriba a la derecha, pulsa **Analyze data with** (Análisis de datos con), y elige **SQL analytics endpoint**.
+2. Pulsa **New SQL query** (Nueva consulta de SQL).
+3. Pega esto, y pulsa **Run** (Ejecutar).
+
+```sql
+SELECT COUNT(*) AS filas
+FROM dbo.productos;
+```
+
+**Qué comprobar:** en **Results** (Resultados) pone 4, como en el original. ¿No encuentra la tabla? Pulsa **Refresh** (Actualizar), en el **Explorer** (Explorador), y espera un minuto.
+
+Ahora únela a las ventas del café. El nombre de su lakehouse va delante:
+
+```sql
+SELECT p.categoria, ROUND(SUM(v.unidades * v.precio), 2) AS ventas
+FROM ventas_cafe_data.silver.ventas AS v
+JOIN dbo.productos AS p ON p.id_producto = v.id_producto
+GROUP BY p.categoria
+ORDER BY ventas DESC;
+```
+
+**Qué comprobar:** 10849.2 de comida y 8154.9 de bebida, como en la [etapa 14](#5-junta-dos-tablas).
+
+#### 2. Desde un cuaderno
+
+*Estás en: Fabric*
+
+1. Vuelve a `tienda_web`. Pulsa **Analyze data with** (Análisis de datos con), **Notebook** y **New notebook** (Nuevo cuaderno).
+2. Arriba, pulsa el nombre que trae, y llámalo `prueba_tienda`.
+3. Borra lo que trae la celda, y pega esto.
+4. Ejecútala con el triángulo de la izquierda. La primera vez tarda alrededor de un minuto.
+
+```sql
+%%sql
+SELECT COUNT(*) AS filas
+FROM dbo.productos
+```
+
+**Qué comprobar:** 4 otra vez.
+
+> **¿Hacía falta el acceso directo?** En SQL, y en la misma área, no: basta con poner delante el nombre del lakehouse, como con las ventas. Para otra área, ficheros de fuera o un modelo de la tienda, sí.
+
+### 5. A un sitio de fuera
+
+*Solo para leer*
+
+En el paso 3, en vez de los orígenes internos, eliges uno de **External sources** (Orígenes externos):
+
+| Dónde están los datos | Qué te pide Fabric |
+|---|---|
+| Azure Data Lake Storage | La dirección (URL), y una cuenta que pueda leerlos |
+| Amazon S3 | La dirección, y una clave con su secreto. Ahí solo se lee |
+| OneDrive o SharePoint | La dirección de tu sitio, y tu cuenta de trabajo |
+| Un servidor de tu empresa | La dirección, la clave y una [puerta de enlace](#3-pregunta-si-hace-falta-una-puerta-de-enlace) |
+
+La clave, o la contraseña, la escribes tú en la ventana de Fabric, y se guarda en una conexión, como las de la [etapa 3](#2-crea-la-conexión-si-te-hace-falta). **Claude no te la pide nunca,** y en el chat no se pega. ¿La has pegado sin querer? Pide una nueva, y que anulen la vieja.
+
+> **¿Son ficheros sueltos, como un CSV?** El acceso directo va en **Files** (Archivos), con **New shortcut** (Nuevo acceso directo), y un cuaderno los lee.
+
+### 6. Quién puede leer lo que hay detrás
+
+*Solo para leer*
+
+Depende de con qué cuenta se abre la puerta de detrás:
+
+| Cómo lo leen | Con qué cuenta | Quién ve los datos |
+|---|---|---|
+| Un acceso directo dentro de Fabric, desde un cuaderno | La de cada persona | Quien tiene permiso en los dos sitios |
+| El mismo, desde SQL, tal como viene | La del dueño del lakehouse, que eres tú | Quien puede usar ese SQL, aunque no tenga permiso en el original |
+| Un acceso directo a un sitio de fuera | La de la conexión | Cualquiera que pueda entrar en tu lakehouse |
+
+En las dos últimas, das permiso para lo tuyo, y ven también lo de detrás. Piénsalo antes de dar acceso, como en la [etapa 6](#6-quién-ve-qué).
+
+### 7. Duplicar una base entera
+
+*Solo para leer*
+
+Aquí sí hay una copia, y la hace Fabric: trae la base de datos, y después cada cambio, casi al momento.
+
+| Pregunta | Respuesta |
+|---|---|
+| ¿Qué bases valen? | Azure SQL, SQL Server, Azure Cosmos DB, PostgreSQL de Azure, Oracle, SAP, Snowflake y Google BigQuery, entre otras |
+| ¿Cuánto cuesta copiar? | Nada: no gasta de tu capacidad |
+| ¿Y guardar la copia? | Gratis hasta 1 TB (mil gigas) por cada unidad de tu capacidad. Con la más pequeña, la F2, son 2 TB |
+| ¿Y preguntarle? | Lo de siempre: cada consulta gasta de tu capacidad |
+| ¿Y si paro la capacidad? | Deja de copiar, y lo guardado se paga |
+
+El café no lo necesita: sus datos son dos ficheros. ¿Tú sí? Los pasos cambian con cada base, y hay que tocar algo en ella. Enséñale a quien la lleva [la página de Microsoft](https://learn.microsoft.com/es-es/fabric/mirroring/overview).
+
+### 8. Que lo tuyo salga a OneLake
+
+*Solo con un Eventhouse, o con un modelo que guarda sus datos*
+
+OneLake es el disco de Fabric: se puede apuntar a lo que está ahí. Dos cosas no salen solas, y cada una tiene su interruptor.
+
+#### 1. Una tabla del Eventhouse
+
+*Estás en: Fabric*
+
+1. Abre la base de datos KQL de la [etapa 5](#5-datos-en-directo), `ventas_cafe_4_kql`.
+2. Pulsa la tabla `bronze_ventas_directo`, la que guarda todo lo que llega.
+3. A la derecha, en **OneLake**, cambia **Availability** (Disponibilidad) a **Enabled** (Habilitado).
+4. ¿Sale **Apply to existing tables** (Aplicar a las tablas existentes)? Márcalo, para que salga también lo que ya había.
+5. Pulsa **Enable** (Habilitar).
+
+**Qué comprobar:** en `tienda_web`, empieza otro acceso directo, y elige `ventas_cafe_4_kql` en vez del lakehouse. En la lista sale esa tabla.
+
+**Cuidado:** enciéndelo en una tabla, y no en la base de datos entera. Mientras está encendido, Fabric no deja vaciarla, y Claude vacía `silver_ventas_directo_rows` cuando le pides «haz lo directo otra vez, desde el principio», o si cambias la clave o un tipo en el plan. ¿Está encendido en todas? Apágalo antes, y enciéndelo después.
+
+#### 2. Las tablas de un modelo
+
+*Estás en: Fabric*
+
+El modelo del café no lo necesita: lee tus tablas donde están. Esto es para uno que guarda los datos dentro, como casi todos los de Power BI Desktop, y que está en un área de Fabric.
+
+1. En tu área, abre los tres puntos del modelo, y **Settings** (Configuración).
+2. Abre **OneLake integration** (Integración de OneLake), ponlo en **On** (Activado), y pulsa **Apply** (Aplicar).
+3. Actualiza el modelo. Hasta entonces, no sale nada.
+
+**Qué comprobar:** empieza otro acceso directo, y elige el modelo: salen sus tablas. Sus totales, las medidas, no.
+
+### 9. El centro de tiempo real
+
+*Estás en: Fabric*
+
+Lo que pasa ahora mismo tiene su propia página, que ya salió en la [etapa 7](#9-búscalo-en-el-catálogo). En inglés, *Real-Time hub*.
+
+1. En la barra de la izquierda, pulsa **Real-Time**.
+2. Mira **Streaming data** (Datos de streaming), la primera página.
+3. En la columna **Source item** (Elemento de origen), busca `ventas_cafe_5_eventos`: es tu Eventstream.
+
+**Qué comprobar:** está ahí, si montaste lo directo con un Eventstream. Con ficheros, no sale nada tuyo, y está bien.
+
+| La página | Qué hay |
+|---|---|
+| **Streaming data** (Datos de streaming) | Los flujos y las tablas KQL que puedes ver |
+| **Fabric events** (Eventos de Fabric) | Lo que pasa en tus piezas: una carga acaba, o llega un fichero |
+| **Azure events** (Eventos de Azure) | Lo que pasa en tus ficheros de Azure |
+| **Rules** (Reglas) | Los avisos que has puesto. Está en vista previa |
+
+### 10. Que te avise él
+
+*Estás en: Fabric*
+
+El correo de la [etapa 4](#11-pide-un-correo-si-falla) solo avisa si falla una carga del horario. Una regla mira también las que lanzas tú, y avisa de lo que elijas. La pieza se llama **Activator**. Empieza por algo que puedes probar ya: que una carga acaba bien.
+
+1. En el centro de tiempo real, abre **Fabric events** (Eventos de Fabric).
+2. Pon el ratón sobre **Job events** (Eventos de trabajo), y pulsa **Set alert** (Establecer alerta).
+3. En **Rule name**, el nombre de la regla, escribe `Carga terminada`.
+4. En **Source** (Origen), pulsa **Select source events** (Seleccionar eventos de origen).
+5. En **Event types** (Tipos de eventos), deja solo `Microsoft.Fabric.ItemJobSucceeded`: ha acabado bien.
+6. Deja **By item**. Elige tu área, Pruebas, y tu pipeline, `ventas_cafe_pipeline`.
+7. Pulsa **Next** (Siguiente), y **Save** (Guardar).
+8. En **Check** (Comprobar), elige **On each event** (En cada evento).
+9. En **Select action** (Seleccionar acción), elige **Send email** (Enviar correo electrónico), y escribe tu correo del trabajo.
+10. En **Save location** (Guardar ubicación), elige Pruebas y **Create a new item** (Crear un nuevo elemento). Llámalo `avisos_cafe`.
+11. Pulsa **Create** (Crear), y **Done** (Listo).
+
+**Qué comprobar:** abre `ventas_cafe_pipeline`, pulsa **Run** (Ejecutar), y espera a que acabe. ¿Te pregunta por `full`? Deja `false`. En unos minutos te llega un correo.
+
+- **¿Y si falla?** Haz otra igual, con `Microsoft.Fabric.ItemJobFailed`. Salta también si la carga se cancela.
+- **¿A quién puede escribir?** Solo a gente de tu organización.
+- **¿Hay que pagar?** Gasta un poco de tu capacidad cada hora, aunque no avise de nada. Pararla no basta: gasta hasta que la borras.
+
+> **¿Solo sabe escribir correos?** También escribe en Teams, o lanza un pipeline o un cuaderno. Así, una carga empieza cuando llega un fichero.
+
+### 11. Quítalo, sin borrar el original
+
+*Estás en: Fabric*
+
+Antes de borrar cada pieza, lee la ventana: te dice [si vuelve o no](#17-lo-que-vuelve-y-lo-que-no).
+
+1. En `tienda_web`, pulsa los tres puntos de `productos`, y **Delete** (Eliminar).
+2. Abre `ventas_cafe_data`, y en `silver` pulsa `productos`. Siguen los cuatro.
+3. En tu área, borra `prueba_tienda`, y después, `tienda_web`.
+4. En el centro de tiempo real, abre **Rules** (Reglas). En los tres puntos de `Carga terminada`, pulsa **Delete** (Eliminar).
+5. En tu área, borra también `avisos_cafe`.
+6. ¿Encendiste algo en el paso 8? Apágalo en el mismo sitio.
+
+**Qué comprobar:** pregunta en el chat «¿cuánto suma mi tabla gold?». Sigue en 19.004,1: tu proyecto está igual.
+
+### 12. Lo que todavía falta
+
+*Solo para leer*
+
+| Esto | Qué pasa |
+|---|---|
+| Que lo haga Claude | La guía no tiene un comando para esto |
+| Llevarlo a Producción | No viaja. Allí se hace otra vez, y apuntando a lo de Producción |
+| Que se borre con el proyecto | No: Claude solo borra lo que ha creado él. Usa el [paso 11](#11-quítalo-sin-borrar-el-original) |
+| Montar un duplicado | Aquí solo está contado |
+| Verlo funcionar | Voy a probar primero el correo del [paso 10](#10-que-te-avise-él), y la tabla del [paso 6](#6-quién-puede-leer-lo-que-hay-detrás) con otra cuenta |
+
+### 13. La chuleta de los datos de fuera
+
+*Solo para leer*
+
+| Quiero… | Qué hago |
+|---|---|
+| Leer una tabla de otro lakehouse | **New table shortcut** (Nuevo acceso directo de tabla), en los tres puntos de `dbo` |
+| Leer ficheros de fuera | Lo mismo, y elijo en **External sources** (Orígenes externos) |
+| Tener una base de datos entera, siempre al día | Un duplicado, con quien lleva esa base |
+| Que me avise | **Set alert** (Establecer alerta). Si ya no quiero la regla, la borro |
+
+Quédate con dos frases:
+
+- Borrar el acceso directo no borra nada. Borrar algo de dentro, sí.
+- Antes de compartir un lakehouse, mira a dónde llevan sus accesos directos.
+
 ## Ayuda
 
 Busca aquí lo que necesites. No hace falta leerla entera.
@@ -7854,6 +8424,13 @@ No hace falta que te los aprendas. Con tus palabras también te entiende:
 | Pasarla a otro idioma | «pásamela a DAX, para mi modelo» |
 | Arreglar una que da error | «me da este error», y lo pegas. El error, y no las filas |
 
+#### Usar datos de otro sitio
+
+| Quieres… | Escribe |
+|---|---|
+| Saber si te conviene copiar | «mis clientes ya están en otro lakehouse: ¿los copio, o hago un acceso directo?» |
+| Saber si Producción lee de Pruebas | «compara Pruebas y Producción» |
+
 ### Las palabras
 
 Por orden alfabético. Las que tienen enlace están contadas con un ejemplo.
@@ -7861,7 +8438,9 @@ Por orden alfabético. Las que tienen enlace están contadas con un ejemplo.
 | Palabra | Qué es |
 |---|---|
 | [Acceso directo (shortcut)](#1-acerca-tu-tabla-gold) | Lleva a una tabla que está en otro sitio, y no la copia. Como los iconos de tu escritorio |
+| [Actualización incremental](#7-que-solo-se-recarguen-los-días-nuevos) | Que un modelo de importación guarde lo viejo, y traiga solo los últimos días. En las tablas se llama carga incremental |
 | [Analizador de buenas prácticas (Best Practice Analyzer)](#20-antes-de-publicar-que-alguien-lo-mire) | Busca malas costumbres en tu modelo. Como el corrector de los textos |
+| [Analizador de rendimiento (Performance Analyzer)](#4-mide-antes-de-tocar) | El reloj de Power BI: dice qué gráfico tarda, y en qué |
 | [API](#una-api) | Una ventanilla donde un programa le pide datos a otro |
 | [Aplicación (org app)](#2-monta-la-aplicación) | Un sitio con varios informes, un menú y un solo enlace. Como una tienda: la gente ve el escaparate, y no el almacén |
 | [Área de trabajo](#1-mira-qué-tienes) | La carpeta de Fabric donde está tu proyecto |
@@ -7872,6 +8451,7 @@ Por orden alfabético. Las que tienen enlace están contadas con un ejemplo.
 | Capacidad | La potencia de cálculo que tienes en Fabric. Como la potencia de la luz |
 | [Carga completa](#1-cuatro-maneras-de-escribir-en-una-tabla) | Traerlo todo cada vez. Como fotocopiar el libro entero |
 | [Carga incremental](#1-cuatro-maneras-de-escribir-en-una-tabla) | Traer solo lo nuevo. Como fotocopiar la página nueva |
+| [Centro de tiempo real (Real-Time hub)](#9-el-centro-de-tiempo-real) | La página con todo lo que no para de llegar, y con lo que pasa en tus piezas. Como el panel de una estación |
 | [Checkpoint](#7-envía-más-ventas-y-ponte-al-día) | El punto de lectura del cuaderno, en los datos en directo |
 | [CI/CD](#1-qué-viaja-y-qué-no) | Pasar los cambios de pruebas a producción sin romper nada |
 | [Clave](#1-cuatro-maneras-de-escribir-en-una-tabla) | La columna que no se repite nunca. Como la matrícula de un coche |
@@ -7890,7 +8470,9 @@ Por orden alfabético. Las que tienen enlace están contadas con un ejemplo.
 | [DAX](#2-hazle-tú-una-pregunta) | El idioma de las cuentas de Power BI |
 | [Dimensión](#2-quieres-recordar-cómo-era-antes) | Una tabla que describe cosas: productos, clientes, tiendas |
 | [Direct Lake](#16-los-otros-ficheros) | El modelo lee tus tablas de Fabric, sin copiarlas |
+| [Disponibilidad en OneLake](#1-una-tabla-del-eventhouse) | El interruptor que saca las tablas de un Eventhouse, para leerlas desde otro sitio |
 | [Dominio, tag y flujo de tareas](#11-cuatro-maneras-de-ordenar) | Tres maneras de ordenar. Un grupo de áreas, como una planta de unos grandes almacenes. Una palabra para filtrar, como cocina. Y un dibujo que haces tú, con los pasos de tu proyecto |
+| [Duplicado (mirroring)](#7-duplicar-una-base-entera) | Una copia de una base de datos entera, que Fabric hace y pone al día sin ti. Como un espejo |
 | Elemento (item) | Como llama Fabric a lo que aquí llamo pieza: un cuaderno, un modelo, un informe |
 | [Entidad de servicio (service principal)](#15-qué-cierra-cada-puerta-y-cuál-es-tu-caso) | La cuenta de una aplicación, para que entre con la suya y no con la tuya |
 | [Etiqueta de confidencialidad](#7-un-cartel-no-un-candado) | Dice lo delicada que es una pieza. Es un cartel, no un candado. Viene de [Purview](#8-pon-la-etiqueta), la herramienta de Microsoft que protege los datos de una empresa, y se paga aparte |
@@ -7922,6 +8504,7 @@ Por orden alfabético. Las que tienen enlace están contadas con un ejemplo.
 | [Medida](#1-por-qué-hace-falta-otro-modelo) | Un total con nombre, que se calcula cuando alguien mira |
 | [Métricas de uso](#18-retira-un-informe-y-después-bórralo) | Cuántas veces se ha abierto un informe, en los últimos 30 días |
 | [Microlote](#2-tres-palabras-que-vas-a-ver) | Recoger de una vez lo que ha llegado. Como el autobús |
+| [Modelo compuesto](#9-un-modelo-con-tablas-de-dos-sitios) | Junta tablas que se leen de maneras distintas. Como una comida con tu guiso y un postre comprado |
 | [Modelo en estrella](#1-por-qué-hace-falta-otro-modelo) | Lo que pasó, en el centro. Alrededor, aquello por lo que lo miras |
 | [Modelo semántico](#1-cuatro-palabras-que-vas-a-ver) | Tus fórmulas, cada una con su nombre. Si lo usan muchos informes, es un [modelo compartido](#16-los-otros-ficheros) |
 | [Monitor (Supervisión)](#15-mira-si-ha-ido-bien-monitor) | La página de Fabric donde ves qué se ha ejecutado, y cómo acabó |
@@ -7943,9 +8526,11 @@ Por orden alfabético. Las que tienen enlace están contadas con un ejemplo.
 | [Puerta de enlace (gateway)](#3-pregunta-si-hace-falta-una-puerta-de-enlace) | El programa que deja pasar los datos de tu empresa hasta Fabric |
 | Python | El idioma en que está escrita la guía. Solo hay que instalarlo |
 | [Rama (branch) y pull request](#15-un-área-para-cada-persona) | Una copia aparte, para probar sin tocar la buena. Y pedir que la miren, antes de juntarla. Como dar a leer un borrador |
+| [Regla de aviso (Activator)](#10-que-te-avise-él) | Un correo, o una carga, que salta cuando pasa algo. Como la alarma del horno |
 | [Regla dinámica (dynamic RLS)](#1-un-rol-para-cada-grupo-o-una-lista) | La misma regla para todos: mira quién ha entrado, y busca en una lista lo que le toca. Como el portero con la lista de invitados |
 | [Relación](#1-por-qué-hace-falta-otro-modelo) | La línea que une dos tablas de un modelo, por algo que está en las dos |
 | [Repositorio](#1-partidas-guardadas) | La carpeta de tu proyecto, con todas sus versiones dentro. Su hoja de presentación se llama README |
+| [Respaldo (fallback)](#3-cuál-de-los-dos-tienes-y-cuánto-le-cabe) | Pasar a DirectQuery cuando no se puede de la otra manera. Como bajar por la escalera cuando no va el ascensor |
 | [RESTORE](#22-si-es-una-tabla-se-arregla-en-la-tabla) | La orden que deja una tabla como estaba otro día |
 | [Rol del modelo, o seguridad por filas (RLS)](#6-dile-a-claude-quién-mira-el-informe) | Un nombre y un filtro: «Cocina, solo la comida». Cada persona ve solo sus filas. Como los buzones de un portal. ¿Son muchas? Entonces, un solo rol con una [regla dinámica](#13-una-sola-regla-para-todos), que mira en una tabla qué le toca a cada una |
 | [SCD tipo 2](#2-quieres-recordar-cómo-era-antes) | Guardar el historial: lo de ahora, y lo de antes con sus fechas |
@@ -7958,6 +8543,7 @@ Por orden alfabético. Las que tienen enlace están contadas con un ejemplo.
 | [Streaming](#2-tres-palabras-que-vas-a-ver) | Tratar los eventos según llegan. Como una cinta que no para |
 | [Suscripción](#9-que-llegue-sola-al-correo) | Un encargo para que un informe llegue solo al correo. Lleva lo que ve quien la crea |
 | [Tabla de hechos](#1-por-qué-hace-falta-otro-modelo) | Una fila por cada cosa que pasó, como una venta. Está en el centro de la estrella |
+| [Tabla puente (bridge table)](#10-cuando-los-dos-lados-tienen-varios) | Una fila por cada pareja, para unir dos tablas cuando los dos lados tienen varios |
 | [Tarjeta (workspace identity)](#9-por-qué-los-demás-no-ven-datos) | La cuenta de tu área, que no es de ninguna persona. Con ella, el modelo lee los datos para los demás. Como la del camarero que va al almacén por ti |
 | [Tema](#1-qué-cambia-y-qué-no) | El fichero donde Power BI guarda los colores y la letra de un informe. Como un uniforme |
 | Terminal | La ventana donde se pegan órdenes. Aquí, solo para instalar |
@@ -8030,7 +8616,7 @@ Con cada origen, los totales eran iguales en silver, en gold y en el modelo. Las
 
 **Sin probar todavía:**
 
-- Las etapas 10 a 15, enteras. He comprobado los ficheros en mi ordenador, con un Fabric de mentira. Falta abrirlos en el de verdad. La 15 no lleva ficheros: son botones, y falta pulsarlos
+- Las etapas 10 a 17, enteras. He comprobado los ficheros en mi ordenador, con un Fabric de mentira. Falta abrirlos en el de verdad. La 15 y la 16 no llevan ficheros: son botones, y falta pulsarlos. La 17, tampoco
 - Que otra persona abra tu informe con su cuenta (etapas 6 y 9). Lo he mirado con la mía, y con **Test as role** (Probar como rol)
 - Poner una etiqueta de confidencialidad, y quedarse con la pieza de quien ya no está (etapa 7)
 - Crear la cuenta y el repositorio en GitHub, entrar allí por primera vez, el trabajo en equipo con Git, y los otros ficheros del paso 16 (etapa 8)
@@ -8063,8 +8649,10 @@ Son dos exámenes de Microsoft sobre Fabric: el DP-700, para quien mueve y prepa
 | 13 | Seguridad dinámica por filas en un modelo, y quién puede exportar los datos | | Sí |
 | 14 | Seleccionar, filtrar y agregar datos con el editor de consultas visual, SQL, KQL y DAX; vistas, funciones y procedimientos almacenados | Solo SQL y KQL | Sí |
 | 15 | Un proyecto de Power BI Desktop (`.pbip`), piezas que se reutilizan (`.pbit`, `.pbids` y modelos compartidos), y permisos de cada pieza | | Sí |
+| 16 | Modos de almacenamiento, Direct Lake y su respaldo, rendimiento de los informes y de DAX, formato grande, actualización incremental, modelos compuestos y tablas puente | | Sí |
+| 17 | Accesos directos de OneLake, duplicar bases de datos (*mirroring*), la integración de OneLake de un Eventhouse y de un modelo, el centro de tiempo real y las alertas de Activator | Sí | Todo, menos las alertas |
 
-**Lo que piden y aquí no está:** duplicar una base de datos en Fabric (*mirroring*), los accesos directos de OneLake (*shortcuts*), menos el de la [etapa 14](#1-acerca-tu-tabla-gold), lanzar algo cuando pasa algo (disparadores por eventos), las alertas de Activator, y afinar a fondo un warehouse o Spark. Del DP-600, los modelos compuestos, las tablas puente, la actualización incremental de un modelo y buscar por qué va lento.
+**Lo que piden y aquí no está:** afinar a fondo un warehouse o Spark. Duplicar una base de datos en Fabric (*mirroring*) y lanzar una carga cuando pasa algo (disparadores por eventos) están contados en la [etapa 17](#17-datos-de-otro-sitio-sin-copiarlos), pero no montados. Del DP-600, los modelos compuestos, las tablas puente y la actualización incremental de un modelo están contados en la [etapa 16](#16-cuando-tu-modelo-crece), pero no montados.
 
 La lista entera y al día es la de Microsoft: [DP-700](https://learn.microsoft.com/es-es/credentials/certifications/resources/study-guides/dp-700) y [DP-600](https://learn.microsoft.com/es-es/credentials/certifications/resources/study-guides/dp-600). Miré la versión del 19 de octubre de 2026.
 
@@ -8073,4 +8661,3 @@ La lista entera y al día es la de Microsoft: [DP-700](https://learn.microsoft.c
 Esto es lo siguiente, y ya lo estoy preparando:
 
 - **Lo nuevo, en Producción.** La estrella, la hoja y la lista de personas, que ahora se quedan en Pruebas. Y la aplicación, que con el comando de la guía todavía no viaja.
-- **Más del DP-600.** Unir dos modelos, y buscar por qué un modelo o una consulta va lento.
