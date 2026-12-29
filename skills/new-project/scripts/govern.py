@@ -690,17 +690,36 @@ def print_roles(project, roles, had, words, again):
         print(f"\nNOTE: the model did not answer now, and that is why its numbers are missing. {why(found)}")
 
 
+def behind(project):
+    """What each measure of an approach is made of, {name: the totals, the columns and the other measures of its formula}: who cannot see one of them cannot see the measure either. And the names of its KPIs."""
+    if not project.plan.get("focus"):
+        return {}, ()
+    import focus
+    import focus_page
+    found = {one["name"]: set(re.findall(r"\[([^\[\]]+)\]", one["formula"])) for one in focus_page.measures(project.plan, project.state.get("days"))}
+    for _ in range(len(found)):  # a KPI is in the formula of the line under its card, and its totals in its own
+        more = {name: uses.union(*(found.get(one, ()) for one in uses)) for name, uses in found.items()}
+        if more == found:
+            break
+        found = more
+    return found, [kpi["measure"] for kpi in focus.kpis(project.plan)]
+
+
 def charts_of(project, words):
-    """The charts of the report, as it is in Fabric or, if it cannot be read, on this computer: the title of each one, and the names of the columns and of the totals that it uses."""
+    """The charts of the report, as it is in Fabric or, if it cannot be read, on this computer: the title of each one, and the names of the columns and of the totals that it uses, also inside its KPIs. The cards of
+    an approach have no title: each KPI in them is one of these."""
     if "report" not in project.state["items"]:
         return []
-    now, found = project.in_fabric("report"), []
+    (made, kpis), now, found = behind(project), project.in_fabric("report"), []
     for path, content in sorted((now[1] if now else build.files_of(project.files("report"))).items()):
         if path.endswith("/visual.json"):
             chart = json.loads(content)
-            title = re.search(r'"title": \[\{"properties": \{.*?"text": \{"expr": \{"Literal": \{"Value": ("(?:[^"\\]|\\.)*")', json.dumps(chart))
-            found.append((json.loads(title.group(1)).strip("'").replace("''", "'") if title else words["card" if chart.get("name") == "totals" else "chart"], used_in(chart)))
-    return found
+            title, uses = re.search(r'"title": \[\{"properties": \{.*?"text": \{"expr": \{"Literal": \{"Value": ("(?:[^"\\]|\\.)*")', json.dumps(chart)), used_in(chart)
+            if not title and (inside := [name for name in kpis if name in uses]):
+                found += [(name, {name}) for name in inside]
+            else:
+                found.append((json.loads(title.group(1)).strip("'").replace("''", "'") if title else words["card" if chart.get("name") == "totals" else "chart"], uses))
+    return [(title, uses.union(*(made.get(name, ()) for name in uses))) for title, uses in found]
 
 
 def used_in(part):

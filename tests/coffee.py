@@ -1,11 +1,14 @@
 """The data of the example in the pretend Fabric, so that no test writes a number by hand: what its notebooks count in each run, and what its model answers, come out of the files that are
 there at that moment. The totals of gold are the ones that its notebook has inside, also if somebody changed it there, and the model knows only the ones that it was uploaded with. So a file
 that did not arrive, a load that nobody did or a piece that was not uploaded is seen in the numbers, as in the real one."""
+import datetime
 import functools
 import json
 import re
 
 import build
+import focus
+import focus_page
 import sources
 
 LAYERS = ("bronze", "silver", "gold")
@@ -17,6 +20,7 @@ class Coffee:
 
     def __init__(self, folder, area):
         self.folder, self.area, self.seen, self.facts = folder, area, set(), {}
+        self.joined = []  # the rows of silver, with the ones of the other tables beside, as gold saw them the last time
         self.files, self.read, self.silver, self.gold, self.changed = {}, {}, {}, None, False  # by table: the files that bronze has, the ones that silver has read, and its rows. The rows of gold, before they are grouped, and if silver has others now
         area.leaves, area.model = area.leaves | {layer: functools.partial(self.left, layer) for layer in LAYERS}, self.answers  # the care and the live data have their own
         if (folder / "state.json").exists():  # what the steps that are done left
@@ -61,17 +65,28 @@ class Coffee:
                     self.seen.add(one["id"])
                     self.run(kinds[name], one.get("full"))
 
+    def in_model(self):
+        """What the model has inside, in Fabric now."""
+        files = self.area.items[f"{self.written('state')['names']['model']}.SemanticModel"].get("sent")  # if somebody deleted it, Fabric answers 404. There can be another one, in a star
+        return next(content for path, content in files.items() if path.startswith("definition/tables/")).decode("utf-8")
+
     def known(self):
         """The totals that the model has in Fabric now, name -> column of gold."""
-        files = self.area.items[f"{self.written('state')['names']['model']}.SemanticModel"].get("sent")  # if somebody deleted it, Fabric answers 404. There can be another one, in a star
-        text = next(content for path, content in files.items() if path.startswith("definition/tables/")).decode("utf-8")
-        return {name.replace("''", "'"): column for name, column in re.findall(r"^\tmeasure '?(.+?)'? = SUM\('?.+?'?\[(.+)\]\)$", text, re.MULTILINE)}  # without the quotes, it is as the pretend Fabric gives it back
+        return {name.replace("''", "'"): column for name, column in re.findall(r"^\tmeasure '?(.+?)'? = SUM\('?.+?'?\[(.+)\]\)$", self.in_model(), re.MULTILINE)}  # without the quotes, it is as the pretend Fabric gives it back
+
+    def kpis(self, plan):
+        """What the KPIs of an approach say, and the line beside each one, but only the ones that the model has. They are worked out by the code of the guide: here it is seen when they change, and not if a formula is right."""
+        numbers, inside = focus.Numbers(plan, self.joined, today=datetime.datetime.now(datetime.timezone.utc).date()), {name.replace("''", "'") for name in re.findall(r"^\tmeasure '?(.+?)'? =", self.in_model(), re.MULTILINE)}
+        found = {name: value for kpi in focus.kpis(plan) for name, value in ((kpi["measure"], numbers.value(kpi)), (focus_page.helper(plan, kpi, "change"), numbers.change(kpi)))}
+        return {name: value for name, value in found.items() if name in inside}
 
     def answers(self, query):
         """The question that the guide asks the model: one row, with its totals and how many days there are."""
         plan = self.written("plan")
         day = next((column for column in plan["gold"]["by"] if sources.all_columns(plan)[column]["type"] in ("date", "datetime")), None)
-        return {f"[{key}]": self.total(name) for key, name in re.findall(r'"(\w+)", \[([^\]]+)\]', query)} | ({"[days]": len({row[day] for row in self.gold})} if '"days"' in query else {})
+        asked, known = re.findall(r'"(\w+)", \[([^\]]+)\]', query), self.known()
+        kpis = self.kpis(plan) if any(name not in known for _, name in asked) else {}
+        return {f"[{key}]": self.total(name) if name in known else kpis[name] for key, name in asked} | ({"[days]": len({row[day] for row in self.gold})} if '"days"' in query else {})
 
     # ---------------------------------------------------------------- what each notebook does
 
@@ -130,6 +145,7 @@ class Coffee:
         for join in gold["joins"]:
             there = {row[join["lookup_column"]]: row for row in self.silver[join["table"]]}
             rows = [there.get(row[join["main_column"]], {}) | row for row in rows]
+        joined = rows
 
         def added(sums):
             return [{column: row.get(column) for column in gold["by"]} | one for row, one in zip(rows, worked_out(rows, sums, columns))]
@@ -138,7 +154,7 @@ class Coffee:
         compared = {name: calculation for calculation, name in re.findall(r'F\.sum\(F\.expr\("([^"]+)"\)\)\.alias\("([^"]+)"\)', re.search(r'^checks\["totals_in_silver"\] = (.+)$', text, re.MULTILINE).group(1))}
         why = "asked to load everything again" if full else f"{gold['main']} changed" if self.changed or self.gold is None else None
         if why or not new:
-            self.gold, self.changed = added(sums), False
+            self.gold, self.joined, self.changed = added(sums), joined, False
         groups = {tuple(row[column] for column in gold["by"]) for row in self.gold}
         return {"why_everything": why, "days_changed": None if why else 0, "rows_read": len(rows), "rows_saved": len(groups), "rows_added_by_the_joins": 0, "without_match": {join["table"]: 0 for join in gold["joins"]},
                 "totals_in_silver": add_up(added(compared), compared), "totals_in_gold": add_up(self.gold, compared)}

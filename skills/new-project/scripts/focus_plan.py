@@ -21,13 +21,13 @@ WORDS = {
            "usual": "Or none of them: the usual report, with your own totals.", "nothing": "No approach fits these columns well. The usual report shows any total: tell me what you want to know.",
            "approach": "APPROACH: {}", "kpis": "| KPI | What it answers | How it is worked out | Keep in mind |", "asked": " (only if you ask for it)", "totals": "What is added up to get them:", "count": "number of rows",
            "columns": "What I have understood from your columns:", "is": "**{}** is {}", "unused": "**{}** is {}. I do not use it", "lacks": "What the other KPIs need:", "need": "**{}**: {}", "whole": "each day with its whole list, and not only what happened that day",
-           "chosen": "**Approach of the report**: {}. Its KPIs: {}. {}. Colors: {}", "kpi": "**{}** = {}", "target": ". Target: {}", "page": "A page with the KPIs and their charts, and another one that says how to read each number",
+           "chosen": "**Approach of the report**: {}. Its KPIs: {}. {}. Style: {}", "kpi": "**{}** = {}", "target": ". Target: {}", "page": "A page with the KPIs and their charts, and another one that says how to read each number",
            "now": "WHAT EACH KPI SAYS", "said": "| KPI | Now | Beside before |"},
     "es": {"title": "ENFOQUES QUE ENCAJAN CON ESTOS DATOS", "head": "| Enfoque | Para qué sirve | KPIs que salen de tus datos | Lo que falta para los demás |", "of": "{} de {}: {}", "all": "Nada: salen todos", "also": "Con menos KPIs, también: {}.",
            "usual": "O ninguno: el informe de siempre, con tus propios totales.", "nothing": "Ningún enfoque encaja bien con estas columnas. El informe de siempre enseña cualquier total: dime qué quieres saber.",
            "approach": "ENFOQUE: {}", "kpis": "| KPI | Qué contesta | Cómo se calcula | Ten en cuenta |", "asked": " (solo si lo pides)", "totals": "Lo que se suma para sacarlos:", "count": "número de filas",
            "columns": "Lo que he entendido de tus columnas:", "is": "**{}** es {}", "unused": "**{}** es {}. No la uso", "lacks": "Lo que necesitan los demás KPIs:", "need": "**{}**: {}", "whole": "que cada día traiga la lista entera, y no solo lo que pasó ese día",
-           "chosen": "**Enfoque del informe**: {}. Sus KPIs: {}. {}. Colores: {}", "kpi": "**{}** = {}", "target": ". Objetivo: {}", "page": "Una página con los KPIs y sus gráficos, y otra que explica cómo se lee cada número",
+           "chosen": "**Enfoque del informe**: {}. Sus KPIs: {}. {}. Estilo: {}", "kpi": "**{}** = {}", "target": ". Objetivo: {}", "page": "Una página con los KPIs y sus gráficos, y otra que explica cómo se lee cada número",
            "now": "LO QUE DICE CADA KPI", "said": "| KPI | Ahora | Comparado con antes |"},
 }
 
@@ -52,24 +52,30 @@ def lacking(plan, approach, able):
     return [(", ".join(names), ", ".join(map(named, roles))) for roles, names in together.items()]
 
 
-def table(plan, rows):
-    """The approaches that fit, side by side: what each one is for, and how much of it this data gives."""
-    words, lang, fits = words_in(plan), plan["language"], focus.ranking(plan, rows)
-    if not fits:
+def fitting(plan, rows):
+    """The approaches that have something to say with this data, the best one first: (the ones to show, the others). Each one with what it gives."""
+    fits = focus.ranking(plan, rows)
+    first = [(name, able) for name, able in fits if len(able["kpis"]) >= ENOUGH][:FITS] or fits[:1]
+    return first, [(name, able) for name, able in fits if name not in dict(first)]
+
+
+def table(plan, rows, again="kpis"):
+    """The approaches that fit, side by side: what each one is for, and how much of it this data gives. again: the command that shows one of them, with --focus."""
+    words, lang, (first, rest) = words_in(plan), plan["language"], fitting(plan, rows)
+    if not first:
         print(f"\n{words['nothing']}")
         return
     print(f"\n{words['title']}\n\n{words['head']}\n|---|---|---|---|")
-    first = [(name, able) for name, able in fits if len(able["kpis"]) >= ENOUGH][:FITS] or fits[:1]
     for name, able in first:
         approach = focus.ALL[name]
         lacks = "; ".join(words["need"].format(names, roles) for names, roles in lacking(plan, approach, able)) or words["all"]
         print(f"| **{name_of(plan, name)}** | {approach[lang]['for']} | {words['of'].format(len(able['kpis']), len(approach['kpis']), ', '.join(approach['kpis'][one][lang]['name'] for one in able['kpis']))} | {lacks} |")
     print()
-    if rest := [name_of(plan, name) for name, able in fits if name not in dict(first)]:
-        print(words["also"].format(", ".join(rest)))
+    if rest:
+        print(words["also"].format(", ".join(name_of(plan, name) for name, _ in rest)))
     print(words["usual"])
-    print("\nASK which one they want, or none. The first one is the one that fits best: recommend it if it is about what they want to know. Then run kpis again with --focus, to see its KPIs one by one. "
-          f"For --focus: {', '.join(f'{name} ({name_of(plan, name)})' for name, _ in fits)}")
+    print(f"\nASK which one they want, or none. The first one is the one that fits best: recommend it if it is about what they want to know. Then run {again} with --focus, to see its KPIs one by one. "
+          f"For --focus: {', '.join(f'{name} ({name_of(plan, name)})' for name, _ in first + rest)}")
 
 
 def worked_out(plan, name):
@@ -302,10 +308,8 @@ def choose(plan, name, kpis=(), targets=(), columns=(), rows=None):
 def in_plan(plan):
     """What the plan says of its approach, for the person: how each KPI is worked out, and its target."""
     approach, words, lang = focus.approach_of(plan), words_in(plan), plan["language"]
-    look = plan.get("style")
-    colors = style.GALLERY[look][lang]["name"] if isinstance(look, str) and look in style.GALLERY else style.make(look)["name"] if look else style.GALLERY["clean"][lang]["name"]
     kpis = focus.kpis(plan)
-    lines = [words["chosen"].format(approach[lang]["name"], ", ".join(kpi["name"] for kpi in kpis), approach[lang]["by"], colors)]
+    lines = [words["chosen"].format(approach[lang]["name"], ", ".join(kpi["name"] for kpi in kpis), approach[lang]["by"], style.named(plan.get("style") or "clean", lang))]
     for kpi in kpis:
         if kpi["made"] or kpi["target"] is not None:  # the others are a total as it is, and it is above
             lines.append(words["kpi"].format(kpi["name"], focus.in_words(plan, kpi)) + (words["target"].format(focus.written(kpi["target"], kpi["format"], lang)) if kpi["target"] is not None else ""))
@@ -353,15 +357,21 @@ def check(project):
     row = answer["results"][0]["tables"][0]["rows"][0]
     rows, words = rows_there(project), words_in(plan)
     numbers = focus.Numbers(plan, rows, today=datetime.datetime.now(datetime.timezone.utc).date()) if rows else None  # TODAY() is the day of Greenwich in Fabric
+    plan_names = {measure["name"] for measure in plan["gold"]["measures"]}
+    others = [name for name, value in (state.get("totals") or {}).items() if numbers and name in plan_names and not build.equal(value, numbers.total(name, {}))]  # it was already said, with the totals
     print(f"\n{words['now']}\n{words['said']}\n|---|---|---|")
-    same = []
+    same, apart = {}, []
     for number, kpi in enumerate(kpis):
         value, said = row.get(f"[k{number}]"), row.get(f"[c{number}]")
         print(f"| {kpi['name']} | {'—' if value is None else focus.written(value, kpi['format'], plan['language'])} | {said or '—'} |")
-        if numbers:
-            here = numbers.value(kpi)
-            same.append(build.equal(value, here) and (not lines or (said or None) == (numbers.change(kpi) or None)))
+        if numbers and {*others} & {*kpi["totals"].values()}:
+            apart.append(kpi["name"])
+        elif numbers:
+            same[kpi["name"]] = build.equal(value, numbers.value(kpi)) and (not lines or (said or None) == (numbers.change(kpi) or None))
     if not numbers:
         return print("NOTE: these KPIs were not worked out apart, because not all of the data is in files on this computer. The totals that they are made of were compared, above.")
-    print(f"  KPIs: worked out apart with the files, {sum(same)} of {len(same)} are the same, and so is what they are compared with. Match: " + ("yes" if all(same) else
-          "NO, something is wrong: " + ", ".join(kpi["name"] for kpi, one in zip(kpis, same) if not one)))
+    if apart:
+        print(f"  NOTE: gold does not say the same as the files in {', '.join(others)}, as it was said above, so what is made of it could not be worked out apart: {', '.join(apart)}")
+    if same:
+        print(f"  KPIs: worked out apart with the files, {sum(same.values())} of {len(same)} are the same, and so is what they are compared with. Match: " + ("yes" if all(same.values()) else
+              "NO, something is wrong: " + ", ".join(name for name, one in same.items() if not one)))

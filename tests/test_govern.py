@@ -75,6 +75,8 @@ class Model:
         if found := re.fullmatch(r"CALCULATE\((COUNTROWS\('.+?'\)|\[[^\]]+\]), (.+)\)", dax):
             return self.value(found.group(1), self.only(rows, found.group(2), closed), closed)
         if found := re.fullmatch(r"\[([^\]]+)\]", dax):
+            if found.group(1) not in self.coffee.known() and rows == self.rows():  # a KPI of an approach. The guide only asks for them without a role
+                return self.coffee.kpis(self.coffee.written("plan"))[found.group(1)]
             column = self.coffee.known()[found.group(1)]
             if column in closed:
                 raise ValueError(f"The value for '{found.group(1)}' cannot be determined. Either the column doesn't exist, or there is no current row for this column. somebody@example.com")

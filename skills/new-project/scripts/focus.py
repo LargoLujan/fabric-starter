@@ -17,6 +17,7 @@ It asks Fabric nothing, and it never prints the content of a row.
 """
 import ast
 import datetime
+import functools
 import decimal
 import json
 import pathlib
@@ -456,7 +457,8 @@ def own_formula(plan, text):
 
 def known_by(plan):
     """The totals that say until which day there is data. In a file with the budget of the whole year, December has a row, and nothing has happened in it yet."""
-    return [plan["focus"]["totals"][one] for one in (approach_of(plan) or {}).get("until", []) if one in plan["focus"].get("totals", {})]
+    totals = plan.get("focus", {}).get("totals", {})
+    return [totals[one] for one in approach_of(plan).get("until", []) if one in totals] if totals else []
 
 
 def day_of(plan):
@@ -499,7 +501,7 @@ def hours_in(plan):
 
 def column_of(plan, role):
     """The column of gold of something that a page asks for: "place", "month" (to choose one), "start" (the same month as a date, for the charts), "day", "weekday", "season" (the month without its year) or "hour". None if this project does not have it."""
-    asked, names = plan["focus"].get("with", {}).get(role), TIMES[plan["language"]]
+    asked, names = (plan.get("focus") or {}).get("with", {}).get(role), TIMES[plan["language"]]
     if role in ("day", "month", "start"):
         return day_of(plan) and {"day": day_of(plan), "month": definitions.TEXTS[plan["language"]]["month"], "start": names["start"][0]}[role]
     if asked is True:
@@ -616,7 +618,7 @@ def wrong(plan):
         return [f"focus.id has to be one of these: {', '.join(ALL)}."]
     approach, names, problems = ALL[focus["id"]], [measure["name"] for measure in plan["gold"]["measures"]], []
     problems += [f"focus.totals says that {total!r} is '{name}', and gold has no total with that name." for total, name in focus.get("totals", {}).items() if name not in names]
-    problems += [f"focus.with says that {role!r} is '{column}', which is not in gold.by." for role, column in focus.get("with", {}).items() if column is not True and column not in plan["gold"]["by"]]
+    problems += [f"focus.with says that {role!r} is '{column}', which is not in gold.by. With plan and --focus {focus['id']}, the approach looks at the data again." for role, column in focus.get("with", {}).items() if column is not True and column not in plan["gold"]["by"]]
     for asked in focus.get("kpis") or []:
         if asked.get("id") not in (OWN, *approach["kpis"]):
             problems.append(f"The KPI {asked.get('id')!r} is not one of this approach: {', '.join(approach['kpis'])}. One of their own has the id \"{OWN}\", a name and a formula.")
@@ -792,6 +794,20 @@ def joined(text, parts):
 
 # ---------------------------------------------------------------- the same KPIs, worked out here
 
+def only_once(work):
+    """For what Numbers says of a KPI: the same question about the same rows is worked out once. A page asks the same thing in several places, and it is drawn in twelve styles."""
+    @functools.wraps(work)
+    def answer(self, kpi, where=None):
+        where = where or {}
+        if any(map(callable, where.values())):
+            return work(self, kpi, where)
+        key = work.__name__, kpi["measure"], kpi["over"], kpi["compare"], kpi["few"] is None, frozenset(where.items())
+        if key not in self.answers:
+            self.answers[key] = work(self, kpi, where)
+        return self.answers[key]
+    return answer
+
+
 class Numbers:
     """The KPIs of a plan worked out on this computer, with the rows of its files, in the same way as the model: an empty one is not a zero."""
 
@@ -819,7 +835,7 @@ class Numbers:
                 value = 1 if "count" in measure else sources.value_of(trees[measure["name"]], row)
                 if value is not None:
                     totals[measure["name"]] = (totals[measure["name"]] or 0) + value
-        self.rows, self.lists = list(added.values()), {}
+        self.rows, self.lists, self.answers = list(added.values()), {}, {}
         self.dates, self.times = times_in(plan)
         known = known_by(plan)
         self.known = lambda row: row[self.day] and (not known or any(row["totals"][name] for name in known))
@@ -859,6 +875,7 @@ class Numbers:
         groups = [name for name in where if name not in self.times]
         return max((row[self.day] for row in self.seen(where, groups) if self.known(row)), default=None)
 
+    @only_once
     def value(self, kpi, where=None):
         """What a KPI is for the rows that are seen: {"centro": "Cocina"}."""
         where = dict(where or {})
@@ -906,6 +923,7 @@ class Numbers:
         found = [row[self.day] for row in self.seen(where, self.times) if row[self.day] and row[self.day] <= last and (row["totals"][total] or 0) > 0]
         return (last - max(found, default=min(days) - datetime.timedelta(1))).days
 
+    @only_once
     def two(self, kpi, where=None):
         """A KPI now and before, as the line under its card compares them: (the last day, now, before). None if it is not compared."""
         where = dict(where or {})

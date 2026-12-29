@@ -173,7 +173,7 @@ def propose(plan, values, **chosen):
     rows are the months. values: how many each column has. chosen: what the person said already."""
     kinds, month = definitions.groups_of(plan), definitions.TEXTS[plan["language"]]["month"]
     day = next((name for name, kind in kinds.items() if kind == "date"), None)
-    groups = [name for name, kind in kinds.items() if kind != "date" and not (day and name == month)]
+    groups = [name for name, kind in kinds.items() if kind != "date" and name not in definitions.times_of(plan) and not (day and name == month)]  # what an approach takes out of the date is not a part of a paper
     by_size = sorted(groups, key=lambda name: values.get(name, len(groups) - groups.index(name)))  # if nobody knows how many there are: a category comes after its products
     group = chosen["group"] if "group" in chosen else next((name for name in by_size if 1 < values.get(name, 2) <= FEW and name != chosen.get("rows")), None)
     if group and "group" not in chosen and "rows" not in chosen and len(groups) == 1 and not day:

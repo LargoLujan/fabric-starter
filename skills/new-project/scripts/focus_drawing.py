@@ -34,9 +34,17 @@ class Drawing:
     """One page, with the colors and the letter of a style."""
 
     def __init__(self, plan, numbers, look, days=None):
-        self.plan, self.numbers, self.look, self.language = plan, numbers, look, plan["language"]
+        self.plan, self.numbers, self.language = plan, numbers, plan["language"]
         self.words, self.pieces = focus_page.WORDS[self.language], focus_page.pieces(plan, days)
-        self.corner = 0 if look["contrast"] == "high" else 8
+        self.wear(look)
+
+    def wear(self, look):
+        self.look, self.corner = look, 0 if look["contrast"] == "high" else 8
+
+    def dressed(self, look):
+        """The same page in another style."""
+        self.wear(look)
+        return self.page()
 
     # the pens
 

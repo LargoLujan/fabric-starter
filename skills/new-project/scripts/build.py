@@ -860,9 +860,12 @@ def made_of(plan, step):
             part.append(rules)
         if step == "report":  # a plan without them gives the same mark as before
             part += [[name, value] for name, value in (("style", plan.get("style")), ("export", (plan.get("rules") or {}).get("export"))) if value]
-        if plan.get("focus"):  # gold only has the columns that come out of the date. With another target, only the model and the report are other ones
+        if plan.get("focus"):  # gold only has the columns that come out of the date, and the model has no targets: with another one, only the report is another one
             import focus
-            part += [["focus", sorted(focus.time_columns(plan)) if step == "gold" else {name: value for name, value in plan["focus"].items() if name != "added"}]]
+            told = {name: value for name, value in plan["focus"].items() if name != "added"}
+            if step == "model":
+                told["kpis"] = [{name: value for name, value in kpi.items() if name != "target"} for kpi in told["kpis"]]
+            part += [["focus", sorted(focus.time_columns(plan)) if step == "gold" else told]]
     return hashlib.sha256(json.dumps([plan["layers"], part], sort_keys=True).encode("utf-8")).hexdigest()
 
 
@@ -2142,6 +2145,14 @@ def status(project):
             print(f"\n{waiting}")
 
 
+def only_files(origins, language):
+    """A plan for some files that have no project, without totals, and their rows: to see what can be known with them."""
+    import focus
+    args = argparse.Namespace(origin=origins, lang=language, project="KPIs", workspace="", **dict.fromkeys(("connection", "to", "load", "second", "total", "by", "time", "needs")))
+    plan, *_ = proposed(args, needs_of(None), say=False, totals=False)
+    return plan, focus.rows_of(plan)
+
+
 def kpis(args):
     """The approaches that fit some data or, with --focus, the KPIs of one: before there is a project, or for one that there is. It writes nothing."""
     import focus
@@ -2152,28 +2163,28 @@ def kpis(args):
         project = Project(args.folder)
         plan, rows = project.plan, focus_plan.rows_there(project)
     else:
-        for name in ("connection", "to", "load", "second", "total", "by", "time", "needs"):
-            setattr(args, name, None)
-        args.project, args.workspace = "KPIs", ""
-        plan, *_ = proposed(args, needs_of(None), say=False, totals=False)
-        rows = focus.rows_of(plan)
+        plan, rows = only_files(args.origin, args.lang)
     if not args.focus or args.focus == "none":
         return focus_plan.table(plan, rows)
     focus_plan.details(plan, args.focus, args.column, rows)
 
 
-def change_focus(project, args):
-    """Put an approach in the plan of a project, or take it out: (what has to be asked). Only the plan changes. What is in Fabric waits for its steps."""
+def put_focus(project, args):
+    """Put an approach in the plan of a project, or take it out: (what has to be asked). Nothing is written yet."""
     import focus
     import focus_plan
     project.stop_if_production()
     if args.focus == "none":
         focus.take_out(project.plan)
-        doubts = []
-    elif not (name := args.focus or (project.plan.get("focus") or {}).get("id")):
+        return []
+    if not (name := args.focus or (project.plan.get("focus") or {}).get("id")):
         stop("--kpi, --target and --column are of an approach, and this plan has none: say which one with --focus.")
-    else:
-        doubts = focus_plan.choose(project.plan, name, args.kpi, args.target, args.column, focus_plan.rows_there(project))
+    return focus_plan.choose(project.plan, name, args.kpi, args.target, args.column, focus_plan.rows_there(project))
+
+
+def change_focus(project, args):
+    """The same, and the plan is written. What is in Fabric waits for its steps."""
+    doubts = put_focus(project, args)
     definitions.write(project.folder / "plan.json", project.plan)
     return doubts
 

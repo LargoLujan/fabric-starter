@@ -114,7 +114,7 @@ def test_an_approach_only_brings_what_it_needs(tmp_path, monkeypatch, capsys):
     said = capsys.readouterr().out
     assert totals_of(plan) == {"Visitas": "sesiones", "Pedidos": "pedidos", "Ventas": "ventas_netas"} and plan["gold"]["by"][0] == "fecha" and plan["gold"]["time"] == "day"
     assert plan["focus"]["kpis"] == [{"id": "conversion_rate", "target": 0.03}, {"id": "sales"}, {"id": "avg_order_value", "target": 30.5}] and plan["style"] == "turquoise"
-    assert "- **Enfoque del informe**: Venta por internet. Sus KPIs: Tasa de conversión, Ventas, Valor medio del pedido." in said and "Colores: Turquesa" in said
+    assert "- **Enfoque del informe**: Venta por internet. Sus KPIs: Tasa de conversión, Ventas, Valor medio del pedido." in said and "Estilo: Turquesa" in said
     assert "- **Tasa de conversión** = Pedidos ÷ Visitas. Objetivo: 3,0%" in said and "- **Valor medio del pedido** = Ventas ÷ Pedidos. Objetivo: 30,50" in said
     assert "Una página con los KPIs y sus gráficos, y otra que explica cómo se lee cada número" in said and "The plan is not ready yet: the questions below" in said
     assert "ASK before anything else: 'Correo electrónico': it can say who somebody is" in said

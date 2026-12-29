@@ -37,7 +37,7 @@ IN_FOLDER = {  # two files that Git needs in the folder of the project
     ".gitattributes": b"# Git does not change how the lines end\n* -text\n"}
 MESSAGES = {"en": ("How it was before going back to version {}", "Back to version {}"), "es": ("Como estaba antes de volver a la versión {}", "Vuelve a la versión {}")}
 PARTS = {"gold": "its totals, and how they are grouped", "tables": "its tables: where they come from, their columns and their keys", "rules": "who sees what, and what each thing is", "incremental": "how only what is new is loaded",
-         "live": "the live data", "care": "the care of the tables", "style": "the colors of the report", "star": "the model in a star", "paper": "the report to print", "needs": "what they asked for at the beginning", "destination": "where gold is", "names": "the names of the pieces", "load": "how the data is brought"}
+         "live": "the live data", "care": "the care of the tables", "focus": "what the report tells, with its KPIs", "style": "the colors of the report", "star": "the model in a star", "paper": "the report to print", "needs": "what they asked for at the beginning", "destination": "where gold is", "names": "the names of the pieces", "load": "how the data is brought"}
 LATER = ("live_notebook", "care_notebook")  # they run by themselves, and no load needs them
 LAYERS = {"bronze_notebook": "bronze", "copy_job": "bronze", "dataflow": "bronze", "silver_notebook": "silver", "gold_notebook": "gold"}  # the pieces that make the data, and what each one makes
 SHOWN, WIDE = 20, 160  # the lines of a piece that are shown, and the letters of a line: of a longer one, only around what is different
