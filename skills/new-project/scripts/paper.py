@@ -24,12 +24,20 @@ import govern
 import incremental
 import rdl
 import style
-from fabric import caught, in_time, or_else, run_once, show, speak, stop
+from fabric import api, caught, in_time, or_else, run_once, show, speak, stop
 from sources import alike, safe_name
 
 FEW, MANY = govern.FEW, 500  # the most values for the parts of the proposal, and for its rows: with more, nobody wants it on paper
 LONGEST = 2000  # letters: a longer link does not open
 PARTS = {"name", "group", "rows", "totals", "ask", "size", "landscape"}
+# https://learn.microsoft.com/power-bi/paginated-reports/paginated-reports-save-to-power-bi-service
+LICENSE = "to put a report to print in a workspace, Microsoft asks for a paid one: Power BI Pro, or Premium Per User. The free trial of Power BI counts too while it lasts, and it is not the one of Fabric."
+APPS = ("publishAppToEntireOrganization", "automaticallyPushAppToEndUsers")  # what Power BI calls publishing an app, which takes the same license: https://learn.microsoft.com/power-bi/collaborate-share/service-create-distribute-apps
+# Only what is most likely. With the free license, the real Fabric answered UnknownError to each paper sent like the ones of this guide, also to the example of Microsoft, and the older API of Power BI said
+# PowerBINotLicensedException. With a paid one, nobody has tried yet
+NO_REASON = (f"Fabric does not say why. The most likely reason is the license: {LICENSE} To know it, do look: it says if Power BI sees no paid one in this account. If look says nothing about it, ASK them which one "
+             "they have: in app.powerbi.com, they click their picture, at the top on the right, and it is written there. If they have none, do this same step again when they do. "
+             "If they have one, it is something else, and this guide does not know what: say it as it is, and stop there.")
 WORDS = {
     "en": {"title": "A REPORT TO PRINT: {project}", "and": "and", "head": "| | |\n|---|---|",
            "each": "| On each sheet | The name of the project, {dates}the day when it was made and the page number |", "dates": "the dates that were chosen, ", "group": "| A part for each | {group}, with its total |",
@@ -108,6 +116,13 @@ def waits(project):
     return ""
 
 
+def unlicensed():
+    """If Power BI says that this account has no paid license. It does not say it of a paper, but of publishing an app. With any other answer, or with none, nobody knows."""
+    said = or_else(lambda: api("powerbi", "availableFeatures"), {})
+    features = said.get("features") if isinstance(said, dict) else None  # a proxy can answer with a page of its own, and look goes on without this note
+    return any(one.get("name") in APPS and one.get("extendedState") == "UserNotLicensed" for one in features or [])
+
+
 def look(folder):
     project = project_of(folder)
     plan = project.plan
@@ -123,6 +138,8 @@ def look(folder):
         return print("\nTHE PAPER: the copy in Production does not have one yet. It is made in Tests, and this guide does not take it to Production")
     if "paper" not in project.state["items"]:
         print("\nTHE PAPER: there is none in Fabric yet." + (" There is a proposal in plan.json." if "paper" in plan else ""))
+        if unlicensed():
+            print(f"NOTE: Power BI says that this account has no paid license, and {LICENSE} Without it, Fabric will most likely not take the paper. Tell them before the plan, and ASK if they want to go on")
         return show(next_step="plan" if "paper" in plan else "draft")
     print(f"\nTHE PAPER: {project.name('paper')}" + (f". {rdl.said(plan, project.state['paper'], 'by')}" if fits(plan, project.state["paper"]) else ""))
     seen = caught(lambda: project.look_at(["paper"])["paper"])
@@ -364,6 +381,8 @@ def upload(project, writer, seen):
         if not isinstance(wrote, SystemExit):
             return wrote
         if not wait or "failed to import" not in str(wrote).lower():
+            if re.search('could not create.*Fabric answered 400.*"UnknownError"', str(wrote), re.DOTALL):
+                stop(f"{str(wrote).removeprefix('STOPPED: ')}\n{NO_REASON}")
             raise wrote
         print("Fabric could not take the file now. It happens sometimes with these reports. Once more...", flush=True)
         in_time(wait)
