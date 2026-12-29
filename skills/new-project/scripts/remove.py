@@ -17,7 +17,8 @@ from build import BY_API, WAITING, Project, is_there, production_of, tests_of
 from connections import every
 from fabric import api, caught, fab, in_time, or_else, run, run_once, speak, stop, together
 
-ORDER = ["paper", "star_report", "star_model", "star_notebook", "care_notebook", "live_stream", "live_queries", "live_house", "live_notebook", "report", "model", "pipeline", "gold_notebook", "silver_notebook", "bronze_notebook", "copy_job", "dataflow", "destination", "lakehouse"]
+# The pipeline goes before the notebooks that it starts: Fabric does not delete a piece while another one uses it
+ORDER = ["paper", "star_report", "star_model", "care_notebook", "live_stream", "live_queries", "live_house", "live_notebook", "report", "model", "pipeline", "star_notebook", "gold_notebook", "silver_notebook", "bronze_notebook", "copy_job", "dataflow", "destination", "lakehouse"]
 
 
 def stop_runs(project):

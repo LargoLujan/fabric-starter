@@ -308,6 +308,8 @@ class FakeFabric:
             self.there[target] = True
         if order == "rm" and (not item if "/" not in name else "/Tables/" in target and target not in self.there):
             return 1, "[NotFound] The requested item could not be found"
+        if order == "rm" and item and "/" not in name and any(item["id"] in one["text"] for other, one in self.items.items() if other.endswith(".DataPipeline")):  # a pipeline holds what it starts
+            return 1, "[ItemHasAssociations] The item can't be deleted"
         if order == "rm":
             self.checks.pop(target.rpartition("/")[2], None)
             self.files.pop(file, None)

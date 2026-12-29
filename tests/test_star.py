@@ -19,6 +19,7 @@ import definitions
 import fabric
 import incremental
 import pages
+import remove
 import sources
 import star
 from conftest import begin
@@ -933,6 +934,18 @@ def test_the_pipeline_ends_with_the_star(tmp_path, monkeypatch, capsys, new_data
     assert [one["name"] for one in others] == [one["name"] for one in before] and last["dependsOn"] == [{"activity": others[-1]["name"], "dependencyConditions": ["Succeeded"]}] and last["typeProperties"]["notebookId"] == state["items"]["star_notebook"] and others[-1]["typeProperties"]["notebookId"] == state["items"]["gold_notebook"]
     assert (after.get("parameters") == {"full": {"type": "bool", "defaultValue": False}}) == new_data
     assert "There is no pipeline yet" not in capsys.readouterr().out
+
+
+def test_the_star_goes_away_with_its_project(tmp_path, monkeypatch, capsys):
+    """Fabric does not delete a notebook while a pipeline starts it: the pipeline goes before the notebook of the star, as it goes before the others."""
+    folder, there, _ = star_of(tmp_path, monkeypatch, steps=build.STEPS)
+    assert do(folder, "apply", monkeypatch=monkeypatch)
+    capsys.readouterr()
+    begin(monkeypatch, fabric.PATIENCE)
+    monkeypatch.setattr(sys, "argv", ["remove.py", str(folder), "--yes"])
+    remove.main()
+    said = capsys.readouterr().out
+    assert not there.items and said.index("cafe_pipeline.DataPipeline") < said.index(pieces(folder)[0]) < said.index("cafe_data.Lakehouse")
 
 
 def test_a_pipeline_that_somebody_changed_stays_as_it_is(tmp_path, monkeypatch, capsys):
