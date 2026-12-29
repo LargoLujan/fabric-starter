@@ -97,12 +97,15 @@ def test_what_a_formula_can_have(formula, everybody, high, march, low):
     assert found == [None if one is None else pytest.approx(one) for one in (everybody, high, march, low)]
 
 
-def test_with_too_few_it_says_nothing():
+def test_with_too_few_it_gives_no_number():
     """The rate of a team of three says who it is."""
     numbers, kpi, plan = choir("songs / people", SUNG, few=["last(people)", 5])
     assert numbers.value(kpi) == pytest.approx(10 / 55) and numbers.value(kpi, {"voice": "Low"}) is None  # on the last day there was nobody with a low voice
     assert focus.needed_by(focus.ALL["choir"]["kpis"]["one"], "en") == ["songs", "people"]
     assert focus.Dax(plan).value(kpi).splitlines()[-1] == "RETURN IF(__2 >= 5, DIVIDE([Songs], [People]))" or "IF(__1 >= 5" in focus.Dax(plan).value(kpi)
+    low = {"voice": "Low"}  # and the card says why there is no number, here and in the model
+    assert numbers.value(kpi) is not None and numbers.change(kpi) != focus.SAID["en"]["few"] and numbers.value(kpi, low) is None and numbers.change(kpi, low) == "Too little data to give a number"
+    assert focus.Dax(plan).change(kpi).count(f'RETURN IF(ISBLANK([{kpi["measure"]}]), "Too little data to give a number", ') == 1
 
 
 def test_a_month_is_compared_with_the_same_days_of_the_one_before():
@@ -440,7 +443,8 @@ def test_there_are_no_other_files():
 def test_an_approach_is_whole(name):
     """Each file has all that the guide needs, in the two languages, and nothing that nobody reads."""
     one = focus.ALL[name]
-    assert set(one) - {"until", "pick"} == {"style", "own", "en", "es", "private", "roles", "totals", "kpis", "page"} and one["style"] in style.GALLERY and set(one["own"]) <= set(one["roles"]) and set(one.get("until", [])) <= set(one["totals"]) and set(one.get("pick", [])) <= set(one["roles"])
+    assert set(one) - {"until", "pick", "each"} == {"style", "own", "en", "es", "private", "roles", "totals", "kpis", "page"} and one["style"] in style.GALLERY and set(one["own"]) <= set(one["roles"]) and set(one.get("until", [])) <= set(one["totals"]) and set(one.get("pick", [])) <= set(one["roles"])
+    assert "each" not in one or set(one["each"]) - {"total"} == {"words"} and one["each"].get("total", "none") in {**one["totals"], "none": None}
     for language in ("en", "es"):
         assert set(one[language]) == {"name", "for", "by"} and len(one[language]["name"]) <= 26
         assert focus_plan.approach_called(one[language]["name"]) == name
@@ -454,7 +458,8 @@ def test_an_approach_is_whole(name):
         before.add(total)
     called = {"en": [], "es": []}
     for number, kpi in one["kpis"].items():
-        assert set(kpi) <= {"formula", "over", "digits", "percent", "good", "sign", "compare", "needs", "few", "en", "es", "source"} and kpi.get("good") in ("up", "down", None)
+        assert "part" not in kpi or kpi["percent"]
+        assert set(kpi) <= {"formula", "over", "digits", "percent", "part", "good", "sign", "compare", "needs", "few", "en", "es", "source"} and kpi.get("good") in ("up", "down", None)
         assert kpi["source"] and all(url.startswith("https://") for url in kpi["source"]), f"{number}: a KPI is not invented here. Where does it come from?"
         assert number not in one["totals"] or kpi["formula"] == number and "over" not in kpi, f"{number}: a KPI can only be called as a total if it is that total"
         for language in ("en", "es"):

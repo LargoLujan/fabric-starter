@@ -294,6 +294,9 @@ def test_an_approach_changes_what_the_report_tells(coffee, monkeypatch, capsys):
     before = made.totals()
     order(monkeypatch, "draft", folder, "--focus", "shop")
     said = capsys.readouterr().out
+    assert 'If it does, --column "tickets=count" brings' in said and "The plan is ready" not in said  # what each row is, only the person knows
+    order(monkeypatch, "draft", folder, "--column", "tickets=count")
+    said = capsys.readouterr().out
     assert words["tells"].format(project="Cafe") in said and words["gold"] in said and words["same"] not in said and "The plan is ready" in said
     assert words["again"].format("`cafe_3_gold`, `cafe_model`, `cafe_report`") in said and f"**{average}** = " in said and words["new"].split(":")[0] not in said  # the coffee already had the totals that it needs
     assert plan_of(folder)["focus"]["id"] == "shop" and plan_of(folder)["style"] == "earth" and not there.orders  # nothing is asked of Fabric to choose

@@ -13,6 +13,9 @@ A KPI is a formula with totals, such as "lost_time * 1000000 / hours". It can al
 
 And "few": ["last(people)", 5]: where there are fewer than five, it says nothing. A rate of three people is not a rate: it is what happens to somebody.
 
+Two things in those files are only for asking the person: "each", in the approaches that count rows, has the words for what each row is, and the total that counts them; and "part": true, in a KPI,
+says that it cannot be more than 100%.
+
 It asks Fabric nothing, and it never prints the content of a row.
 """
 import ast
@@ -46,11 +49,11 @@ DAYS = {"en": ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday
 SAID = {  # how a formula is read
     "en": {"last": "{0} on the last day", "mean": "{0} ÷ days with data", "since": "days since the last one of {0}", "past": "{0} of the days that are over", "year": "since January 1",
            "up": "▲ {word} than in {year}: {old}", "down": "▼ {word} than in {year}: {old}", "same": "= The same as in {year}: {old}", "up month": "▲ {word}: {before} {old} → {month} {new}", "down month": "▼ {word}: {before} {old} → {month} {new}", "same month": "= The same: {before} {old} → {month} {new}",
-           "good": "Better", "bad": "Worse", "more": "More", "less": "Less", "one": "The last one, on {month} {day}, {year}", "until": "Data up to {month} {day}, {year}", "never": "None in this data",
+           "good": "Better", "bad": "Worse", "more": "More", "less": "Less", "one": "The last one, on {month} {day}, {year}", "until": "Data up to {month} {day}, {year}", "never": "None in this data", "few": "Too little data to give a number",
            "step": "{share} of the step before", "period": ", from {month1} {day1}, {year1} to {month2} {day2}, {year2}"},
     "es": {"last": "{0} del último día", "mean": "{0} ÷ días con datos", "since": "días desde el último de {0}", "past": "{0} de los días que ya han pasado", "year": "desde el 1 de enero",
            "up": "▲ {word} que en {year}: {old}", "down": "▼ {word} que en {year}: {old}", "same": "= Igual que en {year}: {old}", "up month": "▲ {word}: {before} {old} → {month} {new}", "down month": "▼ {word}: {before} {old} → {month} {new}", "same month": "= Igual: {before} {old} → {month} {new}",
-           "good": "Mejor", "bad": "Peor", "more": "Más", "less": "Menos", "one": "El último, el {day} {month} {year}", "until": "Con datos hasta el {day} {month} {year}", "never": "Ninguno en estos datos",
+           "good": "Mejor", "bad": "Peor", "more": "Más", "less": "Menos", "one": "El último, el {day} {month} {year}", "until": "Con datos hasta el {day} {month} {year}", "never": "Ninguno en estos datos", "few": "Muy pocos datos para dar un número",
            "step": "El {share} del paso anterior", "period": ", del {day1} {month1} {year1} al {day2} {month2} {year2}"},
 }
 
@@ -282,7 +285,7 @@ def possible(approach, plan, given=None, rows=None):
         else:
             done.append(name)
     return {"found": found, "values": values, "others": others, "beyond": scales, "left": [name for name in columns if name not in found.values()], "counts": counted(approach, found, rows),
-            "totals": {name: one for name, one in sums.items() if one}, "kpis": done, "missing": missing}
+            "totals": {name: one for name, one in sums.items() if one}, "kpis": done, "missing": missing, "said": given or {}}
 
 
 def ranking(plan, rows=None):
@@ -727,7 +730,10 @@ class Dax:
 
     def change(self, kpi):
         """The line under the number of a card: ▼ Better than in 2025: 15.3. It is empty if there is nothing to compare with. For the days since something, the day of the last one. And for what is not
-        compared, the last day that there is data of."""
+        compared, the last day that there is data of. Where there are too few to give the number, it says so: a card with nothing in it looks broken."""
+        if kpi["few"]:
+            before, _, last = self.change({**kpi, "few": None}).rpartition("RETURN ")
+            return f'{before}RETURN IF(ISBLANK([{kpi["measure"]}]), "{SAID[self.plan["language"]]["few"]}", {last})'
         said, year = SAID[self.plan["language"]], kpi["compare"] == "year"
         if kpi["compare"] == "none":
             one = since_what(kpi)
@@ -943,6 +949,8 @@ class Numbers:
     def change(self, kpi, where=None):
         """The line under the number of a card, as the model writes it. Empty if there is nothing to compare with."""
         language, where = self.plan["language"], dict(where or {})
+        if kpi["few"] and self.value(kpi, where) is None:
+            return SAID[language]["few"]
         said, year = SAID[language], kpi["compare"] == "year"
         if kpi["compare"] == "none":
             one = since_what(kpi)

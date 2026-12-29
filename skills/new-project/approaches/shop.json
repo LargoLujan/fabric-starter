@@ -4,6 +4,7 @@
   "en": {"name": "In-store sales", "for": "When we sell the most, what sells, and what has the best margin", "by": "Everything goes by the day of the sale"},
   "es": {"name": "Ventas en tienda", "for": "Cuándo se vende más, qué se vende y qué deja más margen", "by": "Todo va por el día en que se cobró"},
   "private": ["customer", "client", "cliente", "tax id", "movil", "birth", "cashier", "cashier name", "cajero", "employee", "employee name", "empleado", "waiter", "server", "camarero", "sales associate", "vendedor", "loyalty card", "tarjeta de cliente"],
+  "each": {"total": "tickets", "words": ["ticket", "receipt", "sale", "transaction", "order", "invoice", "bill", "tique", "recibo", "venta", "transaccion", "operacion", "pedido", "factura"]},
   "roles": {
     "date": {"is": "date", "en": {"name": "the day of the sale", "words": ["date and time", "sale date", "receipt date", "transaction date", "created at", "paid at", "date", "day"]}, "es": {"name": "el día de la venta", "words": ["fecha y hora", "fecha de venta", "fecha de la venta", "fecha del ticket", "fecha de cobro", "fecha de operacion", "fecha", "dia"]}},
     "hour": {"is": "group", "en": {"name": "the hour", "words": ["hour of day", "hour of the day", "time slot"]}, "es": {"name": "la hora", "words": ["hora del dia", "franja horaria", "tramo horario"]}},
@@ -61,7 +62,7 @@
       "en": {"name": "Units per transaction", "unit": "How many things go in each sale", "asks": "How many things do people take each time they buy?", "beware": "If you sell by weight, 0.350 lb counts as 0.35 units: leave those products out."},
       "es": {"name": "Unidades por ticket", "unit": "Cuántas cosas lleva cada venta", "asks": "¿Cuántas cosas se lleva la gente cada vez que compra?", "beware": "Si vendes a peso, 0,350 kg cuenta como 0,35 unidades: deja fuera esos productos."},
       "source": ["https://www.shopify.com/blog/basket-size"]},
-    "return_rate": {"formula": "refunds / gross_sales", "percent": true, "good": "down",
+    "return_rate": {"formula": "refunds / gross_sales", "percent": true, "part": true, "good": "down",
       "en": {"name": "Return rate", "unit": "Part of what was sold that comes back", "asks": "Out of every $100 sold, how much comes back?", "beware": "What comes back today was sold another day: a slow month after a strong one shows a high rate."},
       "es": {"name": "Devoluciones %", "unit": "Parte de lo vendido que se devuelve", "asks": "De cada 100 € vendidos, ¿cuántos acaban devueltos?", "beware": "Lo que hoy devuelven se vendió otro día: un mes flojo tras uno fuerte da un porcentaje alto."},
       "source": ["https://www.shopify.com/blog/retail-metrics", "https://nrf.com/media-center/press-releases/consumers-expected-to-return-nearly-850-billion-in-merchandise-in-2025"]}

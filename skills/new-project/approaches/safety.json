@@ -4,6 +4,7 @@
   "en": {"name": "Safety at work", "for": "Where people get hurt, why, and if it is getting better", "by": "Everything goes by the day it happened"},
   "es": {"name": "Riesgos laborales", "for": "Dónde se hace daño la gente, por qué, y si va a mejor", "by": "Todo va por el día en que pasó"},
   "private": ["name", "nombre", "birth", "age", "edad", "sex", "sexo", "gender", "nationality", "nacionalidad", "diagnosis", "diagnostico", "injury description", "descripcion de la lesion", "body part", "parte del cuerpo", "witness", "testigo"],
+  "each": {"words": ["accident", "incident", "event", "case", "injury", "accidente", "incidente", "suceso", "caso", "siniestro", "expediente"]},
   "roles": {
     "date": {"is": "date", "en": {"name": "the day it happened", "words": ["date of incident", "date of injury", "incident date", "accident date", "event date", "date", "day"]}, "es": {"name": "el día en que pasó", "words": ["fecha del accidente", "fecha accidente", "f accidente", "fecha del suceso", "fecha del parte", "fecha", "dia"]}},
     "place": {"is": "group", "en": {"name": "the place", "words": ["place", "site", "establishment", "location", "where the event occurred", "department", "area", "zone", "section"]}, "es": {"name": "el lugar", "words": ["lugar", "lugar del accidente", "centro", "seccion", "zona", "area", "departamento", "planta", "sitio"]}},

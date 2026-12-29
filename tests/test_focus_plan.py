@@ -262,6 +262,70 @@ def test_two_currencies_in_one_column():
     assert not any("Currency" in one for one in asked(headers, [(day, number, "EUR", sales) for day, number, _, sales in rows], "shop"))
 
 
+CASES = {"Case number": "integer", "Date": "date", "Channel": "text", "Status": "text"}
+
+
+def test_the_same_case_in_several_rows():
+    """One row for each message: 20 rows are only 5 cases. The number of the customer can be there many times, and it says nothing."""
+    rows = [(case, DAY(2026, 1, case), "Email", "Open") for case in range(1, 6) for _ in range(4)]
+    [one] = [one for one in asked(CASES, rows, "support") if "What is each row?" in one]
+    assert "'Case number' has 5 different ones in 20 rows, and each row counts as one in Open cases" in one and "put 'case_number' in the key of its table in plan.json" in one
+    assert not any("What is each row?" in one for one in asked(CASES, [(number, *row[1:]) for number, row in enumerate(rows)], "support"))
+    assert not any("What is each row?" in one for one in asked({**dict(list(CASES.items())[1:]), "Customer number": "integer"}, [(*row[1:], row[0]) for row in rows], "support"))
+
+
+def test_two_cases_that_look_the_same(tmp_path, monkeypatch, capsys):
+    """Without a number for each case, two of the same day, channel and reason are the same row, and one of them would be lost."""
+    file = tmp_path / "cases.csv"
+    file.write_text("Date,Channel,Reason,Solved\n" + "2026-01-05,Phone,Order,Yes\n" * 5 + "2026-01-05,Email,Order,No\n" * 3 + "2026-01-06,Phone,Invoice,Yes\n", encoding="utf-8")
+    run(monkeypatch, "kpis", "--lang", "en", "--focus", "support", "--from", file)
+    assert "ASK: 6 rows are exactly the same as another one" in capsys.readouterr().out
+    file.write_text("Case,Date,Channel,Reason,Solved\n" + "".join(f"{number},2026-01-05,Phone,Order,Yes\n" for number in range(9)), encoding="utf-8")
+    run(monkeypatch, "kpis", "--lang", "en", "--focus", "support", "--from", file)
+    assert "exactly the same" not in capsys.readouterr().out
+
+
+def test_if_each_row_is_a_ticket():
+    """It cannot be seen in the data, and three KPIs wait for the answer."""
+    headers = {"Date": "date", "Product": "text", "Units": "integer", "Net sales": "decimal"}
+    rows = [(DAY(2026, 1, number), "Coffee", 2, 10.0 + number) for number in range(1, 9)]
+    [one] = [one for one in asked(headers, rows, "shop") if "does each row count as one in Transactions?" in one]
+    assert '--column "tickets=count" brings Transactions, Average ticket, Units per transaction' in one
+    assert not any("does each row" in one for one in asked(headers, rows, "shop", tickets=True))
+    assert not any("does each row" in one for one in asked({**headers, "Receipt": "text"}, [(*row, f"R{number // 3}") for number, row in enumerate(rows)], "shop"))  # several rows have the same receipt: the answer is no
+
+
+def test_a_number_and_a_date_that_nobody_took():
+    headers = {"Date": "date", "Channel": "text", "Quantity": "integer", "Answer date": "date"}
+    rows = [(DAY(2026, 1, number), "Email", 30 + number, DAY(2026, 1, number + 3)) for number in range(1, 9)]
+    [one] = [one for one in asked(headers, rows, "support") if "no KPI uses" in one]
+    assert "'Quantity'" in one and "'Answer date'" in one and '--column "came_in=<that one>"' in one
+
+
+def test_a_file_without_a_day():
+    """The month in words is a text, and without a date there is nothing by months: it is said, and how to write it."""
+    headers, rows = {"Month": "text", "Campaign": "text", "Spend": "decimal", "Leads": "integer"}, [(month, "A", 100.0 + len(month), 20) for month in ("Jan-26", "Feb-26", "March-26")]
+    assert any("no column was understood as the day" in one and "2026-01" in one for one in asked(headers, rows, "marketing"))
+    assert not any("as the day" in one for one in asked(headers, rows, "marketing", date=None))  # there is none, and they have already said it
+
+
+def test_the_total_and_its_parts_in_the_same_file():
+    """Some programs give each campaign and, below, its ad sets: everything is there twice."""
+    headers = {"Date": "date", "Campaign": "text", "Ad set": "text", "Spend": "decimal", "Conversions": "integer"}
+    rows = [(DAY(2026, 1, day), campaign, part, spend, 3) for day in range(1, 6) for campaign, some in (("A", ((None, 100.0), ("a1", 60.0), ("a2", 40.0))), ("B", ((None, 50.0), ("b1", 50.0)))) for part, spend in some]
+    assert any("the rows without 'Ad set' add up to the same as the ones with it, for each 'Campaign'" in one for one in asked(headers, rows, "marketing"))
+    assert not any("counts twice" in one for one in asked(headers, [row for row in rows if row[2]] + [(DAY(2026, 1, 9), "A", None, 7.0, 1)], "marketing"))
+
+
+def test_a_part_that_is_more_than_everything(tmp_path, monkeypatch, capsys):
+    """12.001 impressions, read as twelve: seven clicks for each one cannot be."""
+    file = tmp_path / "ads.csv"
+    file.write_text("Day,Campaign,Impressions,Clicks,Cost\n" + "".join(f"2026-01-{day:02},A,{day + 1}.5,{80 + day},10.5\n" for day in range(1, 9)), encoding="utf-8")
+    run(monkeypatch, "kpis", "--lang", "en", "--focus", "marketing", "--from", file)
+    said = capsys.readouterr().out
+    assert re.search(r"ASK: Click-through rate comes out as [\d,.]+%, and it cannot be more than 100%.*'Clicks', 'Impressions'", said)
+
+
 def test_what_cannot_be_seen_from_here():
     """Behind a connection the rows are not on this computer: which values a column has, and if each day brings the whole list, has to be asked."""
     [kinds] = asked(EVENTS, None, "safety")
@@ -355,15 +419,15 @@ def test_a_kpi_that_the_model_works_out_in_another_way_is_seen(tmp_path, monkeyp
 
 
 def test_only_what_changes_is_made_again(tmp_path, monkeypatch, capsys):
-    """A new target is not in gold. Another approach is in the three."""
+    """A new target is only in the report. Another meaning for a word is in the three."""
     project = Accidents(tmp_path, monkeypatch)
     for name in build.STEPS:
         project.step(name)
     capsys.readouterr()
     assert not build.Project(project.folder).out_of_date()
     changed(tmp_path, monkeypatch, "--target", "frequency=400")
-    assert "these steps go again: model, report. The names, the places and the links stay the same" in capsys.readouterr().out
-    assert build.Project(project.folder).out_of_date() == ["model", "report"]
+    assert "these steps go again: report. The names, the places and the links stay the same" in capsys.readouterr().out
+    assert build.Project(project.folder).out_of_date() == ["report"]
     changed(tmp_path, monkeypatch, "--column", "kind.scare=Casi accidente|Accidente sin baja")
     assert build.Project(project.folder).out_of_date() == ["gold", "model", "report"]
     capsys.readouterr()

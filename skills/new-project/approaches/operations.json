@@ -6,6 +6,7 @@
   "en": {"name": "Operations", "for": "If orders go out when they were promised, why some are late, and where the work gets stuck", "by": "Everything goes by the promised day"},
   "es": {"name": "Operaciones", "for": "Si los pedidos salen cuando se prometió, por qué se retrasan y dónde se atascan", "by": "Todo va por el día prometido"},
   "private": ["employee", "worker", "operator", "machine operator", "technician", "assigned to", "assignee", "supervisor", "team leader", "team lead", "driver", "courier", "picker", "packer", "empleado", "empleada", "trabajador", "trabajadora", "operario", "operaria", "tecnico", "responsable", "encargado", "encargada", "jefe de equipo", "jefa de equipo", "cocinero", "cocinera", "conductor", "repartidor", "shipping name", "billing name", "mobile", "movil", "license plate", "plate number", "matricula", "bastidor", "notes", "comments", "notas", "comentarios", "observaciones"],
+  "each": {"total": "orders", "words": ["order", "work order", "job", "shipment", "delivery", "batch", "pedido", "orden", "orden de trabajo", "envio", "entrega", "lote", "albaran"]},
   "roles": {
     "date": {"is": "date", "en": {"name": "the promised day", "words": ["promised delivery date", "promised delivery", "promised date", "promised day", "promised for", "promised by", "promised", "customer commit date", "commit date", "committed date", "due date", "delivery due date", "due", "expected delivery date", "expected delivery", "expected date", "estimated delivery date", "estimated delivery", "scheduled delivery date", "scheduled delivery", "planned delivery date", "planned delivery", "agreed delivery date", "requested delivery date", "expected completion date", "planned completion date", "planned end date", "delivery deadline", "deadline", "eta"]}, "es": {"name": "el día prometido", "words": ["fecha prometida", "entrega prometida", "dia prometido", "prometido", "prometida", "fecha prevista", "entrega prevista", "fin previsto", "fecha de fin prevista", "fecha comprometida", "fecha compromiso", "fecha de compromiso", "entrega comprometida", "fecha acordada", "entrega acordada", "fecha pactada", "entrega pactada", "fecha estimada", "entrega estimada", "fecha programada", "entrega programada", "fecha planificada", "entrega planificada", "fecha limite", "hora prometida", "hora prevista", "plazo de entrega", "plazo"]}},
     "received": {"is": "date", "en": {"name": "the day it came in", "words": ["order date", "date ordered", "ordered at", "ordered on", "order created", "created at", "created on", "creation date", "created", "received at", "received on", "date received", "received date", "received", "start time", "start date", "started at", "date"]}, "es": {"name": "el día en que entró", "words": ["fecha de pedido", "fecha del pedido", "fecha pedido", "fecha de entrada", "fecha entrada", "hora de entrada", "entrada", "fecha de recepcion", "recibido", "fecha de encargo", "fecha del encargo", "fecha de creacion", "fecha de inicio", "hora de inicio", "inicio", "fecha"]}},
@@ -56,7 +57,7 @@
     "useful": {"en": "Useful time", "es": "Tiempo útil", "digits": 0, "from": ["good * ideal", "good * ideal_seconds / 60"]}
   },
   "kpis": {
-    "on_time": {"formula": "past(in_time) / past(orders)", "percent": true, "good": "up",
+    "on_time": {"formula": "past(in_time) / past(orders)", "percent": true, "part": true, "good": "up",
       "en": {"name": "On-time orders", "unit": "Out of all that were due, gone out or not", "asks": "Do we deliver when we said we would?", "beware": "If the promised date is changed, it always looks good. Keep the first one."},
       "es": {"name": "Pedidos a tiempo", "unit": "De todos los que ya tocaban, hayan salido o no", "asks": "¿Cumplimos lo que prometimos?", "beware": "Si se cambia la fecha prometida, siempre sale bien. Guarda la primera."},
       "source": ["https://scor.ascm.org/performance/reliability/RL.2.2", "https://scor.ascm.org/performance/reliability/RL.3.38"]},
@@ -68,7 +69,7 @@
       "en": {"name": "Average time per order", "unit": "Days, from the order to the delivery", "asks": "How long does an order take from start to finish?", "beware": "The average hides the very slow ones. And an order placed two weeks ahead looks terribly slow."},
       "es": {"name": "Tiempo medio por pedido", "unit": "Días, del pedido a la entrega", "asks": "¿Cuánto tarda un pedido, de principio a fin?", "beware": "La media esconde los muy lentos. Y un encargo hecho con dos semanas de antelación parece lentísimo."},
       "source": ["https://scor.ascm.org/performance/responsiveness/RS.1.1"]},
-    "error_rate": {"formula": "bad / made", "percent": true, "good": "down",
+    "error_rate": {"formula": "bad / made", "percent": true, "part": true, "good": "down",
       "en": {"name": "Errors and redone orders", "unit": "Of all we made, good and bad", "asks": "How many go wrong or have to be redone?", "beware": "It only counts what someone writes down. If it drops suddenly, first check that people still record it."},
       "es": {"name": "Con error o repetidos", "unit": "De todo lo hecho, lo bueno y lo malo", "asks": "¿Cuántos salen mal o hay que repetir?", "beware": "Solo cuenta lo que alguien apunta. Si baja mucho de golpe, mira antes si se ha dejado de apuntar."},
       "source": ["https://asq.org/quality-resources/quality-glossary/f"]},
@@ -84,11 +85,11 @@
       "en": {"name": "Units per hour worked", "unit": "Units made in each hour of work", "asks": "How much do we make in each hour of work?", "beware": "It does not measure effort: machines and the mix of orders count too. Never show it by person."},
       "es": {"name": "Unidades por hora", "unit": "Las hechas en cada hora trabajada", "asks": "¿Cuánto hacemos en cada hora de trabajo?", "beware": "No mide el esfuerzo de nadie: también cuentan las máquinas y lo que se pide. Nunca por persona."},
       "source": ["https://www.bls.gov/news.release/prod2.tn.htm"]},
-    "availability": {"formula": "1 - stopped / planned", "percent": true, "good": "up",
+    "availability": {"formula": "1 - stopped / planned", "percent": true, "part": true, "good": "up",
       "en": {"name": "Availability", "unit": "Of the planned time, how much was not stopped", "asks": "Is the machine running when we need it?", "beware": "A machine can run all day, go slowly, and make bad parts: this does not see it."},
       "es": {"name": "Disponibilidad", "unit": "Del tiempo previsto, lo que no estuvo parado", "asks": "¿La máquina funciona cuando la necesitamos?", "beware": "Una máquina puede estar en marcha todo el día, ir lenta y sacar piezas malas: esto no lo ve."},
       "source": ["https://www.oee.com/calculating-oee/", "https://www.mdpi.com/2075-1702/6/3/39"]},
-    "oee": {"formula": "useful / planned", "percent": true, "good": "up",
+    "oee": {"formula": "useful / planned", "percent": true, "part": true, "good": "up",
       "en": {"name": "Machine effectiveness", "unit": "OEE: planned time that turns into good parts", "asks": "How much of the planned time turns into good parts?", "beware": "Do not compare different machines, and never average several OEE values: add up parts and time first."},
       "es": {"name": "Eficiencia de máquina", "unit": "OEE: tiempo previsto que acaba en piezas buenas", "asks": "¿Cuánto del tiempo previsto acaba en piezas buenas?", "beware": "No compares máquinas distintas, y nunca promedies varios OEE: suma antes las piezas y el tiempo."},
       "source": ["https://www.oee.com/calculating-oee/", "https://reference.opcfoundation.org/specs/OPC-40501-1/c-2-4"]}

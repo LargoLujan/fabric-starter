@@ -4,6 +4,7 @@
   "en": {"name": "Online sales", "for": "Where people leave before buying, and which channel brings the ones who buy", "by": "Everything goes by the date of each row: the day of the visit or of the order"},
   "es": {"name": "Venta por internet", "for": "Dónde se pierde la gente antes de comprar, y qué canal trae a quien compra", "by": "Todo va por la fecha de cada fila: el día de la visita o del pedido"},
   "private": ["customer", "client", "cliente", "billing name", "shipping name", "company", "empresa", "tax id", "movil", "billing address", "shipping address", "direccion de envio", "direccion de facturacion", "zip", "postal code", "codigo postal", "user id", "client id", "id de usuario", "id de cliente", "birth"],
+  "each": {"total": "orders", "words": ["order", "purchase", "transaction", "sale", "pedido", "compra", "transaccion", "venta"]},
   "roles": {
     "date": {"is": "date", "en": {"name": "the day it happened", "words": ["order date", "created at", "paid at", "date", "day", "month"]}, "es": {"name": "el día en que pasó", "words": ["fecha del pedido", "fecha de pedido", "fecha de compra", "fecha", "dia", "mes"]}},
     "channel": {"is": "group", "en": {"name": "where people come from", "words": ["session default channel group", "default channel group", "referring channel", "sales channel", "session source medium", "session source", "attribution", "channel", "source"]}, "es": {"name": "de dónde viene la gente", "words": ["grupo de canales predeterminado de la sesion", "grupo de canales", "canal de referencia", "canal de ventas", "fuente medio de la sesion", "fuente de la sesion", "canal", "fuente", "origen"]}},
@@ -36,7 +37,7 @@
     "gross_sales": {"en": "Gross sales", "es": "Ventas brutas", "digits": 0, "from": ["gross", "sales + (returns if returns > 0 else -returns if returns < 0 else 0)", "total if status in ('paid', 'back') else 0", "total"]}
   },
   "kpis": {
-    "conversion_rate": {"formula": "bought / sessions", "percent": true, "good": "up",
+    "conversion_rate": {"formula": "bought / sessions", "percent": true, "part": true, "good": "up",
       "en": {"name": "Conversion rate", "unit": "Visits that end in an order", "asks": "Out of every 100 visits, how many end in an order?", "beware": "It divides by visits, not by people: somebody who comes five times and buys once is five visits."},
       "es": {"name": "Tasa de conversión", "unit": "Visitas que acaban en pedido", "asks": "De cada 100 visitas, ¿cuántas acaban en pedido?", "beware": "Divide entre visitas, no entre personas: quien entra cinco veces y compra una son cinco visitas."},
       "source": ["https://help.shopify.com/en/manual/reports-and-analytics/shopify-reports/report-types/analytics-fields", "https://support.google.com/analytics/answer/9143382"]},
@@ -48,11 +49,11 @@
       "en": {"name": "Sales per visit", "unit": "Money that each visit brings in", "asks": "How much is each visit worth?", "beware": "It is the conversion rate times the average order value: when it drops, see which of the two went down."},
       "es": {"name": "Ventas por visita", "unit": "Dinero que deja cada visita", "asks": "¿Cuánto vale cada visita?", "beware": "Es la conversión por el valor medio del pedido: si baja, mira cuál de los dos ha bajado."},
       "source": ["https://www.sitecore.com/resources/insights/ecommerce/revenue-per-visit", "https://www.optimizely.com/optimization-glossary/revenue-per-visitor/"]},
-    "cart_abandonment": {"formula": "1 - bought / carts", "percent": true, "good": "down",
+    "cart_abandonment": {"formula": "1 - bought / carts", "percent": true, "part": true, "good": "down",
       "en": {"name": "Cart abandonment %", "unit": "Carts that are never paid", "asks": "Out of every 100 carts, how many are never paid?", "beware": "Count carts, not clicks on \"add to cart\". Analytics counts the clicks, and then it looks higher than it is."},
       "es": {"name": "Carritos abandonados %", "unit": "Carritos que se quedan sin pagar", "asks": "De cada 100 carritos, ¿cuántos se quedan sin pagar?", "beware": "Cuenta carritos, no clics en «añadir». Analytics cuenta los clics, y sale más alto de lo que es."},
       "source": ["https://baymard.com/lists/cart-abandonment-rate", "https://support.google.com/analytics/answer/9143382"]},
-    "checkout_abandonment": {"formula": "1 - bought / checkouts", "percent": true, "good": "down",
+    "checkout_abandonment": {"formula": "1 - bought / checkouts", "percent": true, "part": true, "good": "down",
       "en": {"name": "Checkout abandonment %", "unit": "People who start to pay and leave", "asks": "Out of every 100 who start to pay, how many leave?", "beware": "Do not add it to the abandoned carts: whoever leaves when paying is already counted there."},
       "es": {"name": "Pago abandonado %", "unit": "Los que empiezan a pagar y se van", "asks": "De cada 100 que empiezan a pagar, ¿cuántos se van?", "beware": "No lo sumes a los carritos abandonados: quien se va al pagar ya está contado allí."},
       "source": ["https://help.shopify.com/en/manual/reports-and-analytics/shopify-reports/report-types/analytics-fields"]},
@@ -64,7 +65,7 @@
       "en": {"name": "Orders", "unit": "How many came in", "asks": "How many orders came in?", "beware": "Leave out the canceled ones, the failed ones and the ones that nobody paid: they are not sales."},
       "es": {"name": "Pedidos", "unit": "Cuántos han entrado", "asks": "¿Cuántos pedidos han entrado?", "beware": "Deja fuera los cancelados, los fallidos y los que nadie ha pagado: no son ventas."},
       "source": ["https://woocommerce.com/document/woocommerce-analytics/", "https://help.shopify.com/en/manual/reports-and-analytics/shopify-reports/report-types/analytics-fields"]},
-    "return_rate": {"formula": "returned / gross_sales", "percent": true, "good": "down",
+    "return_rate": {"formula": "returned / gross_sales", "percent": true, "part": true, "good": "down",
       "en": {"name": "Return rate", "unit": "Part of what was sold that comes back", "asks": "Out of every $100 sold, how much comes back?", "beware": "What was sold lately can still come back: in the EU, people have 14 days from delivery to return it."},
       "es": {"name": "Devoluciones %", "unit": "Parte de lo vendido que se devuelve", "asks": "De cada 100 € vendidos, ¿cuántos acaban devueltos?", "beware": "Lo que se vendió hace poco aún puede volver: en la UE hay 14 días desde la entrega para devolverlo."},
       "source": ["https://nrf.com/media-center/press-releases/consumers-expected-to-return-nearly-850-billion-in-merchandise-in-2025", "https://europa.eu/youreurope/citizens/consumers/shopping/returns/index_es.htm"]}

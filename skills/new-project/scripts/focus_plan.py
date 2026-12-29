@@ -3,6 +3,7 @@ model says the same as their files. What the person reads goes in the language o
 """
 import copy
 import datetime
+import pathlib
 import re
 
 import definitions
@@ -14,8 +15,9 @@ from fabric import api, stop
 
 FEW = 20  # with more different values than these in a column that nobody understood, it is a text that somebody writes, and not a list to choose from
 SHOWN = 8  # how many of them are said
+NUMBER_OF = {"id", "cod", "code", "codigo", "ref", "reference", "referencia", "uuid", "guid", "n", "no", "nr", "num", "numero", "number", "of", "the", "de", "del", "la", "el"}  # what goes beside the name of a thing, in the column that says which one it is
 FITS, ENOUGH = 4, 3  # the approaches that go in the table, and the KPIs that each one needs to be there. The rest, only with their name
-ONE_KIND = ("currency", "currency code", "moneda", "divisa", "result indicator", "indicador de resultado", "result type", "tipo de resultado")  # if one of these columns has two different things, the amounts beside it cannot be added up together
+ONE_KIND = ("currency", "currency code", "account currency", "moneda", "divisa", "codigo de moneda", "tipo de moneda", "moneda de la cuenta", "result indicator", "indicador de resultado", "result type", "tipo de resultado")  # if one of these columns has two different things, the amounts beside it cannot be added up together
 WORDS = {
     "en": {"title": "APPROACHES THAT FIT THIS DATA", "head": "| Approach | What it is for | KPIs that come out of this data | What the others need |", "of": "{} of {}: {}", "all": "Nothing: they all come out", "also": "With fewer KPIs, also: {}.",
            "usual": "Or none of them: the usual report, with your own totals.", "nothing": "No approach fits these columns well. The usual report shows any total: tell me what you want to know.",
@@ -145,7 +147,7 @@ def doubts(plan, name, able, rows):
                 asks.append(f"which values does {called(column)} have? The data is not on this computer, and they are not known here. What each one is: --column \"{role}.<one of {', '.join(approach['roles'][role]['values'])}>=value|another value\"")
         if some := [one for one in able["kpis"] if "last" in focus.specials_in(focus.formula_of(approach["kpis"][one], lang))]:
             asks.append(f"does each day of the data bring the whole list, as when somebody counts every shelf? {', '.join(approach['kpis'][one][lang]['name'] for one in some)} only looks at the last day. If each day only brings what happened that day, do not use {'it' if len(some) == 1 else 'them'}")
-        return asks
+        return asks + not_taken(plan, approach, able)
     for column, about in columns.items():
         there = sorted({str(row.get(column)) for row in rows} - {"None"}) if any(focus.match(phrase, focus.words_of(about["original"])) >= 0.8 for phrase in ONE_KIND) else []
         if len(there) > 1:
@@ -161,6 +163,109 @@ def doubts(plan, name, able, rows):
     asks += [f"{called(one)} and {called(other)} have the same number in every row. Is one of them another thing? --column \"{role_of(able, other)}=\" leaves it out" for one, other in pairs]
     if zero := [approach["totals"][total][lang] for total, recipe in able["totals"].items() if isinstance(recipe, str) and sources.conditional(recipe) and not adds_up(plan, recipe, rows)]:
         asks.append(f"with these rows {', '.join(zero)} {'is' if len(zero) == 1 else 'are'} 0. Is it true, or does the file not bring them?")
+    judged = [column for role, column in able["found"].items() if "values" in approach["roles"][role]]
+    for whole, part in there_twice([name for name, about in columns.items() if about["type"] == "text" and name not in judged], rows, summed):
+        asks.append(f"the rows without {called(part)} add up to the same as the ones with it, for each {called(whole)}. Are the total and its parts in the same file? Then everything counts twice: the file has to come with only one of the two")
+    return asks + each_row(plan, approach, able, rows) + not_taken(plan, approach, able) + impossible(plan, approach, rows)
+
+
+def each_row(plan, approach, able, rows):
+    """If each row is one of what the approach counts, when it counts rows: one case, one order. The same case can be there several times, two that are equal were taken for one, and sometimes nobody says it."""
+    if "each" not in approach:
+        return []
+    columns, lang, asks = sources.all_columns(plan), plan["language"], []
+    counting = {total for total, recipe in able["totals"].items() if by_rows(recipe)}
+    wrong = [approach["kpis"][kpi][lang]["name"] for kpi in in_the_report(plan, able) if counting & {*focus.needed_by(approach["kpis"][kpi], lang)}]
+    several = False
+    for column, about in columns.items():
+        values = [row[column] for row in rows if row.get(column) is not None] if column not in able["found"].values() and says_which(approach, about["original"]) else []
+        if len({*values}) < len(values) * 0.95:
+            several = True
+            if wrong:
+                asks.append(f"'{about['original']}' has {len({*values})} different ones in {len(values)} rows, and each row counts as one in {', '.join(wrong)}. What is each row? If the same one is there several times, those KPIs are wrong: leave them out with --kpi or, if the last row of each one is enough, "
+                            f"put '{column}' in the key of its table in plan.json, and only that one stays")
+    if wrong and not several and (same := repeated(plan)):
+        asks.append(f"{same} rows are exactly the same as another one, and nothing tells them apart, so each group of them counts as one in {', '.join(wrong)}. Are they different ones? Then the file needs a column with the number of each one")
+    total = approach["each"].get("total")
+    brings = [approach["kpis"][kpi][lang]["name"] for kpi in able["missing"] if {one for one in focus.needed_by(approach["kpis"][kpi], lang) if one not in able["totals"]} == {total}]
+    if brings and not several and total not in able["said"]:
+        asks.append(f"does each row count as one in {approach['totals'][total][lang]}? If it does, --column \"{total}=count\" brings {', '.join(brings)}. If one of them can have several rows, it does not")
+    return asks
+
+
+def by_rows(recipe):
+    return recipe is True or recipe.startswith("1 if ")
+
+
+def in_the_report(plan, able):
+    """The KPIs of the approach that the report has or, before choosing, the ones that it can have."""
+    return [kpi["id"] for kpi in plan["focus"]["kpis"] if kpi["id"] in able["kpis"]] if "focus" in plan else able["kpis"]
+
+
+def says_which(approach, header):
+    """If a column says which one a row is of, among what the approach counts: 'Case number', 'N.º de pedido', 'Ticket'. The number of a customer, who can come many times, is another thing."""
+    words = [word for word in focus.words_of(header) if word not in NUMBER_OF]
+    return words in [focus.words_of(phrase) for phrase in approach["each"]["words"]]
+
+
+def repeated(plan):
+    """How many rows of the main table were left out because another one is the same in everything, when there is no key and its files are here."""
+    spec = plan["tables"][plan["gold"]["main"]]
+    files = spec["from"] if isinstance(spec["from"], list) else [spec["from"]]
+    if spec["key"] or not all(pathlib.Path(str(file).split("#")[0]).is_file() for file in files):
+        return 0
+    rows = [row for file in files for row in map(tuple, map(sources.tidy, sources.read(str(file))["rows"])) if any(row)]
+    return len(rows) - len({*rows})
+
+
+def not_taken(plan, approach, able):
+    """That no column is the day, and the numbers and the dates that nobody took, when something that is missing could be one of them, or when each row counts as one and it may not be only one."""
+    columns, asks, total = sources.all_columns(plan), [], approach.get("each", {}).get("total")
+    if not {"date", "term"} & {*able["found"], *able["said"]}:
+        asks.append("no column was understood as the day, so nothing can be seen month by month, nor compared with before. Is there one? If its months are in words, such as Jan-26, they have to be written as 2026-01 in the file")
+    kinds = {approach["roles"][role]["is"] for roles in able["missing"].values() for role in roles if role in approach["roles"]}
+    counts = total in able["totals"] and by_rows(able["totals"][total])
+    keys = {*(column for spec in plan["tables"].values() for column in spec["key"]), *(join["main_column"] for join in plan["gold"]["joins"])}
+    is_of = lambda about: "date" if about["type"] in ("date", "datetime") else "number" if about["type"] != "text" else "group"
+    left = {column: is_of(columns[column]) for column in able["left"] if column not in (*keys, *focus.private_in(approach, columns), *plan["gold"]["by"]) and not focus.is_code(columns[column]["original"])
+            and not ("each" in approach and says_which(approach, columns[column]["original"]))}
+    some = [column for column, kind in left.items() if kind != "group" and (kind in kinds or counts and kind == "number")]
+    if some:
+        asks.append(f"no KPI uses {', '.join(repr(columns[column]['original']) for column in some[:SHOWN])}. What {'is it' if len(some) == 1 else 'are they'}? If it is one of the others that --column can take, say it"
+                    + (f". And now each row counts as one: if one of them says how many there are in each row, --column \"{total}=<that one>\"" if counts and any(left[column] == "number" for column in some) else ""))
+    return asks
+
+
+def there_twice(texts, rows, summed):
+    """Pairs of columns, such as the campaign and its ad set, where the rows without the second one add up to the same as the others: some programs give the total of each campaign and, below, its parts."""
+    found = []
+    for part in texts:
+        parts = {row.get(part) for row in rows}
+        if None not in parts or len(parts) < 3:
+            continue
+        for whole in texts:
+            for number in summed if whole != part else ():
+                sums = {}
+                for row in rows:
+                    if row.get(whole) is not None:
+                        sums.setdefault(row[whole], [0, 0])[row.get(part) is None] += row.get(number) or 0
+                both = [pair for pair in sums.values() if all(pair)]
+                if both and all(abs(parts - total) <= 0.005 * abs(total) for parts, total in both):
+                    found.append((whole, part))
+                    break
+    return found
+
+
+def impossible(plan, approach, rows):
+    """The KPIs that are a part of something and come out as more than all of it: a number was read wrong, or a column is not what it looks like."""
+    some = [kpi for kpi in focus.kpis(plan) if approach["kpis"].get(kpi["id"], {}).get("part")] if "focus" in plan else []
+    numbers, sums = some and focus.Numbers(plan, rows), {measure["name"]: measure.get("sum") for measure in plan["gold"]["measures"]}
+    columns, asks = sources.all_columns(plan), []
+    for kpi in some:
+        value = numbers.value(kpi)
+        if value is not None and not -0.00001 <= value <= 1.00001:
+            used = dict.fromkeys(columns[column]["original"] for name in kpi["totals"].values() if sums.get(name) for column in sources.columns_in(sums[name], columns))
+            asks.append(f"{kpi['name']} comes out as {focus.written(value, kpi['format'], plan['language'])}, and it cannot be more than 100%, nor less than 0%. Something was read wrong, or a column is another thing. Look at {', '.join(map(repr, used))} with them")
     return asks
 
 
