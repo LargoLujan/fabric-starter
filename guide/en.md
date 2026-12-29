@@ -6096,7 +6096,7 @@ Open the link that Claude gives you, or go to your workspace, **Tests**, and cli
 
 ![The first page of the new report, with four numbers. One, a card for each total: Sales, 263.20 in the latest month, and 244.30 one month before. Two, the bars of the products: the croissant is first. Three, the bars of the categories: food is first. Four, the buttons that go to the other pages.](../images/summary-en.svg)
 
-**What to check:** the first card says 263.20. Below it, “One month before: 244.30 (+7.7 %)”. And the croissant is the first of the products.
+**What to check:** the first card says 263.20. Below it is what there was one month before, 244.30, and how much it went up, a little more than 7 %. And the croissant is the first of the products.
 
 > **Does the latest month have only one day?** That is right: the café goes until December 1. That is why it is compared with November 1, and not with the whole of November. If not, it would look as if you were selling 96 % less.
 

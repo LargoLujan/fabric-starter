@@ -6098,7 +6098,7 @@ Abre el enlace que te da Claude, o entra en tu área, **Pruebas**, y pulsa `vent
 
 ![La primera página del informe nuevo, con cuatro números. Uno, una tarjeta para cada total: Ventas, 263,20 en el último mes, y 244,30 un mes antes. Dos, las barras de los productos: el cruasán va el primero. Tres, las barras de las categorías: la comida va la primera. Cuatro, los botones que llevan a las otras páginas.](../images/summary-es.svg)
 
-**Qué comprobar:** en la primera tarjeta pone 263,20. Debajo, «Un mes antes: 244,30 (+7,7 %)». Y el cruasán va el primero de los productos.
+**Qué comprobar:** en la primera tarjeta pone 263,20. Debajo está lo de un mes antes, 244,30, y lo que ha subido, algo más de un 7 %. Y el cruasán va el primero de los productos.
 
 > **¿El último mes solo tiene un día?** Es así: el café llega hasta el 1 de diciembre. Por eso se compara con el 1 de noviembre, y no con noviembre entero. Si no, parecería que vendes un 96 % menos.
 
