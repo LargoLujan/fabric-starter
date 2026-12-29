@@ -113,7 +113,7 @@ class Model:
             raise RuntimeError(says)
         if role and role not in self.roles():
             raise ValueError(f"The role '{role}' does not exist, or somebody@example.com cannot use it")
-        values = list(self.answers(dax_string, role).values())
+        values = [value if value is None else str(value) for value in self.answers(dax_string, role).values()]  # each number is a text: that library sends them so
         return types.SimpleNamespace(iloc=[types.SimpleNamespace(tolist=lambda: values)])
 
     def as_role(self, code):

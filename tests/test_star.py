@@ -215,7 +215,7 @@ class Models:
         return (self.as_somebody(role) if role else self).answer(True, query)
 
     def evaluate_dax(self, dataset, query, workspace=None, role=None):
-        """What Fabric answers in a notebook to somebody of a role: rows, with what is empty as a number that is none. With what it cannot see, the error that Microsoft writes."""
+        """What Fabric answers in a notebook to somebody of a role: rows, with each number as a text, which is how that library sends them. With what it cannot see, the error that Microsoft writes."""
         if says := self.refused(role, query):
             raise RuntimeError(says)
         one = next((one for one in self.plan["rules"]["roles"] if one["name"] == role), None)
@@ -223,10 +223,11 @@ class Models:
         if found := re.fullmatch(r"""EVALUATE ROW\("hidden", (?:COUNTROWS\(DISTINCT\('[^']+')?\[([^\]]+)\]\)* \+ 0\)""", query):
             if role and found[1] in self.hides(one):
                 raise ValueError(f"The value for '{found[1]}' cannot be determined. Either the column doesn't exist, or there is no current row for this column. somebody@example.com")
-            rows = [[1]]
+            rows = [["1"]]
         else:
             aliases = re.findall(r'"(\w+)", ', query)
-            rows = [[next((value for name, value in row.items() if not name.startswith("[")), None), *(row.get(f"[{alias}]", float("nan")) for alias in aliases)] for row in self.seen_by(one, query)]
+            as_text = lambda value: str(value) if isinstance(value, (int, float)) else value
+            rows = [[as_text(next((value for name, value in row.items() if not name.startswith("[")), None)), *(as_text(row.get(f"[{alias}]")) for alias in aliases)] for row in self.seen_by(one, query)]
         return types.SimpleNamespace(values=types.SimpleNamespace(tolist=lambda: rows))
 
     def hides(self, role):

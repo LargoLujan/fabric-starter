@@ -259,7 +259,8 @@ class Listed(Model):
         return self.framed_as(found if isinstance(found, list) else [found])
 
     def framed_as(self, rows):
-        lines = [[math.nan if value is None else value for value in row.values()] for row in rows]
+        """The rows as that library sends them: each number is a text."""
+        lines = [[str(value) if isinstance(value, (int, float)) else value for value in row.values()] for row in rows]
         return types.SimpleNamespace(values=types.SimpleNamespace(tolist=lambda: lines), iloc=[types.SimpleNamespace(tolist=lambda: lines[0])])
 
     def as_role(self, code):

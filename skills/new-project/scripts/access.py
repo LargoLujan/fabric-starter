@@ -123,6 +123,11 @@ def ask(query, **who):
     return semantic.evaluate_dax(uuid.UUID(MODEL), query, workspace=uuid.UUID(WORKSPACE), **who).values.tolist()
 
 
+def number(value):
+    """A number, to add it up: the library that asks sends all of them as texts. What is empty adds nothing, and there is more than one way of saying it."""
+    return 0 if value is None or type(value).__name__ == "NAType" or value != value else float(value)
+
+
 def why(error, accounts):
     """What went wrong, without the account of anybody."""
     text = " ".join(str(error).split())
@@ -132,7 +137,7 @@ def why(error, accounts):
 
 
 def close(some, others):
-    return all(math.isclose(one or 0, other or 0, rel_tol=1e-9, abs_tol=1e-6) for one, other in zip(some, others))
+    return all(math.isclose(one, other, rel_tol=1e-9, abs_tol=1e-6) for one, other in zip(some, others))
 
 
 def look():
@@ -141,7 +146,7 @@ def look():
         people.setdefault(account, set()).add(sees)
     for value, *numbers in ask(PARTS):
         name = "" if value is None or value != value else str(value).lower()
-        parts[name] = [(one or 0) + other for one, other in zip(numbers, parts.get(name, [0] * len(numbers)))]
+        parts[name] = [number(one) + other for one, other in zip(numbers, parts.get(name, [0] * len(numbers)))]
     whole = [sum(numbers) for numbers in zip(*parts.values())]
 
     def has(account):
@@ -152,13 +157,13 @@ def look():
     answer = {}
     try:
         me, *numbers = ask(MINE, role=ROLE)[0]
-        answer["me"] = {"in": "all" if "*" in people.get(me, ()) else "some" if me in people else "", "sees": numbers, "has": has(me)}
+        answer["me"] = {"in": "all" if "*" in people.get(me, ()) else "some" if me in people else "", "sees": [number(one) for one in numbers], "has": has(me)}
     except Exception as error:  # said in the answer: of a notebook that fails, Fabric only says that it failed
         return {"me": why(error, people)}
     count, others = {"same": 0, "more": 0, "less": 0, "failed": 0}, sorted(set(people) - {me})  # without the role, whoever asks has a key of the workspace, and sees everything
     for account in others[:OTHERS]:
         try:
-            numbers, wanted = ask(MINE, effective_user_name=account)[0][1:], has(account)
+            numbers, wanted = [number(one) for one in ask(MINE, effective_user_name=account)[0][1:]], has(account)
             count["same" if close(numbers, wanted) else "more" if numbers[0] > wanted[0] else "less"] += 1
         except Exception as error:
             count["failed"] += 1

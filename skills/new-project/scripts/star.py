@@ -1107,6 +1107,12 @@ def ask(role, query):
 notebookutils.notebook.exit(json.dumps([ask(*one) for one in json.loads(QUESTIONS)]))'''
 
 
+def as_its_column(value, kind):
+    """A value that a notebook brings, as its column has it: the library that asks there sends the numbers as texts."""
+    how = {"integer": lambda text: int(float(text)), "decimal": float}.get(kind)
+    return value if value is None or how is None else how(value)
+
+
 def questions_of(plan, role=None, groups=None):
     """What check asks the two models: {"totals": [(place, its names)], "over_time" and "by_group": which new totals, "parts": [(what it goes by, the question for the usual model, the one for the star, the names of what each row of the star brings)]}.
     The first part goes by month, and in the usual model by day: it does not know what a month before is. The others, by each group. groups: only these ones.
@@ -1196,6 +1202,7 @@ def check_roles(project, plan, dated, long):
         return 0
     groups = [group["from"] for group in fields(plan)["groups"] if group["column"] not in long]
     totals, wanted, closed_to, questions = definitions.totals_of(plan), {}, {}, {}
+    kinds = {group["column"]: definitions.groups_of(plan)[group["from"]] for group in fields(plan)["groups"]}  # by what each part goes, as it is in the usual model. The months are a text
     called = lambda said: definitions.label(plan, said) if said in definitions.groups_of(plan) else said
     for role in roles:
         wanted[role["name"]] = questions_of(plan, role, groups)
@@ -1223,7 +1230,7 @@ def check_roles(project, plan, dated, long):
             results.append("not known")
             continue
         pairs = [rows for (whose, _), rows in zip(usual, always) if whose == name]
-        star = [[{"key": row[0]} | {f"[{alias}]": value for alias, value in zip(aliases, row[1:]) if value is not None} for row in rows] for (*_, aliases), rows in zip(asked["parts"], mine)]
+        star = [[{"key": as_its_column(row[0], kinds.get(title))} | {f"[{alias}]": float(value) for alias, value in zip(aliases, row[1:]) if value is not None} for row in rows] for (title, *_, aliases), rows in zip(asked["parts"], mine)]
         of_days = role["column"] and where[role["column"]][0] == tables(plan)["calendar"]["name"]  # that role only has its days, also to compare with
         lines = [line for _, part in next_to_each_other(plan, asked, [one for pair in zip(pairs, star) for one in pair], (of_days and days_in(pairs[0])) or dated) for line in part]
         different = sorted([(what, one, row, here[row], there[row]) for _, what, one, here, there in lines for row in here if not same(here[row], there[row])], key=lambda one: one[3] is not None)  # first, what is not for them at all
