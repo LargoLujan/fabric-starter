@@ -357,6 +357,7 @@ def test_a_real_failure_is_still_a_no(tmp_path, monkeypatch, capsys):
 
 def from_tables(monkeypatch, where):
     """The plan of the coffee when its data are in tables of Fabric. What each table has is the file of the example."""
+    monkeypatch.setattr(Tables, "source", {})  # and not what another test left
     does, columns = FakeFabric.does, [{"name": name} for name in ("id_venta", "fecha", "id_producto", "unidades", "precio", "producto", "categoria")]
     monkeypatch.setattr(FakeFabric, "does", lambda area, *words: (0, json.dumps({"result": {"data": columns}})) if words[:2] == ("table", "schema") else does(area, *words))
 

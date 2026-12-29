@@ -971,8 +971,9 @@ class Tables(Coffee):
 
     def make_bronze(self, plan, state, new, full):
         found = {}
-        for name in plan["tables"]:
-            before, self.files[name] = rows_in(self.files.get(name, {})), {self.source[name]: self.source[name]}
+        for name, spec in plan["tables"].items():
+            file = self.source.get(name, spec["from"])  # until its plan says that they come from Fabric, the file of the example
+            before, self.files[name] = rows_in(self.files.get(name, {})), {file: file}
             rows = self.area.rows[f"{plan['layers']['bronze']}/{name}"] = rows_in(self.files[name])
             found[name] = {"mode": "overwrite", "new": "all", "rows_before": before, "rows_added": rows, "rows_after": rows} if new else {"rows": rows} | ({"in_the_source": rows} if plan["source"] == "connection" else {})
         return found
