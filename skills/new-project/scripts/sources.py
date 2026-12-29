@@ -77,6 +77,7 @@ NUMBERS = {
 OPERATORS = {ast.Add: (operator.add, "+"), ast.Sub: (operator.sub, "-"), ast.Mult: (operator.mul, "*"), ast.Div: (operator.truediv, "/")}
 COMPARES = {ast.Eq: (operator.eq, "="), ast.NotEq: (operator.ne, "!="), ast.Lt: (operator.lt, "<"), ast.LtE: (operator.le, "<="), ast.Gt: (operator.gt, ">"), ast.GtE: (operator.ge, ">=")}
 ROOM = 2 ** 31  # what does not fit in 32 bits
+NAMES = r"""'(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*"|[A-Za-z_]\w*(?!\w|\s*\()"""  # the names of a calculation, and also its texts, whole, so that nobody looks for names inside. What goes before a parenthesis is a word of the language, such as days
 SIDES = {"integer": "a number", "decimal": "a number", "text": "a text", "date": "a date", "datetime": "a date"}  # what a column is when it is compared
 
 
@@ -495,7 +496,12 @@ def parts_of(tree, added=False):
 def parse(expression, columns):
     """A calculation with columns, numbers and + - * /, with conditions, and with the time between two dates. Anything else is refused, and the reason says how it is written.
     What to_sql and value_of have to know stays in the kind of each part: a column has its type, and a comparison of dates says if it looks only at their days."""
-    tree = tree_of(expression)
+    try:
+        tree = tree_of(expression)
+    except SourceError as error:
+        if own := [word for word in re.findall(NAMES, expression) if keyword.iskeyword(word) and f"{word}_" in columns]:  # safe_name gave it another name
+            raise SourceError(f"{error} The column {own[0]} is called {own[0]}_ here.") from None
+        raise
 
     def said(node):
         return ast.get_source_segment(expression, node)
@@ -647,8 +653,8 @@ def whole(expression, columns):
 
 
 def renamed(expression, names):
-    """The same calculation when its columns have other names, {old: new}. What is in quotes is a text, and what goes before a parenthesis is a word of the language, such as days: they stay."""
-    return re.sub(r"""'(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*"|[A-Za-z_]\w*(?!\w|\s*\()""", lambda word: names.get(word.group(0), word.group(0)), expression)
+    """The same calculation when its columns have other names, {old: new}. Its texts and the words of the language stay."""
+    return re.sub(NAMES, lambda word: names.get(word.group(0), word.group(0)), expression)
 
 
 def to_sql(node):

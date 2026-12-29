@@ -28,7 +28,7 @@ import definitions
 import incremental
 import star
 from fabric import api, caught, in_time, or_else, part_of, run_once, several, show, speak, stop, together
-from sources import alike, all_columns, conditional, parse
+from sources import alike, all_columns, parse
 
 FEW = 12  # the most values of a column that are said. With more, a role for each one is not the way
 WHO = {"User": ("person", "people"), "Group": ("group", "groups"), "EntireTenant": ("whole organization", "whole organizations")}  # and any other one is an app
@@ -560,11 +560,11 @@ def read_role(plan, text, before):
 
 
 def first_words_of(plan, measure, words):
-    """The description of a total: what it adds up. One with a condition, or with dates, goes in words."""
+    """The description of a total: what it adds up, as the plan says it. One with a condition, or with dates, goes in words."""
     calculation, table = measure.get("sum"), plan["gold"]["main"]
-    if "count" in measure or not conditional(calculation):
-        return words["count" if "count" in measure else "sum"].format(what=calculation, table=table)
-    what = definitions.in_words(plan, calculation)
+    what = calculation if "count" in measure else build.calculation(plan, measure)
+    if what == calculation:  # also one that is wrong: the plan says what is wrong in it
+        return words["count" if "count" in measure else "sum"].format(what=what, table=table)
     text = words["some rows" if definitions.counts_rows(parse(calculation, all_columns(plan))) else "sum"].format(what=f"({what})" if what.startswith(("if ", "si ")) else what, table=table)
     return text[0].upper() + text[1:]
 

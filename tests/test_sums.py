@@ -228,6 +228,19 @@ def test_what_cannot_be_written_says_how_it_is(expression, phrase):
         sources.parse(expression, COLUMNS)
 
 
+@pytest.mark.parametrize("written, phrase", [
+    ("days(from, to)", " The column from is called from_ here."), ("1 if class == 'A' else 0", " The column class is called class_ here."), ("hours(in, to)", " The column in is called in_ here."),
+    ("1 if class_ = 'from' else 0", ""), ("1 if class_ in ('A', 'B' else 0", ""), ("days(import, to)", "")])
+def test_a_column_named_like_a_word_of_python(written, phrase):
+    """From, in, class: the guide writes a _ after them when it looks at the source, and whoever writes the total has to know it. Only what is not in quotes, and is a column, is said."""
+    columns = {"from_": {"type": "datetime"}, "in_": {"type": "datetime"}, "to": {"type": "datetime"}, "class_": {"type": "text"}}
+    assert list(columns) == [sources.safe_name(name) for name in ("From", "In", "To", "Class")]
+    with pytest.raises(sources.SourceError) as refused:
+        sources.parse(written, columns)
+    assert str(refused.value).startswith(f"'{written}' is not a calculation.") and str(refused.value).endswith(f"or days(opened, closed).{phrase}")
+    assert sources.to_sql(sources.parse("days(from_, to) if class_ == 'from' else 0", columns)) == "CASE WHEN `class_` = 'from' THEN datediff(`to`, `from_`) ELSE 0 END"
+
+
 def test_python_does_not_complain_aloud():
     """A text with a \\ that means nothing to Python is a warning in the middle of what the person reads, and one day it will be an error."""
     with warnings.catch_warnings():
@@ -555,6 +568,15 @@ def test_the_descriptions_say_them_in_words(tmp_path, monkeypatch):
                           "La suma de unidades * precio, de ventas.", "Cuántas filas hay en ventas."]
     assert said["en"] == ["The rows with Category = “Café”, from sales.", "Units, only from the rows with Category = “Café” or “Otros”, added up, from sales.", "(if there is no Date, 2; if not, 3), added up, from sales.",
                           "units * price, added up, from sales.", "How many rows there are in sales."]
+
+
+@pytest.mark.parametrize("wrong", ["1 if categoria = 'Café' else 0", "days(fecha, nada)", "1 if categoria > 3 else 0", "unidades * nada"])
+def test_the_descriptions_wait_for_a_total_that_is_wrong(wrong, tmp_path, monkeypatch):
+    """The descriptions are written before anybody checks the plan. The total goes as it is there, and the plan says what is wrong in it."""
+    plan = example(tmp_path, monkeypatch)
+    plan["gold"]["measures"] = [{"name": "Mal", "sum": wrong}]
+    assert govern.first_words(types.SimpleNamespace(plan=plan, state={"items": {}}))["measures"] == {"Mal": f"La suma de {wrong}, de ventas."}
+    assert build.validate(plan)
 
 
 def test_the_paper_shows_decimals_only_if_there_are(tmp_path, monkeypatch):
