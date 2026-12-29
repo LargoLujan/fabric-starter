@@ -6252,6 +6252,7 @@ They go in the model, for the reports that you make. The one of this stage does 
 | New data arrives, and you have no pipeline | “Load the star again” |
 | You add a total, or a column | First, your project, as always. Then, “bring the star up to date” |
 | Somebody changes something of it in Fabric | Claude stops, and asks you. It does not write over it without your yes |
+| You already [looked after the tables](#13-look-after-the-tables) of your project | “Look after my tables”, again: now it also counts the ones of the star |
 | You have Production, from [stage 9](#9-from-tests-to-production) | The star stays in Tests, for now |
 
 Do you want to compare with the same month of last year? This guide does not work that out yet. And it would take the data of both years.

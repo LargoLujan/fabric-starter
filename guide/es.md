@@ -6254,6 +6254,7 @@ Van en el modelo, para los informes que hagas tú. El de esta etapa no los usa.
 | Llegan datos nuevos, y no tienes pipeline | «Actualiza la estrella» |
 | Añades un total, o una columna | Primero, tu proyecto, como siempre. Después, «pon la estrella al día» |
 | Alguien cambia algo de ella en Fabric | Claude se para, y te pregunta. No escribe encima sin tu sí |
+| Ya [cuidabas las tablas](#13-cuida-las-tablas) de tu proyecto | «Cuida mis tablas», otra vez: ahora cuenta también las de la estrella |
 | Tienes Producción, de la [etapa 9](#9-de-pruebas-a-producción) | La estrella se queda en Pruebas, por ahora |
 
 ¿Quieres comparar con el mismo mes del año pasado? Esta guía todavía no hace esa cuenta. Y harían falta los datos de los dos años.

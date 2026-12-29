@@ -4,6 +4,7 @@ import json
 import pytest
 
 import build
+import care
 import definitions
 import govern
 from conftest import begin
@@ -35,6 +36,19 @@ def test_somebody_deleted_its_notebook(tmp_path, monkeypatch):
     assert do(folder, "apply", monkeypatch=monkeypatch)
     del there.items[pieces(folder)[0]]
     assert "cafe_7_estrella is not in Fabric any more: it was deleted there. Nothing was loaded. Make it again with the step apply, of the better-model guide" in stopped(folder, "run", monkeypatch=monkeypatch)
+
+
+@pytest.mark.parametrize("to", ["lakehouse", "mine.Lakehouse"])
+def test_its_tables_are_looked_after_as_the_one_of_gold(tmp_path, monkeypatch, to):
+    """They are read by a model too, so they are written for it. In a lakehouse of somebody else, none of them."""
+    folder, _, _ = star_of(tmp_path, monkeypatch, to=to)
+    before = care.tables_of(build.Project(folder))
+    assert do(folder, "apply", monkeypatch=monkeypatch)
+    project = build.Project(folder)
+    new = {name: layer for name, layer in care.tables_of(project).items() if name not in before}
+    assert new == (dict.fromkeys([f"gold/{name}" for name in ("fact_ventas", "dim_productos", "dim_calendario")], "gold") if to == "lakehouse" else {}), new
+    if new:
+        assert all(care.propose(project, 7, False)["tables"][name]["vorder"] for name in new)
 
 
 def test_a_star_that_is_half_done_goes_first(say, tmp_path, monkeypatch):  # noqa: F811
