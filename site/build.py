@@ -44,6 +44,7 @@ STAGES = (
     dict(en="ask-your-data/", es="pregunta/", film=12),
     dict(en="share/", es="repartir/", film=13),
     dict(en="it-grows/", es="crece/", film=14),
+    dict(en="no-copies/", es="sin-copiar/", film=15),
 )
 HOME, HELP = {"en": "", "es": "es/"}, {"en": "help/", "es": "ayuda/"}
 COUNT = {lang: len(re.findall(r"^## \d+\. ", (ROOT / f"guide/{lang}.md").read_text(encoding="utf-8"), re.M)) for lang in HOME}
@@ -67,7 +68,7 @@ TEXT = {  # what is only in the web. The rest is the text of the guide
                start="Start here", code="See it on GitHub", copy="Copy", copied="Copied", close="Close", nav="Steps", author="Website of Manuel Luján Vílchez", language="Language",
                to=dict(terminal="Paste it in the terminal", chat="Paste it in the chat with Claude", out="What comes out", json="An example", code="{} code"), yours="Your answer in stage 1",
                phone="On your phone? You can read the guide here. To do it, open it on your computer: there are things to copy and paste.", send="Send me the link",
-               films=("Video 1: Bring in your data", "Video 2: Incremental loads", "Video 3: Live data", "Video 4: Who sees what", "Video 5: Order and trust", "Video 6: Your project, in Git", "Video 7: From tests to production", "Video 8: Your report, in your style", "Video 9: A model that answers more", "Video 10: A report to print", "Video 11: One rule for everybody", "Video 12: Ask your data yourself", "Video 13: Share your report", "Video 14: When your model grows"), together="The videos and this guide are one help: the same café, the same steps and the same numbers. Watch it first, or go step by step: each stage that has a video, and almost every step in it, takes you to its minute.",
+               films=("Video 1: Bring in your data", "Video 2: Incremental loads", "Video 3: Live data", "Video 4: Who sees what", "Video 5: Order and trust", "Video 6: Your project, in Git", "Video 7: From tests to production", "Video 8: Your report, in your style", "Video 9: A model that answers more", "Video 10: A report to print", "Video 11: One rule for everybody", "Video 12: Ask your data yourself", "Video 13: Share your report", "Video 14: When your model grows", "Video 15: Data from somewhere else, without a copy"), together="The videos and this guide are one help: the same café, the same steps and the same numbers. Watch it first, or go step by step: each stage that has a video, and almost every step in it, takes you to its minute.",
                video="Watch it first", length="Three minutes: what it does, how to install it and how a project goes, step by step. The video installs it with PowerShell; here, with VS Code, it is easier. At 0:31 the screen says that Claude does not see your rows: that is a rule that the guide gives it, not a wall. The voice is mine, generated with AI.", youtube="Watch it on YouTube",
                foot="Made by", rights="MIT license, except the pixel art and the pixel font. Not affiliated with Microsoft or Anthropic.",
                still="Without JavaScript this page does not change with your answers: it shows everything to install, and the simplest project.",
@@ -92,7 +93,7 @@ TEXT = {  # what is only in the web. The rest is the text of the guide
                start="Empieza aquí", code="Ver en GitHub", copy="Copiar", copied="Copiado", close="Cerrar", nav="Pasos", author="Web de Manuel Luján Vílchez", language="Idioma",
                to=dict(terminal="Pégalo en el terminal", chat="Pégalo en el chat de Claude", out="Lo que sale", json="Un ejemplo", code="Código en {}"), yours="Lo que elegiste en la etapa 1",
                phone="¿Estás en el móvil? Aquí puedes leer la guía. Para hacerla, ábrela en el ordenador: hay que copiar y pegar.", send="Enviarme el enlace",
-               films=("Vídeo 1: Cómo traer tus datos", "Vídeo 2: Cargas incrementales", "Vídeo 3: Datos en directo", "Vídeo 4: Quién ve qué", "Vídeo 5: Orden y confianza", "Vídeo 6: Tu proyecto, con Git", "Vídeo 7: De pruebas a producción", "Vídeo 8: Tu informe, con tu estilo", "Vídeo 9: Un modelo que contesta más", "Vídeo 10: Un informe para imprimir", "Vídeo 11: Una sola regla para todos", "Vídeo 12: Pregunta tú a tus datos", "Vídeo 13: Reparte tu informe", "Vídeo 14: Cuando tu modelo crece"), together="Los vídeos y esta guía son la misma ayuda: el mismo café, los mismos pasos y los mismos números. Míralo primero en vídeo, o ve paso a paso: cada etapa que tiene vídeo, y casi todos sus pasos, te llevan a su minuto.",
+               films=("Vídeo 1: Cómo traer tus datos", "Vídeo 2: Cargas incrementales", "Vídeo 3: Datos en directo", "Vídeo 4: Quién ve qué", "Vídeo 5: Orden y confianza", "Vídeo 6: Tu proyecto, con Git", "Vídeo 7: De pruebas a producción", "Vídeo 8: Tu informe, con tu estilo", "Vídeo 9: Un modelo que contesta más", "Vídeo 10: Un informe para imprimir", "Vídeo 11: Una sola regla para todos", "Vídeo 12: Pregunta tú a tus datos", "Vídeo 13: Reparte tu informe", "Vídeo 14: Cuando tu modelo crece", "Vídeo 15: Datos de otro sitio, sin copiarlos"), together="Los vídeos y esta guía son la misma ayuda: el mismo café, los mismos pasos y los mismos números. Míralo primero en vídeo, o ve paso a paso: cada etapa que tiene vídeo, y casi todos sus pasos, te llevan a su minuto.",
                video="Míralo en vídeo", length="Tres minutos: qué hace, cómo se instala y cómo va un proyecto, paso a paso. En el vídeo se instala con PowerShell; aquí, con VS Code, es más fácil. En el 0:31 pone que Claude no ve tus filas: es una regla que le da la guía, no una barrera. La voz es la mía, generada con IA.", youtube="Verlo en YouTube",
                foot="Hecho por", rights="Licencia MIT, salvo el pixel art y la letra pixel. Sin relación con Microsoft ni Anthropic.",
                still="Sin JavaScript esta página no cambia con tus respuestas: enseña todo lo que hay que instalar y el proyecto más sencillo.",
@@ -406,6 +407,8 @@ SIGNS = {  # the small drawing of each new word, in the two languages
     # when your model grows: the ways of reading have the drawing of what they are like, the fridge, the shopping and the store
     "direct-lake": "fridge", "import": "bag", "directquery": "shop", "dual": "jars", "respaldo": "lift", "fallback": "lift",
     "modelo-compuesto": "plate", "composite-model": "plate", "tabla-puente": "list", "bridge-table": "list",
+    # data from somewhere else, without a copy
+    "acceso-directo": "door", "shortcut": "door", "duplicado": "database", "mirrored-copy": "database",
 }
 
 
