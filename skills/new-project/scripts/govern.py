@@ -28,7 +28,7 @@ import definitions
 import incremental
 import star
 from fabric import api, caught, in_time, or_else, part_of, run_once, several, show, speak, stop, together
-from sources import alike, all_columns
+from sources import alike, all_columns, conditional, parse
 
 FEW = 12  # the most values of a column that are said. With more, a role for each one is not the way
 WHO = {"User": ("person", "people"), "Group": ("group", "groups"), "EntireTenant": ("whole organization", "whole organizations")}  # and any other one is an app
@@ -65,7 +65,7 @@ WORDS = {
                      "live_house": "Keeps the live data of {project}.", "live_base": "The tables with the live data of {project}.", "live_queries": "Questions about the live data of {project}, already written.",
                      "star_notebook": "Makes the tables of the model in a star of {project}, from silver.", "star_model": "{project}, in a star: compares {totals} with the months before. By {groups}.",
                      "star_report": "{project}, page by page: {totals}, by {groups}.", "paper": "{project}, to print or to keep as a PDF: {totals}, by {groups}."},
-           "one row": "One row for each {groups}, with its totals.", "comes": "It comes from {column}, in {table}.", "month of": "The month of {column}.", "sum": "{what}, added up, from {table}.", "count": "How many rows there are in {table}."},
+           "one row": "One row for each {groups}, with its totals.", "comes": "It comes from {column}, in {table}.", "month of": "The month of {column}.", "sum": "{what}, added up, from {table}.", "some rows": "{what}, from {table}.", "count": "How many rows there are in {table}."},
     "es": {"roles": "QUIÉN VE QUÉ: {project}", "head": "| Rol | Qué ve | {total} |", "all": "Todo", "without": "sin", "hidden": "oculto", "none": "| Sin ningún rol | Nada | — |", "and": "y", "row": "fila", "rows": "filas",
            "whole": "{roles} suman el total: no se queda nada fuera.", "left": "Se queda algo fuera: ningún rol con filtro ve {number} de {total}, en {rows} de la tabla.", "twice": "Hay filas que están en más de un rol. Si es lo que quieres, está bien.",
            "strange": "Ninguna fila tiene {column} = {value}. ¿Está escrito como en los datos?",
@@ -88,7 +88,7 @@ WORDS = {
                      "live_house": "Guarda los datos en directo de {project}.", "live_base": "Las tablas con los datos en directo de {project}.", "live_queries": "Preguntas ya escritas sobre los datos en directo de {project}.",
                      "star_notebook": "Hace las tablas del modelo en estrella de {project}, a partir de silver.", "star_model": "{project}, en estrella: compara {totals} con los meses de antes. Por {groups}.",
                      "star_report": "{project}, página a página: {totals}, por {groups}.", "paper": "{project}, para imprimir o guardar en PDF: {totals}, por {groups}."},
-           "one row": "Una fila por cada {groups}, con sus totales.", "comes": "Viene de {column}, en {table}.", "month of": "El mes de {column}.", "sum": "La suma de {what}, de {table}.", "count": "Cuántas filas hay en {table}."},
+           "one row": "Una fila por cada {groups}, con sus totales.", "comes": "Viene de {column}, en {table}.", "month of": "El mes de {column}.", "sum": "La suma de {what}, de {table}.", "some rows": "{what}, de {table}.", "count": "Cuántas filas hay en {table}."},
 }
 SHARE = {  # the names of the buttons in Fabric, and how Fabric in Spanish calls the ones that are known
     "en": {"start": """THE FIVE STEPS, IN FABRIC: {project}
@@ -559,6 +559,16 @@ def read_role(plan, text, before):
     return {"name": name, "column": called(plan, column) if equal else None, "values": parts_of(values), "hide": before.get(alike(name), {}).get("hide") or []}
 
 
+def first_words_of(plan, measure, words):
+    """The description of a total: what it adds up. One with a condition, or with dates, goes in words."""
+    calculation, table = measure.get("sum"), plan["gold"]["main"]
+    if "count" in measure or not conditional(calculation):
+        return words["count" if "count" in measure else "sum"].format(what=calculation, table=table)
+    what = definitions.in_words(plan, calculation)
+    text = words["some rows" if definitions.counts_rows(parse(calculation, all_columns(plan))) else "sum"].format(what=f"({what})" if what.startswith(("if ", "si ")) else what, table=table)
+    return text[0].upper() + text[1:]
+
+
 def first_words(project):
     """A description of each thing that has none, from what the plan says. Whoever knows what the data are makes them better."""
     plan = project.plan
@@ -574,7 +584,7 @@ def first_words(project):
         day = next((one for one in gold["by"] if definitions.gold_columns(plan)[one] == "date"), "")
         found["columns", column] = words["comes"].format(column=all_columns(plan)[column].get("original", column), table=table) if table else words["month of"].format(column=definitions.label(plan, day))
     for one in gold["measures"]:
-        found["measures", one["name"]] = words["count" if "count" in one else "sum"].format(what=one.get("sum"), table=gold["main"])
+        found["measures", one["name"]] = first_words_of(plan, one, words)
     describe = {"items": {}, "table": "", "columns": {}, "measures": {}}
     for (part, name), text in {**{what: text[:256] for what, text in found.items()}, **said(plan)}.items():
         if part == "table":

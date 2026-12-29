@@ -4,22 +4,40 @@ There is no Spark here: SQLite works out the SQL that Spark would get. What SQLi
 - a text of Spark has \\\\ and \\' inside, and one of SQLite has two quotes in a row;
 - the D of 0.21D says that a number is a double, and in SQLite 0.21 already is one;
 - SQLite divides 7 / 2 without decimals, and Spark with them;
-- datediff, unix_timestamp and to_date are functions of Spark. Here they work on texts such as 2026-03-01 23:30:00.000000, always in UTC, which is the time of a notebook in Fabric.
+- datediff, unix_timestamp, to_date and date_format are functions of Spark. Here they work on texts such as 2026-03-01 23:30:00.000000, always in UTC, which is the time of a notebook in Fabric.
 So it says if the calculation is right, and not if the real Spark accepts each word."""
 import ast
 import datetime
 import itertools
+import json
 import re
 import sqlite3
+import sys
+import types
 import warnings
 
 import pytest
 
+import build
 import changes
+import coffee
 import definitions
+import govern
+import house
+import incremental
+import live
 import sources
 import star
+import streams
+import test_live
+import test_paper
+import tiny_spark
+from fake_fabric import FakeFabric
 from test_incremental import DESTINATIONS, compiles, example
+from test_ship import Shop
+from test_sources import draft
+from test_star import cleaned, clinic, made
+from test_steps import state_of, step
 
 COLUMNS = {name: {"type": kind} for name, kind in {
     "tipo": "text", "clase": "text", "importe": "decimal", "unidades": "integer", "existencias": "integer", "minimo": "integer", "nota": "decimal",
@@ -37,10 +55,11 @@ def known(function):
     return lambda *values: None if None in values else function(*(datetime.datetime.strptime(value, MOMENT if " " in value else "%Y-%m-%d") for value in values))
 
 
-BASE = sqlite3.connect(":memory:")
+BASE = sqlite3.connect(":memory:", check_same_thread=False)  # the guide asks the pretend Fabric from another thread
 BASE.create_function("datediff", 2, known(lambda end, start: (end.date() - start.date()).days))
 BASE.create_function("unix_timestamp", 1, known(lambda value: (value.replace(microsecond=0) - datetime.datetime(1970, 1, 1)) // datetime.timedelta(seconds=1)))
 BASE.create_function("to_date", 1, known(lambda value: f"{value:%Y-%m-%d}"))
+BASE.create_function("date_format", 2, lambda value, shape: value and {"yyyy-MM": value[:7]}[shape])
 
 
 def as_spark_reads(text):
@@ -60,8 +79,8 @@ def for_sqlite(sql):
 
 def in_silver(value, kind):
     """What silver keeps of a value: of a date, its day, and of a moment, its time in UTC."""
-    if value is None or kind not in ("date", "datetime"):
-        return value
+    if not isinstance(value, datetime.datetime):
+        return str(value) if isinstance(value, datetime.date) else value
     value = value.astimezone(datetime.timezone.utc).replace(tzinfo=None) if value.tzinfo else value
     return value.strftime("%Y-%m-%d" if kind == "date" else MOMENT)
 
@@ -356,3 +375,267 @@ def test_the_notebooks_of_silver_compare_only_what_the_main_table_has(tmp_path, 
     assert list(sums) == ["Sin fecha", "Doble", "Unidades"] and sums["Sin fecha"] == "CASE WHEN `fecha` IS NULL THEN 1 ELSE 0 END"
     [found] = [ast.literal_eval(word.value) for node in ast.walk(ast.parse(compiles(changes.silver_notebook(plan)))) if isinstance(node, ast.Call) for word in node.keywords if word.arg == "compare"]
     assert found == sums
+
+
+# ---------------------------------------------------------------- a whole project
+
+INCIDENTS = """Id;Tipo;Centro;Abierto;Cerrado;Coste;Previsto;Límite
+1;Con baja;Norte;2026-03-01 08:00:00;2026-03-03 20:00:00;120,50;100;2026-03-03
+2;Sin baja;Norte;2026-03-01 09:30:00;2026-03-01 21:30:00;30;50;2026-03-05
+3;Con baja;Sur;2026-03-02 23:30:00;;500;400;2026-03-10
+4;;Sur;2026-03-03 10:00:00;2026-03-04 09:00:00;10;20;2026-03-03
+5;D'aviso;Norte;2026-03-04 00:00:00;2026-03-04 00:45:00;;5;2026-03-04
+6;Con baja;;2026-03-05 23:50:00;2026-03-06 00:10:00;80;80;
+7;Sin baja;Sur;2026-03-06 12:00:00;;;;
+"""
+ASKED = {  # each total of that project: how it is written, how the plan says it, and what it gives, worked out by hand
+    "Casos": ("count", "número de filas", 7),
+    "Con baja": ("1 if tipo == 'Con baja' else 0", "las filas con Tipo = «Con baja»", 3),
+    "Otros tipos": ("1 if tipo != 'Con baja' else 0", "las filas con Tipo ≠ «Con baja»", 3),  # and not 4: of one of them, nobody knows its type
+    "Coste grave": ("coste if tipo in ('Con baja', \"D'aviso\") else 0", "Coste, solo de las filas con Tipo = «Con baja» o «D'aviso»", 700.5),
+    "Sin cerrar": ("1 if cerrado is None else 0", "las filas sin Cerrado", 2),
+    "Días": ("days(abierto, cerrado)", "los días de Abierto a Cerrado", 4),  # from 23:50 to 00:10 there is one
+    "Horas": ("hours(abierto, cerrado)", "las horas de Abierto a Cerrado", 60 + 12 + 23 + 0.75 + 1 / 3),
+    "Fuera de plazo": ("1 if cerrado > limite else 0", "las filas con Cerrado > Límite", 1),  # the first one was closed on its last day, at 20:00
+    "Se pasan": ("1 if coste > previsto else 0", "las filas con Coste > Previsto", 2),
+    "Coste": ("coste", "coste", 740.5),
+}
+
+
+class Incidents:
+    """That project, with its plan written and nothing in Fabric yet. Its Fabric works out what the gold notebook that was uploaded has inside, and its model adds up the columns that its file says. sql: the Spark of that Fabric."""
+
+    def __init__(self, tmp_path, monkeypatch):
+        self.file, self.folder, self.sql, self.monkeypatch = tmp_path / "incidencias.csv", tmp_path / "p", with_sql, monkeypatch
+        self.file.write_text(INCIDENTS, encoding="utf-8")
+        self.plan = draft(tmp_path, monkeypatch, [str(self.file)], "--lang", "es", "--by", "abierto", "centro", "--total", *[f"{name}={written}" for name, (written, _, _) in ASKED.items()])
+        monkeypatch.setattr(build.shutil, "which", lambda name: name)
+        self.there = FakeFabric(monkeypatch)
+        self.there.leaves = {"bronze": lambda: {"incidencias": {"rows": len(self.rows())}}, "gold": self.gold, "silver": lambda: {"incidencias": {
+            "rows_read": len(self.rows()), "rows_saved": len(self.rows()), "repeated_removed": 0, "empty_removed": 0, "of_them_same_key_but_different": 0, "values_not_readable": {}}}}
+        self.there.model = self.answer
+
+    def rows(self):
+        found = sources.clean(str(self.file), self.plan["tables"]["incidencias"])
+        self.there.rows["bronze/incidencias"] = len(found)
+        return found
+
+    def gold(self):
+        if "p_3_gold.Notebook" not in self.there.items:  # it is asked in each run, also in the ones of bronze and silver
+            return {}
+        notebook, columns = self.there.items["p_3_gold.Notebook"]["text"], self.plan["tables"]["incidencias"]["columns"]
+        table, check, groups, add = given_to_spark(notebook, "table = data.groupBy("), given_to_spark(notebook, "checks['totals_in_silver'] = "), {}, lambda found: sum(found) if (found := [one for one in found if one is not None]) else None
+        assert set(table) - set(check) == {"abierto", "centro", "mes"}
+        for row in self.rows():
+            groups.setdefault(tuple(self.sql(table[name], row, columns) for name in ("abierto", "centro", "mes")), []).append(row)
+        self.added = {name: add([add([self.sql(table[name], row, columns) for row in some]) for some in groups.values()]) for name in check}
+        return {"rows_read": len(self.rows()), "rows_saved": len(groups), "without_match": {}, "rows_added_by_the_joins": 0, "totals_in_gold": self.added, "totals_in_silver": {name: add([self.sql(sql, row, columns) for row in self.rows()]) for name, sql in check.items()}}
+
+    def model(self):
+        """The totals of the model that was uploaded: {name: (its column in gold, how it is shown)}."""
+        text = next(content for path, content in self.there.items["p_model.SemanticModel"]["sent"].items() if path.startswith("definition/tables/")).decode("utf-8")
+        return {name: (column, shown) for name, column, shown in re.findall(r"^\tmeasure '?(.+?)'? = SUM\(.+?\[(.+)\]\)\n\t\tformatString: (.+)$", text, re.MULTILINE)}
+
+    def answer(self, query):
+        return {f"[{key}]": self.added[self.model()[name][0]] for key, name in re.findall(r'"(\w+)", \[([^\]]+)\]', query)} | {"[days]": 5}
+
+    def step(self, name):
+        step(self.folder, name, monkeypatch=self.monkeypatch)
+
+
+def compared(name, *totals, last="yes"):
+    """What a step says of a total, in silver, in gold and in the files."""
+    places = "silver", "gold", "the files, worked out here without Fabric"
+    return f"{name}: " + ", ".join(f"{build.shown(total)} in {place}" for total, place in zip(totals, places)) + f". Match: {last}"
+
+
+def test_a_project_with_conditions_from_the_plan_to_the_model(tmp_path, monkeypatch, capsys):
+    """Its totals are written once, in the plan. Spark works them out in gold, this computer from the file, and both have to give what they give by hand."""
+    project = Incidents(tmp_path, monkeypatch)
+    said = capsys.readouterr().out
+    assert "The plan is ready. Nothing has been created yet." in said and "FIX" not in said
+    assert [f"- **{name}** = {words}" for name, (_, words, _) in ASKED.items()] == [line for line in said.splitlines() if line.startswith("- **") and " = " in line]
+    for name in build.STEPS:
+        project.step(name)
+        said = capsys.readouterr().out
+        assert "NO, something is wrong" not in said and said.count("Match: yes") == {"gold": len(ASKED), "model": len(ASKED)}.get(name, said.count("Match: yes")), said
+        if name == "gold":
+            assert [compared(total, number, number, number) for total, (_, _, number) in ASKED.items()] == [line for line in said.splitlines() if "Match: " in line]
+    assert state_of(project.folder)["totals"] == pytest.approx({name: number for name, (_, _, number) in ASKED.items()})
+    assert {name: shown for name, (_, shown) in project.model().items()} == {name: "#,0.00" if name in ("Coste grave", "Horas", "Coste") else "#,0" for name in ASKED}
+
+
+def test_a_spark_that_gives_something_else_is_seen(tmp_path, monkeypatch, capsys):
+    """If the test above compared nothing, this one would not end well: a Spark that took the dates in the other order, and one that counted what is empty as something different."""
+    project = Incidents(tmp_path, monkeypatch)
+    project.sql = lambda sql, row, columns: with_sql(sql.replace("datediff(`cerrado`, `abierto`)", "datediff(`abierto`, `cerrado`)").replace("`tipo` != 'Con baja'", "`tipo` IS NOT 'Con baja'"), row, columns)
+    for name in ("bronze", "silver", "gold"):
+        project.step(name)
+    said = [line for line in capsys.readouterr().out.splitlines() if "NO, something is wrong" in line]
+    assert said == [compared(name, wrong, wrong, right, last="NO, something is wrong") for name, wrong, right in (("Otros tipos", 4, 3), ("Días", -4, 4))]
+
+
+def test_a_total_with_nothing_to_add_up(tmp_path, monkeypatch, capsys):
+    """When nobody has closed anything yet, the days are empty in each row. Spark says empty, and here it is a zero: it is the same, and not something wrong."""
+    project = Incidents(tmp_path, monkeypatch)
+    project.file.write_text("\n".join(line for number, line in enumerate(INCIDENTS.splitlines()) if number in (0, 3, 7)), encoding="utf-8")
+    for name in ("bronze", "silver", "gold", "model"):
+        project.step(name)
+    said = capsys.readouterr().out
+    assert compared("Días", None, None, 0) in said and compared("Horas", None, None, 0) in said and compared("Sin cerrar", 2, 2, 2) in said and "NO, something is wrong" not in said
+    assert "Días: empty in the model, empty in gold. Match: yes" in said
+
+
+# ---------------------------------------------------------------- the others who read them
+
+def test_a_gap_in_a_condition_is_not_a_reason_to_lose_a_row(tmp_path, monkeypatch):
+    """A row without the number to add up is of no use. One without its type, or that is not closed yet, counts in the other totals."""
+    lines = [f"{one};{'' if one == 3 else 'Con baja'};2026-03-01 08:00:00;{'' if one == 5 else '2026-03-02 08:00:00'};{'' if one == 7 else one};{'' if one == 9 else one}" for one in range(1, 41)]
+    (tmp_path / "casos.csv").write_text("\n".join(["Id;Tipo;Abierto;Cerrado;Coste;Previsto", *lines]), encoding="utf-8")
+    totals = "Coste grave=coste if tipo == 'Con baja' and previsto > 0 else 0", "Días=days(abierto, cerrado)", "Sin cerrar=1 if cerrado is None else 0"
+    plan = draft(tmp_path, monkeypatch, [str(tmp_path / "casos.csv")], "--total", *totals)
+    assert plan["tables"]["casos"]["required"] == ["coste"] and [one["sum"] for one in plan["gold"]["measures"]] == [total.partition("=")[2] for total in totals]
+
+
+def test_a_column_that_changes_its_name_changes_it_in_the_total_and_not_in_its_texts(tmp_path, monkeypatch):
+    plan = clinic(tmp_path, monkeypatch, totals=("Raros=importe if nombre in ('nombre', \"l'importe\") or nombre is None else 0", "Visitas=count"))
+    [name] = [name for name in plan["tables"]["visitas_del_dia"]["columns"] if name.startswith("nombre")]
+    assert name != "nombre" and plan["gold"]["measures"][0]["sum"] == f"importe if {name} in ('nombre', \"l'importe\") or {name} is None else 0" and not build.validate(plan)
+
+
+def test_a_total_that_is_wrong_is_said_with_how_it_is_written(tmp_path, monkeypatch, capsys):
+    plan = example(tmp_path, monkeypatch)
+    plan["gold"]["measures"] = [{"name": "Bien", "sum": "1 if categoria == 'Comida' else 0"}, {"name": "Mal", "sum": "1 if categoria == Comida else 0"}, {"name": "Peor", "sum": "1 if categoria = 'Comida' else 0"}]
+    capsys.readouterr()
+    assert not build.print_plan(plan)
+    said = capsys.readouterr().out.splitlines()
+    assert "- **Bien** = las filas con Categoría = «Comida»" in said and "- **Mal** = 1 if categoria == Comida else 0" in said and "- **Peor** = 1 if categoria = 'Comida' else 0" in said
+    assert [line for line in said if line.startswith("FIX")] == ["FIX: 'Comida' in '1 if categoria == Comida else 0' is not a column. If it is a text, it goes in quotes: 'Comida'.",
+                                                                "FIX: '1 if categoria = 'Comida' else 0' is not a calculation. One is written like units * price, 1 if kind == 'Lost time' else 0, or days(opened, closed)."]
+
+
+def test_the_column_that_finds_a_row_does_not_get_to_gold(tmp_path, monkeypatch):
+    """The two columns of a join have the same in each row, and gold only keeps one. With the other one, its notebook would not find it."""
+    plan = example(tmp_path, monkeypatch)
+    products = plan["tables"]["productos"]
+    products["columns"], products["key"], plan["gold"]["joins"][0]["lookup_column"] = {"codigo": products["columns"].pop("id_producto"), **products["columns"]}, ["codigo"], "codigo"
+    plan["gold"]["measures"] = [{"name": "Del tres", "sum": "unidades if codigo == 3 else 0"}]
+    assert build.validate(plan) == ["'Del tres' uses 'codigo', which only finds each row of 'productos' and does not get to gold. Write 'id_producto', which has the same."]
+    plan["gold"]["measures"][0]["sum"] = "unidades if id_producto == 3 else 0"
+    assert not build.validate(plan)
+
+
+def test_the_star_adds_up_the_same(tmp_path, monkeypatch):
+    """Its small Spark knows only the SQL of the coffee shop: here it has the one of this file. What each total gives is worked out by hand, with the visits of the clinic. The conditions look at
+    columns of the other two tables that nobody asked to see by, so they are there only if gold reads them for the totals."""
+    asked = {"De huesos": ("1 if especialidad == 'Huesos' else 0", 2), "Planta baja": ("importe if planta == 'Baja' else 0", 18), "Sin especialidad": ("1 if especialidad is None else 0", 2), "No leves": ("1 if tipo_d_urgencia != 'Leve' else 0", 1), "Visitas": ("count", 5)}
+    plan = clinic(tmp_path, monkeypatch, "fecha", "nombre_medico", totals=[f"{name}={written}" for name, (written, _) in asked.items()])
+    columns = sources.all_columns(plan)
+
+    def expr(self, sql):
+        def work(row):
+            found = with_sql(sql, row, {name: columns.get(name, {"type": None}) for name in row})
+            return datetime.date.fromisoformat(found) if isinstance(found, str) and re.fullmatch(r"\d{4}-\d\d-\d\d", found) else found
+        return tiny_spark.Column(work, sql)
+    monkeypatch.setattr(tiny_spark.Functions, "expr", expr)
+    rows = cleaned(plan)
+    found, right = made(plan, rows).checks, {definitions.measure_column(plan, {"name": name}): number for name, (_, number) in asked.items()}
+    assert found["totals"] == found["totals_in_silver"] == right and sources.totals(plan, rows) == {name: number for name, (_, number) in asked.items()}
+
+
+def test_the_descriptions_say_them_in_words(tmp_path, monkeypatch):
+    totals = [{"name": "A", "sum": "1 if categoria == 'Café' else 0"}, {"name": "B", "sum": "unidades if categoria in ('Café', 'Otros') else 0"}, {"name": "C", "sum": "2 if fecha is None else 3"}, {"name": "D", "sum": "unidades * precio"}, {"name": "E", "count": True}]
+    said = {}
+    for lang, table in (("es", "ventas"), ("en", "sales")):
+        plan = example(tmp_path, monkeypatch, lang)
+        names = {"categoria": "category", "unidades": "units", "precio": "price", "fecha": "date"} if lang == "en" else {}
+        plan["gold"]["measures"] = [one | ({"sum": sources.renamed(one["sum"], names)} if "sum" in one else {}) for one in totals]
+        assert not build.validate(plan)
+        said[lang] = list(govern.first_words(types.SimpleNamespace(plan=plan, state={"items": {}}))["measures"].values())
+    assert said["es"] == ["Las filas con Categoría = «Café», de ventas.", "La suma de Unidades, solo de las filas con Categoría = «Café» u «Otros», de ventas.", "La suma de (si no hay Fecha, 2; si no, 3), de ventas.",
+                          "La suma de unidades * precio, de ventas.", "Cuántas filas hay en ventas."]
+    assert said["en"] == ["The rows with Category = “Café”, from sales.", "Units, only from the rows with Category = “Café” or “Otros”, added up, from sales.", "(if there is no Date, 2; if not, 3), added up, from sales.",
+                          "units * price, added up, from sales.", "How many rows there are in sales."]
+
+
+def test_the_paper_shows_decimals_only_if_there_are(tmp_path, monkeypatch):
+    plan = example(tmp_path, monkeypatch)
+    plan["gold"]["measures"] = [{"name": "Sin categoría", "sum": "1 if categoria == 'N/A' else 0"}, {"name": "Precio de la comida", "sum": "precio if categoria == 'Comida' else 0"}]
+    shown = test_paper.values(test_paper.file_of(plan), ".//TextRun/Style/Format")
+    assert shown.count("#,0") == shown.count("#,0.00") == 3
+
+
+@pytest.fixture
+def conditions_in_the_coffee(monkeypatch):
+    """The Fabric of the coffee knows only + - * /: here it works out the SQL of its notebooks with the one of this file. And the totals that the coffee shop has then."""
+    monkeypatch.setattr(coffee, "worked_out", lambda rows, sums, columns: [{name: with_sql(sql, row, columns) or 0 for name, sql in sums.items()} for row in rows])
+    return [{"name": "De comida", "sum": "unidades if categoria == 'Comida' else 0"}, {"name": "Grandes", "sum": "1 if unidades * precio > 100 else 0"}, {"name": "Días", "sum": "days(fecha, fecha)"}, {"name": "Líneas de venta", "count": True}]
+
+
+def test_new_data_and_production_have_the_same_totals(tmp_path, monkeypatch, capsys, conditions_in_the_coffee):
+    """The usual steps, the load of only what is new with the file of the second day, and the trip to Production. Each number is compared with the files, and a condition that changes is said before it travels."""
+    shop = Shop(tmp_path, monkeypatch, capsys, change=lambda plan: plan["gold"].update(measures=conditions_in_the_coffee))
+    said = capsys.readouterr().out
+    assert "NO, something is wrong" not in said and said.count("De comida: ") >= 4 and said.count("Match: yes") > 12, said
+    [food, big, days, lines], project = shop.tests.totals(), incremental.project_of(shop.folder)
+    assert 0 < food < 8932 and 0 < big < lines == 370 and days == 0 and list(incremental.expected(project).values()) == [food, big, days, lines]
+    shop.to_production()
+    assert shop.production.totals() == [food, big, days, lines]
+    shop.write(lambda plan: plan["gold"]["measures"][0].update(sum="unidades if categoria != 'Comida' else 0"))
+    shop.steps("gold", "model", "report")
+    plan, said = shop.trip()
+    assert "- Estos totales se calculan de otra manera: De comida." in plan and "Match: NO" not in said and shop.production.totals() == shop.tests.totals() == [8932 - food, big, days, lines]
+
+
+def test_a_condition_on_a_column_with_history_cannot_be_worked_out_here(tmp_path, monkeypatch):
+    """Each sale goes with what its product was on its day, and the files alone do not say it."""
+    plan = example(tmp_path, monkeypatch)
+    state = {"batches": {name: [{"local": spec["from"], "loaded": True}] for name, spec in plan["tables"].items()}}
+    plan["gold"]["measures"] = [{"name": "De comida", "sum": "unidades if categoria == 'Comida' else 0"}]
+    project = types.SimpleNamespace(plan=plan, state=state)
+    assert incremental.expected(project)["De comida"] > 0
+    plan["incremental"]["tables"]["productos"]["silver"] = "history"
+    assert incremental.expected(project) is None
+    plan["gold"]["measures"] = [{"name": "Grandes", "sum": "1 if unidades > 10 else 0"}]
+    assert incremental.expected(project)["Grandes"] > 0
+
+
+# ---------------------------------------------------------------- the live data, which cannot have them yet
+
+BOTH = [{"name": "De comida", "sum": "unidades if categoria == 'Comida' else 0"}, {"name": "Grandes", "sum": "1 if unidades > 10 else 0"}]
+
+
+def live_order(folder, *words, monkeypatch):
+    monkeypatch.setattr(sys, "argv", ["live.py", words[0], str(folder), *words[1:]])
+    live.main()
+
+
+def test_the_live_data_leaves_them_out_and_says_so(tmp_path, monkeypatch, capsys):
+    project = test_live.example(tmp_path, monkeypatch)
+    usual = project.plan["gold"]["measures"]
+    project.plan["gold"]["measures"] = [*BOTH, *usual]
+    definitions.write(project.folder / "plan.json", project.plan)
+    capsys.readouterr()
+    live_order(project.folder, "draft", "--from", live.example_of(project), monkeypatch=monkeypatch)
+    said, plan = capsys.readouterr().out, build.Project(project.folder).plan
+    assert "NOTE: the live data cannot have these totals yet, because they have a condition, or the time between two dates: De comida, Grandes. They stay in the project, as they are. Say it to the person" in said and "FIX" not in said
+    assert plan["live"]["measures"] == usual and plan["gold"]["measures"] == [*BOTH, *usual] and "CASE" not in streams.notebook(plan)
+    live_order(project.folder, "draft", "--from", live.example_of(project), "--total", "Unidades=unidades", monkeypatch=monkeypatch)
+    assert "NOTE: the live data cannot" not in capsys.readouterr().out  # they have said which ones they want
+
+
+def test_a_project_with_only_conditions_proposes_the_numbers_of_the_events(tmp_path, monkeypatch):
+    project = test_live.example(tmp_path, monkeypatch)
+    project.plan["gold"]["measures"] = BOTH
+    origin = live.example_of(project)
+    assert [one.get("sum", "count") for one in live.propose(project.plan, origin, sources.look(origin))["measures"]] == ["unidades", "precio", "count"]
+
+
+@pytest.mark.parametrize("via", ["files", "eventstream", "eventhouse"])
+@pytest.mark.parametrize("written", ["1 if unidades > 10 else 0", "days(momento, momento)", "unidades > 10", "unidades * (1 if unidades > 10 else 0)"])
+def test_one_written_by_hand_in_the_live_data_is_refused(tmp_path, monkeypatch, via, written):
+    """Before anything goes to Fabric. So neither the notebook of the live data nor the KQL database ever has to work one out."""
+    plan = test_live.example(tmp_path, monkeypatch, via=via, measures=[{"name": "Grandes", "sum": written}, {"name": "Unidades", "sum": "unidades"}]).plan
+    assert live.validate(plan) == ["'Grandes' has more than columns, numbers and + - * /, and the live data cannot add that up yet: no conditions, and no days or hours between two dates. Take it out of live.measures."]
+    plan["live"]["measures"] = plan["live"]["measures"][1:]
+    assert not live.validate(plan) and list(house.sums(plan)) == ["Unidades"]

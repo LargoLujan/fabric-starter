@@ -379,12 +379,12 @@ def draft(args):
         totals = [[part.strip() for part in total.split("=", 1)] for total in args.total]
         if any(len(total) != 2 for total in totals):
             stop('write each total as "Name=calculation", for example "Sales=units * price" or "Orders=count".')
-        totals = [[name, sum_ if sum_ == "count" else re.sub(r"[A-Za-z_]\w*", lambda word: first.get(word.group(0), word.group(0)), sum_)] for name, sum_ in totals]
+        totals = [[name, sum_ if sum_ == "count" else sources.renamed(sum_, first)] for name, sum_ in totals]
         plan["gold"]["measures"] = [{"name": name, "count": True} if sum_ == "count" else {"name": name, "sum": sum_} for name, sum_ in totals]
     plan["gold"] |= {field: value for field, value in (("by", args.by), ("time", args.time)) if value}
     for measure in plan["gold"]["measures"]:  # a row without the number to add up is of no use. A gap in any other column is not a reason to lose a row
         if "sum" in measure:
-            for column in sources.columns_in(measure["sum"], sources.all_columns(plan)):
+            for column in sources.numbers_in(measure["sum"], sources.all_columns(plan)):
                 if column in columns and column not in tables[main]["required"] and 0 < facts[main]["columns"][column].get("empty", 0) <= (facts[main]["rows"] or 0) * 0.05:
                     tables[main]["required"].append(column)
     definitions.write(folder / "plan.json", plan)
@@ -474,9 +474,12 @@ def validate(plan):
         need(re.fullmatch(r"[^\r\n\t\[\]]{1,100}", measure.get("name", "")), "The name of a total can have up to 100 characters, without [ or ].")
         if need(measure.get("name") and ("sum" in measure) != ("count" in measure), "Each measure needs a name, and either sum or count.") and "sum" in measure:
             try:
-                sources.parse(measure["sum"], columns)
+                used = sources.columns_in(measure["sum"], columns)
             except SourceError as error:
                 problems.append(str(error))
+                continue
+            for join in gold["joins"]:
+                need(join["lookup_column"] not in used or join["lookup_column"] in owner, f"'{measure['name']}' uses '{join['lookup_column']}', which only finds each row of '{join['table']}' and does not get to gold. Write '{join['main_column']}', which has the same.")
     dated = any(columns.get(name, {}).get("type") in ("date", "datetime") for name in gold["by"])
     final = [*gold["by"], *([definitions.TEXTS[plan["language"]]["month"]] if dated and plan["language"] in definitions.TEXTS else []), *(safe_name(measure.get("name", "")) for measure in gold["measures"])]
     need(len(set(final)) == len(final), "Two columns or totals of the gold table have the same name.")
@@ -592,6 +595,14 @@ def hidden_columns(plan):
     return hidden
 
 
+def calculation(plan, measure):
+    """How the plan says a total: as it is written there or, if it has a condition or dates, in words, because that is not something that everybody reads."""
+    try:
+        return definitions.in_words(plan, measure["sum"]) if sources.conditional(measure["sum"]) else measure["sum"]
+    except SourceError:  # what is wrong in it is said below, with FIX
+        return measure["sum"]
+
+
 def print_plan(plan, asks=False):
     """The plan as the person will read it, in their language and with every name. asks: there are questions that go before it."""
     names, layers, gold, copied = plan["names"], plan["layers"], plan["gold"], plan["load"] == "copy"
@@ -625,7 +636,7 @@ def print_plan(plan, asks=False):
         print("- " + joined.format(join["main_column"], start, join["table"])
               + (f" ({start}.{join['main_column']} = {join['table']}.{join['lookup_column']})" if join["main_column"] != join["lookup_column"] else ""))
     for measure in gold["measures"]:
-        print("- " + total.format(measure["name"], measure.get("sum", count)))
+        print("- " + total.format(measure["name"], calculation(plan, measure) if "sum" in measure else count))
     by = ", ".join(gold["by"])
     dated = any(column["type"] in ("date", "datetime") for name, column in sources.all_columns(plan).items() if name in gold["by"])
     print("- " + (seen.format(by, month if gold.get("time") == "month" else day) if dated else seen.split(".")[0].format(by) + "."))

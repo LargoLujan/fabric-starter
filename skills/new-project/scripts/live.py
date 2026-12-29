@@ -123,6 +123,16 @@ def look(folder, origin):
     print("ASK: keep what arrives as it came before cleaning it (recommended), or clean it directly? Only with files: the other two always keep it")
 
 
+def left_out(plan):
+    """The totals of the project that the live data cannot add up yet: the ones with a condition, or with the time between two dates."""
+    names = []
+    for measure in plan["gold"]["measures"]:
+        with contextlib.suppress(SourceError):  # what is wrong in a total of the project is said by its own guide
+            if "sum" in measure and sources.conditional(measure["sum"]):
+                names.append(measure["name"])
+    return names
+
+
 def propose(plan, origin, found):
     """A choice for everything, so that the person corrects instead of starting from nothing."""
     columns = {name: {field: details[field] for field in ("original", "type", "decimal", "format") if field in details} for name, details in found["columns"].items()}
@@ -133,10 +143,10 @@ def propose(plan, origin, found):
     points = lookups(plan, columns, found["key"])
     texts = lambda spec: [name for name, column in spec["columns"].items() if column["type"] == "text" and name not in spec["key"]]
     by = [name for name in plan["gold"]["by"] if any(name in texts(plan["tables"][other]) for other in points)][-1:]  # the widest group that the project already uses
-    measures = []
+    measures, not_yet = [], left_out(plan)
     for measure in plan["gold"]["measures"]:
         try:
-            if "count" in measure or sources.parse(measure["sum"], columns) is not None:
+            if "count" in measure or measure["name"] not in not_yet and sources.parse(measure["sum"], columns) is not None:
                 measures.append(measure)
         except SourceError:
             pass
@@ -182,6 +192,8 @@ def draft(folder, args):
     definitions.write(project.folder / "plan.json", plan)
     show(plan_written_in=project.folder / "plan.json")
     print_plan(plan, project.state)
+    if not args.total and (names := left_out(plan)):
+        print(f"NOTE: the live data cannot have these totals yet, because they have a condition, or the time between two dates: {', '.join(names)}. They stay in the project, as they are. Say it to the person")
 
 
 def validate(plan, state=None):
@@ -239,7 +251,8 @@ def validate(plan, state=None):
     for measure in live["measures"]:
         if need(measure.get("name") and ("sum" in measure) != ("count" in measure), "Each total needs a name, and either sum or count.") and "sum" in measure:
             try:
-                sources.parse(measure["sum"], columns)
+                if need(not sources.conditional(measure["sum"]), f"'{measure['name']}' has more than columns, numbers and + - * /, and the live data cannot add that up yet: no conditions, and no days or hours between two dates. Take it out of live.measures."):
+                    sources.parse(measure["sum"], columns)
             except SourceError as error:
                 problems.append(f"{error} In the live data, the totals use the columns of the events.")
     final = [*streams.words(plan), *live["by"], *(definitions.measure_column(plan, measure) for measure in live["measures"] if measure.get("name"))]
