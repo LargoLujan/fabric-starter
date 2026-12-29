@@ -1379,8 +1379,10 @@ def test_the_guide_shows_what_the_person_sees(tmp_path, monkeypatch, says, lang)
     text = (build.EXAMPLE.parents[2] / f"guide/{lang}.md").read_text(encoding="utf-8")
     start = text.index("\n## 13. ") + 1
     guide = text[start:text.index("\n## ", start)]
-    # the list of the guide is the one of the test: the block that begins with its two titles
+    # the list of the guide is the one of the test: the block that begins with its two titles. It says whose account it is, and here each person has one
     rows = [tuple(cell.strip() for cell in line.strip("|").split("|")) for line in re.search(r"^\| (?:Cuenta|Account) \|.*\n\|[-|]+\n((?:\| .*\n)+)", guide, re.M)[1].strip().split("\n")]
+    whose = {"es": "la cuenta de", "en": "the account of"}[lang]
+    rows = [(re.fullmatch(rf"\*{whose} (\w+)\*", who)[1].lower() + "@example.com", sees) for who, sees in rows]
     people, by = [tuple(PEOPLE[0]), *rows], {"es": "Categoría", "en": "Category"}[lang]
     folder, there, model = coffee_with(tmp_path, monkeypatch, lang=lang)
     said = says(folder, there, "draft", "--by-person", by, "--list", a_list(tmp_path, people))
