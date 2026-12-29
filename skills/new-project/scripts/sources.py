@@ -3,6 +3,7 @@
 Nothing here talks to Fabric, and nothing prints the content of a row: only names, types and counts.
 """
 import ast
+import collections
 import csv
 import datetime
 import decimal
@@ -420,7 +421,18 @@ def guess(values, delimiter):
         return {"type": "text"}, ["has codes that start with 0: kept as text"]
     if all(re.fullmatch(r"(19|20)\d{6}", value) and convert(value, {"type": "date", "format": "yyyyMMdd"}) for value in filled):  # before the numbers: it is also a whole number
         return {"type": "date", "format": "yyyyMMdd"}, []
-    fits = lambda column: sum(convert(value, column) is not None for value in filled) / len(filled)
+    counts = collections.Counter(filled)  # the same day is in many rows: it is read only once
+
+    def fits(column):
+        """Which part of the values can be read like that, from 0 to 1. It gives up, with a 0, as soon as it cannot be nine of every ten: there are many ways of writing a date to try, and with less than that no one is good."""
+        good = len(filled)
+        for value, times in counts.items():
+            if convert(value, column) is None:
+                good -= times
+                if good / len(filled) < 0.9:
+                    return 0
+        return good / len(filled)
+
     if fits({"type": "integer"}) >= 0.9 and not any("," in value or "." in value for value in filled):
         return {"type": "integer"}, []
     marks = [mark for mark in ((",", ".") if delimiter == ";" else (".", ",")) if fits({"type": "decimal", "decimal": mark}) >= 0.9]
