@@ -1,5 +1,6 @@
 """The Eventhouse of the live data, without Fabric: what is written in the KQL database, what is asked, and when silver is made again."""
 import copy
+import datetime
 import json
 import pathlib
 import re
@@ -207,3 +208,17 @@ def test_the_totals_have_no_tail_and_the_queries_open(tmp_path, monkeypatch):
     totals = house.sums(project.plan)
     assert totals["Ventas"].startswith("round(sum(") and totals["Unidades"] == "sum(['unidades'])" and totals["Líneas de venta"] == "count()"
     assert live.build.LINKS["KQLQueryset"] == "queryworkbenches/{}"  # with /querysets/ in the middle, Fabric answers with an error
+
+
+@pytest.mark.parametrize("form", list(sources.DATE_FORMATS))
+def test_every_format_of_date_is_read_or_said(form):
+    """as_moment reads year, month and day with - or /, and an hour of 24. What it cannot read is not left empty in silence."""
+    live = {"keep": 30, "hot": 7, "columns": {"at": {"type": "datetime", "format": form}}}
+    said = house.problems({"live": live})
+    if form in sources.NAMED or form in house.UNREAD:
+        assert said and "at" in said[0]
+    else:
+        forms = sources.DATE_FORMATS[form]
+        written = datetime.datetime(2026, 12, 31, 9, 5, 7).strftime(forms if isinstance(forms, str) else forms[0].replace("%z", "Z"))
+        pattern = r"^(\d{1,4})[-/](\d{1,2})[-/](\d{1,4})(?:[T ](\d{1,2}):(\d{2})(?::(\d{2}(?:\.\d+)?))?)?$"
+        assert not said and (re.match(pattern, written) or "T" in written) and pattern in house.HELPERS and form[0] in house.ORDERS

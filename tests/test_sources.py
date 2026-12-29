@@ -1,4 +1,5 @@
 """What does not need Fabric: reading files, types, cleaning and totals. Run: python -m pytest tests"""
+import contextlib
 import json
 import pathlib
 import re
@@ -735,3 +736,133 @@ def test_delete_after_a_pipeline_deleted_by_hand(tmp_path, monkeypatch, capsys):
     there["pipeline"] = "P"  # the person restores it
     remove.main()
     assert emptied == [("empty", "pipeline")] and not there and [args[1] for args in calls] == ["dataflow", "pipeline", "dataflow"]
+
+
+@pytest.mark.parametrize("value, form, kind", [
+    ("2026-11-03 09:05", "yyyy-M-d H:mm", "datetime"), ("03-11-2026 09:05", "d-M-yyyy H:mm", "datetime"), ("23-11-2026 9:05:07", "d-M-yyyy H:mm:ss", "datetime"),
+    ("2026/11/03 09:05", "yyyy/M/d H:mm", "datetime"), ("2026/11/03 09:05:07", "yyyy/M/d H:mm:ss", "datetime"), ("11/23/2026 09:05", "M/d/yyyy H:mm", "datetime"),
+    ("11/23/2026 19:05:07", "M/d/yyyy H:mm:ss", "datetime"), ("11/23/2026 9:05 PM", "M/d/yyyy h:mm a", "datetime"), ("11/23/2026 9:05:07 am", "M/d/yyyy h:mm:ss a", "datetime"),
+    ("23.11.2026", "d.M.yyyy", "date"), ("20261123", "yyyyMMdd", "date"), ("2026-11", "yyyy-M", "date")])
+def test_more_formats_of_date(tmp_path, value, form, kind):
+    column = sources.look(file(tmp_path, f"id;when\n1;{value}\n2;{value}\n"))["columns"]["when"]
+    assert (column["type"], column["format"], column["not_readable"], column["notes"]) == (kind, form, 0, [])
+
+
+def test_what_is_read_as_a_date_and_what_is_not():
+    guess = lambda *values: sources.guess(list(values), ";")[0]
+    assert guess("20260001", "20260002") == {"type": "integer"}  # a code of eight digits is not a date
+    assert guess("20261301", "20261103") == {"type": "integer"}
+    assert guess("18501103") == {"type": "integer"}
+    assert guess("1234-5", "1235-6") == {"type": "text"}
+    assert sources.convert("2026113", {"type": "date", "format": "yyyyMMdd"}) is None  # Spark wants the eight digits
+    assert sources.convert("11/23/2026 9:05\u202fPM", {"type": "datetime", "format": "M/d/yyyy h:mm a"}) is None  # and a plain space
+    assert sources.convert("11/23/2026 9:05 PM", {"type": "datetime", "format": "M/d/yyyy h:mm a"}).hour == 21
+
+
+@pytest.mark.parametrize("values, form, asks", [
+    (("01/02/2026 9:05", "03/04/2026 10:00"), "d/M/yyyy H:mm", True), (("01/02/2026 9:05:00", "03/04/2026 10:00:00"), "d/M/yyyy H:mm:ss", True),
+    (("01/02/2026 9:05", "03/25/2026 10:00"), "M/d/yyyy H:mm", False), (("25/02/2026 9:05", "03/04/2026 10:00"), "d/M/yyyy H:mm", False),
+    (("01/02/2026", "03/04/2026"), "d/M/yyyy", True), (("11/3/2026 9:05 AM",), "M/d/yyyy h:mm a", False)])
+def test_day_or_month_first_with_a_time_too(values, form, asks):
+    column, notes = sources.guess(list(values), ";")
+    assert (column["format"], bool(notes)) == (form, asks)
+
+
+TABLE = "id;day;product;amount\n1;03/11/2026;Tea;2,5\n2;04/11/2026;Total protein;3,5\n3;05/11/2026;Coffee;4,0\n"
+
+
+def same_as_clean(tmp_path, text, clean=TABLE):
+    found = sources.read(file(tmp_path, text))
+    assert found["content"] == clean.encode("utf-8")
+    return found.get("cut")
+
+
+@pytest.mark.parametrize("above", ["Report, November 2026\n", "Report, November 2026\nFrom 1, to 30\n;;;\n", "Sales;;;\n", "Informe de ventas\n;Norte;;\n"])
+def test_lines_of_title_above_the_names(tmp_path, above):
+    assert same_as_clean(tmp_path, above + TABLE)["above"] == len([line for line in above.splitlines() if line.strip(";")])
+
+
+@pytest.mark.parametrize("below", ["Total;;;10,0\n", "TOTALES;;;10,0\n;;Total general;10,0\n", "Total: Norte;;;6,0\nGrand total;;;10,0\n", "Total;10,0\n"])
+def test_rows_of_totals_at_the_end(tmp_path, below):
+    assert same_as_clean(tmp_path, TABLE + below) == {"totals": below.count("\n")}
+
+
+@pytest.mark.parametrize("text", [
+    TABLE, TABLE + "4;;Total protein;2,0\n", TABLE + "Total protein;06/11/2026;Tea;1,0\n", "product;amount\nTea;1\nTotal protein;2\n", TABLE + ";;;\n",
+    "product;amount\nTotal;\n",  # without them there would be no data
+    "id;day;product;amount\n1;;Total;\n2;04/11/2026;Tea;3,5\n"])
+def test_what_is_read_well_does_not_change(tmp_path, text):
+    assert same_as_clean(tmp_path, text, text) is None
+
+
+@pytest.mark.parametrize("text, said", [
+    ("id;day;;amount\n1;03/11/2026;Tea;2,5\n", "without a name"), ("id,\n1,a\n2,b\n", "without a name"), ("name,\nAna,Madrid\nLuis,Sevilla\n", "without a name"),
+    ("a,b,,\n1,2,x,y\n3,4,x,y\n", "without a name"), ("a,b\n1,2\n1,2,3\n", "1 rows"), ("a;b;c\n1;2;3\n1;2\n", "1 rows"), ("Report\n", "does not look like a table")])
+def test_a_missing_name_is_not_a_title(tmp_path, text, said):
+    with pytest.raises(sources.SourceError, match=said):
+        sources.read(file(tmp_path, text))
+
+
+def test_it_says_what_to_do_when_the_titles_cannot_be_skipped(tmp_path):
+    with pytest.raises(sources.SourceError, match="delete them"):
+        sources.read(file(tmp_path, "Report,\nmonth,sales\n1,2\n"))
+
+
+def test_empty_columns_without_a_name(tmp_path):
+    assert sources.read(file(tmp_path, "id;a;;b;\n1;2;;3;\n4;5;;6;\n"))["content"] == b"id;a;b\n1;2;3\n4;5;6\n"
+
+
+def test_what_was_left_out_is_said(tmp_path, capsys):
+    build.print_look(sources.look(file(tmp_path, "Report\nNovember\n" + TABLE + "Total;;;10,0\n")))
+    assert "NOTE: 2 lines above the names of the columns, and 1 row of totals at the end, were left out. Say it to the person" in capsys.readouterr().out
+    build.print_look(sources.look(file(tmp_path, TABLE)))
+    assert "NOTE" not in capsys.readouterr().out
+
+
+def test_a_web_address_stays_as_it_is(monkeypatch):
+    """The notebook downloads it again, as it is: what is left out here would still be in Fabric."""
+    answer = types.SimpleNamespace(read=lambda size: b"a,b\n1,2\nTotal,\n")
+    monkeypatch.setattr(sources.urllib.request, "urlopen", lambda *args, **more: contextlib.nullcontext(answer))
+    assert sources.read("https://example.com/data.csv")["content"] == b"a,b\n1,2\nTotal,\n"
+
+
+def test_an_excel_with_a_title_totals_and_empty_columns(tmp_path):
+    openpyxl = pytest.importorskip("openpyxl")
+    book = openpyxl.Workbook()
+    for row in (["Sales of November"], [], ["id", "product", "amount"], [1, "Tea", 2.5], [2, "Coffee", 4], ["Total", None, 6.5]):
+        book.active.append(row)
+    book.active["F4"].number_format = "0.00"
+    book.save(tmp_path / "a.xlsx")
+    book.save(tmp_path / "b.xlsx")
+    one = sources.read(str(tmp_path / "a.xlsx"))
+    assert one["content"] == b"id,product,amount\n1,Tea,2.5\n2,Coffee,4\n" and one["cut"] == {"above": 1, "totals": 1, "columns": 3}  # D to F have nothing but a format in F4
+    both = sources.read(str(tmp_path / "*.xlsx"))
+    assert both["cut"] == {"above": 2, "totals": 2, "columns": 6} and len(both["rows"]) == 4
+    spec = {"key": ["id"], "required": [], "columns": {"id": {"type": "integer"}, "amount": {"type": "decimal"}}}
+    assert [row["amount"] for row in sources.clean(str(tmp_path / "a.xlsx"), spec)] == [2.5, 4.0]
+
+
+@pytest.mark.parametrize("lang, word, label", [("es", "mes", "Mes (fecha)"), ("en", "month", "Month (date)")])
+def test_a_column_of_the_file_called_like_the_month(tmp_path, monkeypatch, capsys, lang, word, label):
+    rows = "\n".join(f"2026-{month:02};Email;{month * 10}" for month in range(1, 12))
+    title = word.capitalize()
+    plan = draft(tmp_path, monkeypatch, [file(tmp_path, f"{title};channel;cases\n{rows}\n")], "--lang", lang, "--total", f"Cases=cases", "--by", word)
+    said = capsys.readouterr().out
+    assert plan["tables"]["data"]["columns"][f"{word}_1"] == {"original": title, "type": "date", "format": "yyyy-M", "label": label}
+    assert plan["gold"]["by"] == [f"{word}_1"] and build.validate(plan) == []
+    assert definitions.name_in_model(plan, f"{word}_1") == label and definitions.label(plan, word) == title
+    assert f"In the plan it is {word}_1, and in the report {label}." in said
+    assert [row[f"{word}_1"].month for row in sources.clean(plan["tables"]["data"]["from"], plan["tables"]["data"])] == list(range(1, 12))
+
+
+def test_the_month_can_be_the_key_and_is_not_added_up(tmp_path, monkeypatch):
+    rows = "\n".join(f"{month};{month:02}/11/2026;{month * 1.5}" for month in range(1, 13))
+    plan = draft(tmp_path, monkeypatch, [file(tmp_path, f"Mes;day;amount\n{rows}\n")], "--lang", "es")
+    assert plan["tables"]["data"]["key"] == ["mes_1"] and "mes_1" not in json.dumps(plan["gold"]["measures"])
+    assert plan["tables"]["data"]["columns"]["mes_1"]["label"] == "Mes (fichero)" and build.validate(plan) == []
+
+
+def test_the_repeated_names_are_said(tmp_path, monkeypatch):
+    plan = draft(tmp_path, monkeypatch, [file(tmp_path, "id,day\n1,2026-11-03\n")])
+    plan["gold"]["measures"] = [{"name": "day", "count": True}]
+    assert "Two columns or totals of the gold table have the same name: day. Give one of them another name." in build.validate(plan)

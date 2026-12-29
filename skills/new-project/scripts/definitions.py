@@ -14,12 +14,12 @@ from sources import all_columns, columns_in, named_cell, parse, safe_name, to_sq
 SCHEMA = "https://developer.microsoft.com/json-schemas/fabric/"
 NO_ID = "00000000-0000-0000-0000-000000000000"
 TEXTS = {
-    "en": {"culture": "en-US", "by": "by", "month": "month", "none": "(none)", "total": "total", "summary": "summary", "rows": "Rows",
+    "en": {"culture": "en-US", "by": "by", "month": "month", "from_date": "{} (date)", "from_file": "{} (file)", "none": "(none)", "total": "total", "summary": "summary", "rows": "Rows",
            "bronze": ("Bronze: the data as it came", "Copies the source into tables without changing anything."),
            "silver": ("Silver: the clean data", "Removes repeated and empty rows and gives each column its type."),
            "gold": ("Gold: the answer", "Joins the tables and adds up what the report needs."), "live": ("Live data", "Takes what arrives without stopping."),
            "care": ("Care of the tables", "Joins the small files of each table, gives gold the order that Power BI reads best, and deletes the files that no version of the last days uses. It does not change any row.")},
-    "es": {"culture": "es-ES", "by": "por", "month": "mes", "none": "(sin dato)", "total": "total", "summary": "resumen", "rows": "Filas",
+    "es": {"culture": "es-ES", "by": "por", "month": "mes", "from_date": "{} (fecha)", "from_file": "{} (fichero)", "none": "(sin dato)", "total": "total", "summary": "resumen", "rows": "Filas",
            "bronze": ("Bronze: los datos como llegaron", "Copia el origen en tablas sin cambiar nada."),
            "silver": ("Silver: los datos limpios", "Quita las filas repetidas y vacías y da a cada columna su tipo."),
            "gold": ("Gold: la respuesta", "Une las tablas y suma lo que necesita el informe."), "live": ("Datos en directo", "Recoge lo que llega sin parar."),
@@ -204,7 +204,10 @@ def label(plan, column):
     """The name people see in the model and the report: 'categoria' -> 'Categoría', 'product_id' -> 'Product id'."""
     if column in (times := times_of(plan)):
         return times[column][0]
-    original = all_columns(plan).get(column, {}).get("original", column)
+    details = all_columns(plan).get(column, {})
+    if "label" in details:
+        return details["label"]
+    original = details.get("original", column)
     return original if re.search(r"[^A-Za-z0-9_]", original) and safe_name(original) == column else column.replace("_", " ").capitalize()  # a column with another name in the plan keeps that one
 
 

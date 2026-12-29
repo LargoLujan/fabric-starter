@@ -31,6 +31,7 @@ import contextlib
 import datetime
 import functools
 import hashlib
+import itertools
 import json
 import locale
 import math
@@ -213,6 +214,34 @@ def repeated(tables, facts, main, joins, lang):
     return renamed, {column: renamed[(name, column)] for column, name in owner.items() if (name, column) in renamed}
 
 
+def month_apart(tables, facts, main, joins, first, lang):
+    """A column of a file called like the one that gold makes for the month of its dates (Mes, Month) gets another name in the plan, mes_1, and keeps its own as original.
+    Its label says which one it is, so that the report does not show two that are called the same. It adds to first what the old name means now, and gives back what it did."""
+    texts, done = definitions.TEXTS[lang], []
+    if not any(column["type"] in ("date", "datetime") for table in tables.values() for column in table["columns"].values()):
+        return done  # without dates, gold makes no month
+    word, taken = texts["month"], {column for table in tables.values() for column in table["columns"]}
+    for name in dict.fromkeys([main, *(join["table"] for join in joins), *tables]):
+        if word not in tables[name]["columns"]:
+            continue
+        new = next(f"{word}_{number}" for number in itertools.count(1) if f"{word}_{number}" not in taken)
+        taken.add(new)
+        other = lambda column: new if column == word else column
+        for table in (tables[name], facts[name]):
+            table["columns"] = {other(column): details for column, details in table["columns"].items()}
+            table["key"] = [other(column) for column in table["key"]]
+        for join in joins:
+            if join.get("from", main) == name:
+                join["main_column"] = other(join["main_column"])
+            if join["table"] == name:
+                join["lookup_column"] = other(join["lookup_column"])
+        details = tables[name]["columns"][new]
+        details["label"] = texts["from_date" if details["type"] in ("date", "datetime") else "from_file"].format(details["original"])
+        first.setdefault(word, new)
+        done.append((name, new))
+    return done
+
+
 def file_name(path):
     """The name of a table that comes from a file or from several: ventas_*.csv is ventas; *.csv, the name of its folder."""
     parts = (path.split("?")[0] if re.match(r"https?://", path) else path).replace("\\", "/").rstrip("/").split("/")
@@ -272,6 +301,8 @@ def print_look(facts):
     print(f"\n{facts['origin']}: {rows}{repeated}. Key: {', '.join(facts['key']) or 'ASK: which column identifies each row?'}")
     if facts.get("files"):
         print(f"  {len(facts['files'])} files with the same columns, read one after the other as one table: {', '.join(facts['files'][:20])}{' ...' if len(facts['files']) > 20 else ''}")
+    if said := sources.left_out(facts):
+        print("  " + said)
     for name, column in facts["columns"].items():
         notes = [f"{column[field]} {field.replace('_', ' ')}" for field in ("different", "empty", "not_readable") if column.get(field)] + column["notes"]
         print(f"  {name} ({column['original']}): {column['type']}{', ' if notes else ''}{', '.join(notes)}")
@@ -346,6 +377,7 @@ def draft(args):
                 joins.append({"table": name, **({} if start == main else {"from": start}), "main_column": column, "lookup_column": table["key"][0]})
                 reached.append(name)
     renamed, first = repeated(tables, facts, main, joins, args.lang)
+    apart = month_apart(tables, facts, main, joins, first, args.lang)
     columns = tables[main]["columns"]
     if args.by:  # an old name is the column of the first table that had it, as before
         args.by = [first.get(name, name) for name in args.by]
@@ -372,7 +404,7 @@ def draft(args):
         every = {name: facts[table]["columns"][name] for table in [main, *(join["table"] for join in joins)] for name in tables[table]["columns"]}
         dates = [name for name, column in every.items() if column["type"] in ("date", "datetime")][:1]
         groups = [name for name, column in every.items() if column["type"] == "text" and name not in linked and 1 < column.get("different", 2) <= 50 and column.get("empty", 0) <= (facts[main]["rows"] or 0) * 0.2][:2]
-        numbers = [name for name, column in columns.items() if column["type"] in ("integer", "decimal") and name not in linked and not CODES.fullmatch(name)][:2]
+        numbers = [name for name, column in columns.items() if column["type"] in ("integer", "decimal") and name not in linked and (main, name) not in apart and not CODES.fullmatch(name)][:2]
         days = every[dates[0]].get("different", 1000) if dates else 0
         plan["gold"] |= {"by": dates + groups, "time": "month" if days > 100 else "day", "measures": [{"name": definitions.label(plan, name), "sum": name} for name in numbers] + [{"name": definitions.TEXTS[args.lang]["rows"], "count": True}]}
     if args.total:
@@ -400,6 +432,9 @@ def draft(args):
     for column in dict.fromkeys(column for _, column in renamed):
         print(f"NOTE: {column} is in more than one table, so it has the name of its table: "
               + ", ".join(f"{new_name} in {name}" for (name, old), new_name in renamed.items() if old == column) + ". Say it to the person")
+    for name, new in apart:
+        details = tables[name]["columns"][new]
+        print(f"NOTE: {name} has a column called {details['original']}, and gold makes its own with that name for the month of the date. In the plan it is {new}, and in the report {details['label']}. Say it to the person")
     for ask in asks:
         print(f"ASK before anything else: {ask}")
 
@@ -482,7 +517,8 @@ def validate(plan):
                 need(join["lookup_column"] not in used or join["lookup_column"] in owner, f"'{measure['name']}' uses '{join['lookup_column']}', which only finds each row of '{join['table']}' and does not get to gold. Write '{join['main_column']}', which has the same.")
     dated = any(columns.get(name, {}).get("type") in ("date", "datetime") for name in gold["by"])
     final = [*gold["by"], *([definitions.TEXTS[plan["language"]]["month"]] if dated and plan["language"] in definitions.TEXTS else []), *(safe_name(measure.get("name", "")) for measure in gold["measures"])]
-    need(len(set(final)) == len(final), "Two columns or totals of the gold table have the same name.")
+    twice = [name for name in dict.fromkeys(final) if final.count(name) > 1]
+    need(not twice, f"Two columns or totals of the gold table have the same name: {', '.join(twice)}. Give one of them another name.")
     return problems or wrong_rules(plan)
 
 
