@@ -1,15 +1,22 @@
 """Draw the pictures of the README, in English and in Spanish: python images/draw.py"""
 import collections
+import concurrent.futures
 import csv
 import pathlib
 import re
 import sys
+import tempfile
 from xml.sax.saxutils import escape
 
 HERE = pathlib.Path(__file__).parent
 sys.path.insert(0, str(HERE.parent / "skills/new-project/scripts"))
-import paper  # noqa: E402
+import build  # noqa: E402
+import focus  # noqa: E402
+import focus_drawing  # noqa: E402  the page of each approach, as the guide draws it for each person
+import focus_plan  # noqa: E402
 import pages as several  # noqa: E402  the words of the report with several pages
+import paper  # noqa: E402
+import practice  # noqa: E402
 import rdl  # noqa: E402  the words and the colors of the report to print are the ones of its file
 import sources  # noqa: E402
 import style as looks  # noqa: E402  the report in each style is drawn here as the guide draws it for each person
@@ -46,6 +53,9 @@ TEXT = {
         "cover": ("STEP BY STEP", "YOUR FIRST PROJECT", "IN MICROSOFT FABRIC", "From a source to a Power BI report", "> With Claude Code, for people starting with Fabric", ["Bronze", "Silver", "Gold", "Model", "Report", "Pipeline"]),
         "styles_label": "The report of the café in the twelve styles of the guide, two in each row: Corporate blue, Navy and gold, Forest green, Burgundy, Graphite and orange, Turquoise, Violet, Earth, One color, High contrast, Night and Clean. All of them have the same numbers: Sales, 19,004.1. Night is the only dark one, and Clean is white, with the colors of Microsoft.",
         "colors": [("Main color", "the band at the top, the line and the bars", [(580, 21), (450, 255)]), ("Accent color", "a thin line: it points at what matters", [(166, 62)]), ("Background and font", "light or dark, with one of eight fonts", [(580, 330)])],
+        "focus_label": "The report of the café with the approach In-store sales, in the style Earth. At the top, two big numbers: Sales, 19,004, and Average daily sales, 207. Below, what is sold on each day of the week, the best sellers, and the sales of each month. A button says How to read it.",
+        "four_label": "Four of the ten pages, in small: Workplace safety, Online sales, Finance and Students. Each one has other charts, in another order.",
+        "approach_label": "The page of the approach {name}, with practice data.",
         "colors_label": "The report of the café in the style Earth, with three numbers. One, the main color, brown: the band at the top, the line and the bars. Two, the accent color, orange: a thin line next to each total. Three, the background and the font.",
         "star": (("ticket", "Sales", "{} rows: one for each sale", ("Product id", "Date"), "and its three totals"), ("label", "Products", "{} rows: one for each", ("Product id",), "product and category"), ("calendar", "Calendar", "{} rows: one a day", ("Date",), "month and year")),
         "star_label": "The three tables of the model. At the top, Sales, with one row for each sale: 370. It is joined to two more. Products, with 4 rows, by the product id. And Calendar, with 365 rows, by the date. In each line there is an asterisk on the side of Sales, and a 1 on the other side.",
@@ -129,6 +139,9 @@ TEXT = {
         "cover": ("PASO A PASO", "TU PRIMER PROYECTO", "EN MICROSOFT FABRIC", "De un origen a un informe de Power BI", "> Con Claude Code, para quien empieza con Fabric", ["Bronze", "Silver", "Gold", "Modelo", "Informe", "Pipeline"]),
         "styles_label": "El informe del café en los doce estilos de la guía, dos en cada fila: Azul corporativo, Marino y dorado, Verde bosque, Burdeos, Grafito y naranja, Turquesa, Violeta, Tierra, Un solo color, Alto contraste, Noche y Limpio. Todos llevan los mismos números: Ventas, 19.004,1. Noche es el único oscuro, y Limpio es blanco, con los colores de Microsoft.",
         "colors": [("Color principal", "la banda de arriba, la línea y las barras", [(580, 21), (450, 255)]), ("Color de acento", "una raya fina: señala lo importante", [(166, 62)]), ("Fondo y letra", "claro u oscuro, con una de ocho letras", [(580, 330)])],
+        "focus_label": "El informe del café con el enfoque Ventas en tienda y el estilo Tierra. Arriba, dos números grandes: Ventas, 19.004, y Venta media por día, 207. Debajo, qué se vende cada día de la semana, lo que más se vende y las ventas de cada mes. Un botón dice Cómo se lee.",
+        "four_label": "Cuatro de las diez páginas, en pequeño: Riesgos laborales, Venta por internet, Finanzas y Alumnado. Cada una lleva otros gráficos, en otro orden.",
+        "approach_label": "La página del enfoque {name}, con datos inventados.",
         "colors_label": "El informe del café con el estilo Tierra, y tres números. Uno, el color principal, marrón: la banda de arriba, la línea y las barras. Dos, el color de acento, naranja: una raya fina al lado de cada total. Tres, el fondo y la letra.",
         "star": (("ticket", "Ventas", "{} filas: una por cada venta", ("Id producto", "Fecha"), "y sus tres totales"), ("label", "Productos", "{} filas: una por cada", ("Id producto",), "producto y categoría"), ("calendar", "Calendario", "{} filas: una por día", ("Fecha",), "mes y año")),
         "star_label": "Las tres tablas del modelo. Arriba, Ventas, con una fila por cada venta: 370. Se une a otras dos. Productos, con 4 filas, por el id del producto. Y Calendario, con 365 filas, por la fecha. En cada línea hay un asterisco en el lado de Ventas, y un 1 en el otro.",
@@ -603,6 +616,38 @@ def colors(t, lang):
     return svg(639, y + 2, t["colors_label"], "".join(parts), NAMES)
 
 
+def wide(drawn, label):
+    """A page of the report as a picture of its own, as big as Power BI makes it. The web opens it with a click."""
+    return re.sub(r'<svg viewBox="0 0 (\d+) (\d+)" role="img" aria-label="[^"]*"', lambda page: f'<svg xmlns="http://www.w3.org/2000/svg" width="{page[1]}" height="{page[2]}" viewBox="0 0 {page[1]} {page[2]}" role="img" aria-label="{escape(label)}"',
+                  drawn, count=1) + "\n"
+
+
+def told(t, lang):
+    """The café with the approach for shops, after its second day, as the guide leaves it."""
+    words, folder = looks.COFFEE[lang], build.EXAMPLE / lang
+    plan, _ = build.only_files(["example"], lang)
+    tables = {name: sources.clean([str(folder / file) for file in words["sales"]] if name == plan["gold"]["main"] else spec["from"], spec) for name, spec in plan["tables"].items()}
+    rows = focus.rows_of(plan, tables)
+    focus_plan.choose(plan, "shop", rows=rows)
+    return wide(focus_drawing.drawing(plan | {"project": words["title"]}, focus.Numbers(plan, rows), looks.make("earth")), t["focus_label"])
+
+
+def approach(one):
+    """The page of an approach in a language, with its practice data and the style that goes well with it. It is done in another process: there are twenty, and some have thousands of rows."""
+    name, lang = one
+    with tempfile.TemporaryDirectory() as folder:
+        plan, rows = build.only_files([str(practice.file(name, lang, pathlib.Path(folder)))], lang)
+    focus_plan.choose(plan, name, rows=rows)
+    title = focus.ALL[name][lang]["name"]
+    return wide(focus_drawing.drawing(plan | {"project": title}, focus.Numbers(plan, rows), looks.make(plan["style"])), TEXT[lang]["approach_label"].format(name=title))
+
+
+def four(t, pages):
+    """Some of the pages side by side, to see at once that they are not the same one with other colors."""
+    small = [re.sub(r'<svg xmlns="[^"]+" width="\d+" height="\d+" (viewBox="[^"]+") role="img" aria-label="[^"]*"', rf'<svg x="{12 + n % 2 * 634}" y="{12 + n // 2 * 364}" width="622" height="350" \1', page.strip(), count=1) for n, page in enumerate(pages)]
+    return svg(1280, 738, t["four_label"], "".join(small), "")
+
+
 def sold(lang):
     """Each sale of the example, once and corrected, as the guide has them after its second day: [(day, product, category, [sales, units, 1])]."""
     words, folder = looks.COFFEE[lang], HERE.parent / "skills/new-project/example" / lang
@@ -769,10 +814,16 @@ def cover(t):
 
 
 if __name__ == "__main__":
+    every = [(name, lang) for lang in TEXT for name in focus.ALL]
+    with concurrent.futures.ProcessPoolExecutor() as pool:
+        pages = dict(zip(every, pool.map(approach, every)))
+    for (name, lang), page in pages.items():
+        (HERE / f"approach-{name}-{lang}.svg").write_text(page, encoding="utf-8", newline="\n")
     for lang, words in TEXT.items():
+        (HERE / f"approaches-{lang}.svg").write_text(four(words, [pages[name, lang] for name in ("safety", "online", "finance", "students")]), encoding="utf-8", newline="\n")
         for name, draw in (("flow", flow), ("connection", connection), ("live", live), ("window", window), ("vscode", vscode), ("conversation", conversation), ("cover", cover)):
             (HERE / f"{name}-{lang}.svg").write_text(draw(words), encoding="utf-8", newline="\n")
-        for name, draw in (("report", report), ("styles", styles), ("colors", colors), ("star", star), ("summary", summary), ("paper", sheet)):
+        for name, draw in (("report", report), ("styles", styles), ("colors", colors), ("focus", told), ("star", star), ("summary", summary), ("paper", sheet)):
             (HERE / f"{name}-{lang}.svg").write_text(draw(words, lang), encoding="utf-8", newline="\n")
         for name in words["screens"]:
             (HERE / f"{name}-{lang}.svg").write_text(screen(words, name), encoding="utf-8", newline="\n")

@@ -47,6 +47,7 @@ TIMES = {  # the columns that gold makes from the date, when an approach asks fo
 }
 MONTHS = {"en": "JanFebMarAprMayJunJulAugSepOctNovDec", "es": "enefebmarabrmayjunjulagosepoctnovdic"}  # written here, and not asked to FORMAT: some computers put a dot after the month, and others do not
 DAYS = {"en": ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"), "es": ("lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo")}
+MONTH_END = 3  # how many days can be missing at the end of a month that is over: February has 28, and a shop can close for the weekend. It is counted from the last day of any month that the data has, because in what is written once a month that day can be the first one
 SAID = {  # how a formula is read
     "en": {"last": "{0} on the last day", "mean": "{0} ÷ days with data", "since": "days since the last one of {0}", "past": "{0} of the days that are over", "year": "since January 1",
            "up": "▲ {word} than in {year}: {old}", "down": "▼ {word} than in {year}: {old}", "same": "= The same as in {year}: {old}", "up month": "▲ {word}: {before} {old} → {month} {new}", "down month": "▼ {word}: {before} {old} → {month} {new}", "same month": "= The same: {before} {old} → {month} {new}",
@@ -760,6 +761,9 @@ class Dax:
     def sentence(self, one):
         """The line under the title of a piece, with what has to be looked for in the data: where there is most, or in which step most are lost. If there is nothing, only what the piece shows."""
         says, kpis = one["says"], one["kpis"]
+        if says["look"] == "half":
+            days = f"MAXX(ALL({self.day}), DAY({self.day}))"
+            return "\n".join([f"VAR __last = {self.last}", f"RETURN {definitions.dax_value('text', says['text'])} & IF({days} - DAY(__last) > {MONTH_END}, {joined(says['half'], {'day': 'DAY(__last)'})})"])
         text, empty = says["text"].replace("{what}", kpis[0]["name"]), definitions.dax_value("text", says["empty"]) if says["empty"] else '""'
         if says["look"] == "loss":
             steps = [f"VAR __{number} = [{kpi['measure']}]" for number, kpi in enumerate(kpis, 1)]
@@ -993,6 +997,9 @@ class Numbers:
         text = says["text"].replace("{what}", kpis[0]["name"])
         if "look" not in says:
             return text
+        if says["look"] == "half":
+            last, days = self.last(where or {}), max((row[self.day].day for row in self.rows if row[self.day]), default=0)
+            return text + (says["half"].format(day=last.day) if last and days - last.day > MONTH_END else "")
         if says["look"] == "loss":
             steps = [self.value(kpi, where) or 0 for kpi in kpis]
             lost = [1 - after / before if before > 0 else None for before, after in zip(steps, steps[1:])]

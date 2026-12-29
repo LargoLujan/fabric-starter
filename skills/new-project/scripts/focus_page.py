@@ -19,7 +19,7 @@ PATH = 176  # how high the steps of a path are, with the question over them
 
 WORDS = {
     "en": {"month": "Month", "how": "How to read it", "back": "Back to the report", "title": "How to read it: {name}",
-           "target": "Target: {value}", "goal": "Target", "since": "{what}, adding up since January 1", "by_month": "{what}, month by month", "by_day": "{what}, day by day", "by_other": "{what}, by {by}",
+           "target": "Target: {value}", "goal": "Target", "since": "{what}, adding up since January 1", "by_month": "{what}, month by month", "half": ". The last one stops at day {day}", "by_day": "{what}, day by day", "by_other": "{what}, by {by}",
            "most": "{what}. Highest: {who} ({value})", "least": "{what}. Lowest: {who} ({value})", "first": "{what}. First: {who}, {share} of the total", "loss": "Most are lost from {before} to {after}: {share}",
            "ends": "What adds the most: {up} ({plus}). What takes the most: {down} ({minus})", "left": "What is left",
            "ratio": "All together", "worked": "How it is worked out: ", "beware": "Careful: ", "up": "It is good news when it goes up.", "down": "It is good news when it goes down.", "none": "Going up is not good or bad by itself.", "few": "With fewer than {number}, it says nothing: nobody has to be recognized.", "own": "A KPI of your own.",
@@ -29,7 +29,7 @@ WORDS = {
                    "statement": "Table that opens in two levels, {rows} and {within}: {names}.", "scatter": "Cloud of points, one for each {by}: {names}.", "details": "Table by {by}: {names}.", "how": "Button that goes to the page that says how each number is read.", "back": "Button that goes back to the report.",
                    "pick": "List to choose what is seen, by {by}.", "note": "How to read {name}."}},
     "es": {"month": "Mes", "how": "Cómo se lee", "back": "Volver al informe", "title": "Cómo se lee: {name}",
-           "target": "Objetivo: {value}", "goal": "Objetivo", "since": "{what}, sumando desde el 1 de enero", "by_month": "{what}, mes a mes", "by_day": "{what}, día a día", "by_other": "{what}, por {by}",
+           "target": "Objetivo: {value}", "goal": "Objetivo", "since": "{what}, sumando desde el 1 de enero", "by_month": "{what}, mes a mes", "half": ". El último llega solo hasta el día {day}", "by_day": "{what}, día a día", "by_other": "{what}, por {by}",
            "most": "{what}. Donde más: {who} ({value})", "least": "{what}. Donde menos: {who} ({value})", "first": "{what}. Lo primero: {who}, el {share} del total", "loss": "Donde más se pierden, de {before} a {after}: el {share}",
            "ends": "Lo que más suma: {up} ({plus}). Lo que más resta: {down} ({minus})", "left": "Lo que queda",
            "ratio": "Todo junto", "worked": "Cómo se calcula: ", "beware": "Cuidado: ", "up": "Es buena noticia que suba.", "down": "Es buena noticia que baje.", "none": "Que suba no es bueno ni malo por sí solo.", "few": "Con menos de {number} no dice nada: así no se reconoce a nadie.", "own": "Un KPI tuyo.",
@@ -127,7 +127,10 @@ def said_of(plan, one):
         text = words["since" if what["over"] == "year" and way != "by_other" else way]
         if len(one["kpis"]) > 1:  # each one has its name over the chart
             text = text.partition(", ")[2][:1].upper() + text.partition(", ")[2][1:]
-        return {"text": text.format(what=what["name"], by=definitions.name_in_model(plan, one["over"]).lower())}
+        text = text.format(what=what["name"], by=definitions.name_in_model(plan, one["over"]).lower())
+        if way == "by_month" and not any(kpi["made"] for kpi in one["kpis"]):  # of what is added up there is less in a month that is halfway, and it looks as if things went worse. A rate does not have that problem
+            return {"text": text, "look": "half", "half": words["half"]}
+        return {"text": text}
     if kind in ("funnel", "path"):
         return {"text": words["loss"], "look": "loss", "empty": ""}
     if kind == "waterfall":

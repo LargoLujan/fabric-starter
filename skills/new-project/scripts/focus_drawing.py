@@ -239,7 +239,7 @@ class Drawing:
         every = sorted(((str(name), value) for name, value in self.among(kpi, one["by"]) if least or value > 0), key=lambda bar: (bar[1] if least else -bar[1], bar[0]))[:max(1, int(height // 24))]
         if not every:
             return found
-        names = min(width * 0.38, max(style.wide(name, SUB, self.look["font"]) for name, _ in every) + 4)
+        names = min(width * 0.48, max(style.wide(name, SUB, self.look["font"]) for name, _ in every) + 4)
         said = max(style.wide(self.written(value, kpi), SUB, self.look["font"]) for _, value in every) + 10
         left, each, most = x + names + 8, min(height / len(every), 54), max(abs(value) for _, value in every) or 1
         for number, (name, value) in enumerate(every):

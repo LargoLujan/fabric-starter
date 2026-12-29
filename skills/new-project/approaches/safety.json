@@ -65,7 +65,7 @@
       [11, {"piece": "heat", "of": ["events", "lost_time", "near"], "rows": ["place", "cause"], "columns": ["shift", "weekday"],
         "en": {"shift": "Where, and on which shift, does it happen?", "weekday": "Where, and on which day, does it happen?"}, "es": {"shift": "¿Dónde y en qué turno pasa?", "weekday": "¿Dónde y qué día pasa?"}}],
       [8, {"across": [
-        [1, {"piece": "pyramid", "all": ["lost_time", "no_days", "near"], "least": 2, "en": "Do we find out in time?", "es": "¿Nos enteramos a tiempo?", "note": {"en": "If the near misses are fewer than the accidents, people are probably not reporting them", "es": "Si hay menos sustos que accidentes, lo más probable es que no se avise"}}],
+        [1, {"piece": "pyramid", "all": ["lost_time", "no_days", "near"], "least": 2, "en": "Do we find out in time?", "es": "¿Nos enteramos a tiempo?", "note": {"en": "Fewer near misses than accidents? Many are probably not reported", "es": "Si hay menos sustos que accidentes, lo más probable es que no se avise"}}],
         [1, {"piece": "bars", "of": ["events", "lost_time", "near"], "by": ["cause"], "en": "Why does it happen?", "es": "¿Por qué pasa?"}]]}]]}]
   ]}
 }

@@ -191,6 +191,21 @@ def test_only_how_it_goes_with_time_says_how_it_is_now():
     assert len(last("month")) >= 2 and not last("hour")
 
 
+@pytest.mark.parametrize("lang, whole, half", [("en", "People, month by month", ". The last one stops at day {}"), ("es", "People (es), mes a mes", ". El último llega solo hasta el día {}")])
+def test_a_month_that_is_halfway_is_said(lang, whole, half):
+    """Its column is lower, and it looks as if things went worse. In what is written once a month the day can be the first one, and then nothing is missing. And a rate is not lower because there are fewer days."""
+    leaf = {"piece": "months", "of": ["people"], "en": "More than before?", "es": "¿Más que antes?"}
+    plan, some = plan_of(leaf, lang), rows()
+    piece = focus_page.pieces(plan)[-1]
+    said = lambda *kept: focus.Numbers(plan, list(kept)).sentence(piece)
+    until = lambda month, day: [row for row in some if row["date"] < datetime.datetime(2026, month, day)]
+    assert said(*until(10, 13)) == whole + half.format(max(row["date"] for row in until(10, 13)).day)
+    assert said(*until(10, 1)) == whole and said(*({**row, "date": row["date"].replace(day=1)} for row in some)) == whole
+    asked = focus.Dax(plan).sentence(piece)
+    assert f'"{whole}" & IF(' in asked and '"' + half.replace("{}", '" & DAY(__last)') in asked
+    assert "look" not in focus_page.pieces(plan_of({**leaf, "of": ["full"]}, lang))[-1]["says"]
+
+
 @pytest.mark.parametrize("look", ["violet", "clean"])
 def test_the_schemas_of_microsoft_take_every_piece(tmp_path, look):
     """The public schemas say if each file has the shape that Power BI reads, and if each option of the format exists. All the reports at the same time: it takes a while to start."""
