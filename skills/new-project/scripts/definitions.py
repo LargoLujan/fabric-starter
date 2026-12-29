@@ -225,6 +225,13 @@ def counts_rows(node):
     return isinstance(node, ast.IfExp) and [getattr(one, "value", None) for one in (node.body, node.orelse)] == [1, 0]
 
 
+def listed(names, word):
+    """Several things one after another, with the word before the last one: a, b and c."""
+    if word == "o" and re.match(r"«?(h?[oó]|8|11(?!\d))", names[-1], re.IGNORECASE):  # in Spanish, «Otros» or 8 cannot go after an o: it is u
+        word = "u"
+    return f"{', '.join(names[:-1])} {word} {names[-1]}" if len(names) > 1 else names[0]
+
+
 def in_words(plan, expression):
     """The calculation of a total as a person says it, in the language of the project, with the names that they see and without code: the rows with Kind = “Lost time”.
     What does not fit in a usual way of saying it goes with if."""
@@ -233,11 +240,6 @@ def in_words(plan, expression):
     def number(value, grouped=True):
         text = format(decimal.Decimal(repr(value)), ",f" if grouped else "f")
         return text.translate(str.maketrans(",.", ".,")) if plan["language"] == "es" else text
-
-    def listed(names, word):
-        if word == "o" and re.match(r"«?(h?[oó]|8|11(?!\d))", names[-1], re.IGNORECASE):  # in Spanish, «Otros» or 8 cannot go after an o: it is u
-            word = "u"
-        return f"{', '.join(names[:-1])} {word} {names[-1]}" if len(names) > 1 else names[0]
 
     def side(node):
         """One side of a comparison. Its numbers go without thousands: they can be a year, or a code."""

@@ -373,6 +373,37 @@ def test_how_many_different_things_there_are():
     assert focus.counted(shop, found, []) == {} == focus.counted(shop, found, None)
 
 
+SOLD = [("coffee", 1, 1.5, 0.4), ("coffee", 2, 1.5, 0.4), ("coffee", 4, 1.5, 0.4), ("cake", 1, 3, 1.1), ("cake", 3, 3, 1.1)]
+
+
+@pytest.mark.parametrize("header, cost, price, reads, sales", [
+    ("Cost", lambda units, one: one, lambda units, one: one, "cost * units", "price * units"), ("Cost", lambda units, one: round(units * one, 2), lambda units, one: one, "cost", "price * units"),
+    ("Cost", lambda units, one: one, lambda units, one: units * one, "cost * units", "price"), ("Total cost", lambda units, one: one, lambda units, one: one, "total_cost", "price * units")])
+def test_a_cost_can_be_of_one_or_of_all(header, cost, price, reads, sales):
+    """What one costs stays the same when more are sold, and what all of them cost goes up. A name that already says it wins."""
+    plan = project({"Date": "date", "Product": "text", "Units": "integer", "Price": "decimal", header: "decimal"})
+    rows = [dict(zip(plan["tables"]["t"]["columns"], (DAY(2026, 1, number), thing, units, price(units, one), cost(units, bought)))) for number, (thing, units, one, bought) in enumerate(SOLD, 1)]
+    able = focus.possible(focus.ALL["shop"], plan, rows=rows)
+    assert able["totals"]["cost"] == reads and able["totals"]["sales"] == sales and not able["unsure"] and "gross_margin" in able["kpis"]
+
+
+def test_a_cost_that_nobody_can_tell_is_asked():
+    """With one unit in each row the two are the same number, and with a connection the rows are not here. The person says it, and then it is not asked again."""
+    plan = project({"Date": "date", "Product": "text", "Units": "integer", "Price": "decimal", "Cost": "decimal"})
+    rows = [dict(zip(plan["tables"]["t"]["columns"], (DAY(2026, 1, number), thing, 1, one, bought))) for number, (thing, _, one, bought) in enumerate(SOLD, 1)]
+    for there in (rows, None):
+        able = focus.possible(focus.ALL["shop"], plan, rows=there)
+        assert able["unsure"] == {"cost": ("cost", "unit_cost")} and able["totals"]["cost"] == "cost"
+        asked = [one for one in focus_plan.doubts(plan, "shop", able, there) if "'Cost'" in one]
+        assert len(asked) == 1 and asked[0].startswith("'Cost': is it what each unit costs us, or what the things that were sold cost us?") and asked[0].endswith('--column "unit_cost=cost"')
+        said = focus.possible(focus.ALL["shop"], plan, {"unit_cost": "cost"}, there)
+        assert not said["unsure"] and said["totals"]["cost"] == "cost * units"
+    plan["tables"]["products"] = {"from": "p.csv", "key": ["product"], "required": [], "columns": {"product": {"original": "Product", "type": "text"}, "cost": plan["tables"]["t"]["columns"].pop("cost")}}
+    plan["gold"]["joins"] = [{"table": "products", "main_column": "product", "lookup_column": "product"}]
+    able = focus.possible(focus.ALL["shop"], plan)
+    assert able["unsure"] == {"cost": ("unit_cost", "cost")}, "in the table of the products, it is the one of each product. But it is asked"
+
+
 def test_what_is_missing_is_said():
     """Without the hours there are no rates, and the person knows which column would give them."""
     plan = project({"Date": "date", "Place": "text", "What happened": "text", "Days off": "integer"})
@@ -452,8 +483,10 @@ def test_there_are_no_other_files():
 def test_an_approach_is_whole(name):
     """Each file has all that the guide needs, in the two languages, and nothing that nobody reads."""
     one = focus.ALL[name]
-    assert set(one) - {"until", "pick", "each"} == {"style", "own", "en", "es", "private", "roles", "totals", "kpis", "page"} and one["style"] in style.GALLERY and set(one["own"]) <= set(one["roles"]) and set(one.get("until", [])) <= set(one["totals"]) and set(one.get("pick", [])) <= set(one["roles"])
+    assert set(one) - {"until", "pick", "each", "per"} == {"style", "own", "en", "es", "private", "roles", "totals", "kpis", "page"} and one["style"] in style.GALLERY and set(one["own"]) <= set(one["roles"]) and set(one.get("until", [])) <= set(one["totals"]) and set(one.get("pick", [])) <= set(one["roles"])
     assert "each" not in one or set(one["each"]) - {"total"} == {"words"} and one["each"].get("total", "none") in {**one["totals"], "none": None}
+    for rule in one.get("per", []):
+        assert {"one", "all", "by", "of"} <= set(rule) <= {"one", "all", "by", "of", "unless", "ask"} and {rule["one"], rule["all"], rule["by"], rule["of"], *rule.get("unless", [])} <= set(one["roles"])
     for language in ("en", "es"):
         assert set(one[language]) == {"name", "for", "by"} and len(one[language]["name"]) <= 26
         assert focus_plan.approach_called(one[language]["name"]) == name

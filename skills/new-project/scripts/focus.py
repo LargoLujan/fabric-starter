@@ -141,6 +141,29 @@ def signed_in(approach, found, values, rows):
             if role["is"] == "signed" and name not in found and role["of"] in found and not any(map(says, role["unless"])) and any((row.get(found[role["of"]]) or 0) < 0 for row in rows or [])}
 
 
+def one_or_all(approach, plan, found, given, rows):
+    """A cost can be of each unit, or of all the ones of its row, and both are called the same. The data says it: what one costs stays the same when there are more of them, and what all of them cost
+    goes up with them. It gives what is found, corrected, and the columns that nobody can tell: {column: (what it counts as, what it could be)}. When the name already says it, such as «Coste unitario», there is nothing to look at."""
+    columns, home, unsure = sources.all_columns(plan), {column: name for name, spec in plan["tables"].items() for column in spec["columns"]}, {}
+    for rule in approach.get("per", []):
+        one, whole, there = rule["one"], rule["all"], [role for role in (rule["one"], rule["all"]) if role in found]
+        if len(there) != 1 or rule["by"] not in found or {one, whole} & {*(given or {})} or {*rule.get("unless", [])} & {*found}:
+            continue
+        role, column, many, thing = there[0], found[there[0]], found[rule["by"]], found.get(rule["of"])
+        if any(" " in phrase and match(phrase, words_of(columns[column]["original"])) >= 0.9 for phrase in named(approach["roles"][role])):
+            continue
+        apart, each = set(), set()
+        for row in rows or []:
+            if row.get(column) is not None and row.get(many):
+                apart.add((row.get(thing), row[column]))
+                each.add((row.get(thing), f"{abs(float(row[column]) / float(row[many])):.3g}"))
+        now = one if len(apart) < len(each) or rows is None and home.get(column) != home.get(many) else whole if len(each) < len(apart) else role
+        found = {now if name == role else name: other for name, other in found.items()}
+        if len(apart) == len(each) and rule.get("ask"):
+            unsure[column] = (now, whole if now == one else one)
+    return found, unsure
+
+
 def is_whole(approach, found, rows):
     """If the last day has all of the list, as when somebody counts every shelf at the end of each day. In a list with the day of each thing, such as when it was last sold, the last day has only
     a few of them, and what there was that day says nothing. It looks at what there is the most of, in the last days that have data."""
@@ -272,6 +295,7 @@ def possible(approach, plan, given=None, rows=None):
     if "date" in approach["roles"] and "date" not in {**mine, **found}:  # no name says which one it is: the first date that there is, if it is not another thing, such as a deadline or a birthday, nor the same day in every row
         moves = lambda name: not rows or len({row.get(name) for row in rows} - {None}) > 1
         found |= {"date": day for day in [name for name, about in columns.items() if about["type"] in ("date", "datetime") and name not in (*found.values(), *private_in(approach, columns)) and moves(name)][:1]}
+    found, unsure = one_or_all(approach, plan, found, given, rows)
     values, others = values_of(approach, found, rows, given, columns)
     found |= signed_in(approach, found, values, rows)
     sums, whole, scales = {}, is_whole(approach, found, rows), beyond(approach, found, rows)
@@ -286,7 +310,7 @@ def possible(approach, plan, given=None, rows=None):
             missing[name] = list(dict.fromkeys(lacks))
         else:
             done.append(name)
-    return {"found": found, "values": values, "others": others, "beyond": scales, "left": [name for name in columns if name not in found.values()], "counts": counted(approach, found, rows),
+    return {"found": found, "values": values, "others": others, "beyond": scales, "unsure": unsure, "left": [name for name in columns if name not in found.values()], "counts": counted(approach, found, rows),
             "totals": {name: one for name, one in sums.items() if one}, "kpis": done, "missing": missing, "said": given or {}}
 
 

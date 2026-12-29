@@ -51,7 +51,7 @@ def lacking(plan, approach, able):
     for kpi, roles in able["missing"].items():
         together.setdefault(tuple(roles), []).append(approach["kpis"][kpi][lang]["name"])
     named = lambda role: words["whole"] if role == focus.WHOLE else approach["roles"][role][lang]["name"]
-    return [(", ".join(names), ", ".join(map(named, roles))) for roles, names in together.items()]
+    return [(", ".join(names), definitions.listed([*map(named, roles)], definitions.SAYS[lang]["and"])) for roles, names in together.items()]
 
 
 def fitting(plan, rows):
@@ -141,6 +141,8 @@ def doubts(plan, name, able, rows):
         column = able["found"][role]
         judged = next((total for total, about in approach["totals"].items() if total not in able["totals"] and any(re.search(rf"\b{role}\b", recipe) for recipe in about["from"])), None)
         asks.append(f"{called(column)} goes up to {top:g}. From which one is it a good one?" + (f" If it is from 8, --column \"{judged}=1 if {column} >= 8 else 0\"" if judged else ""))
+    for column, (now, other) in able["unsure"].items():
+        asks.append(f"{called(column)}: is it {approach['roles'][other][lang]['name']}, or {approach['roles'][now][lang]['name']}? Now it counts as the second one. If it is the first one, --column \"{other}={column}\"")
     if rows is None:
         for role, column in able["found"].items():
             if "values" in approach["roles"][role] and not any(able["values"].get(role, {}).values()):
