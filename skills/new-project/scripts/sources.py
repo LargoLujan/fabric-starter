@@ -475,7 +475,7 @@ def tree_of(expression):
 
 def conditional(expression):
     """If a total has more than columns, numbers and + - * /: a condition, or the time between two dates."""
-    return any(isinstance(node, (ast.IfExp, ast.Call)) for node in ast.walk(tree_of(expression)))
+    return any(isinstance(node, (ast.IfExp, ast.Call, ast.Compare, ast.BoolOp)) for node in ast.walk(tree_of(expression)))
 
 
 def parts_of(tree, added=False):

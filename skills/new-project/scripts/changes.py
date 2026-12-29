@@ -651,7 +651,7 @@ def gold_notebook(plan, destination):
             write = 'fresh.write.format("jdbc").options(url=url, accessToken=sign_in(), driver=driver, dbtable=STAGE).mode("overwrite").save()'
         place = GOLD_SQL.replace("STAGE_WRITE", write)
     days = GOLD_DAYS.replace("WRITE", save)
-    before = ", ".join(f'F.sum(F.expr("{expression}")).alias("{name}")' for name, expression in sums)
+    before = ", ".join(f'F.sum({definitions.expr_of(expression)}).alias("{name}")' for name, expression in sums)
     after = ", ".join(f'F.sum("{name}").alias("{name}")' for name, _ in sums)
     cells = [start, config + "\n" + place, *cells, GOLD, days, f'''
 saved = {saved}

@@ -15,7 +15,11 @@ import warnings
 
 import pytest
 
+import changes
+import definitions
 import sources
+import star
+from test_incremental import DESTINATIONS, compiles, example
 
 COLUMNS = {name: {"type": kind} for name, kind in {
     "tipo": "text", "clase": "text", "importe": "decimal", "unidades": "integer", "existencias": "integer", "minimo": "integer", "nota": "decimal",
@@ -245,3 +249,110 @@ def test_other_names_for_the_columns_do_not_touch_what_is_in_quotes():
     names = {"nombre": "nombre_producto", "tipo": "tipo_caso", "importe": "importe_total"}
     assert sources.renamed("importe * 2 - (importe)", names) == "importe_total * 2 - (importe_total)"
     assert sources.renamed("""importe if (tipo == 'el tipo de importe') or tipo in ("it's nombre", 'tipo \\' nombre') else (importe)""", names) == """importe_total if (tipo_caso == 'el tipo de importe') or tipo_caso in ("it's nombre", 'tipo \\' nombre') else (importe_total)"""
+
+
+# ---------------------------------------------------------------- how it is said
+
+def said(language, expression):
+    """A total as a person reads it. Categoría is the name of that column in the data, and the other ones are said from the name that they have in the plan."""
+    columns = COLUMNS | {"precio": {"type": "decimal"}, "categoria": {"type": "text", "original": "Categoría"}}
+    return definitions.in_words({"language": language, "gold": {"main": "casos", "joins": []}, "tables": {"casos": {"columns": columns}}}, expression)
+
+
+@pytest.mark.parametrize("expression, spanish, english", [
+    ("unidades * precio", "Unidades × Precio", "Unidades × Precio"), ("importe * 1000000 / (unidades - 0.5)", "Importe × 1.000.000 ÷ (Unidades − 0,5)", "Importe × 1,000,000 ÷ (Unidades − 0.5)"), ("importe - (precio - nota)", "Importe − (Precio − Nota)", "Importe − (Precio − Nota)"),
+    ("1 if tipo == 'Con baja' else 0", "las filas con Tipo = «Con baja»", "the rows with Tipo = “Con baja”"), ("1 if tipo != 'Con baja' else 0", "las filas con Tipo ≠ «Con baja»", "the rows with Tipo ≠ “Con baja”"),
+    ("importe if tipo in ('Ingreso', 'Abono') else 0", "Importe, solo de las filas con Tipo = «Ingreso» o «Abono»", "Importe, only from the rows with Tipo = “Ingreso” or “Abono”"),
+    ("importe * precio if categoria == 'Café' else 0", "Importe × Precio, solo de las filas con Categoría = «Café»", "Importe × Precio, only from the rows with Categoría = “Café”"),
+    ("1 if tipo not in ('A', 'B', 'C') else 0", "las filas con Tipo ≠ «A», «B» ni «C»", "the rows with Tipo ≠ “A”, “B” nor “C”"), ("1 if tipo in ('Ropa', 'Otros') else 0", "las filas con Tipo = «Ropa» u «Otros»", "the rows with Tipo = “Ropa” or “Otros”"),
+    ("1 if unidades in (7, 8) else 0", "las filas con Unidades = 7 u 8", "the rows with Unidades = 7 or 8"), ("1 if unidades in (7, -8) else 0", "las filas con Unidades = 7 o −8", "the rows with Unidades = 7 or −8"),
+    ("1 if cerrado is None else 0", "las filas sin Cerrado", "the rows without Cerrado"), ("1 if cerrado is not None else 0", "las filas con Cerrado", "the rows with Cerrado"),
+    ("1 if existencias < minimo else 0", "las filas con Existencias < Minimo", "the rows with Existencias < Minimo"), ("1 if unidades >= 2026 else 0", "las filas con Unidades ≥ 2026", "the rows with Unidades ≥ 2026"),  # a year, or a code: without thousands
+    ("days(abierto, cerrado)", "los días de Abierto a Cerrado", "the days from Abierto to Cerrado"), ("hours(abierto, cerrado)", "las horas de Abierto a Cerrado", "the hours from Abierto to Cerrado"),
+    ("1 if days(abierto, cerrado) > 30 else 0", "las filas con (los días de Abierto a Cerrado) > 30", "the rows with (the days from Abierto to Cerrado) > 30"), ("days(abierto, cerrado) * 8", "(los días de Abierto a Cerrado) × 8", "(the days from Abierto to Cerrado) × 8"),
+    ("importe if tipo == 'a' and nota > 4.5 else 0", "Importe, solo de las filas con Tipo = «a» y con Nota > 4,5", "Importe, only from the rows with Tipo = “a” and with Nota > 4.5"),
+    ("1 if (tipo == 'a' or cerrado is None) and nota > 5 else 0", "las filas (con Tipo = «a» o sin Cerrado) y con Nota > 5", "the rows (with Tipo = “a” or without Cerrado) and with Nota > 5"),
+    ("2 if tipo == 'a' else 3", "si Tipo = «a», 2; si no, 3", "if Tipo = “a”, 2; if not, 3"), ("0 if cerrado is None else days(abierto, cerrado)", "si no hay Cerrado, 0; si no, los días de Abierto a Cerrado", "if there is no Cerrado, 0; if not, the days from Abierto to Cerrado"),
+    ("importe if nota is not None else -importe", "si hay Nota, Importe; si no, −Importe", "if there is Nota, Importe; if not, −Importe"), ("10 if nota > 5 else 5 if nota > 2 else 0", "si Nota > 5, 10; si no, si Nota > 2, 5; si no, 0", "if Nota > 5, 10; if not, if Nota > 2, 5; if not, 0"),
+    ("(importe if tipo == 'a' else 0) - (1 if tipo == 'b' else 0)", "(Importe, solo de las filas con Tipo = «a») − (las filas con Tipo = «b»)", "(Importe, only from the rows with Tipo = “a”) − (the rows with Tipo = “b”)"),
+    ("(1 if tipo == 'a' else 0) * 8", "(si Tipo = «a», 1; si no, 0) × 8", "(if Tipo = “a”, 1; if not, 0) × 8")])
+def test_a_total_in_words(expression, spanish, english):
+    assert [said(language, expression) for language in ("es", "en")] == [spanish, english]
+
+
+@pytest.mark.parametrize("expression", EVERYTHING)
+def test_there_are_words_for_everything_and_no_code_in_them(expression):
+    for language, name in (("es", "Unidades"), ("en", "Unidades")):
+        words = said(language, expression)
+        assert not re.search(r"==|!=|<=|>=|\*|\belse\b|\bNone\b|\bdays\(|[_'\[\]{}]", words) and words.count("(") == words.count(")"), words
+        assert ("unidades" in expression) == (name in words), words
+
+
+def test_a_text_is_said_as_it_is():
+    for text in ODD_TEXTS:
+        assert said("es", f"1 if tipo == {text!r} else 0") == f"las filas con Tipo = «{text}»" and said("en", f"importe if tipo == {text!r} else 0") == f"Importe, only from the rows with Tipo = “{text}”"
+
+
+def test_only_a_total_with_decimals_shows_them():
+    plan = {"gold": {"main": "casos", "joins": []}, "tables": {"casos": {"columns": COLUMNS}}}
+    shown = {one: definitions.number_format(plan, {"sum": one}) for one in ("1 if tipo == 'N/A' else 0", "days(abierto, cerrado)", "unidades if importe > 0.5 else 0", "hours(abierto, cerrado)", "importe if tipo == 'N/A' else 0", "days(abierto, cerrado) / 7", "unidades * 2", "unidades / 2")}
+    assert list(shown.values()) == ["#,0"] * 3 + ["#,0.00"] * 3 + ["#,0", "#,0.00"]
+
+
+# ---------------------------------------------------------------- the notebooks that work them out
+
+ODD = [{"name": f"Total {number}", "sum": f"unidades if categoria == {text!r} else 0"} for number, text in enumerate(ODD_TEXTS)] + [  # in the coffee shop, the category comes from the other table
+    {"name": "Sin fecha", "sum": "1 if fecha is None else 0"}, {"name": "Doble", "sum": "unidades * 2 if precio > 1.5 else unidades"}, {"name": "Unidades", "sum": "unidades"}, {"name": "Filas", "count": True}]
+
+
+def sql_of(plan):
+    """The SQL of each total of a plan, by its column in gold."""
+    return {definitions.measure_column(plan, one): sources.to_sql(sources.parse(one["sum"], sources.all_columns(plan))) if "sum" in one else "1" for one in plan["gold"]["measures"]}
+
+
+def given_to_spark(notebook, place):
+    """The SQL of each total that a notebook has in one place, {name: SQL}, as Python reads its texts: the ones of F.expr("...").alias("...") inside the line, or the cell, that begins like that."""
+    cells = ast.parse("\n".join(line for line in compiles(notebook).splitlines() if not line.startswith("# "))).body
+    [there] = [cell for cell in cells if ast.unparse(cell).startswith(place)]
+    named = [node for node in ast.walk(there) if isinstance(node, ast.Call) and getattr(node.func, "attr", "") == "alias"]
+    return {node.args[0].value: one.args[0].value for node in named for one in ast.walk(node.func.value) if isinstance(one, ast.Call) and getattr(one.func, "attr", "") == "expr"}
+
+
+@pytest.mark.parametrize("to", list(DESTINATIONS))
+def test_what_gets_to_spark_is_what_the_plan_says(tmp_path, monkeypatch, to):
+    """Whatever there is inside the texts: a quote, two, or a \\. In the usual notebook, in the one of new-data, and in the one of the star."""
+    plan = example(tmp_path, monkeypatch, to=to)
+    plan["gold"]["measures"] = ODD
+    asked, groups = sql_of(plan), {name for name, _ in definitions.gold_parts(plan)[1]}
+    usual, new = definitions.gold_notebook(plan, DESTINATIONS[to]), changes.gold_notebook(plan, DESTINATIONS[to])
+    table = given_to_spark(usual, "table = data.groupBy(")
+    assert {name: sql for name, sql in table.items() if name not in groups} == asked and set(table) == {*asked, *groups}
+    for notebook in (usual, new, star.notebook(plan, {"destination": DESTINATIONS[to]})):
+        assert given_to_spark(notebook, "checks['totals_in_silver'] = ") == asked
+    assert given_to_spark(star.notebook(plan, {"destination": DESTINATIONS[to]}), "facts = facts.select(").items() >= asked.items()
+    [written] = [node.value for node in ast.parse(compiles(new)).body if ast.unparse(node).startswith("SUMS = ")]
+    assert dict(ast.literal_eval(written)) == asked
+    assert definitions.worked_out(plan, usual) == definitions.worked_out(plan, new) == dict.fromkeys(asked, (True, True))
+
+
+@pytest.mark.parametrize("made, only_the_check", [(definitions.gold_notebook, (True, False)), (changes.gold_notebook, (False, True))])
+def test_a_condition_that_somebody_changed_by_hand_is_seen(tmp_path, monkeypatch, made, only_the_check):
+    """(the total of silver, the one of gold): if each one is worked out as the plan says. The usual notebook has the same line twice, and which one of them changed is not known."""
+    plan = example(tmp_path, monkeypatch)
+    plan["gold"]["measures"] = [{"name": "Cafés", "sum": "unidades if categoria == 'Café \"solo\"' else 0"}]
+    notebook, ours, theirs = made(plan, DESTINATIONS["lakehouse"]), r"""= 'Café \"solo\"' THEN""", r"""= 'Café' THEN"""
+    assert notebook.count(ours) == 2
+    changed = notebook, notebook.replace(ours, theirs, 1), theirs.join(notebook.rsplit(ours, 1)), notebook.replace(ours, theirs)
+    assert [definitions.worked_out(plan, text) for text in changed] == [{"total_cafes": found} for found in ((True, True), (True, False), only_the_check, (False, False))]
+
+
+@pytest.mark.parametrize("mode", ["overwrite", "merge"])
+def test_the_notebooks_of_silver_compare_only_what_the_main_table_has(tmp_path, monkeypatch, mode):
+    """To compare the three ways of loading, silver adds up the totals of its own rows. A condition can look at a column of another table, and that is not there."""
+    plan = example(tmp_path, monkeypatch)
+    plan["incremental"]["gold"] = mode
+    plan["gold"]["measures"] = ODD
+    sums = changes.main_sums(plan)
+    assert list(sums) == ["Sin fecha", "Doble", "Unidades"] and sums["Sin fecha"] == "CASE WHEN `fecha` IS NULL THEN 1 ELSE 0 END"
+    [found] = [ast.literal_eval(word.value) for node in ast.walk(ast.parse(compiles(changes.silver_notebook(plan)))) if isinstance(node, ast.Call) for word in node.keywords if word.arg == "compare"]
+    assert found == sums

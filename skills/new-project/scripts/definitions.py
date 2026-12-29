@@ -1,4 +1,5 @@
 """Write the files of each Fabric item from the plan: notebooks, pipeline, semantic model and report."""
+import ast
 import datetime
 import decimal
 import hashlib
@@ -8,7 +9,7 @@ import uuid
 
 from sources import m_value
 
-from sources import all_columns, columns_in, named_cell, parse, safe_name, to_sql
+from sources import all_columns, columns_in, named_cell, parse, safe_name, to_sql, whole
 
 SCHEMA = "https://developer.microsoft.com/json-schemas/fabric/"
 NO_ID = "00000000-0000-0000-0000-000000000000"
@@ -182,15 +183,86 @@ def number_format(plan, measure):
     """Two decimals when the total can have them (a column with decimals, or a division), so that 3.34 is not shown as 3."""
     if "count" in measure:
         return "#,0"
-    columns = all_columns(plan)
-    exact = "/" not in measure["sum"] and all(columns[name]["type"] == "integer" for name in columns_in(measure["sum"], columns))
-    return "#,0" if exact else "#,0.00"
+    return "#,0" if whole(measure["sum"], all_columns(plan)) else "#,0.00"
 
 
 def label(plan, column):
     """The name people see in the model and the report: 'categoria' -> 'Categoría', 'product_id' -> 'Product id'."""
     original = all_columns(plan).get(column, {}).get("original", column)
     return original if re.search(r"[^A-Za-z0-9_]", original) and safe_name(original) == column else column.replace("_", " ").capitalize()  # a column with another name in the plan keeps that one
+
+
+SIGNS = {ast.Add: "+", ast.Sub: "−", ast.Mult: "×", ast.Div: "÷", ast.Eq: "=", ast.NotEq: "≠", ast.Lt: "<", ast.LtE: "≤", ast.Gt: ">", ast.GtE: "≥", ast.In: "=", ast.NotIn: "≠"}
+SAYS = {  # how a total is said. A condition has two ways: of some rows, or with if. In each one: what is compared, a column that has something, and one that is empty
+    "en": {"rows": "the rows {}", "only": "{}, only from {}", "if": "{}, {}; if not, {}", "days": "the days from {} to {}", "hours": "the hours from {} to {}", "and": "and", "or": "or", "nor": "nor", "text": "“{}”",
+           "of rows": ("with {}", "with {}", "without {}"), "with if": ("if {}", "if there is {}", "if there is no {}")},
+    "es": {"rows": "las filas {}", "only": "{}, solo de {}", "if": "{}, {}; si no, {}", "days": "los días de {} a {}", "hours": "las horas de {} a {}", "and": "y", "or": "o", "nor": "ni", "text": "«{}»",
+           "of rows": ("con {}", "con {}", "sin {}"), "with if": ("si {}", "si hay {}", "si no hay {}")},
+}
+
+
+def counts_rows(node):
+    """If a calculation is 1 if ... else 0: what it adds up is how many rows meet the condition."""
+    return isinstance(node, ast.IfExp) and [getattr(one, "value", None) for one in (node.body, node.orelse)] == [1, 0]
+
+
+def in_words(plan, expression):
+    """The calculation of a total as a person says it, in the language of the project, with the names that they see and without code: the rows with Kind = “Lost time”.
+    What does not fit in a usual way of saying it goes with if."""
+    words = SAYS.get(plan["language"], SAYS["en"])
+
+    def number(value, grouped=True):
+        text = format(decimal.Decimal(repr(value)), ",f" if grouped else "f")
+        return text.translate(str.maketrans(",.", ".,")) if plan["language"] == "es" else text
+
+    def listed(names, word):
+        if word == "o" and re.match(r"«?(h?[oó]|8|11(?!\d))", names[-1], re.IGNORECASE):  # in Spanish, «Otros» or 8 cannot go after an o: it is u
+            word = "u"
+        return f"{', '.join(names[:-1])} {word} {names[-1]}" if len(names) > 1 else names[0]
+
+    def side(node):
+        """One side of a comparison. Its numbers go without thousands: they can be a year, or a code."""
+        if isinstance(node, ast.Constant):
+            return words["text"].format(node.value) if isinstance(node.value, str) else number(node.value, grouped=False)
+        if isinstance(node, ast.UnaryOp) and isinstance(node.operand, ast.Constant):
+            return "−" + side(node.operand)
+        return f"({value(node)})" if isinstance(node, (ast.IfExp, ast.Call)) else value(node)
+
+    def condition(node, way):
+        if isinstance(node, ast.BoolOp):
+            return listed([f"({condition(one, way)})" if isinstance(one, ast.BoolOp) else condition(one, way) for one in node.values], words["and" if isinstance(node.op, ast.And) else "or"])
+        (compared, there, empty), op, right = words[way], node.ops[0], node.comparators[0]
+        if isinstance(op, (ast.Is, ast.IsNot)):
+            return (empty if isinstance(op, ast.Is) else there).format(label(plan, node.left.id))
+        other = listed([side(one) for one in right.elts], words["nor" if isinstance(op, ast.NotIn) else "or"]) if isinstance(op, (ast.In, ast.NotIn)) else side(right)
+        return compared.format(f"{side(node.left)} {SIGNS[type(op)]} {other}")
+
+    def strength(node):
+        """How well a part holds together. What is looser than the sign beside it goes in parentheses."""
+        return (2 if isinstance(node.op, (ast.Mult, ast.Div)) else 1) if isinstance(node, ast.BinOp) else 3 if isinstance(node, (ast.Name, ast.Constant)) else 0
+
+    def value(node, together=False):
+        """together: it is about all the rows at once, as when it is alone, or added to something. Inside a product, or of a condition, it is about each row, and then it cannot be said that it is some rows."""
+        if isinstance(node, ast.BinOp):
+            level, still = strength(node), together and strength(node) == 1
+            sides = [value(one, still) if strength(one) > level or strength(one) == level and one is node.left else f"({value(one, still)})" for one in (node.left, node.right)]
+            return f"{sides[0]} {SIGNS[type(node.op)]} {sides[1]}"
+        if isinstance(node, ast.UnaryOp):
+            return f"−{value(node.operand)}" if strength(node.operand) == 3 else f"−({value(node.operand, together)})"
+        if isinstance(node, ast.Constant):
+            return number(node.value)
+        if isinstance(node, ast.Name):
+            return label(plan, node.id)
+        if isinstance(node, ast.Call):
+            return words[node.func.id].format(*(label(plan, one.id) for one in node.args))
+        rows = words["rows"].format(condition(node.test, "of rows"))
+        if together and counts_rows(node):
+            return rows
+        if together and getattr(node.orelse, "value", None) == 0 and not isinstance(node.body, ast.Constant) and not any(isinstance(one, ast.IfExp) for one in ast.walk(node.body)):
+            return words["only"].format(value(node.body), rows)
+        return words["if"].format(condition(node.test, "with if"), f"({value(node.body)})" if isinstance(node.body, ast.IfExp) else value(node.body), value(node.orelse))
+
+    return value(parse(expression, all_columns(plan)), together=True)
 
 
 META = '# METADATA ********************\n\n# META {\n# META   "language": "python",\n# META   "language_group": "synapse_pyspark"\n# META }\n'
@@ -459,15 +531,20 @@ data = data.drop("_found")
     return cells, groups, sums
 
 
+def expr_of(sql):
+    """How a notebook gives Spark a piece of SQL: as a text of Python, which can have quotes and \\ inside."""
+    return f"F.expr({json.dumps(sql, ensure_ascii=False)})"
+
+
 def gold_notebook(plan, destination):
     start, save, saved = gold_place(plan, destination)
     cells, groups, sums = gold_parts(plan)
     cells = [start, *cells]
     cells.append("\n".join([
         "table = data.groupBy(", *[f'    F.expr("{expression}").alias("{name}"),' for name, expression in groups], ").agg(",
-        *[f'    F.sum(F.expr("{expression}")).alias("{name}"),' for name, expression in sums], ")",
+        *[f'    F.sum({expr_of(expression)}).alias("{name}"),' for name, expression in sums], ")",
         save]))
-    before = ", ".join(f'F.sum(F.expr("{expression}")).alias("{name}")' for name, expression in sums)
+    before = ", ".join(f'F.sum({expr_of(expression)}).alias("{name}")' for name, expression in sums)
     after = ", ".join(f'F.sum("{name}").alias("{name}")' for name, _ in sums)
     cells.append(f'''
 saved = {saved}
@@ -483,7 +560,7 @@ def worked_out(plan, text):
     """If a gold notebook works out each total as the plan says, {its column: (the one of silver, the one of gold)}. It has the formula twice: to check the table, and to make it, which in new-data is in SUMS."""
     found = {}
     for column, formula in gold_parts(plan)[2]:
-        times = text.count(f'F.sum(F.expr("{formula}")).alias("{column}")')
+        times = text.count(f'F.sum({expr_of(formula)}).alias("{column}")')
         found[column] = (times > 0, times > 1 or json.dumps([column, formula], ensure_ascii=False) in text)
     return found
 

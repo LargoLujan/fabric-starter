@@ -319,7 +319,7 @@ def notebook(plan, state):
     new = {column["is"]: column["column"] for column in calendar["columns"]}
     kinds = {column["column"]: column["type"] for column in shape["fact"]["columns"]}
     fact = [f'    F.expr("{sql[name]}").alias("{name}"),' for name in kinds if name in sql] + [f'    "{dim["key"]}",' for dim in shape["dims"]]
-    fact += [f'    F.expr("{expression}").cast("{"bigint" if kinds[name] == "integer" else "double"}").alias("{name}"),' for name, expression in sums]
+    fact += [f'    {definitions.expr_of(expression)}.cast("{"bigint" if kinds[name] == "integer" else "double"}").alias("{name}"),' for name, expression in sums]
     added = lambda what: ", ".join(what(name, expression) for name, expression in sums)
     made = CALENDAR
     for old, name in {"NEW_DAY": new["day"], "NEW_DATA": new["data"], "NEW_YEAR": new["year"], "NEW_MONTH": new["month"], "NEW_NAME": new["month_name"], "NEW_NUMBER": new["month_number"], "DAY": shape["fact"]["day"], "MONTHS": json.dumps(words["months"], ensure_ascii=False), '"TABLE"': f'"{calendar["table"]}"'}.items():
@@ -330,7 +330,7 @@ def notebook(plan, state):
 save(facts, "{shape["fact"]["table"]}")  # the last one: what it points to is already there
 saved = spark.read.format("delta").load(f"{{gold}}/{shape["fact"]["table"]}")
 checks["without_date"] = saved.filter("`{shape["fact"]["day"]}` is null").count()
-checks["totals_in_silver"] = data.agg({added(lambda name, expression: f'F.sum(F.expr("{expression}")).alias("{name}")')}).first().asDict()
+checks["totals_in_silver"] = data.agg({added(lambda name, expression: f'F.sum({definitions.expr_of(expression)}).alias("{name}")')}).first().asDict()
 checks["totals"] = saved.agg({added(lambda name, expression: f'F.sum("{name}").alias("{name}")')}).first().asDict()
 ''']
     title, text = ABOUT[plan["language"]]
