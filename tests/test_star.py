@@ -870,7 +870,9 @@ def roles_in(there, model):
 def test_the_roles_are_born_with_the_star(tmp_path, monkeypatch, capsys):
     """The kitchen sees only the food, and no sales, as in the model of always. Its column is in another table now, and so is what it cannot see."""
     folder, there, _ = star_of(tmp_path, monkeypatch, rules=RULES)
-    assert "Nace con los mismos roles que el modelo de siempre: Cocina y Dirección" in capsys.readouterr().out
+    said = capsys.readouterr().out
+    assert "Nace con los mismos roles que el modelo de siempre: Cocina y Dirección" in said and not there.orders
+    assert "NOTE: the role Cocina does not see Ventas, so in this report its people would find an error in: Ventas, último mes, " in said.rpartition("The plan is ready")[0]  # before their yes: after it, it is already made
     assert do(folder, "apply", monkeypatch=monkeypatch)
     model, said = pieces(folder)[1], capsys.readouterr().out
     assert roles_in(there, model) == {"Dirección": "role 'Dirección' modelPermission: read",

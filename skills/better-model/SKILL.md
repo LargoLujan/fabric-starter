@@ -60,7 +60,7 @@ Both go in the model, for the reports that they make. The report of this guide d
 
 `draft` only writes the part `star` of `plan.json`, on this computer. After any change by hand in that part, run `plan "<project folder>"`, and repeat until there is no FIX. `draft --again` writes the proposal again, and the names of what is already made stay.
 
-Show the plan **word for word as the script prints it**: the drawing, the tables and the lines below. Say that nothing has changed yet, and that with their yes a notebook runs, and a second model is made. **End your message there.**
+Show the plan **word for word as the script prints it**: the drawing, the tables and the lines below. If there is a NOTE, say it too, in their language: it is what the report will not show, or what gives an error to some people. Say that nothing has changed yet, and that with their yes a notebook runs, and a second model is made. **End your message there.**
 
 ## 3. Apply
 

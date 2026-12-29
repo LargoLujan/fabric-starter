@@ -691,6 +691,8 @@ def print_plan(project):
     print("\n" + "\n".join(f"- {line}" for line in lines))
     if left := left_behind(project):
         print(f"\nNOTE: {', '.join(left)} was made before, and the star does not use it any more. It stays there until the project is deleted")
+    for line in pages.before(plan, project.state):
+        print("\n" + line)
     print("\nThe plan is ready. Nothing has been changed yet.\nNext: copy to the person the drawing, the tables and the lines above word for word, and ask if it is right.")
     return True
 

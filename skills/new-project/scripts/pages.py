@@ -379,6 +379,28 @@ def errors_for(role, fields, found):
     return list(dict.fromkeys(titles))
 
 
+def notes(plan, fields, found):
+    """What the report does not show, and what gives an error to the people of a role. star.py says it with its plan too: after the yes, it would be late."""
+    lines = []
+    if out := [one["name"] for one in fields["measures"][4:]] + [one["column"] for one in fields["groups"][2:]]:  # they are in the model, and match: without this line, nobody would know that the report does not show them
+        lines.append(f"NOTE: the report has room for four totals and two groups, the first ones of gold in plan.json. Not in it: {', '.join(out)}. The model has them, for other reports. "
+                     "Say it, and ASK which ones they want to see. To change them, put those first in gold.measures and in gold.by, and do gold, model, report and star.py apply again.")
+    for role in definitions.rules_in_model(plan).get("roles", []):
+        if titles := errors_for(role, fields, found):
+            lines.append(f"NOTE: the role {role['name']} does not see {', '.join(role['hide'])}, so in this report its people would find an error in: {', '.join(titles)}. Say it before anybody shares it. The best thing for them is another report, without it: they make it in Fabric.")
+    return lines
+
+
+def before(plan, state):
+    """The same, of a report that is not made yet. If its style is not well written, nothing: whoever makes the report says that better."""
+    import star
+    fields = star.fields(plan)
+    try:
+        return notes(plan, fields, Pages(plan, state, fields, style.make(plan.get("style") or "clean")).all())
+    except ValueError:
+        return []
+
+
 def report(plan, state, folder):
     """The whole report. What it cannot do well, it says before writing anything."""
     import star  # it is star.py that asks for this file: at the top, each one would wait for the other
@@ -403,9 +425,5 @@ def report(plan, state, folder):
     definitions.write(folder / "definition/pages/pages.json", {"$schema": SCHEMA + "pagesMetadata/1.0.0/schema.json", "pageOrder": [page["about"]["name"] for page in found], "activePageName": "summary"})
     for page in found:
         write_page(folder, page)
-    if out := [one["name"] for one in fields["measures"][4:]] + [one["column"] for one in fields["groups"][2:]]:  # they are in the model, and match: without this line, nobody would know that the report does not show them
-        print(f"NOTE: the report has room for four totals and two groups, the first ones of gold in plan.json. Not in it: {', '.join(out)}. The model has them, for other reports. "
-              "Say it, and ASK which ones they want to see. To change them, put those first in gold.measures and in gold.by, and do gold, model, report and star.py apply again.")
-    for role in definitions.rules_in_model(plan).get("roles", []):
-        if titles := errors_for(role, fields, found):
-            print(f"NOTE: the role {role['name']} does not see {', '.join(role['hide'])}, so in this report its people would find an error in: {', '.join(titles)}. Say it before anybody shares it. The best thing for them is another report, without it: they make it in Fabric.")
+    for line in notes(plan, fields, found):
+        print(line)
