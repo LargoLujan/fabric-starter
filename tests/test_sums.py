@@ -9,7 +9,6 @@ So it says if the calculation is right, and not if the real Spark accepts each w
 import ast
 import datetime
 import itertools
-import json
 import re
 import sqlite3
 import sys
@@ -458,7 +457,7 @@ def test_a_project_with_conditions_from_the_plan_to_the_model(tmp_path, monkeypa
     for name in build.STEPS:
         project.step(name)
         said = capsys.readouterr().out
-        assert "NO, something is wrong" not in said and said.count("Match: yes") == {"gold": len(ASKED), "model": len(ASKED)}.get(name, said.count("Match: yes")), said
+        assert "NO, something is wrong" not in said and said.count("Match: yes") == {"bronze": 1, "gold": len(ASKED), "model": len(ASKED)}.get(name, 0), said
         if name == "gold":
             assert [compared(total, number, number, number) for total, (_, _, number) in ASKED.items()] == [line for line in said.splitlines() if "Match: " in line]
     assert state_of(project.folder)["totals"] == pytest.approx({name: number for name, (_, _, number) in ASKED.items()})
