@@ -9,6 +9,7 @@ import sys
 import pytest
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "skills/new-project/scripts"))
+import definitions
 import focus
 import focus_drawing
 import focus_page
@@ -62,7 +63,7 @@ def choir(formula, rows, language="en", **more):
     """A KPI that nobody has, over a table with a day, a voice, and how many people and songs there were. Its numbers, and the KPI."""
     plan = project({"Day": "date", "Voice": "text", "People": "integer", "Songs": "integer"}, language, by=["day", "voice"], measures=[{"name": "People", "sum": "people"}, {"name": "Songs", "sum": "songs"}])
     words = {"name": "The one", "unit": "", "asks": "", "beware": ""}
-    focus.ALL["choir"] = {"roles": {}, "kpis": {"one": {"formula": formula, "en": words, "es": words, **more}}}
+    focus.ALL["choir"] = {"roles": {}, "totals": {}, "kpis": {"one": {"formula": formula, "en": words, "es": words, **more}}}
     plan["focus"] = {"id": "choir", "with": {}, "totals": {"people": "People", "songs": "Songs"}, "kpis": [{"id": "one"}]}
     return focus.Numbers(plan, [dict(zip(("day", "voice", "people", "songs"), row)) for row in rows], today=DAY(2026, 3, 20)), focus.kpis(plan)[0], plan
 
@@ -103,10 +104,53 @@ def test_a_month_is_compared_with_the_same_days_of_the_one_before():
     numbers, kpi, _ = choir("people", [(DAY(2026, 2, 1), "High", 10, 1), (DAY(2026, 2, 27), "High", 90, 1), (DAY(2026, 3, 2), "High", 12, 1)], good="up", over=None, few=["people", 0])
     assert numbers.two(kpi) == (DAY(2026, 3, 2), 12, 10)  # and not with the 90 of February 27, which would make any month that begins look bad
     assert numbers.change(kpi) == "▲ Better: Feb 10 → Mar 12"
-    late, kpi, _ = choir("people", [(DAY(2026, 2, 9), "High", 10, 1), (DAY(2026, 3, 30), "High", 12, 1)], good="up", few=["people", 0])
+    late, kpi, _ = choir("people", [(DAY(2026, 2, 9), "High", 10, 1), (DAY(2026, 2, 12), "High", 10, 1), (DAY(2026, 3, 30), "High", 12, 1)], good="up", few=["people", 0])
     assert late.change(kpi) is None  # the data begins on February 9: it is not a whole month, and it is not compared
     end, kpi, _ = choir("people", [(DAY(2026, 2, 1), "High", 10, 1), (DAY(2026, 2, 28), "High", 5, 1), (DAY(2026, 3, 31), "High", 15, 1)], good="down", few=["people", 0])
     assert end.two(kpi)[1:] == (15, 15) and end.better(kpi) == 0 and end.change(kpi) == "= The same: Feb 15 → Mar 15"  # a whole month, with a whole month
+
+
+def test_a_row_for_each_month_is_compared_too():
+    """The first one is of January 31, and nothing is missing before it: that month has only one day. With another day in it, the first weeks of that year are not there."""
+    ends = [(DAY(2025, 1, 31), "High", 10, 1), (DAY(2025, 2, 28), "High", 20, 1), (DAY(2025, 3, 31), "High", 90, 1), (DAY(2026, 1, 31), "High", 15, 1), (DAY(2026, 2, 28), "High", 30, 1)]
+    numbers, kpi, _ = choir("people", ends, good="up", over="year")
+    assert numbers.two(kpi)[1:] == (45, 30) and numbers.change(kpi) == "▲ Better than in 2025: 30"
+    numbers, kpi, _ = choir("people", [(DAY(2025, 1, 30), "High", 1, 1), *ends], good="up", over="year")
+    assert numbers.change(kpi) is None
+
+
+def test_a_list_without_any_date():
+    """What there is in a place today: a row for each thing. What there was on the last day is all of it, and there is nothing to compare it with. What needs days is still missing."""
+    names = {language: {"name": "The one", "unit": "", "asks": "", "beware": ""} for language in ("en", "es")}
+    roles = {"date": {"is": "date", "en": {"name": "day", "words": ["day"]}, "es": {"name": "día", "words": ["dia"]}}, "people": {"is": "number", "en": {"name": "people", "words": ["people"]}, "es": {"name": "personas", "words": ["personas"]}}}
+    focus.ALL["choir"] = {"roles": roles, "totals": {"people": {"en": "People", "es": "Personas", "from": ["people"]}}, "kpis": {"now": {"formula": "last(people)", **names}, "each": {"formula": "mean(people)", **names}, "year": {"formula": "people", "over": "year", **names}}}
+    plan = project({"Voice": "text", "People": "integer"}, by=["voice"], measures=[{"name": "People", "sum": "people"}])
+    able = focus.possible(focus.ALL["choir"], plan)
+    assert able["kpis"] == ["now"] and able["missing"] == {"each": ["date"], "year": ["date"]}
+    plan["focus"] = {"id": "choir", "with": {}, "totals": {"people": "People"}, "kpis": [{"id": "now"}]}
+    numbers, kpi = focus.Numbers(plan, [{"voice": "High", "people": 7}, {"voice": "Low", "people": 5}]), focus.kpis(plan)[0]
+    assert numbers.value(kpi) == 12 and numbers.change(kpi) is None and focus.in_words(plan, kpi) == "People" and focus.Dax(plan).value(kpi) == "[People]"
+    plan["tables"]["t"]["columns"]["seen_on"] = {"original": "Seen on", "type": "date"}
+    assert focus.possible(focus.ALL["choir"], plan)["missing"]["now"] == ["date"]  # with a date in the file, nobody knows if it is all of the same day
+
+
+@pytest.mark.parametrize("formula, said", [
+    ("last(people) / mean(songs)", "People on the last day ÷ (Songs ÷ days with data)"), ("people / (songs / 7)", "People ÷ (Songs ÷ 7)"), ("people / songs * 100", "People ÷ Songs × 100"), ("people - (songs - 2)", "People − (Songs − 2)"),
+    ("(people - songs) / (people + songs)", "(People − Songs) ÷ (People + Songs)"), ("1 - songs / people", "1 − Songs ÷ People"), ("mean(people) * 1000 / songs", "People ÷ days with data × 1,000 ÷ Songs")])
+def test_a_formula_in_words_gives_the_same_number(formula, said):
+    """Whoever does it by hand, from left to right and first what is inside of the brackets, gets what the card says."""
+    _, kpi, plan = choir(formula, SUNG)
+    assert focus.in_words(plan, kpi) == said
+
+
+def test_a_total_can_have_fewer_decimals():
+    """In 419,097.53 of sales, the cents only make it harder to read. The total is the same: only the way it is written changes."""
+    plan = project({"Day": "date", "Sales": "decimal", "Cost": "decimal"}, by=["day"], measures=[{"name": "Sales", "sum": "sales"}, {"name": "Cost", "sum": "cost"}])
+    words = {"name": "Sales", "unit": "", "asks": "", "beware": ""}
+    focus.ALL["choir"] = {"roles": {}, "totals": {"money": {"en": "Sales", "es": "Ventas", "from": ["sales"], "digits": 0}, "cost": {"en": "Cost", "es": "Coste", "from": ["cost"]}}, "kpis": {"money": {"formula": "money", "en": words, "es": words}}}
+    plan["focus"] = {"id": "choir", "with": {}, "totals": {"money": "Sales", "cost": "Cost"}, "kpis": [{"id": "money"}]}
+    formats = {one["name"]: definitions.number_format(plan, one) for one in plan["gold"]["measures"]}
+    assert formats == {"Sales": "#,0", "Cost": "#,0.00"} and focus.kpis(plan)[0]["format"] == "#,0"
 
 
 @pytest.mark.parametrize("formula, wrong", [("people /", "is not a calculation"), ("people ** 2", "can only have"), ("sum(people)", "can only have"), ("last(people + songs)", "can only have"), ("money / songs", "can only have"), ("__import__('os')", "can only have"), ("'a'", "can only have")])
@@ -215,7 +259,7 @@ def test_an_approach_is_whole(name):
     for role in one["roles"].values():
         assert role["is"] in ("date", "group", "number") and all(role[language]["name"] and role[language]["words"] for language in ("en", "es"))
     recipes = " ".join(re.sub(r"'[^']*'", "", recipe) for about in one["totals"].values() for recipe in about["from"])
-    assert set(re.findall(r"[a-z_]+", recipes)) <= {*one["roles"], "if", "else", "in", "is", "not", "and", "or", "days", "hours", "rows", "unless", "None"}
+    assert set(re.findall(r"[A-Za-z_]+", recipes)) <= {*one["roles"], "if", "else", "in", "is", "not", "and", "or", "days", "hours", "rows", "unless", "None"}
     called = {"en": [], "es": []}
     for number, kpi in one["kpis"].items():
         assert set(kpi) <= {"formula", "over", "digits", "percent", "good", "sign", "compare", "needs", "few", "en", "es", "source"} and kpi.get("good") in ("up", "down", None)
@@ -227,8 +271,9 @@ def test_an_approach_is_whole(name):
             assert not [part for part, most in ROOM.items() if len(kpi[language][part]) > most], number
             called[language] += [] if number in one["totals"] else [kpi[language]["name"].lower()]
     for total in one["totals"].values():
+        assert set(total) - {"short", "digits"} == {"en", "es", "from"}
         for language in ("en", "es"):
-            assert len(total[language]) <= 24
+            assert len(total[language]) <= 24 and len(total.get("short", total)[language]) <= 24
             called[language].append(total[language].lower())
     assert all(len(set(names)) == len(names) for names in called.values()), "two things would have the same name in the model"
 

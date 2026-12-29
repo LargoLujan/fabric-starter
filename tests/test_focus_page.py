@@ -127,7 +127,7 @@ def problems(there, known):
                 roles = set(body["query"]["queryState"])
                 if not ROLES[kind] <= roles <= ROLES[kind] | MORE.get(kind, set()):
                     found.append(f"{where}: its data is not where a {kind} looks for it: {roles}")
-                if kind != "slicer" and file != "under" and not said(around["title"], "text"):
+                if kind != "slicer" and not said(around["title"], "text"):
                     found.append(f"{where}: it has no title")
             found += [f"{where}: the model has no {one[0].lower()} {one[2]}" for one in fields_asked(piece) if one not in known]
             found += [f"{where}: {one['Literal']['Value']} is not written as Power BI reads it" for one in inside(piece) if "Literal" in one and not re.fullmatch(r"true|false|null|-?\d+(\.\d+)?[DL]|'([^']|'')*'", str(one["Literal"]["Value"]))]

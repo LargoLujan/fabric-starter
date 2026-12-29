@@ -29,11 +29,11 @@ import sources
 AREAS = ("shop", "online", "marketing", "finance", "people", "safety", "students", "operations", "support", "stock")
 ALL = {name: json.loads(file.read_text(encoding="utf-8")) for name in AREAS if (file := pathlib.Path(__file__).parent.parent / "approaches" / f"{name}.json").exists()}
 SPECIAL = ("last", "mean", "since", "past")
-A_WEEK = 7  # a month, or a year, is only compared with the one before if the data reaches its first week
+A_WEEK = 7  # a month, or a year, is only compared with the one before if the data reaches its first week, or its first month when there is only one day in each month: then that day is the whole month
 OWN = "own"  # the id of a KPI that the person wrote
 TIMES = {  # the columns that gold makes from the date, when an approach asks for them: how they are called there and in the model
-    "en": {"weekday": ("weekday", "Day of the week"), "weekday_number": ("weekday_number", "Day of the week (number)"), "season": ("month_name", "Month of the year"), "season_number": ("month_number", "Month of the year (number)"), "hour": ("hour_of_day", "Hour")},
-    "es": {"weekday": ("dia_semana", "Día de la semana"), "weekday_number": ("dia_semana_numero", "Día de la semana (número)"), "season": ("mes_nombre", "Mes del año"), "season_number": ("mes_numero", "Mes del año (número)"), "hour": ("hora_del_dia", "Hora")},
+    "en": {"start": ("month_start", "Month and year"), "weekday": ("weekday", "Day of the week"), "weekday_number": ("weekday_number", "Day of the week (number)"), "season": ("month_name", "Month of the year"), "season_number": ("month_number", "Month of the year (number)"), "hour": ("hour_of_day", "Hour")},
+    "es": {"start": ("mes_inicio", "Mes y año"), "weekday": ("dia_semana", "Día de la semana"), "weekday_number": ("dia_semana_numero", "Día de la semana (número)"), "season": ("mes_nombre", "Mes del año"), "season_number": ("mes_numero", "Mes del año (número)"), "hour": ("hora_del_dia", "Hora")},
 }
 MONTHS = {"en": "JanFebMarAprMayJunJulAugSepOctNovDec", "es": "enefebmarabrmayjunjulagosepoctnovdic"}  # written here, and not asked to FORMAT: some computers put a dot after the month, and others do not
 DAYS = {"en": ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"), "es": ("lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo")}
@@ -182,7 +182,7 @@ def possible(approach, plan, given=None, rows=None):
     for name, one in approach["kpis"].items():
         needed = [*needed_by(one, language), *one.get("needs", [])]
         lacks = [role for total in needed if not sums[total] for role in missing_for(approach, total, found)]
-        lacks += ["date"] if asks_for_days(one, language) and "date" not in found else []
+        lacks += ["date"] if asks_for_days(one, language, plan) and "date" not in found else []
         if lacks or any(not sums[total] for total in needed):
             missing[name] = list(dict.fromkeys(lacks))
         else:
@@ -247,25 +247,35 @@ def specials_in(formula):
     return [node.func.id for node in ast.walk(read(formula) if isinstance(formula, str) else formula) if isinstance(node, ast.Call)]
 
 
-def asks_for_days(kpi, language):
-    return bool(specials_in(formula_of(kpi, language))) or kpi.get("over") == "year"
+def since_what(kpi):
+    """In a KPI of days since something, the total that it looks for. None in the others."""
+    return next((node.args[0].id for node in ast.walk(kpi["tree"]) if isinstance(node, ast.Call) and node.func.id == "since"), None)
+
+
+def asks_for_days(kpi, language, plan):
+    """If a KPI needs a date. What there was on the last day does not, in a file without any: a list of what is in the warehouse, with a row for each thing, is all of it of today."""
+    special = set(specials_in(formula_of(kpi, language)))
+    dated = any(column["type"] in ("date", "datetime") for column in sources.all_columns(plan).values())
+    return bool(special if dated else special - {"last"}) or kpi.get("over") == "year"
 
 
 def in_words(plan, kpi):
     """A formula as a person reads it, with the names of their totals: Accidentes con baja × 1.000.000 ÷ Horas trabajadas."""
     said, thousands = SAID[plan["language"]], {"en": ",", "es": "."}[plan["language"]]
 
-    def write(node, inside=False):
+    def write(node, sign=None):
+        """sign: the one before it, if this goes at the right of one. In a ÷ (b ÷ c) the brackets matter, and a mean is a division too."""
         if isinstance(node, ast.Name):
             return kpi["totals"][node.id]
         if isinstance(node, ast.Constant):
             return f"{node.value:,}".replace(",", thousands) if isinstance(node.value, int) else str(node.value).replace(".", {"en": ".", "es": ","}[plan["language"]])
         if isinstance(node, ast.Call):
-            return said[node.func.id].format(write(node.args[0]))
-        sign = {ast.Add: "+", ast.Sub: "−", ast.Mult: "×", ast.Div: "÷"}[type(node.op)]
-        weak = isinstance(node.op, (ast.Add, ast.Sub))
-        text = f"{write(node.left, not weak)} {sign} {write(node.right, not weak or isinstance(node.op, ast.Sub))}"
-        return f"({text})" if inside and weak else text
+            text = write(node.args[0]) if node.func.id == "last" and not day_of(plan) else said[node.func.id].format(write(node.args[0]))
+            return f"({text})" if sign == "÷" and node.func.id == "mean" else text
+        mine = {ast.Add: "+", ast.Sub: "−", ast.Mult: "×", ast.Div: "÷"}[type(node.op)]
+        weak = mine in "+−"
+        text = f"{write(node.left, None if weak else '×')} {mine} {write(node.right, mine)}"
+        return f"({text})" if sign == "÷" or weak and sign in ("×", "−") else text
     text = write(kpi["tree"])
     return f"{text}, {said['year']}" if kpi["over"] == "year" else text
 
@@ -281,6 +291,12 @@ def called(name):
     """The id of an approach, by its id or by its name in any of the two languages. None if there is no one with that name."""
     asked = " ".join(words_of(name))
     return next((one for one, about in ALL.items() if asked in (" ".join(words_of(one)), *(" ".join(words_of(about[language]["name"])) for language in ("en", "es")))), None)
+
+
+def digits_of(plan, name):
+    """How many decimals the approach of a plan wants in one of its totals. None if it does not say it."""
+    known = approach_of(plan)["totals"] if approach_of(plan) else {}
+    return next((known[one].get("digits") for one, total in plan["focus"].get("totals", {}).items() if total == name and one in known), None)
 
 
 def format_of(kpi, language):
@@ -318,6 +334,7 @@ def kpis(plan):
                "target": asked.get("target"), "sign": one.get("sign", False), "source": one.get("source", []), "made": not total, **texts}
         kpi["name"] = texts["name"] or total
         kpi["measure"] = total or kpi["name"]
+        kpi["short"] = short_of(plan, asked["id"], kpi["name"])
         kpi["format"] = definitions.number_format(plan, measures[total]) if total else format_of(one, language)
         if set(specials_in(formula)) & {"since", "past"} or not day_of(plan):
             kpi["compare"] = "none"
@@ -330,9 +347,14 @@ def numbers(plan):
     measures, found = {measure["name"]: measure for measure in plan["gold"]["measures"]}, {kpi["id"]: kpi for kpi in kpis(plan) if kpi["id"] != OWN}
     for one, name in plan["focus"].get("totals", {}).items():
         if name in measures and one not in found:
-            found[one] = {"id": one, "tree": read(one), "totals": {one: name}, "few": None, "over": None, "good": None, "compare": "month" if day_of(plan) else "none", "target": None, "sign": False, "source": [], "made": False, "name": name, "unit": "", "asks": "", "beware": "", "measure": name,
+            found[one] = {"id": one, "tree": read(one), "totals": {one: name}, "few": None, "over": None, "good": None, "compare": "month" if day_of(plan) else "none", "target": None, "sign": False, "source": [], "made": False, "name": name, "short": short_of(plan, one, name), "unit": "", "asks": "", "beware": "", "measure": name,
                           "format": definitions.number_format(plan, measures[name])}
     return found
+
+
+def short_of(plan, number, name):
+    """How a total is called in the steps of a chart, where there is little room and the title already says what it is about: "With days off", and not "Lost-time cases". The whole name, if its approach has no other one."""
+    return approach_of(plan)["totals"].get(number, {}).get("short", {}).get(plan["language"], name)
 
 
 def own_names(plan):
@@ -351,7 +373,8 @@ def time_columns(plan):
     focus, day, language = plan.get("focus") or {}, day_of(plan), plan["language"]
     if not day:
         return {}
-    names, found = TIMES[language], {}
+    names = TIMES[language]
+    found = {names["start"][0]: (names["start"][1], "date", f"trunc(to_date(`{day}`), 'MM')", None)}  # the month as a date: in a chart, a text has a bar to move along as soon as there are two years, and a date fits by itself
     months = [MONTHS[language][3 * number:3 * number + 3] for number in range(12)]
     for role, said, number in (("weekday", DAYS[language], f"weekday(to_date(`{day}`)) + 1"), ("season", months, f"month(`{day}`)")):
         if focus.get("with", {}).get(role) is True:
@@ -363,11 +386,19 @@ def time_columns(plan):
     return found
 
 
+def times_in(plan):
+    """The columns of gold that say which days are seen (the day, and its month), and those ones with the rest of what comes out of a date, but for the hour: a day has all of them."""
+    if not day_of(plan):
+        return [], []
+    dates = [column_of(plan, role) for role in ("day", "month", "start")]
+    return dates, dates + [name for name in time_columns(plan) if name not in (*dates, TIMES[plan["language"]]["hour"][0])]
+
+
 def column_of(plan, role):
-    """The column of gold of something that a page asks for: "place", "month", "day", "weekday", "season" (the month without its year) or "hour". None if this project does not have it."""
+    """The column of gold of something that a page asks for: "place", "month" (to choose one), "start" (the same month as a date, for the charts), "day", "weekday", "season" (the month without its year) or "hour". None if this project does not have it."""
     asked, names = plan["focus"].get("with", {}).get(role), TIMES[plan["language"]]
-    if role in ("day", "month"):
-        return day_of(plan) and (day_of(plan) if role == "day" else definitions.TEXTS[plan["language"]]["month"])
+    if role in ("day", "month", "start"):
+        return day_of(plan) and {"day": day_of(plan), "month": definitions.TEXTS[plan["language"]]["month"], "start": names["start"][0]}[role]
     if asked is True:
         return names[role][0] if day_of(plan) else None
     return asked if asked in plan["gold"]["by"] else None
@@ -498,9 +529,9 @@ class Dax:
         day = day_of(plan)
         self.day = definitions.dax_column(plan, day) if day else None
         if day:
-            month, week = definitions.TEXTS[plan["language"]]["month"], [name for name in time_columns(plan) if name != TIMES[plan["language"]]["hour"][0]]
-            self.dates = f"{self.day}, {definitions.dax_column(plan, month)}"  # what says which days are seen
-            self.times = ", ".join([self.dates, *(definitions.dax_column(plan, name) for name in week)])
+            written = lambda names: ", ".join(definitions.dax_column(plan, name) for name in names)
+            self.dates, self.times = map(written, times_in(plan))
+            self.start = written([column_of(plan, "start")])
             self.last = f"CALCULATE(MAX({self.day}), ALLEXCEPT({self.table}, {self.times}))"  # the last day that is seen, the same one for every group
 
     def value(self, kpi):
@@ -517,6 +548,8 @@ class Dax:
             if isinstance(node, ast.Constant):
                 return repr(node.value)
             if isinstance(node, ast.Call):
+                if not self.day:  # the last day of a file without dates is all of it
+                    return write(node.args[0])
                 return keep(self.special(node.func.id, f"[{kpi['totals'][node.args[0].id]}]", node.args[0].id, kpi))
             if isinstance(node.op, ast.Div):
                 divided = f"DIVIDE({write(node.left)}, {write(node.right)})"
@@ -539,8 +572,6 @@ class Dax:
 
     def special(self, name, total, one, kpi):
         """What looks at the days one by one."""
-        if not self.day:
-            return total
         if name == "last":
             return f"(VAR __last = {self.last} RETURN CALCULATE({total}, KEEPFILTERS({self.day} = __last)))"
         if name == "mean":
@@ -559,10 +590,11 @@ class Dax:
         total, months = f"[{kpi['measure']}]", 12 if kpi["compare"] == "year" else 1
         start = "DATE(YEAR(__last), 1, 1)" if months == 12 else "DATE(YEAR(__last), MONTH(__last), 1)"
         inside = lambda first, last: f"CALCULATE({total}, REMOVEFILTERS({self.dates}), {self.day} >= {first} && {self.day} <= {last})"
-        return [f"VAR __last = {self.last}", f"VAR __from = {start}",
+        return [f"VAR __last = {self.last}", f"VAR __from = {start}", f"VAR __since = EDATE(__from, -{months})",
                 f"VAR __until = IF(__last = EOMONTH(__last, 0), EOMONTH(__last, -{months}), EDATE(__last, -{months}))",
                 f"VAR __new = {inside('__from', '__last')}",
-                f"VAR __old = IF(CALCULATE(MIN({self.day}), ALL({self.table})) <= EDATE(__from, -{months}) + {A_WEEK - 1}, {inside(f'EDATE(__from, -{months})', '__until')})"]
+                f"VAR __reach = IF(COUNTROWS(ALL({self.day})) = COUNTROWS(ALL({self.start})), EOMONTH(__since, 0), __since + {A_WEEK - 1})",
+                f"VAR __old = IF(CALCULATE(MIN({self.day}), ALL({self.table})) <= __reach, {inside('__since', '__until')})"]
 
     def written(self, value, form):
         return f'FORMAT({value}, "{form}", {self.culture})'
@@ -574,7 +606,7 @@ class Dax:
         """The line under the number of a card: ▼ Better than in 2025: 15.3. It is empty if there is nothing to compare with. For the days since something, the day of the last one."""
         said, year = SAID[self.plan["language"]], kpi["compare"] == "year"
         if kpi["compare"] == "none":
-            one = next(node.args[0].id for node in ast.walk(kpi["tree"]) if isinstance(node, ast.Call) and node.func.id == "since")
+            one = since_what(kpi)
             day = joined(said["one"], {"day": "DAY(__one)", "month": self.month("__one"), "year": "YEAR(__one)"})
             return "\n".join([*self.latest(kpi, one), f'RETURN IF(ISBLANK(__one), "{said["never"]}", {day})'])
         words = {"up": ("good", "bad"), "down": ("bad", "good"), None: ("more", "less")}[kpi["good"]]  # for each way it can go
@@ -659,14 +691,13 @@ class Numbers:
                 if value is not None:
                     totals[measure["name"]] = (totals[measure["name"]] or 0) + value
         self.rows, self.lists = list(added.values()), {}
-        self.dates = [name for name in (self.day, texts["month"]) if self.day]  # what says which days are seen
-        self.times = self.dates + [name for name in time_columns(plan) if name != TIMES[language]["hour"][0]] if self.day else []
+        self.dates, self.times = times_in(plan)
 
     def time(self, name, moment, day):
         """What gold takes out of a date, for one of its columns."""
         names, language = TIMES[self.plan["language"]], self.plan["language"]
         role = next(role for role, (column, _) in names.items() if column == name)
-        return {"weekday": DAYS[language][day.weekday()], "weekday_number": day.weekday() + 1, "season": month_of(day, language), "season_number": day.month, "hour": getattr(moment, "hour", 0)}[role]
+        return {"start": day.replace(day=1), "weekday": DAYS[language][day.weekday()], "weekday_number": day.weekday() + 1, "season": month_of(day, language), "season_number": day.month, "hour": getattr(moment, "hour", 0)}[role]
 
     def having(self, column):
         """The rows of each value of a column: {value: [rows]}. With it, nobody has to look at all the rows each time."""
@@ -755,8 +786,9 @@ class Numbers:
         whole = (last + datetime.timedelta(1)).day == 1
         until, before = back(last, months, whole), back(start, months)
         inside = lambda first, end: rest | {self.day: lambda day: day is not None and first <= day <= end}
-        first = min(row[self.day] for row in self.rows if row[self.day])
-        old = self.value(kpi, inside(before, until)) if first <= before + datetime.timedelta(A_WEEK - 1) else None
+        days = [day for day in self.having(self.day) if day]
+        monthly = len(days) == len({(day.year, day.month) for day in days})
+        old = self.value(kpi, inside(before, until)) if min(days) <= (back(before, 0, True) if monthly else before + datetime.timedelta(A_WEEK - 1)) else None
         return last, self.value(kpi, inside(start, last)), old
 
     def change(self, kpi, where=None):
@@ -764,8 +796,8 @@ class Numbers:
         language, where = self.plan["language"], dict(where or {})
         said, year = SAID[language], kpi["compare"] == "year"
         if kpi["compare"] == "none":
-            one = next(node.args[0].id for node in ast.walk(kpi["tree"]) if isinstance(node, ast.Call) and node.func.id == "since")
-            days = self.special("since", kpi["totals"][one], where)
+            one = since_what(kpi)
+            days = self.special("since", kpi["totals"][one], where) if one and self.day else None
             if days is None:
                 return None
             day = self.last({name: value for name, value in where.items() if name in self.dates}) - datetime.timedelta(days)

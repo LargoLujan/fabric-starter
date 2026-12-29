@@ -21,8 +21,8 @@
     "with_leave": {"is": "group", "en": {"name": "if it had days off", "words": ["lost time", "days away", "with days off"]}, "es": {"name": "si fue con baja", "words": ["con baja", "baja"]}, "values": {"yes": ["yes", "y", "true", "si", "s"], "no": ["no", "n", "false"]}}
   },
   "totals": {
-    "lost_time": {"en": "Lost-time cases", "es": "Accidentes con baja", "from": ["lost", "1 if kind == 'lost' else 0", "1 if with_leave == 'yes' else 0", "1 if days_off > 0 else 0"]},
-    "no_days": {"en": "Cases without days off", "es": "Accidentes sin baja", "from": ["light", "1 if kind == 'light' else 0", "1 if with_leave == 'no' else 0"]},
+    "lost_time": {"en": "Lost-time cases", "es": "Accidentes con baja", "short": {"en": "With days off", "es": "Con baja"}, "from": ["lost", "1 if kind == 'lost' else 0", "1 if with_leave == 'yes' else 0", "1 if days_off > 0 else 0"]},
+    "no_days": {"en": "Cases without days off", "es": "Accidentes sin baja", "short": {"en": "No days off", "es": "Sin baja"}, "from": ["light", "1 if kind == 'light' else 0", "1 if with_leave == 'no' else 0"]},
     "near": {"en": "Near misses", "es": "Casi accidentes", "from": ["scare", "1 if kind == 'scare' else 0"]},
     "events": {"en": "Everything that happened", "es": "Todo lo que ha pasado", "from": ["lost + light + scare", "1 if kind in ('lost', 'light', 'scare') else 0", "lost + light", "rows unless hours"]},
     "hours": {"en": "Hours worked", "es": "Horas trabajadas", "from": ["hours"]},

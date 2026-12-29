@@ -25,6 +25,11 @@ def steps_for(low, high):
     return [step * number for number in range(first, max(last, first + 1) + 1)]
 
 
+def lines_in(room, high):
+    """How many rows of that height fit. They are often made to fit exactly, and then a rounding cannot take the last one away."""
+    return int(room / high + 1e-6)
+
+
 class Drawing:
     """One page, with the colors and the letter of a style."""
 
@@ -84,6 +89,12 @@ class Drawing:
         share = kpi["format"].endswith("%")
         digits = next(digits for digits in range(4) if digits == 3 or abs(round(step * (100 if share else 1), digits) - step * (100 if share else 1)) < 1e-9)
         return focus.written(value, "#,0" + ("." + "0" * digits if digits else "") + ("%" if share else ""), self.language)
+
+    def when(self, column, date):
+        """How a chart says a date under its line: "Jan 2025" for a month, and "13 Oct" for a day."""
+        if column == focus.column_of(self.plan, "start"):
+            return f"{focus.month_of(date, self.language)} {date.year}"
+        return f"{date.day} {focus.month_of(date, self.language)}" if column == focus.day_of(self.plan) else str(date)
 
     def order(self, column):
         """What puts the things of a column in order: the days of the week and the months of the year go by their number, and the rest by its name."""
@@ -150,8 +161,9 @@ class Drawing:
         found = "".join(self.rule(left, level(mark), x + width, level(mark), self.look["line"]) + self.text(left - 8, level(mark) + 5, text, SUB, self.look["soft"], 90, anchor="end") for mark, text in zip(marks, said))
         each = (x + width - left) / max(len(dates), 1)
         where = {date: left + each * (number + 0.5) for number, date in enumerate(dates)}
-        jump = max(1, -(-round(max((style.wide(str(date), SUB, self.look["font"]) for date in dates), default=1) + 12) // max(round(each), 1)))
-        found += "".join(self.text(where[date], y + height - 3, date, SUB, self.look["soft"], 100, anchor="middle") for date in dates[::jump])
+        said = {date: self.when(one["over"], date) for date in dates}
+        jump = max(1, -(-round(max((style.wide(text, SUB, self.look["font"]) for text in said.values()), default=1) + 12) // max(round(each), 1)))
+        found += "".join(self.text(where[date], y + height - 3, said[date], SUB, self.look["soft"], 100, anchor="middle") for date in dates[::jump])
         return found, where, level, each
 
     def key(self, one, room):
@@ -239,7 +251,7 @@ class Drawing:
         wide, high = (width - names) / len(columns), min(34, max(22, (height - 28) / len(rows)))
         found += self.box(x, y, width, 28, self.look["low"]) + self.text(x + 6, y + 19, definitions.name_in_model(self.plan, one["rows"]), SUB, self.look["ink"], names, 600)
         found += "".join(self.text(x + names + wide * (number + 0.5), y + 19, name, SUB, self.look["ink"], wide - 6, 600, "middle") for number, name in enumerate(columns))
-        for line, (row, _) in enumerate(rows[:int((height - 28) // high)]):
+        for line, (row, _) in enumerate(rows[:lines_in(height - 28, high)]):
             top = y + 28 + line * high
             found += self.text(x + 6, top + high / 2 + 5, row, SUB, self.look["text"], names - 8)
             for number, column in enumerate(columns):
@@ -251,13 +263,13 @@ class Drawing:
     def steps(self, one, shares):
         found, (x, y, width, height) = self.panel(one)
         values = [self.numbers.value(kpi) or 0 for kpi in one["kpis"]]
-        names = min(width * 0.5, max(style.wide(kpi["name"], SUB, self.look["font"]) for kpi in one["kpis"]) + 12)
+        names = min(width * 0.5, max(style.wide(kpi["short"], SUB, self.look["font"]) for kpi in one["kpis"]) + 12)
         middle, each, most = x + names + (width - names) / 2, height / len(values), max(values) or 1
         for number, (kpi, value) in enumerate(zip(one["kpis"], values)):
             long, top = max((width - names) * value / most, 2), y + each * number
             said = self.written(value, kpi) + (f" ({focus.written(value / values[number - 1], '0.0%', self.language)})" if shares and number and values[number - 1] else "")
             fits = style.wide(said, SUB, self.look["font"]) + 8 < long
-            found += self.text(x + names - 8, top + each / 2 + 5, kpi["name"], SUB, self.look["soft"], names - 8, anchor="end") + self.box(middle - long / 2, top + 3, long, each - 6, self.look["data"][0], min(self.corner, 3))
+            found += self.text(x + names - 8, top + each / 2 + 5, kpi["short"], SUB, self.look["soft"], names - 8, anchor="end") + self.box(middle - long / 2, top + 3, long, each - 6, self.look["data"][0], min(self.corner, 3))
             ink = max("#FFFFFF", "#000000", key=lambda one: style.contrast(one, self.look["data"][0])) if fits else self.look["text"]
             found += self.text(middle if fits else middle + long / 2 + 6, top + each / 2 + 5, said, SUB, ink, width, anchor="middle" if fits else "start")
         return found
@@ -274,7 +286,7 @@ class Drawing:
         for number, kpi in enumerate(one["kpis"]):
             left, tip = x + number * (wide + 6), 22
             found += f'<path d="M{left:.1f} {y:.1f}h{wide - tip:.1f}l{tip} {height / 2:.1f}l-{tip} {height / 2:.1f}h-{wide - tip:.1f}z" fill="{self.look["low"]}"/>'
-            found += self.text(left + 12, y + 20, kpi["name"], SUB, self.look["text"], wide - tip - 16) + self.text(left + 12, y + height / 2 + 14, self.written(self.numbers.value(kpi), kpi), 32, self.look["ink"], wide - tip - 16, 600)
+            found += self.text(left + 12, y + 20, kpi["short"], SUB, self.look["text"], wide - tip - 16) + self.text(left + 12, y + height / 2 + 14, self.written(self.numbers.value(kpi), kpi), 32, self.look["ink"], wide - tip - 16, 600)
             if number and (said := self.numbers.step(one["kpis"][number - 1], kpi)):
                 found += self.text(left + 12, y + height - 10, said, SUB, self.look["soft"], wide - tip - 16)
         return found if many else ""
@@ -308,7 +320,7 @@ class Drawing:
         place = lambda number: x + first + wide * number - 8
         found += self.box(x, y, width, 28, self.look["low"]) + self.text(x + 6, y + 19, head[0], SUB, self.look["ink"], first - 10, 600)
         found += "".join(self.text(place(number), y + 19, said, SUB, self.look["ink"], wide - 8, 600, "end") for number, said in enumerate(head[1:], 1))
-        for line, (weight, cells) in enumerate(rows[:max(1, int((height - 28) // high))]):
+        for line, (weight, cells) in enumerate(rows[:max(1, lines_in(height - 28, high))]):
             top = y + 28 + line * high
             found += self.rule(x, top + high, x + width, top + high, self.look["line"]) + self.text(x + (6 if weight > 400 or paint else 22), top + high / 2 + 5, cells[0], SUB, self.look["text"], first - 24, weight)
             for number, said in enumerate(cells[1:], 1):
@@ -359,9 +371,21 @@ class Drawing:
         end = min(marks[-1], ups[-1] / ratio if ratio else marks[-1])
         found += self.rule(left, bottom, place(end), level(end * ratio), self.look["ink"], True) + self.text(place(end) - 4, level(end * ratio) - 6, self.words["ratio"], SMALL, self.look["ink"], 140, anchor="end")
         most = max(point[3] or 0 for point in points) or 1
-        for name, value, high, big in points:
-            round_, middle = 5 + 13 * ((big or 0) / most) ** 0.5, (place(value), level(high))
-            found += f'<circle cx="{middle[0]:.1f}" cy="{middle[1]:.1f}" r="{round_:.1f}" fill="{self.look["data"][0]}" fill-opacity="0.85"/>' + self.text(middle[0], middle[1] - round_ - 4, name, SMALL, self.look["text"], 170, anchor="middle")
+        dots = [(name, place(value), level(high), 4 + 10 * ((big or 0) / most) ** 0.5 if size else 6) for name, value, high, big in points]
+        found += "".join(f'<circle cx="{across_:.1f}" cy="{down:.1f}" r="{around:.1f}" fill="{self.look["data"][0]}" fill-opacity="0.85"/>' for _, across_, down, around in dots)
+        return found + self.beside(dots, (left, y, x + width, bottom))
+
+    def beside(self, dots, room):
+        """The name of each point of a cloud: over it, at one side or under it, in the first place where it is not over another name, nor over another point."""
+        taken, found = [(across - around, down - around, across + around, down + around) for _, across, down, around in dots], ""
+        clear = lambda box: box[0] >= room[0] and box[2] <= room[2] and box[1] >= room[1] and not any(box[0] < other[2] and box[2] > other[0] and box[1] < other[3] and box[3] > other[1] for other in taken)
+        for name, across, down, around in dots:
+            wide, far = style.wide(name, SMALL, self.look["font"]), around + 4
+            ways = [(across, down - far, "middle", across - wide / 2), (across + far, down + 4, "start", across + far), (across - far, down + 4, "end", across - far - wide), (across, down + far + 9, "middle", across - wide / 2)]
+            boxes = [(start, line - 10, start + wide, line + 3) for _, line, _, start in ways]
+            number = next((number for number, box in enumerate(boxes) if clear(box)), 0)
+            taken.append(boxes[number])
+            found += self.text(ways[number][0], ways[number][1], name, SMALL, self.look["text"], 170, anchor=ways[number][2])
         return found
 
     # the whole page

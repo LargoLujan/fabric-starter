@@ -180,9 +180,14 @@ def day_column(plan):
 
 
 def number_format(plan, measure):
-    """Two decimals when the total can have them (a column with decimals, or a division), so that 3.34 is not shown as 3."""
+    """Two decimals when the total can have them (a column with decimals, or a division), so that 3.34 is not shown as 3. An approach can want less: in a big amount of money, the cents only make it harder to read."""
     if "count" in measure:
         return "#,0"
+    if plan.get("focus"):
+        import focus
+        digits = focus.digits_of(plan, measure["name"])
+        if digits is not None:
+            return "#,0" + ("." + "0" * digits if digits else "")
     return "#,0" if whole(measure["sum"], all_columns(plan)) else "#,0.00"
 
 
@@ -437,9 +442,10 @@ def totals_of(plan):
 
 
 def groups_of(plan):
-    """The columns of gold that are not a total, name -> type: the rows can be shared out by them. The ones that only put another one in order are not here."""
-    order = {number for _, _, _, number in times_of(plan).values()}
-    return {name: kind for name, kind in gold_columns(plan).items() if name not in totals_of(plan) and name not in order}
+    """The columns of gold that are not a total, name -> type: the rows can be shared out by them. The ones that only put another one in order are not here, nor the month as a date: the month is already there."""
+    times = times_of(plan)
+    apart = {number for _, _, _, number in times.values()} | {name for name, (_, kind, _, _) in times.items() if kind == "date"}
+    return {name: kind for name, kind in gold_columns(plan).items() if name not in totals_of(plan) and name not in apart}
 
 
 def to_hide(plan, name):
@@ -708,7 +714,7 @@ def model(plan, state, folder):
     numbers = {number for _, _, _, number in times.values()}  # the ones that only put another column in order: nobody has to see them
     for column, kind in gold_columns(plan).items():
         hidden, sort = column in measures, times[column][3] if column in times else None
-        lines += [*about(texts["columns"].get(column), "\t"), f"\tcolumn {column if hidden else quote(label(plan, column))}", f"\t\tdataType: {TYPES[kind]}", *(["\t\tisHidden"] if hidden or column in numbers else []), *(["\t\tformatString: Short Date"] if kind == "date" else []), "\t\tsummarizeBy: none", f"\t\tsourceLineageTag: {column}", f"\t\tsourceColumn: {column}", *([f"\t\tsortByColumn: {quote(label(plan, sort))}"] if sort else []), ""]
+        lines += [*about(texts["columns"].get(column), "\t"), f"\tcolumn {column if hidden else quote(label(plan, column))}", f"\t\tdataType: {TYPES[kind]}", *(["\t\tisHidden"] if hidden or column in numbers else []), *([f"\t\tformatString: {'mmm yyyy' if column in times else 'Short Date'}"] if kind == "date" else []), "\t\tsummarizeBy: none", f"\t\tsourceLineageTag: {column}", f"\t\tsourceColumn: {column}", *([f"\t\tsortByColumn: {quote(label(plan, sort))}"] if sort else []), ""]
     lines += [f"\tpartition {table} = entity", "\t\tmode: directLake", "\t\tsource", f"\t\t\tentityName: {name}", f"\t\t\tschemaName: {plan['layers']['gold']}", "\t\t\texpressionSource: OneLake", ""]
     write(folder / "definition.pbism", {"version": "4.2", "settings": {}})
     write(folder / "definition/database.tmdl", "database\n\tcompatibilityLevel: 1604\n")
