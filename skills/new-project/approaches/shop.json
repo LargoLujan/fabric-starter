@@ -53,7 +53,7 @@
       "source": ["https://www.shopify.com/blog/average-transaction-value", "https://qamarero.com/blog/ticket-medio-restaurante/"]},
     "gross_margin": {"formula": "(sales - cost) / sales", "percent": true, "good": "up",
       "en": {"name": "Gross margin %", "unit": "What is left after paying for the goods", "asks": "Out of every $100 sold, how much is left after paying for the goods?", "beware": "No tax on either side, and divided by sales: buying at 5 and selling at 10 is 50%, not 100%."},
-      "es": {"name": "Margen bruto %", "unit": "Lo que queda tras pagar el producto", "asks": "De cada 100 € vendidos, ¿cuántos quedan tras pagar lo que costó el producto?", "beware": "Sin IVA en las dos partes, y dividido entre las ventas: comprar a 5 y vender a 10 es un 50 %, no un 100 %."},
+      "es": {"name": "Margen bruto %", "unit": "Lo que queda tras pagar el producto", "asks": "De cada cien euros vendidos, ¿cuántos quedan tras pagar lo que costó el producto?", "beware": "Sin IVA en las dos partes, y dividido entre las ventas: comprar a 5 y vender a 10 es un 50 %, no un 100 %."},
       "source": ["https://help.shopify.com/en/manual/reports-and-analytics/shopify-reports/report-types/analytics-fields", "https://economipedia.com/definiciones/margen-comercial.html"]},
     "sales_per_day": {"formula": "mean(sales)", "good": "up",
       "en": {"name": "Average daily sales", "unit": "Only the days with sales count", "asks": "How much do we sell on a normal day?", "beware": "It is shared out among the days that you opened, not among the days of the month: do not multiply it by 30."},
@@ -65,7 +65,7 @@
       "source": ["https://www.shopify.com/blog/basket-size"]},
     "return_rate": {"formula": "refunds / gross_sales", "percent": true, "part": true, "good": "down",
       "en": {"name": "Return rate", "unit": "Part of what was sold that comes back", "asks": "Out of every $100 sold, how much comes back?", "beware": "What comes back today was sold another day: a slow month after a strong one shows a high rate."},
-      "es": {"name": "Devoluciones %", "unit": "Parte de lo vendido que se devuelve", "asks": "De cada 100 € vendidos, ¿cuántos acaban devueltos?", "beware": "Lo que hoy devuelven se vendió otro día: un mes flojo tras uno fuerte da un porcentaje alto."},
+      "es": {"name": "Devoluciones %", "unit": "Parte de lo vendido que se devuelve", "asks": "De cada cien euros vendidos, ¿cuántos acaban devueltos?", "beware": "Lo que hoy devuelven se vendió otro día: un mes flojo tras uno fuerte da un porcentaje alto."},
       "source": ["https://www.shopify.com/blog/retail-metrics", "https://nrf.com/media-center/press-releases/consumers-expected-to-return-nearly-850-billion-in-merchandise-in-2025"]}
   },
   "pick": ["store"],

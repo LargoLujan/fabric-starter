@@ -6096,10 +6096,10 @@ El nombre de cada KPI lleva a la página de donde viene su definición. Muchas e
 > | [Ventas](https://help.loyverse.com/es/help/sales-summary-report-back-office) | ¿Cuánto hemos vendido? | Las ventas (sin lo devuelto) |
 > | [Tickets](https://help.loyverse.com/es/help/receipts-section-reports-back) | ¿Se compra más o menos veces? | Cuántos tickets hubo y las ventas (sin lo devuelto) |
 > | [Ticket medio](https://www.shopify.com/blog/average-transaction-value) | ¿Cuánto se gasta la gente cada vez que compra? | Las ventas (sin lo devuelto) y cuántos tickets hubo |
-> | [Margen bruto %](https://help.shopify.com/en/manual/reports-and-analytics/shopify-reports/report-types/analytics-fields) | De cada 100 € vendidos, ¿cuántos quedan tras pagar lo que costó el producto? | Las ventas (sin lo devuelto) y lo que nos costó lo que se vendió |
+> | [Margen bruto %](https://help.shopify.com/en/manual/reports-and-analytics/shopify-reports/report-types/analytics-fields) | De cada cien euros vendidos, ¿cuántos quedan tras pagar lo que costó el producto? | Las ventas (sin lo devuelto) y lo que nos costó lo que se vendió |
 > | [Venta media por día](https://calculator.academy/average-daily-sales-calculator/) | ¿Cuánto vendemos un día normal? | Las ventas (sin lo devuelto) y el día de la venta |
 > | [Unidades por ticket](https://www.shopify.com/blog/basket-size) | ¿Cuántas cosas se lleva la gente cada vez que compra? | Cuántas cosas se vendieron y cuántos tickets hubo |
-> | [Devoluciones %](https://www.shopify.com/blog/retail-metrics) | De cada 100 € vendidos, ¿cuántos acaban devueltos? | El dinero que se devolvió y las ventas (sin restar nada) |
+> | [Devoluciones %](https://www.shopify.com/blog/retail-metrics) | De cada cien euros vendidos, ¿cuántos acaban devueltos? | El dinero que se devolvió y las ventas (sin restar nada) |
 
 > **¿Qué hay en Venta por internet?** Dónde se pierde la gente antes de comprar, y qué canal trae a quien compra. Todo va por la fecha de cada fila: el día de la visita o del pedido.
 >
@@ -6114,7 +6114,7 @@ El nombre de cada KPI lleva a la página de donde viene su definición. Muchas e
 > | [Pago abandonado %](https://help.shopify.com/en/manual/reports-and-analytics/shopify-reports/report-types/analytics-fields) | De cada 100 que empiezan a pagar, ¿cuántos se van? | Las visitas que acabaron en pedido y cuántos empezaron a pagar |
 > | [Valor medio del pedido](https://woocommerce.com/document/woocommerce-analytics/) | ¿Cuánto se gasta la gente en cada pedido? | Las ventas (sin lo devuelto) y cuántos pedidos hubo |
 > | [Pedidos](https://woocommerce.com/document/woocommerce-analytics/) | ¿Cuántos pedidos han entrado? | Cuántos pedidos hubo |
-> | [Devoluciones %](https://nrf.com/media-center/press-releases/consumers-expected-to-return-nearly-850-billion-in-merchandise-in-2025) | De cada 100 € vendidos, ¿cuántos acaban devueltos? | El dinero que se devolvió y las ventas (sin restar nada) |
+> | [Devoluciones %](https://nrf.com/media-center/press-releases/consumers-expected-to-return-nearly-850-billion-in-merchandise-in-2025) | De cada cien euros vendidos, ¿cuántos acaban devueltos? | El dinero que se devolvió y las ventas (sin restar nada) |
 
 > **¿Qué hay en Marketing?** Qué anuncios devuelven más de lo que cuestan, y cuáles solo gastan. Todo va por el día del anuncio, aunque la venta llegue después.
 >
@@ -6138,12 +6138,12 @@ El nombre de cada KPI lleva a la página de donde viene su definición. Muchas e
 > | KPI | Qué contesta | Qué necesita |
 > |---|---|---|
 > | [Resultado del año](https://www.boe.es/buscar/act.php?id=BOE-A-2007-19966) | ¿Ganamos o perdemos dinero? | Los ingresos, los gastos y el mes |
-> | [Margen sobre ingresos](https://openstax.org/books/principles-financial-accounting/pages/a-financial-statement-analysis) | De cada 100 € que ingresamos, ¿cuántos nos quedan? | Los ingresos, los gastos y el mes |
+> | [Margen sobre ingresos](https://openstax.org/books/principles-financial-accounting/pages/a-financial-statement-analysis) | De cada cien euros que ingresamos, ¿cuántos nos quedan? | Los ingresos, los gastos y el mes |
 > | [Frente a lo previsto](https://openstax.org/books/principles-managerial-accounting/pages/7-5-explain-how-budgets-are-used-to-evaluate-goals) | ¿Vamos mejor o peor de lo que teníamos previsto? | Los ingresos, los gastos, lo previsto, si entra o sale y el mes |
 > | [Gasto sobre lo previsto](https://openstax.org/books/principles-managerial-accounting/pages/7-5-explain-how-budgets-are-used-to-evaluate-goals) | ¿Cuánto llevamos gastado de lo que estaba previsto? | Los gastos, lo previsto, si entra o sale y el mes |
 > | [Ingresos del año](https://www.boe.es/buscar/act.php?id=BOE-A-2007-19966) | ¿Cuánto hemos ingresado? | Los ingresos y el mes |
 > | [Gastos del año](https://www.boe.es/buscar/act.php?id=BOE-A-2007-19966) | ¿Cuánto nos cuesta tener el negocio abierto? | Los gastos y el mes |
-> | [Personal sobre ingresos](https://www.banque-france.fr/system/files/2023-10/note115_0.pdf) | De cada 100 € que ingresamos, ¿cuántos van al equipo? | Lo que cuesta el equipo, los ingresos y el mes |
+> | [Personal sobre ingresos](https://www.banque-france.fr/system/files/2023-10/note115_0.pdf) | De cada cien euros que ingresamos, ¿cuántos van al equipo? | Lo que cuesta el equipo, los ingresos y el mes |
 > | [Colchón de ventas](https://openstax.org/books/principles-managerial-accounting/pages/3-5-calculate-and-interpret-a-companys-margin-of-safety-and-operating-leverage) | ¿Cuánto pueden bajar las ventas antes de que perdamos dinero? | Los gastos, si el gasto es fijo o variable, los ingresos y el mes |
 > | [Resultado previsto](https://openstax.org/books/principles-managerial-accounting/pages/7-5-explain-how-budgets-are-used-to-evaluate-goals) | ¿Cuánto teníamos previsto ganar a estas alturas del año? | Lo previsto, si entra o sale y el mes |
 
@@ -6838,14 +6838,14 @@ Una fila para cada persona y cada cosa que ve. La primera fila es para los títu
 
 | Cuenta | Qué ve |
 |---|---|
-| ana@example.com | Comida |
-| luis@example.com | Comida |
-| marta@example.com | Bebida |
-| pablo@example.com | Comida |
-| pablo@example.com | Bebida |
-| carla@example.com | * |
+| *la cuenta de Ana* | Comida |
+| *la cuenta de Luis* | Comida |
+| *la cuenta de Marta* | Bebida |
+| *la cuenta de Pablo* | Comida |
+| *la cuenta de Pablo* | Bebida |
+| *la cuenta de Carla* | * |
 
-1. **Cuenta** es el correo con el que esa persona entra en Microsoft. A veces no es el que usa para escribir: pregúntalo.
+1. **Cuenta** es el correo con el que esa persona entra en Microsoft: entero, con su arroba. A veces no es el que usa para escribir: pregúntalo.
 2. **Qué ve** va escrito como en tus datos. Las mayúsculas dan igual.
 3. ¿Ve dos cosas? Dos filas, como Pablo. ¿Lo ve todo? Un asterisco, como Carla.
 4. Guárdala en tu ordenador, fuera de la carpeta del proyecto: lleva correos. Vale un Excel o un CSV.

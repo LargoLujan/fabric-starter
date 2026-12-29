@@ -6836,14 +6836,14 @@ One row for each person and each thing that they see. The first row is for the t
 
 | Account | What they see |
 |---|---|
-| ana@example.com | Food |
-| luis@example.com | Food |
-| marta@example.com | Drinks |
-| pablo@example.com | Food |
-| pablo@example.com | Drinks |
-| carla@example.com | * |
+| *the account of Ana* | Food |
+| *the account of Luis* | Food |
+| *the account of Marta* | Drinks |
+| *the account of Pablo* | Food |
+| *the account of Pablo* | Drinks |
+| *the account of Carla* | * |
 
-1. **Account** is the email that the person signs in to Microsoft with. Sometimes it is not the one they write from: ask them.
+1. **Account** is the email that the person signs in to Microsoft with: all of it, with its @. Sometimes it is not the one they write from: ask them.
 2. **What they see** is written as in your data. Capital letters do not matter.
 3. Do they see two things? Two rows, as Pablo has. Do they see everything? An asterisk, as Carla has.
 4. Save it on your computer, outside the folder of the project: it has emails. An Excel or a CSV is fine.
@@ -7552,7 +7552,7 @@ The report is for everybody. The sheet, only for the accountants. You do not nee
 
 Do you not have the sheet, or are you building the app in Production? Then the audience that comes already made is enough. Go on to [step 4](#4-give-them-access-and-check-it), and put everybody in it.
 
-- **Audience.** Some people, and what is in their menu. In Fabric it has the same name. *Like the menus of a restaurant: one for children, another one for adults, and only one kitchen.*
+- **Audience.** Some people, and what is in their menu. In Fabric it has the same name. *Like the menus of a restaurant: one for the little ones, another one for the grown-ups, and only one kitchen.*
 
 1. Open the app, and click **Edit app**.
 2. Click **Manage audiences**. There is one audience already.
