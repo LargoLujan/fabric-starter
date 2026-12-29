@@ -17,7 +17,7 @@ It works with your own data. If you do not have any, it comes with the made-up s
 7. **Order and trust**: which report is the right one, where it comes from and who to ask.
 8. **Your versions, with Git**: see what has changed, and go back to what worked.
 9. **From tests to production**: change the report without anyone finding it half done.
-10. **A report in your style**: one of twelve, the colors of your brand or the ones of your logo.
+10. **A report in your style**: what it tells, with one of ten approaches, and how it looks, with one of twelve styles, the colors of your brand or the ones of your logo.
 11. **A model that answers more**: the previous month, the total of the year and what part each thing is, in a report with several pages.
 12. **A report to print**: a sheet with your totals that comes out the same each time, as a PDF or on paper.
 13. **One rule for everybody**: a list says what each person sees, and changing the list is all that you do.
@@ -83,7 +83,7 @@ Each step shows its own check: how many rows came in, how many went out and why,
 
 - A computer with Windows.
 - A workspace in Fabric with capacity. The free trial works.
-- To share the report with other people, a Power BI license: a paid one, such as Power BI Pro, or its free trial.
+- To share the report with other people, and for the sheet that you print, a Power BI license: a paid one, such as Power BI Pro, or its free trial.
 - A paid Claude plan, or a Claude Console account. The free plan does not include Claude Code.
 - [Visual Studio Code](https://code.visualstudio.com/), which is free, with [the Claude Code extension](https://marketplace.visualstudio.com/items?itemName=anthropic.claude-code), by Anthropic. The chat is there.
 - The program [Claude Code](https://code.claude.com/docs), which installs this guide, and Git, which it uses to download it.
@@ -195,15 +195,15 @@ The first time, it builds Production. After that, it takes each change there, on
 
 **This is new, and it has not been tried in Fabric yet.** What Claude does works on my computer, with a program that imitates Fabric. What you do with buttons comes from the pages of Microsoft, and what is missing is to click them. If something does not come out, [open an issue](https://github.com/LargoLujan/fabric-starter/issues).
 
-**A report in your style.** It draws your report in twelve styles, and you choose one. Or you give it the colors of your brand, or your logo. Paste it in the chat, like the others:
+**A report in your style.** It looks at your data, and tells you which numbers are worth it. There are ten approaches: in-store sales, online sales, marketing, finance, people, safety at work, students, operations, customer support and inventory. Each one brings its charts. Then you choose how it looks: twelve styles, the colors of your brand or the ones of your logo. Paste it in the chat, like the others:
 
 ```
 /fabric-starter:report-style
 ```
 
-The numbers do not change: only the look. It measures that the text is easy to read and that the colors can be told apart, with color blindness too.
+Your data does not change. Is a number missing? It tells you which data it needs. And it measures that the text is easy to read and that the colors can be told apart, with color blindness too.
 
-<img src="images/styles-en.svg" width="480" alt="The report of the café in the twelve styles of the guide: Corporate blue, Navy and gold, Forest green, Burgundy, Graphite and orange, Turquoise, Violet, Earth, One color, High contrast, Night and Clean.">
+<img src="images/approaches-en.svg" width="720" alt="Four of the ten pages, in small: Workplace safety, Online sales, Finance and Students. Each one has other charts, in another order.">
 
 **A model that answers more.** Do you sell more than last month? What part of it is coffee? It builds a second model, in a star, and a report with several pages that answers it. The usual one stays as it is. Paste it in the chat:
 

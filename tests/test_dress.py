@@ -8,6 +8,8 @@ import pytest
 import build
 import definitions
 import dress
+import focus
+import focus_plan
 import saves
 import style
 from coffee import Coffee
@@ -243,21 +245,27 @@ def test_what_can_be_taken_to_excel_is_a_setting_of_the_report(cafe, tmp_path, m
     assert not build.Project(folder).out_of_date() and json.loads(there.items[REPORT]["sent"]["definition/report.json"])["settings"]["exportDataMode"] == mode
 
 
-@pytest.mark.parametrize("lang, say, note", [("en", "earth", "#FFE600"), ("es", "Tierra", "#FFE600")])
-def test_the_guide_shows_what_the_person_sees(tmp_path, monkeypatch, capsys, lang, say, note):
-    """Stage 10: its list of styles, its plan and what it says of a yellow are copied from here, and nobody has to remember to change them."""
+@pytest.mark.parametrize("lang", ["en", "es"])
+def test_the_guide_shows_what_the_person_sees(tmp_path, monkeypatch, capsys, lang, note="#FFE600"):
+    """Stage 10: its approaches with their KPIs, its styles, its plan and what it says of a yellow are copied from here, and nobody has to remember to change them."""
     folder, there = built(tmp_path, monkeypatch, "report", lang=lang)
     guide = (build.EXAMPLE.parents[2] / f"guide/{lang}.md").read_text(encoding="utf-8")
     capsys.readouterr()
     order(monkeypatch, "look", folder)
     said = capsys.readouterr().out
     styles = [line.rpartition(" | ")[0] + " |" for line in said[said.index(f"\n| {dress.WORDS[lang]['name']} |"):].splitlines() if line.startswith("| ")]
-    order(monkeypatch, "draft", folder, "--style", say)
+    order(monkeypatch, "draft", folder, "--focus", "shop")
     plan = [line for line in capsys.readouterr().out.splitlines() if line.startswith("| ")]
     order(monkeypatch, "draft", folder, "--color", note)
     yellow = next(line for line in capsys.readouterr().out.splitlines() if line.startswith(f"- {note}")).removeprefix("- ")
-    assert len(styles) == 13 and len(plan) == 6 and "\n".join(plan[1:]) in guide and yellow in guide
+    assert len(styles) == 13 and len(plan) == 8 and "\n".join(plan[1:]) in guide and yellow in guide
     assert "\n".join(styles[1:]) in guide
+    assert "\n".join(f"| {one[lang]['name']} | {one[lang]['for']} |" for one in focus.ALL.values()) in guide
+    for one in focus.ALL.values():
+        assert all(f"\n> | [{kpi[lang]['name']}]({kpi['source'][0]}) | {kpi[lang]['asks']} | " in guide for kpi in one["kpis"].values()), one[lang]["name"]
+    there, rows = build.only_files(["example"], lang)
+    for names, needs in focus_plan.lacking(there, focus.ALL["shop"], focus.possible(focus.ALL["shop"], there, rows=rows)):
+        assert f"\n| {names} | {needs[0].upper()}{needs[1:]} |\n" in guide
 
 
 # ---------------------------------------------------------------- the approach
@@ -308,6 +316,8 @@ def test_an_approach_changes_what_the_report_tells(coffee, monkeypatch, capsys):
     said = capsys.readouterr().out
     assert uploaded(there) == [GOLD, MODEL, REPORT] and "NO, something is wrong" not in said and said_now in said and f"| {average} | " in said and "Show them word for word the table" in said
     assert made.totals() == before and "next step" not in said and not build.Project(folder).out_of_date()
+    head = {"es": "| KPI | Ahora |", "en": "| KPI | Now |"}[language]
+    assert head in (build.EXAMPLE.parents[2] / f"guide/{language}.md").read_text(encoding="utf-8") and head in said
     order(monkeypatch, "apply", folder)
     assert not uploaded(there) and "the numbers are the same" in capsys.readouterr().out  # it is already like that
 

@@ -6,13 +6,13 @@ From your data to a Power BI report that updates by itself. You say what you wan
 - **Claude Code.** A chat with Claude, an artificial intelligence. You talk to it in your own words, and it does the work with you. *Like a colleague who already knows Fabric.*
 - **Visual Studio Code.** A free program for your computer, with that chat and your folders. We call it VS Code. *Like your desk.*
 
-**What you need:** a computer with Windows, a Fabric account (the trial is free, and lasts 60 days) and a paid Claude plan. The programs are free. You get everything in stage 1. To share the report, in stage 6, you also need a Power BI license: a paid one, or [its free trial](#2-create-your-workspace).
+**What you need:** a computer with Windows, a Fabric account (the trial is free, and lasts 60 days) and a paid Claude plan. The programs are free. You get everything in stage 1. To share the report, in stage 6, and for the sheet that you print, in stage 12, you also need a Power BI license: a paid one, or [its free trial](#2-create-your-workspace).
 
 There are seventeen stages. The first nine go in order. In the first five, you build it. In stage 2, an example: the sales of a café. In stage 3 you do the same with your own data: with an Excel file the steps are the same, and with a database there is one more, the connection. In stages 4 and 5 you go back to the café, to make it load by itself and to see it live.
 
 In the next four, you look after it, once other people look at it: who sees what, which one is right, how to go back, and how to change something without anyone finding it half done.
 
-And in the last eight, you make it better: you put your colors on the report, you have it answer more questions, you get one to print, you make one rule for everybody, you ask your data yourself, you share it all with one app, you know where to look when your model grows and you read data from somewhere else without copying it. These do not go in order: do only the one that you need. Stage 15 needs stage 6. And do not put stages 11 and 13 together: the second model cannot read the list yet. They are new, and they have not been tried in Fabric yet.
+And in the last eight, you make it better: you make the report tell what you need, in your colors, you have it answer more questions, you get one to print, you make one rule for everybody, you ask your data yourself, you share it all with one app, you know where to look when your model grows and you read data from somewhere else without copying it. These do not go in order: do only the one that you need. Stage 15 needs stage 6. And do not put stages 11 and 13 together: the second model cannot read the list yet. They are new, and they have not been tried in Fabric yet.
 
 <!-- web films -->
 <!-- / -->
@@ -28,7 +28,7 @@ And in the last eight, you make it better: you put your colors on the report, yo
 | [7. Order and trust](#7-order-and-trust) | You say what each piece is, and which one is right | Nobody has to guess where a number comes from |
 | [8. Your versions, with Git](#8-your-versions-with-git) | You save how your project is, and see what has changed | You can go back to what worked |
 | [9. From tests to production](#9-from-tests-to-production) | You have one workspace to try things out and another one for people, and you take the changes from one to the other | You change the report without anyone finding it half done |
-| [10. A report in your style](#10-a-report-in-your-style) | You choose one of twelve styles, or the colors of your brand | A report that looks like yours, with the same numbers |
+| [10. A report in your style](#10-a-report-in-your-style) | You choose what it tells, with ten approaches, and how it looks, with twelve styles or the colors of your brand | A report that answers what you ask, and looks like yours |
 | [11. A model that answers more](#11-a-model-that-answers-more) | You ask if you sell more than last month, and what part each thing is | A second model, and a report with several pages that answers it |
 | [12. A report to print](#12-a-report-to-print) | You ask for a sheet with your totals, and choose the dates | A PDF that comes out the same each time |
 | [13. One rule for everybody](#13-one-rule-for-everybody) | You write a list with what each person sees | Only one role, and giving or taking access is changing the list |
@@ -493,6 +493,8 @@ You have already pasted your command. Claude checks that you have everything, lo
 > **You:** Yes, those totals, and by day too
 
 Would you rather have something else? Ask for it in your own words, such as “by month is better”.
+
+> **Does it also offer you an approach?** It is a page already made for one area, such as sales or finance. With the café, say no for now. You choose it in [stage 10](#10-a-report-in-your-style), and that way your numbers are the ones of the guide.
 
 > **Does it also ask you for the name, or the workspace?** That is because you left them blank. Answer “Coffee sales”, and the name of your workspace.
 
@@ -1088,6 +1090,8 @@ From here it is the same as with the café: the plan, bronze, silver, gold, the 
 > **You:** Yes, that one
 
 It is the **key**: it is how each row is recognized, like the license plate of a car. It has nothing to do with a password. If an order has several lines, its number repeats, and it is not the key. Not sure? Say that there is none.
+
+You do not know which totals to ask for? Ask it: “which approaches fit my data?”. It shows you the ones that do, such as sales, finance or inventory, and what each one answers. You can [see them here](#13-the-ten-approaches-one-by-one).
 
 **What to check:** when you have the report, come back here and look at two numbers. In bronze, the same rows as in your source. And in the report, a total that you already know, such as last month's sales.
 
@@ -5756,44 +5760,52 @@ And with this, you have finished a whole block. Look at what you can do now:
 - You go back to what worked, when something breaks: [stage 8](#8-your-versions-with-git).
 - You try things in one place, and take them to another when they are right: this stage.
 
-What comes next is making it better. Begin with what people see: [your colors](#10-a-report-in-your-style). And if you get stuck, look at the [Help](#help).
+What comes next is making it better. Begin with what people see the most: [what your report tells, and in which colors](#10-a-report-in-your-style). And if you get stuck, look at the [Help](#help).
 
 ## 10. A report in your style
 
-Your report works, but it is white and blue, like every report that comes out of Power BI. At the end of this stage it has its name at the top, in a band, and your colors: the ones of one of twelve styles, the ones of your brand or the ones of your logo. The numbers do not change. It goes first because what you make after it, the second report and the sheet, already has your colors.
+Your report works, but it is the same one for anybody: some totals, a line and some bars, in white and blue. At the end of this stage it tells what you need to know, with the charts that explain it best, and it has your colors. It goes first because what you make after it, the second report and the sheet, already has your style.
 
-You look at twelve styles → You choose your colors → Your report looks like yours
+You choose what it tells → You choose how it looks → Your report looks like yours
 
-**Not tried in Fabric yet.** It works on my computer, with a program that imitates Fabric, and the files of the report follow the rules that Microsoft publishes. What is missing is to open it there. Does something not come out as it does here? [Tell me](https://github.com/LargoLujan/fabric-starter/issues).
+**Hardly tried in Fabric yet.** I have built two of the ten approaches there, Customer support and Safety at work, and their numbers are right.
 
 **Before you begin,** you need a report built with the guide. Here we go on with the café. Does it say 19,004.1? Perfect. Does it say 18,751.9? That is the total of the first day, and it is fine too. Is it your data, and not the café? The steps are the same: where it says `coffee_sales`, think of the name of your project.
 
 The command of this stage is new: `/fabric-starter:report-style`. You type `/` in the chat, and it is not there? Your guide is old: [update it](#1-update-the-guide-and-open-a-new-chat). The check there is about another command: this is the one that you have to see.
 
-| What you have | Your steps |
+| What happens to you | Your steps |
 |---|---|
-| Nothing: you only want it to look good | From 1 to 5. You choose from a list |
-| The colors of your company, or its logo | The same ones. You give them in [step 3](#3-choose-a-style-your-brand-or-your-logo) |
-| A report that you have already changed by hand | Before you begin, read [step 8](#8-if-you-have-changed-it-by-hand) |
-| Other reports, made without the guide | Also [step 9](#9-take-your-style-to-other-reports) |
+| You do not know which numbers to look at | From 1 to 7. First you choose what it tells, and then, the colors |
+| The page is fine, and you only want your colors | 1, 2, and from 5 to 7 |
+| You have already changed the report by hand | Before you begin, read [step 10](#10-if-you-have-changed-it-by-hand) |
+| You have other reports, made without the guide | Also [step 11](#11-take-your-style-to-other-reports) |
+| You want to know which data you need | [Step 13](#13-the-ten-approaches-one-by-one) says it, number by number |
 
 ### 1. What changes, and what does not
 
 *Only to read*
 
-The style is the clothes of your report. Underneath, it is the same one: the same page, the same charts and the same numbers. The colors, the background and the font change:
+In a report, two things are chosen, each one on its own:
 
-![The report of the café in the style Earth, with three numbers. One, the main color, brown: the band at the top, the line and the bars. Two, the accent color, orange: a thin line next to each total. Three, the background and the font.](../images/colors-en.svg)
+- **Approach.** What it tells: which numbers, with which charts, and in which order. *Like two newspapers, a sports one and a business one: they talk about the same day, and they do not look alike.*
+- **Style.** How it looks: the colors, the background and the font. *Like clothes: you change them, and you are still you.*
 
-The main color is everywhere, and the accent color, only in a few places. That is on purpose: if everything stands out, nothing does.
+Here are four of the ten approaches. It is not the same page in other colors: each one answers other questions.
 
-Three words that you are going to see:
+![Four of the ten pages, in small: Workplace safety, Online sales, Finance and Students. Each one has other charts, in another order.](../images/approaches-en.svg)
 
+What does not change is your data. If the café has sold 19,004.1, it still says so.
+
+Five more words that you are going to see:
+
+- **KPI.** A number that says if something is going well. It is short for “key performance indicator”. *Like a thermometer: 102 is not just another number, it means that you have a fever.*
+- **Target.** The number from which you are happy. You set it. *Like the mark on the fuel gauge: below it, the light comes on.*
 - **Theme.** The file where Power BI keeps the colors and the font of a report. It works for more than one. *Like a uniform: whoever needs it puts it on.*
 - **Color code.** A hash sign and six letters or numbers, such as `#6B4226`. It says one exact color. *Like the reference on a can of paint.*
 - **Contrast.** How much the text stands out from what is behind it. *Like a yellow pencil on white paper: it is there, but nobody can read it.*
 
-### 2. See your report in twelve styles
+### 2. See your report in several ways
 
 *You are in: VS Code · the chat with Claude*
 
@@ -5807,9 +5819,81 @@ Had you closed the window? [Go back to your folder and your chat](#when-you-come
 >
 > **You:** Coffee sales
 >
-> **Claude:** Your report has no style yet: it is as Power BI makes it. I have drawn it in twelve, on a page that is in the folder of your project: `styles.html`. Look at it, and tell me which one you like. You can also give me the colors of your brand, or your logo.
+> **Claude:** One approach fits your data: In-store sales. I have drawn your report with it, and in twelve styles, on a page that is in the folder of your project: `styles.html`. Look at it. Do you want that approach, or do you keep the usual page and we only change the colors?
 
-The page is in the folder of your project, `Coffee sales`. On the left of VS Code, click `styles.html` with the right button, and choose **Reveal in File Explorer**. There, double-click it: it opens in your browser. The drawing here has the numbers of the café. Yours has made-up ones, and it says so:
+The page is in the folder of your project, `Coffee sales`. On the left of VS Code, click `styles.html` with the right button, and choose **Reveal in File Explorer**. There, double-click it: it opens in your browser. The approaches come first, and the styles, below.
+
+**What to check:** each drawing has the name of your project. Is your data in files on your computer, like the café? Then the numbers are yours. Does it come from a database? They are made up, and the page says so: to draw it, there is no need to connect to anything.
+
+### 3. Choose what it tells: the approach
+
+*You are in: VS Code · the chat with Claude*
+
+There are ten, one for each area:
+
+| Approach | What it is for |
+|---|---|
+| In-store sales | When we sell the most, what sells, and what has the best margin |
+| Online sales | Where people leave before buying, and which channel brings the ones who buy |
+| Marketing | Which ads bring back more than they cost, and which ones only spend |
+| Finance | How much we make, where the money goes, and if it all goes as planned |
+| People | How many we are, who comes and goes, and how much time is lost, without singling anyone out |
+| Safety at work | Where people get hurt, why, and if it is getting better |
+| Students | How many get from the first day to a pass, where they are lost, and which course needs help |
+| Operations | If orders go out when they were promised, why some are late, and where the work gets stuck |
+| Customer support | Why people contact us, how long they wait, and if we keep up |
+| Inventory | What to order now, what there is too much of, and how much money is in the warehouse |
+
+There is no need to try them one by one. Claude looks at the names of your columns, and shows you the ones that come out of your data. The first one is the one that fits best. Is there none for you? The usual page works for any data.
+
+For the café it is easy, because only one fits. Ask for it:
+
+> **You:** The one for in-store sales
+>
+> **Claude:** Of its seven KPIs, two already come out of your data: Sales, and Average daily sales. One question before we go on: is each row of your file a whole receipt?
+>
+> **You:** No, a receipt can have several rows
+>
+> **Claude:** Then I do not count the receipts, because there would be too many. We keep those two.
+
+Take your time to answer. There are things that the data does not say, and only you know. If you say yes here without looking, the average ticket is wrong, and nobody notices.
+
+And the other five? It tells you what they need too:
+
+| To have… | The file of the café needs… |
+|---|---|
+| Transactions, Average ticket, Units per transaction | How many sales the register rang up |
+| Gross margin % | What the things that were sold cost us |
+| Return rate | The money that was given back and the sales (before taking anything out) |
+
+That is already half of the help: you know what to write down. If the café adds to its file what each product costs, it gets the margin.
+
+> **Is your data about people?** No approach puts names in the report. In People and in Students, a group with fewer than five does not get its number either: that way, nobody is recognized. But whoever opens the report sees all of it. If not everybody should, do [stage 6](#6-who-sees-what) too.
+
+### 4. Keep only a few KPIs
+
+*Only to read*
+
+Which ones are worth it? Ask yourself four questions about each one:
+
+| Ask yourself… | And if the answer is no… |
+|---|---|
+| Does it answer something that I want to know? | Take it out. It is worked out well, but nobody is going to look at it |
+| Can I compare it with something? | 19,004, on its own, does not say if it is a lot. Next to last month, it does. The guide already puts it under each number |
+| Can I share it out? | A total says that something is wrong. By days or by products, it says where |
+| Would I do something else if it changed? | It is a curiosity, and not a KPI |
+
+Four or five are enough. Each approach begins with the ones that say the most, and shows only the ones that fit. Do you want others? Ask for them by their name: “take Average daily sales out”, or “put Gross margin in too”.
+
+**Do you have a target?** Say it: “I want to sell 250 a day”. When the number falls short, it is shown in red. The guide does not propose any, because the right one depends on your business. You do not have one? Say nothing: the page works the same.
+
+> **Do you want one that is not there?** Tell Claude how it is worked out with your totals. For example: “add Average price, which is Sales divided by Units”.
+
+### 5. Choose how it looks: the style
+
+*You are in: VS Code · the chat with Claude*
+
+Each approach brings a style that goes well with it. The one for shops brings Earth: brown, like coffee. Do you like it? Say nothing. Would you rather have another one? There are twelve:
 
 ![The report of the café in the twelve styles of the guide, two in each row: Corporate blue, Navy and gold, Forest green, Burgundy, Graphite and orange, Turquoise, Violet, Earth, One color, High contrast, Night and Clean. All of them have the same numbers: Sales, 19,004.1. Night is the only dark one, and Clean is white, with the colors of Microsoft.](../images/styles-en.svg)
 
@@ -5828,21 +5912,17 @@ The page is in the folder of your project, `Coffee sales`. On the left of VS Cod
 | Night | Screens on a wall and rooms with little light. It is not for printing |
 | Clean | Whoever wants Power BI as it comes: white, with the colors of Microsoft. The report has no theme of its own |
 
-**What to check:** each drawing has the name of your project, and your totals have their usual names. The numbers on your page are made up, and it says so: to draw it, nobody needs to read your data.
-
-### 3. Choose: a style, your brand or your logo
-
-*You are in: VS Code · the chat with Claude*
-
 You tell Claude in one sentence. There are three ways:
 
 | If you have… | Say… |
 |---|---|
-| A style that you like | “Use Earth” |
+| A style that you like | “Use Forest green” |
 | The colors of your brand | “With the colors of my company: #1F5FA8 and #E07B26” |
 | Your logo, in a PNG or SVG file | “Take the colors from my logo. It is in the folder of the project, and it is called logo.png” |
 
-One color is enough. Two are better: the first one is the main color, and the second one, the accent.
+One color is enough. Two are better: the first one is the main color, and the second one, the accent. The main color is everywhere, and the accent, only in a few places. That is on purpose: if everything stands out, nothing does.
+
+![The report of the café in the style Earth, with three numbers. One, the main color, brown: the band at the top, the line and the bars. Two, the accent color, orange: a thin line next to each total. Three, the background and the font.](../images/colors-en.svg)
 
 If you want, ask for two more things. **The background:** any of the twelve can be dark. **The font:** there are eight, Segoe UI, Arial, Verdana, Tahoma, Trebuchet MS, Georgia, Calibri and Cambria. You do not know which one? Say nothing: each style brings its own.
 
@@ -5850,49 +5930,66 @@ If you want, ask for two more things. **The background:** any of the twelve can 
 
 > **Is your logo a JPG?** Its colors cannot be taken well: they get mixed when it is saved. Open it in Paint, save it as PNG, and give that one.
 
-### 4. Read the plan of the style, and say yes
+### 6. Read the plan of the report, and say yes
 
 *You are in: VS Code · the chat with Claude*
 
-Do you save versions, as in [stage 8](#8-your-versions-with-git)? Save one now: the style goes inside the report, and that way you can go back to how it was.
+Do you save versions, as in [stage 8](#8-your-versions-with-git)? Save one now. If you are not convinced, you go back to the one of before.
 
-Earth suits the café. Ask for it:
+Tell Claude what you have chosen:
 
-> **You:** Use Earth
+> **You:** In-store sales, with its style
 
 Claude shows you how it is going to be, and nothing has changed yet:
 
 | What | How it is going to be |
 |---|---|
+| Approach | In-store sales. When we sell the most, what sells, and what has the best margin |
+| KPIs | Sales, Average daily sales |
 | Style | Earth. Cafés, bakeries, crafts and small shops: warm, like coffee |
 | Colors | #6B4226, in the band of the title and in the bars; #C4782C, to mark what matters |
 | Font | Trebuchet MS |
 | Background | Light |
 | Measured | The text is easy to read, and its colors can be told apart, with color blindness too |
 
-> **Claude:** Only the look changes: the same page, with the same totals and the same numbers. Nothing new is created: `coffee_sales_report` is written again. Shall I do it?
+> **Claude:** Average daily sales is Sales divided by the days with data. The other totals give the same as now. Nothing new is created: `coffee_sales_3_gold`, `coffee_sales_model` and `coffee_sales_report` are written again. Shall I do it?
 >
 > **You:** Yes
->
-> **Claude:** Done. Your report has the style Earth, and its numbers are the same. If you had it open, reload the page.
 
-Not convinced? Do not say yes: ask for another one. Claude shows you the plan again, and puts the one that you have chosen first in `styles.html`, so that you see it before. Do it as many times as you want.
+It takes about four minutes. When it finishes, Claude shows you what each KPI says:
 
-### 5. Open it, and look at the numbers
+| KPI | Now | Beside before |
+|---|---|---|
+| Sales | 19,004 | ▲ Better: Nov 244 → Dec 263 |
+| Average daily sales | 207 | ▲ Better: Nov 244 → Dec 263 |
+
+The arrow compares with the same days of before. In the café, December only has one day. That is why it goes next to the first day of November, and not to the whole month.
+
+> **Claude:** I have worked out the two KPIs apart, with your files, and they are the same. If you had the report open, reload the page.
+
+Not convinced by the plan? Do not say yes: ask for something else. Claude shows it to you again, and puts what you have chosen first in `styles.html`, so that you see it before. Do it as many times as you want.
+
+### 7. Open it, and look at the numbers
 
 *You are in: Fabric*
 
 Open the link that Claude gives you, or go into your workspace, **Tests**, and click `coffee_sales_report`. Did you have it open? Press the **F5** key, which reloads the page.
 
-At the top there is a brown band with the name of your project. The line and the bars are the same brown, and each total has a thin orange line.
+![The report of the café with the approach In-store sales, in the style Earth. At the top, two big numbers: Sales, 19,004, and Average daily sales, 207. Below, what is sold on each day of the week, the best sellers, and the sales of each month. A button says How to read it.](../images/focus-en.svg)
 
-**What to check:** the total of Sales is the one of before, 19,004.1. You have changed the clothes, and not the number.
+It is read from top to bottom. First, the KPIs, with how they were before. Then, where it happens: which day and which product. At the end, if it is going up. Each chart has a question for a title, and the answer, below.
 
-> **Had you shared it already?** The link is the same, and the next time that they open it, it has your colors. Did you make a copy for the counter, in stage 6? That one stays as it was.
+Does the last column look like a disaster? It is not: December only has one day, and the line below the title says so.
+
+At the top, on the right, there is the button **How to read it**. It takes you to another page, which explains each number: what it answers, how it is worked out, and what to be careful with.
+
+**What to check:** Sales says 19,004. It is your 19,004.1, without the decimal. You have changed what the report tells, and not the data.
+
+> **Had you shared it already?** The link is the same, and the next time that they open it, the new page is there. Did you make a copy for the counter, in stage 6? That one stays as it was.
 
 > **Do you see it white and blue, as before?** Press **F5** again. If it is still the same, tell Claude: “the report still has no style”.
 
-### 6. Do not trust only your eyes
+### 8. Do not trust only your eyes
 
 *Only to read*
 
@@ -5914,7 +6011,7 @@ And if the color of your brand does not pass them? In the band it goes as it is:
 
 Of the twelve, only one does not pass them all: Clean, which has the colors of Power BI as they come. The plan says that too.
 
-### 7. Change it as many times as you want
+### 9. Change it as many times as you want
 
 *You are in: VS Code · the chat with Claude*
 
@@ -5922,21 +6019,25 @@ There is no need to paste the command again. In the same chat, say it in your ow
 
 | If you want… | Say… |
 |---|---|
+| A target | “I want to sell 250 a day” |
+| Other KPIs | “Take Average daily sales out” |
+| Another approach | “Show it to me with the one for Finance” |
+| To go back to the usual page | “Take the approach off” |
 | To have it on a screen on the wall | “Make it dark” |
 | To print it in black and white | “Use One color” |
 | To read it on an old projector | “Use High contrast” |
 | Another font | “The same one, in Georgia” |
-| To leave it as it was at the beginning | “Take the style off” |
+| To leave it without colors | “Take the style off” |
 
-Each time, Claude shows you the plan and waits for your yes.
+Each time, Claude shows you the plan and waits for your yes. It writes again only what it has to: for a target or a color, the report. For another approach, gold and the model too, and it takes longer.
 
-### 8. If you have changed it by hand
+### 10. If you have changed it by hand
 
 *Only if you have changed something of the report in Fabric*
 
 Claude writes the whole report. If you have moved a chart, or added a page, it sees it and stops before touching anything:
 
-> **Claude:** Somebody has changed the report in Fabric since the last time. Shall I leave it as it is, or write it again with the style? If I write it, I save a copy of yours first.
+> **Claude:** Somebody has changed the report in Fabric since the last time. Shall I leave it as it is, or write it again? If I write it, I save a copy of yours first.
 
 | If you choose… | What happens |
 |---|---|
@@ -5944,11 +6045,11 @@ Claude writes the whole report. If you have moved a chart, or added a page, it s
 | To write it again | Your changes leave the report. There is a copy in the folder of your project, inside `copies` |
 | Only the colors | Your changes stay. Ask for the theme: “give me the theme in a file”. Put it in yourself, in Fabric: in the report, click **Edit**, **View** and **Theme**. In **Theme settings**, click **Import theme**, choose the file, and save |
 
-### 9. Take your style to other reports
+### 11. Take your style to other reports
 
 *Only if you use Power BI Desktop*
 
-**Power BI Desktop** is the Power BI of your computer: a free program to make reports. Your style works there too, even if the guide did not make the report.
+**Power BI Desktop** is the Power BI of your computer: a free program to make reports. Your colors work there too, even if the guide did not make the report. The approach cannot be taken this way: it is charts, and not colors.
 
 #### 1. Ask for the file
 
@@ -5968,34 +6069,190 @@ Say: “give me the theme in a file”. It leaves it in the folder of your proje
 
 **What to check:** the charts change color right away. The band at the top is not there: it is a piece of your report, and it does not go in the theme.
 
-### 10. If you have Production
+### 12. If you have Production
 
 *Only if you have done stage 9*
 
-The style is changed in Tests, like everything else. Look at it there, and take it like any other change: with [step 11 of stage 9](#11-save-a-version-and-take-it-there). The plan will say that one piece changes, the report.
+All of this is changed in Tests, like everything else. Look at it there, and take it like any other change: with [step 11 of stage 9](#11-save-a-version-and-take-it-there). If it is only colors, the plan will say that one piece changes, the report. With a new approach, there are more.
 
 Do you ask for it with the folder of Production? Claude says no, and sends you to Tests.
 
-### 11. The cheat sheet of the style
+### 13. The ten approaches, one by one
+
+*Only to read*
+
+Look for yours. It says what each KPI answers, and what your data needs to have for it to come out. You do not have it like that? Sometimes it comes out of two other columns: the sales, for example, out of the units and the price.
+
+The name of each KPI goes to the page that its definition comes from. Some of them are in Spanish. The numbers in the drawings are made up.
+
+> **What is in In-store sales?** When we sell the most, what sells, and what has the best margin. Everything goes by the day of the sale.
+>
+> ![The page of the approach In-store sales, with practice data.](../images/approach-shop-en.svg)
+>
+> | KPI | What it answers | What it needs |
+> |---|---|---|
+> | [Sales](https://help.loyverse.com/es/help/sales-summary-report-back-office) | How much did we sell? | The sales (without what was returned) |
+> | [Transactions](https://help.loyverse.com/es/help/receipts-section-reports-back) | Are people buying more or fewer times? | How many sales the register rang up and the sales (without what was returned) |
+> | [Average ticket](https://www.shopify.com/blog/average-transaction-value) | How much do people spend each time they buy? | The sales (without what was returned) and how many sales the register rang up |
+> | [Gross margin %](https://help.shopify.com/en/manual/reports-and-analytics/shopify-reports/report-types/analytics-fields) | Out of every $100 sold, how much is left after paying for the goods? | The sales (without what was returned) and what the things that were sold cost us |
+> | [Average daily sales](https://calculator.academy/average-daily-sales-calculator/) | How much do we sell on a normal day? | The sales (without what was returned) and the day of the sale |
+> | [Units per transaction](https://www.shopify.com/blog/basket-size) | How many things do people take each time they buy? | How many things were sold and how many sales the register rang up |
+> | [Return rate](https://www.shopify.com/blog/retail-metrics) | Out of every $100 sold, how much comes back? | The money that was given back and the sales (before taking anything out) |
+
+> **What is in Online sales?** Where people leave before buying, and which channel brings the ones who buy. Everything goes by the date of each row: the day of the visit or of the order.
+>
+> ![The page of the approach Online sales, with practice data.](../images/approach-online-en.svg)
+>
+> | KPI | What it answers | What it needs |
+> |---|---|---|
+> | [Conversion rate](https://help.shopify.com/en/manual/reports-and-analytics/shopify-reports/report-types/analytics-fields) | Out of every 100 visits, how many end in an order? | The visits that ended in an order and the visits |
+> | [Sales](https://help.shopify.com/en/manual/reports-and-analytics/shopify-reports/report-types/analytics-fields) | How much did we sell online? | The sales (without what was returned) |
+> | [Sales per visit](https://www.sitecore.com/resources/insights/ecommerce/revenue-per-visit) | How much is each visit worth? | The sales (without what was returned) and the visits |
+> | [Cart abandonment %](https://baymard.com/lists/cart-abandonment-rate) | Out of every 100 carts, how many are never paid? | The visits that ended in an order and the carts with something in them |
+> | [Checkout abandonment %](https://help.shopify.com/en/manual/reports-and-analytics/shopify-reports/report-types/analytics-fields) | Out of every 100 who start to pay, how many leave? | The visits that ended in an order and how many started to pay |
+> | [Average order value](https://woocommerce.com/document/woocommerce-analytics/) | How much do people spend on each order? | The sales (without what was returned) and how many orders there were |
+> | [Orders](https://woocommerce.com/document/woocommerce-analytics/) | How many orders came in? | How many orders there were |
+> | [Return rate](https://nrf.com/media-center/press-releases/consumers-expected-to-return-nearly-850-billion-in-merchandise-in-2025) | Out of every $100 sold, how much comes back? | The money that was given back and the sales (before taking anything out) |
+
+> **What is in Marketing?** Which ads bring back more than they cost, and which ones only spend. Everything goes by the day of the ad, even if the sale came later.
+>
+> ![The page of the approach Marketing, with practice data.](../images/approach-marketing-en.svg)
+>
+> | KPI | What it answers | What it needs |
+> |---|---|---|
+> | [Return (ROAS)](https://support.google.com/google-ads/answer/13405059) | How much comes back for each dollar I spend on ads? | The sales that came from the ads (in money) and what the ads cost |
+> | [Cost per conversion](https://support.google.com/google-ads/answer/6270625) | How much do I pay for each sale or lead? | What the ads cost and how many sales or leads there were |
+> | [Profitability (ROI)](https://support.google.com/google-ads/answer/1722066) | Do I make or lose money once I count the product cost? | The sales that came from the ads (in money), what the products that were sold cost you and what the ads cost |
+> | [Sales from ads](https://support.google.com/google-ads/answer/6270625) | How much did I sell thanks to my ads? | The sales that came from the ads (in money) |
+> | [Ad spend](https://support.google.com/google-ads/answer/2454071) | How much have I spent on ads so far? | What the ads cost |
+> | [Conversion rate](https://support.google.com/google-ads/answer/2684489) | Out of every 100 clicks, how many do what you wanted? | How many sales or leads there were and the clicks |
+> | [Click-through rate](https://support.google.com/google-ads/answer/2615875) | Out of every 100 times the ad shows, how many get a click? | The clicks and how many times the ad was shown |
+> | [Cost per click (CPC)](https://support.google.com/google-ads/answer/14074) | How much do I pay for each click? | What the ads cost and the clicks |
+
+> **What is in Finance?** How much we make, where the money goes, and if it all goes as planned. Everything goes by the month it belongs to, and not by the day it is paid.
+>
+> ![The page of the approach Finance, with practice data.](../images/approach-finance-en.svg)
+>
+> | KPI | What it answers | What it needs |
+> |---|---|---|
+> | [Profit or loss this year](https://www.boe.es/buscar/act.php?id=BOE-A-2007-19966) | Are we making or losing money? | The revenue, the expenses and the month |
+> | [Profit margin](https://openstax.org/books/principles-financial-accounting/pages/a-financial-statement-analysis) | Out of every $100 that we bring in, how much do we keep? | The revenue, the expenses and the month |
+> | [Profit vs. budget](https://openstax.org/books/principles-managerial-accounting/pages/7-5-explain-how-budgets-are-used-to-evaluate-goals) | Are we doing better or worse than planned? | The revenue, the expenses, what was planned, if it comes in or goes out and the month |
+> | [Spending vs. budget](https://openstax.org/books/principles-managerial-accounting/pages/7-5-explain-how-budgets-are-used-to-evaluate-goals) | How much of the spending that was planned have we used? | The expenses, what was planned, if it comes in or goes out and the month |
+> | [Revenue this year](https://www.boe.es/buscar/act.php?id=BOE-A-2007-19966) | How much revenue did we bring in? | The revenue and the month |
+> | [Expenses this year](https://www.boe.es/buscar/act.php?id=BOE-A-2007-19966) | How much does it cost to keep the business running? | The expenses and the month |
+> | [Payroll to revenue](https://www.banque-france.fr/system/files/2023-10/note115_0.pdf) | Out of every $100 that we bring in, how much goes to the team? | What the team costs, the revenue and the month |
+> | [Margin of safety](https://openstax.org/books/principles-managerial-accounting/pages/3-5-calculate-and-interpret-a-companys-margin-of-safety-and-operating-leverage) | How far can sales fall before we lose money? | The expenses, if the cost is fixed or variable, the revenue and the month |
+> | [Planned profit](https://openstax.org/books/principles-managerial-accounting/pages/7-5-explain-how-budgets-are-used-to-evaluate-goals) | How much did we plan to make by this point of the year? | What was planned, if it comes in or goes out and the month |
+
+> **What is in People?** How many we are, who comes and goes, and how much time is lost, without singling anyone out. Everything goes by month, with the people that there are on its last day.
+>
+> ![The page of the approach People, with practice data.](../images/approach-people-en.svg)
+>
+> | KPI | What it answers | What it needs |
+> |---|---|---|
+> | [Headcount](https://revista.seg-social.es/2019/09/17/que-es-el-informe-de-vida-laboral-de-empresas/) | How many people are on the team right now? | How many people there are on the last day of the month |
+> | [Turnover this year](https://www.boe.es/doue/2023/2772/L00001-00284.pdf) | Out of every 100 people, how many have left since January? | How many people left the company (sick leave does not go here), how many people there are on the last day of the month and the month |
+> | [Lost worktime rate](https://www.adeccoinstitute.es/wp-content/uploads/2026/07/xv-informe-absentismo-anual-2026.pdf) | Out of every 100 scheduled hours, how many are lost? | The hours lost to absences (without vacation or holidays), the hours that people had to work, how many people there are on the last day of the month and the month |
+> | [New hires](https://www.bls.gov/opub/hom/jlt/concepts.htm) | How many people have joined? | How many people joined and how many people there are on the last day of the month |
+> | [Separations](https://www.bls.gov/opub/hom/jlt/concepts.htm) | How many people have left? | How many people left the company (sick leave does not go here) and how many people there are on the last day of the month |
+> | [Overtime %](https://www.ine.es/metodologia/t22/t2230187.pdf) | For every 100 scheduled hours, how many extra ones are worked? | The overtime (in hours and not in money), the hours that people had to work, how many people there are on the last day of the month and the month |
+> | [Monthly cost per person](https://www.ine.es/metodologia/t22/t2230187.pdf) | How much does each person cost per month? | What the team costs the company, how many people there are on the last day of the month and the month |
+
+> **What is in Safety at work?** Where people get hurt, why, and if it is getting better. Everything goes by the day it happened.
+>
+> ![The page of the approach Safety at work, with practice data.](../images/approach-safety-en.svg)
+>
+> | KPI | What it answers | What it needs |
+> |---|---|---|
+> | [Lost-time case rate](https://www.insst.es/documentacion/colecciones-tecnicas/ntp-notas-tecnicas-de-prevencion/37-serie-ntp-numeros-1191-a-1214-ano-2024/ntp-1211-estadisticas-de-accidentabilidad-en-la-empresa-2024) | Are there more or fewer accidents for the hours that we work? | How many accidents had days off, the hours worked and the day it happened |
+> | [Severity rate](https://www.mites.gob.es/estadisticas/eat/eat25/FuentesyNotas.pdf) | How many days of work do accidents cost us? | The days off, the hours worked and the day it happened |
+> | [Days without accidents](https://www.osha.gov/laws-regs/standardinterpretations/2012-03-12-0) | How long is it since somebody had to stay at home after an accident? | How many accidents had days off, the hours worked and the day it happened |
+> | [Near misses this year](https://www.aiche.org/sites/default/files/docs/pages/ccps_process_safety_metrics_-_v4.1.pdf) | Do people report the scares before somebody gets hurt? | How many near misses there were and the day it happened |
+> | [Accidents this year](https://www.mites.gob.es/estadisticas/eat/eat25/FuentesyNotas.pdf) | How many accidents kept somebody off work? | How many accidents had days off and the day it happened |
+> | [Days off for each case](https://www.mites.gob.es/estadisticas/eat/eat25/FuentesyNotas.pdf) | When somebody gets hurt, how many days away does it mean? | The days off, how many accidents had days off and the day it happened |
+
+> **What is in Students?** How many get from the first day to a pass, where they are lost, and which course needs help. Everything goes by the day of the exam.
+>
+> ![The page of the approach Students, with practice data.](../images/approach-students-en.svg)
+>
+> | KPI | What it answers | What it needs |
+> |---|---|---|
+> | [Course success rate](https://www.ciencia.gob.es/dam/jcr:c97a27d7-06aa-4e5b-bde6-1b04ee488a08/Metodologia_IRA.pdf) | Out of every 100 enrollments, how many end in a pass? | How many passed and how many enrolled |
+> | [Exam pass rate](https://www.ciencia.gob.es/dam/jcr:c97a27d7-06aa-4e5b-bde6-1b04ee488a08/Metodologia_IRA.pdf) | Out of every 100 who take the exam, how many pass? | How many passed, how many took the exam and how many enrolled |
+> | [Course completion rate](https://www.ciencia.gob.es/dam/jcr:c97a27d7-06aa-4e5b-bde6-1b04ee488a08/Metodologia_IRA.pdf) | Out of every 100 enrollments, how many reach the final exam? | How many took the exam and how many enrolled |
+> | [Attendance rate](https://edsight.ct.gov/relatedreports/ReportNotes_AttendanceDashboard.pdf) | Out of every 100 possible classes, how many are attended? | How many classes were attended, how many classes could be attended and how many enrolled |
+> | [Withdrawal rate](https://www.ciencia.gob.es/dam/jcr:c97a27d7-06aa-4e5b-bde6-1b04ee488a08/Metodologia_IRA.pdf) | Out of every 100 enrollments, how many are dropped? | How many withdrew and how many enrolled |
+> | [Average grade](https://web-pro3.uhu.es/unidad-calidad/sites/unidad-calidad/files/2024-02/catalogo-indicadores-siiu.pdf) | What is the average grade? | The final grade (out of 10) and how many enrolled |
+> | [Enrollments](https://web-pro3.uhu.es/unidad-calidad/sites/unidad-calidad/files/2024-02/catalogo-indicadores-siiu.pdf) | How many enrollments are there? | How many enrolled and how many passed |
+
+> **What is in Operations?** If orders go out when they were promised, why some are late, and where the work gets stuck. Everything goes by the promised day.
+>
+> ![The page of the approach Operations, with practice data.](../images/approach-operations-en.svg)
+>
+> | KPI | What it answers | What it needs |
+> |---|---|---|
+> | [On-time orders](https://scor.ascm.org/performance/reliability/RL.2.2) | Do we deliver when we said we would? | If it was on time and the promised day |
+> | [Overdue and still open](https://scor.ascm.org/performance/reliability/RL.3.38) | What is late and still not finished? | The promised day and the day it was delivered |
+> | [Average time per order](https://scor.ascm.org/performance/responsiveness/RS.1.1) | How long does an order take from start to finish? | The day it was delivered and the day it came in |
+> | [Errors and redone orders](https://asq.org/quality-resources/quality-glossary/f) | How many go wrong or have to be redone? | How many were redone or rejected and how many units |
+> | [Minutes per order](https://support.toasttab.com/en/article/Kitchen-Reports-Overview?lang=en_US) | How many minutes does it take to prepare an order? | The minutes that each order takes |
+> | [Orders completed](https://support.toasttab.com/en/article/Kitchen-Reports-Overview?lang=en_US) | How many orders did we finish? | The day it was delivered |
+> | [Units per hour worked](https://www.bls.gov/news.release/prod2.tn.htm) | How much do we make in each hour of work? | How many units and the hours worked |
+> | [Availability](https://www.oee.com/calculating-oee/) | Is the machine running when we need it? | How long it was stopped and the planned time |
+> | [Machine effectiveness](https://www.oee.com/calculating-oee/) | How much of the planned time turns into good parts? | How many came out well, the ideal time of each unit and the planned time |
+
+> **What is in Customer support?** Why people contact us, how long they wait, and if we keep up. Everything goes by the day each case came in.
+>
+> ![The page of the approach Customer support, with practice data.](../images/approach-support-en.svg)
+>
+> | KPI | What it answers | What it needs |
+> |---|---|---|
+> | [Open cases](https://support.zendesk.com/hc/en-us/articles/4408827693594-Metrics-and-attributes-for-Zendesk-Support) | How many cases are still not solved today? | The day it was solved |
+> | [Solved on time](https://support.freshdesk.com/support/solutions/articles/50000000041-support-metrics-in-freshdesk-analytics) | Do we solve cases within the time that we promised? | If it met the deadline and the day it came in |
+> | [Days to solve](https://support.freshdesk.com/support/solutions/articles/50000000019-average-resolution-time-in-analytics-helpdesk-performance-) | How long does it take to solve a case? | The days until it was solved and the day it came in |
+> | [Satisfaction](https://support.zendesk.com/hc/en-us/articles/4408827693594-Metrics-and-attributes-for-Zendesk-Support) | Of those who rate us, how many are happy? | The rating (from 1 to 5) and the day it came in |
+> | [Hours to reply](https://support.zendesk.com/hc/en-us/articles/4408827693594-Metrics-and-attributes-for-Zendesk-Support) | How long does someone wait until we answer? | The hours until the first reply and the day it came in |
+> | [New cases](https://support.freshdesk.com/support/solutions/articles/50000000041-support-metrics-in-freshdesk-analytics) | Are more or fewer people contacting us than before? | The day it came in |
+> | [Solved at first contact](https://support.zendesk.com/hc/en-us/articles/4408827693594-Metrics-and-attributes-for-Zendesk-Support) | How many are solved without writing to us again? | If it was solved at first contact and the day it came in |
+> | [Reopened cases](https://learn.microsoft.com/en-us/dynamics365/customer-service/use/case-metrics) | How many cases did we close that were not really solved? | How many times it was reopened, the day it was solved and the day it came in |
+
+> **What is in Inventory?** What to order now, what there is too much of, and how much money is in the warehouse. Everything goes by the day when somebody looked at what there was.
+>
+> ![The page of the approach Inventory, with practice data.](../images/approach-stock-en.svg)
+>
+> | KPI | What it answers | What it needs |
+> |---|---|---|
+> | [Below minimum](https://www.eoi.es/sites/default/files/savia/documents/eoi_mbapt_stocks.pdf) | How many products do I need to order now? | How many there are and the minimum (from which you order more) |
+> | [Days of supply](https://scor.ascm.org/performance/assets/AM.2.2) | How many days will my stock last? | How many there are, how many went out and the day of the count |
+> | [Stockout rate](https://www.ghsupplychain.org/sites/default/files/2019-07/5-Key%20Performance%20Indicators-2018.pdf) | Out of every 100 products, how many are at zero? | How many there are |
+> | [Inventory value](https://scor.ascm.org/performance/assets/AM.2.8) | How much money is tied up in inventory? | What all that there is costs |
+> | [Inventory turnover](https://openstax.org/books/principles-financial-accounting/pages/10-5-examine-the-efficiency-of-inventory-management-using-financial-ratios) | How many times did the stock turn over? | How many went out, what one of them costs you, what all that there is costs and the day of the count |
+> | [Inventory accuracy](https://www.ghsupplychain.org/sites/default/files/2019-07/Measuring%20SC%20Perf.pdf) | Can I trust what the computer says I have? | How many were counted by hand and how many the computer said that there were |
+> | [Fill rate](https://scor.ascm.org/performance/reliability/RL.3.46) | Out of every 100 units ordered, how many do I ship? | How many of those you sent and how many they asked you for |
+> | [Units on hand](https://help.shopify.com/en/manual/reports-and-analytics/shopify-reports/report-types/analytics-fields) | How many units do I have left? | How many there are |
+
+### 14. The cheat sheet of the report
 
 *Only to read*
 
 | I want… | What I do |
 |---|---|
-| To see my report in the twelve styles | `/fabric-starter:report-style`, and I open `styles.html` |
-| To choose one | “Use Forest green” |
-| The colors of my brand | “With these colors: #1F5FA8 and #E07B26” |
-| The ones of my logo | “Take the colors from my logo, logo.png” |
-| To see it dark, or in another font | “In dark”, “in Georgia” |
-| The same style in another report | “Give me the theme in a file” |
-| To leave it as it was at the beginning | “Take the style off” |
+| To see which approaches fit, and the twelve styles | `/fabric-starter:report-style`, and I open `styles.html` |
+| To choose what it tells | “The one for in-store sales” |
+| A target | “I want to sell 250 a day” |
+| To choose how it looks | “Use Forest green”, “in dark”, “in Georgia” |
+| The colors of my brand, or the ones of my logo | “With these colors: #1F5FA8 and #E07B26”, “take the colors from my logo, logo.png” |
+| The same colors in another report | “Give me the theme in a file” |
+| The usual page | “Take the approach off” |
 
-Remember two sentences:
+Remember three sentences:
 
-- The clothes change, and not the number.
+- First the question, and then the chart.
+- You set the target.
 - Do not trust only your eyes: measure it.
 
-Your report has your colors now, and the reports of the next two stages will have them too. And if somebody asks you whether you sell more than last month? That is [stage 11](#11-a-model-that-answers-more).
+Your report tells what you need now, in your colors. The ones of the next two stages have your colors too, but they keep their own totals. And if somebody asks you something that is not on the page? That is [stage 11](#11-a-model-that-answers-more).
 
 ## 11. A model that answers more
 
@@ -6330,11 +6587,11 @@ The accountant of the café does not want a link: they want a sheet of paper. At
 
 You ask for the sheet → You read the plan → You say yes → You print it
 
-**Not tried in Fabric yet.** It works on my computer, with a program that imitates Fabric, and the file of the sheet follows the rules that Microsoft publishes. What is missing is to open it there. Does something not come out as it does here? [Tell me](https://github.com/LargoLujan/fabric-starter/issues).
+**Not tried in Fabric yet.** It works on my computer, with a program that imitates Fabric, and the file of the sheet follows the rules that Microsoft publishes. What is missing is to create it there, because my account does not have the license that it takes. Does something not come out as it does here? [Tell me](https://github.com/LargoLujan/fabric-starter/issues).
 
-> **The first thing that I am going to try.** That the sheet can read your model. Microsoft says that it can, and I have not seen it yet. Does it give an error when you open it? You have done nothing wrong: [tell me](https://github.com/LargoLujan/fabric-starter/issues).
+> **The first thing that I am going to try.** That Fabric lets you create the sheet, and that the sheet can read your model. Microsoft says that it can, and I have not seen it yet. Does it give an error? You have done nothing wrong: [tell me](https://github.com/LargoLujan/fabric-starter/issues).
 
-**Before you begin,** you need a project built with the guide, at least until its model. Here we go on with the café. Does it say 19,004.1? Perfect. Does it say 18,751.9? That is the total of the first day, and it is fine too. Is it your data, and not the café? The steps are the same: where it says `coffee_sales`, think of the name of your project.
+**Before you begin,** you need two things. A Power BI license: a paid one, or [its free trial](#2-create-your-workspace), which is not the one of Fabric. And a project built with the guide, at least until its model. Here we go on with the café. Does it say 19,004.1? Perfect. Does it say 18,751.9? That is the total of the first day, and it is fine too. Is it your data, and not the café? The steps are the same: where it says `coffee_sales`, think of the name of your project.
 
 The command of this stage is new: `/fabric-starter:print-report`. You type `/` in the chat, and it is not there? Your guide is old: [update it](#1-update-the-guide-and-open-a-new-chat). The check there is about another command: this is the one that you have to see.
 
@@ -8243,6 +8500,8 @@ Or look for your case: [when you install](#when-you-install), [when you build or
 | You see | What to do |
 |---|---|
 | You chose a style, and the report is still white and blue | Press the **F5** key. If it is still the same, tell Claude: “the report still has no style” |
+| You chose an approach, and a KPI is not there | Your data does not have something. [Look at what it needs](#13-the-ten-approaches-one-by-one). Do you have it, with another name? Tell Claude what that column is called |
+| A KPI says a strange number | Maybe a column is something else. Ask: “what have you understood from my columns?”, and correct it in your own words |
 | Somebody opens the new report, and all the charts give an error | The card cannot read the new tables. [Give it permission](#8-if-others-are-going-to-see-it) |
 | The sheet comes out blank | Click **View report**, at the top |
 | With the list in place, somebody sees nothing | Their row in the list is missing, or their place in the role. [It takes both things](#6-somebody-comes-in-and-another-person-leaves). Are they from another company? [Look at their case](#7-check-it-before-you-share-it) |
@@ -8283,7 +8542,7 @@ Type `/` in the chat, and it shows you the ten commands of the guide:
 | `/fabric-starter:data-rules` | Letting each person see their part, and saying what each piece is |
 | `/fabric-starter:save-versions` | Saving versions, seeing what has changed and going back |
 | `/fabric-starter:to-production` | Building Production, and taking each change there |
-| `/fabric-starter:report-style` | Putting your colors on the report |
+| `/fabric-starter:report-style` | Choosing what your report tells, and in which colors |
 | `/fabric-starter:better-model` | Comparing one month with the one before, and seeing what part each thing is |
 | `/fabric-starter:print-report` | Having a sheet to print, or a PDF |
 
@@ -8366,17 +8625,22 @@ You do not have to learn them. It understands your own words too:
 | Fix the data, if the pieces are right. [Look at this first](#22-if-it-is-a-table-fix-it-in-the-table) | “in Production, run the full load again” |
 | Delete it, and [nothing else](#change-it-or-delete-it) | “delete Production” |
 
-#### The style of the report
+#### What the report tells, and its colors
 
 | You want to… | Write |
 |---|---|
+| Know which numbers come out of your data | “which approaches fit my data?” |
+| Choose one | “the one for in-store sales” |
+| Have a target | “I want to sell 250 a day” |
+| Have a KPI that is not there | “add Average price, which is Sales divided by Units” |
+| Go back to the usual page | “take the approach off” |
 | See it in the twelve styles | “show me my report in the twelve styles”, and open `styles.html` |
-| Choose one | “use Forest green” |
+| Choose a style | “use Forest green” |
 | Use the colors of your brand | “with these colors: #1F5FA8 and #E07B26” |
 | Use the ones of your logo | “take the colors from my logo”, and the name of the file |
 | See it dark, or in another font | “make it dark”, and “use the font Georgia” |
-| Have the same style in another report | “give me the theme in a file” |
-| Leave it as it was at the beginning | “take the style off” |
+| Have the same colors in another report | “give me the theme in a file” |
+| Leave it without colors | “take the style off” |
 
 #### The model that answers more
 
@@ -8437,6 +8701,7 @@ In alphabetical order. The ones with a link are explained with an example.
 |---|---|
 | [API](#an-api) | A service window where one program asks another for data |
 | [App (org app)](#2-build-the-app) | A place with several reports, a menu and only one link. Like a store: people see the window, and not the storeroom |
+| [Approach](#1-what-changes-and-what-does-not) | What a report tells: which numbers, with which charts, and in which order |
 | [Audience](#3-an-audience-for-each-group) | Some people, and what is in their menu of the app. It says which pieces they see, and not which rows |
 | [Badge (endorsement)](#5-the-three-badges) | A mark that says: this is the right one. Fabric calls it endorsement |
 | [Best Practice Analyzer](#20-before-you-publish-have-someone-look-at-it) | It looks for bad habits in your model. Like a spell checker |
@@ -8456,7 +8721,7 @@ In alphabetical order. The ones with a link are explained with an example.
 | [Conflict](#14-save-bring-and-undo) | Two people changed the same piece, and you have to choose one |
 | [Connection](#2-create-the-connection-if-you-need-one) | An address and a way to sign in, saved in Fabric |
 | [Contact and owner](#4-say-who-to-ask) | Who to ask about a report, and who created the piece |
-| [Contrast](#6-do-not-trust-only-your-eyes) | How much the text stands out from what is behind it |
+| [Contrast](#8-do-not-trust-only-your-eyes) | How much the text stands out from what is behind it |
 | [Copy job](#5-choose-how-to-bring-it-in) | A list of tables that are copied just as they are |
 | CSV | A table saved as text. You can open it with Excel |
 | [Database project (`.sqlproj`)](#16-the-other-files) | The blueprint of a database: which tables there are, and what they look like |
@@ -8492,6 +8757,7 @@ In alphabetical order. The ones with a link are explained with an example.
 | Kafka and AMQP | Two other ways to send events to an Eventstream |
 | [Key](#1-four-ways-to-write-to-a-table) | The column that never repeats. Like the license plate of a car |
 | [Key to the workspace](#4-the-four-keys-to-the-workspace) | Admin, Member, Contributor or Viewer. It works for everything inside the workspace. Fabric calls it a role |
+| [KPI](#1-what-changes-and-what-does-not) | A number that says if something is going well. Like a thermometer |
 | [KQL](#12-look-at-the-queries-of-the-eventhouse) | The language for asking an Eventhouse questions |
 | [Lakehouse](#1-four-words-you-will-see) | Where your files and your tables are kept. Like your fridge |
 | [License](#1-five-ways-for-them-to-see-it) | What your account can do in Power BI. To share, it takes a paid one, such as Power BI Pro, or its free trial |
@@ -8537,7 +8803,9 @@ In alphabetical order. The ones with a link are explained with an example.
 | [SQL](#6-say-where-the-result-goes) | The language for asking tables questions |
 | [Star schema](#1-why-another-model-is-needed) | What happened, in the center. Around it, what you look at it by |
 | [Streaming](#2-three-words-you-will-see) | Working on the events as they arrive. Like a conveyor belt that never stops |
+| [Style](#1-what-changes-and-what-does-not) | How a report looks: the colors, the background and the font |
 | [Subscription](#9-have-it-arrive-by-email) | An order to have a report arrive by email by itself. It has what the person who creates it can see |
+| [Target](#1-what-changes-and-what-does-not) | The number from which you are happy. You set it |
 | Tenant | Your company's space in Microsoft. If you work for two, you have two |
 | Terminal | The window where you paste commands. Here, only to install |
 | [Tests and Production](#1-what-travels-and-what-does-not) | Your two workspaces. In one, you change things, and look at them before anyone else. The other is the one that people use: only what you have already checked gets there |
@@ -8568,7 +8836,7 @@ VS Code, Git, Python, the Fabric CLI and this guide are free. You pay for two th
 
 - **Claude.** A paid plan, or a Claude Console account. The Pro plan costs about 20 dollars a month, plus tax, in December 2026.
 - **Fabric.** The free trial lasts 60 days. After that, what is not from Power BI stops opening, and it is kept for 14 more days. To go on you need a paid capacity, which your company usually provides.
-- **Power BI, to share the report.** You need a paid license, such as Power BI Pro, or the free trial of Power BI. If your capacity is smaller than F64, whoever looks at it needs one too. The capacity of the free trial of Fabric can be F4 or F64.
+- **Power BI, to share the report, or for the sheet that you print.** You need a paid license, such as Power BI Pro, or the free trial of Power BI. If your capacity is smaller than F64, whoever looks at it needs one too. The capacity of the free trial of Fabric can be F4 or F64.
 
 > **Did a Power BI trial start by itself?** It happens with a free account, when you edit a report. It lasts 60 days, and it does not ask for a credit card. [This is how you end it](#2-create-your-workspace).
 

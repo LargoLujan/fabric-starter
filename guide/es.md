@@ -6,13 +6,13 @@ De tus datos a un informe de Power BI que se actualiza solo. Tú dices qué quie
 - **Claude Code.** Un chat con Claude, una inteligencia artificial. Le hablas con tus palabras, y hace el trabajo contigo. *Como un compañero que ya sabe Fabric.*
 - **Visual Studio Code.** Un programa gratuito para tu ordenador, donde tienes ese chat y tus carpetas. Lo llamamos VS Code. *Como tu mesa de trabajo.*
 
-**Qué necesitas:** un ordenador con Windows, una cuenta de Fabric (la prueba es gratuita, y dura 60 días) y un plan de pago de Claude. Los programas son gratuitos. Todo se consigue en la etapa 1. Para compartir el informe, en la etapa 6, hace falta también una licencia de Power BI: de pago, o [su prueba gratuita](#2-crea-tu-área-de-trabajo).
+**Qué necesitas:** un ordenador con Windows, una cuenta de Fabric (la prueba es gratuita, y dura 60 días) y un plan de pago de Claude. Los programas son gratuitos. Todo se consigue en la etapa 1. Para compartir el informe, en la etapa 6, y para la hoja que se imprime, en la 12, hace falta también una licencia de Power BI: de pago, o [su prueba gratuita](#2-crea-tu-área-de-trabajo).
 
 Son diecisiete etapas. Las nueve primeras van en orden. En las cinco primeras lo montas. En la 2, un ejemplo: las ventas de un café. En la 3 haces lo mismo con tus datos: con un Excel los pasos son iguales, y con una base de datos hay uno más, la conexión. En la 4 y la 5 vuelves al café, para que se cargue solo y para verlo en directo.
 
 En las cuatro siguientes lo cuidas, cuando ya lo miran otras personas: quién ve qué, cuál es el bueno, cómo volver atrás, y cómo cambiar algo sin que nadie se lo encuentre a medias.
 
-Y en las ocho últimas lo mejoras: le pones tus colores al informe, haces que conteste más preguntas, sacas uno para imprimir, haces una sola regla para todos, le preguntas tú a tus datos, lo repartes todo con una aplicación, sabes qué mirar cuando tu modelo crece y lees datos de otro sitio sin copiarlos. Estas no van en orden: haz solo la que te haga falta. La 15 necesita la 6. Y no juntes la 11 con la 13: el segundo modelo todavía no sabe leer la lista. Son nuevas, y todavía están sin probar en Fabric.
+Y en las ocho últimas lo mejoras: haces que el informe cuente lo tuyo, con tus colores, haces que conteste más preguntas, sacas uno para imprimir, haces una sola regla para todos, le preguntas tú a tus datos, lo repartes todo con una aplicación, sabes qué mirar cuando tu modelo crece y lees datos de otro sitio sin copiarlos. Estas no van en orden: haz solo la que te haga falta. La 15 necesita la 6. Y no juntes la 11 con la 13: el segundo modelo todavía no sabe leer la lista. Son nuevas, y todavía están sin probar en Fabric.
 
 <!-- web films -->
 <!-- / -->
@@ -28,7 +28,7 @@ Y en las ocho últimas lo mejoras: le pones tus colores al informe, haces que co
 | [7. Orden y confianza](#7-orden-y-confianza) | Dices qué es cada pieza, y cuál es la buena | Nadie tiene que adivinar de dónde sale un número |
 | [8. Tus versiones, con Git](#8-tus-versiones-con-git) | Guardas cómo está tu proyecto, y ves qué ha cambiado | Puedes volver a lo que funcionaba |
 | [9. De pruebas a producción](#9-de-pruebas-a-producción) | Tienes un área para probar y otra para la gente, y llevas los cambios de una a otra | Cambias el informe sin que nadie se lo encuentre a medias |
-| [10. Un informe con tu estilo](#10-un-informe-con-tu-estilo) | Eliges uno de doce estilos, o los colores de tu marca | Un informe que se ve tuyo, con los mismos números |
+| [10. Un informe con tu estilo](#10-un-informe-con-tu-estilo) | Eliges qué cuenta, con diez enfoques, y cómo se ve, con doce estilos o los colores de tu marca | Un informe que contesta lo que tú preguntas, y se ve tuyo |
 | [11. Un modelo que contesta más](#11-un-modelo-que-contesta-más) | Preguntas si vendes más que el mes pasado, y qué parte es de cada cosa | Un segundo modelo, y un informe con varias páginas que lo contesta |
 | [12. Un informe para imprimir](#12-un-informe-para-imprimir) | Pides una hoja con tus totales, y eliges las fechas | Un PDF que sale igual cada vez |
 | [13. Una sola regla para todos](#13-una-sola-regla-para-todos) | Escribes una lista con lo que ve cada persona | Un solo rol, y dar o quitar acceso es cambiar la lista |
@@ -495,6 +495,8 @@ Ya has pegado tu comando. Claude comprueba que lo tienes todo, mira los ficheros
 > **Tú:** Sí, esos totales, y por día
 
 ¿Prefieres otra cosa? Pídela con tus palabras, como «mejor por meses».
+
+> **¿Te ofrece también un enfoque?** Es una página ya pensada para un área, como las ventas o las finanzas. Con el café, di que no por ahora. Lo eliges en la [etapa 10](#10-un-informe-con-tu-estilo), y así tus números son los de la guía.
 
 > **¿Te pregunta también el nombre, o el área de trabajo?** Es que los dejaste en blanco. Contesta «Ventas café», y el nombre de tu área.
 
@@ -1090,6 +1092,8 @@ Desde aquí es igual que con el café: el plan, bronze, silver, gold, el modelo,
 > **Tú:** Sí, esa
 
 Es la **clave**: sirve para reconocer cada fila, como la matrícula de un coche. No tiene nada que ver con una contraseña. Si un pedido tiene varias líneas, su número se repite, y no es la clave. ¿No lo tienes claro? Di que ninguna.
+
+¿No sabes qué totales pedir? Pregúntale: «¿qué enfoques encajan con mis datos?». Te enseña los que les van, como ventas, finanzas o almacén, y qué contesta cada uno. Puedes [verlos aquí](#13-los-diez-enfoques-uno-por-uno).
 
 **Qué comprobar:** cuando tengas el informe, vuelve aquí y mira dos números. En bronze, las mismas filas que en tu origen. Y en el informe, un total que ya conozcas, como las ventas del mes pasado.
 
@@ -5758,44 +5762,52 @@ Y con esto cierras un bloque entero. Mira lo que ya sabes hacer:
 - Volver a lo que funcionaba, cuando algo se rompe: [etapa 8](#8-tus-versiones-con-git).
 - Probar en un sitio, y llevarlo a otro cuando ya está bien: esta etapa.
 
-Lo que viene ahora es mejorarlo. Empieza por lo que se ve: [tus colores](#10-un-informe-con-tu-estilo). Y si te atascas con algo, mira la [Ayuda](#ayuda).
+Lo que viene ahora es mejorarlo. Empieza por lo que más se ve: [qué cuenta tu informe, y con qué colores](#10-un-informe-con-tu-estilo). Y si te atascas con algo, mira la [Ayuda](#ayuda).
 
 ## 10. Un informe con tu estilo
 
-Tu informe funciona, pero es blanco y azul, como todos los que salen de Power BI. Al acabar esta etapa lleva su nombre arriba, en una banda, y tus colores: los de uno de doce estilos, los de tu marca o los de tu logo. Los números no cambian. Va la primera porque lo que hagas después, el segundo informe y la hoja, sale ya con tus colores.
+Tu informe funciona, pero es el mismo para cualquiera: unos totales, una línea y unas barras, en blanco y azul. Al acabar esta etapa cuenta lo que a ti te hace falta, con los gráficos que mejor lo explican, y lleva tus colores. Va la primera porque lo que hagas después, el segundo informe y la hoja, sale ya con tu estilo.
 
-Miras doce estilos → Eliges tus colores → Tu informe se ve tuyo
+Eliges qué cuenta → Eliges cómo se ve → Tu informe se ve tuyo
 
-**Todavía sin probar en Fabric.** Funciona en mi ordenador, con un programa que imita a Fabric, y los ficheros del informe cumplen las reglas que publica Microsoft. Falta abrirlo allí. ¿Algo no sale como aquí? [Cuéntamelo](https://github.com/LargoLujan/fabric-starter/issues).
+**Todavía casi sin probar en Fabric.** Allí he montado dos de los diez enfoques, el de Atención al cliente y el de Riesgos laborales, y sus números salen bien.
 
 **Antes de empezar,** necesitas un informe montado con la guía. Aquí seguimos con el café. ¿Dice 19.004,1? Perfecto. ¿Dice 18.751,9? Es el total del primer día, y también vale. ¿Son tus datos, y no el café? Los pasos son los mismos: donde ponga `ventas_cafe`, piensa en el nombre de tu proyecto.
 
 El comando de esta etapa es nuevo: `/fabric-starter:report-style`. ¿Escribes `/` en el chat, y no sale? Tu guía es antigua: [actualízala](#1-actualiza-la-guía-y-abre-un-chat-nuevo). Allí la comprobación habla de otro comando: a ti te tiene que salir este.
 
-| Lo que tienes | Tus pasos |
+| Lo que te pasa | Tus pasos |
 |---|---|
-| Nada: solo quieres que se vea bien | Del 1 al 5. Eliges de una lista |
-| Los colores de tu empresa, o su logo | Los mismos. Se los das en el [paso 3](#3-elige-un-estilo-tu-marca-o-tu-logo) |
-| Un informe que ya has retocado a mano | Antes de empezar, lee el [paso 8](#8-si-lo-has-retocado-a-mano) |
-| Otros informes, hechos sin la guía | Además, el [paso 9](#9-lleva-tu-estilo-a-otros-informes) |
+| No sabes qué números mirar | Del 1 al 7. Primero eliges qué cuenta, y después, los colores |
+| La página te vale, y solo quieres tus colores | El 1, el 2, y del 5 al 7 |
+| Ya has retocado el informe a mano | Antes de empezar, lee el [paso 10](#10-si-lo-has-retocado-a-mano) |
+| Tienes otros informes, hechos sin la guía | Además, el [paso 11](#11-lleva-tu-estilo-a-otros-informes) |
+| Quieres saber qué datos te hacen falta | El [paso 13](#13-los-diez-enfoques-uno-por-uno) lo dice, número a número |
 
 ### 1. Qué cambia, y qué no
 
 *Solo para leer*
 
-El estilo es la ropa de tu informe. Debajo es el mismo: la misma página, los mismos gráficos y los mismos números. Cambian los colores, el fondo y la letra:
+En un informe se eligen dos cosas, y van por separado:
 
-![El informe del café con el estilo Tierra, y tres números. Uno, el color principal, marrón: la banda de arriba, la línea y las barras. Dos, el color de acento, naranja: una raya fina al lado de cada total. Tres, el fondo y la letra.](../images/colors-es.svg)
+- **Enfoque.** Lo que cuenta: qué números salen, con qué gráficos y en qué orden. *Como dos periódicos, el de deportes y el de economía: hablan del mismo día, y no se parecen.*
+- **Estilo.** Cómo se ve: los colores, el fondo y la letra. *Como la ropa: te cambias, y sigues siendo tú.*
 
-El color principal se ve mucho, y el de acento, poco. Es a propósito: si todo destaca, no destaca nada.
+Aquí van cuatro de los diez enfoques. No es la misma página con otros colores: cada una contesta otras preguntas.
 
-Tres palabras que vas a ver:
+![Cuatro de las diez páginas, en pequeño: Riesgos laborales, Venta por internet, Finanzas y Alumnado. Cada una lleva otros gráficos, en otro orden.](../images/approaches-es.svg)
 
+Lo que no cambia son tus datos. Si el café ha vendido 19.004,1, lo sigue diciendo.
+
+Cinco palabras más que vas a ver:
+
+- **KPI.** Un número que dice si algo va bien. Son las siglas inglesas de «indicador clave». *Como el termómetro: 39 no es un número más, es que tienes fiebre.*
+- **Objetivo.** El número con el que te quedas a gusto. Lo pones tú. *Como la raya del depósito: si bajas de ahí, se enciende la luz.*
 - **Tema.** El fichero donde Power BI guarda los colores y la letra de un informe. Vale para más de uno. *Como un uniforme: se lo pone quien lo necesita.*
 - **Código de color.** Una almohadilla y seis letras o números, como `#6B4226`. Dice un color exacto. *Como la referencia de un bote de pintura.*
 - **Contraste.** Cuánto se distingue la letra de lo que tiene detrás. *Como el lápiz amarillo en un folio blanco: está, pero no se lee.*
 
-### 2. Mira tu informe en doce estilos
+### 2. Mira tu informe de varias maneras
 
 *Estás en: VS Code · el chat de Claude*
 
@@ -5809,9 +5821,81 @@ Tres palabras que vas a ver:
 >
 > **Tú:** Ventas café
 >
-> **Claude:** Tu informe todavía no tiene estilo: está como lo hace Power BI. Te lo he dibujado en doce, en una página que está en la carpeta de tu proyecto: `styles.html`. Mírala, y dime cuál te gusta. También puedes darme los colores de tu marca, o tu logo.
+> **Claude:** A tus datos les va un enfoque: Ventas en tienda. Te he dibujado tu informe con él, y en doce estilos, en una página que está en la carpeta de tu proyecto: `styles.html`. Mírala. ¿Quieres ese enfoque, o te quedas con la página de siempre y cambiamos solo los colores?
 
-La página está en la carpeta de tu proyecto, `Ventas café`. A la izquierda de VS Code, pulsa sobre `styles.html` con el botón derecho, y elige **Reveal in File Explorer** (Mostrar en el Explorador de archivos). Allí, doble clic: se abre en tu navegador. El dibujo de aquí lleva los números del café. La tuya, números inventados, y ella lo dice:
+La página está en la carpeta de tu proyecto, `Ventas café`. A la izquierda de VS Code, pulsa sobre `styles.html` con el botón derecho, y elige **Reveal in File Explorer** (Mostrar en el Explorador de archivos). Allí, doble clic: se abre en tu navegador. Primero salen los enfoques, y debajo, los estilos.
+
+**Qué comprobar:** en cada dibujo sale el nombre de tu proyecto. ¿Tus datos son ficheros de tu ordenador, como los del café? Entonces los números son los tuyos. ¿Vienen de una base de datos? Son inventados, y la página lo dice: para dibujarla no hace falta conectarse a ningún sitio.
+
+### 3. Elige qué cuenta: el enfoque
+
+*Estás en: VS Code · el chat de Claude*
+
+Hay diez, uno para cada área:
+
+| Enfoque | Para qué sirve |
+|---|---|
+| Ventas en tienda | Cuándo se vende más, qué se vende y qué deja más margen |
+| Venta por internet | Dónde se pierde la gente antes de comprar, y qué canal trae a quien compra |
+| Marketing | Qué anuncios devuelven más de lo que cuestan, y cuáles solo gastan |
+| Finanzas | Cuánto ganamos, en qué se va el dinero y si vamos como estaba previsto |
+| Personas | Cuántos somos, cuánta gente entra y sale y cuánto tiempo se pierde, sin señalar a nadie |
+| Riesgos laborales | Dónde se hace daño la gente, por qué, y si va a mejor |
+| Alumnado | Cuántos llegan del primer día al aprobado, dónde se quedan y qué curso necesita ayuda |
+| Operaciones | Si los pedidos salen cuando se prometió, por qué se retrasan y dónde se atascan |
+| Atención al cliente | Por qué nos escriben, cuánto esperan y si damos abasto |
+| Almacén | Qué hay que pedir ya, de qué sobra, y cuánto dinero hay guardado |
+
+No hace falta que los pruebes uno a uno. Claude mira los nombres de tus columnas y te enseña los que salen de tus datos. El primero es el que mejor les va. ¿No hay ninguno para ti? La página de siempre vale para cualquier dato.
+
+El café lo tiene fácil, porque solo le va uno. Pídeselo:
+
+> **Tú:** El de ventas en tienda
+>
+> **Claude:** De sus siete KPIs, dos salen ya de tus datos: Ventas, y Venta media por día. Una pregunta antes de seguir: ¿cada fila de tu fichero es un ticket entero?
+>
+> **Tú:** No, un ticket puede tener varias filas
+>
+> **Claude:** Entonces no cuento los tickets, porque saldrían de más. Nos quedamos con esos dos.
+
+Contesta con calma a lo que te pregunte. Hay cosas que los datos no dicen, y solo las sabes tú. Si aquí dices que sí sin mirar, el ticket medio sale mal, y nadie se entera.
+
+¿Y los otros cinco? También te dice qué les falta:
+
+| Para tener… | Le falta al fichero del café… |
+|---|---|
+| Tickets, Ticket medio, Unidades por ticket | Cuántos tickets hubo |
+| Margen bruto % | Lo que nos costó lo que se vendió |
+| Devoluciones % | El dinero que se devolvió y las ventas (sin restar nada) |
+
+Eso ya es media ayuda: sabes qué apuntar. Si el café añade a su fichero lo que le cuesta cada producto, le sale el margen.
+
+> **¿Tus datos hablan de personas?** Ningún enfoque saca nombres en el informe. En Personas y en Alumnado, si un grupo tiene menos de cinco, tampoco sale su número: así no se reconoce a nadie. Pero quien abre el informe lo ve entero. Si no todos deben verlo, haz también la [etapa 6](#6-quién-ve-qué).
+
+### 4. Quédate con pocos KPIs
+
+*Solo para leer*
+
+¿Cuáles merecen la pena? Hazte cuatro preguntas con cada uno:
+
+| Pregúntate… | Y si es que no… |
+|---|---|
+| ¿Contesta algo que quiero saber? | Quítalo. Está bien calculado, pero nadie lo va a mirar |
+| ¿Lo puedo comparar con algo? | 19.004, solo, no dice si es mucho. Junto al mes pasado, sí. La guía ya lo pone debajo de cada número |
+| ¿Lo puedo repartir? | Un total dice que algo va mal. Por días o por productos, dice dónde |
+| ¿Haría algo distinto si cambiara? | Es una curiosidad, y no un KPI |
+
+Con cuatro o cinco basta. Cada enfoque empieza por los que más dicen, y saca solo los que caben. ¿Quieres otros? Pídelos por su nombre: «quita Venta media por día», o «pon también Margen bruto».
+
+**¿Tienes un objetivo?** Dilo: «quiero vender 250 al día». Cuando el número se queda corto, sale en rojo. La guía no te propone ninguno, porque el bueno depende de tu negocio. ¿No tienes? No digas nada: la página funciona igual.
+
+> **¿Quieres uno que no está?** Dile a Claude cómo se calcula con tus totales. Por ejemplo: «añade Precio medio, que es Ventas entre Unidades».
+
+### 5. Elige cómo se ve: el estilo
+
+*Estás en: VS Code · el chat de Claude*
+
+Cada enfoque trae un estilo que le va bien. El de tienda trae Tierra: marrón, como el café. ¿Te gusta? No digas nada. ¿Prefieres otro? Hay doce:
 
 ![El informe del café en los doce estilos de la guía, dos en cada fila: Azul corporativo, Marino y dorado, Verde bosque, Burdeos, Grafito y naranja, Turquesa, Violeta, Tierra, Un solo color, Alto contraste, Noche y Limpio. Todos llevan los mismos números: Ventas, 19.004,1. Noche es el único oscuro, y Limpio es blanco, con los colores de Microsoft.](../images/styles-es.svg)
 
@@ -5830,21 +5914,17 @@ La página está en la carpeta de tu proyecto, `Ventas café`. A la izquierda de
 | Noche | Pantallas en la pared y salas con poca luz. No es para imprimir |
 | Limpio | Quien quiere Power BI tal como viene: blanco y con los colores de Microsoft. El informe no lleva tema propio |
 
-**Qué comprobar:** en cada dibujo sale el nombre de tu proyecto, y tus totales se llaman como siempre. Los números de tu página son inventados, y ella lo dice: para dibujarla no hace falta leer tus datos.
-
-### 3. Elige: un estilo, tu marca o tu logo
-
-*Estás en: VS Code · el chat de Claude*
-
 Se lo dices a Claude con una frase. Hay tres maneras:
 
 | Si tienes… | Dile… |
 |---|---|
-| Un estilo que te gusta | «Ponle el de Tierra» |
+| Un estilo que te gusta | «Ponle el de Verde bosque» |
 | Los colores de tu marca | «Con los colores de mi empresa: #1F5FA8 y #E07B26» |
 | Tu logo, en un fichero PNG o SVG | «Saca los colores de mi logo. Está en la carpeta del proyecto, y se llama logo.png» |
 
-Con un color basta. Con dos queda mejor: el primero es el principal, y el segundo, el de acento.
+Con un color basta. Con dos queda mejor: el primero es el principal, y el segundo, el de acento. El principal se ve mucho, y el de acento, poco. Es a propósito: si todo destaca, no destaca nada.
+
+![El informe del café con el estilo Tierra, y tres números. Uno, el color principal, marrón: la banda de arriba, la línea y las barras. Dos, el color de acento, naranja: una raya fina al lado de cada total. Tres, el fondo y la letra.](../images/colors-es.svg)
 
 Si quieres, pide también dos cosas más. **El fondo:** cualquiera de los doce se puede pedir en oscuro. **La letra:** hay ocho, Segoe UI, Arial, Verdana, Tahoma, Trebuchet MS, Georgia, Calibri y Cambria. ¿No sabes cuál? No digas nada: cada estilo trae la suya.
 
@@ -5852,49 +5932,66 @@ Si quieres, pide también dos cosas más. **El fondo:** cualquiera de los doce s
 
 > **¿Tu logo es un JPG?** De ese no se pueden sacar bien los colores: al guardarlo, se mezclan. Ábrelo con Paint, guárdalo como PNG, y dale ese.
 
-### 4. Lee el plan del estilo, y di que sí
+### 6. Lee el plan del informe, y di que sí
 
 *Estás en: VS Code · el chat de Claude*
 
-¿Guardas versiones, como en la [etapa 8](#8-tus-versiones-con-git)? Guarda una ahora: el estilo va dentro del informe, y así puedes volver a como estaba.
+¿Guardas versiones, como en la [etapa 8](#8-tus-versiones-con-git)? Guarda una ahora. Si no te convence, vuelves a la de antes.
 
-Al café le va bien Tierra. Pídeselo:
+Dile a Claude lo que has elegido:
 
-> **Tú:** Ponle el de Tierra
+> **Tú:** Ventas en tienda, y con su estilo
 
 Claude te enseña cómo va a quedar, y todavía no ha cambiado nada:
 
 | Qué | Cómo va a quedar |
 |---|---|
+| Enfoque | Ventas en tienda. Cuándo se vende más, qué se vende y qué deja más margen |
+| KPIs | Ventas, Venta media por día |
 | Estilo | Tierra. Cafeterías, panaderías, artesanía y tiendas pequeñas: cálido, como el café |
 | Colores | #6B4226, en la banda del título y en las barras; #C4782C, para señalar lo importante |
 | Letra | Trebuchet MS |
 | Fondo | Claro |
 | Medido | Se lee bien, y sus colores se distinguen, también con daltonismo |
 
-> **Claude:** Solo cambia el aspecto: la misma página, con los mismos totales y los mismos números. No se crea nada nuevo: se vuelve a escribir `ventas_cafe_report`. ¿Lo pongo?
+> **Claude:** Venta media por día es Ventas entre los días con datos. Los demás totales dan lo mismo que ahora. No se crea nada nuevo: se vuelven a escribir `ventas_cafe_3_gold`, `ventas_cafe_model` y `ventas_cafe_report`. ¿Lo pongo?
 >
 > **Tú:** Sí
->
-> **Claude:** Hecho. Tu informe lleva el estilo Tierra, y sus números son los mismos. Si lo tenías abierto, recarga la página.
 
-¿No te convence? No digas que sí: pide otro. Claude te enseña otra vez el plan, y pone el que has elegido el primero en `styles.html`, para que lo veas antes. Hazlo las veces que quieras.
+Tarda unos cuatro minutos. Al acabar, Claude te enseña lo que dice cada KPI:
 
-### 5. Ábrelo, y mira los números
+| KPI | Ahora | Comparado con antes |
+|---|---|---|
+| Ventas | 19.004 | ▲ Mejor: nov 244 → dic 263 |
+| Venta media por día | 207 | ▲ Mejor: nov 244 → dic 263 |
+
+La flecha compara con los mismos días de antes. En el café, diciembre solo tiene un día. Por eso va al lado del primer día de noviembre, y no del mes entero.
+
+> **Claude:** He calculado los dos KPIs aparte, con tus ficheros, y coinciden. Si tenías el informe abierto, recarga la página.
+
+¿No te convence el plan? No digas que sí: pide otra cosa. Claude te lo enseña otra vez, y pone lo que has elegido lo primero en `styles.html`, para que lo veas antes. Hazlo las veces que quieras.
+
+### 7. Ábrelo, y mira los números
 
 *Estás en: Fabric*
 
 Abre el enlace que te da Claude, o entra en tu área, **Pruebas**, y pulsa `ventas_cafe_report`. ¿Lo tenías abierto? Pulsa la tecla **F5**, que recarga la página.
 
-Arriba hay una banda marrón con el nombre de tu proyecto. La línea y las barras son del mismo marrón, y cada total lleva una raya naranja.
+![El informe del café con el enfoque Ventas en tienda y el estilo Tierra. Arriba, dos números grandes: Ventas, 19.004, y Venta media por día, 207. Debajo, qué se vende cada día de la semana, lo que más se vende y las ventas de cada mes. Un botón dice Cómo se lee.](../images/focus-es.svg)
 
-**Qué comprobar:** el total de Ventas es el de antes, 19.004,1. Has cambiado la ropa, y no el número.
+Se lee de arriba abajo. Primero, los KPIs, con cómo iban antes. Después, dónde pasa: qué día y qué producto. Al final, si va a más. Cada gráfico tiene una pregunta de título, y la respuesta, debajo.
 
-> **¿Ya lo habías compartido?** El enlace es el mismo, y la próxima vez que lo abran sale con tus colores. ¿Le hiciste una copia a la barra, en la etapa 6? Esa se queda como estaba.
+¿La última columna parece un desastre? No lo es: diciembre solo tiene un día, y la línea de debajo del título lo avisa.
+
+Arriba, a la derecha, está el botón **Cómo se lee**. Te lleva a otra página, que explica cada número: qué contesta, cómo se calcula, y con qué hay que tener cuidado.
+
+**Qué comprobar:** Ventas dice 19.004. Es tu 19.004,1, sin el decimal. Has cambiado lo que cuenta el informe, y no el dato.
+
+> **¿Ya lo habías compartido?** El enlace es el mismo, y la próxima vez que lo abran sale la página nueva. ¿Le hiciste una copia a la barra, en la etapa 6? Esa se queda como estaba.
 
 > **¿Lo ves blanco y azul, como antes?** Pulsa otra vez **F5**. Si sigue igual, díselo a Claude: «el informe sigue sin estilo».
 
-### 6. No te fíes solo del ojo
+### 8. No te fíes solo del ojo
 
 *Solo para leer*
 
@@ -5916,7 +6013,7 @@ Por eso el plan tiene una fila que se llama **Medido**. Los colores no se eligen
 
 De los doce, solo uno no las pasa todas: Limpio, que son los colores de Power BI tal como vienen. El plan también lo dice.
 
-### 7. Cámbialo las veces que quieras
+### 9. Cámbialo las veces que quieras
 
 *Estás en: VS Code · el chat de Claude*
 
@@ -5924,21 +6021,25 @@ No hace falta pegar otra vez el comando. En el mismo chat, díselo con tus palab
 
 | Si quieres… | Dile… |
 |---|---|
+| Un objetivo | «Quiero vender 250 al día» |
+| Otros KPIs | «Quita Venta media por día» |
+| Otro enfoque | «Enséñamelo con el de Finanzas» |
+| Volver a la página de siempre | «Quítale el enfoque» |
 | Ponerlo en una pantalla de la pared | «Ponlo en oscuro» |
 | Imprimirlo en blanco y negro | «Ponle Un solo color» |
 | Que se lea en un proyector viejo | «Ponle Alto contraste» |
 | Otra letra | «El mismo, con la letra Georgia» |
-| Dejarlo como estaba al principio | «Quítale el estilo» |
+| Dejarlo sin colores | «Quítale el estilo» |
 
-Cada vez, Claude te enseña el plan y espera a tu sí.
+Cada vez, Claude te enseña el plan y espera a tu sí. Solo escribe otra vez lo que hace falta: para un objetivo o un color, el informe. Para otro enfoque, también gold y el modelo, y tarda más.
 
-### 8. Si lo has retocado a mano
+### 10. Si lo has retocado a mano
 
 *Solo si has cambiado algo del informe en Fabric*
 
 Claude escribe el informe entero. Si has movido un gráfico, o has añadido una página, lo ve y se para antes de tocar nada:
 
-> **Claude:** Alguien ha cambiado el informe en Fabric desde la última vez. ¿Lo dejo como está, o lo escribo otra vez con el estilo? Si lo escribo, guardo antes una copia del tuyo.
+> **Claude:** Alguien ha cambiado el informe en Fabric desde la última vez. ¿Lo dejo como está, o lo escribo otra vez? Si lo escribo, guardo antes una copia del tuyo.
 
 | Si eliges… | Qué pasa |
 |---|---|
@@ -5946,11 +6047,11 @@ Claude escribe el informe entero. Si has movido un gráfico, o has añadido una 
 | Escribirlo otra vez | Tus cambios salen del informe. Queda una copia en la carpeta de tu proyecto, dentro de `copies` |
 | Solo los colores | Se quedan tus cambios. Pide el tema: «dame el tema en un fichero». Ponlo tú en Fabric: en el informe, pulsa **Edit** (Editar), **View** (Ver) y **Theme** (Tema). En **Theme settings** (Configuración del tema), pulsa **Import theme** (Importar tema), elige el fichero, y guarda |
 
-### 9. Lleva tu estilo a otros informes
+### 11. Lleva tu estilo a otros informes
 
 *Solo si usas Power BI Desktop*
 
-**Power BI Desktop** es el Power BI de tu ordenador: un programa gratuito para hacer informes. Allí también vale tu estilo, aunque el informe no lo haya hecho la guía.
+**Power BI Desktop** es el Power BI de tu ordenador: un programa gratuito para hacer informes. Allí también valen tus colores, aunque el informe no lo haya hecho la guía. El enfoque no se puede llevar así: son gráficos, y no colores.
 
 #### 1. Pide el fichero
 
@@ -5970,34 +6071,190 @@ Dile: «dame el tema en un fichero». Lo deja en la carpeta de tu proyecto, con 
 
 **Qué comprobar:** los gráficos cambian de color al momento. La banda de arriba no sale: es una pieza de tu informe, y no va en el tema.
 
-### 10. Si tienes Producción
+### 12. Si tienes Producción
 
 *Solo si has hecho la etapa 9*
 
-El estilo se cambia en Pruebas, como todo lo demás. Míralo allí, y llévalo como cualquier otro cambio: con el [paso 11 de la etapa 9](#11-guarda-una-versión-y-llévalo). El plan dirá que cambia una pieza, el informe.
+Todo esto se cambia en Pruebas, como lo demás. Míralo allí, y llévalo como cualquier otro cambio: con el [paso 11 de la etapa 9](#11-guarda-una-versión-y-llévalo). Si solo son colores, el plan dirá que cambia una pieza, el informe. Con un enfoque nuevo, son más.
 
 ¿Se lo pides a la carpeta de Producción? Claude te dice que no, y te manda a Pruebas.
 
-### 11. La chuleta del estilo
+### 13. Los diez enfoques, uno por uno
+
+*Solo para leer*
+
+Busca el tuyo. Dice qué contesta cada KPI, y qué tiene que haber en tus datos para que salga. ¿No lo tienes así? A veces sale de otras dos columnas: las ventas, por ejemplo, de las unidades y el precio.
+
+El nombre de cada KPI lleva a la página de donde viene su definición. Muchas están en inglés. Los números de los dibujos son inventados.
+
+> **¿Qué hay en Ventas en tienda?** Cuándo se vende más, qué se vende y qué deja más margen. Todo va por el día en que se cobró.
+>
+> ![La página del enfoque Ventas en tienda, con datos inventados.](../images/approach-shop-es.svg)
+>
+> | KPI | Qué contesta | Qué necesita |
+> |---|---|---|
+> | [Ventas](https://help.loyverse.com/es/help/sales-summary-report-back-office) | ¿Cuánto hemos vendido? | Las ventas (sin lo devuelto) |
+> | [Tickets](https://help.loyverse.com/es/help/receipts-section-reports-back) | ¿Se compra más o menos veces? | Cuántos tickets hubo y las ventas (sin lo devuelto) |
+> | [Ticket medio](https://www.shopify.com/blog/average-transaction-value) | ¿Cuánto se gasta la gente cada vez que compra? | Las ventas (sin lo devuelto) y cuántos tickets hubo |
+> | [Margen bruto %](https://help.shopify.com/en/manual/reports-and-analytics/shopify-reports/report-types/analytics-fields) | De cada 100 € vendidos, ¿cuántos quedan tras pagar lo que costó el producto? | Las ventas (sin lo devuelto) y lo que nos costó lo que se vendió |
+> | [Venta media por día](https://calculator.academy/average-daily-sales-calculator/) | ¿Cuánto vendemos un día normal? | Las ventas (sin lo devuelto) y el día de la venta |
+> | [Unidades por ticket](https://www.shopify.com/blog/basket-size) | ¿Cuántas cosas se lleva la gente cada vez que compra? | Cuántas cosas se vendieron y cuántos tickets hubo |
+> | [Devoluciones %](https://www.shopify.com/blog/retail-metrics) | De cada 100 € vendidos, ¿cuántos acaban devueltos? | El dinero que se devolvió y las ventas (sin restar nada) |
+
+> **¿Qué hay en Venta por internet?** Dónde se pierde la gente antes de comprar, y qué canal trae a quien compra. Todo va por la fecha de cada fila: el día de la visita o del pedido.
+>
+> ![La página del enfoque Venta por internet, con datos inventados.](../images/approach-online-es.svg)
+>
+> | KPI | Qué contesta | Qué necesita |
+> |---|---|---|
+> | [Tasa de conversión](https://help.shopify.com/en/manual/reports-and-analytics/shopify-reports/report-types/analytics-fields) | De cada 100 visitas, ¿cuántas acaban en pedido? | Las visitas que acabaron en pedido y las visitas |
+> | [Ventas](https://help.shopify.com/en/manual/reports-and-analytics/shopify-reports/report-types/analytics-fields) | ¿Cuánto hemos vendido por internet? | Las ventas (sin lo devuelto) |
+> | [Ventas por visita](https://www.sitecore.com/resources/insights/ecommerce/revenue-per-visit) | ¿Cuánto vale cada visita? | Las ventas (sin lo devuelto) y las visitas |
+> | [Carritos abandonados %](https://baymard.com/lists/cart-abandonment-rate) | De cada 100 carritos, ¿cuántos se quedan sin pagar? | Las visitas que acabaron en pedido y los carritos con algo dentro |
+> | [Pago abandonado %](https://help.shopify.com/en/manual/reports-and-analytics/shopify-reports/report-types/analytics-fields) | De cada 100 que empiezan a pagar, ¿cuántos se van? | Las visitas que acabaron en pedido y cuántos empezaron a pagar |
+> | [Valor medio del pedido](https://woocommerce.com/document/woocommerce-analytics/) | ¿Cuánto se gasta la gente en cada pedido? | Las ventas (sin lo devuelto) y cuántos pedidos hubo |
+> | [Pedidos](https://woocommerce.com/document/woocommerce-analytics/) | ¿Cuántos pedidos han entrado? | Cuántos pedidos hubo |
+> | [Devoluciones %](https://nrf.com/media-center/press-releases/consumers-expected-to-return-nearly-850-billion-in-merchandise-in-2025) | De cada 100 € vendidos, ¿cuántos acaban devueltos? | El dinero que se devolvió y las ventas (sin restar nada) |
+
+> **¿Qué hay en Marketing?** Qué anuncios devuelven más de lo que cuestan, y cuáles solo gastan. Todo va por el día del anuncio, aunque la venta llegue después.
+>
+> ![La página del enfoque Marketing, con datos inventados.](../images/approach-marketing-es.svg)
+>
+> | KPI | Qué contesta | Qué necesita |
+> |---|---|---|
+> | [Retorno (ROAS)](https://support.google.com/google-ads/answer/13405059) | ¿Cuánto vuelve por cada euro que pongo en anuncios? | Las ventas de los anuncios (en dinero) y lo que cuestan los anuncios |
+> | [Coste por conversión](https://support.google.com/google-ads/answer/6270625) | ¿Cuánto me cuesta conseguir cada venta o contacto? | Lo que cuestan los anuncios y cuántas ventas o contactos hubo |
+> | [Rentabilidad (ROI)](https://support.google.com/google-ads/answer/1722066) | ¿Gano o pierdo, contando lo que me cuesta el producto? | Las ventas de los anuncios (en dinero), lo que te costaron los productos vendidos y lo que cuestan los anuncios |
+> | [Ventas de los anuncios](https://support.google.com/google-ads/answer/6270625) | ¿Cuánto he vendido gracias a los anuncios? | Las ventas de los anuncios (en dinero) |
+> | [Gasto en anuncios](https://support.google.com/google-ads/answer/2454071) | ¿Cuánto llevo gastado en anuncios? | Lo que cuestan los anuncios |
+> | [Tasa de conversión](https://support.google.com/google-ads/answer/2684489) | De cada 100 clics, ¿cuántos hacen lo que buscabas? | Cuántas ventas o contactos hubo y los clics |
+> | [Tasa de clics (CTR)](https://support.google.com/google-ads/answer/2615875) | De cada 100 veces que sale el anuncio, ¿cuántas lo pinchan? | Los clics y cuántas veces salió el anuncio |
+> | [Coste por clic (CPC)](https://support.google.com/google-ads/answer/14074) | ¿Cuánto pago por cada clic? | Lo que cuestan los anuncios y los clics |
+
+> **¿Qué hay en Finanzas?** Cuánto ganamos, en qué se va el dinero y si vamos como estaba previsto. Todo va por el mes al que corresponde, no por el día en que se cobra o se paga.
+>
+> ![La página del enfoque Finanzas, con datos inventados.](../images/approach-finance-es.svg)
+>
+> | KPI | Qué contesta | Qué necesita |
+> |---|---|---|
+> | [Resultado del año](https://www.boe.es/buscar/act.php?id=BOE-A-2007-19966) | ¿Ganamos o perdemos dinero? | Los ingresos, los gastos y el mes |
+> | [Margen sobre ingresos](https://openstax.org/books/principles-financial-accounting/pages/a-financial-statement-analysis) | De cada 100 € que ingresamos, ¿cuántos nos quedan? | Los ingresos, los gastos y el mes |
+> | [Frente a lo previsto](https://openstax.org/books/principles-managerial-accounting/pages/7-5-explain-how-budgets-are-used-to-evaluate-goals) | ¿Vamos mejor o peor de lo que teníamos previsto? | Los ingresos, los gastos, lo previsto, si entra o sale y el mes |
+> | [Gasto sobre lo previsto](https://openstax.org/books/principles-managerial-accounting/pages/7-5-explain-how-budgets-are-used-to-evaluate-goals) | ¿Cuánto llevamos gastado de lo que estaba previsto? | Los gastos, lo previsto, si entra o sale y el mes |
+> | [Ingresos del año](https://www.boe.es/buscar/act.php?id=BOE-A-2007-19966) | ¿Cuánto hemos ingresado? | Los ingresos y el mes |
+> | [Gastos del año](https://www.boe.es/buscar/act.php?id=BOE-A-2007-19966) | ¿Cuánto nos cuesta tener el negocio abierto? | Los gastos y el mes |
+> | [Personal sobre ingresos](https://www.banque-france.fr/system/files/2023-10/note115_0.pdf) | De cada 100 € que ingresamos, ¿cuántos van al equipo? | Lo que cuesta el equipo, los ingresos y el mes |
+> | [Colchón de ventas](https://openstax.org/books/principles-managerial-accounting/pages/3-5-calculate-and-interpret-a-companys-margin-of-safety-and-operating-leverage) | ¿Cuánto pueden bajar las ventas antes de que perdamos dinero? | Los gastos, si el gasto es fijo o variable, los ingresos y el mes |
+> | [Resultado previsto](https://openstax.org/books/principles-managerial-accounting/pages/7-5-explain-how-budgets-are-used-to-evaluate-goals) | ¿Cuánto teníamos previsto ganar a estas alturas del año? | Lo previsto, si entra o sale y el mes |
+
+> **¿Qué hay en Personas?** Cuántos somos, cuánta gente entra y sale y cuánto tiempo se pierde, sin señalar a nadie. Todo va por meses, con las personas que hay el último día de cada uno.
+>
+> ![La página del enfoque Personas, con datos inventados.](../images/approach-people-es.svg)
+>
+> | KPI | Qué contesta | Qué necesita |
+> |---|---|---|
+> | [Plantilla](https://revista.seg-social.es/2019/09/17/que-es-el-informe-de-vida-laboral-de-empresas/) | ¿Cuántas personas somos ahora? | Cuántas personas hay el último día del mes |
+> | [Rotación del año](https://www.boe.es/doue/2023/2772/L00001-00284.pdf) | De cada 100 personas, ¿cuántas se han ido desde enero? | Cuántas personas han dejado la empresa (las bajas médicas no van aquí), cuántas personas hay el último día del mes y el mes |
+> | [Absentismo](https://www.adeccoinstitute.es/wp-content/uploads/2026/07/xv-informe-absentismo-anual-2026.pdf) | De cada 100 horas previstas, ¿cuántas se pierden? | Las horas perdidas por ausencias (sin vacaciones ni festivos), las horas que tocaba trabajar, cuántas personas hay el último día del mes y el mes |
+> | [Altas en la empresa](https://www.bls.gov/opub/hom/jlt/concepts.htm) | ¿Cuánta gente ha entrado? | Cuántas personas han entrado y cuántas personas hay el último día del mes |
+> | [Salidas de la empresa](https://www.bls.gov/opub/hom/jlt/concepts.htm) | ¿Cuánta gente se ha ido? | Cuántas personas han dejado la empresa (las bajas médicas no van aquí) y cuántas personas hay el último día del mes |
+> | [Horas extra %](https://www.ine.es/metodologia/t22/t2230187.pdf) | Por cada 100 horas previstas, ¿cuántas se hacen de más? | Las horas extra (en horas y no en euros), las horas que tocaba trabajar, cuántas personas hay el último día del mes y el mes |
+> | [Coste por persona y mes](https://www.ine.es/metodologia/t22/t2230187.pdf) | ¿Cuánto nos cuesta cada persona al mes? | Lo que cuesta el equipo a la empresa, cuántas personas hay el último día del mes y el mes |
+
+> **¿Qué hay en Riesgos laborales?** Dónde se hace daño la gente, por qué, y si va a mejor. Todo va por el día en que pasó.
+>
+> ![La página del enfoque Riesgos laborales, con datos inventados.](../images/approach-safety-es.svg)
+>
+> | KPI | Qué contesta | Qué necesita |
+> |---|---|---|
+> | [Índice de frecuencia](https://www.insst.es/documentacion/colecciones-tecnicas/ntp-notas-tecnicas-de-prevencion/37-serie-ntp-numeros-1191-a-1214-ano-2024/ntp-1211-estadisticas-de-accidentabilidad-en-la-empresa-2024) | ¿Hay más o menos accidentes para las horas que trabajamos? | Cuántos accidentes fueron con baja, las horas trabajadas y el día en que pasó |
+> | [Índice de gravedad](https://www.mites.gob.es/estadisticas/eat/eat25/FuentesyNotas.pdf) | ¿Cuántos días de baja nos cuestan los accidentes? | Los días de baja, las horas trabajadas y el día en que pasó |
+> | [Días sin accidentes](https://www.osha.gov/laws-regs/standardinterpretations/2012-03-12-0) | ¿Cuántos días llevamos sin que nadie se quede en casa por un accidente? | Cuántos accidentes fueron con baja, las horas trabajadas y el día en que pasó |
+> | [Casi accidentes del año](https://www.aiche.org/sites/default/files/docs/pages/ccps_process_safety_metrics_-_v4.1.pdf) | ¿Se avisa de los sustos antes de que alguien se haga daño? | Cuántos casi accidentes hubo y el día en que pasó |
+> | [Accidentes del año](https://www.mites.gob.es/estadisticas/eat/eat25/FuentesyNotas.pdf) | ¿Cuántos accidentes con baja ha habido? | Cuántos accidentes fueron con baja y el día en que pasó |
+> | [Duración de las bajas](https://www.mites.gob.es/estadisticas/eat/eat25/FuentesyNotas.pdf) | Cuando hay un accidente, ¿cuántos días de baja supone? | Los días de baja, cuántos accidentes fueron con baja y el día en que pasó |
+
+> **¿Qué hay en Alumnado?** Cuántos llegan del primer día al aprobado, dónde se quedan y qué curso necesita ayuda. Todo va por el día del examen.
+>
+> ![La página del enfoque Alumnado, con datos inventados.](../images/approach-students-es.svg)
+>
+> | KPI | Qué contesta | Qué necesita |
+> |---|---|---|
+> | [Aprobados del total](https://www.ciencia.gob.es/dam/jcr:c97a27d7-06aa-4e5b-bde6-1b04ee488a08/Metodologia_IRA.pdf) | De cada 100 matrículas, ¿cuántas se aprueban? | Cuántos aprobaron y cuántos se matricularon |
+> | [Aprobados del examen](https://www.ciencia.gob.es/dam/jcr:c97a27d7-06aa-4e5b-bde6-1b04ee488a08/Metodologia_IRA.pdf) | De cada 100 que se examinan, ¿cuántos aprueban? | Cuántos aprobaron, cuántos se presentaron y cuántos se matricularon |
+> | [Llegan al examen](https://www.ciencia.gob.es/dam/jcr:c97a27d7-06aa-4e5b-bde6-1b04ee488a08/Metodologia_IRA.pdf) | De cada 100 matrículas, ¿cuántas llegan al examen? | Cuántos se presentaron y cuántos se matricularon |
+> | [Asistencia](https://edsight.ct.gov/relatedreports/ReportNotes_AttendanceDashboard.pdf) | De cada 100 clases posibles, ¿a cuántas se va? | A cuántas clases se fue, a cuántas clases se podía ir y cuántos se matricularon |
+> | [Dejan la asignatura](https://www.ciencia.gob.es/dam/jcr:c97a27d7-06aa-4e5b-bde6-1b04ee488a08/Metodologia_IRA.pdf) | De cada 100 matrículas, ¿cuántas se dejan a medias? | Cuántos lo dejaron y cuántos se matricularon |
+> | [Nota media](https://web-pro3.uhu.es/unidad-calidad/sites/unidad-calidad/files/2024-02/catalogo-indicadores-siiu.pdf) | ¿Qué nota se saca de media? | La nota final (sobre 10) y cuántos se matricularon |
+> | [Matrículas](https://web-pro3.uhu.es/unidad-calidad/sites/unidad-calidad/files/2024-02/catalogo-indicadores-siiu.pdf) | ¿Cuántas matrículas hay? | Cuántos se matricularon y cuántos aprobaron |
+
+> **¿Qué hay en Operaciones?** Si los pedidos salen cuando se prometió, por qué se retrasan y dónde se atascan. Todo va por el día prometido.
+>
+> ![La página del enfoque Operaciones, con datos inventados.](../images/approach-operations-es.svg)
+>
+> | KPI | Qué contesta | Qué necesita |
+> |---|---|---|
+> | [Pedidos a tiempo](https://scor.ascm.org/performance/reliability/RL.2.2) | ¿Cumplimos lo que prometimos? | Si llegó a tiempo y el día prometido |
+> | [Atrasados sin terminar](https://scor.ascm.org/performance/reliability/RL.3.38) | ¿Qué va tarde y sigue sin terminar? | El día prometido y el día en que se entregó |
+> | [Tiempo medio por pedido](https://scor.ascm.org/performance/responsiveness/RS.1.1) | ¿Cuánto tarda un pedido, de principio a fin? | El día en que se entregó y el día en que entró |
+> | [Con error o repetidos](https://asq.org/quality-resources/quality-glossary/f) | ¿Cuántos salen mal o hay que repetir? | Cuántas se repitieron o se rechazaron y cuántas unidades |
+> | [Minutos por pedido](https://support.toasttab.com/en/article/Kitchen-Reports-Overview?lang=en_US) | ¿Cuántos minutos lleva preparar un pedido? | Los minutos que lleva cada pedido |
+> | [Pedidos terminados](https://support.toasttab.com/en/article/Kitchen-Reports-Overview?lang=en_US) | ¿Cuántos pedidos hemos terminado? | El día en que se entregó |
+> | [Unidades por hora](https://www.bls.gov/news.release/prod2.tn.htm) | ¿Cuánto hacemos en cada hora de trabajo? | Cuántas unidades y las horas trabajadas |
+> | [Disponibilidad](https://www.oee.com/calculating-oee/) | ¿La máquina funciona cuando la necesitamos? | Cuánto tiempo estuvo parado y el tiempo previsto |
+> | [Eficiencia de máquina](https://www.oee.com/calculating-oee/) | ¿Cuánto del tiempo previsto acaba en piezas buenas? | Cuántas salieron bien, el tiempo ideal de cada unidad y el tiempo previsto |
+
+> **¿Qué hay en Atención al cliente?** Por qué nos escriben, cuánto esperan y si damos abasto. Todo va por el día en que entró cada caso.
+>
+> ![La página del enfoque Atención al cliente, con datos inventados.](../images/approach-support-es.svg)
+>
+> | KPI | Qué contesta | Qué necesita |
+> |---|---|---|
+> | [Casos pendientes](https://support.zendesk.com/hc/en-us/articles/4408827693594-Metrics-and-attributes-for-Zendesk-Support) | ¿Cuántos casos están hoy sin resolver? | El día en que se resolvió |
+> | [Resueltos en plazo](https://support.freshdesk.com/support/solutions/articles/50000000041-support-metrics-in-freshdesk-analytics) | ¿Resolvemos en el plazo que prometimos? | Si cumplió el plazo y el día en que entró |
+> | [Días en resolver](https://support.freshdesk.com/support/solutions/articles/50000000019-average-resolution-time-in-analytics-helpdesk-performance-) | ¿Cuánto tarda un caso en quedar resuelto? | Los días hasta resolverlo y el día en que entró |
+> | [Satisfacción](https://support.zendesk.com/hc/en-us/articles/4408827693594-Metrics-and-attributes-for-Zendesk-Support) | De quienes opinan, ¿cuántos se van contentos? | La valoración (de 1 a 5) y el día en que entró |
+> | [Horas de espera](https://support.zendesk.com/hc/en-us/articles/4408827693594-Metrics-and-attributes-for-Zendesk-Support) | ¿Cuánto espera alguien hasta que le contestamos? | Las horas hasta la primera respuesta y el día en que entró |
+> | [Casos nuevos](https://support.freshdesk.com/support/solutions/articles/50000000041-support-metrics-in-freshdesk-analytics) | ¿Nos escriben más o menos que antes? | El día en que entró |
+> | [Resueltos a la primera](https://support.zendesk.com/hc/en-us/articles/4408827693594-Metrics-and-attributes-for-Zendesk-Support) | ¿Cuántos se resuelven sin tener que volver a escribir? | Si se resolvió a la primera y el día en que entró |
+> | [Casos reabiertos](https://learn.microsoft.com/en-us/dynamics365/customer-service/use/case-metrics) | ¿Cuántos casos dimos por resueltos sin estarlo? | Cuántas veces se reabrió, el día en que se resolvió y el día en que entró |
+
+> **¿Qué hay en Almacén?** Qué hay que pedir ya, de qué sobra, y cuánto dinero hay guardado. Todo va por el día en que se miró lo que había.
+>
+> ![La página del enfoque Almacén, con datos inventados.](../images/approach-stock-es.svg)
+>
+> | KPI | Qué contesta | Qué necesita |
+> |---|---|---|
+> | [Bajo mínimo](https://www.eoi.es/sites/default/files/savia/documents/eoi_mbapt_stocks.pdf) | ¿Cuántos productos hay que pedir ya? | Cuántos hay y el mínimo (a partir del que se pide más) |
+> | [Días de cobertura](https://scor.ascm.org/performance/assets/AM.2.2) | ¿Para cuántos días me llega lo que tengo? | Cuántos hay, cuántos salen y el día en que se miró |
+> | [Roturas de stock](https://www.ghsupplychain.org/sites/default/files/2019-07/5-Key%20Performance%20Indicators-2018.pdf) | De cada 100 productos, ¿cuántos están a cero? | Cuántos hay |
+> | [Valor del almacén](https://scor.ascm.org/performance/assets/AM.2.8) | ¿Cuánto dinero tengo metido en el almacén? | Lo que cuesta todo lo que hay |
+> | [Rotación del almacén](https://openstax.org/books/principles-financial-accounting/pages/10-5-examine-the-efficiency-of-inventory-management-using-financial-ratios) | ¿Cuántas veces se ha renovado el almacén? | Cuántos salen, lo que te cuesta uno, lo que cuesta todo lo que hay y el día en que se miró |
+> | [Exactitud del inventario](https://www.ghsupplychain.org/sites/default/files/2019-07/Measuring%20SC%20Perf.pdf) | ¿Puedo fiarme de lo que dice el ordenador? | Cuántos se han contado a mano y cuántos decía el ordenador que había |
+> | [Servido de lo pedido](https://scor.ascm.org/performance/reliability/RL.3.46) | De cada 100 unidades que me piden, ¿cuántas sirvo? | Cuántos de esos has servido y cuántos te han pedido |
+> | [Existencias](https://help.shopify.com/en/manual/reports-and-analytics/shopify-reports/report-types/analytics-fields) | ¿Cuántas unidades me quedan? | Cuántos hay |
+
+### 14. La chuleta del informe
 
 *Solo para leer*
 
 | Quiero… | Qué hago |
 |---|---|
-| Ver mi informe en los doce estilos | `/fabric-starter:report-style`, y abro `styles.html` |
-| Elegir uno | «Ponle el de Verde bosque» |
-| Los colores de mi marca | «Con estos colores: #1F5FA8 y #E07B26» |
-| Los de mi logo | «Saca los colores de mi logo, logo.png» |
-| Verlo en oscuro, o con otra letra | «En oscuro», «con la letra Georgia» |
-| El mismo estilo en otro informe | «Dame el tema en un fichero» |
-| Dejarlo como al principio | «Quítale el estilo» |
+| Ver qué enfoques me van, y los doce estilos | `/fabric-starter:report-style`, y abro `styles.html` |
+| Elegir qué cuenta | «El de ventas en tienda» |
+| Un objetivo | «Quiero vender 250 al día» |
+| Elegir cómo se ve | «Ponle el de Verde bosque», «en oscuro», «con la letra Georgia» |
+| Los colores de mi marca, o los de mi logo | «Con estos colores: #1F5FA8 y #E07B26», «saca los colores de mi logo, logo.png» |
+| Los mismos colores en otro informe | «Dame el tema en un fichero» |
+| La página de siempre | «Quítale el enfoque» |
 
-Quédate con dos frases:
+Quédate con tres frases:
 
-- Cambia la ropa, y no el número.
+- Primero la pregunta, y después el gráfico.
+- El objetivo lo pones tú.
 - No te fíes solo del ojo: mídelo.
 
-Tu informe ya lleva tus colores, y los informes de las dos etapas siguientes también. ¿Y si te preguntan si vendes más que el mes pasado? Es la [etapa 11](#11-un-modelo-que-contesta-más).
+Tu informe ya cuenta lo tuyo, y con tus colores. Los de las dos etapas siguientes llevan también tus colores, pero siguen con sus propios totales. ¿Y si te hacen una pregunta que no está en la página? Es la [etapa 11](#11-un-modelo-que-contesta-más).
 
 ## 11. Un modelo que contesta más
 
@@ -6332,11 +6589,11 @@ La gestoría del café no quiere un enlace: quiere una hoja. Al acabar esta etap
 
 Pides la hoja → Lees el plan → Dices que sí → La imprimes
 
-**Todavía sin probar en Fabric.** Funciona en mi ordenador, con un programa que imita a Fabric, y el fichero de la hoja cumple las reglas que publica Microsoft. Falta abrirla allí. ¿Algo no sale como aquí? [Cuéntamelo](https://github.com/LargoLujan/fabric-starter/issues).
+**Todavía sin probar en Fabric.** Funciona en mi ordenador, con un programa que imita a Fabric, y el fichero de la hoja cumple las reglas que publica Microsoft. Falta crearla allí, porque mi cuenta no tiene la licencia que hace falta. ¿Algo no sale como aquí? [Cuéntamelo](https://github.com/LargoLujan/fabric-starter/issues).
 
-> **Lo primero que voy a probar.** Que la hoja sepa leer tu modelo. Microsoft dice que sí, y yo todavía no lo he visto. ¿Te da un error al abrirla? No has hecho nada mal: [cuéntamelo](https://github.com/LargoLujan/fabric-starter/issues).
+> **Lo primero que voy a probar.** Que Fabric deje crear la hoja, y que la hoja sepa leer tu modelo. Microsoft dice que sí, y yo todavía no lo he visto. ¿Te da un error? No has hecho nada mal: [cuéntamelo](https://github.com/LargoLujan/fabric-starter/issues).
 
-**Antes de empezar,** necesitas un proyecto montado con la guía, por lo menos hasta su modelo. Aquí seguimos con el café. ¿Dice 19.004,1? Perfecto. ¿Dice 18.751,9? Es el total del primer día, y también vale. ¿Son tus datos, y no el café? Los pasos son los mismos: donde ponga `ventas_cafe`, piensa en el nombre de tu proyecto.
+**Antes de empezar,** necesitas dos cosas. Una licencia de Power BI: de pago, o [su prueba gratuita](#2-crea-tu-área-de-trabajo), que no es la de Fabric. Y un proyecto montado con la guía, por lo menos hasta su modelo. Aquí seguimos con el café. ¿Dice 19.004,1? Perfecto. ¿Dice 18.751,9? Es el total del primer día, y también vale. ¿Son tus datos, y no el café? Los pasos son los mismos: donde ponga `ventas_cafe`, piensa en el nombre de tu proyecto.
 
 El comando de esta etapa es nuevo: `/fabric-starter:print-report`. ¿Escribes `/` en el chat, y no sale? Tu guía es antigua: [actualízala](#1-actualiza-la-guía-y-abre-un-chat-nuevo). Allí la comprobación habla de otro comando: a ti te tiene que salir este.
 
@@ -8245,6 +8502,8 @@ O busca tu caso: [al instalar](#al-instalar), [al montar o cargar](#al-montar-o-
 | Ves | Qué hacer |
 |---|---|
 | Elegiste un estilo, y el informe sigue blanco y azul | Pulsa la tecla **F5**. Si sigue igual, díselo a Claude: «el informe sigue sin estilo» |
+| Elegiste un enfoque, y falta un KPI | A tus datos les falta algo. [Mira qué necesita](#13-los-diez-enfoques-uno-por-uno). ¿Lo tienes, con otro nombre? Dile a Claude cómo se llama esa columna |
+| Un KPI dice un número raro | Puede que una columna sea otra cosa. Pregunta: «¿qué has entendido de mis columnas?», y corrígelo con tus palabras |
 | Alguien abre el informe nuevo, y todos los gráficos dan error | La tarjeta no puede leer las tablas nuevas. [Dale permiso](#8-si-lo-van-a-ver-otros) |
 | La hoja sale en blanco | Pulsa **View report** (Ver informe), arriba |
 | Con la lista puesta, alguien no ve nada | Le falta su fila en la lista, o su sitio en el rol. [Hacen falta las dos cosas](#6-entra-alguien-y-otra-persona-se-va). ¿Es de otra empresa? [Mira su caso](#7-compruébalo-antes-de-repartirlo) |
@@ -8285,7 +8544,7 @@ Escribe `/` en el chat, y te enseña los diez comandos de la guía:
 | `/fabric-starter:data-rules` | Que cada persona vea lo suyo, y decir qué es cada pieza |
 | `/fabric-starter:save-versions` | Guardar versiones, ver qué ha cambiado y volver atrás |
 | `/fabric-starter:to-production` | Montar Producción, y llevar allí cada cambio |
-| `/fabric-starter:report-style` | Ponerle tus colores al informe |
+| `/fabric-starter:report-style` | Elegir qué cuenta tu informe, y con qué colores |
 | `/fabric-starter:better-model` | Comparar un mes con el anterior, y ver qué parte es de cada cosa |
 | `/fabric-starter:print-report` | Tener una hoja para imprimir, o un PDF |
 
@@ -8368,17 +8627,22 @@ No hace falta que te los aprendas. Con tus palabras también te entiende:
 | Arreglar los datos, si las piezas están bien. [Mira antes esto](#22-si-es-una-tabla-se-arregla-en-la-tabla) | «en Producción, repite la carga completa» |
 | Borrarla, y [solo a ella](#cámbialo-o-bórralo) | «borra Producción» |
 
-#### El estilo del informe
+#### Lo que cuenta el informe, y sus colores
 
 | Quieres… | Escribe |
 |---|---|
+| Saber qué números salen de tus datos | «¿qué enfoques encajan con mis datos?» |
+| Elegir uno | «el de ventas en tienda» |
+| Un objetivo | «quiero vender 250 al día» |
+| Un KPI que no está | «añade Precio medio, que es Ventas entre Unidades» |
+| Volver a la página de siempre | «quítale el enfoque» |
 | Verlo en los doce estilos | «enséñame mi informe en los doce estilos», y abre `styles.html` |
-| Elegir uno | «ponle el de Verde bosque» |
+| Elegir un estilo | «ponle el de Verde bosque» |
 | Los colores de tu marca | «con estos colores: #1F5FA8 y #E07B26» |
 | Los de tu logo | «saca los colores de mi logo», y el nombre del fichero |
 | Verlo en oscuro, o con otra letra | «ponlo en oscuro», y «con la letra Georgia» |
-| El mismo estilo en otro informe | «dame el tema en un fichero» |
-| Dejarlo como al principio | «quítale el estilo» |
+| Los mismos colores en otro informe | «dame el tema en un fichero» |
+| Dejarlo sin colores | «quítale el estilo» |
 
 #### El modelo que contesta más
 
@@ -8462,7 +8726,7 @@ Por orden alfabético. Las que tienen enlace están contadas con un ejemplo.
 | [Conflicto](#14-guarda-trae-y-deshaz) | Dos personas han cambiado la misma pieza, y hay que elegir una |
 | [Consulta (query)](#1-qué-idioma-para-cada-sitio) | Una pregunta escrita, en SQL, en KQL o en DAX. Te contesta con una tabla |
 | [Contacto y dueño (owner)](#4-pon-a-quién-preguntar) | A quién se le pregunta por un informe, y quién creó la pieza |
-| [Contraste](#6-no-te-fíes-solo-del-ojo) | Cuánto se distingue la letra de lo que tiene detrás |
+| [Contraste](#8-no-te-fíes-solo-del-ojo) | Cuánto se distingue la letra de lo que tiene detrás |
 | [Copy job](#5-elige-cómo-se-traen) | Una lista de tablas que se copian tal como están |
 | CSV | Una tabla escrita como texto. Se abre con Excel |
 | [Cuaderno (notebook)](#1-cuatro-palabras-que-vas-a-ver) | Una página con código, que se ejecuta de arriba abajo |
@@ -8474,7 +8738,9 @@ Por orden alfabético. Las que tienen enlace están contadas con un ejemplo.
 | [Dominio, tag y flujo de tareas](#11-cuatro-maneras-de-ordenar) | Tres maneras de ordenar. Un grupo de áreas, como una planta de unos grandes almacenes. Una palabra para filtrar, como cocina. Y un dibujo que haces tú, con los pasos de tu proyecto |
 | [Duplicado (mirroring)](#7-duplicar-una-base-entera) | Una copia de una base de datos entera, que Fabric hace y pone al día sin ti. Como un espejo |
 | Elemento (item) | Como llama Fabric a lo que aquí llamo pieza: un cuaderno, un modelo, un informe |
+| [Enfoque](#1-qué-cambia-y-qué-no) | Lo que cuenta un informe: qué números, con qué gráficos y en qué orden |
 | [Entidad de servicio (service principal)](#15-qué-cierra-cada-puerta-y-cuál-es-tu-caso) | La cuenta de una aplicación, para que entre con la suya y no con la tuya |
+| [Estilo](#1-qué-cambia-y-qué-no) | Cómo se ve un informe: los colores, el fondo y la letra |
 | [Etiqueta de confidencialidad](#7-un-cartel-no-un-candado) | Dice lo delicada que es una pieza. Es un cartel, no un candado. Viene de [Purview](#8-pon-la-etiqueta), la herramienta de Microsoft que protege los datos de una empresa, y se paga aparte |
 | [Evento](#2-tres-palabras-que-vas-a-ver) | Algo que ha pasado, con su hora. Como un ticket |
 | [Eventhouse](#3-los-tres-caminos) | Una base de datos hecha para eventos, que contesta rápido |
@@ -8495,6 +8761,7 @@ Por orden alfabético. Las que tienen enlace están contadas con un ejemplo.
 | Inquilino (tenant) | El espacio de tu empresa en Microsoft. Si trabajas para dos, tienes dos |
 | [JSON](#2-envía-cada-venta-en-json) | Una manera de escribir datos: cada nombre, con su valor |
 | Kafka y AMQP | Otras dos maneras de enviar eventos a un Eventstream |
+| [KPI](#1-qué-cambia-y-qué-no) | Un número que dice si algo va bien. Como el termómetro |
 | [KQL](#12-mira-las-consultas-del-eventhouse) | El idioma para preguntar a un Eventhouse |
 | [Lakehouse](#1-cuatro-palabras-que-vas-a-ver) | Donde se guardan tus ficheros y tus tablas. Como tu nevera |
 | [Licencia](#1-cinco-maneras-de-que-lo-vean) | Lo que tu cuenta puede hacer en Power BI. Para repartir hace falta una de pago, como Power BI Pro, o su prueba gratuita |
@@ -8508,6 +8775,7 @@ Por orden alfabético. Las que tienen enlace están contadas con un ejemplo.
 | [Modelo en estrella](#1-por-qué-hace-falta-otro-modelo) | Lo que pasó, en el centro. Alrededor, aquello por lo que lo miras |
 | [Modelo semántico](#1-cuatro-palabras-que-vas-a-ver) | Tus fórmulas, cada una con su nombre. Si lo usan muchos informes, es un [modelo compartido](#16-los-otros-ficheros) |
 | [Monitor (Supervisión)](#15-mira-si-ha-ido-bien-monitor) | La página de Fabric donde ves qué se ha ejecutado, y cómo acabó |
+| [Objetivo](#1-qué-cambia-y-qué-no) | El número con el que te quedas a gusto. Lo pones tú |
 | [OData](#ninguno-quiero-practicar-con-una-conexión) | Una manera estándar de pedir tablas por la web |
 | [OneLake y su catálogo](#9-búscalo-en-el-catálogo) | El disco de Fabric, donde están los datos. Su catálogo te dice qué hay, y dónde. Como el de una biblioteca |
 | [Papelera del área (recycle bin)](#17-lo-que-vuelve-y-lo-que-no) | Guarda unos días algunas de las piezas que borras. Un informe, no: la ventana de borrar te lo dice |
@@ -8570,7 +8838,7 @@ VS Code, Git, Python, la CLI de Fabric y esta guía son gratuitos. Se pagan dos 
 
 - **Claude.** Un plan de pago, o una cuenta de Claude Console. El plan Pro cuesta unos 20 dólares al mes, más impuestos, en diciembre de 2026.
 - **Fabric.** La prueba gratuita dura 60 días. Después, lo que no es de Power BI deja de abrirse, y se guarda 14 días más. Para seguir hace falta una capacidad de pago, que normalmente pone tu empresa.
-- **Power BI, para compartir el informe.** Hace falta una licencia de pago, como Power BI Pro, o la prueba gratuita de Power BI. Si tu capacidad es menor de F64, también la necesita quien lo mira. La capacidad de la prueba gratuita de Fabric puede ser F4 o F64.
+- **Power BI, para compartir el informe, o para la hoja que se imprime.** Hace falta una licencia de pago, como Power BI Pro, o la prueba gratuita de Power BI. Si tu capacidad es menor de F64, también la necesita quien lo mira. La capacidad de la prueba gratuita de Fabric puede ser F4 o F64.
 
 > **¿Ha empezado sola una prueba de Power BI?** Pasa con una cuenta gratuita, al editar un informe. Dura 60 días, y no pide la tarjeta del banco. [Así se quita](#2-crea-tu-área-de-trabajo).
 

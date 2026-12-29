@@ -17,7 +17,7 @@ Funciona con tus datos. Si no tienes, trae las ventas de un café pequeño, que 
 7. **Orden y confianza**: cuál es el informe bueno, de dónde sale y a quién preguntar.
 8. **Tus versiones, con Git**: ver qué ha cambiado, y volver a lo que funcionaba.
 9. **De pruebas a producción**: cambiar el informe sin que nadie se lo encuentre a medias.
-10. **Un informe con tu estilo**: uno de doce, los colores de tu marca o los de tu logo.
+10. **Un informe con tu estilo**: qué cuenta, con uno de diez enfoques, y cómo se ve, con uno de doce estilos, los colores de tu marca o los de tu logo.
 11. **Un modelo que contesta más**: el mes anterior, el total del año y qué parte es de cada cosa, en un informe con varias páginas.
 12. **Un informe para imprimir**: una hoja con tus totales, que sale igual cada vez, en PDF o en papel.
 13. **Una sola regla para todos**: una lista dice qué ve cada persona, y cambiar la lista es todo lo que haces.
@@ -83,7 +83,7 @@ Cada paso trae su comprobación: cuántas filas entraron, cuántas salieron y po
 
 - Un ordenador con Windows.
 - Un área de trabajo de Fabric con capacidad. Vale la prueba gratuita.
-- Para compartir el informe con otras personas, una licencia de Power BI: de pago, como Power BI Pro, o su prueba gratuita.
+- Para compartir el informe con otras personas, y para la hoja que se imprime, una licencia de Power BI: de pago, como Power BI Pro, o su prueba gratuita.
 - Un plan de pago de Claude o una cuenta de Claude Console. El plan gratuito no incluye Claude Code.
 - [Visual Studio Code](https://code.visualstudio.com/), gratuito, con [la extensión Claude Code](https://marketplace.visualstudio.com/items?itemName=anthropic.claude-code), de Anthropic. Ahí está el chat.
 - El programa [Claude Code](https://code.claude.com/docs), que instala esta guía, y Git, que usa para descargarla.
@@ -195,15 +195,15 @@ La primera vez monta Producción. Después lleva allí cada cambio, cuando ya lo
 
 **Esto es nuevo, y todavía está sin probar en Fabric.** Lo que hace Claude funciona en mi ordenador, con un programa que imita a Fabric. Lo que se hace con botones sale de las páginas de Microsoft, y falta pulsarlos. Si algo no sale, [abre una incidencia](https://github.com/LargoLujan/fabric-starter/issues).
 
-**Un informe con tu estilo.** Dibuja tu informe en doce estilos, y eliges uno. O le das los colores de tu marca, o tu logo. Se pega en el chat, como los otros:
+**Un informe con tu estilo.** Mira tus datos, y te dice qué números merece la pena sacar. Hay diez enfoques: ventas en tienda, venta por internet, marketing, finanzas, personas, riesgos laborales, alumnado, operaciones, atención al cliente y almacén. Cada uno trae sus gráficos. Después eliges cómo se ve: doce estilos, los colores de tu marca o los de tu logo. Se pega en el chat, como los otros:
 
 ```
 /fabric-starter:report-style
 ```
 
-Los números no cambian: solo el aspecto. Mide que la letra se lea y que los colores se distingan, también con daltonismo.
+Tus datos no cambian. ¿Falta algún número? Te dice qué dato necesita. Y mide que la letra se lea y que los colores se distingan, también con daltonismo.
 
-<img src="images/styles-es.svg" width="480" alt="El informe del café en los doce estilos de la guía: Azul corporativo, Marino y dorado, Verde bosque, Burdeos, Grafito y naranja, Turquesa, Violeta, Tierra, Un solo color, Alto contraste, Noche y Limpio.">
+<img src="images/approaches-es.svg" width="720" alt="Cuatro de las diez páginas, en pequeño: Riesgos laborales, Venta por internet, Finanzas y Alumnado. Cada una lleva otros gráficos, en otro orden.">
 
 **Un modelo que contesta más.** ¿Vendes más que el mes pasado? ¿Qué parte es del café? Monta un segundo modelo, en estrella, y un informe con varias páginas que lo contesta. El de siempre se queda como está. Se pega en el chat:
 

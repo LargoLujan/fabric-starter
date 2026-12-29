@@ -340,6 +340,14 @@
 <td>Press the <strong>F5</strong> key. If it is still the same, tell Claude: “the report still has no style”</td>
 </tr>
 <tr>
+<td>You chose an approach, and a KPI is not there</td>
+<td>Your data does not have something. <a href="../style/index.html#13-the-ten-approaches-one-by-one">Look at what it needs</a>. Do you have it, with another name? Tell Claude what that column is called</td>
+</tr>
+<tr>
+<td>A KPI says a strange number</td>
+<td>Maybe a column is something else. Ask: “what have you understood from my columns?”, and correct it in your own words</td>
+</tr>
+<tr>
 <td>Somebody opens the new report, and all the charts give an error</td>
 <td>The card cannot read the new tables. <a href="../better-model/index.html#8-if-others-are-going-to-see-it">Give it permission</a></td>
 </tr>
@@ -463,7 +471,7 @@
 </tr>
 <tr>
 <td><code>/<wbr>fabric-starter:report-style</code></td>
-<td>Putting your colors on the report</td>
+<td>Choosing what your report tells, and in which colors</td>
 </tr>
 <tr>
 <td><code>/<wbr>fabric-starter:better-model</code></td>
@@ -716,7 +724,7 @@
 <td>“delete Production”</td>
 </tr>
 </tbody>
-</table><h3 id="the-style-of-the-report">The style of the report</h3><table class="stack two">
+</table><h3 id="what-the-report-tells-and-its-colors">What the report tells, and its colors</h3><table class="stack two">
 <thead>
 <tr>
 <th>You want to…</th>
@@ -725,11 +733,31 @@
 </thead>
 <tbody>
 <tr>
+<td>Know which numbers come out of your data</td>
+<td>“which approaches fit my data?”</td>
+</tr>
+<tr>
+<td>Choose one</td>
+<td>“the one for in-store sales”</td>
+</tr>
+<tr>
+<td>Have a target</td>
+<td>“I want to sell 250 a day”</td>
+</tr>
+<tr>
+<td>Have a KPI that is not there</td>
+<td>“add Average price, which is Sales divided by Units”</td>
+</tr>
+<tr>
+<td>Go back to the usual page</td>
+<td>“take the approach off”</td>
+</tr>
+<tr>
 <td>See it in the twelve styles</td>
 <td>“show me my report in the twelve styles”, and open <code class="name">styles.html</code></td>
 </tr>
 <tr>
-<td>Choose one</td>
+<td>Choose a style</td>
 <td>“use Forest green”</td>
 </tr>
 <tr>
@@ -745,11 +773,11 @@
 <td>“make it dark”, and “use the font Georgia”</td>
 </tr>
 <tr>
-<td>Have the same style in another report</td>
+<td>Have the same colors in another report</td>
 <td>“give me the theme in a file”</td>
 </tr>
 <tr>
-<td>Leave it as it was at the beginning</td>
+<td>Leave it without colors</td>
 <td>“take the style off”</td>
 </tr>
 </tbody>
@@ -919,6 +947,10 @@
 <td>A place with several reports, a menu and only one link. Like a store: people see the window, and not the storeroom</td>
 </tr>
 <tr>
+<td><a href="../style/index.html#1-what-changes-and-what-does-not">Approach</a></td>
+<td>What a report tells: which numbers, with which charts, and in which order</td>
+</tr>
+<tr>
 <td><a href="../share/index.html#3-an-audience-for-each-group">Audience</a></td>
 <td>Some people, and what is in their menu of the app. It says which pieces they see, and not which rows</td>
 </tr>
@@ -995,7 +1027,7 @@
 <td>Who to ask about a report, and who created the piece</td>
 </tr>
 <tr>
-<td><a href="../style/index.html#6-do-not-trust-only-your-eyes">Contrast</a></td>
+<td><a href="../style/index.html#8-do-not-trust-only-your-eyes">Contrast</a></td>
 <td>How much the text stands out from what is behind it</td>
 </tr>
 <tr>
@@ -1137,6 +1169,10 @@
 <tr>
 <td><a href="../who-sees-what/index.html#4-the-four-keys-to-the-workspace">Key to the workspace</a></td>
 <td>Admin, Member, Contributor or Viewer. It works for everything inside the workspace. Fabric calls it a role</td>
+</tr>
+<tr>
+<td><a href="../style/index.html#1-what-changes-and-what-does-not">KPI</a></td>
+<td>A number that says if something is going well. Like a thermometer</td>
 </tr>
 <tr>
 <td><a href="../live-data/index.html#12-look-at-the-queries-of-the-eventhouse">KQL</a></td>
@@ -1319,8 +1355,16 @@
 <td>Working on the events as they arrive. Like a conveyor belt that never stops</td>
 </tr>
 <tr>
+<td><a href="../style/index.html#1-what-changes-and-what-does-not">Style</a></td>
+<td>How a report looks: the colors, the background and the font</td>
+</tr>
+<tr>
 <td><a href="../to-print/index.html#9-have-it-arrive-by-email">Subscription</a></td>
 <td>An order to have a report arrive by email by itself. It has what the person who creates it can see</td>
+</tr>
+<tr>
+<td><a href="../style/index.html#1-what-changes-and-what-does-not">Target</a></td>
+<td>The number from which you are happy. You set it</td>
 </tr>
 <tr>
 <td>Tenant</td>
@@ -1386,7 +1430,7 @@
 </ul></section><section class="stage" id="what-it-costs-and-what-it-uses"><h2 tabindex="-1">What it costs, and what it uses</h2><p>VS Code, Git, Python, the Fabric CLI and this guide are free. You pay for two things, and for one more if you share the report:</p><ul>
 <li><strong>Claude.</strong> A paid plan, or a Claude Console account. The Pro plan costs about 20 dollars a month, plus tax, in December 2026.</li>
 <li><strong>Fabric.</strong> The free trial lasts 60 days. After that, what is not from Power BI stops opening, and it is kept for 14 more days. To go on you need a paid capacity, which your company usually provides.</li>
-<li><strong>Power BI, to share the report.</strong> You need a paid license, such as Power BI Pro, or the free trial of Power BI. If your capacity is smaller than F64, whoever looks at it needs one too. The capacity of the free trial of Fabric can be F4 or F64.</li>
+<li><strong>Power BI, to share the report, or for the sheet that you print.</strong> You need a paid license, such as Power BI Pro, or the free trial of Power BI. If your capacity is smaller than F64, whoever looks at it needs one too. The capacity of the free trial of Fabric can be F4 or F64.</li>
 </ul><details class="help"><summary>Did a Power BI trial start by itself?</summary><p>It happens with a free account, when you edit a report. It lasts 60 days, and it does not ask for a credit card. <a href="../index.html#step-2">This is how you end it</a>.</p></details><p><strong>Be careful:</strong> a new paid capacity comes with <em>Capacity overage</em> turned on. What goes over is charged at three times the price, up to a limit. You can turn it off in its settings.</p><p>Each load uses capacity while it works. When it finishes, it does not. With Production, the data takes up twice the space. The loads do not have to run twice: <a href="../production/index.html#8-get-it-running-every-night">the schedule goes only in Production</a>. With live data, look at this:</p><table class="stack two">
 <thead>
 <tr>

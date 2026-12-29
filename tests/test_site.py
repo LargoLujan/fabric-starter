@@ -311,10 +311,17 @@ def test_the_numbers_of_the_café_are_the_ones_of_the_example(lang):
     assert {"en": "{}, {} and {} |", "es": "{}, {} y {} |"}[lang].format(len(one), len(two), len(three)) in fifth  # what each batch brings, to add it up
 
 
+def test_each_page_has_only_one_title():
+    """Claude can begin a sentence with a color, such as #FFE600. It is not a title."""
+    pages = [*(ROOT / "site/public").rglob("index.html")]
+    assert len(pages) > 30 and not [page for page in pages if page.read_text(encoding="utf-8").count("<h1") != 1]
+
+
 @in_both
 def test_the_café_has_no_currency(lang):
-    """18.751,9 goes without a sign in the report, in the videos and in every stage. An amount with one looks like another number, or like a price."""
-    assert not re.search(r"[€$£]\s?\d|\d\s?[€£]|\beuros?\b", read(f"guide/{lang}.md"))
+    """18.751,9 goes without a sign in the report, in the videos and in every stage. An amount with one looks like another number, or like a price.
+    The KPIs of the ten approaches are not the café: what each one answers is said for anybody, with 100 of their money."""
+    assert not re.search(r"[€$£]\s?\d|\d\s?[€£]|\beuros?\b", re.sub(r"(?m)^> \| \[.*$", "", read(f"guide/{lang}.md")))
 
 
 @in_both

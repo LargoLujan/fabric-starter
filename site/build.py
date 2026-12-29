@@ -338,7 +338,7 @@ class Dress:
     def chat(self, text):
         said = re.split(r"^\*\*(Claude|Tú|You):\*\* ?", text, flags=re.M)[1:]
         return '<div class="talk"><p class="tab">' + sign("star", 2) + "Claude Code</p>" + "".join(
-            f'<div class="{"claude" if who == "Claude" else "you"}"><p class="who">{who}</p>{self.html(words.strip())}</div>' for who, words in zip(said[::2], said[1::2])) + "</div>"
+            f'<div class="{"claude" if who == "Claude" else "you"}"><p class="who">{who}</p>{self.html(re.sub(r"^#", r"\\#", words.strip(), flags=re.M))}</div>' for who, words in zip(said[::2], said[1::2])) + "</div>"
 
     def flow(self, names):
         return '<ol class="flow">' + "".join(f'<li class="ok" data-n="{html.escape(name[2:])}"><span>{html.escape(name)}</span></li>' if name.startswith("✓") else f'<li class="{anchor(name)}">{html.escape(name)}</li>' for name in names) + "</ol>"
@@ -392,7 +392,8 @@ SIGNS = {  # the small drawing of each new word, in the two languages
     # tests and production
     "pruebas": "pan", "tests": "pan", "producción": "hat", "production": "hat", "entorno": "kitchens", "environment": "kitchens", "cicd": "kitchens", "canalización-de-implementación": "lift", "deployment-pipeline": "lift", "regla-de-implementación": "ticket", "deployment-rule": "ticket",
     "biblioteca-de-variables": "jars", "variable-library": "jars", "conjunto-de-valores": "list", "value-set": "list", "receta": "recipe", "recipe": "recipe", "plato": "plate", "dish": "plate",
-    # the style of the report
+    # what the report tells, and its style
+    "enfoque": "front", "approach": "front", "estilo": "dress", "style": "dress", "kpi": "thermometer", "objetivo": "gauge", "target": "gauge",
     "tema": "shirt", "theme": "shirt", "código-de-color": "paint", "color-code": "paint", "contraste": "contrast", "contrast": "contrast",
     # the model in a star, and the report to print
     "tabla-de-hechos": "ticket", "fact-table": "ticket", "dimensión": "label", "dimension": "label", "relación": "hanger", "relationship": "hanger", "medida": "till", "measure": "till", "calendario": "calendar", "calendar": "calendar",
