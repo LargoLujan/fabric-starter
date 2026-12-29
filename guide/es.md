@@ -8,11 +8,11 @@ De tus datos a un informe de Power BI que se actualiza solo. Tú dices qué quie
 
 **Qué necesitas:** un ordenador con Windows, una cuenta de Fabric (la prueba es gratuita, y dura 60 días) y un plan de pago de Claude. Los programas son gratuitos. Todo se consigue en la etapa 1. Para compartir el informe, en la etapa 6, hace falta también una licencia de Power BI: de pago, o [su prueba gratuita](#2-crea-tu-área-de-trabajo).
 
-Son trece etapas, y van en orden. En las cinco primeras lo montas. En la 2, un ejemplo: las ventas de un café. En la 3 haces lo mismo con tus datos: con un Excel los pasos son iguales, y con una base de datos hay uno más, la conexión. En la 4 y la 5 vuelves al café, para que se cargue solo y para verlo en directo.
+Son catorce etapas, y van en orden. En las cinco primeras lo montas. En la 2, un ejemplo: las ventas de un café. En la 3 haces lo mismo con tus datos: con un Excel los pasos son iguales, y con una base de datos hay uno más, la conexión. En la 4 y la 5 vuelves al café, para que se cargue solo y para verlo en directo.
 
 En las cuatro siguientes lo cuidas, cuando ya lo miran otras personas: quién ve qué, cuál es el bueno, cómo volver atrás, y cómo cambiar algo sin que nadie se lo encuentre a medias.
 
-Y en las cuatro últimas lo mejoras: le pones tus colores al informe, haces que conteste más preguntas, sacas uno para imprimir y haces una sola regla para todos. Son nuevas, y todavía están sin probar en Fabric.
+Y en las cinco últimas lo mejoras: le pones tus colores al informe, haces que conteste más preguntas, sacas uno para imprimir, haces una sola regla para todos y le preguntas tú a tus datos. Son nuevas, y todavía están sin probar en Fabric.
 
 <!-- web films -->
 <!-- / -->
@@ -32,6 +32,7 @@ Y en las cuatro últimas lo mejoras: le pones tus colores al informe, haces que 
 | [11. Un modelo que contesta más](#11-un-modelo-que-contesta-más) | Preguntas si vendes más que el mes pasado, y qué parte es de cada cosa | Un segundo modelo, y un informe con varias páginas que lo contesta |
 | [12. Un informe para imprimir](#12-un-informe-para-imprimir) | Pides una hoja con tus totales, y eliges las fechas | Un PDF que sale igual cada vez |
 | [13. Una sola regla para todos](#13-una-sola-regla-para-todos) | Escribes una lista con lo que ve cada persona | Un solo rol, y dar o quitar acceso es cambiar la lista |
+| [14. Pregunta tú a tus datos](#14-pregunta-tú-a-tus-datos) | Escribes la misma pregunta en SQL, en KQL y en DAX | Preguntas lo que el informe no dice, y compruebas un número por otro camino |
 
 En cada paso verás qué haces, qué contesta Claude y qué tiene que salir. Y arriba, una etiqueta que te dice dónde estás:
 
@@ -279,7 +280,7 @@ claude plugin list
 
 <!-- video 1 3:16 -->
 
-> **¿Qué acabas de instalar?** Diez comandos, que se escriben en el chat de Claude. Cuatro son para montarlo. `new-project` monta el proyecto: es el del paso 5. `new-data` hace que cargue solo lo nuevo, y `table-care` le pone horario y cuida las tablas: los dos son de la [etapa 4](#4-cargas-que-se-hacen-solas). Y `live-data`, de la [etapa 5](#5-datos-en-directo), es para datos que no paran de llegar. Tres son para cuidarlo después: `data-rules`, `save-versions` y `to-production`, de las etapas 6 a 9. Y los demás son para mejorarlo: `report-style`, `better-model` y `print-report`, de las etapas 10 a 13. No hace falta que te los aprendas: escribe `/` en el chat, y Claude te los enseña.
+> **¿Qué acabas de instalar?** Diez comandos, que se escriben en el chat de Claude. Cuatro son para montarlo. `new-project` monta el proyecto: es el del paso 5. `new-data` hace que cargue solo lo nuevo, y `table-care` le pone horario y cuida las tablas: los dos son de la [etapa 4](#4-cargas-que-se-hacen-solas). Y `live-data`, de la [etapa 5](#5-datos-en-directo), es para datos que no paran de llegar. Tres son para cuidarlo después: `data-rules`, `save-versions` y `to-production`, de las etapas 6 a 9. Y los demás son para mejorarlo: `report-style`, `better-model` y `print-report`, de las etapas 10 a 14. No hace falta que te los aprendas: escribe `/` en el chat, y Claude te los enseña.
 
 #### 7. Elige un plan de Claude
 
@@ -664,7 +665,7 @@ En Fabric tienes un lakehouse, tres cuadernos, un modelo, un informe y un pipeli
 | Enseñárselo a alguien | Con **Share** (Compartir) no basta: el informe lee los datos con la cuenta de quien mira, y esa persona puede verlo vacío. Cómo darle acceso está en la [etapa 6](#6-quién-ve-qué). Hasta entonces, enséñaselo tú en tu pantalla |
 | Cambiar algo | Dile, por ejemplo: «añade un total con las ventas de cada mes» |
 | Entender una pieza | Dile: «explícame qué hace el cuaderno de silver» |
-| Borrarlo todo | Si vas a hacer las etapas 4 a 13, espera: siguen con este café. Si no, dile: «bórralo todo». La guía le pide a Claude que antes te enseñe la lista, y que espere a tu sí. Se va lo que creó, con [todo lo que haya dentro](#cámbialo-o-bórralo) |
+| Borrarlo todo | Si vas a hacer las etapas 4 a 14, espera: siguen con este café. Si no, dile: «bórralo todo». La guía le pide a Claude que antes te enseñe la lista, y que espere a tu sí. Se va lo que creó, con [todo lo que haya dentro](#cámbialo-o-bórralo) |
 
 #### Cuando vuelvas otro día
 
@@ -1901,7 +1902,7 @@ Para verlas, en Fabric:
 
 Hay dos más, por si tienes curiosidad: **Ventana deslizante** y **Dónde se va el espacio**.
 
-Están escritas en **KQL**, el idioma de los Eventhouse. Se lee de arriba abajo, y la barra `|` quiere decir «y después».
+Están escritas en **KQL**, el idioma de los Eventhouse. Se lee de arriba abajo, y la barra `|` quiere decir «y después». Para escribir las tuyas está la [etapa 14](#8-a-lo-que-llega-en-directo-con-kql).
 
 <!-- video 3 13:17 -->
 
@@ -6726,6 +6727,510 @@ Quédate con dos frases:
 - Los roles no cambian. Cambia la lista.
 - Quien no está en la lista no ve nada. Quien tiene una llave del área lo ve todo.
 
+## 14. Pregunta tú a tus datos
+
+Hasta ahora, las cuentas las hacía Claude, y tú mirabas el informe. Pero un día alguien te pregunta algo que el informe no dice. Al acabar esta etapa sabes preguntárselo tú a tus datos, en los tres idiomas de Fabric. Casi siempre con la misma pregunta: «¿cuánto he vendido de cada categoría?».
+
+Abres una hoja en blanco → Escribes la pregunta → La lanzas → La guardas con un nombre
+
+**Todavía sin probar en Fabric.** Las preguntas en SQL las he lanzado en mi ordenador, sobre las ventas del café, y dan los números que vas a ver. Las de KQL y las de DAX no las he podido lanzar: ahí he hecho la cuenta aparte. ¿Algo no sale como aquí? [Cuéntamelo](https://github.com/LargoLujan/fabric-starter/issues).
+
+**Antes de empezar,** necesitas las ventas del café en Fabric, de la [etapa 2](#2-tu-primer-proyecto). Abre tu informe, y mira el total. ¿Dice 19.004,1? Perfecto. ¿Dice 18.751,9? Es el total del primer día: también vale, y algún número te saldrá distinto. ¿Es otro proyecto? Cambia los nombres de las tablas y de las columnas por los tuyos.
+
+Esta vez no hay comando nuevo. Escribes tú, en Fabric.
+
+| Lo que quieres | Tus pasos |
+|---|---|
+| Saber qué idioma usa cada sitio | El [1](#1-qué-idioma-para-cada-sitio) |
+| Preguntar a tus tablas | Del 2 al 5 |
+| Preguntar sin escribir | El [2](#2-abre-una-hoja-de-sql) y el [6](#6-lo-mismo-arrastrando) |
+| Guardar una pregunta, para no escribirla otra vez | El [7](#7-guárdala-con-un-nombre) |
+| Preguntar a lo que llega en directo | El [8](#8-a-lo-que-llega-en-directo-con-kql), si hiciste la etapa 5 con un Eventhouse |
+| Preguntar a tu modelo | El [9](#9-a-tu-modelo-con-dax) |
+| Que te la escriba Claude | El [10](#10-que-te-la-escriba-claude) |
+
+### 1. Qué idioma para cada sitio
+
+*Solo para leer*
+
+Preguntar a tus datos es escribir una **consulta**, y lanzarla. Las de esta etapa solo miran: puedes equivocarte, y tus datos siguen igual.
+
+- **Consulta.** Una pregunta escrita. Te contesta con una tabla. *Como lo que le pides al camarero: él va a la cocina, y te lo trae.*
+- **SQL.** El idioma para preguntar a las tablas. *Como el de una biblioteca: te vale en casi todas.*
+- **KQL.** El idioma de los Eventhouse, donde cae lo que llega en directo. *Como mirar el marcador, con el partido en marcha.*
+- **DAX.** El idioma de los modelos. *Como la caja del café: el total ya está hecho, y solo lo pides.*
+
+| Preguntas a… | Idioma | Se escribe en… | Pasos |
+|---|---|---|---|
+| Las tablas de un lakehouse o de un warehouse | SQL | Una hoja de Fabric | Del 2 al 7 |
+| Lo que llega en directo a un Eventhouse | KQL | La ventana de su base de datos | El 8 |
+| Los totales de tu modelo, que son los de tu informe | DAX | Las consultas DAX del modelo | El 9 |
+
+En los tres tiene que salir lo mismo: 10.849,20 de comida y 8.154,90 de bebida. En total, 19.004,10.
+
+> **¿Hay que saberse los tres?** No. Empieza por SQL: es el que más te vas a encontrar, también fuera de Fabric. Los otros dos hacen lo mismo con otras palabras: quedarse con unas filas, agrupar y sumar.
+
+### 2. Abre una hoja de SQL
+
+*Estás en: Fabric*
+
+Tu lakehouse tiene dos puertas. Por la de los ficheros entran los cuadernos. Por la de SQL se pregunta: se llama **SQL analytics endpoint**, y Fabric la crea sola. Por ella, tus tablas solo se leen: desde ahí no se cambia ninguna fila.
+
+1. En tu área, **Pruebas**, abre tu lakehouse: pulsa su nombre, `ventas_cafe_data`.
+2. Arriba, a la derecha, abre el menú **Analyze data with** (Analizar datos con).
+3. Elige **SQL analytics endpoint**.
+4. Arriba, pulsa **New SQL query** (Nueva consulta SQL). ¿Sale un menú? Pulsa ahí otra vez **New SQL query**.
+
+**Qué comprobar:** se abre una hoja en blanco. A la izquierda está el **Explorer** (Explorador), con tus tablas. Dentro de `gold` está `ventas_resumen`.
+
+> **¿No ves ese menú?** Vuelve a tu área. En la lista hay otra pieza con el mismo nombre que tu lakehouse, y su tipo es SQL analytics endpoint. En español, Microsoft lo escribe de varias maneras, como «punto de conexión de análisis SQL». Es la misma puerta.
+
+> **¿Tu resultado está en un warehouse, o en una base de datos SQL?** Ábrelo por su nombre, y sigue por el punto 4: el botón se llama igual. Para el [paso 5](#5-junta-dos-tablas), abre tu lakehouse, que es donde está silver. El editor del [6](#6-lo-mismo-arrastrando) es solo del lakehouse y del warehouse.
+
+### 3. Tu primera pregunta, línea a línea
+
+*Estás en: Fabric*
+
+1. Copia esta consulta, y pégala en la hoja.
+2. Pulsa **Run** (Ejecutar).
+
+```sql
+SELECT categoria, ROUND(SUM(total_ventas), 2) AS ventas
+FROM gold.ventas_resumen
+GROUP BY categoria
+ORDER BY ventas DESC;
+```
+
+**Qué comprobar:** abajo, en **Results** (Resultados), salen dos filas:
+
+| categoria | ventas |
+|---|---|
+| Comida | 10849.2 |
+| Bebida | 8154.9 |
+
+Son los números de antes, escritos a la manera de SQL: con punto, y sin separar los miles. Suman 19.004,10, el total de tu informe.
+
+Esto pide cada línea:
+
+| Línea | Qué pide |
+|---|---|
+| `SELECT` | Las columnas que quieres ver. Aquí, la categoría y una suma |
+| `SUM(total_ventas)` | La suma de esa columna. `ROUND(…, 2)` la deja en dos decimales, y `AS ventas` le pone un nombre |
+| `FROM` | De qué tabla: su capa, `gold`, un punto, y su nombre |
+| `GROUP BY` | Una fila por cada categoría, con lo suyo ya sumado. Como una tabla dinámica de Excel |
+| `ORDER BY … DESC` | El orden: de más a menos |
+
+Todo seguido: «dame cada categoría y la suma de sus ventas, de la tabla gold, de más a menos».
+
+Hay una regla que se olvida mucho: la columna que no sumas va también en `GROUP BY`. ¿Añades `producto` en la primera línea? Añádelo también en esa.
+
+> **¿Sale un error?** Está en **Messages** (Mensajes), y en inglés. `Invalid column name` quiere decir que ninguna columna se llama así. Míralo letra por letra: sin tildes, sin espacios, y en minúsculas.
+
+> **¿Sale el total de antes?** Si acabas de cargar datos, la puerta de SQL puede tardar un poco en enterarse. Espera un minuto, y lánzala otra vez.
+
+### 4. Solo noviembre, y solo comida
+
+*Estás en: Fabric*
+
+Para quedarte con unas filas está `WHERE`. Va antes de `GROUP BY`, porque primero se eligen las filas, y después se suman. Borra la consulta de antes, pega esta, y pulsa **Run** (Ejecutar):
+
+```sql
+SELECT producto, ROUND(SUM(total_ventas), 2) AS ventas
+FROM gold.ventas_resumen
+WHERE mes = '2026-11' AND categoria = 'Comida'
+GROUP BY producto
+ORDER BY ventas DESC;
+```
+
+**Qué comprobar:** salen los dos productos de comida. Suman 3.941,10:
+
+| producto | ventas |
+|---|---|
+| Cruasán | 2217.6 |
+| Bocadillo | 1723.5 |
+
+Cambia la línea de `WHERE`, y cambias la pregunta:
+
+| Quieres… | Escribe… |
+|---|---|
+| Octubre y noviembre | `WHERE mes IN ('2026-10', '2026-11')` |
+| De un día a otro | `WHERE fecha BETWEEN '2026-11-01' AND '2026-11-15'` |
+| Lo que empieza por C | `WHERE producto LIKE 'C%'` |
+| Solo lo que suma más de 2.000 | Otra línea, debajo de `GROUP BY`: `HAVING SUM(total_ventas) > 2000` |
+
+`WHERE` mira cada fila. `HAVING` mira la suma, cuando ya está hecha.
+
+> **¿No sale ninguna fila?** Mira el texto que buscas: `'comida'` no es lo mismo que `'Comida'`. Y va entre comillas simples, no dobles.
+
+### 5. Junta dos tablas
+
+*Estás en: Fabric*
+
+La tabla gold ya trae la categoría, porque el cuaderno la puso ahí. Las ventas de una en una están en silver, y cada una solo lleva el número de su producto. La categoría está en otra tabla, la de productos. Las dos se juntan por lo que comparten, `id_producto`:
+
+```sql
+SELECT p.categoria, ROUND(SUM(v.unidades * v.precio), 2) AS ventas
+FROM silver.ventas AS v
+JOIN silver.productos AS p ON p.id_producto = v.id_producto
+GROUP BY p.categoria
+ORDER BY ventas DESC;
+```
+
+**Qué comprobar:** 10849.2 y 8154.9, como en el paso 3. Por dos caminos sale lo mismo: así sabes que gold está bien sumada.
+
+- `AS v` y `AS p` son motes, para no escribir el nombre entero de la tabla cada vez.
+- `JOIN … ON` busca, para cada venta, su producto. Como BUSCARV en Excel.
+- Con `JOIN`, una venta que no encuentra su producto no sale. Con `LEFT JOIN`, sí, y su categoría queda vacía.
+
+> **¿Guardas el historial de tus productos?** Se elige en la [etapa 4](#2-quieres-recordar-cómo-era-antes). Entonces un producto puede tener varias filas, y sus ventas se contarían varias veces. Añade `AND p._current = 1` al final de la línea de `JOIN`: solo mira la fila de ahora.
+
+### 6. Lo mismo, arrastrando
+
+*Estás en: Fabric*
+
+En el **editor visual** no escribes: arrastras la tabla, y pulsas botones. Se parece a Power Query. Por debajo, Fabric escribe el SQL.
+
+1. Arriba, pulsa **New visual query** (Nueva consulta visual).
+2. En el **Explorer** (Explorador), busca `ventas_resumen`, la de gold, y arrástrala hasta el centro.
+3. En el cuadro de la tabla, pulsa **+**.
+4. Elige **Group by** (Agrupar por).
+5. Elige la columna `categoria`.
+6. En **New column name** (Nuevo nombre de columna), escribe `ventas`.
+7. En **Operation** (Operación), elige **Sum** (Suma).
+8. En **Column** (Columna), elige `total_ventas`.
+9. Pulsa **OK** (Aceptar).
+
+**Qué comprobar:** debajo salen las dos filas de siempre, 10849.2 y 8154.9. ¿Con muchos más decimales? Es el mismo número: aquí nadie lo ha redondeado.
+
+Ahora, mira el SQL que ha escrito por ti:
+
+1. Pulsa **View SQL** (Ver SQL). Puede llamarse **View query** (Ver consulta).
+2. Busca `SELECT`, `SUM` y `GROUP BY`. Será más largo que el tuyo: lo ha escrito un programa.
+3. ¿Quieres seguir a mano? Pulsa **Edit SQL script** (Editar script SQL).
+
+> **¿Solo noviembre?** Fíltralo antes de agrupar. En la tabla de abajo, pulsa la flecha que hay en el título `mes`, y deja marcado solo `2026-11`.
+
+> **¿Dos tablas?** Arrastra también la otra. En el **+** de la primera, elige **Merge queries** (Combinar consultas), y marca `id_producto` en las dos. En **Join kind** (Tipo de combinación), elige **Inner** (Interna): es el `JOIN` del paso 5.
+
+### 7. Guárdala con un nombre
+
+*Solo si vas a hacer la misma pregunta más veces*
+
+Tus hojas se guardan solas: están en el **Explorer** (Explorador), en **My queries** (Mis consultas). Guardar una con nombre es otra cosa: queda al lado de tus tablas, y se le puede preguntar. Hay tres maneras:
+
+- **Vista.** Una consulta con nombre, que se usa como una tabla. No guarda copia: cada vez que la miras, pregunta otra vez. *Como un canal de la tele: sale lo que hay ahora.*
+- **Función.** Una consulta con un hueco, que rellenas al preguntar. *Como una fórmula de Excel: le das un dato, y te contesta.*
+- **Procedimiento almacenado.** Una tarea con nombre: varias órdenes, una detrás de otra. En inglés, *stored procedure*. *Como una receta: dices su nombre, y se hacen todos los pasos.*
+
+| | En un lakehouse | En un warehouse |
+|---|---|---|
+| Guardar vistas, funciones y procedimientos | Sí | Sí |
+| Un procedimiento que pregunta | Sí | Sí |
+| Un procedimiento que cambia filas | No: por esta puerta, las tablas solo se leen | Sí |
+
+Cada bloque de este paso va solo. Borra lo que haya en la hoja, pégalo, y pulsa **Run** (Ejecutar).
+
+#### 1. Una vista
+
+*Estás en: Fabric*
+
+```sql
+CREATE OR ALTER VIEW dbo.v_por_categoria AS
+SELECT categoria, ROUND(SUM(total_ventas), 2) AS ventas
+FROM gold.ventas_resumen
+GROUP BY categoria;
+```
+
+Es la consulta del paso 3, con un nombre delante. `dbo` es un cajón que trae Fabric: ahí va lo tuyo, sin mezclarse con lo de la guía. El orden no se guarda en la vista: se pide al mirarla.
+
+Ahora, pregúntale como a una tabla. El `*` quiere decir «todas sus columnas»:
+
+```sql
+SELECT * FROM dbo.v_por_categoria
+ORDER BY ventas DESC;
+```
+
+**Qué comprobar:** otra vez, 10849.2 y 8154.9.
+
+#### 2. Una función, con un hueco
+
+*Estás en: Fabric*
+
+```sql
+CREATE OR ALTER FUNCTION dbo.f_por_mes (@categoria varchar(50))
+RETURNS TABLE
+AS
+RETURN
+    SELECT mes, ROUND(SUM(total_ventas), 2) AS ventas
+    FROM gold.ventas_resumen
+    WHERE categoria = @categoria
+    GROUP BY mes;
+```
+
+El hueco es `@categoria`. Lo de detrás, `varchar(50)`, dice qué cabe en él: un texto de hasta 50 letras. Rellénalo al preguntar:
+
+```sql
+SELECT * FROM dbo.f_por_mes('Comida')
+ORDER BY mes;
+```
+
+**Qué comprobar:** la comida de cada mes. Suma 10.849,20:
+
+| mes | ventas |
+|---|---|
+| 2026-09 | 3100.3 |
+| 2026-10 | 3663.7 |
+| 2026-11 | 3941.1 |
+| 2026-12 | 144.1 |
+
+#### 3. Un procedimiento, con dos preguntas
+
+*Estás en: Fabric*
+
+```sql
+CREATE OR ALTER PROCEDURE dbo.p_resumen_del_mes @mes varchar(7)
+AS
+BEGIN
+    SELECT categoria, ROUND(SUM(total_ventas), 2) AS ventas
+    FROM gold.ventas_resumen
+    WHERE mes = @mes
+    GROUP BY categoria
+    ORDER BY ventas DESC;
+
+    SELECT producto, ROUND(SUM(total_ventas), 2) AS ventas
+    FROM gold.ventas_resumen
+    WHERE mes = @mes
+    GROUP BY producto
+    ORDER BY ventas DESC;
+END;
+```
+
+A un procedimiento no se le pregunta: se le da la orden, con `EXEC`.
+
+```sql
+EXEC dbo.p_resumen_del_mes @mes = '2026-11';
+```
+
+**Qué comprobar:** salen dos tablas. En **Results** (Resultados) hay una lista para pasar de una a otra. La primera dice 3941.1 de comida y 2895.3 de bebida. La segunda, los cuatro productos: 2217.6, 1957.5, 1723.5 y 937.8.
+
+> **¿Quieres borrar una?** Con la vista, `DROP VIEW dbo.v_por_categoria;`. Con las otras dos, `DROP FUNCTION` y `DROP PROCEDURE`, y su nombre. Tus tablas no se tocan.
+
+**Cuidado:** esto lo has hecho a mano, y la guía no lo conoce. Tu informe no lo usa. Y si llevas tu proyecto a Producción, no viaja: allí hay que lanzarlo otra vez.
+
+### 8. A lo que llega en directo, con KQL
+
+*Solo con Eventhouse*
+
+Este paso es para quien hizo la [etapa 5](#5-datos-en-directo) con un Eventhouse. ¿No es tu caso? Pasa al [9](#9-a-tu-modelo-con-dax).
+
+KQL se lee de arriba abajo. La primera línea dice la tabla. Cada una de las otras recoge lo que sale de la de encima, y le hace algo. La barra `|` quiere decir «y después».
+
+#### 1. Acerca tu tabla gold
+
+*Estás en: Fabric*
+
+En el Eventhouse están las ventas en directo, y no las de siempre. Para verlas desde ahí se pone un **acceso directo**: lleva a la tabla de tu lakehouse, y no la copia. Como los iconos de tu escritorio.
+
+1. En tu área, abre la base de datos KQL, `ventas_cafe_4_kql`.
+2. Pulsa **+**, y elige **New** (Nuevo).
+3. Elige **OneLake shortcut** (Acceso directo de OneLake).
+4. Elige **Microsoft OneLake**.
+5. Elige tu lakehouse, `ventas_cafe_data`, y pulsa **Next** (Siguiente).
+6. Abre **Tables** (Tablas), abre `gold`, y marca `ventas_resumen`.
+7. Pulsa **Next** (Siguiente), y después, **Create** (Crear).
+
+**Qué comprobar:** en el **Explorer** (Explorador), dentro de **Shortcuts** (Accesos directos), está `ventas_resumen`.
+
+> **¿Hay dos piezas con ese nombre?** Una es el Eventhouse. La otra es la base de datos que lleva dentro: abre esa.
+
+> **¿Te pregunta por el método de conexión?** Deja el que viene puesto, **Pass-through**: cada persona mira con su propia cuenta.
+
+#### 2. La misma pregunta, en KQL
+
+*Estás en: Fabric*
+
+1. A la derecha de la base de datos, pulsa **Explore your data** (Explorar los datos). Se abre una ventana con ejemplos.
+2. Borra lo que haya, pega esto, y pulsa **Run** (Ejecutar).
+
+```kql
+external_table('ventas_resumen')
+| summarize ventas = round(sum(total_ventas), 2) by categoria
+| order by ventas desc
+```
+
+**Qué comprobar:** 10849.2 de comida y 8154.9 de bebida. Lo mismo que en SQL.
+
+`external_table` quiere decir que la tabla no está aquí, sino en tu lakehouse. `summarize … by` suma y agrupa. Para noviembre y comida, como en el paso 4, hace falta una línea más, con `where`. Aquí el igual se escribe dos veces:
+
+```kql
+external_table('ventas_resumen')
+| where mes == '2026-11' and categoria == 'Comida'
+| summarize ventas = round(sum(total_ventas), 2) by producto
+| order by ventas desc
+```
+
+**Qué comprobar:** 2217.6 del cruasán y 1723.5 del bocadillo.
+
+#### 3. Las ventas en directo
+
+*Estás en: Fabric*
+
+Estas sí están en casa, y su tabla va sin `external_table`. ¿Cuáles son las tres más grandes?
+
+```kql
+silver_ventas_directo
+| project id_venta, momento, importe = unidades * precio
+| top 3 by importe
+```
+
+`project` elige las columnas, y `importe` es una nueva, que calculas ahí mismo. `top` se queda con las primeras, de más a menos.
+
+**Qué comprobar:** si enviaste todas las de la etapa 5, son la 1012, con 15; la 1010, con 9, y la 1007, con 8.8.
+
+Con `render`, la respuesta es un dibujo:
+
+```kql
+silver_ventas_directo
+| summarize ventas = round(sum(unidades * precio), 2) by bin(momento, 5m)
+| render columnchart
+```
+
+`bin(momento, 5m)` junta las horas de cinco en cinco minutos.
+
+**Qué comprobar:** salen cinco columnas. La más alta es la primera, la de las 9:00, con 31.7.
+
+### 9. A tu modelo, con DAX
+
+*Estás en: Fabric*
+
+Tu informe no pregunta a las tablas: le pregunta al modelo. Ahí el total ya está hecho, y tiene nombre, `[Ventas]`. Por eso aquí no escribes ninguna suma.
+
+1. En tu área, busca el modelo, `ventas_cafe_model`. El modelo, no el informe.
+2. Pulsa sus tres puntos, y elige **Write DAX queries** (Escribir consultas DAX).
+3. Borra lo que haya, pega esto, y pulsa **Run** (Ejecutar).
+
+```dax
+EVALUATE
+SUMMARIZECOLUMNS(
+    'ventas_resumen'[Categoría],
+    "Total", [Ventas]
+)
+ORDER BY [Total] DESC
+```
+
+**Qué comprobar:** 10.849,20 de comida y 8.154,90 de bebida. Lo mismo que con SQL, y sin escribir la suma. Los decimales pueden salir de otra manera.
+
+| Línea | Qué pide |
+|---|---|
+| `EVALUATE` | «Enséñame esta tabla». Todas las consultas DAX lo llevan |
+| `SUMMARIZECOLUMNS` | Una fila por cada categoría, con su total al lado |
+| `"Total", [Ventas]` | El nombre que le pones tú, y el total de tu modelo |
+| `ORDER BY [Total] DESC` | El orden: de más a menos |
+
+Para noviembre y comida, la misma tabla va dentro de `CALCULATETABLE`, y las condiciones, detrás:
+
+```dax
+EVALUATE
+CALCULATETABLE(
+    SUMMARIZECOLUMNS(
+        'ventas_resumen'[Producto],
+        "Total", [Ventas]
+    ),
+    'ventas_resumen'[Categoría] = "Comida",
+    'ventas_resumen'[Mes] = "2026-11"
+)
+ORDER BY [Total] DESC
+```
+
+**Qué comprobar:** 2.217,60 del cruasán y 1.723,50 del bocadillo. En DAX, los textos van entre comillas dobles. En SQL, entre simples.
+
+> **¿Quieres preguntar a la estrella de la etapa 11?** Es otro modelo, `ventas_cafe_modelo_estrella`. Ahí la categoría está en la tabla de productos: escribe `'Productos'[Categoría]`.
+
+> **¿Sale otro número que en SQL?** Puede que el modelo todavía tenga los datos de antes. En sus tres puntos, pulsa **Refresh now** (Actualizar ahora), y pregunta otra vez.
+
+### 10. Que te la escriba Claude
+
+*Estás en: VS Code · el chat de Claude*
+
+No hace falta saberse todo esto de memoria. Claude conoce los tres idiomas, y en la carpeta de tu proyecto están los nombres de tus tablas. Lo tuyo es entender cada línea antes de lanzarla.
+
+¿Habías cerrado la ventana? [Vuelve a tu carpeta y a tu chat](#cuando-vuelvas-otro-día). Después, pregunta con tus palabras:
+
+> **Tú:** Con la tabla gold de mi proyecto, escríbeme en SQL cuánto he vendido cada mes de cada categoría. No la lances tú. Explícame cada línea, y la pego yo en Fabric
+>
+> **Claude:** Aquí la tienes. `SELECT` pide el mes, la categoría y la suma. `FROM` dice la tabla. `GROUP BY` hace una fila por cada mes y categoría. Y `ORDER BY` las pone por meses
+
+Te da un bloque parecido a este:
+
+```sql
+SELECT mes, categoria, ROUND(SUM(total_ventas), 2) AS ventas
+FROM gold.ventas_resumen
+GROUP BY mes, categoria
+ORDER BY mes, categoria;
+```
+
+Antes de pegarlo en Fabric, mira tres cosas:
+
+1. Que empieza por `SELECT`. ¿Ves un `DELETE`, un `UPDATE`, un `INSERT` o un `DROP`? Esas órdenes cambian o borran. No lo lances, y pregunta para qué está.
+2. Que la tabla y las columnas son las tuyas.
+3. Que sabes qué hace cada línea. ¿Hay una que no? Pregúntaselo: «¿qué hace `GROUP BY` aquí?».
+
+*Estás en: Fabric*
+
+¿Todo en orden? Pégala en una hoja de SQL, como la del [paso 2](#2-abre-una-hoja-de-sql), y pulsa **Run** (Ejecutar).
+
+**Qué comprobar:** salen ocho filas, dos por mes. Busca una que ya conoces: la comida de noviembre, 3941.1, como en el paso 4. Si un número que conoces sale bien, puedes fiarte más de los otros.
+
+> **¿Da un error?** Copia lo que dice **Messages** (Mensajes), y pégalo en el chat. El error, y no las filas: el chat no es sitio para datos de personas. Dile también que es T-SQL. Así se llama el SQL de estas hojas, y el de los cuadernos es un poco distinto.
+
+> **¿La quieres en otro idioma?** «Pásamela a DAX, para mi modelo». Y compara las dos: tienen que dar lo mismo.
+
+### 11. Lo que aquí todavía no está
+
+*Solo para leer*
+
+| Esto | Qué pasa |
+|---|---|
+| Probarlo en Fabric | Falta. El SQL lo he lanzado en mi ordenador, con otro programa. El KQL y el DAX, en ninguno |
+| Cambiar filas con SQL | Aquí solo se pregunta. En un warehouse se puede. Para cargar datos nuevos está la [etapa 4](#4-cargas-que-se-hacen-solas) |
+| Saber por qué una consulta va lenta | No está |
+| Usar tu vista en el informe | No está. Tu informe sigue con la tabla gold |
+| Llevar tus vistas a Producción | La guía no las lleva. Se lanzan allí otra vez, a mano |
+| Copilot, el ayudante de Fabric | La guía no lo usa. Aquí te ayuda Claude, en el chat |
+
+### 12. La chuleta de las preguntas
+
+*Solo para leer*
+
+La misma pregunta, en los tres idiomas:
+
+| Qué haces | SQL | KQL | DAX |
+|---|---|---|---|
+| Decir la tabla | `FROM` | La primera línea | Delante de cada columna |
+| Quedarte con unas filas | `WHERE` | `where` | `CALCULATETABLE` |
+| Agrupar y sumar | `GROUP BY` y `SUM` | `summarize … by` | `SUMMARIZECOLUMNS` |
+| Elegir las columnas | `SELECT` | `project` | Las que escribes dentro |
+| Ordenar | `ORDER BY` | `order by` | `ORDER BY` |
+| Buscar un texto | `= 'Comida'` | `== 'Comida'` | `= "Comida"` |
+
+Y dónde se hace cada cosa:
+
+| Quiero… | Qué hago |
+|---|---|
+| Preguntar a mis tablas | Abro mi lakehouse, **Analyze data with** (Analizar datos con), **SQL analytics endpoint** y **New SQL query** (Nueva consulta SQL) |
+| Preguntar sin escribir | **New visual query** (Nueva consulta visual), y arrastro la tabla |
+| Guardar una pregunta | `CREATE OR ALTER VIEW`, y un nombre |
+| Cambiar un dato cada vez | Una función, con su hueco |
+| Lanzar varias de una vez | Un procedimiento, y `EXEC` |
+| Preguntar a lo que llega en directo | La base de datos KQL, y **Explore your data** (Explorar los datos) |
+| Preguntar a mi modelo | En sus tres puntos, **Write DAX queries** (Escribir consultas DAX) |
+| Que me la escriban | Se la pido a Claude, y leo cada línea antes de lanzarla |
+
+Quédate con dos frases:
+
+- Cada sitio tiene su idioma: SQL para las tablas, KQL para lo que llega en directo, y DAX para el modelo.
+- La misma pregunta tiene que dar el mismo número. Si no, para y mira por qué.
+
 ## Ayuda
 
 Busca aquí lo que necesites. No hace falta leerla entera.
@@ -6991,12 +7496,22 @@ No hace falta que te los aprendas. Con tus palabras también te entiende:
 | Que no se lleven los datos a Excel | «que no se pueda exportar» |
 | Volver a un rol para cada grupo | «quiero volver a los roles» |
 
+#### Preguntar a tus datos
+
+| Quieres… | Escribe |
+|---|---|
+| Que te escriba una consulta | «escríbeme en SQL cuánto he vendido cada mes de cada categoría» |
+| Entender una consulta antes de lanzarla | «explícame esta consulta, línea a línea», y la pegas |
+| Pasarla a otro idioma | «pásamela a DAX, para mi modelo» |
+| Arreglar una que da error | «me da este error», y lo pegas. El error, y no las filas |
+
 ### Las palabras
 
 Por orden alfabético. Las que tienen enlace están contadas con un ejemplo.
 
 | Palabra | Qué es |
 |---|---|
+| [Acceso directo (shortcut)](#1-acerca-tu-tabla-gold) | Lleva a una tabla que está en otro sitio, y no la copia. Como los iconos de tu escritorio |
 | [Analizador de buenas prácticas (Best Practice Analyzer)](#20-antes-de-publicar-que-alguien-lo-mire) | Busca malas costumbres en tu modelo. Como el corrector de los textos |
 | [API](#una-api) | Una ventanilla donde un programa le pide datos a otro |
 | [Área de trabajo](#1-mira-qué-tienes) | La carpeta de Fabric donde está tu proyecto |
@@ -7015,6 +7530,7 @@ Por orden alfabético. Las que tienen enlace están contadas con un ejemplo.
 | [Commit e historial](#1-partidas-guardadas) | Una versión guardada, y la lista de todas, en orden. Commit es la palabra que sale en los botones de Fabric y de GitHub |
 | [Conexión](#2-crea-la-conexión-si-te-hace-falta) | Una dirección con su inicio de sesión, guardados en Fabric |
 | [Conflicto](#14-guarda-trae-y-deshaz) | Dos personas han cambiado la misma pieza, y hay que elegir una |
+| [Consulta (query)](#1-qué-idioma-para-cada-sitio) | Una pregunta escrita, en SQL, en KQL o en DAX. Te contesta con una tabla |
 | [Contacto y dueño (owner)](#4-pon-a-quién-preguntar) | A quién se le pregunta por un informe, y quién creó la pieza |
 | [Contraste](#6-no-te-fíes-solo-del-ojo) | Cuánto se distingue la letra de lo que tiene detrás |
 | [Copy job](#5-elige-cómo-se-traen) | Una lista de tablas que se copian tal como están |
@@ -7084,6 +7600,7 @@ Por orden alfabético. Las que tienen enlace están contadas con un ejemplo.
 | [Seguridad por objetos (OLS)](#12-cierra-una-columna) | Le cierra una columna a un rol. Para él, es como si no existiera |
 | [Sello (endorsement)](#5-los-tres-sellos) | Una marca que dice: este es el bueno. En Fabric se llama aprobación |
 | [Spark](#3-los-tres-caminos) | El motor de los cuadernos |
+| [SQL analytics endpoint](#2-abre-una-hoja-de-sql) | La puerta de un lakehouse por la que se pregunta en SQL. Por ella, las tablas solo se leen |
 | [SQL](#6-di-dónde-se-queda-el-resultado) | El idioma para preguntar a las tablas |
 | [Streaming](#2-tres-palabras-que-vas-a-ver) | Tratar los eventos según llegan. Como una cinta que no para |
 | [Suscripción](#9-que-llegue-sola-al-correo) | Un encargo para que un informe llegue solo al correo. Lleva lo que ve quien la crea |
@@ -7094,6 +7611,7 @@ Por orden alfabético. Las que tienen enlace están contadas con un ejemplo.
 | [Token](#13-une-tu-área-con-un-repositorio) | Una llave para que un programa entre en un sitio. Se trata como una contraseña |
 | [Tramo (window)](#5-contesta-a-sus-preguntas) | Un rato que se suma aparte. Como hacer caja cada cinco minutos |
 | Vista previa (preview) | Algo que Microsoft todavía está probando. Puede cambiar |
+| [Vista, función y procedimiento almacenado](#7-guárdala-con-un-nombre) | Tres maneras de guardar una consulta con un nombre: tal cual, con un hueco, o varias seguidas |
 | [Warehouse](#6-di-dónde-se-queda-el-resultado) | Un almacén de datos, para quien consulta con SQL. Como una biblioteca |
 | [XMLA](#16-los-otros-ficheros) | La puerta de servicio de un modelo: por ahí entran otros programas |
 
@@ -7159,7 +7677,7 @@ Con cada origen, los totales eran iguales en silver, en gold y en el modelo. Las
 
 **Sin probar todavía:**
 
-- Las etapas 10 a 13, enteras. He comprobado los ficheros en mi ordenador, con un Fabric de mentira. Falta abrirlos en el de verdad
+- Las etapas 10 a 14, enteras. He comprobado los ficheros en mi ordenador, con un Fabric de mentira. Falta abrirlos en el de verdad
 - Que otra persona abra tu informe con su cuenta (etapas 6 y 9). Lo he mirado con la mía, y con **Test as role** (Probar como rol)
 - Poner una etiqueta de confidencialidad, y quedarse con la pieza de quien ya no está (etapa 7)
 - Crear la cuenta y el repositorio en GitHub, entrar allí por primera vez, el trabajo en equipo con Git, y los otros ficheros del paso 16 (etapa 8)
@@ -7190,8 +7708,9 @@ Son dos exámenes de Microsoft sobre Fabric: el DP-700, para quien mueve y prepa
 | 9 | Canalizaciones de implementación | Sí | Sí |
 | 11 | Un esquema en estrella, relaciones, DAX con variables, grupos de cálculo, parámetros de campo, y elegir el modo de almacenamiento | Solo la estrella | Sí |
 | 13 | Seguridad dinámica por filas en un modelo, y quién puede exportar los datos | | Sí |
+| 14 | Seleccionar, filtrar y agregar datos con el editor de consultas visual, SQL, KQL y DAX; vistas, funciones y procedimientos almacenados | Solo SQL y KQL | Sí |
 
-**Lo que piden y aquí no está:** duplicar una base de datos en Fabric (*mirroring*) y los accesos directos de OneLake (*shortcuts*), lanzar algo cuando pasa algo (disparadores por eventos), las alertas de Activator, y afinar a fondo un warehouse o Spark. Del DP-600, los modelos compuestos, las tablas puente, la actualización incremental de un modelo y buscar por qué va lento.
+**Lo que piden y aquí no está:** duplicar una base de datos en Fabric (*mirroring*), los accesos directos de OneLake (*shortcuts*), menos el de la [etapa 14](#1-acerca-tu-tabla-gold), lanzar algo cuando pasa algo (disparadores por eventos), las alertas de Activator, y afinar a fondo un warehouse o Spark. Del DP-600, los modelos compuestos, las tablas puente, la actualización incremental de un modelo y buscar por qué va lento.
 
 La lista entera y al día es la de Microsoft: [DP-700](https://learn.microsoft.com/es-es/credentials/certifications/resources/study-guides/dp-700) y [DP-600](https://learn.microsoft.com/es-es/credentials/certifications/resources/study-guides/dp-600). Miré la versión del 19 de octubre de 2026.
 
@@ -7201,4 +7720,4 @@ Esto es lo siguiente, y ya lo estoy preparando:
 
 - **Las aplicaciones de Fabric.** Para repartir varios informes juntos.
 - **Lo nuevo, en Producción.** La estrella, la hoja y la lista de personas, que ahora se quedan en Pruebas.
-- **Más del DP-600.** Unir dos modelos, y buscar por qué uno va lento.
+- **Más del DP-600.** Unir dos modelos, y buscar por qué un modelo o una consulta va lento.

@@ -6,7 +6,7 @@ Build a small data project in Microsoft Fabric with Claude Code, from scratch. Y
 
 It works with your own data. If you do not have any, it comes with the made-up sales of a small café.
 
-**Start here: [the web page](https://manuellujanvilchez.onrender.com/fabric-starter/).** It goes from beginning to end, in thirteen stages, and each step says where you are, what to do, what Claude answers and what to check:
+**Start here: [the web page](https://manuellujanvilchez.onrender.com/fabric-starter/).** It goes from beginning to end, in fourteen stages, and each step says where you are, what to do, what Claude answers and what to check:
 
 1. **Get everything ready.** You select what you already have, it gives you the commands for what you are missing, and it writes the one that opens your project.
 2. **Your first project**, with the sales of the café.
@@ -21,6 +21,7 @@ It works with your own data. If you do not have any, it comes with the made-up s
 11. **A model that answers more**: the previous month, the total of the year and what part each thing is, in a report with several pages.
 12. **A report to print**: a sheet with your totals that comes out the same each time, as a PDF or on paper.
 13. **One rule for everybody**: a list says what each person sees, and changing the list is all that you do.
+14. **Ask your data yourself**: the same question in SQL, in KQL and in DAX, and how to save it with a name.
 
 The same guide is [here on GitHub](guide/en.md).
 
@@ -187,7 +188,7 @@ It shows you the line that has changed, and goes back to the version that worked
 
 The first time, it builds Production. After that, it takes each change there, once you have looked at it. It compares the totals, and checks that no piece in Production reads the data of Tests.
 
-## Making it better: your style, a model that answers more, a sheet to print and one rule for everybody
+## Making it better: your style, a model that answers more, a sheet to print, one rule for everybody and your own questions
 
 **This is new, and it has not been tried in Fabric yet.** It works on my computer, with a pretend Fabric. If something does not come out, [open an issue](https://github.com/LargoLujan/fabric-starter/issues).
 
@@ -218,6 +219,8 @@ Its totals are compared with the ones of your model of always, and each new tota
 It checks that the sheet adds up to the same as your model. And it gives you the link of a PDF, ready to use: “the one of November, only the drinks”.
 
 **One rule for everybody.** With many people, nobody can look after a role for each group. Here there is only one role, and a list in an Excel says what each person sees. It is not a new command: you ask `/fabric-starter:data-rules` for it. The emails are not in the chat, or in your project. And you can ask it if your report is really closed.
+
+**Ask your data yourself.** One day they ask you something that the report does not say. Here you write the question yourself, in the three languages of Fabric: SQL for the tables, KQL for what arrives live and DAX for the model. It is the same one in the three, with the number that has to come out. There is no new command. Claude writes it for you if you want, and explains each line before you run it.
 
 ## Good to know
 

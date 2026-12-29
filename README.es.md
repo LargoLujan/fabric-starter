@@ -6,7 +6,7 @@ Monta un proyecto de datos pequeño en Microsoft Fabric con Claude Code, desde c
 
 Funciona con tus datos. Si no tienes, trae las ventas de un café pequeño, que son inventadas.
 
-**Empieza aquí: [la página web](https://manuellujanvilchez.onrender.com/fabric-starter/es/).** Va de principio a fin, en trece etapas, y cada paso dice dónde estás, qué haces, qué contesta Claude y qué comprobar:
+**Empieza aquí: [la página web](https://manuellujanvilchez.onrender.com/fabric-starter/es/).** Va de principio a fin, en catorce etapas, y cada paso dice dónde estás, qué haces, qué contesta Claude y qué comprobar:
 
 1. **Prepáralo todo.** Marcas lo que ya tienes, te da los comandos para instalar lo que te falta y te escribe el que abre tu proyecto.
 2. **Tu primer proyecto**, con las ventas del café.
@@ -21,6 +21,7 @@ Funciona con tus datos. Si no tienes, trae las ventas de un café pequeño, que 
 11. **Un modelo que contesta más**: el mes anterior, el total del año y qué parte es de cada cosa, en un informe con varias páginas.
 12. **Un informe para imprimir**: una hoja con tus totales, que sale igual cada vez, en PDF o en papel.
 13. **Una sola regla para todos**: una lista dice qué ve cada persona, y cambiar la lista es todo lo que haces.
+14. **Pregunta tú a tus datos**: la misma pregunta en SQL, en KQL y en DAX, y cómo guardarla con un nombre.
 
 La misma guía está [aquí en GitHub](guide/es.md).
 
@@ -187,7 +188,7 @@ Te enseña la línea que ha cambiado, y vuelve a la versión que funcionaba. Los
 
 La primera vez monta Producción. Después lleva allí cada cambio, cuando ya lo has mirado. Compara los totales, y comprueba que ninguna pieza de Producción lea los datos de Pruebas.
 
-## Mejorarlo: tu estilo, un modelo que contesta más, una hoja para imprimir y una sola regla para todos
+## Mejorarlo: tu estilo, un modelo que contesta más, una hoja para imprimir, una sola regla para todos y tus propias preguntas
 
 **Esto es nuevo, y todavía está sin probar en Fabric.** Funciona en mi ordenador, con un Fabric de mentira. Si algo no sale, [abre una incidencia](https://github.com/LargoLujan/fabric-starter/issues).
 
@@ -218,6 +219,8 @@ Sus totales se comparan con los de tu modelo de siempre, y cada cuenta nueva se 
 Comprueba que la hoja suma lo mismo que tu modelo. Y te da el enlace de un PDF ya preparado: «el de noviembre, solo la bebida».
 
 **Una sola regla para todos.** Con muchas personas, un rol para cada grupo no hay quien lo cuide. Aquí hay un solo rol, y una lista en un Excel dice qué ve cada una. No es un comando nuevo: se lo pides a `/fabric-starter:data-rules`. Los correos no salen en el chat, ni en tu proyecto. Y puedes preguntarle si tu informe está cerrado de verdad.
+
+**Pregunta tú a tus datos.** Un día te preguntan algo que el informe no dice. Aquí escribes tú la pregunta, en los tres idiomas de Fabric: SQL para las tablas, KQL para lo que llega en directo y DAX para el modelo. Es la misma en los tres, con el número que tiene que salir. No hay comando nuevo. Claude te la escribe si quieres, y te explica cada línea antes de que la lances.
 
 ## Conviene saber
 
