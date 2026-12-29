@@ -1,12 +1,12 @@
 ---
 name: report-style
-description: Use it to change how the report of a project made with the new-project guide in Microsoft Fabric looks - its colors, its letter, a band with its title, light or dark - with one of twelve styles, with the colors of a brand, or with the ones of a logo, and to take that style to other Power BI reports. "Ponle otros colores al informe", "quiero el informe con los colores de mi empresa", "dale un estilo más serio", "saca los colores de mi logo", "ponlo en oscuro", "que se vea bien en el proyector", "change the colors of my report", "use my brand colors", "make it look professional", "dark mode", "Power BI theme". It shows the report in every style in a page, writes a plan they approve, and changes only the look, never a number. Not for projects that were not made with new-project.
+description: Use it to change how the report of a project made with the new-project guide in Microsoft Fabric looks - its colors, its font, a band with its title, light or dark - with one of twelve styles, with the colors of a brand, or with the ones of a logo, and to take that style to other Power BI reports. "Ponle otros colores al informe", "quiero el informe con los colores de mi empresa", "dale un estilo más serio", "saca los colores de mi logo", "ponlo en oscuro", "que se vea bien en el proyector", "change the colors of my report", "use my brand colors", "make it look professional", "dark mode", "Power BI theme". It shows the report in every style in a page, writes a plan they approve, and changes only the look, never a number. Not for projects that were not made with new-project.
 allowed-tools: Bash(python "${CLAUDE_SKILL_DIR}/scripts/report_style.py" *), PowerShell(python "${CLAUDE_SKILL_DIR}/scripts/report_style.py" *)
 ---
 
-# Report style: colors and letter, guided
+# Report style: colors and font, guided
 
-The report that the new-project guide makes is plain on purpose. This guide gives it a style: colors that go together, a letter, and a band with its title. The page, its totals and its numbers stay the same.
+The report that the new-project guide makes is plain on purpose. This guide gives it a style: colors that go together, a font, and a band with its title. The page, its totals and its numbers stay the same.
 
 Everything goes through one script. Do not create, change or delete anything in Fabric in any other way, and do not write colors by hand in the files of the report.
 
@@ -42,7 +42,7 @@ report_style.py draft "<project folder>" --logo "<file>"
 
 With any of them, `--dark` or `--light`, and `--font` with one of: Segoe UI, Arial, Verdana, Tahoma, Trebuchet MS, Georgia, Calibri, Cambria. `--none` leaves the report as it was at the beginning.
 
-It only writes the part `style` of `plan.json`, on this computer, and puts the chosen one first in `styles.html`. All the other colors come out of theirs, and they are measured, not chosen by eye: that the letter is read well, that bars and lines stand out, and that people with color blindness tell them apart. That is why a color can go a little darker in the letter: the plan says when.
+It only writes the part `style` of `plan.json`, on this computer, and puts the chosen one first in `styles.html`. All the other colors come out of theirs, and they are measured, not chosen by eye: that the text is easy to read, that bars and lines stand out, and that people with color blindness tell them apart. That is why a color can go a little darker in the text: the plan says when.
 
 Show the plan **word for word as the script prints it**, the table and the lines below, and say that nothing has changed yet. **End your message there.** To try another one, run `draft` again as many times as they want.
 
@@ -50,11 +50,11 @@ Show the plan **word for word as the script prints it**, the table and the lines
 
 With their yes, `apply "<project folder>"`. It writes the report again, with its style, and gives the link. If they had it open, they have to reload the page.
 
-**"Was changed in Fabric"** means that somebody added or moved something in the report there. This guide writes the report whole, so ask what they want: *keep theirs* and leave it, or *write it again* with `apply "<project folder>" --replace`, only after their yes. It saves first a copy of theirs in `copies/`, in the project folder. There is a third way, that touches nothing: `theme "<project folder>"` leaves the style in a file, and they put it in their report by hand.
+**"Was changed in Fabric"** means that somebody added or moved something in the report there. This guide writes the report whole, so ask what they want: *keep theirs* and leave it, or *write it again* with `apply "<project folder>" --replace`, only after their yes. It saves first a copy of theirs in `copies/`, in the project folder. There is a third way, that touches nothing: `theme "<project folder>"` leaves the style in a file, and they put it in their report by hand, in Fabric: **Edit**, **View**, **Theme** and, in **Theme settings**, **Import theme**. Then, they save.
 
 ## 4. The same style in other reports
 
-`theme "<project folder>"` leaves it in a file, `theme-<id>.json`. In Power BI Desktop: **View**, the arrow of **Themes**, **Browse for themes**. It is of theirs, and it works in reports that this guide did not make.
+`theme "<project folder>"` leaves it in a file, `theme-<id>.json`. In Power BI Desktop: **Design**, **Import theme**. In an older one: **View**, the arrow of **Themes**, **Browse for themes**. The file is theirs, and it works in reports that this guide did not make.
 
 ## What this guide does not do
 

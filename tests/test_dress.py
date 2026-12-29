@@ -158,7 +158,7 @@ def test_what_cannot_be_a_style(cafe, monkeypatch, words, reason):
 
 def test_a_style_written_by_hand_that_is_wrong(cafe, monkeypatch, capsys):
     folder, there, plan = cafe
-    for wrong, reason in ((["#12345"], "style:"), ({"colors": ["#1F5FA8"], "font": "Comic Neue"}, "many computers do not have the letter 'Comic Neue'"), ({"mode": "dark"}, "style:")):
+    for wrong, reason in ((["#12345"], "style:"), ({"colors": ["#1F5FA8"], "font": "Comic Neue"}, "many computers do not have the font 'Comic Neue'"), ({"mode": "dark"}, "style:")):
         definitions.write(folder / "plan.json", plan | {"style": wrong})
         with pytest.raises(SystemExit):
             order(monkeypatch, "plan", folder)
@@ -201,7 +201,7 @@ def test_a_file_for_other_reports(cafe, monkeypatch, capsys):
     assert "no style yet" in str(stopped.value)
     order(monkeypatch, "draft", folder, "--style", "burgundy")
     order(monkeypatch, "theme", folder)
-    assert json.loads((folder / "theme-burgundy.json").read_text(encoding="utf-8"))["name"] == "Burdeos" and "Buscar temas" in capsys.readouterr().out
+    assert json.loads((folder / "theme-burgundy.json").read_text(encoding="utf-8"))["name"] == "Burdeos" and "Importar tema" in capsys.readouterr().out
     order(monkeypatch, "draft", folder, "--style", "clean")
     with pytest.raises(SystemExit) as stopped:
         order(monkeypatch, "theme", folder)

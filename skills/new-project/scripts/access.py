@@ -35,7 +35,7 @@ ASKED = 50  # people that check asks for, one by one. Each one takes about a sec
 HIDDEN = dict.fromkeys(map(ord, "\u200b\u200c\u200d\u2060\ufeff\u00ad"))  # what an account copied from an email or a page can have, and nobody sees
 ACCOUNT = re.compile(r"(?!')[^@\s,;<>\"]+@[^@\s,;<>\"']+\.[^@\s,;<>\"'.]+")  # o'neil@ is a good one
 WORDS = {
-    "en": {"table": "{table}_access", "role": "To each their own", "title": "WHO SEES WHAT: {project}", "head": "| What they see | People | {total} |", "all": "Everything", "own": "Their own part: {things}", "thing": ("thing", "different things"), "more": "And {number} more",
+    "en": {"table": "{table}_access", "role": "Their own data", "title": "WHO SEES WHAT: {project}", "head": "| What they see | People | {total} |", "all": "Everything", "own": "Their own part: {things}", "thing": ("thing", "different things"), "more": "And {number} more",
            "nobody": "| Whoever is not in the list | — | Nothing |",
            "how": "There is only one role, {role}, and the list says what each person sees. To give or take access, you change the list, and not the model.",
            "people": ("person", "people"), "several": "{people} with more than one thing: they see all of theirs.", "strange": "This is in the list, and not in the data: {values}. Is it written as it is there? Each person needs one row for each thing that they see.",
@@ -45,7 +45,7 @@ WORDS = {
            "kept": "The list is saved in a table, {table}, in {place}. It is hidden in the report. Whoever has a key of the workspace can read it, and change it.",
            "notebook": "It goes there inside a temporary notebook, which is deleted at the end. The recycle bin of the workspace keeps it for some days.",
            "in the role": "Each person has to be in the role too, in Fabric: a group with all of them is best. In the role and not in the list, or in the list and not in the role: they see nothing.",
-           "card": "The model already reads the data with the card, and the card cannot read that table yet. So this goes in two times: first the list, then a step of yours in Fabric, and then the model.",
+           "card": "The model already reads the data with the card, and the card cannot read that table yet. So this goes in two rounds: first the list, then a step of yours in Fabric, and then the model.",
            "gone": "The list of people is deleted too: the table {table}, in {place}.", "same": "The list stays as it is: {people}.", "missing": "The file of the list is not on this computer any more. The one of Fabric stays as it is.",
            "changes": "Since the last time, people who come in: {came}. Who are not in it any more: {left}. Who see another thing: {others}.", "unknown changes": "What changes could not be compared with the list of now.",
            "export": {"none": "Taking the data to Excel: **no**. The report does not let anybody export.", "shown": "Taking the data to Excel: **only what is seen** in each chart.", "all": "Taking the data to Excel: **yes**, also the rows below each chart."},
@@ -62,7 +62,7 @@ WORDS = {
                "export": "Is taking the data to Excel turned off?", "export no": "The report lets them take {what}. It is a choice, and not a lock: say if you want it another way.", "export what": {"shown": "what is seen in each chart", "all": "also the rows below each chart"}, "export free": "Nobody has chosen, so the report may let them. Say how you want it: no, only what is seen, or everything.",
                "export look": "In the report, **Edit** > **File** > **Settings** > **Export data**.",
                "others": "Is this the only report on that model?", "others no": "{who} more with that model. The roles filter there too, but what is shown and who has it is another matter: look at each one.", "others look": "In your workspace, the three dots of the model, **View lineage**.",
-               "one role": "Is each person in a role, and in only one?", "one role look": "The three dots of the model, **Security**. Whoever is in two sees what the two of them let see.",
+               "one role": "Is each person in a role, and in only one?", "one role look": "The three dots of the model, **Security**. Whoever is in two sees the rows of both. And if one filters rows and the other hides a column, the charts give that person an error.",
                "rights": "Is it true that nobody can do more than look?", "rights look": "The three dots of the model and of the report, **Manage permissions**: nobody with Build, Reshare or Write who does not need it. And in the lakehouse, only the card.",
                "mail": "Is it true that no email goes out with everything?", "mail look": "In the report, **Subscribe**: a subscription that you make for others carries what you see, which is everything. Each person makes their own.",
                "web": "Is it true that it is not on the Internet?", "web look": "**Settings** (the gear) > **Manage embed codes**. There has to be none of this report: anybody could see it, without an account.",
@@ -99,7 +99,7 @@ WORDS = {
                "export": "¿Está cerrado llevarse los datos a Excel?", "export no": "El informe deja llevarse {what}. Es una elección, y no un candado: si lo quieres de otra forma, dilo.", "export what": {"shown": "lo que se ve en cada gráfico", "all": "también las filas que hay debajo de cada gráfico"}, "export free": "Nadie ha elegido, y puede que el informe deje llevárselos. Di cómo lo quieres: no, solo lo que se ve, o todo.",
                "export look": "En el informe, **Edit** (Editar) > **File** (Archivo) > **Settings** (Configuración) > **Export data** (Exportar datos).",
                "others": "¿Es el único informe de ese modelo?", "others no": "{who} más con ese modelo. Ahí también filtran los roles, pero qué se enseña y quién lo tiene es otra cosa: mira cada uno.", "others look": "En tu área, los tres puntos del modelo, **View lineage** (Ver linaje).",
-               "one role": "¿Está cada persona en el rol, y solo en uno?", "one role look": "Los tres puntos del modelo, **Security** (Seguridad). Quien está en dos ve lo que dejan ver los dos.",
+               "one role": "¿Está cada persona en el rol, y solo en uno?", "one role look": "Los tres puntos del modelo, **Security** (Seguridad). Quien está en dos ve las filas de los dos. Y si uno filtra filas y el otro cierra una columna, a esa persona los gráficos le dan error.",
                "rights": "¿Nadie tiene más permisos que mirar?", "rights look": "Los tres puntos del modelo y del informe, **Manage permissions** (Administrar permisos): nadie con crear, volver a compartir o escribir si no le hace falta. Y en el lakehouse, solo la tarjeta.",
                "mail": "¿No sale ningún correo con todo?", "mail look": "En el informe, **Subscribe** (Suscribirse): una suscripción que haces tú para otros lleva lo que ves tú, que es todo. Que cada persona se haga la suya.",
                "web": "¿No está en Internet?", "web look": "**Settings** (la rueda, Configuración) > **Manage embed codes** (Administrar códigos para insertar). No tiene que haber ninguno de este informe: lo vería cualquiera, sin cuenta.",
@@ -397,7 +397,7 @@ def of_the_card(project):
     if not rule_of(project.plan) or not needs_the_card(project):
         return ""
     return (f"\nLOOK FIRST AT THIS: the model reads the data with the card, and it can be that the card cannot read {table_in(project.plan)} yet. In the lakehouse {project.state['destination']['name']}: Manage OneLake security, the role "
-            f"{govern.SHARE[project.plan['language']]['door']}, Selected data. A new permission can take some minutes. Do not delete the model: its connection, and the people of its role, would go with it")
+            f"{govern.SHARE[project.plan['language']]['door']}, Data in role, Edit data. A new permission can take some minutes. Do not delete the model: its connection, and the people of its role, would go with it")
 
 
 @contextlib.contextmanager
@@ -524,7 +524,7 @@ def before_the_model(project):
     table = table_in(project.plan)
     if waits_for_the_card(project):
         print(f"WARNING: the model has not changed yet, and people see the same as before. It reads the data with the card, and the card cannot read {table} yet. With this table in the model, every chart would give an error.\n"
-              f"ASK them to do this in Fabric, in the lakehouse {project.state['destination']['name']}: Manage OneLake security, the role {govern.SHARE[project.plan['language']]['door']}, and in Selected data, mark {table} too. It is here: {project.link('lakehouse' if project.state['destination']['ours'] else 'destination')}")
+              f"ASK them to do this in Fabric, in the lakehouse {project.state['destination']['name']}: Manage OneLake security, the role {govern.SHARE[project.plan['language']]['door']}. In Data in role, Edit data, mark {table} too, and then Add data. It is here: {project.link('lakehouse' if project.state['destination']['ours'] else 'destination')}")
         show(next_step="apply again, only when they say that it is done. It goes on with the model, and it needs no other yes")
         project.state["people"][table]["asked"] = True  # once it is said: if this is cut before, it is said again
         project.save()

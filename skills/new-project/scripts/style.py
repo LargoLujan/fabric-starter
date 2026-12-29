@@ -39,7 +39,7 @@ WHEEL = ((250, 0.13), (55, 0.14), (190, 0.10), (80, 0.13), (300, 0.13), (150, 0.
 
 
 CHECKS = {
-    "letter": {"en": "The letter is read well", "es": "La letra se lee bien"},
+    "letter": {"en": "The text is easy to read", "es": "La letra se lee bien"},
     "marks": {"en": "Bars and lines stand out from the background", "es": "Las barras y las líneas destacan del fondo"},
     "neighbors": {"en": "Two colors side by side are told apart", "es": "Dos colores juntos se distinguen"},
     "blind": {"en": "They are told apart with color blindness too", "es": "También los distingue quien tiene daltonismo"},
@@ -263,19 +263,19 @@ def remarks(own, became, style, dark):
     for number, (color, mark) in enumerate(zip(own, became or [style["data"][0]] * len(own))):
         more = {"en": "lighter", "es": "más claro"} if dark else {"en": "darker", "es": "más oscuro"}
         if number == 0 and color != style["brand"]:
-            said["en"].append(f"{color} goes as {style['brand']} in the band, so that its title is read well.")
+            said["en"].append(f"{color} goes as {style['brand']} in the band, so that its title is easy to read.")
             said["es"].append(f"{color} va como {style['brand']} en la banda, para que su título se lea bien.")
         elif number == 0 and mark != color:
-            said["en"].append(f"{color} goes as it is in the band. In the charts it goes as {mark}, and in the letter as {style['ink']}: the same color, {more['en']}, so that it is seen well.")
+            said["en"].append(f"{color} goes as it is in the band. In the charts it goes as {mark}, and in the text as {style['ink']}: the same color, {more['en']}, so that it is easy to see.")
             said["es"].append(f"{color} va tal cual en la banda. En los gráficos va como {mark}, y en la letra, como {style['ink']}: el mismo color, {more['es']}, para que se vea bien.")
         elif number == 0 and style["ink"] != color:
-            said["en"].append(f"{color} goes as it is in the band and in the charts. In the letter it goes as {style['ink']}: the same color, {more['en']}, so that it is read well.")
+            said["en"].append(f"{color} goes as it is in the band and in the charts. In the text it goes as {style['ink']}: the same color, {more['en']}, so that it is easy to read.")
             said["es"].append(f"{color} va tal cual en la banda y en los gráficos. En la letra va como {style['ink']}: el mismo color, {more['es']}, para que se lea bien.")
         elif number and not mark:
             said["en"].append(f"{color} does not go in the charts: it would be taken for the ones before it.")
             said["es"].append(f"{color} no va en los gráficos: se confundiría con los anteriores.")
         elif number and mark != color:
-            said["en"].append(f"{color} goes as {mark} in the charts, so that it is seen well and is not taken for the one before it.")
+            said["en"].append(f"{color} goes as {mark} in the charts, so that it is easy to see and is not taken for the one before it.")
             said["es"].append(f"{color} va como {mark} en los gráficos, para que se vea bien y no se confunda con el anterior.")
     return said
 
@@ -399,7 +399,7 @@ def wrong(wanted):
         font = make(wanted)["font"]
     except (ValueError, TypeError, KeyError) as error:
         return [f"style: {error}"]
-    return [] if font in LETTERS else [f"style: many computers do not have the letter '{font}', and the report would be seen with another one. It can be: {', '.join(LETTERS)}."]
+    return [] if font in LETTERS else [f"style: many computers do not have the font '{font}', and the report would be seen with another one. It can be: {', '.join(LETTERS)}."]
 
 
 NAMED = {"red": "#FF0000", "green": "#008000", "blue": "#0000FF", "navy": "#000080", "teal": "#008080", "maroon": "#800000", "purple": "#800080", "olive": "#808000", "orange": "#FFA500", "gold": "#FFD700", "gray": "#808080", "grey": "#808080", "crimson": "#DC143C", "tomato": "#FF6347", "steelblue": "#4682B4"}

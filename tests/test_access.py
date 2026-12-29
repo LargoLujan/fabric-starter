@@ -859,7 +859,7 @@ def test_the_card_has_to_read_the_list_first(tmp_path, monkeypatch, says):
     said = says(folder, there, "draft", "--by-person", "categoria", "--list", a_list(tmp_path))
     assert "- Se quita Cocina y Todo el bar: quien esté solo ahí dejará de ver datos." in said and "- El modelo ya lee los datos con la tarjeta, y la tarjeta todavía no puede leer esa tabla." in said and f"- {govern.WORDS['es']['again']}" in said
     said = says(folder, there, "apply")
-    assert "WARNING: the model has not changed yet" in said and "the role LecturaInforme, and in Selected data, mark gold.ventas_resumen_permisos too." in said and "next step: apply again" in said
+    assert "WARNING: the model has not changed yet" in said and "the role LecturaInforme. In Data in role, Edit data, mark gold.ventas_resumen_permisos too, and then Add data." in said and "next step: apply again" in said
     assert changed(there) == ([], []) and there.there[PATH] and set(model.roles()) == {"Cocina", "Todo el bar"} and not model.lists() and len(state_of(folder)["rules"]["roles"]) == 2
     assert "nothing uses any more" not in says(folder, there, "look")
     said = says(folder, there, "apply")
@@ -889,7 +889,7 @@ def test_the_step_of_the_card_is_not_forgotten(tmp_path, monkeypatch, says):
     # they said that it was done, and it was not: nobody is told to delete the model, which has the card and the people of the role
     model.card = {"ventas_resumen"}
     said = says(folder, there, "apply")
-    assert "LOOK FIRST AT THIS: the model reads the data with the card, and it can be that the card cannot read gold.ventas_resumen_permisos yet. In the lakehouse cafe_data: Manage OneLake security, the role LecturaInforme, Selected data." in said and "Do not delete the model" in said and "STOPPED: " in said
+    assert "LOOK FIRST AT THIS: the model reads the data with the card, and it can be that the card cannot read gold.ventas_resumen_permisos yet. In the lakehouse cafe_data: Manage OneLake security, the role LecturaInforme, Data in role, Edit data." in said and "Do not delete the model" in said and "STOPPED: " in said
     assert "LOOK FIRST AT THIS" in says(folder, there, "apply")
     there.reply("/connections", status=403, method="GET")  # and if nobody can say whose account it reads with, it still says why it stopped
     said = says(folder, there, "apply")
@@ -1126,6 +1126,7 @@ def test_is_it_really_closed(tmp_path, monkeypatch, says):
     assert questions[:6] == ["¿Solo tú tienes una llave del área?", "¿Nadie entra como Viewer?", "¿El modelo lee con una cuenta suya?", "¿Hay roles?", "¿Está cerrado llevarse los datos a Excel?", "¿Es el único informe de ese modelo?"] and len(questions) == 11
     assert answers(found) == ["Sí", "Sí", "**No**", "**No**", "**No**", "Sí"] and all(answer == "Míralo en Fabric" and why for answer, why in list(found.values())[6:]) and all(bool(why) == (answer != "Sí") for answer, why in found.values())
     assert "Son los pasos 1, 2 y 4 de compartir" in found[questions[2]][1] and found[questions[4]][1].startswith("Nadie ha elegido, y puede que el informe deje llevárselos.") and "con llave" not in said
+    assert questions[6] == "¿Está cada persona en el rol, y solo en uno?" and found[questions[6]][1].endswith("Quien está en dos ve las filas de los dos. Y si uno filtra filas y el otro cierra una columna, a esa persona los gráficos le dan error.")  # as Power BI does it
 
     # with a list, the card, and the report closed
     says(folder, there, "draft", "--by-person", "categoria", "--list", a_list(tmp_path), "--export", "none")
@@ -1166,6 +1167,7 @@ def test_closed_in_english_and_in_production(tmp_path, monkeypatch, says):
     found = rows_of(said)
     assert "IS IT REALLY CLOSED?: Cafe" in said and found["Are you the only one with a key to the workspace?"] == ["Yes", ""] and found["Is it true that nobody comes in as a Viewer?"][0] == "**No**" and found["Is it true that nobody comes in as a Viewer?"][1].startswith("1 person. With that key, every table can be read with SQL")
     assert len(found) == 11 and "This is the copy in Production: its roles change in Tests, and come with deploy" in said
+    assert found["Is each person in a role, and in only one?"][1].endswith("Whoever is in two sees the rows of both. And if one filters rows and the other hides a column, the charts give that person an error.")
 
 
 # ---------------------------------------------------------------- the words, and other projects
@@ -1174,6 +1176,7 @@ def test_the_words_are_the_same_in_the_two_languages():
     def shape(words):
         return {name: shape(text) if isinstance(text, dict) else len(text) if isinstance(text, tuple) else sorted(re.findall(r"\{(\w+)\}", text)) for name, text in words.items()}
     assert shape(access.WORDS["en"]) == shape(access.WORDS["es"]) and all(shape(govern.SHARE["en"])[part] == shape(govern.SHARE["es"])[part] for part in ("one role", "and the list", "one check"))
+    assert all(re.fullmatch(build.ROLE, words["role"]) for words in access.WORDS.values())  # "Each person, their own part" was a good name, and Power BI takes no commas
     english = json.dumps(access.WORDS["en"])
     assert not re.search(r"\w'(t|s|re|ll|ve|d)\b|\bRLS\b|\bUPN\b|\bSSO\b(?! has)", english) and definitions.PEOPLE.keys() == access.WORDS.keys()
 
@@ -1336,7 +1339,7 @@ def test_the_table_deleted_in_a_warehouse(tmp_path, monkeypatch, says):
 
 @pytest.mark.parametrize("lang", ["es", "en"])
 def test_the_guide_shows_what_the_person_sees(tmp_path, monkeypatch, says, lang):
-    """Stage 13: its table of who sees what, with its people, and its eleven questions are copied from here, and nobody has to remember to change them. Its totals are the ones of the two days of the example."""
+    """Stage 13: its table of who sees what, with its people, its eleven questions, the name of its role and the buttons of the card are copied from here, and nobody has to remember to change them. Its totals are the ones of the two days of the example."""
     text = (build.EXAMPLE.parents[2] / f"guide/{lang}.md").read_text(encoding="utf-8")
     start = text.index("\n## 13. ") + 1
     guide = text[start:text.index("\n## ", start)]
@@ -1349,6 +1352,9 @@ def test_the_guide_shows_what_the_person_sees(tmp_path, monkeypatch, says, lang)
     shown = re.search(r"^\| (?:Qué ve|What they see) \|.*\n\|[-|]+\n(?:\| .*\n)+", guide, re.M)[0].strip()
     without = lambda table: [line.rpartition(" | ")[0] for line in table.split("\n")]  # noqa: E731  without its totals, which are the ones of one day more
     assert without(printed) == without(shown), printed
+    role = access.WORDS[lang]["role"]
+    assert ({"es": f"un solo rol, «{role}»", "en": f"only one role, “{role}”"}[lang] in guide and f"**{role}**" in guide  # what Claude says, and what is chosen in Fabric
+            and all(f"**{button}**" in guide for button in ("Data in role", "Edit data", "Add data")))
     says(folder, there, "apply")
     asked = [line.split("|")[1].strip() for line in says(folder, there, "closed").splitlines() if line.startswith("| ") and line.split("|")[1].strip()]
     assert len(asked) == 11 and [line.split("|")[1].strip() for line in re.search(r"^\| (?:La pregunta|The question) \|.*\n\|[-|]+\n((?:\| .*\n)+)", guide, re.M)[1].strip().split("\n")] == asked

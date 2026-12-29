@@ -1,4 +1,4 @@
-"""Give the reports of a project their colors and their letter: a style of the gallery, the colors of the person, or the ones of their logo. The numbers do not change.
+"""Give the reports of a project their colors and their font: a style of the gallery, the colors of the person, or the ones of their logo. The numbers do not change.
 
   look FOLDER     the style that the report has, the ones that it can have, and a page that shows the report in all of them
   draft FOLDER    choose one: --style NAME, or --color with one to four colors, or --logo FILE. With --dark or --light, and --font. --none: as Power BI makes it. It only writes it in plan.json
@@ -20,15 +20,15 @@ from fabric import show, speak, stop
 PAGE = "styles.html"
 WORDS = {
     "en": {"title": "The style of the report of {project}", "head": "| What | How it is going to be |", "name": "Style", "own": "Your colors", "colors": "Colors", "band": "{0}, in the band of the title and in the bars", "second": "{0}, to mark what matters",
-           "letter": "Letter", "mode": "Background", "light": "Light", "dark": "Dark", "good": "Measured", "passes": "It is read well, and its colors are told apart, also with color blindness", "fails": "WARNING: it does not pass this: {0}",
+           "letter": "Font", "mode": "Background", "light": "Light", "dark": "Dark", "good": "Measured", "passes": "The text is easy to read, and its colors can be told apart, with color blindness too", "fails": "WARNING: it does not pass this: {0}",
            "clean": "As Power BI makes it, with the name of the project above. It has no colors of its own", "none": "The report goes back to how it was at the beginning: without a style.",
            "same": "Only the look changes: the same page, with the same totals and the same numbers.", "again": "Nothing new is created. This is written again: {0}.", "later": "The report is not in Fabric yet. The step `report` makes it with this style.",
-           "see": "To see it before saying yes, open this file in the browser: {0}", "theme": "The file is here: {0}. In Power BI Desktop, in the report that you want: View, the arrow of Themes, Browse for themes."},
+           "see": "To see it before saying yes, open this file in the browser: {0}", "theme": "The file is here: {0}. In Power BI Desktop, in the report that you want: Design, Import theme."},
     "es": {"title": "El estilo del informe de {project}", "head": "| Qué | Cómo va a quedar |", "name": "Estilo", "own": "Tus colores", "colors": "Colores", "band": "{0}, en la banda del título y en las barras", "second": "{0}, para señalar lo importante",
            "letter": "Letra", "mode": "Fondo", "light": "Claro", "dark": "Oscuro", "good": "Medido", "passes": "Se lee bien, y sus colores se distinguen, también con daltonismo", "fails": "AVISO: esto no lo pasa: {0}",
            "clean": "Como lo hace Power BI, con el nombre del proyecto arriba. No lleva colores propios", "none": "El informe vuelve a como estaba al principio: sin estilo.",
            "same": "Solo cambia el aspecto: la misma página, con los mismos totales y los mismos números.", "again": "No se crea nada nuevo. Se vuelve a escribir: {0}.", "later": "El informe todavía no está en Fabric. El paso `report` lo hace ya con este estilo.",
-           "see": "Para verlo antes de decir que sí, abre este fichero en el navegador: {0}", "theme": "El fichero está aquí: {0}. En Power BI Desktop, en el informe que quieras: Ver, la flecha de Temas, Buscar temas."},
+           "see": "Para verlo antes de decir que sí, abre este fichero en el navegador: {0}", "theme": "El fichero está aquí: {0}. En Power BI Desktop, en el informe que quieras: Design (Diseño), Import theme (Importar tema)."},
 }
 
 

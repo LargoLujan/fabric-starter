@@ -91,7 +91,7 @@ It gives a link, and changes nothing. With `--pdf`, the link downloads the PDF. 
 
 - **Send it by email by itself.** Open the paper, **Subscribe** (*Suscribirse*), and there: who gets it, how often, and the PDF attached. Say this before anything else: **what is sent is what the person who creates it can see**, and not what each one who gets it may see. If each person has to see different rows, one subscription for all of them shows too much.
 - **Print by itself.** Fabric does not do it: it gives the PDF, and somebody prints it.
-- **Another design**, such as a logo or another letter: with Report Builder (*Generador de informes*), a program of Microsoft for Windows. This guide does not use it. What they change there stays: `apply` stops before writing over it. Then ask what they want. To keep theirs, leave it as it is. To have again the one of the guide, `apply "<project folder>" --replace`, which saves first a copy of theirs in `copies/`, in the project folder. Do not promise that the editor of the web opens it.
+- **Another design**, such as a logo or another font: with Report Builder (*Generador de informes*), a program of Microsoft for Windows. This guide does not use it. What they change there stays: `apply` stops before writing over it. Then ask what they want. To keep theirs, leave it as it is. To have again the one of the guide, `apply "<project folder>" --replace`, which saves first a copy of theirs in `copies/`, in the project folder. Do not promise that the editor of the web opens it.
 
 ## When something changes
 
