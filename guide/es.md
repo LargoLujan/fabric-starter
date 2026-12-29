@@ -8,11 +8,11 @@ De tus datos a un informe de Power BI que se actualiza solo. Tú dices qué quie
 
 **Qué necesitas:** un ordenador con Windows, una cuenta de Fabric (la prueba es gratuita, y dura 60 días) y un plan de pago de Claude. Los programas son gratuitos. Todo se consigue en la etapa 1. Para compartir el informe, en la etapa 6, hace falta también una licencia de Power BI: de pago, o [su prueba gratuita](#2-crea-tu-área-de-trabajo).
 
-Son catorce etapas, y van en orden. En las cinco primeras lo montas. En la 2, un ejemplo: las ventas de un café. En la 3 haces lo mismo con tus datos: con un Excel los pasos son iguales, y con una base de datos hay uno más, la conexión. En la 4 y la 5 vuelves al café, para que se cargue solo y para verlo en directo.
+Son quince etapas, y van en orden. En las cinco primeras lo montas. En la 2, un ejemplo: las ventas de un café. En la 3 haces lo mismo con tus datos: con un Excel los pasos son iguales, y con una base de datos hay uno más, la conexión. En la 4 y la 5 vuelves al café, para que se cargue solo y para verlo en directo.
 
 En las cuatro siguientes lo cuidas, cuando ya lo miran otras personas: quién ve qué, cuál es el bueno, cómo volver atrás, y cómo cambiar algo sin que nadie se lo encuentre a medias.
 
-Y en las cinco últimas lo mejoras: le pones tus colores al informe, haces que conteste más preguntas, sacas uno para imprimir, haces una sola regla para todos y le preguntas tú a tus datos. Son nuevas, y todavía están sin probar en Fabric.
+Y en las seis últimas lo mejoras: le pones tus colores al informe, haces que conteste más preguntas, sacas uno para imprimir, haces una sola regla para todos, le preguntas tú a tus datos y lo repartes todo con una aplicación. Son nuevas, y todavía están sin probar en Fabric.
 
 <!-- web films -->
 <!-- / -->
@@ -33,6 +33,7 @@ Y en las cinco últimas lo mejoras: le pones tus colores al informe, haces que c
 | [12. Un informe para imprimir](#12-un-informe-para-imprimir) | Pides una hoja con tus totales, y eliges las fechas | Un PDF que sale igual cada vez |
 | [13. Una sola regla para todos](#13-una-sola-regla-para-todos) | Escribes una lista con lo que ve cada persona | Un solo rol, y dar o quitar acceso es cambiar la lista |
 | [14. Pregunta tú a tus datos](#14-pregunta-tú-a-tus-datos) | Escribes la misma pregunta en SQL, en KQL y en DAX | Preguntas lo que el informe no dice, y compruebas un número por otro camino |
+| [15. Reparte tu informe](#15-reparte-tu-informe) | Juntas el informe y la hoja en una aplicación, con un público para cada grupo | Un solo enlace, y cada persona encuentra lo suyo |
 
 En cada paso verás qué haces, qué contesta Claude y qué tiene que salir. Y arriba, una etiqueta que te dice dónde estás:
 
@@ -280,7 +281,7 @@ claude plugin list
 
 <!-- video 1 3:16 -->
 
-> **¿Qué acabas de instalar?** Diez comandos, que se escriben en el chat de Claude. Cuatro son para montarlo. `new-project` monta el proyecto: es el del paso 5. `new-data` hace que cargue solo lo nuevo, y `table-care` le pone horario y cuida las tablas: los dos son de la [etapa 4](#4-cargas-que-se-hacen-solas). Y `live-data`, de la [etapa 5](#5-datos-en-directo), es para datos que no paran de llegar. Tres son para cuidarlo después: `data-rules`, `save-versions` y `to-production`, de las etapas 6 a 9. Y los demás son para mejorarlo: `report-style`, `better-model` y `print-report`, de las etapas 10 a 14. No hace falta que te los aprendas: escribe `/` en el chat, y Claude te los enseña.
+> **¿Qué acabas de instalar?** Diez comandos, que se escriben en el chat de Claude. Cuatro son para montarlo. `new-project` monta el proyecto: es el del paso 5. `new-data` hace que cargue solo lo nuevo, y `table-care` le pone horario y cuida las tablas: los dos son de la [etapa 4](#4-cargas-que-se-hacen-solas). Y `live-data`, de la [etapa 5](#5-datos-en-directo), es para datos que no paran de llegar. Tres son para cuidarlo después: `data-rules`, `save-versions` y `to-production`, de las etapas 6 a 9. Y los demás son para mejorarlo: `report-style`, `better-model` y `print-report`, de las etapas 10 a 15. No hace falta que te los aprendas: escribe `/` en el chat, y Claude te los enseña.
 
 #### 7. Elige un plan de Claude
 
@@ -665,7 +666,7 @@ En Fabric tienes un lakehouse, tres cuadernos, un modelo, un informe y un pipeli
 | Enseñárselo a alguien | Con **Share** (Compartir) no basta: el informe lee los datos con la cuenta de quien mira, y esa persona puede verlo vacío. Cómo darle acceso está en la [etapa 6](#6-quién-ve-qué). Hasta entonces, enséñaselo tú en tu pantalla |
 | Cambiar algo | Dile, por ejemplo: «añade un total con las ventas de cada mes» |
 | Entender una pieza | Dile: «explícame qué hace el cuaderno de silver» |
-| Borrarlo todo | Si vas a hacer las etapas 4 a 14, espera: siguen con este café. Si no, dile: «bórralo todo». La guía le pide a Claude que antes te enseñe la lista, y que espere a tu sí. Se va lo que creó, con [todo lo que haya dentro](#cámbialo-o-bórralo) |
+| Borrarlo todo | Si vas a hacer las etapas 4 a 15, espera: siguen con este café. Si no, dile: «bórralo todo». La guía le pide a Claude que antes te enseñe la lista, y que espere a tu sí. Se va lo que creó, con [todo lo que haya dentro](#cámbialo-o-bórralo) |
 
 #### Cuando vuelvas otro día
 
@@ -2407,7 +2408,7 @@ Ahora, vuelve a tu área y actualiza el modelo: en sus tres puntos, pulsa **Refr
 
 ![Compartir el informe, en seis pasos. Uno: Compartir, en el informe. Dos: Personas específicas, y no toda la organización. Tres: la casilla de volver a compartirlo viene marcada: quítala. La de crear contenido viene sin marcar: déjala así. Cuatro: Aplicar. Cinco: ahora sí, el grupo, o los correos. Seis: Enviar, o Copiar vínculo.](../images/share-es.svg)
 
-> **¿Le hiciste otro informe a la barra?** Entonces esto se hace dos veces. `ventas_cafe_report`, con la cocina y la gestoría. Y la copia, `ventas_cafe_report_barra`, solo con la barra.
+> **¿Le hiciste otro informe a la barra?** Entonces esto se hace dos veces. `ventas_cafe_report`, con la cocina y la gestoría. Y la copia, `ventas_cafe_report_barra`, solo con la barra. Si se te juntan muchos enlaces, hay otra manera: una [aplicación](#15-reparte-tu-informe).
 
 1. Abre el informe, `ventas_cafe_report`. Arriba a la derecha, pulsa **Share** (Compartir). ¿Se abre un menú? Pulsa ahí otra vez **Share** (Compartir).
 2. Sale la ventana **Send link** (Enviar vínculo). La primera fila dice para quién es el enlace. Púlsala, y elige **Specific people** (Personas específicas). Toda la organización, no.
@@ -4359,7 +4360,7 @@ Tu área era para probar. ¿El cambio está bien? Pásalo al proyecto de todos:
 
 *Solo para quien usa Power BI Desktop o un warehouse, o prepara un examen*
 
-No hay que aprenderlos: basta con reconocerlos cuando te salgan. **Power BI Desktop** es el Power BI de tu ordenador, y sus ficheros son estos cuatro:
+No hay que aprenderlos: basta con reconocerlos cuando te salgan. Para usarlos, ve a la [etapa 15](#7-tu-proyecto-en-ficheros-de-texto). **Power BI Desktop** es el Power BI de tu ordenador, y sus ficheros son estos cuatro:
 
 | Fichero | Qué es |
 |---|---|
@@ -7231,6 +7232,354 @@ Quédate con dos frases:
 - Cada sitio tiene su idioma: SQL para las tablas, KQL para lo que llega en directo, y DAX para el modelo.
 - La misma pregunta tiene que dar el mismo número. Si no, para y mira por qué.
 
+## 15. Reparte tu informe
+
+En la [etapa 6](#6-quién-ve-qué) repartiste tu informe con un enlace. Con uno solo va bien. Pero ya tienes también una hoja para imprimir, y puede que otro informe más: tres enlaces, y nadie sabe cuál era cuál. Al acabar esta etapa hay una aplicación: un solo sitio, con un solo enlace, donde cada grupo encuentra lo suyo. Y sabes qué hacer cuando alguien te pide un correo cada lunes, o hacer su propio informe con tus datos.
+
+Montas la aplicación → Haces un público para cada grupo → Les das acceso → La pones al día
+
+**Todavía sin probar en Fabric.** Aquí no hay ningún programa mío: son botones de Fabric y de Power BI, y los pulsas tú. Sus nombres, y lo que hace cada uno, salen de las páginas de Microsoft, leídas en diciembre de 2026. Falta pulsarlos. ¿Algo no sale como aquí? [Cuéntamelo](https://github.com/LargoLujan/fabric-starter/issues).
+
+**Antes de empezar,** necesitas dos cosas de la [etapa 6](#6-quién-ve-qué): la tarjeta de tu área, y los roles, o la lista de la [etapa 13](#13-una-sola-regla-para-todos). Sin la tarjeta, los demás abren la aplicación y no ven datos. Sin roles ni lista, lo ven todo. Aquí seguimos con el café.
+
+> **¿Ya tienes Producción?** Monta la aplicación en esa área, y no en Pruebas: es la que usa la gente. La hoja de la [etapa 12](#12-un-informe-para-imprimir) todavía no llega hasta allí, así que de momento va solo el informe.
+
+| Lo que quieres | Tus pasos |
+|---|---|
+| Que alguien abra tu informe, y nada más | Ninguno. Te basta con el enlace de la etapa 6 |
+| El informe y la hoja, en un mismo sitio | Del 1 al 5 |
+| Que el informe les llegue solo, por correo | El [6](#6-que-llegue-al-correo) |
+| Ver tu proyecto por dentro, o pasar una plantilla | El [7](#7-tu-proyecto-en-ficheros-de-texto) y el [8](#8-una-plantilla-y-una-dirección) |
+| Que otra persona haga su propio informe | El [9](#9-que-otra-persona-haga-su-propio-informe) |
+| Preparar el DP-600 | Del 7 al 10 |
+
+### 1. Cinco maneras de que lo vean
+
+*Solo para leer*
+
+Todas enseñan el mismo informe. Lo que las separa es una pregunta: al abrirlo, ¿mira Fabric quién eres?
+
+| La manera | Qué le llega | ¿Ve solo lo suyo? |
+|---|---|---|
+| Un enlace, el de la etapa 6 | Un informe | Sí, lo de su rol |
+| Una aplicación | Varios informes, con un menú | Sí, lo de su rol |
+| Dentro de Teams o de PowerPoint | El informe, sin salir de allí | Sí, lo de su rol |
+| Un correo | Una foto del informe | No: lo que ve quien lo crea |
+| Un papel, o un PDF | La hoja de la etapa 12 | No: lo que ve quien lo hace |
+
+Las tres primeras son puertas: cada persona entra con su cuenta, y necesita acceso y su rol. Las dos últimas son fotos: quien las tiene, las ve.
+
+> **Hay una sexta, y no la uses.** En **File → Embed report** (Archivo → Insertar informe) está **Publish to web (public)** (Publicar en web, público). Deja tu informe abierto en Internet: lo ve cualquiera, sin cuenta, y puede llegar también a los datos de debajo.
+
+**¿Hay que pagar?** Depende de dos cosas:
+
+- **Licencia.** Lo que tu cuenta puede hacer en Power BI. Con la gratuita trabajas para ti. Con una de pago, como Power BI Pro, también repartes. *Como un carnet: uno te deja entrar, y otro te deja traer invitados.*
+- **Capacidad.** La potencia de Fabric que tienes, por tamaños. La de la prueba gratuita puede ser F4 o F64. *Como la potencia de la luz.*
+
+| La manera | Qué necesitas tú | Qué necesita quien lo mira |
+|---|---|---|
+| Enlace, aplicación, Teams o PowerPoint | Una licencia de pago, o [la prueba gratuita de Power BI](#2-crea-tu-área-de-trabajo) | Con una capacidad menor de F64, lo mismo que tú. Con F64 o más, le vale la gratuita |
+| Un correo a otras personas | Una licencia de pago | Para leer el correo, nada |
+| Un papel, o un PDF | Lo mismo que para abrir la hoja | Nada |
+
+> **¿Cómo se pone en Teams, o en PowerPoint?** En el canal de Teams, pulsa **+**, elige **Power BI**, y pulsa **Save** (Guardar). Pega el enlace en **Paste a Power BI link** (Pegar un vínculo de Power BI), y acaba con **Add tab** (Agregar pestaña). Para PowerPoint, en el informe, pulsa **Share** (Compartir), y **Open in PowerPoint** (Abrir en PowerPoint). Ponerlo ahí, sin más, no le da permiso a nadie. Y cuidado en PowerPoint con **Public snapshot**: eso ya es una foto, y la ve cualquiera que abra la presentación.
+
+### 2. Monta la aplicación
+
+*Estás en: Fabric*
+
+- **Aplicación (app).** Un sitio con tu informe, tu hoja y lo que quieras añadir, con un menú y un solo enlace. En Fabric se llama *org app*. *Como una tienda: la gente ve lo que has puesto en el escaparate, y no el almacén.*
+
+1. Entra en tu área: Pruebas, o la de Producción si ya la tienes. Pulsa **New** (Nuevo). Si no lo ves, es **New item** (Nuevo elemento).
+2. Elige **Org app** (Aplicación de la organización), y ponle un nombre: `Ventas café`.
+3. Pulsa **Create** (Crear).
+4. Pulsa **Add content** (Agregar contenido). Marca `ventas_cafe_report` y, si la hiciste, la hoja: `ventas_cafe_para_imprimir`.
+5. Pulsa **Add to app** (Agregar a la aplicación). ¿Sale antes **Next: Visibility**? Púlsalo, y deja las dos piezas marcadas.
+6. Pulsa **Save** (Guardar).
+
+**Qué comprobar:** pulsa **View app** (Ver aplicación). En el menú están el informe y la hoja, y el informe dice 19.004,1. Fuera de tu área, todavía no la ve nadie.
+
+**¿Hay que pagar?** La aplicación no se paga aparte. Hace falta lo mismo que para el enlace, y vale para los pasos 2 a 5.
+
+> **¿Quieres una portada?** Pulsa **Add** (Agregar), y **Overview** (Información general): una página con todo lo que hay dentro. Al entrar se abre lo primero del menú. Para subirla, en sus tres puntos, pulsa **Move up** (Subir), y guarda otra vez.
+
+> **¿Y el sello, y la descripción?** La aplicación tiene los suyos, aparte de los de tu informe. Se ponen en su **Settings** (Configuración). Qué quiere decir cada sello está en la [etapa 7](#5-los-tres-sellos).
+
+> **¿No te deja guardar?** Te falta permiso para repartir lo que has puesto dentro. En la práctica, hace falta la llave del área de Admin o la de Member.
+
+### 3. Un público para cada grupo
+
+*Estás en: Fabric*
+
+El informe es para todos. La hoja, solo para la gestoría. No hacen falta dos aplicaciones: basta con dos públicos.
+
+¿No tienes la hoja, o montas la aplicación en Producción? Entonces te vale el público que ya viene hecho. Salta al [paso 4](#4-dales-acceso-y-compruébalo), y pon en él a todos.
+
+- **Público.** Unas personas, y lo que sale en su menú. En Fabric se llama audiencia, *audience*. *Como las cartas de un restaurante: una para los niños, otra para los mayores, y una sola cocina.*
+
+1. Abre la aplicación, y pulsa **Edit app** (Editar aplicación).
+2. Pulsa **Manage audiences** (Administrar audiencias). Ya hay un público hecho.
+3. En los tres puntos de ese público, pulsa **Rename** (Renombrar), y llámalo `Equipo`.
+4. Pulsa **New audience** (Nueva audiencia), y llámalo `Gestoría`.
+5. Marca qué ve cada uno. Hay una casilla para cada pieza y cada público: ponlas como en la tabla de abajo.
+6. Pulsa **Save** (Guardar).
+
+| La pieza | Equipo | Gestoría |
+|---|---|---|
+| `ventas_cafe_report` | Sí | Sí |
+| `ventas_cafe_para_imprimir` | No | Sí |
+
+> **Un público no es un candado.** Dice qué piezas salen en el menú de cada grupo. No dice qué filas. La cocina y la barra están en el mismo público, y abren el mismo informe. Que cada una vea solo lo suyo lo hacen los roles de la [etapa 6](#6-quién-ve-qué), o la lista de la [etapa 13](#13-una-sola-regla-para-todos).
+
+**Qué comprobar:** abre otra vez **Manage audiences** (Administrar audiencias). La hoja está marcada en Gestoría, y en Equipo no.
+
+> **¿Se puede abrir una pieza que está sin marcar?** En principio no: al quitar la marca, la aplicación quita también su permiso. Pero hay una opción que lo cambia, **Access to hidden content** (Acceso al contenido oculto), dentro de **Item access setting** (Configuración de acceso a elementos). Si la enciendes en un solo público, todos pueden abrirlo todo. Déjala apagada.
+
+> **¿Le hiciste otro informe a la barra, en la etapa 6?** Entonces son tres públicos. En el de la barra, marca solo su copia, `ventas_cafe_report_barra`. Y en Equipo se queda la cocina, con el informe de siempre.
+
+### 4. Dales acceso, y compruébalo
+
+*Estás en: Fabric*
+
+1. En la aplicación, pulsa **Share** (Compartir), y **Add person or group** (Agregar persona o grupo).
+2. Escribe el grupo de la cocina y el de la barra, o sus correos, y elige el público Equipo.
+3. ¿Sale una opción para que ellos también la repartan? Déjala sin marcar.
+4. Haz lo mismo con la gestoría, y el público Gestoría.
+5. Fabric les avisa por correo. ¿Es un grupo sin correo? Entonces pasa tú el enlace: **Share** (Compartir), y **Copy link to this app** (Copiar vínculo a esta aplicación). Solo le abre a quien ya tiene acceso.
+
+Y ninguna llave del área. A quien la tiene no le filtra ningún rol.
+
+**Qué comprobar:** con tu cuenta no puedes, porque a ti te lo enseña todo. **Preview app** (Vista previa de la aplicación) tampoco vale: es tu cuenta. Pide a una persona de cada grupo que la abra con la suya, y que te diga qué ve:
+
+| Quién | Qué hay en su menú | Qué total ve |
+|---|---|---|
+| La cocina | El informe | 10.849,2 |
+| La barra | El informe | 8.154,9 |
+| La gestoría | El informe y la hoja | 19.004,1 |
+
+En la hoja, el total de la gestoría sale con dos decimales: 19.004,10. Es el mismo.
+
+Y una pregunta más, para Claude: «¿está cerrado de verdad?». Es el [paso 8 de la etapa 13](#8-pregunta-si-está-cerrado-de-verdad), y busca otras puertas abiertas. Los públicos de la aplicación no los mira: esos los miras tú.
+
+> **¿Abre la aplicación, y el informe sale sin datos?** La aplicación abre la puerta, y los datos los da el modelo. Si le pasa a una persona, le falta su [rol](#3-pon-a-cada-persona-en-su-rol), o su fila en la [lista](#6-entra-alguien-y-otra-persona-se-va). Si les pasa a todos, mira la [tarjeta](#4-haz-que-el-modelo-use-la-tarjeta).
+
+> **¿Le has dado acceso, y dice que no lo tiene?** Con un grupo grande puede tardar un rato. Después, que cierre la sesión de Fabric y vuelva a entrar.
+
+> **¿Dónde la encuentra otro día?** En Fabric, a la izquierda, en **Apps** (Aplicaciones). En **My apps** (Mis aplicaciones) todavía no sale.
+
+> **¿Y los enlaces de la etapa 6?** Siguen abriendo. Si ya no hacen falta, quítalos: en los tres puntos del informe, **Manage permissions** (Administrar permisos), y **Links** (Vínculos). Así cuidas una sola puerta.
+
+### 5. Ponla al día
+
+*Estás en: Fabric*
+
+Dentro de la aplicación no hay una copia de tu informe: está el tuyo. Por eso, casi todo se pone al día sin que hagas nada:
+
+| Cambias… | Cuándo lo ve la gente |
+|---|---|
+| Los datos, con una carga nueva | La próxima vez que abre el informe |
+| El informe: un color, un gráfico | En cuanto queda guardado en Fabric |
+| Lo que hay en la aplicación, o sus públicos | Cuando pulsas **Save** (Guardar) |
+
+**Para añadir un informe:**
+
+1. Abre la aplicación, y pulsa **Edit app** (Editar aplicación).
+2. Pulsa **Add content** (Agregar contenido), y marca el informe.
+3. Fabric te pregunta qué públicos lo ven. Elígelos, y pulsa **Add to app** (Agregar a la aplicación).
+4. Pulsa **Save** (Guardar).
+
+**Para sacar a una persona:**
+
+1. Pulsa **Share** (Compartir), y **Manage access** (Administrar acceso).
+2. En el menú de esa persona, pulsa **Remove access** (Quitar acceso).
+
+Pierde lo que le dio la aplicación. ¿Tenía también un enlace, o una llave del área? Eso sigue abriendo: quítaselo aparte.
+
+**Qué comprobar:** pulsa **View app** (Ver aplicación). El informe nuevo está en el menú.
+
+> **¿Y si un cambio sale mal?** La gente lo ve al momento. Para eso está [Producción](#9-de-pruebas-a-producción): cambias en Pruebas, lo miras, y ellos siguen con lo de antes hasta que lo llevas.
+
+Hay otra clase de aplicación, la **del área de trabajo**. Es la de siempre, y puede que en tu empresa uséis esa. Sirve para lo mismo, y cambia esto:
+
+| | La de esta etapa | La del área de trabajo |
+|---|---|---|
+| Cómo empieza | **New** (Nuevo), y **Org app** (Aplicación de la organización) | **Create app** (Crear aplicación), en tu área |
+| Cuántas puede haber | Las que quieras | Una en cada área |
+| Cuándo se ve un cambio | Al momento | Cuando pulsas **Update app** (Actualizar aplicación) |
+| La hoja para imprimir | Trae su permiso | Tienes que dar permiso tú, en el modelo |
+| Si sacas a alguien | Pierde también el permiso del modelo | Ese permiso se lo quitas tú |
+
+### 6. Que llegue al correo
+
+*Estás en: Fabric*
+
+Una foto del informe en el correo, cada lunes. Se llama suscripción, y los botones son los de la hoja: están en la [etapa 12](#9-que-llegue-sola-al-correo). Antes de pulsarlos, decide quién la crea, porque el correo lleva lo que ve **quien la crea**:
+
+| Si… | La crea… |
+|---|---|
+| Todos pueden verlo todo | Tú, y pones los correos de los demás |
+| Cada persona ve lo suyo | Cada persona, la suya |
+
+Con el informe, tres cosas son distintas:
+
+1. El correo lleva la foto de una página, y en **Report page** (Página del informe) dices cuál. El informe entero, en PDF, pide una capacidad Premium, o una licencia Premium por usuario.
+2. Hay una casilla, **Permission to view the report/dashboard in Power BI** (Permiso para ver el informe o el panel en Power BI). Con ella, quien no tenía acceso al informe pasa a tenerlo. Déjala sin marcar: el acceso lo das en la aplicación.
+3. El informe se puede pedir desde dentro de la aplicación. La hoja no: esa, desde tu área.
+
+**Qué comprobar:** pulsa **Run now** (Ejecutar ahora), y abre el correo. Si lo ha pedido alguien de la cocina, dice 10.849,2. ¿Dice 19.004,1? Lo ha creado alguien que lo ve todo: bórralo.
+
+**¿Hay que pagar?** Para mandárselo a otras personas, sí: una licencia de pago. Para pedir el tuyo, también, menos si tu área está en una capacidad de las que Microsoft llama Premium. Con la prueba gratuita de Fabric, no le llega a nadie de fuera de tu empresa.
+
+> **¿Quieres borrarla, o ha dejado de llegar?** Se borra en **Subscribe** (Suscribirse), con el dibujo de la papelera. Y deja de llegar al cabo de un año, o si cambias el nombre de la página. Entonces, créala otra vez.
+
+### 7. Tu proyecto, en ficheros de texto
+
+Un informe de Power BI se puede guardar de dos maneras. En un bloque cerrado, el `.pbix`. O abierto, en una carpeta con ficheros de texto, que se pueden leer, comparar y guardar en Git. A lo segundo se le llama proyecto, y su fichero acaba en `.pbip`.
+
+#### 1. Mira el tuyo
+
+*Estás en: VS Code*
+
+La guía escribe el tuyo así desde el principio. ¿Habías cerrado la ventana? [Vuelve a tu carpeta](#cuando-vuelvas-otro-día). Abre la de tu proyecto, y dentro, `fabric`. Solo para mirar, sin cambiar nada:
+
+| Carpeta o fichero | Qué es |
+|---|---|
+| `ventas_cafe_model.SemanticModel` | Tu modelo: una carpeta |
+| Dentro, `definition/tables/ventas_resumen.tmdl` | Tu tabla, con sus columnas y sus totales |
+| Dentro, `definition/expressions.tmdl` | De qué lakehouse lee |
+| `ventas_cafe_report.Report` | Tu informe: otra carpeta |
+| Dentro, `definition/pages` | Sus páginas, con un fichero para cada gráfico |
+| Dentro, `definition.pbir` | A qué modelo le pregunta |
+
+**Qué comprobar:** abre `ventas_resumen.tmdl`, y busca `measure 'Ventas'`. Al lado está su cuenta: `SUM('ventas_resumen'[total_ventas])`.
+
+#### 2. Haz uno en tu ordenador
+
+*Solo si usas Power BI Desktop*
+
+*Estás en: Power BI Desktop*
+
+Por si quieres hacer un informe tú, con el ratón, sobre el mismo modelo. El camino de la [etapa 8](#16-los-otros-ficheros) es otro: abre el modelo para cambiarlo. Este solo le pregunta, y no puede estropearlo.
+
+1. Entra con tu cuenta, y abre **Home → Get data → Power BI semantic models** (Inicio → Obtener datos → Modelos semánticos de Power BI).
+2. Elige `ventas_cafe_model`, y pulsa **Connect** (Conectar).
+3. Pon un gráfico, el que quieras.
+4. Abre **File → Save as** (Archivo → Guardar como). De tipo, elige `.pbip`.
+
+**Qué comprobar:** en la carpeta hay un fichero `.pbip`, y otra carpeta que acaba en `.Report`. El fichero es solo un atajo para abrirlo: tu informe es la carpeta. El modelo no está ahí. Sigue en Fabric, y tu informe le pregunta.
+
+**¿Hay que pagar?** No. Power BI Desktop es gratuito, y guardar en tu ordenador también. Para subir ese informe y repartirlo, mira la tabla del [paso 1](#1-cinco-maneras-de-que-lo-vean).
+
+> **¿Vas a mandarle la carpeta a alguien?** Mira antes si hay otra dentro que se llama `.pbi`, y no la mandes: puede llevar una copia de los datos.
+
+### 8. Una plantilla, y una dirección
+
+*Solo si usas Power BI Desktop*
+
+Son dos ficheros para pasárselos a otra persona. Ninguno lleva datos ni contraseñas:
+
+- **Plantilla (.pbit).** Un informe ya montado, con sus páginas y sus cuentas, y vacío. *Como un molde de bizcocho: la masa la pones tú.*
+- **Dirección (.pbids).** Dónde están los datos, y nada más. Quien lo abre entra con su cuenta. *Como una tarjeta con la dirección, y sin la llave.*
+
+#### 1. Guarda la plantilla
+
+1. Abre un informe tuyo, y quita los filtros que lleven un nombre. Los datos no van en la plantilla, pero lo que pone en un filtro, sí.
+2. Abre **File → Export → Power BI template** (Archivo → Exportar → Plantilla de Power BI).
+3. Escribe para qué sirve, y pulsa **OK** (Aceptar).
+
+#### 2. Guarda la dirección
+
+Con el informe del paso 7 no se puede: le pregunta a un modelo de Fabric, y una dirección no sabe abrirlo. Hace falta otro, que lea de un sitio al que también llegue la otra persona, como una base de datos.
+
+1. En ese informe, abre **File → Options and settings → Data source settings** (Archivo → Opciones y configuración → Configuración de origen de datos).
+2. Elige el origen, y pulsa **Export PBIDS**.
+
+**Qué comprobar:** ábrelos con doble clic. La plantilla abre un informe nuevo, ya montado, y va a buscar los datos con tu cuenta. La dirección te pide entrar, y después, qué tablas quieres.
+
+**¿Hay que pagar?** No, ninguno de los dos.
+
+> **¿Y una dirección para los datos del café?** Solo podría llevar a tu lakehouse, por su puerta de SQL, y allí los roles del modelo no cuentan: quien tiene permiso ve la tabla entera. Es para quien prepara los datos contigo, y no para quien solo mira. Para que otra persona use tu modelo, sigue con el paso 9.
+
+### 9. Que otra persona haga su propio informe
+
+*Estás en: Fabric*
+
+Alguien del equipo quiere otro gráfico, y otro, y otro. No le mandes un fichero: dale permiso para usar tu modelo. Así, Ventas quiere decir lo mismo en su informe y en el tuyo.
+
+- **Permiso de crear.** Deja hacer informes nuevos con tu modelo, y no deja cambiarlo. En Fabric se llama *Build*. *Como prestar tu cocina: cada uno hace su plato, y nadie toca tus recetas.*
+
+1. En los tres puntos de `ventas_cafe_model`, pulsa **Manage permissions** (Administrar permisos).
+2. En **Direct access** (Acceso directo), pulsa **Add user** (Agregar usuario).
+3. Escribe el correo de esa persona.
+4. Hay tres casillas. Deja marcada solo la de crear: **Allow recipients to build content with the data associated with this semantic model** (Permitir que los destinatarios compilen contenido con los datos asociados a este modelo semántico). Las otras dos le dejarían cambiar tu modelo, o repartirlo.
+5. Pulsa **Grant access** (Conceder acceso).
+
+Esa persona lo abre en Power BI Desktop, como en el [paso 7](#2-haz-uno-en-tu-ordenador). Y ve más que con la aplicación:
+
+| | Con la aplicación | Con el permiso de crear |
+|---|---|---|
+| Las filas | Las de su rol | Las de su rol |
+| Las columnas escondidas | No le salen | Le salen todas |
+| Llevarse los datos a Excel | Lo que tú decidas, en la [etapa 13](#9-decide-si-se-pueden-llevar-los-datos) | Sí, también las filas de debajo |
+| Entrar con otros programas | No | Sí, para mirar |
+
+Por eso en la etapa 6 dejaste esa casilla sin marcar. Dale este permiso solo a quien hace informes contigo, y nunca a un público entero. ¿Hay una columna que no puede ver? Esconderla no basta: [ciérrala](#12-cierra-una-columna).
+
+**Qué comprobar:** que ponga Ventas en su informe, y te diga qué sale. Si es de la cocina, 10.849,2: el rol también manda ahí. ¿No le sale nada? Le falta su rol.
+
+**¿Hay que pagar?** Sí. Para guardar su informe en un área y repartirlo, esa persona necesita también una licencia de pago. Con la gratuita, solo puede hacerlo para ella, en **My workspace** (Mi área de trabajo), y si tu capacidad es F64 o más.
+
+> **¿Y si un día borras tu modelo?** Su informe deja de funcionar. Antes de cambiarlo o de borrarlo, mira quién lo usa: es el [análisis de impacto](#13-antes-de-cambiar-algo-mira-el-impacto).
+
+### 10. La puerta para otros programas
+
+*Solo para leer*
+
+Hay programas que no son de Fabric y saben trabajar con un modelo. Entran por una puerta que se llama **XMLA**, con la dirección de tu área: empieza por `powerbi://`, y está en la [etapa 8](#16-los-otros-ficheros). Basta con saber que existe, y para qué:
+
+| Quieres… | ¿Hace falta? |
+|---|---|
+| Que la gente vea tu informe | No |
+| Que otra persona haga informes con tu modelo | No: basta con el [paso 9](#9-que-otra-persona-haga-su-propio-informe) |
+| Saber por qué una cuenta tarda, con DAX Studio | Sí, para leer |
+| Cambiar el modelo, con Tabular Editor | Sí, para escribir. En un proyecto de la guía, pídeselo mejor a Claude: así queda en tus versiones |
+
+Con el permiso de crear, por ahí se pregunta y no se cambia nada, y los roles siguen contando. Con una llave de Admin, Member o Contributor, se ve todo. Y se puede cambiar, si quien lleva la capacidad lo ha permitido.
+
+**¿Hay que pagar?** El área tiene que estar en una capacidad, o en Premium por usuario, que es otra licencia de pago. DAX Studio y Tabular Editor 2 son de código abierto, y gratuitos.
+
+### 11. Lo que todavía falta
+
+*Solo para leer*
+
+| Esto | Qué pasa |
+|---|---|
+| Que la aplicación la monte Claude | No la monta. La guía no tiene un comando para eso: los botones los pulsas tú |
+| Llevarla a Producción | Con el comando de la guía no viaja: móntala allí a mano, y da los accesos otra vez. Si tus áreas van con Git, o con una canalización de implementación, Microsoft dice que sí viaja, menos las personas |
+| Que se borre con el proyecto | No se borra, porque no la creó Claude. En sus tres puntos, pulsa **Delete** (Eliminar). Tus informes se quedan, y la gente pierde lo que le dio la aplicación |
+| La hoja, dentro de Producción | Todavía no: se queda en Pruebas |
+| Repartir a gente de fuera de tu empresa | Aquí no está. Pregúntalo a quien lleva Fabric en tu empresa |
+| Ver esto funcionar | Lo primero que voy a mirar es la tabla del [paso 4](#4-dales-acceso-y-compruébalo), con otras cuentas |
+
+### 12. La chuleta de repartir
+
+*Solo para leer*
+
+| Quiero… | Qué hago |
+|---|---|
+| Que una persona vea mi informe | El enlace de la etapa 6 |
+| Juntar varios informes en un sitio | **New** (Nuevo), y **Org app** (Aplicación de la organización) |
+| Que cada grupo encuentre lo suyo | Un público para cada uno, en **Manage audiences** (Administrar audiencias) |
+| Que cada persona vea solo sus filas | Su rol, o su fila en la lista. Un público no lo hace |
+| Sacar a alguien | **Manage access** (Administrar acceso), y **Remove access** (Quitar acceso) |
+| Que el informe llegue solo | **Subscribe** (Suscribirse). Si hay roles, cada persona pide el suyo |
+| Que otra persona haga informes | Permiso de crear, en los tres puntos del modelo |
+
+Quédate con dos frases:
+
+- Un público dice qué piezas salen. Un rol dice qué filas.
+- Un correo y un papel llevan lo que ve quien los hace.
+
 ## Ayuda
 
 Busca aquí lo que necesites. No hace falta leerla entera.
@@ -7514,6 +7863,7 @@ Por orden alfabético. Las que tienen enlace están contadas con un ejemplo.
 | [Acceso directo (shortcut)](#1-acerca-tu-tabla-gold) | Lleva a una tabla que está en otro sitio, y no la copia. Como los iconos de tu escritorio |
 | [Analizador de buenas prácticas (Best Practice Analyzer)](#20-antes-de-publicar-que-alguien-lo-mire) | Busca malas costumbres en tu modelo. Como el corrector de los textos |
 | [API](#una-api) | Una ventanilla donde un programa le pide datos a otro |
+| [Aplicación (org app)](#2-monta-la-aplicación) | Un sitio con varios informes, un menú y un solo enlace. Como una tienda: la gente ve el escaparate, y no el almacén |
 | [Área de trabajo](#1-mira-qué-tienes) | La carpeta de Fabric donde está tu proyecto |
 | [Biblioteca de variables (variable library)](#16-la-biblioteca-de-variables) | Una pieza del área, con los valores que cambian en cada sitio. Los de un sitio son un conjunto de valores (value set) |
 | [Bronze, silver y gold](#2-las-tres-capas-bronze-silver-y-gold) | Las tres capas: lo que llega, lo limpio y lo sumado. También se llama arquitectura medallion |
@@ -7565,6 +7915,7 @@ Por orden alfabético. Las que tienen enlace están contadas con un ejemplo.
 | Kafka y AMQP | Otras dos maneras de enviar eventos a un Eventstream |
 | [KQL](#12-mira-las-consultas-del-eventhouse) | El idioma para preguntar a un Eventhouse |
 | [Lakehouse](#1-cuatro-palabras-que-vas-a-ver) | Donde se guardan tus ficheros y tus tablas. Como tu nevera |
+| [Licencia](#1-cinco-maneras-de-que-lo-vean) | Lo que tu cuenta puede hacer en Power BI. Para repartir hace falta una de pago, como Power BI Pro, o su prueba gratuita |
 | [Linaje](#12-sigue-el-dibujo-el-linaje) y [análisis de impacto](#13-antes-de-cambiar-algo-mira-el-impacto) | Un dibujo que une cada pieza con la que le da los datos. Y la lista de lo que cuelga de una, para mirarla antes de cambiarla |
 | [Llave del área](#4-las-cuatro-llaves-del-área) | Admin, Member, Contributor o Viewer. Vale para todo lo que hay dentro del área. Fabric lo llama rol |
 | [Marca de agua (watermark)](#9-una-venta-llega-tarde) | Hasta dónde se ha leído. En directo, una hora: lo que pasó antes ya no se espera |
@@ -7582,11 +7933,13 @@ Por orden alfabético. Las que tienen enlace están contadas con un ejemplo.
 | [Parámetro y regla de implementación (deployment rule)](#15-la-trampa-mira-de-dónde-lee-el-modelo) | Un hueco con nombre, que se rellena aparte. Y la nota que dice con qué se rellena al llegar a Producción |
 | Parquet | Un fichero que guarda una tabla en poco sitio. No se abre con Excel |
 | [PBIP, PBIT y PBIDS](#16-los-otros-ficheros) | Tres ficheros de Power BI Desktop. El proyecto, abierto en ficheros de texto: es el bueno para Git. La plantilla: el informe montado, sin datos. Y la dirección de los datos, sin la llave |
+| [Permiso de crear (Build)](#9-que-otra-persona-haga-su-propio-informe) | Deja hacer informes nuevos con tu modelo, sin cambiarlo. Como prestar tu cocina: cada uno hace su plato, y nadie toca tus recetas |
 | [Pipeline](#1-cuatro-palabras-que-vas-a-ver) | La lista de pasos, con un solo botón. En español, canalización |
 | Power BI | El programa de Microsoft que hace los informes. Está dentro de Fabric |
 | Power Query | La herramienta de Excel para traer y cambiar datos con botones |
 | [Proyecto de base de datos (`.sqlproj`)](#16-los-otros-ficheros) | El plano de una base de datos: qué tablas hay, y cómo son |
 | [Pruebas y Producción](#1-qué-viaja-y-qué-no) | Tus dos áreas. En una cambias cosas, y las miras antes que nadie. La otra es la que usa la gente: ahí solo llega lo que ya has comprobado |
+| [Público (audience)](#3-un-público-para-cada-grupo) | Unas personas, y lo que sale en su menú de la aplicación. Dice qué piezas ven, y no qué filas |
 | [Puerta de enlace (gateway)](#3-pregunta-si-hace-falta-una-puerta-de-enlace) | El programa que deja pasar los datos de tu empresa hasta Fabric |
 | Python | El idioma en que está escrita la guía. Solo hay que instalarlo |
 | [Rama (branch) y pull request](#15-un-área-para-cada-persona) | Una copia aparte, para probar sin tocar la buena. Y pedir que la miren, antes de juntarla. Como dar a leer un borrador |
@@ -7677,7 +8030,7 @@ Con cada origen, los totales eran iguales en silver, en gold y en el modelo. Las
 
 **Sin probar todavía:**
 
-- Las etapas 10 a 14, enteras. He comprobado los ficheros en mi ordenador, con un Fabric de mentira. Falta abrirlos en el de verdad
+- Las etapas 10 a 15, enteras. He comprobado los ficheros en mi ordenador, con un Fabric de mentira. Falta abrirlos en el de verdad. La 15 no lleva ficheros: son botones, y falta pulsarlos
 - Que otra persona abra tu informe con su cuenta (etapas 6 y 9). Lo he mirado con la mía, y con **Test as role** (Probar como rol)
 - Poner una etiqueta de confidencialidad, y quedarse con la pieza de quien ya no está (etapa 7)
 - Crear la cuenta y el repositorio en GitHub, entrar allí por primera vez, el trabajo en equipo con Git, y los otros ficheros del paso 16 (etapa 8)
@@ -7709,6 +8062,7 @@ Son dos exámenes de Microsoft sobre Fabric: el DP-700, para quien mueve y prepa
 | 11 | Un esquema en estrella, relaciones, DAX con variables, grupos de cálculo, parámetros de campo, y elegir el modo de almacenamiento | Solo la estrella | Sí |
 | 13 | Seguridad dinámica por filas en un modelo, y quién puede exportar los datos | | Sí |
 | 14 | Seleccionar, filtrar y agregar datos con el editor de consultas visual, SQL, KQL y DAX; vistas, funciones y procedimientos almacenados | Solo SQL y KQL | Sí |
+| 15 | Un proyecto de Power BI Desktop (`.pbip`), piezas que se reutilizan (`.pbit`, `.pbids` y modelos compartidos), y permisos de cada pieza | | Sí |
 
 **Lo que piden y aquí no está:** duplicar una base de datos en Fabric (*mirroring*), los accesos directos de OneLake (*shortcuts*), menos el de la [etapa 14](#1-acerca-tu-tabla-gold), lanzar algo cuando pasa algo (disparadores por eventos), las alertas de Activator, y afinar a fondo un warehouse o Spark. Del DP-600, los modelos compuestos, las tablas puente, la actualización incremental de un modelo y buscar por qué va lento.
 
@@ -7718,6 +8072,5 @@ La lista entera y al día es la de Microsoft: [DP-700](https://learn.microsoft.c
 
 Esto es lo siguiente, y ya lo estoy preparando:
 
-- **Las aplicaciones de Fabric.** Para repartir varios informes juntos.
-- **Lo nuevo, en Producción.** La estrella, la hoja y la lista de personas, que ahora se quedan en Pruebas.
+- **Lo nuevo, en Producción.** La estrella, la hoja y la lista de personas, que ahora se quedan en Pruebas. Y la aplicación, que con el comando de la guía todavía no viaja.
 - **Más del DP-600.** Unir dos modelos, y buscar por qué un modelo o una consulta va lento.

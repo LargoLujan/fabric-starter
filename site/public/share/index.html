@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; media-src 'self'; base-uri 'none'; form-action 'none'; frame-src https://www.youtube-nocookie.com">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Share your report · Microsoft Fabric from scratch, step by step</title>
+<meta name="description" content="In stage 6 you shared your report with a link. With only one, that is fine. But now you have a sheet to print too, and maybe another report: three links, and nobody knows which one was which. At the end of this stage there is an app: only one place, with only one link, where each group finds what is theirs. And you know what to do when somebody asks you for an email each Monday, or wants to make their own report with your data.">
+<meta name="author" content="Manuel Luján Vílchez">
+<link rel="canonical" href="https://manuellujanvilchez.onrender.com/fabric-starter/share/">
+<link rel="alternate" hreflang="en" href="https://manuellujanvilchez.onrender.com/fabric-starter/share/">
+<link rel="alternate" hreflang="es" href="https://manuellujanvilchez.onrender.com/fabric-starter/es/repartir/">
+<meta name="theme-color" content="#0b1020">
+<meta property="og:title" content="Share your report · Microsoft Fabric from scratch, step by step">
+<meta property="og:description" content="In stage 6 you shared your report with a link. With only one, that is fine. But now you have a sheet to print too, and maybe another report: three links, and nobody knows which one was which. At the end of this stage there is an app: only one place, with only one link, where each group finds what is theirs. And you know what to do when somebody asks you for an email each Monday, or wants to make their own report with your data.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://manuellujanvilchez.onrender.com/fabric-starter/share/">
+<meta property="og:image" content="https://manuellujanvilchez.onrender.com/fabric-starter/art/cover-en.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../art/icon.png" type="image/png">
+<link rel="preload" href="../fonts/pixel.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="../style.css?v=f1357421">
+</head>
+<body id="top" data-copy="Copy" data-copied="Copied" data-close="Close">
+<div class="progress" aria-hidden="true"><span></span></div>
+<header class="bar"><a class="brand" href="https://manuellujanvilchez.onrender.com/" aria-label="Website of Manuel Luján Vílchez"><img src="../art/icon.png" alt="" width="28" height="28">MLV</a>
+<a class="apart" href="../index.html">Start</a><a class="apart" href="../help/index.html">Help</a><nav class="stages" aria-label="Stages"><a class="before" rel="prev" href="../ask-your-data/index.html"><small>Before</small> <span>14. Ask your data yourself</span></a><details class="all"><summary><span><small>Stage 15 of 15</small><span class="track" aria-hidden="true"><span><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i></span><span><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i></span><span><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="on"></i></span></span></span> <span><b>Share your report</b> <i>All</i></span></summary><div class="blocks"><div><p>Build it</p><ol><li><a href="../index.html#step-1"><b>1</b> <span>Get everything ready</span></a></li><li><a href="../first-project/index.html"><b>2</b> <span>Your first project</span></a></li><li><a href="../your-data/index.html"><b>3</b> <span>With your own data</span></a></li><li><a href="../loads/index.html"><b>4</b> <span>Loads that run by themselves</span></a></li><li><a href="../live-data/index.html"><b>5</b> <span>Live data</span></a></li></ol></div><div><p>Look after it</p><ol><li><a href="../who-sees-what/index.html"><b>6</b> <span>Who sees what</span></a></li><li><a href="../order/index.html"><b>7</b> <span>Order and trust</span></a></li><li><a href="../versions/index.html"><b>8</b> <span>Your versions, with Git</span></a></li><li><a href="../production/index.html"><b>9</b> <span>From tests to production</span></a></li></ol></div><div><p>Make it better</p><ol><li><a href="../style/index.html"><b>10</b> <span>A report in your style</span></a></li><li><a href="../better-model/index.html"><b>11</b> <span>A model that answers more</span></a></li><li><a href="../to-print/index.html"><b>12</b> <span>A report to print</span></a></li><li><a href="../one-rule/index.html"><b>13</b> <span>One rule for everybody</span></a></li><li><a href="../ask-your-data/index.html"><b>14</b> <span>Ask your data yourself</span></a></li><li><a href="#top" aria-current="page"><b>15</b> <span>Share your report</span> <em>You are here</em></a></li></ol></div></div></details></nav>
+<div class="lang" role="group" aria-label="Language"><a lang="es" href="../es/repartir/index.html">ES</a><a lang="en" href="#top" aria-current="page">EN</a></div></header>
+<div class="band top"><div class="wide text"><p class="count">Stage 15</p><h1>Share your report</h1><p class="intro">In <a href="../who-sees-what/index.html">stage 6</a> you shared your report with a link. With only one, that is fine. But now you have a sheet to print too, and maybe another report: three links, and nobody knows which one was which. At the end of this stage there is an app: only one place, with only one link, where each group finds what is theirs. And you know what to do when somebody asks you for an email each Monday, or wants to make their own report with your data.</p><ol class="flow"><li class="you-build-the-app">You build the app</li><li class="you-make-an-audience-for-each-group">You make an audience for each group</li><li class="you-give-them-access">You give them access</li><li class="you-keep-it-up-to-date">You keep it up to date</li></ol><p><strong>Not tried in Fabric yet.</strong> There is no program of mine here: these are buttons of Fabric and of Power BI, and you click them. Their names, and what each one does, come from the pages of Microsoft, read in December 2026. What is missing is to click them. Does something not come out as it does here? <a target="_blank" rel="noopener" href="https://github.com/LargoLujan/fabric-starter/issues">Tell me</a>.</p><p><strong>Before you begin,</strong> you need two things from <a href="../who-sees-what/index.html">stage 6</a>: the card of your workspace, and the roles, or the list of <a href="../one-rule/index.html">stage 13</a>. Without the card, the others open the app and see no data. Without roles or a list, they see everything. Here we go on with the café.</p><details class="help"><summary>Do you have Production already?</summary><p>Build the app in that workspace, and not in Tests: it is the one that people use. The sheet of <a href="../to-print/index.html">stage 12</a> does not get there yet, so for now only the report goes in.</p></details><table class="stack two">
+<thead>
+<tr>
+<th>What you want</th>
+<th>Your steps</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Somebody to open your report, and nothing else</td>
+<td>None. The link of stage 6 is enough</td>
+</tr>
+<tr>
+<td>The report and the sheet, in the same place</td>
+<td>From 1 to 5</td>
+</tr>
+<tr>
+<td>The report to reach them by itself, by email</td>
+<td><a href="#6-have-it-arrive-by-email">Step 6</a></td>
+</tr>
+<tr>
+<td>To see your project from the inside, or to pass on a template</td>
+<td><a href="#7-your-project-in-text-files">Step 7</a> and <a href="#8-a-template-and-an-address">step 8</a></td>
+</tr>
+<tr>
+<td>Another person to make their own report</td>
+<td><a href="#9-let-another-person-make-their-own-report">Step 9</a></td>
+</tr>
+<tr>
+<td>To prepare for DP-600</td>
+<td>From 7 to 10</td>
+</tr>
+</tbody>
+</table></div></div>
+<main class="band"><div class="guide"><nav class="list" id="list"><h2>The 12 steps</h2><ol><li><a href="#1-five-ways-for-them-to-see-it"><b>1</b><span>Five ways for them to see it</span></a></li><li><a href="#2-build-the-app"><b>2</b><span>Build the app</span></a></li><li><a href="#3-an-audience-for-each-group"><b>3</b><span>An audience for each group</span></a></li><li><a href="#4-give-them-access-and-check-it"><b>4</b><span>Give them access, and check it</span></a></li><li><a href="#5-keep-it-up-to-date"><b>5</b><span>Keep it up to date</span></a></li><li><a href="#6-have-it-arrive-by-email"><b>6</b><span>Have it arrive by email</span></a></li><li><a href="#7-your-project-in-text-files"><b>7</b><span>Your project, in text files</span></a></li><li><a href="#8-a-template-and-an-address"><b>8</b><span>A template, and an address</span></a></li><li><a href="#9-let-another-person-make-their-own-report"><b>9</b><span>Let another person make their own report</span></a></li><li><a href="#10-the-door-for-other-programs"><b>10</b><span>The door for other programs</span></a></li><li><a href="#11-what-is-still-missing"><b>11</b><span>What is still missing</span></a></li><li><a href="#12-the-cheat-sheet-of-sharing"><b>12</b><span>The cheat sheet of sharing</span></a></li></ol></nav>
+<div class="text"><section class="stage" id="1-five-ways-for-them-to-see-it"><p class="count">Step 1 of 12</p><h2 tabindex="-1">Five ways for them to see it</h2><p class="places"><span class="place at-read">Only to read</span></p><p>All of them show the same report. What separates them is a question: when it opens, does Fabric look at who you are?</p><table class="stack">
+<thead>
+<tr>
+<th>The way</th>
+<th>What reaches them</th>
+<th>Do they see only what is theirs?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A link, the one of stage 6</td>
+<td>A report</td>
+<td>Yes, what their role says</td>
+</tr>
+<tr>
+<td>An app</td>
+<td>Several reports, with a menu</td>
+<td>Yes, what their role says</td>
+</tr>
+<tr>
+<td>Inside Teams or PowerPoint</td>
+<td>The report, without leaving there</td>
+<td>Yes, what their role says</td>
+</tr>
+<tr>
+<td>An email</td>
+<td>A photo of the report</td>
+<td>No: what the person who creates it sees</td>
+</tr>
+<tr>
+<td>Paper, or a PDF</td>
+<td>The sheet of stage 12</td>
+<td>No: what the person who makes it sees</td>
+</tr>
+</tbody>
+</table><p>The first three are doors: each person comes in with their account, and they need access and their role. The last two are photos: whoever has them, sees them.</p><blockquote>
+<p><strong>There is a sixth one, and do not use it.</strong> In <strong>File → Embed report</strong> there is <strong>Publish to web (public)</strong>. It leaves your report open on the Internet: anybody sees it, without an account, and they can get to the data underneath too.</p>
+</blockquote><p><strong>Do you have to pay?</strong> It depends on two things:</p><ul class="words"><li class="license"><svg class="sign" viewBox="0 0 10 11" width="40" height="44" aria-hidden="true"><path d="M4 0h2v1h-2zM4 1h2v1h-2zM0 2h10v1h-10zM0 3h1v1h-1zM9 3h1v1h-1zM0 4h1v1h-1zM4 4h2v1h-2zM9 4h1v1h-1zM0 5h1v1h-1zM4 5h2v1h-2zM9 5h1v1h-1zM0 6h1v1h-1zM3 6h4v1h-4zM9 6h1v1h-1zM0 7h1v1h-1zM3 7h4v1h-4zM9 7h1v1h-1zM0 8h1v1h-1zM9 8h1v1h-1zM0 9h1v1h-1zM2 9h6v1h-6zM9 9h1v1h-1zM0 10h10v1h-10z" fill="currentColor"/></svg><div><b>License</b><span>What your account can do in Power BI. With the free one, you work for yourself. With a paid one, such as Power BI Pro, you also share.</span><i>Like a membership card: one lets you in, and another one lets you bring guests.</i></div></li><li class="capacity"><svg class="sign" viewBox="0 0 7 9" width="28" height="36" aria-hidden="true"><path d="M4 0h3v1h-3zM3 1h3v1h-3zM2 2h3v1h-3zM1 3h6v1h-6zM3 4h3v1h-3zM2 5h3v1h-3zM1 6h3v1h-3zM1 7h2v1h-2zM0 8h1v1h-1z" fill="currentColor"/></svg><div><b>Capacity</b><span>The power of Fabric that you have, in sizes. The one of the free trial can be F4 or F64.</span><i>Like the electric power of a house.</i></div></li></ul><table class="stack">
+<thead>
+<tr>
+<th>The way</th>
+<th>What you need</th>
+<th>What the person who looks at it needs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Link, app, Teams or PowerPoint</td>
+<td>A paid license, or <a href="../index.html#step-2">the free trial of Power BI</a></td>
+<td>With a capacity smaller than F64, the same as you. With F64 or more, the free one is enough</td>
+</tr>
+<tr>
+<td>An email to other people</td>
+<td>A paid license</td>
+<td>To read the email, nothing</td>
+</tr>
+<tr>
+<td>Paper, or a PDF</td>
+<td>The same as to open the sheet</td>
+<td>Nothing</td>
+</tr>
+</tbody>
+</table><details class="help"><summary>How do you put it in Teams, or in PowerPoint?</summary><p>In the channel of Teams, click <strong>+</strong>, choose <strong>Power BI</strong>, and click <strong>Save</strong>. Paste the link in <strong>Paste a Power BI link</strong>, and finish with <strong>Add tab</strong>. For PowerPoint, in the report, click <strong>Share</strong>, and <strong>Open in PowerPoint</strong>. Putting it there, and nothing else, does not give permission to anybody. And careful in PowerPoint with <strong>Public snapshot</strong>: that one is already a photo, and anybody who opens the presentation sees it.</p></details></section><section class="stage" id="2-build-the-app"><p class="count">Step 2 of 12</p><h2 tabindex="-1">Build the app</h2><p class="places"><span class="place at-fabric">You are in: Fabric</span></p><ul class="words"><li class="app"><svg class="sign" viewBox="0 0 10 9" width="40" height="36" aria-hidden="true"><path d="M1 0h8v1h-8zM0 1h1v1h-1zM2 1h2v1h-2zM6 1h2v1h-2zM9 1h1v1h-1zM0 2h1v1h-1zM2 2h2v1h-2zM6 2h2v1h-2zM9 2h1v1h-1zM0 3h10v1h-10zM1 4h1v1h-1zM8 4h1v1h-1zM1 5h1v1h-1zM3 5h2v1h-2zM6 5h1v1h-1zM8 5h1v1h-1zM1 6h1v1h-1zM3 6h2v1h-2zM6 6h1v1h-1zM8 6h1v1h-1zM1 7h1v1h-1zM6 7h1v1h-1zM8 7h1v1h-1zM1 8h8v1h-8z" fill="currentColor"/></svg><div><b>App</b><span>A place with your report, your sheet and whatever you want to add, with a menu and only one link. In Fabric it is called an <em>org app</em>.</span><i>Like a store: people see what you have put in the window, and not the storeroom.</i></div></li></ul><ol>
+<li>Go into your workspace: Tests, or the one of Production if you have it already. Click <strong>New</strong>. If you do not see it, it is <strong>New item</strong>.</li>
+<li>Choose <strong>Org app</strong>, and give it a name: <code>Coffee sales</code>.</li>
+<li>Click <strong>Create</strong>.</li>
+<li>Click <strong>Add content</strong>. Check <code>coffee_sales_report</code> and, if you made it, the sheet: <code>coffee_sales_to_print</code>.</li>
+<li>Click <strong>Add to app</strong>. Does <strong>Next: Visibility</strong> come out first? Click it, and leave the two pieces checked.</li>
+<li>Click <strong>Save</strong>.</li>
+</ol><p class="check"><strong>What to check:</strong> click <strong>View app</strong>. In the menu are the report and the sheet, and the report says 19,004.1. Outside your workspace, nobody sees it yet.</p><p><strong>Do you have to pay?</strong> The app is not paid for separately. It takes the same as the link, and that is true for steps 2 to 5.</p><details class="help"><summary>Do you want a cover?</summary><p>Click <strong>Add</strong>, and <strong>Overview</strong>: a page with everything that is inside. What opens first is the first thing in the menu. To move it up, in its three dots, click <strong>Move up</strong>, and save again.</p></details><details class="help"><summary>And the badge, and the description?</summary><p>The app has its own, separate from the ones of your report. You add them in its <strong>Settings</strong>. What each badge means is in <a href="../order/index.html#5-the-three-badges">stage 7</a>.</p></details><details class="help"><summary>Does it not let you save?</summary><p>You do not have permission to share what you have put inside. In practice, it takes the Admin key of the workspace, or the Member one.</p></details></section><section class="stage" id="3-an-audience-for-each-group"><p class="count">Step 3 of 12</p><h2 tabindex="-1">An audience for each group</h2><p class="places"><span class="place at-fabric">You are in: Fabric</span></p><p>The report is for everybody. The sheet, only for the accountants. You do not need two apps: two audiences are enough.</p><p>Do you not have the sheet, or are you building the app in Production? Then the audience that comes already made is enough. Go on to <a href="#4-give-them-access-and-check-it">step 4</a>, and put everybody in it.</p><ul class="words"><li class="audience"><svg class="sign" viewBox="0 0 11 8" width="44" height="32" aria-hidden="true"><path d="M1 0h3v1h-3zM7 0h3v1h-3zM1 1h3v1h-3zM7 1h3v1h-3zM1 2h3v1h-3zM7 2h3v1h-3zM1 4h3v1h-3zM7 4h3v1h-3zM0 5h5v1h-5zM6 5h5v1h-5zM0 6h5v1h-5zM6 6h5v1h-5zM0 7h5v1h-5zM6 7h5v1h-5z" fill="currentColor"/></svg><div><b>Audience</b><span>Some people, and what is in their menu. In Fabric it has the same name.</span><i>Like the menus of a restaurant: one for children, another one for adults, and only one kitchen.</i></div></li></ul><ol>
+<li>Open the app, and click <strong>Edit app</strong>.</li>
+<li>Click <strong>Manage audiences</strong>. There is one audience already.</li>
+<li>In the three dots of that audience, click <strong>Rename</strong>, and call it <code>Team</code>.</li>
+<li>Click <strong>New audience</strong>, and call it <code>Accountants</code>.</li>
+<li>Check what each one sees. There is a box for each piece and each audience: leave them as in the table below.</li>
+<li>Click <strong>Save</strong>.</li>
+</ol><table class="small">
+<thead>
+<tr>
+<th>The piece</th>
+<th>Team</th>
+<th>Accountants</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code class="name">coffee_sales_report</code></td>
+<td>Yes</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code class="name">coffee_sales_to_print</code></td>
+<td>No</td>
+<td>Yes</td>
+</tr>
+</tbody>
+</table><blockquote>
+<p><strong>An audience is not a lock.</strong> It says which pieces are in the menu of each group. It does not say which rows. The kitchen and the counter are in the same audience, and they open the same report. What makes each one see only what is theirs is the roles of <a href="../who-sees-what/index.html">stage 6</a>, or the list of <a href="../one-rule/index.html">stage 13</a>.</p>
+</blockquote><p class="check"><strong>What to check:</strong> open <strong>Manage audiences</strong> again. The sheet is checked in Accountants, and not in Team.</p><details class="help"><summary>Can they open a piece that is not checked?</summary><p>As a rule, no: when you clear the box, the app takes its permission away too. But there is an option that changes it, <strong>Access to hidden content</strong>, inside <strong>Item access setting</strong>. If you turn it on in only one audience, everybody can open everything. Leave it off.</p></details><details class="help"><summary>Did you make another report for the counter, in stage 6?</summary><p>Then there are three audiences. In the one of the counter, check only its copy, <code>coffee_sales_report_counter</code>. And in Team, the kitchen stays, with the usual report.</p></details></section><section class="stage" id="4-give-them-access-and-check-it"><p class="count">Step 4 of 12</p><h2 tabindex="-1">Give them access, and check it</h2><p class="places"><span class="place at-fabric">You are in: Fabric</span></p><ol>
+<li>In the app, click <strong>Share</strong>, and <strong>Add person or group</strong>.</li>
+<li>Write the group of the kitchen and the one of the counter, or their emails, and choose the audience Team.</li>
+<li>Is there an option for them to share it too? Leave it unchecked.</li>
+<li>Do the same with the accountants, and the audience Accountants.</li>
+<li>Fabric tells them by email. Is it a group without email? Then pass on the link yourself: <strong>Share</strong>, and <strong>Copy link to this app</strong>. It only opens for people who already have access.</li>
+</ol><p>And no key of the workspace. The roles do not filter a person who has one.</p><p class="check"><strong>What to check:</strong> you cannot do it with your account, because it shows you everything. <strong>Preview app</strong> is no good either: it is your account. Ask one person of each group to open it with theirs, and to tell you what they see:</p><table class="small">
+<thead>
+<tr>
+<th>Who</th>
+<th>What is in their menu</th>
+<th>Which total they see</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The kitchen</td>
+<td>The report</td>
+<td>10,849.2</td>
+</tr>
+<tr>
+<td>The counter</td>
+<td>The report</td>
+<td>8,154.9</td>
+</tr>
+<tr>
+<td>The accountants</td>
+<td>The report and the sheet</td>
+<td>19,004.1</td>
+</tr>
+</tbody>
+</table><p>In the sheet, the total of the accountants has two decimals: 19,004.10. It is the same one.</p><p>And one more question, for Claude: “is it really closed?”. It is <a href="../one-rule/index.html#8-ask-if-it-is-really-closed">step 8 of stage 13</a>, and it looks for other open doors. It does not look at the audiences of the app: you look at those yourself.</p><details class="help"><summary>Does the app open, and the report has no data?</summary><p>The app opens the door, and the model gives the data. If it happens to one person, what is missing is their <a href="../who-sees-what/index.html#3-put-each-person-in-their-role">role</a>, or their row in the <a href="../one-rule/index.html#6-somebody-comes-in-and-another-person-leaves">list</a>. If it happens to everybody, look at the <a href="../who-sees-what/index.html#4-make-the-model-use-the-card">card</a>.</p></details><details class="help"><summary>Did you give them access, and they say that they do not have it?</summary><p>With a large group it can take a while. After that, they sign out of Fabric and sign in again.</p></details><details class="help"><summary>Where do they find it another day?</summary><p>In Fabric, on the left, in <strong>Apps</strong>. It is not in <strong>My apps</strong> yet.</p></details><details class="help"><summary>And the links of stage 6?</summary><p>They still open. If nobody needs them now, remove them: in the three dots of the report, <strong>Manage permissions</strong>, and <strong>Links</strong>. That way you look after only one door.</p></details></section><section class="stage" id="5-keep-it-up-to-date"><p class="count">Step 5 of 12</p><h2 tabindex="-1">Keep it up to date</h2><p class="places"><span class="place at-fabric">You are in: Fabric</span></p><p>Inside the app there is no copy of your report: it is yours. That is why almost everything stays up to date, and you do nothing:</p><table class="stack two">
+<thead>
+<tr>
+<th>You change…</th>
+<th>When people see it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The data, with a new load</td>
+<td>The next time that they open the report</td>
+</tr>
+<tr>
+<td>The report: a color, a chart</td>
+<td>As soon as it is saved in Fabric</td>
+</tr>
+<tr>
+<td>What is in the app, or its audiences</td>
+<td>When you click <strong>Save</strong></td>
+</tr>
+</tbody>
+</table><p><strong>To add a report:</strong></p><ol>
+<li>Open the app, and click <strong>Edit app</strong>.</li>
+<li>Click <strong>Add content</strong>, and check the report.</li>
+<li>Fabric asks you which audiences see it. Choose them, and click <strong>Add to app</strong>.</li>
+<li>Click <strong>Save</strong>.</li>
+</ol><p><strong>To take a person out:</strong></p><ol>
+<li>Click <strong>Share</strong>, and <strong>Manage access</strong>.</li>
+<li>In the menu of that person, click <strong>Remove access</strong>.</li>
+</ol><p>They lose what the app gave them. Did they have a link too, or a key of the workspace? That still opens: take it away as well.</p><p class="check"><strong>What to check:</strong> click <strong>View app</strong>. The new report is in the menu.</p><details class="help"><summary>And if a change goes wrong?</summary><p>People see it right away. That is what <a href="../production/index.html">Production</a> is for: you change it in Tests, you look at it, and they go on with what they had until you take it there.</p></details><p>There is another kind of app, the <strong>workspace app</strong>. It is the one that was there before, and maybe your company uses that one. It is for the same thing, and this is different:</p><table class="stack">
+<thead>
+<tr>
+<th></th>
+<th>The one of this stage</th>
+<th>The workspace app</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>How it begins</td>
+<td><strong>New</strong>, and <strong>Org app</strong></td>
+<td><strong>Create app</strong>, in your workspace</td>
+</tr>
+<tr>
+<td>How many there can be</td>
+<td>As many as you want</td>
+<td>One in each workspace</td>
+</tr>
+<tr>
+<td>When a change is seen</td>
+<td>Right away</td>
+<td>When you click <strong>Update app</strong></td>
+</tr>
+<tr>
+<td>The sheet to print</td>
+<td>It brings its permission</td>
+<td>You have to give permission yourself, in the model</td>
+</tr>
+<tr>
+<td>If you take somebody out</td>
+<td>They lose the permission of the model too</td>
+<td>You take that permission away yourself</td>
+</tr>
+</tbody>
+</table></section><section class="stage" id="6-have-it-arrive-by-email"><p class="count">Step 6 of 12</p><h2 tabindex="-1">Have it arrive by email</h2><p class="places"><span class="place at-fabric">You are in: Fabric</span></p><p>A photo of the report in their email, each Monday. It is called a subscription, and the buttons are the ones of the sheet: they are in <a href="../to-print/index.html#9-have-it-arrive-by-email">stage 12</a>. Before you click them, decide who creates it, because the email has what <strong>the person who creates it</strong> sees:</p><table class="stack two">
+<thead>
+<tr>
+<th>If…</th>
+<th>It is created by…</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Everybody may see everything</td>
+<td>You, and you write the emails of the others</td>
+</tr>
+<tr>
+<td>Each person sees what is theirs</td>
+<td>Each person, their own</td>
+</tr>
+</tbody>
+</table><p>With the report, three things are different:</p><ol>
+<li>The email has the photo of one page, and in <strong>Report page</strong> you say which one. The whole report, as a PDF, takes a Premium capacity, or a Premium per user license.</li>
+<li>There is a box, <strong>Permission to view the report/dashboard in Power BI</strong>. With it, whoever did not have access to the report gets it. Leave it unchecked: you give access in the app.</li>
+<li>The report can be asked for from inside the app. The sheet cannot: that one, from your workspace.</li>
+</ol><p class="check"><strong>What to check:</strong> click <strong>Run now</strong>, and open the email. If somebody from the kitchen asked for it, it says 10,849.2. Does it say 19,004.1? Somebody who sees everything created it: delete it.</p><p><strong>Do you have to pay?</strong> To send it to other people, yes: a paid license. To ask for yours, also, except if your workspace is in a capacity of the kind that Microsoft calls Premium. With the free trial of Fabric, it does not reach anybody outside your company.</p><details class="help"><summary>Do you want to delete it, or has it stopped arriving?</summary><p>You delete it in <strong>Subscribe</strong>, with the small drawing of the trash can. And it stops arriving after a year, or if you change the name of the page. Then, create it again.</p></details></section><section class="stage" id="7-your-project-in-text-files"><p class="count">Step 7 of 12</p><h2 tabindex="-1">Your project, in text files</h2><p>A Power BI report can be saved in two ways. In a closed block, the <code>.pbix</code>. Or opened up, in a folder with text files, which can be read, compared and kept in Git. The second one is called a project, and its file ends in <code>.pbip</code>.</p><ol class="open"><li id="1-look-at-yours"><h3>Look at yours</h3><p class="places"><span class="place at-code">You are in: VS Code</span></p><p>The guide has written yours like that from the beginning. Had you closed the window? <a href="../first-project/index.html#when-you-come-back-another-day">Go back to your folder</a>. Open the one of your project and, inside, <code>fabric</code>. Only to look, without changing anything:</p><table class="stack two">
+<thead>
+<tr>
+<th>Folder or file</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>coffee_<wbr>sales_<wbr>model.SemanticModel</code></td>
+<td>Your model: a folder</td>
+</tr>
+<tr>
+<td>Inside, <code>definition/<wbr>tables/<wbr>sales_<wbr>summary.tmdl</code></td>
+<td>Your table, with its columns and its totals</td>
+</tr>
+<tr>
+<td>Inside, <code>definition/<wbr>expressions.tmdl</code></td>
+<td>Which lakehouse it reads from</td>
+</tr>
+<tr>
+<td><code class="name">coffee_sales_report.Report</code></td>
+<td>Your report: another folder</td>
+</tr>
+<tr>
+<td>Inside, <code class="name">definition/pages</code></td>
+<td>Its pages, with a file for each chart</td>
+</tr>
+<tr>
+<td>Inside, <code class="name">definition.pbir</code></td>
+<td>Which model it asks</td>
+</tr>
+</tbody>
+</table><p class="check"><strong>What to check:</strong> open <code>sales_summary.tmdl</code>, and look for <code>measure 'Sales'</code>. Next to it is its formula: <code>SUM('sales_summary'[total_sales])</code>.</p></li><li id="2-make-one-on-your-computer"><h3>Make one on your computer</h3><p class="places"><span class="place at-read">Only if you use Power BI Desktop</span></p><p class="places"><span class="place at-code">You are in: Power BI Desktop</span></p><p>In case you want to make a report yourself, with the mouse, on the same model. The way of <a href="../versions/index.html#16-the-other-files">stage 8</a> is another one: it opens the model to change it. This one only asks it, and it cannot spoil it.</p><ol>
+<li>Sign in with your account, and open <strong>Home → Get data → Power BI semantic models</strong>.</li>
+<li>Choose <code>coffee_sales_model</code>, and click <strong>Connect</strong>.</li>
+<li>Put in a chart, any one that you want.</li>
+<li>Open <strong>File → Save as</strong>. For the type, choose <code>.pbip</code>.</li>
+</ol><p class="check"><strong>What to check:</strong> in the folder there is a <code>.pbip</code> file, and another folder that ends in <code>.Report</code>. The file is only a shortcut to open it: your report is the folder. The model is not there. It is still in Fabric, and your report asks it.</p><p><strong>Do you have to pay?</strong> No. Power BI Desktop is free, and saving on your computer is too. To upload that report and share it, look at the table of <a href="#1-five-ways-for-them-to-see-it">step 1</a>.</p><details class="help"><summary>Are you going to send the folder to somebody?</summary><p>First, look if there is another one inside with the name <code>.pbi</code>, and do not send it: it can have a copy of the data.</p></details></li></ol></section><section class="stage" id="8-a-template-and-an-address"><p class="count">Step 8 of 12</p><h2 tabindex="-1">A template, and an address</h2><p class="places"><span class="place at-read">Only if you use Power BI Desktop</span></p><p>They are two files to pass on to another person. Neither of them has data or passwords:</p><ul class="words"><li class="template-pbit"><svg class="sign" viewBox="0 0 12 7" width="48" height="28" aria-hidden="true"><path d="M2 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM5 1h1v1h-1zM0 3h12v1h-12zM0 4h8v1h-8zM1 5h6v1h-6zM2 6h4v1h-4z" fill="currentColor"/></svg><div><b>Template (.pbit)</b><span>A report that is already built, with its pages and its formulas, and empty.</span><i>Like a cake pan: you put in the batter.</i></div></li><li class="address-pbids"><svg class="sign" viewBox="0 0 9 8" width="36" height="32" aria-hidden="true"><path d="M1 0h7v1h-7zM0 1h1v1h-1zM8 1h1v1h-1zM0 2h1v1h-1zM2 2h5v1h-5zM8 2h1v1h-1zM0 3h1v1h-1zM8 3h1v1h-1zM0 4h9v1h-9zM4 5h1v1h-1zM4 6h1v1h-1zM4 7h1v1h-1z" fill="currentColor"/></svg><div><b>Address (.pbids)</b><span>Where the data is, and nothing else. Whoever opens it signs in with their account.</span><i>Like a card with the address, and without the key.</i></div></li></ul><ol class="open"><li id="1-save-the-template"><h3>Save the template</h3><ol>
+<li>Open a report of yours, and remove the filters that have a name in them. The data does not go in the template, but what a filter says does.</li>
+<li>Open <strong>File → Export → Power BI template</strong>.</li>
+<li>Write what it is for, and click <strong>OK</strong>.</li>
+</ol></li><li id="2-save-the-address"><h3>Save the address</h3><p>With the report of step 7 it cannot be done: it asks a model of Fabric, and an address does not know how to open one. It takes another report, which reads from a place that the other person can get to as well, such as a database.</p><ol>
+<li>In that report, open <strong>File → Options and settings → Data source settings</strong>.</li>
+<li>Choose the source, and click <strong>Export PBIDS</strong>.</li>
+</ol><p class="check"><strong>What to check:</strong> open them with a double-click. The template opens a new report, already built, and goes to get the data with your account. The address asks you to sign in and, after that, which tables you want.</p><p><strong>Do you have to pay?</strong> No, for neither of them.</p><details class="help"><summary>And an address for the data of the café?</summary><p>It could only go to your lakehouse, through its SQL door, and there the roles of the model do not count: whoever has permission sees the whole table. It is for people who prepare the data with you, and not for people who only look. For another person to use your model, go on with step 9.</p></details></li></ol></section><section class="stage" id="9-let-another-person-make-their-own-report"><p class="count">Step 9 of 12</p><h2 tabindex="-1">Let another person make their own report</h2><p class="places"><span class="place at-fabric">You are in: Fabric</span></p><p>Somebody on the team wants another chart, and another one, and another one. Do not send them a file: give them permission to use your model. That way, Sales means the same thing in their report and in yours.</p><ul class="words"><li class="build-permission"><svg class="sign" viewBox="0 0 12 5" width="48" height="20" aria-hidden="true"><path d="M1 0h3v1h-3zM0 1h1v1h-1zM4 1h1v1h-1zM0 2h1v1h-1zM4 2h8v1h-8zM0 3h1v1h-1zM4 3h1v1h-1zM7 3h1v1h-1zM10 3h1v1h-1zM1 4h3v1h-3zM7 4h1v1h-1zM10 4h1v1h-1z" fill="currentColor"/></svg><div><b>Build permission</b><span>It lets them make new reports with your model, and it does not let them change it.</span><i>Like lending your kitchen: each person makes their own dish, and nobody touches your recipes.</i></div></li></ul><ol>
+<li>In the three dots of <code>coffee_sales_model</code>, click <strong>Manage permissions</strong>.</li>
+<li>In <strong>Direct access</strong>, click <strong>Add user</strong>.</li>
+<li>Write the email of that person.</li>
+<li>There are three boxes. Leave checked only the one to build: <strong>Allow recipients to build content with the data associated with this semantic model</strong>. The other two would let them change your model, or share it.</li>
+<li>Click <strong>Grant access</strong>.</li>
+</ol><p>That person opens it in Power BI Desktop, as in <a href="#2-make-one-on-your-computer">step 7</a>. And they see more than with the app:</p><table class="stack">
+<thead>
+<tr>
+<th></th>
+<th>With the app</th>
+<th>With the build permission</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The rows</td>
+<td>The ones of their role</td>
+<td>The ones of their role</td>
+</tr>
+<tr>
+<td>The hidden columns</td>
+<td>They do not see them</td>
+<td>They see all of them</td>
+</tr>
+<tr>
+<td>Taking the data to Excel</td>
+<td>What you decide, in <a href="../one-rule/index.html#9-decide-if-the-data-can-be-taken-away">stage 13</a></td>
+<td>Yes, and the rows underneath too</td>
+</tr>
+<tr>
+<td>Coming in with other programs</td>
+<td>No</td>
+<td>Yes, to look</td>
+</tr>
+</tbody>
+</table><p>That is why in stage 6 you left that box unchecked. Give this permission only to people who make reports with you, and never to a whole audience. Is there a column that they must not see? Hiding it is not enough: <a href="../who-sees-what/index.html#12-close-off-a-column">close it off</a>.</p><p class="check"><strong>What to check:</strong> ask them to put Sales in their report, and to tell you what it says. If they are from the kitchen, 10,849.2: the role rules there too. Does nothing come out? What is missing is their role.</p><p><strong>Do you have to pay?</strong> Yes. To save their report in a workspace and share it, that person needs a paid license too. With the free one, they can only do it for themselves, in <strong>My workspace</strong>, and if your capacity is F64 or more.</p><details class="help"><summary>And if you delete your model one day?</summary><p>Their report stops working. Before you change it or delete it, look at who uses it: that is the <a href="../order/index.html#13-before-you-change-something-look-at-the-impact">impact analysis</a>.</p></details></section><section class="stage" id="10-the-door-for-other-programs"><p class="count">Step 10 of 12</p><h2 tabindex="-1">The door for other programs</h2><p class="places"><span class="place at-read">Only to read</span></p><p>There are programs that are not part of Fabric and know how to work with a model. They come in through a door called <strong>XMLA</strong>, with the address of your workspace: it begins with <code>powerbi://</code>, and it is in <a href="../versions/index.html#16-the-other-files">stage 8</a>. It is enough to know that it exists, and what it is for:</p><table class="stack two">
+<thead>
+<tr>
+<th>You want…</th>
+<th>Do you need it?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>People to see your report</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Another person to make reports with your model</td>
+<td>No: <a href="#9-let-another-person-make-their-own-report">step 9</a> is enough</td>
+</tr>
+<tr>
+<td>To know why a formula takes so long, with DAX Studio</td>
+<td>Yes, to read</td>
+</tr>
+<tr>
+<td>To change the model, with Tabular Editor</td>
+<td>Yes, to write. In a project of the guide, ask Claude for it instead: that way it stays in your versions</td>
+</tr>
+</tbody>
+</table><p>With the build permission, people ask through that door and change nothing, and the roles still count. With an Admin, Member or Contributor key, they see everything. And they can change it, if the person who looks after the capacity has allowed it.</p><p><strong>Do you have to pay?</strong> The workspace has to be in a capacity, or in Premium per user, which is another paid license. DAX Studio and Tabular Editor 2 are open source, and free.</p></section><section class="stage" id="11-what-is-still-missing"><p class="count">Step 11 of 12</p><h2 tabindex="-1">What is still missing</h2><p class="places"><span class="place at-read">Only to read</span></p><table class="stack two">
+<thead>
+<tr>
+<th>This</th>
+<th>What happens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Having Claude build the app</td>
+<td>It does not build it. The guide has no command for that: you click the buttons</td>
+</tr>
+<tr>
+<td>Taking it to Production</td>
+<td>With the command of the guide it does not travel: build it there by hand, and give the accesses again. If your workspaces go with Git, or with a deployment pipeline, Microsoft says that it does travel, except the people</td>
+</tr>
+<tr>
+<td>Deleting it with the project</td>
+<td>It is not deleted, because Claude did not create it. In its three dots, click <strong>Delete</strong>. Your reports stay, and people lose what the app gave them</td>
+</tr>
+<tr>
+<td>The sheet, inside Production</td>
+<td>Not yet: it stays in Tests</td>
+</tr>
+<tr>
+<td>Sharing with people outside your company</td>
+<td>It is not here. Ask the person who looks after Fabric in your company</td>
+</tr>
+<tr>
+<td>Seeing this work</td>
+<td>The first thing that I am going to look at is the table of <a href="#4-give-them-access-and-check-it">step 4</a>, with other accounts</td>
+</tr>
+</tbody>
+</table></section><section class="stage" id="12-the-cheat-sheet-of-sharing"><p class="count">Step 12 of 12</p><h2 tabindex="-1">The cheat sheet of sharing</h2><p class="places"><span class="place at-read">Only to read</span></p><table class="stack two">
+<thead>
+<tr>
+<th>I want…</th>
+<th>What I do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>One person to see my report</td>
+<td>The link of stage 6</td>
+</tr>
+<tr>
+<td>To put several reports in one place</td>
+<td><strong>New</strong>, and <strong>Org app</strong></td>
+</tr>
+<tr>
+<td>Each group to find what is theirs</td>
+<td>An audience for each one, in <strong>Manage audiences</strong></td>
+</tr>
+<tr>
+<td>Each person to see only their rows</td>
+<td>Their role, or their row in the list. An audience does not do it</td>
+</tr>
+<tr>
+<td>To take somebody out</td>
+<td><strong>Manage access</strong>, and <strong>Remove access</strong></td>
+</tr>
+<tr>
+<td>The report to arrive by itself</td>
+<td><strong>Subscribe</strong>. If there are roles, each person asks for theirs</td>
+</tr>
+<tr>
+<td>Another person to make reports</td>
+<td>Build permission, in the three dots of the model</td>
+</tr>
+</tbody>
+</table><p>Keep two sentences:</p><ul>
+<li>An audience says which pieces are there. A role says which rows.</li>
+<li>An email and a sheet of paper have what the person who makes them sees.</li>
+</ul></section><p class="go beside"><a class="back" href="../ask-your-data/index.html"><small>Before: Stage 14</small>Ask your data yourself</a><a class="main" href="../help/index.html"><small>Next</small>Help</a></p></div></div></main>
+<footer class="band"><p>Made by <a href="https://manuellujanvilchez.onrender.com/">Manuel Luján Vílchez</a>. <a href="https://github.com/LargoLujan/fabric-starter">See it on GitHub</a>. MIT license, except the pixel art and the pixel font. Not affiliated with Microsoft or Anthropic.</p></footer>
+<script src="../guide.js?v=80ab39f9"></script>
+</body>
+</html>

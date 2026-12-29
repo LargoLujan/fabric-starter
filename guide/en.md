@@ -8,11 +8,11 @@ From your data to a Power BI report that updates by itself. You say what you wan
 
 **What you need:** a computer with Windows, a Fabric account (the trial is free, and lasts 60 days) and a paid Claude plan. The programs are free. You get everything in stage 1. To share the report, in stage 6, you also need a Power BI license: a paid one, or [its free trial](#2-create-your-workspace).
 
-There are fourteen stages, and they go in order. In the first five, you build it. In stage 2, an example: the sales of a café. In stage 3 you do the same with your own data: with an Excel file the steps are the same, and with a database there is one more, the connection. In stages 4 and 5 you go back to the café, to make it load by itself and to see it live.
+There are fifteen stages, and they go in order. In the first five, you build it. In stage 2, an example: the sales of a café. In stage 3 you do the same with your own data: with an Excel file the steps are the same, and with a database there is one more, the connection. In stages 4 and 5 you go back to the café, to make it load by itself and to see it live.
 
 In the next four, you look after it, once other people look at it: who sees what, which one is right, how to go back, and how to change something without anyone finding it half done.
 
-And in the last five, you make it better: you put your colors on the report, you have it answer more questions, you get one to print, you make one rule for everybody and you ask your data yourself. They are new, and they have not been tried in Fabric yet.
+And in the last six, you make it better: you put your colors on the report, you have it answer more questions, you get one to print, you make one rule for everybody, you ask your data yourself and you share it all with one app. They are new, and they have not been tried in Fabric yet.
 
 <!-- web films -->
 <!-- / -->
@@ -33,6 +33,7 @@ And in the last five, you make it better: you put your colors on the report, you
 | [12. A report to print](#12-a-report-to-print) | You ask for a sheet with your totals, and choose the dates | A PDF that comes out the same each time |
 | [13. One rule for everybody](#13-one-rule-for-everybody) | You write a list with what each person sees | Only one role, and giving or taking access is changing the list |
 | [14. Ask your data yourself](#14-ask-your-data-yourself) | You write the same question in SQL, in KQL and in DAX | You ask what the report does not say, and you check a number in another way |
+| [15. Share your report](#15-share-your-report) | You put the report and the sheet in an app, with an audience for each group | Only one link, and each person finds what is theirs |
 
 At each step you see what you do, what Claude answers and what you should get. And at the top, a label that tells you where you are:
 
@@ -278,7 +279,7 @@ claude plugin list
 
 <!-- video 1 3:34 -->
 
-> **What have you just installed?** Ten commands, which you type in the chat with Claude. Four are for building it. `new-project` builds the project: it is the one in step 5. `new-data` makes it load only what is new, and `table-care` puts it on a schedule and looks after the tables: both are in [stage 4](#4-loads-that-run-by-themselves). And `live-data`, in [stage 5](#5-live-data), is for data that never stops arriving. Three are for looking after it later: `data-rules`, `save-versions` and `to-production`, in stages 6 to 9. And the rest are for making it better: `report-style`, `better-model` and `print-report`, in stages 10 to 14. You do not have to learn them: type `/` in the chat, and Claude shows them to you.
+> **What have you just installed?** Ten commands, which you type in the chat with Claude. Four are for building it. `new-project` builds the project: it is the one in step 5. `new-data` makes it load only what is new, and `table-care` puts it on a schedule and looks after the tables: both are in [stage 4](#4-loads-that-run-by-themselves). And `live-data`, in [stage 5](#5-live-data), is for data that never stops arriving. Three are for looking after it later: `data-rules`, `save-versions` and `to-production`, in stages 6 to 9. And the rest are for making it better: `report-style`, `better-model` and `print-report`, in stages 10 to 15. You do not have to learn them: type `/` in the chat, and Claude shows them to you.
 
 #### 7. Choose a Claude plan
 
@@ -663,7 +664,7 @@ In Fabric you have a lakehouse, three notebooks, a model, a report and a pipelin
 | Show it to somebody | **Share** is not enough: the report reads the data with the account of whoever looks at it, and that person may see it empty. How to give them access is in [stage 6](#6-who-sees-what). Until then, show it on your own screen |
 | Change something | Say, for example: “add a total with the sales of each month” |
 | Understand a piece | Say: “explain what the silver notebook does” |
-| Delete it all | If you are going to do stages 4 to 14, wait: they go on with this café. If not, say: “delete everything”. The guide asks Claude to show you the list first, and to wait for your yes. What it created goes, with [everything inside](#change-it-or-delete-it) |
+| Delete it all | If you are going to do stages 4 to 15, wait: they go on with this café. If not, say: “delete everything”. The guide asks Claude to show you the list first, and to wait for your yes. What it created goes, with [everything inside](#change-it-or-delete-it) |
 
 #### When you come back another day
 
@@ -2405,7 +2406,7 @@ Did you make roles, and have nobody to share it with? Skip to [step 11](#11-chec
 
 ![Sharing the report, in six steps. One: Share, in the report. Two: Specific people, and not the whole organization. Three: the box to share it again comes checked: clear it. The one to build content comes unchecked: leave it. Four: Apply. Five: now, the group, or the emails. Six: Send, or Copy link.](../images/share-en.svg)
 
-> **Did you make another report for the counter?** Then you do this twice. `coffee_sales_report`, with the kitchen and the accountants. And the copy, `coffee_sales_report_counter`, only with the counter.
+> **Did you make another report for the counter?** Then you do this twice. `coffee_sales_report`, with the kitchen and the accountants. And the copy, `coffee_sales_report_counter`, only with the counter. If you end up with many links, there is another way: an [app](#15-share-your-report).
 
 1. Open the report, `coffee_sales_report`. At the top right, click **Share**. Does a menu open? Click **Share** again in there.
 2. The **Send link** window opens. The first row says who the link is for. Click it, and choose **Specific people**. Not the whole organization.
@@ -4357,7 +4358,7 @@ Your workspace was for testing. Is the change right? Take it to everyone's proje
 
 *Only for people who use Power BI Desktop or a warehouse, or are preparing an exam*
 
-You do not have to learn them: just recognize them when you see them. **Power BI Desktop** is the Power BI on your computer, and its files are these four:
+You do not have to learn them: just recognize them when you see them. To use them, go to [stage 15](#7-your-project-in-text-files). **Power BI Desktop** is the Power BI on your computer, and its files are these four:
 
 | File | What it is |
 |---|---|
@@ -7229,6 +7230,354 @@ Keep two sentences:
 - Each place has its language: SQL for the tables, KQL for what arrives live, and DAX for the model.
 - The same question has to give the same number. If it does not, stop and look for the reason.
 
+## 15. Share your report
+
+In [stage 6](#6-who-sees-what) you shared your report with a link. With only one, that is fine. But now you have a sheet to print too, and maybe another report: three links, and nobody knows which one was which. At the end of this stage there is an app: only one place, with only one link, where each group finds what is theirs. And you know what to do when somebody asks you for an email each Monday, or wants to make their own report with your data.
+
+You build the app → You make an audience for each group → You give them access → You keep it up to date
+
+**Not tried in Fabric yet.** There is no program of mine here: these are buttons of Fabric and of Power BI, and you click them. Their names, and what each one does, come from the pages of Microsoft, read in December 2026. What is missing is to click them. Does something not come out as it does here? [Tell me](https://github.com/LargoLujan/fabric-starter/issues).
+
+**Before you begin,** you need two things from [stage 6](#6-who-sees-what): the card of your workspace, and the roles, or the list of [stage 13](#13-one-rule-for-everybody). Without the card, the others open the app and see no data. Without roles or a list, they see everything. Here we go on with the café.
+
+> **Do you have Production already?** Build the app in that workspace, and not in Tests: it is the one that people use. The sheet of [stage 12](#12-a-report-to-print) does not get there yet, so for now only the report goes in.
+
+| What you want | Your steps |
+|---|---|
+| Somebody to open your report, and nothing else | None. The link of stage 6 is enough |
+| The report and the sheet, in the same place | From 1 to 5 |
+| The report to reach them by itself, by email | [Step 6](#6-have-it-arrive-by-email) |
+| To see your project from the inside, or to pass on a template | [Step 7](#7-your-project-in-text-files) and [step 8](#8-a-template-and-an-address) |
+| Another person to make their own report | [Step 9](#9-let-another-person-make-their-own-report) |
+| To prepare for DP-600 | From 7 to 10 |
+
+### 1. Five ways for them to see it
+
+*Only to read*
+
+All of them show the same report. What separates them is a question: when it opens, does Fabric look at who you are?
+
+| The way | What reaches them | Do they see only what is theirs? |
+|---|---|---|
+| A link, the one of stage 6 | A report | Yes, what their role says |
+| An app | Several reports, with a menu | Yes, what their role says |
+| Inside Teams or PowerPoint | The report, without leaving there | Yes, what their role says |
+| An email | A photo of the report | No: what the person who creates it sees |
+| Paper, or a PDF | The sheet of stage 12 | No: what the person who makes it sees |
+
+The first three are doors: each person comes in with their account, and they need access and their role. The last two are photos: whoever has them, sees them.
+
+> **There is a sixth one, and do not use it.** In **File → Embed report** there is **Publish to web (public)**. It leaves your report open on the Internet: anybody sees it, without an account, and they can get to the data underneath too.
+
+**Do you have to pay?** It depends on two things:
+
+- **License.** What your account can do in Power BI. With the free one, you work for yourself. With a paid one, such as Power BI Pro, you also share. *Like a membership card: one lets you in, and another one lets you bring guests.*
+- **Capacity.** The power of Fabric that you have, in sizes. The one of the free trial can be F4 or F64. *Like the electric power of a house.*
+
+| The way | What you need | What the person who looks at it needs |
+|---|---|---|
+| Link, app, Teams or PowerPoint | A paid license, or [the free trial of Power BI](#2-create-your-workspace) | With a capacity smaller than F64, the same as you. With F64 or more, the free one is enough |
+| An email to other people | A paid license | To read the email, nothing |
+| Paper, or a PDF | The same as to open the sheet | Nothing |
+
+> **How do you put it in Teams, or in PowerPoint?** In the channel of Teams, click **+**, choose **Power BI**, and click **Save**. Paste the link in **Paste a Power BI link**, and finish with **Add tab**. For PowerPoint, in the report, click **Share**, and **Open in PowerPoint**. Putting it there, and nothing else, does not give permission to anybody. And careful in PowerPoint with **Public snapshot**: that one is already a photo, and anybody who opens the presentation sees it.
+
+### 2. Build the app
+
+*You are in: Fabric*
+
+- **App.** A place with your report, your sheet and whatever you want to add, with a menu and only one link. In Fabric it is called an *org app*. *Like a store: people see what you have put in the window, and not the storeroom.*
+
+1. Go into your workspace: Tests, or the one of Production if you have it already. Click **New**. If you do not see it, it is **New item**.
+2. Choose **Org app**, and give it a name: `Coffee sales`.
+3. Click **Create**.
+4. Click **Add content**. Check `coffee_sales_report` and, if you made it, the sheet: `coffee_sales_to_print`.
+5. Click **Add to app**. Does **Next: Visibility** come out first? Click it, and leave the two pieces checked.
+6. Click **Save**.
+
+**What to check:** click **View app**. In the menu are the report and the sheet, and the report says 19,004.1. Outside your workspace, nobody sees it yet.
+
+**Do you have to pay?** The app is not paid for separately. It takes the same as the link, and that is true for steps 2 to 5.
+
+> **Do you want a cover?** Click **Add**, and **Overview**: a page with everything that is inside. What opens first is the first thing in the menu. To move it up, in its three dots, click **Move up**, and save again.
+
+> **And the badge, and the description?** The app has its own, separate from the ones of your report. You add them in its **Settings**. What each badge means is in [stage 7](#5-the-three-badges).
+
+> **Does it not let you save?** You do not have permission to share what you have put inside. In practice, it takes the Admin key of the workspace, or the Member one.
+
+### 3. An audience for each group
+
+*You are in: Fabric*
+
+The report is for everybody. The sheet, only for the accountants. You do not need two apps: two audiences are enough.
+
+Do you not have the sheet, or are you building the app in Production? Then the audience that comes already made is enough. Go on to [step 4](#4-give-them-access-and-check-it), and put everybody in it.
+
+- **Audience.** Some people, and what is in their menu. In Fabric it has the same name. *Like the menus of a restaurant: one for children, another one for adults, and only one kitchen.*
+
+1. Open the app, and click **Edit app**.
+2. Click **Manage audiences**. There is one audience already.
+3. In the three dots of that audience, click **Rename**, and call it `Team`.
+4. Click **New audience**, and call it `Accountants`.
+5. Check what each one sees. There is a box for each piece and each audience: leave them as in the table below.
+6. Click **Save**.
+
+| The piece | Team | Accountants |
+|---|---|---|
+| `coffee_sales_report` | Yes | Yes |
+| `coffee_sales_to_print` | No | Yes |
+
+> **An audience is not a lock.** It says which pieces are in the menu of each group. It does not say which rows. The kitchen and the counter are in the same audience, and they open the same report. What makes each one see only what is theirs is the roles of [stage 6](#6-who-sees-what), or the list of [stage 13](#13-one-rule-for-everybody).
+
+**What to check:** open **Manage audiences** again. The sheet is checked in Accountants, and not in Team.
+
+> **Can they open a piece that is not checked?** As a rule, no: when you clear the box, the app takes its permission away too. But there is an option that changes it, **Access to hidden content**, inside **Item access setting**. If you turn it on in only one audience, everybody can open everything. Leave it off.
+
+> **Did you make another report for the counter, in stage 6?** Then there are three audiences. In the one of the counter, check only its copy, `coffee_sales_report_counter`. And in Team, the kitchen stays, with the usual report.
+
+### 4. Give them access, and check it
+
+*You are in: Fabric*
+
+1. In the app, click **Share**, and **Add person or group**.
+2. Write the group of the kitchen and the one of the counter, or their emails, and choose the audience Team.
+3. Is there an option for them to share it too? Leave it unchecked.
+4. Do the same with the accountants, and the audience Accountants.
+5. Fabric tells them by email. Is it a group without email? Then pass on the link yourself: **Share**, and **Copy link to this app**. It only opens for people who already have access.
+
+And no key of the workspace. The roles do not filter a person who has one.
+
+**What to check:** you cannot do it with your account, because it shows you everything. **Preview app** is no good either: it is your account. Ask one person of each group to open it with theirs, and to tell you what they see:
+
+| Who | What is in their menu | Which total they see |
+|---|---|---|
+| The kitchen | The report | 10,849.2 |
+| The counter | The report | 8,154.9 |
+| The accountants | The report and the sheet | 19,004.1 |
+
+In the sheet, the total of the accountants has two decimals: 19,004.10. It is the same one.
+
+And one more question, for Claude: “is it really closed?”. It is [step 8 of stage 13](#8-ask-if-it-is-really-closed), and it looks for other open doors. It does not look at the audiences of the app: you look at those yourself.
+
+> **Does the app open, and the report has no data?** The app opens the door, and the model gives the data. If it happens to one person, what is missing is their [role](#3-put-each-person-in-their-role), or their row in the [list](#6-somebody-comes-in-and-another-person-leaves). If it happens to everybody, look at the [card](#4-make-the-model-use-the-card).
+
+> **Did you give them access, and they say that they do not have it?** With a large group it can take a while. After that, they sign out of Fabric and sign in again.
+
+> **Where do they find it another day?** In Fabric, on the left, in **Apps**. It is not in **My apps** yet.
+
+> **And the links of stage 6?** They still open. If nobody needs them now, remove them: in the three dots of the report, **Manage permissions**, and **Links**. That way you look after only one door.
+
+### 5. Keep it up to date
+
+*You are in: Fabric*
+
+Inside the app there is no copy of your report: it is yours. That is why almost everything stays up to date, and you do nothing:
+
+| You change… | When people see it |
+|---|---|
+| The data, with a new load | The next time that they open the report |
+| The report: a color, a chart | As soon as it is saved in Fabric |
+| What is in the app, or its audiences | When you click **Save** |
+
+**To add a report:**
+
+1. Open the app, and click **Edit app**.
+2. Click **Add content**, and check the report.
+3. Fabric asks you which audiences see it. Choose them, and click **Add to app**.
+4. Click **Save**.
+
+**To take a person out:**
+
+1. Click **Share**, and **Manage access**.
+2. In the menu of that person, click **Remove access**.
+
+They lose what the app gave them. Did they have a link too, or a key of the workspace? That still opens: take it away as well.
+
+**What to check:** click **View app**. The new report is in the menu.
+
+> **And if a change goes wrong?** People see it right away. That is what [Production](#9-from-tests-to-production) is for: you change it in Tests, you look at it, and they go on with what they had until you take it there.
+
+There is another kind of app, the **workspace app**. It is the one that was there before, and maybe your company uses that one. It is for the same thing, and this is different:
+
+| | The one of this stage | The workspace app |
+|---|---|---|
+| How it begins | **New**, and **Org app** | **Create app**, in your workspace |
+| How many there can be | As many as you want | One in each workspace |
+| When a change is seen | Right away | When you click **Update app** |
+| The sheet to print | It brings its permission | You have to give permission yourself, in the model |
+| If you take somebody out | They lose the permission of the model too | You take that permission away yourself |
+
+### 6. Have it arrive by email
+
+*You are in: Fabric*
+
+A photo of the report in their email, each Monday. It is called a subscription, and the buttons are the ones of the sheet: they are in [stage 12](#9-have-it-arrive-by-email). Before you click them, decide who creates it, because the email has what **the person who creates it** sees:
+
+| If… | It is created by… |
+|---|---|
+| Everybody may see everything | You, and you write the emails of the others |
+| Each person sees what is theirs | Each person, their own |
+
+With the report, three things are different:
+
+1. The email has the photo of one page, and in **Report page** you say which one. The whole report, as a PDF, takes a Premium capacity, or a Premium per user license.
+2. There is a box, **Permission to view the report/dashboard in Power BI**. With it, whoever did not have access to the report gets it. Leave it unchecked: you give access in the app.
+3. The report can be asked for from inside the app. The sheet cannot: that one, from your workspace.
+
+**What to check:** click **Run now**, and open the email. If somebody from the kitchen asked for it, it says 10,849.2. Does it say 19,004.1? Somebody who sees everything created it: delete it.
+
+**Do you have to pay?** To send it to other people, yes: a paid license. To ask for yours, also, except if your workspace is in a capacity of the kind that Microsoft calls Premium. With the free trial of Fabric, it does not reach anybody outside your company.
+
+> **Do you want to delete it, or has it stopped arriving?** You delete it in **Subscribe**, with the small drawing of the trash can. And it stops arriving after a year, or if you change the name of the page. Then, create it again.
+
+### 7. Your project, in text files
+
+A Power BI report can be saved in two ways. In a closed block, the `.pbix`. Or opened up, in a folder with text files, which can be read, compared and kept in Git. The second one is called a project, and its file ends in `.pbip`.
+
+#### 1. Look at yours
+
+*You are in: VS Code*
+
+The guide has written yours like that from the beginning. Had you closed the window? [Go back to your folder](#when-you-come-back-another-day). Open the one of your project and, inside, `fabric`. Only to look, without changing anything:
+
+| Folder or file | What it is |
+|---|---|
+| `coffee_sales_model.SemanticModel` | Your model: a folder |
+| Inside, `definition/tables/sales_summary.tmdl` | Your table, with its columns and its totals |
+| Inside, `definition/expressions.tmdl` | Which lakehouse it reads from |
+| `coffee_sales_report.Report` | Your report: another folder |
+| Inside, `definition/pages` | Its pages, with a file for each chart |
+| Inside, `definition.pbir` | Which model it asks |
+
+**What to check:** open `sales_summary.tmdl`, and look for `measure 'Sales'`. Next to it is its formula: `SUM('sales_summary'[total_sales])`.
+
+#### 2. Make one on your computer
+
+*Only if you use Power BI Desktop*
+
+*You are in: Power BI Desktop*
+
+In case you want to make a report yourself, with the mouse, on the same model. The way of [stage 8](#16-the-other-files) is another one: it opens the model to change it. This one only asks it, and it cannot spoil it.
+
+1. Sign in with your account, and open **Home → Get data → Power BI semantic models**.
+2. Choose `coffee_sales_model`, and click **Connect**.
+3. Put in a chart, any one that you want.
+4. Open **File → Save as**. For the type, choose `.pbip`.
+
+**What to check:** in the folder there is a `.pbip` file, and another folder that ends in `.Report`. The file is only a shortcut to open it: your report is the folder. The model is not there. It is still in Fabric, and your report asks it.
+
+**Do you have to pay?** No. Power BI Desktop is free, and saving on your computer is too. To upload that report and share it, look at the table of [step 1](#1-five-ways-for-them-to-see-it).
+
+> **Are you going to send the folder to somebody?** First, look if there is another one inside with the name `.pbi`, and do not send it: it can have a copy of the data.
+
+### 8. A template, and an address
+
+*Only if you use Power BI Desktop*
+
+They are two files to pass on to another person. Neither of them has data or passwords:
+
+- **Template (.pbit).** A report that is already built, with its pages and its formulas, and empty. *Like a cake pan: you put in the batter.*
+- **Address (.pbids).** Where the data is, and nothing else. Whoever opens it signs in with their account. *Like a card with the address, and without the key.*
+
+#### 1. Save the template
+
+1. Open a report of yours, and remove the filters that have a name in them. The data does not go in the template, but what a filter says does.
+2. Open **File → Export → Power BI template**.
+3. Write what it is for, and click **OK**.
+
+#### 2. Save the address
+
+With the report of step 7 it cannot be done: it asks a model of Fabric, and an address does not know how to open one. It takes another report, which reads from a place that the other person can get to as well, such as a database.
+
+1. In that report, open **File → Options and settings → Data source settings**.
+2. Choose the source, and click **Export PBIDS**.
+
+**What to check:** open them with a double-click. The template opens a new report, already built, and goes to get the data with your account. The address asks you to sign in and, after that, which tables you want.
+
+**Do you have to pay?** No, for neither of them.
+
+> **And an address for the data of the café?** It could only go to your lakehouse, through its SQL door, and there the roles of the model do not count: whoever has permission sees the whole table. It is for people who prepare the data with you, and not for people who only look. For another person to use your model, go on with step 9.
+
+### 9. Let another person make their own report
+
+*You are in: Fabric*
+
+Somebody on the team wants another chart, and another one, and another one. Do not send them a file: give them permission to use your model. That way, Sales means the same thing in their report and in yours.
+
+- **Build permission.** It lets them make new reports with your model, and it does not let them change it. *Like lending your kitchen: each person makes their own dish, and nobody touches your recipes.*
+
+1. In the three dots of `coffee_sales_model`, click **Manage permissions**.
+2. In **Direct access**, click **Add user**.
+3. Write the email of that person.
+4. There are three boxes. Leave checked only the one to build: **Allow recipients to build content with the data associated with this semantic model**. The other two would let them change your model, or share it.
+5. Click **Grant access**.
+
+That person opens it in Power BI Desktop, as in [step 7](#2-make-one-on-your-computer). And they see more than with the app:
+
+| | With the app | With the build permission |
+|---|---|---|
+| The rows | The ones of their role | The ones of their role |
+| The hidden columns | They do not see them | They see all of them |
+| Taking the data to Excel | What you decide, in [stage 13](#9-decide-if-the-data-can-be-taken-away) | Yes, and the rows underneath too |
+| Coming in with other programs | No | Yes, to look |
+
+That is why in stage 6 you left that box unchecked. Give this permission only to people who make reports with you, and never to a whole audience. Is there a column that they must not see? Hiding it is not enough: [close it off](#12-close-off-a-column).
+
+**What to check:** ask them to put Sales in their report, and to tell you what it says. If they are from the kitchen, 10,849.2: the role rules there too. Does nothing come out? What is missing is their role.
+
+**Do you have to pay?** Yes. To save their report in a workspace and share it, that person needs a paid license too. With the free one, they can only do it for themselves, in **My workspace**, and if your capacity is F64 or more.
+
+> **And if you delete your model one day?** Their report stops working. Before you change it or delete it, look at who uses it: that is the [impact analysis](#13-before-you-change-something-look-at-the-impact).
+
+### 10. The door for other programs
+
+*Only to read*
+
+There are programs that are not part of Fabric and know how to work with a model. They come in through a door called **XMLA**, with the address of your workspace: it begins with `powerbi://`, and it is in [stage 8](#16-the-other-files). It is enough to know that it exists, and what it is for:
+
+| You want… | Do you need it? |
+|---|---|
+| People to see your report | No |
+| Another person to make reports with your model | No: [step 9](#9-let-another-person-make-their-own-report) is enough |
+| To know why a formula takes so long, with DAX Studio | Yes, to read |
+| To change the model, with Tabular Editor | Yes, to write. In a project of the guide, ask Claude for it instead: that way it stays in your versions |
+
+With the build permission, people ask through that door and change nothing, and the roles still count. With an Admin, Member or Contributor key, they see everything. And they can change it, if the person who looks after the capacity has allowed it.
+
+**Do you have to pay?** The workspace has to be in a capacity, or in Premium per user, which is another paid license. DAX Studio and Tabular Editor 2 are open source, and free.
+
+### 11. What is still missing
+
+*Only to read*
+
+| This | What happens |
+|---|---|
+| Having Claude build the app | It does not build it. The guide has no command for that: you click the buttons |
+| Taking it to Production | With the command of the guide it does not travel: build it there by hand, and give the accesses again. If your workspaces go with Git, or with a deployment pipeline, Microsoft says that it does travel, except the people |
+| Deleting it with the project | It is not deleted, because Claude did not create it. In its three dots, click **Delete**. Your reports stay, and people lose what the app gave them |
+| The sheet, inside Production | Not yet: it stays in Tests |
+| Sharing with people outside your company | It is not here. Ask the person who looks after Fabric in your company |
+| Seeing this work | The first thing that I am going to look at is the table of [step 4](#4-give-them-access-and-check-it), with other accounts |
+
+### 12. The cheat sheet of sharing
+
+*Only to read*
+
+| I want… | What I do |
+|---|---|
+| One person to see my report | The link of stage 6 |
+| To put several reports in one place | **New**, and **Org app** |
+| Each group to find what is theirs | An audience for each one, in **Manage audiences** |
+| Each person to see only their rows | Their role, or their row in the list. An audience does not do it |
+| To take somebody out | **Manage access**, and **Remove access** |
+| The report to arrive by itself | **Subscribe**. If there are roles, each person asks for theirs |
+| Another person to make reports | Build permission, in the three dots of the model |
+
+Keep two sentences:
+
+- An audience says which pieces are there. A role says which rows.
+- An email and a sheet of paper have what the person who makes them sees.
+
 ## Help
 
 Look here for what you need. You do not have to read all of it.
@@ -7510,10 +7859,13 @@ In alphabetical order. The ones with a link are explained with an example.
 | Word | What it is |
 |---|---|
 | [API](#an-api) | A service window where one program asks another for data |
+| [App (org app)](#2-build-the-app) | A place with several reports, a menu and only one link. Like a store: people see the window, and not the storeroom |
+| [Audience](#3-an-audience-for-each-group) | Some people, and what is in their menu of the app. It says which pieces they see, and not which rows |
 | [Badge (endorsement)](#5-the-three-badges) | A mark that says: this is the right one. Fabric calls it endorsement |
 | [Best Practice Analyzer](#20-before-you-publish-have-someone-look-at-it) | It looks for bad habits in your model. Like a spell checker |
 | [Branch and pull request](#15-a-workspace-for-each-person) | A separate copy, to try things without touching the good one. And asking someone to look at it, before you merge it. Like asking somebody to read a draft |
 | [Bronze, silver and gold](#2-the-three-layers-bronze-silver-and-gold) | The three layers: what arrives, the same but clean, and the answer added up. Also called the medallion architecture |
+| [Build permission](#9-let-another-person-make-their-own-report) | It lets people make new reports with your model, without changing it. Like lending your kitchen: each person makes their own dish, and nobody touches your recipes |
 | [Calculation group](#9-let-whoever-looks-choose) | A sum that works for all the totals, such as “the previous month”. It is written once |
 | [Calendar of the model](#1-why-another-model-is-needed) | A table with one row for each day. With it, the model knows which month is the previous one |
 | Capacity | The computing power that you have in Fabric. Like the power in your home |
@@ -7561,6 +7913,7 @@ In alphabetical order. The ones with a link are explained with an example.
 | [Key to the workspace](#4-the-four-keys-to-the-workspace) | Admin, Member, Contributor or Viewer. It works for everything inside the workspace. Fabric calls it a role |
 | [KQL](#12-look-at-the-queries-of-the-eventhouse) | The language for asking an Eventhouse questions |
 | [Lakehouse](#1-four-words-you-will-see) | Where your files and your tables are kept. Like your fridge |
+| [License](#1-five-ways-for-them-to-see-it) | What your account can do in Power BI. To share, it takes a paid one, such as Power BI Pro, or its free trial |
 | [Lineage](#12-follow-the-drawing-lineage) and [impact analysis](#13-before-you-change-something-look-at-the-impact) | A drawing that connects each piece to the one that gives it the data. And the list of what depends on one, to look at before you change it |
 | [Measure](#1-why-another-model-is-needed) | A total with a name, worked out when somebody looks |
 | [Micro-batch](#2-three-words-you-will-see) | Taking together what has arrived. Like the bus |
@@ -7675,7 +8028,7 @@ With each source, the totals were the same in silver, in gold and in the model. 
 
 **Not tested yet:**
 
-- Stages 10 to 14, all of them. I have checked the files on my computer, with a pretend Fabric. What is missing is to open them in the real one
+- Stages 10 to 15, all of them. I have checked the files on my computer, with a pretend Fabric. What is missing is to open them in the real one. Stage 15 has no files: it is buttons, and what is missing is to click them
 - Another person opening your report with their own account (stages 6 and 9). I have looked at it with mine, and with **Test as role**
 - Adding a sensitivity label, and taking over the piece of someone who is gone (stage 7)
 - Creating the account and the repository on GitHub, signing in there for the first time, working as a team with Git, and the other files of step 16 (stage 8)
@@ -7707,6 +8060,7 @@ They are two Microsoft exams about Fabric: DP-700, for the person who moves and 
 | 11 | A star schema, relationships, DAX with variables, calculation groups, field parameters, and choosing a storage mode | Only the star | Yes |
 | 13 | Dynamic row-level security in a model, and who can export the data | | Yes |
 | 14 | Selecting, filtering and aggregating data with the visual query editor, SQL, KQL and DAX; views, functions and stored procedures | Only SQL and KQL | Yes |
+| 15 | A Power BI Desktop project (`.pbip`), pieces that are used again (`.pbit`, `.pbids` and shared models), and the permissions of each piece | | Yes |
 
 **What they ask for and is not here:** copying a whole database into Fabric (mirroring), OneLake shortcuts, except the one in [stage 14](#1-bring-your-gold-table-closer), starting something when something else happens (event-based triggers), Activator alerts, and tuning a warehouse or Spark in depth. From DP-600, composite models, bridge tables, the incremental refresh of a model, and finding out why it is slow.
 
@@ -7716,6 +8070,5 @@ The whole list, always up to date, is Microsoft's: [DP-700](https://learn.micros
 
 This is what comes next, and I am already working on it:
 
-- **Fabric apps.** To share several reports together.
-- **What is new, in Production.** The star, the sheet and the list of people, which now stay in Tests.
+- **What is new, in Production.** The star, the sheet and the list of people, which now stay in Tests. And the app, which does not travel yet with the command of the guide.
 - **More of DP-600.** Joining two models, and finding out why a model or a query is slow.
