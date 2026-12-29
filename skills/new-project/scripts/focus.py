@@ -285,6 +285,11 @@ def counted(approach, found, rows):
     return counts
 
 
+def nameless(approach, found, rows):
+    """The groups that some row does not say: in the report they are all together in one more, and it takes its room as the others do."""
+    return [role for role, column in found.items() if approach["roles"][role]["is"] == "group" and any(row.get(column) is None for row in rows or [])]
+
+
 def possible(approach, plan, given=None, rows=None):
     """What this project can answer with an approach: the columns, the totals and the KPIs that come out of them, what each of the other ones needs, and what nobody understood. given: what the person
     says, {role: column}, {role: None} if there is none, {total: calculation} and {"role.meaning": [values]}. A total and a role can have the same name: with a column, it is the role."""
@@ -310,7 +315,7 @@ def possible(approach, plan, given=None, rows=None):
             missing[name] = list(dict.fromkeys(lacks))
         else:
             done.append(name)
-    return {"found": found, "values": values, "others": others, "beyond": scales, "unsure": unsure, "left": [name for name in columns if name not in found.values()], "counts": counted(approach, found, rows),
+    return {"found": found, "values": values, "others": others, "beyond": scales, "unsure": unsure, "left": [name for name in columns if name not in found.values()], "counts": counted(approach, found, rows), "empty": nameless(approach, found, rows),
             "totals": {name: one for name, one in sums.items() if one}, "kpis": done, "missing": missing, "said": given or {}}
 
 
@@ -540,6 +545,7 @@ def column_of(plan, role):
 
 
 NUMBERS, GROUPS = ("of", "x", "y", "size"), ("by", "rows", "columns", "within", "over")  # what a piece says of itself: which number it shows, and what it shares it out by. Of each one, the first that there is
+BY_DATE = ("line", "months", "multiples")  # what goes by month if its approach does not say another thing
 OPTIONAL = ("size", "over")  # nobody misses the size of the points of a cloud, and what says nothing of its time goes by month
 
 
@@ -553,11 +559,11 @@ def leaves(tree, fits):
 
 
 def uses(leaf, numbers, roles, counts):
-    """What a piece takes from what there is: {"of": "frequency", "by": "place"}, and in "all", several numbers. None if something that it needs is not there, or if there are too few or too many
+    """What a piece takes from what there is: {"of": "frequency", "by": "place"}, and in "all", several numbers: the first ones, if it says how many at most. None if something that it needs is not there, or if there are too few or too many
     things to share the numbers out by: a cloud with three points says nothing, and nobody reads twenty little charts. counts: how many there are of each one, if it is known."""
     found = {}
     if "all" in leaf:
-        found["all"] = [one for one in leaf["all"] if one in numbers]
+        found["all"] = [one for one in leaf["all"] if one in numbers][:leaf.get("most")]
         if len(found["all"]) < leaf.get("least", 1):
             return None
     for part, there in [*((part, numbers) for part in NUMBERS), *((part, roles) for part in GROUPS)]:
@@ -572,13 +578,26 @@ def uses(leaf, numbers, roles, counts):
     return found if low <= counts.get(things, low) <= high else None
 
 
+def shows(leaf, used):
+    """What a piece tells: its numbers, and what they are shared out by. In a page, two pieces with the same answer would say the same thing twice."""
+    by_month = ["month"] if leaf["piece"] in BY_DATE and "over" not in used else []
+    return (*used.get("all", []), *(used[part] for part in NUMBERS if part in used)), (*(used[part] for part in GROUPS if part in used), *by_month)
+
+
 def page_for(plan, approach, able, numbers):
     """The pieces that a project can have with an approach, before it is in its plan: [(piece, what it uses)]. numbers: the KPIs that they chose, and the totals."""
     day = able["found"].get("date") or day_of(plan)
     roles = {*able["found"]} | ({"day", "month", "weekday", "season"} | ({"hour"} if sources.all_columns(plan)[day]["type"] == "datetime" else set()) if day else set())
     roles = {role for role in roles if able["counts"].get(role, 2) > 1}  # with only one thing, there is nothing to share out
-    used = lambda leaf: {} if leaf["piece"] == "cards" else uses(leaf, numbers, roles, able["counts"])
-    return [(leaf, used(leaf)) for leaf in leaves(approach["page"], lambda leaf: used(leaf) is not None)]
+    used, told = lambda leaf: {} if leaf["piece"] == "cards" else uses(leaf, numbers, roles, able["counts"]), set()
+
+    def fits(leaf):
+        found = used(leaf)
+        if found is None or found and shows(leaf, found) in told:
+            return False
+        told.add(shows(leaf, found))
+        return True
+    return [(leaf, used(leaf)) for leaf in leaves(approach["page"], fits)]
 
 
 def shown(plan, approach, able):
@@ -621,9 +640,9 @@ def add(plan, name, able, targets=None, only=None, own=None, most=3):
             if where[role] not in gold["by"]:
                 gold["by"].append(where[role])
                 groups += 1
-    counts = {role: able["counts"][role] for role in where if role in able["counts"]}
+    counts, empty = {role: able["counts"][role] for role in where if role in able["counts"]}, [role for role in where if role in able.get("empty", [])]
     added = {"measures": [measure["name"] for measure in gold["measures"] if measure["name"] not in before[0]], "by": [column for column in gold["by"] if column not in before[1]]}
-    plan["focus"] = {"id": name, "with": where, **({"counts": counts} if counts else {}), "totals": names, "kpis": [{"id": one, **({"target": targets[one]} if one in (targets or {}) else {})} for one in chosen] + (own or []),
+    plan["focus"] = {"id": name, "with": where, **({"counts": counts} if counts else {}), **({"empty": empty} if empty else {}), "totals": names, "kpis": [{"id": one, **({"target": targets[one]} if one in (targets or {}) else {})} for one in chosen] + (own or []),
                      "added": {part: some for part, some in added.items() if some}}
     return plan
 
@@ -785,6 +804,8 @@ class Dax:
     def sentence(self, one):
         """The line under the title of a piece, with what has to be looked for in the data: where there is most, or in which step most are lost. If there is nothing, only what the piece shows."""
         says, kpis = one["says"], one["kpis"]
+        if says["look"] == "change":
+            return " & ".join(filter(None, (says["text"] and definitions.dax_value("text", says["text"] + ". "), f"[{says['measure']}]")))
         if says["look"] == "half":
             days = f"MAXX(ALL({self.day}), DAY({self.day}))"
             return "\n".join([f"VAR __last = {self.last}", f"RETURN {definitions.dax_value('text', says['text'])} & IF({days} - DAY(__last) > {MONTH_END}, {joined(says['half'], {'day': 'DAY(__last)'})})"])
@@ -821,6 +842,11 @@ class Dax:
     def order(self, kpi):
         """What puts the bars of a waterfall in order: first what adds up, from more to less, and then what takes away, from more to less too."""
         return f"IF([{kpi['measure']}] > 0, 1E15) + ABS([{kpi['measure']}])"
+
+    def edge(self, kpi, by, top):
+        """From where to where a waterfall goes. By itself, Power BI ends the chart where the highest bar ends, and the number of that bar is written over it."""
+        whole = [f"VAR __up = SUMX(VALUES({definitions.dax_column(self.plan, by)}), MAX(0, [{kpi['measure']}]))", f"VAR __left = MIN(0, [{kpi['measure']}])"]
+        return "\n".join([*whole, "RETURN __up + (__up - __left) / 9" if top else "RETURN IF(__left < 0, __left - (__up - __left) / 9, 0)"])
 
 
 def joined(text, parts):
@@ -1021,6 +1047,8 @@ class Numbers:
         text = says["text"].replace("{what}", kpis[0]["name"])
         if "look" not in says:
             return text
+        if says["look"] == "change":
+            return ". ".join(filter(None, (text, self.change(kpis[0], where))))
         if says["look"] == "half":
             last, days = self.last(where or {}), max((row[self.day].day for row in self.rows if row[self.day]), default=0)
             return text + (says["half"].format(day=last.day) if last and days - last.day > MONTH_END else "")

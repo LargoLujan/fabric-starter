@@ -12,10 +12,12 @@ import style
 from fabric import stop
 from pages import BAND, EDGE, GAP, PAGE, PHONE, card, color, field, literal, visual
 
-CARD = 150  # how high the card of a KPI is: its name, what it is in two lines, its number, and how it was before
+CARD = (132, 150)  # how high the card of a KPI can be: its name, what it is, its number, and how it was before. With less, the number would be small, and with more, there would be a hole
 FEW_DAYS = 62  # with less than two months, a line by month would have one or two points: it goes by day
-BY_DATE = ("line", "months", "multiples")  # what goes by month if its approach does not say another thing
 PATH = 176  # how high the steps of a path are, with the question over them
+HEAD, NAMES_ROW, BARS = 66, 31, 25  # what the title of a piece and the line under it take, with the air around them; what the names of the columns of a table take, and what is left over the first bar and under the last one
+PLENTY = 10 ** 4  # as high as there is room for
+LONG = 14  # with more rows than these, a list is not seen whole anyway
 
 WORDS = {
     "en": {"month": "Month", "how": "How to read it", "back": "Back to the report", "title": "How to read it: {name}",
@@ -57,7 +59,7 @@ def resolved(plan, leaf, days=None):
         return None
     found = {"kind": leaf["piece"], "kpis": [numbers[one] for one in [*used.get("all", []), *(used[part] for part in focus.NUMBERS if part in used)]], "roles": [used[part] for part in focus.GROUPS if part in used]}
     found |= {part: focus.column_of(plan, used[part]) for part in focus.GROUPS if part in used}
-    if leaf["piece"] in BY_DATE and found.get("over", focus.column_of(plan, "month")) == focus.column_of(plan, "month"):
+    if leaf["piece"] in focus.BY_DATE and found.get("over", focus.column_of(plan, "month")) == focus.column_of(plan, "month"):
         found["over"] = focus.column_of(plan, "day" if days and days <= FEW_DAYS else "start")
         if not found["over"]:
             return None
@@ -65,64 +67,125 @@ def resolved(plan, leaf, days=None):
     found["title"] = titles if isinstance(titles, str) else titles.get(" ".join(found["roles"])) or titles[found["roles"][-1]]
     if "note" in leaf:
         found["note"] = leaf["note"][language]
-    return found | {part: leaf[part] for part in ("look", "color") if part in leaf}
+    return found | {"shows": focus.shows(leaf, used)} | {part: leaf[part] for part in ("look", "color") if part in leaf}
 
 
-def kept(plan, tree, days=None):
-    """The tree of a page with only the pieces that this project has data for. None if there are none."""
+def kept(plan, tree, days, told):
+    """The tree of a page with only the pieces that this project has data for, and that do not repeat what another one says already. None if there are none. told: what the ones before say."""
     if "piece" in tree:
-        return resolved(plan, tree, days)
+        found = resolved(plan, tree, days)
+        if not found or found.get("shows") in told:
+            return None
+        told |= {found["shows"]} if "shows" in found else set()
+        return found
     if "either" in tree:
-        return next((found for one in tree["either"] if (found := kept(plan, one, days))), None)
+        return next((found for one in tree["either"] if (found := kept(plan, one, days, told))), None)
     way = "across" if "across" in tree else "down"
-    parts = [(weight, one) for weight, part in tree[way] if (one := kept(plan, part, days))]
+    parts = [(weight, one) for weight, part in tree[way] if (one := kept(plan, part, days, told))]
     return {way: parts} if len(parts) > 1 else parts[0][1] if parts else None
 
 
-def tall(tree):
-    """How high a part of the page has to be, if that does not depend on the room: the cards are always the same, whatever there is beside them. None if it takes what is left."""
-    if tree.get("kind") == "cards":
-        lines = -(-len(tree["kpis"]) // tree["wide"])
-        return lines * CARD + (lines - 1) * GAP
-    return PATH if tree.get("kind") == "path" else None
+def many(plan, one, number=0):
+    """How many things a piece has: its rows, its bars or its little charts, and one more for what does not say it. If nobody has counted them, what is usual."""
+    role = one["roles"][number]
+    return (plan["focus"].get("counts", {}).get(role) or {"weekday": 7, "season": 12, "month": 12}.get(role, 6)) + (role in plan["focus"].get("empty", []))
 
 
-def places(tree, x, y, width, height):
+def panels(things, width, height):
+    """How a box shares its room out between little charts, all of the same size: (rows, columns). The best way is the one that leaves them wide and high enough at the same time. Power BI takes six in each row."""
+    ways = [(rows, -(-things // rows)) for rows in range(1, 7) if -(-things // rows) <= 6] or [(6, 6)]
+    return max(ways, key=lambda way: min(width / way[1] / 2, (height - HEAD - 20) / way[0] - 24))
+
+
+def span(plan, tree, width, whole=True):
+    """How high a part of the page can be: (the least with which it is read, the most that it fills). The data of each one counts: a table with three rows needs less room than one with thirty. whole: a list is
+    seen from its first row to its last one, if they are not too many. Without it, the first ones are enough, and the rest are found by going down."""
+    if "kind" not in tree:
+        way = "across" if "across" in tree else "down"
+        rest, weights = width - GAP * (len(tree[way]) - 1), sum(weight for weight, _ in tree[way])
+        every, air = [span(plan, one, rest * weight / weights if way == "across" else width, whole) for weight, one in tree[way]], GAP * (len(tree[way]) - 1)
+        return tuple(max(some) if way == "across" else sum(some) + air for some in zip(*every))
+    kind, steps = tree["kind"], len(tree["kpis"])
+    if kind == "cards":
+        lines = -(-steps // tree["wide"])
+        return tuple(lines * high + (lines - 1) * GAP for high in CARD)
+    if kind == "multiples":
+        lines = -(-many(plan, tree) // max(1, min(6, int((width - 40) // 100))))
+        return HEAD + 20 + 80 * lines, PLENTY
+    if kind in ("funnel", "pyramid"):  # Power BI does not make a step higher than that: with more room, it stays in the middle of the box
+        return HEAD + 34 * steps, HEAD + 8 + 59 * steps
+    if kind in ("heat", "details", "statement", "bars"):
+        rows = many(plan, tree) + (many(plan, tree, 1) + 1 if kind == "statement" else 0)  # a statement has its two levels, and the total
+        least, most, seen = {"heat": (22, 60, 7), "details": (22, 36, 5), "statement": (22, 36, 9), "bars": (21, 64, 6)}[kind]
+        above = HEAD + (BARS if kind == "bars" else NAMES_ROW)
+        return above + least * (rows if whole and rows <= LONG else min(rows, seen)), above + most * rows
+    return {"path": (PATH, PATH), "giant": (CARD[1], 230), "waterfall": (200, PLENTY), "scatter": (240, PLENTY)}.get(kind, (160, PLENTY))
+
+
+def shared(whole, parts):
+    """A height shared out by weight, so that nobody has less than it needs, nor more than it can fill: parts is [(weight, least, most)]. If that cannot be, the ones that can change take the difference."""
+    sizes = {}
+    while len(sizes) < len(parts):
+        free, room = {number: part for number, part in enumerate(parts) if number not in sizes}, whole - sum(sizes.values())
+        wanted = {number: room * weight / sum(one[0] for one in free.values()) for number, (weight, _, _) in free.items()}
+        held = {number: min(max(wanted[number], least), most) for number, (_, least, most) in free.items()}
+        off = sum(held.values()) - room
+        sizes |= {number: size for number, size in held.items() if abs(off) < 0.5 or (size > wanted[number] if off > 0 else size < wanted[number])}
+    loose = [number for number, (_, least, most) in enumerate(parts) if least < most] or [*sizes]
+    off, every = whole - sum(sizes.values()), sum(sizes[number] for number in loose)
+    return [sizes[number] * (1 + off / every if number in loose else 1) for number in range(len(parts))]
+
+
+def spans(plan, parts, width, high):
+    """What some parts that go one under the other need: with all of their rows or, if there is not so much room, with the first ones."""
+    every = [(weight, *span(plan, one, width)) for weight, one in parts]
+    return every if sum(least for _, least, _ in every) <= high else [(weight, *span(plan, one, width, False)) for weight, one in parts]
+
+
+def places(plan, tree, x, y, width, height):
     """The pieces of a tree, each one with its place: first the ones of the left, and from the top to the bottom."""
     if "kind" in tree:
         return [{**tree, "place": (x, y, width, height)}]
     way = "across" if "across" in tree else "down"
     parts, whole = tree[way], (width if way == "across" else height) - GAP * (len(tree[way]) - 1)
-    fixed = [tall(one) if way == "down" else None for _, one in parts]
-    if None not in fixed:  # only cards, one over the other: they share all of it
-        fixed = [None] * len(parts)
-    rest, weights = whole - sum(one or 0 for one in fixed), sum(weight for (weight, _), one in zip(parts, fixed) if one is None)
+    sizes = [whole * weight / sum(one[0] for one in parts) for weight, _ in parts] if way == "across" else shared(whole, spans(plan, parts, width, whole))
     found, place = [], x if way == "across" else y
-    for (weight, one), size in zip(parts, fixed):
-        size = size or round(rest * weight / weights)
-        found += places(one, place, y, size, height) if way == "across" else places(one, x, place, width, size)
+    for (_, one), size in zip(parts, sizes):
+        first, last = round(place), round(place + size)
+        found += places(plan, one, first, y, last - first, height) if way == "across" else places(plan, one, x, first, width, last - first)
         place += size + GAP
     return found
 
 
 def pieces(plan, days=None):
     """What the page of a plan shows, each piece with its name, its place, and what its title and the line under it say."""
-    tree = kept(plan, focus.approach_of(plan)["page"], days)
-    found = places(tree, EDGE, BAND + GAP, PAGE[0] - 2 * EDGE, PAGE[1] - BAND - GAP - EDGE)
+    tree = kept(plan, focus.approach_of(plan)["page"], days, set())
+    found = places(plan, tree, EDGE, BAND + GAP, PAGE[0] - 2 * EDGE, PAGE[1] - BAND - GAP - EDGE)
+    big = next((one["kpis"][0] for one in found if one["kind"] == "giant"), None)
     for number, one in enumerate(found, 1):
         one["name"] = f"{one['kind']}_{number}"
         one["says"] = said_of(plan, one)
+        if big and one["kind"] in focus.BY_DATE and [kpi["id"] for kpi in one["kpis"]] == [big["id"]] and set(one["says"]) == {"text"}:  # a giant number has no room for how it was before. The chart that asks how it is changing says it: it is its answer
+            one["says"] |= {"look": "change", "measure": helper(plan, big, "change")}
     return found
+
+
+def about(plan, kpi):
+    """The line under the name of a KPI: what it is and, if they gave it, its target."""
+    target = kpi["target"] is not None and WORDS[plan["language"]]["target"].format(value=focus.written(kpi["target"], kpi["format"], plan["language"]))
+    return ". ".join(filter(None, (kpi["unit"], target)))
 
 
 def said_of(plan, one):
     """The line under the title of a piece: a text that is always the same, or what has to be looked for in the data to finish it."""
     words, what, kind = WORDS[plan["language"]], one["kpis"][0], one["kind"]
-    if kind in ("cards", "giant"):
+    if kind == "cards":
         return None
+    if kind == "giant":
+        return {"text": about(plan, what)}
     if "note" in one:
         return {"text": one["note"]}
-    if kind in BY_DATE:
+    if kind in focus.BY_DATE:
         way = {focus.day_of(plan): "by_day", focus.column_of(plan, "start"): "by_month"}.get(one["over"], "by_other")
         text = words["since" if what["over"] == "year" and way != "by_other" else way]
         if len(one["kpis"]) > 1:  # each one has its name over the chart
@@ -159,8 +222,8 @@ FOLDERS = {"en": ("KPIs", "Texts of the report"), "es": ("KPIs", "Textos del inf
 
 def helper(plan, kpi, which):
     """How the measures that go with a KPI are called: how it was before, if that is better, how much is left of the step before, and what puts its bars in order."""
-    return {"en": {"change": "{}, compared", "better": "{}, better or worse", "step": "{}, beside the step before", "order": "{}, order of its bars"},
-            "es": {"change": "{}, comparado", "better": "{}, mejor o peor", "step": "{}, al lado del paso anterior", "order": "{}, orden de sus barras"}}[plan["language"]][which].format(kpi["name"])
+    return {"en": {"change": "{}, compared", "better": "{}, better or worse", "step": "{}, beside the step before", "order": "{}, order of its bars", "top": "{}, top of its chart", "bottom": "{}, bottom of its chart"},
+            "es": {"change": "{}, comparado", "better": "{}, mejor o peor", "step": "{}, al lado del paso anterior", "order": "{}, orden de sus barras", "top": "{}, tope de su gráfico", "bottom": "{}, base de su gráfico"}}[plan["language"]][which].format(kpi["name"])
 
 
 # ---------------------------------------------------------------- the model
@@ -183,6 +246,7 @@ def measures(plan, days=None):
             found += [text(helper(plan, after, "step"), dax.step(before, after)) for before, after in zip(one["kpis"], one["kpis"][1:])]
         if one["kind"] == "waterfall":  # its format is empty: it is seen when the mouse is over a bar, and it says nothing to anybody
             found.append(text(helper(plan, one["kpis"][0], "order"), dax.order(one["kpis"][0]), ";;;"))
+            found += [text(helper(plan, one["kpis"][0], edge), dax.edge(one["kpis"][0], one["by"], edge == "top"), "0") for edge in ("top", "bottom")]
     if focus.day_of(plan):
         found.append(text(SEEN[plan["language"]], dax.period(focus.approach_of(plan)[plan["language"]]["name"])))
     return found
@@ -195,18 +259,19 @@ def whole(number):
     return {"expr": {"Literal": {"Value": f"{number}L"}}}
 
 
-def rule(table, measure, good, bad):
-    """A color that a measure decides: 1 is good and -1 is bad. With 0, or with nothing, it is the one that the theme gives."""
+def rule(table, measure, good, bad, other):
+    """A color that a measure decides: 1 is good and -1 is bad. other: with 0, or with nothing."""
     left = {"Measure": {"Expression": {"SourceRef": {"Entity": table}}, "Property": measure}}
     cases = [{"Condition": {"Comparison": {"ComparisonKind": 0, "Left": left, "Right": {"Literal": {"Value": f"{sign}D"}}}}, "Value": {"Literal": {"Value": f"'{code}'"}}} for sign, code in ((1, good), (-1, bad))]
-    return {"solid": {"color": {"expr": {"Conditional": {"Cases": cases}}}}}
+    return {"solid": {"color": {"expr": {"Conditional": {"Cases": cases, "DefaultValue": {"Literal": {"Value": f"'{other}'"}}}}}}}
 
 
-def past_target(table, kpi, bad):
-    """The color of a number when it is on the wrong side of its target. The ones whose sign says if it goes well, such as what is left at the end of the month, have the zero for that."""
+def past_target(table, kpi, bad, other=None):
+    """The color of a number when it is on the wrong side of its target. The ones whose sign says if it goes well, such as what is left at the end of the month, have the zero for that. other: the color when it goes
+    well. In a table it is the one of its text. In a card it has to be said, or it is black, whatever the theme says."""
     wrong = {"up": 3, "down": 1}[kpi["good"]]  # 3 is less than, and 1 is more than
     left = {"Measure": {"Expression": {"SourceRef": {"Entity": table}}, "Property": kpi["measure"]}}
-    return {"solid": {"color": {"expr": {"Conditional": {"Cases": [{"Condition": {"Comparison": {"ComparisonKind": wrong, "Left": left, "Right": {"Literal": {"Value": f"{kpi['target'] or 0}D"}}}}, "Value": {"Literal": {"Value": f"'{bad}'"}}}]}}}}}
+    return {"solid": {"color": {"expr": {"Conditional": {"Cases": [{"Condition": {"Comparison": {"ComparisonKind": wrong, "Left": left, "Right": {"Literal": {"Value": f"{kpi['target'] or 0}D"}}}}, "Value": {"Literal": {"Value": f"'{bad}'"}}}], **({"DefaultValue": {"Literal": {"Value": f"'{other}'"}}} if other else {})}}}}}
 
 
 def has_border(kpi):
@@ -227,6 +292,23 @@ def above_zero(name, table, measure):
                          "filter": {"Version": 2, "From": [{"Name": "t", "Entity": table, "Type": 0}], "Where": [{"Condition": {"Comparison": {"ComparisonKind": 1, "Left": inside, "Right": {"Literal": {"Value": "0D"}}}}}]}}]}
 
 
+def lines_of(text, width, font):
+    """In how many lines the text under the name of a KPI is read, in a card of that width."""
+    return -(-style.wide(text, 40 / 3, font) // (width - 20)) if text else 0
+
+
+def size_of(plan, kpis, place, font, alone=False):
+    """The biggest letter with which the numbers of some cards are seen whole, the same one for all of them. Under the texts of a card, Power BI gives half of what is left to the number and the other half to how
+    it was before, and it cuts what does not fit without a word. Without that last part (alone), the number has all of it. This was measured in Fabric, one letter after another."""
+    line, sizes = style.high(1, font), []
+    for kpi in kpis:
+        room = place[3] - 11 - 4 / 3 * line * (12 + 10 * lines_of(about(plan, kpi), place[2], font))
+        widest = "100.0 %" if kpi["format"].endswith("%") else "888,888" if alone else "88,888,888"  # a number that is not whole is another number
+        sizes += [((room if alone else room / 2) + 7) / (4 / 3 * line), (place[2] - 20) / style.wide(widest, 4 / 3, font) / 1.1]
+    return int(min(*sizes, 60 if alone else 32))
+
+
+NEAR = [card(top=4, bottom=2, left=8, right=8)]  # the air around what is inside of a card. The one that Power BI leaves takes the room of the number
 QUIET = {"categoryAxis": [card(showAxisTitle=False)], "valueAxis": [card(show=False, showAxisTitle=False, gridlineShow=False)], "labels": [card(show=True, labelDisplayUnits=1)]}  # with its number in each bar, the lines behind are only noise
 NAMES = {"categoryAxis": [card(showAxisTitle=False, maxMarginFactor=45)]}  # in the bars, the names can take almost half of the room. By themselves they take a quarter, and "Slips and falls" is read "Slips and..."
 FIT = [card(autoSizeColumnWidth=True, columnAdjustment="growToFit")]
@@ -268,30 +350,28 @@ class Report(pages.Pages):
     def cards(self, one):
         x, y, width, height = one["place"]
         lines = -(-len(one["kpis"]) // one["wide"])
-        high, found = (height - GAP * (lines - 1)) / lines, []
-        for line in range(lines):
-            some = one["kpis"][line * one["wide"]:(line + 1) * one["wide"]]
-            for kpi, (left, _, wide, _) in zip(some, pages.row(len(some), 0, 0, x, x + width)):  # the last line can have fewer, and then they are wider
-                found.append(self.kpi(f"{one['name']}_{len(found) + 1}", kpi, (left, round(y + line * (high + GAP)), wide, round(high))))
+        high, some = (height - GAP * (lines - 1)) / lines, [one["kpis"][line * one["wide"]:(line + 1) * one["wide"]] for line in range(lines)]
+        found, size = [], size_of(self.plan, one["kpis"], (0, 0, pages.row(one["wide"], 0, 0, x, x + width)[0][2], round(high)), self.look["font"])
+        for line, kpis in enumerate(some):
+            for kpi, (left, _, wide, _) in zip(kpis, pages.row(len(kpis), 0, 0, x, x + width)):  # the last line can have fewer, and then they are wider
+                found.append(self.kpi(f"{one['name']}_{len(found) + 1}", kpi, (left, round(y + line * (high + GAP)), wide, round(high)), size))
         return found
 
     def giant(self, one):
         """One number, so big that it is the first thing that anybody sees."""
-        return [self.kpi(one["name"], one["kpis"][0], one["place"], 54)]
+        x, y, width, height = one["place"]
+        return [self.kpi(one["name"], one["kpis"][0], one["place"], size_of(self.plan, one["kpis"], (x, y, min(width, PHONE), height), self.look["font"], True), True)]
 
-    def kpi(self, name, kpi, place, size=26):
-        """The card of a KPI: its name, what it is, its number, and how it was before in the color of good or bad."""
+    def kpi(self, name, kpi, place, size, alone=False):
+        """The card of a KPI: its name, what it is, its number, and how it was before in the color of good or bad. alone: without that last part. Power BI would give it half of the box, and the number would not be big."""
         shown, look, every = f"{self.table}.{kpi['measure']}", self.look, lambda **more: card("default", **more)
-        about = ". ".join(filter(None, (kpi["unit"], kpi["target"] is not None and self.words["target"].format(value=focus.written(kpi["target"], kpi["format"], self.plan["language"])))))
-        number = every(fontSize=size, horizontalAlignment="left", labelDisplayUnits=1, **({"fontColor": past_target(self.table, kpi, look["bad"])} if has_border(kpi) else {}))
-        lines = -(-self.wide(about, 10) // (place[2] - 20)) if about else 0
-        room = place[3] - 42 - 18 * lines  # what the name of the KPI and the line under it leave for the number and for how it was before
-        objects = {"value": [number], **{part: [every(show=False)] for part in ("label", "fillCustom", "outline", "accentBar", "divider")},
-                   "layout": [every(backgroundShow=False, paddingUniform=whole(0), calloutSize=max(58, min(80, round(100 * size * 1.9 / room))))], "padding": [every(paddingUniform=whole(0))]}
-        if focus.day_of(self.plan):  # all of them have it, or the numbers of a row of cards would not be at the same height
-            self.beside(objects, shown, self.text(helper(self.plan, kpi, "change")), rule(self.table, helper(self.plan, kpi, "better"), look["good"], look["bad"]) if kpi["compare"] != "none" and kpi["good"] else color(look["soft"]))
+        number = every(fontSize=size, horizontalAlignment="left", labelDisplayUnits=1, **({"fontColor": past_target(self.table, kpi, look["bad"], look["ink"])} if has_border(kpi) else {}))
+        objects = {"value": [number], **{part: [every(show=False)] for part in ("label", "fillCustom", "outline", "accentBar", "divider")}, "layout": [every(backgroundShow=False, paddingUniform=whole(0))], "padding": [every(paddingUniform=whole(0))]}
+        if focus.day_of(self.plan) and not alone:  # all of them have it, or the numbers of a row of cards would not be at the same height
+            self.beside(objects, shown, self.text(helper(self.plan, kpi, "change")), rule(self.table, helper(self.plan, kpi, "better"), look["good"], look["bad"], look["soft"]) if kpi["compare"] != "none" and kpi["good"] else color(look["soft"]))
+        said = about(self.plan, kpi)
         return visual(name, "cardVisual", place, kpi["name"], self.alt("card", name=kpi["name"], unit=kpi["unit"]), {"Data": [self.measure(kpi["measure"])]}, objects=objects,
-                      around={**self.boxed(), "title": [card(show=True, text=kpi["name"], titleWrap=True, fontSize=12)], **({"subTitle": [card(show=True, text=about, titleWrap=True, fontSize=10)]} if about else {})}, phone=self.phone(CARD))
+                      around={**self.boxed(), "padding": NEAR, "title": [card(show=True, text=kpi["name"], titleWrap=True, fontSize=12)], **({"subTitle": [card(show=True, text=said, titleWrap=True, fontSize=10)]} if said else {})}, phone=self.phone(max(place[3], CARD[0])))
 
     def boxed(self):
         """The box of a card: the theme does not give it to the ones that Power BI calls new."""
@@ -299,9 +379,9 @@ class Report(pages.Pages):
         return {"background": [card(show=True, color=color(look["card"]), transparency=0)], "border": [card(show=True, color=color(look["line"]), radius=0 if look["contrast"] == "high" else 8, width=1)]}
 
     def drawn(self, one, kind, roles, sort=None, objects=None, high=280, **more):
-        """A piece with its title, and the line under it."""
+        """A piece with its title, and the line under it. Without a theme, its box has to be said."""
         said = {"name": one["kpis"][0]["name"], "names": ", ".join(kpi["name"] for kpi in one["kpis"]), **{part: self.column(one[part])["column"].lower() for part in focus.GROUPS if part in one}}
-        return [visual(one["name"], kind, one["place"], one["title"], self.alt(one["kind"], **{"by": said.get("over"), **said}), roles, sort, objects or {}, self.around(one), self.phone(high), **more)]
+        return [visual(one["name"], kind, one["place"], one["title"], self.alt(one["kind"], **{"by": said.get("over"), **said}), roles, sort, objects or {}, {**({} if self.look["theme"] else self.boxed()), **self.around(one)}, self.phone(high), **more)]
 
     def values(self, one):
         return [self.measure(kpi["measure"]) for kpi in one["kpis"]]
@@ -317,30 +397,29 @@ class Report(pages.Pages):
         ink = color(self.look["ink"])
         return {"y1AxisReferenceLine": [{**card(show=True, displayName=self.words["goal"], value=kpi["target"], lineColor=ink, style="dashed", transparency=0, width=1, dataLabelShow=True, dataLabelText="ValueAndName", dataLabelColor=ink, dataLabelHorizontalPosition="right"), "selector": {"id": "1"}}]}
 
-    def legend(self, one):
-        """With two things or more, which one is which, over the chart."""
-        return {"legend": [card(show=len(one["kpis"]) > 1, position="Top")]}
-
     def under(self, one):
-        """The axis of a chart that goes along the time. The days and the months are dates, and Power BI writes as many of them as fit. The hours, or the days of the week, are names, and all of them are written."""
-        dates = one["over"] in (focus.day_of(self.plan), focus.column_of(self.plan, "start"))
-        return {"categoryAxis": [card(showAxisTitle=False, axisType="Scalar" if dates else "Categorical")]}
+        """What a chart that goes along the time has around. The days, the months and the hours are numbers in a row, and Power BI writes as many of them as fit. The days of the week are names, and all of them are
+        written. By itself, it takes the axis and the names away from the charts that it thinks small: not here. And with two things or more, which one is which goes over the chart."""
+        row = one["over"] in (focus.day_of(self.plan), focus.column_of(self.plan, "start"), focus.column_of(self.plan, "hour"))
+        return {"general": [card(responsive=False)], "categoryAxis": [card(showAxisTitle=False, fontSize=9, axisType="Scalar" if row else "Categorical")], "valueAxis": [card(showAxisTitle=False, fontSize=9)],
+                "legend": [card(show=len(one["kpis"]) > 1, position="Top", fontSize=9)]}
 
     def line(self, one):
         over = self.column(one["over"])
-        return self.drawn(one, "lineChart", {"Category": [over], "Y": self.values(one)}, (over, "Ascending"),
-                          {**self.legend(one), **self.under(one), "valueAxis": [card(showAxisTitle=False)], "lineStyles": [card(showMarker=True)], **self.goal(one["kpis"][0])}, 240)
+        return self.drawn(one, "lineChart", {"Category": [over], "Y": self.values(one)}, (over, "Ascending"), {**self.under(one), "lineStyles": [card(showMarker=True)], **self.goal(one["kpis"][0])}, 240)
 
     def months(self, one):
         over = self.column(one["over"])
-        return self.drawn(one, "clusteredColumnChart", {"Category": [over], "Y": self.values(one)}, (over, "Ascending"), {**self.legend(one), **self.under(one), "valueAxis": [card(showAxisTitle=False)]}, 240)
+        return self.drawn(one, "clusteredColumnChart", {"Category": [over], "Y": self.values(one)}, (over, "Ascending"), self.under(one), 240)
 
     def multiples(self, one):
-        """The same line for each thing, all of them with the same axis: one that does not go like the others is seen at once."""
-        over, things = self.column(one["over"]), self.plan["focus"].get("counts", {}).get(one["roles"][0], 6)
-        lines = 1 if things <= 3 else 2
-        grid = card(layoutType="custom", rowCount=whole(lines), columnCount=whole(min(4, -(-things // lines))))
-        return self.drawn(one, "lineChart", {"Category": [over], "Rows": [self.column(one["by"])], "Y": self.values(one)}, (over, "Ascending"), {"smallMultiplesLayout": [grid], **self.under(one), "valueAxis": [card(showAxisTitle=False)]}, 320)
+        """The same line for each thing, all of them with the same axis: one that does not go like the others is seen at once. In a phone there are fewer in each row."""
+        over, things = self.column(one["over"]), many(self.plan, one)
+        grid = lambda rows, columns: {"smallMultiplesLayout": [card(layoutType="custom", rowCount=whole(rows), columnCount=whole(columns), gridLineShow=False)]}
+        rows = -(-things // 2)
+        found = self.drawn(one, "lineChart", {"Category": [over], "Rows": [self.column(one["by"])], "Y": self.values(one)}, (over, "Ascending"),
+                           {**grid(*panels(things, *one["place"][2:])), **self.under(one), "subheader": [card(fontSize=9)]}, HEAD + 20 + 100 * min(rows, 6))
+        return [{**found[0], "in_phone": grid(min(rows, 6), min(things, 2))}]
 
     def heat(self, one):
         rows, columns, number = self.column(one["rows"]), self.column(one["columns"]), self.values(one)[0]
@@ -351,9 +430,11 @@ class Report(pages.Pages):
                            "values": self.shades([{"table": self.table, "name": one["kpis"][0]["measure"]}])}, 320)
 
     def air(self, one):
-        """The room over and under each row, so that all of them are seen without going down: with 5 places the rows are wide, and with 12 they are close to each other. 106 is what the title, the line under it and the names of the columns take, and 20 what a row takes by itself."""
-        rows = self.plan["focus"].get("counts", {}).get(one["roles"][0], 7 if one["rows"] == focus.column_of(self.plan, "weekday") else 8)
-        return max(1, min(7, int(((one["place"][3] - 106) / rows - 20) / 2)))
+        """The room over and under each row, so that all of them are seen without going down, and there is no hole under them: with 2 rows they are wide, and with 12 they are close to each other. The names of the
+        columns are one row more, 9 higher than the rest. What the title, the line under it and a row take was measured in Fabric, with three fonts."""
+        line, rows = style.high(1, self.look["font"]), 1 + many(self.plan, one) + (many(self.plan, one, 1) + 1 if one["kind"] == "statement" else 0)
+        each = (one["place"][3] - 100 / 3 * line - 23 - 9) / rows
+        return max(0, min(20 if one["kind"] == "heat" else 8, int((each - 40 / 3 * line - 3) / 2)))
 
     def steps(self, one, label, high):
         """Several numbers, one under the other, each one as wide as it is big."""
@@ -369,13 +450,13 @@ class Report(pages.Pages):
     def path(self, one):
         """The steps of something, from the left to the right, each one in an arrow: how many get there, and how many are left of the ones of the step before."""
         every, look = lambda **more: card("default", **more), self.look
-        objects = {"layout": [every(orientation=whole(0), columnCount=whole(len(one["kpis"])), rowCount=whole(1), cellPadding=whole(6), backgroundShow=False, calloutSize=60)], "shapeCustomRectangle": [every(tileShape="arrowPentagon")],
+        objects = {"layout": [every(orientation=whole(0), columnCount=whole(len(one["kpis"])), rowCount=whole(1), cellPadding=whole(6), backgroundShow=False)], "shapeCustomRectangle": [every(tileShape="arrowPentagon")],
                    "fillCustom": [every(show=True, fillColor=color(look["low"]), transparency=0)], "outline": [every(show=False)], "accentBar": [every(show=False)], "divider": [every(show=False)],
-                   "label": [every(show=True, position="aboveValue", fontSize=11, fontColor=color(look["text"]))], "value": [every(fontSize=24, horizontalAlignment="left", labelDisplayUnits=1)]}
+                   "label": [every(show=True, position="aboveValue", fontSize=10, fontColor=color(look["text"]))], "value": [every(fontSize=18, horizontalAlignment="left", labelDisplayUnits=1)]}
         for kpi in one["kpis"][1:]:
             self.beside(objects, f"{self.table}.{kpi['measure']}", self.text(helper(self.plan, kpi, "step")), color(look["soft"]))
         found = self.drawn(one, "cardVisual", {"Data": self.in_steps(one)}, None, objects, 420)
-        found[0]["visual"]["visualContainerObjects"] |= self.boxed()
+        found[0]["visual"]["visualContainerObjects"] |= {**self.boxed(), "padding": NEAR}
         return found
 
     def beside(self, objects, shown, text, ink):
@@ -385,7 +466,7 @@ class Report(pages.Pages):
         objects.setdefault("cardCalloutArea", [card("default", show=False, paddingUniform=whole(0))])
         for part, one in {"referenceLabel": {"properties": {"value": text}, "selector": {"data": [{"dataViewWildcard": {"matchingOption": 0}}], "metadata": shown, "id": "before", "order": 0}},
                           "referenceLabelTitle": {"properties": {"show": literal(False)}, "selector": it},
-                          "referenceLabelValue": {"properties": {"valueFontSize": literal(11), "textWrap": literal(True), "valueFontColor": ink}, "selector": it}}.items():
+                          "referenceLabelValue": {"properties": {"valueFontSize": literal(11), "valueFontFamily": literal(self.look["font"]), "textWrap": literal(True), "valueFontColor": ink}, "selector": it}}.items():
             objects.setdefault(part, []).append(one)
 
     def bars(self, one):
@@ -395,9 +476,9 @@ class Report(pages.Pages):
 
     def waterfall(self, one):
         """From nothing to the result: what adds goes up, what takes away goes down, and the last bar is what is left."""
-        order = self.measure(helper(self.plan, one["kpis"][0], "order"))
+        order, edges = self.measure(helper(self.plan, one["kpis"][0], "order")), {part: self.text(helper(self.plan, one["kpis"][0], edge)) for part, edge in (("start", "bottom"), ("end", "top"))}
         return self.drawn(one, "waterfallChart", {"Category": [self.column(one["by"])], "Y": self.values(one), "Tooltips": [order]}, (order, "Descending"),
-                          {**QUIET, "legend": [card(show=False)], "sentimentColors": [card(increaseFill=color(self.look["good"]), decreaseFill=color(self.look["bad"]), totalFill=color(self.look["ink"]))]}, 360)
+                          {**QUIET, "valueAxis": [card(show=False, showAxisTitle=False, gridlineShow=False, **edges)], "labels": [card(show=True, labelDisplayUnits=1, labelPosition="OutsideEnd")], "legend": [card(show=False)], "sentimentColors": [card(increaseFill=color(self.look["good"]), decreaseFill=color(self.look["bad"]), totalFill=color(self.look["ink"]))]}, 360)
 
     def statement(self, one):
         """The numbers of an area as they are always read: each part, with what is inside of it."""
@@ -405,7 +486,7 @@ class Report(pages.Pages):
         names = [f"{self.table}.{row['column']}" for row in rows]
         opened = [{"queryRefs": [names[0]], "isCollapsed": False, "identityKeys": [{"Column": {"Expression": {"SourceRef": {"Entity": self.table}}, "Property": rows[0]["column"]}}], "isPinned": True}, {"queryRefs": [names[1]], "isCollapsed": True, "isPinned": True}]
         found = self.drawn(one, "pivotTable", {"Rows": rows, "Values": self.values(one)}, (self.values(one)[0], "Descending"),
-                           {"columnHeaders": [card(autoSizeColumnWidth=True, columnAdjustment="growToFit")], "rowHeaders": [card(showExpandCollapseButtons=False, stepped=True)], "values": self.red(one["kpis"][1:])}, 420)
+                           {"columnHeaders": [card(autoSizeColumnWidth=True, columnAdjustment="growToFit")], "rowHeaders": [card(showExpandCollapseButtons=False, stepped=True)], "grid": [card(rowPadding=self.air(one))], "values": self.red(one["kpis"][1:])}, 420)
         found[0]["visual"]["expansionStates"] = [{"roles": ["Rows"], "levels": opened, "root": {}}]
         return found
 
@@ -415,14 +496,14 @@ class Report(pages.Pages):
         axis = lambda kpi: [card(showAxisTitle=True, titleText=kpi["name"], titleFontSize=10)]
         return self.drawn(one, "scatterChart", {"Category": [self.column(one["by"])], "X": [self.measure(across["measure"])], "Y": [self.measure(up["measure"])], **({"Size": [self.measure(size[0]["measure"])]} if size else {})}, None,
                           {"categoryLabels": [card(show=True, fontSize=10)], "categoryAxis": axis(across), "valueAxis": axis(up), "legend": [card(show=False)], "bubbles": [card(bubbleSize=-10, preventOverflow=True)],
-                           "ratioLine": [{**card(show=True, displayName=self.words["ratio"], lineColor=color(self.look["ink"]), style="dashed", transparency=0, width=1), "selector": {"id": "1"}}]}, 320)
+                           "ratioLine": [card(show=True, displayName=self.words["ratio"], lineColor=color(self.look["ink"]), style="dashed", transparency=0, width=1)]}, 320)  # with a selector, as the other lines have, it is not drawn
 
     def details(self, one):
         """A row for each thing, with several numbers, and a color behind the one that matters most."""
         by, numbers = self.column(one["by"]), self.values(one)
         colored = painted(one)
         return self.drawn(one, "tableEx", {"Values": [by, *numbers]}, (numbers[0], "Ascending" if one.get("look") == "least" else "Descending"),
-                          {"columnHeaders": [card(autoSizeColumnWidth=True, columnAdjustment="growToFit")], "values": [*(self.shades([{"table": self.table, "name": colored["measure"]}]) if colored else []), *self.red(one["kpis"])], "total": [card(totals=False)]}, 320)
+                          {"columnHeaders": [card(autoSizeColumnWidth=True, columnAdjustment="growToFit")], "grid": [card(rowPadding=self.air(one))], "values": [*(self.shades([{"table": self.table, "name": colored["measure"]}]) if colored else []), *self.red(one["kpis"])], "total": [card(totals=False)]}, 320)
 
     def red(self, kpis):
         """In a table, the numbers that are on the wrong side of their target, or under zero where that is bad."""
@@ -455,7 +536,7 @@ class Report(pages.Pages):
         look, wide = self.look, right - left
         size = next((size for size in (20, 18, 16, 14) if self.wide(title, size) <= wide - EDGE - GAP), 14)
         letter = {"show": True, "fontColor": color(look["on_brand"]), "titleWrap": False}
-        high = size * 1.75 + (10 * 1.75 if seen else 0)  # what the two lines take
+        high = 4 / 3 * style.high(size + (10 if seen else 0), look["font"]) + (6 if seen else 0)  # what the two lines take, and the air between them
         around = {"border": [card(show=False)], "background": [card(show=True, color=color(look["brand"]), transparency=0)], "padding": [card(top=max(2, round((height - high) / 2)), bottom=0, left=EDGE, right=GAP)],
                   "title": [card(text=style.cut(title, (wide - EDGE - GAP) / 1.1, size * 4 / 3, look["font"]), fontSize=size, bold=True, **letter)], **({"subTitle": [card(text=self.text(seen), fontSize=10, **letter)]} if seen else {})}
         return [visual("title", "shape", (left, 0, wide, height), title, pages.WORDS[self.plan["language"]]["alt"]["title"].format(title=title), objects={"shape": [card(tileShape="rectangle")], "fill": [card(show=False)], "outline": [card(show=False)]}, around=around)]

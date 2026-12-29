@@ -9,8 +9,10 @@ import pytest
 
 import build
 import focus
+import focus_page
 import practice
 import sources
+import style
 
 
 def test_there_is_practice_data_of_every_approach():
@@ -44,4 +46,10 @@ def test_the_practice_data_goes_through_the_guide(tmp_path, monkeypatch, capsys,
         assert focus.ranking({**plan, "gold": {**plan["gold"], "measures": [], "by": []}}, rows)[0][0] == name
         numbers = focus.Numbers(plan, rows, today=practice.LAST)
         assert all(numbers.value(kpi) is not None for kpi in focus.kpis(plan))
+        sizes, line = {one["name"]: (one["place"][3], *focus_page.span(plan, one, one["place"][2], False)) for one in focus_page.pieces(plan)}, style.high(1, style.make(plan["style"])["font"])
+        assert not {name: size for name, size in sizes.items() if not size[1] - 1 <= size[0] <= size[2] + 12}, "a piece is too low to be read, or half empty"
+        for one in focus_page.pieces(plan):  # what a list needs in Power BI, measured there, to show all of its rows: with less, the last ones are not seen, and nobody knows that they are there
+            rows = 1 + focus_page.many(plan, one) + (focus_page.many(plan, one, 1) + 1 if one["kind"] == "statement" else 0) if one["kind"] in ("bars", "heat", "details", "statement") else 0
+            needs = 74 + 20 * (rows - 0.2) if one["kind"] == "bars" else 100 / 3 * line + 32 + rows * (40 / 3 * line + 3) if rows else 0
+            assert one["place"][3] >= needs, f"{name}: {one['title']}"
     assert totals["en"] == pytest.approx(totals["es"])

@@ -46,7 +46,7 @@
   "kpis": {
     "pass_enrolled": {"formula": "passed / enrolled", "percent": true, "part": true, "compare": "year", "good": "up", "few": ["enrolled", 5],
       "en": {"name": "Course success rate", "unit": "Out of all the enrollments, withdrawals too", "asks": "Out of every 100 enrollments, how many end in a pass?", "beware": "Mid-term it looks low: anyone without a grade yet counts as not passed."},
-      "es": {"name": "Aprobados del total", "unit": "De todos los matriculados, también quien lo dejó", "asks": "De cada 100 matrículas, ¿cuántas se aprueban?", "beware": "A mitad de curso sale bajo: quien no tiene nota cuenta como no aprobado."},
+      "es": {"name": "Aprobados del total", "unit": "De todos, también quien lo dejó", "asks": "De cada 100 matrículas, ¿cuántas se aprueban?", "beware": "A mitad de curso sale bajo: quien no tiene nota cuenta como no aprobado."},
       "source": ["https://www.ciencia.gob.es/dam/jcr:c97a27d7-06aa-4e5b-bde6-1b04ee488a08/Metodologia_IRA.pdf", "https://www.swccd.edu/administration/institutional-research-and-planning/_files/rp-group-standard-definitions.pdf"]},
     "pass_examined": {"formula": "passed / examined", "percent": true, "part": true, "compare": "year", "good": "up", "few": ["enrolled", 5],
       "en": {"name": "Exam pass rate", "unit": "Only out of those who took the exam", "asks": "Out of every 100 who take the exam, how many pass?", "beware": "It also rises when fewer take the exam. Read it next to the completion rate."},
@@ -54,11 +54,11 @@
       "source": ["https://www.ciencia.gob.es/dam/jcr:c97a27d7-06aa-4e5b-bde6-1b04ee488a08/Metodologia_IRA.pdf", "https://www.gov.uk/government/publications/qualification-achievement-rates-2025-to-2026/qualification-achievement-rates-2025-to-2026"]},
     "examined_enrolled": {"formula": "examined / enrolled", "percent": true, "part": true, "compare": "year", "good": "up", "few": ["enrolled", 5],
       "en": {"name": "Course completion rate", "unit": "Enrollments that reach the final exam", "asks": "Out of every 100 enrollments, how many reach the final exam?", "beware": "With one row per attempt, an enrollment counts twice. Keep the last one."},
-      "es": {"name": "Llegan al examen", "unit": "Matrículas que se presentan, de todas las que hay", "asks": "De cada 100 matrículas, ¿cuántas llegan al examen?", "beware": "Si hay una fila por convocatoria, deja la última: si no, cuenta dos veces."},
+      "es": {"name": "Llegan al examen", "unit": "Matrículas que se presentan", "asks": "De cada 100 matrículas, ¿cuántas llegan al examen?", "beware": "Si hay una fila por convocatoria, deja la última: si no, cuenta dos veces."},
       "source": ["https://www.ciencia.gob.es/dam/jcr:c97a27d7-06aa-4e5b-bde6-1b04ee488a08/Metodologia_IRA.pdf", "https://www.swccd.edu/administration/institutional-research-and-planning/_files/rp-group-standard-definitions.pdf", "https://zaguan.unizar.es/record/127130"]},
     "attendance_rate": {"formula": "attended / possible", "percent": true, "part": true, "compare": "year", "good": "up", "few": ["enrolled", 5],
       "en": {"name": "Attendance rate", "unit": "Classes attended, out of the possible ones", "asks": "Out of every 100 possible classes, how many are attended?", "beware": "A 90% can hide someone who is almost never there. Check that in private."},
-      "es": {"name": "Asistencia", "unit": "Clases a las que se va, de todas las posibles", "asks": "De cada 100 clases posibles, ¿a cuántas se va?", "beware": "Un 90 % puede tapar a alguien que casi no viene. Eso se mira en privado."},
+      "es": {"name": "Asistencia", "unit": "Clases a las que se va, de las posibles", "asks": "De cada 100 clases posibles, ¿a cuántas se va?", "beware": "Un 90 % puede tapar a alguien que casi no viene. Eso se mira en privado."},
       "source": ["https://edsight.ct.gov/relatedreports/ReportNotes_AttendanceDashboard.pdf", "https://explore-education-statistics.service.gov.uk/methodology/pupil-absence-statistics-methodology"]},
     "withdrawal_rate": {"formula": "withdrew / enrolled", "percent": true, "part": true, "compare": "year", "good": "down", "few": ["enrolled", 5],
       "en": {"name": "Withdrawal rate", "unit": "Enrollments that are dropped before the end", "asks": "Out of every 100 enrollments, how many are dropped?", "beware": "It only counts official withdrawals, not the people who just stop coming."},
@@ -77,22 +77,22 @@
     [8, {"either": [
       {"piece": "path", "all": ["enrolled", "active", "examined", "passed"], "least": 3, "en": "Of those who start, how many pass?", "es": "De los que empiezan, ¿cuántos aprueban?"},
       {"piece": "cards", "wide": 4, "most": 4}]}],
-    [15, {"across": [
-      [7, {"either": [
-        {"piece": "multiples", "of": ["pass_enrolled", "pass_examined", "attendance_rate", "withdrawal_rate"], "by": ["course"], "between": [2, 8], "en": "Which course is getting better, and which one is not?", "es": "¿Qué asignatura va a mejor y cuál no?"},
-        {"piece": "multiples", "of": ["pass_enrolled", "pass_examined", "attendance_rate", "withdrawal_rate"], "by": ["program"], "between": [2, 8], "en": "Which program is getting better, and which one is not?", "es": "¿Qué curso va a mejor y cuál no?"},
-        {"piece": "line", "of": ["pass_enrolled", "pass_examined"], "over": ["month", "term"], "between": [2, 60], "en": "Do more people pass than before?", "es": "¿Aprueban más que antes?"},
-        {"piece": "line", "of": ["attendance_rate"], "over": ["month", "term"], "between": [2, 60], "en": "Are they coming to class?", "es": "¿Vienen a clase?"}]}],
-      [5, {"either": [
+    [10, {"either": [
+      {"piece": "multiples", "of": ["pass_enrolled", "pass_examined", "attendance_rate", "withdrawal_rate"], "by": ["course"], "between": [2, 8], "en": "Which course is getting better, and which one is not?", "es": "¿Qué asignatura va a mejor y cuál no?"},
+      {"piece": "multiples", "of": ["pass_enrolled", "pass_examined", "attendance_rate", "withdrawal_rate"], "by": ["program"], "between": [2, 8], "en": "Which program is getting better, and which one is not?", "es": "¿Qué curso va a mejor y cuál no?"},
+      {"piece": "line", "of": ["pass_enrolled", "pass_examined"], "over": ["month", "term"], "between": [2, 60], "en": "Do more people pass than before?", "es": "¿Aprueban más que antes?"},
+      {"piece": "line", "of": ["attendance_rate"], "over": ["month", "term"], "between": [2, 60], "en": "Are they coming to class?", "es": "¿Vienen a clase?"}]}],
+    [11, {"across": [
+      [4, {"either": [
         {"piece": "bars", "of": ["pass_enrolled", "pass_examined"], "by": ["course"], "look": "least", "between": [2, 12], "en": "Which course do they get stuck in?", "es": "¿En qué asignatura se atascan?"},
         {"piece": "bars", "of": ["pass_enrolled", "pass_examined"], "by": ["program"], "look": "least", "between": [2, 12], "en": "Which program do they get stuck in?", "es": "¿En qué curso se atascan?"},
         {"piece": "bars", "of": ["pass_enrolled", "pass_examined"], "by": ["place", "mode", "group"], "look": "least", "between": [2, 12], "en": "Where do they get stuck?", "es": "¿Dónde se atascan?"},
         {"piece": "bars", "of": ["attendance_rate"], "by": ["course", "program", "place", "mode", "group"], "look": "least", "between": [2, 12], "en": "Where do they come to class the least?", "es": "¿Dónde se viene menos a clase?"},
         {"piece": "bars", "of": ["withdrawal_rate"], "by": ["course", "program", "place", "mode", "group"], "between": [2, 12], "en": "Where do they drop out the most?", "es": "¿Dónde lo dejan más?"},
-        {"piece": "giant", "of": ["pass_examined"]}]}]]}],
-    [10, {"either": [
-      {"piece": "details", "all": ["pass_enrolled", "examined_enrolled", "pass_examined", "withdrawal_rate", "attendance_rate", "average_grade"], "least": 2, "by": ["mode"], "color": "pass_enrolled", "look": "least", "between": [2, 12], "en": "Does the way of studying matter?", "es": "¿Influye la manera de estudiar?"},
-      {"piece": "details", "all": ["pass_enrolled", "examined_enrolled", "pass_examined", "withdrawal_rate", "attendance_rate", "average_grade"], "least": 2, "by": ["group", "place"], "color": "pass_enrolled", "look": "least", "between": [2, 40], "en": {"group": "Which groups need help?", "place": "Which schools need help?"}, "es": {"group": "¿Qué grupos necesitan ayuda?", "place": "¿Qué centros necesitan ayuda?"}},
-      {"piece": "details", "all": ["pass_enrolled", "examined_enrolled", "pass_examined", "withdrawal_rate", "attendance_rate", "average_grade"], "least": 2, "by": ["course", "program", "place"], "color": "pass_enrolled", "look": "least", "between": [2, 40], "en": {"course": "Which courses need help?", "program": "Which programs need help?", "place": "Which schools need help?"}, "es": {"course": "¿Qué asignaturas necesitan ayuda?", "program": "¿Qué cursos necesitan ayuda?", "place": "¿Qué centros necesitan ayuda?"}}]}]
+        {"piece": "giant", "of": ["pass_examined"]}]}],
+      [8, {"either": [
+        {"piece": "details", "all": ["pass_enrolled", "examined_enrolled", "pass_examined", "withdrawal_rate", "attendance_rate", "average_grade"], "least": 2, "most": 5, "by": ["mode"], "color": "pass_enrolled", "look": "least", "between": [2, 12], "en": "Does the way of studying matter?", "es": "¿Influye la manera de estudiar?"},
+        {"piece": "details", "all": ["pass_enrolled", "examined_enrolled", "pass_examined", "withdrawal_rate", "attendance_rate", "average_grade"], "least": 2, "most": 5, "by": ["group", "place"], "color": "pass_enrolled", "look": "least", "between": [2, 40], "en": {"group": "Which groups need help?", "place": "Which schools need help?"}, "es": {"group": "¿Qué grupos necesitan ayuda?", "place": "¿Qué centros necesitan ayuda?"}},
+        {"piece": "details", "all": ["pass_enrolled", "examined_enrolled", "pass_examined", "withdrawal_rate", "attendance_rate", "average_grade"], "least": 2, "most": 5, "by": ["course", "program", "place"], "color": "pass_enrolled", "look": "least", "between": [2, 40], "en": {"course": "Which courses need help?", "program": "Which programs need help?", "place": "Which schools need help?"}, "es": {"course": "¿Qué asignaturas necesitan ayuda?", "program": "¿Qué cursos necesitan ayuda?", "place": "¿Qué centros necesitan ayuda?"}}]}]]}]
   ]}
 }

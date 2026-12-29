@@ -640,6 +640,11 @@ def wide(text, size, font):
     return size * room * {"Verdana": 1.2, "Calibri": 0.92, "Cambria": 0.97}.get(font, 1)
 
 
+def high(size, font):
+    """How high a line of a text is. It is always more than its letter, and each font says how much: with the same letter, a line of Segoe UI needs more room than one of Trebuchet MS."""
+    return size * {"Segoe UI": 1.33, "Verdana": 1.22, "Tahoma": 1.21, "Trebuchet MS": 1.16, "Georgia": 1.14, "Calibri": 1.22, "Cambria": 1.17}.get(font, 1.15)
+
+
 def cut(text, room, size, font):
     """The text or, if it does not fit, its beginning and three dots."""
     if wide(text, size, font) <= room:

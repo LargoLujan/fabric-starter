@@ -64,7 +64,7 @@
       "source": ["https://www.banque-france.fr/system/files/2023-10/note115_0.pdf", "https://www.boe.es/buscar/act.php?id=BOE-A-2007-19966"]},
     "safety_margin": {"formula": "1 - fixed / (income - variable)", "over": "year", "percent": true, "good": "up", "sign": true,
       "en": {"name": "Margin of safety", "unit": "How far sales can fall before we lose money", "asks": "How far can sales fall before we lose money?", "beware": "Below zero, we are already losing money. It only works if you told fixed and variable costs apart correctly."},
-      "es": {"name": "Colchón de ventas", "unit": "Lo que pueden bajar las ventas sin perder dinero", "asks": "¿Cuánto pueden bajar las ventas antes de que perdamos dinero?", "beware": "Por debajo de cero ya estamos perdiendo. Y solo vale si has separado bien los gastos fijos de los variables."},
+      "es": {"name": "Colchón de ventas", "unit": "Lo que pueden bajar las ventas sin pérdidas", "asks": "¿Cuánto pueden bajar las ventas antes de que perdamos dinero?", "beware": "Por debajo de cero ya estamos perdiendo. Y solo vale si has separado bien los gastos fijos de los variables."},
       "source": ["https://openstax.org/books/principles-managerial-accounting/pages/3-5-calculate-and-interpret-a-companys-margin-of-safety-and-operating-leverage", "https://ocw.ehu.eus/mod/resource/view.php?id=35358"]},
     "planned_result": {"formula": "income_budget - expense_budget", "over": "year",
       "en": {"name": "Planned profit", "unit": "Planned revenue minus planned expenses", "asks": "How much did we plan to make by this point of the year?", "beware": "It counts up to the last month with real numbers, even if your budget goes on until December. If that month is not over yet, the comparison misleads."},

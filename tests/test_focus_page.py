@@ -79,12 +79,12 @@ def rows():
 
 
 def plan_of(leaf, lang="en", look="violet", targets=None, only=None, more=None):
-    """A project of the choir, with an approach whose page has some cards and one piece more."""
+    """A project of the choir, with an approach whose page has some cards and one piece more. leaf: that piece, or a whole page."""
     kinds = {"id": "integer", "date": "datetime", "town": "text", "voice": "text", "part": "text", "entry": "text", "money": "decimal"}
     plan = {"project": "Our choir", "language": lang, "workspace": "Tests", "source": "file", "load": "notebook", "destination": {"type": "Lakehouse", "existing": None}, "names": {"model": "choir_model", "report": "choir_report"},
             "tables": {"choir": {"from": "choir.csv", "key": ["id"], "required": ["id"], "columns": {name: {"original": name.capitalize(), "type": kinds.get(name, "integer")} for name in rows()[0]}}},
             "gold": {"table": "choir_summary", "main": "choir", "joins": [], "by": ["date"], "time": "month", "measures": []}, "style": look, **(more or {})}
-    page = leaf if leaf["piece"] == "cards" else {"across": [[4, LEAVES["cards"] | {"wide": 1, "most": 2}], [8, leaf]]}
+    page = leaf if leaf.get("piece", "cards") == "cards" else {"across": [[4, LEAVES["cards"] | {"wide": 1, "most": 2}], [8, leaf]]}
     focus.ALL["choir"] = {**CHOIR, "page": page}
     able = focus.possible(focus.ALL["choir"], plan, rows=rows())
     return focus.add(plan, "choir", able, targets, only)
@@ -150,6 +150,81 @@ def test_each_kind_of_piece(tmp_path, leaf, lang, look):
     assert "nan" not in drawn and "None" not in drawn and "inf" not in drawn
     for one in tree.iter("rect"):
         assert float(one.get("x")) >= 0 and float(one.get("x")) + float(one.get("width")) <= pages.PAGE[0] + 1 and float(one.get("y")) + float(one.get("height")) <= pages.PAGE[1] + 1, one.attrib
+
+
+def test_a_height_is_shared_out():
+    """By weight, but nobody has less than it needs, nor more than it can fill. And all together they always take the whole of it."""
+    shared, much = focus_page.shared, focus_page.PLENTY
+    assert shared(300, [(1, 0, much), (2, 0, much)]) == [100, 200]
+    assert shared(300, [(1, 150, much), (2, 0, much)]) == [150, 150]
+    assert shared(300, [(1, 0, 50), (2, 0, much)]) == [50, 250]
+    assert shared(576, [(10, 132, 150), (8, 260, 526), (5, 166, much)]) == [150, 260, 166]  # the page of a shop: its cards, its week and its months
+    assert shared(100, [(1, 0, 20), (3, 0, 20)]) == [50, 50] and shared(100, [(1, 90, much), (1, 30, 30)]) == [70, 30]  # if it cannot be, what can change takes the difference
+    for number in range(500):
+        parts = [(1 + number * seed % 7, 20 + 20 * (number * seed % 9), 20 + 20 * (number * seed % 9) + 60 * (number // seed % 5)) for seed in (3, 5, 11, 13)[:2 + number % 3]]
+        sizes = shared(700, parts)
+        assert sum(sizes) == pytest.approx(700)
+        if sum(least for _, least, _ in parts) <= 700 <= sum(most for _, _, most in parts):
+            assert all(least - 1 <= size <= most + 1 for size, (_, least, most) in zip(sizes, parts)), (parts, sizes)
+
+
+def test_a_page_says_each_thing_once():
+    """If two places of a page would have the same answer, the second one gives another one or, without it, its room to the rest."""
+    first, again = LEAVES["bars"], LEAVES["bars"] | {"en": "And from where?", "es": "¿Y de dónde?"}
+    kinds = lambda page: [one["kind"] for one in focus_page.pieces(plan_of(page))]
+    assert kinds({"down": [[1, first], [1, again]]}) == ["bars"]
+    assert kinds({"down": [[1, first], [1, {"either": [again, LEAVES["months"]]}]]}) == ["bars", "months"]
+    assert kinds({"down": [[1, LEAVES["line"]], [1, LEAVES["months"] | {"all": ["full"]}], [1, LEAVES["bars, the lowest first"]]]}) == ["line", "bars"]  # month by month it was already said, with another drawing
+
+
+def test_a_giant_number_has_all_the_room(tmp_path):
+    """How it was before is not under it, because Power BI would give that half of the box. The chart that asks how it is changing says it: it is its answer."""
+    plan = plan_of({"down": [[1, LEAVES["giant"] | {"of": ["full"]}], [1, LEAVES["line"]]]})
+    piece, chart = focus_page.pieces(plan)
+    kpi, numbers = piece["kpis"][0], focus.Numbers(plan, rows())
+    said = next(one for one in focus_page.measures(plan) if one["name"] == focus_page.named(plan, chart))
+    assert said["hidden"] and said["formula"] == f'"How full it was, month by month. " & [{focus_page.helper(plan, kpi, "change")}]' and numbers.sentence(chart) == f"How full it was, month by month. {numbers.change(kpi)}"
+    body = write(plan, tmp_path / "choir.Report")["main"][1][piece["name"]]["visual"]
+    assert "referenceLabel" not in body["objects"] and body["visualContainerObjects"]["subTitle"][0]["properties"]["text"]["expr"]["Literal"]["Value"] == "'What it is'"
+    cards = focus_page.pieces(plan_of(LEAVES["bars"]))[0]
+    assert focus_page.size_of(plan, piece["kpis"], (0, 0, 320, 160), "Segoe UI", True) > 1.4 * focus_page.size_of(plan, cards["kpis"], (0, 0, 320, 160), "Segoe UI")
+
+
+def test_a_waterfall_leaves_room_for_its_numbers(tmp_path):
+    """Two hidden measures say where the chart begins and ends, because the bars change with what is chosen. By itself, Power BI ends it where the highest bar ends, and writes its number over the bar."""
+    plan = plan_of(LEAVES["waterfall"])
+    piece = focus_page.pieces(plan)[-1]
+    kpi, there = piece["kpis"][0], {one["name"]: one for one in focus_page.measures(plan)}
+    top, bottom = (focus_page.helper(plan, kpi, edge) for edge in ("top", "bottom"))
+    assert there[top]["hidden"] and there[bottom]["hidden"] and f"MAX(0, [{kpi['measure']}])" in there[top]["formula"] and "__left < 0" in there[bottom]["formula"]
+    axis = write(plan, tmp_path / "choir.Report")["main"][1][piece["name"]]["visual"]["objects"]["valueAxis"][0]["properties"]
+    assert (axis["start"]["expr"]["Measure"]["Property"], axis["end"]["expr"]["Measure"]["Property"]) == (bottom, top)
+
+
+def test_a_number_that_goes_well_has_the_color_of_its_style(tmp_path):
+    """Power BI writes it in black if the rule only says what to do when it goes wrong."""
+    plan = plan_of(LEAVES["bars"], targets={"money": 100})
+    look, body = style.make(plan["style"]), write(plan, tmp_path / "choir.Report")["main"][1]
+    colors = [one["visual"]["objects"]["value"][0]["properties"]["fontColor"]["solid"]["color"]["expr"]["Conditional"] for one in body.values() if "fontColor" in one["visual"].get("objects", {}).get("value", [{"properties": {}}])[0]["properties"]]
+    assert colors and all(one["DefaultValue"]["Literal"]["Value"] == f"'{look['ink']}'" for one in colors)
+
+
+@pytest.mark.parametrize("look, boxed", [("violet", False), ("clean", True)])
+def test_every_piece_is_in_a_box(tmp_path, look, boxed):
+    """The theme gives it to them. The clean style has no theme, so there each piece says it."""
+    body = write(plan_of(LEAVES["bars"], look=look), tmp_path / "choir.Report")["main"][1]
+    assert ("border" in next(one for name, one in body.items() if name.startswith("bars"))["visual"]["visualContainerObjects"]) == boxed
+
+
+def test_the_little_charts_share_their_box_out(tmp_path):
+    """Side by side if it is wide, and one over the other if it is high. In a phone, never more than two in each row."""
+    assert [focus_page.panels(things, 1232, 190) for things in (2, 3, 6)] == [(1, 2), (1, 3), (1, 6)] and focus_page.panels(4, 300, 600) in ((4, 1), (3, 2), (2, 2)) and focus_page.panels(40, 900, 300) == (6, 6)
+    assert all(rows * columns >= things and columns <= 6 for things in range(1, 37) for rows, columns in [focus_page.panels(things, 700, 250)])
+    plan = plan_of(LEAVES["multiples"])
+    write(plan, tmp_path / "choir.Report")
+    file = next((tmp_path / "choir.Report/definition/pages/main/visuals").glob("multiples_*/mobile.json"))
+    grid = json.loads(file.read_text(encoding="utf-8"))["objects"]["smallMultiplesLayout"][0]["properties"]
+    assert (grid["rowCount"]["expr"]["Literal"]["Value"], grid["columnCount"]["expr"]["Literal"]["Value"]) == ("3L", "2L")  # five towns
 
 
 def test_the_lists_on_top(tmp_path):

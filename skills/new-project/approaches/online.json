@@ -66,22 +66,25 @@
       "es": {"name": "Pedidos", "unit": "Cuántos han entrado", "asks": "¿Cuántos pedidos han entrado?", "beware": "Deja fuera los cancelados, los fallidos y los que nadie ha pagado: no son ventas."},
       "source": ["https://woocommerce.com/document/woocommerce-analytics/", "https://help.shopify.com/en/manual/reports-and-analytics/shopify-reports/report-types/analytics-fields"]},
     "return_rate": {"formula": "returned / gross_sales", "percent": true, "part": true, "good": "down",
-      "en": {"name": "Return rate", "unit": "Part of what was sold that comes back", "asks": "Out of every $100 sold, how much comes back?", "beware": "What was sold lately can still come back: in the EU, people have 14 days from delivery to return it."},
+      "en": {"name": "Return rate", "unit": "Part of the sales that comes back", "asks": "Out of every $100 sold, how much comes back?", "beware": "What was sold lately can still come back: in the EU, people have 14 days from delivery to return it."},
       "es": {"name": "Devoluciones %", "unit": "Parte de lo vendido que se devuelve", "asks": "De cada 100 € vendidos, ¿cuántos acaban devueltos?", "beware": "Lo que se vendió hace poco aún puede volver: en la UE hay 14 días desde la entrega para devolverlo."},
       "source": ["https://nrf.com/media-center/press-releases/consumers-expected-to-return-nearly-850-billion-in-merchandise-in-2025", "https://europa.eu/youreurope/citizens/consumers/shopping/returns/index_es.htm"]}
   },
   "pick": ["channel"],
   "page": {"across": [
-    [4, {"either": [
+    [4, {"down": [[7, {"either": [
       {"piece": "funnel", "all": ["sessions", "carts", "checkouts", "bought"], "least": 3, "en": "Where do people leave?", "es": "¿Dónde se pierde la gente?",
         "note": {"en": "Most people only look, and that is normal. Watch the ones who leave when they were already paying", "es": "Que casi todos entren solo a mirar es normal. Fíjate en los que se van cuando ya iban a pagar"}},
       {"piece": "bars", "of": ["sales", "orders"], "by": ["channel"], "between": [2, 20], "en": "Which channel sells the most?", "es": "¿Qué canal vende más?"},
       {"piece": "bars", "of": ["sales", "orders"], "by": ["device", "weekday"], "en": {"device": "What do people use to buy?", "weekday": "On which day do people buy the most?"}, "es": {"device": "¿Con qué aparato se compra más?", "weekday": "¿Qué día se compra más?"}}]}],
+      [5, {"piece": "months", "of": ["sales", "orders"], "en": "Are we selling more or less than before?", "es": "¿Vendemos más o menos que antes?"}]]}],
     [8, {"down": [
       [10, {"piece": "cards", "wide": 3, "most": 3}],
       [9, {"either": [
         {"piece": "multiples", "of": ["conversion_rate"], "by": ["device"], "between": [2, 4], "en": "Do people buy just as well on every device?", "es": "¿Se compra igual de bien con cada aparato?"},
-        {"piece": "line", "of": ["conversion_rate", "sales", "orders"], "en": "Are people buying more or less than before?", "es": "¿Se compra más o menos que antes?"}]}],
+        {"piece": "line", "of": ["conversion_rate"], "en": "Are people buying more or less than before?", "es": "¿Se compra más o menos que antes?"},
+        {"piece": "line", "of": ["avg_order_value"], "en": "Does each order bring in more or less than before?", "es": "¿Cada pedido deja más o menos que antes?"},
+        {"piece": "line", "of": ["orders"], "en": "Are there more or fewer orders than before?", "es": "¿Hay más o menos pedidos que antes?"}]}],
       [11, {"either": [
         {"piece": "details", "all": ["sales_per_visit", "sessions", "orders", "sales"], "least": 3, "by": ["channel", "device"], "between": [2, 40], "color": "sales_per_visit",
           "en": {"channel": "Which channel brings people who buy?", "device": "On which device is each visit worth the most?"}, "es": {"channel": "¿Qué canal trae gente que compra?", "device": "¿Con qué aparato vale más cada visita?"}},

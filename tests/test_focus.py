@@ -15,6 +15,7 @@ import focus
 import focus_drawing
 import focus_page
 import focus_plan
+import pages
 import sources
 import style
 
@@ -472,6 +473,27 @@ ROOM = {"name": 24, "unit": 50, "asks": 110, "beware": 150}  # how many letters 
 
 def leaves(tree):
     return [tree] if "piece" in tree else [leaf for part in tree.get("either") or [part for _, part in tree.get("across") or tree["down"]] for leaf in leaves(part)]
+
+
+def widths_of_cards(tree, width):
+    """How wide the cards of a page are, in each place where it has them."""
+    if "piece" in tree:
+        return [(width - pages.GAP * (tree["wide"] - 1)) / tree["wide"]] if tree["piece"] == "cards" else []
+    if "either" in tree:
+        return [one for part in tree["either"] for one in widths_of_cards(part, width)]
+    parts, across = tree.get("across") or tree["down"], "across" in tree
+    rest, weights = width - pages.GAP * (len(parts) - 1), sum(weight for weight, _ in parts)
+    return [one for weight, part in parts for one in widths_of_cards(part, rest * weight / weights if across else width)]
+
+
+@pytest.mark.parametrize("name", list(focus.ALL))
+def test_the_texts_of_a_card_take_one_line_each(name):
+    """What a KPI is goes under its name, and over its number. With two lines there is less room for the number, and it would not be at the same height as the ones beside it."""
+    font, narrow = style.make(focus.ALL[name]["style"])["font"], min(widths_of_cards(focus.ALL[name]["page"], pages.PAGE[0] - 2 * pages.EDGE))
+    for number, kpi in focus.ALL[name]["kpis"].items():
+        for language in ("en", "es"):
+            assert focus_page.lines_of(kpi[language]["unit"], narrow, font) == 1, f"{number}: {kpi[language]['unit']}"
+            assert style.wide(kpi[language]["name"], 16, font) <= narrow - 20, f"{number}: {kpi[language]['name']}"
 
 
 def test_there_are_no_other_files():

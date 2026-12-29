@@ -316,7 +316,8 @@ def write_page(folder, page):
         more = {part: piece[part] for part in ("filterConfig", "howCreated") if part in piece}
         definitions.write(place / "visuals" / piece["name"] / "visual.json", {"$schema": SCHEMA + "visualContainer/2.0.0/schema.json", "name": piece["name"], "position": position(piece["place"]), "visual": piece["visual"], **more})
         if piece["phone"]:
-            definitions.write(place / "visuals" / piece["name"] / "mobile.json", {"$schema": SCHEMA + "visualContainerMobileState/2.2.0/schema.json", "position": position(piece["phone"])})
+            other = {"objects": piece["in_phone"]} if "in_phone" in piece else {}  # what is different there
+            definitions.write(place / "visuals" / piece["name"] / "mobile.json", {"$schema": SCHEMA + "visualContainerMobileState/2.2.0/schema.json", "position": position(piece["phone"]), **other})
 
 
 def size_of(picture):

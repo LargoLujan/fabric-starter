@@ -10,9 +10,9 @@ import definitions
 import focus
 import focus_page
 import style
-from pages import BAND, EDGE, PAGE
+from pages import BAND, EDGE, PAGE, PHONE
 
-TITLE, NAME, SUB, SMALL, INSIDE = 18.7, 16, 14.7, 13.3, 12  # the letters of 14, 12, 11 and 10 points, in the units of the page, and the air inside of a box
+TITLE, NAME, SUB, SMALL, TINY, INSIDE = 18.7, 16, 14.7, 13.3, 12, 12  # the letters of 14, 12, 11, 10 and 9 points, in the units of the page, and the air inside of a box
 ALL = {"en": "All", "es": "Todas"}  # what a list says when nothing has been chosen
 
 
@@ -132,30 +132,33 @@ class Drawing:
 
     def cards(self, one):
         x, y, width, height = one["place"]
-        lines, found = -(-len(one["kpis"]) // one["wide"]), ""
+        lines, found, row = -(-len(one["kpis"]) // one["wide"]), "", focus_page.pages.row
         high = (height - focus_page.GAP * (lines - 1)) / lines
+        points = focus_page.size_of(self.plan, one["kpis"], (0, 0, row(one["wide"], 0, 0, x, x + width)[0][2], round(high)), self.look["font"])
         for line in range(lines):
             some = one["kpis"][line * one["wide"]:(line + 1) * one["wide"]]
-            for kpi, (left, _, wide, _) in zip(some, focus_page.pages.row(len(some), 0, 0, x, x + width)):
-                found += self.card(kpi, (left, y + line * (high + focus_page.GAP), wide, high))
+            for kpi, (left, _, wide, _) in zip(some, row(len(some), 0, 0, x, x + width)):
+                found += self.card(kpi, (left, y + line * (high + focus_page.GAP), wide, high), points)
         return found
 
     def giant(self, one):
-        return self.card(one["kpis"][0], one["place"], 72)
+        x, y, width, height = one["place"]
+        return self.card(one["kpis"][0], one["place"], focus_page.size_of(self.plan, one["kpis"], (x, y, min(width, PHONE), height), self.look["font"], True), True)
 
-    def card(self, kpi, place, size=34.7):
+    def card(self, kpi, place, points, alone=False):
+        """The texts of a card go from its top, one under the other. What is left is for the number, or half and half for it and for how it was before."""
         x, y, width, height = place
-        room, value = width - 2 * INSIDE, self.numbers.value(kpi)
-        found, top = self.box(x, y, width, height, self.look["card"], self.corner, self.look["line"]) + self.text(x + INSIDE, y + 23, kpi["name"], NAME, self.look["text"], room, 600), y + 25
-        target = self.words["target"].format(value=self.written(kpi["target"], kpi)) if kpi["target"] is not None else None
-        for line in self.lines(". ".join(filter(None, (kpi["unit"], target))), room, SMALL, 2):
-            top += 17
-            found += self.text(x + INSIDE, top, line, SMALL, self.look["soft"], room)
-        change = self.numbers.change(kpi)
-        better = self.numbers.better(kpi)
-        end = y + height - (34 if focus.day_of(self.plan) else 14)
-        found += self.text(x + INSIDE, (top + end) / 2 + size * 0.42, self.written(value, kpi), size, self.look["bad" if self.wrong(kpi, value) else "ink"], room, 600)
-        return found + (self.text(x + INSIDE, y + height - 14, change, SUB, self.look[{1: "good", -1: "bad"}.get(better, "soft")], room) if change else "")
+        room, value, line, size, x = width - 20, self.numbers.value(kpi), style.high(4 / 3, self.look["font"]), points * 4 / 3, x + 10
+        top = y + 4 + 12 * line
+        found = self.box(x - 10, y, width, height, self.look["card"], self.corner, self.look["line"]) + self.text(x, top - 2.5 * line, kpi["name"], NAME, self.look["text"], room, 600)
+        said = focus_page.about(self.plan, kpi)
+        for part in self.lines(said, room, SMALL, 2) if said else []:
+            top += 10 * line
+            found += self.text(x, top - 2 * line, part, SMALL, self.look["soft"], room)
+        top, change = top + 5, None if alone else self.numbers.change(kpi)
+        left = y + height - 2 - top
+        found += self.text(x, top + left / (4 if focus.day_of(self.plan) and not alone else 2) + size * 0.36, self.written(value, kpi), round(size, 1), self.look["bad" if self.wrong(kpi, value) else "ink"], room, 600)
+        return found + (self.text(x, top + left * 3 / 4 + 5, change, SUB, self.look[{1: "good", -1: "bad"}.get(self.numbers.better(kpi), "soft")], room) if change else "")
 
     def axis(self, one, room, series, bars=False):
         """What a chart by dates has around: (what is drawn, where each date goes, how high each number goes, the room of each date)."""
@@ -164,14 +167,14 @@ class Drawing:
         values = [value for points in series for _, value in points] + ([kpi["target"]] if kpi["target"] is not None and not bars else [])
         marks = steps_for(min(0, *values) if bars else min(values), max(values) if len(set(values)) > 1 or not bars else max(*values, 0)) if values else [0, 1]
         said = [self.mark(mark, kpi, marks[1] - marks[0]) for mark in marks]
-        left, bottom = x + max(style.wide(one, SUB, self.look["font"]) for one in said) + 8, y + height - 22
+        left, bottom = x + max(style.wide(one, TINY, self.look["font"]) for one in said) + 8, y + height - 20
         level = lambda value: bottom - (bottom - y - 8) * (value - marks[0]) / (marks[-1] - marks[0])
-        found = "".join(self.rule(left, level(mark), x + width, level(mark), self.look["line"]) + self.text(left - 8, level(mark) + 5, text, SUB, self.look["soft"], 90, anchor="end") for mark, text in zip(marks, said))
+        found = "".join(self.rule(left, level(mark), x + width, level(mark), self.look["line"]) + self.text(left - 8, level(mark) + 4, text, TINY, self.look["soft"], 90, anchor="end") for mark, text in zip(marks, said))
         each = (x + width - left) / max(len(dates), 1)
         where = {date: left + each * (number + 0.5) for number, date in enumerate(dates)}
         said = {date: self.when(one["over"], date) for date in dates}
-        jump = max(1, -(-round(max((style.wide(text, SUB, self.look["font"]) for text in said.values()), default=1) + 12) // max(round(each), 1)))
-        found += "".join(self.text(where[date], y + height - 3, said[date], SUB, self.look["soft"], 100, anchor="middle") for date in dates[::jump])
+        jump = max(1, -(-round(max((style.wide(text, TINY, self.look["font"]) for text in said.values()), default=1) + 8) // max(round(each), 1)))
+        found += "".join(self.text(where[date], y + height - 3, said[date], TINY, self.look["soft"], 100, anchor="middle") for date in dates[::jump])
         return found, where, level, each
 
     def key(self, one, room):
@@ -181,8 +184,8 @@ class Drawing:
             return "", room
         found, left = "", x
         for number, kpi in enumerate(one["kpis"]):
-            found += f'<circle cx="{left + 5:.0f}" cy="{y + 7:.0f}" r="5" fill="{self.look["data"][number]}"/>' + self.text(left + 15, y + 12, kpi["name"], SUB, self.look["text"], width / len(one["kpis"]) - 25)
-            left += min(style.wide(kpi["name"], SUB, self.look["font"]) + 34, width / len(one["kpis"]))
+            found += f'<circle cx="{left + 5:.0f}" cy="{y + 7:.0f}" r="5" fill="{self.look["data"][number]}"/>' + self.text(left + 15, y + 11, kpi["name"], TINY, self.look["text"], width / len(one["kpis"]) - 25)
+            left += min(style.wide(kpi["name"], TINY, self.look["font"]) + 34, width / len(one["kpis"]))
         return found, (x, y + 22, width, height - 22)
 
     def line(self, one, room=None, found=""):
@@ -199,7 +202,7 @@ class Drawing:
         kpi, (x, _, width, _) = one["kpis"][0], room
         if kpi["target"] is not None:
             high, said = level(kpi["target"]), f'{self.words["goal"]}: {self.written(kpi["target"], kpi)}'
-            found += self.rule(min(where.values()) - each / 2, high, x + width, high, self.look["ink"], True) + self.text(x + width, high - 6, said, SUB, self.look["ink"], 200, anchor="end")
+            found += self.rule(min(where.values()) - each / 2, high, x + width, high, self.look["ink"], True) + self.text(x + width, high - 6, said, TINY, self.look["ink"], 200, anchor="end")
         return found
 
     def months(self, one):
@@ -217,8 +220,7 @@ class Drawing:
     def multiples(self, one):
         found, (x, y, width, height) = self.panel(one)
         names = [name for name, _ in self.among(one["kpis"][0], one["by"])]
-        lines = 1 if len(names) <= 3 else 2
-        columns = min(4, -(-len(names) // lines))
+        lines, columns = focus_page.panels(len(names), *one["place"][2:])
         wide, high = (width - 14 * (columns - 1)) / columns, (height - 10 * (lines - 1)) / lines
         every = [(name, [(date, value) for date, value in self.among(one["kpis"][0], one["over"], {one["by"]: name})]) for name in names[:lines * columns]]
         values = [value for _, points in every for _, value in points]
@@ -226,17 +228,17 @@ class Drawing:
         for number, (name, points) in enumerate(every):
             left, top = x + number % columns * (wide + 14), y + number // columns * (high + 10)
             level = lambda value: top + high - 6 - (high - 34) * (value - marks[0]) / (marks[-1] - marks[0])
-            found += self.text(left, top + 14, name, SUB, self.look["text"], wide, 600) + "".join(self.rule(left, level(mark), left + wide, level(mark), self.look["line"]) for mark in (marks[0], marks[-1]))
+            now = self.written(points[-1][1], one["kpis"][0]) if points and one["over"] in focus.times_in(self.plan)[0] else ""  # how it is now. The last hour of the day, or Sunday, is not how it is now
+            found += self.text(left, top + 14, name, TINY, self.look["text"], wide - style.wide(now + "  ", TINY, self.look["font"]), 600) + "".join(self.rule(left, level(mark), left + wide, level(mark), self.look["line"]) for mark in (marks[0], marks[-1]))
             places = [(left + wide * (place + 0.5) / len(points), level(value)) for place, (_, value) in enumerate(points)]
             found += f'<polyline points="{" ".join(f"{a:.1f},{b:.1f}" for a, b in places)}" fill="none" stroke="{self.look["data"][0]}" stroke-width="2.5" stroke-linejoin="round"/>'
-            if points and one["over"] in focus.times_in(self.plan)[0]:  # how it is now. The last hour of the day, or Sunday, is not how it is now
-                found += self.text(left + wide, top + 14, self.written(points[-1][1], one["kpis"][0]), SUB, self.look["soft"], wide / 2, anchor="end")
+            found += self.text(left + wide, top + 14, now, TINY, self.look["soft"], wide, anchor="end") if now else ""
         return found
 
     def bars(self, one):
         found, (x, y, width, height) = self.panel(one)
         kpi, least = one["kpis"][0], one.get("look") == "least"
-        every = sorted(((str(name), value) for name, value in self.among(kpi, one["by"]) if least or value > 0), key=lambda bar: (bar[1] if least else -bar[1], bar[0]))[:max(1, int(height // 24))]
+        every = sorted(((str(name), value) for name, value in self.among(kpi, one["by"]) if least or value > 0), key=lambda bar: (bar[1] if least else -bar[1], bar[0]))[:max(1, int(height // 20))]
         if not every:
             return found
         names = min(width * 0.48, max(style.wide(name, SUB, self.look["font"]) for name, _ in every) + 4)
@@ -256,7 +258,7 @@ class Drawing:
         cells = {(row, column): self.numbers.value(kpi, {one["rows"]: row, one["columns"]: column}) for row, _ in rows for column in columns}
         values = [value for value in cells.values() if value is not None]
         names = min(width * 0.36, max(style.wide(str(name), SUB, self.look["font"]) for name in [*(name for name, _ in rows), definitions.name_in_model(self.plan, one["rows"]) + "    "]) + 16)
-        wide, high = (width - names) / len(columns), min(34, max(22, (height - 28) / len(rows)))
+        wide, high = (width - names) / len(columns), min(60, max(22, (height - 28) / len(rows)))
         found += self.box(x, y, width, 28, self.look["low"]) + self.text(x + 6, y + 19, definitions.name_in_model(self.plan, one["rows"]), SUB, self.look["ink"], names, 600)
         size = next((size for size in (SUB, SMALL, INSIDE) if all(style.wide(str(name), size, self.look["font"]) * 1.1 <= wide - 4 for name in columns)), INSIDE)
         found += "".join(self.text(x + names + wide * (number + 0.5), y + 19, name, size, self.look["ink"], wide - 2, 600, "middle") for number, name in enumerate(columns))
@@ -273,9 +275,9 @@ class Drawing:
         found, (x, y, width, height) = self.panel(one)
         values = [self.numbers.value(kpi) or 0 for kpi in one["kpis"]]
         names = min(width * 0.5, max(style.wide(kpi["short"], SUB, self.look["font"]) for kpi in one["kpis"]) + 12)
-        middle, each, most = x + names + (width - names) / 2, height / len(values), max(values) or 1
+        middle, each, most = x + names + (width - names) / 2, min(59, height / len(values)), max(values) or 1  # Power BI does not make them higher: they stay in the middle
         for number, (kpi, value) in enumerate(zip(one["kpis"], values)):
-            long, top = max((width - names) * value / most, 2), y + each * number
+            long, top = max((width - names) * value / most, 2), y + (height - each * len(values)) / 2 + each * number
             said = self.written(value, kpi) + (f" ({focus.written(value / values[number - 1], '0.0%', self.language)})" if shares and number and values[number - 1] else "")
             fits = style.wide(said, SUB, self.look["font"]) + 8 < long
             found += self.text(x + names - 8, top + each / 2 + 5, kpi["short"], SUB, self.look["soft"], names - 8, anchor="end") + self.box(middle - long / 2, top + 3, long, each - 6, self.look["data"][0], min(self.corner, 3))
@@ -295,7 +297,7 @@ class Drawing:
         for number, kpi in enumerate(one["kpis"]):
             left, tip = x + number * (wide + 6), 22
             found += f'<path d="M{left:.1f} {y:.1f}h{wide - tip:.1f}l{tip} {height / 2:.1f}l-{tip} {height / 2:.1f}h-{wide - tip:.1f}z" fill="{self.look["low"]}"/>'
-            found += self.text(left + 12, y + 20, kpi["short"], SUB, self.look["text"], wide - tip - 16) + self.text(left + 12, y + height / 2 + 14, self.written(self.numbers.value(kpi), kpi), 32, self.look["ink"], wide - tip - 16, 600)
+            found += self.text(left + 12, y + 20, kpi["short"], SMALL, self.look["text"], wide - tip - 16) + self.text(left + 12, y + height / 2 + 10, self.written(self.numbers.value(kpi), kpi), 24, self.look["ink"], wide - tip - 16, 600)
             if number and (said := self.numbers.step(one["kpis"][number - 1], kpi)):
                 found += self.text(left + 12, y + height - 10, said, SUB, self.look["soft"], wide - tip - 16)
         return found if many else ""
@@ -322,19 +324,20 @@ class Drawing:
         return found
 
     def grid(self, found, room, head, rows, paint=None):
-        """A table: its heads, and its rows, each one as (its letter, its cells). paint: what is behind and in the letter of a cell."""
+        """A table: its heads, and its rows, each one as (its letter, its cells). A column is as wide as what it has inside asks for, as Power BI makes it. paint: what is behind and in the letter of a cell."""
         x, y, width, height = room
         first = min(width * 0.42, max(style.wide(str(cells[0]), SUB, self.look["font"]) for _, cells in [(400, head), *rows]) * 1.1 + 24)
-        wide, high = (width - first) / max(len(head) - 1, 1), min(30, max(21, (height - 28) / max(len(rows), 1)))
-        place = lambda number: x + first + wide * number - 8
+        high, asked = min(34, max(19, (height - 28) / max(len(rows), 1))), [0, *(max(style.wide(cells[number], SUB, self.look["font"]) for _, cells in [(600, head), *rows]) + 10 for number in range(1, len(head)))]
+        wide = [(width - first) * one / (sum(asked) or 1) for one in asked]
+        place = lambda number: x + first + sum(wide[:number + 1]) - 8
         found += self.box(x, y, width, 28, self.look["low"]) + self.text(x + 6, y + 19, head[0], SUB, self.look["ink"], first - 10, 600)
-        found += "".join(self.text(place(number), y + 19, said, SUB, self.look["ink"], wide - 8, 600, "end") for number, said in enumerate(head[1:], 1))
+        found += "".join(self.text(place(number), y + 19, said, SUB, self.look["ink"], wide[number] - 8, 600, "end") for number, said in enumerate(head[1:], 1))
         for line, (weight, cells) in enumerate(rows[:max(1, lines_in(height - 28, high))]):
             top = y + 28 + line * high
             found += self.rule(x, top + high, x + width, top + high, self.look["line"]) + self.text(x + (6 if weight > 400 or paint else 22), top + high / 2 + 5, cells[0], SUB, self.look["text"], first - 24, weight)
             for number, said in enumerate(cells[1:], 1):
                 behind, ink = paint(line, number) if paint else (None, None)
-                found += (self.box(place(number) - wide + 9, top + 1, wide - 2, high - 2, behind) if behind else "") + self.text(place(number), top + high / 2 + 5, said, SUB, ink or self.look["text"], wide - 8, weight, "end")
+                found += (self.box(place(number) - wide[number] + 9, top + 1, wide[number] - 2, high - 2, behind) if behind else "") + self.text(place(number), top + high / 2 + 5, said, SUB, ink or self.look["text"], wide[number] - 8, weight, "end")
         return found
 
     def details(self, one):
@@ -359,6 +362,7 @@ class Drawing:
                 numbers = [self.numbers.value(kpi, {one["rows"]: group, **({one["within"]: part} if part is not None else {})}) for kpi in kpis]
                 values.append(numbers)
                 rows.append((600 if part is None else 400, [group if part is None else part, *map(self.written, numbers, kpis)]))
+        rows.append((600, ["Total", *(self.written(self.numbers.value(kpi), kpi) for kpi in kpis)]))
         found = self.grid(found, room, [definitions.name_in_model(self.plan, one["rows"]), *(kpi["name"] for kpi in kpis)], rows)
         return found
 
