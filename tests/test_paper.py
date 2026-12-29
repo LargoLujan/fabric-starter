@@ -588,6 +588,76 @@ def test_fabric_that_cannot_import_it_now(tmp_path, monkeypatch, capsys):
     assert capsys.readouterr().out.count("Once more...") == 2 and rdl.wrong(model.file(), state_of(folder)["items"]["model"]) == []
 
 
+# What the real ones answered, word for word but for the number of the question. Fabric, to a paper of an account with the free license, and to one with the format that its page gives. And Power BI, a part of what it says of that account
+NO_REASON = {"requestId": "R", "errorCode": "UnknownError", "moreDetails": [], "message": "An unexpected error occurred while processing the request", "isRetriable": False}
+NO_FORMAT = {"requestId": "R", "errorCode": "InvalidDefinitionFormat", "message": "Requested item definition format is invalid", "isRetriable": False}
+FREE = {"features": [{"name": "embedTrial", "state": "Enabled", "extendedState": "Enabled", "additionalInfo": {"usage": 0}}, {"name": "automaticallyPushAppToEndUsers", "state": "Disabled", "extendedState": "UserNotLicensed"},
+                     {"name": "publishAppToEntireOrganization", "state": "Disabled", "extendedState": "UserNotLicensed"}]}
+
+
+def test_a_license_that_is_missing_is_said_before_the_plan(tmp_path, monkeypatch, capsys):
+    """Power BI does not say it of a paper, but of publishing an app: so it is a note, and apply tries all the same. With any other answer, or with none, nobody knows, and nothing is said."""
+    folder, there, model = cafe(tmp_path, monkeypatch)
+    before = everything(folder)
+
+    def look(answer=None, status=200):
+        there.replies.clear()
+        there.calls.clear()
+        there.reply("availableFeatures", answer, status=status)
+        capsys.readouterr()
+        do(folder, "look", monkeypatch=monkeypatch)
+        return capsys.readouterr().out
+    said = look(FREE)
+    assert "\nTHE PAPER: there is none in Fabric yet.\nNOTE: Power BI says that this account has no paid license, and to put a report to print in a workspace, Microsoft asks for a paid one: Power BI Pro, or Premium Per User. " in said, said
+    assert "Without it, Fabric will most likely not take the paper. Tell them before the plan, and ASK if they want to go on\nnext step: draft\n" in said
+    for answer, status in (({"features": [one | {"state": "Disabled", "extendedState": "DisabledByAdmin"} for one in FREE["features"]]}, 200), ({"features": [FREE["features"][1] | {"name": "somethingElse"}]}, 200), ({}, 200), (None, 403)):
+        assert "NOTE" not in look(answer, status), answer
+    assert everything(folder) == before and not there.orders, "look changes nothing"
+    there.reply("availableFeatures", FREE)
+    for command in ("draft", "apply"):
+        do(folder, command, monkeypatch=monkeypatch)
+    assert "NOTE" not in look(FREE) and "availableFeatures" not in [path for _, path, _ in there.calls], "once there is one, nobody asks about it"
+
+
+def test_fabric_that_does_not_say_why(tmp_path, monkeypatch, capsys):
+    """The license is what is most likely, and not what Fabric says. Nothing is made, it is not asked twice, and the same apply works another day. An error with its reason goes as it is."""
+    folder, there, model = cafe(tmp_path, monkeypatch)
+    do(folder, "draft", monkeypatch=monkeypatch)
+
+    def stops(where, answer):
+        there.replies.clear()
+        there.calls.clear()
+        there.reply(where, answer, method="POST", status=400)
+        capsys.readouterr()
+        with pytest.raises(SystemExit) as ended:
+            do(folder, "apply", monkeypatch=monkeypatch)
+        assert "Once more..." not in capsys.readouterr().out and len([path for method, path, _ in there.calls if method == "POST" and where in path]) == 1
+        return str(ended.value)
+    for answer, more in ((NO_REASON, f"\n{paper.NO_REASON}"), (NO_FORMAT, "")):
+        assert stops("/items", answer) == f"STOPPED: could not create w.Workspace/cafe_para_imprimir.PaginatedReport.\nFabric answered 400.\n{json.dumps(answer)}{more}"
+        state = state_of(folder)
+        assert "paper" not in state["items"] and not {"creating", "creating_since", "writing"} & set(state) and not [name for name in there.items if name.endswith(".PaginatedReport")]
+    assert "The most likely reason is the license" in paper.NO_REASON and "ASK them which one they have" in paper.NO_REASON and "If they have one, it is something else, and this guide does not know what" in paper.NO_REASON
+    there.replies.clear()
+    do(folder, "apply", monkeypatch=monkeypatch)
+    assert model.file() == paper.written(build.Project(folder), state_of(folder)["paper"])
+    do(folder, "draft", "--landscape", monkeypatch=monkeypatch)
+    assert "UnknownError" in (said := stops("updateDefinition", NO_REASON)) and "license" not in said, "it let the paper be made: nobody knows what this one is"
+
+
+def test_the_format_of_the_page_of_microsoft(tmp_path, monkeypatch):
+    """Its page says to send the format of the definition with the files. The real one does not take a paper that has it, so the guide sends only the files."""
+    folder, there, model = cafe(tmp_path, monkeypatch)
+    do(folder, "draft", monkeypatch=monkeypatch)
+    there.calls.clear()
+    do(folder, "apply", monkeypatch=monkeypatch)
+    [(path, sent)] = [(path, body) for method, path, body in there.calls if method == "POST" and path.endswith("/items")]
+    assert set(sent["definition"]) == {"parts"} and [part["path"] for part in sent["definition"]["parts"]] == ["cafe_para_imprimir.rdl"]
+    with pytest.raises(SystemExit) as ended:
+        fabric.ended(path, sent | {"displayName": "other", "definition": sent["definition"] | {"format": "PaginatedReportDefinition"}})
+    assert "Fabric answered 400." in str(ended.value) and "InvalidDefinitionFormat" in str(ended.value) and "other.PaginatedReport" not in there.items
+
+
 def test_what_somebody_changed_by_hand_is_what_goes(tmp_path, monkeypatch, capsys):
     folder, there, model = with_paper(tmp_path, monkeypatch)
     file = folder / "fabric" / "cafe_para_imprimir.PaginatedReport" / "cafe_para_imprimir.rdl"

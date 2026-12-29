@@ -36,7 +36,7 @@ What they ask for says where to start, also when it comes in the same line as th
 
 You need the folder of their project: the one that the new-project guide created (it has `plan.json`: that is for you, not for them). If they did not say which one, ask for it: its name is enough. Do not look for one on the computer, do not take the current folder as the project, and do not take one from an earlier conversation. If they have no project yet, say that this guide works on one built at least until its semantic model, and offer the new-project guide (`/fabric-starter:new-project`): the café example is enough to try both.
 
-`look "<project folder>"`: what the model adds up to now, the columns that the paper can have, and if there is one already. Say it in two or three lines. If they are not sure of what they need:
+`look "<project folder>"`: what the model adds up to now, the columns that the paper can have, and if there is one already. Say it in two or three lines. A NOTE about the license goes first: without a paid one of Power BI, Fabric will most likely not take the paper, and they decide if they go on. If they are not sure of what they need:
 
 | | The report that they have | The report to print |
 |---|---|---|

@@ -177,6 +177,8 @@ class FakeFabric:
             return {"results": [{"tables": [{"rows": [{name: value for name, value in row.items() if value is not None} for row in (rows if isinstance(rows, list) else [rows])]}]}]}  # what is empty does not come
         if method == "POST" and re.fullmatch("workspaces/[^/]+/items", path):  # an item that fab does not know, made with its files
             name = f"{body['displayName']}.{body['type']}"
+            if body["type"] == "PaginatedReport" and "format" in body["definition"]:
+                raise ValueError("InvalidDefinitionFormat")  # its page says to send PaginatedReportDefinition, and this is what the real one answered to it in December 2026
             if name in self.items:
                 raise ValueError("ItemDisplayNameAlreadyInUse")
             self.make(name)
@@ -321,6 +323,8 @@ class FakeFabric:
                 return {"results": [{"tables": [{"rows": [self.model]}]}]}
             if path.endswith("/reports"):
                 return {"value": [{"id": self.items[name]["id"], "name": name.rpartition(".")[0], "datasetId": item["id"]} for model, item in self.items.items() if model.endswith(".SemanticModel") for name in self.reports_of(item["id"])]}
+            if path == "availableFeatures":  # the example of its page, which says nothing about the license
+                return {"features": [{"name": "embedTrial", "state": "Enabled", "extendedState": "Enabled", "additionalInfo": {"usage": 65}}]}
             return {"value": [{"status": "Completed"}]}
         if path.endswith("/topology"):
             return {"sources": [{"id": "S", "name": "app"}], "destinations": [{"id": "D", "name": "bronze", "status": self.way_in.pop(0) if len(self.way_in) > 1 else self.way_in[0]}]}
