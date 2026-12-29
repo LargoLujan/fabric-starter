@@ -21,7 +21,7 @@ from delta.tables import DeltaTable
 from pyspark.sql.types import StructType
 from pyspark.sql.window import Window
 
-spark.conf.set("spark.sql.shuffle.partitions", 4)  # little data in each batch: the usual 200 would be slower. The checkpoint keeps this number
+spark.conf.set("spark.sql.shuffle.partitions", 4)  # little data in each batch: the 200 of always would be slower. The checkpoint keeps this number
 spark.conf.set("spark.databricks.delta.autoCompact.enabled", True)  # a stream writes many small files: Delta joins them from time to time
 LANDING, CHECKPOINTS, OFF = f"{base}/Files/landing/live", f"{base}/Files/checkpoints/live", f"{base}/Files/checks/live_off.txt"
 ARRIVES = json.dumps({"type": "struct", "fields": [{"name": name, "type": "string", "nullable": True, "metadata": {}} for name in [*RENAMES, "_bad"]]})
