@@ -20,8 +20,9 @@ It asks Fabric nothing, and it never prints the content of a row.
 """
 import ast
 import datetime
-import functools
 import decimal
+import functools
+import itertools
 import json
 import pathlib
 import re
@@ -289,10 +290,11 @@ def possible(approach, plan, given=None, rows=None):
 
 
 def ranking(plan, rows=None):
-    """The approaches that this project can have, the one that fits best first: [(id, what it can do)]. The first KPIs of an approach weigh more, because they are the ones that it is for."""
-    found = []
+    """The approaches that this project can have, the one that fits best first: [(id, what it can do)]. The first KPIs of an approach weigh more, because they are the ones that it is for.
+    What the person has said of their columns counts for the approach that they have chosen."""
+    found, now = [], plan.get("focus") or {}
     for name, approach in ALL.items():
-        able, order = possible(approach, plan, rows=rows), list(approach["kpis"])
+        able, order = possible(approach, plan, now.get("said") if name == now.get("id") else None, rows), list(approach["kpis"])
         weight = {one: 1 / (order.index(one) + 1) for one in order}
         fit = sum(weight[one] for one in able["kpis"]) / sum(weight.values())
         own = sum(role in able["found"] for role in approach.get("own", [])) / max(len(approach.get("own", [])), 1)  # the columns that only this area has: clicks are of marketing, and a date is of everybody
@@ -395,10 +397,10 @@ def format_of(kpi, language):
     return "0.0%" if kpi.get("percent") else "#,0" + ("." + "0" * digits if digits else "")
 
 
-def written(value, form, language):
-    """A number as the model writes it, with the marks of the language: 18.751,90. It rounds as FORMAT does in DAX, where 2.5 is 3."""
+def written(value, form, language, middle=decimal.ROUND_HALF_UP):
+    """A number as the model writes it, with the marks of the language: 18.751,90. It rounds as FORMAT does in DAX, where 2.5 is 3. middle: what is done with a number that is just in the middle."""
     digits = len(form.rstrip("%").partition(".")[2])
-    number = decimal.Decimal(f"{value * (100 if form.endswith('%') else 1):.15g}").quantize(decimal.Decimal(1).scaleb(-digits), decimal.ROUND_HALF_UP)
+    number = decimal.Decimal(f"{value * (100 if form.endswith('%') else 1):.15g}").quantize(decimal.Decimal(1).scaleb(-digits), middle)
     text = f"{abs(number) if not number else number:,f}" + ("%" if form.endswith("%") else "")
     return text.translate(str.maketrans(",.", ".,")) if language == "es" else text
 
@@ -946,7 +948,11 @@ class Numbers:
         old = self.value(kpi, inside(before, until)) if min(days) <= (back(before, 0, True) if monthly else before + datetime.timedelta(A_WEEK - 1)) else None
         return last, self.value(kpi, inside(start, last)), old
 
-    def change(self, kpi, where=None):
+    def changes(self, kpi):
+        """All the ways in which the model can write that line. It adds up its rows in another order, so 10393.5 can be 10393.4999 there, and be written with one less."""
+        return {self.change(kpi, middle=both) for both in itertools.product((decimal.ROUND_HALF_UP, decimal.ROUND_HALF_DOWN), repeat=2)}
+
+    def change(self, kpi, where=None, middle=(decimal.ROUND_HALF_UP,) * 2):
         """The line under the number of a card, as the model writes it. Empty if there is nothing to compare with."""
         language, where = self.plan["language"], dict(where or {})
         if kpi["few"] and self.value(kpi, where) is None:
@@ -966,7 +972,7 @@ class Numbers:
         if not found or None in found:
             return None
         last, new, old = found
-        before, now = written(old, kpi["format"], language), written(new, kpi["format"], language)
+        before, now = written(old, kpi["format"], language, middle[0]), written(new, kpi["format"], language, middle[1])
         way = "same" if before == now else "up" if new > old else "down"
         word = {"up": ("good", "bad"), "down": ("bad", "good"), None: ("more", "less")}[kpi["good"]][way == "down"]
         return said[way if year else f"{way} month"].format(word=said[word], year=last.year - 1, old=before, new=now, month=month_of(last, language), before=month_of(back(last, 1), language))

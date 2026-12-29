@@ -118,6 +118,15 @@ def test_a_month_is_compared_with_the_same_days_of_the_one_before():
     assert end.two(kpi)[1:] == (15, 15) and end.better(kpi) == 0 and end.change(kpi) == "= The same: Feb 15 → Mar 15"  # a whole month, with a whole month
 
 
+def test_a_number_just_in_the_middle_can_be_written_in_two_ways():
+    """Power BI adds up the rows in another order: a 12.5 of here can be 12.4999 there. Its sentence has a 12, and nothing is wrong."""
+    numbers, kpi, _ = choir("people", [(DAY(2026, 2, 1), "High", 10.5, 1), (DAY(2026, 2, 28), "High", 0, 1), (DAY(2026, 3, 31), "High", 12.5, 1)], good="up", few=["people", 0])
+    assert numbers.change(kpi) == "▲ Better: Feb 11 → Mar 13"
+    assert numbers.changes(kpi) == {f"▲ Better: Feb {before} → Mar {now}" for before in (10, 11) for now in (12, 13)}
+    whole, kpi, _ = choir("people", [(DAY(2026, 2, 1), "High", 10, 1), (DAY(2026, 2, 28), "High", 0, 1), (DAY(2026, 3, 31), "High", 12, 1)], good="up", few=["people", 0])
+    assert whole.changes(kpi) == {whole.change(kpi)} == {"▲ Better: Feb 10 → Mar 12"}
+
+
 def test_what_is_read_the_same_is_the_same():
     """From 33.31% to 33.33% there is no better or worse for whoever sees 33.3% twice. The model compares the two texts too."""
     almost = [(DAY(2026, 2, 1), "High", 10000, 3331), (DAY(2026, 2, 28), "High", 0, 0), (DAY(2026, 3, 31), "High", 10000, 3333)]

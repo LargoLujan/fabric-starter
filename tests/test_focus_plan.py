@@ -416,6 +416,9 @@ def test_a_kpi_that_the_model_works_out_in_another_way_is_seen(tmp_path, monkeyp
     for name in ("bronze", "silver", "gold", "model"):
         project.step(name)
     assert "2 of 4 are the same, and so is what they are compared with. Match: NO, something is wrong: Índice de gravedad, Días sin accidentes" in capsys.readouterr().out
+    monkeypatch.setattr(focus.Numbers, "changes", lambda self, kpi: {self.change(kpi), "Otra cosa"})  # one of the ways in which Power BI can write it
+    project.step("model", "--replace")
+    assert "3 of 4 are the same, and so is what they are compared with. Match: NO, something is wrong: Índice de gravedad\n" in capsys.readouterr().out
 
 
 def test_only_what_changes_is_made_again(tmp_path, monkeypatch, capsys):

@@ -300,6 +300,10 @@ def test_an_approach_changes_what_the_report_tells(coffee, monkeypatch, capsys):
     assert words["tells"].format(project="Cafe") in said and words["gold"] in said and words["same"] not in said and "The plan is ready" in said
     assert words["again"].format("`cafe_3_gold`, `cafe_model`, `cafe_report`") in said and f"**{average}** = " in said and words["new"].split(":")[0] not in said  # the coffee already had the totals that it needs
     assert plan_of(folder)["focus"]["id"] == "shop" and plan_of(folder)["style"] == "earth" and not there.orders  # nothing is asked of Fabric to choose
+    order(monkeypatch, "look", folder)  # what they have said of their columns counts in the table and in the page: nobody says that a KPI is missing beside its number
+    tickets = {"es": "Tickets, Ticket medio, Unidades por ticket", "en": "Transactions, Average ticket, Units per transaction"}[language]
+    said, page = capsys.readouterr().out, (folder / dress.PAGE).read_text(encoding="utf-8")
+    assert {"es": "5 de 7", "en": "5 of 7"}[language] in said and f"**{tickets}**" not in said and tickets not in page
     order(monkeypatch, "apply", folder)
     said = capsys.readouterr().out
     assert uploaded(there) == [GOLD, MODEL, REPORT] and "NO, something is wrong" not in said and said_now in said and f"| {average} | " in said and "Show them word for word the table" in said

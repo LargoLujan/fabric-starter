@@ -472,7 +472,7 @@ def check(project):
         if numbers and {*others} & {*kpi["totals"].values()}:
             apart.append(kpi["name"])
         elif numbers:
-            same[kpi["name"]] = build.equal(value, numbers.value(kpi)) and (not lines or (said or None) == (numbers.change(kpi) or None))
+            same[kpi["name"]] = build.equal(value, numbers.value(kpi)) and (not lines or (said or None) in {one or None for one in numbers.changes(kpi)})
     if not numbers:
         return print("NOTE: these KPIs were not worked out apart, because not all of the data is in files on this computer. The totals that they are made of were compared, above.")
     if apart:
