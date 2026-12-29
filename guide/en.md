@@ -2236,7 +2236,7 @@ It is like testing a lock with the master key: it always opens, so it tells you 
 1. You do not test with your own account. You ask another person, in [step 11](#11-check-it-with-another-person).
 2. If someone has to follow the rule, do not give them any of those three keys.
 3. Leave nobody without a role. Normally they see nothing, but do not count on it. That is why the accountants have one, even though they see everything: it is a role without a filter.
-4. Each person, in only one role. If someone is in two, they see both parts.
+4. Each person, in only one role. If someone is in two, they see the rows of both. And if one filters rows and the other hides a column, the charts give them an error.
 
 > **What if you have fifty stores?** Nobody wants to look after fifty roles. A team makes just one, with a table that says what each person gets. The filter checks who is signed in, with the function `USERPRINCIPALNAME()`, and finds their row. It is called a **dynamic rule**, and it is [stage 13](#13-one-rule-for-everybody). Here we make the fixed kind: one role for each group.
 

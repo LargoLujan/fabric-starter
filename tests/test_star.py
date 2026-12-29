@@ -1132,7 +1132,7 @@ def test_the_roles_are_born_with_the_star(tmp_path, monkeypatch, capsys):
             about["made"]["model"] = build.made_of(written(folder, "plan"), "model")
         definitions.write(folder / f"{name}.json", about)
     for name in ("look", "check", "run"):
-        assert do(folder, name, monkeypatch=monkeypatch) and "WARNING: who sees what, or what each thing is, has changed in the usual model, and cafe_modelo_estrella still has what there was before. Do apply again" in capsys.readouterr().out, name
+        assert do(folder, name, monkeypatch=monkeypatch) and "WARNING: who sees what, or what each thing is, has changed in the usual model, and cafe_modelo_estrella still has what there was before. Remake the star: do apply again" in capsys.readouterr().out, name
     assert do(folder, "apply", monkeypatch=monkeypatch) and "[Categoría] = \"Bebida\"" in roles_in(there, model)["Cocina"]
     capsys.readouterr()
     assert do(folder, "look", monkeypatch=monkeypatch) and "WARNING" not in capsys.readouterr().out
@@ -1140,7 +1140,7 @@ def test_the_roles_are_born_with_the_star(tmp_path, monkeypatch, capsys):
 
 @pytest.mark.parametrize("role", [{"hide": ["mes"]}, {"hide": ["fecha"]}, {"column": "familia", "values": ["x"]}])
 def test_a_role_that_cannot_go_leaves_no_star(tmp_path, monkeypatch, capsys, role):
-    """It would be born without it, and somebody would see there what they cannot see here. Also if nothing before had seen it: the model itself is not written."""
+    """It would come without it, and somebody would see there what they cannot see here. Also if nothing before had seen it: the model itself is not written."""
     folder, there, _ = star_of(tmp_path, monkeypatch)
     for name in ("plan", "state"):
         definitions.write(folder / f"{name}.json", written(folder, name) | {"rules": {"roles": [{"name": "Cocina", "column": None, "values": [], "hide": []} | role]}})
@@ -1163,7 +1163,7 @@ def test_the_roles_that_somebody_changed_in_fabric(tmp_path, monkeypatch, capsys
     files[role] = files[role].replace(b"Comida", b"Bebida")
     there.orders.clear()
     why = stopped(folder, "apply", monkeypatch=monkeypatch)
-    assert "somebody changed in Fabric the roles of cafe_model, after this guide wrote them, and the star would be born with the ones of the plan. Nothing was changed. ASK which ones are right" in why and not there.orders
+    assert "somebody changed in Fabric the roles of cafe_model, after this guide wrote them, and the star would come with the ones of the plan. Nothing was changed. ASK which ones are right" in why and not there.orders
     assert do(folder, "apply", "--replace", monkeypatch=monkeypatch) and "[Categoría] = \"Comida\"" in roles_in(there, pieces(folder)[1])["Cocina"] and "somebody@example.com" not in "".join(file.read_text(encoding="utf-8") for file in folder.rglob("*") if file.is_file())
 
 

@@ -2238,7 +2238,7 @@ Es como probar una cerradura con la llave maestra: abre siempre, y no te dice na
 1. Con tu cuenta no se prueba. Se lo pides a otra persona, en el [paso 11](#11-compruébalo-con-otra-persona).
 2. A quien tenga que cumplir la regla, no le des ninguna de esas tres llaves.
 3. Que no se quede nadie sin rol. Lo normal es que no vea nada, pero no te fíes. Por eso la gestoría tiene el suyo, aunque lo vea todo: es un rol sin filtro.
-4. Cada persona, en un solo rol. Si está en dos, ve la suma de los dos.
+4. Cada persona, en un solo rol. Si está en dos, ve las filas de los dos. Y si uno filtra filas y el otro cierra una columna, los gráficos le dan error.
 
 > **¿Y si tienes cincuenta tiendas?** Nadie quiere cuidar cincuenta roles. Un equipo hace uno solo, con una tabla que dice qué le toca a cada persona. El filtro mira quién ha entrado, con la función `USERPRINCIPALNAME()`, y busca su fila. Se llama **regla dinámica**, y es la [etapa 13](#13-una-sola-regla-para-todos). Aquí hacemos la fija: un rol para cada grupo.
 

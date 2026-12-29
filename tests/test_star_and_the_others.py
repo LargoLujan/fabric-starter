@@ -63,7 +63,7 @@ def test_new_roles_in_the_model_of_always(tmp_path, monkeypatch, capsys):
     folder, there, _ = star_of(tmp_path, monkeypatch)
     assert do(folder, "apply", monkeypatch=monkeypatch)
     definitions.write(folder / "plan.json", written(folder, "plan") | {"rules": RULES})
-    old = "cafe_modelo_estrella still has what there was before. Do apply again, of the better-model guide (/fabric-starter:better-model)"
+    old = "cafe_modelo_estrella still has what there was before. Remake the star: do apply again, of the better-model guide (/fabric-starter:better-model)"
     for then in (True, False):
         begin(monkeypatch)
         capsys.readouterr()

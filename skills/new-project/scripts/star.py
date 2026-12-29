@@ -3,7 +3,7 @@ It is a star: a table with each thing that happens, one for each thing it is loo
 
   star.py look FOLDER      which tables it would have, what the model of now answers and what it does not, and what prevents it, if something does (changes nothing)
   star.py draft FOLDER [--compare previous change year average share rank] [--by-choice] [--period] [--again]
-                           write a proposal in plan.json, in its part "star". --by-choice: whoever looks chooses what a chart goes by. --period: see any total as it was the month before
+                           write a proposal in plan.json, in its part "star". --by-choice: whoever looks chooses how a chart is split. --period: see any total as it was the month before
   star.py plan FOLDER      check that part and show what it will do (changes nothing)
   star.py apply FOLDER [--replace]
                            make its tables, its model and its report, and compare its totals with the ones of the usual model. --replace: also over what somebody changed in Fabric
@@ -55,7 +55,7 @@ WORDS = {
            "items": {"now": "Ahora", "previous": "Mes anterior", "change": "Cambio"}},
 }
 PLAN = {
-    "en": {"title": "THE MODEL IN A STAR: {project}", "first": "A second model, beside the usual one. That one, its report and its roles stay as they are.",
+    "en": {"title": "THE MODEL IN A STAR: {project}", "first": "A second model, beside your usual one. Your usual model, its report and its roles stay as they are.",
            "fact": "one row for each {row}", "dim": "one row for each {row}", "dim versions": "one row for each version of each {row}", "days": "one row for each day", "by": "by {column}",
            "tables": "| Table | What it has | In Fabric |\n|---|---|---|", "in fact": "One row for each {row}: its day and its totals", "and": ", and also {columns}", "in dim": "One row for each {row}: {columns}", "in dim versions": "One row for each version of each {row}: {columns}", "with": ". With the ones of {tables} inside", "in days": "One row for each day, in whole years: {columns}",
            "totals": "| New total | What it answers |\n|---|---|", "same": "And the same for {names}.",
@@ -63,13 +63,13 @@ PLAN = {
            "average": "How much each day, on average, in the last 7 days? The days without data do not count", "share": "What part of the total is each {group}?", "rank": "In which position is each {group}, from the most to the least?",
            "pieces": "| New piece | What it does |\n|---|---|", "notebook": "Makes the tables, from {silver}. It runs once now", "model": "Joins the tables, and has the totals: the usual ones, and the new ones", "report": "The report of this model, with several pages",
            "versions": "{silver} keeps the history of {names}. Each {row} goes with what there was on its day, as in your usual model.",
-           "compared": "At the end, its totals are compared with the ones of the usual model. They have to be the same.",
-           "roles": "It is born with the same roles as the usual model: {roles}. What they do not see there, they do not see here either. Those roles are born empty: you put the people in them again, in Fabric.",
-           "pipeline": "From then on, the pipeline, {name}, makes these tables too, at the end of each load.", "no pipeline": "There is no pipeline yet. Until there is one, these tables are made again with an order after each load: say it here, and I do it.",
-           "last year": "Compared with last year, not yet: this guide does not work that out, and it would need the data of both years.", "choice": "In {name}, whoever looks chooses what a chart goes by: {columns}.", "period": "In {name}, a total can be seen as it is now, as it was the month before, or how much it has changed. The share of the total, only as it is now.",
+           "compared": "At the end, its totals are compared with the ones of your usual model. They have to be the same.",
+           "roles": "It comes with the same roles as your usual model: {roles}. What they do not see there, they do not see here either. Those roles come empty: you put the people in them again, in Fabric.",
+           "pipeline": "From then on, the pipeline, {name}, makes these tables too, at the end of each load.", "no pipeline": "There is no pipeline yet. Until there is one, after each load say here “load the star again”, and I put the new data in these tables.",
+           "last year": "Compared with last year, not yet: this guide does not work that out, and it would need the data of both years.", "choice": "In {name}, whoever looks chooses how a chart is split: {columns}.", "period": "In {name}, a total can be seen as it is now, as it was the month before, or how much it has changed. The share of the total, only as it is now.",
            "by hand": "The report comes without this: {names}. It is in the model, and you add it when you edit the report.",
-           "people": "**The people.** {model} has the roles {roles}, and whoever is in none of them sees nothing. The ones that you put in the usual model are not here. Put each person in their own or, if you did it before, look that they are still there: in your workspace, the three dots of {model} > **Security**.",
-           "to share": "**For others to see it.** Today only whoever has a key to the workspace sees it. The steps are the same as with the usual report, now with {model}. In step 2, the card also has to be able to read these tables: {tables}.",
+           "people": "**The people.** {model} has the roles {roles}, and whoever is in none of them sees nothing. The ones that you put in your usual model are not here. Put each person in their own or, if you did it before, look that they are still there: in your workspace, the three dots of {model} > **Security**.",
+           "to share": "**For others to see it.** Today only whoever has a key to the workspace sees it. The steps are the same as with your usual report, now with {model}. In step 2, the card also has to be able to read these tables: {tables}.",
            "questions": "| Question | Today | With the star |\n|---|---|---|", "yes": "yes", "no": "no", "sum": "How much is {total}, {ways}?", "ways": ("by day", "by month"), "ask last year": "How does it compare with the same month of last year?", "later": "not yet", "join": "and", "or": "or"},
     "es": {"title": "EL MODELO EN ESTRELLA: {project}", "first": "Un segundo modelo, al lado del de siempre. El de siempre, su informe y sus roles se quedan como están.",
            "fact": "una fila por cada {row}", "dim": "una fila por cada {row}", "dim versions": "una fila por cada versión de cada {row}", "days": "una fila por cada día", "by": "por {column}",
@@ -81,8 +81,8 @@ PLAN = {
            "versions": "En {silver} está el historial de {names}. Cada {row} va con lo que había ese día, como en tu modelo de siempre.",
            "compared": "Al acabar, sus totales se comparan con los del modelo de siempre. Tienen que ser iguales.",
            "roles": "Nace con los mismos roles que el modelo de siempre: {roles}. Lo que no ven allí, aquí tampoco lo ven. Esos roles nacen vacíos: a las personas las pones otra vez tú, en Fabric.",
-           "pipeline": "Desde entonces, el pipeline, {name}, hace también estas tablas, al final de cada carga.", "no pipeline": "Todavía no hay pipeline. Hasta que lo haya, estas tablas se vuelven a hacer con una orden después de cada carga: dilo aquí, y lo hago yo.",
-           "last year": "Contra el año pasado, todavía no: esta guía no hace esa cuenta, y harían falta los datos de los dos años.", "choice": "En {name}, quien mira elige por qué va un gráfico: {columns}.", "period": "En {name}, un total se puede ver como está ahora, como estaba el mes anterior, o cuánto ha cambiado. La parte del total, solo como está ahora.",
+           "pipeline": "Desde entonces, el pipeline, {name}, hace también estas tablas, al final de cada carga.", "no pipeline": "Todavía no hay pipeline. Hasta que lo haya, después de cada carga di aquí «actualiza la estrella», y yo meto en estas tablas los datos nuevos.",
+           "last year": "Contra el año pasado, todavía no: esta guía no hace esa cuenta, y harían falta los datos de los dos años.", "choice": "En {name}, quien mira elige cómo se divide un gráfico: {columns}.", "period": "En {name}, un total se puede ver como está ahora, como estaba el mes anterior, o cuánto ha cambiado. La parte del total, solo como está ahora.",
            "by hand": "El informe nace sin esto: {names}. Está en el modelo, y se lo añades tú cuando edites el informe.",
            "people": "**Las personas.** {model} tiene los roles {roles}, y quien no esté en ninguno no ve nada. Las que pusiste en el modelo de siempre aquí no están. Pon a cada una en el suyo o, si ya lo hiciste, mira que siga ahí: en tu área de trabajo, los tres puntos de {model} > **Security**.",
            "to share": "**Para que lo vean otros.** Hoy solo lo ve quien tiene una llave del área de trabajo. Los pasos son los mismos que con el informe de siempre, ahora con {model}. En el paso 2, la tarjeta tiene que poder leer también estas tablas: {tables}.",
@@ -518,7 +518,7 @@ def propose(plan, compare=None, choice=False, period=False):
 
 
 def strange_rules(plan):
-    """What the roles of the usual model have that the star cannot have too. It would be born without it, and people would see there what they cannot see here."""
+    """What the roles of the usual model have that the star cannot have too. It would come without it, and people would see there what they cannot see here."""
     rules, day, found = plan.get("rules") or {}, main_date(plan), []
     if isinstance(rules, dict) and rules.get("by_person"):
         return ["Each person sees only their part, by a list of people, and this guide does not know how to take that list to the star yet. Without it, everybody would see everything there. The usual model and its report work the same: the star can wait."]
@@ -648,7 +648,7 @@ def changed_roles(project):
     state = project.state
     if "star_model" not in state["items"] or state.get("star_rules", {}) == definitions.rules_in_model(state) and not strange_rules(project.plan):
         return ""
-    then = f"This guide cannot put it there. Until it can, nobody else should open it: look at who it is shared with, and take them out. In the workspace, More options (...) of that model, Manage permissions: {project.link('star_model')}" if strange_rules(project.plan) else "Do apply again, of the better-model guide (/fabric-starter:better-model): until then, somebody could see there what they do not see here"
+    then = f"This guide cannot put it there. Until it can, nobody else should open it: look at who it is shared with, and take them out. In the workspace, More options (...) of that model, Manage permissions: {project.link('star_model')}" if strange_rules(project.plan) else "Remake the star: do apply again, of the better-model guide (/fabric-starter:better-model). Until then, somebody could see there what they do not see here"
     return f"WARNING: who sees what, or what each thing is, has changed in the usual model, and {project.name('star_model')} still has what there was before. {then}"
 
 
@@ -925,7 +925,7 @@ def look_first(project):
     if not mine:
         stop("the usual model is not in Fabric any more, and the totals of the star are compared with its own. Nothing was changed. Do first the step model of the new-project guide (/fabric-starter:new-project).")
     if not project.replace and other_roles(project, now):
-        stop(f"somebody changed in Fabric the roles of {project.name('model')}, after this guide wrote them, and the star would be born with the ones of the plan. Nothing was changed. ASK which ones are right. If they are the ones of Fabric, put them first in the plan with the data-rules guide "
+        stop(f"somebody changed in Fabric the roles of {project.name('model')}, after this guide wrote them, and the star would come with the ones of the plan. Nothing was changed. ASK which ones are right. If they are the ones of Fabric, put them first in the plan with the data-rules guide "
              f"(/fabric-starter:data-rules). If they are the ones of the plan: do this again with --replace. The model is here: {project.link('model')}")
     project.ask_first(seen)
     if changed := [str(project.files(kind)) for kind in kinds if project.touched(kind)] if project.replace else incremental.by_hand(project, kinds, seen):
