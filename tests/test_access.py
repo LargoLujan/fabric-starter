@@ -6,6 +6,7 @@ import pathlib
 import re
 import subprocess
 import sys
+import tempfile
 import types
 import uuid
 
@@ -275,9 +276,14 @@ def a_list(folder, rows=PEOPLE, name="permisos.csv", delimiter=";"):
     file.write_text("".join(f"{delimiter.join(row)}\n" for row in rows), encoding="utf-8")
     return str(file)
 
+def on_its_own():
+    """Without conftest.py, the notes of the temporary notebooks are the ones of this computer, and a test that cuts a command deletes them all. It happens with a file of another folder that imports this one."""
+    assert fabric.OPEN.parent != pathlib.Path(tempfile.gettempdir()), "these tests need tests/conftest.py. From another folder: pytest -p conftest, with tests in PYTHONPATH"
+
 
 def coffee_with(tmp_path, monkeypatch, plan=lambda plan: None, **more):
     """The project of the first guide, whose model answers for whoever asks. plan: what changes in it before its first step."""
+    on_its_own()
     folder, there = new_project(tmp_path, monkeypatch, **more)
     there.number, there.answer = str(uuid.uuid4()), lambda code: [None, None]
     wanted = json.loads((folder / "plan.json").read_text(encoding="utf-8"))
@@ -1238,6 +1244,13 @@ def test_with_descriptions_too(tmp_path, monkeypatch, says):
     said = says(folder, there, "apply")
     assert "cafe_model.SemanticModel" in changed(there)[0] and there.there[PATH] and list(model.lists()) == [TABLE] and "WITHOUT A DESCRIPTION: none, everything has one" in says(folder, there, "look")
     assert "It is already like this in Fabric" in says(folder, there, "plan")
+
+
+def test_without_the_guard_of_the_tests_nothing_begins(tmp_path, monkeypatch):
+    monkeypatch.setattr(fabric, "OPEN", pathlib.Path(tempfile.gettempdir(), "fabric_starter_open"))
+    with pytest.raises(AssertionError, match="need tests/conftest.py"):
+        coffee_with(tmp_path, monkeypatch)
+    assert not any(tmp_path.iterdir())
 
 
 # ---------------------------------------------------------------- a project that is not whole
