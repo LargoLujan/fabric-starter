@@ -57,7 +57,7 @@
     "useful": {"en": "Useful time", "es": "Tiempo útil", "digits": 0, "from": ["good * ideal", "good * ideal_seconds / 60"]}
   },
   "kpis": {
-    "on_time": {"formula": "past(in_time) / past(orders)", "percent": true, "part": true, "good": "up",
+    "on_time": {"formula": "past(in_time) / past(orders)", "percent": true, "part": true, "good": "up", "compare": "month",
       "en": {"name": "On-time orders", "unit": "Of all that were due, gone out or not", "asks": "Do we deliver when we said we would?", "beware": "If the promised date is changed, it always looks good. Keep the first one."},
       "es": {"name": "Pedidos a tiempo", "unit": "De los que ya tocaban, salieran o no", "asks": "¿Cumplimos lo que prometimos?", "beware": "Si se cambia la fecha prometida, siempre sale bien. Guarda la primera."},
       "source": ["https://scor.ascm.org/performance/reliability/RL.2.2", "https://scor.ascm.org/performance/reliability/RL.3.38"]},

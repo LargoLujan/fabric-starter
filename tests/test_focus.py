@@ -145,6 +145,16 @@ def test_a_number_that_is_not_compared_says_until_when(language, said):
     assert focus.Dax(plan).change(kpi).splitlines()[0] == "VAR __one = CALCULATE(MAX('t_summary'[Day]), REMOVEFILTERS('t_summary'))"
 
 
+def test_what_part_of_the_past_ones_is_compared_until_yesterday():
+    """What part of the orders that were due went out in time. The ones that are due from today on have not had their chance, so this month ends yesterday, and not on the last day of the file."""
+    due = [(DAY(2026, 2, 1), "High", 10, 9), (DAY(2026, 2, 25), "High", 10, 1), (DAY(2026, 3, 2), "High", 10, 8), (DAY(2026, 3, 19), "High", 10, 9), (DAY(2026, 3, 20), "High", 50, 0), (DAY(2026, 4, 25), "High", 50, 0)]
+    numbers, kpi, plan = choir("past(songs) / past(people)", due, good="up", percent=True, compare="month")
+    assert numbers.two(kpi) == (DAY(2026, 3, 19), 0.85, 0.9) and numbers.change(kpi) == "▼ Worse: Feb 90.0% → Mar 85.0%" and numbers.better(kpi) == -1
+    assert numbers.value(kpi, {"month": "2026-04"}) is numbers.change(kpi, {"month": "2026-04"}) is None  # nothing of April was due yet
+    assert focus.Dax(plan).change(kpi).splitlines()[0].endswith("KEEPFILTERS('t_summary'[Day] < TODAY()))")
+    assert choir("past(songs) / past(people)", due)[1]["compare"] == "none"  # nobody has said that it can be compared
+
+
 def test_a_row_for_each_month_is_compared_too():
     """The first one is of January 31, and nothing is missing before it: that month has only one day. With another day in it, the first weeks of that year are not there."""
     ends = [(DAY(2025, 1, 31), "High", 10, 1), (DAY(2025, 2, 28), "High", 20, 1), (DAY(2025, 3, 31), "High", 90, 1), (DAY(2026, 1, 31), "High", 15, 1), (DAY(2026, 2, 28), "High", 30, 1)]

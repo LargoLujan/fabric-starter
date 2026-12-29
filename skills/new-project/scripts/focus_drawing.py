@@ -311,13 +311,13 @@ class Drawing:
             levels.append((total, total + value))
             total += value
         marks = steps_for(min(0, *(min(pair) for pair in levels)), max(0, *(max(pair) for pair in levels)))
-        bars = [*((name, *pair, self.look["good" if pair[1] >= pair[0] else "bad"], value) for (name, value), pair in zip(every, levels)), (self.words["left"], 0, total, self.look["ink"], total)]
+        bars = [*((name, *pair, self.look["good" if pair[1] >= pair[0] else "bad"], value) for (name, value), pair in zip(every, levels)), (self.words["total"], 0, total, self.look["ink"], total)]
         bottom, each = y + height - 24, width / len(bars)
         level = lambda value: bottom - (bottom - y - 18) * (value - marks[0]) / (marks[-1] - marks[0])
         found += self.rule(x, level(0), x + width, level(0), self.look["line"])
         for number, (name, first, last, color, value) in enumerate(bars):
-            left, top = x + each * number + each * 0.14, min(level(first), level(last))
-            found += self.box(left, top, each * 0.72, max(abs(level(first) - level(last)), 1), color) + self.text(x + each * (number + 0.5), top - 5, self.written(value, kpi), SMALL, self.look["text"], each + 14, anchor="middle")
+            left, (top, low) = x + each * number + each * 0.14, sorted((level(first), level(last)))
+            found += self.box(left, top, each * 0.72, max(low - top, 1), color) + self.text(x + each * (number + 0.5), low + 13 if value < 0 else top - 5, self.written(value, kpi), SMALL, self.look["text"], each + 14, anchor="middle")
             found += self.text(x + each * (number + 0.5), y + height - 6, name, SMALL, self.look["soft"], each - 4, anchor="middle")
             if number < len(bars) - 1:
                 found += self.rule(left + each * 0.72, level(last), left + each, level(last), self.look["soft"])
@@ -327,7 +327,7 @@ class Drawing:
         """A table: its heads, and its rows, each one as (its letter, its cells). A column is as wide as what it has inside asks for, as Power BI makes it. paint: what is behind and in the letter of a cell."""
         x, y, width, height = room
         first = min(width * 0.42, max(style.wide(str(cells[0]), SUB, self.look["font"]) for _, cells in [(400, head), *rows]) * 1.1 + 24)
-        high, asked = min(34, max(19, (height - 28) / max(len(rows), 1))), [0, *(max(style.wide(cells[number], SUB, self.look["font"]) for _, cells in [(600, head), *rows]) + 10 for number in range(1, len(head)))]
+        high, asked = min(34, max(19, (height - 28) / max(len(rows), 1))), [0, *(max(style.wide(cells[number], SUB, self.look["font"]) * (1.08 if weight > 400 else 1) for weight, cells in [(600, head), *rows]) + 10 for number in range(1, len(head)))]
         wide = [(width - first) * one / (sum(asked) or 1) for one in asked]
         place = lambda number: x + first + sum(wide[:number + 1]) - 8
         found += self.box(x, y, width, 28, self.look["low"]) + self.text(x + 6, y + 19, head[0], SUB, self.look["ink"], first - 10, 600)

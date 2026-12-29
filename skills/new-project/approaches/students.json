@@ -45,7 +45,7 @@
   },
   "kpis": {
     "pass_enrolled": {"formula": "passed / enrolled", "percent": true, "part": true, "compare": "year", "good": "up", "few": ["enrolled", 5],
-      "en": {"name": "Course success rate", "unit": "Out of all the enrollments, withdrawals too", "asks": "Out of every 100 enrollments, how many end in a pass?", "beware": "Mid-term it looks low: anyone without a grade yet counts as not passed."},
+      "en": {"name": "Success rate", "unit": "Out of all the enrollments, withdrawals too", "asks": "Out of every 100 enrollments, how many end in a pass?", "beware": "Mid-term it looks low: anyone without a grade yet counts as not passed."},
       "es": {"name": "Aprobados del total", "unit": "De todos, también quien lo dejó", "asks": "De cada 100 matrículas, ¿cuántas se aprueban?", "beware": "A mitad de curso sale bajo: quien no tiene nota cuenta como no aprobado."},
       "source": ["https://www.ciencia.gob.es/dam/jcr:c97a27d7-06aa-4e5b-bde6-1b04ee488a08/Metodologia_IRA.pdf", "https://www.swccd.edu/administration/institutional-research-and-planning/_files/rp-group-standard-definitions.pdf"]},
     "pass_examined": {"formula": "passed / examined", "percent": true, "part": true, "compare": "year", "good": "up", "few": ["enrolled", 5],
@@ -53,7 +53,7 @@
       "es": {"name": "Aprobados del examen", "unit": "Solo de quienes se presentaron", "asks": "De cada 100 que se examinan, ¿cuántos aprueban?", "beware": "También sube si se presentan menos: mira cuántos llegan al examen."},
       "source": ["https://www.ciencia.gob.es/dam/jcr:c97a27d7-06aa-4e5b-bde6-1b04ee488a08/Metodologia_IRA.pdf", "https://www.gov.uk/government/publications/qualification-achievement-rates-2025-to-2026/qualification-achievement-rates-2025-to-2026"]},
     "examined_enrolled": {"formula": "examined / enrolled", "percent": true, "part": true, "compare": "year", "good": "up", "few": ["enrolled", 5],
-      "en": {"name": "Course completion rate", "unit": "Enrollments that reach the final exam", "asks": "Out of every 100 enrollments, how many reach the final exam?", "beware": "With one row per attempt, an enrollment counts twice. Keep the last one."},
+      "en": {"name": "Completion rate", "unit": "Enrollments that reach the final exam", "asks": "Out of every 100 enrollments, how many reach the final exam?", "beware": "With one row per attempt, an enrollment counts twice. Keep the last one."},
       "es": {"name": "Llegan al examen", "unit": "Matrículas que se presentan", "asks": "De cada 100 matrículas, ¿cuántas llegan al examen?", "beware": "Si hay una fila por convocatoria, deja la última: si no, cuenta dos veces."},
       "source": ["https://www.ciencia.gob.es/dam/jcr:c97a27d7-06aa-4e5b-bde6-1b04ee488a08/Metodologia_IRA.pdf", "https://www.swccd.edu/administration/institutional-research-and-planning/_files/rp-group-standard-definitions.pdf", "https://zaguan.unizar.es/record/127130"]},
     "attendance_rate": {"formula": "attended / possible", "percent": true, "part": true, "compare": "year", "good": "up", "few": ["enrolled", 5],

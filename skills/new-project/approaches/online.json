@@ -77,7 +77,7 @@
         "note": {"en": "Most people only look, and that is normal. Watch the ones who leave when they were already paying", "es": "Que casi todos entren solo a mirar es normal. Fíjate en los que se van cuando ya iban a pagar"}},
       {"piece": "bars", "of": ["sales", "orders"], "by": ["channel"], "between": [2, 20], "en": "Which channel sells the most?", "es": "¿Qué canal vende más?"},
       {"piece": "bars", "of": ["sales", "orders"], "by": ["device", "weekday"], "en": {"device": "What do people use to buy?", "weekday": "On which day do people buy the most?"}, "es": {"device": "¿Con qué aparato se compra más?", "weekday": "¿Qué día se compra más?"}}]}],
-      [5, {"piece": "months", "of": ["sales", "orders"], "en": "Are we selling more or less than before?", "es": "¿Vendemos más o menos que antes?"}]]}],
+      [5, {"piece": "months", "of": ["sales", "orders"], "en": "Are we selling more than before?", "es": "¿Vendemos más o menos que antes?"}]]}],
     [8, {"down": [
       [10, {"piece": "cards", "wide": 3, "most": 3}],
       [9, {"either": [

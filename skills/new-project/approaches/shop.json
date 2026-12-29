@@ -83,7 +83,7 @@
         {"piece": "bars", "of": ["sales"], "by": ["product"], "between": [2, 40], "en": "What sells the most?", "es": "¿Qué se vende más?"},
         {"piece": "bars", "of": ["sales"], "by": ["category", "store", "product"], "en": {"category": "What sells the most?", "store": "Which store sells the most?", "product": "What sells the most?"}, "es": {"category": "¿Qué se vende más?", "store": "¿Qué tienda vende más?", "product": "¿Qué se vende más?"}}]}]]}],
     [5, {"across": [
-      [7, {"piece": "months", "of": ["sales"], "en": "Are we selling more or less than before?", "es": "¿Vendemos más o menos que antes?"}],
+      [7, {"piece": "months", "of": ["sales"], "en": "Are we selling more than before?", "es": "¿Vendemos más o menos que antes?"}],
       [5, {"either": [
         {"piece": "multiples", "of": ["sales"], "by": ["store"], "over": ["hour", "month"], "between": [2, 6],
           "en": {"hour": "At what time does each store sell?", "month": "How is each store doing?"}, "es": {"hour": "¿A qué hora vende cada tienda?", "month": "¿Cómo va cada tienda?"}},

@@ -381,6 +381,11 @@ def since_what(kpi):
     return next((node.args[0].id for node in ast.walk(kpi["tree"]) if isinstance(node, ast.Call) and node.func.id == "since"), None)
 
 
+def has_passed(kpi):
+    """If a KPI only looks at the days before today, such as the orders that were due: the ones for next week are not late, and not on time either."""
+    return any(isinstance(node, ast.Call) and node.func.id == "past" for node in ast.walk(kpi["tree"]))
+
+
 def asks_for_days(kpi, language):
     """If a KPI needs a date. What there was on the last day does not: in a file without any, a list of what is in the warehouse, with a row for each thing, is all of it of today."""
     return bool(set(specials_in(formula_of(kpi, language))) - {"last"}) or kpi.get("over") == "year"
@@ -457,7 +462,7 @@ def kpis(plan):
         kpi["measure"] = total or kpi["name"]
         kpi["short"] = short_of(plan, asked["id"], kpi["name"])
         kpi["format"] = definitions.number_format(plan, measures[total]) if total else format_of(one, language)
-        if set(specials_in(formula)) & {"since", "past"} or not day_of(plan):
+        if "since" in specials_in(formula) or has_passed(kpi) and "compare" not in one or not day_of(plan):  # how many are late today says nothing of how many were late a month ago. What part went out in time does
             kpi["compare"] = "none"
         found.append(kpi)
     return found
@@ -762,7 +767,8 @@ class Dax:
         total, months = f"[{kpi['measure']}]", 12 if kpi["compare"] == "year" else 1
         start = "DATE(YEAR(__last), 1, 1)" if months == 12 else "DATE(YEAR(__last), MONTH(__last), 1)"
         inside = lambda first, last: f"CALCULATE({total}, REMOVEFILTERS({self.dates}), {self.day} >= {first} && {self.day} <= {last})"
-        return [f"VAR __last = {self.last}", f"VAR __from = {start}", f"VAR __since = EDATE(__from, -{months})",
+        last = f"{self.last[:-1]}, KEEPFILTERS({self.day} < TODAY()))" if has_passed(kpi) else self.last
+        return [f"VAR __last = {last}", f"VAR __from = {start}", f"VAR __since = EDATE(__from, -{months})",
                 f"VAR __until = IF(__last = EOMONTH(__last, 0), EOMONTH(__last, -{months}), EDATE(__last, -{months}))",
                 f"VAR __new = {inside('__from', '__last')}",
                 f"VAR __reach = IF(COUNTROWS(ALL({self.day})) = COUNTROWS(ALL({self.start})), EOMONTH(__since, 0), __since + {A_WEEK - 1})",
@@ -932,10 +938,10 @@ class Numbers:
         values = [value for row in self.seen(where) if (value := row["totals"][name]) is not None]
         return sum(values) if values else None
 
-    def last(self, where):
-        """The last day that is seen, the same one for every group."""
+    def last(self, where, passed=False):
+        """The last day that is seen, the same one for every group. passed: the last one before today."""
         groups = [name for name in where if name not in self.times]
-        return max((row[self.day] for row in self.seen(where, groups) if self.known(row)), default=None)
+        return max((row[self.day] for row in self.seen(where, groups) if self.known(row) and (not passed or row[self.day] < self.today)), default=None)
 
     @only_once
     def value(self, kpi, where=None):
@@ -989,7 +995,7 @@ class Numbers:
     def two(self, kpi, where=None):
         """A KPI now and before, as the line under its card compares them: (the last day, now, before). None if it is not compared."""
         where = dict(where or {})
-        last = self.last(where) if self.day and kpi["compare"] != "none" else None
+        last = self.last(where, has_passed(kpi)) if self.day and kpi["compare"] != "none" else None
         if last is None:
             return None
         months, rest = 12 if kpi["compare"] == "year" else 1, {name: value for name, value in where.items() if name not in self.dates}
