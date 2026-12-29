@@ -160,6 +160,7 @@ def as_it_is_now(folder, there, monkeypatch, story):
             area.orders, area.story = [], list(story)
         shutil.rmtree(folder)
         shutil.copytree(on_disk, folder)
+        assert folder.parent in fabric.OPEN.parents  # without conftest.py, it would be the one of this computer, with the notebooks that are really left to delete
         shutil.rmtree(fabric.OPEN, ignore_errors=True)
     yield back
     shutil.rmtree(on_disk)
