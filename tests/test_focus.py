@@ -123,7 +123,7 @@ def test_a_list_without_any_date():
     """What there is in a place today: a row for each thing. What there was on the last day is all of it, and there is nothing to compare it with. What needs days is still missing."""
     names = {language: {"name": "The one", "unit": "", "asks": "", "beware": ""} for language in ("en", "es")}
     roles = {"date": {"is": "date", "en": {"name": "day", "words": ["day"]}, "es": {"name": "día", "words": ["dia"]}}, "people": {"is": "number", "en": {"name": "people", "words": ["people"]}, "es": {"name": "personas", "words": ["personas"]}}}
-    focus.ALL["choir"] = {"roles": roles, "totals": {"people": {"en": "People", "es": "Personas", "from": ["people"]}}, "kpis": {"now": {"formula": "last(people)", **names}, "each": {"formula": "mean(people)", **names}, "year": {"formula": "people", "over": "year", **names}}}
+    focus.ALL["choir"] = {"private": ["born"], "roles": roles, "totals": {"people": {"en": "People", "es": "Personas", "from": ["people"]}}, "kpis": {"now": {"formula": "last(people)", **names}, "each": {"formula": "mean(people)", **names}, "year": {"formula": "people", "over": "year", **names}}}
     plan = project({"Voice": "text", "People": "integer"}, by=["voice"], measures=[{"name": "People", "sum": "people"}])
     able = focus.possible(focus.ALL["choir"], plan)
     assert able["kpis"] == ["now"] and able["missing"] == {"each": ["date"], "year": ["date"]}
@@ -131,7 +131,13 @@ def test_a_list_without_any_date():
     numbers, kpi = focus.Numbers(plan, [{"voice": "High", "people": 7}, {"voice": "Low", "people": 5}]), focus.kpis(plan)[0]
     assert numbers.value(kpi) == 12 and numbers.change(kpi) is None and focus.in_words(plan, kpi) == "People" and focus.Dax(plan).value(kpi) == "[People]"
     plan["tables"]["t"]["columns"]["seen_on"] = {"original": "Seen on", "type": "date"}
-    assert focus.possible(focus.ALL["choir"], plan)["missing"]["now"] == ["date"]  # with a date in the file, nobody knows if it is all of the same day
+    roles["voice"] = {"is": "group", "en": {"name": "voice", "words": ["voice"]}, "es": {"name": "voz", "words": ["voz"]}}
+    able = focus.possible(focus.ALL["choir"], plan)  # a date that no word names is the date, if there is no other one
+    assert able["found"]["date"] == "seen_on" and able["kpis"] == ["now", "each", "year"]
+    rows = [{"voice": one, "people": 5, "seen_on": DAY(2026, 11, day)} for day, one in enumerate(("High", "Middle", "Low", "Very low"), 1)]
+    assert focus.possible(focus.ALL["choir"], plan, rows=rows)["missing"] == {"now": [focus.WHOLE]}  # each voice was seen on another day: the last one says nothing of the others
+    able = focus.possible(focus.ALL["choir"], plan, {"date": None}, rows)  # unless they say that it is the list of today, and that date is another thing
+    assert able["kpis"] == ["now"] and able["missing"] == {"each": ["date"], "year": ["date"]}
 
 
 @pytest.mark.parametrize("formula, said", [
@@ -316,12 +322,13 @@ def test_there_are_no_other_files():
 def test_an_approach_is_whole(name):
     """Each file has all that the guide needs, in the two languages, and nothing that nobody reads."""
     one = focus.ALL[name]
-    assert set(one) - {"until"} == {"style", "own", "en", "es", "private", "roles", "totals", "kpis", "page"} and one["style"] in style.GALLERY and set(one["own"]) <= set(one["roles"]) and set(one.get("until", [])) <= set(one["totals"])
+    assert set(one) - {"until", "pick"} == {"style", "own", "en", "es", "private", "roles", "totals", "kpis", "page"} and one["style"] in style.GALLERY and set(one["own"]) <= set(one["roles"]) and set(one.get("until", [])) <= set(one["totals"]) and set(one.get("pick", [])) <= set(one["roles"])
     for language in ("en", "es"):
         assert set(one[language]) == {"name", "for", "by"} and len(one[language]["name"]) <= 26
         assert focus.called(one[language]["name"]) == name
     for role in one["roles"].values():
         assert role["is"] in ("date", "group", "number", "signed") and all(role[language]["name"] and bool(role[language]["words"]) == (role["is"] != "signed") for language in ("en", "es"))
+        assert "most" not in role or role["is"] == "number"
         assert role["is"] != "signed" or {role["of"], *role["unless"]} <= set(one["roles"])
     before = {*one["roles"], "if", "else", "in", "is", "not", "and", "or", "days", "hours", "rows", "unless", "None"}
     for total, about in one["totals"].items():  # each one can be made of the ones before it

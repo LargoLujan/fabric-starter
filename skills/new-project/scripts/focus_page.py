@@ -143,6 +143,13 @@ def named(plan, one):
     return {"en": "Answer: {}", "es": "Respuesta: {}"}[plan["language"]].format(one["title"])
 
 
+def picks(plan):
+    """What can be chosen in the lists on top, with the name of each list: the month, and the thing that its approach says or, if not, the first one that the page shares the numbers out by."""
+    there = {role: one for role, one in plan["focus"].get("with", {}).items() if one is not True}
+    groups = [there[role] for role in [*focus.approach_of(plan).get("pick", []), *there] if role in there]
+    return [(name, column) for name, column in (("pick_month", focus.column_of(plan, "month")), ("pick_group", next(iter(groups), None))) if column]
+
+
 SEEN = {"en": "Days that are seen", "es": "Días que se ven"}  # the measure of the line under the name of the project
 FOLDERS = {"en": ("KPIs", "Texts of the report"), "es": ("KPIs", "Textos del informe")}  # where the model keeps the measures of an approach: the ones for people, and the ones that only its report uses
 
@@ -161,7 +168,7 @@ def measures(plan, days=None):
     for kpi in focus.kpis(plan):
         if kpi["made"]:
             found.append({"name": kpi["measure"], "formula": dax.value(kpi), "format": kpi["format"], "about": " ".join(filter(None, (kpi["asks"], kpi["unit"] and kpi["unit"] + "."))), "hidden": False, "folder": for_people})
-        if kpi["compare"] != "none" or "since" in focus.specials_in(kpi["tree"]):
+        if focus.day_of(plan):
             found.append({"name": helper(plan, kpi, "change"), "formula": dax.change(kpi), "format": None, "about": "", "hidden": True, "folder": for_report})
         if kpi["compare"] != "none" and kpi["good"]:
             found.append({"name": helper(plan, kpi, "better"), "formula": dax.better(kpi), "format": "0", "about": "", "hidden": True, "folder": for_report})
@@ -278,7 +285,7 @@ class Report(pages.Pages):
         room = place[3] - 42 - 18 * lines  # what the name of the KPI and the line under it leave for the number and for how it was before
         objects = {"value": [number], **{part: [every(show=False)] for part in ("label", "fillCustom", "outline", "accentBar", "divider")},
                    "layout": [every(backgroundShow=False, paddingUniform=whole(0), calloutSize=max(58, min(80, round(100 * size * 1.9 / room))))], "padding": [every(paddingUniform=whole(0))]}
-        if kpi["compare"] != "none" or "since" in focus.specials_in(kpi["tree"]):
+        if focus.day_of(self.plan):  # all of them have it, or the numbers of a row of cards would not be at the same height
             self.beside(objects, shown, self.text(helper(self.plan, kpi, "change")), rule(self.table, helper(self.plan, kpi, "better"), look["good"], look["bad"]) if kpi["compare"] != "none" and kpi["good"] else color(look["soft"]))
         return visual(name, "cardVisual", place, kpi["name"], self.alt("card", name=kpi["name"], unit=kpi["unit"]), {"Data": [self.measure(kpi["measure"])]}, objects=objects,
                       around={**self.boxed(), "title": [card(show=True, text=kpi["name"], titleWrap=True, fontSize=12)], **({"subTitle": [card(show=True, text=about, titleWrap=True, fontSize=10)]} if about else {})}, phone=self.phone(CARD))
@@ -342,7 +349,7 @@ class Report(pages.Pages):
 
     def air(self, one):
         """The room over and under each row, so that all of them are seen without going down: with 5 places the rows are wide, and with 12 they are close to each other. 106 is what the title, the line under it and the names of the columns take, and 20 what a row takes by itself."""
-        rows = 7 if one["rows"] == focus.column_of(self.plan, "weekday") else self.plan["focus"].get("counts", {}).get(one["roles"][0], 8)
+        rows = self.plan["focus"].get("counts", {}).get(one["roles"][0], 7 if one["rows"] == focus.column_of(self.plan, "weekday") else 8)
         return max(1, min(7, int(((one["place"][3] - 106) / rows - 20) / 2)))
 
     def steps(self, one, label, high):
@@ -461,9 +468,7 @@ class Report(pages.Pages):
         return visual("logo", "image", (0, 0, left, height), None, pages.WORDS[self.plan["language"]]["alt"]["logo"].format(project=self.project), objects={"general": [{"properties": inside}], "imageScaling": [card(imageScalingType="Fit")]}, around=white)
 
     def picks(self):
-        """What can be chosen: the month, and the first thing that the page shares the numbers out by."""
-        month, groups = focus.column_of(self.plan, "month"), [one for one in self.plan["focus"].get("with", {}).values() if one is not True]
-        return [*([("pick_month", self.column(month))] if month else []), *([("pick_group", self.column(groups[0]))] if groups else [])]
+        return [(name, self.column(column)) for name, column in picks(self.plan)]
 
     def main(self):
         found = [piece for one in self.pieces for piece in getattr(self, one["kind"])(one)]

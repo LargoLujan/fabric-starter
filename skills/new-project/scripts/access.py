@@ -670,7 +670,7 @@ def carry_export(project, replace=False):
         if kind == "report":
             with part_of("apply"):
                 build.step(project, kind)
-        else:
+        elif not star.changed_roles(project):  # with other roles its model goes first, and apply says it at its end
             star.dressed(project)
         print(f"What can be taken out of {name} is in it now: {wanted}. It is not a lock: whoever sees a number can copy it" if exports(project, kind) == wanted
               else f"WARNING: {name} still does not say what can be taken out of it, so it can be that whoever looks takes the data. {there}")

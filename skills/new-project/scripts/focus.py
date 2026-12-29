@@ -41,11 +41,11 @@ DAYS = {"en": ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday
 SAID = {  # how a formula is read
     "en": {"last": "{0} on the last day", "mean": "{0} ÷ days with data", "since": "days since the last one of {0}", "past": "{0} of the days that are over", "year": "since January 1",
            "up": "▲ {word} than in {year}: {old}", "down": "▼ {word} than in {year}: {old}", "same": "= The same as in {year}: {old}", "up month": "▲ {word}: {before} {old} → {month} {new}", "down month": "▼ {word}: {before} {old} → {month} {new}", "same month": "= The same: {before} {old} → {month} {new}",
-           "good": "Better", "bad": "Worse", "more": "More", "less": "Less", "one": "The last one, on {month} {day}, {year}", "never": "None in this data",
+           "good": "Better", "bad": "Worse", "more": "More", "less": "Less", "one": "The last one, on {month} {day}, {year}", "until": "Data up to {month} {day}, {year}", "never": "None in this data",
            "step": "{share} of the step before", "period": ", from {month1} {day1}, {year1} to {month2} {day2}, {year2}"},
     "es": {"last": "{0} del último día", "mean": "{0} ÷ días con datos", "since": "días desde el último de {0}", "past": "{0} de los días que ya han pasado", "year": "desde el 1 de enero",
            "up": "▲ {word} que en {year}: {old}", "down": "▼ {word} que en {year}: {old}", "same": "= Igual que en {year}: {old}", "up month": "▲ {word}: {before} {old} → {month} {new}", "down month": "▼ {word}: {before} {old} → {month} {new}", "same month": "= Igual: {before} {old} → {month} {new}",
-           "good": "Mejor", "bad": "Peor", "more": "Más", "less": "Menos", "one": "El último, el {day} {month} {year}", "never": "Ninguno en estos datos",
+           "good": "Mejor", "bad": "Peor", "more": "Más", "less": "Menos", "one": "El último, el {day} {month} {year}", "until": "Con datos hasta el {day} {month} {year}", "never": "Ninguno en estos datos",
            "step": "El {share} del paso anterior", "period": ", del {day1} {month1} {year1} al {day2} {month2} {year2}"},
 }
 
@@ -79,7 +79,8 @@ def can_be(role, kind):
 
 
 def find(approach, plan, given=None):
-    """The column of each role: {"place": "centro"}. given: what the person says of one of them, which wins. A column has only one role, the one that its name explains best."""
+    """The column of each role: {"place": "centro"}. given: what the person says of one of them, which wins. A column has only one role, the one that its name explains best. The date is the one that
+    the project goes by, if it already has one, whatever its name is."""
     columns, given = sources.all_columns(plan), given or {}
     options = []
     for order, (name, role) in enumerate(approach["roles"].items()):
@@ -93,10 +94,15 @@ def find(approach, plan, given=None):
     for _, _, name, column in sorted(options):
         if name not in found and column not in found.values():
             found[name] = column
-    if "date" in approach["roles"] and "date" not in given:  # the project already said which date its report goes by
+    if "date" in approach["roles"] and "date" not in given:
         if day := next((name for name in plan["gold"]["by"] if columns.get(name, {}).get("type") in ("date", "datetime")), None):
             found = {name: column for name, column in found.items() if column != day} | {"date": day}
     return found
+
+
+def private_in(approach, columns):
+    """The columns that say who somebody is, or something that only they should know. An approach never needs them, and they are better out of the file before it goes up to Fabric."""
+    return [name for name, about in columns.items() if any(match(phrase, words_of(about["original"])) >= 0.4 for phrase in approach["private"])]
 
 
 def rows_of(plan):
@@ -132,24 +138,38 @@ def is_whole(approach, found, rows):
     return not days or things(widest, [row for row in lately if moment(row) == days[-1]]) * 2 >= things(widest, lately)
 
 
-def values_of(approach, found, rows):
-    """What each value of a column means, for the roles that need it: {"kind": {"lost": ["Con baja"]}}. A value with none of the words is left out, and is said."""
-    known = {}
+def values_of(approach, found, rows, given=None, columns=None):
+    """What each value of a column means, for the roles that need it, and the ones that no word explains: ({"kind": {"lost": ["Con baja"]}}, {"kind": ["In itinere"]}). Each value goes as it is in
+    the data, and a 1 is not a "1". given: what the person says of some of them, {"kind.lost": ["In itinere"]}. When the rows are not at hand, that is all that is known."""
+    known, others = {}, {}
     for name, column in found.items():
         meanings = approach["roles"].get(name, {}).get("values")
-        if not meanings or rows is None:
+        asked = {text: meaning for meaning in meanings or {} for text in (given or {}).get(f"{name}.{meaning}") or []}
+        if not meanings or rows is None and not asked:
             continue
+        kind = (columns or {}).get(column, {}).get("type")
+        there = sorted({row[column] for row in rows if row.get(column) is not None}, key=str) if rows is not None else [int(text) if kind == "integer" else text for text in asked]
         known[name] = {meaning: [] for meaning in meanings}
-        for value in sorted({str(row[column]) for row in rows if row.get(column) is not None})[:200]:
-            best = max(((match(phrase, words_of(value)), meaning) for meaning, phrases in meanings.items() for phrase in phrases), default=(0, None))
+        for value in there[:200]:
+            best = (1, asked[str(value)]) if str(value) in asked else max(((match(phrase, words_of(str(value))), meaning) for meaning, phrases in meanings.items() for phrase in phrases), default=(0, None))
             if best[0] >= 0.4:
                 known[name][best[1]].append(value)
-    return known
+            else:
+                others.setdefault(name, []).append(value)
+    return known, others
 
 
-def filled(recipe, found, values, sums=None):
+def beyond(approach, found, rows):
+    """The roles whose numbers go beyond the scale that the approach knows, and up to where: {"rating": 10}. From 1 to 5, a 4 is good. From 0 to 10, only the person knows from which one it is."""
+    asked = {name: column for name, column in found.items() if "most" in approach["roles"][name]}
+    tops = {name: max((row[column] for row in rows or [] if row.get(column) is not None), default=0) for name, column in asked.items()}
+    return {name: top for name, top in tops.items() if top > approach["roles"][name]["most"]}
+
+
+def filled(recipe, found, values, sums=None, scales=()):
     """A recipe of a total with the columns of the project: "1 if kind == 'lost' else 0" -> "1 if tipo == 'Con baja' else 0". None if something that it needs is not there. "rows" counts them, and
-    "rows unless hours" too, but only if there is no column of hours: with one, there are rows in which nothing happened. sums: the totals before this one, which it can name too: "income - expense"."""
+    "rows unless hours" too, but only if there is no column of hours: with one, there are rows in which nothing happened. sums: the totals before this one, which it can name too: "income - expense".
+    scales: the roles that go beyond the scale of the approach. They can be added up, and not judged."""
     if recipe.startswith("rows"):
         return None if recipe.partition(" unless ")[2] in found else True
     tree, missing = ast.parse(recipe, mode="eval"), []
@@ -159,6 +179,8 @@ def filled(recipe, found, values, sums=None):
             meanings = values.get(node.left.id) if isinstance(node.left, ast.Name) else None
             asked = [one.value for one in ast.walk(node.comparators[0]) if isinstance(one, ast.Constant) and isinstance(one.value, str)]
             if not asked:
+                if isinstance(node.left, ast.Name) and node.left.id in scales and isinstance(limit := node.comparators[0], ast.Constant) and isinstance(limit.value, (int, float)) and limit.value > 1:  # from 1, it only says that there is a number
+                    missing.append(node.left.id)
                 return self.generic_visit(node)
             real = [value for one in asked for value in (meanings or {}).get(one, [])]
             if not real or node.left.id not in found:
@@ -185,11 +207,21 @@ def filled(recipe, found, values, sums=None):
     return None if missing else ast.unparse(filled_in)
 
 
-def recipe_of(approach, total, found, values, sums=None, added=None):
-    """The first recipe of a total that the project can do, already with its columns. added: what a recipe adds up to, if the rows are at hand. With it, what has to be more than zero, such as the
-    expenses, is turned round if it is less: some programs write them with a minus."""
-    done = next((done for one in approach["totals"][total]["from"] if (done := filled(one, found, values, sums))), None)
-    return f"-({done})" if isinstance(done, str) and approach["totals"][total].get("positive") and added and added(done) < 0 else done
+def recipe_of(approach, total, found, values, sums=None, scales=(), columns=None, rows=None):
+    """The first recipe of a total that the project can do, already with its columns. columns: with them, one that they do not allow is left, such as the hours between two dates without their time.
+    rows: with them, what has to be more than zero, such as the expenses, is turned round if it is less, because some programs write them with a minus."""
+    about = approach["totals"][total]
+    for one in about["from"]:
+        done = filled(one, found, values, sums, scales)
+        if done is True or done and columns is None:
+            return done
+        try:
+            tree = done and sources.parse(done, columns)
+        except sources.SourceError:
+            continue
+        if done:
+            return f"-({done})" if about.get("positive") and rows and sum(sources.value_of(tree, row) or 0 for row in rows) < 0 else done
+    return None
 
 
 def missing_for(approach, total, found):
@@ -198,30 +230,45 @@ def missing_for(approach, total, found):
     return min(([one for one in dict.fromkeys(roles) if one not in found] or roles[-1:] for roles in asked), key=len, default=[])
 
 
-def possible(approach, plan, given=None, rows=None):
-    """What this project can answer with an approach: the columns, the totals and the KPIs that come out of them, and what each of the other ones needs."""
-    language = plan["language"]
-    found = find(approach, plan, {name: value for name, value in (given or {}).items() if name in approach["roles"]})
-    values = values_of(approach, found, rows)
-    found |= signed_in(approach, found, values, rows)
-    sums, whole, columns = {}, is_whole(approach, found, rows), sources.all_columns(plan)
+def counted(approach, found, rows):
+    """How many different things there are of each group, and of what comes out of the date. With one row for each month, the days of the week are the ones on which the months begin, and in a date without
+    its time all the hours are the same one: they say nothing, and it is as if there were none."""
+    if not rows:
+        return {}
+    counts = {role: len({row.get(column) for row in rows} - {None}) for role, column in found.items() if approach["roles"][role]["is"] == "group"}
+    if "date" in found:
+        moments = {row.get(found["date"]) for row in rows} - {None}
+        days = {moment.date() if isinstance(moment, datetime.datetime) else moment for moment in moments}
+        monthly = len({(day.year, day.month) for day in days}) == len(days)
+        counts = {"weekday": 0 if monthly else len({day.weekday() for day in days}), "season": len({day.month for day in days}), "hour": len({getattr(moment, "hour", 0) for moment in moments})} | counts
+    return counts
 
-    def added(recipe):
-        tree = sources.parse(recipe, columns)
-        return sum(sources.value_of(tree, row) or 0 for row in rows)
+
+def possible(approach, plan, given=None, rows=None):
+    """What this project can answer with an approach: the columns, the totals and the KPIs that come out of them, what each of the other ones needs, and what nobody understood. given: what the person
+    says, {role: column}, {role: None} if there is none, {total: calculation} and {"role.meaning": [values]}. A total and a role can have the same name: with a column, it is the role."""
+    language, columns = plan["language"], sources.all_columns(plan)
+    mine = {name: one for name, one in (given or {}).items() if name in approach["roles"] and (not one or one in columns)}
+    theirs = {name: one for name, one in (given or {}).items() if name in approach["totals"] and name not in mine}
+    found = find(approach, plan, mine)
+    if "date" in approach["roles"] and "date" not in {**mine, **found}:  # no name says which one it is: the first date that there is, if it is not another thing, such as a deadline or a birthday
+        found |= {"date": day for day in [name for name, about in columns.items() if about["type"] in ("date", "datetime") and name not in (*found.values(), *private_in(approach, columns))][:1]}
+    values, others = values_of(approach, found, rows, given, columns)
+    found |= signed_in(approach, found, values, rows)
+    sums, whole, scales = {}, is_whole(approach, found, rows), beyond(approach, found, rows)
     for name in approach["totals"]:  # one by one: a total can be made of the ones before it
-        sums[name] = (given or {}).get(name) or recipe_of(approach, name, found, values, sums, added if rows else None)
+        sums[name] = theirs[name] if name in theirs else recipe_of(approach, name, found, values, sums, scales, columns, rows)
     done, missing = [], {}
     for name, one in approach["kpis"].items():
         needed = [*needed_by(one, language), *one.get("needs", [])]
         lacks = [role for total in needed if not sums[total] for role in missing_for(approach, total, found)]
-        lacks += ["date"] if asks_for_days(one, language, plan) and "date" not in found else [] if whole or "last" not in specials_in(formula_of(one, language)) else [WHOLE]
+        lacks += ["date"] if asks_for_days(one, language) and "date" not in found else [] if whole or "last" not in specials_in(formula_of(one, language)) else [WHOLE]
         if lacks or any(not sums[total] for total in needed):
             missing[name] = list(dict.fromkeys(lacks))
         else:
             done.append(name)
-    counts = {role: len({row.get(column) for row in rows} - {None}) for role, column in found.items() if approach["roles"][role]["is"] == "group"} if rows is not None else {}
-    return {"found": found, "values": values, "counts": counts, "totals": {name: one for name, one in sums.items() if one}, "kpis": done, "missing": missing}
+    return {"found": found, "values": values, "others": others, "beyond": scales, "left": [name for name in columns if name not in found.values()], "counts": counted(approach, found, rows),
+            "totals": {name: one for name, one in sums.items() if one}, "kpis": done, "missing": missing}
 
 
 def ranking(plan, rows=None):
@@ -285,11 +332,9 @@ def since_what(kpi):
     return next((node.args[0].id for node in ast.walk(kpi["tree"]) if isinstance(node, ast.Call) and node.func.id == "since"), None)
 
 
-def asks_for_days(kpi, language, plan):
-    """If a KPI needs a date. What there was on the last day does not, in a file without any: a list of what is in the warehouse, with a row for each thing, is all of it of today."""
-    special = set(specials_in(formula_of(kpi, language)))
-    dated = any(column["type"] in ("date", "datetime") for column in sources.all_columns(plan).values())
-    return bool(special if dated else special - {"last"}) or kpi.get("over") == "year"
+def asks_for_days(kpi, language):
+    """If a KPI needs a date. What there was on the last day does not: in a file without any, a list of what is in the warehouse, with a row for each thing, is all of it of today."""
+    return bool(set(specials_in(formula_of(kpi, language))) - {"last"}) or kpi.get("over") == "year"
 
 
 def in_words(plan, kpi):
@@ -432,6 +477,12 @@ def times_in(plan):
     return dates, dates + [name for name in time_columns(plan) if name not in (*dates, TIMES[plan["language"]]["hour"][0])]
 
 
+def hours_in(plan):
+    """The columns of gold that are an hour of the day, as a number: 10 is written 10:00, or nobody would know what it is."""
+    column = column_of(plan, "hour")
+    return {column} if column and sources.all_columns(plan).get(column, {"type": "integer"})["type"] == "integer" else set()
+
+
 def column_of(plan, role):
     """The column of gold of something that a page asks for: "place", "month" (to choose one), "start" (the same month as a date, for the charts), "day", "weekday", "season" (the month without its year) or "hour". None if this project does not have it."""
     asked, names = plan["focus"].get("with", {}).get(role), TIMES[plan["language"]]
@@ -479,6 +530,7 @@ def page_for(plan, approach, able, numbers):
     """The pieces that a project can have with an approach, before it is in its plan: [(piece, what it uses)]. numbers: the KPIs that they chose, and the totals."""
     day = able["found"].get("date") or day_of(plan)
     roles = {*able["found"]} | ({"day", "month", "weekday", "season"} | ({"hour"} if sources.all_columns(plan)[day]["type"] == "datetime" else set()) if day else set())
+    roles = {role for role in roles if able["counts"].get(role, 2) > 1}  # with only one thing, there is nothing to share out
     used = lambda leaf: {} if leaf["piece"] == "cards" else uses(leaf, numbers, roles, able["counts"])
     return [(leaf, used(leaf)) for leaf in leaves(approach["page"], lambda leaf: used(leaf) is not None)]
 
@@ -502,6 +554,7 @@ def add(plan, name, able, targets=None, only=None, own=None, most=3):
     on_page = [one for each in used for one in [*each.get("all", []), *(each[part] for part in NUMBERS if part in each)]]
     needed = [one for one in approach["totals"] if one in able["totals"] and (one in on_page or any(one in needed_by(approach["kpis"][kpi], language) for kpi in chosen))]
     names, taken = {}, {measure["name"]: measure for measure in gold["measures"]}
+    before = {*taken}, {*gold["by"]}
     for one in needed:
         what = {"count": True} if able["totals"][one] is True else {"sum": able["totals"][one]}
         same = next((measure["name"] for measure in gold["measures"] if {key: value for key, value in measure.items() if key != "name"} == what), None)
@@ -523,7 +576,18 @@ def add(plan, name, able, targets=None, only=None, own=None, most=3):
                 gold["by"].append(where[role])
                 groups += 1
     counts = {role: able["counts"][role] for role in where if role in able["counts"]}
-    plan["focus"] = {"id": name, "with": where, **({"counts": counts} if counts else {}), "totals": names, "kpis": [{"id": one, **({"target": targets[one]} if one in (targets or {}) else {})} for one in chosen] + (own or [])}
+    added = {"measures": [measure["name"] for measure in gold["measures"] if measure["name"] not in before[0]], "by": [column for column in gold["by"] if column not in before[1]]}
+    plan["focus"] = {"id": name, "with": where, **({"counts": counts} if counts else {}), "totals": names, "kpis": [{"id": one, **({"target": targets[one]} if one in (targets or {}) else {})} for one in chosen] + (own or []),
+                     "added": {part: some for part, some in added.items() if some}}
+    return plan
+
+
+def take_out(plan):
+    """A plan without its approach, and without what the approach put in it: the totals and the groups that the person did not have. If no total would be left, they stay."""
+    added, gold = plan.pop("focus", {}).get("added", {}), plan["gold"]
+    some = [measure for measure in gold["measures"] if measure["name"] not in added.get("measures", [])]
+    if some:
+        gold["measures"], gold["by"] = some, [column for column in gold["by"] if column not in added.get("by", [])]
     return plan
 
 
@@ -642,21 +706,28 @@ class Dax:
         return f'MID("{MONTHS[self.plan["language"]]}", 3 * MONTH({day}) - 2, 3)'
 
     def change(self, kpi):
-        """The line under the number of a card: ▼ Better than in 2025: 15.3. It is empty if there is nothing to compare with. For the days since something, the day of the last one."""
+        """The line under the number of a card: ▼ Better than in 2025: 15.3. It is empty if there is nothing to compare with. For the days since something, the day of the last one. And for what is not
+        compared, the last day that there is data of."""
         said, year = SAID[self.plan["language"]], kpi["compare"] == "year"
         if kpi["compare"] == "none":
             one = since_what(kpi)
-            day = joined(said["one"], {"day": "DAY(__one)", "month": self.month("__one"), "year": "YEAR(__one)"})
+            day = joined(said["one" if one else "until"], {"day": "DAY(__one)", "month": self.month("__one"), "year": "YEAR(__one)"})
+            if not one:
+                return f"VAR __one = CALCULATE(MAX({self.day}), REMOVEFILTERS({self.table}))\nRETURN {day}"
             return "\n".join([*self.latest(kpi, one), f'RETURN IF(ISBLANK(__one), "{said["never"]}", {day})'])
         words = {"up": ("good", "bad"), "down": ("bad", "good"), None: ("more", "less")}[kpi["good"]]  # for each way it can go
-        parts = {"year": "YEAR(__from) - 1", "old": self.written("__old", kpi["format"]), "new": self.written("__new", kpi["format"]), "month": self.month("__last"), "before": self.month("EDATE(__last, -1)")}
+        parts = {"year": "YEAR(__from) - 1", "old": "__was", "new": "__is", "month": self.month("__last"), "before": self.month("EDATE(__last, -1)")}
         lines = [joined(said[way if year else f"{way} month"].replace("{word}", said.get(word, "")), parts) for way, word in (("up", words[0]), ("down", words[1]), ("same", None))]
-        return "\n".join([*self.two(kpi), f"RETURN IF(NOT ISBLANK(__new) && NOT ISBLANK(__old), SWITCH(SIGN(ROUND(__new - __old, 6)), 1, {lines[0]}, -1, {lines[1]}, {lines[2]}))"])
+        return "\n".join([*self.two(kpi), *self.both(kpi), f"RETURN IF(NOT ISBLANK(__new) && NOT ISBLANK(__old), SWITCH(TRUE(), __is = __was, {lines[2]}, __new > __old, {lines[0]}, {lines[1]}))"])
+
+    def both(self, kpi):
+        """A KPI now and before, as they are read: from 26.3% to 26.3% is not worse, whatever there is behind."""
+        return [f"VAR __is = {self.written('__new', kpi['format'])}", f"VAR __was = {self.written('__old', kpi['format'])}"]
 
     def better(self, kpi):
         """1 if it is better than before, -1 if it is worse, and 0 if it is the same: it gives its color to that line."""
         sign = "" if kpi["good"] == "up" else "-"
-        return "\n".join([*self.two(kpi), f"RETURN IF(NOT ISBLANK(__new) && NOT ISBLANK(__old), {sign}SIGN(ROUND(__new - __old, 6)))"])
+        return "\n".join([*self.two(kpi), *self.both(kpi), f"RETURN IF(NOT ISBLANK(__new) && NOT ISBLANK(__old), IF(__is = __was, 0, {sign}SIGN(__new - __old)))"])
 
     def sentence(self, one):
         """The line under the title of a piece, with what has to be looked for in the data: where there is most, or in which step most are lost. If there is nothing, only what the piece shows."""
@@ -670,7 +741,8 @@ class Dax:
             return "\n".join([*steps, *lost, most, f"RETURN IF(__most > 0, {joined(text, {'before': named(True), 'after': named(False), 'share': self.written('__most', '0%')})}, {empty})"])
         columns, total = [definitions.dax_column(self.plan, name) for name in says["by"]], f"[{kpis[0]['measure']}]"
         first = lambda which, way: f"TOPN(1, FILTER(__all, {which}), [@n], {way}, {', '.join(f'{column}, ASC' for column in columns)})"
-        who = lambda table: ' & ", " & '.join(f"MAXX({table}, {column})" for column in columns)
+        hour = [' & ":00"' if name in hours_in(self.plan) else "" for name in says["by"]]
+        who = lambda table: ' & ", " & '.join(f"MAXX({table}, {column}){one}" for column, one in zip(columns, hour))
         value = lambda table: self.written(f"MAXX({table}, [@n])", kpis[0]["format"])
         lines = [f'VAR __all = ADDCOLUMNS(SUMMARIZE({self.table}, {", ".join(columns)}), "@n", {total})']
         if says["look"] == "ends":
@@ -838,6 +910,9 @@ class Numbers:
         said, year = SAID[language], kpi["compare"] == "year"
         if kpi["compare"] == "none":
             one = since_what(kpi)
+            if not one and self.day:
+                day = max(row[self.day] for row in self.rows if row[self.day])
+                return said["until"].format(day=day.day, month=month_of(day, language), year=day.year)
             days = self.special("since", kpi["totals"][one], where) if one and self.day else None
             if days is None:
                 return None
@@ -847,18 +922,20 @@ class Numbers:
         if not found or None in found:
             return None
         last, new, old = found
-        change = round(new - old, 6)
-        way = "up" if change > 0 else "down" if change < 0 else "same"
+        before, now = written(old, kpi["format"], language), written(new, kpi["format"], language)
+        way = "same" if before == now else "up" if new > old else "down"
         word = {"up": ("good", "bad"), "down": ("bad", "good"), None: ("more", "less")}[kpi["good"]][way == "down"]
-        return said[way if year else f"{way} month"].format(word=said[word], year=last.year - 1, old=written(old, kpi["format"], language), new=written(new, kpi["format"], language), month=month_of(last, language), before=month_of(back(last, 1), language))
+        return said[way if year else f"{way} month"].format(word=said[word], year=last.year - 1, old=before, new=now, month=month_of(last, language), before=month_of(back(last, 1), language))
 
     def better(self, kpi, where=None):
         """1 if a KPI is better than before, -1 if it is worse, 0 if it is the same. None if there is nothing to compare with."""
         found = self.two(kpi, where)
         if not kpi["good"] or not found or None in found:
             return None
-        change = round(found[1] - found[2], 6)
-        return (change > 0) - (change < 0) if kpi["good"] == "up" else (change < 0) - (change > 0)
+        _, new, old = found
+        if written(new, kpi["format"], "en") == written(old, kpi["format"], "en"):  # as they are read
+            return 0
+        return 1 if (new > old) == (kpi["good"] == "up") else -1
 
     def sentence(self, one, where=None):
         """The line under the title of a piece, as the model writes it."""
@@ -876,7 +953,8 @@ class Numbers:
             found.setdefault(tuple(row[name] for name in says["by"]))
         for group in found:
             found[group] = self.value(kpis[0], {**(where or {}), **dict(zip(says["by"], group))})
-        name, number = lambda group: ", ".join(map(str, group)), lambda value: written(value, kpis[0]["format"], language)
+        hours = hours_in(self.plan)
+        name, number = lambda group: ", ".join(f"{one}:00" if column in hours else str(one) for column, one in zip(says["by"], group)), lambda value: written(value, kpis[0]["format"], language)
         first = lambda some, sign: min(some, key=lambda group: (sign * some[group], [str(one).lower() for one in group]), default=None)
         up, down = ({group: value for group, value in found.items() if value and value * sign > 0} for sign in (1, -1))
         if says["look"] == "ends":

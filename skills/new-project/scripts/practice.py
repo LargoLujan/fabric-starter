@@ -44,6 +44,95 @@ def days(first=FIRST, last=LAST):
     return [first + datetime.timedelta(number) for number in range((last - first).days + 1)]
 
 
+def shop(chance, say):
+    """One row for each ticket of the till, which is always of only one product. When something is given back, there is another row with the same amount, and its type says so."""
+    hot, cold, sweet, savory = say("Hot drinks", "Bebidas calientes"), say("Cold drinks", "Bebidas frías"), say("Pastries", "Dulces"), say("Savory", "Salados")
+    products = (  # its price before tax in each year, what it costs, and how much it is asked for in the morning, at midday and in the afternoon
+        (say("Latte", "Café con leche"), hot, (1.73, 1.82), 0.47, (10, 5, 8)),
+        (say("Espresso", "Café solo"), hot, (1.36, 1.45), 0.29, (5, 6, 3)),
+        (say("Herbal tea", "Infusión"), hot, (1.91, 2.00), 0.14, (0.5, 0.7, 1.3)),
+        (say("Orange juice", "Zumo de naranja"), cold, (3.09, 3.27), 1.38, (3, 1.5, 0.8)),
+        (say("Croissant", "Cruasán"), sweet, (1.73, 1.82), 0.72, (5, 1, 2.5)),
+        (say("Homemade cake", "Tarta casera"), sweet, (4.09, 4.36), 1.55, (0.7, 2.2, 5)),
+        (say("Tomato toast", "Tostada con tomate"), savory, (2.64, 2.82), 0.84, (7, 1, 0.5)),
+        (say("Omelet sandwich", "Bocadillo de tortilla"), savory, (4.73, 5.00), 1.96, (1.5, 7, 1.2)),
+    )
+    asked = [{number: product[4][part] for number, product in enumerate(products)} for part in range(3)]
+    weekday = (0.5, 1.2, 1.5, 1.1, 0.8, 0.6, 0.9, 0.9, 0.5, 0.7, 0.9, 0.8, 0.4, 0.2)  # how many tickets there are in each hour, from 7 to 20
+    saturday = (0.2, 0.8, 2.0, 3.1, 2.8, 1.8, 1.1, 0.8, 0.6, 0.8, 1.1, 0.9, 0.5, 0.3)
+    sunday = (0.1, 0.4, 1.0, 1.6, 1.6, 1.1, 0.7, 0.5, 0.3, 0.4, 0.6, 0.4, 0.2, 0.1)
+    season = {1: 0.92, 2: 0.95, 7: 0.92, 8: 0.8, 11: 1.14, 12: 1.2}  # in the city. By the sea, the good months are the ones of summer
+    beach = {1: 0.7, 2: 0.75, 3: 0.85, 6: 1.2, 7: 1.5, 8: 1.6, 9: 1.15, 11: 0.8, 12: 0.85}
+    stores = ((say("Downtown café", "Café Centro"), 1.1, season), (say("North café", "Café Norte"), 1.0, season), (say("Beach café", "Café Playa"), 0.98, beach))
+    dearer = datetime.date(2026, 2, 2)  # since that day, the new prices
+    works = datetime.date(2026, 1, 12), datetime.date(2026, 1, 25)  # the café by the sea is closed: they are painting it
+    sale, refund = say("Sale", "Venta"), say("Refund", "Devolución")
+    yield say(["Date and time", "Store", "Product", "Category", "Units", "Amount before tax", "Cost", "Receipt type"], ["Fecha y hora", "Tienda", "Producto", "Categoría", "Unidades", "Importe sin IVA", "Coste", "Tipo de ticket"])
+    for day in days():
+        tickets = []
+        if (day.month, day.day) == (12, 25):
+            continue
+        for number, (store, size, months) in enumerate(stores):
+            if number == 2 and works[0] <= day <= works[1]:
+                continue
+            for place, average in enumerate(saturday if day.weekday() == 5 else sunday if day.weekday() == 6 else weekday):
+                hour = 7 + place
+                quiet = 0.22 if number == 1 and hour > 14 else 1  # the offices around it are empty in the afternoon
+                for _ in range(chance.times(average * size * months.get(day.month, 1) * quiet)):
+                    name, category, prices, cost, _ = products[chance.one(asked[0 if hour < 12 else 1 if hour < 16 else 2])]
+                    units = chance.one({1: 52, 2: 32, 3: 10, 4: 6} if day.weekday() < 5 else {1: 38, 2: 36, 3: 15, 4: 11})
+                    moment = datetime.datetime(day.year, day.month, day.day, hour, int(60 * chance.next()))
+                    amount = round(units * prices[day >= dearer] * (0.9 if chance.next() < 0.07 else 1), 2)  # some have the discount of the regulars
+                    paid = round(units * cost * (1.09 if day >= datetime.date(2025, 10, 1) else 1) * chance.around(1, 0.05), 2)  # that autumn, coffee and milk went up
+                    tickets.append((moment, [store, name, category, units, amount, None if chance.next() < 0.004 else paid, sale]))
+                    if chance.next() < 0.013:
+                        tickets.append((moment.replace(minute=min(59, moment.minute + 2 + int(9 * chance.next()))), [store, name, category, units, amount, None, refund]))
+        for moment, ticket in sorted(tickets, key=lambda one: one[0]):
+            yield [say(f"{moment:%Y-%m-%d %H:%M:%S}", moment), *ticket]  # in English it goes with its seconds: without them, sources.py takes it for a text
+
+
+def online(chance, say):
+    """One row for each day, channel and device: how many visits there were, how many of them filled a cart, started to pay and bought, and the money. What comes back is in the row of the day in which it comes back."""
+    phone, computer, tablet = say("Phone", "Móvil"), say("Computer", "Ordenador"), say("Tablet", "Tableta")
+    channels = (  # how many visits a day, how many of them fill a cart, and how many come from each device
+        (say("Search engines", "Buscadores"), 130, 0.08, {phone: 0.58, computer: 0.36, tablet: 0.06}),
+        (say("Social media", "Redes sociales"), 190, 0.022, {phone: 0.88, computer: 0.08, tablet: 0.04}),
+        (say("Email", "Correo"), 38, 0.15, {phone: 0.5, computer: 0.44, tablet: 0.06}),
+        (say("Direct", "Directo"), 75, 0.1, {phone: 0.52, computer: 0.42, tablet: 0.06}),
+        (say("Ads", "Anuncios"), 85, 0.055, {phone: 0.72, computer: 0.23, tablet: 0.05}),
+    )
+    fixed = datetime.date(2026, 3, 16)  # until that day, in many phones the button to pay did not work
+    start, finish = {phone: 0.56, computer: 0.62, tablet: 0.58}, {phone: 0.34, computer: 0.74, tablet: 0.66}  # from the cart to the payment, and from there to the order
+    year = (0.95, 1, 1, 0.97, 0.98, 0.9, 0.82, 0.7, 0.95, 1.05, 1.42, 1.6)
+    week = (1.05, 1, 1, 0.98, 0.9, 0.95, 1.12)
+    blind = datetime.date(2025, 8, 19), datetime.date(2025, 8, 20)  # the website changed, and for two days nobody counted the carts
+    down = datetime.date(2026, 6, 9)  # the website did not work until the evening
+    go_on = lambda many, part: sum(chance.next() < part for _ in range(many))
+    yield say(["Date", "Channel", "Device", "Sessions", "Carts", "Checkouts started", "Orders", "Gross sales", "Returns", "Net sales"],
+              ["Fecha", "Canal", "Dispositivo", "Sesiones", "Carritos", "Pagos empezados", "Pedidos", "Ventas brutas", "Devoluciones", "Ventas netas"])
+    returns = {}
+    for day in days():
+        gifts = day.month > 10
+        crowd = year[day.month - 1] * week[day.weekday()] * (1.12 if day.year == 2026 else 1) * (0.1 if day == down else 1)
+        things = {13.18: 62, 32.73: 34 if gifts else 14, 10.82: 20}  # what a bag of coffee beans, a gift box and a mug cost before tax, and how many of each one are sold
+        for number, (channel, visits, fill, devices) in enumerate(channels):
+            for device, part in devices.items():
+                came = int(chance.around(visits * part * crowd, 0.3) + chance.next())
+                carts = go_on(came, fill * (1.15 if gifts else 1) * (1.15 if device == computer else 0.95))
+                paying = go_on(carts, start[device])
+                orders = go_on(paying, 0.7 if device == phone and day >= fixed else finish[device])
+                sold = 0
+                for _ in range(orders):
+                    order = sum(chance.one(things) for _ in range(1 + chance.times(0.85)))
+                    sold += order
+                    if chance.next() < 0.045:
+                        back = day + datetime.timedelta(9 + int(12 * chance.next())), number, device
+                        returns[back] = returns.get(back, 0) + order
+                back = returns.get((day, number, device))
+                seen = (None, None) if blind[0] <= day <= blind[1] else (carts, paying)
+                yield [day, channel, device, came, *seen, orders, round(float(sold), 2), back and round(back, 2), round(sold - (back or 0), 2) + 0.0]
+
+
 def marketing(chance, say):
     """One row for each day and campaign: how many times its ad was shown, how many people clicked, what it cost, and what those people bought."""
     years = {  # how the year goes for each kind of campaign, from January to December
@@ -198,6 +287,54 @@ def safety(chance, say):
                 yield [day, place, shift, kind, chance.one(places[place][1]), int(2 + 26 * chance.next() ** 2) if kind == lost else None, None]
 
 
+def support(chance, say):
+    """One row for each case: somebody who calls or writes because something went wrong, or only to ask. What had not happened yet when the file was made is empty: the reply, the solution, the rating."""
+    phone, mail, chat, form, social = say("Phone", "Teléfono"), say("Email", "Correo"), "Chat", say("Web form", "Formulario web"), say("Social media", "Redes sociales")
+    late, wrong, money, food = say("Late delivery", "Retraso en la entrega"), say("Wrong order", "Pedido equivocado"), say("Charges and invoices", "Cobros y facturas"), say("Food in bad condition", "Producto en mal estado")
+    place, app, party, ask = say("Service at the café", "Trato en el café"), say("App and points", "Aplicación y puntos"), say("Orders and bookings", "Encargos y reservas"), say("Hours and allergens", "Horarios y alérgenos")
+    why = {  # for each reason: how many a day, the days that it takes, the ones that are promised, how many are solved with one reply, and how many end well
+        late: (0.8, 3.2, 4, 0.42, 0.52), wrong: (1.8, 2.4, 3, 0.55, 0.74), money: (1, 7.5, 10, 0.25, 0.68), food: (0.9, 3.4, 5, 0.48, 0.66),
+        place: (0.9, 6, 9, 0.4, 0.6), app: (0.9, 5, 7, 0.45, 0.7), party: (1, 1.2, 2, 0.7, 0.88), ask: (1.9, 0.5, None, 0.9, 0.9)}
+    ways = {phone: (26, 0.05, 0.12), mail: (27, 6.5, 0.24), chat: (21, 0.14, 0.4), form: (16, 20, 0.2), social: (10, 3, 0.14)}  # how many come through it, the hours until the first reply, and how many of them say how it went
+    week, year = (1.55, 1.1, 1, 0.95, 1.1, 0.8, 0.5), (0.92, 0.94, 0.98, 1, 1, 1.02, 1.05, 0.95, 0.98, 1, 1.04, 1.2)
+    another, afternoons = datetime.date(2025, 9, 15), datetime.date(2026, 3, 2)  # since the first day, another company takes the orders home. Since the second one, there is somebody at the mailbox in the afternoons too
+    until, hour = datetime.datetime.combine(LAST, datetime.time(21)), datetime.timedelta(hours=1)  # when the file was made
+    moment = lambda one: one and say(f"{one:%Y-%m-%d %H:%M}:00", one)  # in English, with its seconds: without them the guide does not know that it is a date
+
+    def at_work(one):
+        """That moment or, if there is nobody then, a while after somebody gets to the office: from Monday to Saturday, from 8 to 20."""
+        if one.weekday() < 6 and 8 <= one.hour < 20:
+            return one
+        one = datetime.datetime.combine(one + 4 * hour, datetime.time(8)) + datetime.timedelta(minutes=int(100 * chance.next()))
+        return one + 24 * hour if one.weekday() == 6 else one
+
+    yield say(["Created at", "Channel", "Reason", "Status", "First reply", "Due date", "Solved at", "Replies", "Reopens", "Rating"],
+              ["Fecha de apertura", "Canal", "Motivo", "Estado", "Primera respuesta", "Fecha límite", "Fecha de resolución", "Respuestas", "Reaperturas", "Valoración"])
+    for day in days():
+        many = {reason: one[0] for reason, one in why.items()}
+        many[late] *= 1 if day < another else 6.6 if day.year == 2025 else 5.4
+        many[party] *= 2.6 if day.month == 12 else 1
+        some = int(chance.around(sum(many.values()) * week[day.weekday()] * year[day.month - 1], 0.4) + chance.next())
+        for minute in sorted(int(60 * (chance.one({8: 5, 11: 8, 14: 5, 17: 7, 20: 3}) + 3 * chance.next())) for _ in range(some)):
+            opened, reason, way = datetime.datetime.combine(day, datetime.time()) + datetime.timedelta(minutes=minute), chance.one(many), chance.one({way: one[0] for way, one in ways.items()})
+            (_, long, promised, at_once, well), (_, wait, tells) = why[reason], ways[way]
+            wait *= 0.6 if day >= afternoons and wait > 1 else 1
+            wait *= 50 if way == phone and chance.next() < 0.2 else 1  # nobody could pick up the phone, and they call back
+            replied, due = at_work(opened + chance.around(wait, 0.7) * hour), promised and day + datetime.timedelta(promised)
+            replies = 1 if chance.next() < at_once else 2 + chance.times(0.8)
+            long *= (0.2 + 2.2 * chance.next() ** 2) * (0.85 if day >= afternoons else 1) * (1.5 if day.month > 10 else 1) * (6 if chance.next() < 0.02 else 1)  # before Christmas everything takes longer
+            solved, again = replied + chance.next() / 2 * hour if replies == 1 else at_work(replied + long * 24 * hour), 0
+            if solved < until and chance.next() < (0.09 if reason in (late, money) else 0.045):  # they write again: it was not solved
+                solved, again, replies = at_work(solved + chance.around(60, 0.7) * hour), 1 + (chance.next() < 0.12), replies + 1 + chance.times(0.6)
+            canceled, forgotten, waiting = chance.next() < 0.02, chance.next() < 0.006, chance.next() < 0.35
+            replied, solved = replied if replied < until else None, solved if solved < until and not canceled and not forgotten else None
+            well -= 0.14 * (due is not None and solved is not None and solved.date() > due) + 0.25 * (again > 0)
+            rating = None if not solved or solved > until - 24 * hour or chance.next() >= tells else chance.one({5: 6, 4: 4}) if chance.next() < well else chance.one({1: 5, 2: 3, 3: 4})
+            status = (say("Canceled", "Cancelado") if canceled else say("New", "Nuevo") if not replied else say("On hold", "En espera") if not solved and waiting else say("Open", "Abierto") if not solved
+                      else say("Closed", "Cerrado") if solved < until - 120 * hour else say("Solved", "Resuelto"))  # what is solved closes by itself after five days
+            yield [moment(opened), way, reason if chance.next() > 0.012 else None, status, moment(replied) if way != phone or chance.next() > 0.03 else None, due, moment(solved), replies if replied else 0, again, rating]
+
+
 def stock(chance, say):
     """One row for each day and product: how many are left, how many came in and went out, how many the cafés asked for, and how many of them got there on time."""
     years = {  # how the year goes for each kind of product, from January to December
@@ -253,10 +390,13 @@ def stock(chance, say):
 
 
 MADE = {  # who makes the rows, the name that chance starts from, and the one of the file in each language
+    "shop": (shop, "tickets", ("shop_sales", "ventas_tienda")),
+    "online": (online, "visits", ("online_store", "tienda_online")),
     "marketing": (marketing, "adverts", ("ad_campaigns", "campanas_de_anuncios")),
     "finance": (finance, "money", ("finance", "finanzas")),
     "people": (people, "team", ("people", "personas")),
     "safety": (safety, "accidents", ("safety", "seguridad")),
+    "support": (support, "cases", ("support_cases", "casos_clientes")),
     "stock": (stock, "shelves", ("daily_stock", "existencias_diarias")),
 }
 

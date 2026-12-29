@@ -145,7 +145,7 @@ class Drawing:
             found += self.text(x + INSIDE, top, line, SMALL, self.look["soft"], room)
         change = self.numbers.change(kpi)
         better = self.numbers.better(kpi)
-        end = y + height - (34 if change else 14)
+        end = y + height - (34 if focus.day_of(self.plan) else 14)
         found += self.text(x + INSIDE, (top + end) / 2 + size * 0.42, self.written(value, kpi), size, self.look["bad" if self.wrong(kpi, value) else "ink"], room, 600)
         return found + (self.text(x + INSIDE, y + height - 14, change, SUB, self.look[{1: "good", -1: "bad"}.get(better, "soft")], room) if change else "")
 
@@ -221,7 +221,7 @@ class Drawing:
             found += self.text(left, top + 14, name, SUB, self.look["text"], wide, 600) + "".join(self.rule(left, level(mark), left + wide, level(mark), self.look["line"]) for mark in (marks[0], marks[-1]))
             places = [(left + wide * (place + 0.5) / len(points), level(value)) for place, (_, value) in enumerate(points)]
             found += f'<polyline points="{" ".join(f"{a:.1f},{b:.1f}" for a, b in places)}" fill="none" stroke="{self.look["data"][0]}" stroke-width="2.5" stroke-linejoin="round"/>'
-            if points:
+            if points and one["over"] in focus.times_in(self.plan)[0]:  # how it is now. The last hour of the day, or Sunday, is not how it is now
                 found += self.text(left + wide, top + 14, self.written(points[-1][1], one["kpis"][0]), SUB, self.look["soft"], wide / 2, anchor="end")
         return found
 
@@ -250,7 +250,8 @@ class Drawing:
         names = min(width * 0.36, max(style.wide(str(name), SUB, self.look["font"]) for name in [*(name for name, _ in rows), definitions.name_in_model(self.plan, one["rows"]) + "    "]) + 16)
         wide, high = (width - names) / len(columns), min(34, max(22, (height - 28) / len(rows)))
         found += self.box(x, y, width, 28, self.look["low"]) + self.text(x + 6, y + 19, definitions.name_in_model(self.plan, one["rows"]), SUB, self.look["ink"], names, 600)
-        found += "".join(self.text(x + names + wide * (number + 0.5), y + 19, name, SUB, self.look["ink"], wide - 6, 600, "middle") for number, name in enumerate(columns))
+        size = next((size for size in (SUB, SMALL, INSIDE) if all(style.wide(str(name), size, self.look["font"]) * 1.1 <= wide - 4 for name in columns)), INSIDE)
+        found += "".join(self.text(x + names + wide * (number + 0.5), y + 19, name, size, self.look["ink"], wide - 2, 600, "middle") for number, name in enumerate(columns))
         for line, (row, _) in enumerate(rows[:lines_in(height - 28, high)]):
             top = y + 28 + line * high
             found += self.text(x + 6, top + high / 2 + 5, row, SUB, self.look["text"], names - 8)
@@ -397,8 +398,7 @@ class Drawing:
         wide = 1.1 * style.wide(self.words["how"], SUB, look["font"]) + 32
         found += self.box(right - wide, 13, wide, 40, look["page"], 8, look["ink"]) + self.text(right - wide / 2, 38, self.words["how"], SUB, look["ink"], wide, anchor="middle")
         right -= wide
-        month, groups = focus.column_of(self.plan, "month"), [one for one in self.plan["focus"].get("with", {}).values() if one is not True]
-        for column in reversed([*([month] if month else []), *groups[:1]]):
+        for _, column in reversed(focus_page.picks(self.plan)):
             right -= 8 + 164
             found += self.box(right, 4, 164, 58, look["card"], self.corner) + self.text(right + 10, 23, definitions.name_in_model(self.plan, column), SMALL, look["text"], 140, 600) + self.text(right + 10, 48, ALL[self.language], SUB, look["text"], 120)
             found += f'<path d="M{right + 144:.0f} 41l5 6l5-6" fill="none" stroke="{look["soft"]}" stroke-width="1.6"/>'
